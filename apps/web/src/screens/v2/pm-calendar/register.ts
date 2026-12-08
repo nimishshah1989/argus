@@ -13,5 +13,8 @@ export const screen: ScreenEntry<'pm-calendar'> = {
   provider: (query, { client }) =>
     import('./live.js').then((m) => m.livePmCalendar(client, query, i18n.t.bind(i18n))),
   // The gallery and the tests run on the engine over the 11 November workbook, never on the server.
-  frozen: (query) => import('./source.js').then((m) => m.pmCalendarFromStandIn(query)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? (query) => import('./source.js').then((m) => m.pmCalendarFromStandIn(query))
+      : undefined,
 };

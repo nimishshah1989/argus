@@ -16,5 +16,8 @@ export const screen: ScreenEntry<'category-cell'> = {
     ]);
     return categoryCellFromReply(await liveReply(client));
   },
-  frozen: () => import('./source.js').then((m) => m.categoryCellModelFromKey()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./source.js').then((m) => m.categoryCellModelFromKey())
+      : undefined,
 };

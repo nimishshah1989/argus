@@ -21,5 +21,8 @@ export const screen: ScreenEntry<'data-checklist'> = {
     ]);
     return liveChecklist(await liveReply(client), i18n.t.bind(i18n));
   },
-  frozen: () => import('./fixture.js').then((m) => m.dataChecklistFixture),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./fixture.js').then((m) => m.dataChecklistFixture)
+      : undefined,
 };

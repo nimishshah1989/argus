@@ -16,5 +16,8 @@ export const screen: ScreenEntry<'mttr-mtbf'> = {
     ]);
     return mttrMtbfFromReply(await liveReply(client));
   },
-  frozen: () => import('./source.js').then((m) => m.mttrMtbfModelFromKey()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./source.js').then((m) => m.mttrMtbfModelFromKey())
+      : undefined,
 };

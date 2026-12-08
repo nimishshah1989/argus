@@ -19,5 +19,8 @@ export const screen: ScreenEntry<'fix-finder'> = {
     requireComputed(reply, 'fix-finder');
     return fixFinderFromReply(reply);
   },
-  frozen: () => import('./source.js').then((m) => m.fixFinderFromKey()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./source.js').then((m) => m.fixFinderFromKey())
+      : undefined,
 };

@@ -1,5 +1,5 @@
 import { machineAge, machinePrefix, machineYear } from './machine-facts.js';
-import { effectiveHours, excludedMachineIds, isHistory, isPm, sourcedReports } from './rows.js';
+import { effectiveHours, excludedMachineIds, countedIds, isPm, sourcedReports } from './rows.js';
 import type { Computer, EngineData, MachineRow } from './types.js';
 
 const round2 = (value: number): number => Math.round(value * 100) / 100;
@@ -25,8 +25,9 @@ export const bubbleChart: Computer = ({ data, asOf }) => {
   const totals = new Map<string, MachineTotal>(
     machines.map((machine) => [machine.id, { count: 0, hours: 0 }]),
   );
+  const logged = countedIds(data);
   for (const row of sourcedReports(data)) {
-    if (!isHistory(row) || isPm(row)) continue;
+    if (!logged.has(row.report.id) || isPm(row)) continue;
     const total = totals.get(row.report.machineId);
     if (total === undefined) continue;
     total.count += 1;

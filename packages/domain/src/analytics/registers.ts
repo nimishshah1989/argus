@@ -2,7 +2,7 @@ import { categoryRank } from './category-order.js';
 import { formatNumber, formatPercent, metadataNumber, normalizeLabel } from './format.js';
 import { machineAge } from './machine-facts.js';
 import { controllerInfo, makeName } from './machine-splits.js';
-import { effectiveHours, isHistory, isPm, sourcedReports } from './rows.js';
+import { countedIds, effectiveHours, isPm, sourcedReports } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
 /**
  * The registers figure (ticket 39): the platform's own per-register summary — count, connected load and average
@@ -122,8 +122,9 @@ function makeKpis(list: readonly MachineRow[]): RegisterKpi[] {
 /** The robots page: its own three cards (the platform keeps robots out of the CNC register split). */
 function robotKpis(data: EngineData, robots: readonly MachineRow[]): RegisterKpi[] {
   const ids = new Set(robots.map((robot) => robot.id));
+  const logged = countedIds(data);
   const rows = sourcedReports(data).filter(
-    (row) => isHistory(row) && !isPm(row) && ids.has(row.report.machineId),
+    (row) => logged.has(row.report.id) && !isPm(row) && ids.has(row.report.machineId),
   );
   const hours = rows.reduce((sum, row) => sum + effectiveHours(row.report), 0);
   const power = robots.reduce((sum, robot) => sum + (robot.powerKw ?? 0), 0);
