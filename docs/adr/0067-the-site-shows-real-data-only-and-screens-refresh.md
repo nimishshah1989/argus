@@ -16,9 +16,9 @@ Date: 8 Dec 2026 · Decided by: Nimish ("everything related to some kind of demo
 
 ## Consequences
 
-- Proof: `pnpm build:web` without `VITE_GALLERY` has no `fixture-*`, `source-*`, `frozen-*` chunks; none of "Arjun V", "20-Nov-2026", "Stop axis motor", "VC-67", "Person 11" is in `dist/`; the service worker precaches 86 entries, down from 119.
+- Proof, once #880 (the code) is merged with this: `pnpm build:web` without `VITE_GALLERY` has no `fixture-*`, `source-*`, `frozen-*` chunks; none of "Arjun V", "20-Nov-2026", "Stop axis motor", "VC-67", "Person 11" is in `dist/`; the service worker precaches 86 entries, down from 119.
 - How fresh: the figures are read again every 30 s; the server serves its kept run and, when the data changed, queues a warm job (`served.ts`, ADR 0024). A breakdown counts once its report is written; an open screen then shows it within about a minute.
-- The figures themselves counted history rows only outside A1 (ADR 0064); ADR 0068 makes every figure count the app's own breakdowns.
+- The figures themselves counted history rows only outside A1 (ADR 0064); ADR 0068 makes the app's own breakdowns on production machines count in every figure that read history rows, except the Shift KPIs platform column.
 - Test fixtures and the answer key stay in the repository. They are the proof the engine's numbers are right, and they never reach the site.
 
 ## Cost if wrong

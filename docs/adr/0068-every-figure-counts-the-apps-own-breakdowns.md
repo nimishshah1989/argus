@@ -16,7 +16,7 @@ Date: 8 Dec 2026 · Decided by: Nimish ("fix the dashboard live breakdowns", 8 D
 
 ## Consequences
 
-- Proof: `packages/domain/test/live-breakdowns-count.test.ts` turns the key's 59 `bd_live_` rows into live tickets and runs all 50 figures. Each reads exactly what it reads with them as history (on `main` before this, 15 differed), except the Shift KPIs comparison (item 4). A breakdown raised today on a CNC machine adds one to the Dashboard and takes the next log number. Every answer-key test passes unedited.
+- Proof, in #880 (the code that carries this decision): `packages/domain/test/live-breakdowns-count.test.ts` turns the key's 59 `bd_live_` rows into live tickets and runs all 50 figures. Each reads exactly what it reads with them as history (on `main` before this, 15 differed), except the Shift KPIs comparison (item 4). A breakdown raised today on a CNC machine adds one to the Dashboard and takes the next log number. Every answer-key test passes unedited.
 - A breakdown counts once its report is written, at close. An open ticket shows in "the plant right now" and the floor, not in the counts.
 - A breakdown raised in the app on a non-production machine (Conventional, Utility, DG, the robot) is in no log figure, as in Bhavin's platform. Its downtime still counts where the Dashboard reads both logs (total downtime, PM hours, fleet availability), as before.
 - Once the app holds live breakdowns, the Shift KPIs platform column no longer equals A1's and A3's printed cells (it did when both read history only). Whether it should follow them is Nimish's call; the spec says it should not move.
