@@ -2,13 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-11-27 · **By:** session `c39914a2…` · **Mode (ADR 0057):** organic session, parallel agents · **Branch:** plan/handoff-s34 · Nimish: remaining small work moves to next week.
+**Updated:** 2026-12-08 · **By:** session `01KEBF2A…` · **Mode (ADR 0057):** organic session · **Branch:** claude/vibrant-goldberg-10wjfv · Staging data refreshed from Bhavin's 7 Dec export; support jobs out of breakdowns (ADR 0066).
 
 ## State (merged to main)
 
 - Nothing old remains (guard `tools/old-ui-left.test.ts`); kit catalogue `docs/design/v2/KIT.md`. Cards click through (ADR 0060). Tables colour themselves, "On this page" (ADR 0061). Multi-year + year picker (ADR 0063). Real names (ADR 0059). TV board fits ("+N more").
 - #873 durations "40 min", BD-PM month grids coloured. #874 A1 counts live breakdowns, report charts all years (ADR 0064). #875 chart heights, full-width lone cards, long table text behind "Details" (ADR 0065).
-- Staging data: 2026 log loaded 26 Nov (snapshot `uptimo-pre-history-20261126155839`); 2022–2025 was loaded by hand 24 Nov (snapshot `uptimo-before-history-load-202611241554`). Do not run `history-load.yml -f legacy=true`.
+
+## Staging data (2022–2025 by hand 24 Nov; never run `history-load.yml -f legacy=true`, nor plain: its coded fixture rows now clash with the real-name rows)
+
+- 7-8 Dec, run by Nimish from his Mac (files outside the repo), snapshots `uptimo-before-tickets-20261207`, `uptimo-before-names-20261207`. The 26 Nov history batch (`9aa60229…`) carried the answer key's coded names ("Person 11"): undone and reloaded from the 7 Dec workbook with real names, same refs (batch `0f41a873…`). Two team members' short names written as their full login names (Nimish).
+- 185 phone tickets of 13 Nov-7 Dec (BD-0171…BD-0510) loaded (batch `8e4ffdce…`); 4 new machines (TC-42, TC-43, TC-44, VC-58) and Bhavin's 15 cell moves added.
+- Open: BD-0148/0168/0169 still open in Argus (closed in Bhavin's log); BD-0011/0023/0161/0165 in Argus but not in his log (ask Bhavin); 9 report credits from the 11 Nov ticket import still under those two short-name pending people; the emptied pending "Person NN" people remain.
 
 ## Red on main (merged past on Nimish's say-so)
 
@@ -26,4 +31,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0066).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0067).
