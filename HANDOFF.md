@@ -22,7 +22,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Red on main (merged past on Nimish's say-so)
 
-- `v2-fix-finder.spec.ts` and `analytics-compare.spec.ts:189` looked for "Down (hrs)"; the header is "Down" since #873. Fixed on `plan/fix-stale-down-header` (gallery spec 4/4 locally; the compare spec needs the server, CI only).
+- `v2-fix-finder.spec.ts` and `analytics-compare.spec.ts:189` looked for "Down (hrs)"; the header is "Down" since #873. Fixed in #882 on `plan/fix-stale-down-header` (gallery spec 4/4 locally; the compare spec needs the server, CI only).
 - `analytics.spec.ts:335` checklist row locator can match two rows (flaky, needs `exact: true`); not fixed, Nimish only asked for Down.
 - `v2-problem-analysis.spec.ts:66`: a pasted section link lands 347 px down, expected under 200 (likely real, from #875).
 - #875 `api (1/5)`: `sla-timers.test.ts` concurrent-raise failed once; #875 touched no server code; not rerun. `browser (2/5)`: install failure, tests never ran.
