@@ -1,0 +1,1 @@
+No fixture code ships to the site; every figure counts breakdowns raised in the app on production machines, a duplicate of an imported one counted once; the Machine page refreshes with the figures (ADR 0067, ADR 0068 in #881).
