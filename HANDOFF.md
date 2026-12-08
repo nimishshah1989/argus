@@ -2,7 +2,7 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-08 · **By:** session `01KEBF2A…` · **Mode (ADR 0057):** organic session · **Branch:** claude/vibrant-goldberg-10wjfv · Staging data refreshed from Bhavin's 7 Dec export; support jobs out of breakdowns (ADR 0066).
+**Updated:** 2026-12-08 · **By:** session `01KEBF29…` · **Mode (ADR 0057):** organic session · **Branch:** claude/serene-gauss-ej5koe · #881 takes demo data off the deployed site (ADR 0067) once merged and deployed; #880 makes every figure count the app's own breakdowns (ADR 0068). Testing with Nimish starts now.
 
 ## State (merged to main)
 
@@ -15,6 +15,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - 185 phone tickets of 13 Nov-7 Dec (BD-0171…BD-0510) loaded (batch `8e4ffdce…`); 4 new machines (TC-42, TC-43, TC-44, VC-58) and Bhavin's 15 cell moves added.
 - Open: BD-0148/0168/0169 still open in Argus (closed in Bhavin's log); BD-0011/0023/0161/0165 in Argus but not in his log (ask Bhavin); 9 report credits from the 11 Nov ticket import still under those two short-name pending people; the emptied pending "Person NN" people remain.
 
+## Open PRs (not merged): merge #881 (ADRs, `deploy.yml`) first, then #880 (code)
+
+- #881 `plan/adr-0067-real-data-only`: staging built without `VITE_GALLERY`; ADR 0067, ADR 0068.
+- #880: `frozen:` fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure, and the both-log downtime figures count a live duplicate of a history row once (`live-breakdowns-count.test.ts`: 49 of 50 figures equal with the key's live rows as live, Shift KPIs platform column history only by spec; 15 differed before). Unverified: server and e2e suites (no Docker here), staging after deploy.
+
 ## Red on main (merged past on Nimish's say-so)
 
 - `v2-fix-finder.spec.ts` looks for "Down (hrs)"; header is "Down" (stale test).
@@ -23,7 +28,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next week
 
-- Only A1 counts live breakdowns; A2, A3, A10, Dashboard and ~10 others ignore them (list in ADR 0064). Highest priority.
+- After #880 deploys: raise and close a CNC breakdown on staging, see it in the Dashboard count and the Breakdown Log within a minute.
 - Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`), `v2/split-big-files` (`pnpm size`; shell.tsx still over).
 - Why-why answers reach the engine with names unredacted; check whether any reaches AI.
 - Floor segment tiles (ADR 0055 point 1). Click-through of staging (Nimish signs in).
@@ -31,4 +36,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0067).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0069).

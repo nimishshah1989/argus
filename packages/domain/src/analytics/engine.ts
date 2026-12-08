@@ -11,7 +11,7 @@ import { canonicalOrder } from './canonical-order.js';
 import { COMPUTERS } from './computers.js';
 import { FIGURES, type FigureDef } from './registry.js';
 import { listedExclusions, withListedExclusions } from './machine-facts.js';
-import { isHistory, logNumbers, sourcedReports } from './rows.js';
+import { countedLog, countedLogNumbers } from './rows.js';
 import type {
   Computed,
   Computer,
@@ -104,12 +104,13 @@ function periodOf(span: Span, asOf: string, data: EngineData, gaps: readonly str
 }
 
 /**
- * The reports with each history row's log number written on it, counted over the whole history before any cut: the
- * loader stores none, and a span that numbered its own rows would start again at 1.
+ * The reports with each counted row's log number written on it (history, then the app's own breakdowns after the
+ * highest history number, ADR 0068), counted over the whole log before any cut: the loader stores none, and a span
+ * that numbered its own rows would start again at 1.
  */
 function numbered(data: EngineData): EngineData['reports'] {
-  const rows = sourcedReports(data).filter(isHistory);
-  const numbers = logNumbers(rows);
+  const rows = countedLog(data);
+  const numbers = countedLogNumbers(rows);
   const byReport = new Map(rows.map((row, index) => [row.report.id, numbers[index]!]));
   return data.reports.map((report) => {
     const srNo = byReport.get(report.id);

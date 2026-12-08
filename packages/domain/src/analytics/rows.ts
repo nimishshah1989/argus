@@ -1,3 +1,4 @@
+import { isProduction } from './machine-facts.js';
 import type { EngineData, ReportRow, TicketRow } from './types.js';
 
 /**
@@ -77,6 +78,58 @@ export function breakdownLog(data: EngineData): SourcedReport[] {
   const held = new Set(rows.filter(isHistory).map((row) => reportKey(row.report)));
   return rows.filter((row) => isHistory(row) || !held.has(reportKey(row.report)));
 }
+
+/**
+ * The breakdown log the figures count (ADR 0068): `breakdownLog`, with a live report kept only when its machine is a
+ * production machine (`isProduction`: CNC, not excluded). Bhavin's Breakdown Log holds production CNC machines only;
+ * a breakdown raised in the app on any other machine is his "Other BD" sheet, as the answer key's 7 live non-CNC rows
+ * are. Every history row stays, whatever its machine. On the answer key this is exactly its history rows.
+ */
+export function countedLog(data: EngineData): SourcedReport[] {
+  const kept = counted.get(data);
+  if (kept) return kept.rows;
+  const production = new Set(data.machines.filter(isProduction).map((machine) => machine.id));
+  const rows = Object.freeze(
+    breakdownLog(data).filter((row) => isHistory(row) || production.has(row.report.machineId)),
+  ) as SourcedReport[];
+  counted.set(data, { rows, ids: new Set(rows.map((row) => row.report.id)) });
+  return rows;
+}
+
+/** The report ids `countedLog` holds, for a figure that walks the whole join and asks of each row. */
+export function countedIds(data: EngineData): ReadonlySet<string> {
+  countedLog(data);
+  return counted.get(data)!.ids;
+}
+
+/**
+ * Log numbers for a counted log (ADR 0068): history rows as `logNumbers` numbers them, and a live row after the
+ * highest of those, in date order, so a breakdown raised in the app continues the log and never takes an imported Sr
+ * No. A row that already carries a number (the engine writes them before any cut) keeps it.
+ */
+export function countedLogNumbers(rows: readonly SourcedReport[]): number[] {
+  const numbers = new Array<number>(rows.length);
+  const history = rows.flatMap((row, index) => (isHistory(row) ? [{ row, index }] : []));
+  const historyNumbers = logNumbers(history.map(({ row }) => row));
+  history.forEach(({ index }, at) => (numbers[index] = historyNumbers[at]!));
+  const live = rows.flatMap((row, index) => (isHistory(row) ? [] : [{ row, index }]));
+  // After every number already taken: the history's, and any a live row already carries.
+  const taken = [...historyNumbers, ...live.map(({ row }) => row.report.srNo ?? 0)];
+  const top = taken.reduce((max, n) => (n > max ? n : max), 0);
+  let next = top;
+  live.sort((left, right) =>
+    left.row.report.date === right.row.report.date
+      ? left.index - right.index
+      : left.row.report.date < right.row.report.date
+        ? -1
+        : 1,
+  );
+  for (const { row, index } of live) numbers[index] = row.report.srNo ?? (next += 1);
+  return numbers;
+}
+
+/** `countedLog` per engine data: the figures of one run ask for it many times over the same data. */
+const counted = new WeakMap<EngineData, { rows: SourcedReport[]; ids: ReadonlySet<string> }>();
 
 /** The machines the plant leaves out of breakdown hours; they stay in the fleet totals. */
 export function excludedMachineIds(data: EngineData): ReadonlySet<string> {

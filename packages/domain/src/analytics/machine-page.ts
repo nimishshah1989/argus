@@ -2,7 +2,7 @@ import type { AnalyticsProfile } from '@uptimo/shared';
 import type { Period } from './availability.js';
 import { metadataNumber, roundValue } from './format.js';
 import { machineAge } from './machine-facts.js';
-import { effectiveHours, isHistory, isPm, sourcedReports, type SourcedReport } from './rows.js';
+import { countedLog, effectiveHours, isPm, type SourcedReport } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
 
 /**
@@ -254,7 +254,7 @@ function recordOf(machine: MachineRow, context: RecordContext): MachineRecord {
 
 /** One record per machine, keyed by machine id, drilling to every machine's page. */
 export const machinePage: Computer = ({ data, asOf, profile }) => {
-  const history = sourcedReports(data).filter(isHistory);
+  const history = countedLog(data);
   const annual = annualHours(profile);
   const byMachine: Record<string, MachineRecord> = {};
   for (const machine of data.machines) {

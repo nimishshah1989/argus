@@ -9,7 +9,10 @@ declare module '../data.js' {
 
 export const screen: ScreenEntry<'team-focus'> = {
   key: 'team-focus',
-  frozen: () => import('./fixture.js').then((m) => m.teamFocusFixture),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./fixture.js').then((m) => m.teamFocusFixture)
+      : undefined,
   provider: async (_, { client }) => {
     const [{ default: i18n }, { focusNotesQuery }, figures, live, { drillFor }] = await Promise.all(
       [
