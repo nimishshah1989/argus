@@ -2,7 +2,7 @@ import { observedDayCount, observedDays, type Period } from './availability.js';
 import { formatNumber } from './format.js';
 import { dayNumber } from './plant-date.js';
 import { repeatDetail, repeatOf } from './compare-repeat.js';
-import { effectiveHours, isHistory, sourcedReports, type SourcedReport } from './rows.js';
+import { countedLog, effectiveHours, type SourcedReport } from './rows.js';
 import type { EngineData, MachineRow } from './types.js';
 
 /**
@@ -49,9 +49,8 @@ export const boughtOf = (machine: MachineRow): number | null =>
 export const compareMachines = (data: EngineData): MachineRow[] =>
   data.machines.filter((machine) => machine.segment === 'CNC' && !isRobotCategory(machine));
 
-/** Every history report: the platform's state.breakdowns, never the live app's tickets. */
-export const historyRows = (data: EngineData): SourcedReport[] =>
-  sourcedReports(data).filter((row) => isHistory(row));
+/** Every report the log counts: the platform's state.breakdowns, and the app's own breakdowns on production machines (ADR 0068). */
+export const historyRows = (data: EngineData): SourcedReport[] => countedLog(data);
 
 /** The period: 1 January of the first entry's year to the last entry, and the months in it with no records. */
 export type ComparePeriod = Period & { start: number; end: number };

@@ -1,6 +1,6 @@
 import { formatNumber } from './format.js';
 import { machineAge } from './machine-facts.js';
-import { effectiveHours, isHistory, isPm, sourcedReports } from './rows.js';
+import { countedLog, effectiveHours, isPm } from './rows.js';
 import type { Computer, FigureValue, MachineRow } from './types.js';
 
 /**
@@ -29,9 +29,7 @@ const productionFleet = (machines: readonly MachineRow[]): MachineRow[] =>
 
 /** One machine's actual breakdowns: PM excluded, NO-DT counted but worth no downtime hours. */
 function breakdownsOf(data: Parameters<Computer>[0]['data'], machineId: string) {
-  return sourcedReports(data).filter(
-    (row) => isHistory(row) && !isPm(row) && row.report.machineId === machineId,
-  );
+  return countedLog(data).filter((row) => !isPm(row) && row.report.machineId === machineId);
 }
 
 /** The band cards: each band's total hours, machine count and breakdown count, then its average per machine. */
