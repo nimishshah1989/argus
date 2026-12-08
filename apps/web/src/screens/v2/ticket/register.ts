@@ -31,6 +31,8 @@ export const screen: ScreenEntry<'ticket'> = {
       i18n.t.bind(i18n),
     );
   },
-  frozen: () =>
-    import('./fixture.js').then((f) => ticketModel(f.fixtureInput(), i18n.t.bind(i18n))),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./fixture.js').then((f) => ticketModel(f.fixtureInput(), i18n.t.bind(i18n)))
+      : undefined,
 };

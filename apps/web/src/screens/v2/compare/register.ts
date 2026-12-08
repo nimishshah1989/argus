@@ -18,5 +18,8 @@ export const screen: ScreenEntry<'compare'> = {
     ]);
     return liveCompare(await read(client, compareQuery(pair)), i18n.t.bind(i18n));
   },
-  frozen: (pair) => import('./fixture.js').then((m) => m.compareFixture(pair)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? (pair) => import('./fixture.js').then((m) => m.compareFixture(pair))
+      : undefined,
 };

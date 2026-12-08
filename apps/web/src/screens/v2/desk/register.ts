@@ -1,7 +1,6 @@
 import i18n from 'i18next';
 import { getConfig, getMe, getState } from '../../../api.js';
 import type { ScreenEntry } from '../data.js';
-import { deskFixture } from './fixture.js';
 import { openModel } from './adapter.js';
 import type { OpenInput, OpenModel } from './model.js';
 
@@ -26,5 +25,8 @@ export const screen: ScreenEntry<'desk'> = {
     ]);
     return openModel({ state, config, me: me.user, filter, segment }, i18n.t.bind(i18n));
   },
-  frozen: async () => openModel(deskFixture, i18n.t.bind(i18n)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./fixture.js').then((m) => openModel(m.deskFixture, i18n.t.bind(i18n)))
+      : undefined,
 };

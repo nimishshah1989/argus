@@ -11,5 +11,8 @@ declare module '../data.js' {
 export const screen: ScreenEntry<'rows-behind'> = {
   key: 'rows-behind',
   provider: ({ figure }, ctx) => import('./live.js').then((m) => m.liveRows(figure, ctx)),
-  frozen: ({ figure }) => import('./frozen.js').then((m) => m.frozenRows(figure)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? ({ figure }) => import('./frozen.js').then((m) => m.frozenRows(figure))
+      : undefined,
 };
