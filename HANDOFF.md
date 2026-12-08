@@ -2,7 +2,7 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-08 · **By:** session `01KEBF29…` · **Mode (ADR 0057):** organic session · **Branch:** claude/serene-gauss-ej5koe · No demo data on the site (ADR 0067); every figure counts the app's own breakdowns (ADR 0068). Testing with Nimish starts now.
+**Updated:** 2026-12-08 · **By:** session `01KEBF29…` · **Mode (ADR 0057):** organic session · **Branch:** claude/serene-gauss-ej5koe · #881 takes demo data off the deployed site (ADR 0067) once merged and deployed; #880 makes every figure count the app's own breakdowns (ADR 0068). Testing with Nimish starts now.
 
 ## State (merged to main)
 
@@ -18,7 +18,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Open PRs (not merged): merge #881 (ADRs, `deploy.yml`) first, then #880 (code)
 
 - #881 `plan/adr-0067-real-data-only`: staging built without `VITE_GALLERY`; ADR 0067, ADR 0068.
-- #880: `frozen:` fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure (`live-breakdowns-count.test.ts`: 49 of 50 figures equal with the key's live rows as live, Shift KPIs platform column history only by spec; 15 differed before). Unverified: server and e2e suites (no Docker here), staging after deploy.
+- #880: `frozen:` fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure, and the both-log downtime figures count a live duplicate of a history row once (`live-breakdowns-count.test.ts`: 49 of 50 figures equal with the key's live rows as live, Shift KPIs platform column history only by spec; 15 differed before). Unverified: server and e2e suites (no Docker here), staging after deploy.
 
 ## Red on main (merged past on Nimish's say-so)
 
@@ -29,7 +29,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next week
 
 - After #880 deploys: raise and close a CNC breakdown on staging, see it in the Dashboard count and the Breakdown Log within a minute.
-- Both-log downtime figures (total downtime, availability) do not deduplicate a live report equal to a history row (ADR 0068).
 - Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`), `v2/split-big-files` (`pnpm size`; shell.tsx still over).
 - Why-why answers reach the engine with names unredacted; check whether any reaches AI.
 - Floor segment tiles (ADR 0055 point 1). Click-through of staging (Nimish signs in).

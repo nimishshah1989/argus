@@ -27,11 +27,11 @@ import { oemAnalyticsFigure } from './oem.js';
 import { plantEventMinutes, plantEventsFigure } from './plant-events.js';
 import { pmComplianceFigure } from './pm-compliance.js';
 import {
+  breakdownLog as bothLogs,
   countedIds,
   countedLog,
   isNoDowntime,
   isPm,
-  sourcedReports,
   type SourcedReport,
 } from './rows.js';
 import { registers } from './registers.js';
@@ -73,12 +73,15 @@ const round = (value: number, decimals: 1 | 2): number =>
 
 const hours = (rows: readonly SourcedReport[]): number => round(minutes(rows) / 60, 1);
 
-/** The breakdown rows whose machine is production data; an excluded machine's rows are never a production number. */
+/**
+ * The breakdown rows whose machine is production data; an excluded machine's rows are never a production number. Both
+ * logs, a live report equal to a history row counted once (`breakdownLog`, ADR 0068).
+ */
 function productionReports(data: EngineData): SourcedReport[] {
   const excluded = new Set(
     data.machines.filter((machine) => machine.excludedFromProduction).map((machine) => machine.id),
   );
-  return sourcedReports(data).filter((row) => !excluded.has(row.report.machineId));
+  return bothLogs(data).filter((row) => !excluded.has(row.report.machineId));
 }
 
 /**
@@ -140,11 +143,11 @@ export const dashboardComputers: Readonly<Record<string, Computer>> = {
     return { value: counted.length, drillIds: ticketIds(counted) };
   },
   'dashboard.total-downtime-hours': ({ data }) => {
-    const counted = sourcedReports(data).filter(isDowntime);
+    const counted = bothLogs(data).filter(isDowntime);
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.pm-hours': ({ data }) => {
-    const counted = sourcedReports(data).filter(isPm);
+    const counted = bothLogs(data).filter(isPm);
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.no-downtime-hours': ({ data }) => {
@@ -152,7 +155,7 @@ export const dashboardComputers: Readonly<Record<string, Computer>> = {
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.avg-bd-hours-per-machine': ({ data }) => {
-    const downtime = sourcedReports(data).filter(isDowntime);
+    const downtime = bothLogs(data).filter(isDowntime);
     const cnc = data.machines.filter((machine) => machine.segment === 'CNC').length;
     if (cnc === 0) return { value: 0, drillIds: [] };
     return { value: round(minutes(downtime) / 60 / cnc, 2), drillIds: ticketIds(downtime) };
