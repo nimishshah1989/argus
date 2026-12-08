@@ -10,7 +10,7 @@ import {
   type ProblemTraining,
   type ProblemSuggestion,
 } from './problem-suggest.js';
-import { isHistory, sourcedReports } from './rows.js';
+import { countedLog } from './rows.js';
 import type { Computer, EngineData, FigureValue } from './types.js';
 
 /**
@@ -45,8 +45,8 @@ function availableTotal(
   const fleet = data.machines.filter(isProduction);
   const span = data.period;
   if (span !== undefined) return fleet.reduce((total, m) => total + hoursIn(m, annual, span), 0);
-  const latest = sourcedReports(data)
-    .filter(isHistory)
+  // The counted log's last day (ADR 0068): a breakdown raised in the app after the last import extends the window.
+  const latest = countedLog(data)
     .map((row) => row.report.date)
     .sort()
     .at(-1);

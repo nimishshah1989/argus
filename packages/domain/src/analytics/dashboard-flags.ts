@@ -1,7 +1,7 @@
 import { machineDayNumber } from './machine-facts.js';
 import { dayNumber } from './plant-date.js';
 import { problemGroupOf } from './problem-groups.js';
-import { effectiveHours, isHistory, isPm, sourcedReports } from './rows.js';
+import { countedIds, effectiveHours, isPm, sourcedReports } from './rows.js';
 import type { Computer } from './types.js';
 
 const round = (value: number, decimals: 0 | 1 | 2): number =>
@@ -24,8 +24,9 @@ export const breakdownFree: Computer = ({ data, asOf }) => {
     return joined === null || joined <= asOfDay;
   });
   const lastBreakdown = new Map<string, number>();
+  const logged = countedIds(data);
   for (const row of sourcedReports(data)) {
-    if (!isHistory(row) || isPm(row)) continue;
+    if (!logged.has(row.report.id) || isPm(row)) continue;
     const day = dayNumber(row.report.date);
     if (day === null) continue;
     const seen = lastBreakdown.get(row.report.machineId);
@@ -60,8 +61,9 @@ export const costliestProblems: Computer = ({ data }) => {
   );
   const fixes = data.settings?.problemFixes ?? {};
   const groups = new Map<string, ProblemTotal>();
+  const logged = countedIds(data);
   for (const row of sourcedReports(data)) {
-    if (!isHistory(row) || isPm(row)) continue;
+    if (!logged.has(row.report.id) || isPm(row)) continue;
     if (!cnc.has(row.report.machineId) || excluded.has(row.report.machineId)) continue;
     const name = problemGroupOf(row.report, fixes);
     const total = groups.get(name) ?? {

@@ -9,7 +9,7 @@ import {
   type HoursWindow,
 } from './hours.js';
 import { isProduction, machineAge } from './machine-facts.js';
-import { effectiveHours, isHistory, isPm, sourcedReports, type SourcedReport } from './rows.js';
+import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import type { EngineData, MachineRow, MoveRow } from './types.js';
 
 /**
@@ -103,8 +103,9 @@ function breakdownEntries(
 ): A3Entry[] {
   const byId = new Map(machines.map((machine) => [machine.id, machine]));
   const entries: A3Entry[] = [];
+  const logged = countedIds(data);
   for (const row of sourcedReports(data)) {
-    if (!isHistory(row) || isPm(row)) continue;
+    if (!logged.has(row.report.id) || isPm(row)) continue;
     if (row.report.date < period.from || row.report.date > period.to) continue;
     const machine = byId.get(row.report.machineId);
     if (machine === undefined) continue;

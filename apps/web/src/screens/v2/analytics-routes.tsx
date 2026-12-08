@@ -21,7 +21,7 @@ export function MachinePageRoute() {
   return (
     // eslint-disable-next-line i18next/no-literal-string -- a group, a section and a screen id, not copy
     <LiveFrame entry={{ group: 'machines', section: 'machines', screen: 'machine-page' }}>
-      {(nav) => <MachinePage id={id} nav={nav} />}
+      {(nav) => <MachinePage key={id} id={id} nav={nav} />}
     </LiveFrame>
   );
 }

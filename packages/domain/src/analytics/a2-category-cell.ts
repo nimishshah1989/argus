@@ -1,7 +1,7 @@
 import { formatInr, normalizeLabel } from './format.js';
 import { cellAt, cellKey, NO_CELL } from './hours.js';
 import { isProduction } from './machine-facts.js';
-import { effectiveHours, isHistory, isPm, sourcedReports, type SourcedReport } from './rows.js';
+import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow, MoveRow } from './types.js';
 
 /**
@@ -60,8 +60,9 @@ interface A2Context {
 function analysisEntries(data: EngineData, machines: readonly MachineRow[]): A2Entry[] {
   const byId = new Map(machines.map((machine) => [machine.id, machine]));
   const entries: A2Entry[] = [];
+  const logged = countedIds(data);
   for (const row of sourcedReports(data)) {
-    if (!isHistory(row) || isPm(row)) continue;
+    if (!logged.has(row.report.id) || isPm(row)) continue;
     const machine = byId.get(row.report.machineId);
     const category = machine?.category?.trim();
     if (machine === undefined || category === undefined || category === '') continue;
