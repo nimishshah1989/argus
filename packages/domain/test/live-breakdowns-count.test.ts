@@ -97,4 +97,24 @@ describe('every figure counts the app’s own breakdowns (ADR 0068)', () => {
     expect(numbers[at]).toBe(highestImported + 1);
     expect(new Set(numbers).size).toBe(numbers.length);
   });
+
+  it('counts a live report equal to a history row once in the downtime and availability figures', () => {
+    const duplicate = ENGINE_DATA.reports.find((report) => report.id === DUPLICATE)!;
+    const withDuplicate: EngineData = {
+      ...LIVE,
+      reports: [...LIVE.reports, duplicate],
+      tickets: LIVE.tickets.map((t) =>
+        t.id === duplicate.ticketId ? { ...t, source: 'live' } : t,
+      ),
+    };
+    for (const id of [
+      'dashboard.total-downtime-hours',
+      'dashboard.pm-hours',
+      'dashboard.avg-bd-hours-per-machine',
+      'dashboard.plant-bd-pct',
+      'dashboard.fleet-availability',
+      'dashboard.avg-bd-hours-per-day',
+    ])
+      expect(run(id, withDuplicate), id).toBe(run(id, BASE));
+  });
 });
