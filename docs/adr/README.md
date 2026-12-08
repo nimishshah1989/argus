@@ -20,4 +20,3 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0063-every-year-feeds-trends-and-a-year-picker.md` — the data-from date keeps the headlines; forecasts, history figures and month trends read every year; `?years=` on the figures read; one `YearPicker` in the shell; kit lines draw year over year
 - `0064-live-breakdowns-count-and-report-charts-read-every-year.md` — A1 reads `breakdownLog` (history plus live, a live duplicate of a history row counted once); the monthly and annual report month charts read every recorded year
 - `0065-charts-fit-their-card-and-long-text-folds.md` — named chart rows size by count; no sideways chart scroll; year over year only for one series; lone card spans its row; long table text folds; "On this page" lists a title once
-- `0067-the-site-shows-real-data-only-and-screens-refresh.md` — no gallery and no fixture code on the deployed site; open v2 screens read again every 30 s and when the tab returns
