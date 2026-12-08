@@ -13,5 +13,8 @@ export const screen: ScreenEntry<'action-center'> = {
     const { liveActionCenter } = await import('./live.js');
     return liveActionCenter(client);
   },
-  frozen: () => import('./frozen.js').then((m) => m.frozenActionCenter()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./frozen.js').then((m) => m.frozenActionCenter())
+      : undefined,
 };

@@ -17,5 +17,8 @@ export const screen: ScreenEntry<'breakdown-log'> = {
     ]);
     return liveLog(await liveReply(client), query, i18n.t.bind(i18n));
   },
-  frozen: (query) => import('./source.js').then((m) => m.logFromWorkbook(query)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? (query) => import('./source.js').then((m) => m.logFromWorkbook(query))
+      : undefined,
 };

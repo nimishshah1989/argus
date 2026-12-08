@@ -40,5 +40,8 @@ export const screen: ScreenEntry<'floor'> = {
     };
     return reportModel(data, input, i18n.t.bind(i18n));
   },
-  frozen: (query) => import('./fixture.js').then((m) => m.floorFixture(query.maintenance)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? (query) => import('./fixture.js').then((m) => m.floorFixture(query.maintenance))
+      : undefined,
 };
