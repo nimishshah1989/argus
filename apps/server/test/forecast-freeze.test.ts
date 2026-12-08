@@ -22,7 +22,9 @@ beforeAll(async () => {
     await f.admin.query("SELECT id FROM ticket WHERE tenant_id = $1 AND ref = 'BD-0001'", [A])
   ).rows[0].id as string;
   // The fixture stamps the ticket `now()`; the freeze sees the plant as of 1 Dec, so pin it to the report's own day.
-  await f.admin.query("UPDATE ticket SET reported_at = '2026-11-20T04:00:00Z' WHERE id = $1", [ticket]);
+  await f.admin.query("UPDATE ticket SET reported_at = '2026-11-20T04:00:00Z' WHERE id = $1", [
+    ticket,
+  ]);
   await f.admin.query(
     `INSERT INTO breakdown_report (tenant_id, ticket_id, machine_id, date, shift_code, problem, downtime_min)
      VALUES ($1, $2, $3, '2026-11-20', 'DAY', 'Spindle noise', 90)`,
