@@ -9,7 +9,10 @@ export interface SourcedReport {
   ticket: TicketRow;
 }
 
-/** Every report whose ticket is in the snapshot, so its source resolves; an unlinked report has no source. */
+/**
+ * Every report whose ticket is in the snapshot, so its source resolves; an unlinked report has no source. A support
+ * job's report is left out (ADR 0066): the machine kept running, so it is no breakdown, and Bhavin's log never lists one.
+ */
 export function sourcedReports(data: EngineData): SourcedReport[] {
   const size = data.reports.length + data.tickets.length + data.tasks.length;
   const kept = sourced.get(data.reports);
@@ -19,7 +22,7 @@ export function sourcedReports(data: EngineData): SourcedReport[] {
   const tickets = new Map([...data.tickets, ...data.tasks].map((ticket) => [ticket.id, ticket]));
   const rows = data.reports.flatMap((report) => {
     const ticket = report.ticketId === null ? undefined : tickets.get(report.ticketId);
-    return ticket ? [Object.freeze({ report, ticket })] : [];
+    return ticket && ticket.kind !== 'support' ? [Object.freeze({ report, ticket })] : [];
   });
   Object.freeze(rows);
   sourced.set(data.reports, { tickets: data.tickets, tasks: data.tasks, size, rows });
