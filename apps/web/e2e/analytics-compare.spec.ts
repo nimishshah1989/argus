@@ -186,7 +186,7 @@ async function openFixFinder(page: Page): Promise<void> {
   }
   const table = page.getByRole('region', { name: FF.tables[0]!.title, exact: true });
   await expect(table.getByText(`1–10 of ${FF.tables[0]!.rows.length}`)).toBeVisible();
-  const down = table.getByRole('columnheader', { name: /Down \(hrs\)/ });
+  const down = table.getByRole('columnheader', { name: /^Down/ });
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'descending');
   await expect(table.getByRole('row').nth(1).getByRole('button').first()).toHaveText('TC-13');
