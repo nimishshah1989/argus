@@ -39,3 +39,21 @@ Rows here are shipped screens that still lack an item of the source page. Full r
 | ------ | ------------------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | S18    | Rupees of lost output (Downtime card) and the amount to claim (OEM card) | answer key KPIs 3 and 4      | DROPPED (ADR 0051 §1, A5): the claim waits for Bhavin (N12); the lost-output line is **Assumed**. Nimish's written yes still needed for both                           | none: the engine prints no rupees for `oem-analytics`          |
 | S18    | Cause picker: a person decides each young-machine breakdown's cause      | answer key table 4, ADR 0051 | not built yet: ticket #815 (OEM-4). Live since #840 with the Cause column hidden, though the Guide (`analytics.guide.oem.body1`) promises "the cause a person decided" | #815 draws the column for everyone and the picker for A3 roles |
+
+## Issues-first rebuilds (ADR 0071)
+
+Each page is verdict, Fix first, one chart with switches, then "All the numbers" (closed) holding everything the old page
+had. Full rows: `docs/design/v2/scope/<screen>.md`.
+
+| Screen | Item                                                                     | Source                                      | v2    | Where in v2                                                                                  |
+| ------ | ------------------------------------------------------------------------ | ------------------------------------------- | ----- | -------------------------------------------------------------------------------------------- |
+| S12    | Verdict (top problem group, share of hours) and its context line         | answer key `a10-problems`                   | same  | layer 1                                                                                      |
+| S12    | Four page figures, four what-if figures                                  | answer key `a10-problems` KPIs              | moved | tiles and the what-if fold inside "All the numbers"                                          |
+| S12    | Chart "Which problems cost the most?" with its numbers                   | answer key chart 1                          | moved | layer 3, switch "Hours" (default); the Fix-first groups' bars lit                            |
+| S12    | Chart "Often, or long?" with its numbers                                 | answer key chart 2                          | moved | layer 3, switch "Often or long"; also inside "All the numbers"                               |
+| S12    | Download Excel, 6 sheets                                                 | ADR 0036 R6                                 | moved | inside "All the numbers", same sheets                                                        |
+| S12    | Tables All problem groups, Families of problems, Repeat offenders        | answer key tables 1–3                       | moved | inside "All the numbers", searchable, sortable, chips kept                                   |
+| S12    | Tables Entries not placed, Words not recognised, the keyword list        | answer key tables 4–6                       | moved | S16 "Problem groups to tidy" (ADR 0071 decision 7); a note on S12 links there                |
+| S12    | The rows behind the figure                                               | ADR 0036 rows-behind                        | same  | the "Breakdowns studied" tile, inside "All the numbers"                                      |
+| S16    | Every approved S16 section                                               | `design/wireframes/S16-data-checklist.html` | same  | unchanged                                                                                    |
+| S16    | S12's three cleaning tables (same columns, rows, read-only keyword note) | S12 answer key tables 4–6                   | moved | "Problem groups to tidy", after "Records to fix"; absent when `a10-problems` is not computed |
