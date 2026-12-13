@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * The issues-first contract (ADR 0071). Every analytics figure that wants a place on a page speaks one of two
+ * The issues-first contract (ADR 0072). Every analytics figure that wants a place on a page speaks one of two
  * shapes: an `InboxItem` for Today's one action list, or `PageSlots` for a page's four layers (verdict, Fix first,
  * the one chart, All the numbers). The engine fills them (UX-RULES rule 29); a screen only prints them.
  */
