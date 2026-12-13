@@ -98,3 +98,21 @@ S01 (Today, `screens/v2/dashboard`) gets the one action inbox, with the "Down ri
 | S17    | Every action of the month (table), status, owner and note saves                                          | `team-focus/tables.tsx`, `detail.tsx`                                    | same    | Team Focus only                                                                                                                                                                                                   |
 | S17    | People load table, rebalance, cards, verdict, rows behind                                                | `team-focus/View.tsx`                                                    | same    | Team Focus; also the "Team load" side card on Today (ADR 0072 decision 3): each owner's open actions and hours, the open actions nobody owns, the people takeaway, and the way to Team Focus                      |
 | S01    | Down right now: machines stopped on an open breakdown, longest down first, with cell and hours down      | desk open tickets (`GET /state`), `components/liveDowntime.ts` `downNow` | better  | "Down right now" side card beside the inbox (wireframe S01); each machine opens its ticket on the desk                                                                                                            |
+
+## Issues-first rebuilds (ADR 0072)
+
+Each page is verdict, Fix first, one chart with switches, then "All the numbers" (closed) holding everything the old page
+had. Full rows: `docs/design/v2/scope/<screen>.md`.
+
+| Screen | Item                                                                     | Source                                      | v2    | Where in v2                                                                                  |
+| ------ | ------------------------------------------------------------------------ | ------------------------------------------- | ----- | -------------------------------------------------------------------------------------------- |
+| S12    | Verdict (top problem group, share of hours) and its context line         | answer key `a10-problems`                   | same  | layer 1                                                                                      |
+| S12    | Four page figures, four what-if figures                                  | answer key `a10-problems` KPIs              | moved | tiles and the what-if fold inside "All the numbers"                                          |
+| S12    | Chart "Which problems cost the most?" with its numbers                   | answer key chart 1                          | moved | layer 3, switch "Hours" (default); the Fix-first groups' bars lit                            |
+| S12    | Chart "Often, or long?" with its numbers                                 | answer key chart 2                          | moved | layer 3, switch "Often or long"; also inside "All the numbers"                               |
+| S12    | Download Excel, 6 sheets                                                 | ADR 0036 R6                                 | moved | inside "All the numbers", same sheets                                                        |
+| S12    | Tables All problem groups, Families of problems, Repeat offenders        | answer key tables 1–3                       | moved | inside "All the numbers", searchable, sortable, chips kept                                   |
+| S12    | Tables Entries not placed, Words not recognised, the keyword list        | answer key tables 4–6                       | moved | S16 "Problem groups to tidy" (ADR 0072 decision 7); a note on S12 links there                |
+| S12    | The rows behind the figure                                               | ADR 0036 rows-behind                        | same  | the "Breakdowns studied" tile, inside "All the numbers"                                      |
+| S16    | Every approved S16 section                                               | `design/wireframes/S16-data-checklist.html` | same  | unchanged                                                                                    |
+| S16    | S12's three cleaning tables (same columns, rows, read-only keyword note) | S12 answer key tables 4–6                   | moved | "Problem groups to tidy", after "Records to fix"; absent when `a10-problems` is not computed |
