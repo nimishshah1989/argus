@@ -56,7 +56,7 @@ describe('diagnosis: what typed text reaches the Claude request', () => {
     await db.admin.query(
       `INSERT INTO breakdown_report (tenant_id, ticket_id, machine_id, date, shift_code, problem,
          corrective_action, root_cause, spare_used, observed_by, handover_name, submitted_at)
-       VALUES ($1, $2, $3, '2026-10-01', 'A', 'p', $4, $5, $6, 'Kiran Fake', 'Kiran Fake', $7)`,
+       VALUES ($1, $2, $3, '2026-10-01', 'A', 'p', $4, $5, $6, 'Zorvan Fake', 'Zorvan Fake', $7)`,
       [A, ticketId, machine, r.action, r.rootCause ?? null, r.spare ?? null, at],
     );
   }
@@ -85,11 +85,11 @@ describe('diagnosis: what typed text reaches the Claude request', () => {
     );
     await db.admin.query(
       `INSERT INTO person (tenant_id, name, short_name, phone, active)
-       VALUES ($1, 'Kiran Fake', 'Kiru', $2, true)`,
+       VALUES ($1, 'Zorvan Fake', 'Zorvy', $2, true)`,
       [A, PHONE],
     );
     await db.admin.query(
-      `INSERT INTO login (tenant_id, username, password_hash, role) VALUES ($1, 'kiran.f', 'hash', 'technician')`,
+      `INSERT INTO login (tenant_id, username, password_hash, role) VALUES ($1, 'zorvan.f', 'hash', 'technician')`,
       [A],
     );
     await db.admin.query(
@@ -114,29 +114,29 @@ describe('diagnosis: what typed text reaches the Claude request', () => {
   it('removes names, usernames and phones from every field sent, and sends no Why-Why or comment', async () => {
     const own = await ticket(M, '2026-10-20T08:00:00Z', {
       status: 'closed',
-      problem: 'Spindle noisy, Kiru was told',
-      closeNote: 'Kiru swapped the fuse',
+      problem: 'Spindle noisy, Zorvy was told',
+      closeNote: 'Zorvy swapped the fuse',
     });
     await report(own, M, '2026-10-20T09:00:00Z', {
-      action: 'Kiran Fake replaced bearing, vendor on +91 90000 00399',
-      rootCause: 'kiran.f says lube missed',
-      spare: 'bearing from the KIRAN FAKE store',
+      action: 'Zorvan Fake replaced bearing, vendor on +91 90000 00399',
+      rootCause: 'zorvan.f says lube missed',
+      spare: 'bearing from the ZORVAN FAKE store',
     });
     await event(own, 'why_why', null, {
-      whys: ['Kiran Fake WHYMARKER one', 'two', 'three', 'four', 'five'],
-      conclusion: 'WHYMARKER conclusion by Kiru',
+      whys: ['Zorvan Fake WHYMARKER one', 'two', 'three', 'four', 'five'],
+      conclusion: 'WHYMARKER conclusion by Zorvy',
     });
-    await event(own, 'comment', 'COMMENTMARKER Kiran Fake on 9000000301', {});
+    await event(own, 'comment', 'COMMENTMARKER Zorvan Fake on 9000000301', {});
     const sibling = await ticket(S, '2026-09-01T08:00:00Z', {
       status: 'closed',
-      problem: 'Belt slipping, ask Kiru',
+      problem: 'Belt slipping, ask Zorvy',
     });
     await report(sibling, S, '2026-09-01T09:00:00Z', {
       action: 'Tightened belt, call 90000-00301',
     });
     const subject = await ticket(M, '2026-11-13T09:00:00Z', {
       status: 'open',
-      problem: 'Kiran Fake (kiran.f) at Test Plant R called from 90000 00301: spindle jam',
+      problem: 'Zorvan Fake (zorvan.f) at Test Plant R called from 90000 00301: spindle jam',
     });
 
     const sent: string[] = [];
@@ -193,7 +193,7 @@ describe('diagnosis: what typed text reaches the Claude request', () => {
       expect(body).toContain(kept);
     expect(body).toContain('[PHONE]');
     // Nothing personal and nothing from ticket events.
-    expect(body).not.toMatch(/kiran|kiru/i);
+    expect(body).not.toMatch(/zorvan|zorvy/i);
     for (const secret of ['00301', '00399', '90000', 'Test Plant R', 'WHYMARKER', 'COMMENTMARKER'])
       expect(body).not.toContain(secret);
   });
