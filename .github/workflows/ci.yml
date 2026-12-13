@@ -13,11 +13,13 @@ permissions:
   contents: read
   pull-requests: read
 
-# Runs once per ready PR (draft PRs run nothing) and once per push to main. A newer push to the same PR cancels
-# the older run; on main every run finishes, so each merged commit gets its own verdict.
+# Runs once per ready PR (draft PRs run nothing) and once per push to main. A newer push cancels the older run of the
+# same branch, on main too (ADR 0071): when several merges land together only the newest commit is checked, and it
+# holds every earlier one, so the queue never backs up behind runs nobody reads. A manual re-run (attempt > 1) gets its own
+# group, so re-running an old commit never cancels the current one.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event_name == 'push' && github.sha || 'pr' }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}-${{ github.run_attempt > 1 && github.run_id || 'head' }}
+  cancel-in-progress: true
 
 jobs:
   changes:
