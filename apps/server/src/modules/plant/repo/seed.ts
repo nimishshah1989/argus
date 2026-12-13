@@ -282,3 +282,58 @@ export async function insertAssetRegisters(
   }
   return conflicts;
 }
+
+export interface PmPlanTopUp {
+  added: number;
+  /** Machines that already had a plan: left as they are. */
+  kept: number;
+  /** Plan machine codes that are not on the register: skipped, never a failed load. */
+  unknown: string[];
+}
+
+/**
+ * The workbook's plans for the machines that have none yet (staging, 13 Dec): a machine that already holds a plan,
+ * from an earlier load or typed in Settings, keeps it untouched, so a second run adds nothing. Runs in the caller's
+ * tenant transaction.
+ */
+export async function insertMissingPmPlans(
+  tx: Db,
+  tenantId: string,
+  plans: readonly NewPmPlan[],
+  timeZone: string,
+): Promise<PmPlanTopUp> {
+  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
+    id: string;
+    code: string;
+  }>;
+  const byCode = new Map(machines.map((machine) => [machine.code, machine.id]));
+  const planned = new Set(
+    (
+      (await tx.query('SELECT DISTINCT machine_id FROM pm_plan WHERE machine_id IS NOT NULL'))
+        .rows as Array<{ machine_id: string }>
+    ).map((row) => row.machine_id),
+  );
+  const result: PmPlanTopUp = { added: 0, kept: 0, unknown: [] };
+  for (const plan of plans) {
+    const machineId = byCode.get(plan.machineId);
+    if (!machineId) {
+      result.unknown.push(plan.machineId);
+      continue;
+    }
+    if (planned.has(machineId)) {
+      result.kept += 1;
+      continue;
+    }
+    await insertPmPlan(tx, tenantId, {
+      machineId,
+      title: plan.title,
+      intervalDays: plan.intervalDays,
+      lastDoneOn: plan.lastDoneOn,
+      checklist: plan.checklist,
+      createdAt: localMidnight(plan.anchorOn, timeZone),
+    });
+    planned.add(machineId);
+    result.added += 1;
+  }
+  return result;
+}
