@@ -57,7 +57,7 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'today',
     label: 'ashell.question.now',
     tabs: [
-      { to: '/analytics/today', label: 'ashell.tab.inbox' },
+      { to: '/analytics/today', label: 'ashell.tab.inbox', aka: 'analytics.screen.dashboard' },
       { to: ACTION_CENTER_PATH, label: 'ashell.tab.nudges', aka: 'analytics.screen.action-center' },
       { to: TEAM_FOCUS_PATH, label: 'ashell.tab.owners', aka: 'analytics.screen.team-focus' },
     ],
