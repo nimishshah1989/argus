@@ -20,7 +20,7 @@ const byLength = (a: string, b: string): number => b.length - a.length;
 
 /**
  * ADR 0076: how people are called on the floor. A name may come back with a respect suffix, joined or apart
- * ("Rameshbhai", "Ramesh bhai", "Mina-ben", "રમેશભાઈ"), and often as the first name alone.
+ * ("Tarakbhai", "Tarak bhai", "Navya-ben", "તારકભાઈ"), and often as the first name alone.
  */
 export const HONORIFICS: readonly string[] = [
   'bhai',
@@ -39,7 +39,7 @@ const TITLES = new Set(['mr', 'mrs', 'ms', 'dr', 'shri', 'sri', 'smt', 'kum', 'm
 const MIN_FIRST_NAME = 3;
 
 /**
- * The first word of every multi-word name or short name ("Ramesh" of "Ramesh Patel"), skipping a title. A word under
+ * The first word of every multi-word name or short name ("Tarak" of "Tarak Patel"), skipping a title. A word under
  * three letters is left out: it would match ordinary words ("Om", "Al") more often than a person.
  */
 export function firstNamesOf(names: readonly string[]): string[] {
@@ -89,7 +89,7 @@ export function createRedactor(terms: RedactionTerms): Redactor {
 
   function placeholder(match: string, ...rest: unknown[]): string {
     const groups = rest[rest.length - 1] as { person?: string } | undefined;
-    // "Rameshbhai" and "Ramesh" are the same person to the reader: one placeholder for both.
+    // "Tarakbhai" and "Tarak" are the same person to the reader: one placeholder for both.
     const key = (groups?.person ?? match).toLowerCase();
     if (key === plant) return '[PLANT]';
     if (phones.has(match) || PHONE_ONLY.test(match)) return '[PHONE]';
