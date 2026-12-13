@@ -230,13 +230,13 @@ async function stubFigures(page: Page, ids?: string[]): Promise<void> {
 /** The log table, as the v2 screen names its region. */
 const logRegion = (page: Page) => page.getByRole('region', { name: 'Breakdown log', exact: true });
 
-/** The log opens inside the group's screen row: platform columns, the dash, the engine's count and its newest rows. */
+/** The log opens inside its question's tab row: platform columns, the dash, the engine's count and its newest rows. */
 async function openLog(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Breakdown log', exact: true }),
   ).toBeVisible();
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
   await expect(tabs.getByRole('button', { name: 'Breakdown log', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -314,7 +314,8 @@ async function exportLog(page: Page): Promise<void> {
   expect(row).toContain('ATC trouble Machine Stop');
 }
 
-const tabs = (page: Page) => page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+const tabs = (page: Page) =>
+  page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
 const region = (root: Page | Locator, name: string) =>
   root.getByRole('region', { name, exact: true });
 /**
@@ -350,16 +351,11 @@ async function openTickets(page: Page, part: Locator, screen: string, ref: strin
   await expect(page).not.toHaveURL(/drawer=/);
 }
 
-/** A1, from the log's own screen menu: its tab, the six figures, the five tables, the two charts and the tickets behind it. */
+/** A1 at its own route, under the explorer's tab (ADR 0076): the six figures, the five tables, the two charts and the tickets. */
 async function openA1(page: Page): Promise<void> {
-  await page.goto('/analytics/breakdowns');
-  await page
-    .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'Breakdowns vs PM', exact: true })
-    .click();
-  await expect(page).toHaveURL(/screen=a1-bd-pm/);
+  await page.goto('/analytics/breakdowns?screen=a1-bd-pm');
   await expect(
-    tabs(page).getByRole('button', { name: 'Breakdowns vs PM', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'BD % and PM split' })).toBeVisible();
   const part = await partOf(page, 'BD % and PM split');
@@ -390,16 +386,11 @@ async function openA1(page: Page): Promise<void> {
   await openTickets(page, part, SCREEN_A1, tickets.first.ref);
 }
 
-/** A2 in the group's tabs: its title, the two summary tables, every machine in one table, 8 charts and its tickets. */
+/** A2 at its own route, under the explorer's tab (ADR 0076): the two summary tables, every machine in one table, 8 charts, its tickets. */
 async function openA2(page: Page): Promise<void> {
-  await page.goto('/analytics/breakdowns');
-  await page
-    .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'Category and cell', exact: true })
-    .click();
-  await expect(page).toHaveURL(/screen=a2-category-cell/);
+  await page.goto('/analytics/breakdowns?screen=a2-category-cell');
   await expect(
-    tabs(page).getByRole('button', { name: 'Category and cell', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Category and cell' })).toBeVisible();
   const part = await partOf(page, 'Category and cell');
@@ -423,16 +414,13 @@ async function openA2(page: Page): Promise<void> {
   await openTickets(page, part, SCREEN_A2, tickets.first.ref);
 }
 
-/** A3 in the group's tabs: its title, six tables (the month matrices one table per measure), 7 charts and its tickets. */
+/** A3 from the log's explorer tab (ADR 0076): its title, six tables (the month matrices one per measure), 7 charts, its tickets. */
 async function openA3(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
-  await page
-    .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'MTTR and MTBF', exact: true })
-    .click();
+  await tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }).click();
   await expect(page).toHaveURL(/screen=a3-mttr-mtbf/);
   await expect(
-    tabs(page).getByRole('button', { name: 'MTTR and MTBF', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
   const part = await partOf(page, 'MTTR and MTBF');
@@ -574,14 +562,16 @@ test('an operator is refused the breakdowns face', async ({ page }) => {
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('table')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Download Excel', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Breakdowns screens', exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole('group', { name: 'Screens in Why machines stop', exact: true }),
+  ).toHaveCount(0);
   for (const screen of [SCREEN_A1, SCREEN_A2, SCREEN_A3]) {
     await page.goto(`/analytics/breakdowns?screen=${screen}`);
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(page.getByRole('table')).toHaveCount(0);
     await expect(page.locator('[data-chart-state]')).toHaveCount(0);
-    await expect(page.getByRole('group', { name: 'Breakdowns screens', exact: true })).toHaveCount(
-      0,
-    );
+    await expect(
+      page.getByRole('group', { name: 'Screens in Why machines stop', exact: true }),
+    ).toHaveCount(0);
   }
 });
