@@ -1,6 +1,7 @@
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { analyticsFiguresQuery } from '../../../analytics-figures.js';
+import { watchFiguresVersion } from '../../../figures-version.js';
 
 /** How often v1's Today read again (the app's own query refetch): what needs you now must not go stale. */
 export const REFRESH_MS = 30_000;
@@ -33,5 +34,15 @@ export function useRefresh(again: () => void): void {
   const client = useQueryClient();
   const latest = useRef(again);
   latest.current = again;
-  useEffect(() => refreshEvery(() => rereadThen(client, () => latest.current())), [client]);
+  useEffect(() => {
+    const tick = () => rereadThen(client, () => latest.current());
+    const stopTimer = refreshEvery(tick);
+    // A new kept run (a breakdown closed, a record fixed) refreshes now, not at the next tick.
+    const years = (analyticsFiguresQuery.queryKey[2] as string | null | undefined) ?? null;
+    const stopVersion = watchFiguresVersion(client, years, tick);
+    return () => {
+      stopVersion();
+      stopTimer();
+    };
+  }, [client]);
 }
