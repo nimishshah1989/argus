@@ -56,7 +56,9 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 ## Issues-first layout (ADR 0072, ticket #886 t6, 13-Dec-2026)
 
 Wireframe `design/wireframes/S12-problem-analysis.html` (approved 13-Dec-2026). The page is now: verdict line, Fix first,
-one chart with switches, "All the numbers" (closed). Nothing is removed; every item of the table above is still on the page.
+one chart with switches, "All the numbers" (closed). Nothing is dropped from the product: every item of the table above is still on this page, except the three cleaning
+tables (unplaced entries, unrecognised words, keyword list), which moved to the Data checklist's "Problem groups to tidy"
+(decision 7; see `data-checklist.md`, S16).
 
 | Item                                                              | v2    | Where in v2                                                                                                                                                                         |
 | ----------------------------------------------------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
