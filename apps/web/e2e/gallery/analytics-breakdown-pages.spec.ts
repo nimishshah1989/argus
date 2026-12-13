@@ -103,6 +103,16 @@ async function open(page: Page, screen: string, theme: 'light' | 'dark' = 'light
   await page.mouse.move(900, 700);
 }
 
+/**
+ * The four pages fold into the Breakdown explorer (ADR 0072 decision 4): each old address draws the explorer under its
+ * old title, and the old page sits whole in "All the numbers" as its own part. Opens every fold, then gives the part.
+ */
+async function partOf(page: Page, title: string) {
+  // The heading draws before the figures reply; the fold is there once the explorer has its model.
+  await openShowDetail(page, page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }));
+  return region(page, title);
+}
+
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
@@ -116,10 +126,9 @@ test('BD % and PM split: its tab is pressed, the six figures, five tables and tw
   ).toHaveAttribute('aria-pressed', 'true');
   const first = A1;
   await expect(page.getByRole('heading', { level: 1, name: 'BD % and PM split' })).toBeVisible();
-  // Figures past the fourth fold under "Show detail" (sweep 706); a no-op before the fold lands.
-  await openShowDetail(page, region(page, first.kpis[0]!.label).first());
+  const part = await partOf(page, 'BD % and PM split');
   for (const kpi of first.kpis) {
-    const tile = region(page, kpi.label).first();
+    const tile = part.getByRole('region', { name: kpi.label, exact: true }).first();
     await expect(tile).toBeVisible();
     await expect(tile.getByText(kpi.value, { exact: true })).toBeVisible();
     await expect(tile.getByText(kpi.sub, { exact: true })).toBeVisible();
@@ -131,17 +140,19 @@ test('BD % and PM split: its tab is pressed, the six figures, five tables and tw
     'Month-on-Month — BD Hours by Cell (2026)',
     'Month-on-Month — PM Hours by Cell (2026)',
   ])
-    await expect(region(page, title)).toBeVisible();
+    await expect(part.getByRole('region', { name: title, exact: true })).toBeVisible();
   await expect(
-    region(page, 'By Cell — Detail').getByRole('cell', { name: '36,272.45', exact: true }),
+    part
+      .getByRole('region', { name: 'By Cell — Detail', exact: true })
+      .getByRole('cell', { name: '36,272.45', exact: true }),
   ).toBeVisible();
-  const charts = page.locator('[data-chart-state]');
+  const charts = part.locator('[data-chart-state]');
   await expect(charts).toHaveCount(2);
   for (const chart of await charts.all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
-  const cellChart = region(page, 'BD % and PM % by cell');
+  const cellChart = part.getByRole('region', { name: 'BD % and PM % by cell', exact: true });
   await expect(cellChart).toBeVisible();
-  await expect(region(page, 'BD and PM hours by month')).toBeVisible();
+  await expect(part.getByRole('region', { name: 'BD and PM hours by month', exact: true })).toBeVisible();
   await cellChart.getByText('Show the numbers', { exact: true }).click();
   await expect(cellChart.getByRole('cell', { name: '1.36', exact: true })).toBeVisible();
   expect(await noSidewaysScroll(page)).toBe(true);
@@ -156,15 +167,16 @@ test('Category and cell: eight charts, the two summary tables, and the machines 
     tabs(page).getByRole('button', { name: 'Category and cell', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Category and cell' })).toBeVisible();
+  const part = await partOf(page, 'Category and cell');
   for (const title of ['By Category — Detail', 'By Cell — Detail', 'Machine-Level Detail'])
-    await expect(region(page, title)).toBeVisible();
-  const charts = page.locator('[data-chart-state]');
+    await expect(part.getByRole('region', { name: title, exact: true })).toBeVisible();
+  const charts = part.locator('[data-chart-state]');
   await expect(charts).toHaveCount(8);
   for (const chart of await charts.all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   for (const title of ['BD hours by category', 'Average breakdowns per machine by cell'])
-    await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
-  const machines = region(page, 'Machine-Level Detail');
+    await expect(part.getByRole('heading', { name: title, exact: true })).toBeVisible();
+  const machines = part.getByRole('region', { name: 'Machine-Level Detail', exact: true });
   const total = A2.tables.slice(2).reduce((sum, table) => sum + table.rows.length, 0);
   await expect(machines.getByText(new RegExp(`^1–10 of ${total}$`))).toBeVisible();
   await machines.getByRole('button', { name: 'Turning Center', exact: true }).click();
@@ -181,6 +193,8 @@ test('MTTR and MTBF: seven charts, the six tables with the key’s dash, and the
     tabs(page).getByRole('button', { name: 'MTTR and MTBF', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
+  const part = await partOf(page, 'MTTR and MTBF');
+  const table = (title: string) => part.getByRole('region', { name: title, exact: true });
   for (const title of [
     'By Category',
     'By Cell',
@@ -191,26 +205,24 @@ test('MTTR and MTBF: seven charts, the six tables with the key’s dash, and the
     'By Machine Age Band',
     'By Individual Machine',
   ])
-    await expect(region(page, title)).toBeVisible();
-  await expect(
-    region(page, 'By Category').getByRole('cell', { name: '5,183.33', exact: true }),
-  ).toBeVisible();
+    await expect(table(title)).toBeVisible();
+  await expect(table('By Category').getByRole('cell', { name: '5,183.33', exact: true })).toBeVisible();
   // The key's dash for a month with no breakdowns stays a dash.
   await expect(
-    region(page, 'Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTTR')
+    table('Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTTR')
       .getByRole('cell', { name: '—', exact: true })
       .first(),
   ).toBeVisible();
   const machines = A3.tables.at(-1)!.rows.length;
   await expect(
-    region(page, 'By Individual Machine').getByText(new RegExp(`^1–10 of ${machines}$`)),
+    table('By Individual Machine').getByText(new RegExp(`^1–10 of ${machines}$`)),
   ).toBeVisible();
-  const charts = page.locator('[data-chart-state]');
+  const charts = part.locator('[data-chart-state]');
   await expect(charts).toHaveCount(7);
   for (const chart of await charts.all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   for (const title of ['MTTR by category', 'Plant MTTR and MTBF by month'])
-    await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
+    await expect(part.getByRole('heading', { name: title, exact: true })).toBeVisible();
   expect(await noSidewaysScroll(page)).toBe(true);
 });
 
@@ -218,9 +230,14 @@ test('each page opens the tickets behind it from its own action, in the drawer, 
   page,
 }) => {
   await stub(page);
-  for (const screen of [SCREEN_A1, SCREEN_A2, SCREEN_A3]) {
+  for (const [screen, title] of [
+    [SCREEN_A1, 'BD % and PM split'],
+    [SCREEN_A2, 'Category and cell'],
+    [SCREEN_A3, 'MTTR and MTBF'],
+  ] as const) {
     await open(page, screen);
-    await page.getByRole('button', { name: 'See the rows', exact: true }).click();
+    const part = await partOf(page, title);
+    await part.getByRole('button', { name: 'See the rows', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${screen}$`));
     await expect(drawer(page).getByRole('link', { name: FIRST_REF, exact: true })).toBeVisible();
     await expect(drawer(page).getByText('2 tickets counted')).toBeVisible();
@@ -277,7 +294,9 @@ test('on a phone, opening every chart’s numbers never makes the page scroll si
     await page.goto(path);
     await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
     expect(await noSidewaysScroll(page), `${path} before`).toBe(true);
-    const summaries = page.getByText('Show the numbers', { exact: true });
+    // The explorer keeps the old pages' charts in "All the numbers" (ADR 0072): open every fold first.
+    await openShowDetail(page, page.locator('[data-chart-state="ready"]').first());
+    const summaries = page.getByText('Show the numbers', { exact: true }).filter({ visible: true });
     for (const summary of await summaries.all()) await summary.click();
     await expect(page.locator('.v2-chart-numbers').first()).toBeVisible();
     expect(await noSidewaysScroll(page), `${path} with the numbers open`).toBe(true);
