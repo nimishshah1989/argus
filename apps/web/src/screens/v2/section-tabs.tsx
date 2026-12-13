@@ -6,7 +6,7 @@ import { Segmented } from '../../ui/v2/segmented.js';
 import { place, sectionsFor } from '../analytics/shell/shell-data.js';
 
 /**
- * The one tab row above a page (ADR 0076 decision 1): the tabs of the question the page sits under, and only those, with
+ * The one tab row above a page (ADR 0078 decision 1): the tabs of the question the page sits under, and only those, with
  * the page's own tab pressed. `pathname` and `search` name the page; the tabs are the ones this login's role may open.
  * A page the map does not place, or whose question has fewer than two tabs, draws no row.
  */

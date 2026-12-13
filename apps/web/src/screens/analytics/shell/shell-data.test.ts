@@ -41,7 +41,7 @@ describe('which sections a login sees', () => {
   });
 
   it('keeps money from a supervisor but not the rest of How the month went, and gives the team Manpower and the PM calendar', () => {
-    // ADR 0076 decisions 2 to 4: Money sits under the month, money roles only; Team load stays on Today.
+    // ADR 0078 decisions 2 to 4: Money sits under the month, money roles only; Team load stays on Today.
     expect(names('supervisor')).toContain('people');
     expect(tabsOf('supervisor', 'people')).toEqual([
       '/analytics/breakdowns?screen=a4-manpower',
@@ -63,7 +63,7 @@ describe('which sections a login sees', () => {
 
 describe('which tab a page marks', () => {
   it('marks Team focus and the Action Center as tabs of What needs me now, and the inbox on the bare route', () => {
-    // ADR 0076 decision 2: Today (the inbox), Action Center (nudges), Team Focus (owners).
+    // ADR 0078 decision 2: Today (the inbox), Action Center (nudges), Team Focus (owners).
     expect(locate('/analytics/today', 'screen=team-focus')?.tab.to).toBe(
       '/analytics/today?screen=team-focus',
     );
@@ -94,7 +94,7 @@ describe('the search entries', () => {
 });
 
 describe('the forecast tabs', () => {
-  it('puts Bottleneck under machines as Risk next and the Forecast Lab last under the month (ADR 0076 decision 3)', () => {
+  it('puts Bottleneck under machines as Risk next and the Forecast Lab last under the month (ADR 0078 decision 3)', () => {
     expect(tabsOf('head', 'reliability')).toBeUndefined();
     expect(tabsOf('head', 'machines')).toContain('/analytics/forecast-scorecard');
     expect(tabsOf('head', 'reports')?.at(-1)).toBe(
@@ -126,7 +126,7 @@ describe('the reports tabs', () => {
 });
 
 describe('the explorer tab', () => {
-  it('is the tab of all four explorer routes (ADR 0076 decision 2)', () => {
+  it('is the tab of all four explorer routes (ADR 0078 decision 2)', () => {
     for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
       expect(locate('/analytics/breakdowns', `screen=${screen}`)?.tab.label, screen).toBe(
         'ashell.tab.explorer',

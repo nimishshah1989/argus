@@ -29,7 +29,7 @@ import { modelToShow } from './refresh.js';
 /** Where a live screen sits: its group, its section of the rail and its own name. */
 export type LiveEntry = { group: GroupId; section: SectionId; screen: string };
 
-/** The forecast scorecard's group id: Bottleneck sits under machines and the Forecast Lab under the month (ADR 0076). */
+/** The forecast scorecard's group id: Bottleneck sits under machines and the Forecast Lab under the month (ADR 0078). */
 export const FORECAST: GroupId = 'forecast-scorecard';
 
 /**
@@ -66,7 +66,7 @@ export function routeOf(entry: LiveEntry): { pathname: string; search: string } 
 }
 
 /**
- * The row above a page (ADR 0076): its question's tabs. A login that may not read the figures gets none (v1 drew no
+ * The row above a page (ADR 0078): its question's tabs. A login that may not read the figures gets none (v1 drew no
  * menu for it), and the Data checklist, which lives in the header, draws none either.
  */
 function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
