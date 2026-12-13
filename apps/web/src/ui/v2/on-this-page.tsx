@@ -53,6 +53,25 @@ export function jumpTo(id: string): void {
   window.history.replaceState(window.history.state, '', `#${id}`);
 }
 
+/**
+ * The sections the reader can see: none inside a closed fold (ADR 0073). An issues-first page keeps its tables in
+ * "All the numbers", closed (ADR 0072), so its index names only the open parts until the reader opens the fold.
+ */
+export const openSections = (
+  sections: PageSection[],
+  find: (id: string) => Pick<Element, 'closest'> | null = headingOf,
+): PageSection[] => sections.filter((s) => !find(s.id)?.closest('details:not([open])'));
+
+/** Draws again whenever a fold on the page opens or closes (`toggle` does not bubble, so it is caught on the way down). */
+function useFolds(): void {
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTick((n) => n + 1);
+    document.addEventListener('toggle', bump, true);
+    return () => document.removeEventListener('toggle', bump, true);
+  }, []);
+}
+
 const same = (a: PageSection[], b: PageSection[]) =>
   a.length === b.length && a.every((s, i) => s.id === b[i]?.id && s.title === b[i]?.title);
 
@@ -186,10 +205,11 @@ export function useCurrent(sections: PageSection[]): string | undefined {
  * "On this page" (ADR 0061, Nimish 26 Nov: "it will be so hard for someone to even remember where is what"): on a
  * wide screen a sticky rail at the right listing the page's sections, the one being read marked; on a phone (or with
  * the drawer open) a compact jump menu at the top of the page. Each entry scrolls to its section and puts it in the
- * address. A page with fewer than `MIN_SECTIONS` sections shows neither.
+ * address. It names only the sections outside a closed fold (ADR 0073); with fewer than `MIN_SECTIONS` of those it shows
+ * neither.
  */
 export function OnThisPage({
-  sections,
+  sections: all,
   current,
   place,
 }: {
@@ -199,6 +219,8 @@ export function OnThisPage({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  useFolds();
+  const sections = openSections(all);
   if (sections.length < MIN_SECTIONS) return null;
   const name = t('ashell.onPage.title');
   if (place === 'jump')
