@@ -142,3 +142,26 @@ renumbered ADR 0072 on main).
 | S03    | Download Excel (DOC. NO.)                                               | `registerSheets`                    | moved  | All the numbers, above the first table                                   |
 | S03    | Fix first: most hours lost; old and losing hours                        | `a8-age` scatter and the list's Age | better | layer 2, measured registers only                                         |
 | S03    | Machines, worst first: five rows, "Show all" for the rest               | `a8-age` scatter and the list       | better | layer 3, measured registers only                                         |
+
+## Insights on the question pages (ADR 0077)
+
+New items, not v1's: each of the thirteen insights of `GET /analytics/insights` (ADR 0070) and where it shows. Each is a
+finding, one sentence and its rows in a closed "Show the numbers", in the card "What the records also show" after the
+chart and before "All the numbers"; a thin or quiet insight is one grey line. Nothing on any page moves or goes.
+
+| Screen | Item                                                                                              | Source                         | v2     | Where in v2                                            |
+| ------ | ------------------------------------------------------------------------------------------------- | ------------------------------ | ------ | ------------------------------------------------------ |
+| S01    | The server's inbox items (bounce-back, waits, one technician, warranty claim, PM drift, data gap) | insights reply `inbox`         | better | "What needs you now", ranked with the page's own items |
+| S09    | 1 Where the downtime went (waiting against working)                                               | insights reply `downtimeSplit` | better | explorer, all four routes, insights card               |
+| S09    | 2 Waits for spares and vendors                                                                    | `waits`                        | better | explorer insights card                                 |
+| S09    | 3 Fixes that held (first-time fix, bounces)                                                       | `firstFix`                     | better | explorer insights card                                 |
+| S09    | 4 Response time by hour, weekday and shift                                                        | `responseHours`                | better | explorer insights card                                 |
+| S09    | 8 Which parts fail (failure modes)                                                                | `failureModes`                 | better | explorer insights card                                 |
+| S09    | 12 What a shift handover costs                                                                    | `handover`                     | better | explorer insights card                                 |
+| S03    | 5 How each machine fails (reliability advice)                                                     | `reliabilityAdvice`            | better | register insights card, after the worst-first list     |
+| S03    | 10 Did the change work                                                                            | `changes`                      | better | register insights card                                 |
+| S03    | 11 Warranty and AMC claims left (rupees for money roles)                                          | `coverClaims`                  | better | register insights card                                 |
+| S03    | 9 PM readings drifting                                                                            | `pmDrift`                      | better | register insights card                                 |
+| S10    | 6 Who knows each machine (coverage only, no ranking)                                              | `coverage`                     | better | Team insights card                                     |
+| S10    | 7 Did the PM work                                                                                 | `pmEffect`                     | better | Team insights card                                     |
+| S16    | 13 Fields the insights need (data health)                                                         | `dataHealth`                   | better | Data checklist, under the key figures                  |
