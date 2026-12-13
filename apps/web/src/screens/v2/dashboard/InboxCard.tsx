@@ -59,7 +59,7 @@ function StatusFilter({
 }
 
 /**
- * "What needs you now" (ADR 0069 decision 3, wireframe S01): one list of every action, biggest first, with the
+ * "What needs you now" (ADR 0072 decision 3, wireframe S01): one list of every action, biggest first, with the
  * acknowledged, snoozed and resolved ones behind a status filter, then the desk's tickets past their clock. `extra` is
  * the seam for the server's inbox (`GET /api/v1/analytics/insights`): its items join the list in the same order.
  */

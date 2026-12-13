@@ -1,0 +1,1 @@
+- A new end-to-end test follows one breakdown from the floor phone through the desk close and the operator's sign-off to the Breakdown Log and the Dashboard total, with the report PDF on the way. It proves a breakdown raised in the app is counted, within a minute, by the figures heads read.

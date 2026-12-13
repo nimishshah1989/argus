@@ -119,7 +119,7 @@ function Picture({ chart }: { chart: DashboardModel['charts'][number] }) {
 }
 
 /**
- * The page under the header (ADR 0069, wireframe S01): the answer, the action strips, the headline figures, then
+ * The page under the header (ADR 0072, wireframe S01): the answer, the action strips, the headline figures, then
  * "What needs you now", the one action inbox with the desk's tickets past their clock, and beside it "Down right now"
  * and "Team load" (ADR 0071 decision 3). Every other figure, table and
  * picture the page had sits under "All the numbers", closed, in the order it had.
