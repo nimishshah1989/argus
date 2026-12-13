@@ -425,7 +425,7 @@
   }
 }
 
-/* The header's links beside the search (ADR 0071 decision 5, wireframe S01): the "N records to fix" pill and the Guide's
+/* The header's links beside the search (ADR 0072 decision 5, wireframe S01): the "N records to fix" pill and the Guide's
    round "?". A pill is small to the eye and 44 px to the finger; the "?" is an icon button with a thin ring. */
 .v2-header-link {
   display: inline-flex;

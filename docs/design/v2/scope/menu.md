@@ -1,11 +1,11 @@
-# Coverage: the menu of five questions (ADR 0071 decision 5, ticket 8 of #886)
+# Coverage: the menu of five questions (ADR 0072 decision 5, ticket 8 of #886)
 
 The app frame, not a screen: wireframe S01 draws the rail and the header. Every old menu destination stays reachable.
 
 | Item (old menu entry)                                                | Source (v1 file or spec line)         | v2    | Where in v2                                                                                                                     |
 | -------------------------------------------------------------------- | ------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Today → Dashboard                                                    | `shell-data.ts` section `today`       | moved | What needs me now → Today                                                                                                       |
-| Today → Action Center                                                | `shell-data.ts` section `today`       | moved | Folds into Today (ADR 0071 decision 3, ticket 4); still at its route, linked from the Dashboard, found by the search            |
+| Today → Action Center                                                | `shell-data.ts` section `today`       | moved | Folds into Today (ADR 0072 decision 3, ticket 4); still at its route, linked from the Dashboard, found by the search            |
 | Today → Data checklist                                               | `shell-data.ts` section `today`       | moved | The header's pill: "N records to fix" counted from the engine's `data-checklist` figure, or "Data checklist" when there is none |
 | Machines → Registers, Age, Footprint, OEM, Energy, Compare, Cell log | `shell-data.ts` section `machines`    | moved | Which machines hurt, each a tab                                                                                                 |
 | Problems → Breakdown log, Problem analysis, Why-Why, Fix Finder      | `shell-data.ts` section `problems`    | moved | Why machines stop, each a tab, after the Breakdown explorer (MTTR and MTBF until ticket 5)                                      |

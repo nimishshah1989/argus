@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Shell, type HeaderLink } from './shell.js';
 
 /**
- * The Shell's header links (ADR 0071 decision 5, wireframe S01): the Data checklist's "N records to fix" pill and the
+ * The Shell's header links (ADR 0072 decision 5, wireframe S01): the Data checklist's "N records to fix" pill and the
  * Guide's "?" sit in the header, after the search and before the alerts bell, never in the rail.
  */
 const nav = [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }];
