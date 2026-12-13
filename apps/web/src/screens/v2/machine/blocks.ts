@@ -213,3 +213,11 @@ export function recordBlocks(
     },
   };
 }
+
+/** The newest open breakdown (`stopped`) on the machine, for its "Likely causes" card; null when none is open. */
+export function openBreakdown(tickets: readonly Ticket[] | null): MachinePageModel['breakdown'] {
+  const open = (tickets ?? [])
+    .filter((x) => x.kind === 'stopped' && x.status !== 'closed' && x.status !== 'cancelled')
+    .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))[0];
+  return open ? { ticketId: open.id, ref: open.ref } : null;
+}
