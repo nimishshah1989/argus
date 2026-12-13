@@ -125,4 +125,4 @@ Present and checked by `docs:check`: README, PROJECT.md, SPEC, DATA-MAP, GLOSSAR
 - Fixed and merged: C1, H1, H2, H3, H5 (#884); H4 per-session rate limit 1,000/min with a 10,000/min per-address ceiling (#901); M2 in Terraform (#884, needs `terraform apply`); M3 request statement timeout 30 s, idle transaction 60 s, jobs unlimited (#902); M4 nine of ten files split (#903, #904; `ui/v2/shell.tsx` needs a `plan/` branch); M5 multi-stage image, 980 MB to 334 MB without Chromium (#905); M7 CSP (#907).
 - M6: #906 pins the redaction on every path to Claude. Still open, deferred by Nimish: a bare first name (no short_name) and "-bhai"/"-ben" forms are not redacted.
 - M1 (single EC2, single-AZ database): open, Nimish's call.
-- ADRs for the H4 rate limit (#901) and M3 request DB limits (#902): open, need a `plan/` branch. Drafts are in project files `audit/adr-drafts/`; renumber to 0072 and 0073.
+- ADRs for the H4 rate limit (#901) and M3 request DB limits (#902): open, need a `plan/` branch. Drafts are in project files `audit/adr-drafts/`; renumber to 0073 and 0074 (0072 is now the issues-first ADR).
