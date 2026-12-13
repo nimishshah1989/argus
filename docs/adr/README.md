@@ -28,3 +28,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0072-issues-first-pages-one-inbox-five-questions.md` — pages lead with a verdict, at most three Fix-first cards, one switch chart, then "All the numbers"; warning tags only on a breach; one action inbox; Breakdown explorer; five-question menu
 - `0073-signed-in-calls-are-rate-limited-per-session.md` — a signed-in call counts against its session, 1000 a minute; every non-health call also against its address, 10000 a minute; sign-in and public caps stay per address
 - `0074-request-database-limits.md` — HTTP requests use their own pool with a 30 s statement limit and 60 s idle-transaction limit; jobs and the engine keep an unlimited pool
+- `0076-redact-first-names-and-respect-suffixes.md` — the redactor also removes a first name alone and "-bhai" / "-ben" forms; the engine's text readers skip placeholders

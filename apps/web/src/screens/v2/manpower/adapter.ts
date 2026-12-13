@@ -185,16 +185,25 @@ function issuesOf(
  * team's breakdowns a person, with their share, and people at twice its repair time. Null without the two figures.
  */
 function headlineOf(
-  { k, count, m }: ManpowerModel['issues']['verdict'],
+  { k, count, m, vendors }: ManpowerModel['issues']['verdict'],
   total: number | null,
-  people: string | undefined,
+  tracked: string | undefined,
   t: TFunction,
 ) {
-  if (total === null || !people) return null;
+  const all = numberIn(tracked ?? '');
+  if (total === null || all === null) return null;
   const form = k > 0 ? (m > 0 ? 'both' : 'load') : m > 0 ? 'slow' : 'none';
+  // The page's count takes in the vendor teams ("incl. vendors"); the verdict names people and vendors apart.
+  const n = String(all - vendors);
   return say(t(`v2fx.mp.verdict.${form}`), {
     total: strong(whole(total)),
-    people,
+    people:
+      vendors > 0
+        ? fill(t(vendors === 1 ? 'v2fx.mp.withVendor' : 'v2fx.mp.withVendors'), {
+            n,
+            v: String(vendors),
+          })
+        : fill(t('v2fx.mp.people'), { n }),
     k: String(k),
     count: strong(whole(count)),
     pct: total > 0 ? `${Math.round((count / total) * 100)}%` : '0%',

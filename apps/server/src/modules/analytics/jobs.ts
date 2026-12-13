@@ -79,6 +79,13 @@ export async function startEngineJobs(
   await boss.schedule(ENGINE_RUN_QUEUE, ENGINE_RUN_CRON, {}, { tz: 'UTC' });
 }
 
+/**
+ * How often the warm worker looks for a queued job. A closed ticket reaches the figures one wait plus one engine run
+ * after it is queued, so this is most of the lag a head sees: at 30 s the figures moved about 23 s after a close on a
+ * 4,200-breakdown plant, at 1 s about 4.5 s. One cheap fetch a second per worker replica is the price.
+ */
+export const WARM_POLL_SECONDS = 1;
+
 const warmQueues = new WeakMap<PgBoss, Promise<void>>();
 
 /** Creates the warm queue once per boss handle; startup and the first stale read both come through here. */
@@ -130,7 +137,7 @@ async function startWarmJobs(boss: PgBoss, pool: Pool, role: JobRole): Promise<v
   if (role === 'api') return;
   await boss.work(
     FIGURES_WARM_QUEUE,
-    { batchSize: 1, pollingIntervalSeconds: 30 },
+    { batchSize: 1, pollingIntervalSeconds: WARM_POLL_SECONDS },
     logFailures(FIGURES_WARM_QUEUE, async ([job]) => warmJob(pool, job?.data ?? { v: 1 })),
   );
   await boss.schedule(FIGURES_WARM_QUEUE, '5 0 * * *', { v: 1 }, { tz: 'Asia/Kolkata' });
