@@ -267,8 +267,8 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 ### `FixFirst` — `fix-first.tsx`
 
-- **For:** layer 2 of an issues-first page (ADR 0069, UX-RULES 8a): at most three cards, worst first, each a tag, a title, the size in the number face with what it is held against, one line of why and one action link. With no card it prints one green "all normal" line instead.
-- **Pick it when:** a page has items past their own 3-month trend or 2× their peers (the engine's `fixFirstBreaches`). The tables behind it go under `ShowDetail` ("All the numbers").
+- **For:** layer 2 of an issues-first page (ADR 0072, UX-RULES 8a): at most three cards, worst first, each a tag, a title, the size in the number face with what it is held against, one line of why and one action link. With no card it prints one green "all normal" line instead.
+- **Pick it when:** a page has items past their own 3-month trend or 2× their peers (the page ranks them, usually with the domain's `fixFirstBreaches`, `@uptimo/domain/fix-first`; the kit draws them in the order given). The tables behind it go under `ShowDetail` ("All the numbers").
 - **Key props:** `title`, `sub`, `cards` (`FixCardView[]`), `allNormal`.
 - **Used by:** none yet (tickets 4 to 7 of #886).
 
