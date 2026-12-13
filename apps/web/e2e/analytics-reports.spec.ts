@@ -107,7 +107,7 @@ test('a head opens the reports, switches to the annual report, reads both keys a
 
   // The monthly report opens by default: the v2 printed page (ticket 763), its tab pressed, period line, title,
   // commentary and both links. Its charts are kit pieces (no chart-shape assertion, as the 763 seed decided).
-  const monthlyTab = page.getByRole('button', { name: 'Monthly report', exact: true });
+  const monthlyTab = page.getByRole('button', { name: 'Monthly', exact: true });
   await expect(monthlyTab).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('paragraph').filter({ hasText: /^October 2026$/ })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Monthly report' })).toBeVisible();
@@ -137,10 +137,10 @@ test('a head opens the reports, switches to the annual report, reads both keys a
 
   // Switch to the annual report (the v2 printed page since ticket 765): its tab pressed, period line, title,
   // commentary and charts.
-  const tabs = page.getByRole('group', { name: 'Screens in Reports', exact: true });
-  await tabs.getByRole('button', { name: 'Annual report', exact: true }).click();
+  const tabs = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
+  await tabs.getByRole('button', { name: 'Annual', exact: true }).click();
   await expect(page).toHaveURL(/screen=annual-report/);
-  await expect(tabs.getByRole('button', { name: 'Annual report', exact: true })).toHaveAttribute(
+  await expect(tabs.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );

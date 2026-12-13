@@ -231,7 +231,7 @@ async function firstManpowerName(page: Page): Promise<string> {
 /** A4: the page's verdict, Fix first and switch chart, then its three figures, the chart and every table of the key behind All the numbers, in the v2 look at v1's address. */
 async function openA4(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a4-manpower');
-  // Manpower is a tab of "Is the team coping" now (ADR 0072 decision 5), beside Team load and Money Matters.
+  // Manpower is a tab of "Is the team coping" (ADR 0076), beside Planned work.
   const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
   await expect(tabs.getByRole('button', { name: 'Manpower', exact: true })).toHaveAttribute(
     'aria-pressed',
@@ -344,8 +344,8 @@ async function toggleSpecialization(page: Page): Promise<void> {
 /** A5: both heat maps, the average map, every cell tile's drawer and every location tile with no machines behind it. */
 async function openA5(page: Page): Promise<void> {
   await page.goto('/analytics/machines?screen=a5-energy');
-  const tabs = page.getByRole('group', { name: 'Machines screens', exact: true });
-  await expect(tabs.getByRole('button', { name: 'Energy heatmap', exact: true })).toHaveAttribute(
+  const tabs = page.getByRole('group', { name: 'Screens in Which machines hurt', exact: true });
+  await expect(tabs.getByRole('button', { name: 'Energy', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
