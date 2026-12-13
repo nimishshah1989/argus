@@ -1,6 +1,13 @@
 /** Team (S10) and the Machines register (S03) as issues-first pages (ADR 0069): Fix first, the one chart, All the numbers. */
 export const analyticsV2TeamMachinesEn = {
-  // Team (Manpower).
+  // Team (Manpower). The verdict (S10 wireframe): the breakdowns, the people, then the breach counts of Fix first.
+  'v2fx.mp.verdict.both':
+    '{total} breakdowns handled by {people} people. {k} of them did {count} ({pct}), and repairs by {m} of them take twice the team’s time or more.',
+  'v2fx.mp.verdict.load':
+    '{total} breakdowns handled by {people} people. {k} of them did {count} ({pct}).',
+  'v2fx.mp.verdict.slow':
+    '{total} breakdowns handled by {people} people. Repairs by {m} of them take twice the team’s time or more.',
+  'v2fx.mp.verdict.none': '{total} breakdowns handled by {people} people.',
   'v2fx.mp.fixTitle': 'Fix first where the team is stretched or slowed',
   'v2fx.mp.fixSub':
     '{n} of {total} people stand at twice the team figure or more. No plant targets are set yet, so each card is held against the team.',
@@ -63,6 +70,8 @@ export const analyticsV2TeamMachinesEn = {
     '{n} machines are at least twice the fleet’s average age and also lose at least twice its average hours. Worth weighing an overhaul or a replacement.',
   'v2fx.reg.old.action': 'Open {name}',
   'v2fx.reg.worst': 'Machines, worst first',
+  'v2fx.reg.showAll': 'Show all {n} machines',
+  'v2fx.reg.showTop': 'Show the worst {n} only',
   'v2fx.reg.col.machine': 'Machine',
   'v2fx.reg.col.category': 'Category',
   'v2fx.reg.col.cell': 'Cell',

@@ -1,4 +1,7 @@
 // @vitest-environment node
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { en } from '@uptimo/shared/i18n';
 import { fill } from '../../../i18n/fill.js';
@@ -7,6 +10,7 @@ import type { Translate } from '../figures/read.js';
 import { rankSignals } from '../fix-signals.js';
 import { registersModel } from './adapter.js';
 import { hoursByMachine } from './fix.js';
+import { RegistersView } from './View.js';
 
 const t: Translate = (key, values) =>
   fill((en as Record<string, string>)[key] ?? key, values ?? {});
@@ -48,6 +52,18 @@ describe('the Machines register as an issues-first page (ADR 0069, S03)', () => 
     expect(worst.rows).toHaveLength(125);
     expect(worst.rows[0]![0]!.chip).toMatchObject({ kind: 'machine', id: 'TMC-2' });
     expect(worst.rows[0]!.find((cell) => cell.chip?.kind === 'cell')).toBeDefined();
+  });
+
+  it('shows the five worst machines first, as the S03 wireframe does, with Show all for the rest', () => {
+    expect(cnc.fix!.top).toBe(5);
+    expect(cnc.fix!.showAll).toBe('Show all 125 machines');
+    const html = renderToStaticMarkup(
+      createElement(MemoryRouter, {}, createElement(RegistersView, { model, nav: [], title: 'R' })),
+    );
+    const list = html.slice(html.indexOf('Machines, worst first'), html.indexOf('v2-show-detail'));
+    expect(list.match(/<tr[\s>]/g)).toHaveLength(1 + 5);
+    expect(list).toContain('>TMC-2<');
+    expect(list).toContain('Show all 125 machines');
   });
 
   it('claims nothing about a register the age figure did not measure', () => {

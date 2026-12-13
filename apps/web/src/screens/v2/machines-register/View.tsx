@@ -1,9 +1,10 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
+import { Button } from '../../../ui/v2/button.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { FixFirst } from '../../../ui/v2/fix-first.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
@@ -43,6 +44,25 @@ function RegisterNumbers({ page, model }: { page: RegisterPageModel; model: Regi
         ))}
       </div>
     </ShowDetail>
+  );
+}
+
+/** Layer 3: the measured machines worst first, the first five as the wireframe draws them, then every one on asking. */
+function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
+  const [all, setAll] = useState(false);
+  const { worst } = fix;
+  if (!worst) return null;
+  const folds = worst.rows.length > fix.top;
+  const shown = all || !folds ? worst : { ...worst, rows: worst.rows.slice(0, fix.top) };
+  return (
+    <div className="v2-stack">
+      <EngineTable table={shown} />
+      {folds ? (
+        <div>
+          <Button onClick={() => setAll((was) => !was)}>{all ? fix.showTop : fix.showAll}</Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -94,7 +114,7 @@ export function RegistersView({
                 cards={cardsAt(page.fix.signals, location)}
                 allNormal={page.fix.allNormal}
               />
-              {page.fix.worst ? <EngineTable table={page.fix.worst} /> : null}
+              <WorstFirst key={page.id} fix={page.fix} />
             </>
           ) : null}
           <RegisterNumbers page={page} model={model} />

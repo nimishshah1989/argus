@@ -144,12 +144,17 @@ export type ExploreMeasure = {
 };
 export type TeamExplore = { label: string; measures: ExploreMeasure[] };
 
-/** `breached`: how many people stand past twice the team on any measure, of `people`. */
+/**
+ * `breached`: how many people stand past twice the team on any measure, of `people`. `verdict`: what the S10 verdict
+ * says of the same breaches: `k` people at twice the team's breakdowns a person, who did `count` breakdowns between them,
+ * and `m` people at twice the team's repair time.
+ */
 export type TeamFix = {
   signals: FixSignal[];
   explore: TeamExplore | null;
   breached: number;
   people: number;
+  verdict: { k: number; count: number; m: number };
 };
 
 /** Bars of one measure, largest first, the first `lit` in the accent and the rest grey (the kit's ranked bars). */
@@ -200,7 +205,14 @@ export function teamFix(
   t: Say,
 ): TeamFix {
   const rows = peopleOf(people);
-  if (rows.length < 2) return { signals: [], explore: null, breached: 0, people: rows.length };
+  if (rows.length < 2)
+    return {
+      signals: [],
+      explore: null,
+      breached: 0,
+      people: rows.length,
+      verdict: { k: 0, count: 0, m: 0 },
+    };
   const measures = measuresOf(rows, totals);
   const found = measures.map((measure) => ({ measure, breaches: breachesOf(rows, measure) }));
   const signals = found
@@ -223,5 +235,14 @@ export function teamFix(
     ],
   };
   const breached = new Set(found.flatMap(({ breaches }) => breaches.map((b) => b.name))).size;
-  return { signals, explore, breached, people: rows.length };
+  const load = new Set(found.find((f) => f.measure.id === 'load')?.breaches.map((b) => b.name));
+  const verdict = {
+    k: load.size,
+    count: sum(
+      rows.filter((person) => load.has(person.name)),
+      COL.done,
+    ),
+    m: lit('slow'),
+  };
+  return { signals, explore, breached, people: rows.length, verdict };
 }
