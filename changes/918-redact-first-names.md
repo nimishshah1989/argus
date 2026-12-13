@@ -1,1 +1,1 @@
-AI and analytics: a person's first name alone and the "-bhai" / "-ben" forms ("Rameshbhai", "Mina ben", "રમેશભાઈ") are now redacted before any text reaches Claude or the figures; the problem suggestions and top words no longer read names (ADR 0076).
+AI and analytics: a person's first name alone and the "-bhai" / "-ben" forms ("Tarakbhai", "Navya ben", "તારકભાઈ") are now redacted before any text reaches Claude or the figures; the problem suggestions and top words no longer read names (ADR 0076).
