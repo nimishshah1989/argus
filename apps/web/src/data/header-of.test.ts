@@ -1,6 +1,5 @@
-// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { clearToken, headerOf, setToken } from './client.js';
+import { headerOf } from './client.js';
 
 // headerOf: one HEAD with the saved session; a header or null, never a throw or a sign-out.
 
@@ -11,15 +10,18 @@ const answer = (response: Response | Error) =>
     return response instanceof Error ? Promise.reject(response) : Promise.resolve(response);
   });
 
+/** The saved session: `getToken` reads it from local storage. */
+const signedIn = (token: string | null) =>
+  vi.stubGlobal('localStorage', { getItem: () => token, setItem: () => undefined });
+
 afterEach(() => {
   vi.unstubAllGlobals();
   asked.length = 0;
-  clearToken();
 });
 
 describe('headerOf', () => {
   it('sends HEAD with the saved token, uncached, and answers the header', async () => {
-    setToken('token-1');
+    signedIn('token-1');
     answer(new Response(null, { status: 204, headers: { 'x-figures-version': 'run-a' } }));
     expect(await headerOf('/api/v1/analytics/figures', 'x-figures-version')).toBe('run-a');
     expect(asked[0]?.init.method).toBe('HEAD');
@@ -28,6 +30,7 @@ describe('headerOf', () => {
   });
 
   it('answers null for a refusal, a missing header or a lost connection', async () => {
+    signedIn(null);
     answer(new Response(null, { status: 401, headers: { 'x-figures-version': 'run-a' } }));
     expect(await headerOf('/x', 'x-figures-version')).toBeNull();
     answer(new Response(null, { status: 204 }));
