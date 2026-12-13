@@ -1,0 +1,100 @@
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { fill } from '../../../i18n/fill.js';
+import { ChartCard } from '../../../ui/v2/chart-card.js';
+import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
+import { DrillAction, Section } from '../../../ui/v2/drill-action.js';
+import { FigureTile } from '../../../ui/v2/figure-tile.js';
+import { Points } from '../../../ui/v2/points.js';
+import { Row } from '../../../ui/v2/row.js';
+import { ShowDetail } from '../../../ui/v2/show-detail.js';
+import { Takeaway, type Takeaways } from '../../../ui/v2/takeaway.js';
+import { sectionOf } from '../bd-pm/adapter.js';
+import { useEntityParam } from '../entity/url.js';
+import type { PrintedPageModel } from '../printed-page/page-model.js';
+import { SectionView } from '../shift-kpis/View.js';
+import type { ExplorerModel } from './explorer.js';
+
+/**
+ * Layer 4 (ADR 0072): "All the numbers", closed. Each merged page is here whole, as its own adapter prints it: its
+ * answer lines, figures, the rows behind it, every chart (with its numbers) and every table (search, sort, paging),
+ * each table in its own closed fold so the four pages stay one short list until a reader opens one.
+ */
+function PrintedPart({
+  title,
+  model,
+  takeaways,
+}: {
+  title: string;
+  model: PrintedPageModel;
+  takeaways?: Takeaways;
+}) {
+  const { t } = useTranslation();
+  const { current } = useEntityParam();
+  const selected = current?.kind === 'machine' ? current.id : undefined;
+  return (
+    <Section title={title} action={model.drill ? <DrillAction drill={model.drill} /> : undefined}>
+      <Points points={[model.verdict.headline, ...model.verdict.why]} />
+      {model.figures.length > 0 ? (
+        <Row cols={model.figures.length === 3 || model.figures.length === 6 ? 3 : 4}>
+          {model.figures.map((figure) => (
+            <FigureTile key={figure.id} figure={figure} />
+          ))}
+        </Row>
+      ) : null}
+      {model.charts.length > 0 ? (
+        <ShowDetail label={fill(t('v2r.ex.charts'), { n: model.charts.length })}>
+          <Row cols={2}>
+            {model.charts.map((chart) => (
+              <ChartCard
+                key={chart.id}
+                spec={chart.spec}
+                sub={chart.sub}
+                aria={chart.aria}
+                numbers
+              />
+            ))}
+          </Row>
+        </ShowDetail>
+      ) : null}
+      {model.tables.map((table, at) => {
+        const id = takeaways ? sectionOf(table.title) : undefined;
+        const line = id === undefined ? null : (takeaways?.[id] ?? null);
+        return (
+          <ShowDetail
+            key={`${table.title}-${at}`}
+            label={fill(t('v2r.ex.rows'), { title: table.title, n: table.rows.length })}
+          >
+            {line ? <Takeaway data={line} /> : null}
+            <PrintedDataTable table={table} words={model.words.table} selected={selected} />
+          </ShowDetail>
+        );
+      })}
+    </Section>
+  );
+}
+
+export function AllNumbers({ numbers }: { numbers: ExplorerModel['numbers'] }) {
+  const { t } = useTranslation();
+  const { current } = useEntityParam();
+  const selected = current?.kind === 'machine' ? current.id : undefined;
+  const { mttr, bd, cc, shift } = numbers;
+  const parts: ReactNode[] = [
+    mttr ? <PrintedPart key="mttr" title={t('v2r.mm.title')} model={mttr} /> : null,
+    bd ? (
+      <PrintedPart key="bd" title={t('v2r.bd.title')} model={bd} takeaways={bd.takeaways} />
+    ) : null,
+    cc ? <PrintedPart key="cc" title={t('v2r.cc.title')} model={cc} /> : null,
+    shift ? <Points key="shift" points={[shift.verdict.headline, ...shift.verdict.why]} /> : null,
+    ...(shift?.sections.map((section) => (
+      <SectionView
+        key={section.id}
+        section={section}
+        takeaway={shift.takeaways[section.id] ?? null}
+        words={shift.words}
+        selected={selected}
+      />
+    )) ?? []),
+  ];
+  return <ShowDetail label={t('v2r.ex.all')}>{parts}</ShowDetail>;
+}

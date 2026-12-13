@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- icon names, typed unions; every visible word comes from the model */
 import { useTranslation } from 'react-i18next';
+import type { InboxItem } from '@uptimo/shared/issues-first';
 import { ActionStrips } from '../../../ui/v2/action-strip.js';
 import { Banner } from '../../../ui/v2/banner.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
@@ -20,24 +21,10 @@ import { WhyToggle } from '../../../ui/v2/why-toggle.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
 import { Bubble } from './BubbleChart.js';
-import type { CostliestModel, DashboardModel, NeedsModel, WarningModel } from './model.js';
+import type { CostliestModel, DashboardModel, WarningModel } from './model.js';
+import { Inbox } from './InboxCard.js';
+import { SideCards } from './SideCards.js';
 import { costliestRows } from './sweep.js';
-
-/** What needs a person now: the table of tickets, or the plain line that nothing does, or that it could not be read. */
-function Needs({ needs }: { needs: NeedsModel }) {
-  if (needs.state === 'unavailable')
-    return (
-      <Panel title={needs.title}>
-        <p role="status">{needs.text}</p>
-      </Panel>
-    );
-  if (needs.table) return <EngineTable table={needs.table} />;
-  return (
-    <Panel title={needs.title} sub={needs.counts}>
-      <p>{needs.empty}</p>
-    </Panel>
-  );
-}
 
 function Costliest({ costliest }: { costliest: CostliestModel }) {
   const { t } = useTranslation();
@@ -108,53 +95,60 @@ function Cards({ section }: { section: DashboardModel['sections'][number] }) {
   );
 }
 
+/** One picture: the chart, the explorable bubble plot, or the line that stands where it would be. */
+function Picture({ chart }: { chart: DashboardModel['charts'][number] }) {
+  if ('spec' in chart)
+    return (
+      <ChartCard spec={chart.spec} sub={chart.sub} aria={chart.aria} drill={chart.drill} numbers />
+    );
+  if ('bubble' in chart)
+    return (
+      <Bubble
+        title={chart.title}
+        sub={chart.sub}
+        aria={chart.aria}
+        bubble={chart.bubble}
+        drill={chart.drill}
+      />
+    );
+  return (
+    <Panel title={chart.title}>
+      <p role="status">{chart.note}</p>
+    </Panel>
+  );
+}
+
 /**
- * The page under the header, top to bottom: the answer, the two banners, the headline figures with the lead one big,
- * what needs you, where the time goes, the machine data, the problems, the pictures.
+ * The page under the header (ADR 0072, wireframe S01): the answer, the action strips, the headline figures, then
+ * "What needs you now", the one action inbox with the desk's tickets past their clock, and beside it "Down right now"
+ * and "Team load" (ADR 0072 decision 3). Every other figure, table and
+ * picture the page had sits under "All the numbers", closed, in the order it had.
  */
-function Body({ model }: { model: DashboardModel }) {
+function Body({ model, extra }: { model: DashboardModel; extra?: readonly InboxItem[] }) {
+  const { t } = useTranslation();
   const [headline, ...rest] = model.sections;
   return (
     <>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <ActionStrips strips={model.strips} />
       {headline ? <Cards section={headline} /> : null}
-      <Needs needs={model.needs} />
-      {rest.length > 0 ? (
-        <ShowDetail>
+      <div className="v2-grid v2-grid-wide">
+        <Inbox items={model.inbox} needs={model.needs} {...(extra ? { extra } : {})} />
+        <SideCards down={model.down} teamLoad={model.teamLoad} />
+      </div>
+      <ShowDetail label={t('v2d.allNumbers')}>
+        <div className="v2-stack v2-gap-12">
           {rest.map((section) => (
             <Cards key={section.id} section={section} />
           ))}
-        </ShowDetail>
-      ) : null}
-      {model.costliest ? <Costliest costliest={model.costliest} /> : null}
-      {model.warning ? <Warning warning={model.warning} /> : null}
-      {model.charts.map((chart) =>
-        'spec' in chart ? (
-          <ChartCard
-            key={chart.id}
-            spec={chart.spec}
-            sub={chart.sub}
-            aria={chart.aria}
-            drill={chart.drill}
-            numbers
-          />
-        ) : 'bubble' in chart ? (
-          <Bubble
-            key={chart.id}
-            title={chart.title}
-            sub={chart.sub}
-            aria={chart.aria}
-            bubble={chart.bubble}
-            drill={chart.drill}
-          />
-        ) : (
-          <Panel key={chart.id} title={chart.title}>
-            <p role="status">{chart.note}</p>
-          </Panel>
-        ),
-      )}
-      {model.machines ? <EngineTable table={model.machines} /> : null}
+          {model.costliest ? <Costliest costliest={model.costliest} /> : null}
+          {model.warning ? <Warning warning={model.warning} /> : null}
+          {model.charts.map((chart) => (
+            <Picture key={chart.id} chart={chart} />
+          ))}
+          {model.machines ? <EngineTable table={model.machines} /> : null}
+        </div>
+      </ShowDetail>
       <SourceLine text={model.source} />
     </>
   );
@@ -170,14 +164,17 @@ export function DashboardView({
   model,
   nav,
   title,
+  extra,
 }: {
   model: DashboardModel;
   nav: NavItem[];
   title: string;
+  /** The seam for the server's inbox items (`GET /api/v1/analytics/insights` `inbox`); none until that lands. */
+  extra?: readonly InboxItem[];
 }) {
   return (
     <EntityShell nav={nav} title={title}>
-      <Body model={model} />
+      <Body model={model} {...(extra ? { extra } : {})} />
     </EntityShell>
   );
 }
