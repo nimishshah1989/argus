@@ -50,15 +50,19 @@ export async function loadPmPlans(
  * is empty (Node tries ::1 and 127.0.0.1 in turn), so the code and the inner errors carry the reason.
  */
 export function describeFailure(error: unknown): string {
+  const text = failureText(error);
+  return text.includes('ECONNREFUSED')
+    ? `${text}. Nothing is listening at DATABASE_URL: is the tunnel open, and is OWNER_URL set in this terminal?`
+    : text;
+}
+
+function failureText(error: unknown): string {
   if (!(error instanceof Error)) return String(error);
   const code = (error as { code?: unknown }).code;
   const inner =
-    error instanceof AggregateError ? error.errors.map((e: unknown) => describeFailure(e)) : [];
+    error instanceof AggregateError ? error.errors.map((e: unknown) => failureText(e)) : [];
   const parts = [error.message, typeof code === 'string' ? code : '', ...inner].filter(Boolean);
-  const text = parts.length ? [...new Set(parts)].join('; ') : error.name;
-  return code === 'ECONNREFUSED' || inner.some((line) => line.includes('ECONNREFUSED'))
-    ? `${text}. Nothing is listening at DATABASE_URL: is the tunnel open, and is OWNER_URL set in this terminal?`
-    : text;
+  return parts.length ? [...new Set(parts)].join('; ') : error.name;
 }
 
 async function main(): Promise<void> {
