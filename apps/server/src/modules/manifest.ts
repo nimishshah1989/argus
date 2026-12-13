@@ -34,6 +34,7 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'ui_translation',
     'pm_plan',
     'asset_register',
+    'intervention',
   ],
   files: ['file'],
   notifications: ['push_subscription', 'notification'],
