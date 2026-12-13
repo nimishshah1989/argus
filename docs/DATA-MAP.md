@@ -270,11 +270,11 @@ Nothing in this section is in force until Nimish approves it. It follows his 13 
 
 **Who can see or change what (additions to section 4)**
 
-| What                                      | Operator | Technician           | Supervisor | Maint. head | Plant head | Admin | Board |
-| ----------------------------------------- | -------- | -------------------- | ---------- | ----------- | ---------- | ----- | ----- |
-| See the diagnosis on a ticket             | No       | On tickets they work | Yes        | Yes         | No         | Yes   | No    |
-| Record or withdraw the plant's AI consent | No       | No                   | No         | No          | No         | Yes   | No    |
-| See what AI has cost this month           | No       | No                   | No         | Yes         | Yes        | Yes   | No    |
+| What                                      | Operator | Technician                                    | Supervisor | Maint. head | Plant head                | Admin | Board |
+| ----------------------------------------- | -------- | --------------------------------------------- | ---------- | ----------- | ------------------------- | ----- | ----- |
+| See the diagnosis on a ticket             | No       | On tickets they work (not built: question 22) | Yes        | Yes         | Yes (Nimish, 13 Dec 2026) | Yes   | No    |
+| Record or withdraw the plant's AI consent | No       | No                                            | No         | No          | No                        | Yes   | No    |
+| See what AI has cost this month           | No       | No                                            | No         | Yes         | Yes                       | Yes   | No    |
 
 **Section 5 gains one line under "Location":** ticket text sent to the AI is the one thing that leaves India by our choice; it goes without names or numbers, and only for plants that have agreed in writing.
 

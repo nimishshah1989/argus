@@ -37,7 +37,7 @@ describe('Manpower from the engine reply', () => {
     // 1 person (Person 11) handled at least twice the team's 1279 ÷ 14 breakdowns a person: 197 of 1279 (15%); 3 people
     // (Person 49, 02, 53) average at least twice the team's 3060.1 h ÷ 1279 a repair. The same counts as the Fix-first cards.
     expect(says(model.verdict.headline)).toBe(
-      '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
+      '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
     );
   });
 
