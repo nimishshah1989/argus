@@ -168,6 +168,7 @@ function issuesOf(
     (key) => t(key) as string,
   );
   return {
+    verdict: fix.verdict,
     signals: fix.signals,
     explore: fix.explore,
     title: t('v2fx.mp.fixTitle'),
@@ -178,16 +179,29 @@ function issuesOf(
 }
 
 /**
- * The Manpower model from the engine's reply: the page of the `a4-manpower` figure, whole. Its three figures, chart
- * and five tables are kept as printed (the PM matrix's paired rows become one table for jobs and one for hours); a
- * person is a chip. The answer is the person who handled the most breakdowns, read from the printed table.
+ * The S10 verdict (ADR 0071): the breakdowns and the people, then the Fix-first breach counts: people at twice the
+ * team's breakdowns a person, with their share, and people at twice its repair time. Null without the two figures.
  */
-export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel | null {
-  const page = pageOf(figureOf(reply, FIGURE), t);
-  if (page === null) return null;
-  const words = pageWords(t, 'v2r.mp.source');
-  const say_: Translate = (key, values) => t(key, { ...values }) as string;
-  const source = fill(words.source, { date: shortDate(reply.asOf) });
+function headlineOf(
+  { k, count, m }: ManpowerModel['issues']['verdict'],
+  total: number | null,
+  people: string | undefined,
+  t: TFunction,
+) {
+  if (!total || !people) return null;
+  const form = k > 0 ? (m > 0 ? 'both' : 'load') : m > 0 ? 'slow' : 'none';
+  return say(t(`v2fx.mp.verdict.${form}`), {
+    total: strong(whole(total)),
+    people,
+    k: String(k),
+    count: strong(whole(count)),
+    pct: `${Math.round((count / total) * 100)}%`,
+    m: String(m),
+  });
+}
+
+/** Under Why: v1's answer (who handled the most breakdowns), who put in the most hours, and the team in all. */
+function whyOf(page: Page, t: TFunction) {
   const table = byTitle(page, TABLE);
   const [most, hours] = [rowWithMost(table, COL.done), rowWithMost(table, COL.hours)];
   const [total, tracked, all] = [
@@ -195,37 +209,62 @@ export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel |
     kpiOf(page, 'Team Members Tracked'),
     kpiOf(page, 'Total BD Hours'),
   ];
-  const tables = tablesOf(page.tables, words, (t) =>
-    t.title === TABLE ? chipsOf(t, COL.type, TYPE_CHIPS, words.all) : [],
-  );
   const who = (row: string[]) => ({
     text: row[COL.name] ?? '',
     entity: personChip(row[COL.name] ?? ''),
   });
+  return [
+    most && total
+      ? say(t('v2r.mp.headline'), {
+          person: who(most),
+          count: strong(most[COL.done] ?? ''),
+          total: total.value,
+          share: most[COL.share] ?? '',
+        })
+      : null,
+    hours
+      ? say(t('v2r.mp.hours'), { person: who(hours), hours: strong(hours[COL.hours] ?? '') })
+      : null,
+    tracked && all
+      ? say(t('v2r.mp.team'), { n: tracked.value, sub: tracked.sub ?? '', hours: all.value })
+      : null,
+  ];
+}
+
+/** The verdict: the S10 headline with Fix first's breach counts, then `whyOf` under Why. */
+function verdictOfPage(
+  page: Page,
+  breaches: ManpowerModel['issues']['verdict'],
+  source: string,
+  t: TFunction,
+) {
+  const total = numberIn(kpiOf(page, 'Total Breakdowns')?.value ?? '');
+  const people = kpiOf(page, 'Team Members Tracked')?.value;
+  return verdictOf(
+    headlineOf(breaches, total, people, t) ?? [{ text: t('v2r.noFigures') }],
+    whyOf(page, t),
+    source,
+  );
+}
+
+/**
+ * The Manpower model from the engine's reply: the page of the `a4-manpower` figure, whole. Its three figures, chart
+ * and five tables are kept as printed (the PM matrix's paired rows become one table for jobs and one for hours); a
+ * person is a chip. The answer is the S10 verdict with Fix first's breach counts; v1's answer (the person who handled
+ * the most breakdowns, read from the printed table) leads its Why.
+ */
+export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel | null {
+  const page = pageOf(figureOf(reply, FIGURE), t);
+  if (page === null) return null;
+  const words = pageWords(t, 'v2r.mp.source');
+  const say_: Translate = (key, values) => t(key, { ...values }) as string;
+  const source = fill(words.source, { date: shortDate(reply.asOf) });
+  const tables = tablesOf(page.tables, words, (t) =>
+    t.title === TABLE ? chipsOf(t, COL.type, TYPE_CHIPS, words.all) : [],
+  );
+  const issues = issuesOf(page, tables, words.pair.fallback, t);
   return {
-    verdict: verdictOf(
-      most && total
-        ? say(t('v2r.mp.headline'), {
-            person: who(most),
-            count: strong(most[COL.done] ?? ''),
-            total: total.value,
-            share: most[COL.share] ?? '',
-          })
-        : [{ text: t('v2r.noFigures') }],
-      [
-        hours
-          ? say(t('v2r.mp.hours'), { person: who(hours), hours: strong(hours[COL.hours] ?? '') })
-          : null,
-        tracked && all
-          ? say(t('v2r.mp.team'), {
-              n: tracked.value,
-              sub: tracked.sub ?? '',
-              hours: all.value,
-            })
-          : null,
-      ],
-      source,
-    ),
+    verdict: verdictOfPage(page, issues.verdict, source, t),
     figures: figuresOfPage(page, tables, t),
     charts: page.charts.map((spec) => chartOf(spec, words)),
     tables,
@@ -233,7 +272,7 @@ export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel |
     drill: drillFor(reply, FIGURE, say_),
     source,
     words,
-    issues: issuesOf(page, tables, words.pair.fallback, t),
+    issues,
     specialization: specializationOf(t),
   };
 }

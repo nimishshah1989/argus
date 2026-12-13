@@ -1,7 +1,7 @@
 import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { PrintedPageModel } from '../printed-page/page-model.js';
 import type { FixSignal } from '../fix-signals.js';
-import type { TeamExplore } from './fix.js';
+import type { TeamExplore, TeamFix } from './fix.js';
 
 /**
  * Manpower: the engine's page as printed, plus the words of the Specialization card's category/code toggle. The engine
@@ -19,6 +19,8 @@ export type ManpowerModel = PrintedPageModel & {
    * chart stay behind "All the numbers".
    */
   issues: {
+    /** The breach counts the verdict names (S10 wireframe): see `TeamFix.verdict`. */
+    verdict: TeamFix['verdict'];
     signals: FixSignal[];
     explore: TeamExplore | null;
     title: string;

@@ -19,6 +19,8 @@ const AGE_FIGURE = 'a8-age';
 const SCATTER = 'ch-a8-scatter';
 /** The chips a card names, heaviest first. */
 const CHIPS = 5;
+/** The worst machines the page shows before "Show all" (the S03 wireframe's five rows). */
+const TOP = 5;
 
 const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -242,6 +244,9 @@ export function registerFix(page: RegisterPage, hours: Map<string, number>, ctx:
     page: {
       signals,
       worst: worstTable(machines, ctx),
+      top: TOP,
+      showAll: fill(t('v2fx.reg.showAll'), { n: String(machines.length) }),
+      showTop: fill(t('v2fx.reg.showTop'), { n: String(TOP) }),
       title: t('v2fx.reg.fixTitle'),
       sub: fill(t('v2fx.reg.fixSub'), counts),
       allNormal: fill(t('v2fx.reg.allNormal'), counts),

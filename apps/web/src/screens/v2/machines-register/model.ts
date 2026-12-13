@@ -22,6 +22,10 @@ export type RegisterPageModel = {
   fix?: {
     signals: FixSignal[];
     worst: TableModel | null;
+    /** How many of the worst machines show first (the S03 wireframe's five), and the words of the control for the rest. */
+    top: number;
+    showAll: string;
+    showTop: string;
     title: string;
     sub: string;
     allNormal: string;
