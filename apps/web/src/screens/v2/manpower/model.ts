@@ -26,6 +26,9 @@ export type ManpowerModel = PrintedPageModel & {
     title: string;
     sub: string;
     allNormal: string;
+    /** People on the Team table: under two, nobody was compared, so the page says that instead of all-normal. */
+    people: number;
+    notEnough: string;
     allNumbers: string;
   };
   specialization: {

@@ -174,6 +174,8 @@ function issuesOf(
     title: t('v2fx.mp.fixTitle'),
     sub: fill(t('v2fx.mp.fixSub'), { n: fix.breached, total: fix.people }),
     allNormal: t('v2fx.mp.allNormal'),
+    people: fix.people,
+    notEnough: t('v2fx.mp.notEnough'),
     allNumbers: t('v2fx.mp.allNumbers'),
   };
 }
@@ -188,14 +190,14 @@ function headlineOf(
   people: string | undefined,
   t: TFunction,
 ) {
-  if (!total || !people) return null;
+  if (total === null || !people) return null;
   const form = k > 0 ? (m > 0 ? 'both' : 'load') : m > 0 ? 'slow' : 'none';
   return say(t(`v2fx.mp.verdict.${form}`), {
     total: strong(whole(total)),
     people,
     k: String(k),
     count: strong(whole(count)),
-    pct: `${Math.round((count / total) * 100)}%`,
+    pct: total > 0 ? `${Math.round((count / total) * 100)}%` : '0%',
     m: String(m),
   });
 }

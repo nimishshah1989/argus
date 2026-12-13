@@ -14,17 +14,14 @@
   least twice the fleet's average breakdown hours" → Fix first (most hours lost: the top five chips of the machines ≥2×
   the fleet's average BD hours; old and losing hours: those of them also ≥2× the fleet's average age) → "Machines, worst
   first" table (the wireframe's layer 3; S03 has no chart; the worst 5 first, "Show all N machines" for the rest) → "All the numbers" (closed) with the cards, splits, lists and
-  the Excel download. Per-machine BD hours come from the `a8-age` figure's scatter, which the same `GET /analytics/figures`
-  reply carries. A register the reply did not measure (all but CNC in the answer key) shows no Fix-first layer and no
+  the Excel download. Per-machine BD hours come from the `machine-page` figure's records (`breakdowns.hours`, CNC production machines),
+  which the same `GET /analytics/figures` reply carries; the live `a8-age` has bands only (no scatter), so the answer key's scatter is only a fallback. A register the reply did not measure (all but CNC in the answer key) shows no Fix-first layer and no
   green line: nothing was compared, so nothing is claimed. Logic in `machines-register/fix.ts`.
 - Shared seam `apps/web/src/screens/v2/fix-signals.ts`: `FixSignal` (a card plus `weight` in hours, `breach`, and an
   action that opens a drawer entity), `rankSignals` (three heaviest), `cardsAt` (href on the page in view).
 - Words: `packages/shared/src/i18n/analytics-v2-team-machines.{en,gu}.ts` (`v2fx.*`, Gujarati blank as elsewhere).
 - Coverage: a new "ADR 0072 issues-first page" section in `docs/design/v2/scope/manpower.md` and
-  `docs/design/v2/scope/machines-register.md`, plus the summary table in the PR body. `docs/design/v2/COVERAGE.md` is
-  protected for build branches (loop-guard refused it), so its summary rows must be added on a plan branch:
-  S03 and S10, each "cards, splits, lists, tables → moved to All the numbers; verdict → same; Fix first and the
-  chart or worst-first list → better".
+  `docs/design/v2/scope/machines-register.md`, plus the summary table in the PR body. The summary rows for S03 and S10 are in `docs/design/v2/COVERAGE.md` (added on the plan seed): "cards, splits, lists, tables → moved to All the numbers; verdict → same; Fix first and the chart or worst-first list → better".
 
 ## The seam for PR #892 (`reliabilityAdvice`, `pmDrift`)
 
@@ -35,7 +32,7 @@ function per insight block that turns its rows for the page's machines into `Fix
 so nothing in the View changes. Rows: add columns to `worstTable` in the same file (it is built from the page's measured
 machines, one row per machine), or a second table in "All the numbers".
 
-## Plan seed (ADR 0071)
+## Plan seed (ADR 0072)
 
 Seed `plan/t7-team-machines-seed` (`40c95ac767af4e31c11e8e01aac31617c5da3dc8`, merged into this branch; PR body
 `Plan-base:`) changed: `manpower.test.ts` (the S10 headline with breach counts; v1's answer under Why), the e2e specs

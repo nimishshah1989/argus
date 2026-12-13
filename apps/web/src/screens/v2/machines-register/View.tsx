@@ -117,7 +117,7 @@ export function RegistersView({
               <WorstFirst key={page.id} fix={page.fix} />
             </>
           ) : null}
-          <RegisterNumbers page={page} model={model} />
+          <RegisterNumbers key={page.id} page={page} model={model} />
           <SourceLine text={model.source} />
         </>
       ) : null}
