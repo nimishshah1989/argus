@@ -11,7 +11,7 @@ export const tagOf = (tone: TakeawayTone, t: Say) => t(`insight.tag.${tone}`);
  * The generic "X is N× the others" takeaway: the item furthest from its peers (the biggest when `worse` is 'high', the
  * smallest when 'low'), set against the average of the rest. N is printed to one place. With fewer than two items, or an
  * average of 0, or the outlier under `min`× the others, nothing stands out and the line says so in a neutral tone.
- * Standing out from peers is a fact, not a breach, so the line is neutral too (ADR 0071, UX-RULES rule 60 as amended):
+ * Standing out from peers is a fact, not a breach, so the line is neutral too (ADR 0072, UX-RULES rule 60 as amended):
  * a tone is earned only by missing a target (`targetTakeaway`) or a change against the last period (`changeTakeaway`).
  */
 export function outlierTakeaway(
@@ -77,7 +77,7 @@ export function targetTakeaway(
 /**
  * The concentration line: with six or more items (N counts every item; the total sums only positive values), the fewest largest
  * items that make up at least half the total, when they are no more than a third of the items: "K of N make up P%
- * of the total" (P rounded to a whole percent), neutral, a fact and not a breach (ADR 0071). Otherwise null.
+ * of the total" (P rounded to a whole percent), neutral, a fact and not a breach (ADR 0072). Otherwise null.
  */
 export function concentrationTakeaway(items: Item[], t: Say): TakeawayData | null {
   const n = items.length;
