@@ -39,3 +39,16 @@ Rows here are shipped screens that still lack an item of the source page. Full r
 | ------ | ------------------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | S18    | Rupees of lost output (Downtime card) and the amount to claim (OEM card) | answer key KPIs 3 and 4      | DROPPED (ADR 0051 §1, A5): the claim waits for Bhavin (N12); the lost-output line is **Assumed**. Nimish's written yes still needed for both                           | none: the engine prints no rupees for `oem-analytics`          |
 | S18    | Cause picker: a person decides each young-machine breakdown's cause      | answer key table 4, ADR 0051 | not built yet: ticket #815 (OEM-4). Live since #840 with the Cause column hidden, though the Guide (`analytics.guide.oem.body1`) promises "the cause a person decided" | #815 draws the column for everyone and the picker for A3 roles |
+
+## Issues-first rebuilds (ADR 0069): S03 Machines register and S10 Team (#886 ticket 7)
+
+Full rows: `docs/design/v2/scope/machines-register.md` and `docs/design/v2/scope/manpower.md`, section "ADR 0069 issues-first page". Nothing is dropped; every v1 item moved into a layer.
+
+| Screen | Item                                                                        | Source                             | v2     | Where in v2                                          |
+| ------ | --------------------------------------------------------------------------- | ---------------------------------- | ------ | ---------------------------------------------------- |
+| S03    | Count, load, age cards; controller, make, by-category tables; machine list  | engine `registers`                 | moved  | "All the numbers", closed, with the Excel download   |
+| S03    | Verdict, register switch, "See the machines"                                | `registersModel`                   | same   | layer 1                                              |
+| S03    | Fix first (most hours lost; old and losing hours), machines worst first     | `a8-age` scatter in the same reply | better | layers 2 and 3, only on registers the reply measured |
+| S10    | Three figures, the engine's chart, six tables with their lines and toggle   | engine `a4-manpower`               | moved  | "All the numbers", closed                            |
+| S10    | Verdict, "Show the rows behind Manpower"                                    | `manpowerModel`                    | same   | layer 1                                              |
+| S10    | Fix first (slow repairs, few hands, hidden load), one chart with 4 switches | Manpower table, PM jobs, KPI cards | better | layers 2 and 3                                       |
