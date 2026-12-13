@@ -17,7 +17,7 @@ import { ManpowerView } from './manpower/View.js';
 import { MonthlyReportView } from './monthly-report/View.js';
 import { MoneyMattersView } from './money-matters/View.js';
 import { RegistersView } from './machines-register/View.js';
-import { OemView } from './oem/View.js';
+import { OemLive } from './oem/OemLive.js';
 import { PmCalendarPage } from './pm-calendar/Page.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
 import { TeamFocusLive } from './team-focus/TeamFocusLive.js';
@@ -81,8 +81,9 @@ const LIVE: readonly Live[] = [
       <ModelPage
         entry={screenOf('machines', 'machines', 'oem-analytics')}
         screen="oem"
+        empty="v2m.oem.empty"
         title="v2m.title.oem"
-        draw={(model, shell) => <OemView model={model} {...shell} />}
+        draw={(model, shell) => <OemLive model={model} {...shell} />}
       />
     ),
   },
