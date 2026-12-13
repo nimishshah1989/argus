@@ -1,0 +1,1 @@
+- CI now also runs the whole test suite on every change that lands on main, so a failure between merges is seen on main itself instead of going unnoticed until the next pull request.

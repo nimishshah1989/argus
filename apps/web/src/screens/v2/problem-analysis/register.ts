@@ -19,5 +19,8 @@ export const screen: ScreenEntry<'problem-analysis'> = {
     requireComputed(reply, 'a10-problems');
     return problemAnalysisFromReply(reply);
   },
-  frozen: () => import('./source.js').then((m) => m.problemAnalysisFromKey()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./source.js').then((m) => m.problemAnalysisFromKey())
+      : undefined,
 };

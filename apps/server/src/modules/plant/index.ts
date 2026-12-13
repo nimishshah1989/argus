@@ -9,6 +9,7 @@ export {
   selectNudgeAck,
   selectNudgeAcks,
   setMachineCriticality,
+  upsertSetting,
   type StoredSetting,
 } from './repo/config.js';
 export {
@@ -41,8 +42,16 @@ export {
   machinesForEngine,
   movesForEngine,
   pmPlansForEngine,
+  pmPlansForInsights,
   shiftsForEngine,
+  waitReasonsForInsights,
 } from './repo/analytics.js';
+export {
+  insertIntervention,
+  interventionsForInsights,
+  interventionTargetProblem,
+  type InterventionInput,
+} from './repo/interventions.js';
 export { settingRowStore } from './repo/setting-row.js';
 export {
   assetRegistersForEngine,

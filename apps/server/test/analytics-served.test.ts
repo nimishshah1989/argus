@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FIGURES } from '@uptimo/domain';
 import { withTenant } from '../src/kernel/index.js';
 import { runForTenant } from '../src/modules/analytics/service.js';
+import { nameCodes, personNames } from '../src/modules/identity/index.js';
 import { servedRun, STAMPED_TABLES, warmServedRun } from '../src/modules/analytics/served.js';
 import { A, M_FREE, M_USED, startFixture, type Fixture } from './plant-settings-fixture.js';
 
@@ -48,10 +49,15 @@ const computes = async <T>(read: () => Promise<T>) => {
   const answer = await read();
   return { answer, ran: runCalls.n - before };
 };
-/** What the engine says right now, computed from the tables with no store in between. */
+/** What the engine says right now, computed from the tables with no store in between, named as a reply is (ADR 0059). */
 const fresh = async (asOf = ASOF) => {
-  const result = await withTenant(f.db.app, A, (tx) => runForTenant(tx, { tenantId: A, asOf }));
-  return JSON.parse(JSON.stringify(result)) as { figures: unknown[]; rows: Record<string, number> };
+  const result = await withTenant(f.db.app, A, async (tx) =>
+    nameCodes(
+      JSON.parse(JSON.stringify(await runForTenant(tx, { tenantId: A, asOf }))),
+      await personNames(tx, A),
+    ),
+  );
+  return result as { figures: unknown[]; rows: Record<string, number> };
 };
 
 describe('figures served from the stored run (75a)', () => {
@@ -317,5 +323,40 @@ describe('the stamp and the lock under concurrent writers (75a)', () => {
       [A],
     );
     expect(kept.rows[0].n).toBe(8);
+  });
+});
+
+describe('figures over a span of years (ADR 0063)', () => {
+  const read = (years: string) =>
+    f.call('GET', `/api/v1/analytics/figures?asOf=${ASOF}&years=${years}`, f.tokens.head!);
+
+  it('keeps a run per span apart from the default one, and serves it without computing again', async () => {
+    const first = await computes(() => read('2026'));
+    expect(first.answer.statusCode).toBe(200);
+    expect(first.ran).toBe(1);
+    const body = first.answer.json() as { period?: { from: string; to: string }; years?: number[] };
+    // The engine starts the span at the plant's first recorded month and says what was asked.
+    expect(body.period).toMatchObject({
+      from: '2026-11-01',
+      to: ASOF,
+      requestedFrom: '2026-01-01',
+    });
+    expect(body.years).toEqual([2026]);
+    const again = await computes(() => read('2026'));
+    expect(again.ran).toBe(0);
+    expect(again.answer.json()).toEqual(body);
+    expect((await figures()) as { period?: unknown }).not.toHaveProperty('period');
+  });
+
+  it('reads all years from the first recorded one', async () => {
+    const res = await read('all');
+    expect(res.statusCode).toBe(200);
+    expect((res.json() as { period: { from: string } }).period.from).toBe('2026-11-01');
+  });
+
+  it('refuses a years value that is not a year, a range or all, and a year after the run date', async () => {
+    for (const bad of ['abc', '2026-2024', '20', '2027'])
+      expect((await read(bad)).statusCode, bad).toBe(422);
+    expect((await read('2027')).json()).toMatchObject({ error: { field: 'years' } });
   });
 });

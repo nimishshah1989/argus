@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { actorFrom, quickSpec } from '../../../components/actionSpecs.js';
 import { realT } from '../printed-page/test-support.js';
 import { mineModel, teamModel } from './team-adapter.js';
-import { ME, mineFixture, teamFixture } from './team-fixture.js';
+import { ME, mineFixture, STATE, teamFixture } from './team-fixture.js';
 import { mineQuery } from './team-model.js';
 
 /**
@@ -59,17 +59,31 @@ describe('Mine over the frozen plant', () => {
 });
 
 describe('Team over the frozen plant', () => {
-  it('Working now: one card per lead, most hands-on minutes first, with their jobs', () => {
+  it('Working now: everyone on a job with their crew role, the longest job first, then paused jobs, longest wait first', () => {
+    const { working, paused } = team();
     expect(
-      team().working.map(({ name, minutes, jobs }) => [
-        name,
-        minutes,
-        jobs.map((j) => `${j.ref} ${j.machine}`),
-      ]),
+      [...working, ...paused].map((r) => [r.ref, r.machine, r.name, r.role, r.state, r.minutes]),
     ).toEqual([
-      ['Tech B', '2 h 30 min', ['TKT-0414 CNC-02', 'TKT-0412 VC-03']],
-      ['Tech A', '2 h 24 min', ['TKT-0409 LT-08']],
+      ['TKT-0409', 'LT-08', 'Tech A', 'Lead', 'In progress', '2 h 24 min'],
+      ['TKT-0414', 'CNC-02', 'Tech B', 'Lead', 'In progress', '2 h 0 min'],
+      ['TKT-0414', 'CNC-02', 'Tech A', 'Support', 'In progress', '0 min'],
+      ['TKT-0412', 'VC-03', 'Tech B', 'Lead', 'In progress', '30 min'],
+      ['TKT-0395', 'VC-17', 'Tech B', 'Lead', 'Paused · vendor_visit', '30 min'],
+      ['TKT-0390', 'GRD-07', 'Tech B', 'Lead', 'Paused · Spare part', '30 min'],
     ]);
+    expect([...working, ...paused].map((r) => r.paused)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('Working now names the leads alone until the crew is read', () => {
+    const leads = teamModel({ ...teamFixture, crew: undefined }, realT).working;
+    expect(leads.filter((r) => r.ref === 'TKT-0414').map((r) => r.name)).toEqual(['Tech B']);
   });
 
   it('Waiting: paused jobs, longest wait first, with the wait reason’s list label and the minutes waited', () => {
@@ -132,5 +146,26 @@ describe('Team over the frozen plant', () => {
     expect(line!.text).toContain('2 h 24 min');
     expect(line!.text).toContain('LT-08');
     expect(line!.tag.length).toBeGreaterThan(0);
+  });
+
+  it('then counts the paused jobs by reason, the most common reason first', () => {
+    expect(team().takeaways['desk.team']!.text).toBe(
+      'Tech A is on the longest job: 2 h 24 min on LT-08. 1 job is paused for vendor_visit; 1 for Spare part.',
+    );
+    const spares = STATE.open.map((x) =>
+      x.status === 'waiting' ? { ...x, waitReason: 'spare' } : x,
+    );
+    const line = teamModel({ ...teamFixture, state: { ...STATE, open: spares } }, realT).takeaways[
+      'desk.team'
+    ]!.text;
+    expect(line).toContain('2 jobs are paused for Spare part.');
+  });
+
+  it('says nothing about paused jobs when none are paused', () => {
+    const open = STATE.open.filter((x) => x.status !== 'waiting');
+    const line = teamModel({ ...teamFixture, state: { ...STATE, open } }, realT).takeaways[
+      'desk.team'
+    ]!.text;
+    expect(line).not.toContain('paused');
   });
 });

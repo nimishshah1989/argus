@@ -113,6 +113,8 @@ import { analyticsV2TodayGu } from './analytics-v2-today.gu.js';
 import { analyticsV2TeamFocusEn } from './analytics-v2-team-focus.en.js';
 import { analyticsV2TeamFocusGu } from './analytics-v2-team-focus.gu.js';
 import { analyticsV2MoneyEn } from './analytics-v2-money.en.js';
+import { analyticsV2TeamMachinesEn } from './analytics-v2-team-machines.en.js';
+import { analyticsV2TeamMachinesGu } from './analytics-v2-team-machines.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
@@ -175,6 +177,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   insight: insightEn,
   'analytics-v2-team-focus': analyticsV2TeamFocusEn,
   'analytics-v2-money': analyticsV2MoneyEn,
+  'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
 };
 
 /** One flat catalogue; no type annotation, so `MessageKey` keeps every key as a literal. */
@@ -237,6 +240,7 @@ export const en = {
   ...insightEn,
   ...analyticsV2TeamFocusEn,
   ...analyticsV2MoneyEn,
+  ...analyticsV2TeamMachinesEn,
 };
 
 export type MessageKey = keyof typeof en;
@@ -301,6 +305,7 @@ export const gu = {
   ...insightGu,
   ...analyticsV2TeamFocusGu,
   ...analyticsV2MoneyGu,
+  ...analyticsV2TeamMachinesGu,
 };
 
 export * from './overrides.js';

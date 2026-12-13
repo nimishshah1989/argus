@@ -36,7 +36,7 @@ test('Fix Finder: Down hrs sorts both ways and the filter chips narrow the list'
 }) => {
   await open(page);
   const cases = page.getByRole('region', { name: 'Similar breakdowns across the plant' });
-  const down = cases.getByRole('columnheader', { name: /Down \(hrs\)/ });
+  const down = cases.getByRole('columnheader', { name: /^Down/ });
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'descending');
   await down.getByRole('button').click();

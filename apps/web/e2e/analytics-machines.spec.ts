@@ -255,6 +255,12 @@ async function expectWhatV1Printed(page: Page, second: string): Promise<void> {
   await expect(page.getByRole('button', { name: 'Correct date', exact: true })).toHaveCount(3);
 }
 
+/** ADR 0072: the register's cards sit in "All the numbers", closed until the reader opens it. */
+const openRegisterNumbers = (page: Page) =>
+  page
+    .locator('summary', { hasText: 'All the numbers: every card and table of this register' })
+    .click();
+
 test('a head opens a register page, the cell change log and a machine page that is honest about gaps', async ({
   page,
 }) => {
@@ -268,6 +274,7 @@ test('a head opens a register page, the cell change log and a machine page that 
   await page.goto('/analytics/machines');
   await expect(page.getByRole('heading', { level: 1, name: 'Machines register' })).toBeVisible();
   await expect(page.locator('.v2-lede')).toContainText('CNC Machines: 126');
+  await openRegisterNumbers(page);
   await expect(page.getByText('2,812.0 KVA', { exact: true })).toBeVisible();
   const registers = page.getByRole('group', { name: 'Registers', exact: true });
   await expect(registers.getByRole('button', { name: 'CNC', exact: true })).toHaveAttribute(
@@ -354,10 +361,9 @@ test('the cell change log is live on the real server: a head sees the page at it
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
   await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(
+    page.getByRole('link', { name: 'Which machines hurt', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('[data-state="loading"]')).toHaveCount(0);
 });
@@ -410,6 +416,24 @@ for (const [screen, heading, control] of [
     await expect(page).not.toHaveURL(/drawer=/);
   });
 }
+
+// ADR 0060: a card the page's model did not wire still opens something; on Age a band card opens the page's rows.
+test('Age: pressing a band card anywhere opens the rows behind the age figure', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const figure = keyFigure('a8-age', { type: 'machine', ids: [FULL.id, PARTIAL.id] });
+  await stubFigures(page, { ...FIGURES, figures: [figure] });
+  await signIn(page, 'head');
+  await page.goto('/analytics/machines?screen=a8-age');
+  const band = page.locator('section.v2-kpi[data-stretch="drill"]').first();
+  await expect(band.getByRole('button', { name: /show the rows behind/ })).toBeVisible();
+  await band.click();
+  await expect(page).toHaveURL(/[?&]drawer=figure:a8-age$/);
+  await expect(
+    page.locator('aside.v2-drawer').getByRole('button', { name: FULL.code, exact: true }),
+  ).toBeVisible();
+});
 
 test('an old v1 link keeps its rows: ?drill= opens them in the panel, an unknown screen opens the register', async ({
   page,

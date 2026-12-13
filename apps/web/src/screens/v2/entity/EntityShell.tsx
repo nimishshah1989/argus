@@ -9,12 +9,14 @@ import { RowsBehind, type RowsBehindModel } from '../../../ui/v2/domain/rows-beh
 import { DrillOpenContext } from '../../../ui/v2/drill.js';
 import { NavigateContext, Shell } from '../../../ui/v2/shell.js';
 import { useScreenModel, type Provider } from '../data.js';
-import { usePaletteEntries } from '../nav.js';
+import { headerLinks, usePaletteEntries } from '../nav.js';
+import type { SectionId } from '../../analytics/shell/shell-data.js';
 import { EntityDetail } from './Detail.js';
 import { entityHref } from './href.js';
 import type { EntityModel } from './model.js';
 import { rowsWords } from '../rows-behind/words.js';
 import { useEntityParam, useFigureParam } from './url.js';
+import { ScopeContext, homeLink } from '../destinations.js';
 
 /** What a screen that holds an entity live gives the drawer instead of the port's version of it. */
 export type LocalEntity = Pick<DrawerSpec, 'label' | 'content'>;
@@ -26,13 +28,24 @@ export type EntityShellProps = Omit<
   local?: (ref: EntityRef) => LocalEntity | null;
   /** Where the rows behind a figure come from; the app's own (the engine's drill) when left out. A preview or a test may pass its own. */
   rows?: Provider<'rows-behind'>;
+  /** A screen's own drawer (the desk's ticket beside its list), shown while the URL opens no entity or figure. */
+  drawer?: DrawerSpec | null;
 };
 
 /** What a route puts above every screen inside it (the section's other screens): a screen draws it without knowing. */
 export const ChromeContext = createContext<ReactNode>(null);
 
-/** Who is signed in as far as the frame needs: the role decides which pages the search lists, the company is the plant's name. A preview has none (every page). */
-export const WhoContext = createContext<{ role?: string; company?: string }>({});
+/**
+ * Who is signed in as far as the frame needs: the role decides which pages the search lists and the header links, the
+ * company is the plant's name, `recordsToFix` the Data checklist's count for the header badge (null: not computed),
+ * `section` the rail section of the page (the Guide's "?" is marked on the Guide). A preview has none (every page).
+ */
+export const WhoContext = createContext<{
+  role?: string;
+  company?: string;
+  recordsToFix?: number | null;
+  section?: SectionId;
+}>({});
 
 /** Asked for while the drawer is closed or a screen holds the entity itself: nothing is fetched, so it never answers. */
 const NOT_ASKED: Provider<'entity'> = () => new Promise(() => {});
@@ -97,7 +110,9 @@ function useRowsDrawer(
     figure ? { figure } : NO_FIGURE,
     figure ? given : NOT_ASKED_ROWS,
   );
+  const scope = useContext(ScopeContext);
   if (!figure) return null;
+  const home = homeLink(figure, scope, (key, values) => t(key as MessageKey, { ...values }));
   const current: Loaded<RowsBehindModel> =
     loaded.state === 'ready' && loaded.model?.figure !== figure
       ? { ...loaded, state: 'loading', model: undefined }
@@ -106,6 +121,8 @@ function useRowsDrawer(
     id: `figure:${figure}`,
     label: current.model?.label ?? t('common.loading'),
     onClose: close,
+    // The page that explains the figure, when it is not the page underneath (ADR 0060).
+    ...(home ? { fullPage: home } : {}),
     content: (
       <RowsBehind
         loaded={current}
@@ -123,14 +140,18 @@ function useRowsDrawer(
  * those rows opens on top of them, so Back returns to the rows. The rail's links and the search go through the router
  * (no reload), and the search lists the pages the login's role may open.
  */
-export function EntityShell({ local, rows, children, ...shell }: EntityShellProps) {
+export function EntityShell({ local, rows, drawer = null, children, ...shell }: EntityShellProps) {
   const { current, open, close } = useEntityParam();
   const figure = useFigureParam();
   const entityDrawer = useEntityDrawer(current, close, local);
   const rowsDrawer = useRowsDrawer(figure.current, figure.close, rows);
   const chrome = useContext(ChromeContext);
-  const { role, company } = useContext(WhoContext);
+  const { role, company, recordsToFix = null, section = null } = useContext(WhoContext);
   const pages = usePaletteEntries(role);
+  const { t } = useTranslation();
+  const links = headerLinks(section, role, recordsToFix, (key, values) =>
+    t(key as MessageKey, { ...values }),
+  );
   const navigate = useNavigate();
   const location = useLocation();
   const press = (ref: EntityRef) => (same(current, ref) ? close() : open(ref));
@@ -144,8 +165,9 @@ export function EntityShell({ local, rows, children, ...shell }: EntityShellProp
             {...shell}
             plant={company}
             search={pages}
+            links={links}
             at={location.pathname + location.search}
-            drawer={rowsDrawer ?? entityDrawer}
+            drawer={rowsDrawer ?? entityDrawer ?? drawer}
           >
             {chrome}
             {children}

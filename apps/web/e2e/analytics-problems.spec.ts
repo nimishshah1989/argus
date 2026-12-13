@@ -60,13 +60,25 @@ function a10Figure(): Figure {
   };
 }
 
+/** The Data checklist needs its own figure to open; none of its checks matter here, only Problem Analysis's cleaning tables it prints (ADR 0072). */
+function emptyChecklistFigure(): Figure {
+  return {
+    key: 'data-checklist',
+    screen: 'data-checklist',
+    owner: 41,
+    status: 'ready',
+    value: { items: [] },
+    drill: { type: 'ticket', ids: [] },
+  };
+}
+
 async function stubFigures(page: Page): Promise<void> {
   const reply: FiguresReply = {
     asOf: AS_OF,
     profile: {} as FiguresReply['profile'],
     excludedMachines: 0,
     rows: { machines: 12, moves: 0, tickets: 2, tasks: 0, reports: 2, people: 4 },
-    figures: [a10Figure()],
+    figures: [a10Figure(), emptyChecklistFigure()],
   };
   await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
 }
@@ -91,15 +103,17 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
   await page.goto('/analytics/breakdowns?screen=a10-problems');
 
   const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
-  await expect(
-    tabs.getByRole('button', { name: 'A10 problem analysis', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(tabs.getByRole('button', { name: 'Problem analysis', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page.getByRole('heading', { level: 1, name: 'Problem Analysis' })).toBeVisible();
 
-  // The 4 page KPIs and the 4 what-if KPIs, every label and value from the key (the folded ones behind Show detail).
+  // The 4 page KPIs and the 4 what-if KPIs, every label and value from the key (all in "All the numbers", ADR 0072,
+  // the what-if ones behind a fold inside it).
   await openShowDetail(
     page,
-    page.getByRole('region', { name: PAGE.kpis[0]!.label, exact: true }).first(),
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
   );
   for (const kpi of PAGE.kpis) {
     await expect(page.getByText(kpi.label, { exact: true })).toBeVisible();
@@ -133,7 +147,19 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
   await expect(header).toHaveAttribute('aria-sort', 'ascending');
   expect(await firstGroup(page)).toBe(hours[0]![0]);
 
-  // The unplaced card follows the key's own group and Accept cells, and is not a suggestion control.
+  // The figure's drill opens the real ticket rows in the drawer.
+  await page.getByRole('button', { name: /Show the rows behind Problem analysis/ }).click();
+  await expect(page).toHaveURL(/[?&]drawer=figure:a10-problems$/);
+  const drill = page.locator('aside.v2-drawer');
+  await expect(drill.locator('tbody tr')).toHaveCount(2);
+  await expect(drill.getByRole('link', { name: tickets.first.ref, exact: true })).toBeVisible();
+  await expect(drill.getByRole('link', { name: tickets.second.ref, exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/drawer=/);
+
+  // The unplaced card moved to the Data checklist (ADR 0072 decision 7); there it follows the key's own group and
+  // Accept cells, and is not a suggestion control.
+  await page.goto('/analytics/today/checklist');
   const unplaced = page.getByRole('region', { name: UNPLACED.title, exact: true });
   await expect(unplaced).toBeVisible();
   const firstUnplaced = unplaced.getByRole('row').nth(1);
@@ -142,14 +168,4 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
     /^Suggested: .+? \(\d+%\)/.exec(UNPLACED.rows[0]![4]!)?.[0] ?? UNPLACED.rows[0]![4]!;
   await expect(firstUnplaced.getByRole('cell').nth(4)).toHaveText(suggestion);
   await expect(firstUnplaced.getByRole('cell').nth(5)).toHaveText(UNPLACED.rows[0]![5]!);
-
-  // The figure's drill opens the real ticket rows in the drawer.
-  await page.getByRole('button', { name: /Show the rows behind A10 problem analysis/ }).click();
-  await expect(page).toHaveURL(/[?&]drawer=figure:a10-problems$/);
-  const drill = page.locator('aside.v2-drawer');
-  await expect(drill.locator('tbody tr')).toHaveCount(2);
-  await expect(drill.getByRole('link', { name: tickets.first.ref, exact: true })).toBeVisible();
-  await expect(drill.getByRole('link', { name: tickets.second.ref, exact: true })).toBeVisible();
-  await page.goBack();
-  await expect(page).not.toHaveURL(/drawer=/);
 });

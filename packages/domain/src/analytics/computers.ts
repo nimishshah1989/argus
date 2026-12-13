@@ -26,7 +26,14 @@ import { machinePage } from './machine-page.js';
 import { oemAnalyticsFigure } from './oem.js';
 import { plantEventMinutes, plantEventsFigure } from './plant-events.js';
 import { pmComplianceFigure } from './pm-compliance.js';
-import { isHistory, isNoDowntime, isPm, sourcedReports, type SourcedReport } from './rows.js';
+import {
+  breakdownLog as bothLogs,
+  countedIds,
+  countedLog,
+  isNoDowntime,
+  isPm,
+  type SourcedReport,
+} from './rows.js';
 import { registers } from './registers.js';
 import { shiftKpisBacklogFigure } from './backlog.js';
 import { shiftKpisBreakdownMapFigure } from './breakdown-map.js';
@@ -66,17 +73,25 @@ const round = (value: number, decimals: 1 | 2): number =>
 
 const hours = (rows: readonly SourcedReport[]): number => round(minutes(rows) / 60, 1);
 
-/** The breakdown rows whose machine is production data; an excluded machine's rows are never a production number. */
+/**
+ * The breakdown rows whose machine is production data; an excluded machine's rows are never a production number. Both
+ * logs, a live report equal to a history row counted once (`breakdownLog`, ADR 0068).
+ */
 function productionReports(data: EngineData): SourcedReport[] {
   const excluded = new Set(
     data.machines.filter((machine) => machine.excludedFromProduction).map((machine) => machine.id),
   );
-  return sourcedReports(data).filter((row) => !excluded.has(row.report.machineId));
+  return bothLogs(data).filter((row) => !excluded.has(row.report.machineId));
 }
 
-/** The breakdown log the daily figures divide: history rows that are not PM (NO-DT still counts as a breakdown). */
-const breakdownLog = (data: EngineData): SourcedReport[] =>
-  productionReports(data).filter((row) => isHistory(row) && !isPm(row));
+/**
+ * The breakdown log the daily figures divide: the counted log's production rows that are not PM (NO-DT still counts as
+ * a breakdown). A breakdown raised in the app counts here as soon as it has a report (ADR 0068).
+ */
+const breakdownLog = (data: EngineData): SourcedReport[] => {
+  const logged = countedIds(data);
+  return productionReports(data).filter((row) => logged.has(row.report.id) && !isPm(row));
+};
 
 /** The days the breakdown log covers, first to last breakdown date, a no-records month's days left out. */
 function recordDays(rows: readonly SourcedReport[], period: Period): number {
@@ -106,8 +121,8 @@ function plantAvailability(
 }
 
 /**
- * The Dashboard's numbers, each from the workbook's own columns: breakdowns are the history log minus the PM rows
- * (the live app's own tickets are not breakdowns); downtime is actual breakdowns over both logs; PM and NO-DT are
+ * The Dashboard's numbers, each from the workbook's own columns: breakdowns are the counted log minus the PM rows
+ * (history plus the app's own breakdowns on production machines, ADR 0068); downtime is actual breakdowns over both logs; PM and NO-DT are
  * their own selectors; and the average divides downtime by the CNC machines, as the key's sub-label says.
  *
  * The four Guide figures (packet 38.4) divide that same downtime by the production fleet's available hours: the
@@ -128,19 +143,19 @@ export const dashboardComputers: Readonly<Record<string, Computer>> = {
     return { value: counted.length, drillIds: ticketIds(counted) };
   },
   'dashboard.total-downtime-hours': ({ data }) => {
-    const counted = sourcedReports(data).filter(isDowntime);
+    const counted = bothLogs(data).filter(isDowntime);
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.pm-hours': ({ data }) => {
-    const counted = sourcedReports(data).filter(isPm);
+    const counted = bothLogs(data).filter(isPm);
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.no-downtime-hours': ({ data }) => {
-    const counted = sourcedReports(data).filter((row) => isHistory(row) && isNoDowntime(row));
+    const counted = countedLog(data).filter(isNoDowntime);
     return { value: hours(counted), drillIds: ticketIds(counted) };
   },
   'dashboard.avg-bd-hours-per-machine': ({ data }) => {
-    const downtime = sourcedReports(data).filter(isDowntime);
+    const downtime = bothLogs(data).filter(isDowntime);
     const cnc = data.machines.filter((machine) => machine.segment === 'CNC').length;
     if (cnc === 0) return { value: 0, drillIds: [] };
     return { value: round(minutes(downtime) / 60 / cnc, 2), drillIds: ticketIds(downtime) };

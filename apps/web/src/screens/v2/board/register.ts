@@ -26,5 +26,8 @@ export const screen: ScreenEntry<'board'> = {
     ]);
     return boardModel({ state, config, today, tv }, i18n.t.bind(i18n));
   },
-  frozen: (query) => import('./fixture.js').then((m) => m.boardFixture(query.tv)),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? (query) => import('./fixture.js').then((m) => m.boardFixture(query.tv))
+      : undefined,
 };

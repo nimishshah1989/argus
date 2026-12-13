@@ -10,16 +10,25 @@ declare module '../data.js' {
 
 /**
  * The app runs the live checklist (DC-2, ADR 0019): `liveChecklist(await liveReply(client), i18n.t.bind(i18n))`, both
- * loaded with `import()` as `breakdown-log/register.ts` does. The gallery keeps the approved fixture as its frozen answer.
+ * loaded with `import()` as `breakdown-log/register.ts` does, plus Problem Analysis's cleaning tables from the same reply
+ * (ADR 0072 decision 7). The gallery keeps the approved fixture as its frozen answer.
  */
 export const screen: ScreenEntry<'data-checklist'> = {
   key: 'data-checklist',
   provider: async (_query, { client }) => {
-    const [{ liveReply }, { liveChecklist }] = await Promise.all([
+    const [{ liveReply }, { liveChecklist }, { cleanupFromReply }] = await Promise.all([
       import('../figures/live.js'),
       import('./live.js'),
+      import('../problem-analysis/cleanup.js'),
     ]);
-    return liveChecklist(await liveReply(client), i18n.t.bind(i18n));
+    const reply = await liveReply(client);
+    const t = i18n.t.bind(i18n);
+    const model = liveChecklist(reply, t);
+    const cleanup = cleanupFromReply(reply, t);
+    return cleanup ? { ...model, cleanup } : model;
   },
-  frozen: () => import('./fixture.js').then((m) => m.dataChecklistFixture),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./fixture.js').then((m) => m.dataChecklistFixture)
+      : undefined,
 };

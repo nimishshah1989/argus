@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { getJson, commandViaApi } from './fixtures-actions.js';
@@ -250,7 +250,7 @@ async function openLog(page: Page): Promise<void> {
     'Machine',
     'Problem',
     'Done by',
-    'Downtime (hrs)',
+    'Downtime',
     'Code',
   ])
     await expect(log.getByRole('columnheader', { name: column, exact: true })).toBeVisible();
@@ -259,7 +259,7 @@ async function openLog(page: Page): Promise<void> {
   ).toBeVisible();
   await expect(log.getByRole('cell', { name: '—', exact: true })).toBeVisible();
   // A stop over 1 hour carries its tag, so the cell's name is the tag's word and the hours the log printed.
-  await expect(log.getByRole('cell', { name: /^Over 1 h\s*1\.83$/ })).toBeVisible();
+  await expect(log.getByRole('cell', { name: /^Over 1 h\s*1 h 50 min$/ })).toBeVisible();
   await expect(
     page.getByText('1,343 rows · Records to 11-Nov-2026', { exact: true }),
   ).toBeVisible();
@@ -315,20 +315,33 @@ async function exportLog(page: Page): Promise<void> {
 }
 
 const tabs = (page: Page) => page.getByRole('group', { name: 'Breakdowns screens', exact: true });
-const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
+const region = (root: Page | Locator, name: string) =>
+  root.getByRole('region', { name, exact: true });
+/**
+ * The four breakdown pages fold into the Breakdown explorer (ADR 0072 decision 4): each old address draws the explorer
+ * under its old title, and the old page sits whole in "All the numbers" as its own part. Opens every fold, then gives
+ * the part.
+ */
+async function partOf(page: Page, title: string) {
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
+  );
+  return region(page, title);
+}
 const range = (rows: number) => new RegExp(`^1–\\d+ of ${rows}$`);
 
 /** Every chart the page draws is up and ready: the count the key sends, each drawn by the one chart kit. */
-async function chartsReady(page: Page, count: number): Promise<void> {
-  const charts = page.locator('[data-chart-state]');
+async function chartsReady(part: Locator, count: number): Promise<void> {
+  const charts = part.locator('[data-chart-state]');
   await expect(charts).toHaveCount(count);
   for (const chart of await charts.all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
 }
 
 /** The page action opens every ticket the figure counted, in the drawer; Back closes it. */
-async function openTickets(page: Page, screen: string, ref: string): Promise<void> {
-  await page.getByRole('button', { name: 'See the rows', exact: true }).click();
+async function openTickets(page: Page, part: Locator, screen: string, ref: string): Promise<void> {
+  await part.getByRole('button', { name: 'See the rows', exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${screen}$`));
   await expect(
     page.locator('aside.v2-drawer').getByRole('link', { name: ref, exact: true }),
@@ -342,18 +355,17 @@ async function openA1(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
   await page
     .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'A1 breakdown percent and PM split', exact: true })
+    .getByRole('button', { name: 'Breakdowns vs PM', exact: true })
     .click();
   await expect(page).toHaveURL(/screen=a1-bd-pm/);
   await expect(
-    tabs(page).getByRole('button', { name: 'A1 breakdown percent and PM split', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdowns vs PM', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'BD % and PM split' })).toBeVisible();
+  const part = await partOf(page, 'BD % and PM split');
   expect(A1.kpis).toHaveLength(6);
-  // Figures past the fourth fold under "Show detail" (sweep 706); a no-op before the fold lands.
-  await openShowDetail(page, region(page, A1.kpis[0]!.label).first());
   for (const kpi of A1.kpis) {
-    const tile = region(page, kpi.label).first();
+    const tile = region(part, kpi.label).first();
     await expect(tile).toBeVisible();
     await expect(tile.getByText(kpi.value, { exact: true })).toBeVisible();
     await expect(tile.getByText(kpi.sub, { exact: true })).toBeVisible();
@@ -365,17 +377,17 @@ async function openA1(page: Page): Promise<void> {
     'Month-on-Month — BD Hours by Cell (2026)',
     'Month-on-Month — PM Hours by Cell (2026)',
   ])
-    await expect(region(page, title)).toBeVisible();
+    await expect(region(part, title)).toBeVisible();
   await expect(
-    region(page, 'By Cell — Detail').getByRole('cell', { name: '36,272.45', exact: true }),
+    region(part, 'By Cell — Detail').getByRole('cell', { name: '36,272.45', exact: true }),
   ).toBeVisible();
-  await chartsReady(page, 2);
-  const cellChart = region(page, 'BD % and PM % by cell');
+  await chartsReady(part, 2);
+  const cellChart = region(part, 'BD % and PM % by cell');
   await expect(cellChart).toBeVisible();
-  await expect(region(page, 'BD and PM hours by month')).toBeVisible();
+  await expect(region(part, 'BD and PM hours by month')).toBeVisible();
   await cellChart.getByText('Show the numbers', { exact: true }).click();
   await expect(cellChart.getByRole('cell', { name: '1.36', exact: true })).toBeVisible();
-  await openTickets(page, SCREEN_A1, tickets.first.ref);
+  await openTickets(page, part, SCREEN_A1, tickets.first.ref);
 }
 
 /** A2 in the group's tabs: its title, the two summary tables, every machine in one table, 8 charts and its tickets. */
@@ -383,31 +395,32 @@ async function openA2(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
   await page
     .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'A2 category and cell', exact: true })
+    .getByRole('button', { name: 'Category and cell', exact: true })
     .click();
   await expect(page).toHaveURL(/screen=a2-category-cell/);
   await expect(
-    tabs(page).getByRole('button', { name: 'A2 category and cell', exact: true }),
+    tabs(page).getByRole('button', { name: 'Category and cell', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Category and cell' })).toBeVisible();
+  const part = await partOf(page, 'Category and cell');
   for (const title of ['By Category — Detail', 'By Cell — Detail', 'Machine-Level Detail'])
-    await expect(region(page, title)).toBeVisible();
+    await expect(region(part, title)).toBeVisible();
   await expect(
-    region(page, 'By Category — Detail').getByRole('cell', {
+    region(part, 'By Category — Detail').getByRole('cell', {
       name: 'Cnc Sliding Head Automatic Lathe',
       exact: true,
     }),
   ).toBeVisible();
   // The fourteen machine tables the key prints (one a category) are one table here, every machine kept.
   const machineRows = A2.tables.slice(2).reduce((sum, table) => sum + table.rows.length, 0);
-  const machines = region(page, 'Machine-Level Detail');
+  const machines = region(part, 'Machine-Level Detail');
   await expect(machines.getByText(range(machineRows))).toBeVisible();
   await machines.getByRole('button', { name: 'Turning Center', exact: true }).click();
   await expect(machines.getByText(range(38))).toBeVisible();
-  await chartsReady(page, 8);
+  await chartsReady(part, 8);
   for (const title of ['BD hours by category', 'Average breakdowns per machine by cell'])
-    await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
-  await openTickets(page, SCREEN_A2, tickets.first.ref);
+    await expect(part.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
+  await openTickets(page, part, SCREEN_A2, tickets.first.ref);
 }
 
 /** A3 in the group's tabs: its title, six tables (the month matrices one table per measure), 7 charts and its tickets. */
@@ -415,13 +428,14 @@ async function openA3(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
   await page
     .getByRole('group', { name: 'Breakdowns screens', exact: true })
-    .getByRole('button', { name: 'A3 MTTR and MTBF', exact: true })
+    .getByRole('button', { name: 'MTTR and MTBF', exact: true })
     .click();
   await expect(page).toHaveURL(/screen=a3-mttr-mtbf/);
   await expect(
-    tabs(page).getByRole('button', { name: 'A3 MTTR and MTBF', exact: true }),
+    tabs(page).getByRole('button', { name: 'MTTR and MTBF', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
+  const part = await partOf(page, 'MTTR and MTBF');
   for (const title of [
     'By Category',
     'By Cell',
@@ -432,23 +446,23 @@ async function openA3(page: Page): Promise<void> {
     'By Machine Age Band',
     'By Individual Machine',
   ])
-    await expect(region(page, title)).toBeVisible();
+    await expect(region(part, title)).toBeVisible();
   await expect(
-    region(page, 'By Category').getByRole('cell', { name: '5,183.33', exact: true }),
+    region(part, 'By Category').getByRole('cell', { name: '5,183.33', exact: true }),
   ).toBeVisible();
   // The key's dash for a month with no breakdowns stays a dash.
   await expect(
-    region(page, 'Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTTR')
+    region(part, 'Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTTR')
       .getByRole('cell', { name: '—', exact: true })
       .first(),
   ).toBeVisible();
   await expect(
-    region(page, 'By Individual Machine').getByText(range(A3.tables.at(-1)!.rows.length)),
+    region(part, 'By Individual Machine').getByText(range(A3.tables.at(-1)!.rows.length)),
   ).toBeVisible();
-  await chartsReady(page, 7);
+  await chartsReady(part, 7);
   for (const title of ['MTTR by category', 'Plant MTTR and MTBF by month'])
-    await expect(page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
-  await openTickets(page, SCREEN_A3, tickets.second.ref);
+    await expect(part.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
+  await openTickets(page, part, SCREEN_A3, tickets.second.ref);
 }
 
 test('a head opens A2 and A3, sees their tables and charts, and opens the tickets behind them', async ({
@@ -527,7 +541,9 @@ test('A1 over the drill cap reads its tickets in runs the server accepts, and op
   });
   await page.goto('/analytics/breakdowns?screen=a1-bd-pm');
   await expect(page.getByRole('heading', { level: 1, name: 'BD % and PM split' })).toBeVisible();
-  await page.getByRole('button', { name: 'See the rows', exact: true }).click();
+  // The page action under the verdict opens the explorer's own rows; the old page's action sits in its part.
+  const part = await partOf(page, 'BD % and PM split');
+  await part.getByRole('button', { name: 'See the rows', exact: true }).click();
   await expect(page).toHaveURL(/[?&]drawer=figure:a1-bd-pm$/);
   await expect.poll(() => [...asked].sort((a, b) => a - b)).toEqual([1, 200]);
   await expect(page.locator('aside.v2-drawer').getByText('201 tickets counted')).toBeVisible();
