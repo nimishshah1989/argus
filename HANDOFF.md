@@ -2,7 +2,14 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-13 · **By:** session `01KEBF28…` · **Mode (ADR 0057):** organic session · **Branch:** claude/project-thread-nmoaa7 · Production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`) and its PR: the API no longer crashes when Postgres drops an idle connection, shuts down cleanly on SIGTERM, logs crashes as level-60 JSON (alarmed), Caddy sends security headers, compression and cache rules, RDS `deletion_protection` (needs `terraform apply`). Open from the audit: H4 (one 1000/min rate limit shared by every floor device behind the factory's address; Nimish to give the device count), M1-M7.
+**Updated:** 2026-12-13 · **By:** session `01KEBF28…` · **Mode (ADR 0057):** organic session · **Branch:** claude/project-thread-nmoaa7 · Production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`) and all its fixes merged: #884 (pool crash, SIGTERM, crash logs, Caddy headers), #901 per-session rate limit, #902 request statement timeout, #903/#904 file splits, #905 slim image, #906 AI redaction test, #907 CSP.
+
+## Audit follow-ups (13 Dec)
+
+- Needs a `plan/` branch: split `apps/web/src/ui/v2/shell.tsx` (still over `pnpm size`); ADRs for the rate limit (#901) and request DB limits (#902), drafts in project files `audit/adr-drafts/` (renumber: 0069-0071 are taken).
+- Nimish: `terraform apply` for RDS `deletion_protection`; M1 single EC2 + single-AZ db.t4g.micro is his call.
+- Deferred by Nimish: AI diagnosis redaction misses a bare first name (no short_name) and "-bhai"/"-ben" forms. Why-why answers and comments never reach AI (only `modules/ai/claude.ts`, diagnosis).
+- #904 merged with gallery `v2-problem-analysis.spec.ts:49` red; the same test fails on main's own push runs.
 
 ## Trial check (13 Dec, thread "Verify end-to-end flows before factory trial")
 
@@ -35,8 +42,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next week
 
 - Now deployed: raise and close a CNC breakdown on staging, see it in the Dashboard count and the Breakdown Log within a minute.
-- Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`), `v2/split-big-files` (`pnpm size`; shell.tsx still over).
-- Why-why answers reach the engine with names unredacted; check whether any reaches AI.
+- Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`).
 - Floor segment tiles (ADR 0055 point 1). Click-through of staging (Nimish signs in).
 - Duplicate breakdowns on staging (BD-0041/0042 vs BD-91286/91284): Nimish's call. "How each method did" may scroll inside its card; new Gujarati "Details" strings need a native check.
 
