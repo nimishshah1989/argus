@@ -292,7 +292,8 @@ export interface PmPlanTopUp {
 }
 
 /**
- * The workbook's plans for the machines that have none yet (staging, 13 Dec): a machine that already holds a plan,
+ * The workbook's plans for the machines that have none yet (staging, 13 Dec): a machine already covered by a plan,
+ * its own or its category's,
  * from an earlier load or typed in Settings, keeps it untouched, so a second run adds nothing. Runs in the caller's
  * tenant transaction.
  */
@@ -302,16 +303,24 @@ export async function insertMissingPmPlans(
   plans: readonly NewPmPlan[],
   timeZone: string,
 ): Promise<PmPlanTopUp> {
-  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
-    id: string;
-    code: string;
-  }>;
+  // Held until the caller's transaction ends: a plan typed in Settings meanwhile waits, so no machine gets two.
+  await tx.query('LOCK TABLE pm_plan IN SHARE ROW EXCLUSIVE MODE');
+  const machines = (await tx.query('SELECT id, code FROM machine WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{ id: string; code: string }>;
   const byCode = new Map(machines.map((machine) => [machine.code, machine.id]));
+  // A machine is planned by its own plan or by any plan for its category (the scheduler's fallback, R3).
   const planned = new Set(
     (
-      (await tx.query('SELECT DISTINCT machine_id FROM pm_plan WHERE machine_id IS NOT NULL'))
-        .rows as Array<{ machine_id: string }>
-    ).map((row) => row.machine_id),
+      (
+        await tx.query(
+          `SELECT DISTINCT m.id FROM machine m
+             JOIN pm_plan p ON p.tenant_id = m.tenant_id
+               AND (p.machine_id = m.id OR (p.machine_id IS NULL AND p.category = m.category))
+            WHERE m.tenant_id = $1`,
+          [tenantId],
+        )
+      ).rows as Array<{ id: string }>
+    ).map((row) => row.id),
   );
   const result: PmPlanTopUp = { added: 0, kept: 0, unknown: [] };
   for (const plan of plans) {

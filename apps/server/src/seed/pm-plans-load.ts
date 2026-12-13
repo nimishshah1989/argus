@@ -2,12 +2,10 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Pool } from 'pg';
-import { lockTenantBySlug } from '../modules/identity/index.js';
+import { lockTenantBySlug, tenantInfo } from '../modules/identity/index.js';
 import { insertMissingPmPlans, type PmPlanTopUp } from '../modules/plant/seed.js';
 import { SEED_FILES } from './cosmos.js';
 import { PM_WORKBOOK_AS_OF, mapPmPlans, type PmWorkbook } from './pm-plans.js';
-
-const COSMOS_TIME_ZONE = 'Asia/Kolkata';
 
 export interface PmPlansLoad extends PmPlanTopUp {
   /** Plans the workbook gives (one per machine). */
@@ -34,7 +32,9 @@ export async function loadPmPlans(
     if (!tenant) throw new Error(`pm-plans: no customer "${slug}"; run seed:cosmos first`);
     // Row security filters every login but a superuser: name the tenant for this transaction.
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [tenant.id]);
-    const result = await insertMissingPmPlans(client, tenant.id, plans, COSMOS_TIME_ZONE);
+    // A plan's clock anchor is a plant-local midnight: the customer's own zone.
+    const { time_zone } = await tenantInfo(client, tenant.id);
+    const result = await insertMissingPmPlans(client, tenant.id, plans, time_zone);
     await client.query(options.dryRun ? 'ROLLBACK' : 'COMMIT');
     return { ...result, plans: plans.length, dryRun: options.dryRun === true };
   } catch (error) {
@@ -49,6 +49,9 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const at = args.indexOf('--tenant');
   const tenant = at >= 0 ? args[at + 1] : undefined;
+  // A bare `--tenant` must not fall back to Cosmos: name the customer or leave the flag out.
+  if (at >= 0 && (!tenant || tenant.startsWith('--')))
+    throw new Error('pm-plans: --tenant needs a customer slug, e.g. --tenant cosmos');
   const dryRun = args.includes('--dry-run');
   const { Pool } = await import('pg');
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });

@@ -108,8 +108,8 @@ APP_ENV=staging DATABASE_URL="$OWNER_URL" pnpm seed:pm-plans
 ```
 
 The dry run prints the counts and writes nothing. Success on an empty staging reads
-`PM plans in the workbook 125; added 125; kept (machine already had a plan) 0; unknown machine 0`. To take them back
-out, delete them in Settings → PM plans, or restore the snapshot.
+`PM plans in the workbook 125; added 125; kept (machine already had a plan) 0; unknown machine 0`. Settings cannot delete a plan
+(it can only switch one off), so take a database snapshot just before the real run; restoring it is the way back.
 
 To take the load back out (the whole batch, one command; needs the `batchId` from the import line):
 

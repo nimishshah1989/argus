@@ -21,7 +21,10 @@ async function planCount(): Promise<number> {
     await client.query('BEGIN');
     const id = (await client.query("SELECT id FROM tenant WHERE slug = 'cosmos'")).rows[0].id;
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [id]);
-    const n = Number((await client.query('SELECT count(*) AS n FROM pm_plan')).rows[0].n);
+    const n = Number(
+      (await client.query('SELECT count(*) AS n FROM pm_plan WHERE tenant_id = $1', [id])).rows[0]
+        .n,
+    );
     await client.query('COMMIT');
     return n;
   } finally {
@@ -69,6 +72,34 @@ describe('seed:pm-plans', () => {
     const report = await loadPmPlans(db.admin);
     expect(report).toMatchObject({ added: 0, kept: 125, unknown: [] });
     expect(await planCount()).toBe(125);
+  });
+
+  it('counts a machine covered by a category plan as planned', async () => {
+    const client = await db.admin.connect();
+    let machine: { id: string; category: string };
+    try {
+      await client.query('BEGIN');
+      const id = (await client.query("SELECT id FROM tenant WHERE slug = 'cosmos'")).rows[0].id;
+      await client.query("SELECT set_config('app.tenant_id', $1, true)", [id]);
+      machine = (
+        await client.query(
+          `SELECT m.id, m.category FROM machine m JOIN pm_plan p ON p.machine_id = m.id
+            WHERE m.tenant_id = $1 AND m.category IS NOT NULL LIMIT 1`,
+          [id],
+        )
+      ).rows[0];
+      await client.query('DELETE FROM pm_plan WHERE machine_id = $1', [machine.id]);
+      await client.query(
+        `INSERT INTO pm_plan (tenant_id, category, title, interval_days)
+         SELECT $1, $2, 'Category plan', 182`,
+        [id, machine.category],
+      );
+      await client.query('COMMIT');
+    } finally {
+      client.release();
+    }
+    const report = await loadPmPlans(db.admin, { dryRun: true });
+    expect(report).toMatchObject({ added: 0, kept: 125 });
   });
 
   it('refuses a customer that does not exist', async () => {
