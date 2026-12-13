@@ -22,7 +22,7 @@ import { Segmented } from '../../../ui/v2/segmented.js';
 import { useSystemTheme } from '../../../ui/system-theme.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { EntityShell } from '../entity/EntityShell.js';
-import { useNav } from '../nav.js';
+import { onDeskSide, useNav } from '../nav.js';
 import { boardModel } from './adapter.js';
 import { REFETCH_MS } from './model.js';
 import { BoardView } from './View.js';
@@ -93,10 +93,7 @@ export function BoardPage({ drawer = null }: { drawer?: DrawerSpec | null }): Re
   const today = useQuery({ queryKey: ['board-today'], queryFn: getBoardToday, ...live });
   const me = useQuery({ queryKey: ['me'], queryFn: getMe, enabled: !tv }).data?.user;
   const role = me?.role;
-  const nav = useNav('today', role).map((item) => ({
-    ...item,
-    current: item.id === 'desk' || item.id === 'board',
-  }));
+  const nav = onDeskSide(useNav('today', role));
   const model =
     state.data && config.data
       ? boardModel({ state: state.data, config: config.data, today: today.data, tv }, t)

@@ -57,6 +57,11 @@ export function navItems(
   return sections.length > 0 ? sections : floorRail(t);
 }
 
+/** The rail on a desk-side page (the desk, the live board): Desk is the page you are on, or Live board for a floor login. */
+export function onDeskSide(items: NavItem[]): NavItem[] {
+  return items.map((item) => ({ ...item, current: item.id === 'desk' || item.id === 'board' }));
+}
+
 /**
  * The rail for a login that reads no figures and works at no desk (operator, board): its own two places, the floor and
  * the live board, so the rail is never empty now the Guide lives in the header (ADR 0072). The server still decides
