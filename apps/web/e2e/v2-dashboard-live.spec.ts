@@ -52,14 +52,15 @@ test('the Dashboard opens at its v1 address with the engine’s figures; a machi
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   const reply = (await (await response).json()) as FiguresReply;
 
-  // Every number figure the engine sent is a card; the strip is built from the desk's own state.
+  // The engine sends every number figure; Today cards the headline ones; the strip is built from the desk's own state.
   const numbers = reply.figures.filter(
     (figure) => figure.screen === 'dashboard' && typeof figure.value === 'number',
   );
   expect(numbers.length).toBeGreaterThan(5);
-  // Figures past the fourth fold sit under "Show detail" (ADR 0041).
+  // Any closed fold first (ADR 0041); Today keeps only the headline figures, the rest moved (ADR 0078).
   await openShowDetail(page);
-  await expect(page.getByRole('region', { name: 'Total machines', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Fleet availability', exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Total machines', exact: true })).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'What needs you now' })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 

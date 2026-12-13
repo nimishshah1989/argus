@@ -9,14 +9,24 @@ import { ENGINE_DATA } from '../../../../../../packages/domain/test/answer-key/f
 import '../../../i18n/index.js';
 import type { Translate } from '../figures/read.js';
 import { realReply } from '../figures/real-reply.js';
+import type { TFunction } from 'i18next';
+import type { FiguresReply } from '@uptimo/shared/analytics';
+import { registersModel } from '../machines-register/adapter.js';
+import { RegistersView } from '../machines-register/View.js';
+import { explorerModel } from '../mttr-mtbf/explorer.js';
+import { ExplorerView } from '../mttr-mtbf/ExplorerView.js';
+import { problemAnalysisModel } from '../problem-analysis/adapter.js';
+import { ProblemAnalysisView } from '../problem-analysis/View.js';
 import { dashboardModel } from './adapter.js';
 import type { PlantMachine } from './model.js';
+import { movedModel } from './moved.js';
 import { DashboardView } from './View.js';
 
 /**
  * The real-server e2e (`e2e/analytics.spec.ts`, "a head lands on Today") finds every Dashboard figure by a region named
- * with its label (`getByRole('region', { name, exact: true })`). This mirrors that loop without a browser: the names
- * are read from the spec itself, so the page and the spec cannot drift apart unseen.
+ * with its label (`getByRole('region', { name, exact: true })`), on the page the spec's HOME map says it shows on
+ * (ADR 0078: Today keeps the headline, the rest moved to their question pages). This mirrors that loop without a
+ * browser: the names and pages are read from the spec itself, so the pages and the spec cannot drift apart unseen.
  */
 const t: Translate = (key, values = {}) =>
   ((en as Record<string, string>)[key] ?? key).replace(/\{\{?(\w+)\}?\}/g, (whole, name: string) =>
@@ -29,6 +39,15 @@ function specLabels(): Record<string, string> {
   const block = /const LABEL: Record<string, string> = \{([\s\S]*?)\n\};/.exec(spec)?.[1] ?? '';
   return Object.fromEntries(
     [...block.matchAll(/'(dashboard\.[\w-]+)':\s*'([^']+)'/g)].map((m) => [m[1]!, m[2]!]),
+  );
+}
+
+/** `'dashboard.x': 'page',` lines of the spec's HOME map: the page each figure shows on (ADR 0078). */
+function specHomes(): Record<string, string> {
+  const spec = readFileSync(new URL('../../../../e2e/analytics.spec.ts', import.meta.url), 'utf8');
+  const block = /const HOME: Record<string, Home> = \{([\s\S]*?)\n\};/.exec(spec)?.[1] ?? '';
+  return Object.fromEntries(
+    [...block.matchAll(/'(dashboard\.[\w-]+)':\s*'(\w+)'/g)].map((m) => [m[1]!, m[2]!]),
   );
 }
 
@@ -50,7 +69,51 @@ function regionNames(markup: string): string[] {
   });
 }
 
-describe('every Dashboard figure has the region the e2e looks for', () => {
+/** The four pages the twenty figures show on (ADR 0078), each drawn whole from the engine's own reply. */
+function pagesOf(reply: FiguresReply, machines: PlantMachine[], open: boolean) {
+  const nav = [{ id: 'q', label: 'Q', icon: 'today' as const, href: '/a', current: true }];
+  const draw = (path: string, view: ReturnType<typeof createElement>) =>
+    renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, view));
+  const today = dashboardModel(
+    {
+      reply,
+      open: open ? { tickets: [], now: '2026-11-11T09:00:00.000Z' } : null,
+      board: null,
+      machines,
+    },
+    t,
+  );
+  const moved = movedModel({ reply, machines }, t);
+  const registers = registersModel(reply, t, moved);
+  const explorer = explorerModel(reply, t as unknown as TFunction, moved);
+  const problems = problemAnalysisModel(reply, t as unknown as TFunction, moved);
+  return {
+    today: draw(
+      '/analytics/today',
+      createElement(DashboardView, { model: today, nav, title: 'Dashboard' }),
+    ),
+    registers: registers
+      ? draw(
+          '/analytics/machines?screen=registers',
+          createElement(RegistersView, { model: registers, nav, title: 'Machines' }),
+        )
+      : '',
+    explorer: explorer
+      ? draw(
+          '/analytics/breakdowns?screen=a3-mttr-mtbf',
+          createElement(ExplorerView, { model: explorer, nav, title: 'MTTR and MTBF' }),
+        )
+      : '',
+    problems: problems
+      ? draw(
+          '/analytics/breakdowns?screen=a10-problems',
+          createElement(ProblemAnalysisView, { model: problems, nav, title: 'Problem Analysis' }),
+        )
+      : '',
+  };
+}
+
+describe('every Dashboard figure has the region the e2e looks for, on the page it moved to (ADR 0078)', () => {
   const real = realReply();
   const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
     id: m.id,
@@ -58,33 +121,32 @@ describe('every Dashboard figure has the region the e2e looks for', () => {
     category: m.category ?? null,
     cell: m.cell ?? null,
   }));
-  const model = dashboardModel(
-    { reply: real, open: { tickets: [], now: '2026-11-11T09:00:00.000Z' }, board: null, machines },
-    t,
-  );
-  const markup = renderToStaticMarkup(
-    createElement(
-      MemoryRouter,
-      { initialEntries: ['/analytics/today'] },
-      createElement(DashboardView, {
-        model,
-        nav: [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }],
-        title: 'Dashboard',
-      }),
-    ),
-  );
-  const names = regionNames(markup);
+  const pages = pagesOf(real, machines, true);
+  const names = Object.fromEntries(
+    Object.entries(pages).map(([page, markup]) => [page, regionNames(markup)]),
+  ) as Record<keyof typeof pages, string[]>;
   const labels = specLabels();
+  const homes = specHomes();
   const dashboard = real.figures.filter((f) => f.screen === 'dashboard').map((f) => f.key);
 
-  it('names all 20 Dashboard figures in the spec, none missing and none extra', () => {
+  it('names all 20 Dashboard figures in the spec, none missing and none extra, each with its page', () => {
     expect(Object.keys(labels).sort()).toEqual([...dashboard].sort());
+    expect(Object.keys(homes).sort()).toEqual([...dashboard].sort());
   });
 
-  it.each(dashboard)('%s is a region named as the spec names it, once', (key) => {
-    const matching = names.filter((name) => name === labels[key]);
-    expect(matching, `${key}: "${labels[key]}" among ${JSON.stringify(names)}`).toHaveLength(1);
-  });
+  it.each(dashboard)(
+    '%s is a region named as the spec names it, once, on the page the spec says',
+    (key) => {
+      const home = homes[key]!;
+      for (const [page, found] of Object.entries(names)) {
+        const matching = found.filter((name) => name === labels[key]);
+        expect(
+          matching,
+          `${key} on ${page}: "${labels[key]}" among ${JSON.stringify(found)}`,
+        ).toHaveLength(page === home ? 1 : 0);
+      }
+    },
+  );
 
   it("keeps both pictures' region names when they have nothing to draw or are not computed", () => {
     for (const change of [{ value: null }, { status: 'not_computed' as const, value: null }]) {
@@ -94,20 +156,7 @@ describe('every Dashboard figure has the region the e2e looks for', () => {
           f.screen === 'dashboard' && /bubble|expansion/.test(f.key) ? { ...f, ...change } : f,
         ),
       } as typeof real;
-      const bare = dashboardModel({ reply, open: null, board: null, machines }, t);
-      const out = renderToStaticMarkup(
-        createElement(
-          MemoryRouter,
-          { initialEntries: ['/analytics/today'] },
-          createElement(DashboardView, {
-            model: bare,
-            nav: [
-              { id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true },
-            ],
-            title: 'Dashboard',
-          }),
-        ),
-      );
+      const out = pagesOf(reply, machines, false).registers;
       for (const key of ['dashboard.bubble-chart', 'dashboard.expansion-timeline'])
         expect(regionNames(out)).toContain(labels[key]);
     }

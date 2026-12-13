@@ -238,15 +238,15 @@ describe('Today with the inbox', () => {
     expect([...model.inbox].sort(byInbox)).toEqual(model.inbox);
   });
 
-  it('puts the inbox above "All the numbers", which holds the other figures, tables and pictures', () => {
+  it('puts the inbox under the headline figures, with no fold of the figures that answer another question (ADR 0078)', () => {
     const out = render();
     const inbox = out.indexOf('What needs you now');
-    const fold = out.indexOf('<summary>All the numbers</summary>');
-    expect(inbox).toBeGreaterThan(-1);
-    expect(fold).toBeGreaterThan(inbox);
+    expect(inbox).toBeGreaterThan(out.indexOf('Breakdown overview'));
+    expect(out).not.toContain('<summary>All the numbers</summary>');
+    // Where the time goes is on the Breakdown explorer; Machine data and Machines by downtime on the Machines register.
     for (const heading of ['Where the time goes', 'Machine data', 'Machines by downtime'])
-      expect(out.indexOf(heading), heading).toBeGreaterThan(fold);
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(17);
+      expect(out, heading).not.toContain(heading);
+    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
   });
 
   it('shows the open items first and the server’s extra items through the seam', () => {
