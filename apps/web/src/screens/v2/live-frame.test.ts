@@ -115,7 +115,7 @@ describe('a screen that has drawn once', () => {
   });
 });
 
-/** ADR 0071 decision 4: S07, S08, S09 and S20 fold into the Breakdown explorer; each old route draws it in place, opened on its own preset. */
+/** ADR 0072 decision 4: S07, S08, S09 and S20 fold into the Breakdown explorer; each old route draws it in place, opened on its own preset. */
 const EXPLORER = [
   ['a3-mttr-mtbf', 'mttr-mtbf'],
   ['a1-bd-pm', 'bd-pm'],
@@ -123,7 +123,7 @@ const EXPLORER = [
   ['shift-kpis', 'shift-kpis'],
 ] as const;
 
-describe('the four breakdown screens draw the Breakdown explorer (ADR 0071 decision 4)', () => {
+describe('the four breakdown screens draw the Breakdown explorer (ADR 0072 decision 4)', () => {
   for (const [screen, preset] of EXPLORER)
     it(`${screen} reads the explorer's figures and draws the explorer opened on the ${preset} preset, under its old title`, () => {
       const { props } = pageOf('breakdowns', screen);

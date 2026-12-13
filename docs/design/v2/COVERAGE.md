@@ -40,7 +40,7 @@ Rows here are shipped screens that still lack an item of the source page. Full r
 | S18    | Rupees of lost output (Downtime card) and the amount to claim (OEM card) | answer key KPIs 3 and 4      | DROPPED (ADR 0051 §1, A5): the claim waits for Bhavin (N12); the lost-output line is **Assumed**. Nimish's written yes still needed for both                           | none: the engine prints no rupees for `oem-analytics`          |
 | S18    | Cause picker: a person decides each young-machine breakdown's cause      | answer key table 4, ADR 0051 | not built yet: ticket #815 (OEM-4). Live since #840 with the Cause column hidden, though the Guide (`analytics.guide.oem.body1`) promises "the cause a person decided" | #815 draws the column for everyone and the picker for A3 roles |
 
-## Breakdown explorer: S07, S08, S09 and S20 on one page (ADR 0071 decision 4, #886 ticket 5)
+## Breakdown explorer: S07, S08, S09 and S20 on one page (ADR 0072 decision 4, #886 ticket 5)
 
 MTTR and MTBF (S09), BD % and PM split (S07), Category and cell (S08) and Shift-calendar KPIs (S20) fold into one
 Breakdown explorer, drawn as approved wireframe S09. The four old routes draw it in place, each under its old title and
