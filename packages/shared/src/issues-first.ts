@@ -6,8 +6,11 @@ import { z } from 'zod';
  * the one chart, All the numbers). The engine fills them (UX-RULES rule 29); a screen only prints them.
  */
 
-/** A thing an item or card names: shown as an entity chip, opened in the drawer. */
-export const ENTITY_KINDS = ['machine', 'cell', 'person', 'decision'] as const;
+/**
+ * A thing an item or card names: shown as an entity chip, opened in the drawer (a ticket opens on the desk). A part, a
+ * vendor or a wait reason has no page of its own, so it is named in the title or `why`, not as an entity.
+ */
+export const ENTITY_KINDS = ['machine', 'cell', 'person', 'decision', 'ticket'] as const;
 export const entityRefSchema = z
   .object({ kind: z.enum(ENTITY_KINDS), id: z.string().min(1) })
   .strict();
@@ -43,6 +46,8 @@ export const INBOX_KINDS = [
   'vendor-wait',
   'single-technician',
   'warranty-claim',
+  'pm-drift',
+  'data-gap',
 ] as const;
 export const inboxKindSchema = z.enum(INBOX_KINDS);
 export type InboxKind = z.infer<typeof inboxKindSchema>;
