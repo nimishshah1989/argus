@@ -65,9 +65,11 @@ export type TeamTotals = {
 function measuresOf(people: Person[], totals: TeamTotals, vendors: Person[] = []): Measure[] {
   // The page's own count and total take in the vendor teams ("incl. vendors"); a person's share is held against people.
   const n = (totals.tracked || people.length + vendors.length) - vendors.length;
+  // The page's totals take in the vendors too; without them the rows are summed, vendors included, and then taken out.
+  const everyone = [...people, ...vendors];
   const [done, hours, supported] = [
-    totals.breakdowns ?? sum(people, COL.done),
-    totals.hours ?? sum(people, COL.hours),
+    (totals.breakdowns ?? sum(everyone, COL.done)) - sum(vendors, COL.done),
+    (totals.hours ?? sum(everyone, COL.hours)) - sum(vendors, COL.hours),
     sum(people, COL.supported),
   ];
   const hoursDone = (person: Person) => read(person, COL.hours) ?? 0;
@@ -86,7 +88,7 @@ function measuresOf(people: Person[], totals: TeamTotals, vendors: Person[] = []
       tone: 'risk',
       value: (person) => read(person, COL.done),
       weight: hoursDone,
-      plant: n > 0 ? (done - sum(vendors, COL.done)) / n : null,
+      plant: n > 0 ? done / n : null,
       column: COL.done,
       print: (v) => v.toFixed(1),
     },
