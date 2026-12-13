@@ -51,6 +51,46 @@ const MACHINES = POINTS.map((p, at) => ({
   criticality: 'B',
 }));
 
+/**
+ * The engine's reply: the register page the plant-wide figures sit under (one CNC register, as the engine prints it),
+ * two machine counts and the bubble chart.
+ */
+const FIGURES = {
+  asOf: '2026-11-11',
+  profile: {},
+  excludedMachines: 0,
+  rows: { machines: 3, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
+  figures: [
+    figure(
+      'registers',
+      {
+        screen: 'registers',
+        asOf: '2026-11-11',
+        pages: [
+          {
+            page: 'machines',
+            title: 'CNC Machines',
+            kpis: [{ label: 'CNC Machines', value: '3', sub: '1 categories' }],
+            tables: [],
+          },
+        ],
+      },
+      { type: 'machine', ids: ids(3) },
+      'registers',
+    ),
+    figure('dashboard.total-machines', 7, { type: 'machine', ids: ids(7) }),
+    figure('dashboard.cnc-machines', 3, { type: 'machine', ids: ids(3) }),
+    figure(
+      'dashboard.bubble-chart',
+      {
+        axes: { x: 'BD hours', y: 'Breakdowns' },
+        datasets: [{ label: 'Machines', data: POINTS }],
+      },
+      { type: 'machine', ids: ids(POINTS.length) },
+    ),
+  ],
+};
+
 async function stub(page: Page): Promise<void> {
   await mockPlant(page);
   await page.route('**/api/v1/analytics/action-center', (route: Route) =>
@@ -89,44 +129,7 @@ async function stub(page: Page): Promise<void> {
     route.fulfill({ json: { open: [], needReport: [], now: '2026-11-11T09:00:00.000Z' } }),
   );
   await page.route('**/api/v1/analytics/figures**', (route: Route) =>
-    route.fulfill({
-      json: {
-        asOf: '2026-11-11',
-        profile: {},
-        excludedMachines: 0,
-        rows: { machines: 3, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
-        figures: [
-          // The register page the plant-wide figures sit under: one CNC register, as the engine prints it.
-          figure(
-            'registers',
-            {
-              screen: 'registers',
-              asOf: '2026-11-11',
-              pages: [
-                {
-                  page: 'machines',
-                  title: 'CNC Machines',
-                  kpis: [{ label: 'CNC Machines', value: '3', sub: '1 categories' }],
-                  tables: [],
-                },
-              ],
-            },
-            { type: 'machine', ids: ids(3) },
-            'registers',
-          ),
-          figure('dashboard.total-machines', 7, { type: 'machine', ids: ids(7) }),
-          figure('dashboard.cnc-machines', 3, { type: 'machine', ids: ids(3) }),
-          figure(
-            'dashboard.bubble-chart',
-            {
-              axes: { x: 'BD hours', y: 'Breakdowns' },
-              datasets: [{ label: 'Machines', data: POINTS }],
-            },
-            { type: 'machine', ids: ids(POINTS.length) },
-          ),
-        ],
-      },
-    }),
+    route.fulfill({ json: FIGURES }),
   );
 }
 
