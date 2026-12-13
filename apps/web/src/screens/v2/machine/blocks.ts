@@ -218,6 +218,6 @@ export function recordBlocks(
 export function openBreakdown(tickets: readonly Ticket[] | null): MachinePageModel['breakdown'] {
   const open = (tickets ?? [])
     .filter((x) => x.kind === 'stopped' && x.status !== 'closed' && x.status !== 'cancelled')
-    .sort((a, b) => b.reportedAt.localeCompare(a.reportedAt))[0];
+    .sort((a, b) => Date.parse(b.reportedAt) - Date.parse(a.reportedAt))[0];
   return open ? { ticketId: open.id, ref: open.ref } : null;
 }
