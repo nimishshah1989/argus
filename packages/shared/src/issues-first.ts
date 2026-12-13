@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 /**
- * The issues-first contract (ADR 0069). Every analytics figure that wants a place on a page speaks one of two
+ * The issues-first contract (ADR 0072). Every analytics figure that wants a place on a page speaks one of two
  * shapes: an `InboxItem` for Today's one action list, or `PageSlots` for a page's four layers (verdict, Fix first,
  * the one chart, All the numbers). The engine fills them (UX-RULES rule 29); a screen only prints them.
  */
@@ -30,8 +30,8 @@ export type ItemAction = z.infer<typeof actionSchema>;
 /** How big it is. Either may be unknown; Today ranks by rupees a year, then hours a month. */
 export const sizeSchema = z
   .object({
-    hoursMonth: z.number().nonnegative().nullable(),
-    rupeesYear: z.number().nonnegative().nullable(),
+    hoursMonth: z.number().nonnegative().finite().nullable(),
+    rupeesYear: z.number().nonnegative().finite().nullable(),
   })
   .strict();
 export type ItemSize = z.infer<typeof sizeSchema>;
@@ -106,6 +106,7 @@ export const pageSlotsSchema = z
   .object({
     verdict: z.object({ text: z.string().min(1), tone: toneSchema.nullable() }).strict(),
     fixFirst: z.array(fixCardSchema).max(3),
+    /** Null on a page whose approved wireframe draws no chart (the Machines register, S03). */
     explore: z
       .object({
         measures: z.array(z.string().min(1)).min(1),

@@ -1,6 +1,9 @@
 import { buildApp } from './app.js';
 import {
+  closeOnSignal,
   createPool,
+  limitRequestPool,
+  logFatalErrors,
   loggerOptions,
   publicBaseDomainFromEnv,
   releaseFromEnv,
@@ -21,11 +24,15 @@ import { startPmJobs } from './modules/tickets/index.js';
 import { startRetentionJobs } from './retention.js';
 import type { PgBoss } from 'pg-boss';
 
+logFatalErrors();
+
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is required');
 // Read before anything starts: a SUPPORT_KEYS value that cannot be read stops the server, loudly.
 const supportKeys = parseSupportKeys(process.env.SUPPORT_KEYS);
 
+// Background work (jobs, engine, retention) keeps this pool with no statement limit; HTTP requests get their own
+// limited pool below, so ROLE=all never puts a long job under the request limit.
 const pool = createPool(url);
 const role = (process.env.ROLE as JobRole | undefined) ?? 'all';
 const runtime: { boss?: PgBoss } = {};
@@ -50,15 +57,14 @@ await startJobWatch(jobs.boss, { pool });
 
 if (role === 'worker') {
   console.log('SLA worker started (no HTTP listener)');
-  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-    process.once(signal, async () => {
-      await jobs.close();
-      process.exit(0);
-    });
-  }
+  closeOnSignal(async () => {
+    await jobs.close();
+    await pool.end();
+  });
 } else {
+  const requestPool = limitRequestPool(createPool(url));
   const app = await buildApp({
-    pool,
+    pool: requestPool,
     logger: loggerOptions(),
     databaseUrl: url,
     jobBoss: jobs.boss,
@@ -69,5 +75,11 @@ if (role === 'worker') {
     publicBaseDomain: publicBaseDomainFromEnv(process.env),
   });
   const port = Number(process.env.PORT ?? 3001);
+  // app.close() stops new requests, waits for those in flight, then its onClose hook stops the job queue.
+  closeOnSignal(async () => {
+    await app.close();
+    await requestPool.end();
+    await pool.end();
+  });
   await app.listen({ port, host: '0.0.0.0' });
 }
