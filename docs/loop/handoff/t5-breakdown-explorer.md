@@ -13,7 +13,7 @@ Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/projec
 - Routes (`screens/v2/live.tsx`): `a3-mttr-mtbf`, `a1-bd-pm`, `a2-category-cell` and `shift-kpis` all draw the explorer, each with its preset and its old title. They are not URL redirects: `live-frame.test.ts` pins each route's own `ModelPage` and title, so a `<Navigate>` would break an existing test. Ticket 8 (nav) can turn them into real redirects.
 - `shift-kpis/View.tsx`: `SectionView` exported, nothing else changed; All the numbers reuses it.
 - `card-models.ts`: the `mttr-mtbf` entry walks the explorer model.
-- Coverage: new sections in `docs/design/v2/scope/{mttr-mtbf,bd-pm,category-cell,shift-kpis}.md`.
+- Coverage: new sections in `docs/design/v2/scope/{mttr-mtbf,shift-kpis}.md`; S07 and S08 rows at the end of this file.
 
 ## Blocked
 
@@ -30,3 +30,33 @@ Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/projec
 - The bar chart's Fix-first lighting uses per-bar `tones` (`danger` / `muted`); not checked visually. No dashed plant line (the chart door has none): the plant figure is in the sub line.
 - Gallery has no shift-calendar frozen answer, so its shift group shows only the a3 pages' data and All the numbers has no shift sections there.
 - The old `MttrMtbfView`, `BdPmView`, `CategoryCellView`, `ShiftKpisView` stay (tests and gallery views use them); no route draws them any more.
+
+## Coverage for S07 and S08 (the scope files are plan-only on a build branch)
+
+loop-guard refuses `docs/design/v2/scope/bd-pm.md` and `category-cell.md` on a build branch (their screens' `.tsx` did not change). Their rows live here and in the PR body; a plan ticket can copy them into the scope files.
+
+### S07 BD % and PM split
+
+`/analytics/breakdowns?screen=a1-bd-pm` now draws the Breakdown explorer (S09) under this title, opened on BD % by cell. Everything below sits in All the numbers › BD % and PM split, closed. Nothing is dropped.
+
+| Item                                                                                       | Source              | v2      | Where in v2                                                                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Answer: BD and PM hours, fleet availability; the cell that loses the most                  | `bdPmModel` verdict | moved   | All the numbers › BD % and PM split, its answer lines                                                                                                  |
+| Six figures with yardsticks                                                                | page KPIs           | moved   | All the numbers › BD % and PM split, figure tiles                                                                                                      |
+| Two charts: BD % and PM % by cell; BD and PM hours by month                                | page charts         | moved   | All the numbers › BD % and PM split › Charts, each with Show the numbers                                                                               |
+| By Cell — Detail; Month-on-Month BD % and PM % (two tables); BD hours and PM hours by cell | page tables         | moved   | one closed fold per table with its line; BD % and PM % by cell are also the chart's ranking and by-month grid; BD hours by cell by month is a grid too |
+| Each table's opening line                                                                  | `takeawaysOf`       | changed | the same line, always in the neutral tone (UX-RULES 8a and rule 60 as amended): alarms live only in Fix first                                          |
+| "See the rows"                                                                             | `seeRowsFor`        | same    | the section's action inside All the numbers                                                                                                            |
+| BD % per cell against the plant                                                            | By Cell — Detail    | better  | a Fix-first card when a cell is 2× the plant's BD % or worse than its last 3 months                                                                    |
+
+### S08 Category and cell
+
+`/analytics/breakdowns?screen=a2-category-cell` now draws the Breakdown explorer (S09) under this title, opened on BD hours by category. Everything below sits in All the numbers › Category and cell, closed. Nothing is dropped.
+
+| Item                                                                           | Source                | v2    | Where in v2                                                                                                                                     |
+| ------------------------------------------------------------------------------ | --------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Answer: the category and the cell with the most hours; the most per machine    | `categoryCellModel`   | moved | All the numbers › Category and cell, its answer lines                                                                                           |
+| Eight charts (hours and breakdowns by category and cell, averages per machine) | page charts           | moved | All the numbers › Category and cell › Charts, each with Show the numbers; hours and breakdowns by category and cell are also the switched chart |
+| By Category — Detail, By Cell — Detail                                         | page tables           | moved | one closed fold per table                                                                                                                       |
+| Machine-Level Detail (one table with the Category column)                      | merged machine tables | moved | one closed fold; machines ranked by hours or breakdowns in the chart (group Machine)                                                            |
+| "See the rows"                                                                 | `seeRowsFor`          | same  | the section's action inside All the numbers                                                                                                     |
