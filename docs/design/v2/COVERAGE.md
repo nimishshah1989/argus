@@ -116,3 +116,29 @@ had. Full rows: `docs/design/v2/scope/<screen>.md`.
 | S12    | The rows behind the figure                                               | ADR 0036 rows-behind                        | same  | the "Breakdowns studied" tile, inside "All the numbers"                                      |
 | S16    | Every approved S16 section                                               | `design/wireframes/S16-data-checklist.html` | same  | unchanged                                                                                    |
 | S16    | S12's three cleaning tables (same columns, rows, read-only keyword note) | S12 answer key tables 4–6                   | moved | "Problem groups to tidy", after "Records to fix"; absent when `a10-problems` is not computed |
+
+## Issues-first pages (ADR 0072)
+
+A page rebuilt issues-first (verdict → Fix first → one chart or ranked list → "All the numbers", closed) keeps every
+item of its old page. Full rows: `docs/design/v2/scope/<screen>.md`, section "ADR 0072 issues-first page" (ADR 0072 is
+renumbered ADR 0072 on main).
+
+| Screen | Item                                                                    | Source                              | v2     | Where in v2                                                              |
+| ------ | ----------------------------------------------------------------------- | ----------------------------------- | ------ | ------------------------------------------------------------------------ |
+| S10    | v1's answer: who handled the most breakdowns, who put in the most hours | `manpowerModel` verdict             | moved  | layer 1, under Why; the headline takes the S10 wireframe's breach counts |
+| S10    | "Show the rows behind Manpower"                                         | `drillFor(a4-manpower)`             | same   | layer 1                                                                  |
+| S10    | Three figures with yardsticks                                           | engine KPIs                         | moved  | All the numbers                                                          |
+| S10    | Chart of breakdowns done by each person, with Show the numbers          | `ch-a4-count`                       | moved  | All the numbers; the same bars are the switch chart's first measure      |
+| S10    | Manpower table (type chips, person chips, sort, search) and its line    | engine table 1                      | moved  | All the numbers                                                          |
+| S10    | PM jobs and PM hours tables and their lines                             | engine table 2                      | moved  | All the numbers                                                          |
+| S10    | Specialization with the category / fault-code toggle                    | engine table 3                      | moved  | All the numbers                                                          |
+| S10    | Month-on-month breakdowns and hours handled                             | engine tables 4 and 5               | moved  | All the numbers                                                          |
+| S10    | Fix first: slow repairs, too few hands, hidden load                     | Manpower table, KPI cards           | better | layer 2                                                                  |
+| S10    | Chart with switches: done, supporting, repair time, PM jobs             | Manpower table, PM jobs             | better | layer 3                                                                  |
+| S03    | Register switch `?register=`, verdict, "See the machines"               | `registersModel`                    | same   | layer 1; the verdict adds the breach count                               |
+| S03    | Count, load and age cards with yardsticks                               | engine KPIs                         | moved  | All the numbers                                                          |
+| S03    | Controller, Make and By Category tables and their lines                 | engine KPIs and table               | moved  | All the numbers                                                          |
+| S03    | Machines on this register (every column, chips, search, sort)           | engine list                         | moved  | All the numbers                                                          |
+| S03    | Download Excel (DOC. NO.)                                               | `registerSheets`                    | moved  | All the numbers, above the first table                                   |
+| S03    | Fix first: most hours lost; old and losing hours                        | `a8-age` scatter and the list's Age | better | layer 2, measured registers only                                         |
+| S03    | Machines, worst first: five rows, "Show all" for the rest               | `a8-age` scatter and the list       | better | layer 3, measured registers only                                         |

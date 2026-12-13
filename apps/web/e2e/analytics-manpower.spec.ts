@@ -228,7 +228,7 @@ async function firstManpowerName(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').first().innerText()).trim();
 }
 
-/** A4: the page, its three figures, the chart and every table of the key, in the v2 look at v1's address. */
+/** A4: the page's verdict, Fix first and switch chart, then its three figures, the chart and every table of the key behind All the numbers, in the v2 look at v1's address. */
 async function openA4(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a4-manpower');
   const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
@@ -237,7 +237,25 @@ async function openA4(page: Page): Promise<void> {
     'true',
   );
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
-  // Sweep 706: a figure past the fourth folds under "Show detail"; open every one first (none folds today).
+  // ADR 0072: the verdict, Fix first and the switch chart lead; every figure, the engine's chart and every table wait in
+  // "All the numbers", closed. The key's figures make one person at twice the team's breakdowns a person (Person 11,
+  // 197 of 1279) and no repair at twice the team's 3,060.1 h ÷ 1279.
+  await expect(page.locator('.v2-lede')).toHaveText(
+    '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%).',
+  );
+  const fix = page.getByRole('region', {
+    name: 'Fix first where the team is stretched or slowed',
+    exact: true,
+  });
+  await expect(fix.getByRole('listitem')).toHaveCount(2);
+  for (const tag of ['Too few hands', 'Hidden load'])
+    await expect(fix.getByText(tag, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('group', { name: 'Measure', exact: true }).getByRole('button'),
+  ).toHaveCount(4);
+  await expect(page.locator('[data-chart-state]:visible')).toHaveCount(1);
+  await expect(page.getByRole('region', { name: 'Manpower Table', exact: true })).toBeHidden();
+  // Open "All the numbers" (and any other closed section) before reading the figures and tables.
   for (const s of await page.locator('details.v2-show-detail:not([open]) > summary').all())
     await s.click();
   for (const kpi of A4_KPIS) {
@@ -264,13 +282,16 @@ async function openA4(page: Page): Promise<void> {
   // Every row of the key is in the table: three people, three rows under the header (under 10 rows there is no pager,
   // ADR 0036 R13).
   await expect(manpower.getByRole('row')).toHaveCount(4);
+  // The switch chart above and the engine's chart inside All the numbers.
   const charts = page.locator('[data-chart-state]');
-  await expect(charts).toHaveCount(1);
-  await expect(charts).toHaveAttribute('data-chart-state', 'ready');
+  await expect(charts).toHaveCount(2);
+  for (const chart of await charts.all())
+    await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   await expect(
     page.getByText('Breakdowns handled — Done By', { exact: true }).first(),
   ).toBeVisible();
-  // The answer: who handled the most breakdowns, read from the printed table.
+  // v1's answer, who handled the most breakdowns read from the printed table, is kept under Why.
+  await page.getByRole('button', { name: 'Why?', exact: true }).click();
   await expect(
     page.getByText('Person 11 handled the most breakdowns: 197 of 1279 (15.40%).'),
   ).toBeVisible();
