@@ -1,4 +1,4 @@
-# Handoff: Problem Analysis issues-first (ADR 0069, #886 ticket 6)
+# Handoff: Problem Analysis issues-first (ADR 0072, #886 ticket 6)
 
 Branch `claude/project-thread-om4cza-t6-problem-analysis`, base `claude/project-thread-om4cza`. Screens: S12-problem-analysis, S16-data-checklist (both in `design/approved.json`; S16 approved 23-Nov-2026).
 

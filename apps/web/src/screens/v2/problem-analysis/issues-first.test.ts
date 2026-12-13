@@ -12,7 +12,7 @@ import { groupPeers, problemFixFirst, WHY_WHY_PATH } from './fix-first.js';
 import type { ProblemAnalysisModel } from './model.js';
 import { ProblemAnalysisView } from './View.js';
 
-/** ADR 0069 (issue 886, ticket 6): Problem Analysis as verdict, Fix first, one chart with switches, All the numbers. */
+/** ADR 0072 (issue 886, ticket 6): Problem Analysis as verdict, Fix first, one chart with switches, All the numbers. */
 const model = problemAnalysisModel(answerKey('a10-problems', 'a10-problems', 41), testT)!;
 const draw = (m: ProblemAnalysisModel) =>
   renderToStaticMarkup(
@@ -28,7 +28,7 @@ const table = (rows: [string, string, string, string][]): PrintedTable => ({
   chips: [],
 });
 
-describe('Fix first over the problem groups (ADR 0069 decision 6)', () => {
+describe('Fix first over the problem groups (ADR 0072 decision 6)', () => {
   it('holds every group against the average group: 3,060 h over 24 groups', () => {
     const read = groupPeers(model.groups)!;
     expect(read.peers).toHaveLength(24);

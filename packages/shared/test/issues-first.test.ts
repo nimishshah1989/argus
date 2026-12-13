@@ -27,15 +27,21 @@ const card = {
   breach: 'MTTR over the cell target',
 } as const;
 
-describe('issues-first contract (ADR 0069)', () => {
+describe('issues-first contract (ADR 0072)', () => {
   it('takes a well-formed inbox item and refuses an unknown kind', () => {
     expect(inboxItemSchema.parse(item('a', 1, 1)).kind).toBe('decision');
     expect(() => inboxItemSchema.parse({ ...item('a', 1, 1), kind: 'other' })).toThrow();
   });
 
   it('ranks by rupees a year, then hours a month, unknown sizes last', () => {
-    const list = [item('c', null, 9), item('a', 100, 1), item('b', 100, 5), item('d', null, null)];
-    expect(list.sort(byStake).map((x) => x.id)).toEqual(['b', 'a', 'c', 'd']);
+    const list = [
+      item('c', null, 9),
+      item('z', 100, 1),
+      item('a', 100, 1),
+      item('b', 100, 5),
+      item('d', null, null),
+    ];
+    expect(list.sort(byStake).map((x) => x.id)).toEqual(['b', 'a', 'z', 'c', 'd']);
   });
 
   it('allows at most three Fix-first cards, each naming its breach', () => {

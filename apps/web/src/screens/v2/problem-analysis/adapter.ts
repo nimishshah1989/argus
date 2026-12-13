@@ -85,7 +85,7 @@ function verdictOf(page: Page, words: ProblemAnalysisWords, source: string) {
 
 /**
  * The Problem Analysis model from the engine's reply: the page of the `a10-problems` figure, whole, plus the
- * issues-first layers read from it (ADR 0069): Fix-first cards over the problem groups, the count switch's bars from the
+ * issues-first layers read from it (ADR 0072): Fix-first cards over the problem groups, the count switch's bars from the
  * groups table and the quick-stops line. No monthly history per group is in the reply, so a card can only breach on
  * peers (twice the average group) for now. Its eight figures,
  * two charts and six tables are kept as the engine printed them; dates read DD-MMM-YYYY, a machine or a person in a

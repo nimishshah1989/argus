@@ -6,7 +6,7 @@ import { problemAnalysisModel } from './adapter.js';
 import type { ProblemAnalysisModel } from './model.js';
 
 /**
- * Problem Analysis's cleaning tables as the Data checklist prints them (ADR 0069 decision 7): the entries the system
+ * Problem Analysis's cleaning tables as the Data checklist prints them (ADR 0072 decision 7): the entries the system
  * could not place, the words not yet recognised and the problem-group keyword list, exactly as Problem Analysis built
  * them (same adapter, same columns, same read-only note), with the words their tables need.
  */

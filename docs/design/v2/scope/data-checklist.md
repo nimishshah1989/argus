@@ -59,9 +59,9 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | The four count tiles (ADR 0036 R1)             | changed                                            | the four counts go through TileSet; when all four are 0 the kit prints one line naming them |
 | Download Excel of the gaps table (ADR 0036 R6) | not applicable: not in Bhavin's exports (ADR 0041) | no Download Excel on this page                                                              |
 
-## Problem Analysis's cleaning tables (ADR 0069 decision 7, ticket #886 t6, 13-Dec-2026)
+## Problem Analysis's cleaning tables (ADR 0072 decision 7, ticket #886 t6, 13-Dec-2026)
 
-ADR 0069 moves three cleaning sections from Problem Analysis to this page. They are built by Problem Analysis's own adapter
+ADR 0072 moves three cleaning sections from Problem Analysis to this page. They are built by Problem Analysis's own adapter
 from the same figures reply and drawn by the same component, so they behave as they did there. The approved S16 layout
 above is unchanged; the new section sits after "Records to fix" and before "Already trusted".
 

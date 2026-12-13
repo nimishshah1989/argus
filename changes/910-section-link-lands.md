@@ -1,0 +1,1 @@
+- A link to a part of an analytics page ("On this page") now lands on that part even when the page is still loading. Before, it could stop a few hundred pixels short.
