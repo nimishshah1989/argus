@@ -424,3 +424,41 @@
     transform: none;
   }
 }
+
+/* The header's links beside the search (ADR 0071 decision 5, wireframe S01): the "N records to fix" pill and the Guide's
+   round "?". A pill is small to the eye and 44 px to the finger; the "?" is an icon button with a thin ring. */
+.v2-header-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.v2-header-help > span {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 999px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+.v2-header-link[aria-current='page'] > span {
+  border-color: var(--color-v2-accent);
+  color: var(--color-v2-accent);
+}
+/* On a phone the header is tight: the title and the pill give way (cut with an ellipsis) before anything scrolls sideways. */
+@media (max-width: 760px) {
+  .v2-title,
+  .v2-header-link:not(.v2-header-help) {
+    min-width: 0;
+  }
+  .v2-title,
+  .v2-header-link .v2-pill {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

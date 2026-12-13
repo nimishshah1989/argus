@@ -19,25 +19,21 @@ describe('the rail', () => {
       expect(rail(role).at(-1), String(role)).toMatchObject({ label: 'Desk', href: '/desk' });
   });
 
-  it('shows no desk link to a login that has no desk: the Guide alone', () => {
-    for (const role of ['operator', 'board'])
-      expect(
-        rail(role).map((item) => item.label),
-        role,
-      ).toEqual(['Guide']);
+  it('shows no desk link to a login that has no desk, and no Guide: the Guide is the header’s "?"', () => {
+    // ADR 0071 decision 5: the Guide and the Data checklist leave the menu for the header.
+    for (const role of ['operator', 'board']) expect(rail(role), role).toEqual([]);
   });
 
-  it('marks the section you are on, and keeps the order the shell has', () => {
+  it('marks the section you are on, and asks the five questions in the ADR’s order, then the desk', () => {
+    // ADR 0071 decision 5: the menu of five questions; the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
-      'Today',
-      'Machines',
-      'Problems',
-      'Reliability & forecast',
-      'People & money',
-      'Reports',
-      'Guide',
+      'What needs me now',
+      'Why machines stop',
+      'Which machines hurt',
+      'Is the team coping',
+      'How the month went',
       'Desk',
     ]);
   });
@@ -46,15 +42,11 @@ describe('the rail', () => {
 describe('the search over the pages', () => {
   it('finds a screen inside a section by its name, and says where it sits', () => {
     expect(find('head', 'mttr')).toEqual(['/analytics/breakdowns?screen=a3-mttr-mtbf']);
-    const row = paletteEntries(searchEntries(sectionsFor('head')), english).find(
-      (entry) => entry.to === '/analytics/breakdowns?screen=a3-mttr-mtbf',
-    );
-    expect(row?.hint).toBe('Screen in Problems');
-    expect(
-      paletteEntries(searchEntries(sectionsFor('head')), english).find(
-        (entry) => entry.to === '/analytics/breakdowns',
-      )?.hint,
-    ).toBe('Section');
+    const rows = paletteEntries(searchEntries(sectionsFor('head')), english);
+    const row = filterEntries(rows, 'mttr')[0];
+    expect(row?.text).toBe('MTTR and MTBF');
+    expect(row?.hint).toBe('Screen in Why machines stop');
+    expect(rows.find((entry) => entry.text === 'Why machines stop')?.hint).toBe('Section');
   });
 
   it('lists money only to a login that may read it', () => {
