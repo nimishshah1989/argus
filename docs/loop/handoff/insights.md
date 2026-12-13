@@ -3,7 +3,7 @@
 ## State
 
 - Done: `@uptimo/domain/insights` (13 computations + inbox items), loader `apps/server/src/modules/analytics/insights-load.ts`, routes `insights-route.ts` (GET insights, POST interventions), reply schemas in `packages/shared/src/insights-reply.ts`. Decision record `docs/plan/insights.md`.
-- No screen code: waits for the approved issues-first wireframes (ADR 0071).
+- No screen code: waits for the approved issues-first wireframes (ADR 0072).
 
 ## Tests
 
