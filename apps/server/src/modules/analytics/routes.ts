@@ -29,6 +29,7 @@ import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday, registerResource } from '../plant/index.js';
 import { registerCompareRoute } from './compare-route.js';
 import { registerFocusNoteRoutes } from './focus-notes.js';
+import { registerInsightRoutes } from './insights-route.js';
 import { loadEngineData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource, readProfile } from './profile.js';
@@ -216,6 +217,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
   registerNudgeRoutes(app, pool, boardOf);
   registerFocusNoteRoutes(app, pool);
   registerCompareRoute(app, pool);
+  registerInsightRoutes(app, pool);
   app.get('/api/v1/analytics/figures', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
