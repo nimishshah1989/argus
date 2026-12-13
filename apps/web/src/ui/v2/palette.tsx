@@ -29,7 +29,7 @@ function Options({
       >
         {shown.map((row, i) => (
           <li
-            key={`${row.to}|${row.hint}`}
+            key={`${row.to}|${row.hint}|${row.text}`}
             id={`${listId}-${i}`}
             role="option"
             aria-selected={i === at}
