@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
-import { apiLogin, machineFor, raiseTicketViaApi, signIn } from './fixtures.js';
+import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { freshMachine } from './fresh-machine.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
 
 /** Ticket 16 goal 1: Open, Mine, Team and needs-report from the desk's section tabs (S28), by role (v3.views.01–05). */
@@ -33,8 +34,8 @@ async function mineAndTeam(page: Page): Promise<void> {
 
 test('Open: counts strip, Team now, Breakdowns / Tasks / Work, a tap on a count filters; Mine and Team', async ({
   page,
-}, testInfo) => {
-  const machine = machineFor('desk', testInfo.project.name);
+}) => {
+  const machine = await freshMachine('DL');
   const token = await apiLogin('asha');
   const stopped = await raiseTicketViaApi(token, machine.id, `List check on ${machine.code}`);
   const work = await raiseTicketViaApi(token, null, 'List check: fix the store door');

@@ -4,6 +4,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-13 · **By:** session `01KEBF28…` · **Mode (ADR 0057):** organic session · **Branch:** claude/project-thread-nmoaa7 · Production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`) and its PR: the API no longer crashes when Postgres drops an idle connection, shuts down cleanly on SIGTERM, logs crashes as level-60 JSON (alarmed), Caddy sends security headers, compression and cache rules, RDS `deletion_protection` (needs `terraform apply`). Open from the audit: H4 (one 1000/min rate limit shared by every floor device behind the factory's address; Nimish to give the device count), M1-M7.
 
+## Trial check (13 Dec, thread "Verify end-to-end flows before factory trial")
+
+- #891 `trial-journey.spec.ts`: floor report → desk close with report → sign-off → PDF → Breakdown Log row and Dashboard total + 1, through the warm job (about 23 s on an almost empty plant; the test allows 60 s). #894: CI runs every suite on each push to main (ADR 0069). #899: six specs that failed only in a full run (one spec left a breakdown open on the shared desk machine; People list paging; Action Center data; PDF text reader dropped a font whose stream ends in CR). Full local run before: 495 pass / 5 fail.
+- First CI run on main (8efd239): green except gallery `v2-problem-analysis.spec.ts:49` ("On this page" jump lands too low, the item below).
+
 ## State (merged to main)
 
 - Nothing old remains (guard `tools/old-ui-left.test.ts`); kit catalogue `docs/design/v2/KIT.md`. Cards click through (ADR 0060). Tables colour themselves, "On this page" (ADR 0061). Multi-year + year picker (ADR 0063). Real names (ADR 0059). TV board fits ("+N more").
@@ -20,11 +25,10 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - #881: staging built without `VITE_GALLERY`; ADR 0067, ADR 0068. #880: fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure that read history rows (`live-breakdowns-count.test.ts`; Shift KPIs platform column stays history-only; Nimish asked whether to change it, no answer yet).
 - Checked on staging (bf2318c, 8 Dec): health ok, 15/15 migrations; `/gallery?view=v2-dashboard` shows "Page not found"; service worker precaches 86 entries; none of "Arjun V", "20-Nov-2026", "Stop axis motor", "VC-67", "Person 11" in the 79 served JS files.
 - The c0b8e74 deploy failed on QEMU "Illegal instruction" during `pnpm install` in `server.Dockerfile` (cross-arch build; no dependency changed); the next deploy passed. Watch for a repeat.
-- Unverified: a breakdown raised and closed in the app showing in the Dashboard count and Breakdown Log (needs a signed-in user); #880's last `api (1/5)`, `api (5/5)` were cancelled by the merge, and #882 merged before its CI ran. CI does not run on push to main, so `analytics-compare.spec.ts` with `/^Down/` has not run anywhere yet (the gallery Fix Finder spec passed 4/4 locally).
+- An app breakdown reaching the Dashboard count and Breakdown Log is now proven in E2E (#891), not yet on staging; #880's last `api (1/5)`, `api (5/5)` were cancelled by the merge, and #882 merged before its CI ran. CI does not run on push to main, so `analytics-compare.spec.ts` with `/^Down/` has not run anywhere yet (the gallery Fix Finder spec passed 4/4 locally).
 
 ## Red on main (merged past on Nimish's say-so)
 
-- `analytics.spec.ts:335` checklist row locator can match two rows (flaky, needs `exact: true`); not fixed, Nimish only asked for Down.
 - `v2-problem-analysis.spec.ts:66`: a pasted section link lands 347 px down, expected under 200 (likely real, from #875).
 - #875 `api (1/5)`: `sla-timers.test.ts` concurrent-raise failed once; #875 touched no server code; not rerun. `browser (2/5)`: install failure, tests never ran.
 
@@ -38,4 +42,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0069).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0071).
