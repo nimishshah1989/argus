@@ -1,15 +1,20 @@
+// @vitest-environment node
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { en, gu } from '@uptimo/shared/i18n';
+import '../../i18n/index.js';
+import { Shell } from '../../ui/v2/shell.js';
 import { filterEntries } from '../../ui/v2/palette-match.js';
 import { CHECKLIST_PATH } from '../analytics/groups.js';
 import { SECTIONS, locate, searchEntries, sectionsFor } from '../analytics/shell/shell-data.js';
-import { navItems, paletteEntries } from './nav.js';
+import { headerLinks, navItems, paletteEntries, recordsToFix } from './nav.js';
+import type { FiguresPart } from './printed-page/printed.js';
 
 /**
- * The menu of five questions (ADR 0069 decision 5, UX-RULES 8a/8b, wireframe S01): the rail names five questions, each
- * section's tabs are the pages the ADR lists for it, and a page the ADR folds into another has no entry of its own but
- * stays reachable. The Guide and the Data checklist stay where they were (the last rail entry, a tab of Today) until the
- * kit's header, a plan-only file, can hold them.
+ * The menu of five questions (ADR 0071 decision 5, UX-RULES 8a/8b, wireframe S01): the rail names five questions, each
+ * section's tabs are the pages the ADR lists for it, the Guide and the Data checklist sit in the header, and a page the
+ * ADR folds into another has no entry of its own but stays reachable.
  */
 const catalogue = en as Record<string, string>;
 const english = (key: string, values?: Record<string, string | number>) => {
@@ -26,22 +31,23 @@ const tabs = (role: string, id: string) =>
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
 describe('the rail asks five questions', () => {
-  it('names them in the ADR’s words and order, then the Guide and the desk', () => {
+  it('names them in the ADR’s words and order, then the desk', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
       'What needs me now',
       'Why machines stop',
       'Which machines hurt',
       'Is the team coping',
       'How the month went',
-      'Guide',
       'Desk',
     ]);
   });
 
-  it('marks the question a page answers', () => {
-    expect(navItems('people', 'head', (key) => english(key)).find((i) => i.current)?.label).toBe(
-      'Is the team coping',
-    );
+  it('keeps the Guide off the rail for every login', () => {
+    for (const role of ['head', 'supervisor', 'operator', 'board', undefined])
+      expect(
+        rail(role).map((item) => item.id),
+        String(role),
+      ).not.toContain('guide');
   });
 
   it('gives each question both an English and a Gujarati label', () => {
@@ -54,11 +60,8 @@ describe('the rail asks five questions', () => {
 });
 
 describe('each question holds the pages the ADR lists', () => {
-  it('What needs me now is Today (Action Center and Team Focus fold into it), with the Data checklist for now', () => {
-    expect(tabs('head', 'today')).toEqual([
-      ['Today', '/analytics/today'],
-      ['Data checklist', CHECKLIST_PATH],
-    ]);
+  it('What needs me now is Today alone (Action Center and Team Focus fold into it)', () => {
+    expect(tabs('head', 'today')).toEqual([['Today', '/analytics/today']]);
   });
 
   it('Why machines stop: the explorer, the log, Problem Analysis, Why-Why and Fix Finder', () => {
@@ -83,13 +86,24 @@ describe('each question holds the pages the ADR lists', () => {
     ]);
   });
 
-  it('Is the team coping: Manpower, team load (on Today) and Money, Money only where the engine gives it', () => {
+  it('Is the team coping: team load (on Today), Manpower and Money in the ADR’s order, Money only where the engine gives it', () => {
     expect(tabs('head', 'people')).toEqual([
-      [en['analytics.screen.a4-manpower'], '/analytics/breakdowns?screen=a4-manpower'],
       ['Team load', '/analytics/today'],
+      [en['analytics.screen.a4-manpower'], '/analytics/breakdowns?screen=a4-manpower'],
       [en['analytics.screen.money-matters'], '/analytics/cost'],
     ]);
     expect(tabs('supervisor', 'people')?.map(([, to]) => to)).not.toContain('/analytics/cost');
+  });
+
+  it('opens each question on a page of its own: Is the team coping opens Manpower, not Today', () => {
+    expect(rail('head').map((item) => item.href)).toEqual([
+      '/analytics/today',
+      '/analytics/breakdowns?screen=a3-mttr-mtbf',
+      '/analytics/machines',
+      '/analytics/breakdowns?screen=a4-manpower',
+      '/analytics/reports',
+      '/desk',
+    ]);
   });
 
   it('How the month went: Monthly, Annual, the PM calendar, the forecast scorecard and the lab', () => {
@@ -147,5 +161,73 @@ describe('a page the ADR folds has no entry of its own, and stays reachable', ()
         section: 'ashell.question.team',
       },
     ]);
+  });
+});
+
+describe('the Guide and the Data checklist live in the header', () => {
+  it('gives a login that reads the figures the records to fix, then the Guide', () => {
+    const links = headerLinks(null, 'head', 7, english);
+    expect(links.map((link) => [link.label, link.href])).toEqual([
+      ['7 records to fix', CHECKLIST_PATH],
+      ['Guide', '/analytics/guide'],
+    ]);
+    expect(links[0]).toMatchObject({ tone: 'risk' });
+    expect(links[0]).toMatchObject({ kind: 'pill' });
+    expect(links[1]).toMatchObject({ kind: 'help' });
+    expect(headerLinks(null, 'head', 1, english)[0]?.label).toBe('1 record to fix');
+  });
+
+  it('names the checklist plainly when nothing waits, or the engine has not counted', () => {
+    for (const count of [0, null]) {
+      const [checklist] = headerLinks(null, 'supervisor', count, english);
+      expect(checklist).toMatchObject({ label: 'Data checklist', tone: 'neutral' });
+    }
+  });
+
+  it('gives a login the engine refuses the Guide alone, marked on the Guide', () => {
+    for (const role of ['operator', 'board'])
+      expect(headerLinks('guide', role, 3, english)).toEqual([
+        expect.objectContaining({ id: 'guide', current: true }),
+      ]);
+  });
+
+  it('counts the records from the engine’s data-checklist figure, null when not computed', () => {
+    const reply = (status: string, value: unknown) =>
+      ({
+        asOf: '2026-12-13',
+        figures: [{ key: 'data-checklist', status, value }],
+      }) as unknown as FiguresPart;
+    const items = [
+      { group: 'bd_mach', key: 'a', plain: 'x' },
+      { group: 'mc_age', key: 'b', plain: 'y' },
+    ];
+    expect(recordsToFix(reply('ready', { items }))).toBe(2);
+    expect(recordsToFix(reply('not_computed', null))).toBeNull();
+    expect(recordsToFix(undefined)).toBeNull();
+  });
+
+  it('lets the search open the checklist for a reader, not for a login refused the figures', () => {
+    expect(searchEntries(sectionsFor('head')).map((e) => e.to)).toContain(CHECKLIST_PATH);
+    expect(searchEntries(sectionsFor('operator')).map((e) => e.to)).toEqual(['/analytics/guide']);
+  });
+
+  it('draws the links in the header, after the title and before the alerts', () => {
+    const markup = renderToStaticMarkup(
+      createElement(Shell, {
+        nav: rail('head'),
+        title: 'Today',
+        links: headerLinks(null, 'head', 7, english),
+        children: null,
+      }),
+    );
+    const header = markup.slice(markup.indexOf('<header'), markup.indexOf('</header>'));
+    const at = (needle: string) => header.indexOf(needle);
+    expect(at('7 records to fix')).toBeGreaterThan(at('Today'));
+    expect(at('href="/analytics/guide"')).toBeGreaterThan(at('7 records to fix'));
+    expect(at('aria-label="Guide"')).toBeGreaterThan(0);
+    expect(at('v2-alerts')).toBeGreaterThan(at('href="/analytics/guide"'));
+    expect(markup.slice(markup.indexOf('<nav'), markup.indexOf('</nav>'))).not.toContain(
+      'href="/analytics/guide"',
+    );
   });
 });

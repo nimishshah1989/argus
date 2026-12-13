@@ -11,5 +11,8 @@ export const analyticsShellGu = gujarati(analyticsShellEn, {
   'ashell.tab.explorer': 'બ્રેકડાઉન એક્સપ્લોરર',
   'ashell.tab.teamLoad': 'ટીમ પર કામનો ભાર',
   'ashell.section.today': 'આજે',
+  'ashell.header.guide': 'માર્ગદર્શિકા',
   'ashell.section.guide': 'માર્ગદર્શિકા',
+  'ashell.header.records_one': 'સુધારવાનો {{count}} રેકોર્ડ',
+  'ashell.header.records_other': 'સુધારવાના {{count}} રેકોર્ડ',
 });
