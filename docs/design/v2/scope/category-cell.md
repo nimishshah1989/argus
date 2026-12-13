@@ -53,7 +53,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable: not one of Bhavin's exports (ADR 0041)               | none                                                                                                                                                  |
 | R11 readable / rupees / exact | not applicable: R11 none, the page formats nothing itself (ADR 0041) | none                                                                                                                                                  |
 
-## Breakdown explorer (ADR 0071 decision 4, #886 ticket 5)
+## Breakdown explorer (ADR 0072 decision 4, #886 ticket 5)
 
 `/analytics/breakdowns?screen=a2-category-cell` now draws the Breakdown explorer (S09) under this title, opened on BD hours by category. Everything below sits in All the numbers › Category and cell, closed. Nothing is dropped.
 
