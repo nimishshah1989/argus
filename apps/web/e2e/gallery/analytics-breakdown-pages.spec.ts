@@ -40,7 +40,8 @@ const ticketIds = (count: number) =>
   );
 const FIRST_REF = 'BD-0001';
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
-const tabs = (page: Page) => page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+const tabs = (page: Page) =>
+  page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
 const region = (page: Page, name: string) => page.getByRole('region', { name, exact: true });
 
 /** The figures reply: the three frozen pages, each counting these tickets; the drill answers a row for every id it is asked. */
@@ -125,7 +126,7 @@ test('BD % and PM split: its tab is pressed, the six figures, five tables and tw
   await stub(page);
   await open(page, SCREEN_A1);
   await expect(
-    tabs(page).getByRole('button', { name: 'Breakdowns vs PM', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   const first = A1;
   await expect(page.getByRole('heading', { level: 1, name: 'BD % and PM split' })).toBeVisible();
@@ -169,7 +170,7 @@ test('Category and cell: eight charts, the two summary tables, and the machines 
   await stub(page);
   await open(page, SCREEN_A2);
   await expect(
-    tabs(page).getByRole('button', { name: 'Category and cell', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Category and cell' })).toBeVisible();
   const part = await partOf(page, 'Category and cell');
@@ -195,7 +196,7 @@ test('MTTR and MTBF: seven charts, the six tables with the key’s dash, and the
   await stub(page);
   await open(page, SCREEN_A3);
   await expect(
-    tabs(page).getByRole('button', { name: 'MTTR and MTBF', exact: true }),
+    tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
   const part = await partOf(page, 'MTTR and MTBF');

@@ -51,6 +51,7 @@ import type {
   RaiseTicketBody,
 } from '@uptimo/shared/ticket';
 import type { WhyWhyPayload, WhyWhyWrite } from '@uptimo/shared/why-why';
+import type { OemCausePayload, OemCauseWrite } from '@uptimo/shared/oem-cause';
 import type { TaskInput } from '@uptimo/shared/tasks';
 import type {
   BreakdownReport,
@@ -86,6 +87,11 @@ export const getDrill = async (type: DrillType, ids: readonly string[]): Promise
 const whyWhy = defineResource<WhyWhyPayload | null>({
   key: 'why-why',
   path: '/api/v1/tickets/:id/why-why',
+});
+/** One breakdown's OEM cause (ADR 0051): an append-only write; the latest saved cause wins. */
+const oemCause = defineResource<OemCausePayload>({
+  key: 'oem-cause',
+  path: '/api/v1/tickets/:id/oem-cause',
 });
 const signoffFeed = defineResource<SignoffFeed>({
   key: 'signoff-feed',
@@ -155,6 +161,11 @@ export {
   analyticsFiguresAtQuery,
   useAnalyticsFigures,
 } from './analytics-figures.js';
+export {
+  analyticsInsightsQuery,
+  insightsFrom,
+  useAnalyticsInsights,
+} from './analytics-insights.js';
 
 /**
  * `GET /pm/calendar?from&to` (50c): the six-week grid's occurrences, parsed at this boundary. The range is the
@@ -194,6 +205,10 @@ export const getWhyWhy = (ticketId: string): Promise<WhyWhyPayload | null> => wh
 /** `PUT /tickets/:id/why-why`: appends one record; the server writes the author and the plant date. */
 export const saveWhyWhy = (ticketId: string, body: WhyWhyWrite): Promise<WhyWhyPayload> =>
   whyWhy.update<WhyWhyPayload>(ticketId, body);
+
+/** `PUT /tickets/:id/oem-cause`: saves who a young machine's breakdown is put down to; the server writes who and when. */
+export const putOemCause = (ticketId: string, body: OemCauseWrite): Promise<OemCausePayload> =>
+  oemCause.update<OemCausePayload>(ticketId, body);
 
 /** `GET /board/signoff`: closed tickets still waiting for production, the longest wait first. */
 export const getSignoffFeed = (): Promise<SignoffFeed> => signoffFeed.one();
