@@ -10,9 +10,7 @@ import { correctionError } from '../analytics/machine-values.js';
 import type { GroupId } from '../analytics/groups.js';
 import { AgeView } from './age/View.js';
 import { AnnualReportView } from './annual-report/View.js';
-import { BdPmView } from './bd-pm/View.js';
-import { CategoryCellView } from './category-cell/View.js';
-import { MttrMtbfView } from './mttr-mtbf/View.js';
+import { ExplorerView } from './mttr-mtbf/ExplorerView.js';
 import { CellLogView } from './cell-change-log/View.js';
 import { ComparePage } from './compare/Page.js';
 import { DataChecklistLive } from './data-checklist/Page.js';
@@ -31,7 +29,6 @@ import { RegistersView } from './machines-register/View.js';
 import { OemView } from './oem/View.js';
 import { PmCalendarPage } from './pm-calendar/Page.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
-import { ShiftKpisView } from './shift-kpis/View.js';
 import { TeamFocusLive } from './team-focus/TeamFocusLive.js';
 import { WhyWhyLive } from './why-why/WhyWhyLive.js';
 import type { CellLogModel } from './cell-change-log/model.js';
@@ -237,10 +234,10 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'shift-kpis')}
-        screen="shift-kpis"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="analytics.screen.shift-kpis"
-        draw={(model, shell) => <ShiftKpisView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="shift-kpis" {...shell} />}
       />
     ),
   },
@@ -307,10 +304,10 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'a1-bd-pm')}
-        screen="bd-pm"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.bd.title"
-        draw={(model, shell) => <BdPmView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="bd-pm" {...shell} />}
       />
     ),
   },
@@ -321,10 +318,10 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'a2-category-cell')}
-        screen="category-cell"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.cc.title"
-        draw={(model, shell) => <CategoryCellView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="category-cell" {...shell} />}
       />
     ),
   },
@@ -338,7 +335,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.mm.title"
-        draw={(model, shell) => <MttrMtbfView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} {...shell} />}
       />
     ),
   },
