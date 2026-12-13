@@ -36,7 +36,8 @@ The fix (a read-only `app_backup` role with a `SELECT` policy on every table, an
 3. `terraform apply resilience.plan`. The standby is built in the next maintenance window (no outage, `apply_immediately` is
    not set). To build it now instead: `aws rds modify-db-instance --db-instance-identifier uptimo-postgres --multi-az --apply-immediately`.
 4. Check: `aws rds describe-db-instances --db-instance-identifier uptimo-postgres --query 'DBInstances[0].MultiAZ'` prints `true`
-   (after the window), and `aws rds describe-db-instance-automated-backups --region ap-south-2` lists `uptimo-postgres`.
+   (after the window). Only if `backup_copy_region` was set: `aws rds describe-db-instance-automated-backups --region ap-south-2`
+   lists `uptimo-postgres`.
 
 Cost (approximate, verify in the AWS pricing calculator): Multi-AZ doubles the database instance and storage line; the
 Hyderabad copy adds backup storage and cross-region transfer for a database this small (well under 1 GB of data on 13 Dec,
