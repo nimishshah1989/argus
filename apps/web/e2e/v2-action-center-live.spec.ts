@@ -39,12 +39,19 @@ test('the Action Center opens at its v1 address on the real server; a machine op
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'head');
 
-  // The real board: nothing open, and no error.
+  // The real board, and no error. The seed holds no breakdowns, but specs that ran earlier in this worker's plant may
+  // have raised some, so the page is held to what the server answered: nothing open says so, open nudges are listed.
+  const answered = page.waitForResponse(
+    (reply) => reply.url().includes('/api/v1/analytics/action-center') && reply.status() === 200,
+  );
   await page.goto('/analytics/today/action-center');
+  const real = (await (await answered).json()) as ActionCenterBoardReply;
   await expect(page.getByRole('heading', { level: 1, name: 'Action Center' })).toBeVisible();
-  await expect(
-    page.getByText('Nothing needs attention with the current limits.').first(),
-  ).toBeVisible();
+  if (real.counts.open === 0)
+    await expect(
+      page.getByText('Nothing needs attention with the current limits.').first(),
+    ).toBeVisible();
+  else await expect(page.getByRole('region', { name: 'Nudges', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 
   // One nudge on a real machine: its chip opens that machine, and Back closes it.
