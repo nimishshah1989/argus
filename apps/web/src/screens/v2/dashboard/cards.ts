@@ -12,8 +12,14 @@ import {
   toneOfChange,
 } from '../../../ui/meaning/index.js';
 import { FIGURE_LABELS } from '../../analytics/groups.js';
-import { COMPARE_DAYS, changeOf, scalarOf, type Change } from '../../analytics/today-change.js';
-import type { Translate } from '../figures/read.js';
+import {
+  COMPARE_DAYS,
+  changeOf,
+  priorDate,
+  scalarOf,
+  type Change,
+} from '../../analytics/today-change.js';
+import { dayText, type Translate } from '../figures/read.js';
 
 type Figure = FiguresReply['figures'][number];
 
@@ -287,4 +293,39 @@ export function kpiOf(
     ...(drill ? { drill } : {}),
     ...lookOf(figure, name, held, t),
   };
+}
+
+/** One group of cards as the page draws it: its heading, its line and its cards in the group's order. */
+export type CardSection = {
+  id: string;
+  title: string;
+  sub: string;
+  hero: boolean;
+  kpis: KpiData[];
+};
+
+/** What a group of cards is built from: the engine's reply, and the same reply 30 days earlier for each change. */
+export type CardFacts = { reply: FiguresReply; prior?: FiguresReply | undefined };
+
+/** The day the change is measured against, in the plant's words, and whether it falls in the same year. */
+export function changeContext(asOf: string): { sameYear: boolean; priorDay: string } {
+  const prior = priorDate(asOf);
+  return { sameYear: prior.slice(0, 4) === asOf.slice(0, 4), priorDay: dayText(prior) };
+}
+
+/** One of the three groups as cards, each figure the engine sent; null when the engine sent none of them. */
+export function cardSection(
+  id: (typeof GROUPS)[number]['id'],
+  facts: CardFacts,
+  t: Translate,
+): CardSection | null {
+  const group = GROUPS.find((g) => g.id === id)!;
+  const ctx = changeContext(facts.reply.asOf);
+  const kpis = group.keys.flatMap((name) => {
+    const figure = facts.reply.figures.find((f) => f.key === dash(name));
+    const before = facts.prior?.figures.find((f) => f.key === dash(name));
+    return figure ? [kpiOf(figure, before, ctx, t)] : [];
+  });
+  if (kpis.length === 0) return null;
+  return { id: group.id, title: t(group.title), sub: t(group.sub), hero: group.hero, kpis };
 }

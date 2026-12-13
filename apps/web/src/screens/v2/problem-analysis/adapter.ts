@@ -6,6 +6,7 @@ import type { FiguresPart, Page } from '../printed-page/printed.js';
 import { figureOf, pageOf, shortDate } from '../printed-page/printed.js';
 import { printedTable, type PrintedChip } from '../printed-page/table.js';
 import type { Translate } from '../figures/read.js';
+import type { MovedModel } from '../dashboard/model.js';
 import { drillFor } from '../rows-behind/drill.js';
 import { countSpec } from './explore.js';
 import { problemFixFirst } from './fix-first.js';
@@ -95,6 +96,7 @@ function verdictOf(page: Page, words: ProblemAnalysisWords, source: string) {
 export function problemAnalysisModel(
   reply: FiguresPart,
   t: TFunction,
+  moved?: Pick<MovedModel, 'costliest'>,
 ): ProblemAnalysisModel | null {
   const page = pageOf(figureOf(reply, KEY), t);
   if (page === null) return null;
@@ -138,6 +140,8 @@ export function problemAnalysisModel(
           title: editor.title || words.editorTitle,
         }
       : null,
+    // ADR 0078: the costliest problems moved here from Today; no link to the page they are on.
+    ...(moved?.costliest ? { costliest: { ...moved.costliest, link: null } } : {}),
     source,
     words,
   };

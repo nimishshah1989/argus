@@ -11,11 +11,16 @@ declare module '../data.js' {
 export const screen: ScreenEntry<'mttr-mtbf'> = {
   key: 'mttr-mtbf',
   provider: async (_, { client }) => {
-    const [{ liveReply }, { explorerFromReply }] = await Promise.all([
+    const [{ liveReply, catalogue }, { explorerFromReply }, moved, live] = await Promise.all([
       import('../figures/live.js'),
       import('./live.js'),
+      import('../dashboard/moved.js'),
+      import('../dashboard/live.js'),
     ]);
-    return explorerFromReply(await liveReply(client));
+    const reply = await liveReply(client);
+    // ADR 0078: Where the time goes moved here from Today, built from the same reply.
+    const facts = await live.movedFacts(client, reply);
+    return explorerFromReply(reply, moved.movedModel(facts, catalogue));
   },
   frozen:
     import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'

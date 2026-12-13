@@ -5,6 +5,7 @@ import type { TableWords } from '../../../ui/v2/data-table.js';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
 import type { PrintedTable } from '../printed-page/table.js';
+import type { CostliestModel } from '../dashboard/model.js';
 import type { ProblemFixWords } from './fix-first.js';
 
 /** A chart the engine sent, with the two lines the screen says about it. */
@@ -79,6 +80,11 @@ export type ProblemAnalysisModel = {
   unplaced: PrintedTable | null;
   unrecognised: PrintedTable | null;
   editor: PrintedTable | null;
+  /**
+   * The Dashboard's "Problems costing the most downtime" (ranked bars, the engine's total and its change against 30
+   * days earlier, the drill), moved here from Today (ADR 0078); absent when not read.
+   */
+  costliest?: CostliestModel;
   source: string;
   words: ProblemAnalysisWords;
 };

@@ -8,6 +8,7 @@ import { cellLogModel } from './cell-change-log/adapter.js';
 import { compareFixture } from './compare/fixture.js';
 import { COMPARABLE } from './compare/fixture-rows.js';
 import { dashboardModel } from './dashboard/adapter.js';
+import { movedModel } from './dashboard/moved.js';
 import { dataChecklistFixture } from './data-checklist/fixture.js';
 import { energyFromReply } from './energy/live.js';
 import { catalogue } from './figures/live.js';
@@ -40,6 +41,8 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     cell: m.cell ?? null,
   }));
   const t = catalogue;
+  // ADR 0078: what moved off Today is drawn on its question page, so its cards are walked there.
+  const moved = movedModel({ reply, machines }, t);
   return {
     dashboard: () =>
       dashboardModel(
@@ -70,14 +73,14 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
         },
         t,
       ),
-    'machines-register': () => registersModel(reply, t),
+    'machines-register': () => registersModel(reply, t, moved),
     manpower: () => manpowerFromReply(reply),
     'money-matters': () => moneyMattersModel(reply, t as never, { money: true }),
     'monthly-report': () => monthlyReportFromReply(reply),
-    'mttr-mtbf': () => explorerFromReply(reply),
+    'mttr-mtbf': () => explorerFromReply(reply, moved),
     oem: () => oemModel(reply, t, { mayDecide: false }),
     'pm-calendar': () => pmCalendarFromStandIn({ range: null }),
-    'problem-analysis': () => problemAnalysisFromReply(reply),
+    'problem-analysis': () => problemAnalysisFromReply(reply, moved),
     'shift-kpis': () => shiftKpisFromReply(reply),
     'team-focus': () => teamFocusFixture,
   };

@@ -10,6 +10,7 @@ import { Row } from '../../../ui/v2/row.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import { Takeaway, type Takeaways } from '../../../ui/v2/takeaway.js';
 import { sectionOf } from '../bd-pm/adapter.js';
+import { Cards } from '../dashboard/Parts.js';
 import { useEntityParam } from '../entity/url.js';
 import type { PrintedPageModel } from '../printed-page/page-model.js';
 import { SectionView } from '../shift-kpis/View.js';
@@ -74,7 +75,14 @@ function PrintedPart({
   );
 }
 
-export function AllNumbers({ numbers }: { numbers: ExplorerModel['numbers'] }) {
+/** Layer 4, whole: the four merged pages, then Where the time goes, which moved here from Today (ADR 0078). */
+export function AllNumbers({
+  numbers,
+  time,
+}: {
+  numbers: ExplorerModel['numbers'];
+  time?: ExplorerModel['time'];
+}) {
   const { t } = useTranslation();
   const { current } = useEntityParam();
   const selected = current?.kind === 'machine' ? current.id : undefined;
@@ -95,6 +103,7 @@ export function AllNumbers({ numbers }: { numbers: ExplorerModel['numbers'] }) {
         selected={selected}
       />
     )) ?? []),
+    time ? <Cards key="time" section={time} /> : null,
   ];
   return <ShowDetail label={t('v2r.ex.all')}>{parts}</ShowDetail>;
 }

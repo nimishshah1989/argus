@@ -13,6 +13,7 @@ import { printed, realReply, UUID } from '../figures/real-reply.js';
 import type { Translate } from '../figures/read.js';
 import { dashboardModel } from './adapter.js';
 import type { DashboardFacts, DashboardModel, PlantMachine } from './model.js';
+import { movedModel, type MovedModel } from './moved.js';
 import { DashboardView } from './View.js';
 
 /** The catalogue as a screen asks for it: `{n}` gaps and i18next's `{{n}}` gaps both filled. */
@@ -102,23 +103,36 @@ const facts = (over: Partial<DashboardFacts> = {}): DashboardFacts => ({
 const model = (over: Partial<DashboardFacts> = {}): DashboardModel =>
   dashboardModel(facts(over), t);
 const cards = (m: DashboardModel) => m.sections.flatMap((s) => s.kpis);
-const withoutLinks = (m: DashboardModel) =>
+/** What moved off Today to its question page (ADR 0078): the same builders over the same facts. */
+const moved = (over: Partial<DashboardFacts> = {}): MovedModel => movedModel(facts(over), t);
+const movedCards = (m: MovedModel) => [m.time, m.fleet].flatMap((s) => (s ? s.kpis : []));
+/** Every card v1 printed, wherever it shows now: Today's headline cards and the two groups that moved. */
+const everyCard = (over: Partial<DashboardFacts> = {}) => [
+  ...cards(model(over)),
+  ...movedCards(moved(over)),
+];
+const withoutLinks = (m: object) =>
   JSON.parse(JSON.stringify(m, (key, value) => (key === 'href' ? undefined : value)));
 
 describe('the Dashboard from the engine’s own reply', () => {
   it('prints every Dashboard figure the engine sent, the 20 of v1, none dropped and none invented', () => {
-    const m = model();
+    // ADR 0078: Today keeps the headline cards; the rest show on their question pages, built from the same facts.
+    const m = moved();
     const shown = [
-      ...cards(m).map((k) => k.id),
+      ...everyCard().map((k) => k.id),
       ...(m.costliest ? ['dashboard.costliest-problems'] : []),
       ...m.charts.map((c) => c.id),
     ];
     expect(dashboardKeys).toHaveLength(20);
     expect([...shown].sort()).toEqual([...dashboardKeys].sort());
+    // Today itself prints only the headline group, and none of what moved.
+    expect(model().sections.map((section) => section.id)).toEqual(['running']);
+    for (const gone of ['costliest', 'warning', 'charts', 'machines'])
+      expect(model()).not.toHaveProperty(gone);
   });
 
   it('prints each number as the engine sent it, with its unit', () => {
-    const k = (id: string) => cards(model()).find((card) => card.id === `dashboard.${id}`)!;
+    const k = (id: string) => everyCard().find((card) => card.id === `dashboard.${id}`)!;
     expect(k('total-machines').value).toBe('159');
     expect(k('total-breakdowns').value).toBe('1,279');
     expect(k('total-downtime-hours').value).toBe('3,060.1 hrs');
@@ -128,7 +142,7 @@ describe('the Dashboard from the engine’s own reply', () => {
   });
 
   it('says what each figure covers, so one label never means two periods', () => {
-    const k = (id: string) => cards(model()).find((card) => card.id === `dashboard.${id}`)!;
+    const k = (id: string) => everyCard().find((card) => card.id === `dashboard.${id}`)!;
     for (const year of ['fleet-availability', 'plant-bd-pct', 'plant-events'])
       expect(k(year).meaning).toContain('Year to date');
     for (const log of [
@@ -143,10 +157,10 @@ describe('the Dashboard from the engine’s own reply', () => {
   });
 
   it('opens the rows behind every figure and picture the engine named rows for', () => {
-    const m = model();
+    const m = moved();
     const named = real.figures.filter((f) => f.screen === 'dashboard' && f.drill.ids.length > 0);
     const drills = [
-      ...cards(m).flatMap((k) => (k.drill ? [k.drill] : [])),
+      ...everyCard().flatMap((k) => (k.drill ? [k.drill] : [])),
       ...(m.costliest?.drill ? [m.costliest.drill] : []),
       ...m.charts.flatMap((c) => ('drill' in c && c.drill ? [c.drill] : [])),
     ];
@@ -168,22 +182,23 @@ describe('the Dashboard from the engine’s own reply', () => {
     ];
     for (const name of counted) {
       const figure = real.figures.find((f) => f.key === `dashboard.${name}`)!;
-      const card = cards(model()).find((k) => k.id === figure.key)!;
+      const card = everyCard().find((k) => k.id === figure.key)!;
       expect(Number(card.value.replace(/,/g, '')), name).toBe(figure.drill.ids.length);
     }
     const free = real.figures.find((f) => f.key === 'dashboard.breakdown-free')!;
-    expect(cards(model()).find((k) => k.id === free.key)!.value).toMatch(
+    expect(everyCard().find((k) => k.id === free.key)!.value).toMatch(
       new RegExp(`^${free.drill.ids.length} of `),
     );
   });
 
   it('gives a figure that counted nothing no control, rather than one that opens an empty panel', () => {
-    const events = cards(model()).find((k) => k.id === 'dashboard.plant-events')!;
+    const events = everyCard().find((k) => k.id === 'dashboard.plant-events')!;
     expect(events.drill).toBeUndefined();
   });
 
   it('shows no money to anyone: Today never did', () => {
     expect(printed(model({ board: board(2, 1) })).some((text) => text.includes('₹'))).toBe(false);
+    expect(printed(moved()).some((text) => text.includes('₹'))).toBe(false);
   });
 
   it('prints no database id, and a ticket is a link to the desk', () => {
@@ -201,7 +216,7 @@ describe('the Dashboard from the engine’s own reply', () => {
         f.key === 'dashboard.pm-hours' ? { ...f, status: 'not_computed', value: null } : f,
       ) as FiguresReply['figures'],
     };
-    const pm = cards(model({ reply: held })).find((k) => k.id === 'dashboard.pm-hours')!;
+    const pm = everyCard({ reply: held }).find((k) => k.id === 'dashboard.pm-hours')!;
     expect(pm.value).toBe('—');
     expect(pm.meaning).toBe('Not computed yet');
     expect(pm.drill).toBeUndefined();
@@ -216,7 +231,7 @@ describe('the Dashboard from the engine’s own reply', () => {
           f.key === 'dashboard.costliest-problems' ? { ...f, value: { rows, totalHours: 4 } } : f,
         ) as FiguresReply['figures'],
       };
-      return model({ reply }).costliest!.table!.rows[0]![2]!.text;
+      return moved({ reply }).costliest!.table!.rows[0]![2]!.text;
     };
     expect(shareOf(null)).toBe('—');
     expect(shareOf(undefined)).toBe('—');
@@ -231,7 +246,7 @@ describe('the Dashboard from the engine’s own reply', () => {
         f.key === 'dashboard.costliest-problems' ? { ...f, value: { rows, totalHours: 4 } } : f,
       ) as FiguresReply['figures'],
     };
-    const row = model({ reply }).costliest!.table!.rows[0]!;
+    const row = moved({ reply }).costliest!.table!.rows[0]!;
     expect(row.map((cell) => cell.text)).toEqual(['Spindle', '4.0', '—', '2']);
   });
 });
@@ -245,6 +260,8 @@ describe('the change against 30 days earlier', () => {
   });
   const k = (m: DashboardModel, id: string) =>
     cards(m).find((card) => card.id === `dashboard.${id}`)!;
+  const k2 = (over: Partial<DashboardFacts>, id: string) =>
+    everyCard(over).find((card) => card.id === `dashboard.${id}`)!;
 
   it('says a rate got better or worse in points, against a dated figure', () => {
     const m = model({ prior: earlier({ 'dashboard.fleet-availability': 99 }) });
@@ -267,7 +284,7 @@ describe('the change against 30 days earlier', () => {
   it('claims no change when the earlier figures could not be read, and none for a count of machines', () => {
     const m = model();
     expect(k(m, 'fleet-availability').delta.text).toBe('');
-    expect(k(model({ prior: earlier({}) }), 'cnc-machines').delta.text).toBe('');
+    expect(k2({ prior: earlier({}) }, 'cnc-machines').delta.text).toBe('');
   });
 });
 
@@ -346,7 +363,7 @@ describe('what needs you now', () => {
 
 describe('what the engine already knows and the page now says', () => {
   it('lists the problems that cost the most with their hours, share and breakdowns, and the engine’s total', () => {
-    const c = model().costliest!;
+    const c = moved().costliest!;
     expect(c.table!.header.map((h) => h.label)).toEqual([
       'Problem',
       'BD hours',
@@ -363,7 +380,7 @@ describe('what the engine already knows and the page now says', () => {
   });
 
   it('puts every machine of the bubble chart in a table, the worst first, each a chip', () => {
-    const table = model().machines!;
+    const table = moved().machines!;
     const hours = table.rows.map((row) => Number(row[3]?.sort));
     expect(hours).toEqual([...hours].sort((a, b) => b - a));
     expect(table.rows.length).toBe(117);
@@ -372,7 +389,7 @@ describe('what the engine already knows and the page now says', () => {
 
   it('draws the two pictures with a sentence for those who cannot see them', () => {
     // The bubble chart is now the kit's own explorable plot (`bubble`), the timeline still a chart spec.
-    const charts = model().charts;
+    const charts = moved().charts;
     const drawn = charts.flatMap((c): { kind: string; aria: string; sub: string }[] =>
       'spec' in c ? [{ ...c, kind: c.spec.kind }] : 'bubble' in c ? [{ ...c, kind: 'bubble' }] : [],
     );
@@ -381,7 +398,7 @@ describe('what the engine already knows and the page now says', () => {
   });
 
   it('names the machines the engine’s own trend test calls worse, the steepest first, and says how many there are', () => {
-    const w = model().warning!;
+    const w = moved().warning!;
     expect(w.headline[0]?.text).toBe('26 machines are failing faster than before:');
     const named = w.headline.filter((seg) => seg.entity);
     expect(named).toHaveLength(8);
@@ -393,7 +410,7 @@ describe('what the engine already knows and the page now says', () => {
       ...real,
       figures: real.figures.filter((f) => f.key !== 'reliability') as FiguresReply['figures'],
     };
-    expect(model({ reply }).warning).toBeNull();
+    expect(moved({ reply }).warning).toBeNull();
   });
 });
 
@@ -412,7 +429,7 @@ describe('the page', () => {
     );
   const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-  it('opens on the answer, the two banners, the headline figures, then what needs you with its side cards, the other figures, the problems and the pictures', () => {
+  it('opens on the answer, the two banners, the headline figures, then what needs you with its side cards, and nothing else (ADR 0078)', () => {
     const m = model({ open: { tickets: [breached()], now: NOW }, board: board(1, 0) });
     const out = render(m);
     // The two banners became action strips, which have no heading (sweep 706; sweep.test.ts checks the strips).
@@ -421,23 +438,30 @@ describe('the page', () => {
       .filter((h) => h !== 'Action Center' && h !== 'Team Focus');
     // ADR 0072 decision 3, wireframe S01: beside the inbox, "Down right now" (the breached ticket's machine is stopped)
     // and "Team load" (the Team Focus figure is ready). "PM this week" needs the PM calendar, which Today does not read.
-    expect(headings.slice(0, 9)).toEqual([
+    expect(headings.slice(0, 4)).toEqual([
       'Breakdown overview',
       'What needs you now',
       'Down right now',
       'Team load',
+    ]);
+    // ADR 0078: every section that answers another question moved to its question page; Today has no fold of them.
+    for (const gone of [
       'Where the time goes',
       'Machine data',
       'Problems costing the most downtime',
       'Failing faster than before',
       'Breakdowns against downtime',
-    ]);
+      'Machine expansion timeline',
+      'Machines by downtime',
+    ])
+      expect(headings).not.toContain(gone);
+    expect(out).not.toContain('<summary>All the numbers</summary>');
     // The verdict counts the inbox's open items (here the Team Focus actions of the month), not the one ticket.
     const open = m.inbox.filter((item) => item.status === 'open').length;
     expect(open).toBeGreaterThan(1);
     expect(text(out)).toContain(`${open} things need you.`);
     expect(out).toContain('Records to 11-Nov-2026');
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(17);
+    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
   });
 
   it('shows ten rows of a longer table with the way to the rest', () => {
@@ -486,9 +510,11 @@ const asServed: FiguresReply = {
 describe('with the ids the server sends, a database id never reaches the screen', () => {
   const served = (extra: Partial<DashboardFacts> = {}) =>
     model({ reply: asServed, machines: keyed, ...extra });
+  const servedMoved = (extra: Partial<DashboardFacts> = {}) =>
+    moved({ reply: asServed, machines: keyed, ...extra });
 
   it('prints each machine by its code in the machines table, with its type colour, and in the chart’s points', () => {
-    const m = served();
+    const m = servedMoved();
     expect(m.machines!.rows.length).toBe(117);
     for (const row of m.machines!.rows) {
       expect(row[0]?.text).toBe(row[0]?.chip?.id);
@@ -496,11 +522,15 @@ describe('with the ids the server sends, a database id never reaches the screen'
     }
     expect(m.machines!.rows.some((row) => row[0]?.chip?.cat !== undefined)).toBe(true);
     expect(printed(withoutLinks(m)).some((text) => UUID.test(text))).toBe(false);
+    expect(printed(withoutLinks(served())).some((text) => UUID.test(text))).toBe(false);
   });
 
   it('names a machine the plant no longer lists with a dash, never its id', () => {
-    const m = served({ machines: keyed.slice(5) });
+    const m = servedMoved({ machines: keyed.slice(5) });
     expect(printed(withoutLinks(m)).some((text) => UUID.test(text))).toBe(false);
+    expect(
+      printed(withoutLinks(served({ machines: keyed.slice(5) }))).some((text) => UUID.test(text)),
+    ).toBe(false);
     expect(m.machines!.rows.some((row) => row[0]?.text === '—' && row[0]?.chip === undefined)).toBe(
       true,
     );
@@ -509,9 +539,11 @@ describe('with the ids the server sends, a database id never reaches the screen'
   it('names the machines failing faster, and a ticket’s machine, by code', () => {
     const open = { tickets: [breached({ machineId: ID(machines[0]!.code) })], now: NOW };
     const m = served({ open });
-    expect(m.warning!.headline.filter((s) => s.entity).every((s) => !UUID.test(s.entity!.id))).toBe(
-      true,
-    );
+    expect(
+      servedMoved({ open })
+        .warning!.headline.filter((s) => s.entity)
+        .every((s) => !UUID.test(s.entity!.id)),
+    ).toBe(true);
     expect(m.needs.state === 'ready' && m.needs.table!.rows[0]![0]?.chip?.id).toBe(
       machines[0]!.code,
     );
@@ -539,7 +571,7 @@ describe('a held or empty figure keeps its place and says why', () => {
         keys.map((k) => [k, { value: null, drill: { type: 'machine', ids: [] } }]),
       ),
     );
-    const m = model({ reply });
+    const m = moved({ reply });
     expect(m.charts.map((c) => [c.id, 'note' in c && c.note])).toEqual([
       ['dashboard.bubble-chart', '—'],
       ['dashboard.expansion-timeline', '—'],
@@ -552,7 +584,7 @@ describe('a held or empty figure keeps its place and says why', () => {
     const reply = swap(
       Object.fromEntries(keys.map((k) => [k, { status: 'not_computed', value: null }])),
     );
-    const m = model({ reply });
+    const m = moved({ reply });
     expect(m.charts.map((c) => 'note' in c && c.note)).toEqual([
       'Not computed yet',
       'Not computed yet',
@@ -563,7 +595,7 @@ describe('a held or empty figure keeps its place and says why', () => {
 
   it('says there is nothing to rank only when the engine computed an empty list', () => {
     const reply = swap({ 'dashboard.costliest-problems': { value: { rows: [], totalHours: 0 } } });
-    expect(model({ reply }).costliest).toMatchObject({
+    expect(moved({ reply }).costliest).toMatchObject({
       table: null,
       empty: 'No problems to rank yet.',
     });
@@ -580,9 +612,9 @@ describe('the costliest problems’ change over 30 days', () => {
           : f,
       ) as FiguresReply['figures'],
     };
-    expect(model({ prior }).costliest!.sub).toBe(
+    expect(moved({ prior }).costliest!.sub).toBe(
       'Total downtime: 3,060.1 hours · +100.0 hrs added in 30 days',
     );
-    expect(model().costliest!.sub).toBe('Total downtime: 3,060.1 hours');
+    expect(moved().costliest!.sub).toBe('Total downtime: 3,060.1 hours');
   });
 });

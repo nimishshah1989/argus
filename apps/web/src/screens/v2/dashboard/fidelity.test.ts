@@ -15,6 +15,7 @@ import { registersModel } from '../machines-register/adapter.js';
 import { dashboardModel } from './adapter.js';
 import { bandOf, filterDots, NO_FILTERS } from './bubble.js';
 import type { DashboardFacts, DashboardModel, PlantMachine } from './model.js';
+import { movedModel, type MovedModel } from './moved.js';
 import { DashboardView } from './View.js';
 
 /**
@@ -34,6 +35,17 @@ const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
   cell: m.cell ?? null,
 }));
 const NOW = '2026-11-11T09:00:00.000Z';
+/** The headline cards that open rows: the only drills left on Today (ADR 0078). */
+const RUNNING = [
+  'fleet-availability',
+  'plant-bd-pct',
+  'total-downtime-hours',
+  'total-breakdowns',
+  'breakdown-free',
+];
+const DRILLS_ON_TODAY = real.figures.filter(
+  (f) => RUNNING.includes(f.key.replace('dashboard.', '')) && f.drill.ids.length > 0,
+).length;
 const board = (high: number, med: number): ActionCenterBoardReply =>
   ({
     counts: { open: high + med },
@@ -44,9 +56,14 @@ const model = (over: Partial<DashboardFacts> = {}): DashboardModel =>
     { reply: real, open: { tickets: [], now: NOW }, board: null, machines, ...over },
     t,
   );
+/** What moved off Today to its question page (ADR 0078), from the same facts. */
+const moved = (over: Partial<DashboardFacts> = {}): MovedModel =>
+  movedModel({ reply: real, machines, ...over }, t);
 const cards = (m: DashboardModel) => m.sections.flatMap((s) => s.kpis);
 const card = (m: DashboardModel, name: string) =>
   cards(m).find((k) => k.id === `dashboard.${name}`)!;
+const movedCard = (m: MovedModel, name: string) =>
+  [m.time, m.fleet].flatMap((s) => s?.kpis ?? []).find((k) => k.id === `dashboard.${name}`)!;
 const swap = (key: string, changes: Partial<FiguresReply['figures'][number]>): FiguresReply => ({
   ...real,
   figures: real.figures.map((f) =>
@@ -113,8 +130,12 @@ describe('the headline: one lead figure and the meaning colours', () => {
     ]);
     expect(headline!.kpis[0]).toMatchObject({ hero: true, value: '99.32%' });
     expect(headline!.kpis[0]!.meter).toBeCloseTo(0.9932);
-    expect(rest.every((s) => !s.hero && s.kpis.every((k) => !k.hero))).toBe(true);
-    expect(rest.map((s) => s.id)).toEqual(['time', 'fleet']);
+    // ADR 0078: the other two groups moved to their question pages, neither with a lead figure.
+    expect(rest).toEqual([]);
+    const m = moved();
+    const others = [m.time!, m.fleet!];
+    expect(others.every((s) => !s.hero && s.kpis.every((k) => !k.hero))).toBe(true);
+    expect(others.map((s) => s.id)).toEqual(['time', 'fleet']);
   });
 
   it('colours only the figures whose good direction is known: availability a gain, breakdown share, downtime and breakdowns losses', () => {
@@ -128,8 +149,8 @@ describe('the headline: one lead figure and the meaning colours', () => {
       'total-breakdowns': 'loss',
     });
     // PM hours and no-downtime hours stay neutral until the plant says which way is good.
-    expect(card(model(), 'pm-hours').tone).toBeUndefined();
-    expect(card(model(), 'no-downtime-hours').tone).toBeUndefined();
+    expect(movedCard(moved(), 'pm-hours').tone).toBeUndefined();
+    expect(movedCard(moved(), 'no-downtime-hours').tone).toBeUndefined();
   });
 
   it('draws no meter for a figure the engine has not computed', () => {
@@ -155,24 +176,24 @@ describe('every tile is a way in', () => {
       'dg-sets',
     ];
     for (const name of linked) {
-      const link = card(model(), name).link!;
+      const link = movedCard(moved(), name).link!;
       const url = new URL(link.href, 'http://plant.test');
       expect(url.pathname).toBe('/analytics/machines');
       expect(url.searchParams.get('screen')).toBe('registers');
       expect(pages, name).toContain(url.searchParams.get('register'));
       expect(link.label).toBe('Open register');
     }
-    expect(card(model(), 'total-machines').link).toBeUndefined();
+    expect(movedCard(moved(), 'total-machines').link).toBeUndefined();
   });
 
   it('keeps the rows behind every machine-count tile', () => {
-    expect(card(model(), 'cnc-machines').drill).toBeDefined();
+    expect(movedCard(moved(), 'cnc-machines').drill).toBeDefined();
   });
 
   it('says how many entries sit behind the no-downtime hours, as many as the rows it opens', () => {
     const figure = real.figures.find((f) => f.key === 'dashboard.no-downtime-hours')!;
     expect(figure.drill.ids.length).toBeGreaterThan(0);
-    expect(card(model(), 'no-downtime-hours').meaning).toContain(
+    expect(movedCard(moved(), 'no-downtime-hours').meaning).toContain(
       `Entries: ${figure.drill.ids.length}`,
     );
   });
@@ -180,7 +201,7 @@ describe('every tile is a way in', () => {
 
 describe('the costliest problems', () => {
   it('draws each problem’s hours as a bar, the longest full length, and links to Problem Analysis', () => {
-    const c = model().costliest!;
+    const c = moved().costliest!;
     const bars = c.table!.rows.map((row) => row[1]!.bar!);
     expect(bars[0]).toBe(1);
     expect(bars.every((b) => b > 0 && b <= 1)).toBe(true);
@@ -194,7 +215,7 @@ describe('the costliest problems', () => {
 
 describe('the machines failing faster', () => {
   it('names the first eight and says "and N more" for the rest, with every one of them reachable', () => {
-    const w = model().warning!;
+    const w = moved().warning!;
     expect(w.headline.filter((s) => s.entity)).toHaveLength(8);
     expect(w.more!.label).toBe('and 18 more');
     expect(w.more!.rest.filter((s) => s.entity)).toHaveLength(18);
@@ -202,7 +223,7 @@ describe('the machines failing faster', () => {
 });
 
 describe('the bubble chart as Bhavin had it', () => {
-  const bubble = (m = model()) => {
+  const bubble = (m = moved()) => {
     const chart = m.charts.find((c) => 'bubble' in c);
     return chart && 'bubble' in chart ? chart.bubble : null;
   };
@@ -210,7 +231,7 @@ describe('the bubble chart as Bhavin had it', () => {
   it('has a bubble for every machine and a tooltip with its model, age, breakdowns, hours and repair time', () => {
     const b = bubble()!;
     expect(b.dots).toHaveLength(117);
-    const row = model().machines!.rows[0]!;
+    const row = moved().machines!.rows[0]!;
     const dot = b.dots.find((d) => d.title === row[0]!.text)!;
     expect(dot.tip.map((line) => line.split(':')[0])).toEqual([
       'Type',
@@ -261,7 +282,7 @@ describe('the bubble chart as Bhavin had it', () => {
   });
 
   it('keeps the bubble of a machine the plant no longer lists, as a dash that opens nothing', () => {
-    const { dots } = bubble(model({ machines: machines.slice(5) }))!;
+    const { dots } = bubble(moved({ machines: machines.slice(5) }))!;
     expect(dots).toHaveLength(117);
     const gone = dots.filter((d) => !d.opens);
     expect(gone.length).toBeGreaterThan(0);
@@ -289,7 +310,7 @@ describe('the bubble chart as Bhavin had it', () => {
         };
       }) as FiguresReply['figures'],
     };
-    const { dots } = bubble(model({ reply: asServed, machines: keyed }))!;
+    const { dots } = bubble(moved({ reply: asServed, machines: keyed }))!;
     expect(dots).toHaveLength(117);
     expect(dots.every((d) => d.opens && !UUID.test(d.id) && !UUID.test(d.title))).toBe(true);
     expect(dots.every((d) => machines.some((m) => m.code === d.id))).toBe(true);
@@ -297,9 +318,9 @@ describe('the bubble chart as Bhavin had it', () => {
   });
 
   it('keeps its place with a dash when no machine has a breakdown, and says so when the engine has not computed it', () => {
-    const none = model({ reply: swap('dashboard.bubble-chart', { value: null }) }).charts;
+    const none = moved({ reply: swap('dashboard.bubble-chart', { value: null }) }).charts;
     expect(none.find((c) => c.id === 'dashboard.bubble-chart')).toMatchObject({ note: '—' });
-    const held = model({
+    const held = moved({
       reply: swap('dashboard.bubble-chart', { status: 'not_computed', value: null }),
     }).charts;
     expect(held.find((c) => c.id === 'dashboard.bubble-chart')).toMatchObject({
@@ -333,11 +354,13 @@ describe('the page', () => {
     expect(out.match(/v2-kpi v2-kpi-hero/g)).toHaveLength(1);
     expect(cards.match(/data-tone="gain"/g)).toHaveLength(1);
     expect(cards.match(/data-tone="loss"/g)).toHaveLength(3);
-    expect(out.match(/data-stretch="link"/g)).toHaveLength(5);
-    expect(out.match(/data-stretch="drill"/g)).toHaveLength(11);
-    expect(out.match(/>Open register</g)).toHaveLength(5);
+    // ADR 0078: Today keeps the five headline cards; the register links and Problem Analysis' link moved with
+    // Machine data and the costliest problems (the Machines register and Problem Analysis tests check them there).
+    expect(out.match(/data-stretch="link"/g)).toBeNull();
+    expect(out.match(/data-stretch="drill"/g)).toHaveLength(DRILLS_ON_TODAY);
+    expect(out.match(/>Open register</g)).toBeNull();
     expect(out).toMatch(/High priority|data-severity="high"/);
-    expect(out).toContain('View Problem Analysis');
+    expect(out).not.toContain('View Problem Analysis');
   });
 
   it('puts the headline figures before what needs you, so they show without scrolling', () => {
