@@ -176,14 +176,14 @@ export type InboxKind =
   | 'data-gap';
 
 export interface InboxEntity {
-  /** Each entity is a chip that opens a page or drawer, so only kinds that have one (ADR 0071). */
+  /** Each entity is a chip that opens a page or drawer, so only kinds that have one (ADR 0072). */
   kind: 'machine' | 'ticket' | 'person';
   id: string;
   label: string;
 }
 
 /**
- * One action-inbox item, in the shape of ADR 0071's `InboxItem` contract (proposed on PR 885). `owner` and `status`
+ * One action-inbox item, in the shape of ADR 0072's `InboxItem` contract (proposed on PR 885). `owner` and `status`
  * are the inbox's own saved state, so the insights always emit `open` with no owner; the inbox merges saved state.
  */
 export interface InboxItem {
