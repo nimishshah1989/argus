@@ -86,11 +86,11 @@ describe('Energy, Shift-calendar KPIs, Manpower, Why-Why, Bottleneck, Forecast L
     expect(draw(props, { state: 'loading' })).toContain('data-state="loading"');
   });
 
-  it('names the Forecast Lab on its own pressed tab, in the group’s tab row', () => {
+  it('names the Forecast Lab on its own pressed tab, in How the month went’s tab row (ADR 0076)', () => {
     const { props } = pageOf('forecast-scorecard', 'forecast-lab');
     const markup = draw(props, { state: 'loading' });
-    expect(markup).toContain('Screens in Reliability &amp; forecast');
-    expect(markup).toMatch(/aria-pressed="true"[^>]*>[^<]*Forecast Lab/);
+    expect(markup).toContain('Screens in How the month went');
+    expect(markup).toMatch(/aria-pressed="true"[^>]*>[^<]*Forecast</);
   });
 });
 
@@ -158,10 +158,10 @@ describe('the section’s screens row', () => {
   };
 
   it('is left out for a login that may not open analytics, who sees the refusal and no menu of screens', () => {
-    expect(as('operator')).not.toContain('Breakdowns screens');
+    expect(as('operator')).not.toContain('Screens in');
   });
 
   it('is there for a login that may', () => {
-    expect(as('supervisor')).toContain('Breakdowns screens');
+    expect(as('supervisor')).toContain('Screens in Why machines stop');
   });
 });

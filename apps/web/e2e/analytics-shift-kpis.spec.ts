@@ -364,12 +364,12 @@ async function partOf(page: Page): Promise<Locator> {
   });
 }
 
-/** Opens the screen, checks it is the pressed tab of its group and reads the comparison row. */
+/** Opens the screen, checks the explorer tab of its question is pressed (ADR 0076) and reads the comparison row. */
 async function openShiftKpis(page: Page): Promise<Locator> {
   await page.goto('/analytics/breakdowns?screen=shift-kpis');
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
   await expect(
-    tabs.getByRole('button', { name: 'Shift-calendar KPIs', exact: true }),
+    tabs.getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Shift-calendar KPIs' })).toBeVisible();
   // The compare row: the platform's frozen cell beside the working-hour basis.
