@@ -137,6 +137,7 @@ export function DiagnosisCard({
     queryFn: () => getDiagnosis(ticketId),
     refetchInterval: (q) => (q.state.data?.state === 'pending' ? 5000 : false),
   });
-  if (!query.data) return null;
+  // An error (offline included) hides the card, even over an answer read earlier.
+  if (query.isError || !query.data) return null;
   return <DiagnosisPanel reply={query.data} forRef={forRef} />;
 }
