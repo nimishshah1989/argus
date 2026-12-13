@@ -82,7 +82,7 @@ const focus = (extra: unknown[]): FiguresReply =>
   }) as unknown as FiguresReply;
 const action = (key: string, stake: number) => ({ key, lane: 'B', title: key, stake });
 
-describe('Team load (ADR 0071 decision 3)', () => {
+describe('Team load (ADR 0072 decision 3)', () => {
   it('says who carries the open actions, from the saved notes, and how many have no owner', () => {
     const reply = focus([action('a', 10), action('b', 5), action('c', 2), action('d', 1)]);
     const load = teamLoadOf(

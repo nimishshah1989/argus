@@ -29,7 +29,7 @@ export type DashboardModel = {
   inbox: InboxItem[];
   /** "Down right now" beside the inbox (wireframe S01); null when the open tickets could not be read. */
   down: DownModel | null;
-  /** "Team load" beside the inbox (ADR 0071 decision 3); null when the Team Focus figure is not computed. */
+  /** "Team load" beside the inbox (ADR 0072 decision 3); null when the Team Focus figure is not computed. */
   teamLoad: TeamLoadModel | null;
   /** What needs a person now, from the open tickets: a table, or the honest line that it could not be read. */
   needs: NeedsModel;

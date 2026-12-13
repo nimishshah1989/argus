@@ -9,7 +9,7 @@ import { TEAM_FOCUS_PATH } from './banners.js';
 import type { DashboardFacts, DownModel, TeamLoadModel } from './model.js';
 
 /**
- * The cards beside Today's inbox (ADR 0071 decision 3, wireframe S01's aside), each from data the page already reads.
+ * The cards beside Today's inbox (ADR 0072 decision 3, wireframe S01's aside), each from data the page already reads.
  * "PM this week" is not here: its jobs due later in the week live only in `GET /pm/calendar`, which Today does not read
  * (a PM job is raised on its due day, so the open tickets hold none due after today).
  */
