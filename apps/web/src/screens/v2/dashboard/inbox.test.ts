@@ -189,7 +189,7 @@ describe('an item as a decision row', () => {
       kind: 'fix',
       kindLabel: 'No owner',
       codes: [{ kind: 'machine', id: 'VC-67', label: 'VC-67' }],
-      hours: '48.1 h',
+      hours: '48.1 h a month',
       keys: [{ text: 'Acknowledged' }],
       action: 'Open',
       owner: [{ text: 'Nobody owns it yet' }],

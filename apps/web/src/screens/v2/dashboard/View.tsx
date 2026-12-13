@@ -22,7 +22,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
 import { Bubble } from './BubbleChart.js';
 import type { CostliestModel, DashboardModel, WarningModel } from './model.js';
-import { Inbox } from './Inbox.js';
+import { Inbox } from './InboxCard.js';
 import { costliestRows } from './sweep.js';
 
 function Costliest({ costliest }: { costliest: CostliestModel }) {

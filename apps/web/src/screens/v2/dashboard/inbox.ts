@@ -6,6 +6,7 @@ import type {
 } from '@uptimo/shared';
 import { byStake, type InboxItem, type Tone } from '@uptimo/shared/issues-first';
 import type { DecisionData, DecisionKind } from '../../../ui/v2/domain/decision-row.js';
+import { fill } from '../../../i18n/fill.js';
 import { rupees } from '../../../ui/v2/format.js';
 import { stakeText, type FocusAction } from '../../analytics/team-focus-actions.js';
 import { nudgeRef, plainTitle, type Names } from '../action-center/text.js';
@@ -179,8 +180,9 @@ export function rowOf(item: InboxItem, t: Translate): DecisionData {
       item.status === 'open' ? [] : [{ text: t(`v2d.inbox.status.${item.status}`), tone: 'plan' }],
     why,
     detail: why,
-    hours: hoursMonth === null ? '' : t('v2tf.hours', { hours: stakeText(hoursMonth) }),
-    money: rupeesYear === null ? '' : t('v2d.inbox.perYear', { money: rupees(rupeesYear) }),
+    hours:
+      hoursMonth === null ? '' : fill(t('v2d.inbox.hoursMonth'), { hours: stakeText(hoursMonth) }),
+    money: rupeesYear === null ? '' : fill(t('v2d.inbox.perYear'), { money: rupees(rupeesYear) }),
     days: [],
     stripLabel: '',
     action: item.action.label,
