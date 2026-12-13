@@ -15,14 +15,12 @@ What happens to Argus when a piece of AWS breaks, how long the plant is without 
 | Server's whole zone (ap-south-1b) is lost    | Rebuild by hand                                                                          | Still a rebuild by hand: section 3. The database survives; the app is down until the rebuild is done                        | none                                           |
 | Database storage fills (20 GB, no autoscale) | Writes stop                                                                              | Email at 4 GB left                                                                                                          | none                                           |
 
-## The weekly dump has never worked
+## The weekly dump did not work until migration 0016
 
-Every scheduled `backup.yml` run since 16 Nov failed with `STOP: this login is subject to row security`. The RDS master
-login owns the tables, every table has `FORCE ROW LEVEL SECURITY`, and the login cannot be given `BYPASSRLS`. Reproduced
-locally on 13 Dec (`pg_dump: error: query would be affected by row-level security policy for table "ai_suggestion"`).
-Until it is fixed the only copies are RDS's own: point-in-time, the pre-deploy snapshots, and (once applied) the Hyderabad copy.
-The fix (a read-only `app_backup` role with a `SELECT` policy on every table, and `pg_dump --role=app_backup
---enable-row-security`) needs a migration and is proposed separately; it was proven on a local copy (drill log, 13 Dec).
+Every scheduled `backup.yml` run from 16 Nov to 7 Dec failed with `STOP: this login is subject to row security`. The RDS
+master login owns the tables, every table has `FORCE ROW LEVEL SECURITY`, and the login cannot be given `BYPASSRLS`.
+Migration 0016 (ADR 0079) adds a read-only `app_backup` role that the dump reads through, and `dump.sh` refuses to run if
+any table lacks the grant or policy that lets `app_backup` read all of it. The first Monday run after it deploys is the proof; check it in the drill log.
 
 ## 1. Applying it (Nimish's Mac, his go first)
 
