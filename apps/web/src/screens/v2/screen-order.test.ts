@@ -13,6 +13,9 @@ import { MttrMtbfView } from './mttr-mtbf/View.js';
 import type { PrintedPageModel } from './printed-page/page-model.js';
 import { fixFinderModel } from './fix-finder/adapter.js';
 import { FixFinderView } from './fix-finder/View.js';
+import { dataChecklistFixture } from './data-checklist/fixture.js';
+import { DataChecklistView } from './data-checklist/View.js';
+import { cleanupOf } from './problem-analysis/cleanup.js';
 import { problemAnalysisModel } from './problem-analysis/adapter.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
 import { answerKey, realT, testT } from './printed-page/test-support.js';
@@ -22,8 +25,9 @@ import { ShiftKpisView } from './shift-kpis/View.js';
 
 /**
  * The order of a screen's headings and table columns, as the live screen draws them from the engine's answer key. It
- * stands where the v1 gallery list (`analytics-order-data.ts`) stood for these two screens: a restyle that reorders,
- * adds or drops a section or a column fails here.
+ * stands where the v1 gallery list (`analytics-order-data.ts`) stood for these screens: a restyle that reorders,
+ * adds or drops a section or a column fails here. Problem Analysis's cleaning tables live on the Data checklist (ADR 0071
+ * decision 7), so their order is pinned there.
  */
 const nav = [{ id: 'm', label: 'Machines', icon: 'machines' as const, href: '/a', current: true }];
 
@@ -45,34 +49,32 @@ describe('Problem Analysis draws its sections and columns in order', () => {
   const model = problemAnalysisModel(answerKey('a10-problems', 'a10-problems', 41), testT)!;
   const lines = outline(draw(createElement(ProblemAnalysisView, { model, nav, title: 'Title' })));
 
-  it('puts the two charts and the what-if before the tables, and the tables in the engine order', () => {
+  it('puts the two charts and the what-if before the tables, the tables in the engine order, and no cleaning tables', () => {
     const sections = lines.filter((line) => line.startsWith('h2: ') && line !== 'h2: ');
-    expect(sections.slice(-6)).toEqual([
+    expect(sections.slice(-3)).toEqual([
       'h2: All problem groups',
       'h2: Families of problems',
       'h2: Repeat offenders',
-      'h2: Entries the system could not place',
-      'h2: Words not yet recognised',
-      'h2: Problem groups',
     ]);
     expect(sections.indexOf('h2: Which problems cost the most?')).toBeLessThan(
       sections.indexOf('h2: All problem groups'),
     );
+    // ADR 0071 decision 7: the three cleaning tables print on the Data checklist, not here.
+    for (const moved of [
+      'h2: Entries the system could not place',
+      'h2: Words not yet recognised',
+      'h2: Problem groups',
+    ])
+      expect(sections).not.toContain(moved);
   });
 
-  it('draws the eight figures in the engine order, and the group editor’s columns last', () => {
+  it('draws the eight figures in the engine order', () => {
     const markup = draw(createElement(ProblemAnalysisView, { model, nav, title: 'Title' }));
     const at = [...model.studied, ...model.whatIf].map((figure) =>
       markup.indexOf(`aria-label="${figure.label}"`),
     );
     expect(at.every((place) => place > 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
-    const editor = lines.slice(lines.lastIndexOf('h2: Problem groups') + 1);
-    expect(editor.filter((line) => line.startsWith('th: '))).toEqual([
-      'th: Order',
-      'th: Keywords',
-      'th: Remove',
-    ]);
   });
 
   it('keeps each table’s columns in the engine order', () => {
@@ -89,9 +91,41 @@ describe('Problem Analysis draws its sections and columns in order', () => {
       'Machines',
       'Quick',
     ]);
+  });
+});
+
+describe('the Data checklist draws Problem Analysis’s cleaning tables in order (ADR 0071 decision 7)', () => {
+  const pa = problemAnalysisModel(answerKey('a10-problems', 'a10-problems', 41), testT)!;
+  const model = { ...dataChecklistFixture, cleanup: cleanupOf(pa, testT)! };
+  const lines = outline(draw(createElement(DataChecklistView, { model, nav, title: 'Title' })));
+  const sections = lines.filter((line) => line.startsWith('h2: '));
+
+  it('puts "Problem groups to tidy" after Records to fix and before Already trusted, its three tables in order', () => {
+    const at = sections.indexOf('h2: Problem groups to tidy');
+    expect(at).toBe(sections.indexOf('h2: Records to fix') + 1);
+    expect(sections.slice(at, at + 5)).toEqual([
+      'h2: Problem groups to tidy',
+      'h2: Entries the system could not place',
+      'h2: Words not yet recognised',
+      'h2: Problem groups',
+      'h2: Already trusted',
+    ]);
+  });
+
+  it('keeps the cleaning tables’ columns in the engine order, the group editor’s columns last', () => {
+    const columns = (after: string, before: string) =>
+      lines
+        .slice(lines.indexOf(after) + 1, lines.indexOf(before))
+        .filter((line) => line.startsWith('th: '))
+        .map((line) => line.slice(4));
     expect(
       columns('h2: Entries the system could not place', 'h2: Words not yet recognised'),
     ).toEqual(['Date', 'Machine', 'Problem', 'Action taken', 'Group', 'Accept']);
+    expect(columns('h2: Problem groups', 'h2: Already trusted')).toEqual([
+      'Order',
+      'Keywords',
+      'Remove',
+    ]);
   });
 });
 
