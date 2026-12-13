@@ -61,3 +61,11 @@ Adds one read-only card; every row above is unchanged.
 | Item                                                                                                                                                       | Source                             | v2  | Where in v2                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Likely causes: lockout line, safety box, up to three causes with evidence refs, first check, expected fix, coverage line; working / failed / sample states | `GET /tickets/:id/diagnosis` (new) | new | ticket page under Lockout, Machine stopped tickets, supervisors/heads/plant head/admin; Machine page under open tickets while a breakdown is open |
+
+## Record a change (insight 10; S31 approved 13-Dec-2026)
+
+Adds one button and its drawer form; every row above is unchanged.
+
+| Item                                                                                                    | Source                                   | v2  | Where in v2                                                                               |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --- | ----------------------------------------------------------------------------------------- |
+| Record a change: day changed (plant's today by default, never later), what changed (300), recorded note | `POST /analytics/interventions` (exists) | new | Machine page under the verdict, maintenance head and admin only; form in the right drawer |
