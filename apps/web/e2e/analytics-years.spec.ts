@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { openShowDetail } from './show-detail.js';
 
 /**
  * ADR 0063: the one year picker in the shell header. A head opens the BD % and PM split screen, picks 2025, and the
@@ -55,6 +56,15 @@ async function stubFigures(page: Page): Promise<string[]> {
   return asked;
 }
 
+/** ADR 0072: the KPI tiles sit in "All the numbers", closed until the reader opens it (again after each load). */
+async function seeNumber(page: Page, value: string): Promise<void> {
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
+  );
+  await expect(page.getByText(value).first()).toBeVisible();
+}
+
 test('picking a year puts it in the address, reads the figures for it, and Back and reload keep the choice', async ({
   page,
 }) => {
@@ -62,7 +72,7 @@ test('picking a year puts it in the address, reads the figures for it, and Back 
   const asked = await stubFigures(page);
   await signIn(page, 'head');
   await page.goto(`/analytics/breakdowns?screen=${SCREEN}`);
-  await expect(page.getByText(DEFAULT_VALUE).first()).toBeVisible();
+  await seeNumber(page, DEFAULT_VALUE);
   const picker = page.getByLabel('Years of data', { exact: true });
   await expect(picker.locator('option')).toHaveText([
     'This year (trends use every year)',
@@ -73,16 +83,16 @@ test('picking a year puts it in the address, reads the figures for it, and Back 
 
   await picker.selectOption('2025');
   await expect(page).toHaveURL(/[?&]years=2025(&|$)/);
-  await expect(page.getByText(SPAN_VALUE).first()).toBeVisible();
+  await seeNumber(page, SPAN_VALUE);
   expect(asked).toContain('2025');
 
   await page.reload();
   await expect(page.getByLabel('Years of data', { exact: true })).toHaveValue('2025');
-  await expect(page.getByText(SPAN_VALUE).first()).toBeVisible();
+  await seeNumber(page, SPAN_VALUE);
 
   await page.goBack();
   await expect(page).not.toHaveURL(/years=/);
-  await expect(page.getByText(DEFAULT_VALUE).first()).toBeVisible();
+  await seeNumber(page, DEFAULT_VALUE);
 });
 
 test('a screen the years do not move says so once a year is picked', async ({ page }) => {
