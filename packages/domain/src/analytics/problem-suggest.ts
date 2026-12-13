@@ -7,6 +7,7 @@ import {
 } from './problem-groups.js';
 import { isPm, sourcedReports } from './rows.js';
 import type { EngineData } from './types.js';
+import { withoutPlaceholders } from './placeholders.js';
 
 /**
  * A10's suggested-group card (ticket 41, packet 41d-2): the platform's own Naive Bayes, ported whole. It learns the
@@ -84,7 +85,7 @@ function stem(word: string): string {
  * dropped, stop words dropped, stemmed, deduplicated, plus every adjacent bigram `a_b` (the platform's `mlFeat`).
  */
 export function problemFeatures(text: string): string[] {
-  const words = text
+  const words = withoutPlaceholders(text)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .split(' ')

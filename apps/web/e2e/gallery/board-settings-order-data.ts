@@ -208,7 +208,7 @@ export const PHONE: [string, string[]][] = [
   ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan']],
 ];
 
-export const WIDE: [string, string[]][] = [
+const WIDE_LISTS: [string, string[]][] = [
   [
     '/desk/board',
     [
@@ -380,3 +380,9 @@ export const WIDE: [string, string[]][] = [
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
   ['/settings/pm-plans', [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan']],
 ];
+
+/** A wide screen has no header menu button: the named rail is the menu there (ADR 0075). */
+export const WIDE: [string, string[]][] = WIDE_LISTS.map(([path, list]) => [
+  path,
+  list.filter((control) => control !== 'button: Menu'),
+]);
