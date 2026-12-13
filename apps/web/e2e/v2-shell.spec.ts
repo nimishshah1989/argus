@@ -50,9 +50,11 @@ test('a technician has the way out to the desk on the rail, the Guide in the hea
   await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
-test('an operator has the Guide alone, in the header: no desk to go to', async ({ page }) => {
+test('an operator has the Guide in the header and no desk: the rail holds the floor and the live board', async ({
+  page,
+}) => {
   await openMachines(page, 'op');
-  await expect(rail(page).getByRole('link')).toHaveCount(0);
+  await expect(rail(page).getByRole('link')).toHaveText(['Floor', 'Live board']);
   await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 

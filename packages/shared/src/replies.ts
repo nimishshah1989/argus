@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { diagnosisReplySchema } from './ai.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import { actionCenterBoardSchema, nudgeTicketReplySchema } from './action-center.js';
 import {
@@ -311,6 +312,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`PUT ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema,
   [`PUT ${P}/tickets/:id/oem-cause`]: oemCausePayloadSchema,
   [`GET ${P}/tickets/:id/pdf`]: null,
+  [`GET ${P}/tickets/:id/diagnosis`]: diagnosisReplySchema,
   [`GET ${P}/tickets/:id/why-why.pdf`]: null,
   [`GET ${P}/reports/day.pdf`]: null,
   [`GET ${P}/reports/monthly.pdf`]: null,

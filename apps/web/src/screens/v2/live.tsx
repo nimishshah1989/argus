@@ -17,7 +17,7 @@ import { ManpowerView } from './manpower/View.js';
 import { MonthlyReportView } from './monthly-report/View.js';
 import { MoneyMattersView } from './money-matters/View.js';
 import { RegistersView } from './machines-register/View.js';
-import { OemView } from './oem/View.js';
+import { OemLive } from './oem/OemLive.js';
 import { PmCalendarPage } from './pm-calendar/Page.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
 import { TeamFocusLive } from './team-focus/TeamFocusLive.js';
@@ -39,7 +39,7 @@ const LIVE: readonly Live[] = [
     screen: 'breakdown-log',
     page: () => <BreakdownLogPage />,
   },
-  { group: 'pm', section: 'reports', screen: 'pm-calendar', page: () => <PmCalendarPage /> },
+  { group: 'pm', section: 'people', screen: 'pm-calendar', page: () => <PmCalendarPage /> },
   { group: 'machines', section: 'machines', screen: 'compare', page: () => <ComparePage /> },
   {
     group: 'machines',
@@ -81,8 +81,9 @@ const LIVE: readonly Live[] = [
       <ModelPage
         entry={screenOf('machines', 'machines', 'oem-analytics')}
         screen="oem"
+        empty="v2m.oem.empty"
         title="v2m.title.oem"
-        draw={(model, shell) => <OemView model={model} {...shell} />}
+        draw={(model, shell) => <OemLive model={model} {...shell} />}
       />
     ),
   },
@@ -253,11 +254,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'reports',
+    section: 'machines',
     screen: 'a9-bottleneck-forecast',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reports', 'a9-bottleneck-forecast')}
+        entry={screenOf(FORECAST, 'machines', 'a9-bottleneck-forecast')}
         screen="bottleneck"
         empty="analytics.notComputed"
         title="v2b.title"
@@ -309,11 +310,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'cost',
-    section: 'people',
+    section: 'reports',
     screen: 'money-matters',
     page: () => (
       <ModelPage
-        entry={screenOf('cost', 'people', 'money-matters')}
+        entry={screenOf('cost', 'reports', 'money-matters')}
         screen="money-matters"
         empty="analytics.notComputed"
         title="analytics.screen.money-matters"
@@ -323,6 +324,13 @@ const LIVE: readonly Live[] = [
   },
   { group: 'guide', section: 'guide', screen: 'guide', page: () => <GuidePage /> },
 ];
+
+/** Where each live screen sits (group, rail section, screen), for the check that the rail and the tab row agree. */
+export const LIVE_ENTRIES: readonly LiveEntry[] = LIVE.map(({ group, section, screen }) => ({
+  group,
+  section,
+  screen,
+}));
 
 /**
  * The live v2 page for a group's screen (`?screen=`, or the group's first). A screen the group does not have (a

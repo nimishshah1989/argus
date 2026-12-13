@@ -102,8 +102,8 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
   await signIn(page, 'head');
   await page.goto('/analytics/breakdowns?screen=a10-problems');
 
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
-  await expect(tabs.getByRole('button', { name: 'Problem analysis', exact: true })).toHaveAttribute(
+  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
+  await expect(tabs.getByRole('button', { name: 'Problems', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
