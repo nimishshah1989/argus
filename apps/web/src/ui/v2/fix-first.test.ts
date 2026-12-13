@@ -14,7 +14,7 @@ const card = (id: string): FixCardView => ({
   action: { label: 'See the longest repairs', href: '/analytics/breakdowns' },
 });
 
-describe('FixFirst (ADR 0069)', () => {
+describe('FixFirst (ADR 0072)', () => {
   it('draws each card with its size and one real link', () => {
     const html = renderToStaticMarkup(
       createElement(FixFirst, {
@@ -26,6 +26,7 @@ describe('FixFirst (ADR 0069)', () => {
     expect(html).toContain('Card a');
     expect(html).toContain('6.15 h');
     expect(html).toContain('href="/analytics/breakdowns"');
+    expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).not.toContain('All within range');
   });
 
@@ -38,6 +39,9 @@ describe('FixFirst (ADR 0069)', () => {
       }),
     );
     expect(html.match(/v2-fix-card"/g)).toHaveLength(3);
+    expect(html).toContain('Card a');
+    expect(html).toContain('Card c');
+    expect(html).not.toContain('Card d');
   });
 
   it('says all is normal, as a status, when nothing breaches', () => {

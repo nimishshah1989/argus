@@ -43,7 +43,7 @@ Rows here are shipped screens that still lack an item of the source page. Full r
 ## Issues-first pages (ADR 0071)
 
 A page rebuilt issues-first (verdict → Fix first → one chart or ranked list → "All the numbers", closed) keeps every
-item of its old page. Full rows: `docs/design/v2/scope/<screen>.md`, section "ADR 0069 issues-first page" (ADR 0069 is
+item of its old page. Full rows: `docs/design/v2/scope/<screen>.md`, section "ADR 0072 issues-first page" (ADR 0072 is
 renumbered ADR 0071 on main).
 
 | Screen | Item                                                                    | Source                              | v2     | Where in v2                                                              |
