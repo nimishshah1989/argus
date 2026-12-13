@@ -8,7 +8,7 @@ Nimish said yes: 13-Dec-2026 (scope rule, UX-RULES §11 rule 59).
 
 Measured on the gallery's test plant at 1440×900 (`/gallery?view=v2-<screen>`), in screens of 900 px:
 MTTR and MTBF 8.4 (7 charts, 8 tables), Problem Analysis 7.2, Manpower 6.5, Category and cell 5.4, BD % and PM 5.3,
-Footprint 4.3, Dashboard 3.6. UX-RULES §2 already asks for the answer first, but most pages are v1 reports laid end to end.
+Footprint 4.3. (The gallery's Dashboard, 3.6, is the approved demo; the live Dashboard at `/analytics/today` is a needs-now table, 17 figure cards in three groups and several charts, and is the page the Today wireframe replaces.) UX-RULES §2 already asks for the answer first, but most pages are v1 reports laid end to end.
 
 Three causes:
 
