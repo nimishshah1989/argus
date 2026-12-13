@@ -63,8 +63,11 @@ if [ "$ok" != "t" ]; then
 fi
 
 pg sh -c "pg_dump \"\$DBURL\" $role_flags -Fc -f /out/$name"
-# The archive must be readable and hold the ticket table, or it is not a backup.
-pg sh -c "pg_restore -l /out/$name" | grep -q "TABLE DATA public ticket " || { echo "STOP: the dump has no ticket data"; exit 1; }
+# The archive must be readable and hold the ticket table, or it is not a backup. List it to a file first: piping into
+# `grep -q` lets grep exit at the first match, the listing then dies on a broken pipe, and pipefail reports that as a
+# failure (the 13 Dec run stopped here with a good dump).
+pg sh -c "pg_restore -l /out/$name > /out/toc.txt" || { echo "STOP: the dump is not a readable archive"; exit 1; }
+grep -q "TABLE DATA public ticket " "$work/toc.txt" || { echo "STOP: the dump has no ticket data"; exit 1; }
 
 size="$(stat -c %s "$work/$name")"
 aws s3 cp "$work/$name" "s3://$BACKUP_BUCKET/dumps/$name" --only-show-errors
