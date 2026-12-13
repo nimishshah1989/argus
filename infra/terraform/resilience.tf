@@ -3,6 +3,7 @@
 # either of them has acted.
 
 # --- Second copy of the database's backups, in another region -------------------------------------------------
+# Off until Nimish decides (README ground rule 7: data stays in Mumbai; see main.tf `backup_copy_region`).
 # RDS copies every automated backup and the transaction logs to `backup_copy_region`, so the plant's records can be
 # restored to any second of the window even if all of Mumbai is lost. Unlike the weekly dump, it does not read the
 # tables, so row security cannot block it. The database is encrypted, so the copy needs a key in that region.
@@ -55,13 +56,13 @@ resource "aws_cloudwatch_metric_alarm" "server_os_failed" {
   ok_actions          = [aws_sns_topic.alerts.arn]
 }
 
-# The database failed over, failed, ran low on storage, or a backup step failed.
+# The database failed over, failed, ran low on storage, or came back. (Not "backup": it mails every routine start and finish.)
 resource "aws_db_event_subscription" "postgres" {
   name             = "${var.app}-postgres-events"
   sns_topic        = aws_sns_topic.alerts.arn
   source_type      = "db-instance"
   source_ids       = [aws_db_instance.postgres.identifier]
-  event_categories = ["failover", "failure", "low storage", "backup", "recovery"]
+  event_categories = ["failover", "failure", "low storage", "recovery"]
 }
 
 # 20 GB of storage and no autoscaling: warn at 4 GB left, long before Postgres stops taking writes.

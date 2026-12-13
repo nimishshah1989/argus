@@ -1,1 +1,1 @@
-Operations: the database gets a standby in a second zone that takes over by itself, its backups are copied to Hyderabad, and Nimish gets an email when the server or database fails over, hangs or runs low on storage (Terraform, not yet applied).
+Operations: the database gets a standby in a second zone that takes over by itself, an optional copy of its backups can go to Hyderabad once Nimish allows data outside Mumbai, and Nimish gets an email when the server or database fails over, hangs or runs low on storage (Terraform, not yet applied).

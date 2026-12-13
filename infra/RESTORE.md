@@ -29,9 +29,9 @@ _Run from `~/argus` (the one clone of this repo on the Mac) with `terraform` on 
 4. If it says `STOP: this login is subject to row security`, the weekly dump cannot work with the master login. **Confirmed on RDS:
    every scheduled run from 16 Nov to 7 Dec stopped here** (`RESILIENCE.md`, "The weekly dump has never worked"). Write it in the drill log and carry on; send the line back.
    Measured on a plain Postgres 16 with a non-superuser owner: `pg_dump` fails with "query would be affected by row-level
-   security policy", so the script stops instead of storing a partial file. **Unverified: whether RDS's master login is exempt.**
-   The point-in-time restore (Drill A) does not depend on it. If the dump is blocked, the decision (for the orchestrator, not Nimish) is
-   between a per-table `NO FORCE ROW LEVEL SECURITY` window during the dump, an RDS snapshot export to S3, or point-in-time only.
+   security policy", so the script stops instead of storing a partial file. RDS's master login is not exempt
+   (the runs above). The point-in-time restore (Drill A) does not depend on it. The fix proposed is a read-only `app_backup`
+   role that the dump reads through (`RESILIENCE.md`).
 
 ## 1. Drill A: restore the database to a point in time
 
@@ -127,15 +127,18 @@ A `SET transaction_timeout` error from a `pg_dump` newer than the server is igno
 
 ## 3b. Mumbai is lost: restore from the Hyderabad copy
 
-Once `resilience.tf` is applied, RDS keeps a copy of the automated backups in `ap-south-2` (7 days). Restoring needs a
-network there too (Terraform for a Hyderabad VPC is not written: decide then), so this is the last resort. Unverified:
+Only if `backup_copy_region=ap-south-2` was applied (off by default, README ground rule 7). RDS then keeps a copy of the
+automated backups there (7 days). **The repo has no Hyderabad network:** first create a VPC with private subnets in two
+zones, a DB subnet group and a security group there, and put their names in the command below. Without them the restore
+fails, or lands in the default VPC where the server cannot reach it. Unverified:
 
 ```bash
 ARN=$(aws rds describe-db-instance-automated-backups --region ap-south-2 \
   --query "DBInstanceAutomatedBackups[?DBInstanceIdentifier=='uptimo-postgres'].DBInstanceAutomatedBackupsArn" --output text)
 aws rds restore-db-instance-to-point-in-time --region ap-south-2 \
   --source-db-instance-automated-backups-arn "$ARN" --use-latest-restorable-time \
-  --target-db-instance-identifier uptimo-postgres-hyd --db-instance-class db.t4g.micro --no-publicly-accessible
+  --target-db-instance-identifier uptimo-postgres-hyd --db-instance-class db.t4g.micro --no-publicly-accessible \
+  --db-subnet-group-name <hyderabad-db-subnet-group> --vpc-security-group-ids <hyderabad-db-security-group>
 ```
 
 ## 4. S3 object restore

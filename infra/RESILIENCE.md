@@ -11,7 +11,7 @@ What happens to Argus when a piece of AWS breaks, how long the plant is without 
 | Server's physical host fails                 | AWS's default host recovery (not written down anywhere)                                  | Same, now pinned in Terraform, plus an email when it happens                                                                | none (disk, IP and id are kept)                |
 | Server's OS hangs (memory, kernel)           | Down until someone notices                                                               | Alarm reboots it after 3 failed one-minute checks, and emails                                                               | none                                           |
 | Someone deletes or corrupts records          | Point-in-time restore, 14 days                                                           | Same                                                                                                                        | back to any second you choose                  |
-| All of Mumbai (region) is lost               | Nothing outside Mumbai: the weekly dump has never succeeded (below)                      | Automated backups copied to Hyderabad, restorable to any second of the last 7 days                                          | a few minutes of writes (copy lag, unverified) |
+| All of Mumbai (region) is lost               | Nothing outside Mumbai: the weekly dump has never succeeded (below)                      | Only if Nimish allows a copy outside Mumbai (off by default): automated backups copied to Hyderabad, 7 days                 | a few minutes of writes (copy lag, unverified) |
 | Server's whole zone (ap-south-1b) is lost    | Rebuild by hand                                                                          | Still a rebuild by hand: section 3. The database survives; the app is down until the rebuild is done                        | none                                           |
 | Database storage fills (20 GB, no autoscale) | Writes stop                                                                              | Email at 4 GB left                                                                                                          | none                                           |
 
@@ -26,12 +26,13 @@ The fix (a read-only `app_backup` role with a `SELECT` policy on every table, an
 
 ## 1. Applying it (Nimish's Mac, his go first)
 
-1. Hyderabad is an opt-in region. In the AWS console: Account, AWS Regions, enable Asia Pacific (Hyderabad). Without it the
-   plan fails on the two Hyderabad resources; `-var backup_copy_region=` skips them.
+1. The Hyderabad backup copy is **off by default**: README ground rule 7 says data stays in AWS Mumbai, so it needs Nimish's
+   decision and an ADR first. To turn it on after that: enable Asia Pacific (Hyderabad) in the AWS console (Account, AWS
+   Regions) and add `-var backup_copy_region=ap-south-2` to the plan below.
 2. `cd infra/terraform && terraform plan -out resilience.plan`. **Read the plan before applying:**
    - `aws_db_instance.postgres` must say **update in-place** (`multi_az: false -> true`), never replace.
    - `aws_instance.server` must say **update in-place** for `maintenance_options`, never replace. If it says replace, stop.
-   - New: the KMS key and backup copy (Hyderabad), four alarms, one RDS event subscription.
+   - New: three alarms and one RDS event subscription (plus the KMS key and backup copy only if `backup_copy_region` is set).
 3. `terraform apply resilience.plan`. The standby is built in the next maintenance window (no outage, `apply_immediately` is
    not set). To build it now instead: `aws rds modify-db-instance --db-instance-identifier uptimo-postgres --multi-az --apply-immediately`.
 4. Check: `aws rds describe-db-instances --db-instance-identifier uptimo-postgres --query 'DBInstances[0].MultiAZ'` prints `true`
