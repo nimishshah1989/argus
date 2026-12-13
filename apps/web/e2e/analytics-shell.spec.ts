@@ -37,7 +37,7 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
   ).toHaveAttribute('href', '/analytics/guide');
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
-  // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0076).
+  // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
   const reports = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
   await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual', 'Money', 'Forecast']);
   await expect(reports.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
@@ -45,7 +45,7 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
     'true',
   );
 
-  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work (ADR 0076).
+  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work (ADR 0078).
   await menu.getByRole('link', { name: 'Is the team coping', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a4-manpower$/);
   const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
@@ -54,7 +54,7 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
     'aria-pressed',
     'true',
   );
-  // Money Matters sits under the month now (ADR 0076 decision 3): its tab there opens the same route.
+  // Money Matters sits under the month now (ADR 0078 decision 3): its tab there opens the same route.
   await page.goto('/analytics/reports');
   await page
     .getByRole('group', { name: 'Screens in How the month went', exact: true })

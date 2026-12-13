@@ -13,7 +13,7 @@ import { mayReadMoney } from '../../v2/figures/read.js';
 const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
 
 /**
- * The five question pages (ADR 0076) laid on the real analytics routes. A section is one menu entry, named as the
+ * The five question pages (ADR 0078) laid on the real analytics routes. A section is one menu entry, named as the
  * question it answers; its tabs are real routes, never a third level, and every page under it shows that row and no
  * other. Every route of `groups.ts` sits under exactly one section (`shell-data.test.ts` fails when one does not), and
  * no route is renamed (decision 5).
@@ -51,7 +51,7 @@ const screenTab = (path: string, screen: string, label?: MessageKey): ShellTab =
   ...(label ? { aka: SCREEN_LABELS[screen]! } : {}),
 });
 
-/** ADR 0076 decision 2, in its order and with its tab names. */
+/** ADR 0078 decision 2, in its order and with its tab names. */
 export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',

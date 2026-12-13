@@ -351,7 +351,7 @@ async function openTickets(page: Page, part: Locator, screen: string, ref: strin
   await expect(page).not.toHaveURL(/drawer=/);
 }
 
-/** A1 at its own route, under the explorer's tab (ADR 0076): the six figures, the five tables, the two charts and the tickets. */
+/** A1 at its own route, under the explorer's tab (ADR 0078): the six figures, the five tables, the two charts and the tickets. */
 async function openA1(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a1-bd-pm');
   await expect(
@@ -386,7 +386,7 @@ async function openA1(page: Page): Promise<void> {
   await openTickets(page, part, SCREEN_A1, tickets.first.ref);
 }
 
-/** A2 at its own route, under the explorer's tab (ADR 0076): the two summary tables, every machine in one table, 8 charts, its tickets. */
+/** A2 at its own route, under the explorer's tab (ADR 0078): the two summary tables, every machine in one table, 8 charts, its tickets. */
 async function openA2(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a2-category-cell');
   await expect(
@@ -414,7 +414,7 @@ async function openA2(page: Page): Promise<void> {
   await openTickets(page, part, SCREEN_A2, tickets.first.ref);
 }
 
-/** A3 from the log's explorer tab (ADR 0076): its title, six tables (the month matrices one per measure), 7 charts, its tickets. */
+/** A3 from the log's explorer tab (ADR 0078): its title, six tables (the month matrices one per measure), 7 charts, its tickets. */
 async function openA3(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns');
   await tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }).click();
