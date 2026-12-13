@@ -3,7 +3,7 @@
 ## State
 
 - Done: `apps/web/src/screens/v2/nav.ts` `navItems` gives a login with no analytics sections and no desk (operator, board) the rail Floor (`/floor`) and Live board (`/desk/board`). Before, ADR 0072 moved the Guide to the header and their rail was empty. `apps/web/src/screens/v2/board/Page.tsx` marks Live board as current for them.
-- Seed `plan/rail-floor-seed` (e659a890, then 4a706a23 for the Guide e2e) changed `apps/web/src/screens/v2/nav.test.ts` to expect the two items.
+- Seed `plan/rail-floor-seed` (e659a890, then 4a706a23 for the Guide e2e, then 6606e5e5 for the v2-shell e2e) changed `apps/web/src/screens/v2/nav.test.ts` to expect the two items.
 
 ## Checked and left as intended (DOMAIN §3)
 
