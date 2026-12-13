@@ -1,0 +1,1 @@
+AI diagnosis: `GET /api/v1/tickets/:id/diagnosis` returns the stored diagnosis of a breakdown (safety line, up to three likely causes with the past tickets behind each, first check, expected fix, and whether it is a test-provider sample) for supervisors, heads, the plant head and admin. Read-only; production shows only rows marked live.

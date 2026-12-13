@@ -170,7 +170,7 @@ async function openMoney(page: Page): Promise<void> {
 /** Fix Finder (the v2 screen at its v1 address): its four figures, the rows sorted both ways, then the ticket drill. */
 async function openFixFinder(page: Page): Promise<void> {
   await page.goto(`/analytics/breakdowns?screen=${SCREEN_FIX}`);
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
   await expect(tabs.getByRole('button', { name: 'Fix Finder', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

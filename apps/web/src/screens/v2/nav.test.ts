@@ -21,7 +21,23 @@ describe('the rail', () => {
 
   it('shows no desk link to a login that has no desk, and no Guide: the Guide is the header’s "?"', () => {
     // ADR 0072 decision 5: the Guide and the Data checklist leave the menu for the header.
-    for (const role of ['operator', 'board']) expect(rail(role), role).toEqual([]);
+    for (const role of ['operator', 'board']) {
+      const hrefs = rail(role).map((item) => item.href);
+      expect(hrefs, role).not.toContain('/desk');
+      expect(hrefs, role).not.toContain('/analytics/guide');
+    }
+  });
+
+  it('never leaves the floor logins with an empty rail: the floor and the live board', () => {
+    // Moving the Guide to the header (ADR 0072) left operator and board with nothing on the rail.
+    for (const role of ['operator', 'board'])
+      expect(
+        rail(role).map(({ label, href }) => ({ label, href })),
+        role,
+      ).toEqual([
+        { label: 'Floor', href: '/floor' },
+        { label: 'Live board', href: '/desk/board' },
+      ]);
   });
 
   it('marks the section you are on, and asks the five questions in the ADR’s order, then the desk', () => {
