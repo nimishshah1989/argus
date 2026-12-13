@@ -29,5 +29,10 @@ BEGIN
   END IF;
 END $$;
 DROP ROLE app_backup;
-DELETE FROM schema_migration WHERE filename = '0016_backup_reader.sql';
+DO $$
+BEGIN
+  IF to_regclass('public.schema_migration') IS NOT NULL THEN
+    DELETE FROM schema_migration WHERE filename = '0016_backup_reader.sql';
+  END IF;
+END $$;
 COMMIT;

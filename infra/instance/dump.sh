@@ -19,6 +19,7 @@ trap 'rm -rf "$work"' EXIT
 pg() { docker run --rm --user "$(id -u):$(id -g)" -e PGSSLMODE=require -e DBURL -e READY_SQL -v "$work:/out" postgres:16-alpine "$@"; }
 
 # Whether a login that is subject to row security can dump everything through app_backup: prints ok or what is missing.
+# It checks access (grant and policies) on every table in public and pgboss; it does not count rows.
 READY_SQL="$(cat <<'SQL'
 select case
   when to_regrole('app_backup') is null then 'no app_backup role (migration 0016 not applied)'
@@ -26,11 +27,19 @@ select case
   else coalesce((
     select 'tables app_backup cannot fully read: ' || string_agg(c.relname, ', ' order by c.relname)
     from pg_class c join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relkind in ('r', 'p')
+    where n.nspname in ('public', 'pgboss') and c.relkind in ('r', 'p')
       and (not has_table_privilege('app_backup', c.oid, 'SELECT')
-        or (c.relrowsecurity and not exists (
-          select 1 from pg_policy p
-          where p.polrelid = c.oid and p.polcmd in ('r', '*') and to_regrole('app_backup')::oid = any(p.polroles))))
+        or (c.relrowsecurity and (
+          -- needs one permissive SELECT policy for app_backup that lets every row through ...
+          not exists (
+            select 1 from pg_policy p
+            where p.polrelid = c.oid and p.polcmd in ('r', '*') and p.polpermissive
+              and pg_get_expr(p.polqual, p.polrelid) = 'true' and to_regrole('app_backup')::oid = any(p.polroles))
+          -- ... and no restrictive policy that would narrow it
+          or exists (
+            select 1 from pg_policy p
+            where p.polrelid = c.oid and p.polcmd in ('r', '*') and not p.polpermissive
+              and (0::oid = any(p.polroles) or to_regrole('app_backup')::oid = any(p.polroles))))))
   ), 'ok')
 end AS ready
 SQL

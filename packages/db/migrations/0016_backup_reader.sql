@@ -10,10 +10,17 @@
 --   its grants and one SELECT policy per table; nothing is dropped, rewritten or revoked.
 -- backup: none needed, no row is read or changed. Revert: packages/db/migrations/down/0016_backup_reader.down.sql.
 
+-- A role of that name made by hand is used only if it has the same shape (no login, no bypass, no member but this
+-- login), so the grants below never reach a login or an app role. (On a shared test server another database of this
+-- schema made it already.)
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_backup') THEN
     CREATE ROLE app_backup NOLOGIN;
+  ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'app_backup' AND (rolcanlogin OR rolbypassrls OR rolsuper))
+     OR EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.member
+                WHERE m.roleid = 'app_backup'::regrole AND r.rolname <> current_user) THEN
+    RAISE EXCEPTION 'app_backup already exists with a login, bypass or other members: inspect it before migrating';
   END IF;
   EXECUTE format('GRANT app_backup TO %I', current_user);
 END $$;
