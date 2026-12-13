@@ -80,14 +80,15 @@ async function firstRiskMachine(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').nth(1).innerText()).trim();
 }
 
-const tabs = (page: Page) =>
-  page.getByRole('group', { name: 'Screens in Reliability & forecast', exact: true });
+/** ADR 0076: Bottleneck sits under Which machines hurt (Risk next), the Lab under How the month went (Forecast). */
+const tabs = (page: Page, question: string) =>
+  page.getByRole('group', { name: `Screens in ${question}`, exact: true });
 
 /** A9: the page, its 14 KPIs, the risk table and both charts drawn by the one chart kit. */
 async function openA9(page: Page): Promise<void> {
   await page.goto(`/analytics/forecast-scorecard?screen=${SCREEN_A9}`);
   await expect(
-    tabs(page).getByRole('button', { name: 'Bottleneck and forecast', exact: true }),
+    tabs(page, 'Which machines hurt').getByRole('button', { name: 'Risk next', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: A9.title })).toBeVisible();
   expect(A9.kpis).toHaveLength(14);
@@ -151,7 +152,7 @@ async function openMachineDrill(page: Page, figure: string, name: RegExp): Promi
 async function openLab(page: Page): Promise<void> {
   await page.goto(`/analytics/forecast-scorecard?screen=${SCREEN_LAB}`);
   await expect(
-    tabs(page).getByRole('button', { name: 'Forecast Lab', exact: true }),
+    tabs(page, 'How the month went').getByRole('button', { name: 'Forecast', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: FL.title })).toBeVisible();
   const method = page.getByRole('region', { name: METHOD.title, exact: true });

@@ -121,7 +121,7 @@ test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart 
   await open(page, A4);
   await expect(
     page
-      // Manpower is a tab of "Is the team coping" now (ADR 0072 decision 5), beside Team load and Money Matters.
+      // Manpower is a tab of "Is the team coping" (ADR 0076), beside Planned work.
       .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
       .getByRole('button', { name: 'Manpower', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
