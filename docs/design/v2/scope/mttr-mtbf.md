@@ -57,7 +57,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel                              | not applicable | ADR 0041                                                                                                       |
 | R11 readable / rupees / exact, R2, R4, R5, R17 | not applicable | ADR 0041                                                                                                       |
 
-## Breakdown explorer (ADR 0069, #886 ticket 5, 13-Dec-2026)
+## Breakdown explorer (ADR 0072, #886 ticket 5, 13-Dec-2026)
 
 The page becomes the Breakdown explorer (wireframe S09, approved 13-Dec-2026): verdict, Fix first, one chart with switches, "All the numbers" closed. BD % and PM split (S07), Category and cell (S08) and Shift-calendar KPIs (S20) fold in; their routes draw the explorer with their own switch preset. Nothing is dropped.
 
@@ -71,7 +71,7 @@ The page becomes the Breakdown explorer (wireframe S09, approved 13-Dec-2026): v
 | "See the rows" page action                                                                                                                | `FigureDrill`                            | same   | page action under the verdict                                                                                                                        |
 | Not computed, loading, error, offline, refused                                                                                            | `ModelFrame`                             | same   | the same states under the same title                                                                                                                 |
 | Fix first: up to 3 cards (trend or 2× the plant, no targets)                                                                              | `fixFirstBreaches` over the page's peers | better | layer 2; one green line when nothing breaches                                                                                                        |
-| One chart: measure (BD hours, breakdowns, MTTR, MTBF, BD %, PM %) × group (category, cell, age band, machine, shift), ranking or by month | ADR 0069 decision 4                      | better | layer 3; switches in the URL (`measure`, `by`, `view`); Fix-first items lit, the rest grey; a combination no page prints settles to the nearest one  |
+| One chart: measure (BD hours, breakdowns, MTTR, MTBF, BD %, PM %) × group (category, cell, age band, machine, shift), ranking or by month | ADR 0072 decision 4                      | better | layer 3; switches in the URL (`measure`, `by`, `view`); Fix-first items lit, the rest grey; a combination no page prints settles to the nearest one  |
 
 ### More intelligent
 

@@ -22,7 +22,7 @@ import { breachesIn, cardOf, type Found } from './fix.js';
 import type { Explore } from './model.js';
 
 /**
- * The Breakdown explorer (ADR 0069 decision 4, wireframe S09): MTTR and MTBF, BD % and PM split, Category and cell and
+ * The Breakdown explorer (ADR 0072 decision 4, wireframe S09): MTTR and MTBF, BD % and PM split, Category and cell and
  * Shift-calendar KPIs as one page in four layers. The verdict, up to three Fix-first cards, one chart with switches,
  * and "All the numbers", which holds each merged page whole, as its own adapter prints it.
  */
@@ -44,7 +44,7 @@ export type ExplorerModel = {
   words: PageWords;
 };
 
-/** A takeaway as a fact (UX-RULES 8a: nothing outside Fix first is red; rule 60 as amended by ADR 0069). */
+/** A takeaway as a fact (UX-RULES 8a: nothing outside Fix first is red; rule 60 as amended by ADR 0072). */
 const quiet = (takeaways: Takeaways, t: TFunction): Takeaways =>
   Object.fromEntries(
     Object.entries(takeaways).map(([id, line]): [string, TakeawayData | null] => [

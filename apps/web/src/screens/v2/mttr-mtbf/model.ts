@@ -1,7 +1,7 @@
 import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
 
 /**
- * The Breakdown explorer's one chart (ADR 0069 decision 4, wireframe S09): a measure switch, a group switch and a
+ * The Breakdown explorer's one chart (ADR 0072 decision 4, wireframe S09): a measure switch, a group switch and a
  * ranking or by-month view. Pure state: which combinations the engine's pages can draw, what a press changes, and
  * the preset each merged screen (S07, S08, S20) opens with. The screen only prints what this decides.
  */
@@ -94,7 +94,7 @@ export function choose(
   return settle(explore, { ...state, ...change }, kept) ?? state;
 }
 
-/** The screens that fold into the explorer, and the switches each opens with (ADR 0069: routes keep their switches). */
+/** The screens that fold into the explorer, and the switches each opens with (ADR 0072: routes keep their switches). */
 export const PRESETS = {
   'mttr-mtbf': { measure: 'mttr', group: 'cell', view: 'rank' },
   'bd-pm': { measure: 'bd', group: 'cell', view: 'rank' },

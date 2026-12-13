@@ -7,7 +7,7 @@ declare module '../data.js' {
   }
 }
 
-/** The Breakdown explorer (ADR 0069): MTTR and MTBF with BD % and PM, Category and cell and Shift KPIs folded in. */
+/** The Breakdown explorer (ADR 0072): MTTR and MTBF with BD % and PM, Category and cell and Shift KPIs folded in. */
 export const screen: ScreenEntry<'mttr-mtbf'> = {
   key: 'mttr-mtbf',
   provider: async (_, { client }) => {

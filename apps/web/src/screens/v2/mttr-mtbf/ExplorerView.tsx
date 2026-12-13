@@ -13,7 +13,7 @@ import type { ExplorerModel } from './explorer.js';
 import { PRESETS, type Preset } from './model.js';
 
 /**
- * The Breakdown explorer (ADR 0069, wireframe S09), in its four layers: the verdict; Fix first; one chart with
+ * The Breakdown explorer (ADR 0072, wireframe S09), in its four layers: the verdict; Fix first; one chart with
  * switches; All the numbers, closed. `preset` is the merged screen whose route drew it (S07 BD % by cell, S08 BD hours
  * by category, S20 BD hours by shift); the URL's switches win over it.
  *

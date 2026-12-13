@@ -15,7 +15,7 @@ import {
 } from './model.js';
 
 /**
- * The explorer's Fix-first cards (ADR 0069 decisions 1 and 6): `fixFirstBreaches` over the peers the page already
+ * The explorer's Fix-first cards (ADR 0072 decisions 1 and 6): `fixFirstBreaches` over the peers the page already
  * holds, the cells, categories, age bands and shifts, for repair time, time between breakdowns and BD %. A member
  * breaches when its year figure is at least 2× the plant's, or its latest month is worse than each of the three
  * before it. The trend rule reads complete months only: the month the records stop in is left out unless the records

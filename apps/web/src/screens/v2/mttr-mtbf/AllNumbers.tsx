@@ -16,7 +16,7 @@ import { SectionView } from '../shift-kpis/View.js';
 import type { ExplorerModel } from './explorer.js';
 
 /**
- * Layer 4 (ADR 0069): "All the numbers", closed. Each merged page is here whole, as its own adapter prints it: its
+ * Layer 4 (ADR 0072): "All the numbers", closed. Each merged page is here whole, as its own adapter prints it: its
  * answer lines, figures, the rows behind it, every chart (with its numbers) and every table (search, sort, paging),
  * each table in its own closed fold so the four pages stay one short list until a reader opens one.
  */
