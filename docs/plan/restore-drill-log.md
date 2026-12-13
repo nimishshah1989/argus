@@ -6,6 +6,7 @@ first real run on AWS: the drill needs the account, which no builder session has
 | Date (UTC)             | Who                                | Drill            | Restored from                             | Minutes to available      | Counts same? | Result | Notes                                                                                                                                                                                                                                                                             |
 | ---------------------- | ---------------------------------- | ---------------- | ----------------------------------------- | ------------------------- | ------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-11-14 06:01-06:30 | Nimish (Mac), orchestrator guiding | A: point-in-time | `uptimo-postgres`, latest restorable time | 11 (06:12:27 to 06:23:34) | yes (`SAME`) | PASS   | Copy `uptimo-postgres-restore` deleted after the compare. Runbook fault found: `../../.tools/bin/terraform` does not exist on Nimish's Mac; used the instance id, runbook fixed. Migration 0011 merged during the drill but the restored copy predates its deploy (both show 10). |
+| 2026-12-13 13:29-13:57 | Claude via Remote Control on Nimish's Mac | A: point-in-time | `uptimo-postgres`, latest restorable time | 26 (13:29:32 to 13:55:17) | yes (`SAME`) | PASS   | First AWS drill at migration 15. Copy `uptimo-postgres-restore` deleted with `--skip-final-snapshot`, confirmed gone 13:57:17; `uptimo-postgres` untouched. Restore took 26 minutes against 11 on 14 Nov (database now about 23 times the tickets). Not watched directly: that the restored count's connection went to the copy (the script swaps the address it is given, and the copy's address was given). Found: deletion protection is off and MultiAZ is off on the live database (PR 917 terraform, not yet applied). |
 
 Live and restored counts (identical):
 
@@ -21,4 +22,10 @@ Live and restored counts (identical, migration 15):
 
 ```
 {"migrations":{"applied":15,"last":"0015_m4b_schema.sql"},"customers":[{"slug":"cosmos","counts":{"tickets":6750,"events":0,"workSegments":0,"crew":0,"reports":6750,"people":27,"logins":26,"machines":192,"importBatches":0,"importRows":0,"auditRows":0}}]}
+```
+
+13 Dec Drill A counts, live and restored copy (identical, `SAME`):
+
+```
+{"migrations":{"applied":15,"last":"0015_m4b_schema.sql"},"customers":[{"slug":"cosmos","counts":{"tickets":6362,"events":16263,"workSegments":250,"crew":12,"reports":5803,"people":109,"logins":26,"machines":196,"importBatches":15,"importRows":11783,"auditRows":30}}]}
 ```

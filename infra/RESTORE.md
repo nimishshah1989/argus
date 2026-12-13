@@ -2,8 +2,9 @@
 
 A backup you have not restored is a hope. Run this drill once before Nimish tests staging, then quarterly. Every
 command below is run on Nimish's Mac (`export AWS_PROFILE=argus AWS_REGION=ap-south-1` first). The log of each run goes
-in `docs/plan/restore-drill-log.md`. **Not yet run on AWS: written without access to the account, so the first run is
-also the test of this page.** Where a step says "unverified", paste the exact output back if it differs.
+in `docs/plan/restore-drill-log.md`. Drill A was run on AWS on 14 Nov
+(11 minutes, migration 10) and 13 Dec (26 minutes, migration 15, 6,362 tickets). Where a step says "unverified", paste
+the exact output back if it differs.
 
 ## What is kept, and for how long
 
@@ -50,7 +51,7 @@ _Run from `~/argus` (the one clone of this repo on the Mac) with `terraform` on 
    run_on_instance "/opt/uptimo/instance/restore-check.sh" > counts-live.txt; cat counts-live.txt
    ```
 
-   Success: `Success` then JSON with `"tickets": 275` for `cosmos` (after ticket 14's load) and the migration count.
+   Success: `Success` then JSON with the `cosmos` counts and the migration count (13 Dec: 15 migrations, 6,362 tickets).
    If `Status` is `InProgress`, wait a minute and run the `get-command-invocation` line again.
 
 3. Restore to a new, separate server (the live one is not touched):
@@ -152,4 +153,4 @@ aws s3api get-object --bucket <files bucket> --key <key> --version-id <id> /tmp/
 
 ## 5. Drill log
 
-`docs/plan/restore-drill-log.md`: date, who, what was restored, counts compared, minutes taken, result. Empty until the first real run.
+`docs/plan/restore-drill-log.md`: date, who, what was restored, counts compared, minutes taken, result.
