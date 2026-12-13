@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import { actionCenterBoardSchema, nudgeTicketReplySchema } from './action-center.js';
 import {
   drillReplySchema,
@@ -234,6 +235,8 @@ const ok = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, okReply
 export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/health`]: healthReplySchema,
   [`GET ${P}/brand`]: brandReplySchema,
+  [`GET ${P}/analytics/insights`]: insightsReplySchema,
+  [`POST ${P}/analytics/interventions`]: interventionReplySchema,
   [`POST ${P}/auth/login`]: loginReplySchema,
   [`GET ${P}/auth/me`]: meReplySchema,
   [`GET ${P}/auth/sessions`]: devicesReplySchema,
