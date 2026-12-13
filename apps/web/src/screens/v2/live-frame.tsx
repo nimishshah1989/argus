@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FIGURES } from '@uptimo/domain';
-import { getBrand, getMe, useAnalyticsFigures } from '../../api.js';
+import { analyticsFiguresQuery, getBrand, getMe, useAnalyticsFigures } from '../../api.js';
 import { yearsFrom } from '../../analytics-figures.js';
 import { YearPicker } from '../../ui/v2/period-toggle.js';
 import { readsAnalytics } from '../../roles.js';
@@ -23,7 +23,7 @@ import {
   figureForLegacyDrill,
   searchForLegacyDrill,
 } from './rows-behind/legacy.js';
-import { useNav } from './nav.js';
+import { recordsToFix, useNav } from './nav.js';
 import { SectionTabs } from './section-tabs.js';
 import { modelToShow } from './refresh.js';
 
@@ -35,7 +35,7 @@ const NAV_LABEL: Partial<Record<GroupId, MessageKey>> = {
   breakdowns: 'analytics.breakdowns.nav',
 };
 
-/** The Reliability and forecast section names its screens as the shell's own tab row did: "Screens in {section}". */
+/** The forecast's screens keep their row's old name, "Screens in Reliability & forecast" (`live-frame.test.ts` reads it). */
 export const FORECAST: GroupId = 'forecast-scorecard';
 
 /** The other screens of the group, as one row above the page, so the section stays reachable from a v2 screen. */
@@ -63,12 +63,16 @@ function ScreenTabs({ group, current }: { group: GroupId; current: string }) {
   );
 }
 
-/** Today's screens as one row above the page: each tab is its own route, as the section's tabs are in the v1 shell. */
+/**
+ * Today's screens as one row above the page: each tab is its own route, as the section's tabs are in the v1 shell. Today
+ * is one page now (ADR 0069 decision 3), so a section of one tab draws no row.
+ */
 function TodayTabs() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const tabs = sectionsFor(role).find((section) => section.id === 'today')?.tabs ?? [];
+  if (tabs.length < 2) return null;
   return (
     <Segmented
       label={t('ashell.tabs', { section: t('ashell.section.today') })}
@@ -104,17 +108,12 @@ function useLegacyDrill(screen: string) {
   }, [search, screen, client, navigate]);
 }
 
-/** Team Focus lives in "People & money", at v1's address. */
-const TEAM_FOCUS = '/analytics/today?screen=team-focus';
-
 /**
  * The row of screens above a page. A login that may not read the figures gets none (v1 drew no menu for it); Today's
  * and the PM calendar's screens are the tabs of their section, every other group's are the group's own screens.
  */
 function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
   if (role !== undefined && !readsAnalytics(role)) return null;
-  // eslint-disable-next-line i18next/no-literal-string -- a section id, not copy
-  if (entry.screen === 'team-focus') return <SectionTabs section="people" current={TEAM_FOCUS} />;
   if (entry.group === 'today') return <TodayTabs />;
   // eslint-disable-next-line i18next/no-literal-string -- a section id and a route, not copy
   if (entry.group === 'pm') return <SectionTabs section="reports" current="/analytics/pm" />;
@@ -178,10 +177,23 @@ export function LiveFrame({
   const { t } = useTranslation();
   const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
   const nav = useNav(entry.section, role);
+  // The header's records-to-fix badge reads the same cached figures the screen reads; a login refused them asks for none.
+  const figures = useQuery({
+    queryKey: analyticsFiguresQuery.queryKey,
+    queryFn: analyticsFiguresQuery.queryFn,
+    enabled: role !== undefined && readsAnalytics(role),
+  }).data;
   useLegacyDrill(entry.screen);
   return (
     <DestinationScope screen={entry.screen}>
-      <WhoContext.Provider value={{ role, company: brand || t('analytics.title') }}>
+      <WhoContext.Provider
+        value={{
+          role,
+          company: brand || t('analytics.title'),
+          recordsToFix: recordsToFix(figures),
+          section: entry.section,
+        }}
+      >
         <ChromeContext.Provider
           value={
             <>

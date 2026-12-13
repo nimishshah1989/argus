@@ -2,6 +2,7 @@ import { gujarati } from './blank.js';
 import { pmEn } from './pm.en.js';
 
 export const pmGu = gujarati(pmEn, {
+  'pm.screen.calendar': 'PM કૅલેન્ડર',
   'pm.jobs.title': 'PM કામ',
   'pm.jobs.tab': 'PM કામ',
   'pm.jobs.empty': 'હમણાં કોઈ PM કામ નથી.',

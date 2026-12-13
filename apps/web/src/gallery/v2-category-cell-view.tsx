@@ -13,7 +13,7 @@ export default function V2CategoryCellView() {
   const [params] = useSearchParams();
   const provider = useMemo(() => previewProvider<'category-cell'>(params.get('state')), [params]);
   const loaded = useScreenModel('category-cell', {}, provider);
-  const nav = useNav('reliability');
+  const nav = useNav('problems');
   const { t } = useTranslation();
   const title = t('v2r.cc.title');
   if (loaded.state !== 'ready' || !loaded.model)

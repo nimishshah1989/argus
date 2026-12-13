@@ -31,6 +31,7 @@ foundations | Table looks | table-look.ts | How a column colours itself: meaning
 foundations | Number formatting | format.ts | readable, rupees and exact: Indian grouping, lakh and crore
 foundations | Icon | icons.tsx | The v2 icon set: one stroke weight, coloured like its text
 layout | Shell | shell.tsx | App frame: rail, header, search, alerts bell and right drawer
+layout | Header | shell-header.tsx | The Shell's glass header: title, plant, search, the Data checklist badge and Guide links, alerts
 layout | EntityShell | ../../screens/v2/entity/EntityShell.tsx | The Shell every screen uses, with the drawer driven by ?drawer= in the URL
 layout | OnThisPage | on-this-page.tsx | The page's sections as a sticky right rail (phone: a jump menu), current one marked
 layout | Drawer | drawer.tsx | Right-hand panel showing one selected thing beside the page
