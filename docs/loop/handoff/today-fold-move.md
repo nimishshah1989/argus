@@ -7,7 +7,7 @@ Today tests and e2e specs moved to assert each item on its destination), merged 
 
 - `dashboard/moved.ts` `movedModel(facts, t)`: the same builders Today used (`cardSection`, `costliestOf`, `warningOf`,
   the pictures, `machinesTable`) over the same reply, prior reply and machine list. `dashboard/live.ts` `movedFacts`
-  reads the prior reply and `/config` with the Dashboard's own queries; a failed read only leaves its part out.
+  reads the prior reply and `/config` with the Dashboard's own queries; a failed prior read leaves the 30-day changes out; a failed machine list leaves out the parts that name machines (failing faster, the pictures, the machines table).
 - `dashboard/Parts.tsx`: `Cards`, `Costliest`, `Warning`, `Picture`, `PlantWide`, shared by Today and the three pages.
 - Today (`dashboard/adapter.ts`, `View.tsx`): only the `running` group, the inbox and the side cards; no fold.
 - Breakdown explorer (`mttr-mtbf`): `ExplorerModel.time`, drawn last in All the numbers (all four routes).

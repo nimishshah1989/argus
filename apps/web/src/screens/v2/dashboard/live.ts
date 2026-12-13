@@ -70,6 +70,6 @@ export async function movedFacts(
   return {
     reply,
     ...(prior ? { prior } : {}),
-    machines: plantOf(config),
+    machines: config ? plantOf(config) : null,
   };
 }
