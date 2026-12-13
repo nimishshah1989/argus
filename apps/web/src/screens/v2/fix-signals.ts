@@ -4,7 +4,7 @@ import type { FixCardView } from '../../ui/v2/fix-first.js';
 import { searchWith } from './entity/url.js';
 
 /**
- * One "Fix first" candidate, as a screen's adapter wrote it from a `fixFirstBreaches` result (ADR 0069 decision 6).
+ * One "Fix first" candidate, as a screen's adapter wrote it from a `fixFirstBreaches` result (ADR 0072 decision 6).
  * A screen's Fix-first input is a plain list of these: a new figure adds its own signals to the list and the page
  * keeps the three heaviest. `weight` ranks them (hours, as the ADR asks); `breach` says what was broken (`peers` is
  * at least 2× the plant or fleet figure, `trend` is worse than its own last three months), never a target.

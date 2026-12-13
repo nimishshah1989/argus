@@ -1,4 +1,4 @@
-# Handoff: Team (S10) and the Machines register (S03) as issues-first pages (ADR 0069, #886 ticket 7)
+# Handoff: Team (S10) and the Machines register (S03) as issues-first pages (ADR 0072, #886 ticket 7)
 
 ## Done
 
@@ -20,7 +20,7 @@
 - Shared seam `apps/web/src/screens/v2/fix-signals.ts`: `FixSignal` (a card plus `weight` in hours, `breach`, and an
   action that opens a drawer entity), `rankSignals` (three heaviest), `cardsAt` (href on the page in view).
 - Words: `packages/shared/src/i18n/analytics-v2-team-machines.{en,gu}.ts` (`v2fx.*`, Gujarati blank as elsewhere).
-- Coverage: a new "ADR 0069 issues-first page" section in `docs/design/v2/scope/manpower.md` and
+- Coverage: a new "ADR 0072 issues-first page" section in `docs/design/v2/scope/manpower.md` and
   `docs/design/v2/scope/machines-register.md`, plus the summary table in the PR body. `docs/design/v2/COVERAGE.md` is
   protected for build branches (loop-guard refused it), so its summary rows must be added on a plan branch:
   S03 and S10, each "cards, splits, lists, tables → moved to All the numbers; verdict → same; Fix first and the

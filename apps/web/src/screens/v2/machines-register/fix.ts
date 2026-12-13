@@ -220,7 +220,7 @@ function worstTable(machines: Machine[], { c, t }: Ctx): TableModel {
 }
 
 /**
- * One register page's Fix-first layer (ADR 0069 decisions 1 and 6): a card for the machines that lose at least twice
+ * One register page's Fix-first layer (ADR 0072 decisions 1 and 6): a card for the machines that lose at least twice
  * the fleet's average breakdown hours, a card for those of them that are also at least twice the fleet's average age,
  * and the measured machines worst first. A page the age figure did not measure (fewer than two machines) gets nothing:
  * no card and no all-normal line, because nothing was compared.

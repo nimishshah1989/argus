@@ -149,7 +149,7 @@ const specializationOf = (t: TFunction): ManpowerModel['specialization'] => ({
   notComputed: t('analytics.notComputed'),
 });
 
-/** ADR 0069 layers 2 and 3: the Fix-first signals and the one chart, from the tables and plant figures the page prints. */
+/** ADR 0072 layers 2 and 3: the Fix-first signals and the one chart, from the tables and plant figures the page prints. */
 function issuesOf(
   page: Page,
   tables: PrintedTable[],

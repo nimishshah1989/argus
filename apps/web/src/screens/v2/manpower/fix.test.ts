@@ -10,7 +10,7 @@ import { ManpowerView } from './View.js';
 const model = manpowerModel(answerKey('a4-manpower', 'a4-manpower', 41), testT)!;
 const { signals, explore } = model.issues;
 
-describe('Team as an issues-first page (ADR 0069, S10)', () => {
+describe('Team as an issues-first page (ADR 0072, S10)', () => {
   it('raises a card only for people at twice the team figure or more, heaviest in hours first', () => {
     const cards = rankSignals(signals);
     expect(cards.map((c) => c.tag)).toEqual(['Slow repairs', 'Too few hands', 'Hidden load']);
