@@ -27,6 +27,8 @@ export interface ShellSection {
   id: SectionId;
   label: MessageKey;
   tabs: ShellTab[];
+  /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0071 decision 5). */
+  header?: boolean;
 }
 
 const BREAKDOWNS = '/analytics/breakdowns';
@@ -40,12 +42,8 @@ export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',
     label: 'ashell.question.now',
-    // Action Center and Team Focus fold into Today's one inbox (ADR 0069 decision 3). The Data checklist stays a tab until
-    // the shell's header can hold its badge (the kit's `shell.tsx` is a plan-only file).
-    tabs: [
-      { to: '/analytics/today', label: 'ashell.section.today' },
-      { to: CHECKLIST_PATH, label: 'analytics.screen.data-checklist' },
-    ],
+    // Action Center and Team Focus fold into Today's one inbox (ADR 0071 decision 3); the Data checklist is the header's pill.
+    tabs: [{ to: '/analytics/today', label: 'ashell.section.today' }],
   },
   {
     id: 'problems',
@@ -76,9 +74,10 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'people',
     label: 'ashell.question.team',
     tabs: [
-      // Manpower first, so the menu entry opens a page of the section's own; team load is a side card on Today (decision 3).
-      screenTab(BREAKDOWNS, 'a4-manpower'),
+      // The ADR's order (ADR 0071 decision 5): load, Manpower, Money. Team load is a side card on Today (decision 3), so
+      // the menu entry opens Manpower, the section's first page of its own (`entryOf`).
       { to: '/analytics/today', label: 'ashell.tab.teamLoad' },
+      screenTab(BREAKDOWNS, 'a4-manpower'),
       { to: '/analytics/cost', label: 'analytics.screen.money-matters', money: true },
     ],
   },
@@ -97,9 +96,9 @@ export const SECTIONS: readonly ShellSection[] = [
     ],
   },
   {
-    // ADR 0069 decision 5 puts the Guide in the header as "?"; it stays the rail's last entry until the header can hold it.
     id: 'guide',
     label: 'ashell.section.guide',
+    header: true,
     tabs: [{ to: '/analytics/guide', label: 'ashell.section.guide' }],
   },
 ];
@@ -117,6 +116,18 @@ export function sectionsFor(role: string | undefined): ShellSection[] {
     ...section,
     tabs: section.tabs.filter((tab) => money || !tab.money),
   }));
+}
+
+/**
+ * Where a section's menu entry goes: its first tab that is a page of its own (a tab pointing into another section,
+ * as Team load points at Today, is skipped), else its first tab.
+ */
+export function entryOf(section: ShellSection): string {
+  const own = section.tabs.find((tab) => {
+    const [path = '', query = ''] = tab.to.split('?');
+    return locate(path, query)?.section.id === section.id;
+  });
+  return (own ?? section.tabs[0])?.to ?? '/analytics';
 }
 
 /** How well a tab fits a page: 0 no, 1 a page under the tab's route, 2 the route, 3 the route and its query. */
@@ -167,7 +178,8 @@ export interface SearchEntry {
 
 /**
  * Sections first, then their tabs, then the screens inside a group page: what the search can open. A screen already
- * listed as a tab under the same name is not listed twice.
+ * listed as a tab under the same name is not listed twice. A login that reads the figures can also find the Data
+ * checklist, which lives in the header (ADR 0071 decision 5).
  */
 export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] {
   const out: SearchEntry[] = [];
@@ -178,7 +190,7 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
     seen.add(id);
   };
   for (const section of sections) {
-    add({ to: section.tabs[0]!.to, name: section.label, section: null });
+    add({ to: entryOf(section), name: section.label, section: null });
     if (section.tabs.length > 1)
       for (const tab of section.tabs) add({ to: tab.to, name: tab.label, section: section.label });
   }
@@ -191,5 +203,7 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
             name: SCREEN_LABELS[screen]!,
             section: section.label,
           });
+  if (sections.some((section) => section.id === 'today'))
+    add({ to: CHECKLIST_PATH, name: 'analytics.screen.data-checklist', section: null });
   return out;
 }
