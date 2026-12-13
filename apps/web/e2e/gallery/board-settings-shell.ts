@@ -1,16 +1,16 @@
 /** The v2 kit shell and wide Settings menu every listed screen starts with (see board-settings-order-data.ts). */
 export const SHELL = [
-  'a: Today',
-  'a: Machines',
-  'a: Problems',
-  'a: Reliability ',
-  'a: People & mon',
-  'a: Reports',
-  'a: Guide',
+  'a: What needs m',
+  'a: Why machines',
+  'a: Which machin',
+  'a: Is the team ',
+  'a: How the mont',
   'a: Desk',
   'button: Menu',
   'h1: Settings',
   'button: SearchCtrl K',
+  'a: Data checkli',
+  'a: Guide',
   'button: Alerts',
 ];
 /** The live board sits in the same shell (S30, ADR 0055/0056), under its own title. */
