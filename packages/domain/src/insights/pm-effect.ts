@@ -1,0 +1,165 @@
+import {
+  basis,
+  byId,
+  closedDay,
+  daysBetween,
+  groupBy,
+  inWindow,
+  round1,
+  WINDOW_DAYS,
+  windowStart,
+} from './common.js';
+import { isFix } from './first-fix.js';
+import type { Basis, InsightInput, InsightReport, InsightTicket } from './types.js';
+
+/**
+ * Insight 7, did the PM work. Two checks over the last year of closed PM jobs:
+ *
+ * 1. After-PM breakdowns: the share of PM jobs followed by a breakdown on the same machine within 14 days, against
+ *    the share expected by chance from that machine's own breakdown rate (1 − e^(−rate × 14)). Far above chance means
+ *    the PM is missing the failure, or causing it.
+ * 2. Late PM: machines whose PM is mostly late (closed more than 7 days after its scheduled date) against machines
+ *    whose PM is mostly on time, compared by breakdowns per machine per 30 days.
+ */
+export interface AfterPm {
+  pmTicketId: string;
+  machineId: string;
+  machineCode: string;
+  pmDate: string;
+  breakdownReportId: string;
+  breakdownTicketId: string | null;
+  breakdownDate: string;
+  days: number;
+}
+
+export interface PmGroup {
+  machines: number;
+  breakdownsPer30Days: number | null;
+}
+
+export interface PmEffect {
+  basis: Basis;
+  pmJobs: number;
+  followed: number;
+  /** Observed share of PM jobs followed by a breakdown within 14 days, 0..1. */
+  observedShare: number | null;
+  /** The share expected by chance, 0..1. */
+  expectedShare: number | null;
+  afterPm: AfterPm[];
+  onTime: PmGroup;
+  late: PmGroup;
+  /** Machines whose PM is mostly late, most breakdowns first. */
+  lateMachines: { machineId: string; code: string; latePm: number; pmJobs: number }[];
+}
+
+const NEEDED = 20;
+const AFTER_DAYS = 14;
+const LATE_DAYS = 7;
+const MOSTLY = 0.5;
+
+interface PmJob {
+  ticket: InsightTicket;
+  machineId: string;
+  day: string;
+}
+
+interface MachineRow {
+  machineId: string;
+  late: number;
+  jobs: number;
+  breakdowns: number;
+}
+
+function afterPmChecks(
+  jobs: readonly PmJob[],
+  fixes: ReadonlyMap<string, InsightReport[]>,
+  input: InsightInput,
+  codeOf: (id: string) => string,
+): { afterPm: AfterPm[]; judged: number; expected: number } {
+  const afterPm: AfterPm[] = [];
+  let judged = 0;
+  let expected = 0;
+  for (const { ticket, machineId, day } of jobs) {
+    if ((daysBetween(day, input.asOf) ?? 0) < AFTER_DAYS) continue;
+    judged += 1;
+    const own = fixes.get(machineId) ?? [];
+    expected += 1 - Math.exp(-(own.length / WINDOW_DAYS.history) * AFTER_DAYS);
+    const next = own
+      .map((r) => ({ r, gap: daysBetween(day, r.date) ?? -1 }))
+      .filter(({ gap }) => gap >= 1 && gap <= AFTER_DAYS)
+      .sort((a, b) => a.gap - b.gap)[0];
+    if (!next) continue;
+    afterPm.push({
+      pmTicketId: ticket.id,
+      machineId,
+      machineCode: codeOf(machineId),
+      pmDate: day,
+      breakdownReportId: next.r.id,
+      breakdownTicketId: next.r.ticketId,
+      breakdownDate: next.r.date,
+      days: next.gap,
+    });
+  }
+  return { afterPm, judged, expected };
+}
+
+function groupOf(rows: readonly MachineRow[]): PmGroup {
+  if (rows.length === 0) return { machines: 0, breakdownsPer30Days: null };
+  const perDay = rows.reduce((s, r) => s + r.breakdowns, 0) / rows.length / WINDOW_DAYS.history;
+  return { machines: rows.length, breakdownsPer30Days: round1(perDay * 30 * 100) / 100 };
+}
+
+function machineRows(
+  jobs: readonly PmJob[],
+  fixes: ReadonlyMap<string, InsightReport[]>,
+): MachineRow[] {
+  return [...groupBy(jobs, (j) => j.machineId)].map(([machineId, own]) => ({
+    machineId,
+    late: own.filter(
+      (j) =>
+        j.ticket.scheduledOn !== null &&
+        (daysBetween(j.ticket.scheduledOn, j.day) ?? 0) > LATE_DAYS,
+    ).length,
+    jobs: own.length,
+    breakdowns: fixes.get(machineId)?.length ?? 0,
+  }));
+}
+
+export function pmEffect(input: InsightInput): PmEffect {
+  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const machines = byId(input.machines);
+  const codeOf = (id: string) => machines.get(id)?.code ?? id;
+  const jobs = input.tickets.flatMap((t): PmJob[] => {
+    if (t.raisedChannel !== 'pm' || t.status !== 'closed' || t.machineId === null) return [];
+    const day = closedDay(t, input.timeZone);
+    return day !== null && inWindow(day, from, input.asOf)
+      ? [{ ticket: t, machineId: t.machineId, day }]
+      : [];
+  });
+  const fixes = groupBy(
+    input.reports.filter((r) => isFix(r) && inWindow(r.date, from, input.asOf)),
+    (r) => r.machineId,
+  );
+  const { afterPm, judged, expected } = afterPmChecks(jobs, fixes, input, codeOf);
+  const share = (n: number) => (judged === 0 ? null : round1((n / judged) * 1000) / 1000);
+  const rows = machineRows(jobs, fixes);
+  const lateRows = rows.filter((r) => r.late / r.jobs > MOSTLY);
+  return {
+    basis: basis(judged, NEEDED, from, input.asOf),
+    pmJobs: judged,
+    followed: afterPm.length,
+    observedShare: share(afterPm.length),
+    expectedShare: share(expected),
+    afterPm: afterPm.sort((a, b) => b.pmDate.localeCompare(a.pmDate)),
+    onTime: groupOf(rows.filter((r) => r.late / r.jobs <= MOSTLY)),
+    late: groupOf(lateRows),
+    lateMachines: lateRows
+      .sort((a, b) => b.breakdowns - a.breakdowns || b.late - a.late)
+      .map((r) => ({
+        machineId: r.machineId,
+        code: codeOf(r.machineId),
+        latePm: r.late,
+        pmJobs: r.jobs,
+      })),
+  };
+}
