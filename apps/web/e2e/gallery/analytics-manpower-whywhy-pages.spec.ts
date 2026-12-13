@@ -107,10 +107,14 @@ async function open(page: Page, screen: string, theme: 'light' | 'dark' = 'light
   await page.mouse.move(900, 700);
 }
 
+/** ADR 0072 layer 4 on Manpower: every figure, the engine's chart and every table, closed until opened. */
+const ALL_NUMBERS = 'All the numbers: every figure, chart and table from this page';
+const openAllNumbers = (page: Page) => page.locator('summary', { hasText: ALL_NUMBERS }).click();
+
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test('Manpower: its tab is pressed, the figures, chart and tables are up, the numbers sit behind the chart, and the toggle keeps the fault-code form', async ({
+test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart lead, All the numbers holds the figures, chart and tables, the numbers sit behind the chart, and the toggle keeps the fault-code form', async ({
   page,
 }) => {
   await stub(page);
@@ -121,12 +125,26 @@ test('Manpower: its tab is pressed, the figures, chart and tables are up, the nu
       .getByRole('button', { name: 'Manpower', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
+  await expect(page.locator('.v2-lede')).toHaveText(
+    '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
+  );
+  const fix = region(page, 'Fix first where the team is stretched or slowed');
+  await expect(fix.getByRole('listitem')).toHaveCount(3);
+  await expect(
+    page.getByRole('group', { name: 'Measure', exact: true }).getByRole('button'),
+  ).toHaveCount(4);
+  await expect(region(page, 'Breakdowns done').locator('[data-chart-state]')).toHaveAttribute(
+    'data-chart-state',
+    'ready',
+  );
+  await expect(region(page, 'Manpower Table')).toBeHidden();
+  await openAllNumbers(page);
   for (const label of ['Total Breakdowns', 'Total BD Hours', 'Team Members Tracked'])
     await expect(region(page, label).first()).toBeVisible();
   await expect(region(page, 'Manpower Table')).toBeVisible();
   const chart = region(page, 'Breakdowns handled — Done By');
   await expect(chart).toBeVisible();
-  await expect(page.locator('[data-chart-state]')).toHaveAttribute('data-chart-state', 'ready');
+  await expect(chart.locator('[data-chart-state]')).toHaveAttribute('data-chart-state', 'ready');
   await chart.getByText('Show the numbers', { exact: true }).click();
   await expect(chart.getByRole('cell', { name: '197', exact: true })).toBeVisible();
   const toggle = page.getByRole('group', { name: 'Specialization view', exact: true });
@@ -174,12 +192,13 @@ test('each page opens the tickets behind it from its own action, in the drawer, 
 
 for (const theme of ['light', 'dark'] as const)
   for (const screen of [A4, A6])
-    test(`${screen}: axe finds nothing in ${theme}, with the chart numbers or the form open`, async ({
+    test(`${screen}: axe finds nothing in ${theme}, with All the numbers and the chart numbers or the form open`, async ({
       page,
     }) => {
       await stub(page);
       await open(page, screen, theme);
       if (screen === A4) {
+        await openAllNumbers(page);
         await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
         await page.getByText('Show the numbers', { exact: true }).first().click();
       } else {
@@ -195,13 +214,14 @@ for (const theme of ['light', 'dark'] as const)
       );
     });
 
-test('on a phone, Manpower with the chart numbers open and Why-Why with its form open never scroll sideways', async ({
+test('on a phone, Manpower with All the numbers and the chart numbers open and Why-Why with its form open never scroll sideways', async ({
   page,
 }) => {
   await stub(page);
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto(`${B}${A4}`);
   await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
+  await openAllNumbers(page);
   for (const summary of await page.getByText('Show the numbers', { exact: true }).all())
     await summary.click();
   await expect(page.locator('.v2-chart-numbers').first()).toBeVisible();
