@@ -54,7 +54,7 @@ export function jumpTo(id: string): void {
 }
 
 /**
- * The sections the reader can see: none inside a closed fold (ADR 0073). An issues-first page keeps its tables in
+ * The sections the reader can see: none inside a closed fold (ADR 0075). An issues-first page keeps its tables in
  * "All the numbers", closed (ADR 0072), so its index names only the open parts until the reader opens the fold.
  */
 export const openSections = (
@@ -190,7 +190,9 @@ export function useCurrent(sections: PageSection[]): string | undefined {
       let at = sections[0]?.id;
       for (const s of sections) {
         const h = headingOf(s.id);
-        if (h && h.getBoundingClientRect().top <= READ_LINE) at = s.id;
+        // A heading in a closed fold has no box (its top reads 0), so it never counts as read (ADR 0075).
+        if (h && !h.closest('details:not([open])') && h.getBoundingClientRect().top <= READ_LINE)
+          at = s.id;
       }
       setCurrent(at);
     };
@@ -205,7 +207,7 @@ export function useCurrent(sections: PageSection[]): string | undefined {
  * "On this page" (ADR 0061, Nimish 26 Nov: "it will be so hard for someone to even remember where is what"): on a
  * wide screen a sticky rail at the right listing the page's sections, the one being read marked; on a phone (or with
  * the drawer open) a compact jump menu at the top of the page. Each entry scrolls to its section and puts it in the
- * address. It names only the sections outside a closed fold (ADR 0073); with fewer than `MIN_SECTIONS` of those it shows
+ * address. It names only the sections outside a closed fold (ADR 0075); with fewer than `MIN_SECTIONS` of those it shows
  * neither.
  */
 export function OnThisPage({
