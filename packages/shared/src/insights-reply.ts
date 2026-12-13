@@ -3,7 +3,7 @@ import { calendarDay as day } from './plant-settings.js';
 
 /**
  * The insight layer's replies (docs/plan/insights.md): `GET /analytics/insights` and `POST /analytics/interventions`.
- * The action-inbox item is pinned field by field (ADR 0069's `InboxItem`, which the screens read); each insight is
+ * The action-inbox item is pinned field by field (ADR 0071's `InboxItem`, which the screens read); each insight is
  * pinned to its `basis` and kept open beyond it, because its own shape is the domain's (`@uptimo/domain/insights`).
  */
 export const insightBasisSchema = z

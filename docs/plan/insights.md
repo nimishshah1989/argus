@@ -24,7 +24,7 @@ The ~50 registered figures port Bhavin's old platform, which only had a breakdow
 | 12  | Shift handover cost (median downtime crossed vs not)                                          | ticket transfers, handover wait                           | 90 days                           | 5 crossed jobs         |
 | 13  | Data health (missing reports, failure codes, wait reasons, PM readings)                       | the same rows                                             | 90 days                           | 10 tickets             |
 
-The inbox items they raise use ADR 0069's `InboxItem` shape (PR 885/887): bounce-back, spares-wait, vendor-wait, single-technician, warranty-claim, pm-drift, data-gap.
+The inbox items they raise use ADR 0071's `InboxItem` shape (PR 885/887): bounce-back, spares-wait, vendor-wait, single-technician, warranty-claim, pm-drift, data-gap.
 
 ## Decisions inside it, each one arguable
 
@@ -44,4 +44,4 @@ Remove `registerInsightRoutes` from `apps/server/src/modules/analytics/routes.ts
 
 ## Not built here
 
-The screens. Each insight lands in the approved issues-first slots (ADR 0069): the inbox, the Dashboard verdict (1), the Breakdown explorer's groups (4, 7, 8, 12), the Machine page's Fix-first and All-the-numbers (5, 9, 10). That is screen work on the approved wireframes, in its own PR.
+The screens. Each insight lands in the approved issues-first slots (ADR 0071): the inbox, the Dashboard verdict (1), the Breakdown explorer's groups (4, 7, 8, 12), the Machine page's Fix-first and All-the-numbers (5, 9, 10). That is screen work on the approved wireframes, in its own PR.
