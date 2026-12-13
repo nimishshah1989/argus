@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 // The session token lives in localStorage (apps/web/src/data/client.ts), so the Content-Security-Policy in
 // apps/web/index.html is the XSS backstop. It is a meta tag (Caddy's X-Frame-Options DENY covers framing,
-// which a meta policy cannot). Proved with zero violations on every route (signed out, admin, technician,
-// operator, the TV board) against the built app.
+// which a meta policy cannot). The routes (signed out, admin, technician, operator, TV board) were checked for
+// violations by hand against the built app on 13 Dec 2026; this test checks only the policy text and index.html.
 const WEB = new URL('../apps/web/', import.meta.url);
 const html = readFileSync(new URL('index.html', WEB), 'utf8');
 const metas = [
@@ -15,7 +15,10 @@ function directives(): Map<string, string[]> {
   const map = new Map<string, string[]>();
   for (const part of metas[0]![1]!.split(';')) {
     const [name, ...values] = part.trim().split(/\s+/);
-    if (name) map.set(name, values);
+    if (!name) continue;
+    // A browser enforces the first of a repeated directive, so a duplicate could hide a looser one.
+    if (map.has(name)) throw new Error(`duplicate CSP directive: ${name}`);
+    map.set(name, values);
   }
   return map;
 }
