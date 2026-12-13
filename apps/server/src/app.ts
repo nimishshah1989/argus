@@ -36,7 +36,7 @@ function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply
     return;
   }
   if (isDbLimitError(error)) {
-    // ADR 0071: the request pool's statement or idle-transaction limit. The SQLSTATE and route only: no statement text.
+    // The request pool's statement or idle-transaction limit. The SQLSTATE and route only: no statement text.
     reply.log.warn(
       {
         event: 'db_limit',

@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from 'pg';
 
 /**
  * How long one database statement and one idle open transaction may last on the pool that serves HTTP requests
- * (ADR 0071). Background work (pg-boss handlers, the analytics engine, imports, retention, migrations, seeds and the
+ *. Background work (pg-boss handlers, the analytics engine, imports, retention, migrations, seeds and the
  * CLI tools) uses its own pool with no limit.
  */
 export interface RequestDbLimits {
