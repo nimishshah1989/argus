@@ -19,7 +19,7 @@ Date: 13 Dec 2026 · Decided by: Claude, on Nimish's request to stop one runaway
 ## Consequences
 
 - Up to 10 more connections from the server (request pool 10, job pool 10, pg-boss's own). Connections open lazily; db.t4g.micro allows about 80.
-- A request statement over 30 s now fails with 503 instead of hanging. The cold-miss engine run inside a figures read (ADR 0024) and the POST that stores a run run inside a request transaction: their statements are single-plant reads, and JS compute between statements counts toward the 60 s idle limit. Not measured on five years of data here; if one ever passes, it shows as a `db_limit` log line.
+- A request statement over 30 s now fails with 503 instead of hanging. The cold-miss engine run inside a figures read (ADR 0024) and the POST `/analytics/run` that stores a run both run inside a request transaction. The reads are single-plant selects; the POST also writes the run's `kpi_snapshot` rows, a single-plant insert. JS compute between statements counts toward the 60 s idle limit. Not measured on five years of data here; if one ever passes, it shows as a `db_limit` log line.
 - A `statement_timeout` in `DATABASE_URL` would override the request limit (pg reads the URL last); it carries none.
 
 ## Cost if wrong

@@ -21,4 +21,4 @@ Date: 13 Dec 2026 · Decided by: Nimish (rate limit per session, not per factory
 
 ## Cost if wrong
 
-In `registerRateLimits` (`kernel/rate-limit.ts`), drop `keyGenerator: rateLimitKey` and the ceiling hook: every call goes back to 1000 a minute per address.
+In `registerRateLimits` (`kernel/rate-limit.ts`), drop `keyGenerator: rateLimitKey` and the ceiling hook: the global limiter goes back to 1000 a minute per address; the explicit route caps (sign-in 60, public 300) and health's opt-out stay.
