@@ -335,7 +335,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.mm.title"
-        draw={(model, shell) => <ExplorerView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="mttr-mtbf" {...shell} />}
       />
     ),
   },

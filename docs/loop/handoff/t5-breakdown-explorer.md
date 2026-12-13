@@ -10,15 +10,30 @@ Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/projec
   - `fix.ts`: `fixFirstBreaches` over cells, categories, age bands and shifts for MTTR, MTBF and BD %: year figure ≥ 2× the plant, or the latest month worse than each of the 3 before. Machines are left out on purpose (a machine's average over a few breakdowns is noisy); they are lit in the chart only when a card names them.
   - `explorer.ts`: composes verdict, cards, chart data and the four old models (All the numbers). Every takeaway inside is made neutral (UX-RULES 8a).
   - `ExplorerView.tsx`, `ExploreChart.tsx`, `chart-data.ts`, `AllNumbers.tsx`.
-- Routes (`screens/v2/live.tsx`): `a3-mttr-mtbf`, `a1-bd-pm`, `a2-category-cell` and `shift-kpis` all draw the explorer, each with its preset and its old title. They are not URL redirects: `live-frame.test.ts` pins each route's own `ModelPage` and title, so a `<Navigate>` would break an existing test. Ticket 8 (nav) can turn them into real redirects.
+- Routes (`screens/v2/live.tsx`): `a3-mttr-mtbf`, `a1-bd-pm`, `a2-category-cell` and `shift-kpis` all draw the explorer, each with its preset and its old title. They draw in place, not as URL redirects (ADR 0071 decision 4 as briefed); `live-frame.test.ts` asserts each route draws `ExplorerView` with its preset under its old title. Ticket 8 (nav) can turn them into real redirects.
 - `shift-kpis/View.tsx`: `SectionView` exported, nothing else changed; All the numbers reuses it.
 - `card-models.ts`: the `mttr-mtbf` entry walks the explorer model.
-- Coverage: new sections in `docs/design/v2/scope/{mttr-mtbf,shift-kpis}.md`; S07 and S08 rows at the end of this file.
+- Coverage: "Breakdown explorer" sections in `docs/design/v2/scope/{mttr-mtbf,shift-kpis,bd-pm,category-cell}.md` and a summary in `docs/design/v2/COVERAGE.md`.
+
+## Plan seed (ADR 0071)
+
+Seed `plan/t5-breakdown-explorer-seed` (Plan-base in the PR body) changed the tests and protected docs the old spec held:
+`shift-kpis/insight.test.ts` (breakdown-map line neutral, tag Note), `live-frame.test.ts` (the four routes draw the
+explorer with their preset), `packages/domain/package.json` (subpath `@uptimo/domain/fix-first`, as ticket 6),
+`docs/design/v2/COVERAGE.md` and `scope/{bd-pm,category-cell}.md` (S07, S08 tables). The build then:
+
+- `shift-kpis/adapter.ts` `mapTakeaway`: neutral, tag Note.
+- `mttr-mtbf/fix.ts` imports `@uptimo/domain/fix-first`.
+- `live.tsx`: `a3-mttr-mtbf` passes `preset="mttr-mtbf"` explicitly.
+- Trend rule on complete months only (Nimish, 13 Dec 2026): `partialMonth(asOf)` names the month the records stop
+  in when they stop before its last day; `trendBreach` never takes that month as the latest. With records to 11 Nov,
+  the trend card is now 5-10 yrs (MTBF in Oct) instead of Cell 6 (MTTR in Nov). Tests in `explorer.test.ts`.
+- Machines stay out of Fix-first peers (Nimish, 13 Dec 2026): a machine's average over a few breakdowns is too
+  small a sample.
 
 ## Blocked
 
-1. **Shift KPIs breakdown-map line still says `risk` in its adapter.** `shift-kpis/insight.test.ts` ("opens the breakdown map with the half-the-hours line, as a risk") asserts `tone: 'risk'`. Changing `mapTakeaway` would mean editing an existing test, which only a plan ticket may do. In the explorer the line is shown neutral (the explorer neutralises every takeaway under All the numbers), so on screen the rule is met. Plan: change that test to `neutral` and `mapTakeaway` to `tone: 'neutral'`.
-2. **`fixFirstBreaches` is not in `@uptimo/domain`'s public API.** `packages/domain/test/registry.test.ts` D2 pins the export list. `fix.ts` imports it by path (`packages/domain/src/analytics/fix-first.js`). Plan: add it to `analytics/index.ts` and the D2 list, then switch the import to `@uptimo/domain`.
+Nothing.
 
 ## Left for PR 892 (insight blocks)
 
@@ -31,32 +46,7 @@ Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/projec
 - Gallery has no shift-calendar frozen answer, so its shift group shows only the a3 pages' data and All the numbers has no shift sections there.
 - The old `MttrMtbfView`, `BdPmView`, `CategoryCellView`, `ShiftKpisView` stay (tests and gallery views use them); no route draws them any more.
 
-## Coverage for S07 and S08 (the scope files are plan-only on a build branch)
+## Coverage for S07 and S08
 
-loop-guard refuses `docs/design/v2/scope/bd-pm.md` and `category-cell.md` on a build branch (their screens' `.tsx` did not change). Their rows live here and in the PR body; a plan ticket can copy them into the scope files.
-
-### S07 BD % and PM split
-
-`/analytics/breakdowns?screen=a1-bd-pm` now draws the Breakdown explorer (S09) under this title, opened on BD % by cell. Everything below sits in All the numbers › BD % and PM split, closed. Nothing is dropped.
-
-| Item                                                                                       | Source              | v2      | Where in v2                                                                                                                                            |
-| ------------------------------------------------------------------------------------------ | ------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Answer: BD and PM hours, fleet availability; the cell that loses the most                  | `bdPmModel` verdict | moved   | All the numbers › BD % and PM split, its answer lines                                                                                                  |
-| Six figures with yardsticks                                                                | page KPIs           | moved   | All the numbers › BD % and PM split, figure tiles                                                                                                      |
-| Two charts: BD % and PM % by cell; BD and PM hours by month                                | page charts         | moved   | All the numbers › BD % and PM split › Charts, each with Show the numbers                                                                               |
-| By Cell — Detail; Month-on-Month BD % and PM % (two tables); BD hours and PM hours by cell | page tables         | moved   | one closed fold per table with its line; BD % and PM % by cell are also the chart's ranking and by-month grid; BD hours by cell by month is a grid too |
-| Each table's opening line                                                                  | `takeawaysOf`       | changed | the same line, always in the neutral tone (UX-RULES 8a and rule 60 as amended): alarms live only in Fix first                                          |
-| "See the rows"                                                                             | `seeRowsFor`        | same    | the section's action inside All the numbers                                                                                                            |
-| BD % per cell against the plant                                                            | By Cell — Detail    | better  | a Fix-first card when a cell is 2× the plant's BD % or worse than its last 3 months                                                                    |
-
-### S08 Category and cell
-
-`/analytics/breakdowns?screen=a2-category-cell` now draws the Breakdown explorer (S09) under this title, opened on BD hours by category. Everything below sits in All the numbers › Category and cell, closed. Nothing is dropped.
-
-| Item                                                                           | Source                | v2    | Where in v2                                                                                                                                     |
-| ------------------------------------------------------------------------------ | --------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Answer: the category and the cell with the most hours; the most per machine    | `categoryCellModel`   | moved | All the numbers › Category and cell, its answer lines                                                                                           |
-| Eight charts (hours and breakdowns by category and cell, averages per machine) | page charts           | moved | All the numbers › Category and cell › Charts, each with Show the numbers; hours and breakdowns by category and cell are also the switched chart |
-| By Category — Detail, By Cell — Detail                                         | page tables           | moved | one closed fold per table                                                                                                                       |
-| Machine-Level Detail (one table with the Category column)                      | merged machine tables | moved | one closed fold; machines ranked by hours or breakdowns in the chart (group Machine)                                                            |
-| "See the rows"                                                                 | `seeRowsFor`          | same  | the section's action inside All the numbers                                                                                                     |
+Now in `docs/design/v2/scope/bd-pm.md` and `category-cell.md` ("Breakdown explorer" sections, from the seed), and
+summarised in `docs/design/v2/COVERAGE.md`.

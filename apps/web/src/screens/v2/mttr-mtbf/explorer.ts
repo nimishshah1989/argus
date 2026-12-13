@@ -75,7 +75,7 @@ export function explorerModel(reply: FiguresPart, t: TFunction): ExplorerModel |
   const words = pageWords(t, 'v2r.ex.source');
   const source = fill(words.source, { date: shortDate(reply.asOf) });
   const explore = exploreOf(reply, t, words.pair);
-  const found = breachesIn(explore);
+  const found = breachesIn(explore, reply.asOf);
   const headline = mttr?.verdict.headline ?? [{ text: t('v2r.noFigures') }];
   return {
     verdict: verdictOf(headline, [outlierLine(found[0], t)], source),
