@@ -6,8 +6,8 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next (ADR 0069)
 
-- Wireframes for the changed screens (Today inbox, Breakdown explorer, Problem Analysis, Team, Machines), then `loop approve <id>` by Nimish; the old approvals for those screens are void once redrawn.
-- Plan tickets: engine Fix-first cards + thresholds (plant settings where missing); `shell-data.ts` five sections; screen-order tests; redirects for merged routes; Data checklist gains Problem Analysis's cleaning sections.
+- Wireframes S01, S03, S09, S10, S12 drawn (this PR); each needs `loop approve <id>` by Nimish. S02, S17 fold into S01; S07, S08, S20 into S09.
+- Tracking issue #886 lists the 8 tickets in order; seed each with `loop plan` once its wireframe is approved (engine tickets 1–2 can start after #885 merges).
 - Not yet checked with a maintenance head in use.
 
 ## State (merged to main)
