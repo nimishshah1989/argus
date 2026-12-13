@@ -8,7 +8,8 @@ export const analyticsV2MachinesGu = gujarati(analyticsV2MachinesEn, {
   'v2m.dest.open': '{{page}} ખોલો',
   'v2m.rows.col.connectedKva': 'કનેક્ટેડ KVA',
   'v2m.rows.col.runningKva': 'ચાલુ KVA',
-  'v2m.oem.empty': 'કોઈ મશીન 300 દિવસથી નવું નથી, અથવા હજી કોઈ નવા મશીન પર બ્રેકડાઉન નોંધાયું નથી.',
+  'v2m.oem.empty':
+    'કોઈ મશીન 300 દિવસથી ઓછું જૂનું નથી, અથવા હજી કોઈ નવા મશીન પર બ્રેકડાઉન નોંધાયું નથી.',
   'v2m.oem.cause.title': 'કારણ નક્કી કરો',
   'v2m.oem.cause.sub':
     'નવા મશીન પરનું આ બ્રેકડાઉન કોની બાજુનું છે. ફરી સેવ કરવાથી જૂનું બદલાઈ જાય છે.',
