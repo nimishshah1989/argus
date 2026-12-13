@@ -43,3 +43,13 @@ export function canAnalytics(ctx: ActorContext): boolean {
 export function seesAllNeedReport(ctx: Pick<ActorContext, 'role'>): boolean {
   return ctx.role === 'supervisor' || ctx.role === 'head' || ctx.role === 'admin';
 }
+
+/** Who sees the AI diagnosis on a breakdown (DATA-MAP §8, slice 72): supervisors, heads, the plant head and admin. */
+export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role'>): boolean {
+  return (
+    ctx.role === 'supervisor' ||
+    ctx.role === 'head' ||
+    ctx.role === 'plant_head' ||
+    ctx.role === 'admin'
+  );
+}
