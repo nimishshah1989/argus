@@ -214,7 +214,7 @@ function backlogTakeaway(backlog: Page | undefined, t: TFunction): TakeawayData 
   return { text: sentenceOf(line), tone: 'neutral', tag: tagOf('neutral', sayOf(t)) };
 }
 
-/** The half-the-hours line, a plain fact (UX-RULES 60 as amended by ADR 0071): how few machines and cells carry half the hours. */
+/** The half-the-hours line, a plain fact (UX-RULES 60 as amended by ADR 0072): how few machines and cells carry half the hours. */
 function mapTakeaway(map: Page | undefined, t: TFunction): TakeawayData | null {
   const line = halfLine(map, t);
   if (!line) return null;
