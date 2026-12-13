@@ -1,5 +1,5 @@
 /**
- * Which items earn a "Fix first" card (ADR 0069, decision 6, Nimish 13 Dec 2026): an item breaches when it is worse
+ * Which items earn a "Fix first" card (ADR 0072, decision 6, Nimish 13 Dec 2026): an item breaches when it is worse
  * than each of its own last three months, or at least `minRatio`× worse than the plant figure for its peers. The
  * plant's own targets join later as settings; until then no card claims one. The result is data, not words: the
  * screen's adapter writes the card in the reader's language (UX-RULES rule 29: the screen prints, the engine decides).
@@ -25,7 +25,7 @@ export interface Breach {
   name: string;
   value: number;
   reason: BreachReason;
-  /** What it was held against: the plant figure ('peers') or the best of its own last months ('trend'). */
+  /** What it was held against: the plant figure ('peers') or the worst of its own last three months ('trend'), so a trend breach is worse than every one of them. */
   baseline: number;
   /** How many times worse than the baseline, always ≥ 1 (MTBF-like measures are inverted). */
   ratio: number;
@@ -35,7 +35,7 @@ export interface Breach {
 const worseBy = (value: number, baseline: number, worse: Worse) =>
   worse === 'high' ? value / baseline : baseline / value;
 
-/** The trend baseline: the least bad of the last three months, when all three were measured. */
+/** The trend baseline: the worst of the last three months (highest, or lowest when low is worse), when all three were measured. */
 function trendBaseline(
   history: readonly (number | null)[] | undefined,
   worse: Worse,
@@ -62,9 +62,9 @@ function breachOf(peer: Peer, plant: number | null, worse: Worse, minRatio: numb
 }
 
 /**
- * The breaching items, at most `max`, biggest `weight` first (then the larger ratio, then name, so the order is
- * stable). An item that breaches both ways is reported once, as `peers`. A plant figure of 0 or less, or a value of
- * 0, cannot be compared and never breaches on peers.
+ * The breaching items, at most `max`, biggest `weight` first (then the larger ratio, then name, then id, compared
+ * by code units so the order is the same everywhere). An item that breaches both ways is reported once, as `peers`. A plant figure of 0 or less, or a value of
+ * 0, cannot be compared and never breaches (a ratio against 0 has no size to print or rank).
  */
 export function fixFirstBreaches(
   peers: readonly Peer[],
@@ -74,8 +74,12 @@ export function fixFirstBreaches(
   return peers
     .map((peer) => breachOf(peer, plant, worse, minRatio))
     .filter((b): b is Breach => b !== null)
-    .sort((a, b) => b.weight - a.weight || b.ratio - a.ratio || a.name.localeCompare(b.name))
+    .sort(
+      (a, b) =>
+        b.weight - a.weight || b.ratio - a.ratio || byUnits(a.name, b.name) || byUnits(a.id, b.id),
+    )
     .slice(0, max);
 }
 
+const byUnits = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 const pick = ({ id, name, weight }: Peer) => ({ id, name, weight });
