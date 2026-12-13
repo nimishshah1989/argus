@@ -59,8 +59,10 @@ describe('the figures version (HEAD)', () => {
     const refused = await head(f.tokens.operator!);
     expect(refused.statusCode).toBe(403);
     expect(refused.headers[FIGURES_VERSION_HEADER]).toBeUndefined();
-    const bad = await head(f.tokens.head!, '?years=soon');
-    expect(bad.statusCode).toBe(422);
-    expect(bad.headers[FIGURES_VERSION_HEADER]).toBeUndefined();
+    for (const years of ['soon', '2999']) {
+      const bad = await head(f.tokens.head!, `?years=${years}`);
+      expect(bad.statusCode, years).toBe(422);
+      expect(bad.headers[FIGURES_VERSION_HEADER]).toBeUndefined();
+    }
   });
 });
