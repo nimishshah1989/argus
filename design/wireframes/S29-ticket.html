@@ -1436,6 +1436,34 @@ tr:hover td.v2-row-action .v2-icon-btn, td.v2-row-action .v2-icon-btn:focus-visi
 <div class="wf-notice"><b>Record</b>By Tech A at 10:53. All 3 steps were done. You can start.</div>
 </div>
 </section>
+<section class="v2-card v2-pad" aria-label="Likely causes">
+<div class="v2-card-head"><div><h2 class="v2-h2">Likely causes</h2><p class="v2-sub">Suggested by AI from past tickets. A person decides.</p></div></div>
+<div class="wf-notice"><b>Lockout first</b>Follow your plant's lockout procedure before anyone works on this machine. This is not a safety assessment.</div>
+<div class="wf-notice"><b>Safety first:</b>Notes on past jobs mention a hydraulic leak near the clamp. Notes mention: leak, oil</div>
+<ol>
+<li><b>Worn spindle bearing</b>
+<table class="v2-table"><tbody>
+<tr><td class="wf-mini">Evidence</td><td><a href="#">BD-2291</a>, <a href="#">BD-2140</a> (same noise, bearing replaced)</td></tr>
+<tr><td class="wf-mini">First check</td><td>Listen at the bearing housing with the spindle at low speed</td></tr>
+<tr><td class="wf-mini">Expected fix</td><td>Replace the front spindle bearing</td></tr>
+</tbody></table></li>
+<li><b>Loose drive belt</b>
+<table class="v2-table"><tbody>
+<tr><td class="wf-mini">Evidence</td><td>A guess: no past ticket supports it.</td></tr>
+<tr><td class="wf-mini">First check</td><td>Check belt tension</td></tr>
+<tr><td class="wf-mini">Expected fix</td><td>Tighten or replace the belt</td></tr>
+</tbody></table></li>
+</ol>
+<p class="v2-sub">Based on 12 past tickets on this machine (7 with useful notes) and 9 on 3 other machines of the same model.</p>
+<p class="v2-sub">Read-only. Only on a "Machine stopped" ticket, for supervisors, maintenance heads, the plant head and admin; technicians and operators never see it. Placed under Lockout; adds nothing to the action bar and changes no other section. The same card shows on the Machine page under its open tickets while that machine has an open breakdown, with the ticket ref as a link. Names never appear: a person in the AI text reads "a colleague".</p>
+<div class="wf-states">
+<div class="wf-notice"><b>Working</b>Working out likely causes… (checks again every 5 s)</div>
+<div class="wf-notice"><b>Failed</b>No suggestion this time.</div>
+<div class="wf-notice"><b>None / offline / error</b>The card is not shown. A missing suggestion never blocks anyone.</div>
+<div class="wf-notice"><b>Sample</b>Sample answer: no AI key is set on this server, so this is not a real diagnosis. (Shown instead of the AI line when the test provider wrote it.)</div>
+<div class="wf-notice"><b>No causes</b>No likely cause suggested.</div>
+</div>
+</section>
 </div>
 <div class="v2-stack">
 <section class="v2-card v2-pad" aria-label="Timeline">
