@@ -6,7 +6,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Audit follow-ups (13 Dec)
 
-- Needs a `plan/` branch: split `apps/web/src/ui/v2/shell.tsx` (still over `pnpm size`); ADRs for the rate limit (#901) and request DB limits (#902), drafts in project files `audit/adr-drafts/` (renumber: 0069-0071 are taken).
+- Needs a `plan/` branch: split `apps/web/src/ui/v2/shell.tsx` (still over `pnpm size`); ADRs for the rate limit (#901) and request DB limits (#902), drafts in project files `audit/adr-drafts/` (renumber to 0072 and 0073; 0069-0071 are taken). Owner: the next `loop plan` session.
 - Nimish: `terraform apply` for RDS `deletion_protection`; M1 single EC2 + single-AZ db.t4g.micro is his call.
 - Deferred by Nimish: AI diagnosis redaction misses a bare first name (no short_name) and "-bhai"/"-ben" forms. Why-why answers and comments never reach AI (only `modules/ai/claude.ts`, diagnosis).
 - #904 merged with gallery `v2-problem-analysis.spec.ts:49` red; the same test fails on main's own push runs.
@@ -48,4 +48,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0071).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0072).
