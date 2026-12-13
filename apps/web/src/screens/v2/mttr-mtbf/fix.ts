@@ -89,7 +89,10 @@ function trendBreach(
   at: { group: Group; measure: Measure; months: string[]; partial: string | null },
 ): Found | null {
   let last = row.cells.length - 1;
-  while (last >= 0 && (row.cells[last]!.value === null || at.months[last]?.slice(0, 3) === at.partial))
+  while (
+    last >= 0 &&
+    (row.cells[last]!.value === null || at.months[last]?.slice(0, 3) === at.partial)
+  )
     last -= 1;
   if (last < 3) return null;
   const before = row.cells.slice(last - 3, last);
