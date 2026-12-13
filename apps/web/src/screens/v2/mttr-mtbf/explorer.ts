@@ -6,6 +6,8 @@ import type { Point } from '../../../ui/v2/points.js';
 import type { TakeawayData, Takeaways } from '../../../ui/v2/takeaway.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
 import { bdPmModel } from '../bd-pm/adapter.js';
+import type { CardSection } from '../dashboard/cards.js';
+import type { MovedModel } from '../dashboard/model.js';
 import type { BdPmModel } from '../bd-pm/model.js';
 import { categoryCellModel } from '../category-cell/adapter.js';
 import { tagOf } from '../insight.js';
@@ -39,6 +41,8 @@ export type ExplorerModel = {
     cc: PrintedPageModel | null;
     shift: ShiftModel | null;
   };
+  /** Where the time goes: the Dashboard's six cards that moved here from Today (ADR 0078); absent when not read. */
+  time?: CardSection;
   drill?: Drill;
   source: string;
   words: PageWords;
@@ -65,8 +69,19 @@ function outlierLine(found: Found | undefined, t: TFunction): Point | null {
   return say(t(`v2r.ex.verdict.${found.reason}`), values);
 }
 
-/** The explorer from the engine's reply; null when the engine computed none of the four pages. */
-export function explorerModel(reply: FiguresPart, t: TFunction): ExplorerModel | null {
+/** Where the time goes, when it moved here with the rest of Today's fold (ADR 0078). */
+const timeOf = (moved: Pick<MovedModel, 'time'> | undefined): { time?: CardSection } =>
+  moved?.time ? { time: moved.time } : {};
+
+/**
+ * The explorer from the engine's reply; null when the engine computed none of the four pages. `moved` is what moved
+ * here from Today (ADR 0078): its Where the time goes cards close "All the numbers".
+ */
+export function explorerModel(
+  reply: FiguresPart,
+  t: TFunction,
+  moved?: Pick<MovedModel, 'time'>,
+): ExplorerModel | null {
   const mttr = mttrMtbfModel(reply, t);
   const bd = bdPmModel(reply, t);
   const cc = categoryCellModel(reply, t);
@@ -88,6 +103,7 @@ export function explorerModel(reply: FiguresPart, t: TFunction): ExplorerModel |
       cc,
       shift: shift ? { ...shift, takeaways: quiet(shift.takeaways, t) } : null,
     },
+    ...timeOf(moved),
     ...(mttr?.drill ? { drill: mttr.drill } : {}),
     source,
     words,

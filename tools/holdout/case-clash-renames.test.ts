@@ -24,7 +24,8 @@ describe('the case-clash renames', () => {
   it('keeps the exported names and points every importer at the new files', () => {
     expect(read(`${V2}/dashboard/BubbleChart.tsx`)).toMatch(/export function Bubble\b/);
     expect(read(`${V2}/why-why/WhyWhyLive.tsx`)).toMatch(/export function WhyWhyLive\b/);
-    expect(read(`${V2}/dashboard/View.tsx`)).toContain(
+    // ADR 0078: the bubble chart is drawn by the Dashboard's shared parts (on the Machines register), not Today's View.
+    expect(read(`${V2}/dashboard/Parts.tsx`)).toContain(
       "import { Bubble } from './BubbleChart.js';",
     );
     expect(read(`${V2}/live.tsx`)).toContain(

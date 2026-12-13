@@ -7,18 +7,18 @@ import { openShowDetail } from './show-detail.js';
 /** A fake id: the figure drills to it and the drill reply names the same machine row. */
 const MACHINE_ID = '10000000-0000-4000-8000-000000000001';
 
-/** One ready dashboard figure that drills to the machine row below. */
+/** One ready headline figure (it stays on Today, ADR 0078) that drills to the machine row below. */
 const FIGURES_REPLY = {
   asOf: '2026-11-17',
   profile: {},
   rows: { machines: 1, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
   figures: [
     {
-      key: 'dashboard.total-machines',
+      key: 'dashboard.breakdown-free',
       screen: 'dashboard',
       owner: 38,
       status: 'ready',
-      value: 12,
+      value: { runningClean: 1, inService: 12 },
       drill: { type: 'machine', ids: [MACHINE_ID] },
     },
   ],
@@ -109,6 +109,50 @@ const LABEL: Record<string, string> = {
   'dashboard.avg-bd-hours-per-day': 'Average breakdown hours per day',
   'dashboard.avg-bd-hours-per-machine': 'Average breakdown hours per machine',
 };
+
+/** The pages the twenty Dashboard figures show on (ADR 0078): Today keeps the headline, the rest moved. */
+type Home = 'today' | 'explorer' | 'registers' | 'problems';
+const PATH: Record<Home, string> = {
+  today: '/analytics/today',
+  explorer: '/analytics/breakdowns?screen=a3-mttr-mtbf',
+  registers: '/analytics/machines?screen=registers',
+  problems: '/analytics/breakdowns?screen=a10-problems',
+};
+
+/** The page each Dashboard figure shows on: Breakdown overview on Today, every other group on its question page. */
+const HOME: Record<string, Home> = {
+  'dashboard.fleet-availability': 'today',
+  'dashboard.plant-bd-pct': 'today',
+  'dashboard.total-downtime-hours': 'today',
+  'dashboard.total-breakdowns': 'today',
+  'dashboard.breakdown-free': 'today',
+  'dashboard.pm-hours': 'explorer',
+  'dashboard.no-downtime-hours': 'explorer',
+  'dashboard.plant-events': 'explorer',
+  'dashboard.avg-complaints-per-day': 'explorer',
+  'dashboard.avg-bd-hours-per-day': 'explorer',
+  'dashboard.avg-bd-hours-per-machine': 'explorer',
+  'dashboard.total-machines': 'registers',
+  'dashboard.utilities': 'registers',
+  'dashboard.dg-sets': 'registers',
+  'dashboard.cnc-machines': 'registers',
+  'dashboard.conventional-machines': 'registers',
+  'dashboard.process-machines': 'registers',
+  'dashboard.bubble-chart': 'registers',
+  'dashboard.expansion-timeline': 'registers',
+  'dashboard.costliest-problems': 'problems',
+};
+
+/** Opens a page that holds Dashboard figures and every fold on it; Today's body is ready with its inbox, the rest with All the numbers. */
+async function openHome(page: Page, home: Home): Promise<void> {
+  if (home !== 'today') await page.goto(PATH[home]);
+  await openShowDetail(
+    page,
+    home === 'today'
+      ? page.getByRole('region', { name: 'What needs you now' })
+      : page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }).first(),
+  );
+}
 
 /** The labels every all-zero line names ("All 6 are zero: PM hours, Plant events (…)."). */
 async function zeroLabels(page: Page): Promise<Set<string>> {
@@ -266,9 +310,10 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   await expect(page).toHaveURL(/\/analytics\/today$/);
   const reply = (await (await response).json()) as FiguresReply;
 
-  // The honest state: a held figure claims no value it does not have.
+  // The honest state: a held figure claims no value it does not have (only the headline stays on Today, ADR 0078).
   const held = firstHeld(reply);
-  if (held) await expect(tile(page, held.key)).toContainText('Not computed yet');
+  if (held && HOME[held.key] === 'today')
+    await expect(tile(page, held.key)).toContainText('Not computed yet');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
   ).toBeVisible();
@@ -381,28 +426,26 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   ).toBeVisible();
   const reply = (await (await response).json()) as FiguresReply;
 
-  // Every Dashboard figure the live API returns has a card. A scalar prints the exact value the API returned; a ready
-  // null prints "—"; an object draws its mapped content (the two charts, the breakdown-free sentence, the costliest
-  // table) and never claims the word "Ready".
+  // Every Dashboard figure the live API returns has a card, on its page (ADR 0078: Today keeps the headline, the rest
+  // moved to their question pages). A scalar prints the exact value the API returned; a ready null prints "—"; an
+  // object draws its mapped content (the two charts, the breakdown-free sentence, the costliest table) and never
+  // claims the word "Ready".
   const dashboard = reply.figures.filter((figure) => figure.screen === 'dashboard');
   const ready = dashboard.filter((figure) => figure.status === 'ready');
   expect(ready.length).toBeGreaterThan(0);
-  // Figures past the fourth fold sit under "Show detail" (ADR 0041).
-  await openShowDetail(page);
-  // A group whose figures are all 0 is one line naming each, not cards (ADR 0036 R10).
-  const zero = await zeroLabels(page);
-  const onZeroLine = (figure: Figure) => figure.value === 0 && zero.has(LABEL[figure.key] ?? '');
+  expect(dashboard.every((figure) => HOME[figure.key] !== undefined)).toBe(true);
+
+  // Today first: the headline figures, and none of the ones that moved.
+  await openHome(page, 'today');
   for (const figure of dashboard)
-    if (!onZeroLine(figure)) await expect(tile(page, figure.key)).toBeVisible();
-  for (const figure of ready) if (!onZeroLine(figure)) await expectReadyFigure(page, figure);
-  await expect(page.getByText('Ready', { exact: true })).toHaveCount(0);
+    if (HOME[figure.key] !== 'today') await expect(tile(page, figure.key)).toHaveCount(0);
 
   // The table above the cards is built from the existing /state, with no new endpoint.
   await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
 
-  // One figure opens the rows behind it, in the drawer: the URL names it and Back closes it.
+  // One headline figure opens the rows behind it, in the drawer: the URL names it and Back closes it.
   const drilled = ready.find(
-    (figure) => figure.drill.ids.length > 0 && figure.key !== 'dashboard.costliest-problems',
+    (figure) => figure.drill.ids.length > 0 && HOME[figure.key] === 'today',
   );
   expect(drilled).toBeTruthy();
   await tile(page, drilled!.key)
@@ -417,12 +460,25 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   ).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
-
-  // A held figure never invents a number.
-  const held = firstHeld(reply);
-  if (held) await expect(tile(page, held.key)).toContainText('Not computed yet');
-
   await expectChecklist(page, reply);
+
+  // Then each page in turn, every figure it holds. A held figure never invents a number.
+  const held = firstHeld(reply);
+  for (const home of ['today', 'explorer', 'registers', 'problems'] as const) {
+    if (home === 'today') await page.goto(PATH.today);
+    await openHome(page, home);
+    // A group whose figures are all 0 is one line naming each, not cards (ADR 0036 R10).
+    const zero = await zeroLabels(page);
+    const onZeroLine = (figure: Figure) => figure.value === 0 && zero.has(LABEL[figure.key] ?? '');
+    const here = dashboard.filter((figure) => HOME[figure.key] === home);
+    for (const figure of here)
+      if (!onZeroLine(figure)) await expect(tile(page, figure.key)).toBeVisible();
+    for (const figure of here)
+      if (figure.status === 'ready' && !onZeroLine(figure)) await expectReadyFigure(page, figure);
+    if (held && HOME[held.key] === home)
+      await expect(tile(page, held.key)).toContainText('Not computed yet');
+    await expect(page.getByText('Ready', { exact: true })).toHaveCount(0);
+  }
 });
 
 /**
@@ -470,18 +526,17 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
   await expect(
     page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
   ).toBeVisible();
-  // Figures past the fourth fold sit under "Show detail" (ADR 0041).
   await openShowDetail(page);
 
-  // A ready figure prints its value and offers the rows it came from.
-  await expect(tile(page, 'dashboard.total-machines')).toContainText('Total machines');
-  await expect(tile(page, 'dashboard.total-machines')).toContainText('12');
-  await tile(page, 'dashboard.total-machines')
-    .getByRole('button', { name: /Show the rows behind Total machines/ })
+  // A ready headline figure prints its value and offers the rows it came from.
+  await expect(tile(page, 'dashboard.breakdown-free')).toContainText('Breakdown-free machines');
+  await expect(tile(page, 'dashboard.breakdown-free')).toContainText('1 of 12');
+  await tile(page, 'dashboard.breakdown-free')
+    .getByRole('button', { name: /Show the rows behind Breakdown-free machines/ })
     .click();
 
   // The rows open in the drawer: the machine the figure counted, by its code.
-  await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.total-machines/);
+  await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.breakdown-free/);
   const rows = page.locator('aside.v2-drawer');
   await expect(rows.getByRole('button', { name: 'M-1', exact: true })).toBeVisible();
   await expect(rows.getByText('1 machines counted', { exact: true })).toBeVisible();

@@ -21,6 +21,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
 import type { PrintedTable } from '../../../ui/v2/domain/printed-table.js';
+import { Costliest } from '../dashboard/Parts.js';
 import { countRows, type ExploreMode } from './explore.js';
 import type { ProblemAnalysisModel, ProblemChart } from './model.js';
 
@@ -164,7 +165,10 @@ function Explore({ model }: { model: ProblemAnalysisModel }) {
   );
 }
 
-/** Layer 4: every figure, chart and table of the old page, closed. */
+/**
+ * Layer 4: every figure, chart and table of the old page, closed, with the costliest problems that moved here from
+ * Today (ADR 0078) after the figures.
+ */
 function AllNumbers({ model }: { model: ProblemAnalysisModel }) {
   const { words } = model;
   const scatter = model.charts.find((c) => c.spec.kind === 'scatter');
@@ -184,6 +188,7 @@ function AllNumbers({ model }: { model: ProblemAnalysisModel }) {
           </Row>
         </ShowDetail>
       ) : null}
+      {model.costliest ? <Costliest costliest={model.costliest} /> : null}
       {scatter ? <ChartPiece chart={scatter} model={model} /> : null}
       <div>
         <DownloadExcel file="problem-analysis" sheets={problemSheets(model)} />

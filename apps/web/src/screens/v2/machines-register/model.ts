@@ -3,6 +3,7 @@ import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import type { Drill } from '../../../ui/v2/drill.js';
 import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
+import type { PlantWideModel } from '../dashboard/model.js';
 import type { FixSignal } from '../fix-signals.js';
 
 /** One register: the engine's own count, load and age cards, its splits and its lists, with the answer first. */
@@ -44,6 +45,11 @@ export type RegistersModel = {
   pages: RegisterPageModel[];
   /** "See the machines": every machine the registers list, whatever page is open (no count on a page equals it). */
   drill?: Drill;
+  /**
+   * The Dashboard's plant-wide figures (ADR 0078): Machine data, the machines failing faster, the bubble chart, the
+   * expansion timeline and the machines table, drawn in every register's "All the numbers"; absent when not read.
+   */
+  plant?: PlantWideModel;
   /** Every table's computed line on every page, keyed `<page id>-<table id>` (ADR 0035, ticket 655). */
   takeaways?: Takeaways;
   source: string;

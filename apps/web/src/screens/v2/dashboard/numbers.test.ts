@@ -8,13 +8,14 @@ import { ENGINE_DATA } from '../../../../../../packages/domain/test/answer-key/f
 import '../../../i18n/index.js';
 import type { Translate } from '../figures/read.js';
 import { realReply } from '../figures/real-reply.js';
-import { dashboardModel } from './adapter.js';
-import type { DashboardModel, PlantMachine } from './model.js';
-import { DashboardView } from './View.js';
+import type { PlantMachine } from './model.js';
+import { movedModel, type MovedModel } from './moved.js';
+import { PlantWide } from './Parts.js';
 
 /**
  * G1.4: every Dashboard chart has the table behind it. A drawn chart opens its plotted numbers behind its own "Show
- * the numbers"; the bubble chart's numbers are the machines table printed under it.
+ * the numbers"; the bubble chart's numbers are the machines table printed under it. ADR 0078: the two pictures and the
+ * table moved off Today to the Machines register's "All the numbers", drawn there by `PlantWide`.
  */
 const t: Translate = (key, values = {}) =>
   ((en as Record<string, string>)[key] ?? key).replace(/\{\{?(\w+)\}?\}/g, (whole, name: string) =>
@@ -28,31 +29,19 @@ const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
   cell: m.cell ?? null,
 }));
 
-const model: DashboardModel = dashboardModel(
-  {
-    reply: realReply(),
-    open: { tickets: [], now: '2026-11-11T09:00:00.000Z' },
-    board: null,
-    machines,
-  },
-  t,
-);
+const model: MovedModel = movedModel({ reply: realReply(), machines }, t);
 
 const markup = renderToStaticMarkup(
   createElement(
     MemoryRouter,
-    { initialEntries: ['/analytics/today'] },
-    createElement(DashboardView, {
-      model,
-      nav: [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }],
-      title: 'Dashboard',
-    }),
+    { initialEntries: ['/analytics/machines?screen=registers'] },
+    createElement(PlantWide, { plant: model }),
   ),
 );
 
 const summaries = [...markup.matchAll(/<summary[^>]*>Show the numbers<\/summary>/g)];
 
-describe('the Dashboard shows the numbers behind each chart', () => {
+describe('the plant-wide pictures show the numbers behind each chart', () => {
   it('gives every drawn chart its own "Show the numbers"', () => {
     const drawn = model.charts.filter((chart) => 'spec' in chart);
     expect(drawn.length).toBeGreaterThan(0);

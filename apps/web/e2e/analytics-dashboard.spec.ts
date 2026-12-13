@@ -22,24 +22,24 @@ for (const scheme of ['light', 'dark'] as const) {
       page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
-    // Figures past the fourth fold sit under "Show detail" (ADR 0041).
+    // Any closed fold first (ADR 0041); Today keeps only the headline figures (ADR 0078).
     await openShowDetail(page);
-    const machines = page.getByRole('region', { name: 'Total machines', exact: true });
-    await expect(machines).toBeVisible();
+    const availability = page.getByRole('region', { name: 'Fleet availability', exact: true });
+    await expect(availability).toBeVisible();
 
     await expect(
-      machines.getByRole('button', { name: /Show the rows behind Total machines/ }),
+      availability.getByRole('button', { name: /Show the rows behind Fleet availability/ }),
     ).toBeVisible();
     // ADR 0060: the whole card is the control, not only its value.
-    await machines.click();
-    await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.total-machines/);
+    await availability.click();
+    await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.fleet-availability/);
     const drawer = page.locator('aside.v2-drawer');
     await expect(drawer).not.toHaveAttribute('inert', '');
     await expect(drawer.getByText(/machines counted/)).toBeVisible();
     // The page that explains the figure, in the drawer's footer.
     await expect(drawer.getByRole('link', { name: /^Open / })).toHaveAttribute(
       'href',
-      /screen=registers/,
+      /screen=a1-bd-pm/,
     );
 
     // The pointer still rests on the card, so its hint is fading in; axe reads contrast at the settled colour.

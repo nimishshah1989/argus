@@ -3,18 +3,25 @@ import { mockPlant } from './plant-mock.js';
 import { openShowDetail } from '../show-detail.js';
 
 /**
- * The Dashboard live at /analytics/today in the real app (router, shell, live reader, rows panel), its API answered in
- * the browser with invented figures. What the unit tests on the model cannot see: where a press lands, what the wheel
- * does to the page, and what a hover does to its width. The real-server run is `e2e/analytics.spec.ts`.
+ * The Dashboard's plant-wide figures live in the real app (router, shell, live reader, rows panel), its API answered in
+ * the browser with invented figures. ADR 0078 moved Machine data and the bubble chart off Today to the Machines
+ * register's "All the numbers" (`/analytics/machines?screen=registers`), so that is where this runs. What the unit
+ * tests on the model cannot see: where a press lands, what the wheel does to the page, and what a hover does to its
+ * width. The real-server run is `e2e/analytics.spec.ts`.
  */
 const ids = (count: number) =>
   Array.from(
     { length: count },
     (_, at) => `00000000-0000-4000-8000-${String(at + 1).padStart(12, '0')}`,
   );
-const figure = (key: string, value: unknown, drill: { type: string; ids: string[] }) => ({
+const figure = (
+  key: string,
+  value: unknown,
+  drill: { type: string; ids: string[] },
+  screen = 'dashboard',
+) => ({
   key,
-  screen: 'dashboard',
+  screen,
   owner: 1,
   status: 'ready',
   value,
@@ -43,6 +50,46 @@ const MACHINES = POINTS.map((p, at) => ({
   group_id: null,
   criticality: 'B',
 }));
+
+/**
+ * The engine's reply: the register page the plant-wide figures sit under (one CNC register, as the engine prints it),
+ * two machine counts and the bubble chart.
+ */
+const FIGURES = {
+  asOf: '2026-11-11',
+  profile: {},
+  excludedMachines: 0,
+  rows: { machines: 3, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
+  figures: [
+    figure(
+      'registers',
+      {
+        screen: 'registers',
+        asOf: '2026-11-11',
+        pages: [
+          {
+            page: 'machines',
+            title: 'CNC Machines',
+            kpis: [{ label: 'CNC Machines', value: '3', sub: '1 categories' }],
+            tables: [],
+          },
+        ],
+      },
+      { type: 'machine', ids: ids(3) },
+      'registers',
+    ),
+    figure('dashboard.total-machines', 7, { type: 'machine', ids: ids(7) }),
+    figure('dashboard.cnc-machines', 3, { type: 'machine', ids: ids(3) }),
+    figure(
+      'dashboard.bubble-chart',
+      {
+        axes: { x: 'BD hours', y: 'Breakdowns' },
+        datasets: [{ label: 'Machines', data: POINTS }],
+      },
+      { type: 'machine', ids: ids(POINTS.length) },
+    ),
+  ],
+};
 
 async function stub(page: Page): Promise<void> {
   await mockPlant(page);
@@ -82,39 +129,23 @@ async function stub(page: Page): Promise<void> {
     route.fulfill({ json: { open: [], needReport: [], now: '2026-11-11T09:00:00.000Z' } }),
   );
   await page.route('**/api/v1/analytics/figures**', (route: Route) =>
-    route.fulfill({
-      json: {
-        asOf: '2026-11-11',
-        profile: {},
-        excludedMachines: 0,
-        rows: { machines: 3, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
-        figures: [
-          figure('dashboard.total-machines', 7, { type: 'machine', ids: ids(7) }),
-          figure('dashboard.cnc-machines', 3, { type: 'machine', ids: ids(3) }),
-          figure(
-            'dashboard.bubble-chart',
-            {
-              axes: { x: 'BD hours', y: 'Breakdowns' },
-              datasets: [{ label: 'Machines', data: POINTS }],
-            },
-            { type: 'machine', ids: ids(POINTS.length) },
-          ),
-        ],
-      },
-    }),
+    route.fulfill({ json: FIGURES }),
   );
 }
 
 async function open(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: 900 });
   await stub(page);
-  await page.goto('/analytics/today');
+  await page.goto('/analytics/machines?screen=registers');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Machines register', exact: true }),
   ).toBeVisible();
+  // The plant-wide figures sit in the register's closed "All the numbers" (ADR 0078): open it and the folds in it.
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }).first(),
+  );
   await expect(page.locator('.v2-bubble-dot')).toHaveCount(POINTS.length);
-  // Figures past the fourth fold sit under "Show detail" (ADR 0041).
-  await openShowDetail(page);
 }
 
 /** What a press at a page point would land on: the element, its ancestors up to the card, and the styles that decide it. */
@@ -220,7 +251,7 @@ test('Ctrl and the wheel zoom the plot and are kept from zooming the page', asyn
   await expect(page.getByRole('button', { name: 'Reset zoom' })).toBeEnabled();
 });
 
-test('the zoom stays when the page reads again, and a filter starts the picture again', async ({
+test('the zoom stays while the page is open, and a filter starts the picture again', async ({
   page,
 }) => {
   await page.clock.install();
