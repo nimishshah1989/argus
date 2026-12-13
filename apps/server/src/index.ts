@@ -1,6 +1,8 @@
 import { buildApp } from './app.js';
 import {
+  closeOnSignal,
   createPool,
+  logFatalErrors,
   loggerOptions,
   publicBaseDomainFromEnv,
   releaseFromEnv,
@@ -20,6 +22,8 @@ import { startNotifyJobs, startRegisterJobs } from './modules/notifications/inde
 import { startPmJobs } from './modules/tickets/index.js';
 import { startRetentionJobs } from './retention.js';
 import type { PgBoss } from 'pg-boss';
+
+logFatalErrors();
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is required');
@@ -50,12 +54,10 @@ await startJobWatch(jobs.boss, { pool });
 
 if (role === 'worker') {
   console.log('SLA worker started (no HTTP listener)');
-  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-    process.once(signal, async () => {
-      await jobs.close();
-      process.exit(0);
-    });
-  }
+  closeOnSignal(async () => {
+    await jobs.close();
+    await pool.end();
+  });
 } else {
   const app = await buildApp({
     pool,
@@ -69,5 +71,10 @@ if (role === 'worker') {
     publicBaseDomain: publicBaseDomainFromEnv(process.env),
   });
   const port = Number(process.env.PORT ?? 3001);
+  // app.close() stops new requests, waits for those in flight, then its onClose hook stops the job queue.
+  closeOnSignal(async () => {
+    await app.close();
+    await pool.end();
+  });
   await app.listen({ port, host: '0.0.0.0' });
 }
