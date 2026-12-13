@@ -18,6 +18,7 @@ import { seeMachinesFor } from '../rows-behind/drill.js';
 import { engineTable, type Cell, type TableModel } from '../figures/table.js';
 import { commonWords, tableWords, type CommonWords } from '../figures/words.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
+import { hoursByMachine, registerFix } from './fix.js';
 
 const NOT_IN_PRODUCTION = ' NOT IN PRODUCTION DATA';
 const ICONS: IconName[] = ['machines', 'gauge', 'clock'];
@@ -89,14 +90,18 @@ function listTable(
   });
 }
 
-type Ctx = { c: CommonWords; t: Translate; source: string };
+type Ctx = { c: CommonWords; t: Translate; source: string; hours: Map<string, number> };
 
 function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageModel {
   const { c, t, source } = ctx;
   const { summary, controllers, makes } = splitKpis(page);
   const [first, ...others] = summary;
+  const fix = registerFix(page, ctx.hours, { c, t });
   const verdict = verdictOf(
-    sentence(t('v2m.reg.headline'), { title: page.title, count: first?.value ?? c.none }),
+    [
+      ...sentence(t('v2m.reg.headline'), { title: page.title, count: first?.value ?? c.none }),
+      ...fix.verdict,
+    ],
     others.map((kpi) => `${kpi.label}: ${kpi.value}`).join(' · '),
     [t('analytics.guide.machine-lists.body1')],
   );
@@ -139,6 +144,7 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
     verdict,
     kpis: summary.map((kpi, i) => kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source)),
     tables: [...splits, ...printed],
+    ...(fix.page ? { fix: fix.page } : {}),
   };
 }
 
@@ -256,9 +262,10 @@ export function registersModel(reply: FiguresReply, t: Translate): RegistersMode
     return tab ? t(tab.labelKey) : id;
   };
   const yardstick = yardsticksOf(found, t);
+  const hours = hoursByMachine(reply);
   return {
     pages: found.map((page) => {
-      const model = pageModel(page, label(page.id), { c, t, source });
+      const model = pageModel(page, label(page.id), { c, t, source, hours });
       return {
         ...model,
         kpis: model.kpis.map((kpi) => ({ ...kpi, yardstick: yardstick[kpi.id] })),
@@ -267,6 +274,10 @@ export function registersModel(reply: FiguresReply, t: Translate): RegistersMode
     takeaways: Object.assign({}, ...found.map((page) => takeawaysOf(page, t))),
     ...drillOf(reply, t),
     source,
-    words: { tabs: t('analytics.registers.tabs'), why: c.why },
+    words: {
+      tabs: t('analytics.registers.tabs'),
+      why: c.why,
+      allNumbers: t('v2fx.reg.allNumbers'),
+    },
   };
 }

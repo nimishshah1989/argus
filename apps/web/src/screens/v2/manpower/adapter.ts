@@ -27,6 +27,7 @@ import { kpiOf, verdictOf } from '../printed-page/verdict.js';
 import { pageWords } from '../printed-page/words.js';
 import type { ManpowerModel } from './model.js';
 import { sumText } from './sweep.js';
+import { teamFix } from './fix.js';
 
 /** The engine's figure this screen is built from. */
 export const FIGURE = 'a4-manpower';
@@ -139,6 +140,43 @@ function figuresOfPage(page: Page, tables: PrintedTable[], t: TFunction) {
   });
 }
 
+/** The words of v1's Specialization toggle, and the engine's title of the table behind it. */
+const specializationOf = (t: TFunction): ManpowerModel['specialization'] => ({
+  table: SPECIALIZATION,
+  toggle: t('analytics.specialization.toggle'),
+  category: t('analytics.specialization.category'),
+  code: t('analytics.specialization.code'),
+  notComputed: t('analytics.notComputed'),
+});
+
+/** ADR 0069 layers 2 and 3: the Fix-first signals and the one chart, from the tables and plant figures the page prints. */
+function issuesOf(
+  page: Page,
+  tables: PrintedTable[],
+  halves: readonly string[],
+  t: TFunction,
+): ManpowerModel['issues'] {
+  const read = (label: string) => numberIn(kpiOf(page, label)?.value ?? '');
+  const fix = teamFix(
+    tables.find((candidate) => candidate.title === TABLE),
+    tables.find((candidate) => sectionOf(candidate.title, halves) === 'pm-jobs'),
+    {
+      breakdowns: read('Total Breakdowns'),
+      hours: read('Total BD Hours'),
+      tracked: read('Team Members Tracked'),
+    },
+    (key) => t(key) as string,
+  );
+  return {
+    signals: fix.signals,
+    explore: fix.explore,
+    title: t('v2fx.mp.fixTitle'),
+    sub: fill(t('v2fx.mp.fixSub'), { n: fix.breached, total: fix.people }),
+    allNormal: t('v2fx.mp.allNormal'),
+    allNumbers: t('v2fx.mp.allNumbers'),
+  };
+}
+
 /**
  * The Manpower model from the engine's reply: the page of the `a4-manpower` figure, whole. Its three figures, chart
  * and five tables are kept as printed (the PM matrix's paired rows become one table for jobs and one for hours); a
@@ -195,12 +233,7 @@ export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel |
     drill: drillFor(reply, FIGURE, say_),
     source,
     words,
-    specialization: {
-      table: SPECIALIZATION,
-      toggle: t('analytics.specialization.toggle'),
-      category: t('analytics.specialization.category'),
-      code: t('analytics.specialization.code'),
-      notComputed: t('analytics.notComputed'),
-    },
+    issues: issuesOf(page, tables, words.pair.fallback, t),
+    specialization: specializationOf(t),
   };
 }

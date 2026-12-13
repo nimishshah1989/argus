@@ -51,3 +51,28 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | -------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | The key figures (ADR 0036 R1)                | changed | the figures go through TileSet (4 shown, the rest in its own Show detail)                                                                                      |
 | Download Excel of the register (ADR 0036 R6) | better  | Download Excel above the first register table (file `machines-register-<date>`), one sheet per table as shown, exact numbers; doc reference `DOC_REF.machines` |
+
+## ADR 0069 issues-first page (S03 Machines register, #886 ticket 7, 13 Dec 2026)
+
+Each register page becomes: verdict, Fix first, the machines worst first (the wireframe's ranked table, no chart), "All the numbers" (closed). Nothing above is dropped.
+
+| Item                                                                     | Source                                  | v2     | Where in v2                                                                                                                                |
+| ------------------------------------------------------------------------ | --------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Register switch, `?register=`                                            | `RegistersView`                         | same   | above the verdict                                                                                                                          |
+| Verdict ("CNC Machines: 126 machines on the register.") and its Why      | `pageModel` verdict                     | better | layer 1; adds "21 of the 125 measured lose at least twice the fleet's average breakdown hours" when the reply measured the register        |
+| "See the machines" page control                                          | `seeMachinesFor`                        | same   | under the verdict                                                                                                                          |
+| Count, load and age cards with their yardsticks                          | engine KPIs                             | moved  | "All the numbers"                                                                                                                          |
+| Controller brand and series, Make, By Category tables + their lines      | engine KPIs, "By Category"              | moved  | "All the numbers"                                                                                                                          |
+| Machines on this register (full list, every column, chips, search, sort) | engine list table                       | moved  | "All the numbers"                                                                                                                          |
+| Download Excel (the register in view, DOC. NO.)                          | `registerSheets`                        | moved  | "All the numbers", above the first table, unchanged                                                                                        |
+| Fix first: most hours lost; old and losing hours                         | `a8-age` scatter (same reply), list Age | better | layer 2: machines ≥2× the fleet's average BD hours (top five as chips); those also ≥2× the fleet's average age. Only on measured registers |
+| Machines, worst first (Machine, Category, Cell, BD hours on record, Age) | `a8-age` scatter + list                 | better | layer 3 on measured registers (CNC in the answer key), sortable, searchable, 10 a page                                                     |
+
+### More intelligent (ADR 0069)
+
+| Insight                                                           | Source                                   | Engine computes it                                     |
+| ----------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ |
+| Machines losing ≥2× the fleet's average breakdown hours           | `a8-age` scatter (per-machine BD hours)  | the hours, yes; the breach rule in the web             |
+| Old machines (≥2× fleet average age) that also lose ≥2× the hours | `a8-age` scatter + register Age          | same                                                   |
+| "Broken down now", hours this month, breakdowns in 90 days        | not in the reply the register loads      | not used (wireframe shows them): later, with a figure  |
+| Reliability advice and PM drift cards and rows                    | PR #892 (`reliabilityAdvice`, `pmDrift`) | not on this base: they join the same signal list later |
