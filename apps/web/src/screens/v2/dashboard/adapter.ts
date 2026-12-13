@@ -22,7 +22,7 @@ import { downOf, teamLoadOf } from './side-cards.js';
 type Figure = FiguresReply['figures'][number];
 
 /**
- * The verdict (ADR 0071 decision 3, wireframe S01): how many of the inbox's items are open ("5 things need you."),
+ * The verdict (ADR 0072 decision 3, wireframe S01): how many of the inbox's items are open ("5 things need you."),
  * never the desk's tickets, which the inbox card lists on their own. Unread only when neither source of the inbox
  * (the Action Center board, the Team Focus figure) could be read.
  */

@@ -49,7 +49,7 @@ function TeamLoad({ load }: { load: TeamLoadModel }) {
 }
 
 /**
- * The cards beside the inbox (ADR 0071 decision 3, wireframe S01's aside). A card whose data could not be read is left
+ * The cards beside the inbox (ADR 0072 decision 3, wireframe S01's aside). A card whose data could not be read is left
  * out; "PM this week" is not built, because Today does not read the PM calendar.
  */
 export function SideCards({
