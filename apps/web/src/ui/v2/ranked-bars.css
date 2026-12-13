@@ -40,6 +40,13 @@
 .v2-ranked-row[data-half] .v2-ranked-track > span {
   background: var(--color-v2-bad-fill);
 }
+/* Rows the page singled out (`lit`): only they are bad; the half's bars go quiet. */
+.v2-ranked[data-lit] .v2-ranked-row[data-half] .v2-ranked-track > span {
+  background: var(--color-v2-mark);
+}
+.v2-ranked[data-lit] .v2-ranked-row[data-lit] .v2-ranked-track > span {
+  background: var(--color-v2-bad-fill);
+}
 .v2-ranked-row[data-rest] .v2-ranked-track > span {
   background: var(--color-v2-neutral-fill);
 }
