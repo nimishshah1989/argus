@@ -1,19 +1,15 @@
-import type { TFunction } from 'i18next';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import { bannerOf } from '../../analytics/action-center.js';
-import { contentOf } from '../../analytics/figure-content.js';
 import { ACTION_CENTER_PATH } from '../../analytics/groups.js';
 import { COMPARE_DAYS, priorDate } from '../../analytics/today-change.js';
 import { sentence } from '../figures/point.js';
 import { dayText, sourceLine, type Translate } from '../figures/read.js';
-import { GROUPS, NO_VALUE, changeOfCard, dash, drillOf, kpiOf, valueOf } from './cards.js';
-import { changeOf } from '../../analytics/today-change.js';
-import type { ChartModel, DashboardFacts, DashboardModel, PlantMachine } from './model.js';
-import { bubbleOf } from './bubble.js';
+import { NO_VALUE, cardSection, dash, valueOf } from './cards.js';
+import type { DashboardFacts, DashboardModel } from './model.js';
 import { dashboardStrips } from './sweep.js';
 import { teamFocusOf } from './banners.js';
-import { bubblePoints, costliestOf, machinesTable, needsOf, warningOf } from './tables.js';
+import { needsOf } from './tables.js';
 import { focusActions } from '../../analytics/team-focus-actions.js';
 import { withNotes } from '../team-focus/adapter.js';
 import { focusItems, inboxOf, nudgeItems } from './inbox.js';
@@ -61,17 +57,6 @@ function verdictOf(
   };
 }
 
-/** The 30-day change of the costliest problems' total hours, as v1 showed it under the table. */
-function costliestChange(
-  figure: Figure,
-  before: Figure | undefined,
-  ctx: { sameYear: boolean; priorDay: string },
-  t: Translate,
-) {
-  const change = figure.status === 'ready' ? changeOf(figure, before, ctx.sameYear) : undefined;
-  return changeOfCard(change, ctx.priorDay, t);
-}
-
 /** The Action Center's open high and medium counts with the way in; none when no nudge is open. */
 export function actionCenterOf(
   board: DashboardFacts['board'],
@@ -89,48 +74,6 @@ export function actionCenterOf(
         tag: banner.high > 0 ? t('v2d.ac.urgent') : t('v2d.ac.watch'),
       }
     : null;
-}
-
-/** The pictures keep v1's chart titles, which the e2e and every reader know them by (the figures' own labels differ). */
-const PICTURES = [
-  ['bubble-chart', 'analytics.content.bubble.title', 'v2d.bubble.sub', 'v2d.bubble.aria'],
-  [
-    'expansion-timeline',
-    'analytics.content.timeline.title',
-    'v2d.timeline.sub',
-    'v2d.timeline.aria',
-  ],
-] as const;
-
-/** One picture's card: the explorable bubble plot, the chart, or the line that stands where it would be. */
-function pictureOf(
-  [name, titleKey, subKey, ariaKey]: (typeof PICTURES)[number],
-  figure: Figure,
-  plant: readonly PlantMachine[],
-  t: Translate,
-): ChartModel {
-  const base = { id: figure.key, title: t(titleKey) };
-  const drill = drillOf(figure, t);
-  const words = { sub: t(subKey), aria: t(ariaKey), ...(drill ? { drill } : {}) };
-  const points = name === 'bubble-chart' ? bubblePoints(figure) : [];
-  if (points.length > 0) return { ...base, bubble: bubbleOf(points, plant, t), ...words };
-  const content =
-    figure.status === 'ready' && name === 'expansion-timeline'
-      ? contentOf(figure, t as unknown as TFunction)
-      : null;
-  if (content?.kind === 'chart') return { ...base, spec: content.spec, ...words };
-  return { ...base, note: figure.status === 'ready' ? NO_VALUE : t('v2d.notComputed') };
-}
-
-/**
- * The bubble chart and the expansion timeline as v1 drew them, each with its rows behind it. A figure the engine has not
- * computed, or computed as nothing (a plant with no history), keeps its card and says so, as v1's tile did.
- */
-function chartsOf(reply: FiguresReply, plant: readonly PlantMachine[], t: Translate): ChartModel[] {
-  return PICTURES.flatMap((picture): ChartModel[] => {
-    const figure = reply.figures.find((f) => f.key === dash(picture[0]));
-    return figure ? [pictureOf(picture, figure, plant, t)] : [];
-  });
 }
 
 /** The inbox from the board and the Team Focus figure (with the month's notes laid over it). */
@@ -154,24 +97,9 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
   const t = translate;
   const { reply, prior, open, board, machines } = facts;
   const figureOf = (key: string) => reply.figures.find((f) => f.key === key);
-  const earlier = (key: string) => prior?.figures.find((f) => f.key === key);
-  const priorDay = priorDate(reply.asOf);
-  const ctx = {
-    sameYear: priorDay.slice(0, 4) === reply.asOf.slice(0, 4),
-    priorDay: dayText(priorDay),
-  };
-  const needs = needsOf(open, machines, t);
-  const sections = GROUPS.map((group) => ({
-    id: group.id,
-    title: t(group.title),
-    sub: t(group.sub),
-    hero: group.hero,
-    kpis: group.keys.flatMap((name) => {
-      const figure = figureOf(dash(name));
-      return figure ? [kpiOf(figure, earlier(dash(name)), ctx, t)] : [];
-    }),
-  }));
-  const costliest = figureOf(dash('costliest-problems'));
+  const priorDay = dayText(priorDate(reply.asOf));
+  // ADR 0078: Today keeps the headline group; the other figures show on their question pages (`moved.ts`).
+  const headline = cardSection('running', { reply, prior }, t);
   const inbox = inboxFrom(facts, t);
   const read =
     board !== null || (figureOf('team-focus')?.status === 'ready' && facts.notes !== null);
@@ -179,27 +107,17 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
     verdict: verdictOf(
       figureOf(dash('fleet-availability')),
       { items: inbox, read },
-      { reply, prior, priorDay: ctx.priorDay },
+      { reply, prior, priorDay },
       t,
     ),
     inbox,
     down: downOf(open, machines, t),
     teamLoad: teamLoadOf(reply, facts.notes === undefined ? {} : facts.notes, t),
-    needs,
+    needs: needsOf(open, machines, t),
     actionCenter: actionCenterOf(board, t),
     teamFocus: teamFocusOf(reply, t),
     strips: dashboardStrips(facts.board, facts.reply, t),
-    sections: sections.filter((s) => s.kpis.length > 0),
-    costliest: costliest
-      ? costliestOf(
-          costliest,
-          costliestChange(costliest, earlier(dash('costliest-problems')), ctx, t),
-          t,
-        )
-      : null,
-    warning: warningOf(reply, machines, t),
-    charts: chartsOf(reply, machines, t),
-    machines: machinesTable(bubblePoints(figureOf(dash('bubble-chart'))), machines, t),
+    sections: headline ? [headline] : [],
     source: sourceLine(t('v2m.source'), reply.asOf),
     words: { why: t('v2m.why') },
   };

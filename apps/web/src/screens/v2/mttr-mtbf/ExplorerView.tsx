@@ -69,7 +69,7 @@ export function ExplorerView({
       />
       <ExploreChart explore={model.explore} lit={model.lit} preset={PRESETS[preset]} />
       {insights}
-      <AllNumbers numbers={model.numbers} />
+      <AllNumbers numbers={model.numbers} {...(model.time ? { time: model.time } : {})} />
       <SourceLine text={model.source} />
     </EntityShell>
   );
