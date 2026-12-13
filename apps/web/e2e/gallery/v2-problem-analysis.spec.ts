@@ -56,22 +56,14 @@ test('Problem Analysis: the groups table sorts by hours and the family chips nar
   await expect(groups.locator('tbody tr').first()).toContainText('Fluids and chips');
 });
 
-test('Problem Analysis: "On this page" lists the parts, jumps to one, marks it and puts it in the address', async ({
+test('Problem Analysis: no "On this page" index (ADR 0080); a part is still found by search and by a pasted link', async ({
   page,
 }) => {
   await open(page);
   await openNumbers(page);
-  const rail = page.getByRole('navigation', { name: 'On this page' });
-  await expect(rail).toBeVisible();
-  const link = rail.getByRole('link', { name: 'Repeat offenders', exact: true });
-  await expect(link).toHaveAttribute('href', '#repeat-offenders');
-  await link.focus();
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/#repeat-offenders$/);
-  await expect(link).toHaveAttribute('aria-current', 'location');
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'On this page' })).toHaveCount(0);
   const heading = page.getByRole('heading', { level: 2, name: 'Repeat offenders' });
-  await expect(heading).toBeFocused();
-  await expect.poll(async () => (await heading.boundingBox())?.y ?? -1).toBeLessThan(200);
   // A pasted link to the part lands on it.
   // The part sits in the closed "All the numbers" fold (ADR 0072): open it, then follow the pasted link again.
   await page.goto('/gallery?view=v2-problem-analysis#repeat-offenders');
@@ -81,28 +73,18 @@ test('Problem Analysis: "On this page" lists the parts, jumps to one, marks it a
     window.location.hash = '#repeat-offenders';
   });
   await expect.poll(async () => (await heading.boundingBox())?.y ?? -1).toBeLessThan(200);
-  // The same part is in the search.
+  // The same part is in the search, and picking it goes there.
   await page.keyboard.press('Control+k');
   await page.getByRole('combobox').fill('Repeat offenders');
   await expect(page.getByRole('option', { name: /Repeat offenders/ })).toBeVisible();
 });
 
-test('Problem Analysis: on a phone the parts are a menu at the top of the page', async ({
-  page,
-}) => {
+test('Problem Analysis: on a phone there is no "On this page" menu either', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/gallery?view=v2-problem-analysis');
   await openNumbers(page);
-  await expect(page.getByRole('navigation', { name: 'On this page' })).toBeHidden();
-  const jump = page.getByRole('button', { name: 'On this page' });
-  await expect(jump).toHaveAttribute('aria-expanded', 'false');
-  await jump.click();
-  const list = page.getByRole('navigation', { name: 'On this page' });
-  await list.getByRole('link', { name: 'Repeat offenders', exact: true }).click();
-  await expect(page).toHaveURL(/#repeat-offenders$/);
-  // The menu closes once it has taken the reader there.
-  await expect(jump).toHaveAttribute('aria-expanded', 'false');
-  await expect(page.getByRole('heading', { level: 2, name: 'Repeat offenders' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'On this page' })).toHaveCount(0);
+  await expect(page.getByRole('navigation', { name: 'On this page' })).toHaveCount(0);
 });
 
 for (const theme of ['light', 'dark']) {
