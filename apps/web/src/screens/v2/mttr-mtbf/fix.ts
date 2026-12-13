@@ -1,11 +1,5 @@
 import type { TFunction } from 'i18next';
-// The engine's breach rule, by path: `@uptimo/domain`'s public API is pinned by its D2 test, which only a plan ticket
-// may widen (see docs/loop/handoff/t5-breakdown-explorer.md).
-import {
-  fixFirstBreaches,
-  type Breach,
-  type Peer,
-} from '../../../../../../packages/domain/src/analytics/fix-first.js';
+import { fixFirstBreaches, type Breach, type Peer } from '@uptimo/domain/fix-first';
 import { fill } from '../../../i18n/fill.js';
 import type { FixCardView } from '../../../ui/v2/fix-first.js';
 import {
@@ -24,7 +18,8 @@ import {
  * The explorer's Fix-first cards (ADR 0069 decisions 1 and 6): `fixFirstBreaches` over the peers the page already
  * holds, the cells, categories, age bands and shifts, for repair time, time between breakdowns and BD %. A member
  * breaches when its year figure is at least 2× the plant's, or its latest month is worse than each of the three
- * before it. No plant targets exist yet, so no card claims one. Machines are left out: one machine's average over
+ * before it. The trend rule reads complete months only: the month the records stop in is left out unless the records
+ * reach its last day (Nimish, 13 Dec 2026). No plant targets exist yet, so no card claims one. Machines are left out: one machine's average over
  * a handful of breakdowns swings too far to rank against a cell, and each machine is lit inside its cell's chart.
  */
 
@@ -51,6 +46,15 @@ export type Found = Breach & {
   base: string;
 };
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The month the records stop in, as the grids name it, when the records end before its last day; else null. */
+export function partialMonth(asOf: string): string | null {
+  const [year, month, day] = asOf.split('-').map(Number) as [number, number, number];
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return day < lastDay ? (MONTHS[month - 1] ?? null) : null;
+}
+
 const fmt = (n: number) => (Math.round(n * 100) / 100).toString();
 
 /** The members whose year figure is at least 2× the plant's. */
@@ -75,14 +79,18 @@ function peerBreaches(ranking: Ranking, group: Group, measure: Measure): Found[]
   }));
 }
 
-/** One member's latest month against the three before it; null when it holds or has fewer than four months. */
+/**
+ * One member's latest complete month against the three before it; null when it holds or has fewer than four complete
+ * months. `partial` is the month the records stop part-way through: it is never the latest month.
+ */
 function trendBreach(
   row: GridRow,
   item: RankItem,
-  at: { group: Group; measure: Measure; months: string[] },
+  at: { group: Group; measure: Measure; months: string[]; partial: string | null },
 ): Found | null {
   let last = row.cells.length - 1;
-  while (last >= 0 && row.cells[last]!.value === null) last -= 1;
+  while (last >= 0 && (row.cells[last]!.value === null || at.months[last] === at.partial))
+    last -= 1;
   if (last < 3) return null;
   const before = row.cells.slice(last - 3, last);
   const [breach] = fixFirstBreaches(
@@ -111,7 +119,12 @@ function trendBreach(
 }
 
 /** The breaches of one group and measure: its year figures against the plant's, then its last month against the three before. */
-function breachesOf(explore: Explore, group: Group, measure: Measure): Found[] {
+function breachesOf(
+  explore: Explore,
+  group: Group,
+  measure: Measure,
+  partial: string | null,
+): Found[] {
   const ranking = explore.rank[combo(group, measure)];
   if (!ranking) return [];
   const found = peerBreaches(ranking, group, measure);
@@ -119,17 +132,21 @@ function breachesOf(explore: Explore, group: Group, measure: Measure): Found[] {
   for (const row of grid?.rows ?? []) {
     const item = ranking.items.find((i) => i.name === row.name);
     if (!item || found.some((f) => f.id === row.name)) continue;
-    const breach = trendBreach(row, item, { group, measure, months: grid!.months });
+    const breach = trendBreach(row, item, { group, measure, months: grid!.months, partial });
     if (breach) found.push(breach);
   }
   return found;
 }
 
-/** The worst breaches across the watched groups, one per member, biggest breakdown hours first; at most three. */
-export function breachesIn(explore: Explore): Found[] {
-  const all = WATCHED.flatMap(({ group, measure }) => breachesOf(explore, group, measure)).sort(
-    (a, b) => b.weight - a.weight || b.ratio - a.ratio || a.name.localeCompare(b.name),
-  );
+/**
+ * The worst breaches across the watched groups, one per member, biggest breakdown hours first; at most three. `asOf`
+ * is the day the records run to: its month counts in the trend rule only when it is complete.
+ */
+export function breachesIn(explore: Explore, asOf: string): Found[] {
+  const partial = partialMonth(asOf);
+  const all = WATCHED.flatMap(({ group, measure }) =>
+    breachesOf(explore, group, measure, partial),
+  ).sort((a, b) => b.weight - a.weight || b.ratio - a.ratio || a.name.localeCompare(b.name));
   const seen = new Set<string>();
   return all
     .filter((f) => {
