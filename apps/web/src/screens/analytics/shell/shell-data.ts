@@ -4,7 +4,7 @@ import { CHECKLIST_PATH, SCREEN_LABELS, groupFor, type GroupId } from '../groups
 import { mayReadMoney } from '../../v2/figures/read.js';
 
 /**
- * The menu of five questions (ADR 0069 decision 5) laid on the real analytics routes (86a). A section is one menu entry,
+ * The menu of five questions (ADR 0072 decision 5) laid on the real analytics routes (86a). A section is one menu entry,
  * named as the question it answers; its tabs are real routes, never a third level. Every route of `groups.ts` sits
  * under exactly one section (`shell-data.test.ts` fails when one does not), and no route is renamed. A page the ADR
  * folds into another (Action Center and Team Focus into Today, BD % and PM, Category and cell and Shift KPIs into the

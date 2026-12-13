@@ -10,7 +10,7 @@ const cells: Peer[] = [
   { id: 'c9', name: 'Cell 9', value: 0.7, weight: 18.2 },
 ];
 
-describe('fixFirstBreaches (ADR 0069, decision 6)', () => {
+describe('fixFirstBreaches (ADR 0072, decision 6)', () => {
   it('flags a peer at 2x the plant or worse, and nothing under it', () => {
     const got = fixFirstBreaches(cells, 2.39, { worse: 'high' });
     expect(got.map((b) => b.name)).toEqual(['Cell 1']);
@@ -69,5 +69,29 @@ describe('fixFirstBreaches (ADR 0069, decision 6)', () => {
     ]);
     expect(fixFirstBreaches(many, 0, { worse: 'high' })).toEqual([]);
     expect(fixFirstBreaches(many, null, { worse: 'high' })).toEqual([]);
+  });
+
+  it('breaks a weight tie by ratio, then name, then id, the same in every locale', () => {
+    const tied: Peer[] = [
+      { id: 'z', name: 'Same', value: 4, weight: 5 },
+      { id: 'y', name: 'Same', value: 4, weight: 5 },
+      { id: 'x', name: 'Alpha', value: 4, weight: 5 },
+      { id: 'w', name: 'Low', value: 6, weight: 5 },
+    ];
+    expect(fixFirstBreaches(tied, 2, { worse: 'high', max: 4 }).map((b) => b.id)).toEqual([
+      'w',
+      'x',
+      'y',
+      'z',
+    ]);
+  });
+
+  it('judges a low-is-worse trend against the lowest of the last three months', () => {
+    const mtbf: Peer[] = [
+      { id: 'a', name: 'A', value: 40, history: [50, 45, 60], weight: 1 },
+      { id: 'b', name: 'B', value: 46, history: [50, 45, 60], weight: 1 },
+    ];
+    const got = fixFirstBreaches(mtbf, null, { worse: 'low' });
+    expect(got.map((b) => [b.id, b.reason, b.baseline])).toEqual([['a', 'trend', 45]]);
   });
 });

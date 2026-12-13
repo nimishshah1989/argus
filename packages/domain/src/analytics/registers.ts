@@ -1,9 +1,12 @@
 import { categoryRank } from './category-order.js';
-import { formatNumber, formatPercent, metadataNumber, normalizeLabel } from './format.js';
+import { formatNumber, formatPercent, normalizeLabel } from './format.js';
 import { machineAge } from './machine-facts.js';
 import { controllerInfo, makeName } from './machine-splits.js';
 import { countedIds, effectiveHours, isPm, sourcedReports } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
+import { cncTable, dgTable, utilityTable, type RegisterTable } from './register-tables.js';
+
+export type { RegisterTable } from './register-tables.js';
 /**
  * The registers figure (ticket 39): the platform's own per-register summary — count, connected load and average
  * age — plus the CNC register's controller-brand/series split and the make split. The Guide is the authority:
@@ -15,11 +18,6 @@ export interface RegisterKpi {
   label: string;
   value: string;
   sub: string;
-}
-export interface RegisterTable {
-  title: string;
-  header: string[];
-  rows: string[][];
 }
 export interface RegisterPage {
   page: string;
@@ -172,142 +170,6 @@ function dgKpis(list: readonly MachineRow[], asOf: string): RegisterKpi[] {
       sub: `${ages.length} of ${list.length} have a purchase date or year`,
     },
   ];
-}
-/** A value as the machine list prints it: a dash when the workbook holds nothing. */
-const printed = (value: unknown): string =>
-  value === null || value === undefined || String(value).trim() === '' ? '—' : String(value);
-
-/** The ID cell the lists print; an excluded machine carries the platform's own badge text. */
-const printedId = (machine: MachineRow): string =>
-  machine.excludedFromProduction ? `${machine.code} NOT IN PRODUCTION DATA` : machine.code;
-
-/** The machine's age as the list prints it, from the same completed-years rule as the age analysis. */
-const printedAge = (machine: MachineRow, asOf: string): string => {
-  const age = machineAge(machine, asOf);
-  return age === null ? '—' : `${age}y`;
-};
-
-/** The L × W cell in millimetres, or a dash when either side is missing. */
-function printedDims(machine: MachineRow): string {
-  const length = metadataNumber(machine, 'length');
-  const width = metadataNumber(machine, 'width');
-  return length === null || width === null ? '—' : `${length} × ${width}`;
-}
-
-/** The CNC (and robot) machine list: segment, identity, age column, and its Edit/Move/Del row actions. */
-function cncTable(list: readonly MachineRow[], asOf: string): RegisterTable {
-  return {
-    title: '',
-    header: [
-      '#',
-      'Machine ID',
-      'Segment',
-      'Category',
-      'Make',
-      'Model',
-      'Serial',
-      'Year',
-      'Age',
-      'Location',
-      'Cell',
-      'Power',
-      '',
-      '',
-      '',
-    ],
-    rows: list.map((machine, index) => [
-      String(index + 1),
-      printedId(machine),
-      printed(machine.segment),
-      printed(machine.category === null ? null : normalizeLabel(machine.category)),
-      printed(machine.make),
-      printed(machine.model),
-      printed(machine.serial),
-      printed(machine.year),
-      printedAge(machine, asOf),
-      printed(machine.location),
-      printed(machine.cell),
-      printed(machine.powerKw),
-      'Edit',
-      'Move',
-      'Del',
-    ]),
-  };
-}
-
-/** A conventional, process or utility machine list: its dimensions and its Edit/Del row actions. */
-function utilityTable(list: readonly MachineRow[], asOf: string): RegisterTable {
-  return {
-    title: '',
-    header: [
-      '#',
-      'Machine ID',
-      'Category',
-      'Make',
-      'Model',
-      'Serial',
-      'Year',
-      'Age',
-      'Location',
-      'Cell',
-      'Power (KVA)',
-      'L × W (mm)',
-      '',
-      '',
-    ],
-    rows: list.map((machine, index) => [
-      String(index + 1),
-      printedId(machine),
-      printed(machine.category === null ? null : normalizeLabel(machine.category)),
-      printed(machine.make),
-      printed(machine.model),
-      printed(machine.serial),
-      printed(machine.year),
-      printedAge(machine, asOf),
-      printed(machine.location),
-      printed(machine.cell),
-      printed(machine.powerKw),
-      printedDims(machine),
-      'Edit',
-      'Del',
-    ]),
-  };
-}
-/** The DG list: capacity in place of load, dimensions, and Edit/Del. */
-function dgTable(list: readonly MachineRow[], asOf: string): RegisterTable {
-  return {
-    title: '',
-    header: [
-      '#',
-      'DG ID',
-      'Make',
-      'Model',
-      'Serial',
-      'Year',
-      'Age',
-      'Location',
-      'Cell',
-      'Capacity (KVA)',
-      'L × W (mm)',
-      '',
-      '',
-    ],
-    rows: list.map((machine, index) => [
-      String(index + 1),
-      printedId(machine),
-      printed(machine.make),
-      printed(machine.model),
-      printed(machine.serial),
-      printed(machine.year),
-      printedAge(machine, asOf),
-      printed(machine.location),
-      printed(machine.cell),
-      printed(machine.capacityKva),
-      printedDims(machine),
-      'Edit',
-      'Del',
-    ]),
-  };
 }
 function categoryTable(list: readonly MachineRow[], asOf: string): RegisterTable {
   const groups = new Map<string, MachineRow[]>();
