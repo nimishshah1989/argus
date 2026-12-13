@@ -27,7 +27,7 @@ const card = {
   breach: 'MTTR over the cell target',
 } as const;
 
-describe('issues-first contract (ADR 0069)', () => {
+describe('issues-first contract (ADR 0071)', () => {
   it('takes a well-formed inbox item and refuses an unknown kind', () => {
     expect(inboxItemSchema.parse(item('a', 1, 1)).kind).toBe('decision');
     expect(() => inboxItemSchema.parse({ ...item('a', 1, 1), kind: 'other' })).toThrow();
