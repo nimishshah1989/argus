@@ -194,7 +194,7 @@ export type ShellProps = {
   at?: string;
   alerts?: number;
   onAlerts?: () => void;
-  /** Pages the header links to beside the search: the Data checklist's pill and the Guide's "?" (ADR 0071 decision 5). */
+  /** Pages the header links to beside the search: the Data checklist's pill and the Guide's "?" (ADR 0072 decision 5). */
   links?: readonly HeaderLink[];
   drawer?: DrawerSpec | null;
   children: ReactNode;

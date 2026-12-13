@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.js';
 
 /**
- * A page the header links to beside the search (ADR 0071 decision 5, wireframe S01): the Data checklist as its
+ * A page the header links to beside the search (ADR 0072 decision 5, wireframe S01): the Data checklist as its
  * "N records to fix" pill, the Guide as a round "?". A `help` link shows only the "?" and names itself to a screen
  * reader with its label; a `pill` shows its label in a pill of its tone.
  */
