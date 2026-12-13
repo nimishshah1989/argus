@@ -14,7 +14,7 @@ const card = (id: string): FixCardView => ({
   action: { label: 'See the longest repairs', href: '/analytics/breakdowns' },
 });
 
-describe('FixFirst (ADR 0069)', () => {
+describe('FixFirst (ADR 0071)', () => {
   it('draws each card with its size and one real link', () => {
     const html = renderToStaticMarkup(
       createElement(FixFirst, {

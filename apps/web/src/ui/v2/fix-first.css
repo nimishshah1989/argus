@@ -1,4 +1,4 @@
-/* FixFirst (ADR 0069): layer 2 of an issues-first page. Tokens only. */
+/* FixFirst (ADR 0071): layer 2 of an issues-first page. Tokens only. */
 .v2-fix-first {
   display: flex;
   flex-direction: column;
