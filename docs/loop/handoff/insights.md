@@ -18,7 +18,7 @@
 
 ## Blocked
 
-PR #893 must merge first: it bumps the reply-contract route count to 160 (an existing test, plan-branch only). Until then `api` fails on `reply-contract.test.ts`.
+None. PR #893 (ADR 0070 and the reply-contract route count of 160) merged on 13 Dec.
 
 ## Don't repeat
 
