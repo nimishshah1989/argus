@@ -18,7 +18,7 @@ aws s3 cp "s3://$BACKUP_BUCKET/$key" "$work/restore.dump" --only-show-errors
 docker run -d --name "$scratch" -e POSTGRES_PASSWORD=scratch -v "$work:/in:ro" postgres:16-alpine >/dev/null
 for _ in $(seq 1 30); do docker exec "$scratch" pg_isready -U postgres -q && break; sleep 2; done
 # The dump's policies are written TO the application roles, so they must exist in the scratch database first.
-docker exec "$scratch" psql -U postgres -q -c 'CREATE ROLE app_user NOLOGIN; CREATE ROLE app_router NOLOGIN; CREATE ROLE app_api NOLOGIN'
+docker exec "$scratch" psql -U postgres -q -c 'CREATE ROLE app_user NOLOGIN; CREATE ROLE app_router NOLOGIN; CREATE ROLE app_api NOLOGIN; CREATE ROLE app_backup NOLOGIN'
 # pg_restore exits 1 and ends with "errors ignored on restore: N" for harmless notes such as "schema public already
 # exists". Only lines that start `pg_restore: error:` count, and "already exists" among them is the harmless kind.
 docker exec "$scratch" pg_restore -U postgres -d postgres --no-owner --no-privileges /in/restore.dump \

@@ -94,10 +94,14 @@ describe('schema v1 isolation', () => {
     const definer = policies.rows.filter((row) => row.policyname === 'router_definer');
     expect(definer.map((row) => row.tablename)).toEqual([...ROUTER_TABLES].sort());
     for (const row of definer) expect(row.roles, `${row.tablename} role`).toBe('{app_router}');
+    for (const row of policies.rows.filter((r) => r.policyname === 'backup_read'))
+      expect(row.roles, `${row.tablename} backup role`).toBe('{app_backup}');
     for (const table of tenantTables) {
       const names = policies.rows.filter((row) => row.tablename === table);
+      // backup_read (migration 0016): the weekly dump's read-only role sees every row, nothing else does.
       const expected = [
         'tenant_isolation',
+        'backup_read',
         ...(ROUTER_TABLES.includes(table) ? ['router_definer'] : []),
       ];
       expect(names.map((row) => row.policyname).sort(), `${table} policies`).toEqual(

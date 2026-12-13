@@ -26,8 +26,9 @@ _Run from `~/argus` (the one clone of this repo on the Mac) with `terraform` on 
 2. `gh variable set BACKUP_BUCKET --body "$(terraform output -raw backup_bucket)"`
 3. `gh workflow run backup.yml`, then `gh run watch`. Success ends with a line
    `dump ok: s3://uptimo-xxxx-backups/dumps/uptimo-<date>.dump (<bytes> bytes)`.
-4. If it says `STOP: this login is subject to row security`, the weekly dump cannot work with the master login. **On RDS this is the likely
-   result and is not a fault of the drill.** Write it in the drill log and carry on; send the line back.
+4. If it says `STOP: this login is subject to row security and cannot dump through app_backup (...)`, the reason in brackets
+   says what is missing: migration 0016 not applied, the login not a member of `app_backup`, or a table without the
+   `backup_read` policy (ADR 0076). Before 0016, every run from 16 Nov to 7 Dec stopped here. Write it in the drill log and carry on; send the line back.
    Measured on a plain Postgres 16 with a non-superuser owner: `pg_dump` fails with "query would be affected by row-level
    security policy", so the script stops instead of storing a partial file. **Unverified: whether RDS's master login is exempt.**
    The point-in-time restore (Drill A) does not depend on it. If the dump is blocked, the decision (for the orchestrator, not Nimish) is
