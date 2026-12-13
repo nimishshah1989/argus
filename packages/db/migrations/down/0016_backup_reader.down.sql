@@ -9,7 +9,7 @@ BEGIN
   FOR t IN
     SELECT c.relname FROM pg_policy p JOIN pg_class c ON c.oid = p.polrelid
     JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND p.polname = 'backup_read'
+    WHERE n.nspname = 'public' AND p.polname = 'backup_read' AND 'app_backup'::regrole::oid = ANY (p.polroles)
   LOOP
     EXECUTE format('DROP POLICY backup_read ON public.%I', t.relname);
   END LOOP;
