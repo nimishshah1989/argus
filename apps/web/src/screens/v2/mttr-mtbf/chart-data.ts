@@ -34,7 +34,7 @@ export function rankSpec(
       kind: 'bar',
       title: words.title,
       categoryLabel: words.group,
-      categories: rows.map((row) => row.name),
+      categories: rows.map((row) => row.chip?.label ?? row.name),
       series: [
         {
           name: words.measure,

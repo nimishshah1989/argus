@@ -29,6 +29,9 @@ import {
  */
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** A month column: `Jan` inside one year, `Jan 25` across years (the engine's `monthLabel`). */
+const isMonth = (label: string) =>
+  MONTHS.includes(label.slice(0, 3)) && /^( \d{2})?$/.test(label.slice(3));
 const TOTAL = /^plant total/i;
 
 /** The column a measure lives in, by the engine's header words (each page spells them its own way). */
@@ -97,7 +100,7 @@ function gridOf(
   nameOf = (s: string) => s,
 ): Grid | undefined {
   if (!table) return undefined;
-  const at = table.header.flatMap((label, i) => (MONTHS.includes(label) ? [i] : []));
+  const at = table.header.flatMap((label, i) => (isMonth(label) ? [i] : []));
   const rows = table.rows
     .filter((row) => (row[0] ?? '') !== '' && !TOTAL.test(row[0] ?? ''))
     .map((row) => {

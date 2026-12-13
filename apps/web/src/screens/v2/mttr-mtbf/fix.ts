@@ -48,7 +48,7 @@ export type Found = Breach & {
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** The month the records stop in, as the grids name it, when the records end before its last day; else null. */
+/** The month the records stop in, by its three letters (a grid across years adds the year), when the records end before its last day; else null. */
 export function partialMonth(asOf: string): string | null {
   const [year, month, day] = asOf.split('-').map(Number) as [number, number, number];
   const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
@@ -89,7 +89,7 @@ function trendBreach(
   at: { group: Group; measure: Measure; months: string[]; partial: string | null },
 ): Found | null {
   let last = row.cells.length - 1;
-  while (last >= 0 && (row.cells[last]!.value === null || at.months[last] === at.partial))
+  while (last >= 0 && (row.cells[last]!.value === null || at.months[last]?.slice(0, 3) === at.partial))
     last -= 1;
   if (last < 3) return null;
   const before = row.cells.slice(last - 3, last);
