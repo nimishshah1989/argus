@@ -4,7 +4,8 @@
  * the redesign added is here.
  */
 export const analyticsV2TodayEn = {
-  'v2d.headline.some': 'Open items that need you now: {n}.',
+  'v2d.headline.some': '{n} things need you.',
+  'v2d.headline.one': '1 thing needs you.',
   'v2d.headline.none': 'Nothing needs you now.',
   'v2d.headline.unknown': 'What needs you now could not be loaded.',
   'v2d.headline.fleet': 'Fleet availability so far this year: {availability}.',
@@ -13,7 +14,7 @@ export const analyticsV2TodayEn = {
   'v2d.why.cover':
     'Each figure says what it covers: the year so far, or every record to date. Changes are always against the same figure 30 days earlier, on the date shown.',
   'v2d.why.needs':
-    'Needs you now means a breached acknowledge or restore clock, a paused breakdown waiting on someone, or a follow-up task past its date.',
+    'What needs you is the inbox: the Action Center nudges and this month’s Team Focus actions still open. The desk’s tickets past a clock (a breached acknowledge or restore clock, a paused breakdown, a follow-up task past its date) are listed in the same card.',
   'v2d.vs': 'vs {date}',
   'v2d.added': 'added in {days} days',
   'v2d.cover.ytd': 'Year to date',
@@ -184,4 +185,18 @@ export const analyticsV2TodayEn = {
   'v2d.inbox.kind.data-gap': 'Record to fix',
   'v2d.inbox.tickets': 'Open tickets past their clock',
   'v2d.allNumbers': 'All the numbers',
+  'v2d.side.label': 'Beside the inbox',
+  'v2d.side.down': 'Down right now',
+  'v2d.side.downNone': 'No machine is stopped on an open breakdown.',
+  'v2d.side.downOne': '1 machine stopped on an open breakdown',
+  'v2d.side.downMany': '{n} machines stopped on an open breakdown',
+  'v2d.side.hours': '{hours} h',
+  'v2d.side.openTicket': 'Open {ref}',
+  'v2d.side.more': 'and {n} more on the desk',
+  'v2d.side.load': 'Team load',
+  'v2d.side.loadOne': '1 open action · {hours}',
+  'v2d.side.loadMany': '{n} open actions · {hours}',
+  'v2d.side.unownedOne': '1 open action has no owner.',
+  'v2d.side.unownedMany': '{n} open actions have no owner.',
+  'v2d.side.loadNone': 'Nobody owns an open action yet.',
 } as const;
