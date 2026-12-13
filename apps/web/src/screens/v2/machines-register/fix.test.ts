@@ -19,7 +19,7 @@ const model = registersModel(reply, t)!;
 const cnc = model.pages.find((page) => page.id === 'machines')!;
 const says = (point: { text: string }[]) => point.map((s) => s.text).join('');
 
-describe('the Machines register as an issues-first page (ADR 0069, S03)', () => {
+describe('the Machines register as an issues-first page (ADR 0072, S03)', () => {
   it('reads each machine’s breakdown hours from the age figure the reply already carries', () => {
     const hours = hoursByMachine(reply);
     expect(hours.size).toBe(125);

@@ -90,7 +90,7 @@ function measuresOf(people: Person[], totals: TeamTotals): Measure[] {
   ];
 }
 
-/** Every person past twice the team figure on one measure, heaviest first (ADR 0069 decision 6: peers; no target). */
+/** Every person past twice the team figure on one measure, heaviest first (ADR 0072 decision 6: peers; no target). */
 function breachesOf(people: Person[], measure: Measure): Breach[] {
   const peers: Peer[] = people.map((person) => ({
     id: person.name,

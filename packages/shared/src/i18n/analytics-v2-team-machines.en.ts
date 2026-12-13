@@ -1,4 +1,4 @@
-/** Team (S10) and the Machines register (S03) as issues-first pages (ADR 0069): Fix first, the one chart, All the numbers. */
+/** Team (S10) and the Machines register (S03) as issues-first pages (ADR 0072): Fix first, the one chart, All the numbers. */
 export const analyticsV2TeamMachinesEn = {
   // Team (Manpower). The verdict (S10 wireframe): the breakdowns, the people, then the breach counts of Fix first.
   'v2fx.mp.verdict.both':

@@ -15,7 +15,7 @@ export type RegisterPageModel = {
   /** The controller and make splits, the by-category table and the machine list, in the platform's order. */
   tables: TableModel[];
   /**
-   * ADR 0069 layers 2 and 3, when the reply measured this register's machines (the age figure's breakdown hours):
+   * ADR 0072 layers 2 and 3, when the reply measured this register's machines (the age figure's breakdown hours):
    * the Fix-first signals, a plain list a new figure extends (the page keeps the three heaviest), and the measured
    * machines worst first. Absent when nothing was measured, so the page claims nothing about it.
    */

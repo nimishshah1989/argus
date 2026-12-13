@@ -45,7 +45,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R11 readable / rupees / exact | done           | the sums and the team share total through `sumText`; under 1 lakh unchanged       |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                            |
 
-## ADR 0069 issues-first page (S10 Team, #886 ticket 7, 13 Dec 2026)
+## ADR 0072 issues-first page (S10 Team, #886 ticket 7, 13 Dec 2026)
 
 The page becomes four layers: verdict, Fix first, one chart with switches, "All the numbers" (closed). Nothing above is dropped; every item moves into a layer.
 
@@ -62,7 +62,7 @@ The page becomes four layers: verdict, Fix first, one chart with switches, "All 
 | Fix first: slow repairs, few hands, hidden load                                          | Manpower table, KPI cards      | better | layer 2: a card per measure where people stand at ≥2× the team figure (`fixFirstBreaches`, peers); the three heaviest in hours; green line if none |
 | One chart with switches: breakdowns done, hours supporting, average repair time, PM jobs | Manpower table, PM jobs table  | better | layer 3: ranked bars, people at ≥2× the team lit, the rest grey; "Show the numbers" under it                                                       |
 
-### More intelligent (ADR 0069)
+### More intelligent (ADR 0072)
 
 | Insight                                                              | Source                                     | Engine computes it                               |
 | -------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ |

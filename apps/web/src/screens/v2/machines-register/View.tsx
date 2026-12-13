@@ -67,7 +67,7 @@ function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
 }
 
 /**
- * The Machines register (S03, ADR 0069): one page per register (CNC, Conventional, Process, Utilities, DG, Robots).
+ * The Machines register (S03, ADR 0072): one page per register (CNC, Conventional, Process, Utilities, DG, Robots).
  * Each opens with its verdict, then Fix first and the measured machines worst first when the reply measured that
  * register's breakdown hours, then "All the numbers", closed: its count, load and age cards, the controller and make
  * splits, the by-category table and the machine list, with the Excel download. The register in view is in the URL, so

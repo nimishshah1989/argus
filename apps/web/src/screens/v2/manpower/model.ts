@@ -14,7 +14,7 @@ export type ManpowerModel = PrintedPageModel & {
    */
   takeaways?: Takeaways;
   /**
-   * ADR 0069 layers 2 and 3: the Fix-first signals (a plain list; a new figure adds its own and the page keeps the three
+   * ADR 0072 layers 2 and 3: the Fix-first signals (a plain list; a new figure adds its own and the page keeps the three
    * heaviest), the one chart with its measure switch, and the words around them. Every table, figure and the engine's
    * chart stay behind "All the numbers".
    */

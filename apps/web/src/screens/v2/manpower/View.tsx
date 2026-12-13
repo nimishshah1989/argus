@@ -57,7 +57,7 @@ function SpecializationCard({
   );
 }
 
-/** Layer 3 (ADR 0069): one chart, its measure switched in place; the people past twice the team are lit, the rest grey. */
+/** Layer 3 (ADR 0072): one chart, its measure switched in place; the people past twice the team are lit, the rest grey. */
 function ExploreChart({ explore }: { explore: TeamExplore }) {
   const [key, setKey] = useState(explore.measures[0]?.key ?? '');
   const measure = explore.measures.find((m) => m.key === key) ?? explore.measures[0];
@@ -121,7 +121,7 @@ function AllNumbers({ model }: { model: ManpowerModel }) {
 }
 
 /**
- * Team (S10, ADR 0069): the verdict, Fix first (at most three cards, people past twice the team figure), one chart with
+ * Team (S10, ADR 0072): the verdict, Fix first (at most three cards, people past twice the team figure), one chart with
  * switches, and "All the numbers", closed, holding every figure, the engine's chart and every table the page printed
  * before, each table with its computed line and the Specialization table with v1's toggle.
  */

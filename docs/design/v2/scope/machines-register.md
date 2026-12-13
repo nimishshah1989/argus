@@ -52,7 +52,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | The key figures (ADR 0036 R1)                | changed | the figures go through TileSet (4 shown, the rest in its own Show detail)                                                                                      |
 | Download Excel of the register (ADR 0036 R6) | better  | Download Excel above the first register table (file `machines-register-<date>`), one sheet per table as shown, exact numbers; doc reference `DOC_REF.machines` |
 
-## ADR 0069 issues-first page (S03 Machines register, #886 ticket 7, 13 Dec 2026)
+## ADR 0072 issues-first page (S03 Machines register, #886 ticket 7, 13 Dec 2026)
 
 Each register page becomes: verdict, Fix first, the machines worst first (the wireframe's ranked table, no chart), "All the numbers" (closed). Nothing above is dropped.
 
@@ -68,7 +68,7 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Fix first: most hours lost; old and losing hours                         | `a8-age` scatter (same reply), list Age | better | layer 2: machines ≥2× the fleet's average BD hours (top five as chips); those also ≥2× the fleet's average age. Only on measured registers                       |
 | Machines, worst first (Machine, Category, Cell, BD hours on record, Age) | `a8-age` scatter + list                 | better | layer 3 on measured registers (CNC in the answer key), the worst 5 first (S03 wireframe), "Show all N machines" opens every one: sortable, searchable, 10 a page |
 
-### More intelligent (ADR 0069)
+### More intelligent (ADR 0072)
 
 | Insight                                                           | Source                                   | Engine computes it                                     |
 | ----------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------ |

@@ -3,16 +3,22 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # Every merge runs the whole suite once more on main itself (ADR 0069). PR runs were cancelled by the merge,
+  # skipped as drafts, or raced a second merge, so "main is green" had stopped being something CI ever checked.
+  # On a push the diff against origin/main is empty, so `changes` fails open and every suite runs.
+  push:
+    branches: [main]
 
 permissions:
   contents: read
   pull-requests: read
 
-# Runs once per ready PR, not per draft push and not again on main: builders run pnpm precheck and the suites
-# locally, deploy.yml has its own health and PDF checks with rollback, and a clash between two merged PRs
-# shows on the next PR's run. Draft PRs run nothing.
+# Runs once per ready PR (draft PRs run nothing) and once per push to main. A newer push cancels the older run of the
+# same branch, on main too (ADR 0071): when several merges land together only the newest commit is checked, and it
+# holds every earlier one, so the queue never backs up behind runs nobody reads. A manual re-run (attempt > 1) gets its own
+# group, so re-running an old commit never cancels the current one.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ github.run_attempt > 1 && github.run_id || 'head' }}
   cancel-in-progress: true
 
 jobs:
