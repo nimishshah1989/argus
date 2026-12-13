@@ -121,7 +121,9 @@ describe('weekly dump through app_backup (migration 0016)', () => {
       .filter((line) => line.startsWith('pg_restore: error:') && !/already exists/i.test(line))
       // A pg_dump newer than the server writes `SET transaction_timeout`; the one known harmless difference
       // (the same rule as realRestoreErrors in scripts/restore-drill.ts).
-      .filter((line) => !line.endsWith('unrecognized configuration parameter "transaction_timeout"'));
+      .filter(
+        (line) => !line.endsWith('unrecognized configuration parameter "transaction_timeout"'),
+      );
     expect(realErrors).toEqual([]);
     const source = await counts(superUrl);
     expect(source['public.ticket']).toBeGreaterThan(0);
