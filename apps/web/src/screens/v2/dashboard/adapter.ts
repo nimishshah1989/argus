@@ -15,6 +15,9 @@ import { dashboardStrips } from './sweep.js';
 import { teamFocusOf } from './banners.js';
 import { bubblePoints, costliestOf, machinesTable, needsOf, warningOf } from './tables.js';
 import { needsNow } from './needs.js';
+import { focusActions } from '../../analytics/team-focus-actions.js';
+import { withNotes } from '../team-focus/adapter.js';
+import { focusItems, inboxOf, nudgeItems } from './inbox.js';
 
 type Figure = FiguresReply['figures'][number];
 
@@ -123,6 +126,16 @@ function chartsOf(reply: FiguresReply, plant: readonly PlantMachine[], t: Transl
   });
 }
 
+/** The inbox from the board and the Team Focus figure (with the month's notes laid over it). */
+function inboxFrom(facts: DashboardFacts, t: Translate): DashboardModel['inbox'] {
+  const figure = facts.reply.figures.find((f) => f.key === 'team-focus');
+  const actions = figure?.status === 'ready' ? focusActions(figure.value) : [];
+  return inboxOf([
+    ...nudgeItems(facts.board, facts.machines, t),
+    ...focusItems(withNotes(actions, facts.notes ?? {}), t),
+  ]);
+}
+
 /**
  * The Dashboard from the engine's reply (the same 20 figures v1 printed, each over the span v1 used and each with its
  * rows behind it), the desk's open tickets (what needs a person now) and the Action Center's counts. Pure: the reply
@@ -157,6 +170,7 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
       { reply, prior, priorDay: ctx.priorDay },
       t,
     ),
+    inbox: inboxFrom(facts, t),
     needs,
     actionCenter: actionCenterOf(board, t),
     teamFocus: teamFocusOf(reply, t),

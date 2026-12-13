@@ -1,0 +1,1 @@
+Today: one action inbox. "What needs you now" lists the Action Center's nudges and Team Focus' actions in one list, biggest hours first and records to fix last, with Open, Acknowledged, Snoozed and Resolved as a filter; the desk's tickets past their clock sit under it. Every other figure, table and chart moves into "All the numbers" (ADR 0069).
