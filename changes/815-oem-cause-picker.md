@@ -1,0 +1,1 @@
+OEM screen: every breakdown on a young machine shows its decided cause, and a supervisor, maintenance head, plant head or admin picks it (OEM / build defect, Installation / commissioning, Our side, Not decided) from the row. The verdict says how many breakdowns still have no cause decided, the Cause chips filter to them, and a plant with no young machine is told so.

@@ -47,7 +47,21 @@ export const analyticsV2MachinesEn = {
     '{young} machines under 300 days old have had {breakdowns} breakdowns; {oem} of the downtime looks like the maker’s or commissioning.',
   'v2m.oem.headlineFew': '{young} machines are under 300 days old.',
   'v2m.oem.why':
-    'A young machine is under 300 days old and inside its warranty. A breakdown’s cause is a suggestion from the words of the log until a person confirms it.',
+    'A young machine is under 300 days old and inside its warranty. A breakdown’s cause is Not decided until a person decides it.',
+  'v2m.oem.empty': 'No machine is under 300 days old, or no breakdown is logged on one yet.',
+  'v2m.oem.cause.title': 'Decide the cause',
+  'v2m.oem.cause.sub':
+    'Whose side this breakdown on a young machine is on. Saving again replaces it.',
+  'v2m.oem.cause.field': 'Cause',
+  'v2m.oem.cause.oem': 'OEM / build defect',
+  'v2m.oem.cause.install': 'Installation / commissioning',
+  'v2m.oem.cause.ours': 'Our side',
+  'v2m.oem.cause.none': 'Not decided',
+  'v2m.oem.cause.save': 'Save cause',
+  'v2m.oem.cause.back': 'Cancel',
+  'v2m.oem.cause.saved': 'Cause saved. The figures update in a moment.',
+  'v2m.oem.cause.refused': 'The cause could not be saved. Try again.',
+  'v2m.oem.cause.undecided': '{{n}} of {{total}} breakdowns have no cause decided yet.',
   'v2m.log.headline':
     '{moves} cell and location moves are on record. The latest was {machine} on {day}.',
   'v2m.log.headlineNone': 'No cell or location move has been recorded yet.',
