@@ -123,7 +123,7 @@ describe('the page in its four layers', () => {
       expect(fold).toContain(title);
   });
 
-  it('leaves the cleaning tables to the Data checklist and points there with their counts (ADR 0071 decision 7)', () => {
+  it('leaves the cleaning tables to the Data checklist and points there with their counts (ADR 0072 decision 7)', () => {
     expect(html).not.toContain('>Entries the system could not place');
     expect(html).not.toContain('>Words not yet recognised<');
     expect(html).toContain('entries the system could not place (31)');
