@@ -56,6 +56,35 @@ export function jumpTo(id: string): void {
 const same = (a: PageSection[], b: PageSection[]) =>
   a.length === b.length && a.every((s, i) => s.id === b[i]?.id && s.title === b[i]?.title);
 
+/** How long a linked section is held at the top while the page above it still renders (charts, tables). */
+const SETTLE_MS = 3000;
+
+/**
+ * Lands on a linked section and keeps it there while the page settles: a chart or table above it that renders after
+ * the heading appears pushes it down, and one below it that has not rendered yet leaves the page too short to scroll
+ * to it (a pasted link landed 347 px low). Every resize of the page re-aligns it until the reader scrolls, presses a key or touches the page, or `SETTLE_MS` passes.
+ */
+function holdOn(root: HTMLElement, id: string): void {
+  const align = () => headingOf(id)?.scrollIntoView?.({ block: 'start' });
+  align();
+  if (typeof ResizeObserver === 'undefined') return;
+  const sizes = new ResizeObserver(align);
+  // The page itself, not only the screen: rows that load below the heading make the page long enough to scroll to it.
+  sizes.observe(root);
+  sizes.observe(document.documentElement);
+  const stop = () => {
+    sizes.disconnect();
+    window.clearTimeout(timer);
+    for (const type of READER_MOVES) window.removeEventListener(type, stop);
+  };
+  const timer = window.setTimeout(stop, SETTLE_MS);
+  for (const type of READER_MOVES)
+    window.addEventListener(type, stop, { passive: true, once: true });
+}
+
+/** What the reader does to move the page themselves; any of them ends `holdOn`. */
+const READER_MOVES = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
 /**
  * The sections of the page under `root`, kept up to date as the page renders (a table loads, a fold opens). The first
  * time a section named by the address's `#hash` appears, the page scrolls to it, so a link to a section works.
@@ -72,7 +101,9 @@ export function useSections(root: RefObject<HTMLElement | null>, off = false): P
       const want = decodeURIComponent(window.location.hash.slice(1));
       if (!landed.current && want && now.some((s) => s.id === want)) {
         landed.current = true;
-        headingOf(want)?.scrollIntoView?.({ block: 'start' });
+        // Not stopped with this effect: the screen re-renders as it loads and runs the effect again, which would end the
+        // hold at once. It stops itself (time, or the reader moving the page).
+        holdOn(el, want);
       }
     };
     read();
