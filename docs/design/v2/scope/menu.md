@@ -11,14 +11,14 @@ The app frame, not a screen: wireframe S01 draws the rail and the header. Every 
 | Problems → Breakdown log, Problem analysis, Why-Why, Fix Finder      | `shell-data.ts` section `problems`    | moved | Why machines stop, each a tab, after the Breakdown explorer (MTTR and MTBF until ticket 5)                                      |
 | Problems → BD % and PM, Category and cell, Shift KPIs, MTTR and MTBF | `shell-data.ts` section `problems`    | moved | Fold into the Breakdown explorer (ticket 5); until then on the breakdowns screen row and in the search                          |
 | Problems → Manpower                                                  | `shell-data.ts` section `problems`    | moved | Is the team coping → Manpower                                                                                                   |
-| Reliability & forecast → Bottleneck and forecast, Forecast Lab       | `shell-data.ts` section `reliability` | moved | ADR 0076 replaces this row: Bottleneck → Which machines hurt › Risk next; Forecast Lab → How the month went › Forecast          |
+| Reliability & forecast → Bottleneck and forecast, Forecast Lab       | `shell-data.ts` section `reliability` | moved | ADR 0078 replaces this row: Bottleneck → Which machines hurt › Risk next; Forecast Lab → How the month went › Forecast          |
 | People & money → Team Focus                                          | `shell-data.ts` section `people`      | moved | Folds into Today (ticket 4); the Team load entry points at Today; the page stays at its route and in the search                 |
-| People & money → Money Matters (money roles only)                    | `shell-data.ts` section `people`      | moved | ADR 0076 replaces this row: How the month went › Money (money roles only, as before)                                            |
-| Reports → Monthly, Annual, PM calendar                               | `shell-data.ts` section `reports`     | moved | How the month went; ADR 0076 moves PM calendar to Is the team coping › Planned work                                             |
+| People & money → Money Matters (money roles only)                    | `shell-data.ts` section `people`      | moved | ADR 0078 replaces this row: How the month went › Money (money roles only, as before)                                            |
+| Reports → Monthly, Annual, PM calendar                               | `shell-data.ts` section `reports`     | moved | How the month went; ADR 0078 moves PM calendar to Is the team coping › Planned work                                             |
 | Guide                                                                | `shell-data.ts` section `guide`       | moved | The header's round "?" for every login; still in the search                                                                     |
 | Desk                                                                 | `nav.ts`                              | same  | Foot of the rail                                                                                                                |
 
-## ADR 0076: one tab row per question
+## ADR 0078: one tab row per question
 
 Every page shows only its own question's tabs (`QuestionTabs` in `section-tabs.tsx`, placed by `place()`); the group rows
 ("Breakdowns screens", "Machines screens", "Screens in Reports", "Screens in Reliability & forecast") are gone. Every
@@ -36,5 +36,5 @@ route is unchanged, and the search still finds each page by its old name (`aka`)
 | Reports row → Monthly report, Annual report                                | `live-frame.tsx` `ScreenTabs`     | moved   | How the month went → Monthly, Annual                                             |
 | How the month went → PM calendar                                           | `shell-data.ts` section `reports` | moved   | Is the team coping → Planned work                                                |
 | Is the team coping → Money Matters (money roles only)                      | `shell-data.ts` section `people`  | moved   | How the month went → Money (money roles only, as before)                         |
-| Is the team coping → Team load (pointed at Today)                          | `shell-data.ts` section `people`  | moved   | Stays the Today side card (ADR 0076 decision 4); no tab points into Today        |
+| Is the team coping → Team load (pointed at Today)                          | `shell-data.ts` section `people`  | moved   | Stays the Today side card (ADR 0078 decision 4); no tab points into Today        |
 | One machine's page (no tab pressed)                                        | `live-frame.tsx` `ScreenTabs`     | better  | Which machines hurt row, Machines pressed                                        |

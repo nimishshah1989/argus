@@ -364,7 +364,7 @@ async function partOf(page: Page): Promise<Locator> {
   });
 }
 
-/** Opens the screen, checks the explorer tab of its question is pressed (ADR 0076) and reads the comparison row. */
+/** Opens the screen, checks the explorer tab of its question is pressed (ADR 0078) and reads the comparison row. */
 async function openShiftKpis(page: Page): Promise<Locator> {
   await page.goto('/analytics/breakdowns?screen=shift-kpis');
   const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });

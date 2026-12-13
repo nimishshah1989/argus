@@ -12,8 +12,8 @@ import { headerLinks, navItems, paletteEntries, recordsToFix } from './nav.js';
 import type { FiguresPart } from './printed-page/printed.js';
 
 /**
- * The menu of five questions (ADR 0072 decision 5, ADR 0076, UX-RULES 8a/8b, wireframe S01): the rail names five
- * questions, each section's tabs are the pages ADR 0076 places under it, the Guide and the Data checklist sit in the
+ * The menu of five questions (ADR 0072 decision 5, ADR 0078, UX-RULES 8a/8b, wireframe S01): the rail names five
+ * questions, each section's tabs are the pages ADR 0078 places under it, the Guide and the Data checklist sit in the
  * header, and the explorer's four routes share one tab but stay reachable.
  */
 const catalogue = en as Record<string, string>;
@@ -59,7 +59,7 @@ describe('the rail asks five questions', () => {
   });
 });
 
-describe('each question holds the pages ADR 0076 lists, in its order and with its tab names', () => {
+describe('each question holds the pages ADR 0078 lists, in its order and with its tab names', () => {
   it('What needs me now: the inbox, the nudges (Action Center) and the owners (Team Focus)', () => {
     expect(tabs('head', 'today')).toEqual([
       ['Inbox', '/analytics/today'],

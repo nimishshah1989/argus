@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
@@ -77,10 +77,13 @@ export function RegistersView({
   model,
   nav,
   title,
+  insights,
 }: {
   model: RegistersModel;
   nav: NavItem[];
   title: string;
+  /** The insight blocks (ADR 0077): after the worst-first list, before All the numbers. */
+  insights?: ReactNode;
 }) {
   const [params, setParams] = useSearchParams();
   const location = useLocation();
@@ -117,6 +120,7 @@ export function RegistersView({
               <WorstFirst key={page.id} fix={page.fix} />
             </>
           ) : null}
+          {insights}
           <RegisterNumbers key={page.id} page={page} model={model} />
           <SourceLine text={model.source} />
         </>
