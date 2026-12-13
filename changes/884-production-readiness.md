@@ -1,0 +1,1 @@
+Operations: the server no longer stops when the database drops a connection, shuts down cleanly on deploy, raises an alarm when it crashes, and the site sends browser security headers and compresses its replies.
