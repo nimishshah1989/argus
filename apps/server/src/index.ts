@@ -1,6 +1,7 @@
 import { buildApp } from './app.js';
 import {
   createPool,
+  limitRequestPool,
   loggerOptions,
   publicBaseDomainFromEnv,
   releaseFromEnv,
@@ -26,6 +27,8 @@ if (!url) throw new Error('DATABASE_URL is required');
 // Read before anything starts: a SUPPORT_KEYS value that cannot be read stops the server, loudly.
 const supportKeys = parseSupportKeys(process.env.SUPPORT_KEYS);
 
+// Background work (jobs, engine, retention) keeps this pool with no statement limit; HTTP requests get their own
+// limited pool below (ADR 0071), so ROLE=all never puts a long job under the request limit.
 const pool = createPool(url);
 const role = (process.env.ROLE as JobRole | undefined) ?? 'all';
 const runtime: { boss?: PgBoss } = {};
@@ -58,7 +61,7 @@ if (role === 'worker') {
   }
 } else {
   const app = await buildApp({
-    pool,
+    pool: limitRequestPool(createPool(url)),
     logger: loggerOptions(),
     databaseUrl: url,
     jobBoss: jobs.boss,
