@@ -26,7 +26,7 @@ export function rateLimitKey(request: FastifyRequest): string {
 }
 
 /**
- * The API's rate limits (ADR 0070). Signed-in calls are counted per session, not per address: a factory's
+ * The API's rate limits. Signed-in calls are counted per session, not per address: a factory's
  * phones and TVs share one public address. The address ceiling, checked on every call (404s included)
  * before the session budget, still caps everything one address sends. An explicit `rateLimitMax`
  * overrides both, as it does every cap, so tests and the E2E stack lift them.
