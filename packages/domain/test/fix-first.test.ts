@@ -10,7 +10,7 @@ const cells: Peer[] = [
   { id: 'c9', name: 'Cell 9', value: 0.7, weight: 18.2 },
 ];
 
-describe('fixFirstBreaches (ADR 0069, decision 6)', () => {
+describe('fixFirstBreaches (ADR 0071, decision 6)', () => {
   it('flags a peer at 2x the plant or worse, and nothing under it', () => {
     const got = fixFirstBreaches(cells, 2.39, { worse: 'high' });
     expect(got.map((b) => b.name)).toEqual(['Cell 1']);

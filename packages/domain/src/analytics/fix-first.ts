@@ -1,5 +1,5 @@
 /**
- * Which items earn a "Fix first" card (ADR 0069, decision 6, Nimish 13 Dec 2026): an item breaches when it is worse
+ * Which items earn a "Fix first" card (ADR 0071, decision 6, Nimish 13 Dec 2026): an item breaches when it is worse
  * than each of its own last three months, or at least `minRatio`× worse than the plant figure for its peers. The
  * plant's own targets join later as settings; until then no card claims one. The result is data, not words: the
  * screen's adapter writes the card in the reader's language (UX-RULES rule 29: the screen prints, the engine decides).
