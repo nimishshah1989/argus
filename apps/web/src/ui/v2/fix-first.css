@@ -18,6 +18,10 @@
   padding: 0;
   list-style: none;
 }
+/* A sole breach takes the whole row, as in the shared card grid (cards.css). */
+.v2-fix-cards > :only-child {
+  grid-column: 1 / -1;
+}
 .v2-fix-card > .v2-pill {
   align-self: flex-start;
 }

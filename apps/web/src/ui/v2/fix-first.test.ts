@@ -26,6 +26,7 @@ describe('FixFirst (ADR 0071)', () => {
     expect(html).toContain('Card a');
     expect(html).toContain('6.15 h');
     expect(html).toContain('href="/analytics/breakdowns"');
+    expect(html.match(/<a /g)).toHaveLength(1);
     expect(html).not.toContain('All within range');
   });
 
@@ -38,6 +39,9 @@ describe('FixFirst (ADR 0071)', () => {
       }),
     );
     expect(html.match(/v2-fix-card"/g)).toHaveLength(3);
+    expect(html).toContain('Card a');
+    expect(html).toContain('Card c');
+    expect(html).not.toContain('Card d');
   });
 
   it('says all is normal, as a status, when nothing breaches', () => {
