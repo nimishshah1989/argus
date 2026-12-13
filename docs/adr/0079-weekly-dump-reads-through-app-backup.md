@@ -1,4 +1,4 @@
-# 0076 — The weekly dump reads through a read-only app_backup role
+# 0079 — The weekly dump reads through a read-only app_backup role
 
 Date: 13 Dec 2026 · Proposed in the thread "Make Argus survive server failures"; takes effect when Nimish merges the PR that adds it.
 

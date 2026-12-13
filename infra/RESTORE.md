@@ -28,11 +28,11 @@ _Run from `~/argus` (the one clone of this repo on the Mac) with `terraform` on 
    `dump ok: s3://uptimo-xxxx-backups/dumps/uptimo-<date>.dump (<bytes> bytes)`.
 4. If it says `STOP: this login is subject to row security and cannot dump through app_backup (...)`, the reason in brackets
    says what is missing: migration 0016 not applied, the login not a member of `app_backup`, or tables `app_backup` cannot
-   fully read. For those, check each table's `SELECT` grant to `app_backup` and its `backup_read` policy (ADR 0076). Before 0016, every run from 16 Nov to 7 Dec stopped here. Write it in the drill log and carry on; send the line back.
+   fully read. For those, check each table's `SELECT` grant to `app_backup` and its `backup_read` policy (ADR 0079). Before 0016, every run from 16 Nov to 7 Dec stopped here. Write it in the drill log and carry on; send the line back.
    Measured on a plain Postgres 16 with a non-superuser owner: `pg_dump` fails with "query would be affected by row-level
    security policy", so the script stops instead of storing a partial file. RDS's master login is not exempt
-   (the runs above), so the dump reads through the read-only `app_backup` role (migration 0016, ADR 0076). The point-in-time
-   restore (Drill A) does not depend on it.
+   (the runs above). On this STOP path nothing is dumped or uploaded; only a run that passes the check reads through the
+   read-only `app_backup` role (migration 0016, ADR 0079). The point-in-time restore (Drill A) does not depend on it.
 
 ## 1. Drill A: restore the database to a point in time
 
