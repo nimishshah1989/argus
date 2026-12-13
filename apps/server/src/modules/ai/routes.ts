@@ -8,6 +8,12 @@ import { actorOf, forbidden } from '../plant/index.js';
 import { refsByIds } from '../tickets/index.js';
 import { latestDiagnosis, type StoredDiagnosis } from './repo.js';
 
+/**
+ * A job that has not touched its row for this long is dead: the longest wait between tries is 10 minutes plus the
+ * 90 s claim lease. Its row stays `running` or `retry_wait`, so without this the card would ask for ever.
+ */
+const STALE_MS = 15 * 60_000;
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Every ticket id a stored diagnosis cites, so one `refsByIds` call re-checks them all under the tenant. */
@@ -19,16 +25,19 @@ export function citedTicketIds(stored: StoredDiagnosis | null): string[] {
 
 /**
  * The reply for one stored row (slice 72c, read path steps 5 to 8). In production only a `live` row is shown; nothing
- * sets `live` yet, so production stays shadow. A cited ticket the reader can no longer see is left out.
+ * sets `live` yet, so production stays shadow. A job silent past `STALE_MS` reads as failed. A cited ticket the reader can no longer see is left out.
  */
 export function diagnosisReply(
   stored: StoredDiagnosis | null,
   production: boolean,
   refs: ReadonlyMap<string, string>,
+  now: Date,
 ): DiagnosisReply {
   if (!stored || (production && stored.mode !== 'live')) return { state: 'none', diagnosis: null };
   if (stored.status === 'running' || stored.status === 'retry_wait')
-    return { state: 'pending', diagnosis: null };
+    return now.getTime() - stored.updatedAt.getTime() > STALE_MS
+      ? { state: 'failed', diagnosis: null }
+      : { state: 'pending', diagnosis: null };
   const parsed = diagnosisOutputV1Schema.safeParse(stored.output);
   if (stored.status === 'failed' || !parsed.success) return { state: 'failed', diagnosis: null };
   const out = parsed.data;
@@ -71,7 +80,7 @@ export function registerAiRoutes(app: FastifyInstance, pool: Pool, production: b
       if ((await refsByIds(tx, ctx.tenantId, [id])).size === 0) return null;
       const stored = await latestDiagnosis(tx, ctx.tenantId, id);
       const refs = await refsByIds(tx, ctx.tenantId, citedTicketIds(stored));
-      return diagnosisReply(stored, production, refs);
+      return diagnosisReply(stored, production, refs, new Date());
     });
     if (!result) return unknown();
     return reply.send(result);
