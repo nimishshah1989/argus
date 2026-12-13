@@ -7,11 +7,15 @@ import { figureOf, pageOf, shortDate } from '../printed-page/printed.js';
 import { printedTable, type PrintedChip } from '../printed-page/table.js';
 import type { Translate } from '../figures/read.js';
 import { drillFor } from '../rows-behind/drill.js';
+import { countSpec } from './explore.js';
+import { problemFixFirst } from './fix-first.js';
 import type { ProblemAnalysisModel, ProblemAnalysisWords, ProblemChart } from './model.js';
 import { problemAnalysisWords } from './words.js';
 
 const KEY = 'a10-problems';
 const PAGE_FIGURES = 4;
+/** The page figure "Quick stops (30 min or less)": the engine's third. */
+const QUICK_STOPS = 2;
 /** How many families the groups table offers as filter chips, in the engine's own order. */
 const FAMILY_CHIPS = 3;
 const SUGGESTION = /^Suggested: .+? \(\d+%\)/;
@@ -80,7 +84,10 @@ function verdictOf(page: Page, words: ProblemAnalysisWords, source: string) {
 }
 
 /**
- * The Problem Analysis model from the engine's reply: the page of the `a10-problems` figure, whole. Its eight figures,
+ * The Problem Analysis model from the engine's reply: the page of the `a10-problems` figure, whole, plus the
+ * issues-first layers read from it (ADR 0072): Fix-first cards over the problem groups, the count switch's bars from the
+ * groups table and the quick-stops line. No monthly history per group is in the reply, so a card can only breach on
+ * peers (twice the average group) for now. Its eight figures,
  * two charts and six tables are kept as the engine printed them; dates read DD-MMM-YYYY, a machine or a person in a
  * cell is a chip, and a drop-down the platform flattened into text keeps only its chosen word. Null when the engine
  * has no page for it.
@@ -107,14 +114,22 @@ export function problemAnalysisModel(
     sub: kpi.sub ?? '',
     ...(at === 0 ? { drill: drillFor(reply, KEY, say) } : {}),
   }));
+  const groups = table(find('Problem group'), familyChips(families, words.all));
+  const repeats = table(find('Machine', (x) => x.header[3] === 'Times'));
+  const quick = page.kpis[QUICK_STOPS];
   return {
     verdict: verdictOf(page, words, source),
     studied: figures.slice(0, PAGE_FIGURES),
     whatIf: figures.slice(PAGE_FIGURES),
     charts: page.charts.map((spec) => chartOf(spec, words)),
-    groups: table(find('Problem group'), familyChips(families, words.all)),
+    fixFirst: problemFixFirst(groups, repeats, words.fix),
+    countChart: countSpec(groups, words.explore.countTitle),
+    notFirst: quick?.sub
+      ? fill(words.notFirst, { label: quick.label, value: quick.value, sub: quick.sub })
+      : null,
+    groups,
     families: table(families),
-    repeats: table(find('Machine', (x) => x.header[3] === 'Times')),
+    repeats,
     unplaced: table(unplaced && named_(tidy(unplaced, 4), 5, words.accept), undefined, [5]),
     unrecognised: table(unrecognised && tidy(unrecognised, 4)),
     editor: editor
