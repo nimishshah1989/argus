@@ -83,6 +83,11 @@ for (const { view, heading, lede } of SCREENS) {
   });
 }
 
+/** ADR 0071 layer 4 of a register: its cards, splits, lists and the Excel download, closed until opened. */
+const ALL_NUMBERS =
+  'All the numbers: every card and table of this register, with the Excel download';
+const FIX_FIRST = 'Fix first: machines, not categories';
+
 test('the register opens on CNC, switches register in the URL and says what a machine list holds', async ({
   page,
 }) => {
@@ -93,8 +98,35 @@ test('the register opens on CNC, switches register in the URL and says what a ma
   await expect(page.locator('.v2-lede')).toContainText('DG Sets: 3');
   await page.goto('/gallery?view=v2-machines-register&register=conv');
   await expect(page.locator('.v2-lede')).toContainText('Conventional Machines: 16');
+  // A register the reply did not measure shows no Fix-first layer: nothing was compared, so nothing is claimed.
+  await expect(page.getByRole('region', { name: FIX_FIRST, exact: true })).toHaveCount(0);
   const list = page.getByRole('region', { name: 'Machines on this register' });
+  await expect(list).toBeHidden();
+  await page.locator('summary', { hasText: ALL_NUMBERS }).click();
   await expect(list.getByText(/^1–10 of 16$/)).toBeVisible();
+});
+
+test('CNC leads with its breach count, Fix first and five machines worst first; Show all opens the rest', async ({
+  page,
+}) => {
+  await open(page, 'v2-machines-register', 'Machines register');
+  await expect(page.locator('.v2-lede')).toContainText(
+    '21 of the 125 measured lose at least twice the fleet’s average breakdown hours.',
+  );
+  const fix = page.getByRole('region', { name: FIX_FIRST, exact: true });
+  await expect(fix).toBeVisible();
+  for (const tag of ['Most hours lost', 'Old and losing hours'])
+    await expect(fix.getByText(tag, { exact: true })).toBeVisible();
+  const worst = page.getByRole('region', { name: 'Machines, worst first', exact: true });
+  // The header row and the five worst machines, as the S03 wireframe draws them.
+  await expect(worst.getByRole('row')).toHaveCount(6);
+  await page.getByRole('button', { name: 'Show all 125 machines', exact: true }).click();
+  await expect(worst.getByText(/^1–10 of 125$/)).toBeVisible();
+  // The cards, splits and lists wait closed in All the numbers.
+  const list = page.getByRole('region', { name: 'Machines on this register' });
+  await expect(list).toBeHidden();
+  await page.locator('summary', { hasText: ALL_NUMBERS }).click();
+  await expect(list).toBeVisible();
 });
 
 test('no rupee on the OEM page for any login (ADR 0051)', async ({ page }) => {
