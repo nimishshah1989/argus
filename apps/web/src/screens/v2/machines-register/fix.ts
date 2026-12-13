@@ -10,6 +10,7 @@ import { sentence } from '../figures/point.js';
 import type { Point } from '../../../ui/v2/points.js';
 import type { RegisterPageModel } from './model.js';
 import { machineChip, numberIn, type RegisterPage, type Translate } from '../figures/read.js';
+import { bag } from '../../analytics/read-value.js';
 import { engineTable, type Cell, type TableModel } from '../figures/table.js';
 import { tableWords, type CommonWords } from '../figures/words.js';
 
@@ -17,6 +18,8 @@ const NOT_IN_PRODUCTION = ' NOT IN PRODUCTION DATA';
 /** The age figure's scatter: one point per machine, its age and its breakdown hours on record. */
 const AGE_FIGURE = 'a8-age';
 const SCATTER = 'ch-a8-scatter';
+/** The machine page figure: one record per machine, whose breakdown hours the engine does emit. */
+const PAGE_FIGURE = 'machine-page';
 /** The chips a card names, heaviest first. */
 const CHIPS = 5;
 /** The worst machines the page shows before "Show all" (the S03 wireframe's five rows). */
@@ -26,13 +29,35 @@ const isObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * Breakdown hours per machine code, from the `a8-age` figure the same reply carries (its scatter of age against BD
- * hours). Empty when that figure is not ready or holds no scatter: then no machine is measured and no card is drawn.
+ * Breakdown hours per machine code, from what the live engine emits: the `machine-page` figure's record per machine
+ * (its breakdown hours on record, CNC production machines only). The `a8-age` figure's scatter (the answer key's
+ * shape; the engine's own `a8-age` carries bands only) fills in any machine the records did not measure. Empty when
+ * neither is ready: then no machine is measured and no card is drawn, never an all-clear.
  */
 export function hoursByMachine(reply: Pick<FiguresReply, 'figures'>): Map<string, number> {
+  const ready = (key: string) => reply.figures.find((f) => f.key === key && f.status === 'ready');
+  const out = recordHours(ready(PAGE_FIGURE)?.value);
+  for (const [code, hours] of scatterHours(ready(AGE_FIGURE)?.value))
+    if (!out.has(code)) out.set(code, hours);
+  return out;
+}
+
+/** The `machine-page` figure's records: each machine's code and its breakdown hours (none for a machine it does not track). */
+function recordHours(value: unknown): Map<string, number> {
   const out = new Map<string, number>();
-  const figure = reply.figures.find((f) => f.key === AGE_FIGURE && f.status === 'ready');
-  for (const point of scatterOf(figure?.value)) {
+  for (const entry of Object.values(bag(bag(value)?.byMachine) ?? {})) {
+    const code = bag(bag(entry)?.machine)?.code;
+    const hours = bag(bag(entry)?.breakdowns)?.hours;
+    if (typeof code === 'string' && typeof hours === 'number' && Number.isFinite(hours))
+      out.set(code, hours);
+  }
+  return out;
+}
+
+/** The answer key's age scatter: one point per machine, its breakdown hours on the y axis. */
+function scatterHours(value: unknown): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const point of scatterOf(value)) {
     if (!isObject(point) || typeof point.id !== 'string') continue;
     const y = Number(point.y);
     if (Number.isFinite(y)) out.set(point.id, y);
@@ -162,7 +187,11 @@ function oldSignal(breaches: Breach[], machines: Machine[], t: Translate): FixSi
     hours: hoursText(first.value),
     n: both.length,
   };
-  const say = (part: string) => fill(t(`v2fx.reg.old.${part}`), values);
+  const say = (part: string) =>
+    fill(
+      t(`v2fx.reg.old.${part === 'why' ? `why_${both.length === 1 ? 'one' : 'other'}` : part}`),
+      values,
+    );
   return {
     id: 'machines-old',
     tag: say('tag'),

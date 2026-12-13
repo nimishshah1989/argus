@@ -82,4 +82,46 @@ describe('the Machines register as an issues-first page (ADR 0072, S03)', () => 
     const bare = { ...reply, figures: reply.figures.filter((f) => f.key !== 'a8-age') };
     expect(registersModel(bare, t)!.pages.every((page) => page.fix === undefined)).toBe(true);
   });
+
+  it('measures from what the live engine emits: a8-age with bands only, the hours in the machine-page records', () => {
+    const hours = hoursByMachine(reply);
+    const age = reply.figures.find((f) => f.key === 'a8-age')!;
+    const bandsOnly = {
+      pages: [{ page: 'a8', title: 'Age Analysis', kpis: [], tables: [] }],
+    };
+    const byMachine = Object.fromEntries(
+      [...hours].map(([code, h], i) => [
+        `uuid-${i}`,
+        { machine: { id: `uuid-${i}`, code }, breakdowns: { count: 1, hours: h } },
+      ]),
+    );
+    byMachine['uuid-off'] = {
+      machine: { id: 'uuid-off', code: 'DG-1' },
+      breakdowns: null,
+    } as never;
+    const engine = {
+      ...reply,
+      figures: [
+        ...reply.figures.filter((f) => f.key !== 'a8-age'),
+        { ...age, value: bandsOnly },
+        { ...age, key: 'machine-page', screen: 'machine-page', value: { byMachine } },
+      ],
+    };
+    expect(hoursByMachine(engine).size).toBe(125);
+    const live = registersModel(engine, t)!.pages.find((page) => page.id === 'machines')!;
+    expect(live.fix!.worst!.rows).toHaveLength(125);
+    expect(live.fix!.signals.length).toBeGreaterThan(0);
+    expect(says(live.verdict.headline)).toBe(says(cnc.verdict.headline));
+  });
+
+  it('with neither source in the reply no machine is measured, so no card and no all-clear', () => {
+    const none = {
+      ...reply,
+      figures: reply.figures.map((f) =>
+        f.key === 'a8-age' ? { ...f, value: { pages: [{ page: 'a8', kpis: [], tables: [] }] } } : f,
+      ),
+    };
+    expect(hoursByMachine(none).size).toBe(0);
+    expect(registersModel(none, t)!.pages.every((page) => page.fix === undefined)).toBe(true);
+  });
 });

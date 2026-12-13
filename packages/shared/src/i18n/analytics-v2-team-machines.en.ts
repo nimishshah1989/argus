@@ -43,8 +43,12 @@ export const analyticsV2TeamMachinesEn = {
   'v2fx.mp.measure.pm': 'PM jobs',
   'v2fx.mp.chartSub':
     '{measure} for each of {n} people, most first. People at twice the team figure or more are lit: {lit}.',
-  'v2fx.mp.chartAria':
+  'v2fx.mp.chartAria_one':
+    'Bar chart of {measure} for {n} people, most first; the first {lit} is at twice the team figure or more.',
+  'v2fx.mp.chartAria_other':
     'Bar chart of {measure} for {n} people, most first; the first {lit} are at twice the team figure or more.',
+  'v2fx.mp.notEnough':
+    'Fewer than two people are on the Team table, so nobody can be compared with the team yet. Nothing is claimed either way.',
   // Machines register.
   'v2fx.reg.verdict':
     ' {n} of the {measured} measured lose at least twice the fleet’s average breakdown hours.',
@@ -66,7 +70,9 @@ export const analyticsV2TeamMachinesEn = {
   'v2fx.reg.old.title': '{name}: {age} years old, {hours} h of breakdowns',
   'v2fx.reg.old.size': '{hours} h',
   'v2fx.reg.old.sub': '{age} years · fleet average {fleetAge} years',
-  'v2fx.reg.old.why':
+  'v2fx.reg.old.why_one':
+    '{n} machine is at least twice the fleet’s average age and also loses at least twice its average hours. Worth weighing an overhaul or a replacement.',
+  'v2fx.reg.old.why_other':
     '{n} machines are at least twice the fleet’s average age and also lose at least twice its average hours. Worth weighing an overhaul or a replacement.',
   'v2fx.reg.old.action': 'Open {name}',
   'v2fx.reg.worst': 'Machines, worst first',

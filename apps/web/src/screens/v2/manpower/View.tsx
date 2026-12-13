@@ -144,12 +144,21 @@ export function ManpowerView({
           <DrillAction drill={model.drill} />
         </div>
       ) : null}
-      <FixFirst
-        title={issues.title}
-        sub={issues.sub}
-        cards={cardsAt(issues.signals, location)}
-        allNormal={issues.allNormal}
-      />
+      {issues.people < 2 ? (
+        <section className="v2-fix-first">
+          <h2 className="v2-h2">{issues.title}</h2>
+          <p className="v2-sub" role="status">
+            {issues.notEnough}
+          </p>
+        </section>
+      ) : (
+        <FixFirst
+          title={issues.title}
+          sub={issues.sub}
+          cards={cardsAt(issues.signals, location)}
+          allNormal={issues.allNormal}
+        />
+      )}
       {issues.explore ? <ExploreChart explore={issues.explore} /> : null}
       <AllNumbers model={model} />
       <SourceLine text={model.source} />

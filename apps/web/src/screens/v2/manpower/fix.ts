@@ -180,7 +180,7 @@ function exploreOf(
       highlight: lit,
     },
     sub: fill(t('v2fx.mp.chartSub'), values),
-    aria: fill(t('v2fx.mp.chartAria'), values),
+    aria: fill(t(`v2fx.mp.chartAria_${lit === 1 ? 'one' : 'other'}`), values),
   };
 }
 
