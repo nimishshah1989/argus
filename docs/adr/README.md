@@ -22,3 +22,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0065-charts-fit-their-card-and-long-text-folds.md` — named chart rows size by count; no sideways chart scroll; year over year only for one series; lone card spans its row; long table text folds; "On this page" lists a title once
 - `0067-the-site-shows-real-data-only-and-screens-refresh.md` — no gallery and no fixture code on the deployed site; the Machine page refreshes with the figures
 - `0068-every-figure-counts-the-apps-own-breakdowns.md` — one counted log (history plus the app's own breakdowns on production machines) for every figure that read history rows; the Shift KPIs platform column stays history only; live rows numbered after the import
+- `0069-ci-runs-on-every-push-to-main.md` — `ci.yml` also runs every suite on each push to main; main runs are never cancelled; deploy does not wait for it (yet)
