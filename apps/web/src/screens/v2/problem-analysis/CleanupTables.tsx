@@ -6,8 +6,7 @@ import type { ProblemCleanup } from './cleanup.js';
 /**
  * The three cleaning tables, as Problem Analysis has always printed them: the unplaced entries and the unrecognised
  * words as searchable, sortable tables (a machine is a chip, the chosen one highlighted from the URL), then the keyword
- * list in a panel with its read-only note. The Data checklist (ADR 0069 decision 7) and Problem Analysis's "All the
- * numbers" both draw them through this one component.
+ * list in a panel with its read-only note. Only the Data checklist draws them now (ADR 0071 decision 7).
  */
 export function CleanupTables({ cleanup }: { cleanup: ProblemCleanup }) {
   const { current } = useEntityParam();

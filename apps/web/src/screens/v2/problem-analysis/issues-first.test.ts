@@ -123,13 +123,24 @@ describe('the page in its four layers', () => {
       expect(fold).toContain(title);
   });
 
-  it('keeps the cleaning tables last inside All the numbers, and points to the Data checklist', () => {
-    const fold = at('<summary>All the numbers</summary>');
-    expect(at('>Words not yet recognised<')).toBeGreaterThan(fold);
-    expect(at('>Entries the system could not place')).toBeGreaterThan(at('>Repeat offenders<'));
+  it('leaves the cleaning tables to the Data checklist and points there with their counts (ADR 0071 decision 7)', () => {
+    expect(html).not.toContain('>Entries the system could not place');
+    expect(html).not.toContain('>Words not yet recognised<');
     expect(html).toContain('entries the system could not place (31)');
     expect(html).toContain('words not yet recognised (14)');
+    expect(html).not.toContain('end of All the numbers');
     expect(html).toContain('href="/analytics/today/checklist"');
+  });
+
+  it('lights exactly the Fix-first groups in the Hours chart', () => {
+    const chart = html.slice(html.indexOf('<ol class="v2-ranked"'), html.indexOf('</ol>'));
+    const lit = [
+      ...chart.matchAll(
+        /<li class="v2-ranked-row"[^>]*data-lit=""[^>]*>.*?v2-ranked-label">(.*?)<\/span>/g,
+      ),
+    ].map((m) => m[1]);
+    expect(lit).toEqual(model.fixFirst.map((card) => card.title));
+    expect(lit).toHaveLength(3);
   });
 
   it('says the quick stops are not worth chasing first, from the engine figure', () => {
