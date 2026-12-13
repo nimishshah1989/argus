@@ -1,7 +1,8 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { openShowDetail } from './show-detail.js';
 
 /**
  * 48c: the shift-calendar KPIs screen. A head opens Breakdowns then Shift-calendar KPIs, reads the platform column
@@ -348,8 +349,23 @@ test.beforeAll(async () => {
   tickets = { first, second };
 });
 
+/**
+ * The page folds into the Breakdown explorer (ADR 0072 decision 4): the route draws the explorer under its old title and
+ * the four sections sit in "All the numbers". Opens every fold, then gives that fold, so what is read here is the old
+ * page and not the explorer's own chart.
+ */
+async function partOf(page: Page): Promise<Locator> {
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
+  );
+  return page.locator('details.v2-show-detail', {
+    has: page.locator(':scope > summary', { hasText: 'All the numbers' }),
+  });
+}
+
 /** Opens the screen, checks it is the pressed tab of its group and reads the comparison row. */
-async function openShiftKpis(page: Page): Promise<void> {
+async function openShiftKpis(page: Page): Promise<Locator> {
   await page.goto('/analytics/breakdowns?screen=shift-kpis');
   const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
   await expect(
@@ -357,26 +373,28 @@ async function openShiftKpis(page: Page): Promise<void> {
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Shift-calendar KPIs' })).toBeVisible();
   // The compare row: the platform's frozen cell beside the working-hour basis.
-  const compare = page.getByRole('region', {
+  const part = await partOf(page);
+  const compare = part.getByRole('region', {
     name: 'The platform basis beside the working-hour basis',
     exact: true,
   });
   await expect(compare.getByRole('cell', { name: 'MTBF (hours)', exact: true })).toBeVisible();
   await expect(compare.getByRole('cell', { name: '439.9', exact: true })).toBeVisible();
   await expect(compare.getByRole('cell', { name: '462.0', exact: true })).toBeVisible();
-  await expect(page.getByText('21.0', { exact: true })).toBeVisible();
+  await expect(part.getByText('21.0', { exact: true })).toBeVisible();
   // The answer first, in the engine's own figures.
-  await expect(page.getByText(/462\.0 hrs between breakdowns/)).toBeVisible();
+  await expect(part.getByText(/462\.0 hrs between breakdowns/)).toBeVisible();
+  return part;
 }
 
 /**
  * The map: three heat grids and one ranked list, a named worst machine, its hours and its half-the-hours point. The
  * cell grid is mostly dashes (18 of 33 cells), so it is drawn as each cell's total, largest first (ADR 0036 R22).
  */
-async function readMap(page: Page): Promise<void> {
-  await expect(page.getByRole('heading', { name: 'Breakdown map', exact: true })).toBeVisible();
-  await expect(page.locator('[data-heat="matrix"]')).toHaveCount(3);
-  const cells = page.getByRole('list', { name: 'By cell — BD hours by month', exact: true });
+async function readMap(page: Page, part: Locator): Promise<void> {
+  await expect(part.getByRole('heading', { name: 'Breakdown map', exact: true })).toBeVisible();
+  await expect(part.locator('[data-heat="matrix"]')).toHaveCount(3);
+  const cells = part.getByRole('list', { name: 'By cell — BD hours by month', exact: true });
   // One row per cell (the half-the-hours marker is a list item too, so the rows are counted by their class).
   const ranked = cells.locator('.v2-ranked-row');
   await expect(ranked).toHaveCount(3);
@@ -387,10 +405,10 @@ async function readMap(page: Page): Promise<void> {
   await expect(page).toHaveURL(/[?&]drawer=cell:Cell(%20| )7$/);
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
-  const machines = page.getByRole('table', { name: /^By machine/ });
+  const machines = part.getByRole('table', { name: /^By machine/ });
   await expect(machines.getByRole('button', { name: 'TMC-2', exact: true })).toBeVisible();
   await expect(machines.getByRole('cell', { name: '307.58', exact: true })).toBeVisible();
-  const map = page.getByRole('region', { name: 'Breakdown map', exact: true });
+  const map = part.getByRole('region', { name: 'Breakdown map', exact: true });
   await expect(map.getByText('13 of 125', { exact: true })).toBeVisible();
   // A heat cell is tinted by weight, prints its figure and is named by its row and month for a screen reader.
   const hot = machines.getByRole('cell', { name: 'TMC-2, Jun: 242.42', exact: true });
@@ -401,10 +419,10 @@ async function readMap(page: Page): Promise<void> {
   ).not.toHaveAttribute('data-level', /.+/);
   // Sweep 706 (ADR 0043): the four Paretos are ranked bar lists now, each under its own title; no chart is left. Five
   // lists: the four Paretos plus the cell map above (ADR 0036 R22).
-  await expect(page.locator('[data-chart-state]')).toHaveCount(0);
-  await expect(page.locator('ol.v2-ranked')).toHaveCount(5);
+  await expect(part.locator('[data-chart-state]')).toHaveCount(0);
+  await expect(part.locator('ol.v2-ranked')).toHaveCount(5);
   await expect(
-    page.getByRole('heading', { name: 'BD hours by machine — Pareto', exact: true }),
+    part.getByRole('heading', { name: 'BD hours by machine — Pareto', exact: true }),
   ).toBeVisible();
 }
 
@@ -414,17 +432,17 @@ test('a head opens Shift-calendar KPIs, reads the compare row and a map cell, an
   await page.setViewportSize({ width: 1440, height: 900 });
   await stubFigures(page, [tickets.first, tickets.second]);
   await signIn(page, 'head');
-  await openShiftKpis(page);
-  await readMap(page);
+  const part = await openShiftKpis(page);
+  await readMap(page, part);
   // The backlog's own count is the number of tickets behind it, so the count opens them.
-  await page.getByRole('button', { name: /Show the rows behind Open breakdowns/ }).click();
+  await part.getByRole('button', { name: /Show the rows behind Open breakdowns/ }).click();
   await expect(page).toHaveURL(/[?&]drawer=figure:shift-kpis\.backlog$/);
   await expect(
     page.locator('aside.v2-drawer').getByRole('link', { name: tickets.first.ref, exact: true }),
   ).toBeVisible();
   await page.goBack();
   // The map's rows open from its section's own action, in the drawer; Back closes them.
-  await page.getByRole('button', { name: /Show the rows behind Pareto and heat grids/ }).click();
+  await part.getByRole('button', { name: /Show the rows behind Pareto and heat grids/ }).click();
   await expect(page).toHaveURL(/[?&]drawer=figure:shift-kpis\.breakdown-map$/);
   const drawer = page.locator('aside.v2-drawer');
   await expect(drawer.getByRole('link', { name: tickets.first.ref, exact: true })).toBeVisible();
