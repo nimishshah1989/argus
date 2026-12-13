@@ -1,4 +1,4 @@
-# Handoff: tone tags only on a breach (ADR 0069, #886 ticket 2a)
+# Handoff: tone tags only on a breach (ADR 0071, #886 ticket 2a)
 
-`outlierTakeaway` and `concentrationTakeaway` (`apps/web/src/screens/v2/insight.ts`) now print their line in the neutral tone ("Note"). Only `targetTakeaway` and `changeTakeaway` carry loss, risk or gain. Three tests that asserted the old tone were updated to the ADR 0069 rule; nothing else changed.
+`outlierTakeaway` and `concentrationTakeaway` (`apps/web/src/screens/v2/insight.ts`) now print their line in the neutral tone ("Note"). Only `targetTakeaway` and `changeTakeaway` carry loss, risk or gain. Three tests that asserted the old tone were updated to the ADR 0071 rule; nothing else changed.
 Left open: Shift KPIs' own breakdown-map line ("Half of the breakdown hours come from 13 of 125 machines") is still a risk; it moves into the Breakdown explorer (ticket 5), where it should become neutral too.

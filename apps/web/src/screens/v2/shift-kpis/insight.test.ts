@@ -15,7 +15,7 @@ describe('Shift-calendar KPIs insight pass (ticket 642)', () => {
     expect(model.takeaways['shift-kpis.compare'] ?? null).toBeNull();
   });
 
-  it('names the shift with the most breakdown hours, leaving out the plant total row, as a fact (ADR 0069)', () => {
+  it('names the shift with the most breakdown hours, leaving out the plant total row, as a fact (ADR 0071)', () => {
     expect(model).toMatchObject({
       takeaways: {
         'shift-kpis.shift-split': {
