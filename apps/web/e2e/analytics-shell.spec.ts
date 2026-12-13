@@ -124,7 +124,8 @@ test('a login the engine refuses has the Guide in the header\'s "?" and the way 
   await page.goto('/analytics/guide');
   const guide = page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true });
   await expect(guide).toHaveAttribute('aria-current', 'page');
-  // The Guide left the rail (ADR 0072 decision 5); the Guide page still shows the way out to the desk, as v1 did.
+  // The Guide left the rail (ADR 0072 decision 5). A floor login's rail holds the floor and the live board, and the
+  // Guide page still adds the way out to the desk, as v1 did.
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText(['Desk']);
+  await expect(menu.getByRole('link')).toHaveText(['Floor', 'Live board', 'Desk']);
 });
