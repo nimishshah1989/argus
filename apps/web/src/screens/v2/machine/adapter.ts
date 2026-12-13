@@ -143,6 +143,7 @@ export function machinePageModel(
   return {
     machine: { id: machineId, ...who.machine },
     verdict: verdictOf(record, contextOf(reply.asOf, who, t), t),
+    timeZone: facts.timeZone,
     kpis: kpisOf(record, { page: page?.value, asOf: reply.asOf }, machineId, t),
     breakdowns: breakdownsBlock(record, machineId, t),
     reliability: reliabilityBlock(view, note, machineId, t),

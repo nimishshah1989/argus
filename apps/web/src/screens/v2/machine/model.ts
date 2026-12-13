@@ -45,6 +45,8 @@ export type MachinePageModel = {
     cell: EntityChipProps | null;
   };
   verdict: VerdictData;
+  /** The plant's time zone: "Record a change" defaults to the plant's today in it. */
+  timeZone: string;
   /** Age, floor area, the two loads, breakdowns, breakdown hours, MTTR and PM hours. */
   kpis: KpiData[];
   breakdowns: Block & { facts: Fact[] };

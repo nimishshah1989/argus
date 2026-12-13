@@ -1,0 +1,1 @@
+Machine page: the maintenance head and admin can record a change made to a machine ("Record a change": the day, never after today, and what changed). Argus picks the comparison machines itself, and the "did the change work" insight judges the change after 60 days.
