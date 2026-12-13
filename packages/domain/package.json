@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./insights": "./src/insights/index.ts",
     "./fix-first": "./src/analytics/fix-first.ts"
   },
   "dependencies": {

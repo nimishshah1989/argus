@@ -52,7 +52,7 @@ function Switches({
 }
 
 /**
- * Layer 3 (ADR 0069): one chart with a measure switch, a group switch and ranking or by month. The switches live in
+ * Layer 3 (ADR 0072): one chart with a measure switch, a group switch and ranking or by month. The switches live in
  * the URL (`measure`, `by`, `view`) over the screen's preset, so an old route opens on its own view and a link keeps
  * what the reader chose. A press the pages cannot draw settles the other switch to the nearest one they can.
  */

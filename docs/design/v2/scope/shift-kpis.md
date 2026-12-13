@@ -47,7 +47,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R11 readable / rupees / exact | not applicable | the page formats no lakh-scale number or money itself (ADR 0041)                                                                                                                                       |
 | R20 RankedBars                | done           | the four breakdown-map Paretos (machine, cell, code, shift; sent as `mixed` specs) are ranked lists in a `Panel`, bars kept, running-total line dropped; each keeps its title and the section takeaway |
 
-## Folded into the Breakdown explorer (ADR 0069, #886 ticket 5, 13-Dec-2026)
+## Folded into the Breakdown explorer (ADR 0072, #886 ticket 5, 13-Dec-2026)
 
 `/analytics/breakdowns?screen=shift-kpis` now draws the Breakdown explorer (S09) under this title, opened on BD hours by shift. The four sections sit in All the numbers, each drawn by this screen's own section part (`SectionView`). Nothing is dropped.
 

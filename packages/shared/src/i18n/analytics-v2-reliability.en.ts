@@ -56,7 +56,7 @@ export const analyticsV2ReliabilityEn = {
     'A breakdown takes {mttr} hrs to fix on average, and a machine runs {mtbf} hrs between breakdowns.',
   'v2r.mm.slowest':
     '{cell} is the slowest to fix: {mttr} hrs a breakdown, with {mtbf} hrs between breakdowns.',
-  // Breakdown explorer (ADR 0069, wireframe S09): MTTR and MTBF with BD % and PM, Category and cell and Shift KPIs.
+  // Breakdown explorer (ADR 0072, wireframe S09): MTTR and MTBF with BD % and PM, Category and cell and Shift KPIs.
   'v2r.ex.source':
     'Source: the breakdown and PM entries of the production machines, by category, cell, age band, machine and shift. Records to {date}.',
   'v2r.ex.verdict.peers': '{name} is the outlier: its {measure} is {ratio} the plant figure.',

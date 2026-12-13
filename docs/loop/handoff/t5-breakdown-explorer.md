@@ -1,4 +1,4 @@
-# Handoff: Breakdown explorer (ADR 0069, #886 ticket 5)
+# Handoff: Breakdown explorer (ADR 0072, #886 ticket 5)
 
 Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/project-thread-om4cza`. Wireframe S09 (approved 13-Dec-2026).
 

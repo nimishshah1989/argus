@@ -33,7 +33,7 @@ const pressed = (markup: string) =>
       .matchAll(/aria-pressed="true"[^>]*>([^<]+)</g),
   ].map((m) => m[1]);
 
-describe('the Breakdown explorer page (ADR 0069 layers, wireframe S09)', () => {
+describe('the Breakdown explorer page (ADR 0072 layers, wireframe S09)', () => {
   const markup = draw();
   const at = (needle: string) => markup.indexOf(needle);
 

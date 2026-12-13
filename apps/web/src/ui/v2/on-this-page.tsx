@@ -56,29 +56,99 @@ export function jumpTo(id: string): void {
 const same = (a: PageSection[], b: PageSection[]) =>
   a.length === b.length && a.every((s, i) => s.id === b[i]?.id && s.title === b[i]?.title);
 
+/** How long a linked section is held at the top while the page above it still renders (charts, tables). */
+const SETTLE_MS = 3000;
+
+/**
+ * Lands on a linked section and keeps it there while the page settles: a chart or table above it that renders after
+ * the heading appears pushes it down, and one below it that has not rendered yet leaves the page too short to scroll
+ * to it (a pasted link landed 347 px low). Every resize of the page re-aligns it until the reader moves the page
+ * (scrolls by wheel, scrollbar or keys, touches it), or `SETTLE_MS` passes. Returns the function that ends it early, which says whether it was still holding.
+ */
+function holdOn(root: HTMLElement, id: string): () => boolean {
+  let at = { y: 0, height: 0 };
+  const align = () => {
+    headingOf(id)?.scrollIntoView?.({ block: 'start' });
+    at = { y: window.scrollY, height: document.documentElement.scrollHeight };
+  };
+  align();
+  if (typeof ResizeObserver === 'undefined') return () => false;
+  let holding = true;
+  const sizes = new ResizeObserver(align);
+  // The page itself, not only the screen: rows that load below the heading make the page long enough to scroll to it.
+  sizes.observe(root);
+  sizes.observe(document.documentElement);
+  // The reader's scroll (scrollbar, assistive tech) moves the page while its height stays put. One that comes with a
+  // change of height is the browser's (clamping, scroll anchoring); the resize re-aligns it.
+  const scrolled = () => {
+    const { scrollY } = window;
+    const { scrollHeight } = document.documentElement;
+    if (scrollHeight === at.height && Math.abs(scrollY - at.y) > MOVED_PX) stop();
+  };
+  const stop = () => {
+    holding = false;
+    sizes.disconnect();
+    window.clearTimeout(timer);
+    window.removeEventListener('scroll', scrolled);
+    for (const type of READER_MOVES) window.removeEventListener(type, stop);
+  };
+  const timer = window.setTimeout(stop, SETTLE_MS);
+  window.addEventListener('scroll', scrolled, { passive: true });
+  for (const type of READER_MOVES)
+    window.addEventListener(type, stop, { passive: true, once: true });
+  return () => {
+    const was = holding;
+    stop();
+    return was;
+  };
+}
+
+/** What the reader does to move the page themselves; any of them ends `holdOn`. */
+const READER_MOVES = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
+/** How far the page may move on a scroll before `holdOn` takes it as the reader's own. */
+const MOVED_PX = 8;
+
 /**
  * The sections of the page under `root`, kept up to date as the page renders (a table loads, a fold opens). The first
- * time a section named by the address's `#hash` appears, the page scrolls to it, so a link to a section works.
+ * time a section named by the address's `#hash` appears, the page scrolls to it, so a link to a section works. Only
+ * the hash the page opened with or a followed link set: one written later by `jumpTo` has already scrolled.
  */
 export function useSections(root: RefObject<HTMLElement | null>, off = false): PageSection[] {
   const [sections, setSections] = useState<PageSection[]>([]);
   const landed = useRef(false);
+  const arrived = useRef<string | undefined>(undefined);
   useEffect(() => {
     const el = root.current;
     if (!el || off) return;
+    let hold: (() => boolean) | undefined;
+    arrived.current ??= window.location.hash;
     const read = () => {
       const now = sectionsIn(el);
       setSections((was) => (same(was, now) ? was : now));
-      const want = decodeURIComponent(window.location.hash.slice(1));
+      const want = decodeURIComponent((arrived.current ?? '').slice(1));
       if (!landed.current && want && now.some((s) => s.id === want)) {
         landed.current = true;
-        headingOf(want)?.scrollIntoView?.({ block: 'start' });
+        hold = holdOn(el, want);
       }
+    };
+    // A link followed on the page (not `jumpTo`, whose `replaceState` fires no `hashchange`) lands like one opened.
+    const followed = () => {
+      hold?.();
+      arrived.current = window.location.hash;
+      landed.current = false;
+      read();
     };
     read();
     const watch = new MutationObserver(read);
     watch.observe(el, { childList: true, subtree: true, characterData: true });
-    return () => watch.disconnect();
+    window.addEventListener('hashchange', followed);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('hashchange', followed);
+      // Cut short with the effect (unmount, or StrictMode's trial run): not landed yet, so the next run lands again.
+      if (hold?.()) landed.current = false;
+    };
   }, [root, off]);
   return off ? [] : sections;
 }

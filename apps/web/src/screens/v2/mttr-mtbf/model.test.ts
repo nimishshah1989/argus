@@ -31,7 +31,7 @@ const explore: Explore = {
   month: { 'cell.mttr': grid },
 };
 
-describe('the explorer switches (ADR 0069 decision 4)', () => {
+describe('the explorer switches (ADR 0072 decision 4)', () => {
   it('draws a state only when a page holds that measure, group and view', () => {
     expect(drawable(explore, { measure: 'mttr', group: 'cell', view: 'rank' })).toBe(true);
     expect(drawable(explore, { measure: 'bd', group: 'category', view: 'rank' })).toBe(false);

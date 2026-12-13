@@ -11,7 +11,7 @@ const reply = realReply();
 const model = explorerModel(reply, realT)!;
 const says = (point: { text: string }[]) => point.map((s) => s.text).join('');
 
-describe('the Breakdown explorer from the engine reply (ADR 0069, S09)', () => {
+describe('the Breakdown explorer from the engine reply (ADR 0072, S09)', () => {
   it('opens with the plant MTTR and MTBF, and the worst breach as the line behind it', () => {
     expect(says(model.verdict.headline)).toBe(
       'A breakdown takes 2.39 hrs to fix on average, and a machine runs 439.9 hrs between breakdowns.',
