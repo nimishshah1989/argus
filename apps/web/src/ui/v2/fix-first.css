@@ -1,0 +1,59 @@
+/* FixFirst (ADR 0069): layer 2 of an issues-first page. Tokens only. */
+.v2-fix-first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-fix-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-v2-inner);
+}
+.v2-fix-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-v2-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-fix-card > .v2-pill {
+  align-self: flex-start;
+}
+.v2-fix-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+}
+.v2-fix-size {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-v2-inner);
+  margin: 0;
+}
+.v2-fix-size > .v2-num {
+  font-size: var(--text-v2-kpi);
+}
+.v2-fix-why {
+  flex-grow: 1;
+}
+.v2-fix-action {
+  justify-content: center;
+}
+.v2-fix-normal {
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: var(--space-v2-inner) var(--space-v2-pad);
+  border-radius: var(--radius-control);
+  background: var(--color-v2-gain-tint);
+  color: var(--color-v2-gain);
+}
+@media (max-width: 1023px) {
+  .v2-fix-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
