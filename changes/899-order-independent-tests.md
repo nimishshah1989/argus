@@ -1,0 +1,1 @@
+- Six end-to-end tests that failed only when the whole suite ran now pass in any order. One test left a breakdown open on a machine that others share; the People list tests now search for a name past the first page; and the PDF text check no longer drops letters from the annual report's heading. No app behaviour changed.
