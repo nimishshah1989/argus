@@ -261,7 +261,7 @@
   border-radius: 12px;
   background: var(--color-v2-panel);
 }
-/* A wide screen (ADR 0073): the rail stays open with the five questions named, so the way to another question is always
+/* A wide screen (ADR 0075): the rail stays open with the five questions named, so the way to another question is always
    in sight. With the drawer open it goes back to icons, which open on hover, to leave the page its width. */
 @media (min-width: 1280px) {
   .v2-frame[data-drawer='false'] {

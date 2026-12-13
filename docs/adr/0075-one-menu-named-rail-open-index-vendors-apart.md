@@ -1,4 +1,4 @@
-# 0073 — One menu, a named rail, an index of what is open, vendors counted apart
+# 0075 — One menu, a named rail, an index of what is open, vendors counted apart
 
 Date: 13 Dec 2026 · Decided by: Nimish (staging feedback, 13 Dec: "why do we need the 3 lines on left of 'manpower' that again opens the menu", "now there is no way to go back", "this thing on right; do we need this now across pages?"). Amends ADR 0061 (On this page) and ADR 0072 (issues-first pages).
 
