@@ -242,7 +242,7 @@ async function openA4(page: Page): Promise<void> {
   // "All the numbers", closed. The key's figures make one person at twice the team's breakdowns a person (Person 11,
   // 197 of 1279) and no repair at twice the team's 3,060.1 h ÷ 1279.
   await expect(page.locator('.v2-lede')).toHaveText(
-    '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%).',
+    '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%).',
   );
   const fix = page.getByRole('region', {
     name: 'Fix first where the team is stretched or slowed',
