@@ -35,7 +35,11 @@ Three causes:
    Fix Finder) · Which machines hurt (register worst-first; Age, Footprint, OEM, Energy as lenses; Compare, Cell log) ·
    Is the team coping (load, Manpower, Money) · How the month went (Monthly, Annual, PM calendar, forecast scorecard
    and lab). The Guide and the Data checklist leave the menu for the header (a "?" and a records-to-fix badge).
-6. Problem Analysis's unplaced entries, unrecognised words and keyword list move to the Data checklist.
+6. **What counts as a breach for a Fix-first card (Nimish, 13 Dec 2026, "Trend and peers now, targets later"):** a figure
+   worse than its own last three months, or at least 2× the plant (or fleet) figure for its peers. Plant targets for
+   MTTR, MTBF, BD % and availability join later as plant settings, from Bhavin; until then no card claims a target. The
+   table takeaway stays neutral for a peer outlier (rule 60 as amended): the card carries the alarm, not every table.
+7. Problem Analysis's unplaced entries, unrecognised words and keyword list move to the Data checklist.
 
 Out of scope: the floor, the desk and the TV board (their flows follow the incumbent app on purpose).
 
