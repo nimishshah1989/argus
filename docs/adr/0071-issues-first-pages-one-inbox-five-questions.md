@@ -25,8 +25,9 @@ Three causes:
    each with what, how big, why and one action; one chart with switches, the Fix-first items lit and the rest grey;
    "All the numbers", closed by default, holding every v1 table (searchable, sortable, exportable). Layers 1 to 3 fit in
    1.5 screens at 1440×900 and one phone screen.
-2. **Warnings only on a breach (amends rule 60):** a tone tag appears only when a figure misses its target, breaks its
-   own three-month trend, or is at least 2× its peers (decision 6). A concentration fact ("3 of 14 make up 51%") prints in grey in the table footer. When nothing
+2. **Warnings only on a breach (amends rule 60):** a tone tag appears only when a figure misses its target or breaks its
+   own three-month trend. A peer outlier (2× or more, decision 6) stays neutral in its table's takeaway and earns a
+   Fix-first card, whose tag names the breach. A concentration fact ("3 of 14 make up 51%") prints in grey in the table footer. When nothing
    breaches, "Fix first" is one green line.
 3. **One action inbox on Today:** Decide today, Action Center nudges and Team Focus "Needs an owner" become one list,
    ranked by rupees a year. Acknowledged, snoozed and resolved stay as filters. Team load stays on Today as a side card.

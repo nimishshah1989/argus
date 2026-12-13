@@ -109,7 +109,7 @@ Motion is a second channel for information, not decoration. It lets a page hold 
 
 ## 11. Insight first (ADR 0023)
 
-60. Every table, chart and section opens with a one-line takeaway that names the outlier and its size, computed from the data. **Amended by ADR 0071 (Nimish, 13 Dec 2026):** the takeaway wears a tone tag only when a figure misses its target, breaks its own three-month trend, or is at least 2× its peers (ADR 0071 decision 6); a plain fact ("3 of 14 make up 51%") prints in grey in the table footer.
+60. Every table, chart and section opens with a one-line takeaway that names the outlier and its size, computed from the data. **Amended by ADR 0071 (Nimish, 13 Dec 2026):** the takeaway wears a tone tag only when a figure misses its target or breaks its own three-month trend; standing out from peers, even at 2× or more, prints neutral here and earns a Fix-first card instead (ADR 0071 decision 6); a plain fact ("3 of 14 make up 51%") prints in grey in the table footer.
 61. The outlier is marked with a tone tag (icon + word) only on such a breach; everything else stays quiet. Colour still ≤ ~20 % of cells.
 62. Every key number carries a yardstick inline: delta tag vs last period, bullet bar vs target, or cell bar vs peers.
 63. Default sort is worst/biggest first; top 3 stand out; the long tail collapses ("+ 9 more, all within target").
