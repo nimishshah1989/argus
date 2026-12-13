@@ -11,7 +11,7 @@ import { ACTION_CENTER_PATH } from '../../analytics/groups.js';
 import { ChromeContext, EntityShell, WhoContext, type LocalEntity } from '../entity/EntityShell.js';
 import { DestinationScope } from '../live-frame.js';
 import { useNav } from '../nav.js';
-import { SectionTabs } from '../section-tabs.js';
+import { QuestionTabs } from '../section-tabs.js';
 import { useScreenModel } from '../data.js';
 import type { ActionCenterModel } from './model.js';
 import { rereadThen, useRefresh } from './refresh.js';
@@ -79,7 +79,7 @@ export function ActionCenterPage() {
   const stale = loaded.state === 'offline' || loaded.state === 'error';
   const chrome = (
     <>
-      <SectionTabs section="today" current={ACTION_CENTER_PATH} />
+      <QuestionTabs pathname={ACTION_CENTER_PATH} />
       {model && stale ? <SavedCopyNotice text={t('v2a.saved')} /> : null}
     </>
   );
