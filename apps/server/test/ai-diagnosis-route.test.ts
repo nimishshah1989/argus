@@ -173,17 +173,35 @@ describe('GET /tickets/:id/diagnosis', () => {
 });
 
 describe('diagnosisReply', () => {
+  const NOW = new Date('2026-12-13T10:00:00Z');
   const stored = {
     status: 'ready' as const,
     mode: 'shadow' as const,
     modelRef: 'claude-sonnet-5-5',
     output: output([]),
-    createdAt: new Date('2026-12-13T10:00:00Z'),
+    createdAt: NOW,
+    updatedAt: NOW,
   };
 
   it('shows nothing in production until a row is live', () => {
-    expect(diagnosisReply(stored, true, new Map())).toEqual({ state: 'none', diagnosis: null });
-    expect(diagnosisReply({ ...stored, mode: 'live' }, true, new Map()).state).toBe('ready');
-    expect(diagnosisReply(stored, false, new Map()).state).toBe('ready');
+    expect(diagnosisReply(stored, true, new Map(), NOW)).toEqual({
+      state: 'none',
+      diagnosis: null,
+    });
+    expect(diagnosisReply({ ...stored, mode: 'live' }, true, new Map(), NOW).state).toBe('ready');
+    expect(diagnosisReply(stored, false, new Map(), NOW).state).toBe('ready');
+  });
+
+  it('calls a job silent for 15 minutes failed, so the card stops asking', () => {
+    const at = (min: number) => new Date(NOW.getTime() - min * 60_000);
+    for (const status of ['running', 'retry_wait'] as const) {
+      const row = { ...stored, status, output: null };
+      expect(diagnosisReply({ ...row, updatedAt: at(14) }, false, new Map(), NOW).state).toBe(
+        'pending',
+      );
+      expect(diagnosisReply({ ...row, updatedAt: at(16) }, false, new Map(), NOW).state).toBe(
+        'failed',
+      );
+    }
   });
 });
