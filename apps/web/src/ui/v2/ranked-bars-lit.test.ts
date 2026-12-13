@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import '../../i18n/index.js';
 import { RankedBars, type RankedRow } from './ranked-bars.js';
 
-/** ADR 0071 (S12 wireframe): the rows a page singles out, such as the Fix-first groups, are lit; the rest stay quiet. */
+/** ADR 0072 (S12 wireframe): the rows a page singles out, such as the Fix-first groups, are lit; the rest stay quiet. */
 const row = (key: string, value: number, extra: Partial<RankedRow> = {}): RankedRow => ({
   key,
   label: key,

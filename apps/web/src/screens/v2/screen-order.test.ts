@@ -26,7 +26,7 @@ import { ShiftKpisView } from './shift-kpis/View.js';
 /**
  * The order of a screen's headings and table columns, as the live screen draws them from the engine's answer key. It
  * stands where the v1 gallery list (`analytics-order-data.ts`) stood for these screens: a restyle that reorders,
- * adds or drops a section or a column fails here. Problem Analysis's cleaning tables live on the Data checklist (ADR 0071
+ * adds or drops a section or a column fails here. Problem Analysis's cleaning tables live on the Data checklist (ADR 0072
  * decision 7), so their order is pinned there.
  */
 const nav = [{ id: 'm', label: 'Machines', icon: 'machines' as const, href: '/a', current: true }];
@@ -59,7 +59,7 @@ describe('Problem Analysis draws its sections and columns in order', () => {
     expect(sections.indexOf('h2: Which problems cost the most?')).toBeLessThan(
       sections.indexOf('h2: All problem groups'),
     );
-    // ADR 0071 decision 7: the three cleaning tables print on the Data checklist, not here.
+    // ADR 0072 decision 7: the three cleaning tables print on the Data checklist, not here.
     for (const moved of [
       'h2: Entries the system could not place',
       'h2: Words not yet recognised',
@@ -94,7 +94,7 @@ describe('Problem Analysis draws its sections and columns in order', () => {
   });
 });
 
-describe('the Data checklist draws Problem Analysis’s cleaning tables in order (ADR 0071 decision 7)', () => {
+describe('the Data checklist draws Problem Analysis’s cleaning tables in order (ADR 0072 decision 7)', () => {
   const pa = problemAnalysisModel(answerKey('a10-problems', 'a10-problems', 41), testT)!;
   const model = { ...dataChecklistFixture, cleanup: cleanupOf(pa, testT)! };
   const lines = outline(draw(createElement(DataChecklistView, { model, nav, title: 'Title' })));

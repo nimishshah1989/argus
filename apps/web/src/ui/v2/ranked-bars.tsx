@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 /**
  * One row of a ranked list (ADR 0036 R20, R12). `value` places the bar; `valueText`/`countText`/`moneyText` are the
  * engine's printed figures. `rest` marks the "everything else" row: drawn last, never inside the half. `lit` marks a
- * row the page has singled out (e.g. a Fix-first group, ADR 0071): when any row is lit, only lit bars are drawn bad.
+ * row the page has singled out (e.g. a Fix-first group, ADR 0072): when any row is lit, only lit bars are drawn bad.
  */
 export type RankedRow = {
   key: string;
