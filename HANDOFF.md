@@ -2,7 +2,7 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-08 · **By:** session `01KEBF29…` · **Mode (ADR 0057):** organic session · **Branch:** claude/serene-gauss-ej5koe · #880, #881, #882 merged 8 Dec, live on staging at bf2318c: no demo data on the deployed site (ADR 0067), every figure counts the app's own breakdowns (ADR 0068). Testing with Nimish starts now.
+**Updated:** 2026-12-13 · **By:** session `01KEBF28…` · **Mode (ADR 0057):** organic session · **Branch:** claude/project-thread-nmoaa7 · Production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`) and its PR: the API no longer crashes when Postgres drops an idle connection, shuts down cleanly on SIGTERM, logs crashes as level-60 JSON (alarmed), Caddy sends security headers, compression and cache rules, RDS `deletion_protection` (needs `terraform apply`). Open from the audit: H4 (one 1000/min rate limit shared by every floor device behind the factory's address; Nimish to give the device count), M1-M7.
 
 ## State (merged to main)
 
