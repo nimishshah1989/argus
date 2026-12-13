@@ -107,7 +107,7 @@ function coverageItem(row: CoverageRow, what: 'machine' | 'category'): InboxItem
     ],
     title,
     why: `${row.fixes} breakdowns in the last year. If that person is away, nobody on the team has done this repair.`,
-    size: { hoursMonth: 0, rupeesYear: null },
+    size: { hoursMonth: null, rupeesYear: null },
     action:
       what === 'machine'
         ? { label: 'Open the machine', destination: machinePath(row.key) }
@@ -126,7 +126,7 @@ function claimItems(source: CoverClaims): InboxItem[] {
     entities: [{ kind: 'machine', id: claim.machineId, label: claim.machineCode }],
     title: `${claim.machineCode}: paid spare while under ${claim.coverKind === 'amc' ? 'AMC' : 'warranty'}`,
     why: `${claim.spare ?? 'A spare'} on ${dmyOf(claim.date)}; cover with ${claim.vendor ?? 'the vendor'} runs to ${claim.coverEnds ? dmyOf(claim.coverEnds) : 'an unknown date'}. Check whether it can be claimed.`,
-    size: { hoursMonth: 0, rupeesYear: claim.cost },
+    size: { hoursMonth: null, rupeesYear: claim.cost },
     action: {
       label: 'Open the ticket',
       destination: claim.ticketId ? ticketPath(claim.ticketId) : machinePath(claim.machineId),
@@ -148,7 +148,7 @@ function driftItems(source: PmDrift): InboxItem[] {
       s.flag === 'outside'
         ? `The latest PM reading is outside the band of its earlier ${s.points.length - 1} readings.`
         : 'The last four PM readings moved the same way each time.',
-    size: { hoursMonth: 0, rupeesYear: null },
+    size: { hoursMonth: null, rupeesYear: null },
     action: { label: 'Open the machine', destination: machinePath(s.machineId) },
     owner: null,
     status: 'open',
@@ -166,7 +166,7 @@ function gapItems(source: DataHealth): InboxItem[] {
       entities: [],
       title: `${Math.round((gap.share ?? 0) * 100)}%: ${gap.label.toLowerCase()}`,
       why: 'The waiting, spares and failure insights cannot see what is not filled in.',
-      size: { hoursMonth: 0, rupeesYear: null },
+      size: { hoursMonth: null, rupeesYear: null },
       action: { label: 'See the tickets', destination: ticketPath(gap.ticketIds[0] ?? '') },
       owner: null,
       status: 'open',
@@ -195,7 +195,7 @@ export function inboxItems(sources: InboxSources, input: InsightInput): InboxIte
   ].sort(
     (a, b) =>
       (b.size.rupeesYear ?? -1) - (a.size.rupeesYear ?? -1) ||
-      b.size.hoursMonth - a.size.hoursMonth ||
+      (b.size.hoursMonth ?? -1) - (a.size.hoursMonth ?? -1) ||
       a.id.localeCompare(b.id),
   );
 }

@@ -185,7 +185,7 @@ export interface InboxItem {
   entities: readonly InboxEntity[];
   title: string;
   why: string;
-  size: { hoursMonth: number; rupeesYear: number | null };
+  size: { hoursMonth: number | null; rupeesYear: number | null };
   action: { label: string; destination: string };
   owner: null;
   status: 'open';

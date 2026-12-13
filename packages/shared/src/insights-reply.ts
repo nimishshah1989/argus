@@ -43,7 +43,7 @@ export const insightInboxItemSchema = z
     ),
     title: z.string().min(1),
     why: z.string(),
-    size: z.object({ hoursMonth: z.number(), rupeesYear: z.number().nullable() }).strict(),
+    size: z.object({ hoursMonth: z.number().nullable(), rupeesYear: z.number().nullable() }).strict(),
     action: z.object({ label: z.string().min(1), destination: z.string().min(1) }).strict(),
     owner: z.null(),
     status: z.literal('open'),
