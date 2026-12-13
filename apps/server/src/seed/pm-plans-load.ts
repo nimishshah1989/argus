@@ -45,7 +45,27 @@ export async function loadPmPlans(
   }
 }
 
+/**
+ * Says why the load failed in one line. A refused database connection arrives as an AggregateError whose own message
+ * is empty (Node tries ::1 and 127.0.0.1 in turn), so the code and the inner errors carry the reason.
+ */
+export function describeFailure(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const code = (error as { code?: unknown }).code;
+  const inner =
+    error instanceof AggregateError ? error.errors.map((e: unknown) => describeFailure(e)) : [];
+  const parts = [error.message, typeof code === 'string' ? code : '', ...inner].filter(Boolean);
+  const text = parts.length ? [...new Set(parts)].join('; ') : error.name;
+  return code === 'ECONNREFUSED' || inner.some((line) => line.includes('ECONNREFUSED'))
+    ? `${text}. Nothing is listening at DATABASE_URL: is the tunnel open, and is OWNER_URL set in this terminal?`
+    : text;
+}
+
 async function main(): Promise<void> {
+  if (!process.env.DATABASE_URL)
+    throw new Error(
+      'DATABASE_URL is empty: set OWNER_URL in this terminal first (infra/STAGING.md part 2)',
+    );
   const args = process.argv.slice(2);
   const at = args.indexOf('--tenant');
   const tenant = at >= 0 ? args[at + 1] : undefined;
@@ -73,7 +93,7 @@ async function main(): Promise<void> {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : 'pm-plans load failed');
+    console.error(`pm-plans load failed: ${describeFailure(error)}`);
     process.exitCode = 1;
   });
 }
