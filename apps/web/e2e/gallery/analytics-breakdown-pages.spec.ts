@@ -109,7 +109,10 @@ async function open(page: Page, screen: string, theme: 'light' | 'dark' = 'light
  */
 async function partOf(page: Page, title: string) {
   // The heading draws before the figures reply; the fold is there once the explorer has its model.
-  await openShowDetail(page, page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }));
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
+  );
   return region(page, title);
 }
 
@@ -152,7 +155,9 @@ test('BD % and PM split: its tab is pressed, the six figures, five tables and tw
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   const cellChart = part.getByRole('region', { name: 'BD % and PM % by cell', exact: true });
   await expect(cellChart).toBeVisible();
-  await expect(part.getByRole('region', { name: 'BD and PM hours by month', exact: true })).toBeVisible();
+  await expect(
+    part.getByRole('region', { name: 'BD and PM hours by month', exact: true }),
+  ).toBeVisible();
   await cellChart.getByText('Show the numbers', { exact: true }).click();
   await expect(cellChart.getByRole('cell', { name: '1.36', exact: true })).toBeVisible();
   expect(await noSidewaysScroll(page)).toBe(true);
@@ -206,7 +211,9 @@ test('MTTR and MTBF: seven charts, the six tables with the key’s dash, and the
     'By Individual Machine',
   ])
     await expect(table(title)).toBeVisible();
-  await expect(table('By Category').getByRole('cell', { name: '5,183.33', exact: true })).toBeVisible();
+  await expect(
+    table('By Category').getByRole('cell', { name: '5,183.33', exact: true }),
+  ).toBeVisible();
   // The key's dash for a month with no breakdowns stays a dash.
   await expect(
     table('Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTTR')
