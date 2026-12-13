@@ -7,19 +7,19 @@ import { controlOrder, mockDesk, TICKETS } from './desk-mock.js';
  * reorders, adds or drops a control, a tab or a heading fails here. No database: the API is answered in the browser.
  */
 const RAIL = [
-  'a: Today',
-  'a: Machines',
-  'a: Problems',
-  'a: Reliability ',
-  'a: People & mon',
-  'a: Reports',
-  'a: Guide',
+  'a: What needs m',
+  'a: Why machines',
+  'a: Which machin',
+  'a: Is the team ',
+  'a: How the mont',
   'a: Desk',
   'button: Menu',
 ];
 // The search shows Ctrl K off a Mac (CI runs Linux), as board-settings-order-data.ts writes it.
 const HEADER = [
   process.platform === 'darwin' ? 'button: Search⌘ K' : 'button: SearchCtrl K',
+  'a: Data checkli',
+  'a: Guide',
   'button: Alerts',
 ];
 const TABS = [
