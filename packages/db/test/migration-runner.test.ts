@@ -83,6 +83,8 @@ const ARTIFACTS: Record<string, string> = {
         LIKE '%''pm''%'
     AND pg_get_constraintdef((SELECT oid FROM pg_constraint WHERE conname = 'ticket_raised_channel_check'))
         LIKE '%''inspection''%' AS installed`,
+  '0016_backup_reader.sql': `SELECT to_regrole('app_backup') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'backup_read') AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
