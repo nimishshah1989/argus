@@ -10,14 +10,21 @@ declare module '../data.js' {
 export const screen: ScreenEntry<'oem'> = {
   key: 'oem',
   provider: async (_, { client }) => {
-    const [{ liveReply, catalogue }, { oemModel }, { requireComputed }] = await Promise.all([
+    const [
+      { liveReply, liveRole, catalogue },
+      { oemModel },
+      { requireComputed },
+      { readsAnalytics },
+    ] = await Promise.all([
       import('../figures/live.js'),
       import('./adapter.js'),
       import('../figures/computed.js'),
+      import('../../../roles.js'),
     ]);
-    const reply = await liveReply(client);
+    const [reply, role] = await Promise.all([liveReply(client), liveRole(client)]);
     requireComputed(reply, 'oem-analytics');
-    // Ticket 815 wires the role; until then nobody may decide.
-    return oemModel(reply, catalogue, { mayDecide: false });
+    // The Why-Why roles decide a breakdown's cause (ADR 0051 A3); the server decides again on every save.
+    const mayDecide = role !== undefined && readsAnalytics(role);
+    return oemModel(reply, catalogue, { mayDecide });
   },
 };

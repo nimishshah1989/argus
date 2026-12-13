@@ -101,6 +101,53 @@ export function quantileOfSorted(sorted: ArrayLike<number>, q: number): number {
   return sorted[rank] ?? 0;
 }
 
+/**
+ * `quantile` at each of `qs` (ascending) without sorting the whole list: a copy is partitioned around each rank in
+ * turn (Hoare quickselect), which leaves the same nearest-rank value a full sort would. The lab asks three or four
+ * quantiles of a thousand runs for every machine, month and method; sorting each was a fifth of the engine's time.
+ */
+export function quantilesOf(values: ArrayLike<number>, qs: readonly number[]): number[] {
+  const list = values instanceof Float64Array ? values.slice() : Float64Array.from(values);
+  const last = list.length - 1;
+  let from = 0;
+  return qs.map((q) => {
+    if (last < 0) return 0;
+    const rank = Math.min(last, Math.max(0, Math.floor(q * last + 0.5)));
+    selectRank(list, rank, from, last);
+    from = rank;
+    return list[rank] ?? 0;
+  });
+}
+
+/** Hoare's partition of `list[lo..hi]` around its middle value: everything up to `j` is <= it, from `i` on >= it. */
+function partition(list: Float64Array, lo: number, hi: number): { i: number; j: number } {
+  const pivot = list[(lo + hi) >> 1] ?? 0;
+  let i = lo;
+  let j = hi;
+  while (i <= j) {
+    while ((list[i] ?? 0) < pivot) i += 1;
+    while ((list[j] ?? 0) > pivot) j -= 1;
+    if (i <= j) {
+      const swap = list[i] ?? 0;
+      list[i] = list[j] ?? 0;
+      list[j] = swap;
+      i += 1;
+      j -= 1;
+    }
+  }
+  return { i, j };
+}
+
+/** Moves the `rank`-th smallest of `list[lo..hi]` to `list[rank]`, smaller ones before it and larger after. */
+function selectRank(list: Float64Array, rank: number, lo: number, hi: number): void {
+  while (hi > lo) {
+    const { i, j } = partition(list, lo, hi);
+    if (rank <= j) hi = j;
+    else if (rank >= i) lo = i;
+    else return;
+  }
+}
+
 /** What a run draws from: a machine's own unsorted durations, the pool it falls back to, and its two weights. */
 export interface DrawModel {
   own: number[];
