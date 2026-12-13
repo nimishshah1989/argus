@@ -1,6 +1,15 @@
 import { readsAnalytics } from '../../../roles.js';
 import type { MessageKey } from '@uptimo/shared/i18n';
-import { CHECKLIST_PATH, SCREEN_LABELS, groupFor, type GroupId } from '../groups.js';
+import {
+  ACTION_CENTER_PATH,
+  CHECKLIST_PATH,
+  SCREEN_LABELS,
+  groupFor,
+  type GroupId,
+} from '../groups.js';
+
+/** Team Focus's route (`dashboard/banners.ts` holds the same string; the shell does not import a screen). */
+const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
 import { mayReadMoney } from '../../v2/figures/read.js';
 
 /**
@@ -27,7 +36,7 @@ export interface ShellSection {
   id: SectionId;
   label: MessageKey;
   tabs: ShellTab[];
-  /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0071 decision 5). */
+  /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0072 decision 5). */
   header?: boolean;
 }
 
@@ -42,7 +51,7 @@ export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',
     label: 'ashell.question.now',
-    // Action Center and Team Focus fold into Today's one inbox (ADR 0071 decision 3); the Data checklist is the header's pill.
+    // Action Center and Team Focus fold into Today's one inbox (ADR 0072 decision 3); the Data checklist is the header's pill.
     tabs: [{ to: '/analytics/today', label: 'ashell.section.today' }],
   },
   {
@@ -74,7 +83,7 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'people',
     label: 'ashell.question.team',
     tabs: [
-      // The ADR's order (ADR 0071 decision 5): load, Manpower, Money. Team load is a side card on Today (decision 3), so
+      // The ADR's order (ADR 0072 decision 5): load, Manpower, Money. Team load is a side card on Today (decision 3), so
       // the menu entry opens Manpower, the section's first page of its own (`entryOf`).
       { to: '/analytics/today', label: 'ashell.tab.teamLoad' },
       screenTab(BREAKDOWNS, 'a4-manpower'),
@@ -179,7 +188,7 @@ export interface SearchEntry {
 /**
  * Sections first, then their tabs, then the screens inside a group page: what the search can open. A screen already
  * listed as a tab under the same name is not listed twice. A login that reads the figures can also find the Data
- * checklist, which lives in the header (ADR 0071 decision 5).
+ * checklist, which lives in the header (ADR 0072 decision 5).
  */
 export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] {
   const out: SearchEntry[] = [];
@@ -203,7 +212,19 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
             name: SCREEN_LABELS[screen]!,
             section: section.label,
           });
-  if (sections.some((section) => section.id === 'today'))
+  if (sections.some((section) => section.id === 'today')) {
+    // Folded into Today (decision 3), so no tab of their own; they keep their routes and the search keeps finding them.
+    add({
+      to: ACTION_CENTER_PATH,
+      name: 'analytics.screen.action-center',
+      section: 'ashell.question.now',
+    });
+    add({
+      to: TEAM_FOCUS_PATH,
+      name: 'analytics.screen.team-focus',
+      section: 'ashell.question.now',
+    });
     add({ to: CHECKLIST_PATH, name: 'analytics.screen.data-checklist', section: null });
+  }
   return out;
 }

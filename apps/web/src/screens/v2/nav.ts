@@ -28,7 +28,7 @@ const ICON: Record<SectionId, IconName> = {
 };
 
 /**
- * The rail for a v2 screen, with `current` marked as the page you are on: the five questions (ADR 0071 decision 5). A
+ * The rail for a v2 screen, with `current` marked as the page you are on: the five questions (ADR 0072 decision 5). A
  * known `role` gets the sections it may open (as v1's menu does), then the way out to the desk if it may work there (as
  * the account menu does); none gets all of them. The Guide is not on the rail: it is the header's "?" (`headerLinks`).
  */
@@ -57,7 +57,7 @@ export function navItems(
 }
 
 /**
- * What the header holds beside the search (ADR 0071 decision 5, wireframe S01): the Data checklist, as a count of the
+ * What the header holds beside the search (ADR 0072 decision 5, wireframe S01): the Data checklist, as a count of the
  * records to fix when the engine sent one, for a login that reads the figures; then the Guide, as "?", for everyone.
  */
 export function headerLinks(

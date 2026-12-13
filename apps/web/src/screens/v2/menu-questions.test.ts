@@ -12,7 +12,7 @@ import { headerLinks, navItems, paletteEntries, recordsToFix } from './nav.js';
 import type { FiguresPart } from './printed-page/printed.js';
 
 /**
- * The menu of five questions (ADR 0071 decision 5, UX-RULES 8a/8b, wireframe S01): the rail names five questions, each
+ * The menu of five questions (ADR 0072 decision 5, UX-RULES 8a/8b, wireframe S01): the rail names five questions, each
  * section's tabs are the pages the ADR lists for it, the Guide and the Data checklist sit in the header, and a page the
  * ADR folds into another has no entry of its own but stays reachable.
  */

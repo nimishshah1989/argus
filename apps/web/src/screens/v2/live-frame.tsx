@@ -65,7 +65,7 @@ function ScreenTabs({ group, current }: { group: GroupId; current: string }) {
 
 /**
  * Today's screens as one row above the page: each tab is its own route, as the section's tabs are in the v1 shell. Today
- * is one page now (ADR 0071 decision 3), so a section of one tab draws no row.
+ * is one page now (ADR 0072 decision 3), so a section of one tab draws no row.
  */
 function TodayTabs() {
   const { t } = useTranslation();
@@ -121,7 +121,7 @@ function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
   if (entry.group === 'today') return <TodayTabs />;
   // eslint-disable-next-line i18next/no-literal-string -- a section id and a route, not copy
   if (entry.group === 'pm') return <SectionTabs section="reports" current="/analytics/pm" />;
-  // Is the team coping (ADR 0071 decision 5): Manpower and Money Matters sit beside Team load, as the section's tabs.
+  // Is the team coping (ADR 0072 decision 5): Manpower and Money Matters sit beside Team load, as the section's tabs.
   if (entry.section === 'people')
     return <SectionTabs section={entry.section} current={peopleRoute(entry)} />;
   return <ScreenTabs group={entry.group} current={entry.screen} />;
