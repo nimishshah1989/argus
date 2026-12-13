@@ -5,7 +5,7 @@ import { realReply } from '../figures/real-reply.js';
 export const BREAKDOWNS = 'Every breakdown on a young machine: decide the cause';
 
 /**
- * The platform's OEM page reshaped the way the engine prints it after #812 (ADR 0051): the breakdown table's Cause is
+ * The platform's OEM page reshaped the way the engine prints it after ticket 812 (ADR 0051): the breakdown table's Cause is
  * the label a person decided (row 0 decided "OEM / build defect", the rest "Not decided"), with one ticket id per row
  * (`rowTicketIds`), and no ticket id for the last row (a row the engine could not name).
  */
