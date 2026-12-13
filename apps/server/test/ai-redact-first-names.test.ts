@@ -23,8 +23,9 @@ describe('firstNamesOf', () => {
         'Om Fake',
         'Solo',
         'Dr. Asha Fake',
+        'Mr Zubin',
       ]).sort(),
-    ).toEqual(['Asha', 'Ojas', 'Tarak']);
+    ).toEqual(['Asha', 'Ojas', 'Tarak', 'Zubin']);
   });
 });
 
@@ -44,6 +45,12 @@ describe('createRedactor with first names and respect suffixes', () => {
     ['તારકભાઈ એ બેલ્ટ બદલ્યો', '[P1] એ બેલ્ટ બદલ્યો'],
   ])('redacts %j', (input, expected) => {
     expect(createRedactor(terms()).redact(input)).toBe(expected);
+  });
+
+  it('lets a login that starts with a first name win over the first name inside it', () => {
+    const own = createRedactor(terms());
+    expect(own.redact('ask tarak.f or Tarakbhai')).toBe('ask [P1] or [P2]');
+    expect(own.leaks(own.redact('ask tarak.f') as string)).toBe(false);
   });
 
   it('gives a person the same placeholder with or without the suffix', () => {
