@@ -81,3 +81,21 @@ export async function pmPlansForEngine(tx: Db): Promise<Row[]> {
     )
   ).rows;
 }
+
+/** The wait reasons with their vendor flag (insight 2): the engine's list read carries no flags. */
+export async function waitReasonsForInsights(tx: Db): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT code, label, is_vendor FROM list_item WHERE list = 'wait_reason' ORDER BY sort, code`,
+    )
+  ).rows;
+}
+
+/** Every PM plan with its title and checklist (insights 5 and 9 read the interval and the reading items); a category plan carries its category. */
+export async function pmPlansForInsights(tx: Db): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT id, machine_id, category, title, interval_days, checklist, active FROM pm_plan ORDER BY created_at, id`,
+    )
+  ).rows;
+}

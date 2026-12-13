@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, signIn } from './fixtures.js';
 
@@ -13,6 +14,17 @@ async function apiJson<T>(path: string, body: unknown): Promise<T> {
   });
   if (!res.ok) throw new Error(`${path} failed: ${res.status} ${await res.text()}`);
   return (await res.json()) as T;
+}
+
+/**
+ * The table shows 10 rows a page in name order, and other specs in the worker add people, so a new name can sit on a
+ * later page: search for it, as an admin would. The search box only appears once the table holds 10 rows or more.
+ */
+async function findPerson(page: Page, name: string): Promise<void> {
+  const people = page.getByRole('region', { name: 'People', exact: true });
+  await expect(people.getByRole('table')).toBeVisible();
+  const search = people.getByRole('searchbox', { name: 'Search name' });
+  if ((await search.count()) > 0) await search.fill(name);
 }
 
 const addPerson = (name: string) =>
@@ -38,6 +50,7 @@ test('admin adds a person, is told the international number format, then edits t
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(form).toBeHidden();
 
+  await findPerson(page, name);
   await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
   await expect(page.getByText('Last sign-in Never', { exact: false }).first()).toBeVisible();
   await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
@@ -46,6 +59,7 @@ test('admin adds a person, is told the international number format, then edits t
   await edit.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(edit).toBeHidden();
   await page.reload();
+  await findPerson(page, name);
   await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
   await expect(
     page.getByRole('form', { name: `Edit ${name}` }).getByLabel('Cell', { exact: true }),
@@ -58,6 +72,7 @@ test('switching a person off asks a reason and keeps them off', async ({ page })
   await signIn(page, 'admin');
   await page.goto('/settings/people');
 
+  await findPerson(page, name);
   await page.getByRole('button', { name: `Switch off ${name}`, exact: true }).click();
   const form = page.getByRole('form', { name: `Switch off ${name}` });
   await expect(form).toBeVisible();
@@ -69,6 +84,7 @@ test('switching a person off asks a reason and keeps them off', async ({ page })
   await expect(page.getByRole('button', { name: `Switch on ${name}`, exact: true })).toBeVisible();
 
   await page.reload();
+  await findPerson(page, name);
   await expect(page.getByRole('button', { name: `Switch on ${name}`, exact: true })).toBeVisible();
 });
 
