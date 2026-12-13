@@ -214,32 +214,30 @@ const firstHeld = (reply: FiguresReply) =>
   reply.figures.find((figure) => figure.screen === 'dashboard' && figure.status !== 'ready');
 
 /**
- * The v2 shell's rail: the six sections and the Guide are links, Today is the page you are on, and the data checklist
- * is a tab of Today, not a rail entry. On a phone the rail is behind the Menu button.
+ * The v2 shell's rail: the five questions are links (ADR 0072 decision 5) and What needs me now is the page you are on.
+ * The Guide and the data checklist are not rail entries: they sit in the header, the Guide as "?", the checklist as its
+ * records-to-fix pill. On a phone the rail is behind the Menu button.
  */
 async function expectShellMenu(page: Page, wide: boolean) {
   // The page swaps its loading frame for the loaded one when the figures arrive, which closes a menu opened before then:
   // open the menu only once the Dashboard has loaded.
   await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
-  // The tabs are on the page, which a phone's open menu makes inert: read them first.
-  await expect(
-    page
-      .getByRole('group', { name: 'Screens in Today', exact: true })
-      .getByRole('button', { name: 'Data checklist', exact: true }),
-  ).toBeVisible();
+  // The header is on the page, which a phone's open menu makes inert: read it first.
+  const header = page.locator('header.v2-header');
+  await expect(header.getByRole('link', { name: 'Guide', exact: true })).toBeVisible();
+  await expect(header.locator('a[href="/analytics/today/checklist"]')).toBeVisible();
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const rail = page.locator('nav.v2-rail');
   for (const name of [
-    'Today',
-    'Machines',
-    'Problems',
-    'Reliability & forecast',
-    'People & money',
-    'Reports',
-    'Guide',
+    'What needs me now',
+    'Why machines stop',
+    'Which machines hurt',
+    'Is the team coping',
+    'How the month went',
   ])
     await expect(rail.getByRole('link', { name, exact: true })).toBeVisible();
-  await expect(rail.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
+  await expect(rail.getByRole('link', { name: 'Guide', exact: true })).toHaveCount(0);
+  await expect(rail.getByRole('link', { name: 'What needs me now', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -276,10 +274,11 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   ).toBeVisible();
 
   // The rail comes last: on a phone its open menu makes the page inert.
-  const menu = await expectShellMenu(page, wide);
+  await expectShellMenu(page, wide);
 
-  // The Guide lists the screens and figures with their labels.
-  await menu.getByRole('link', { name: 'Guide', exact: true }).click();
+  // The Guide (the header's "?") lists the screens and figures with their labels. A phone closes its menu first.
+  if (!wide) await page.keyboard.press('Escape');
+  await page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Guide', exact: true })).toBeVisible();
   await expect(page.getByText('Total machines', { exact: true }).first()).toBeVisible();
 
@@ -310,12 +309,31 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
 });
 
 /**
- * The data checklist has its own route, a tab of Today: the v2 screen on the live figures (DC-2, ticket 578), v1's tile
- * gone. It counts every open item the engine computed, and opens the tickets behind the gaps in the drawer.
+ * The data checklist has its own route, opened from the header's records-to-fix pill (ADR 0072 decision 5): the v2
+ * screen on the live figures (DC-2, ticket 578), v1's tile gone. The pill counts the engine's open items, or names the
+ * checklist plainly when there are none; the page counts every open item and opens the tickets behind the gaps.
  */
+function checklistPill(reply: FiguresReply): string {
+  const figure = reply.figures.find((f) => f.key === 'data-checklist');
+  // Counts as the header's `itemsOf` does: an item without its group, key and plain words is not an open item.
+  const items =
+    figure?.status === 'ready' && typeof figure.value === 'object' && figure.value !== null
+      ? (figure.value as { items: Record<string, unknown>[] }).items
+      : [];
+  const open = items.filter(
+    (i) =>
+      typeof i === 'object' &&
+      i !== null &&
+      [i.group, i.key, i.plain].every((x) => typeof x === 'string'),
+  ).length;
+  return open === 0 ? 'Data checklist' : `${open} ${open === 1 ? 'record' : 'records'} to fix`;
+}
+
 async function expectChecklist(page: Page, reply: FiguresReply) {
-  const tabs = page.getByRole('group', { name: 'Screens in Today', exact: true });
-  await tabs.getByRole('button', { name: 'Data checklist', exact: true }).click();
+  await page
+    .locator('header.v2-header')
+    .getByRole('link', { name: checklistPill(reply), exact: true })
+    .click();
   await expect(page).toHaveURL(/\/analytics\/today\/checklist$/);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Data checklist', exact: true }),

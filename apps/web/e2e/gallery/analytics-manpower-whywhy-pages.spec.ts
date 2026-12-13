@@ -121,7 +121,8 @@ test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart 
   await open(page, A4);
   await expect(
     page
-      .getByRole('group', { name: 'Breakdowns screens', exact: true })
+      // Manpower is a tab of "Is the team coping" now (ADR 0072 decision 5), beside Team load and Money Matters.
+      .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
       .getByRole('button', { name: 'Manpower', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();

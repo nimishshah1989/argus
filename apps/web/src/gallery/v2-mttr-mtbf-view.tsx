@@ -20,7 +20,7 @@ export default function V2MttrMtbfView() {
   const [params] = useSearchParams();
   const provider = useMemo(() => previewProvider<'mttr-mtbf'>(params.get('state')), [params]);
   const loaded = useScreenModel('mttr-mtbf', {}, provider);
-  const nav = useNav('reliability');
+  const nav = useNav('problems');
   const { t } = useTranslation();
   const title = t('v2r.mm.title');
   if (loaded.state !== 'ready' || !loaded.model)

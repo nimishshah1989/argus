@@ -361,10 +361,9 @@ test('the cell change log is live on the real server: a head sees the page at it
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
   await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(
+    page.getByRole('link', { name: 'Which machines hurt', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('[data-state="loading"]')).toHaveCount(0);
 });
