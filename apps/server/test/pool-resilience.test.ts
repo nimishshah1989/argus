@@ -35,11 +35,16 @@ describe('the app pool', () => {
     }
   });
 
-  it('gives up connecting after a bounded time instead of waiting forever', () => {
+  it('is configured with a bounded connection timeout and early TCP keepalive', () => {
     const pool = createPool('postgres://nobody@127.0.0.1:1/none', () => undefined);
-    const options = pool.options as { connectionTimeoutMillis?: number; keepAlive?: boolean };
+    const options = pool.options as {
+      connectionTimeoutMillis?: number;
+      keepAlive?: boolean;
+      keepAliveInitialDelayMillis?: number;
+    };
     expect(options.connectionTimeoutMillis).toBeGreaterThan(0);
     expect(options.keepAlive).toBe(true);
+    expect(options.keepAliveInitialDelayMillis).toBeGreaterThan(0);
     return pool.end();
   });
 });

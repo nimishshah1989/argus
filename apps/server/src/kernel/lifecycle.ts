@@ -51,7 +51,6 @@ export function closeOnSignal(
       write(JSON.stringify({ level: 50, time: Date.now(), msg: 'shutdown took too long' }));
       proc.exit(1);
     }, graceMs);
-    timer.unref?.();
     close().then(
       () => {
         clearTimeout(timer);

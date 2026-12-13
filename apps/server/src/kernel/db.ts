@@ -30,6 +30,8 @@ export function createPool(url: string, onError: PoolErrorSink = logPoolError): 
     max: 10,
     connectionTimeoutMillis: 10_000,
     keepAlive: true,
+    // Without this the first probe waits for the OS default (2 hours on Linux).
+    keepAliveInitialDelayMillis: 30_000,
   });
   pool.on('error', onError);
   return pool;

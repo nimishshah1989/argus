@@ -11,18 +11,18 @@ Wi-Fi), not code quality.
 
 ## What was run (evidence)
 
-| Check                                                                                             | Result                                                                                             |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `pnpm typecheck`                                                                                  | pass                                                                                               |
-| `pnpm lint`                                                                                       | 0 errors, 6 warnings (file length)                                                                 |
-| Unit tests (`packages/domain packages/shared apps/web/src tools`)                                 | 3,830 pass, 2 skipped                                                                              |
-| Server + database tests (Testcontainers Postgres 16)                                              | 2,111 of 2,115 pass. The 4 failures look environmental (see below)                                 |
-| `pnpm boundaries` (module isolation)                                                              | 0 problems across 257 files                                                                        |
-| `pnpm pii:scan`, `licences`, `migrations:check`, `migrations:immutable`, `docs:check`, `ui:check` | all pass                                                                                           |
-| `pnpm audit:deps`                                                                                 | 1 high, knowingly ignored (zod GHSA-mrhx-c7xc-m3w5, reasoning in `docs/decisions/D28`)             |
-| `pnpm size`                                                                                       | **fails**: 10 files over the 400-line hard limit                                                   |
-| SQL injection sweep (46 interpolated SQL strings)                                                 | every interpolation is a code constant or a whitelisted table name; no user input reaches SQL text |
-| XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`)                                                | none in the web app                                                                                |
+| Check                                                                                             | Result                                                                                                             |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `pnpm typecheck`                                                                                  | pass                                                                                                               |
+| `pnpm lint`                                                                                       | 0 errors, 6 warnings (file length)                                                                                 |
+| Unit tests (`packages/domain packages/shared apps/web/src tools`)                                 | 3,830 pass, 2 skipped                                                                                              |
+| Server + database tests (Testcontainers Postgres 16)                                              | 2,111 of 2,115 pass. The 4 failures look environmental (see below)                                                 |
+| `pnpm boundaries` (module isolation)                                                              | 0 problems across 257 files                                                                                        |
+| `pnpm pii:scan`, `licences`, `migrations:check`, `migrations:immutable`, `docs:check`, `ui:check` | all pass                                                                                                           |
+| `pnpm audit:deps`                                                                                 | 1 high, knowingly ignored (zod GHSA-mrhx-c7xc-m3w5, reasoning in `docs/decisions/D28-dependency-advisory-gate.md`) |
+| `pnpm size`                                                                                       | **fails**: 10 files over the 400-line hard limit                                                                   |
+| SQL injection sweep (46 interpolated SQL strings)                                                 | every interpolation is a code constant or a whitelisted table name; no user input reaches SQL text                 |
+| XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`)                                                | none in the web app                                                                                                |
 
 The 4 failing server tests: three PDF tests (`report-pdf`, `why-why-pdf`) where text extraction drops hyphens
 (`VC-02` read as `VC02`). This is likely a font difference in this container, but I have not proven that. One load
