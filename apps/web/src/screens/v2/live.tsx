@@ -3,6 +3,9 @@ import { Navigate } from 'react-router-dom';
 import { AgeView } from './age/View.js';
 import { AnnualReportView } from './annual-report/View.js';
 import { ExplorerView } from './mttr-mtbf/ExplorerView.js';
+import type { ExplorerModel } from './mttr-mtbf/explorer.js';
+import type { Preset } from './mttr-mtbf/model.js';
+import type { NavItem } from '../../ui/v2/shell.js';
 import { ComparePage } from './compare/Page.js';
 import { DataChecklistLive } from './data-checklist/Page.js';
 import { DashboardPage } from './dashboard/Page.js';
@@ -12,6 +15,7 @@ import { EnergyView } from './energy/View.js';
 import { FixFinderView } from './fix-finder/View.js';
 import { ForecastLabView } from './forecast-lab/View.js';
 import { GuidePage } from './guide/View.js';
+import { LiveInsights } from './insights/Insights.js';
 import { FootprintView } from './footprint/View.js';
 import { ManpowerView } from './manpower/View.js';
 import { MonthlyReportView } from './monthly-report/View.js';
@@ -25,11 +29,24 @@ import { WhyWhyLive } from './why-why/WhyWhyLive.js';
 import { FORECAST, ModelFrame, type LiveEntry } from './live-frame.js';
 import { CellChangeLogPage, ModelPage, screenOf } from './live-pages.js';
 
+type Shell = { nav: NavItem[]; title: string };
+
 /**
  * The v2 screens that are live: each renders at the URL its v1 page had, inside the v2 shell, with the data and the role
  * rules v1 used. `AnalyticsFace` renders exactly what `liveScreen` returns.
  */
 type Live = LiveEntry & { page: () => ReactElement };
+
+/** The Breakdown explorer on one of its routes, with its insight blocks (ADR 0077). */
+const explorer = (preset: Preset) => (model: ExplorerModel, shell: Shell) => (
+  <ExplorerView
+    model={model}
+    preset={preset}
+    // eslint-disable-next-line i18next/no-literal-string -- a page id, not a word
+    insights={<LiveInsights page="explorer" />}
+    {...shell}
+  />
+);
 
 const LIVE: readonly Live[] = [
   { group: 'today', section: 'today', screen: 'dashboard', page: () => <DashboardPage /> },
@@ -39,7 +56,7 @@ const LIVE: readonly Live[] = [
     screen: 'breakdown-log',
     page: () => <BreakdownLogPage />,
   },
-  { group: 'pm', section: 'reports', screen: 'pm-calendar', page: () => <PmCalendarPage /> },
+  { group: 'pm', section: 'people', screen: 'pm-calendar', page: () => <PmCalendarPage /> },
   { group: 'machines', section: 'machines', screen: 'compare', page: () => <ComparePage /> },
   {
     group: 'machines',
@@ -56,7 +73,9 @@ const LIVE: readonly Live[] = [
         entry={screenOf('machines', 'machines', 'registers')}
         screen="machines-register"
         title="v2m.title.register"
-        draw={(model, shell) => <RegistersView model={model} {...shell} />}
+        draw={(model, shell) => (
+          <RegistersView model={model} insights={<LiveInsights page="register" />} {...shell} />
+        )}
       />
     ),
   },
@@ -150,7 +169,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="analytics.screen.shift-kpis"
-        draw={(model, shell) => <ExplorerView model={model} preset="shift-kpis" {...shell} />}
+        draw={explorer('shift-kpis')}
       />
     ),
   },
@@ -164,7 +183,9 @@ const LIVE: readonly Live[] = [
         screen="manpower"
         empty="analytics.notComputed"
         title="v2r.mp.title"
-        draw={(model, shell) => <ManpowerView model={model} {...shell} />}
+        draw={(model, shell) => (
+          <ManpowerView model={model} insights={<LiveInsights page="manpower" />} {...shell} />
+        )}
       />
     ),
   },
@@ -178,7 +199,13 @@ const LIVE: readonly Live[] = [
         screen="data-checklist"
         empty="analytics.notComputed"
         title="analytics.screen.data-checklist"
-        draw={(model, shell) => <DataChecklistLive model={model} {...shell} />}
+        draw={(model, shell) => (
+          <DataChecklistLive
+            model={model}
+            insights={<LiveInsights page="checklist" />}
+            {...shell}
+          />
+        )}
       />
     ),
   },
@@ -220,7 +247,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.bd.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="bd-pm" {...shell} />}
+        draw={explorer('bd-pm')}
       />
     ),
   },
@@ -234,7 +261,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.cc.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="category-cell" {...shell} />}
+        draw={explorer('category-cell')}
       />
     ),
   },
@@ -248,17 +275,17 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.mm.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="mttr-mtbf" {...shell} />}
+        draw={explorer('mttr-mtbf')}
       />
     ),
   },
   {
     group: FORECAST,
-    section: 'reports',
+    section: 'machines',
     screen: 'a9-bottleneck-forecast',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reports', 'a9-bottleneck-forecast')}
+        entry={screenOf(FORECAST, 'machines', 'a9-bottleneck-forecast')}
         screen="bottleneck"
         empty="analytics.notComputed"
         title="v2b.title"
@@ -310,11 +337,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'cost',
-    section: 'people',
+    section: 'reports',
     screen: 'money-matters',
     page: () => (
       <ModelPage
-        entry={screenOf('cost', 'people', 'money-matters')}
+        entry={screenOf('cost', 'reports', 'money-matters')}
         screen="money-matters"
         empty="analytics.notComputed"
         title="analytics.screen.money-matters"
@@ -324,6 +351,13 @@ const LIVE: readonly Live[] = [
   },
   { group: 'guide', section: 'guide', screen: 'guide', page: () => <GuidePage /> },
 ];
+
+/** Where each live screen sits (group, rail section, screen), for the check that the rail and the tab row agree. */
+export const LIVE_ENTRIES: readonly LiveEntry[] = LIVE.map(({ group, section, screen }) => ({
+  group,
+  section,
+  screen,
+}));
 
 /**
  * The live v2 page for a group's screen (`?screen=`, or the group's first). A screen the group does not have (a

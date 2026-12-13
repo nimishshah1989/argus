@@ -37,24 +37,29 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
   ).toHaveAttribute('href', '/analytics/guide');
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
-  // Reports marks its own tab on the annual report.
-  const reports = page.getByRole('group', { name: 'Screens in Reports', exact: true });
-  await expect(reports.getByRole('button')).toHaveText(['Monthly report', 'Annual report']);
-  await expect(reports.getByRole('button', { name: 'Annual report', exact: true })).toHaveAttribute(
+  // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
+  const reports = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
+  await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual', 'Money', 'Forecast']);
+  await expect(reports.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
 
-  // A section's screens are tabs: Is the team coping opens Manpower, its first page of its own, in the ADR's order.
+  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work (ADR 0078).
   await menu.getByRole('link', { name: 'Is the team coping', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a4-manpower$/);
   const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
-  await expect(tabs.getByRole('button')).toHaveText(['Team load', 'Manpower', 'Money Matters']);
+  await expect(tabs.getByRole('button')).toHaveText(['Manpower', 'Planned work']);
   await expect(tabs.getByRole('button', { name: 'Manpower', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
-  await tabs.getByRole('button', { name: 'Money Matters', exact: true }).click();
+  // Money Matters sits under the month now (ADR 0078 decision 3): its tab there opens the same route.
+  await page.goto('/analytics/reports');
+  await page
+    .getByRole('group', { name: 'Screens in How the month went', exact: true })
+    .getByRole('button', { name: 'Money', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/analytics\/cost$/);
   // Money Matters is a v2 page (ticket 679): its own title, in the v2 shell.
   await expect(page.getByRole('heading', { level: 1, name: 'Money Matters' })).toBeVisible();
