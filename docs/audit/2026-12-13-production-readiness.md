@@ -20,7 +20,7 @@ Wi-Fi), not code quality.
 | `pnpm boundaries` (module isolation)                                                              | 0 problems across 257 files                                                                        |
 | `pnpm pii:scan`, `licences`, `migrations:check`, `migrations:immutable`, `docs:check`, `ui:check` | all pass                                                                                           |
 | `pnpm audit:deps`                                                                                 | 1 high, knowingly ignored (zod GHSA-mrhx-c7xc-m3w5, reasoning in `docs/decisions/D28`)             |
-| `pnpm size`                                                                                       | **fails**: 10 files over the 400-line hard limit                                                    |
+| `pnpm size`                                                                                       | **fails**: 10 files over the 400-line hard limit                                                   |
 | SQL injection sweep (46 interpolated SQL strings)                                                 | every interpolation is a code constant or a whitelisted table name; no user input reaches SQL text |
 | XSS sinks (`dangerouslySetInnerHTML`, `innerHTML`)                                                | none in the web app                                                                                |
 
