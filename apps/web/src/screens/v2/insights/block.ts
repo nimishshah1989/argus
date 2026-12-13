@@ -56,12 +56,13 @@ export const quiet = (
   key: InsightKey,
   t: Translate,
   values: Record<string, string | number> = {},
+  line = 'quiet',
 ): InsightBlock => ({
   key,
   state: 'quiet',
   line: fill(t('v2in.quietLine'), {
     name: name(key, t),
-    text: fill(t(`v2in.${key}.quiet`), values),
+    text: fill(t(`v2in.${key}.${line}`), values),
   }),
 });
 

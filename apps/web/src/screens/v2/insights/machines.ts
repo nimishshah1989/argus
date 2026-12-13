@@ -107,14 +107,16 @@ export function coverClaimsBlock(c: CoverClaims, t: Translate): InsightBlock {
   // Rupees only when the server sent them (heads and admin): a null total means this reader may not see money.
   const money = c.totalCost !== null;
   const dash = t('v2m.none');
+  // The domain buckets unnamed vendors as 'Vendor not named'; only named vendors can be claimed from.
+  const vendors = new Set(c.claims.flatMap((claim) => (claim.vendor ? [claim.vendor] : []))).size;
   return finding('cover-claims', t, {
     title: fill(t('v2in.cover-claims.title'), { n: c.claims.length }),
     sentence: money
       ? fill(t('v2in.cover-claims.sentenceMoney'), {
           money: rupees(c.totalCost ?? 0),
-          vendors: c.byVendor.length,
+          vendors,
         })
-      : fill(t('v2in.cover-claims.sentence'), { vendors: c.byVendor.length }),
+      : fill(t('v2in.cover-claims.sentence'), { vendors }),
     columns: columns(t, [
       'v2in.col.machine',
       'v2in.col.date',

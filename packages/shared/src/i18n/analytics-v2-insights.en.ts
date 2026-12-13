@@ -27,6 +27,7 @@ export const analyticsV2InsightsEn = {
   'v2in.downtime-split.quiet': 'no downtime recorded in the window.',
   'v2in.waits.quiet': 'no waits for spares, tools or vendors recorded.',
   'v2in.first-fix.quiet': 'all {fixes} fixes held 30 days.',
+  'v2in.first-fix.young': 'no fix is 30 days old yet, so none can be judged.',
   'v2in.response-hours.quiet': 'response is about {median} whatever the hour.',
   'v2in.reliability-advice.quiet': 'no machine has enough breakdowns for a reliability fit yet.',
   'v2in.coverage.quiet': 'every machine has two or more active people who have fixed it.',

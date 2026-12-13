@@ -29,11 +29,12 @@ import { WhyWhyLive } from './why-why/WhyWhyLive.js';
 import { FORECAST, ModelFrame, type LiveEntry } from './live-frame.js';
 import { CellChangeLogPage, ModelPage, screenOf } from './live-pages.js';
 
+type Shell = { nav: NavItem[]; title: string };
+
 /**
  * The v2 screens that are live: each renders at the URL its v1 page had, inside the v2 shell, with the data and the role
  * rules v1 used. `AnalyticsFace` renders exactly what `liveScreen` returns.
  */
-type Shell = { nav: NavItem[]; title: string };
 type Live = LiveEntry & { page: () => ReactElement };
 
 /** The Breakdown explorer on one of its routes, with its insight blocks (ADR 0077). */
