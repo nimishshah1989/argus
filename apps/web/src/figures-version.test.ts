@@ -1,25 +1,21 @@
 import { QueryClient } from '@tanstack/react-query';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 // The open screen's version watch: it calls back only when the server's kept run moves, never on the first answer
 // and never on an answer without the header.
 
 const server = vi.hoisted(() => ({ versions: [] as (string | null)[], asked: [] as string[] }));
-vi.mock('./data/index.js', () => ({ getToken: () => 'token-1' }));
+vi.mock('./data/index.js', () => ({
+  headerOf: async (path: string, header: string) => {
+    server.asked.push(`HEAD ${path} ${header}`);
+    const version = server.versions.length > 0 ? server.versions.shift() : 'last';
+    return version === null ? null : (version ?? 'last');
+  },
+}));
 
 const { figuresVersionQuery, watchFiguresVersion } = await import('./figures-version.js');
 
-beforeEach(() => {
-  vi.stubGlobal('fetch', (url: string, init: RequestInit) => {
-    server.asked.push(`${init.method} ${url} ${new Headers(init.headers).get('authorization')}`);
-    const version = server.versions.length > 0 ? server.versions.shift() : 'last';
-    const headers: Record<string, string> =
-      version === null ? {} : { 'x-figures-version': version ?? 'last' };
-    return Promise.resolve(new Response(null, { status: 204, headers }));
-  });
-});
 afterEach(() => {
-  vi.unstubAllGlobals();
   server.versions = [];
   server.asked = [];
 });
@@ -39,7 +35,7 @@ describe('watchFiguresVersion', () => {
     const stop = watchFiguresVersion(client, null, () => (moves += 1));
     await vi.waitFor(() => expect(server.asked).toHaveLength(1));
     await settle();
-    expect(server.asked[0]).toBe('HEAD /api/v1/analytics/figures Bearer token-1');
+    expect(server.asked[0]).toBe('HEAD /api/v1/analytics/figures x-figures-version');
     expect(moves).toBe(0);
     await refetch(client, null);
     expect(moves).toBe(0);
@@ -59,7 +55,9 @@ describe('watchFiguresVersion', () => {
     const stop = watchFiguresVersion(client, '2022-2026', () => (moves += 1));
     await vi.waitFor(() => expect(server.asked).toHaveLength(1));
     await settle();
-    expect(server.asked[0]).toBe('HEAD /api/v1/analytics/figures?years=2022-2026 Bearer token-1');
+    expect(server.asked[0]).toBe(
+      'HEAD /api/v1/analytics/figures?years=2022-2026 x-figures-version',
+    );
     await refetch(client, '2022-2026');
     expect(moves).toBe(0);
     await refetch(client, '2022-2026');

@@ -196,6 +196,24 @@ async function send<T>(path: string, init: RequestInit | undefined, session: Ses
   return res.json() as Promise<T>;
 }
 
+/**
+ * One `HEAD` with the saved session: the named reply header, or null when the ask failed, was refused or came back
+ * without it. Never signs out or throws: a caller polling a version must not end anyone's session.
+ */
+export async function headerOf(path: string, header: string): Promise<string | null> {
+  const token = getToken();
+  try {
+    const res = await fetch(path, {
+      method: 'HEAD',
+      cache: 'no-store',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    return res.ok ? res.headers.get(header) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** One binary reply (a CSV export): the saved session, a refusal surfaced as usual, then a download. */
 export async function downloadFile(path: string, filename: string): Promise<void> {
   const token = getToken();
