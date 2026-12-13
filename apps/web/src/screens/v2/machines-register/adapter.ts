@@ -17,6 +17,7 @@ import {
 import { seeMachinesFor } from '../rows-behind/drill.js';
 import { engineTable, type Cell, type TableModel } from '../figures/table.js';
 import { commonWords, tableWords, type CommonWords } from '../figures/words.js';
+import type { MovedModel } from '../dashboard/model.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { hoursByMachine, registerFix } from './fix.js';
 
@@ -251,8 +252,15 @@ const drillOf = (reply: FiguresReply, t: Translate) => {
   return drill ? { drill } : {};
 };
 
-/** The registers screen from the engine's `registers` figure; null while the engine has not computed it. */
-export function registersModel(reply: FiguresReply, t: Translate): RegistersModel | null {
+/**
+ * The registers screen from the engine's `registers` figure; null while the engine has not computed it. `moved` is
+ * what moved here from Today (ADR 0078): its plant-wide part is drawn in every register's "All the numbers".
+ */
+export function registersModel(
+  reply: FiguresReply,
+  t: Translate,
+  moved?: MovedModel,
+): RegistersModel | null {
   const found = pagesOf(reply, 'registers');
   if (!found) return null;
   const c = commonWords(t);
@@ -272,6 +280,16 @@ export function registersModel(reply: FiguresReply, t: Translate): RegistersMode
       };
     }),
     takeaways: Object.assign({}, ...found.map((page) => takeawaysOf(page, t))),
+    ...(moved
+      ? {
+          plant: {
+            fleet: moved.fleet,
+            warning: moved.warning,
+            charts: moved.charts,
+            machines: moved.machines,
+          },
+        }
+      : {}),
     ...drillOf(reply, t),
     source,
     words: {

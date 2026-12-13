@@ -9,7 +9,7 @@ import type { Strip } from '../../../ui/v2/action-strip.js';
 import type { BannerTone } from '../../../ui/v2/banner.js';
 import type { BubbleDot, BubbleWords } from '../../../ui/v2/bubble-plot.js';
 import type { Drill } from '../../../ui/v2/drill.js';
-import type { KpiData } from '../../../ui/v2/kpi-card.js';
+import type { CardSection } from './cards.js';
 import type { Point } from '../../../ui/v2/points.js';
 import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
@@ -39,8 +39,27 @@ export type DashboardModel = {
   teamFocus: BannerModel | null;
   /** The page's action strips (the kit drops the empty ones). */
   strips: Strip[];
-  /** The engine's figures as cards, in three groups; the first card of a `hero` group is the lead figure. */
-  sections: { id: string; title: string; sub: string; hero: boolean; kpis: KpiData[] }[];
+  /**
+   * The headline group of cards ("Breakdown overview"), its first card the lead figure. The other two groups, the
+   * costliest problems, the machines failing faster, the pictures and the machines table moved to their question
+   * pages (ADR 0078, `MovedModel`).
+   */
+  sections: CardSection[];
+  /** Where the figures came from and the day they are for. */
+  source: string;
+  words: { why: string };
+};
+
+/**
+ * What sat in Today's closed "All the numbers", each part now on the question page it answers (ADR 0078): Where the
+ * time goes on the Breakdown explorer; Machine data, the machines failing faster, the two pictures and the machines
+ * table on the Machines register; the costliest problems on Problem Analysis. Built by `movedModel` in `moved.ts`.
+ */
+export type MovedModel = {
+  /** Where the time goes: six cards; null when the engine sent none of them. */
+  time: CardSection | null;
+  /** Machine data: six counts of machines, each opening its register; null when the engine sent none of them. */
+  fleet: CardSection | null;
   costliest: CostliestModel | null;
   /** Machines the engine's own trend test calls worse than before; none when the figure is not computed. */
   warning: WarningModel | null;
@@ -48,10 +67,10 @@ export type DashboardModel = {
   charts: ChartModel[];
   /** Every machine on the bubble chart, worst first. */
   machines: TableModel | null;
-  /** Where the figures came from and the day they are for. */
-  source: string;
-  words: { why: string };
 };
+
+/** The Machines register's share of what moved: everything plant-wide about the machines. */
+export type PlantWideModel = Pick<MovedModel, 'fleet' | 'warning' | 'charts' | 'machines'>;
 
 /** The machines stopped on an open breakdown, longest down first: at most five rows, then "and N more". */
 export type DownModel = {
@@ -132,8 +151,8 @@ export type CostliestModel = {
   empty: string;
   table: TableModel | null;
   drill?: Drill;
-  /** The way to the full analysis of these problems. */
-  link: { href: string; label: string };
+  /** The way to the full analysis of these problems; null on the page it would open (Problem Analysis itself). */
+  link: { href: string; label: string } | null;
 };
 
 export type WarningModel = {

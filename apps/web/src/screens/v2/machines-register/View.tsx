@@ -15,13 +15,17 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
+import { PlantWide } from '../dashboard/Parts.js';
 import { cardsAt } from '../fix-signals.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { registerSheets } from './sweep.js';
 
 const REGISTER_PARAM = 'register';
 
-/** Layer 4 of one register: its cards, its splits and lists with their lines, and the Excel download, closed. */
+/**
+ * Layer 4 of one register: its cards, its splits and lists with their lines, and the Excel download, closed; then the
+ * plant-wide figures that moved here from Today (ADR 0078), the same on every register.
+ */
 function RegisterNumbers({ page, model }: { page: RegisterPageModel; model: RegistersModel }) {
   return (
     <ShowDetail label={model.words.allNumbers}>
@@ -42,6 +46,7 @@ function RegisterNumbers({ page, model }: { page: RegisterPageModel; model: Regi
             <EngineTable table={table} />
           </Fragment>
         ))}
+        {model.plant ? <PlantWide plant={model.plant} /> : null}
       </div>
     </ShowDetail>
   );
@@ -70,7 +75,9 @@ function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
  * The Machines register (S03, ADR 0072): one page per register (CNC, Conventional, Process, Utilities, DG, Robots).
  * Each opens with its verdict, then Fix first and the measured machines worst first when the reply measured that
  * register's breakdown hours, then "All the numbers", closed: its count, load and age cards, the controller and make
- * splits, the by-category table and the machine list, with the Excel download. The register in view is in the URL, so
+ * splits, the by-category table and the machine list, with the Excel download, then the plant-wide figures that
+ * moved here from Today (ADR 0078): Machine data, failing faster, the bubble chart, the expansion timeline and the
+ * machines by downtime. The register in view is in the URL, so
  * a link opens it and Back leaves it. A machine or a cell opens in the drawer.
  */
 export function RegistersView({
