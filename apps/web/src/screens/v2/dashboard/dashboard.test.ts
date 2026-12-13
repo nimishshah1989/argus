@@ -84,7 +84,13 @@ const nudge = (id: string, status: BoardNudgeReply['status']): BoardNudgeReply =
     excluded: false,
     ack: null,
   }) as BoardNudgeReply;
-const nudges = (list: BoardNudgeReply[]) => ({ nudges: list }) as unknown as ActionCenterBoardReply;
+/** A board holding these nudges, with the counts the Action Center banner reads. */
+const nudges = (list: BoardNudgeReply[]) =>
+  ({
+    counts: { open: list.filter((x) => x.status === 'open').length },
+    bySeverity: { high: list.filter((x) => x.status === 'open').length, med: 0, low: 0, info: 0 },
+    nudges: list,
+  }) as unknown as ActionCenterBoardReply;
 
 const facts = (over: Partial<DashboardFacts> = {}): DashboardFacts => ({
   reply: real,
@@ -281,6 +287,7 @@ describe('what needs you now', () => {
     const quiet = ticket({ status: 'open' });
     const m = model({
       reply: withoutFocus,
+      board: nudges([]),
       open: { tickets: [quiet, paused, overdue, clock], now: NOW },
     });
     expect(rows(m).map((row) => row[1]?.sort)).toEqual([clock.ref, paused.ref, overdue.ref]);
