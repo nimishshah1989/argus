@@ -1,5 +1,7 @@
 import type { ActionCenterBoardReply } from '@uptimo/shared';
 import type { FiguresReply } from '@uptimo/shared/analytics';
+import type { InboxItem } from '@uptimo/shared/issues-first';
+import type { FocusNote } from '@uptimo/shared/team-focus-notes';
 import type { Ticket } from '../../../api.js';
 import type { ChartSpec } from '../../../ui/chart/use-chart.js';
 import type { TableModel } from '../../../ui/v2/domain/engine-table.js';
@@ -18,6 +20,11 @@ import type { VerdictData } from '../../../ui/v2/verdict.js';
  */
 export type DashboardModel = {
   verdict: VerdictData;
+  /**
+   * Today's one action inbox (ADR 0069 decision 3): the Action Center's nudges and Team Focus' actions, every status,
+   * in Today's order (`inboxOf` in `inbox.ts`). The page adds any extra items (the server's inbox) at render.
+   */
+  inbox: InboxItem[];
   /** What needs a person now, from the open tickets: a table, or the honest line that it could not be read. */
   needs: NeedsModel;
   /** The Action Center's open high and medium nudges, with the way in; none when no nudge is open. */
@@ -130,5 +137,7 @@ export type DashboardFacts = {
   prior?: FiguresReply;
   open: { tickets: readonly Ticket[]; now: string } | null;
   board: ActionCenterBoardReply | null;
+  /** The month's saved Team Focus notes by action key; null or absent when not read (every action then reads as open). */
+  notes?: Readonly<Record<string, FocusNote>> | null;
   machines: readonly PlantMachine[];
 };
