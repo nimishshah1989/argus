@@ -2,7 +2,13 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-08 · **By:** session `01KEBF29…` · **Mode (ADR 0057):** organic session · **Branch:** claude/serene-gauss-ej5koe · #880, #881, #882 merged 8 Dec, live on staging at bf2318c: no demo data on the deployed site (ADR 0067), every figure counts the app's own breakdowns (ADR 0068). Testing with Nimish starts now.
+**Updated:** 2026-12-13 · **By:** project thread "Simplify pages to show issues first" · **Branch:** plan/adr-0069-issues-first · Nimish approved the issues-first redesign (ADR 0069, 13 Dec): page shape of four layers, warnings only on a breach (UX-RULES rule 60 amended, 8a, 8b), one action inbox on Today, a Breakdown explorer merging four screens, a five-question menu. Proposal canvas with before/after for five pages: https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x
+
+## Next (ADR 0069)
+
+- Wireframes for the changed screens (Today inbox, Breakdown explorer, Problem Analysis, Team, Machines), then `loop approve <id>` by Nimish; the old approvals for those screens are void once redrawn.
+- Plan tickets: engine Fix-first cards + thresholds (plant settings where missing); `shell-data.ts` five sections; screen-order tests; redirects for merged routes; Data checklist gains Problem Analysis's cleaning sections.
+- Not yet checked with a maintenance head in use.
 
 ## State (merged to main)
 
@@ -38,4 +44,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0069).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0070).
