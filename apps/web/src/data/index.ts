@@ -5,6 +5,7 @@ export {
   describeFailure,
   downloadFile,
   getToken,
+  headerOf,
   http,
   httpKeepSession,
   httpWithoutSession,
