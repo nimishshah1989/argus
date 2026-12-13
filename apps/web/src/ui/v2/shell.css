@@ -100,7 +100,9 @@
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.v2-menu {
+/* The rail is the menu on a wide screen, so the header's menu button shows on a phone only. Scoped to the header so the
+   kit's `.v2-icon-btn` display, which can load after this file, never brings it back (a second menu on staging). */
+.v2-header .v2-menu {
   display: none;
 }
 .v2-search {
@@ -259,6 +261,20 @@
   border-radius: 12px;
   background: var(--color-v2-panel);
 }
+/* A wide screen (ADR 0073): the rail stays open with the five questions named, so the way to another question is always
+   in sight. With the drawer open it goes back to icons, which open on hover, to leave the page its width. */
+@media (min-width: 1280px) {
+  .v2-frame[data-drawer='false'] {
+    grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
+  }
+  .v2-frame[data-drawer='false'] .v2-rail {
+    width: var(--size-v2-rail-open);
+    box-shadow: none;
+  }
+  .v2-frame[data-drawer='false'] .v2-rail-label {
+    opacity: 1;
+  }
+}
 @media (max-width: 1279px) {
   .v2-onpage-rail {
     display: none;
@@ -353,7 +369,7 @@
     transition: transform var(--motion-v2-ui) var(--ease-v2);
     box-shadow: var(--shadow-v2-overlay);
   }
-  .v2-menu {
+  .v2-header .v2-menu {
     display: inline-grid;
   }
   .v2-header {
