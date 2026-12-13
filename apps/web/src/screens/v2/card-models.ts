@@ -20,7 +20,7 @@ import { registersModel } from './machines-register/adapter.js';
 import { manpowerFromReply } from './manpower/live.js';
 import { moneyMattersModel } from './money-matters/adapter.js';
 import { monthlyReportFromReply } from './monthly-report/live.js';
-import { mttrMtbfFromReply } from './mttr-mtbf/live.js';
+import { explorerFromReply } from './mttr-mtbf/live.js';
 import { oemModel } from './oem/adapter.js';
 import { pmCalendarFromStandIn } from './pm-calendar/source.js';
 import { problemAnalysisFromReply } from './problem-analysis/live.js';
@@ -74,7 +74,7 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     manpower: () => manpowerFromReply(reply),
     'money-matters': () => moneyMattersModel(reply, t as never, { money: true }),
     'monthly-report': () => monthlyReportFromReply(reply),
-    'mttr-mtbf': () => mttrMtbfFromReply(reply),
+    'mttr-mtbf': () => explorerFromReply(reply),
     oem: () => oemModel(reply, t, { mayDecide: false }),
     'pm-calendar': () => pmCalendarFromStandIn({ range: null }),
     'problem-analysis': () => problemAnalysisFromReply(reply),

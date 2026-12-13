@@ -115,6 +115,27 @@ describe('a screen that has drawn once', () => {
   });
 });
 
+/** ADR 0072 decision 4: S07, S08, S09 and S20 fold into the Breakdown explorer; each old route draws it in place, opened on its own preset. */
+const EXPLORER = [
+  ['a3-mttr-mtbf', 'mttr-mtbf'],
+  ['a1-bd-pm', 'bd-pm'],
+  ['a2-category-cell', 'category-cell'],
+  ['shift-kpis', 'shift-kpis'],
+] as const;
+
+describe('the four breakdown screens draw the Breakdown explorer (ADR 0072 decision 4)', () => {
+  for (const [screen, preset] of EXPLORER)
+    it(`${screen} reads the explorer's figures and draws the explorer opened on the ${preset} preset, under its old title`, () => {
+      const { props } = pageOf('breakdowns', screen);
+      expect(props.screen).toBe('mttr-mtbf');
+      const drawn = (
+        props.draw as (model: unknown, shell: unknown) => ReactElement<{ preset?: string }>
+      )({}, { nav: [], title: '' });
+      expect((drawn.type as { name?: string }).name).toBe('ExplorerView');
+      expect(drawn.props.preset).toBe(preset);
+    });
+});
+
 describe('the section’s screens row', () => {
   const { props } = pageOf('breakdowns', 'a1-bd-pm');
   const as = (role: string) => {

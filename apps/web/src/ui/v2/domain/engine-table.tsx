@@ -120,11 +120,14 @@ export function EngineTable({
   table,
   onAction,
   aside,
+  headed = false,
 }: {
   table: TableModel;
   onAction?: (id: string) => void;
   /** Beside the title (the way to the rows behind the table's figure). */
   aside?: ReactNode;
+  /** The card around it already draws a heading: the table keeps its title as its label only. */
+  headed?: boolean;
 }) {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
@@ -148,6 +151,7 @@ export function EngineTable({
       text={(row) => row.cells.map((c) => c.text).join(' ')}
       words={table.words}
       aside={aside}
+      headed={headed}
       takeaway={printedTakeaway(table, t) ?? undefined}
       onOpen={
         named
