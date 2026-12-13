@@ -108,7 +108,7 @@ variable "db_multi_az" {
 
 # A second copy of the database's automated backups in another region, restorable to any second in its window.
 # Off by default: README ground rule 7 keeps data in AWS Mumbai, so a copy elsewhere (ap-south-2, Hyderabad, is the
-# only partner region RDS offers Mumbai) waits for Nimish's decision and an ADR. The region must also be enabled
+# only partner region RDS offers Mumbai) waits for the owner's decision and an ADR. The region must also be enabled
 # for the account first (AWS console, Account, AWS Regions).
 variable "backup_copy_region" {
   type    = string

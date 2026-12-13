@@ -3,7 +3,7 @@
 # either of them has acted.
 
 # --- Second copy of the database's backups, in another region -------------------------------------------------
-# Off until Nimish decides (README ground rule 7: data stays in Mumbai; see main.tf `backup_copy_region`).
+# Off until the owner decides (README ground rule 7: data stays in Mumbai; see main.tf `backup_copy_region`).
 # RDS copies every automated backup and the transaction logs to `backup_copy_region`, so the plant's records can be
 # restored to any second of the window even if all of Mumbai is lost. Unlike the weekly dump, it does not read the
 # tables, so row security cannot block it. The database is encrypted, so the copy needs a key in that region.
@@ -24,7 +24,7 @@ resource "aws_db_instance_automated_backups_replication" "copy" {
   retention_period       = 7
 }
 
-# --- Alarms: tell Nimish when AWS has had to act -----------------------------------------------------------------
+# --- Alarms: say when AWS has had to act -----------------------------------------------------------------
 # The server's hardware failed its check: AWS recovers it by itself (auto_recovery); this only says so.
 resource "aws_cloudwatch_metric_alarm" "server_host_failed" {
   alarm_name          = "${var.app}-server-host-failed"
