@@ -52,3 +52,15 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R1 TileSet + ShowDetail       | changed                                                              | the first four figures go to the page body, any more fold under Show detail; the key prints none today, so nothing moves; tables and charts unchanged |
 | R6 Download Excel             | not applicable: not one of Bhavin's exports (ADR 0041)               | none                                                                                                                                                  |
 | R11 readable / rupees / exact | not applicable: R11 none, the page formats nothing itself (ADR 0041) | none                                                                                                                                                  |
+
+## Breakdown explorer (ADR 0072 decision 4, #886 ticket 5)
+
+`/analytics/breakdowns?screen=a2-category-cell` now draws the Breakdown explorer (S09) under this title, opened on BD hours by category. Everything below sits in All the numbers › Category and cell, closed. Nothing is dropped.
+
+| Item                                                                           | Source                | v2    | Where in v2                                                                                                                                     |
+| ------------------------------------------------------------------------------ | --------------------- | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Answer: the category and the cell with the most hours; the most per machine    | `categoryCellModel`   | moved | All the numbers › Category and cell, its answer lines                                                                                           |
+| Eight charts (hours and breakdowns by category and cell, averages per machine) | page charts           | moved | All the numbers › Category and cell › Charts, each with Show the numbers; hours and breakdowns by category and cell are also the switched chart |
+| By Category — Detail, By Cell — Detail                                         | page tables           | moved | one closed fold per table                                                                                                                       |
+| Machine-Level Detail (one table with the Category column)                      | merged machine tables | moved | one closed fold; machines ranked by hours or breakdowns in the chart (group Machine)                                                            |
+| "See the rows"                                                                 | `seeRowsFor`          | same  | the section's action inside All the numbers                                                                                                     |

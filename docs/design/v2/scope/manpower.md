@@ -44,3 +44,29 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable | not one of Bhavin's exports (ADR 0041)                                            |
 | R11 readable / rupees / exact | done           | the sums and the team share total through `sumText`; under 1 lakh unchanged       |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                            |
+
+## ADR 0072 issues-first page (S10 Team, #886 ticket 7, 13 Dec 2026)
+
+The page becomes four layers: verdict, Fix first, one chart with switches, "All the numbers" (closed). Nothing above is dropped; every item moves into a layer.
+
+| Item                                                                                     | Source                         | v2     | Where in v2                                                                                                                                        |
+| ---------------------------------------------------------------------------------------- | ------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verdict: who handled the most breakdowns, the Why lines, records-to                      | `manpowerModel` verdict        | better | layer 1: the headline is the S10 wireframe's sentence with Fix first's breach counts; v1's answer leads the Why lines, the other two follow        |
+| "Show the rows behind Manpower" page control                                             | `drillFor`                     | same   | under the verdict, unchanged                                                                                                                       |
+| Three figures: Total Breakdowns, Total BD Hours, Team Members Tracked                    | `kpis`                         | moved  | "All the numbers", first row, with their yardsticks                                                                                                |
+| Chart breakdowns done by each person (with "Show the numbers")                           | `ch-a4-count`                  | moved  | "All the numbers", as before; the same bars are also the explore chart's default switch "Breakdowns done"                                          |
+| Manpower Table (type chips, person chips, sort, search) + its line                       | `tables[0]`, takeaway `people` | moved  | "All the numbers", unchanged                                                                                                                       |
+| PM jobs and PM hours tables + their lines                                                | `tables[1]`                    | moved  | "All the numbers", unchanged                                                                                                                       |
+| Specialization table with the category / fault-code toggle + its line                    | `tables[2]`                    | moved  | "All the numbers", toggle unchanged                                                                                                                |
+| Month-on-month breakdowns and hours handled + their lines                                | `tables[3,4]`                  | moved  | "All the numbers", unchanged                                                                                                                       |
+| Fix first: slow repairs, few hands, hidden load                                          | Manpower table, KPI cards      | better | layer 2: a card per measure where people stand at ≥2× the team figure (`fixFirstBreaches`, peers); the three heaviest in hours; green line if none |
+| One chart with switches: breakdowns done, hours supporting, average repair time, PM jobs | Manpower table, PM jobs table  | better | layer 3: ranked bars, people at ≥2× the team lit, the rest grey; "Show the numbers" under it                                                       |
+
+### More intelligent (ADR 0072)
+
+| Insight                                                              | Source                                     | Engine computes it                               |
+| -------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------ |
+| People whose average repair time is ≥2× the team's (3060.1 h ÷ 1279) | Manpower table `Avg MTTR`, KPI cards       | the breach rule (`fixFirstBreaches`), in the web |
+| People who handled ≥2× the average breakdowns a person (1279 ÷ 14)   | Manpower table `# BD (Done By)`, KPI cards | same                                             |
+| People whose support hours are ≥2× the average a person              | Manpower table `Hours (Supported)`         | same                                             |
+| Trend breaches (worse than own last three months)                    | month-on-month tables                      | not used: the current month is partial (later)   |

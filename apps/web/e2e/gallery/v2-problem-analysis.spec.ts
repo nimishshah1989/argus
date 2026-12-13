@@ -7,6 +7,14 @@ test.use({ trace: 'retain-on-failure' });
 
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
 
+/** Every figure, chart and table of the old page now sits in the closed "All the numbers" fold (ADR 0072): open it, and the folds in it. */
+async function openNumbers(page: Page) {
+  await openShowDetail(
+    page,
+    page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }),
+  );
+}
+
 async function open(page: Page, theme = 'light') {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('about:blank');
@@ -19,8 +27,9 @@ test('Problem Analysis: eight figures, two charts and the tables are up; a machi
   page,
 }) => {
   await open(page);
-  // The what-if figures sit behind their own fold (ADR 0049); the charts are kit pieces (ADR 0043).
-  await openShowDetail(page, page.getByRole('region', { name: 'Breakdowns studied', exact: true }));
+  // The figures sit in "All the numbers" and the what-if ones behind their own fold inside it (ADR 0072, ADR 0049);
+  // the charts are kit pieces (ADR 0043).
+  await openNumbers(page);
   for (const label of ['Breakdowns studied', 'Repeat problems', 'Downtime saved', 'MTBF'])
     await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
   await expect(page.locator('ol.v2-ranked')).toBeVisible();
@@ -38,6 +47,7 @@ test('Problem Analysis: the groups table sorts by hours and the family chips nar
   page,
 }) => {
   await open(page);
+  await openNumbers(page);
   const groups = page.getByRole('region', { name: 'All problem groups' });
   const hours = groups.getByRole('columnheader', { name: /^Hours/ });
   await hours.getByRole('button').click();
@@ -50,6 +60,7 @@ test('Problem Analysis: "On this page" lists the parts, jumps to one, marks it a
   page,
 }) => {
   await open(page);
+  await openNumbers(page);
   const rail = page.getByRole('navigation', { name: 'On this page' });
   await expect(rail).toBeVisible();
   const link = rail.getByRole('link', { name: 'Repeat offenders', exact: true });
@@ -62,7 +73,13 @@ test('Problem Analysis: "On this page" lists the parts, jumps to one, marks it a
   await expect(heading).toBeFocused();
   await expect.poll(async () => (await heading.boundingBox())?.y ?? -1).toBeLessThan(200);
   // A pasted link to the part lands on it.
+  // The part sits in the closed "All the numbers" fold (ADR 0072): open it, then follow the pasted link again.
   await page.goto('/gallery?view=v2-problem-analysis#repeat-offenders');
+  await openNumbers(page);
+  await page.evaluate(() => {
+    window.location.hash = '';
+    window.location.hash = '#repeat-offenders';
+  });
   await expect.poll(async () => (await heading.boundingBox())?.y ?? -1).toBeLessThan(200);
   // The same part is in the search.
   await page.keyboard.press('Control+k');
@@ -75,6 +92,7 @@ test('Problem Analysis: on a phone the parts are a menu at the top of the page',
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/gallery?view=v2-problem-analysis');
+  await openNumbers(page);
   await expect(page.getByRole('navigation', { name: 'On this page' })).toBeHidden();
   const jump = page.getByRole('button', { name: 'On this page' });
   await expect(jump).toHaveAttribute('aria-expanded', 'false');
