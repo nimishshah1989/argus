@@ -1,6 +1,6 @@
 # 0070 — Insights on the data Argus already records
 
-Date: 13 Dec 2026 · Decided by: Nimish ("Build all 13 as listed", project thread "Find new insights for plant teams"). Code: PR #892. Placement follows ADR 0069 (PR #885, not yet merged): this ADR numbers itself after it.
+Date: 13 Dec 2026 · Decided by: Nimish ("Build all 13 as listed", project thread "Find new insights for plant teams"). Code: PR #892. Placement follows ADR 0071 (PR #885).
 
 ## Context
 
@@ -26,7 +26,7 @@ The ~50 registered figures port Bhavin's old platform, which only had a breakdow
 | 12  | Shift handover cost (median downtime crossed vs not)                                          | ticket transfers, handover wait                           | 90 days                           | 5 crossed jobs         |
 | 13  | Data health (missing reports, failure codes, wait reasons, PM readings)                       | the same rows                                             | 90 days                           | 10 tickets             |
 
-The inbox items they raise use ADR 0069's `InboxItem` shape (PR 885/887): bounce-back, spares-wait, vendor-wait, single-technician, warranty-claim, pm-drift, data-gap.
+The inbox items they raise use ADR 0071's `InboxItem` shape (PR 885/887): bounce-back, spares-wait, vendor-wait, single-technician, warranty-claim, pm-drift, data-gap.
 
 ### Choices inside it
 
@@ -46,6 +46,6 @@ Remove `registerInsightRoutes` from `apps/server/src/modules/analytics/routes.ts
 
 - The analyses with an `all data` window read all data till date (Nimish, 13 Dec: "why can't they be run on the data we already have till date?"): the 2022 to 2025 history and live tickets together, `?from=` to narrow. In the converted history (4,220 breakdowns, 83 machines) every row has "done by" and a shift and 3,679 a maintenance code; none has a response time, a pause, a spare or a failure code (the time split is stored as 0). So repeat failures, coverage, failure modes (on the maintenance code), PM effect and reliability advice run on history now; the time split, waits, handover and response by hour wait for live tickets.
 - Two new routes take the reply contract's pinned route count from 158 to 160 (`apps/server/test/reply-contract.test.ts`).
-- Inbox items use a local copy of `InboxItem` until ADR 0069's shared contract (PR #887) merges.
+- Inbox items use a local copy of `InboxItem` until ADR 0071's shared contract (PR #887) merges.
 
-The screens. Each insight lands in the approved issues-first slots (ADR 0069): the inbox, the Dashboard verdict (1), the Breakdown explorer's groups (4, 7, 8, 12), the Machine page's Fix-first and All-the-numbers (5, 9, 10). That is screen work on the approved wireframes, in its own PR.
+The screens. Each insight lands in the approved issues-first slots (ADR 0071): the inbox, the Dashboard verdict (1), the Breakdown explorer's groups (4, 7, 8, 12), the Machine page's Fix-first and All-the-numbers (5, 9, 10). That is screen work on the approved wireframes, in its own PR.
