@@ -104,6 +104,8 @@ import { analyticsV2ProblemsEn } from './analytics-v2-problems.en.js';
 import { analyticsV2ProblemsGu } from './analytics-v2-problems.gu.js';
 import { analyticsV2ChecklistEn } from './analytics-v2-checklist.en.js';
 import { analyticsV2ChecklistGu } from './analytics-v2-checklist.gu.js';
+import { analyticsV2InsightsEn } from './analytics-v2-insights.en.js';
+import { analyticsV2InsightsGu } from './analytics-v2-insights.gu.js';
 import { analyticsV2ReliabilityEn } from './analytics-v2-reliability.en.js';
 import { analyticsV2ReliabilityGu } from './analytics-v2-reliability.gu.js';
 import { insightEn } from './insight.en.js';
@@ -172,6 +174,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'analytics-v2-machines': analyticsV2MachinesEn,
   'analytics-v2-problems': analyticsV2ProblemsEn,
   'analytics-v2-checklist': analyticsV2ChecklistEn,
+  'analytics-v2-insights': analyticsV2InsightsEn,
   'analytics-v2-reliability': analyticsV2ReliabilityEn,
   'analytics-v2-today': analyticsV2TodayEn,
   insight: insightEn,
@@ -235,6 +238,7 @@ export const en = {
   ...analyticsV2MachinesEn,
   ...analyticsV2ProblemsEn,
   ...analyticsV2ChecklistEn,
+  ...analyticsV2InsightsEn,
   ...analyticsV2ReliabilityEn,
   ...analyticsV2TodayEn,
   ...insightEn,
@@ -300,6 +304,7 @@ export const gu = {
   ...analyticsV2MachinesGu,
   ...analyticsV2ProblemsGu,
   ...analyticsV2ChecklistGu,
+  ...analyticsV2InsightsGu,
   ...analyticsV2ReliabilityGu,
   ...analyticsV2TodayGu,
   ...insightGu,
