@@ -8,7 +8,7 @@ import type { InboxItem, InsightInput } from './types.js';
 import type { WaitGroup, WaitsInsight } from './waits.js';
 
 /**
- * The action-inbox items the insights raise (ADR 0071's `InboxItem`). Only problems: a figure that is fine raises
+ * The action-inbox items the insights raise (ADR 0072's `InboxItem`). Only problems: a figure that is fine raises
  * nothing. The inbox ranks by `rupeesYear`, then `hoursMonth`; a warranty claim's `rupeesYear` is its one-off spare
  * cost, the money at stake, and a coverage or drift risk has no hours to rank by yet.
  */
