@@ -3,6 +3,9 @@ import { Navigate } from 'react-router-dom';
 import { AgeView } from './age/View.js';
 import { AnnualReportView } from './annual-report/View.js';
 import { ExplorerView } from './mttr-mtbf/ExplorerView.js';
+import type { ExplorerModel } from './mttr-mtbf/explorer.js';
+import type { Preset } from './mttr-mtbf/model.js';
+import type { NavItem } from '../../ui/v2/shell.js';
 import { ComparePage } from './compare/Page.js';
 import { DataChecklistLive } from './data-checklist/Page.js';
 import { DashboardPage } from './dashboard/Page.js';
@@ -12,6 +15,7 @@ import { EnergyView } from './energy/View.js';
 import { FixFinderView } from './fix-finder/View.js';
 import { ForecastLabView } from './forecast-lab/View.js';
 import { GuidePage } from './guide/View.js';
+import { LiveInsights } from './insights/Insights.js';
 import { FootprintView } from './footprint/View.js';
 import { ManpowerView } from './manpower/View.js';
 import { MonthlyReportView } from './monthly-report/View.js';
@@ -29,7 +33,19 @@ import { CellChangeLogPage, ModelPage, screenOf } from './live-pages.js';
  * The v2 screens that are live: each renders at the URL its v1 page had, inside the v2 shell, with the data and the role
  * rules v1 used. `AnalyticsFace` renders exactly what `liveScreen` returns.
  */
+type Shell = { nav: NavItem[]; title: string };
 type Live = LiveEntry & { page: () => ReactElement };
+
+/** The Breakdown explorer on one of its routes, with its insight blocks (ADR 0077). */
+const explorer = (preset: Preset) => (model: ExplorerModel, shell: Shell) => (
+  <ExplorerView
+    model={model}
+    preset={preset}
+    // eslint-disable-next-line i18next/no-literal-string -- a page id, not a word
+    insights={<LiveInsights page="explorer" />}
+    {...shell}
+  />
+);
 
 const LIVE: readonly Live[] = [
   { group: 'today', section: 'today', screen: 'dashboard', page: () => <DashboardPage /> },
@@ -56,7 +72,9 @@ const LIVE: readonly Live[] = [
         entry={screenOf('machines', 'machines', 'registers')}
         screen="machines-register"
         title="v2m.title.register"
-        draw={(model, shell) => <RegistersView model={model} {...shell} />}
+        draw={(model, shell) => (
+          <RegistersView model={model} insights={<LiveInsights page="register" />} {...shell} />
+        )}
       />
     ),
   },
@@ -149,7 +167,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="analytics.screen.shift-kpis"
-        draw={(model, shell) => <ExplorerView model={model} preset="shift-kpis" {...shell} />}
+        draw={explorer('shift-kpis')}
       />
     ),
   },
@@ -163,7 +181,9 @@ const LIVE: readonly Live[] = [
         screen="manpower"
         empty="analytics.notComputed"
         title="v2r.mp.title"
-        draw={(model, shell) => <ManpowerView model={model} {...shell} />}
+        draw={(model, shell) => (
+          <ManpowerView model={model} insights={<LiveInsights page="manpower" />} {...shell} />
+        )}
       />
     ),
   },
@@ -177,7 +197,13 @@ const LIVE: readonly Live[] = [
         screen="data-checklist"
         empty="analytics.notComputed"
         title="analytics.screen.data-checklist"
-        draw={(model, shell) => <DataChecklistLive model={model} {...shell} />}
+        draw={(model, shell) => (
+          <DataChecklistLive
+            model={model}
+            insights={<LiveInsights page="checklist" />}
+            {...shell}
+          />
+        )}
       />
     ),
   },
@@ -219,7 +245,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.bd.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="bd-pm" {...shell} />}
+        draw={explorer('bd-pm')}
       />
     ),
   },
@@ -233,7 +259,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.cc.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="category-cell" {...shell} />}
+        draw={explorer('category-cell')}
       />
     ),
   },
@@ -247,7 +273,7 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.mm.title"
-        draw={(model, shell) => <ExplorerView model={model} preset="mttr-mtbf" {...shell} />}
+        draw={explorer('mttr-mtbf')}
       />
     ),
   },
