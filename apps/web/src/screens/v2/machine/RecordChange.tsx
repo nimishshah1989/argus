@@ -130,6 +130,7 @@ export function RecordChange(p: {
           className="v2-btn"
           onClick={() => {
             setDone(false);
+            setError(null);
             setOpen(true);
           }}
         >
