@@ -3,6 +3,7 @@ import { expect, test } from './test.js';
 import { E2E_PASSWORD, apiFetch, apiLogin } from './fixtures.js';
 
 const GUJARATI = 'મશીન';
+const ENTRY = new RegExp(`^${GUJARATI}(\\s|$)`);
 
 /** Sign in without assuming where an admin lands (the floor today, the desk for the sign-in ticket's change). */
 async function signInAdmin(page: Page): Promise<void> {
@@ -58,12 +59,13 @@ test('admin types Gujarati for a missing key; it shows at once and after a reloa
   // Off the missing list, and the menu entry it belongs to now reads Gujarati — no reload.
   await expect(page.getByLabel('Machines', { exact: true })).toHaveCount(0);
   if (testInfo.project.name === 'phone') await page.goto('/settings');
-  // The phone's settings list also carries the entry's sub-line, so the name is not exact.
-  await expect(page.getByRole('link', { name: new RegExp(GUJARATI) })).toBeVisible();
+  // The phone's settings list also carries the entry's sub-line, so the name is not exact; it starts with the word,
+  // which the menu's questions ("મશીનો કેમ અટકે છે", ADR 0072 decision 5) only contain inside a longer word.
+  await expect(page.getByRole('link', { name: ENTRY })).toBeVisible();
 
   // The override is read from /config at load, so it survives a reload.
   await page.reload();
-  await expect(page.getByRole('link', { name: new RegExp(GUJARATI) })).toBeVisible();
+  await expect(page.getByRole('link', { name: ENTRY })).toBeVisible();
 
   await clearOverrides();
 });
