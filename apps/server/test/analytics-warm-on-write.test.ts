@@ -3,7 +3,7 @@ import { FIGURES_WARM_QUEUE } from '../src/modules/analytics/served.js';
 import { writeWarmKey } from '../src/modules/analytics/warm-on-write.js';
 import { A, B, startFixture, type Fixture } from './plant-settings-fixture.js';
 
-// ADR 0077: a signed-in write that succeeds queues one warm of the plant's figures, so the first head to read after
+// Extends ADR 0024: a signed-in write that succeeds queues one warm of the plant's figures, so the first head to read after
 // a close is served the new figures instead of queuing the warm then. The fixture runs as `api`: jobs stay queued.
 
 const LISTS = '/api/v1/settings/lists';
@@ -38,7 +38,7 @@ let n = 0;
 const addCode = (token: string, code = `W${(n += 1)}`) =>
   f.call('POST', `${LISTS}/maint_code`, token, { code, label: 'Warm test' });
 
-describe('figures warm after a write (ADR 0077)', () => {
+describe('figures warm after a write', () => {
   it('queues one warm of the writer’s plant today after a successful write', async () => {
     const made = await addCode(f.tokens.head!);
     expect(made.statusCode, made.body).toBe(201);

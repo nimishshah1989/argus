@@ -10,7 +10,7 @@ const WRITES = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 export const writeWarmKey = (tenantId: string): string => `${tenantId}:write`;
 
 /**
- * After a signed-in write succeeds, queue one warm of the plant's today (ADR 0077). Until now only a stale read queued
+ * After a signed-in write succeeds, queue one warm of the plant's today (extends ADR 0024; ADR draft pending a plan branch). Until now only a stale read queued
  * it, so the first head to open the figures after a close still saw the old ones and had to read again. The job
  * skips in a few milliseconds when the write touched no table the figures read (`warmServedRun` compares stamps), so
  * no route has to say whether it moved the figures. Runs after the reply is sent and never holds it; a failed enqueue only logs.
