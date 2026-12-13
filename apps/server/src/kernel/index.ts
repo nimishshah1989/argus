@@ -41,7 +41,8 @@ export {
 export { registerReplyCheck, replyProblem } from './reply-check.js';
 export { registerHealth, releaseFromEnv, type Release } from './health.js';
 export { bindLog, loggerOptions } from './logging.js';
-export { createPool } from './db.js';
+export { createPool, type PoolErrorSink } from './db.js';
+export { closeOnSignal, logFatalErrors, type ProcessLike } from './lifecycle.js';
 export {
   REQUEST_DB_LIMITS,
   isDbLimitError,
