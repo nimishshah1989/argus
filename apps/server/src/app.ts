@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import Fastify, { LogController } from 'fastify';
+import Fastify, { LogController, type FastifyReply, type FastifyRequest } from 'fastify';
 import { SlaInputError } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
 import {
@@ -8,6 +8,7 @@ import {
   type SlaTicketReconciler,
 } from './modules/accountability/index.js';
 import {
+  isDbLimitError,
   registerAuthGuard,
   registerHealth,
   registerRateLimits,
@@ -17,6 +18,40 @@ import {
 import { modules } from './modules/index.js';
 import { authenticate, supportAuthenticator } from './modules/identity/index.js';
 import { passwordChangeEnforced } from './modules/plant/index.js';
+
+/** The app's one error handler: every failure answers in the `apiError` shape. */
+function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply): void {
+  if (error instanceof SlaInputError) {
+    reply.code(422).send(apiError('validation', error.message, error.code));
+    return;
+  }
+  const statusCode = (error as { statusCode?: number }).statusCode;
+  if (statusCode === 429) {
+    reply.code(429).send(apiError('rate_limited', 'Too many requests'));
+    return;
+  }
+  if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
+    const message = error instanceof Error ? error.message : 'Invalid request';
+    reply.code(statusCode).send(apiError('validation', message));
+    return;
+  }
+  if (isDbLimitError(error)) {
+    // The request pool's statement or idle-transaction limit. The SQLSTATE and route only: no statement text.
+    reply.log.warn(
+      {
+        event: 'db_limit',
+        code: error.code,
+        method: request.method,
+        route: request.routeOptions.url,
+      },
+      'database limit reached',
+    );
+    reply.code(503).send(apiError('internal', 'The database took too long. Try again'));
+    return;
+  }
+  reply.log.error({ err: error }, 'unhandled error');
+  reply.code(500).send(apiError('internal', 'Internal error'));
+}
 
 const TRUSTED_PROXIES = ['loopback', 'linklocal', 'uniquelocal'];
 
@@ -60,23 +95,6 @@ export async function buildApp(config: AppConfig) {
   await registerRateLimits(app, config);
   registerHealth(app, config);
   for (const mod of modules) mod.register(app, config);
-  app.setErrorHandler((error, _request, reply) => {
-    if (error instanceof SlaInputError) {
-      reply.code(422).send(apiError('validation', error.message, error.code));
-      return;
-    }
-    const statusCode = (error as { statusCode?: number }).statusCode;
-    if (statusCode === 429) {
-      reply.code(429).send(apiError('rate_limited', 'Too many requests'));
-      return;
-    }
-    if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
-      const message = error instanceof Error ? error.message : 'Invalid request';
-      reply.code(statusCode).send(apiError('validation', message));
-      return;
-    }
-    reply.log.error({ err: error }, 'unhandled error');
-    reply.code(500).send(apiError('internal', 'Internal error'));
-  });
+  app.setErrorHandler(replyError);
   return app;
 }
