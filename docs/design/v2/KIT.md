@@ -69,7 +69,7 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 - **For:** the app frame around every desk screen: the left rail of sections, the glass header with the page title, the plant name, the page search, the alerts bell, and the right drawer.
 - **Pick it when:** never directly in a screen; screens use `EntityShell` (below), which wraps `Shell` and wires the drawer to the URL. `Shell` is the plain frame for a preview or test.
-- **Key props:** `nav` (rail items: `id`, `label`, `icon`, `href`, `current`, `end` for the foot of the rail), `title`, `plant`, `search` (pages for the search; none means no search box), `at` (current address, closes menus on change), `alerts` and `onAlerts`, `drawer` (a `DrawerSpec` or null), `links` (header links beside the search, `HeaderLink`: the Data checklist's records-to-fix pill and the Guide's "?", ADR 0069 decision 5). The header itself is `shell-header.tsx` (`Header`, kit-internal).
+- **Key props:** `nav` (rail items: `id`, `label`, `icon`, `href`, `current`, `end` for the foot of the rail), `title`, `plant`, `search` (pages for the search; none means no search box), `at` (current address, closes menus on change), `alerts` and `onAlerts`, `drawer` (a `DrawerSpec` or null).
 - **Used by:** entity (through `EntityShell`). Also exports `NavigateContext`, which routes rail and search links without a page reload.
 - **On this page (ADR 0061):** the Shell reads every titled part of the page (each `h2` inside it: a `SectionHead`, a `Panel`, a table's or a chart card's title) into `OnThisPage`, and adds them to the ⌘ K search ("Repeat offenders" jumps there). Nothing to pass.
 
