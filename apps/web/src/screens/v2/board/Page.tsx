@@ -93,7 +93,10 @@ export function BoardPage({ drawer = null }: { drawer?: DrawerSpec | null }): Re
   const today = useQuery({ queryKey: ['board-today'], queryFn: getBoardToday, ...live });
   const me = useQuery({ queryKey: ['me'], queryFn: getMe, enabled: !tv }).data?.user;
   const role = me?.role;
-  const nav = useNav('today', role).map((item) => ({ ...item, current: item.id === 'desk' }));
+  const nav = useNav('today', role).map((item) => ({
+    ...item,
+    current: item.id === 'desk' || item.id === 'board',
+  }));
   const model =
     state.data && config.data
       ? boardModel({ state: state.data, config: config.data, today: today.data, tv }, t)

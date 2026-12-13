@@ -30,7 +30,7 @@ const ICON: Record<SectionId, IconName> = {
 /**
  * The rail for a v2 screen, with `current` marked as the page you are on: the five questions (ADR 0072 decision 5). A
  * known `role` gets the sections it may open (as v1's menu does), then the way out to the desk if it may work there (as
- * the account menu does); none gets all of them. The Guide is not on the rail: it is the header's "?" (`headerLinks`).
+ * the account menu does); none gets all of them. A login with neither gets the floor and the live board. The Guide is not on the rail: it is the header's "?" (`headerLinks`).
  */
 export function navItems(
   current: SectionId,
@@ -53,7 +53,20 @@ export function navItems(
     href: '/desk',
     end: true,
   };
-  return role === undefined || mayOpenDesk(role) ? [...sections, desk] : sections;
+  if (role === undefined || mayOpenDesk(role)) return [...sections, desk];
+  return sections.length > 0 ? sections : floorRail(t);
+}
+
+/**
+ * The rail for a login that reads no figures and works at no desk (operator, board): its own two places, the floor and
+ * the live board, so the rail is never empty now the Guide lives in the header (ADR 0072). The server still decides
+ * whether this plant shows the live board to the floor.
+ */
+function floorRail(t: (key: MessageKey) => string): NavItem[] {
+  return [
+    { id: 'floor', label: t('account.floor'), icon: 'alert', href: '/floor' },
+    { id: 'board', label: t('board.title'), icon: 'tv', href: '/desk/board' },
+  ];
 }
 
 /**
