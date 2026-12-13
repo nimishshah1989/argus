@@ -1,4 +1,4 @@
-/* FixFirst (ADR 0069): layer 2 of an issues-first page. Tokens only. */
+/* FixFirst (ADR 0072): layer 2 of an issues-first page. Tokens only. */
 .v2-fix-first {
   display: flex;
   flex-direction: column;
@@ -17,6 +17,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+/* A sole breach takes the whole row, as in the shared card grid (cards.css). */
+.v2-fix-cards > :only-child {
+  grid-column: 1 / -1;
 }
 .v2-fix-card > .v2-pill {
   align-self: flex-start;
