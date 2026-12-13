@@ -43,9 +43,23 @@ function oemAsPrinted(key: typeof oem) {
       kpis: page.kpis.map((kpi) =>
         kpi.label === 'Inside warranty'
           ? { ...kpi, sub: '1 causes decided by people, 71 not decided' }
-          : kpi,
+          : kpi.label === 'Downtime'
+            ? { ...kpi, sub: '100% of the hours not decided yet' }
+            : kpi,
       ),
       tables: page.tables.map((table) => {
+        // The engine's Main cause is the decided cause with the most hours: Not decided here, blank with no hours.
+        const main = table.header.indexOf('Main cause');
+        const hours = table.header.indexOf('Hours');
+        if (main >= 0)
+          return {
+            ...table,
+            rows: table.rows.map((row) =>
+              row.map((cell, c) =>
+                c !== main ? cell : Number(row[hours] ?? 0) > 0 ? 'Not decided' : '',
+              ),
+            ),
+          };
         const at = table.header.indexOf('Cause');
         if (at < 0) return table;
         const rows = table.rows.map((row, i) =>
