@@ -14,14 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Drawer, useDrawerFrame, type DrawerSpec } from './drawer.js';
 import { Icon, type IconName } from './icons.js';
 import { Palette } from './palette.js';
-import {
-  fixedZone,
-  jumpTo,
-  OnThisPage,
-  useCurrent,
-  useSections,
-  type PageSection,
-} from './on-this-page.js';
+import { fixedZone, jumpTo, useSections, type PageSection } from './on-this-page.js';
 import type { PaletteEntry } from './palette-match.js';
 import { Header, type HeaderLink } from './shell-header.js';
 
@@ -273,7 +266,7 @@ function Search({
   ) : null;
 }
 
-/** The page's own index (ADR 0061): its sections, the one being read, and the search's entries with the sections added. */
+/** The page's own index (ADR 0061, ADR 0080): its sections, and the search's entries with the sections added. */
 function usePageIndex(search: readonly PaletteEntry[] | undefined) {
   const { t } = useTranslation();
   const content = useRef<HTMLElement>(null);
@@ -281,12 +274,14 @@ function usePageIndex(search: readonly PaletteEntry[] | undefined) {
     content,
     typeof window !== 'undefined' && fixedZone(window.location.pathname),
   );
-  const current = useCurrent(sections);
   const entries = search && withSections(search, sections, t('ashell.onPage.title'));
-  return { content, sections, current, entries };
+  return { content, sections, entries };
 }
 
-/** The page, with "On this page": its jump menu at the top, its rail at the right (CSS shows one or the other). */
+/**
+ * The page. ADR 0080: no "On this page" rail or jump menu any more (Nimish, staging, 13 Dec); a page's sections stay
+ * in the search, so typing a section's name still jumps there, and a pasted `#section` link still lands on it.
+ */
 function Body({
   index,
   children,
@@ -294,14 +289,11 @@ function Body({
   index: ReturnType<typeof usePageIndex>;
   children: ReactNode;
 }) {
-  const { content, sections, current } = index;
   return (
     <div className="v2-body">
-      <main className="v2-content" ref={content}>
-        <OnThisPage sections={sections} current={current} place="jump" />
+      <main className="v2-content" ref={index.content}>
         {children}
       </main>
-      <OnThisPage sections={sections} current={current} place="rail" />
     </div>
   );
 }
