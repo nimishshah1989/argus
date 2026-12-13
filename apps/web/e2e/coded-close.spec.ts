@@ -1,6 +1,7 @@
 import { expect, test } from './test.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
-import { apiLogin, machineFor, raiseTicketViaApi, signIn } from './fixtures.js';
+import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { freshMachine } from './fresh-machine.js';
 
 /**
  * Ticket 47: one failure-code list behind the floor's "Maintenance Code" box. A close records the code,
@@ -23,8 +24,10 @@ async function startedBreakdown(machineId: string, problem: string) {
 
 test('a close records its code, a switched-off code stays on the old ticket, and a new close hides it', async ({
   page,
-}, testInfo) => {
-  const machine = machineFor('desk', testInfo.project.name);
+}) => {
+  // Its own machine: the last step leaves a breakdown open at the report form, and a shared desk machine with an open
+  // ticket answers 409 to the next spec's report (desk.spec, desk-lists, detail-downtime, tasks).
+  const machine = await freshMachine('CC');
   const closed = await startedBreakdown(machine.id, `Hydraulic leak on ${machine.code}`);
 
   await test.step('the floor closes the breakdown with the Mechanical code', async () => {
