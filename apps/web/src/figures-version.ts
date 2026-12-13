@@ -1,22 +1,12 @@
 import { QueryObserver, type QueryClient } from '@tanstack/react-query';
-import { getToken } from './data/index.js';
+import { headerOf } from './data/index.js';
 
-const FIGURES = '/api/v1/analytics/figures';
-
-/**
- * `HEAD /analytics/figures`: the server's kept-run id in `x-figures-version` (`none` when nothing is kept), with no
- * body. Null when the ask failed or the server answered without the header (an older build): nothing is inferred.
- */
-async function askVersion(years: string | null): Promise<string | null> {
-  const token = getToken();
-  const query = years === null ? '' : `?years=${encodeURIComponent(years)}`;
-  const res = await fetch(`${FIGURES}${query}`, {
-    method: 'HEAD',
-    cache: 'no-store',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
-  });
-  return res.ok ? res.headers.get('x-figures-version') : null;
-}
+/** `HEAD /analytics/figures`: the server's kept-run id (`none` when nothing is kept), or null when not answered. */
+const askVersion = (years: string | null): Promise<string | null> =>
+  headerOf(
+    `/api/v1/analytics/figures${years === null ? '' : `?years=${encodeURIComponent(years)}`}`,
+    'x-figures-version',
+  );
 
 /** How often an open screen asks whether the figures moved: a closed breakdown shows within this plus the recompute. */
 export const FIGURES_VERSION_POLL_MS = 5_000;
