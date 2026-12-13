@@ -119,6 +119,7 @@ export interface StoredDiagnosis {
   modelRef: string;
   output: unknown;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 /** The newest diagnosis row for a ticket, any prompt version (slice 72c). Null: none was ever queued. */
@@ -128,7 +129,7 @@ export async function latestDiagnosis(
   ticketId: string,
 ): Promise<StoredDiagnosis | null> {
   const result = await tx.query(
-    `SELECT status, mode, model_ref, output, created_at FROM ai_suggestion
+    `SELECT status, mode, model_ref, output, created_at, updated_at FROM ai_suggestion
      WHERE tenant_id = $1 AND subject_type = 'ticket' AND subject_id = $2 AND feature = 'diagnosis'
      ORDER BY created_at DESC, id DESC LIMIT 1`,
     [tenantId, ticketId],
@@ -141,5 +142,6 @@ export async function latestDiagnosis(
     modelRef: row.model_ref,
     output: row.output,
     createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }
