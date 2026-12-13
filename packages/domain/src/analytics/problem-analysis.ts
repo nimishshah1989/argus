@@ -1,5 +1,6 @@
 import { normalizeLabel } from './format.js';
 import { isProduction } from './machine-facts.js';
+import { withoutPlaceholders } from './placeholders.js';
 import {
   OTHER_PROBLEM,
   PROBLEM_GROUPS,
@@ -308,7 +309,7 @@ function repeatStats(
 
 /** The words one event offers the words table: lowercased, three letters or more, no numbers, no stop words. */
 function wordsOf(event: ProblemEvent): string[] {
-  return `${event.problem} ${event.correctiveAction}`
+  return withoutPlaceholders(`${event.problem} ${event.correctiveAction}`)
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length >= WORD_MIN && !/^[0-9]+$/.test(word) && !PW_STOP.has(word));
