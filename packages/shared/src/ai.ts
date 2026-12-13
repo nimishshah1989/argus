@@ -95,29 +95,35 @@ export const diagnosisReplySchema = z
     state: z.enum(DIAGNOSIS_STATES),
     diagnosis: z
       .object({
-        createdAt: z.string(), // ISO 8601
+        createdAt: z.string().datetime({ offset: true }),
         /** True when the test provider wrote it (no AI key set): a sample, not a real diagnosis. */
         sample: z.boolean(),
         safetyFlagged: z.boolean(),
         safetyReason: z.string(),
         safetyWords: z.array(z.string()),
         coverage: diagnosisCoverageSchema,
-        candidates: z.array(
-          z
-            .object({
-              cause: z.string(),
-              firstCheck: z.string(),
-              expectedFix: z.string(),
-              isGuess: z.boolean(),
-              evidence: z.array(
-                z.object({ ticketId: z.string().uuid(), ref: z.string() }).strict(),
-              ),
-            })
-            .strict(),
-        ),
+        candidates: z
+          .array(
+            z
+              .object({
+                cause: z.string(),
+                firstCheck: z.string(),
+                expectedFix: z.string(),
+                isGuess: z.boolean(),
+                evidence: z
+                  .array(z.object({ ticketId: z.string().uuid(), ref: z.string() }).strict())
+                  .max(8),
+              })
+              .strict(),
+          )
+          .max(3),
       })
       .strict()
       .nullable(),
   })
-  .strict();
+  .strict()
+  .refine((r) => (r.state === 'ready') === (r.diagnosis !== null), {
+    message: 'diagnosis is set exactly when state is ready',
+    path: ['diagnosis'],
+  });
 export type DiagnosisReply = z.infer<typeof diagnosisReplySchema>;
