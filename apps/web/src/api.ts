@@ -51,7 +51,7 @@ import type {
   RaiseTicketBody,
 } from '@uptimo/shared/ticket';
 import type { WhyWhyPayload, WhyWhyWrite } from '@uptimo/shared/why-why';
-import type { DiagnosisReply } from '@uptimo/shared/ai';
+import { diagnosisReplySchema, type DiagnosisReply } from '@uptimo/shared/ai';
 import type { TaskInput } from '@uptimo/shared/tasks';
 import type {
   BreakdownReport,
@@ -93,7 +93,9 @@ const diagnosis = defineResource<DiagnosisReply>({
   key: 'diagnosis',
   path: '/api/v1/tickets/:id/diagnosis',
 });
-export const getDiagnosis = (ticketId: string): Promise<DiagnosisReply> => diagnosis.one(ticketId);
+/** Parsed here, so a reply of another shape fails as an error (the card then draws nothing). */
+export const getDiagnosis = async (ticketId: string): Promise<DiagnosisReply> =>
+  diagnosisReplySchema.parse(await diagnosis.one(ticketId));
 export type { DiagnosisReply };
 const signoffFeed = defineResource<SignoffFeed>({
   key: 'signoff-feed',
