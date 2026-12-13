@@ -5,6 +5,20 @@
 }
 
 {$SITE_ADDRESS} {
+  # Compress pages and API replies: phones on the shop floor are often on weak Wi-Fi.
+  encode zstd gzip
+
+  # Browser protections for every reply. HSTS is ignored over plain HTTP, so a :80 site is unaffected.
+  # Camera and microphone stay allowed for this site's own pages (photos, voice notes); no other site may frame it.
+  header {
+    Strict-Transport-Security "max-age=31536000"
+    X-Content-Type-Options "nosniff"
+    X-Frame-Options "DENY"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    Permissions-Policy "camera=(self), microphone=(self), geolocation=()"
+    -Server
+  }
+
   # Caddy runs `handle` before `reverse_proxy`, so the API needs its own handle block;
   # a bare `reverse_proxy /api/*` is never reached and /api gets the web app's index.html.
   handle /api/* {
@@ -13,6 +27,20 @@
 
   handle {
     root * /srv/web
+    # Vite names every file under /assets by its content, so it never changes and may be kept for a year.
+    # Everything else (index.html, sw.js, manifests, icons) is checked again on each load, so a deploy reaches
+    # the floor phones on their next visit instead of whenever the browser's own guess expires.
+    # Only a file that exists: a missing asset falls back to index.html, which must not be kept.
+    @hashed {
+      path /assets/*
+      file
+    }
+    header @hashed Cache-Control "public, max-age=31536000, immutable"
+    @unhashed not {
+      path /assets/*
+      file
+    }
+    header @unhashed Cache-Control "no-cache"
     try_files {path} /index.html
     file_server
   }
