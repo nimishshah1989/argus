@@ -48,7 +48,7 @@ export function coverageBlock(c: Coverage, t: Translate): InsightBlock {
     k === 'machine' ? chip(machineChip(r.label)) : text(r.label),
     text(kind(k)),
     num(r.fixes),
-    // A machine-type row opens nothing: without chips the table's row action has no person to fall back to.
+    // A category row opens nothing: its people cell is plain, so the table's row action finds no person chip to open.
     k === 'machine' ? people(r) : plain(people(r)),
     text(t(`v2in.risk.${r.risk ?? 'single'}`)),
   ];
