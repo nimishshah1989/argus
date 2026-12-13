@@ -36,7 +36,7 @@ export function pdfCharacters(pdf: Buffer): Set<number> {
   for (const match of pdf.toString('latin1').matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)) {
     let text: string;
     try {
-      text = inflateSync(Buffer.from(match[1] as string, 'latin1')).toString('latin1');
+      text = inflateStream(match[1] as string);
     } catch {
       continue; // an image or a font program, not a table
     }
@@ -87,6 +87,19 @@ function textMap(table: string): Map<number, string> {
 }
 
 /** Every object of the PDF, by its number: Chromium writes an uncompressed dictionary per object. */
+/**
+ * Inflates one stream cut out by the `stream … endstream` patterns. Their `\r?\n` before `endstream` is lazy, so a
+ * compressed stream whose own last byte is a carriage return loses it to the line ending and will not inflate; that
+ * dropped every letter of the annual report's bold heading font. Try the cut as it is, then with the byte put back.
+ */
+function inflateStream(raw: string): string {
+  try {
+    return inflateSync(Buffer.from(raw, 'latin1')).toString('latin1');
+  } catch {
+    return inflateSync(Buffer.from(`${raw}\r`, 'latin1')).toString('latin1');
+  }
+}
+
 function pdfObjects(pdf: Buffer): Map<number, string> {
   const objects = new Map<number, string>();
   for (const match of pdf.toString('latin1').matchAll(/(\d+) 0 obj\s*([\s\S]*?)\s*endobj/g)) {
@@ -99,7 +112,7 @@ function streamText(body: string | undefined): string | null {
   const stream = /stream\r?\n([\s\S]*?)\r?\nendstream/.exec(body ?? '');
   if (!stream) return null;
   try {
-    return inflateSync(Buffer.from(stream[1] as string, 'latin1')).toString('latin1');
+    return inflateStream(stream[1] as string);
   } catch {
     return null;
   }

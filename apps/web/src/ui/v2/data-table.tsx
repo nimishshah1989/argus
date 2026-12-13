@@ -1,13 +1,19 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
-import { useState, type ReactNode } from 'react';
+// lean-allow: the v2 kit table owns search, filters, sort, paging and the row drawer in one place; splitting it is its own change.
+import { useContext, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
+import { EntityOpenContext } from './entity-chip.js';
 import { Icon } from './icons.js';
+import { entityOfRow } from './row-entity.js';
 import { MOTION } from './motion.js';
 import {
   ExpandButton,
   FoldRow,
+  LookCell,
   MeasureCell,
+  looksOf,
+  type Looks,
   TableBar,
   TableHead,
   TablePager,
@@ -20,6 +26,7 @@ import { Takeaway, type Meaning, type TakeawayData } from './takeaway.js';
 import type { Status } from './status.js';
 import { applyFilters, optionsOf, type TableSelect } from './table-filters.js';
 import { SelectField } from './select-field.js';
+import type { ColumnLook, DurationUnit } from './table-look.js';
 
 export type Column<R> = {
   key: string;
@@ -34,6 +41,13 @@ export type Column<R> = {
    * ranks worst first, marks the worst row, draws the number as a bar and folds the tail.
    */
   meaning?: Meaning & { value: (row: R) => number };
+  /**
+   * How the column colours itself (ADR 0061): a meaning bars its numbers and marks its top rows, `category` makes its
+   * words pills, `plain` leaves an id, a date or a count alone. Absent: plain, or the measure's own meaning.
+   */
+  look?: ColumnLook;
+  /** A duration column: its numbers are in this unit and read as time ("40 min", "2 h 26 min"); `sortBy` stays the number. */
+  unit?: DurationUnit;
   /** What the cell's figure means (ADR 0036): the cell's `<td>` wears it as `data-status`; absent → no attribute. */
   status?: (row: R) => Status;
 };
@@ -48,7 +62,7 @@ export type TableWords = {
   showing: string;
   noResults: string;
   /** The row action's name, e.g. "Open". */
-  open: string;
+  open?: string;
 };
 
 /** A table with more columns than this scrolls sideways inside its card instead of running past it. */
@@ -68,7 +82,10 @@ type TableProps<R> = {
   headed?: boolean;
   /** Beside the title. */
   aside?: ReactNode;
-  /** What a row opens in the drawer; a table whose rows open nothing leaves it out and its rows are not buttons. */
+  /**
+   * What a row opens in the drawer. Left out, a row that names a machine, cell, person or decision (`entityOfRow`)
+   * opens that in the drawer (UX rule 18, ADR 0060); a table whose rows name nothing has rows that are not buttons.
+   */
   onOpen?: (row: R) => void;
   /** The line the table opens with, under its title (UX rule 60). */
   takeaway?: TakeawayData;
@@ -86,6 +103,8 @@ type TableProps<R> = {
    * shown only when something is chosen. Rows go through `applyFilters` before search and sort.
    */
   selects?: TableSelect<R>[];
+  /** Drawn under the pager only while the reader is on the last page (or the only one): e.g. a "load older" button. */
+  more?: ReactNode;
 };
 
 const rankedBy = <R,>(rows: R[], measure: Column<R>['meaning']) =>
@@ -237,6 +256,7 @@ function DataRow<R>({
   largest,
   pill,
   worst,
+  looks,
 }: {
   t: TableProps<R>;
   row: R;
@@ -245,6 +265,7 @@ function DataRow<R>({
   largest: number;
   pill?: TakeawayData;
   worst: boolean;
+  looks: Looks<R>;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -263,9 +284,15 @@ function DataRow<R>({
             data-status={c.status?.(row)}
           >
             {c.meaning ? (
-              <MeasureCell column={c} row={row} largest={largest} pill={worst ? pill : undefined} />
+              <MeasureCell
+                column={c}
+                row={row}
+                largest={largest}
+                pill={worst ? pill : undefined}
+                top={looks.ranked === c.key && looks.top.has(row)}
+              />
             ) : (
-              c.cell(row)
+              <LookCell column={c} row={row} looks={looks} />
             )}
           </td>
         ))}
@@ -288,6 +315,7 @@ function TableRows<R>({
   worst,
   fold,
   onUnfold,
+  sorted,
 }: {
   t: TableProps<R>;
   rows: R[];
@@ -295,8 +323,11 @@ function TableRows<R>({
   worst?: R;
   fold?: Fold;
   onUnfold: () => void;
+  /** The column the reader sorted by, which then decides the marked top rows. */
+  sorted?: string;
 }) {
   const m = measureOf(t.columns)?.meaning;
+  const looks = looksOf(t.columns, t.rows, sorted);
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
   const pill = t.takeaway?.tone === 'loss' || t.takeaway?.tone === 'risk' ? t.takeaway : undefined;
   return (
@@ -311,6 +342,7 @@ function TableRows<R>({
           largest={largest}
           pill={pill}
           worst={worst !== undefined && row === worst}
+          looks={looks}
         />
       ))}
       {fold ? (
@@ -349,7 +381,23 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
  * in tabular figures. A row opens the drawer (click it, or its action from the keyboard); the action shows on hover.
  * When a filter, a sort or a search changes the rows, they re-flow in.
  */
-export function DataTable<R>(props: TableProps<R>) {
+/** The table as drawn: when its screen wired no row action, a row opens the thing it names, in the drawer. */
+function useRowOpen<R>(given: TableProps<R>): TableProps<R> {
+  const open = useContext(EntityOpenContext);
+  const { t } = useTranslation();
+  if (given.onOpen || !given.rows.some((row) => entityOfRow(row))) return given;
+  return {
+    ...given,
+    words: { ...given.words, open: given.words.open ?? t('v2m.open') },
+    onOpen: (row) => {
+      const ref = entityOfRow(row);
+      if (ref) open(ref);
+    },
+  };
+}
+
+export function DataTable<R>(given: TableProps<R>) {
+  const props = useRowOpen(given);
   const { words, columns, filters } = props;
   const { view, changes, ask, fold, unfold, worst } = useTable(props);
   const small = isSmall(props.rows.length);
@@ -386,6 +434,7 @@ export function DataTable<R>(props: TableProps<R>) {
             worst={worst}
             fold={fold}
             onUnfold={unfold}
+            sorted={ask.sort?.key}
           />
           {props.total ? <TotalFoot columns={columns} cells={props.total} /> : null}
         </table>
@@ -401,6 +450,7 @@ export function DataTable<R>(props: TableProps<R>) {
           onPage={ask.setPage}
         />
       )}
+      {small || view.page >= view.pages ? props.more : null}
     </section>
   );
 }

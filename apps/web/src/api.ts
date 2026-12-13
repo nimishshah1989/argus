@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query';
 import { cacheFirst, readConfig, readState, saveConfig, saveState } from './offline/cache.js';
 import { correctionBody } from './screens/analytics/machine-values.js';
 import {
@@ -13,11 +12,8 @@ import {
   rememberWho,
 } from './data/index.js';
 import {
-  actionCenterBoardSchema,
   pmCalendarReplySchema,
   pmRescheduleReplySchema,
-  type ActionCenterBoardReply,
-  type NudgeAckBody,
   type PmCalendarReply,
   type PmRescheduleBody,
   type PmRescheduleReply,
@@ -39,6 +35,8 @@ import type {
 import type {
   CommandReply,
   Config,
+  Crew,
+  RecentCodes,
   State,
   Ticket,
   TicketDetail,
@@ -81,17 +79,6 @@ const analyticsDrill = defineResource<DrillReply, never>({
   key: 'analytics-drill',
   path: '/api/v1/analytics/drill',
 });
-/** The screen's read model (44c's routes): every current nudge with its status, counts and risk rows. */
-const actionCenter = defineResource<ActionCenterBoardReply>({
-  key: 'analytics-action-center',
-  path: '/api/v1/analytics/action-center',
-});
-/** One nudge's write and reopen; both answer the whole fresh board. */
-const actionCenterNudge = defineResource<ActionCenterBoardReply>({
-  key: 'analytics-action-center',
-  // `:id` is the resource helper's placeholder; the server's own parameter name is `key`.
-  path: '/api/v1/analytics/action-center/nudges/:id',
-});
 /** The rows behind a figure: at most 200 ids, the order of the ids asked; the reply is parsed at this boundary. */
 export const getDrill = async (type: DrillType, ids: readonly string[]): Promise<DrillReply> =>
   drillReplySchema.parse(await analyticsDrill.list({ type, ids: ids.join(',') }));
@@ -103,6 +90,11 @@ const whyWhy = defineResource<WhyWhyPayload | null>({
 const signoffFeed = defineResource<SignoffFeed>({
   key: 'signoff-feed',
   path: '/api/v1/board/signoff',
+});
+const crew = defineResource<Crew>({ key: 'crew', path: '/api/v1/state/crew' });
+const recentCodes = defineResource<RecentCodes>({
+  key: 'recent-codes',
+  path: '/api/v1/tickets/recent-codes',
 });
 const me = defineResource<{ user: Me }>({ key: 'me', path: '/api/v1/auth/me' });
 const brand = defineResource<{ company: string; logo: string | null }>({
@@ -189,27 +181,12 @@ export const schedulePm = async (body: PmRescheduleBody, key: string): Promise<P
     }),
   );
 
-/** `GET /analytics/action-center`: the Action Center board, as of the plant's today by default. */
-export const actionCenterBoardQuery = {
-  queryKey: ['analytics-action-center', 'one', null],
-  queryFn: () => actionCenter.one(),
-} as const;
-export const useActionCenterBoard = () => useQuery(actionCenterBoardQuery);
-
-/** `PUT /analytics/action-center/nudges/:key`: acknowledge, snooze or resolve; the fresh board answers. */
-export const writeNudge = async (
-  key: string,
-  body: NudgeAckBody,
-): Promise<ActionCenterBoardReply> =>
-  actionCenterBoardSchema.parse(await actionCenterNudge.update<unknown>(key, body));
-
-/** `DELETE /analytics/action-center/nudges/:key`: reopen one nudge; the fresh board answers. */
-export const reopenNudge = async (key: string): Promise<ActionCenterBoardReply> =>
-  actionCenterBoardSchema.parse(
-    await http(`/api/v1/analytics/action-center/nudges/${encodeURIComponent(key)}`, {
-      method: 'DELETE',
-    }),
-  );
+export {
+  actionCenterBoardQuery,
+  useActionCenterBoard,
+  writeNudge,
+  reopenNudge,
+} from './api-action-center.js';
 
 /** `GET /tickets/:id/why-why`: the latest saved record, or null when none has been saved. */
 export const getWhyWhy = (ticketId: string): Promise<WhyWhyPayload | null> => whyWhy.one(ticketId);
@@ -220,6 +197,12 @@ export const saveWhyWhy = (ticketId: string, body: WhyWhyWrite): Promise<WhyWhyP
 
 /** `GET /board/signoff`: closed tickets still waiting for production, the longest wait first. */
 export const getSignoffFeed = (): Promise<SignoffFeed> => signoffFeed.one();
+
+/** `GET /state/crew`: who joined each working or paused ticket and in which crew role (the lead is the ticket's own). */
+export const getCrew = (): Promise<Crew> => crew.one();
+
+/** `GET /tickets/recent-codes`: the codes this login used last on a close, newest first. */
+export const getRecentCodes = (): Promise<RecentCodes> => recentCodes.one();
 
 export const getTicket = (id: string): Promise<TicketDetail> => tickets.one(id);
 
@@ -279,6 +262,7 @@ export type {
   CloseKind,
   CommandAction,
   Config,
+  Crew,
   Criticality,
   Figures,
   Group,
@@ -287,6 +271,7 @@ export type {
   Person,
   PmReport,
   RaiseTicketBody,
+  RecentCodes,
   Segment,
   Severity,
   SeverityMatrix,

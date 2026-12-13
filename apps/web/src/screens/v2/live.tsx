@@ -1,19 +1,8 @@
-/* eslint-disable i18next/no-literal-string -- screen ids and routes only; every visible word goes through t() */
-import { Fragment, useEffect, useRef, useState, type ReactElement } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { Fragment, type ReactElement } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { correctMove } from '../../api.js';
-import { ApiError, isOffline } from '../../data/index.js';
-import { ScreenStates } from '../../ui/v2/screen-states.js';
-import { correctionError } from '../analytics/machine-values.js';
-import type { GroupId } from '../analytics/groups.js';
 import { AgeView } from './age/View.js';
 import { AnnualReportView } from './annual-report/View.js';
-import { BdPmView } from './bd-pm/View.js';
-import { CategoryCellView } from './category-cell/View.js';
-import { MttrMtbfView } from './mttr-mtbf/View.js';
-import { CellLogView } from './cell-change-log/View.js';
+import { ExplorerView } from './mttr-mtbf/ExplorerView.js';
 import { ComparePage } from './compare/Page.js';
 import { DataChecklistLive } from './data-checklist/Page.js';
 import { DashboardPage } from './dashboard/Page.js';
@@ -31,96 +20,16 @@ import { RegistersView } from './machines-register/View.js';
 import { OemView } from './oem/View.js';
 import { PmCalendarPage } from './pm-calendar/Page.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
-import { ShiftKpisView } from './shift-kpis/View.js';
 import { TeamFocusLive } from './team-focus/TeamFocusLive.js';
 import { WhyWhyLive } from './why-why/WhyWhyLive.js';
-import type { CellLogModel } from './cell-change-log/model.js';
-import { useScreenModel, type ScreenModel, type ScreenParams } from './data.js';
-import { savedFigures } from './figures/live.js';
-import { EntityShell } from './entity/EntityShell.js';
-import {
-  FORECAST,
-  LiveFrame,
-  ModelFrame,
-  type LiveEntry,
-  type ModelKey,
-  type PageConfig,
-} from './live-frame.js';
-import { useRefreshOnFigures } from './refresh.js';
-import type { SectionId } from '../analytics/shell/shell-data.js';
+import { FORECAST, ModelFrame, type LiveEntry } from './live-frame.js';
+import { CellChangeLogPage, ModelPage, screenOf } from './live-pages.js';
 
 /**
  * The v2 screens that are live: each renders at the URL its v1 page had, inside the v2 shell, with the data and the role
  * rules v1 used. `AnalyticsFace` renders exactly what `liveScreen` returns.
  */
 type Live = LiveEntry & { page: () => ReactElement };
-
-/** One head's or admin's correction of a move's date: the server's words on a refusal; never offline. */
-function useCorrect(afterwards: () => void) {
-  const { t } = useTranslation();
-  const client = useQueryClient();
-  return async (move: { id: string; machineId: string }, day: string): Promise<void> => {
-    if (isOffline()) throw new Error(t('kit.form.needsConnection'));
-    try {
-      await correctMove(move.machineId, move.id, day);
-    } catch (caught) {
-      const named = caught instanceof ApiError ? correctionError(caught).date : undefined;
-      throw new Error(named ?? t('analytics.cellLog.refused'), { cause: caught });
-    }
-    await client.invalidateQueries({ queryKey: ['analytics-figures'] });
-    afterwards();
-  };
-}
-
-function CellChangeLogPage() {
-  const { t } = useTranslation();
-  const client = useQueryClient();
-  const loaded = useScreenModel('cell-change-log', {});
-  const [corrected, setCorrected] = useState(false);
-  const correct = useCorrect(() => {
-    setCorrected(true);
-    loaded.retry();
-  });
-  // The list is the saved copy when the refresh failed; after a correction it says so, so the old date is not read as the new.
-  const saved = loaded.state === 'ready' && savedFigures(client);
-  const stale = saved ? (corrected ? 'afterCorrection' : 'saved') : undefined;
-  useEffect(() => {
-    if (loaded.state === 'ready' && !saved) setCorrected(false);
-  }, [loaded.state, saved]);
-  const last = useRef<CellLogModel>(undefined);
-  if (loaded.state === 'ready' && loaded.model) last.current = loaded.model;
-  const model = loaded.model ?? (loaded.state === 'loading' ? last.current : undefined);
-  const title = t('v2m.title.log');
-  return (
-    <LiveFrame entry={{ group: 'machines', section: 'machines', screen: 'cell-change-log' }}>
-      {(nav) =>
-        model ? (
-          <CellLogView model={model} nav={nav} title={title} onCorrect={correct} stale={stale} />
-        ) : (
-          <EntityShell nav={nav} title={title}>
-            <ScreenStates loaded={loaded}>{() => null}</ScreenStates>
-          </EntityShell>
-        )
-      }
-    </LiveFrame>
-  );
-}
-
-/** A screen that only draws its model: the model through the shared seam, the states in the shell until it is ready. */
-function ModelPage<K extends ModelKey>(config: PageConfig<K>) {
-  const loaded = useScreenModel(config.screen, {} as ScreenParams<K>);
-  useRefreshOnFigures(loaded.retry);
-  /** The screen stays as it was while a refresh loads or fails: the figures refresh every 30 seconds, as they did in v1. */
-  const last = useRef<ScreenModel<K>>(undefined);
-  if (loaded.state === 'ready' && loaded.model) last.current = loaded.model;
-  return <ModelFrame {...config} loaded={loaded} lastGood={last.current} />;
-}
-
-const screenOf = (group: GroupId, section: SectionId, screen: string) => ({
-  group,
-  section,
-  screen,
-});
 
 const LIVE: readonly Live[] = [
   { group: 'today', section: 'today', screen: 'dashboard', page: () => <DashboardPage /> },
@@ -237,20 +146,20 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'shift-kpis')}
-        screen="shift-kpis"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="analytics.screen.shift-kpis"
-        draw={(model, shell) => <ShiftKpisView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="shift-kpis" {...shell} />}
       />
     ),
   },
   {
     group: 'breakdowns',
-    section: 'problems',
+    section: 'people',
     screen: 'a4-manpower',
     page: () => (
       <ModelPage
-        entry={screenOf('breakdowns', 'problems', 'a4-manpower')}
+        entry={screenOf('breakdowns', 'people', 'a4-manpower')}
         screen="manpower"
         empty="analytics.notComputed"
         title="v2r.mp.title"
@@ -307,10 +216,10 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'a1-bd-pm')}
-        screen="bd-pm"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.bd.title"
-        draw={(model, shell) => <BdPmView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="bd-pm" {...shell} />}
       />
     ),
   },
@@ -321,10 +230,10 @@ const LIVE: readonly Live[] = [
     page: () => (
       <ModelPage
         entry={screenOf('breakdowns', 'problems', 'a2-category-cell')}
-        screen="category-cell"
+        screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.cc.title"
-        draw={(model, shell) => <CategoryCellView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="category-cell" {...shell} />}
       />
     ),
   },
@@ -338,17 +247,17 @@ const LIVE: readonly Live[] = [
         screen="mttr-mtbf"
         empty="analytics.notComputed"
         title="v2r.mm.title"
-        draw={(model, shell) => <MttrMtbfView model={model} {...shell} />}
+        draw={(model, shell) => <ExplorerView model={model} preset="mttr-mtbf" {...shell} />}
       />
     ),
   },
   {
     group: FORECAST,
-    section: 'reliability',
+    section: 'reports',
     screen: 'a9-bottleneck-forecast',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reliability', 'a9-bottleneck-forecast')}
+        entry={screenOf(FORECAST, 'reports', 'a9-bottleneck-forecast')}
         screen="bottleneck"
         empty="analytics.notComputed"
         title="v2b.title"
@@ -358,11 +267,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'reliability',
+    section: 'reports',
     screen: 'forecast-lab',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reliability', 'forecast-lab')}
+        entry={screenOf(FORECAST, 'reports', 'forecast-lab')}
         screen="forecast-lab"
         empty="analytics.notComputed"
         title="analytics.screen.forecast-lab"

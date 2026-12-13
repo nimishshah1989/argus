@@ -21,7 +21,7 @@ export default function V2WhyWhyView() {
     [params],
   );
   const loaded = useScreenModel('why-why', {}, provider);
-  const nav = useNav('reliability');
+  const nav = useNav('problems');
   const { t } = useTranslation();
   const [open, setOpen] = useState<WhyWhyRow | null>(null);
   const title = t('v2r.ww.title');

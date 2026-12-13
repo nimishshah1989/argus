@@ -1,11 +1,17 @@
 import type { AnalyticsProfile } from '@uptimo/shared';
 import { dataAsOf, dataFrom } from './as-of.js';
-import { gapMonths, recordedMonths, type Period } from './availability.js';
+import {
+  gapMonths,
+  historyOf,
+  recordedMonths,
+  recordedYears,
+  type Period,
+} from './availability.js';
 import { canonicalOrder } from './canonical-order.js';
 import { COMPUTERS } from './computers.js';
 import { FIGURES, type FigureDef } from './registry.js';
 import { listedExclusions, withListedExclusions } from './machine-facts.js';
-import { isHistory, logNumbers, sourcedReports } from './rows.js';
+import { countedLog, countedLogNumbers } from './rows.js';
 import type {
   Computed,
   Computer,
@@ -98,12 +104,13 @@ function periodOf(span: Span, asOf: string, data: EngineData, gaps: readonly str
 }
 
 /**
- * The reports with each history row's log number written on it, counted over the whole history before any cut: the
- * loader stores none, and a span that numbered its own rows would start again at 1.
+ * The reports with each counted row's log number written on it (history, then the app's own breakdowns after the
+ * highest history number, ADR 0068), counted over the whole log before any cut: the loader stores none, and a span
+ * that numbered its own rows would start again at 1.
  */
 function numbered(data: EngineData): EngineData['reports'] {
-  const rows = sourcedReports(data).filter(isHistory);
-  const numbers = logNumbers(rows);
+  const rows = countedLog(data);
+  const numbers = countedLogNumbers(rows);
   const byReport = new Map(rows.map((row, index) => [row.report.id, numbers[index]!]));
   return data.reports.map((report) => {
     const srNo = byReport.get(report.id);
@@ -149,9 +156,12 @@ export function runWith(
     throw new RangeError(`dataFrom must be a plant date like 2026-01-01, got ${from}`);
   const asOfData = dataAsOf(withListedExclusions(canonicalOrder(input.data)), asOf);
   // A run that names a span reads that span; only the default read starts at the data-from date (ticket 621).
-  const data = from !== undefined && !input.span ? dataFrom(asOfData, from) : asOfData;
-  const known = knownIds(data);
+  const cutFrom = from !== undefined && !input.span;
+  const data = cutFrom ? dataFrom(asOfData, from) : asOfData;
+  // ADR 0063: what the cut left out still feeds the figures that learn from history, and every trend series.
+  const known = knownIds(asOfData);
   const views = viewsOf(data, asOf, input.span);
+  const history = cutFrom ? viewsOf(asOfData, asOf, historyOf(asOfData, asOf)).cut : undefined;
   const figures = FIGURES.map((def): FigureResult => {
     const base = { key: def.key, screen: def.screen, owner: def.owner };
     const compute = computers[def.key];
@@ -160,8 +170,14 @@ export function runWith(
     }
     const computed =
       def.reads === undefined
-        ? compute({ data: views.cut, asOf: views.cutAsOf, profile })
-        : compute({ data: views.whole, asOf, profile });
+        ? compute({ data: views.cut, asOf: views.cutAsOf, profile, ...(history && { history }) })
+        : compute({
+            data: def.reads === 'history' && cutFrom ? asOfData : views.whole,
+            asOf,
+            profile,
+            // ADR 0064: the reports' month charts run over every recorded year too.
+            ...(history && def.reads === 'asOf' ? { history } : {}),
+          });
     const ids = drillOf(def, computed, known[def.drill]);
     return { ...base, status: 'ready', value: computed.value, drill: { type: def.drill, ids } };
   });
@@ -181,6 +197,7 @@ export function runWith(
     excludedMachines,
     figures,
     ...(views.period ? { period: views.period } : {}),
+    years: recordedYears(asOfData, asOf),
   };
 }
 

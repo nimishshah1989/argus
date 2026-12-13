@@ -5,6 +5,7 @@ import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
 import type { Meaning } from '../takeaway.js';
+import type { ColumnLook } from '../table-look.js';
 
 /** One printed cell: what it says, what it sorts by, and the thing it names when it names one. */
 export type Cell = {
@@ -35,6 +36,8 @@ export type TableModel = {
     label: string;
     numeric: boolean;
     /** A column of buttons: not sorted. */ fixed?: boolean;
+    /** How the column colours itself (ADR 0061), read from the engine's header by `lookOfHeader`. */
+    look?: ColumnLook;
   }[];
   rows: Cell[][];
   /** Filter chips after "All": each keeps the rows whose `column` says `key`. */
@@ -59,6 +62,7 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
     key: `c${i}`,
     label: h.label,
     numeric: h.numeric,
+    look: h.look,
     ...(h.fixed ? {} : { sortBy: (row: Row) => row.cells[i]?.sort ?? '' }),
     ...(meaning?.column === i
       ? { meaning: { ...meaning, value: (row: Row) => Number(row.cells[i]?.sort) } }
@@ -116,11 +120,14 @@ export function EngineTable({
   table,
   onAction,
   aside,
+  headed = false,
 }: {
   table: TableModel;
   onAction?: (id: string) => void;
   /** Beside the title (the way to the rows behind the table's figure). */
   aside?: ReactNode;
+  /** The card around it already draws a heading: the table keeps its title as its label only. */
+  headed?: boolean;
 }) {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
@@ -144,6 +151,7 @@ export function EngineTable({
       text={(row) => row.cells.map((c) => c.text).join(' ')}
       words={table.words}
       aside={aside}
+      headed={headed}
       takeaway={printedTakeaway(table, t) ?? undefined}
       onOpen={
         named

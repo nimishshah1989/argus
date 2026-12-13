@@ -33,15 +33,21 @@ describe('Manpower from the engine reply', () => {
     });
   });
 
-  it('says who handled the most breakdowns and who put in the most hours, from the printed table', () => {
+  it('answers in the S10 wireframe’s words with its breach counts (ADR 0072): the load on few hands and the slow repairs', () => {
+    // 1 person (Person 11) handled at least twice the team's 1279 ÷ 14 breakdowns a person: 197 of 1279 (15%); 3 people
+    // (Person 49, 02, 53) average at least twice the team's 3060.1 h ÷ 1279 a repair. The same counts as the Fix-first cards.
     expect(says(model.verdict.headline)).toBe(
-      'Person 11 handled the most breakdowns: 197 of 1279 (15.40%).',
+      '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
     );
+  });
+
+  it('keeps who handled the most breakdowns and who put in the most hours, from the printed table, under Why', () => {
     expect(model.verdict.why.map(says)).toEqual([
+      'Person 11 handled the most breakdowns: 197 of 1279 (15.40%).',
       'Person 11 put in the most hours on breakdowns: 469.40 hrs.',
       '14 team members tracked (incl. vendors), 3,060.1 breakdown hours in all.',
     ]);
-    expect(model.verdict.headline[0]!.entity).toMatchObject({ kind: 'person' });
+    expect(model.verdict.why[0]![0]!.entity).toMatchObject({ kind: 'person' });
   });
 
   it('offers the people types as filter chips on the manpower table', () => {

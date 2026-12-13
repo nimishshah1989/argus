@@ -1,16 +1,16 @@
 import { dmy } from './plant-date.js';
 import {
+  countedLog,
+  countedLogNumbers,
   effectiveHours,
-  isHistory,
   isNoDowntime,
-  logNumbers,
-  sourcedReports,
   type SourcedReport,
 } from './rows.js';
 import type { Computer, EngineData, FigureValue } from './types.js';
 
 /**
- * The Breakdown Log (ticket 40, packet 40a): the plant's whole history log, PM rows included, newest first by the
+ * The Breakdown Log (ticket 40, packet 40a): the plant's whole log (history, and the app's own breakdowns on production
+ * machines, ADR 0068), PM rows included, newest first by the
  * platform's stable Sr No, each row printed as the platform printed it with an eye that drills to its ticket. The
  * analyses leave PM out; the log is the record itself, and a NO-DT entry prints a dash where they count zero hours.
  */
@@ -35,11 +35,11 @@ const EYE = '👁';
 /** A dash where the platform printed nothing: an empty Done By or code, and a NO-DT row's hours. */
 const DASH = '—';
 
-/** The log's entries, newest first: every history row, PM included, the highest Sr No at the head. */
+/** The log's entries, newest first: every counted row, PM included, the highest Sr No at the head. */
 function logEntries(data: EngineData): Array<{ srNo: number; row: SourcedReport }> {
-  const history = sourcedReports(data).filter(isHistory);
-  const numbers = logNumbers(history);
-  return history
+  const log = countedLog(data);
+  const numbers = countedLogNumbers(log);
+  return log
     .map((row, index) => ({ srNo: numbers[index]!, row }))
     .sort((left, right) => right.srNo - left.srNo);
 }

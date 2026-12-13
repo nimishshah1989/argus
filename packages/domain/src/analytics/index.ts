@@ -1,5 +1,6 @@
 export { run, runWith } from './engine.js';
 export { dataAsOf } from './as-of.js';
+export { recordedYears } from './availability.js';
 export { plantDay } from './plant-day.js';
 export { addMonths, endOfTerm } from './plant-date.js';
 export { COMPUTERS } from './computers.js';
@@ -75,3 +76,4 @@ export type {
 export type { PlantEventRow } from './plant-events.js';
 export { comparePair, type ComparePair, type ComparePairResult } from './compare.js';
 export type { PairCause, PairYear } from './compare-year.js';
+export { machineAverageDowntime, type DowntimeReport } from './machine-average.js';

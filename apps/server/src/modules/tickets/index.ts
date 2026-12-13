@@ -25,6 +25,7 @@ export {
   type DownFacts,
 } from './repo/escalation.js';
 export { oemCauseEventRows, plantEventLines, whyWhyEventRows } from './repo/events.js';
+export { eventsForInsights, reportsForInsights, ticketsForInsights } from './repo/insights.js';
 export { loadSeverityMatrix, refreshMachineSeverity } from './severity.js';
 export {
   loadWhyWhy,
@@ -58,6 +59,7 @@ export const ticketsModule = defineModule({
 });
 export {
   closedAwaitingSignoff,
+  signoffOutcomeTickets,
   type AwaitingSignoffRow,
   type SignoffCursor,
 } from './repo/signoff.js';

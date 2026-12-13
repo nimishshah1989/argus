@@ -25,7 +25,7 @@ export const analyticsV2ProblemsEn = {
   'v2p.ff.search': 'Search {n} similar breakdowns',
   'v2p.ff.match': 'Match',
   'v2p.ff.done': 'What was done',
-  'v2p.ff.down': 'Down (hrs)',
+  'v2p.ff.down': 'Down',
   'v2p.ff.full': '100% match',
   'v2p.ff.partial': 'Part match',
   // Problem Analysis.
@@ -45,6 +45,34 @@ export const analyticsV2ProblemsEn = {
   'v2p.pa.source':
     'Source: the breakdown log, production machines, PM left out. Records to {date}.',
   'v2p.pa.context': '{label}: {value}. {sub}',
+  'v2p.pa.fix.title': 'Fix first',
+  'v2p.pa.fix.sub': 'The problem groups where one fix wins back the most hours',
+  'v2p.pa.fix.allNormal': 'No problem group is at twice the average group.',
+  'v2p.pa.fix.tagPeers': '{ratio}× the average group',
+  'v2p.pa.fix.tagTrend': 'Worse than its last 3 months',
+  'v2p.pa.fix.size': '{hours} h',
+  'v2p.pa.fix.sizeSub': '{count} breakdowns · {machines} machines',
+  'v2p.pa.fix.whyPeers':
+    '{hours} h against {plant} h for the average of the {groups} problem groups.',
+  'v2p.pa.fix.whyTrend':
+    '{hours} h now, more than each of its last 3 months (at most {baseline} h).',
+  'v2p.pa.fix.whyRepeats': 'Repeat offender machines with it: {n}.',
+  'v2p.pa.fix.action': 'Start a Why-Why',
+  'v2p.pa.explore.label': 'What the chart shows',
+  'v2p.pa.explore.hours': 'Hours',
+  'v2p.pa.explore.count': 'Count',
+  'v2p.pa.explore.quadrant': 'Often or long',
+  'v2p.pa.explore.countTitle': 'Which problems happen most often?',
+  'v2p.pa.explore.countSub': 'Breakdowns for each problem group, most first.',
+  'v2p.pa.explore.countAria': 'Bar chart of breakdowns for the {n} most frequent problem groups.',
+  'v2p.pa.allNumbers': 'All the numbers',
+  'v2p.pa.notFirst': 'Not worth chasing first: {label}, {value} {sub}.',
+  'v2p.pa.moved':
+    'Cleaning jobs for the admin, now on the Data checklist: entries the system could not place ({unplaced}), words not yet recognised ({words}) and the problem-group keyword list.',
+  'v2p.pa.movedLink': 'Open the Data checklist',
+  'v2p.pa.cleanup.title': 'Problem groups to tidy',
+  'v2p.pa.cleanup.sub':
+    'Moved here from Problem Analysis: entries no problem group matched, words the groups do not know yet, and the keyword list.',
   // Breakdown Log.
   'v2p.page': 'Page {page}',
   'v2p.loading': 'Loading the next page…',
@@ -56,7 +84,7 @@ export const analyticsV2ProblemsEn = {
   'v2p.bl.srNo': 'Sr No',
   'v2p.bl.ticket': 'Ticket',
   'v2p.bl.openTicket': 'Open the ticket for Sr No {srNo}',
-  'v2p.bl.hours': 'Downtime (hrs)',
+  'v2p.bl.hours': 'Downtime',
   'v2p.bl.imported': 'Imported',
   'v2p.bl.long': 'Over 4 h',
   'v2p.bl.watch': 'Over 1 h',

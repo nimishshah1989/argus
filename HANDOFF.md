@@ -2,25 +2,56 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-11-26 ~14:55 IST · **By:** build session `d2fcfc9d…` (context full) · **Goal (Nimish, ADR 0055):** all screens live on the newest kit, nothing old remains · **Branch:** plan/handoff-s27
+**Updated:** 2026-12-13 · **By:** project thread "Simplify pages to show issues first" · **Branch:** plan/adr-0069-issues-first (ADR renumbered 0072) · Nimish approved the issues-first redesign (ADR 0072, 13 Dec): page shape of four layers, warnings only on a breach (UX-RULES rule 60 amended, 8a, 8b), one action inbox on Today, a Breakdown explorer merging four screens, a five-question menu. Proposal canvas with before/after for five pages: https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x
 
-## State
+## Audit follow-ups (13 Dec): all fixes merged (#884, #901-#907)
 
-- Merged this session (main ≥ 089ff752): #829 (#828 Board fix), #826 (#789 Settings machines), #830 (#816 /who), #831 (#812 OEM figure), #833 (#818 v1 analytics pages gone), #834 (#791 Settings people/logins), #835 (#813 OEM cause save), #836 + #837 (#817 /password, with error fix), #838 (#832 /who error fix), #839 (#792 Settings audit). Confirm staging `/api/v1/health` serves main.
-- Nimish merges green PRs himself, often before review (#826 #830 #833 #834 #836 #837 #839). #839 got no review yet: run a post-merge critical review.
-- **#840 (#814 OEM screen) open, head cdb83574, 3 red:** old e2e tests still expect v1 OEM: `e2e/gallery/v2-machines.spec.ts:100` expects "₹ 59,994 to claim"; `e2e/analytics-guide.spec.ts:10` expects `#guide-oem` "not in this build yet". Next: `loop plan` to update both on `plan/t814` (no rupees, ADR 0051; OEM now built), then merge the seed into the PR branch in a throwaway worktree, set PR body `Plan-base:` to the new seed head BEFORE pushing, review, merge.
-- Not started: #815 (after #814), #793 then #794 (share Plant.tsx/registry.ts; after #839, now merged), then #819 last.
-- Follow-ups for the planner: #826 coverage rows say "same" but per-segment machine count (Groups) and segment on each machine row were dropped; OEM figure returns null when young machines have no breakdowns; 29 Feb warranty date prints wrong.
+- Needs a `plan/` branch: split `apps/web/src/ui/v2/shell.tsx` (still over `pnpm size`); ADRs for the rate limit (#901) and request DB limits (#902), drafts in project files `audit/adr-drafts/` (renumber to 0073 and 0074; 0069-0072 are taken). Owner: the next `loop plan` session.
+- Nimish: `terraform apply` for RDS `deletion_protection`; M1 single EC2 + single-AZ db.t4g.micro is his call.
+- Deferred by Nimish: AI diagnosis redaction misses a bare first name (no short_name) and "-bhai"/"-ben" forms. Why-why answers and comments never reach AI (only `modules/ai/claude.ts`, diagnosis).
+- #904 merged with gallery `v2-problem-analysis.spec.ts:49` red; the same test fails on main's own push runs.
 
-## Next steps
+## Next (ADR 0072)
 
-1. Fix #840 seed as above → merge. 2. #815 and #793 in parallel (no shared files), then #794, then #819. 3. ADR 0055 items (Floor segment tiles; S28–S30 wireframes in the Shell for Nimish) via `loop plan`.
+- Wireframes S01, S03, S09, S10, S12 drawn in this PR and approved by Nimish (13 Dec, hashes match). S02, S17 fold into S01; S07, S08, S20 into S09.
+- Tracking issue #886 lists the 8 tickets in order; seed each with `loop plan` once its wireframe is approved (engine tickets 1–2 can start after #885 merges).
+- Breach rule decided: 3-month trend or 2× peers, targets later (ADR 0072 decision 6).
+- Open PRs, merge in order: #885 (ADR, rules, wireframes), #887 contract (`packages/shared/src/issues-first.ts`), #888 neutral outlier/concentration tones, #889 `fixFirstBreaches` (`packages/domain/src/analytics/fix-first.ts`), #890 kit `FixFirst`. Then the screen PRs: #895 Today inbox, #897 Breakdown explorer, #900 Problem analysis, #898 Team and Machines, #896 menu (each has a plan/<slug>-seed for its test changes).
+- The gallery Dashboard is the demo; the live Dashboard is a needs-now table, 17 cards and charts. Reuse `ui/v2/domain/decision-row.tsx` for the inbox row.
+- Not yet checked with a maintenance head in use.
+- Still open from the 13 Dec production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`): RDS `deletion_protection` needs `terraform apply`; H4 (one 1000/min rate limit shared by every floor device; Nimish to give the device count); M1–M7.
 
-## Don't repeat (details in LESSONS.md)
+## State (merged to main)
 
-- Builders: plain literal commands only (no `{a,b}`, loops, heredocs, `python3 -`, `cd &&`, `VAR=` prefix); `git rm`; one-line commits; `## Blocked` = exactly `None.`; prettier the handoff. Every ticket's Don't now says so; add it to new tickets.
-- Never `#NNN` in comments of apps/web files (guard reads hex). New API route → `REPLY_SCHEMAS` + route count in `reply-contract.test.ts`.
-- Seed fix on an open PR: planner pushes `plan/t<N>`; coordinator merges it into the PR branch in a scratch worktree, edits PR body `Plan-base:` first, then pushes (guard reads the body from the push event).
-- Conflict in a test-data file: never `git checkout --theirs` blindly; check the other side equals main first.
-- `loop finish` prints GREEN with checks pending: confirm with `gh pr checks`. Run local checks one ticket at a time.
-- Rebuild after a seed fix: `git branch -f backup-t<N> <build branch>`, `loop prep <N> --fresh`, ticket Don't lists literal paths to `git checkout backup-t<N> -- …`.
+- Nothing old remains (guard `tools/old-ui-left.test.ts`); kit catalogue `docs/design/v2/KIT.md`. Cards click through (ADR 0060). Tables colour themselves, "On this page" (ADR 0061). Multi-year + year picker (ADR 0063). Real names (ADR 0059). TV board fits ("+N more").
+- #873 durations "40 min", BD-PM month grids coloured. #874 A1 counts live breakdowns, report charts all years (ADR 0064). #875 chart heights, full-width lone cards, long table text behind "Details" (ADR 0065).
+
+## Staging data (2022–2025 by hand 24 Nov; never run `history-load.yml -f legacy=true`, nor plain: its coded fixture rows now clash with the real-name rows)
+
+- 7-8 Dec, run by Nimish from his Mac (files outside the repo), snapshots `uptimo-before-tickets-20261207`, `uptimo-before-names-20261207`. The 26 Nov history batch (`9aa60229…`) carried the answer key's coded names ("Person 11"): undone and reloaded from the 7 Dec workbook with real names, same refs (batch `0f41a873…`). Two team members' short names written as their full login names (Nimish).
+- 185 phone tickets of 13 Nov-7 Dec (BD-0171…BD-0510) loaded (batch `8e4ffdce…`); 4 new machines (TC-42, TC-43, TC-44, VC-58) and Bhavin's 15 cell moves added.
+- Open: BD-0148/0168/0169 still open in Argus (closed in Bhavin's log); BD-0011/0023/0161/0165 in Argus but not in his log (ask Bhavin); 9 report credits from the 11 Nov ticket import still under those two short-name pending people; the emptied pending "Person NN" people remain.
+
+## Merged 8 Dec (#881, #880, #882), deployed to staging at bf2318c
+
+- #881: staging built without `VITE_GALLERY`; ADR 0067, ADR 0068. #880: fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure that read history rows (`live-breakdowns-count.test.ts`; Shift KPIs platform column stays history-only; Nimish asked whether to change it, no answer yet).
+- Checked on staging (bf2318c, 8 Dec): health ok, 15/15 migrations; `/gallery?view=v2-dashboard` shows "Page not found"; service worker precaches 86 entries; none of "Arjun V", "20-Nov-2026", "Stop axis motor", "VC-67", "Person 11" in the 79 served JS files.
+- The c0b8e74 deploy failed on QEMU "Illegal instruction" during `pnpm install` in `server.Dockerfile` (cross-arch build; no dependency changed); the next deploy passed. Watch for a repeat.
+- Unverified: a breakdown raised and closed in the app showing in the Dashboard count and Breakdown Log (needs a signed-in user); #880's last `api (1/5)`, `api (5/5)` were cancelled by the merge, and #882 merged before its CI ran. CI does not run on push to main, so `analytics-compare.spec.ts` with `/^Down/` has not run anywhere yet (the gallery Fix Finder spec passed 4/4 locally).
+
+## Red on main (merged past on Nimish's say-so)
+
+- `analytics.spec.ts:335` checklist row locator can match two rows (flaky, needs `exact: true`); not fixed, Nimish only asked for Down.
+- `v2-problem-analysis.spec.ts:66`: a pasted section link lands 347 px down, expected under 200 (likely real, from #875).
+- #875 `api (1/5)`: `sla-timers.test.ts` concurrent-raise failed once; #875 touched no server code; not rerun. `browser (2/5)`: install failure, tests never ran.
+
+## Next week
+
+- Now deployed: raise and close a CNC breakdown on staging, see it in the Dashboard count and the Breakdown Log within a minute.
+- Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`).
+- Floor segment tiles (ADR 0055 point 1). Click-through of staging (Nimish signs in).
+- Duplicate breakdowns on staging (BD-0041/0042 vs BD-91286/91284): Nimish's call. "How each method did" may scroll inside its card; new Gujarati "Details" strings need a native check.
+
+## Don't repeat
+
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0075; 0073-0074 held for the audit ADR drafts).

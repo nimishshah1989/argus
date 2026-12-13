@@ -8,7 +8,7 @@ export const liveBoardEn = {
   'live.column.notStarted': 'Nobody has started',
   'live.column.repairing': 'Being repaired',
   'live.column.waiting': 'Paused and waiting',
-  'live.more': 'and {{count}} more',
+  'live.more': '+{{count}} more',
   'live.ages.title': 'Open breakdowns by age',
   'live.ages.overDayTitle': 'Open over 1 day',
   'live.ages.underHour': 'Under 1 h',
@@ -26,4 +26,11 @@ export const liveBoardEn = {
   'live.take.overDay_other': '{{count}} breakdowns are over a day old',
   'live.take.noneOverDay': 'No breakdown is over a day old',
   'live.take.ages': '{{over}}; {{under}} of {{total}} are under 1 h',
+  'live.kpi.of': 'of {{count}} machines ({{pct}}%)',
+  'live.kpi.split':
+    '{{notStarted}} not started · {{repairing}} being repaired · {{waiting}} waiting',
+  'live.kpi.longest': 'Longest {{code}}, {{age}}',
+  'live.refresh': 'refreshes every 30 s · same numbers as the wall TV',
+  'live.tab.count': '{{label}} ({{count}})',
+  'live.openTicket': 'Open the ticket for {{code}}, {{age}}',
 };

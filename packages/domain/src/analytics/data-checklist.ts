@@ -1,13 +1,6 @@
 import { machineAge } from './machine-facts.js';
 import { dayNumber, dmy, dmyOfDay } from './plant-date.js';
-import {
-  effectiveHours,
-  isHistory,
-  isNoDowntime,
-  isPm,
-  sourcedReports,
-  type SourcedReport,
-} from './rows.js';
+import { countedLog, effectiveHours, isNoDowntime, isPm, type SourcedReport } from './rows.js';
 import type { Computer, MachineRow } from './types.js';
 
 /** The platform's group order, which is also the order the checklist screen lists them in. */
@@ -210,7 +203,8 @@ function machineItems(machines: readonly MachineRow[], asOf: string): ChecklistI
  * breakdown items, because the machine items have no ticket to open (the screen renders the items themselves).
  */
 export const dataChecklist: Computer = ({ data, asOf, profile }) => {
-  const history = sourcedReports(data).filter(isHistory);
+  // The counted log (ADR 0068): a breakdown raised in the app is checked like an imported one.
+  const history = countedLog(data);
   const codes = new Map(data.machines.map((machine) => [machine.id, machine.code]));
   const items = [
     ...breakdownItems(history, codes),

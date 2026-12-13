@@ -17,3 +17,12 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0041-gujarati-switch-per-phone.md` — Gujarati's `GUJARATI_ON` switch is `localStorage["uptimo.gujarati"] === "on"`, read once at load (e2e option `gujaratiOn`)
 - `0041-sweep-706-batch-map.md` — sweep #706 in four batch tickets: which kit piece goes on which page
 - `0043-sweep-706-addendum.md` — machine out of batch A, ranked bars mapped, the dashboard quadrant swap gated on Nimish's yes
+- `0063-every-year-feeds-trends-and-a-year-picker.md` — the data-from date keeps the headlines; forecasts, history figures and month trends read every year; `?years=` on the figures read; one `YearPicker` in the shell; kit lines draw year over year
+- `0064-live-breakdowns-count-and-report-charts-read-every-year.md` — A1 reads `breakdownLog` (history plus live, a live duplicate of a history row counted once); the monthly and annual report month charts read every recorded year
+- `0065-charts-fit-their-card-and-long-text-folds.md` — named chart rows size by count; no sideways chart scroll; year over year only for one series; lone card spans its row; long table text folds; "On this page" lists a title once
+- `0067-the-site-shows-real-data-only-and-screens-refresh.md` — no gallery and no fixture code on the deployed site; the Machine page refreshes with the figures
+- `0068-every-figure-counts-the-apps-own-breakdowns.md` — one counted log (history plus the app's own breakdowns on production machines) for every figure that read history rows; the Shift KPIs platform column stays history only; live rows numbered after the import
+- `0069-ci-runs-on-every-push-to-main.md` — `ci.yml` also runs every suite on each push to main; main runs were never cancelled (superseded by ADR 0071); deploy does not wait for it (yet)
+- `0070-insights-on-recorded-data.md` — thirteen insights on data recorded but never analysed, as `@uptimo/domain/insights` beside the figure registry; served per request; placed in ADR 0072's slots
+- `0071-ci-on-main-keeps-the-newest-run.md` — a newer push to main cancels the older main CI run (changes ADR 0069 point 2)
+- `0072-issues-first-pages-one-inbox-five-questions.md` — pages lead with a verdict, at most three Fix-first cards, one switch chart, then "All the numbers"; warning tags only on a breach; one action inbox; Breakdown explorer; five-question menu

@@ -16,5 +16,8 @@ export const screen: ScreenEntry<'bd-pm'> = {
     ]);
     return bdPmFromReply(await liveReply(client));
   },
-  frozen: () => import('./source.js').then((m) => m.bdPmModelFromKey()),
+  frozen:
+    import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
+      ? () => import('./source.js').then((m) => m.bdPmModelFromKey())
+      : undefined,
 };

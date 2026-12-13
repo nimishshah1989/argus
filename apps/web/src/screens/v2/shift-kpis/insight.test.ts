@@ -15,12 +15,12 @@ describe('Shift-calendar KPIs insight pass (ticket 642)', () => {
     expect(model.takeaways['shift-kpis.compare'] ?? null).toBeNull();
   });
 
-  it('names the shift with the most breakdown hours, leaving out the plant total row', () => {
+  it('names the shift with the most breakdown hours, leaving out the plant total row, as a fact (ADR 0072)', () => {
     expect(model).toMatchObject({
       takeaways: {
         'shift-kpis.shift-split': {
           text: '1 (08:00–18:29) is 3.9× the average of the others (2,021.10).',
-          tone: 'loss',
+          tone: 'neutral',
           outlier: '1 (08:00–18:29)',
         },
       },
@@ -32,12 +32,13 @@ describe('Shift-calendar KPIs insight pass (ticket 642)', () => {
     expect(model.takeaways['shift-kpis.backlog'] ?? null).toBeNull();
   });
 
-  it('opens the breakdown map with the half-the-hours line, as a risk', () => {
+  it('opens the breakdown map with the half-the-hours line, as a plain fact tagged Note: no breach, so no warning (UX-RULES 60 as amended by ADR 0072)', () => {
     expect(model).toMatchObject({
       takeaways: {
         'shift-kpis.breakdown-map': {
           text: 'Half of the breakdown hours come from 13 of 125 machines, in 3 of 9 cells.',
-          tone: 'risk',
+          tone: 'neutral',
+          tag: 'Note',
         },
       },
     });

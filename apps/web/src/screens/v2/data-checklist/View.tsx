@@ -13,6 +13,7 @@ import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
+import { CleanupSections } from './Cleanup.js';
 import type {
   CheckGroup,
   DataChecklistActions,
@@ -110,6 +111,10 @@ function Body({ model, act }: { model: DataChecklistModel; act: Acts }) {
       <Verdict verdict={model.verdict} whyLabel={words.why} />
       {model.drill ? <DrillAction drill={model.drill} /> : null}
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
+      {/*
+        Slot for PR 892's `dataHealth` insight block (not on this base): it goes here, under the key figures and
+        above the failing checks, as one optional model field rendered only when present.
+      */}
       {model.groups.length === 0 ? (
         <Panel title={words.passingTitle}>
           <p className="v2-sub">{words.allClear}</p>
@@ -135,6 +140,7 @@ function Body({ model, act }: { model: DataChecklistModel; act: Acts }) {
           if (r.entity.kind !== 'decision') open({ kind: r.entity.kind, id: r.entity.id });
         }}
       />
+      {model.cleanup ? <CleanupSections cleanup={model.cleanup} /> : null}
       {line(model.takeaways?.passing)}
       <Panel title={words.passingTitle} sub={words.passingSub}>
         <Points points={model.passing} />

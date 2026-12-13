@@ -56,6 +56,59 @@ export const analyticsV2ReliabilityEn = {
     'A breakdown takes {mttr} hrs to fix on average, and a machine runs {mtbf} hrs between breakdowns.',
   'v2r.mm.slowest':
     '{cell} is the slowest to fix: {mttr} hrs a breakdown, with {mtbf} hrs between breakdowns.',
+  // Breakdown explorer (ADR 0072, wireframe S09): MTTR and MTBF with BD % and PM, Category and cell and Shift KPIs.
+  'v2r.ex.source':
+    'Source: the breakdown and PM entries of the production machines, by category, cell, age band, machine and shift. Records to {date}.',
+  'v2r.ex.verdict.peers': '{name} is the outlier: its {measure} is {ratio} the plant figure.',
+  'v2r.ex.verdict.trend':
+    '{name} is getting worse: its {measure} in {month} is past each of the three months before.',
+  'v2r.ex.hrs': '{value} h',
+  'v2r.ex.measure.hours': 'BD hours',
+  'v2r.ex.measure.count': 'Breakdowns',
+  'v2r.ex.measure.mttr': 'MTTR',
+  'v2r.ex.measure.mtbf': 'MTBF',
+  'v2r.ex.measure.bd': 'BD %',
+  'v2r.ex.measure.pm': 'PM %',
+  'v2r.ex.group.category': 'Category',
+  'v2r.ex.group.cell': 'Cell',
+  'v2r.ex.group.age': 'Age band',
+  'v2r.ex.group.machine': 'Machine',
+  'v2r.ex.group.shift': 'Shift',
+  'v2r.ex.view.rank': 'Ranking',
+  'v2r.ex.view.month': 'By month',
+  'v2r.ex.show': 'Show',
+  'v2r.ex.by': 'by',
+  'v2r.ex.viewLabel': 'Ranking or by month',
+  'v2r.ex.chart.title': '{measure} by {group}',
+  'v2r.ex.chart.worst': 'Worst first; the Fix-first items are lit, the rest grey.',
+  'v2r.ex.chart.plant': 'Plant figure: {plant}.',
+  'v2r.ex.chart.top': 'The {n} worst of {total}; every one is in All the numbers.',
+  'v2r.ex.chart.month':
+    '{measure} by month: one row each, one column a month; a dash is a month with nothing in it.',
+  'v2r.ex.fix.title': 'Fix first',
+  'v2r.ex.fix.head': '{n} past their own trend or 2× the plant · everything else within range',
+  'v2r.ex.fix.normal':
+    'No cell, category, age band or shift is worse than its last three months or 2× the plant. Everything is within range.',
+  'v2r.ex.fix.tag.mttr': 'Slow repairs',
+  'v2r.ex.fix.tag.mtbf': 'Fails often',
+  'v2r.ex.fix.tag.bd': 'Breakdown share',
+  'v2r.ex.fix.title.mttr.peers': '{name} is slow to repair',
+  'v2r.ex.fix.title.mttr.trend': '{name} repairs are getting slower',
+  'v2r.ex.fix.title.mtbf.peers': '{name} fails often',
+  'v2r.ex.fix.title.mtbf.trend': '{name} is failing more often',
+  'v2r.ex.fix.title.bd.peers': '{name} has an outsized share of breakdown time',
+  'v2r.ex.fix.title.bd.trend': '{name}’s breakdown share is growing',
+  'v2r.ex.fix.sub.peers': '{measure} · plant {base}',
+  'v2r.ex.fix.sub.trend': '{measure} in {month} · worst of the 3 months before {base}',
+  'v2r.ex.fix.why.peers': '{ratio}× the plant figure. {hours} breakdown hours so far this year.',
+  'v2r.ex.fix.why.trend':
+    'Worse than each of the three months before. {hours} breakdown hours so far this year.',
+  'v2r.ex.fix.openCell': 'Open {name}',
+  'v2r.ex.fix.machines': 'See every machine’s {measure}',
+  'v2r.ex.all':
+    'All the numbers · every table and chart of the four pages, searchable and sortable',
+  'v2r.ex.charts': 'Charts · {n}',
+  'v2r.ex.rows': '{title} · {n} rows',
   // Manpower.
   'v2r.mp.title': 'Manpower',
   'v2r.mp.source':
@@ -71,7 +124,7 @@ export const analyticsV2ReliabilityEn = {
   'v2r.ww.headline':
     '{n} breakdowns ran past the Why-Why limit: {done} have a Why-Why, {todo} are waiting.',
   'v2r.ww.worst': 'The longest was {machine} on {date}, {hours} hrs down. {problem}',
-  'v2r.ww.down': 'Down (hrs)',
+  'v2r.ww.down': 'Down',
   'v2r.ww.status': 'Status',
   'v2r.ww.todo': 'Not started',
   'v2r.ww.done': 'Completed',
