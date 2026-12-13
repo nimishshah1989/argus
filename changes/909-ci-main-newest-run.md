@@ -1,0 +1,1 @@
+- When several changes land on main close together, CI now checks only the newest one instead of queueing a full run for each, so results come back sooner.
