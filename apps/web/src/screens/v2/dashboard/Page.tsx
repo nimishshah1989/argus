@@ -1,7 +1,8 @@
 /* eslint-disable i18next/no-literal-string -- screen ids and a catalogue key only; every visible word goes through t() */
 import i18n from 'i18next';
 import { useRef } from 'react';
-import { useActionCenterBoard } from '../../../api.js';
+import { useActionCenterBoard, useAnalyticsInsights } from '../../../api.js';
+import { insightInbox } from '../insights/inbox.js';
 import { useScreenModel, type ScreenModel } from '../data.js';
 import { ModelFrame } from '../live-frame.js';
 import { actionCenterOf } from './adapter.js';
@@ -19,13 +20,18 @@ export function DashboardPage() {
   const last = useRef<ScreenModel<'dashboard'>>(undefined);
   if (loaded.state === 'ready' && loaded.model) last.current = loaded.model;
   const board = useActionCenterBoard().data;
+  // The server's insight items join the inbox through its seam; until they load, or if the read fails, none.
+  const insights = useAnalyticsInsights().data;
+  const extra = insights ? insightInbox(insights.inbox) : undefined;
   const note = actionCenterOf(board ?? null, (key, values) => i18n.t(key, { ...values }) as string);
   return (
     <ModelFrame<'dashboard'>
       entry={{ group: 'today', section: 'today', screen: 'dashboard' }}
       title="analytics.screen.dashboard"
       before={<ActionCenter note={note} />}
-      draw={(model, shell) => <DashboardView model={model} {...shell} />}
+      draw={(model, shell) => (
+        <DashboardView model={model} {...shell} {...(extra ? { extra } : {})} />
+      )}
       loaded={loaded}
       lastGood={last.current}
     />

@@ -1,5 +1,7 @@
 import { defineModule } from '../../kernel/index.js';
 import { registerAnalyticsRoutes } from './routes.js';
+import { registerWarmOnWrite } from './warm-on-write.js';
+import { registerFiguresVersionHead } from './version-head.js';
 
 export { notStored, runForTenant, type FigureStore } from './service.js';
 export { loadEngineData } from './load.js';
@@ -30,5 +32,9 @@ export {
 
 export const analyticsModule = defineModule({
   name: 'analytics',
-  register: (app, config) => registerAnalyticsRoutes(app, config.pool, config.jobBoss),
+  register: (app, config) => {
+    registerAnalyticsRoutes(app, config.pool, config.jobBoss);
+    registerWarmOnWrite(app, config.jobBoss);
+    registerFiguresVersionHead(app, config.pool);
+  },
 });

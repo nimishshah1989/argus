@@ -54,4 +54,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0075; 0073-0074 held for the audit ADR drafts).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0079; 0073-0074 are the audit ADRs; 0075 one menu and the open-only page index; 0076 name redaction; 0077 insights on question pages; 0078 five question pages).
