@@ -1,1 +1,1 @@
-Analytics: the engine can now pick which cells, machines or groups deserve a Fix-first card: worse than their own last three months, or twice as bad as the plant (ADR 0071).
+Analytics: the engine logic that picks up to three cells, machines or groups for a Fix-first card (worse than their own last three months, or twice as bad as the plant; ADR 0071). No screen shows these cards yet.
