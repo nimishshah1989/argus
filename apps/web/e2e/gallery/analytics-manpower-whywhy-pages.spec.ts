@@ -127,7 +127,7 @@ test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart 
   ).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
   await expect(page.locator('.v2-lede')).toHaveText(
-    '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
+    '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
   );
   const fix = region(page, 'Fix first where the team is stretched or slowed');
   await expect(fix.getByRole('listitem')).toHaveCount(3);
