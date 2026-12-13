@@ -62,8 +62,9 @@ export function halfBars(values: readonly number[], rest: readonly boolean[] = [
  * `rankRows` row with an inline bar (`.v2-cellbar` pattern, width = `width`) and the text
  * `valueText · {round(share × 100)}% · countText` (missing parts skipped), then `moneyText` when given. After the last
  * of the first `halfBars` rows, one `<li class="v2-half" aria-label={t('insight.half')}>`; none when `halfBars` is 0.
- * `data-half` on the rows inside the half (their bars are bad), `data-rest` on a rest row. When any row is `lit`,
- * `data-lit` on the list and on each lit row: the lit bars are bad and the half's bars stay quiet; the marker stays.
+ * `data-half` on the rows inside the half (their bars are bad), `data-rest` on a rest row. When any row sets `lit`
+ * (true or false), `data-lit` on the list, and on each lit row: the lit bars are bad and the half's bars stay quiet
+ * (all quiet when none is lit); the marker stays.
  */
 export function RankedBars({ rows, label }: { rows: RankedRow[]; label: string }): ReactNode {
   const { t } = useTranslation();
@@ -72,7 +73,8 @@ export function RankedBars({ rows, label }: { rows: RankedRow[]; label: string }
     ranked.map((r) => r.value),
     ranked.map((r) => !!r.rest),
   );
-  const lit = ranked.some((r) => r.lit);
+  // A page that sets `lit` on its rows (true or false) is singling rows out; if none is lit, nothing is bad.
+  const lit = ranked.some((r) => r.lit !== undefined);
   return (
     <ol className="v2-ranked" aria-label={label} data-lit={lit ? '' : undefined}>
       {ranked.flatMap((r, i) => {

@@ -21,10 +21,14 @@ function useGalleryCleanup(): ProblemCleanup | null {
     void Promise.all([
       import('../screens/v2/problem-analysis/source.js'),
       import('../screens/v2/problem-analysis/cleanup.js'),
-    ]).then(async ([source, { cleanupOf }]) => {
-      const model = await source.problemAnalysisFromKey();
-      if (live) setCleanup(model ? cleanupOf(model, t) : null);
-    });
+    ])
+      .then(async ([source, { cleanupOf }]) => {
+        const model = await source.problemAnalysisFromKey();
+        if (live) setCleanup(model ? cleanupOf(model, t) : null);
+      })
+      .catch(() => {
+        if (live) setCleanup(null);
+      });
     return () => {
       live = false;
     };

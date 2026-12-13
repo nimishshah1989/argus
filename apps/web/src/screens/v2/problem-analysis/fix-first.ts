@@ -39,7 +39,7 @@ const numberOf = (text: string | undefined): number | null =>
 const column = (table: PrintedTable, label: string) =>
   table.header.findIndex((h) => h.label === label);
 
-/** The repeat offender machines whose problem group is `group`, as chips, the first three in the engine's order. */
+/** Every repeat offender machine whose problem group is `group`, as chips, in the engine's order. */
 function repeatMachines(repeats: PrintedTable | null, group: string): EntityChipProps[] {
   if (!repeats) return [];
   const at = column(repeats, 'Problem group');
@@ -48,8 +48,7 @@ function repeatMachines(repeats: PrintedTable | null, group: string): EntityChip
   return repeats.rows
     .filter((row) => row[at]?.text === group)
     .flatMap((row) => row[0]?.chips ?? [])
-    .filter((chip) => chip.kind === 'machine' && !seen.has(chip.id) && seen.add(chip.id))
-    .slice(0, CHIPS);
+    .filter((chip) => chip.kind === 'machine' && !seen.has(chip.id) && seen.add(chip.id));
 }
 
 /**
@@ -105,7 +104,7 @@ function cardOf(breach: Breach, { groups, repeats, count, words }: CardInput): F
     size: fill(words.size, { hours }),
     sizeSub: fill(words.sizeSub, { count: cell('Breakdowns'), machines: cell('Machines') }),
     why: machines.length > 0 ? `${why} ${fill(words.whyRepeats, { n: machines.length })}` : why,
-    entities: machines,
+    entities: machines.slice(0, CHIPS),
     action: { label: words.action, href: WHY_WHY_PATH },
   };
 }
