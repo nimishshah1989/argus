@@ -100,6 +100,19 @@ variable "error_alarm_threshold" {
   default = 5
 }
 
+# false keeps one database server in one zone (half the database cost, no automatic failover).
+variable "db_multi_az" {
+  type    = bool
+  default = true
+}
+
+# A second copy of the database's automated backups in another region, restorable to any second in its window.
+# Empty turns it off. Hyderabad must be enabled for the account first (AWS console, Account, AWS Regions).
+variable "backup_copy_region" {
+  type    = string
+  default = "ap-south-2"
+}
+
 variable "cidr" {
   type    = string
   default = "10.0.0.0/16"
@@ -234,6 +247,11 @@ resource "aws_db_instance" "postgres" {
   db_subnet_group_name    = aws_db_subnet_group.main.name
   vpc_security_group_ids  = [aws_security_group.rds.id]
   publicly_accessible     = false
+  # A standby copy in the other zone: if the primary's host or zone fails, RDS
+  # switches to the standby by itself (infra/RESILIENCE.md), same address, typically one to two minutes. Converting an existing single-zone
+  # server takes no outage (RDS copies a snapshot to the standby) and happens in the next maintenance window, because
+  # apply_immediately is not set. About double the database line of the bill (verify in the AWS pricing calculator).
+  multi_az                = var.db_multi_az
   # Point-in-time restore to any second inside this window (ticket 14). Was 7; 14 days covers a fortnight's
   # unnoticed mistake for a few cents. Not applied immediately: RDS makes the change in the next maintenance window
   # (no restart), so until then the window stays 7 days (infra/STAGING.md step 3 shows both numbers).
@@ -369,6 +387,11 @@ resource "aws_instance" "server" {
     usermod -aG docker ec2-user
   EOT
   user_data_replace_on_change = true
+  # If the physical host under the server fails, AWS moves it to a healthy host in the same zone, keeping its id,
+  # Elastic IP and disk (EC2 "simplified automatic recovery"). It is AWS's default; written down so nobody turns it off.
+  maintenance_options {
+    auto_recovery = "default"
+  }
   metadata_options {
     http_tokens                 = "required"
     http_put_response_hop_limit = 1
