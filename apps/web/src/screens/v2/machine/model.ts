@@ -63,6 +63,8 @@ export type MachinePageModel = {
     open: { title: string; empty: string; rows: TaskRow[] };
     pm: { title: string; empty: string; rows: TaskRow[] };
   };
+  /** The machine's open breakdown, whose AI diagnosis the page shows (wireframe S29 note); null when none is open. */
+  breakdown: { ticketId: string; ref: string } | null;
   moves: Block & { table: TableModel | null; none: string };
   nameplate: Block & { facts: Fact[]; none: string };
   pm: Block & { facts: Fact[] };
