@@ -8,7 +8,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  type RefObject,
   type TransitionEvent,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,6 +23,7 @@ import {
   type PageSection,
 } from './on-this-page.js';
 import type { PaletteEntry } from './palette-match.js';
+import { Header, type HeaderLink } from './shell-header.js';
 
 export type NavItem = {
   id: string;
@@ -43,8 +43,6 @@ type Go = (to: string, options?: { replace?: boolean }) => void;
 export const NavigateContext = createContext<Go>((to, options) =>
   options?.replace ? window.location.replace(to) : window.location.assign(to),
 );
-
-const isMac = () => typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
 
 /** A plain left click: the one a router should take over. Middle, Ctrl, Cmd, Shift and Alt clicks keep the browser's own (a new tab or window). */
 const isPlain = (e: MouseEvent) =>
@@ -84,86 +82,6 @@ function trap(e: KeyboardEvent<HTMLElement>) {
     e.preventDefault();
     first.focus();
   }
-}
-
-/** The search control: a button that opens the palette; its shortcut is shown, and works from anywhere. */
-function SearchButton({
-  onOpen,
-  buttonRef,
-}: {
-  onOpen: () => void;
-  buttonRef: RefObject<HTMLButtonElement | null>;
-}) {
-  const { t } = useTranslation();
-  return (
-    <button
-      ref={buttonRef}
-      type="button"
-      className="v2-search"
-      aria-haspopup="dialog"
-      aria-keyshortcuts="Control+K Meta+K"
-      onClick={onOpen}
-    >
-      <Icon name="search" />
-      <span className="v2-search-label">{t('ashell.search.open')}</span>
-      <kbd>{t(isMac() ? 'ashell.search.shortcutApple' : 'ashell.search.shortcut')}</kbd>
-    </button>
-  );
-}
-
-/** The sticky glass header: on a phone the menu, then the page title, the plant, the search and the alerts. */
-function Header({
-  title,
-  plant,
-  alerts,
-  menu,
-  menuRef,
-  searchRef,
-  onMenu,
-  onSearch,
-  onAlerts,
-}: {
-  title: string;
-  plant?: string;
-  alerts: number;
-  menu: boolean;
-  menuRef: RefObject<HTMLButtonElement | null>;
-  searchRef: RefObject<HTMLButtonElement | null>;
-  onMenu: () => void;
-  onSearch?: () => void;
-  onAlerts?: () => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <header className="v2-header">
-      <button
-        ref={menuRef}
-        type="button"
-        className="v2-icon-btn v2-menu"
-        aria-expanded={menu}
-        aria-label={t(menu ? 'ashell.menu.close' : 'ashell.menu.open')}
-        onClick={onMenu}
-      >
-        <Icon name={menu ? 'close' : 'menu'} size={18} />
-      </button>
-      <h1 className="v2-title">{title}</h1>
-      {plant ? <p className="v2-plant">{plant}</p> : null}
-      {onSearch ? <SearchButton onOpen={onSearch} buttonRef={searchRef} /> : null}
-      <button
-        type="button"
-        className="v2-icon-btn v2-alerts"
-        aria-label={alerts ? `${t('alerts.title')} (${alerts})` : t('alerts.title')}
-        onClick={onAlerts}
-      >
-        <Icon name="bell" size={18} />
-        {alerts ? (
-          <span className="v2-badge" aria-hidden="true">
-            {alerts}
-          </span>
-        ) : null}
-      </button>
-    </header>
-  );
 }
 
 /**
@@ -263,6 +181,23 @@ function Rail({
 const remeasure = (e: TransitionEvent) =>
   e.target === e.currentTarget && window.dispatchEvent(new Event('resize'));
 
+export type ShellProps = {
+  nav: NavItem[];
+  title: string;
+  /** The plant's name, printed beside the title. */
+  plant?: string;
+  /** The pages the search can open; with none the header has no search. */
+  search?: readonly PaletteEntry[];
+  /** The address now showing (path and query): a change closes the menu and the search, and the link to it replaces the entry. */
+  at?: string;
+  alerts?: number;
+  onAlerts?: () => void;
+  /** Pages the header links to beside the search: the Data checklist's badge and the Guide (ADR 0069 decision 5). */
+  links?: readonly HeaderLink[];
+  drawer?: DrawerSpec | null;
+  children: ReactNode;
+};
+
 /**
  * The v2 app frame: an icon rail that opens on hover with the section names (every link goes through the app's router,
  * so no click reloads the page), a sticky glass header (title, plant, search, alerts), the page at full width, and the
@@ -277,22 +212,10 @@ export function Shell({
   at,
   alerts = 0,
   onAlerts,
+  links,
   drawer = null,
   children,
-}: {
-  nav: NavItem[];
-  title: string;
-  /** The plant's name, printed beside the title. */
-  plant?: string;
-  /** The pages the search can open; with none the header has no search. */
-  search?: readonly PaletteEntry[];
-  /** The address now showing (path and query): a change closes the menu and the search, and the link to it replaces the entry. */
-  at?: string;
-  alerts?: number;
-  onAlerts?: () => void;
-  drawer?: DrawerSpec | null;
-  children: ReactNode;
-}) {
+}: ShellProps) {
   const ui = useOverlays(search !== undefined, at);
   const { menu, setMenu } = ui;
   const { covered } = useDrawerFrame(drawer !== null);
@@ -317,6 +240,7 @@ export function Shell({
           title={title}
           plant={plant}
           alerts={alerts}
+          links={links}
           menu={menu}
           menuRef={ui.menuRef}
           searchRef={ui.searchRef}

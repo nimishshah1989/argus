@@ -17,7 +17,7 @@ export default function V2ManpowerView() {
     [params],
   );
   const loaded = useScreenModel('manpower', {}, provider);
-  const nav = useNav('reliability');
+  const nav = useNav('people');
   const { t } = useTranslation();
   const title = t('v2r.mp.title');
   if (loaded.state !== 'ready' || !loaded.model)

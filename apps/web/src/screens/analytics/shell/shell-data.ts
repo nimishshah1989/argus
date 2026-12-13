@@ -1,21 +1,17 @@
 import { readsAnalytics } from '../../../roles.js';
 import type { MessageKey } from '@uptimo/shared/i18n';
-import {
-  ACTION_CENTER_PATH,
-  CHECKLIST_PATH,
-  SCREEN_LABELS,
-  groupFor,
-  type GroupId,
-} from '../groups.js';
+import { CHECKLIST_PATH, SCREEN_LABELS, groupFor, type GroupId } from '../groups.js';
 import { mayReadMoney } from '../../v2/figures/read.js';
 
 /**
- * The approved navigation map (ticket 80v) laid on the real analytics routes (86a). A section is one menu entry;
- * its tabs are real routes, never a third level. Every route of `groups.ts` sits under exactly one section
- * (`shell-data.test.ts` fails when one does not), and no route is renamed.
+ * The menu of five questions (ADR 0069 decision 5) laid on the real analytics routes (86a). A section is one menu entry,
+ * named as the question it answers; its tabs are real routes, never a third level. Every route of `groups.ts` sits
+ * under exactly one section (`shell-data.test.ts` fails when one does not), and no route is renamed. A page the ADR
+ * folds into another (Action Center and Team Focus into Today, BD % and PM, Category and cell and Shift KPIs into the
+ * Breakdown explorer) has no tab of its own: its entry is the page it folds into, and the page stays at its route
+ * (found by the search, and on the explorer's group row) until the screen that takes it in ships.
  */
-export type SectionId =
-  'today' | 'machines' | 'problems' | 'reliability' | 'people' | 'reports' | 'guide';
+export type SectionId = 'today' | 'problems' | 'machines' | 'people' | 'reports' | 'guide';
 
 export interface ShellTab {
   /** The real route, with the query that picks the screen when the group page has several. */
@@ -23,7 +19,7 @@ export interface ShellTab {
   label: MessageKey;
   /** Money screens: hidden from a login the engine withholds money from (the server's own rule). */
   money?: boolean;
-  /** The group whose own screens the search lists under this tab (a group page lists its screens here; Reports and Reliability list theirs as tabs instead). */
+  /** The group whose own screens the search lists under this tab (a group page lists its screens here; a section that names each screen as a tab needs none). */
   group?: GroupId;
 }
 
@@ -31,32 +27,66 @@ export interface ShellSection {
   id: SectionId;
   label: MessageKey;
   tabs: ShellTab[];
+  /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0069 decision 5). */
+  header?: boolean;
 }
+
+const BREAKDOWNS = '/analytics/breakdowns';
+const MACHINES = '/analytics/machines';
+const screenTab = (path: string, screen: string): ShellTab => ({
+  to: `${path}?screen=${screen}`,
+  label: SCREEN_LABELS[screen]!,
+});
 
 export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',
-    label: 'ashell.section.today',
+    label: 'ashell.question.now',
+    // Action Center and Team Focus fold into Today's one inbox (ADR 0069 decision 3); the Data checklist is the header's badge.
+    tabs: [{ to: '/analytics/today', label: 'ashell.section.today' }],
+  },
+  {
+    id: 'problems',
+    label: 'ashell.question.stop',
     tabs: [
-      { to: '/analytics/today', label: 'analytics.screen.dashboard' },
-      { to: ACTION_CENTER_PATH, label: 'analytics.screen.action-center' },
-      { to: CHECKLIST_PATH, label: 'analytics.screen.data-checklist' },
+      // The Breakdown explorer (decision 4) opens where MTTR and MTBF is, the screen it grows from (wireframe S09).
+      { to: `${BREAKDOWNS}?screen=a3-mttr-mtbf`, label: 'ashell.tab.explorer' },
+      { to: BREAKDOWNS, label: 'analytics.screen.breakdown-log', group: 'breakdowns' },
+      screenTab(BREAKDOWNS, 'a10-problems'),
+      screenTab(BREAKDOWNS, 'a6-why-why'),
+      screenTab(BREAKDOWNS, 'fix-finder'),
     ],
   },
   {
     id: 'machines',
-    label: 'ashell.section.machines',
-    tabs: [{ to: '/analytics/machines', label: 'ashell.section.machines', group: 'machines' }],
-  },
-  {
-    id: 'problems',
-    label: 'ashell.section.problems',
-    tabs: [{ to: '/analytics/breakdowns', label: 'ashell.section.problems', group: 'breakdowns' }],
-  },
-  {
-    id: 'reliability',
-    label: 'ashell.section.reliability',
+    label: 'ashell.question.hurt',
     tabs: [
+      { to: MACHINES, label: 'analytics.screen.registers', group: 'machines' },
+      screenTab(MACHINES, 'a8-age'),
+      screenTab(MACHINES, 'a7-footprint'),
+      screenTab(MACHINES, 'oem-analytics'),
+      screenTab(MACHINES, 'a5-energy'),
+      screenTab(MACHINES, 'compare'),
+      screenTab(MACHINES, 'cell-change-log'),
+    ],
+  },
+  {
+    id: 'people',
+    label: 'ashell.question.team',
+    tabs: [
+      // Manpower first, so the menu entry opens a page of the section's own; team load is a side card on Today (decision 3).
+      screenTab(BREAKDOWNS, 'a4-manpower'),
+      { to: '/analytics/today', label: 'ashell.tab.teamLoad' },
+      { to: '/analytics/cost', label: 'analytics.screen.money-matters', money: true },
+    ],
+  },
+  {
+    id: 'reports',
+    label: 'ashell.question.month',
+    tabs: [
+      { to: '/analytics/reports', label: 'analytics.screen.monthly-report' },
+      { to: '/analytics/reports?screen=annual-report', label: 'analytics.screen.annual-report' },
+      { to: '/analytics/pm', label: 'pm.screen.calendar' },
       { to: '/analytics/forecast-scorecard', label: 'analytics.screen.a9-bottleneck-forecast' },
       {
         to: '/analytics/forecast-scorecard?screen=forecast-lab',
@@ -65,25 +95,9 @@ export const SECTIONS: readonly ShellSection[] = [
     ],
   },
   {
-    id: 'people',
-    label: 'ashell.section.people',
-    tabs: [
-      { to: '/analytics/today?screen=team-focus', label: 'analytics.screen.team-focus' },
-      { to: '/analytics/cost', label: 'analytics.screen.money-matters', money: true },
-    ],
-  },
-  {
-    id: 'reports',
-    label: 'ashell.section.reports',
-    tabs: [
-      { to: '/analytics/reports', label: 'analytics.screen.monthly-report' },
-      { to: '/analytics/reports?screen=annual-report', label: 'analytics.screen.annual-report' },
-      { to: '/analytics/pm', label: 'pm.screen.calendar' },
-    ],
-  },
-  {
     id: 'guide',
     label: 'ashell.section.guide',
+    header: true,
     tabs: [{ to: '/analytics/guide', label: 'ashell.section.guide' }],
   },
 ];
@@ -149,22 +163,34 @@ export interface SearchEntry {
   section: MessageKey | null;
 }
 
-/** Sections first, then their tabs, then the screens inside a group page: what the search can open. */
+/**
+ * Sections first, then their tabs, then the screens inside a group page: what the search can open. A screen already
+ * listed as a tab under the same name is not listed twice. A login that reads the figures can also find the Data
+ * checklist, which lives in the header (ADR 0069 decision 5).
+ */
 export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] {
   const out: SearchEntry[] = [];
+  const seen = new Set<string>();
+  const add = (entry: SearchEntry) => {
+    const id = `${entry.to} ${entry.name}`;
+    if (!seen.has(id)) out.push(entry);
+    seen.add(id);
+  };
   for (const section of sections) {
-    out.push({ to: section.tabs[0]!.to, name: section.label, section: null });
+    add({ to: section.tabs[0]!.to, name: section.label, section: null });
     if (section.tabs.length > 1)
-      for (const tab of section.tabs)
-        out.push({ to: tab.to, name: tab.label, section: section.label });
+      for (const tab of section.tabs) add({ to: tab.to, name: tab.label, section: section.label });
+  }
+  for (const section of sections)
     for (const tab of section.tabs)
       for (const screen of tab.group ? (groupFor(tab.group)?.screens ?? []) : [])
         if (screen !== 'machine-page')
-          out.push({
+          add({
             to: `${tab.to}?screen=${screen}`,
             name: SCREEN_LABELS[screen]!,
             section: section.label,
           });
-  }
+  if (sections.some((section) => section.id === 'today'))
+    add({ to: CHECKLIST_PATH, name: 'analytics.screen.data-checklist', section: null });
   return out;
 }
