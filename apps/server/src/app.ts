@@ -1,4 +1,3 @@
-import rateLimit from '@fastify/rate-limit';
 import { randomUUID } from 'node:crypto';
 import Fastify, { LogController } from 'fastify';
 import { SlaInputError } from '@uptimo/domain';
@@ -11,6 +10,7 @@ import {
 import {
   registerAuthGuard,
   registerHealth,
+  registerRateLimits,
   registerReplyCheck,
   type AppConfig,
 } from './kernel/index.js';
@@ -57,7 +57,7 @@ export async function buildApp(config: AppConfig) {
       call ? support(token, host, call) : authenticate(config.pool, token, host),
     (auth) => passwordChangeEnforced(config.pool, auth.tenantId),
   );
-  await app.register(rateLimit, { max: config.rateLimitMax ?? 1000, timeWindow: '1 minute' });
+  await registerRateLimits(app, config);
   registerHealth(app, config);
   for (const mod of modules) mod.register(app, config);
   app.setErrorHandler((error, _request, reply) => {

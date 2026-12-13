@@ -46,3 +46,9 @@ export { closeOnSignal, logFatalErrors, type ProcessLike } from './lifecycle.js'
 export { alarmLine, logFailures, type JobAlarm } from './job-log.js';
 export { assertClockNearDatabase, jobDb, type JobRole, type JobsHandle } from './jobs.js';
 export { rateLimitFromEnv } from './rate-limit-env.js';
+export {
+  PER_ADDRESS_CEILING_PER_MINUTE,
+  PER_SESSION_PER_MINUTE,
+  rateLimitKey,
+  registerRateLimits,
+} from './rate-limit.js';
