@@ -95,6 +95,22 @@ holds 275 tickets, 1 import batch, 2 audit rows; nothing was changed`) instead o
 batch (an undone one is the proof of the undo) or any audit line, and whatever status Cosmos has. The seed also refuses on staging without `SEED_PEOPLE_FILE`, so the
 fake test people can never be loaded here.
 
+### Add the PM plans to a Cosmos that was seeded without them
+
+A Cosmos seeded before migration 0015 has no PM plans (the seed skips them on an older schema), so the PM calendar is
+empty. `pnpm seed:pm-plans` adds the workbook's 125 half-yearly plans to the machines that have none and touches
+nothing else; a machine that already has a plan keeps it, so a second run adds nothing. With the tunnel and
+`OWNER_URL` from above:
+
+```bash
+APP_ENV=staging DATABASE_URL="$OWNER_URL" pnpm seed:pm-plans --dry-run
+APP_ENV=staging DATABASE_URL="$OWNER_URL" pnpm seed:pm-plans
+```
+
+The dry run prints the counts and writes nothing. Success on an empty staging reads
+`PM plans in the workbook 125; added 125; kept (machine already had a plan) 0; unknown machine 0`. To take them back
+out, delete them in Settings → PM plans, or restore the snapshot.
+
 To take the load back out (the whole batch, one command; needs the `batchId` from the import line):
 
 ```bash

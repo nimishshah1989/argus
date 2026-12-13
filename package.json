@@ -41,6 +41,7 @@
     "gallery:update": "playwright test -c playwright.gallery.config.ts --update-snapshots=all --grep-invert @planted",
     "gallery:update:docker": "docker run --rm --ipc=host -v \"$PWD\":/src:ro -v \"$PWD/apps/web/e2e/gallery/__screenshots__\":/out mcr.microsoft.com/playwright:v1.65.0-noble bash /src/tools/gallery-baselines.sh",
     "seed:cosmos": "tsx apps/server/src/seed/cosmos.ts",
+    "seed:pm-plans": "tsx apps/server/src/seed/pm-plans-load.ts",
     "migrate": "tsx scripts/migrate.ts",
     "import:bhavin": "tsx tools/import-bhavin.ts",
     "import:legacy": "tsx tools/import-legacy.ts",
