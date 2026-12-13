@@ -15,16 +15,16 @@ import { createRedactor, type Redactor } from '../src/modules/identity/redact.js
  */
 
 const FIRST = [
-  'Ramesh',
-  'Mahesh',
-  'Kiran',
-  'Mina',
-  'Hetal',
-  'Jignesh',
-  'Bhavna',
-  'Paresh',
-  'Nilesh',
-  'Dipti',
+  'Tarak',
+  'Zubin',
+  'Ojas',
+  'Navya',
+  'Reva',
+  'Vihan',
+  'Anvi',
+  'Yuvan',
+  'Ishir',
+  'Kiaan',
 ];
 const NAMES = FIRST.map((first) => `${first} Fake${first.toLowerCase()}`);
 const TERMS: RedactionTerms = {
@@ -123,7 +123,7 @@ const after: EngineResult = run(cleaned(named, NEW), AS_OF, DEFAULT_PROFILE);
 
 describe('redacting first names and -bhai/-ben forms leaves the analytics unchanged', () => {
   it('the old redactor really let names through (so the comparison means something)', () => {
-    expect(JSON.stringify(cleaned(named, OLD))).toMatch(/Rameshbhai|Minaben/);
+    expect(JSON.stringify(cleaned(named, OLD))).toMatch(/Tarakbhai|Navyaben/);
   });
 
   it('the new redactor leaves no first name or suffixed form in the engine input', () => {
@@ -161,14 +161,12 @@ describe('redacting first names and -bhai/-ben forms leaves the analytics unchan
     const keys = new Set(
       changed.map((d) => after.figures[Number(/^\.figures\[(\d+)\]/.exec(d)?.[1])]?.key),
     );
-    // Before ADR 0076 a first name was a word to the problem classifier and the words table ("mina", "bhai" were
+    // Before ADR 0076 a first name was a word to the problem classifier and the words table ("navya", "bhai" were
     // among the top words); now the names are placeholders and `withoutPlaceholders` drops them.
     expect([...keys]).toEqual(['a10-problems']);
     const words = after.figures.find((f) => f.key === 'a10-problems')!;
     const wordsBefore = before.figures.find((f) => f.key === 'a10-problems')!;
-    expect(JSON.stringify(wordsBefore.value)).toMatch(/"(?:mina|nilesh|bhavna|bhai)"/);
-    expect(JSON.stringify(words.value)).not.toMatch(
-      /"(?:p\d+|bhai|ben|ramesh|mina|nilesh|bhavna)"/i,
-    );
+    expect(JSON.stringify(wordsBefore.value)).toMatch(/"(?:navya|ishir|anvi|bhai)"/);
+    expect(JSON.stringify(words.value)).not.toMatch(/"(?:p\d+|bhai|ben|tarak|navya|ishir|anvi)"/i);
   });
 });
