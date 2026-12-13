@@ -93,3 +93,25 @@ describe('the Breakdown explorer page (ADR 0072 layers, wireframe S09)', () => {
       expect(after, figure.label).toContain(escape(figure.label));
   });
 });
+
+describe('a route whose own page the engine has not computed (the explorer is drawn from all four)', () => {
+  it('says "not computed" under its old title instead of an explorer missing its page', () => {
+    const missing = { ...model, numbers: { ...model.numbers, shift: null } };
+    const markup = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/analytics/breakdowns?screen=shift-kpis'] },
+        createElement(ExplorerView, {
+          model: missing,
+          nav,
+          title: 'Shift KPIs',
+          preset: 'shift-kpis',
+        }),
+      ),
+    );
+    expect(markup).toContain('data-state="not-computed"');
+    expect(markup).not.toContain('>Fix first<');
+    // The other routes still draw the explorer from what is there.
+    expect(draw('bd-pm')).toContain('>Fix first<');
+  });
+});
