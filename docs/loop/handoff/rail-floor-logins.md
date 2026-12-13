@@ -20,3 +20,7 @@ Merge once CI is green.
 ## Blocked
 
 None.
+
+## Don't repeat
+
+- `Screens: none` only passes when every file is kit, changelog or handoff. The rail lives with S01 (the menu, #896) and the board page is S30, so the PR lists `S01-dashboard, S30-board`.
