@@ -54,6 +54,8 @@ const OPEN_BODY = [
   'a: Fill report',
 ];
 const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...TABS, ...OPEN_BODY];
+/** A wide screen has no header menu button: the named rail is the menu there (ADR 0075). */
+const wide = (list: string[]) => list.filter((control) => control !== 'button: Menu');
 const MINE = [
   ...RAIL,
   'h1: My tickets',
@@ -169,13 +171,13 @@ for (const scheme of ['light', 'dark'] as const) {
         await mockDesk(page);
         await page.goto('/desk');
         await expect(page.getByRole('heading', { name: 'Open', level: 1 })).toBeVisible();
-        await expect.poll(() => controlOrder(page)).toEqual(OPEN);
+        await expect.poll(() => controlOrder(page)).toEqual(wide(OPEN));
         await page.getByRole('link', { name: /^CNC-01\s*T-A1/ }).click();
         await expect(page.getByRole('heading', { name: /CNC-01 · T-A1/ })).toBeVisible();
-        await expect.poll(() => controlOrder(page)).toEqual([...OPEN, ...BESIDE]);
+        await expect.poll(() => controlOrder(page)).toEqual(wide([...OPEN, ...BESIDE]));
         // By link, the same ticket is its own page in the Shell.
         await page.goto(`/desk/${TICKETS.working}`);
-        await expect.poll(() => controlOrder(page)).toEqual(WORKING);
+        await expect.poll(() => controlOrder(page)).toEqual(wide(WORKING));
       });
     });
   });

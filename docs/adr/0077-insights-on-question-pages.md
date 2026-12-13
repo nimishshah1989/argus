@@ -1,6 +1,6 @@
 # 0077 — The thirteen insights on their question pages
 
-Date: 13 Dec 2026 · Decided by: Nimish (approved the insight-to-page map; ADR 0076 records the map with the question tabs). Code: the `insights-pages` PR. Builds on ADR 0070 (the insights) and ADR 0072 (issues-first pages, one inbox).
+Date: 13 Dec 2026 · Decided by: Nimish (approved the insight-to-page map; ADR 0078 records the map with the question tabs). Code: the `insights-pages` PR. Builds on ADR 0070 (the insights) and ADR 0072 (issues-first pages, one inbox).
 
 ## Context
 

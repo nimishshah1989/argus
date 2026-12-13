@@ -1,6 +1,7 @@
 import { contributeTicketListener, defineModule } from '../../kernel/index.js';
 import { aiConfigFromEnv } from './config.js';
 import { diagnosisQueuer } from './queue.js';
+import { registerAiRoutes } from './routes.js';
 
 export { aiConfigFromEnv, type AiConfig } from './config.js';
 export {
@@ -23,7 +24,9 @@ export type { AiFeature } from './suggest.js';
 
 export const aiModule = defineModule({
   name: 'ai',
-  register: () => {
-    contributeTicketListener('diagnosis', diagnosisQueuer(aiConfigFromEnv(process.env)));
+  register: (app, config) => {
+    const ai = aiConfigFromEnv(process.env);
+    registerAiRoutes(app, config.pool, ai.production);
+    contributeTicketListener('diagnosis', diagnosisQueuer(ai));
   },
 });

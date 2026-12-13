@@ -286,8 +286,8 @@ test('a head opens a register page, the cell change log and a machine page that 
 
   // The cell change log has its own page and its controlled-document export.
   await page
-    .getByRole('group', { name: 'Machines screens', exact: true })
-    .getByRole('button', { name: 'Cell change log', exact: true })
+    .getByRole('group', { name: 'Screens in Which machines hurt', exact: true })
+    .getByRole('button', { name: 'Cell moves', exact: true })
     .click();
   await expect(page).toHaveURL(/screen=cell-change-log/);
   await expect(page.getByRole('cell', { name: '03-Aug-2026', exact: true })).toBeVisible();
