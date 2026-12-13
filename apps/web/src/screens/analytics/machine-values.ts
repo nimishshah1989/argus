@@ -56,7 +56,14 @@ function parseTable(raw: unknown): RegisterTable[] {
   const table = bag(raw);
   if (!table) return [];
   const header = texts(table.header);
-  const ids = Array.isArray(table.rowTicketIds) ? table.rowTicketIds : null;
+  // One string per printed row, or none: a partial list could tie a row to another row's ticket.
+  const given = table.rowTicketIds;
+  const ids =
+    Array.isArray(given) &&
+    given.length === list(table.rows).length &&
+    given.every((id) => typeof id === 'string')
+      ? (given as string[])
+      : null;
   const rows: string[][] = [];
   const rowTicketIds: string[] = [];
   list(table.rows).forEach((row, at) => {
@@ -64,7 +71,7 @@ function parseTable(raw: unknown): RegisterTable[] {
     if (cells.length === 0 || !cells.every((cell) => cell !== null)) return;
     rows.push(cells as string[]);
     const id = ids?.[at];
-    rowTicketIds.push(typeof id === 'string' ? id : '');
+    rowTicketIds.push(id ?? '');
   });
   if (header.length === 0 && rows.length === 0) return [];
   return [{ title: text(table.title), header, rows, ...(ids ? { rowTicketIds } : {}) }];

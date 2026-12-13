@@ -37,7 +37,7 @@ function CauseForm(p: {
   ticketId: string;
   current: OemCause;
   onDecide: NonNullable<OemActions['onDecide']>;
-  onDone: (saved: OemCause | null) => void;
+  onDone: (ticketId: string, saved: OemCause | null) => void;
 }) {
   const { words } = p;
   const [cause, setCause] = useState<string>(p.current);
@@ -50,7 +50,7 @@ function CauseForm(p: {
     setError(null);
     try {
       await p.onDecide(p.ticketId, cause as OemCause);
-      p.onDone(cause as OemCause);
+      p.onDone(p.ticketId, cause as OemCause);
     } catch (caught) {
       setError(caught instanceof Error && caught.message ? caught.message : words.refused);
       setPending(false);
@@ -71,7 +71,11 @@ function CauseForm(p: {
         </p>
       ) : null}
       <div className="v2-crud-actions">
-        <button type="button" className="v2-btn v2-btn-ghost" onClick={() => p.onDone(null)}>
+        <button
+          type="button"
+          className="v2-btn v2-btn-ghost"
+          onClick={() => p.onDone(p.ticketId, null)}
+        >
           {words.back}
         </button>
         <button type="submit" className="v2-btn v2-btn-primary" disabled={pending}>
@@ -102,19 +106,20 @@ export function OemView({
     setNote(false);
     setPicking(action.slice(PREFIX.length));
   };
-  const done = (cause: OemCause | null) => {
-    if (cause && picking) {
-      setSaved({ ...saved, [picking]: cause });
+  // A save that lands after its drawer was closed (or another row opened) records the cause but leaves the drawer alone.
+  const done = (ticketId: string, cause: OemCause | null) => {
+    if (cause) {
+      setSaved((before) => ({ ...before, [ticketId]: cause }));
       setNote(true);
     }
-    setPicking(null);
+    setPicking((open) => (open === ticketId ? null : open));
   };
   const drawer =
     decide && onDecide && picking
       ? {
           id: `cause-${picking}`,
           label: decide.words.title,
-          onClose: () => done(null),
+          onClose: () => done(picking, null),
           content: (
             <CauseForm
               key={picking}
