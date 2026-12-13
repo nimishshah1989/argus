@@ -1,10 +1,14 @@
 import { QueryObserver, type QueryClient } from '@tanstack/react-query';
 import { headerOf } from './data/index.js';
 
-/** `HEAD /analytics/figures`: the server's kept-run id (`none` when nothing is kept), or null when not answered. */
+/**
+ * `HEAD /analytics/figures?only=version`: the server's kept-run id (`none` when nothing is kept), or null when not
+ * answered. `only=version` keeps the ask apart from the GET's own address (the server reads only `years`), so code that
+ * handles every GET of the figures, such as a test double, never mistakes it for one.
+ */
 const askVersion = (years: string | null): Promise<string | null> =>
   headerOf(
-    `/api/v1/analytics/figures${years === null ? '' : `?years=${encodeURIComponent(years)}`}`,
+    `/api/v1/analytics/figures?only=version${years === null ? '' : `&years=${encodeURIComponent(years)}`}`,
     'x-figures-version',
   );
 

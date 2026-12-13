@@ -51,6 +51,13 @@ describe('the figures version (HEAD)', () => {
     expect(all).not.toBe(await version(f.tokens.head!));
   });
 
+  it('answers the same with the client’s only=version marker', async () => {
+    expect(await version(f.tokens.head!, '?only=version')).toBe(await version(f.tokens.head!));
+    expect(await version(f.tokens.head!, '?only=version&years=all')).toBe(
+      await version(f.tokens.head!, '?years=all'),
+    );
+  });
+
   it('never shows another plant’s run', async () => {
     expect(await version(f.tokens['b-admin']!)).toBe('none');
   });
