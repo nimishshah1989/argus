@@ -29,7 +29,15 @@ export default function V2InsightsView() {
   const { t } = useTranslation();
   const page = pageOf(params.get('page'));
   const reply = params.get('state') === 'thin' ? thinFixture : insightsFixture;
-  const nav = useNav(page === 'today' ? 'today' : 'problems');
+  const section =
+    page === 'today' || page === 'checklist'
+      ? 'today'
+      : page === 'register'
+        ? 'machines'
+        : page === 'manpower'
+          ? 'people'
+          : 'problems';
+  const nav = useNav(section);
   const words: Translate = (key, values) => t(key, { ...values });
   if (page === 'today')
     return (

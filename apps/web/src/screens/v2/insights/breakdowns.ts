@@ -89,7 +89,9 @@ export function waitsBlock(w: WaitsInsight, t: Translate): InsightBlock {
 
 /** Insight 3: first-time fix, and the fixes that came back. */
 export function firstFixBlock(f: FirstFix, t: Translate): InsightBlock {
-  if (!f.basis.enough || f.heldRate30 === null) return thin('first-fix', f.basis, t);
+  if (!f.basis.enough) return thin('first-fix', f.basis, t);
+  // Enough fixes, but none is 30 days old yet: say so, without a row count that reads as too few.
+  if (f.heldRate30 === null) return quiet('first-fix', t, {}, 'young');
   if (f.bounces.length === 0) return quiet('first-fix', t, { fixes: f.fixes30 });
   return finding('first-fix', t, {
     title: fill(t('v2in.first-fix.title'), {

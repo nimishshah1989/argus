@@ -126,7 +126,7 @@ describe('insight blocks on the question pages (ADR 0077)', () => {
     );
   });
 
-  it('lists who knows a machine by name only, alphabetically, never ranked by fixes', () => {
+  it('lists who knows a gap machine by name only, in the order the server sends the gap rows', () => {
     const coverage = findingOf(insightsFixture, 'coverage');
     expect(coverage.table.header.map((h) => h.label)).toEqual([
       'What',

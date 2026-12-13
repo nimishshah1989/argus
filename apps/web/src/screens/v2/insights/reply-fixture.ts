@@ -125,8 +125,8 @@ export const insightsFixture: Insights = {
   responseHours: {
     basis: enough(88, 30),
     plant: cell(88, 24),
-    byBand: Array.from({ length: 12 }, (_, i) => cell(i === 1 ? 9 : 7, i === 1 ? 62 : 22)),
-    byWeekday: Array.from({ length: 7 }, (_, i) => cell(12, i === 6 ? 40 : 23)),
+    byBand: Array.from({ length: 12 }, (_, i) => cell(i < 2 ? 9 : 7, i === 1 ? 62 : 22)),
+    byWeekday: Array.from({ length: 7 }, (_, i) => cell(i < 4 ? 13 : 12, i === 6 ? 40 : 23)),
     byGrid: [],
     byShift: [
       { shift: 'A', ...cell(40, 20) },

@@ -56,7 +56,8 @@ export function LiveInsights({ page }: { page: InsightPage }) {
     queryFn: getConfig,
     enabled: page === 'register',
   });
-  if (!insights.data) return null;
+  // The register's blocks name machines by code: wait for the machine list rather than say no machine qualifies.
+  if (!insights.data || (page === 'register' && !config.data)) return null;
   const machines = config.data?.machines ?? [];
   const codeOf = (id: string) => machines.find((m) => m.id === id)?.code ?? null;
   const words: Translate = (key, values) => t(key, { ...values });

@@ -43,11 +43,13 @@ export function coverageBlock(c: Coverage, t: Translate): InsightBlock {
           join: ', ',
         };
   };
+  const plain = ({ text: words, sort }: Cell): Cell => ({ text: words, sort });
   const row = (k: 'machine' | 'category', r: Coverage['machines'][number]): Cell[] => [
     k === 'machine' ? chip(machineChip(r.label)) : text(r.label),
     text(kind(k)),
     num(r.fixes),
-    people(r),
+    // A machine-type row opens nothing: without chips the table's row action has no person to fall back to.
+    k === 'machine' ? people(r) : plain(people(r)),
     text(t(`v2in.risk.${r.risk ?? 'single'}`)),
   ];
   return finding('coverage', t, {
