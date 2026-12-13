@@ -38,6 +38,20 @@ Three causes:
 
 Out of scope: the floor, the desk and the TV board (their flows follow the incumbent app on purpose).
 
+## Contract for other figures (proposed; the plan ticket fixes the exact types in `packages/shared`)
+
+So new engine figures plug into the layers instead of adding sections:
+
+- **Inbox item** (`InboxItem`): `id`, `kind` (decision, nudge, unowned-action, and new kinds such as bounce-back,
+  spares-wait, vendor-wait, single-technician, warranty-claim), `tone` (loss, risk, decide, plan), `entities`
+  (machines, cells, people, as entity refs), `title`, `why` (one line), `size` (`hoursMonth`, `rupeesYear`, either may be
+  null), `action` (`label` and a destination from `destinations.ts`), `owner` (person or null), `status`
+  (open, acknowledged, snoozed, resolved), `source` (the figure key). Today ranks by `rupeesYear`, then `hoursMonth`.
+- **Page slots** (`PageSlots`): `verdict` (one sentence plus its tone), `fixFirst` (at most 3 `FixCard`: `tag`, `tone`,
+  `title`, `size`, `sizeSub`, `why`, `action`, `breach` naming the target or trend it broke), `explore` (the one chart:
+  its measures, groups and default), `allNumbers` (titled tables, closed). A figure that has no breach adds nothing to
+  `fixFirst`.
+
 ## Consequences
 
 - Scope does not shrink (rule 57): every table moves behind "All the numbers" or into the explorer; each screen PR still
