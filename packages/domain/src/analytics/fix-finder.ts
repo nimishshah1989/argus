@@ -3,6 +3,7 @@ import { formatNumber } from './format.js';
 import { isProduction } from './machine-facts.js';
 import { dmy } from './plant-date.js';
 import { PW_STOP } from './problem-analysis.js';
+import { withoutPlaceholders } from './placeholders.js';
 import {
   OTHER_PROBLEM,
   PROBLEM_GROUPS,
@@ -79,7 +80,7 @@ function stemWord(word: string): string {
 
 /** The words a text offers the index: lowercased, two characters or more, no bare numbers, no filler. */
 function tokensOf(text: string): string[] {
-  return text
+  return withoutPlaceholders(text)
     .toLowerCase()
     .split(/[^a-z0-9]+/)
     .filter((word) => word.length >= MIN_WORD && !/^[0-9]+$/.test(word) && !STOP_WORDS.has(word));

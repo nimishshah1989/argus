@@ -13,18 +13,29 @@ import { personChip } from '../printed-page/printed.js';
 
 type Say = (key: string) => string;
 
-/** The Manpower table's columns this layer reads: name, breakdowns done, hours done, average fix time, hours supporting. */
-const COL = { name: 0, done: 2, hours: 3, mttr: 4, supported: 6 } as const;
+/** The Manpower table's columns this layer reads: name, type (team or vendor), breakdowns done, hours done, average fix time, hours supporting. */
+const COL = { name: 0, type: 1, done: 2, hours: 3, mttr: 4, supported: 6 } as const;
 /** The chips a card names, heaviest first. */
 const CHIPS = 5;
 
 type Person = { name: string; cells: string[] };
 
 const isTotal = (name: string) => /^plant total/i.test(name);
-const peopleOf = (table: PrintedTable | undefined): Person[] =>
+const rowsOf = (table: PrintedTable | undefined): Person[] =>
   (table?.rows ?? [])
     .map((row) => ({ name: row[0]?.text ?? '', cells: row.map((cell) => cell.text) }))
     .filter((person) => person.name !== '' && !isTotal(person.name));
+/** A vendor's row (the Manpower table's type column says "Vendor"): a contract team, never one of the people. */
+const isVendor = (row: Person) => /^vendor$/i.test((row.cells[COL.type] ?? '').trim());
+const peopleOf = (table: PrintedTable | undefined): Person[] =>
+  rowsOf(table).filter((row) => !isVendor(row));
+/** The names of the vendor teams in the Manpower table, so other tables (PM jobs) leave them out too. */
+const vendorsOf = (table: PrintedTable | undefined): Set<string> =>
+  new Set(
+    rowsOf(table)
+      .filter(isVendor)
+      .map((row) => row.name),
+  );
 const read = (person: Person, column: number) => numberIn(person.cells[column] ?? '');
 const sum = (people: Person[], column: number) =>
   people.reduce((total, person) => total + (read(person, column) ?? 0), 0);
@@ -51,11 +62,14 @@ export type TeamTotals = {
   tracked: number | null;
 };
 
-function measuresOf(people: Person[], totals: TeamTotals): Measure[] {
-  const n = totals.tracked || people.length;
+function measuresOf(people: Person[], totals: TeamTotals, vendors: Person[] = []): Measure[] {
+  // The page's own count and total take in the vendor teams ("incl. vendors"); a person's share is held against people.
+  const n = (totals.tracked || people.length + vendors.length) - vendors.length;
+  // The page's totals take in the vendors too; without them the rows are summed, vendors included, and then taken out.
+  const everyone = [...people, ...vendors];
   const [done, hours, supported] = [
-    totals.breakdowns ?? sum(people, COL.done),
-    totals.hours ?? sum(people, COL.hours),
+    (totals.breakdowns ?? sum(everyone, COL.done)) - sum(vendors, COL.done),
+    (totals.hours ?? sum(everyone, COL.hours)) - sum(vendors, COL.hours),
     sum(people, COL.supported),
   ];
   const hoursDone = (person: Person) => read(person, COL.hours) ?? 0;
@@ -147,14 +161,14 @@ export type TeamExplore = { label: string; measures: ExploreMeasure[] };
 /**
  * `breached`: how many people stand past twice the team on any measure, of `people`. `verdict`: what the S10 verdict
  * says of the same breaches: `k` people at twice the team's breakdowns a person, who did `count` breakdowns between them,
- * and `m` people at twice the team's repair time.
+ * and `m` people at twice the team's repair time; `vendors`: the vendor teams the page counts beside its people.
  */
 export type TeamFix = {
   signals: FixSignal[];
   explore: TeamExplore | null;
   breached: number;
   people: number;
-  verdict: { k: number; count: number; m: number };
+  verdict: { k: number; count: number; m: number; vendors: number };
 };
 
 /** Bars of one measure, largest first, the first `lit` in the accent and the rest grey (the kit's ranked bars). */
@@ -211,9 +225,14 @@ export function teamFix(
       explore: null,
       breached: 0,
       people: rows.length,
-      verdict: { k: 0, count: 0, m: 0 },
+      verdict: { k: 0, count: 0, m: 0, vendors: vendorsOf(people).size },
     };
-  const measures = measuresOf(rows, totals);
+  const vendors = vendorsOf(people);
+  const measures = measuresOf(
+    rows,
+    totals,
+    rowsOf(people).filter((row) => vendors.has(row.name)),
+  );
   const found = measures.map((measure) => ({ measure, breaches: breachesOf(rows, measure) }));
   const signals = found
     .map(({ measure, breaches }) => signalOf(measure, breaches, rows, t))
@@ -224,7 +243,7 @@ export function teamFix(
       const value = read(person, column);
       return value === null ? [] : [{ name: person.name, value }];
     });
-  const pm = pmRows(pmJobs);
+  const pm = pmRows(pmJobs).filter((row) => !vendors.has(row.name));
   const explore: TeamExplore = {
     label: t('v2fx.mp.measures'),
     measures: [
@@ -243,6 +262,7 @@ export function teamFix(
       COL.done,
     ),
     m: lit('slow'),
+    vendors: vendors.size,
   };
   return { signals, explore, breached, people: rows.length, verdict };
 }
