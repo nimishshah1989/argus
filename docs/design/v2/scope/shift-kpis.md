@@ -46,3 +46,17 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable | not one of Bhavin's exports (ADR 0041)                                                                                                                                                                 |
 | R11 readable / rupees / exact | not applicable | the page formats no lakh-scale number or money itself (ADR 0041)                                                                                                                                       |
 | R20 RankedBars                | done           | the four breakdown-map Paretos (machine, cell, code, shift; sent as `mixed` specs) are ranked lists in a `Panel`, bars kept, running-total line dropped; each keeps its title and the section takeaway |
+
+## Folded into the Breakdown explorer (ADR 0069, #886 ticket 5, 13-Dec-2026)
+
+`/analytics/breakdowns?screen=shift-kpis` now draws the Breakdown explorer (S09) under this title, opened on BD hours by shift. The four sections sit in All the numbers, each drawn by this screen's own section part (`SectionView`). Nothing is dropped.
+
+| Item                                                                    | Source                     | v2      | Where in v2                                                                                                         |
+| ----------------------------------------------------------------------- | -------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Comparison: four figures and the platform beside the working-hour basis | `shift-kpis.compare`       | moved   | All the numbers, its section                                                                                        |
+| Shift split table                                                       | `shift-kpis.shift-split`   | moved   | All the numbers, its section; breakdowns, BD hours, MTTR, MTBF by shift are also the chart's ranking (group Shift)  |
+| Backlog (or its "Not computed yet")                                     | `shift-kpis.backlog`       | moved   | All the numbers, its section                                                                                        |
+| Breakdown map: four figures, four Paretos, four heat grids              | `shift-kpis.breakdown-map` | moved   | All the numbers, its section; BD hours by machine (top 15) and by shift by month are also the chart's by-month grid |
+| Half-the-hours line over the map ("13 of 125 machines")                 | `mapTakeaway`              | changed | neutral in the explorer (rule 60 as amended); the adapter itself still says risk, see the ticket handoff (blocked)  |
+| Shift-split line                                                        | `shiftTakeaway`            | same    | neutral, as before                                                                                                  |
+| Page verdict (working-hour MTBF, MTTR, availability)                    | `shiftKpisModel` verdict   | moved   | the line above the four sections in All the numbers; the explorer's own verdict says the platform MTTR and MTBF     |

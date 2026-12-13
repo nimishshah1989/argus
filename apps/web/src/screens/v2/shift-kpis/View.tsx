@@ -47,7 +47,7 @@ function Figures({ figures }: { figures: ShiftSection['figures'] }) {
   );
 }
 
-function SectionView({
+export function SectionView({
   section,
   takeaway,
   words,
