@@ -26,3 +26,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0070-insights-on-recorded-data.md` — thirteen insights on data recorded but never analysed, as `@uptimo/domain/insights` beside the figure registry; served per request; placed in ADR 0072's slots
 - `0071-ci-on-main-keeps-the-newest-run.md` — a newer push to main cancels the older main CI run (changes ADR 0069 point 2)
 - `0072-issues-first-pages-one-inbox-five-questions.md` — pages lead with a verdict, at most three Fix-first cards, one switch chart, then "All the numbers"; warning tags only on a breach; one action inbox; Breakdown explorer; five-question menu
+- `0077-insights-on-question-pages.md` — the thirteen insights on the question pages that ask them, in one "What the records also show" card after the chart and before "All the numbers"; Today's inbox takes the server's items; a thin or quiet insight is one grey line
