@@ -39,3 +39,29 @@ Rows here are shipped screens that still lack an item of the source page. Full r
 | ------ | ------------------------------------------------------------------------ | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | S18    | Rupees of lost output (Downtime card) and the amount to claim (OEM card) | answer key KPIs 3 and 4      | DROPPED (ADR 0051 §1, A5): the claim waits for Bhavin (N12); the lost-output line is **Assumed**. Nimish's written yes still needed for both                           | none: the engine prints no rupees for `oem-analytics`          |
 | S18    | Cause picker: a person decides each young-machine breakdown's cause      | answer key table 4, ADR 0051 | not built yet: ticket #815 (OEM-4). Live since #840 with the Cause column hidden, though the Guide (`analytics.guide.oem.body1`) promises "the cause a person decided" | #815 draws the column for everyone and the picker for A3 roles |
+
+## Issues-first pages (ADR 0071)
+
+A page rebuilt issues-first (verdict → Fix first → one chart or ranked list → "All the numbers", closed) keeps every
+item of its old page. Full rows: `docs/design/v2/scope/<screen>.md`, section "ADR 0069 issues-first page" (ADR 0069 is
+renumbered ADR 0071 on main).
+
+| Screen | Item                                                                    | Source                              | v2     | Where in v2                                                              |
+| ------ | ----------------------------------------------------------------------- | ----------------------------------- | ------ | ------------------------------------------------------------------------ |
+| S10    | v1's answer: who handled the most breakdowns, who put in the most hours | `manpowerModel` verdict             | moved  | layer 1, under Why; the headline takes the S10 wireframe's breach counts |
+| S10    | "Show the rows behind Manpower"                                         | `drillFor(a4-manpower)`             | same   | layer 1                                                                  |
+| S10    | Three figures with yardsticks                                           | engine KPIs                         | moved  | All the numbers                                                          |
+| S10    | Chart of breakdowns done by each person, with Show the numbers          | `ch-a4-count`                       | moved  | All the numbers; the same bars are the switch chart's first measure      |
+| S10    | Manpower table (type chips, person chips, sort, search) and its line    | engine table 1                      | moved  | All the numbers                                                          |
+| S10    | PM jobs and PM hours tables and their lines                             | engine table 2                      | moved  | All the numbers                                                          |
+| S10    | Specialization with the category / fault-code toggle                    | engine table 3                      | moved  | All the numbers                                                          |
+| S10    | Month-on-month breakdowns and hours handled                             | engine tables 4 and 5               | moved  | All the numbers                                                          |
+| S10    | Fix first: slow repairs, too few hands, hidden load                     | Manpower table, KPI cards           | better | layer 2                                                                  |
+| S10    | Chart with switches: done, supporting, repair time, PM jobs             | Manpower table, PM jobs             | better | layer 3                                                                  |
+| S03    | Register switch `?register=`, verdict, "See the machines"               | `registersModel`                    | same   | layer 1; the verdict adds the breach count                               |
+| S03    | Count, load and age cards with yardsticks                               | engine KPIs                         | moved  | All the numbers                                                          |
+| S03    | Controller, Make and By Category tables and their lines                 | engine KPIs and table               | moved  | All the numbers                                                          |
+| S03    | Machines on this register (every column, chips, search, sort)           | engine list                         | moved  | All the numbers                                                          |
+| S03    | Download Excel (DOC. NO.)                                               | `registerSheets`                    | moved  | All the numbers, above the first table                                   |
+| S03    | Fix first: most hours lost; old and losing hours                        | `a8-age` scatter and the list's Age | better | layer 2, measured registers only                                         |
+| S03    | Machines, worst first: five rows, "Show all" for the rest               | `a8-age` scatter and the list       | better | layer 3, measured registers only                                         |
