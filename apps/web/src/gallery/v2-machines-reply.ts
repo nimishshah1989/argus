@@ -7,7 +7,7 @@ import registers from '../../../../fixtures/answer-key/registers.json' with { ty
 /**
  * What the engine says for the Machines screens in the gallery: the frozen 11 November answer key, each file the value
  * of its figure, in the reply's own shape, so the gallery runs the same adapters the server's reply will.
- * The OEM figure is the platform's own page: the engine does not compute it yet.
+ * The OEM figure is the platform's own page, reshaped the way the engine prints it (ADR 0051).
  */
 
 const ready = (key: string, screen: string, value: unknown) => ({
@@ -30,6 +30,33 @@ function withoutChangeLog(key: typeof registers) {
   };
 }
 
+/**
+ * The platform's OEM page as the engine prints it: the breakdown table's Cause is the cause a person decided (the
+ * first row decided, the rest Not decided; the platform's drop-down and its keyword guesses are gone), and each row
+ * carries its ticket so the cause button has one to save to.
+ */
+function oemAsPrinted(key: typeof oem) {
+  return {
+    ...key,
+    pages: key.pages.map((page) => ({
+      ...page,
+      kpis: page.kpis.map((kpi) =>
+        kpi.label === 'Inside warranty'
+          ? { ...kpi, sub: '1 causes decided by people, 71 not decided' }
+          : kpi,
+      ),
+      tables: page.tables.map((table) => {
+        const at = table.header.indexOf('Cause');
+        if (at < 0) return table;
+        const rows = table.rows.map((row, i) =>
+          row.map((cell, c) => (c !== at ? cell : i === 0 ? 'OEM / build defect' : 'Not decided')),
+        );
+        return { ...table, rows, rowTicketIds: rows.map((_, i) => `gallery-ticket-${i}`) };
+      }),
+    })),
+  };
+}
+
 /** The reply the gallery's Machines screens read. */
 export function machinesReply(): FiguresReply {
   return {
@@ -41,7 +68,7 @@ export function machinesReply(): FiguresReply {
       ready('registers', 'registers', withoutChangeLog(registers)),
       ready('a7-footprint', 'a7-footprint', footprint),
       ready('a8-age', 'a8-age', age),
-      ready('oem-analytics', 'oem-analytics', oem),
+      ready('oem-analytics', 'oem-analytics', oemAsPrinted(oem)),
     ],
   };
 }
