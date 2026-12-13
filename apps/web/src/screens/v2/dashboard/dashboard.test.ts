@@ -295,7 +295,7 @@ describe('what needs you now', () => {
     expect(rows(m)[0]![0]?.chip).toMatchObject({ kind: 'machine', id: machines[0]!.code });
     expect(rows(m)[0]![5]?.text).toBe('Acknowledge clock breached');
     expect(m.needs).toMatchObject({ counts: '3 open · 1 clocks breached' });
-    // ADR 0071 decision 3, wireframe S01: the verdict counts the inbox's open items, never the desk's tickets.
+    // ADR 0072 decision 3, wireframe S01: the verdict counts the inbox's open items, never the desk's tickets.
     expect(m.verdict.headline[0]?.text).toBe('Nothing needs you now.');
   });
 
@@ -309,7 +309,7 @@ describe('what needs you now', () => {
     expect(none.verdict.headline[0]?.text).toBe('Nothing needs you now.');
     const lost = model({ open: null });
     expect(lost.needs).toMatchObject({ state: 'unavailable' });
-    // ADR 0071 decision 3: the inbox, not the desk's tickets, is what "needs you"; it is unread only when neither the
+    // ADR 0072 decision 3: the inbox, not the desk's tickets, is what "needs you"; it is unread only when neither the
     // Action Center board nor the Team Focus figure could be read.
     expect(model({ reply: withoutFocus, board: null }).verdict.headline[0]?.text).toBe(
       'What needs you now could not be loaded.',
@@ -419,7 +419,7 @@ describe('the page', () => {
     const headings = [...out.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)]
       .map((h) => text(h[1]!).trim())
       .filter((h) => h !== 'Action Center' && h !== 'Team Focus');
-    // ADR 0071 decision 3, wireframe S01: beside the inbox, "Down right now" (the breached ticket's machine is stopped)
+    // ADR 0072 decision 3, wireframe S01: beside the inbox, "Down right now" (the breached ticket's machine is stopped)
     // and "Team load" (the Team Focus figure is ready). "PM this week" needs the PM calendar, which Today does not read.
     expect(headings.slice(0, 9)).toEqual([
       'Breakdown overview',
