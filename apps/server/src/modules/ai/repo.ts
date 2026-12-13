@@ -112,3 +112,34 @@ export async function monthCostMicroUsd(tx: Db, tenantId: string, since: Date): 
   );
   return Number(result.rows[0].total);
 }
+
+export interface StoredDiagnosis {
+  status: 'running' | 'retry_wait' | 'ready' | 'failed';
+  mode: 'shadow' | 'live';
+  modelRef: string;
+  output: unknown;
+  createdAt: Date;
+}
+
+/** The newest diagnosis row for a ticket, any prompt version (slice 72c). Null: none was ever queued. */
+export async function latestDiagnosis(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+): Promise<StoredDiagnosis | null> {
+  const result = await tx.query(
+    `SELECT status, mode, model_ref, output, created_at FROM ai_suggestion
+     WHERE tenant_id = $1 AND subject_type = 'ticket' AND subject_id = $2 AND feature = 'diagnosis'
+     ORDER BY created_at DESC, id DESC LIMIT 1`,
+    [tenantId, ticketId],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    status: row.status,
+    mode: row.mode,
+    modelRef: row.model_ref,
+    output: row.output,
+    createdAt: row.created_at,
+  };
+}

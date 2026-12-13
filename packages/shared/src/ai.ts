@@ -87,3 +87,37 @@ export const diagnosisOutputV1Schema = z
   .strict();
 export type DiagnosisCoverage = z.infer<typeof diagnosisCoverageSchema>;
 export type DiagnosisOutputV1 = z.infer<typeof diagnosisOutputV1Schema>;
+
+/** What `GET /api/v1/tickets/:id/diagnosis` says (slice 72c). `diagnosis` is non-null exactly when `state` is 'ready'. */
+export const DIAGNOSIS_STATES = ['none', 'pending', 'failed', 'ready'] as const;
+export const diagnosisReplySchema = z
+  .object({
+    state: z.enum(DIAGNOSIS_STATES),
+    diagnosis: z
+      .object({
+        createdAt: z.string(), // ISO 8601
+        /** True when the test provider wrote it (no AI key set): a sample, not a real diagnosis. */
+        sample: z.boolean(),
+        safetyFlagged: z.boolean(),
+        safetyReason: z.string(),
+        safetyWords: z.array(z.string()),
+        coverage: diagnosisCoverageSchema,
+        candidates: z.array(
+          z
+            .object({
+              cause: z.string(),
+              firstCheck: z.string(),
+              expectedFix: z.string(),
+              isGuess: z.boolean(),
+              evidence: z.array(
+                z.object({ ticketId: z.string().uuid(), ref: z.string() }).strict(),
+              ),
+            })
+            .strict(),
+        ),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export type DiagnosisReply = z.infer<typeof diagnosisReplySchema>;
