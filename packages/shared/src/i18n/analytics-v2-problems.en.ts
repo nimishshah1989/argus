@@ -47,8 +47,7 @@ export const analyticsV2ProblemsEn = {
   'v2p.pa.context': '{label}: {value}. {sub}',
   'v2p.pa.fix.title': 'Fix first',
   'v2p.pa.fix.sub': 'The problem groups where one fix wins back the most hours',
-  'v2p.pa.fix.allNormal':
-    'No problem group is at twice the average group or worse than its own last 3 months.',
+  'v2p.pa.fix.allNormal': 'No problem group is at twice the average group.',
   'v2p.pa.fix.tagPeers': '{ratio}× the average group',
   'v2p.pa.fix.tagTrend': 'Worse than its last 3 months',
   'v2p.pa.fix.size': '{hours} h',

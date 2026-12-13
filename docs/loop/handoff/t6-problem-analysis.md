@@ -15,7 +15,7 @@ Branch `claude/project-thread-om4cza-t6-problem-analysis`, base `claude/project-
 
 `screens/v2/data-checklist/View.tsx`, `Body`: a JSX comment right after the KPI `TileSet` and before the failing-check groups marks the spot. Add an optional model field (e.g. `dataHealth?: …`) in `data-checklist/model.ts`, fill it in `register.ts` next to `cleanup` (same pattern: from the reply, only when present), and render it at the comment. Nothing on this branch depends on #892.
 
-## Plan-base seed (ADR 0071 decision 7)
+## Plan-base seed (ADR 0072 decision 7)
 
 Seed `plan/t6-problem-analysis-seed` (c947861bbd01b7da5e1acaf83f15a63d26068210), merged here: `screen-order.test.ts` now pins Problem Analysis without the cleaning tables and the Data checklist's "Problem groups to tidy" section with their columns; kit `RankedBars` gained an optional per-row `lit` (`ranked-bars-lit.test.ts`); `COVERAGE.md` gained the S12 and S16 rows. On this branch the `CleanupTables` call left Problem Analysis's `Tables`, the last sentence of `v2p.pa.moved` went, and the Hours chart lights the Fix-first groups.
 

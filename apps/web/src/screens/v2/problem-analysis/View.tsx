@@ -42,10 +42,13 @@ function Tables({ model }: { model: ProblemAnalysisModel }) {
   );
 }
 
-/** The Fix-first groups' bars lit, as the wireframe draws them; the rest stay quiet. */
+/**
+ * The Fix-first groups' bars lit, as the wireframe draws them; the rest stay quiet. Every row says lit or not, so with
+ * no Fix-first card nothing is drawn in the alarm colour.
+ */
 const litRows = (rows: RankedRow[], model: ProblemAnalysisModel): RankedRow[] => {
   const carded = new Set(model.fixFirst.map((card) => card.title));
-  return rows.map((row) => (carded.has(String(row.label)) ? { ...row, lit: true } : row));
+  return rows.map((row) => ({ ...row, lit: carded.has(String(row.label)) }));
 };
 
 /** The body of one engine chart: ranked bars for the bar, a quadrant for the scatter, each with its numbers. */
@@ -123,7 +126,10 @@ function CountBody({ model }: { model: ProblemAnalysisModel }) {
   const rows = countRows(count, model.words.rest);
   return (
     <>
-      <RankedBars rows={rows} label={fill(model.words.explore.countAria, { n: rows.length })} />
+      <RankedBars
+        rows={litRows(rows, model)}
+        label={fill(model.words.explore.countAria, { n: rows.length })}
+      />
       <ChartNumbers spec={count} />
     </>
   );
