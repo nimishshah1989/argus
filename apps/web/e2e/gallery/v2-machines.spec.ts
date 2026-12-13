@@ -83,7 +83,7 @@ for (const { view, heading, lede } of SCREENS) {
   });
 }
 
-/** ADR 0071 layer 4 of a register: its cards, splits, lists and the Excel download, closed until opened. */
+/** ADR 0072 layer 4 of a register: its cards, splits, lists and the Excel download, closed until opened. */
 const ALL_NUMBERS =
   'All the numbers: every card and table of this register, with the Excel download';
 const FIX_FIRST = 'Fix first: machines, not categories';

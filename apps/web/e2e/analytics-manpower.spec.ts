@@ -237,7 +237,7 @@ async function openA4(page: Page): Promise<void> {
     'true',
   );
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
-  // ADR 0071: the verdict, Fix first and the switch chart lead; every figure, the engine's chart and every table wait in
+  // ADR 0072: the verdict, Fix first and the switch chart lead; every figure, the engine's chart and every table wait in
   // "All the numbers", closed. The key's figures make one person at twice the team's breakdowns a person (Person 11,
   // 197 of 1279) and no repair at twice the team's 3,060.1 h ÷ 1279.
   await expect(page.locator('.v2-lede')).toHaveText(
