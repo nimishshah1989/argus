@@ -51,6 +51,7 @@ import type {
   RaiseTicketBody,
 } from '@uptimo/shared/ticket';
 import type { WhyWhyPayload, WhyWhyWrite } from '@uptimo/shared/why-why';
+import type { DiagnosisReply } from '@uptimo/shared/ai';
 import type { TaskInput } from '@uptimo/shared/tasks';
 import type {
   BreakdownReport,
@@ -87,6 +88,13 @@ const whyWhy = defineResource<WhyWhyPayload | null>({
   key: 'why-why',
   path: '/api/v1/tickets/:id/why-why',
 });
+/** One breakdown's stored AI diagnosis (slice 72c), read-only. */
+const diagnosis = defineResource<DiagnosisReply>({
+  key: 'diagnosis',
+  path: '/api/v1/tickets/:id/diagnosis',
+});
+export const getDiagnosis = (ticketId: string): Promise<DiagnosisReply> => diagnosis.one(ticketId);
+export type { DiagnosisReply };
 const signoffFeed = defineResource<SignoffFeed>({
   key: 'signoff-feed',
   path: '/api/v1/board/signoff',
