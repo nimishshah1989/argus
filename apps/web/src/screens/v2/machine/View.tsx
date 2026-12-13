@@ -14,8 +14,10 @@ import { Takeaway } from '../../../ui/v2/takeaway.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
+import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { DiagnosisCard } from '../ticket/parts/DiagnosisCard.js';
+import { RecordChange } from './RecordChange.js';
 import type { FitModel, MachinePageModel, TaskRow } from './model.js';
 
 /** The way to the rows behind a block, in the block's head. */
@@ -97,16 +99,28 @@ export function MachineView({
   model,
   nav,
   title,
+  canRecordChange = false,
 }: {
   model: MachinePageModel;
   nav: NavItem[];
   title: string;
+  /** The maintenance head or admin is signed in: "Record a change" shows (wireframe S31). */
+  canRecordChange?: boolean;
 }) {
   const { words } = model;
+  const [drawer, setDrawer] = useState<DrawerSpec | null>(null);
   return (
-    <EntityShell nav={nav} title={title}>
+    <EntityShell nav={nav} title={title} drawer={drawer}>
       <Identity model={model} />
       <Verdict verdict={model.verdict} whyLabel={words.why} />
+      {canRecordChange ? (
+        <RecordChange
+          machineId={model.machine.id}
+          code={model.machine.code}
+          timeZone={model.timeZone}
+          onDrawer={setDrawer}
+        />
+      ) : null}
       <Row cols={4}>
         {model.kpis.map((kpi) => (
           <KpiCard key={kpi.id} kpi={kpi} />

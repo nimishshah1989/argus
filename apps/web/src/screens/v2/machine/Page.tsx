@@ -1,10 +1,13 @@
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { getMe } from '../../../api.js';
 import { ScreenStates } from '../../../ui/v2/screen-states.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { useScreenModel } from '../data.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
 import { useRefreshOnFigures } from '../refresh.js';
+import { recordsChanges } from './RecordChange.js';
 import { MachineView } from './View.js';
 
 /**
@@ -17,7 +20,16 @@ export function MachinePage({ id, nav }: { id: string; nav: NavItem[] }) {
   const loaded = useScreenModel('machine', { id });
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);
-  if (model) return <MachineView model={model} nav={nav} title={model.machine.code} />;
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
+  if (model)
+    return (
+      <MachineView
+        model={model}
+        nav={nav}
+        title={model.machine.code}
+        canRecordChange={recordsChanges(me.data?.user)}
+      />
+    );
   return (
     <EntityShell nav={nav} title={t('analytics.machine.title')}>
       <ScreenStates loaded={loaded} emptyText={t('analytics.machine.noRecord')}>

@@ -61,7 +61,8 @@ function Hint({ text, status }: { text?: string | null; status?: boolean }) {
   ) : null;
 }
 
-function Form(p: FormSheetProps) {
+/** The sheet's form on its own, for a screen that hands it to its shell's drawer (an EntityShell page). */
+export function Form(p: FormSheetProps) {
   const { t } = useTranslation();
   const online = useOnline();
   const [values, setValues] = useState<Record<string, string>>(p.initial ?? {});

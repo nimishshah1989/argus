@@ -53,6 +53,7 @@ import type {
 import type { WhyWhyPayload, WhyWhyWrite } from '@uptimo/shared/why-why';
 import { diagnosisReplySchema, type DiagnosisReply } from '@uptimo/shared/ai';
 import type { OemCausePayload, OemCauseWrite } from '@uptimo/shared/oem-cause';
+import { interventionReplySchema } from '@uptimo/shared/insights-reply';
 import type { TaskInput } from '@uptimo/shared/tasks';
 import type {
   BreakdownReport,
@@ -200,6 +201,15 @@ export const schedulePm = async (body: PmRescheduleBody, key: string): Promise<P
       headers: { 'Idempotency-Key': key },
       body: JSON.stringify(body),
     }),
+  );
+
+/** The change a maintenance head records on a machine (insight 10, "did the change work"). */
+export type InterventionBody = { machineId: string; changedOn: string; what: string };
+
+/** `POST /analytics/interventions`: heads and admin; a refusal is an `ApiError` whose message the sheet shows. */
+export const recordIntervention = async (body: InterventionBody): Promise<{ id: string }> =>
+  interventionReplySchema.parse(
+    await http('/api/v1/analytics/interventions', { method: 'POST', body: JSON.stringify(body) }),
   );
 
 export {
