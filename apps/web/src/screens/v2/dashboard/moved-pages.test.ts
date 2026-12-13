@@ -153,6 +153,13 @@ describe('the costliest problems, on Problem Analysis', () => {
 describe('movedFacts', () => {
   it('keeps the reply and leaves out the change and the codes when neither read can be done', async () => {
     const facts = await movedFacts(undefined, real);
-    expect(facts).toEqual({ reply: real, machines: [] });
+    expect(facts).toEqual({ reply: real, machines: null });
+  });
+
+  it('leaves out failing faster, the pictures and the machines table when the machine list could not be read', async () => {
+    const model = movedModel(await movedFacts(undefined, real), t);
+    expect(model.warning).toBeNull();
+    expect(model.charts).toEqual([]);
+    expect(model.machines).toBeNull();
   });
 });

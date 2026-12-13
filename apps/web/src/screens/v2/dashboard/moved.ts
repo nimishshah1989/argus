@@ -24,7 +24,10 @@ type Figure = FiguresReply['figures'][number];
  * What the Dashboard's other figures are built from, now that each shows on its question page (ADR 0078): the engine's
  * reply, the same reply 30 days earlier for each change, and the plant's machine list for codes.
  */
-export type MovedFacts = Pick<DashboardFacts, 'reply' | 'prior' | 'machines'>;
+export type MovedFacts = Pick<DashboardFacts, 'reply' | 'prior'> & {
+  /** Null when the machine list could not be read: the parts that name machines are left out, not drawn with dashes. */
+  machines: DashboardFacts['machines'] | null;
+};
 
 /** The pictures keep v1's chart titles, which the e2e and every reader know them by (the figures' own labels differ). */
 const PICTURES = [
@@ -91,12 +94,14 @@ export function movedModel(facts: MovedFacts, t: Translate): MovedModel {
     time: cardSection('time', cardFacts, t),
     fleet: cardSection('fleet', cardFacts, t),
     costliest: costliestFrom(cardFacts, t),
-    warning: warningOf(reply, machines, t),
-    charts: chartsOf(reply, machines, t),
-    machines: machinesTable(
-      bubblePoints(reply.figures.find((f) => f.key === dash('bubble-chart'))),
-      machines,
-      t,
-    ),
+    warning: machines ? warningOf(reply, machines, t) : null,
+    charts: machines ? chartsOf(reply, machines, t) : [],
+    machines: machines
+      ? machinesTable(
+          bubblePoints(reply.figures.find((f) => f.key === dash('bubble-chart'))),
+          machines,
+          t,
+        )
+      : null,
   };
 }
