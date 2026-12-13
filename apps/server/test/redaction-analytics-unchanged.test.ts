@@ -54,6 +54,7 @@ function withNames(data: EngineData): EngineData {
         problem: i % 2 === 0 ? `${r.problem} - ${form(first)}` : `${form(first)}: ${r.problem}`,
         correctiveAction:
           r.correctiveAction === null ? null : `${r.correctiveAction} - ${form(first)}`,
+        rootCause: `${form(first)} saw it first`,
         observedBy: form(first),
       };
     }),
@@ -68,6 +69,7 @@ function cleaned(data: EngineData, redactor: Redactor): EngineData {
     reports: data.reports.map((r): ReportRow => {
       const out: ReportRow = { ...r, problem: clean(r.problem) };
       if (typeof r.correctiveAction === 'string') out.correctiveAction = clean(r.correctiveAction);
+      if (typeof r.rootCause === 'string') out.rootCause = clean(r.rootCause);
       if (typeof r.observedBy === 'string') out.observedBy = clean(r.observedBy);
       if (typeof r.spareUsed === 'string') out.spareUsed = clean(r.spareUsed);
       if (r.spares) out.spares = r.spares.map(clean);
@@ -128,9 +130,11 @@ describe('redacting first names and -bhai/-ben forms leaves the analytics unchan
 
   it('the new redactor leaves no first name or suffixed form in the engine input', () => {
     for (const r of cleaned(named, NEW).reports) {
-      expect(NEW.leaks(`${r.problem} ${r.correctiveAction ?? ''} ${r.observedBy ?? ''}`)).toBe(
-        false,
-      );
+      expect(
+        NEW.leaks(
+          `${r.problem} ${r.correctiveAction ?? ''} ${r.rootCause ?? ''} ${r.observedBy ?? ''}`,
+        ),
+      ).toBe(false);
     }
   });
 
