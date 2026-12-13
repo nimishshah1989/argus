@@ -11,6 +11,8 @@ import type { BubbleDot, BubbleWords } from '../../../ui/v2/bubble-plot.js';
 import type { Drill } from '../../../ui/v2/drill.js';
 import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import type { Point } from '../../../ui/v2/points.js';
+import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
+import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
 
 /**
@@ -25,6 +27,10 @@ export type DashboardModel = {
    * in Today's order (`inboxOf` in `inbox.ts`). The page adds any extra items (the server's inbox) at render.
    */
   inbox: InboxItem[];
+  /** "Down right now" beside the inbox (wireframe S01); null when the open tickets could not be read. */
+  down: DownModel | null;
+  /** "Team load" beside the inbox (ADR 0071 decision 3); null when the Team Focus figure is not computed. */
+  teamLoad: TeamLoadModel | null;
   /** What needs a person now, from the open tickets: a table, or the honest line that it could not be read. */
   needs: NeedsModel;
   /** The Action Center's open high and medium nudges, with the way in; none when no nudge is open. */
@@ -45,6 +51,24 @@ export type DashboardModel = {
   /** Where the figures came from and the day they are for. */
   source: string;
   words: { why: string };
+};
+
+/** The machines stopped on an open breakdown, longest down first: at most five rows, then "and N more". */
+export type DownModel = {
+  title: string;
+  sub: string;
+  count: number;
+  rows: { id: string; machine: Point; cell: string; hours: string; href: string; open: string }[];
+  more: string | null;
+};
+
+/** Who carries the month's open Team Focus actions, the ones nobody owns, and the way to Team Focus. */
+export type TeamLoadModel = {
+  title: string;
+  takeaway: TakeawayData | null;
+  people: { chip: EntityChipProps; text: string }[];
+  unowned: string | null;
+  link: { label: string; href: string };
 };
 
 /** A banner across the page: what it says, how loud (a tone and its word) and where it goes. */

@@ -14,26 +14,33 @@ import { bubbleOf } from './bubble.js';
 import { dashboardStrips } from './sweep.js';
 import { teamFocusOf } from './banners.js';
 import { bubblePoints, costliestOf, machinesTable, needsOf, warningOf } from './tables.js';
-import { needsNow } from './needs.js';
 import { focusActions } from '../../analytics/team-focus-actions.js';
 import { withNotes } from '../team-focus/adapter.js';
 import { focusItems, inboxOf, nudgeItems } from './inbox.js';
+import { downOf, teamLoadOf } from './side-cards.js';
 
 type Figure = FiguresReply['figures'][number];
 
+/**
+ * The verdict (ADR 0071 decision 3, wireframe S01): how many of the inbox's items are open ("5 things need you."),
+ * never the desk's tickets, which the inbox card lists on their own. Unread only when neither source of the inbox
+ * (the Action Center board, the Team Focus figure) could be read.
+ */
 function verdictOf(
   figure: Figure | undefined,
-  open: DashboardFacts['open'],
+  inbox: { items: DashboardModel['inbox']; read: boolean },
   ctx: { reply: FiguresReply; prior: FiguresReply | undefined; priorDay: string },
   t: Translate,
 ) {
-  const items = open === null ? null : needsNow(open.tickets, open.now).length;
+  const items = inbox.read ? inbox.items.filter((item) => item.status === 'open').length : null;
   const first =
     items === null
       ? t('v2d.headline.unknown')
       : items === 0
         ? t('v2d.headline.none')
-        : fill(t('v2d.headline.some'), { n: items });
+        : items === 1
+          ? t('v2d.headline.one')
+          : fill(t('v2d.headline.some'), { n: items });
   const available = figure === undefined ? null : valueOf(figure, 'fleet-availability', t);
   const fleet =
     available === null || available.value === NO_VALUE
@@ -163,14 +170,18 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
     }),
   }));
   const costliest = figureOf(dash('costliest-problems'));
+  const inbox = inboxFrom(facts, t);
+  const read = board !== null || figureOf('team-focus')?.status === 'ready';
   return {
     verdict: verdictOf(
       figureOf(dash('fleet-availability')),
-      open,
+      { items: inbox, read },
       { reply, prior, priorDay: ctx.priorDay },
       t,
     ),
-    inbox: inboxFrom(facts, t),
+    inbox,
+    down: downOf(open, machines, t),
+    teamLoad: teamLoadOf(reply, facts.notes ?? null, t),
     needs,
     actionCenter: actionCenterOf(board, t),
     teamFocus: teamFocusOf(reply, t),

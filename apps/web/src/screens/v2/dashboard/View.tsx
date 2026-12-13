@@ -23,6 +23,7 @@ import { numberIn } from '../figures/read.js';
 import { Bubble } from './BubbleChart.js';
 import type { CostliestModel, DashboardModel, WarningModel } from './model.js';
 import { Inbox } from './InboxCard.js';
+import { SideCards } from './SideCards.js';
 import { costliestRows } from './sweep.js';
 
 function Costliest({ costliest }: { costliest: CostliestModel }) {
@@ -119,7 +120,8 @@ function Picture({ chart }: { chart: DashboardModel['charts'][number] }) {
 
 /**
  * The page under the header (ADR 0069, wireframe S01): the answer, the action strips, the headline figures, then
- * "What needs you now", the one action inbox with the desk's tickets past their clock. Every other figure, table and
+ * "What needs you now", the one action inbox with the desk's tickets past their clock, and beside it "Down right now"
+ * and "Team load" (ADR 0071 decision 3). Every other figure, table and
  * picture the page had sits under "All the numbers", closed, in the order it had.
  */
 function Body({ model, extra }: { model: DashboardModel; extra?: readonly InboxItem[] }) {
@@ -130,7 +132,10 @@ function Body({ model, extra }: { model: DashboardModel; extra?: readonly InboxI
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <ActionStrips strips={model.strips} />
       {headline ? <Cards section={headline} /> : null}
-      <Inbox items={model.inbox} needs={model.needs} {...(extra ? { extra } : {})} />
+      <div className="v2-grid v2-grid-wide">
+        <Inbox items={model.inbox} needs={model.needs} {...(extra ? { extra } : {})} />
+        <SideCards down={model.down} teamLoad={model.teamLoad} />
+      </div>
       <ShowDetail label={t('v2d.allNumbers')}>
         <div className="v2-stack v2-gap-12">
           {rest.map((section) => (
