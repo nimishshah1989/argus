@@ -65,6 +65,24 @@ describe('watchFiguresVersion', () => {
     stop();
   });
 
+  it('keeps each year choice apart: a move in one never calls the other back', async () => {
+    const client = new QueryClient();
+    let all = 0;
+    let span = 0;
+    server.versions = ['all-1', 'span-1'];
+    const stopAll = watchFiguresVersion(client, 'all', () => (all += 1));
+    const stopSpan = watchFiguresVersion(client, '2024', () => (span += 1));
+    await vi.waitFor(() => expect(server.asked).toHaveLength(2));
+    await settle();
+    server.versions = ['all-2'];
+    await refetch(client, 'all');
+    expect([all, span]).toEqual([1, 0]);
+    stopAll();
+    stopSpan();
+  });
+
+  // TanStack Query never runs a refetch interval outside a browser (no window), so the 5 s poll itself is checked by
+  // its setting here; in a browser it also pauses while the tab is hidden.
   it('asks every five seconds', () => {
     expect(figuresVersionQuery(null).refetchInterval).toBe(5_000);
   });

@@ -26,7 +26,8 @@ export const figuresVersionQuery = (years: string | null) => ({
  * Asks every few seconds which kept run the server holds and calls `onMove` when it changes, so a breakdown closed on
  * the floor reaches an open screen in seconds instead of at the next 30-second refetch of the whole figures (megabytes
  * on a plant with years of history). The first answer is only remembered; a failed ask changes nothing, the 30-second
- * refetch still runs. Returns the way to stop watching.
+ * refetch still runs. Known gap: a run kept between the screen's figures read and that first answer is taken as the
+ * baseline, so that one change waits for the 30-second refetch. Returns the way to stop watching.
  */
 export function watchFiguresVersion(
   client: QueryClient,
