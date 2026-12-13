@@ -179,7 +179,7 @@ function issuesOf(
 }
 
 /**
- * The S10 verdict (ADR 0071): the breakdowns and the people, then the Fix-first breach counts: people at twice the
+ * The S10 verdict (ADR 0072): the breakdowns and the people, then the Fix-first breach counts: people at twice the
  * team's breakdowns a person, with their share, and people at twice its repair time. Null without the two figures.
  */
 function headlineOf(
