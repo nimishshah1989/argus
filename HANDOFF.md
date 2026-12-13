@@ -4,6 +4,13 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-13 · **By:** project thread "Simplify pages to show issues first" · **Branch:** plan/adr-0069-issues-first (ADR renumbered 0072) · Nimish approved the issues-first redesign (ADR 0072, 13 Dec): page shape of four layers, warnings only on a breach (UX-RULES rule 60 amended, 8a, 8b), one action inbox on Today, a Breakdown explorer merging four screens, a five-question menu. Proposal canvas with before/after for five pages: https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x
 
+## Audit follow-ups (13 Dec): all fixes merged (#884, #901-#907)
+
+- Needs a `plan/` branch: split `apps/web/src/ui/v2/shell.tsx` (still over `pnpm size`); ADRs for the rate limit (#901) and request DB limits (#902), drafts in project files `audit/adr-drafts/` (renumber to 0073 and 0074; 0069-0072 are taken). Owner: the next `loop plan` session.
+- Nimish: `terraform apply` for RDS `deletion_protection`; M1 single EC2 + single-AZ db.t4g.micro is his call.
+- Deferred by Nimish: AI diagnosis redaction misses a bare first name (no short_name) and "-bhai"/"-ben" forms. Why-why answers and comments never reach AI (only `modules/ai/claude.ts`, diagnosis).
+- #904 merged with gallery `v2-problem-analysis.spec.ts:49` red; the same test fails on main's own push runs.
+
 ## Next (ADR 0072)
 
 - Wireframes S01, S03, S09, S10, S12 drawn in this PR and approved by Nimish (13 Dec, hashes match). S02, S17 fold into S01; S07, S08, S20 into S09.
@@ -41,11 +48,10 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next week
 
 - Now deployed: raise and close a CNC breakdown on staging, see it in the Dashboard count and the Breakdown Log within a minute.
-- Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`), `v2/split-big-files` (`pnpm size`; shell.tsx still over).
-- Why-why answers reach the engine with names unredacted; check whether any reaches AI.
+- Parked, unchecked, no PR: `v2/free-text-names` (names instead of `[P1]`).
 - Floor segment tiles (ADR 0055 point 1). Click-through of staging (Nimish signs in).
 - Duplicate breakdowns on staging (BD-0041/0042 vs BD-91286/91284): Nimish's call. "How each method did" may scroll inside its card; new Gujarati "Details" strings need a native check.
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0073).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0075; 0073-0074 held for the audit ADR drafts).
