@@ -69,7 +69,7 @@ export const analyticsV2ProblemsEn = {
   'v2p.pa.allNumbers': 'All the numbers',
   'v2p.pa.notFirst': 'Not worth chasing first: {label}, {value} {sub}.',
   'v2p.pa.moved':
-    'Cleaning jobs for the admin, now on the Data checklist: entries the system could not place ({unplaced}), words not yet recognised ({words}) and the problem-group keyword list. They are also at the end of All the numbers.',
+    'Cleaning jobs for the admin, now on the Data checklist: entries the system could not place ({unplaced}), words not yet recognised ({words}) and the problem-group keyword list.',
   'v2p.pa.movedLink': 'Open the Data checklist',
   'v2p.pa.cleanup.title': 'Problem groups to tidy',
   'v2p.pa.cleanup.sub':

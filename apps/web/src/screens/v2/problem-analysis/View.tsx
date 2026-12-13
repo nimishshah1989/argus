@@ -9,7 +9,7 @@ import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { FixFirst } from '../../../ui/v2/fix-first.js';
 import { Quadrant } from '../../../ui/v2/quadrant.js';
-import { RankedBars } from '../../../ui/v2/ranked-bars.js';
+import { RankedBars, type RankedRow } from '../../../ui/v2/ranked-bars.js';
 import { Row } from '../../../ui/v2/row.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
@@ -21,13 +21,12 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
 import type { PrintedTable } from '../../../ui/v2/domain/printed-table.js';
-import { CleanupTables } from './CleanupTables.js';
 import { countRows, type ExploreMode } from './explore.js';
 import type { ProblemAnalysisModel, ProblemChart } from './model.js';
 
 /**
- * Every table, whole, in the engine order. The three cleaning tables print on the Data checklist too (ADR 0069
- * decision 7); they stay last here until the screen-order test that pins them is changed in a plan ticket.
+ * Every table, whole, in the engine order. The three cleaning tables print on the Data checklist (ADR 0071 decision 7),
+ * not here.
  */
 function Tables({ model }: { model: ProblemAnalysisModel }) {
   const { current } = useEntityParam();
@@ -39,22 +38,15 @@ function Tables({ model }: { model: ProblemAnalysisModel }) {
       {show(model.groups)}
       {show(model.families)}
       {show(model.repeats)}
-      <CleanupTables
-        cleanup={{
-          unplaced: model.unplaced,
-          unrecognised: model.unrecognised,
-          editor: model.editor,
-          words: {
-            title: '',
-            sub: '',
-            editorReadOnly: model.words.editorReadOnly,
-            table: model.words.table,
-          },
-        }}
-      />
     </>
   );
 }
+
+/** The Fix-first groups' bars lit, as the wireframe draws them; the rest stay quiet. */
+const litRows = (rows: RankedRow[], model: ProblemAnalysisModel): RankedRow[] => {
+  const carded = new Set(model.fixFirst.map((card) => card.title));
+  return rows.map((row) => (carded.has(String(row.label)) ? { ...row, lit: true } : row));
+};
 
 /** The body of one engine chart: ranked bars for the bar, a quadrant for the scatter, each with its numbers. */
 function ChartBody({ chart, model }: { chart: ProblemChart; model: ProblemAnalysisModel }) {
@@ -65,7 +57,10 @@ function ChartBody({ chart, model }: { chart: ProblemChart; model: ProblemAnalys
   return (
     <>
       {spec.kind === 'bar' ? (
-        <RankedBars rows={costRows(spec, model.groups, model.words.rest)} label={chart.aria} />
+        <RankedBars
+          rows={litRows(costRows(spec, model.groups, model.words.rest), model)}
+          label={chart.aria}
+        />
       ) : null}
       {spec.kind === 'scatter' ? (
         <Quadrant
