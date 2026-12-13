@@ -343,7 +343,9 @@ async function expectChecklist(page: Page, reply: FiguresReply) {
     page.locator('.v2-kpi, .v2-zero-line').filter({ hasText: 'Records to fix' }),
   ).toContainText(items.length === 0 ? /0|zero/ : items.length.toLocaleString('en-IN'));
   if (checklist !== undefined && checklist.drill.ids.length > 0) {
-    await page.getByRole('button', { name: 'Show the rows behind Data checklist' }).click();
+    await page
+      .getByRole('button', { name: 'Show the rows behind Data checklist', exact: true })
+      .click();
     await expect(page).toHaveURL(/[?&]drawer=figure:data-checklist/);
     await expect(
       page
