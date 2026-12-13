@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import type { ActionCenterBoardReply } from '@uptimo/shared';
+import type { ActionCenterBoardReply, BoardNudgeReply } from '@uptimo/shared';
 import { en } from '@uptimo/shared/i18n';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { ENGINE_DATA } from '../../../../../../packages/domain/test/answer-key/fixture.js';
@@ -63,6 +63,34 @@ const board = (high: number, med: number): ActionCenterBoardReply =>
     counts: { open: high + med },
     bySeverity: { high, med, low: 0, info: 0 },
   }) as ActionCenterBoardReply;
+
+/** The real reply without its Team Focus figure, so the inbox holds only the nudges a test gives it. */
+const withoutFocus: FiguresReply = {
+  ...real,
+  figures: real.figures.filter((f) => f.key !== 'team-focus'),
+};
+/** One Action Center nudge on the first machine, with its status. */
+const nudge = (id: string, status: BoardNudgeReply['status']): BoardNudgeReply =>
+  ({
+    key: `freq|${machines[0]!.id}|${id}`,
+    rule: 'freq',
+    sev: 'high',
+    title: `Nudge ${id}`,
+    machines: [machines[0]!.id],
+    entries: 12,
+    status,
+    reopened: false,
+    ev: '2026-11-10',
+    excluded: false,
+    ack: null,
+  }) as BoardNudgeReply;
+/** A board holding these nudges, with the counts the Action Center banner reads. */
+const nudges = (list: BoardNudgeReply[]) =>
+  ({
+    counts: { open: list.filter((x) => x.status === 'open').length },
+    bySeverity: { high: list.filter((x) => x.status === 'open').length, med: 0, low: 0, info: 0 },
+    nudges: list,
+  }) as unknown as ActionCenterBoardReply;
 
 const facts = (over: Partial<DashboardFacts> = {}): DashboardFacts => ({
   reply: real,
@@ -257,17 +285,22 @@ describe('what needs you now', () => {
       reportedAt: '2026-11-10T11:00:00Z',
     });
     const quiet = ticket({ status: 'open' });
-    const m = model({ open: { tickets: [quiet, paused, overdue, clock], now: NOW } });
+    const m = model({
+      reply: withoutFocus,
+      board: nudges([]),
+      open: { tickets: [quiet, paused, overdue, clock], now: NOW },
+    });
     expect(rows(m).map((row) => row[1]?.sort)).toEqual([clock.ref, paused.ref, overdue.ref]);
     expect(rows(m)[0]![1]).toMatchObject({ text: `Open ${clock.ref}`, href: `/desk/${clock.id}` });
     expect(rows(m)[0]![0]?.chip).toMatchObject({ kind: 'machine', id: machines[0]!.code });
     expect(rows(m)[0]![5]?.text).toBe('Acknowledge clock breached');
     expect(m.needs).toMatchObject({ counts: '3 open · 1 clocks breached' });
-    expect(m.verdict.headline[0]?.text).toBe('Open items that need you now: 3.');
+    // ADR 0072 decision 3, wireframe S01: the verdict counts the inbox's open items, never the desk's tickets.
+    expect(m.verdict.headline[0]?.text).toBe('Nothing needs you now.');
   });
 
   it('says plainly when nothing needs a person, and when it could not be read', () => {
-    const none = model();
+    const none = model({ reply: withoutFocus, board: nudges([]) });
     expect(none.needs).toMatchObject({
       state: 'ready',
       empty: 'Nothing needs you now.',
@@ -276,7 +309,22 @@ describe('what needs you now', () => {
     expect(none.verdict.headline[0]?.text).toBe('Nothing needs you now.');
     const lost = model({ open: null });
     expect(lost.needs).toMatchObject({ state: 'unavailable' });
-    expect(lost.verdict.headline[0]?.text).toBe('What needs you now could not be loaded.');
+    // ADR 0072 decision 3: the inbox, not the desk's tickets, is what "needs you"; it is unread only when neither the
+    // Action Center board nor the Team Focus figure could be read.
+    expect(model({ reply: withoutFocus, board: null }).verdict.headline[0]?.text).toBe(
+      'What needs you now could not be loaded.',
+    );
+  });
+
+  it('counts the inbox’s open items in the wireframe’s words, as S01 says "5 things need you"', () => {
+    const open = (id: string) => nudge(id, 'open');
+    const three = model({
+      reply: withoutFocus,
+      board: nudges([open('1'), open('2'), open('3'), nudge('4', 'resolved')]),
+    });
+    expect(three.verdict.headline[0]).toEqual({ text: '3 things need you.', tone: 'risk' });
+    const one = model({ reply: withoutFocus, board: nudges([open('1'), nudge('2', 'snoozed')]) });
+    expect(one.verdict.headline[0]).toEqual({ text: '1 thing needs you.', tone: 'risk' });
   });
 
   it('names a place for a ticket that is on no machine of the list, never an id', () => {
@@ -364,22 +412,30 @@ describe('the page', () => {
     );
   const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-  it('opens on the answer, the two banners, the headline figures, then what needs you, the other figures, the problems and the pictures', () => {
-    const out = render(model({ open: { tickets: [breached()], now: NOW }, board: board(1, 0) }));
+  it('opens on the answer, the two banners, the headline figures, then what needs you with its side cards, the other figures, the problems and the pictures', () => {
+    const m = model({ open: { tickets: [breached()], now: NOW }, board: board(1, 0) });
+    const out = render(m);
     // The two banners became action strips, which have no heading (sweep 706; sweep.test.ts checks the strips).
     const headings = [...out.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)]
       .map((h) => text(h[1]!).trim())
       .filter((h) => h !== 'Action Center' && h !== 'Team Focus');
-    expect(headings.slice(0, 7)).toEqual([
+    // ADR 0072 decision 3, wireframe S01: beside the inbox, "Down right now" (the breached ticket's machine is stopped)
+    // and "Team load" (the Team Focus figure is ready). "PM this week" needs the PM calendar, which Today does not read.
+    expect(headings.slice(0, 9)).toEqual([
       'Breakdown overview',
       'What needs you now',
+      'Down right now',
+      'Team load',
       'Where the time goes',
       'Machine data',
       'Problems costing the most downtime',
       'Failing faster than before',
       'Breakdowns against downtime',
     ]);
-    expect(text(out)).toContain('Open items that need you now: 1.');
+    // The verdict counts the inbox's open items (here the Team Focus actions of the month), not the one ticket.
+    const open = m.inbox.filter((item) => item.status === 'open').length;
+    expect(open).toBeGreaterThan(1);
+    expect(text(out)).toContain(`${open} things need you.`);
     expect(out).toContain('Records to 11-Nov-2026');
     expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(17);
   });
