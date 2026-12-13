@@ -58,7 +58,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable: not one of Bhavin's exports (ADR 0041) | none                                                                                                                                                              |
 | R11 readable / rupees / exact | better                                                 | a total of 1 lakh or more reads "7.50 lakh" (was "7,50,000"); a total under 1 lakh (3,819.4 hours) keeps its text; shares and engine-printed text stay as printed |
 
-## Breakdown explorer (ADR 0071 decision 4, #886 ticket 5)
+## Breakdown explorer (ADR 0072 decision 4, #886 ticket 5)
 
 `/analytics/breakdowns?screen=a1-bd-pm` now draws the Breakdown explorer (S09) under this title, opened on BD % by cell. Everything below sits in All the numbers › BD % and PM split, closed. Nothing is dropped.
 
