@@ -41,7 +41,7 @@ describe('which sections a login sees', () => {
   });
 
   it('keeps money from a supervisor but not the rest of Is the team coping: Team load, then Manpower', () => {
-    // ADR 0071 decision 5 lists the section as load, Manpower, Money; Team load is a side card on Today (decision 3).
+    // ADR 0072 decision 5 lists the section as load, Manpower, Money; Team load is a side card on Today (decision 3).
     expect(names('supervisor')).toContain('people');
     expect(tabsOf('supervisor', 'people')).toEqual([
       '/analytics/today',
@@ -62,7 +62,7 @@ describe('which sections a login sees', () => {
 
 describe('which tab a page marks', () => {
   it('marks Team focus under Today, which it folds into, and the dashboard on the bare route', () => {
-    // ADR 0071 decision 3: Action Center and Team Focus fold into Today's one inbox.
+    // ADR 0072 decision 3: Action Center and Team Focus fold into Today's one inbox.
     expect(locate('/analytics/today', 'screen=team-focus')?.section.id).toBe('today');
     expect(locate('/analytics/today', '')?.tab.to).toBe('/analytics/today');
     expect(locate('/analytics/today', 'drill=machine%3Aa')?.tab.to).toBe('/analytics/today');
@@ -89,7 +89,7 @@ describe('the search entries', () => {
 
 describe('the forecast tabs', () => {
   it('has A9 and the Forecast Lab as the last tabs of How the month went, so they need no second menu', () => {
-    // ADR 0071 decision 5: How the month went holds Monthly, Annual, the PM calendar, the forecast scorecard and lab.
+    // ADR 0072 decision 5: How the month went holds Monthly, Annual, the PM calendar, the forecast scorecard and lab.
     expect(tabsOf('head', 'reliability')).toBeUndefined();
     expect(tabsOf('head', 'reports')?.slice(-2)).toEqual([
       '/analytics/forecast-scorecard',

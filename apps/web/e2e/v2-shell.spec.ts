@@ -7,7 +7,7 @@ import { signIn } from './fixtures.js';
  * that moves through the router. They run on the Machines register, a v2 screen at its v1 address; the shell is the
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
-/** The menu of five questions (ADR 0071 decision 5); the Guide is the header's "?", not a rail entry. */
+/** The menu of five questions (ADR 0072 decision 5); the Guide is the header's "?", not a rail entry. */
 const SECTIONS = [
   'What needs me now',
   'Why machines stop',

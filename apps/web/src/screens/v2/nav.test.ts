@@ -20,12 +20,12 @@ describe('the rail', () => {
   });
 
   it('shows no desk link to a login that has no desk, and no Guide: the Guide is the header’s "?"', () => {
-    // ADR 0071 decision 5: the Guide and the Data checklist leave the menu for the header.
+    // ADR 0072 decision 5: the Guide and the Data checklist leave the menu for the header.
     for (const role of ['operator', 'board']) expect(rail(role), role).toEqual([]);
   });
 
   it('marks the section you are on, and asks the five questions in the ADR’s order, then the desk', () => {
-    // ADR 0071 decision 5: the menu of five questions; the Guide is not on the rail.
+    // ADR 0072 decision 5: the menu of five questions; the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([

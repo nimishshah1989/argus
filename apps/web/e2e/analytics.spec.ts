@@ -214,7 +214,7 @@ const firstHeld = (reply: FiguresReply) =>
   reply.figures.find((figure) => figure.screen === 'dashboard' && figure.status !== 'ready');
 
 /**
- * The v2 shell's rail: the five questions are links (ADR 0071 decision 5) and What needs me now is the page you are on.
+ * The v2 shell's rail: the five questions are links (ADR 0072 decision 5) and What needs me now is the page you are on.
  * The Guide and the data checklist are not rail entries: they sit in the header, the Guide as "?", the checklist as its
  * records-to-fix pill. On a phone the rail is behind the Menu button.
  */
@@ -309,7 +309,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
 });
 
 /**
- * The data checklist has its own route, opened from the header's records-to-fix pill (ADR 0071 decision 5): the v2
+ * The data checklist has its own route, opened from the header's records-to-fix pill (ADR 0072 decision 5): the v2
  * screen on the live figures (DC-2, ticket 578), v1's tile gone. The pill counts the engine's open items, or names the
  * checklist plainly when there are none; the page counts every open item and opens the tickets behind the gaps.
  */
