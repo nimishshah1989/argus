@@ -101,13 +101,16 @@ describe('database limits on the request pool (ADR 0071)', () => {
   it('background work on the job pool is not limited', async () => {
     // index.ts builds the job pool with plain createPool(url); this is that same construction.
     const jobPool = createPool(db.container.getConnectionUri(), () => undefined);
-    const settings = await jobPool.query(
-      "SELECT current_setting('statement_timeout') AS s, current_setting('idle_in_transaction_session_timeout') AS i",
-    );
-    expect(settings.rows[0]).toEqual({ s: '0', i: '0' });
-    const slept = await jobPool.query('SELECT pg_sleep(1), 1 AS ok');
-    expect(slept.rows[0].ok).toBe(1);
-    await jobPool.end();
+    try {
+      const settings = await jobPool.query(
+        "SELECT current_setting('statement_timeout') AS s, current_setting('idle_in_transaction_session_timeout') AS i",
+      );
+      expect(settings.rows[0]).toEqual({ s: '0', i: '0' });
+      const slept = await jobPool.query('SELECT pg_sleep(1), 1 AS ok');
+      expect(slept.rows[0].ok).toBe(1);
+    } finally {
+      await jobPool.end();
+    }
     const limited = await requestPool.query("SELECT current_setting('statement_timeout') AS s");
     expect(limited.rows[0].s).toBe('300ms');
   });
