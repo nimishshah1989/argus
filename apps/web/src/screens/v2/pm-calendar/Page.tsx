@@ -17,7 +17,7 @@ import { PmCalendarView } from './View.js';
 
 export const PM_CALENDAR_ENTRY: LiveEntry = {
   group: 'pm',
-  section: 'reports',
+  section: 'people',
   screen: 'pm-calendar',
 };
 

@@ -171,6 +171,11 @@ export {
   analyticsFiguresAtQuery,
   useAnalyticsFigures,
 } from './analytics-figures.js';
+export {
+  analyticsInsightsQuery,
+  insightsFrom,
+  useAnalyticsInsights,
+} from './analytics-insights.js';
 
 /**
  * `GET /pm/calendar?from&to` (50c): the six-week grid's occurrences, parsed at this boundary. The range is the

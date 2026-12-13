@@ -8,10 +8,9 @@ import { analyticsFiguresQuery, getBrand, getMe, useAnalyticsFigures } from '../
 import { yearsFrom } from '../../analytics-figures.js';
 import { YearPicker } from '../../ui/v2/period-toggle.js';
 import { readsAnalytics } from '../../roles.js';
-import { Segmented } from '../../ui/v2/segmented.js';
 import { ScreenStates, type Loaded } from '../../ui/v2/screen-states.js';
-import { SCREEN_LABELS, groupFor, parseDrill, type GroupId } from '../analytics/groups.js';
-import { sectionsFor, type SectionId } from '../analytics/shell/shell-data.js';
+import { parseDrill, type GroupId } from '../analytics/groups.js';
+import type { SectionId } from '../analytics/shell/shell-data.js';
 import type { NavItem } from '../../ui/v2/shell.js';
 import { type ScreenModel } from './data.js';
 import { DestinationContext } from '../../ui/v2/drill.js';
@@ -24,64 +23,14 @@ import {
   searchForLegacyDrill,
 } from './rows-behind/legacy.js';
 import { recordsToFix, useNav } from './nav.js';
-import { SectionTabs } from './section-tabs.js';
+import { QuestionTabs } from './section-tabs.js';
 import { modelToShow } from './refresh.js';
 
 /** Where a live screen sits: its group, its section of the rail and its own name. */
 export type LiveEntry = { group: GroupId; section: SectionId; screen: string };
 
-const NAV_LABEL: Partial<Record<GroupId, MessageKey>> = {
-  machines: 'analytics.machines.nav',
-  breakdowns: 'analytics.breakdowns.nav',
-};
-
-/** The forecast's screens keep their row's old name, "Screens in Reliability & forecast" (`live-frame.test.ts` reads it). */
+/** The forecast scorecard's group id: Bottleneck sits under machines and the Forecast Lab under the month (ADR 0078). */
 export const FORECAST: GroupId = 'forecast-scorecard';
-
-/** The other screens of the group, as one row above the page, so the section stays reachable from a v2 screen. */
-function ScreenTabs({ group, current }: { group: GroupId; current: string }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const screens = (groupFor(group)?.screens ?? []).filter((screen) => screen !== 'machine-page');
-  const named = NAV_LABEL[group];
-  const label =
-    group === FORECAST
-      ? t('ashell.tabs', { section: t('ashell.section.reliability') })
-      : group === 'reports'
-        ? t('ashell.tabs', { section: t('ashell.section.reports') })
-        : t(named ?? 'analytics.menu');
-  return (
-    <Segmented
-      label={label}
-      options={screens.map((screen) => ({
-        key: screen,
-        label: t(SCREEN_LABELS[screen] ?? 'analytics.screen.unknown'),
-      }))}
-      value={current}
-      onChange={(screen) => navigate(`/analytics/${group}?screen=${screen}`)}
-    />
-  );
-}
-
-/**
- * Today's screens as one row above the page: each tab is its own route, as the section's tabs are in the v1 shell. Today
- * is one page now (ADR 0072 decision 3), so a section of one tab draws no row.
- */
-function TodayTabs() {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
-  const tabs = sectionsFor(role).find((section) => section.id === 'today')?.tabs ?? [];
-  if (tabs.length < 2) return null;
-  return (
-    <Segmented
-      label={t('ashell.tabs', { section: t('ashell.section.today') })}
-      options={tabs.map((tab) => ({ key: tab.to, label: t(tab.label) }))}
-      value={tabs[0]?.to ?? ''}
-      onChange={(to) => navigate(to)}
-    />
-  );
-}
 
 /**
  * An old v1 link (`?drill=<type>:<ids>`, from a tile, a bookmark or a pasted address) opens the same rows in the rows
@@ -108,23 +57,22 @@ function useLegacyDrill(screen: string) {
   }, [search, screen, client, navigate]);
 }
 
-/** The route of a page in "Is the team coping": Money Matters is its group's own route, Manpower a breakdowns screen. */
-const peopleRoute = (entry: LiveEntry) =>
-  entry.group === 'cost' ? '/analytics/cost' : `/analytics/${entry.group}?screen=${entry.screen}`;
+/**
+ * The route a live screen is drawn at, as the question map reads it: the group's route with the screen in the query
+ * (the map ignores a query its tab does not name, so one machine's page marks the register it opens from).
+ */
+export function routeOf(entry: LiveEntry): { pathname: string; search: string } {
+  return { pathname: `/analytics/${entry.group}`, search: `screen=${entry.screen}` };
+}
 
 /**
- * The row of screens above a page. A login that may not read the figures gets none (v1 drew no menu for it); Today's,
- * the PM calendar's and Is the team coping's screens are the tabs of their section; every other group's are its own.
+ * The row above a page (ADR 0078): its question's tabs. A login that may not read the figures gets none (v1 drew no
+ * menu for it), and the Data checklist, which lives in the header, draws none either.
  */
 function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
   if (role !== undefined && !readsAnalytics(role)) return null;
-  if (entry.group === 'today') return <TodayTabs />;
-  // eslint-disable-next-line i18next/no-literal-string -- a section id and a route, not copy
-  if (entry.group === 'pm') return <SectionTabs section="reports" current="/analytics/pm" />;
-  // Is the team coping (ADR 0072 decision 5): Manpower and Money Matters sit beside Team load, as the section's tabs.
-  if (entry.section === 'people')
-    return <SectionTabs section={entry.section} current={peopleRoute(entry)} />;
-  return <ScreenTabs group={entry.group} current={entry.screen} />;
+  if (entry.screen === 'data-checklist') return null;
+  return <QuestionTabs {...routeOf(entry)} />;
 }
 
 /**

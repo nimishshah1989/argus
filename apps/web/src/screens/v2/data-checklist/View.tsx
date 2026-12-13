@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- typed keys and entity kinds only; every visible word comes from the model */
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { CheckRow } from '../../../ui/v2/domain/check-row.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -103,7 +103,15 @@ function recordColumns(words: DataChecklistWords['records']): Column<RecordRow>[
 }
 
 /** The page under the header, top to bottom; a machine or a person opens in the drawer. */
-function Body({ model, act }: { model: DataChecklistModel; act: Acts }) {
+function Body({
+  model,
+  act,
+  insights,
+}: {
+  model: DataChecklistModel;
+  act: Acts;
+  insights?: ReactNode;
+}) {
   const { words } = model;
   const open = useContext(EntityOpenContext);
   return (
@@ -111,10 +119,8 @@ function Body({ model, act }: { model: DataChecklistModel; act: Acts }) {
       <Verdict verdict={model.verdict} whyLabel={words.why} />
       {model.drill ? <DrillAction drill={model.drill} /> : null}
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
-      {/*
-        Slot for PR 892's `dataHealth` insight block (not on this base): it goes here, under the key figures and
-        above the failing checks, as one optional model field rendered only when present.
-      */}
+      {/* The data-health insight block (ADR 0077): under the key figures, above the failing checks. */}
+      {insights}
       {model.groups.length === 0 ? (
         <Panel title={words.passingTitle}>
           <p className="v2-sub">{words.allClear}</p>
@@ -161,10 +167,17 @@ export function DataChecklistView({
   title,
   onFix = ignore,
   onUndo = ignore,
-}: { model: DataChecklistModel; nav: NavItem[]; title: string } & DataChecklistActions) {
+  insights,
+}: {
+  model: DataChecklistModel;
+  nav: NavItem[];
+  title: string;
+  /** The data-health insight block (ADR 0077). */
+  insights?: ReactNode;
+} & DataChecklistActions) {
   return (
     <EntityShell nav={nav} title={title}>
-      <Body model={model} act={{ onFix, onUndo }} />
+      <Body model={model} act={{ onFix, onUndo }} insights={insights} />
     </EntityShell>
   );
 }
