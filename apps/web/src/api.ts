@@ -51,6 +51,7 @@ import type {
   RaiseTicketBody,
 } from '@uptimo/shared/ticket';
 import type { WhyWhyPayload, WhyWhyWrite } from '@uptimo/shared/why-why';
+import { diagnosisReplySchema, type DiagnosisReply } from '@uptimo/shared/ai';
 import type { OemCausePayload, OemCauseWrite } from '@uptimo/shared/oem-cause';
 import type { TaskInput } from '@uptimo/shared/tasks';
 import type {
@@ -88,6 +89,15 @@ const whyWhy = defineResource<WhyWhyPayload | null>({
   key: 'why-why',
   path: '/api/v1/tickets/:id/why-why',
 });
+/** One breakdown's stored AI diagnosis (slice 72c), read-only. */
+const diagnosis = defineResource<DiagnosisReply>({
+  key: 'diagnosis',
+  path: '/api/v1/tickets/:id/diagnosis',
+});
+/** Parsed here, so a reply of another shape fails as an error (the card then draws nothing). */
+export const getDiagnosis = async (ticketId: string): Promise<DiagnosisReply> =>
+  diagnosisReplySchema.parse(await diagnosis.one(ticketId));
+export type { DiagnosisReply };
 /** One breakdown's OEM cause (ADR 0051): an append-only write; the latest saved cause wins. */
 const oemCause = defineResource<OemCausePayload>({
   key: 'oem-cause',

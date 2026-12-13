@@ -12,6 +12,7 @@ import {
   recordBlocks,
   SPARES_MEANING,
   takeawaysOf,
+  openBreakdown,
   tasksBlock,
 } from './blocks.js';
 import { drillOf, number } from './format.js';
@@ -147,6 +148,7 @@ export function machinePageModel(
     reliability: reliabilityBlock(view, note, machineId, t),
     spares,
     tasks,
+    breakdown: openBreakdown(facts.tickets),
     moves: movesBlock(record, machineId, t),
     nameplate: {
       title: nameplate,
