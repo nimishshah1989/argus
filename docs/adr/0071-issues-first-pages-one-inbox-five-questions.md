@@ -1,8 +1,10 @@
-# 0069 — Issues-first pages, one action inbox, a Breakdown explorer and a five-question menu
+# 0071 — Issues-first pages, one action inbox, a Breakdown explorer and a five-question menu
 
 Date: 13 Dec 2026 · Decided by: Nimish, on the proposal canvas "Argus: issues-first page redesign"
 (https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x), choosing "Approve all four changes", 13 Dec 2026.
 Nimish said yes: 13-Dec-2026 (scope rule, UX-RULES §11 rule 59).
+
+Numbering: written as ADR 0069; renumbered 0071 on 13 Dec 2026 because 0069 (CI on main) and 0070 (insights) merged first. The approved wireframes S01, S03, S09, S10 and S12 still say "ADR 0069"; they mean this ADR (they are left unedited so their approvals stay valid).
 
 ## Context
 
