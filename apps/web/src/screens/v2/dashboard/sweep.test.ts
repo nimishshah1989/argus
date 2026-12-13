@@ -12,6 +12,8 @@ import type { Translate } from '../figures/read.js';
 import { realReply } from '../figures/real-reply.js';
 import { dashboardModel } from './adapter.js';
 import type { DashboardModel, PlantMachine } from './model.js';
+import { movedModel } from './moved.js';
+import { Costliest } from './Parts.js';
 import { costliestRows, dashboardStrips } from './sweep.js';
 import { DashboardView } from './View.js';
 
@@ -81,7 +83,8 @@ describe('dashboardStrips', () => {
 
 describe('costliestRows', () => {
   it('ranks each problem by its engine hours, printed as the engine printed them', () => {
-    const c = model().costliest!;
+    // ADR 0078: the costliest problems moved to Problem Analysis; the same builder makes them.
+    const c = movedModel({ reply: real, machines }, t).costliest!;
     const rows = costliestRows(c, t);
     expect(rows).toHaveLength(c.table!.rows.length);
     c.table!.rows.forEach((cells, i) => {
@@ -114,13 +117,22 @@ describe('the page with the kit pieces', () => {
     expect(out).not.toContain('v2-banner');
   });
 
-  it('draws the tiles as three tile sets, the later two under one Show detail, all 17 cards kept', () => {
-    expect(out.match(/class="v2-tile-set"/g)).toHaveLength(3);
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(17);
-    expect(out).toContain('<details class="v2-show-detail">');
+  it('draws the headline tiles as one tile set, and no fold of the groups that moved (ADR 0078)', () => {
+    expect(out.match(/class="v2-tile-set"/g)).toHaveLength(1);
+    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
+    expect(out).not.toContain('<details class="v2-show-detail">');
   });
 
-  it('draws the costliest problems as ranked bars', () => {
-    expect(out).toContain('class="v2-ranked"');
+  it('draws the costliest problems as ranked bars, on the page they moved to', () => {
+    expect(out).not.toContain('class="v2-ranked"');
+    const costliest = movedModel({ reply: real, machines }, t).costliest!;
+    const moved = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/analytics/breakdowns?screen=a10-problems'] },
+        createElement(Costliest, { costliest }),
+      ),
+    );
+    expect(moved).toContain('class="v2-ranked"');
   });
 });

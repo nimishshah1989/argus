@@ -9,11 +9,14 @@ import { ENGINE_DATA } from '../../../../../../../packages/domain/test/answer-ke
 import '../../../../i18n/index.js';
 import type { Translate } from '../../figures/read.js';
 import { realReply } from '../../figures/real-reply.js';
-import { dashboardModel } from '../adapter.js';
-import type { DashboardModel, PlantMachine } from '../model.js';
-import { DashboardView } from '../View.js';
+import type { PlantMachine } from '../model.js';
+import { movedModel, type MovedModel } from '../moved.js';
+import { PlantWide } from '../Parts.js';
 
-/** G1.4, hidden: the numbers sit under their own chart, and a chart that is not drawn has none. */
+/**
+ * G1.4, hidden: the numbers sit under their own chart, and a chart that is not drawn has none. ADR 0078: the pictures
+ * moved off Today to the Machines register's "All the numbers", drawn there by `PlantWide`.
+ */
 const t: Translate = (key, values = {}) =>
   ((en as Record<string, string>)[key] ?? key).replace(/\{\{?(\w+)\}?\}/g, (whole, name: string) =>
     Object.hasOwn(values, name) ? String(values[name]) : whole,
@@ -27,28 +30,20 @@ const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
 }));
 
 const real = realReply();
-const modelOf = (reply: FiguresReply): DashboardModel =>
-  dashboardModel(
-    { reply, open: { tickets: [], now: '2026-11-11T09:00:00.000Z' }, board: null, machines },
-    t,
-  );
+const modelOf = (reply: FiguresReply): MovedModel => movedModel({ reply, machines }, t);
 
-const draw = (model: DashboardModel): string =>
+const draw = (model: MovedModel): string =>
   renderToStaticMarkup(
     createElement(
       MemoryRouter,
-      { initialEntries: ['/analytics/today'] },
-      createElement(DashboardView, {
-        model,
-        nav: [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }],
-        title: 'Dashboard',
-      }),
+      { initialEntries: ['/analytics/machines?screen=registers'] },
+      createElement(PlantWide, { plant: model }),
     ),
   );
 
 const SUMMARY = /<summary[^>]*>Show the numbers<\/summary>/g;
 
-describe('the Dashboard numbers, hidden', () => {
+describe('the plant-wide picture numbers, hidden', () => {
   it('puts each "Show the numbers" inside its own chart card, after the chart and before the next card', () => {
     const model = modelOf(real);
     const markup = draw(model);
