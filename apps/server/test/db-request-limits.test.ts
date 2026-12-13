@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
-import { limitRequestPool, loggerOptions, withTenant } from '../src/kernel/index.js';
+import { createPool, limitRequestPool, loggerOptions, withTenant } from '../src/kernel/index.js';
 import { APP_API_PASSWORD, startTestDb, tolerateShutdown, type TestDb } from './harness.js';
 
 // ADR 0071: HTTP requests use a pool with statement and idle-transaction limits; background work keeps an unlimited one.
@@ -99,15 +99,15 @@ describe('database limits on the request pool (ADR 0071)', () => {
   });
 
   it('background work on the job pool is not limited', async () => {
-    // db.app stands for the unlimited pool index.ts gives jobs, the engine, imports and retention.
-    const settings = await db.app.query(
+    // index.ts builds the job pool with plain createPool(url); this is that same construction.
+    const jobPool = createPool(db.container.getConnectionUri(), () => undefined);
+    const settings = await jobPool.query(
       "SELECT current_setting('statement_timeout') AS s, current_setting('idle_in_transaction_session_timeout') AS i",
     );
     expect(settings.rows[0]).toEqual({ s: '0', i: '0' });
-    const slept = await withTenant(db.app, randomUUID(), (tx) =>
-      tx.query('SELECT pg_sleep(1), 1 AS ok'),
-    );
+    const slept = await jobPool.query('SELECT pg_sleep(1), 1 AS ok');
     expect(slept.rows[0].ok).toBe(1);
+    await jobPool.end();
     const limited = await requestPool.query("SELECT current_setting('statement_timeout') AS s");
     expect(limited.rows[0].s).toBe('300ms');
   });

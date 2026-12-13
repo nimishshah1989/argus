@@ -1,8 +1,8 @@
 import type { Pool, PoolClient } from 'pg';
 
 /**
- * How long one database statement and one idle open transaction may last on the pool that serves HTTP requests
- *. Background work (pg-boss handlers, the analytics engine, imports, retention, migrations, seeds and the
+ * How long one database statement and one idle open transaction may last on the pool that serves HTTP requests.
+ * Background work (pg-boss handlers, the analytics engine, imports, retention, migrations, seeds and the
  * CLI tools) uses its own pool with no limit.
  */
 export interface RequestDbLimits {
@@ -35,10 +35,10 @@ export function isDbLimitError(error: unknown): error is Error & { code: string 
 function logClientError(error: Error & { code?: string }): void {
   console.error(
     JSON.stringify({
-      level: 'warn',
+      level: 40,
+      time: Date.now(),
       event: 'db_request_connection_error',
       code: error.code ?? null,
-      time: new Date().toISOString(),
     }),
   );
 }
@@ -52,7 +52,8 @@ function logClientError(error: Error & { code?: string }): void {
  *
  * Also listens for errors on each client: when the server ends an idle transaction (25P03) while the client is
  * checked out, pg emits 'error' on the client, and pg-pool listens only while it is idle; with no listener the
- * process would crash. The client is then unqueryable, and pg-pool drops it on release.
+ * process would crash. The client is then unqueryable, and pg-pool drops it on release. The listener is attached only
+ * while a client is checked out, so an idle drop is logged once, by the pool's own listener (`createPool`).
  */
 export function limitRequestPool(
   pool: Pool,
@@ -65,8 +66,11 @@ export function limitRequestPool(
   if (pool.totalCount > 0) throw new Error('limitRequestPool: call it before the pool connects');
   pool.options.statement_timeout = statement;
   pool.options.idle_in_transaction_session_timeout = idle;
-  pool.on('connect', (client: PoolClient) => {
+  pool.on('acquire', (client: PoolClient) => {
     client.on('error', onClientError);
+  });
+  pool.on('release', (_error: Error | undefined, client: PoolClient) => {
+    client.removeListener('error', onClientError);
   });
   return pool;
 }
