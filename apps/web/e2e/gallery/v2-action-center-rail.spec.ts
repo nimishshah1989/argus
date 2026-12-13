@@ -3,12 +3,13 @@ import { expect, test } from '@playwright/test';
 /**
  * The rail opens to 212 px over the page while the pointer is on it, and a machine chip in the first column of a table
  * sits under that open rail. A pointer left on the rail (a new page's pointer starts at the corner) must not strand the
- * chip: moving the pointer onto the page closes the rail and the chip opens its machine.
+ * chip: moving the pointer onto the page closes the rail and the chip opens its machine. From 1280 px the rail stays
+ * open and the page sits beside it (ADR 0075), so this runs where the rail still opens on hover.
  */
 test('a machine chip under the open rail opens once the pointer leaves the rail', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto('/gallery?view=v2-action-center&theme=light');
   await expect(page.getByRole('heading', { level: 1, name: 'Action Center' })).toBeVisible();
   const risk = page.getByRole('region', { name: 'Machines needing attention' });
