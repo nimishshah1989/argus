@@ -256,7 +256,7 @@ test('a head reads one machine’s fit, its parts, and drills from each', async 
   await expect(spares.getByRole('cell', { name: 'Break Rectifier 2 amp' })).toBeVisible();
   await expect(spares.getByRole('cell', { name: '03-Oct-2026', exact: true })).toHaveCount(2);
   // Downtime h is the table's measure (ticket 643). Being the worst part is a fact, not a breach, so its hours carry
-  // no Loss pill (ADR 0071, UX-RULES rule 60 as amended).
+  // no Loss pill (ADR 0072, UX-RULES rule 60 as amended).
   await expect(spares.getByRole('cell', { name: '4.0', exact: true })).toBeVisible();
   await expect(spares.getByRole('cell', { name: '4.0 Loss', exact: true })).toHaveCount(0);
   await expect(spares.getByRole('cell', { name: '3.0', exact: true })).toBeVisible();
