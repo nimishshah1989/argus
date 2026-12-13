@@ -1,10 +1,10 @@
-# Handoff: ADR 0076, one tab row per question page
+# Handoff: ADR 0078, one tab row per question page
 
 Branch `claude/question-tabs-1797170000`. Plan seed: `plan/question-tabs-seed` (1842608d), merged into the build branch.
 
 ## Done
 
-- `shell-data.ts`: SECTIONS in ADR 0076's order and tab names. What needs me now: Inbox, Nudges, Owners. Why machines
+- `shell-data.ts`: SECTIONS in ADR 0078's order and tab names. What needs me now: Inbox, Nudges, Owners. Why machines
   stop: Breakdown explorer (`also` makes it the tab of a1-bd-pm, a2-category-cell and shift-kpis too), Problems,
   Why-Why, Fix Finder, Breakdown log. Which machines hurt: Machines, Age, OEM, Risk next, Compare, Footprint, Energy,
   Cell moves. Is the team coping: Manpower, Planned work. How the month went: Monthly, Annual, Money, Forecast. The
@@ -17,7 +17,7 @@ Branch `claude/question-tabs-1797170000`. Plan seed: `plan/question-tabs-seed` (
   (header pill) draws no row.
 - LiveEntry sections: Bottleneck → machines, Forecast Lab stays reports, PM calendar → people, Money → reports.
 - New en/gu labels in `analytics-shell.*.ts`.
-- Seed: old row assertions in unit and e2e specs now assert ADR 0076's rows; new `question-tabs.test.ts`; coverage
+- Seed: old row assertions in unit and e2e specs now assert ADR 0078's rows; new `question-tabs.test.ts`; coverage
   rows in `docs/design/v2/scope/{menu,action-center,pm-calendar}.md`.
 
 ## Blocked
@@ -26,7 +26,7 @@ Nothing.
 
 ## Next
 
-- ADR 0076 decision 6 (insights on question pages) is ADR 0077's work, not here.
+- ADR 0078 decision 6 (insights on question pages) is ADR 0077's work, not here.
 - `analytics.breakdowns.nav` and `analytics.machines.nav` are now unused by the app (a catalogue test still names them).
 
 ## Unverified

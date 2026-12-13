@@ -86,7 +86,7 @@ describe('Energy, Shift-calendar KPIs, Manpower, Why-Why, Bottleneck, Forecast L
     expect(draw(props, { state: 'loading' })).toContain('data-state="loading"');
   });
 
-  it('names the Forecast Lab on its own pressed tab, in How the month went’s tab row (ADR 0076)', () => {
+  it('names the Forecast Lab on its own pressed tab, in How the month went’s tab row (ADR 0078)', () => {
     const { props } = pageOf('forecast-scorecard', 'forecast-lab');
     const markup = draw(props, { state: 'loading' });
     expect(markup).toContain('Screens in How the month went');

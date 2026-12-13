@@ -12,7 +12,7 @@ import { routeOf, type LiveEntry } from './live-frame.js';
 import { QuestionTabs } from './section-tabs.js';
 
 /**
- * ADR 0076 decision 1: every page shows one tab row, made only of its own question's tabs, with its own tab pressed.
+ * ADR 0078 decision 1: every page shows one tab row, made only of its own question's tabs, with its own tab pressed.
  * The row is drawn for real (the role in the query cache, the router around it) and read back as the reader sees it.
  */
 const row = (pathname: string, search = '', role = 'head') => {

@@ -1,4 +1,4 @@
-# 0076 — Five question pages: every surface under one question, each with only its own tabs
+# 0078 — Five question pages: every surface under one question, each with only its own tabs
 
 Date: 13 Dec 2026 · Decided by: Nimish (approved the map https://claude.ai/artifact/2cs4DA8dbZS9e5mdVmj3SL on 13 Dec, "Approve with my 3 recommendations"). Builds on ADR 0072 decision 5 (menu of five questions) and ADR 0075.
 

@@ -80,7 +80,7 @@ async function firstRiskMachine(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').nth(1).innerText()).trim();
 }
 
-/** ADR 0076: Bottleneck sits under Which machines hurt (Risk next), the Lab under How the month went (Forecast). */
+/** ADR 0078: Bottleneck sits under Which machines hurt (Risk next), the Lab under How the month went (Forecast). */
 const tabs = (page: Page, question: string) =>
   page.getByRole('group', { name: `Screens in ${question}`, exact: true });
 

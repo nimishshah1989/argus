@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- the two forms of the card are typed ids, not copy; every visible word comes from the model */
-import { Fragment, useState, type ReactElement } from 'react';
+import { Fragment, useState, type ReactElement, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -129,10 +129,13 @@ export function ManpowerView({
   model,
   nav,
   title,
+  insights,
 }: {
   model: ManpowerModel;
   nav: NavItem[];
   title: string;
+  /** The insight blocks (ADR 0077): after the chart, before All the numbers. */
+  insights?: ReactNode;
 }) {
   const location = useLocation();
   const { issues } = model;
@@ -160,6 +163,7 @@ export function ManpowerView({
         />
       )}
       {issues.explore ? <ExploreChart explore={issues.explore} /> : null}
+      {insights}
       <AllNumbers model={model} />
       <SourceLine text={model.source} />
     </EntityShell>
