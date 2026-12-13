@@ -3,7 +3,8 @@
 A backup you have not restored is a hope. Run this drill once before Nimish tests staging, then quarterly. Every
 command below is run on Nimish's Mac (`export AWS_PROFILE=argus AWS_REGION=ap-south-1` first). The log of each run goes
 in `docs/plan/restore-drill-log.md`. Drill A was run on AWS on 14 Nov
-(11 minutes, migration 10) and 13 Dec (26 minutes, migration 15, 6,362 tickets). Where a step says "unverified", paste
+(11 minutes, migration 10) and 13 Dec (26 minutes, migration 15, 6,362 tickets; counts compared, and that the
+restored count reached the copy was not watched directly). Where a step says "unverified", paste
 the exact output back if it differs.
 
 ## What is kept, and for how long

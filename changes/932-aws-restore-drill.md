@@ -1,1 +1,1 @@
-Operations: the restore drill was run on the real AWS database on 13 Dec at migration 15. A point-in-time copy was ready in 26 minutes and matched live record for record; the runbook and drill log now say so.
+Operations: the restore drill was run on the real AWS database on 13 Dec at migration 15. A point-in-time copy was ready in 26 minutes and had the same per-table counts as live; the runbook and drill log now say so.
