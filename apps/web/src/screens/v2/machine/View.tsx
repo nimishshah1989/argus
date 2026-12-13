@@ -15,6 +15,7 @@ import type { NavItem } from '../../../ui/v2/shell.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useContext } from 'react';
+import { DiagnosisCard } from '../ticket/parts/DiagnosisCard.js';
 import type { FitModel, MachinePageModel, TaskRow } from './model.js';
 
 /** The way to the rows behind a block, in the block's head. */
@@ -158,6 +159,9 @@ function Health({ model }: { model: MachinePageModel }) {
           </Row>
         )}
       </Panel>
+      {model.breakdown ? (
+        <DiagnosisCard ticketId={model.breakdown.ticketId} forRef={model.breakdown} />
+      ) : null}
     </>
   );
 }
