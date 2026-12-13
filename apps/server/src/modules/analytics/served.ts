@@ -75,6 +75,16 @@ const READ_SQL = `SELECT value FROM kpi_snapshot
 export const servedKey = (years?: string): string =>
   years === undefined ? SERVED_KEY : `${SERVED_KEY}:${years}`;
 
+const VERSION_SQL = `SELECT run_id::text AS version FROM kpi_snapshot
+  WHERE tenant_id = $1 AND profile = '${SERVED_PROFILE}' AND key = $3
+    AND subject_kind = 'plant' AND as_of = $2::date`;
+
+/** The kept run's id for this date and span, without reading the run itself; null when nothing is kept. */
+export async function keptVersion(tx: Db, key: Key): Promise<string | null> {
+  const row = (await tx.query(VERSION_SQL, [key.tenantId, key.asOf, servedKey(key.years)])).rows[0];
+  return (row?.version as string | undefined) ?? null;
+}
+
 type Kept = { value: { stamp: string; result: EngineResult } };
 
 /** The kept row for this date and span. */
