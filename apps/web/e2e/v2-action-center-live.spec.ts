@@ -51,7 +51,17 @@ test('the Action Center opens at its v1 address on the real server; a machine op
     await expect(
       page.getByText('Nothing needs attention with the current limits.').first(),
     ).toBeVisible();
-  else await expect(page.getByRole('region', { name: 'Nudges', exact: true })).toBeVisible();
+  else {
+    // An open nudge the server sent is a row of the list, not only the list's frame.
+    const open = real.nudges.find((nudge) => nudge.status === 'open')!;
+    await expect(
+      page
+        .getByRole('region', { name: 'Nudges', exact: true })
+        .getByRole('row')
+        .filter({ hasText: open.title })
+        .first(),
+    ).toBeVisible();
+  }
   await expect(page.getByRole('alert')).toHaveCount(0);
 
   // One nudge on a real machine: its chip opens that machine, and Back closes it.
