@@ -33,7 +33,7 @@ const sizeLine = (d: DecisionData, w: DecisionWords) => {
   return /<span class="v2-num">[^<]*<\/span> <span class="v2-sub">([^<]*)<\/span>/.exec(html)?.[1];
 };
 
-describe('DecisionRow size line (ADR 0071 decision 3: inbox rows may carry no money)', () => {
+describe('DecisionRow size line (ADR 0072 decision 3: inbox rows may carry no money)', () => {
   it('joins the per-month word and the money with one separator when both are present', () => {
     expect(sizeLine(decision(), words('a month'))).toBe('a month · ₹ 10.38 lakh a year');
   });
