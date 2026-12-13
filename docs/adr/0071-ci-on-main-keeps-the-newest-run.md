@@ -8,8 +8,9 @@ Date: 13 Dec 2026 · Decided by: Nimish (through the project thread, 13 Dec: "ma
 
 ## Decision
 
-1. One concurrency group per branch (`ci-${{ github.ref }}`), with `cancel-in-progress: true` for pull requests and for main alike. A newer push to main cancels the older main run, queued or running.
-2. The rest of ADR 0069 stands. Every suite runs on main, the PR-only steps stay PR-only, and deploy does not wait.
+1. One concurrency group per branch (`ci-${{ github.ref }}-head`), with `cancel-in-progress: true` for pull requests and for main alike. A newer push to main cancels the older main run, queued or running.
+2. A manual re-run (`run_attempt > 1`) joins a group of its own (`ci-<ref>-<run_id>`). Re-running an older commit never cancels the current run, and is never cancelled by it.
+3. The rest of ADR 0069 stands. Every suite runs on main, the PR-only steps stay PR-only, and deploy does not wait.
 
 ## Consequences
 
