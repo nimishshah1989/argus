@@ -133,6 +133,11 @@
     "S30-board": {
       "date": "2026-11-26",
       "hash": "7e0fd357c641bc1e"
+    },
+    "S31-machine-page": {
+      "by": "Nimish, decision card in project thread 13 Dec 2026 13:28 UTC: 'Approve as drawn' (Record a change on the Machine page)",
+      "date": "2026-12-13",
+      "hash": "4e1b2b038e9c3047"
     }
   }
 }
