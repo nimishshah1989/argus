@@ -58,6 +58,7 @@ So new engine figures plug into the layers instead of adding sections:
   carries its coverage table. Routes of merged screens redirect to the explorer with the matching switches.
 - The approved wireframes (`design/approved.json`) for the changed screens are void once redrawn; each new wireframe
   needs `loop approve <id>` by Nimish before frontend code.
+- New wireframes (13 Dec): S01 (Today inbox), S09 (Breakdown explorer), S10 (Team, Manpower), S12 (Problem analysis), S03 (Machines). S02 Action Center and S17 Team Focus fold into S01; S07, S08 and S20 fold into S09; their old wireframes stay as the record of what "All the numbers" must hold.
 - The analytics screen-order tests (`apps/web/e2e/gallery/analytics-order*.ts`) and `shell-data.ts` sections change in
   plan tickets, not in build branches.
 - Fix-first cards need thresholds per measure (target MTTR, MTBF, BD % per cell). The engine computes the cards (rule 29);
