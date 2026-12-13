@@ -20,7 +20,7 @@ What happens to Argus when a piece of AWS breaks, how long the plant is without 
 Every scheduled `backup.yml` run from 16 Nov to 7 Dec failed with `STOP: this login is subject to row security`. The RDS
 master login owns the tables, every table has `FORCE ROW LEVEL SECURITY`, and the login cannot be given `BYPASSRLS`.
 Migration 0016 (ADR 0076) adds a read-only `app_backup` role that the dump reads through, and `dump.sh` refuses to run if
-any table would come out empty. The first Monday run after it deploys is the proof; check it in the drill log.
+any table lacks the grant or policy that lets `app_backup` read all of it. The first Monday run after it deploys is the proof; check it in the drill log.
 
 ## 1. Applying it (Nimish's Mac, his go first)
 

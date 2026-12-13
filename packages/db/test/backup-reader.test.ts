@@ -162,4 +162,30 @@ describe('weekly dump through app_backup (migration 0016)', () => {
     }
     expect(await ready()).toBe('ok');
   });
+
+  it('refuses a policy that filters rows, and a restrictive policy that would narrow a full one', async () => {
+    await withClient(ownerUrl, async (c) => {
+      await c.query('CREATE TABLE later_table (tenant_id uuid)');
+      await c.query('ALTER TABLE later_table ENABLE ROW LEVEL SECURITY');
+      await c.query(
+        'CREATE POLICY backup_read ON later_table FOR SELECT TO app_backup USING (tenant_id IS NULL)',
+      );
+    });
+    try {
+      expect(await ready()).toBe('tables app_backup cannot fully read: later_table');
+      await withClient(ownerUrl, async (c) => {
+        await c.query('DROP POLICY backup_read ON later_table');
+        await c.query(
+          'CREATE POLICY backup_read ON later_table FOR SELECT TO app_backup USING (true)',
+        );
+        await c.query(
+          'CREATE POLICY narrow ON later_table AS RESTRICTIVE FOR SELECT USING (tenant_id IS NULL)',
+        );
+      });
+      expect(await ready()).toBe('tables app_backup cannot fully read: later_table');
+    } finally {
+      await withClient(ownerUrl, (c) => c.query('DROP TABLE later_table'));
+    }
+    expect(await ready()).toBe('ok');
+  });
 });
