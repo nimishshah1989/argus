@@ -6,6 +6,7 @@ import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import type { Point } from '../../../ui/v2/points.js';
 import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
+import type { ProblemCleanup } from '../problem-analysis/cleanup.js';
 
 /** The checks of one part of the data, with the person who fixes what fails there. */
 export type CheckGroup = {
@@ -56,6 +57,11 @@ export type DataChecklistModel = {
   passing: Point[];
   /** Where the figures came from and how fresh they are (DD-MMM-YYYY, IST). */
   source: string;
+  /**
+   * Problem Analysis's cleaning tables, moved here by ADR 0072 decision 7: unplaced entries, unrecognised words, the
+   * keyword list. Absent when the `a10-problems` figure is not computed (and in the approved gallery fixture).
+   */
+  cleanup?: ProblemCleanup;
   words: DataChecklistWords;
 };
 
