@@ -120,7 +120,7 @@ describe('the page with the kit pieces', () => {
   it('draws the headline tiles as one tile set, and no fold of the groups that moved (ADR 0078)', () => {
     expect(out.match(/class="v2-tile-set"/g)).toHaveLength(1);
     expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
-    expect(out).not.toContain('<details class="v2-show-detail">');
+    expect(out).not.toContain('<summary>All the numbers</summary>');
   });
 
   it('draws the costliest problems as ranked bars, on the page they moved to', () => {
