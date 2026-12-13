@@ -48,12 +48,12 @@ describe('targetTakeaway (ticket 619)', () => {
 });
 
 describe('concentrationTakeaway (ticket 619)', () => {
-  it('finds the few that make up half of an additive total', () => {
+  it('finds the few that make up half of an additive total, as a fact, not a breach (ADR 0072)', () => {
     const items = [40, 30, 5, 5, 5, 5, 4, 3, 2, 1].map((v, i) => item(`M${i + 1}`, v));
     expect(concentrationTakeaway(items, t)).toEqual({
       text: '2 of 10 make up 70% of the total.',
-      tone: 'risk',
-      tag: 'Risk',
+      tone: 'neutral',
+      tag: 'Note',
     });
   });
 

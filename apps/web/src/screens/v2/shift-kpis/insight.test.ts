@@ -15,12 +15,12 @@ describe('Shift-calendar KPIs insight pass (ticket 642)', () => {
     expect(model.takeaways['shift-kpis.compare'] ?? null).toBeNull();
   });
 
-  it('names the shift with the most breakdown hours, leaving out the plant total row', () => {
+  it('names the shift with the most breakdown hours, leaving out the plant total row, as a fact (ADR 0072)', () => {
     expect(model).toMatchObject({
       takeaways: {
         'shift-kpis.shift-split': {
           text: '1 (08:00–18:29) is 3.9× the average of the others (2,021.10).',
-          tone: 'loss',
+          tone: 'neutral',
           outlier: '1 (08:00–18:29)',
         },
       },

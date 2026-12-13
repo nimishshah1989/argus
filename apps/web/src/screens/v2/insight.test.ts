@@ -6,12 +6,12 @@ const t = (key: string) => (en as Record<string, string>)[key] ?? key;
 const item = (name: string, value: number) => ({ name, value, shown: `${value} h` });
 
 describe('outlierTakeaway', () => {
-  it('names the worst item and how many times the others it is', () => {
+  it('names the worst item and how many times the others it is, as a fact, not a breach (ADR 0072)', () => {
     const got = outlierTakeaway([item('Shift A', 10), item('Shift B', 10), item('Shift C', 40)], t);
     expect(got).toEqual({
       text: 'Shift C is 4.0× the average of the others (40 h).',
-      tone: 'loss',
-      tag: 'Loss',
+      tone: 'neutral',
+      tag: 'Note',
       outlier: 'Shift C',
     });
   });
