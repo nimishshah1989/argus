@@ -40,9 +40,13 @@ describe('which sections a login sees', () => {
       expect(names(role), role).toEqual(SECTIONS.map((section) => section.id));
   });
 
-  it('keeps money from a supervisor but not the rest of People', () => {
+  it('keeps money from a supervisor but not the rest of Is the team coping: Team load, then Manpower', () => {
+    // ADR 0071 decision 5 lists the section as load, Manpower, Money; Team load is a side card on Today (decision 3).
     expect(names('supervisor')).toContain('people');
-    expect(tabsOf('supervisor', 'people')).toEqual(['/analytics/today?screen=team-focus']);
+    expect(tabsOf('supervisor', 'people')).toEqual([
+      '/analytics/today',
+      '/analytics/breakdowns?screen=a4-manpower',
+    ]);
     expect(tabsOf('head', 'people')).toContain('/analytics/cost');
   });
 
@@ -57,8 +61,9 @@ describe('which sections a login sees', () => {
 });
 
 describe('which tab a page marks', () => {
-  it('marks Team focus on its query and the dashboard on the bare route', () => {
-    expect(locate('/analytics/today', 'screen=team-focus')?.section.id).toBe('people');
+  it('marks Team focus under Today, which it folds into, and the dashboard on the bare route', () => {
+    // ADR 0071 decision 3: Action Center and Team Focus fold into Today's one inbox.
+    expect(locate('/analytics/today', 'screen=team-focus')?.section.id).toBe('today');
     expect(locate('/analytics/today', '')?.tab.to).toBe('/analytics/today');
     expect(locate('/analytics/today', 'drill=machine%3Aa')?.tab.to).toBe('/analytics/today');
   });
@@ -82,9 +87,11 @@ describe('the search entries', () => {
   });
 });
 
-describe('the reliability tabs', () => {
-  it('has A9 and the Forecast Lab as tabs, so the section needs no second menu', () => {
-    expect(tabsOf('head', 'reliability')).toEqual([
+describe('the forecast tabs', () => {
+  it('has A9 and the Forecast Lab as the last tabs of How the month went, so they need no second menu', () => {
+    // ADR 0071 decision 5: How the month went holds Monthly, Annual, the PM calendar, the forecast scorecard and lab.
+    expect(tabsOf('head', 'reliability')).toBeUndefined();
+    expect(tabsOf('head', 'reports')?.slice(-2)).toEqual([
       '/analytics/forecast-scorecard',
       '/analytics/forecast-scorecard?screen=forecast-lab',
     ]);
@@ -98,11 +105,13 @@ describe('the reliability tabs', () => {
 });
 
 describe('the reports tabs', () => {
-  it('has Monthly, Annual and the PM calendar as tabs, so the reports need no second menu', () => {
+  it('has Monthly, Annual, the PM calendar and the forecast screens as tabs, so the month needs no second menu', () => {
     expect(tabsOf('head', 'reports')).toEqual([
       '/analytics/reports',
       '/analytics/reports?screen=annual-report',
       '/analytics/pm',
+      '/analytics/forecast-scorecard',
+      '/analytics/forecast-scorecard?screen=forecast-lab',
     ]);
     expect(locate('/analytics/reports', '')?.tab.to).toBe('/analytics/reports');
     expect(locate('/analytics/reports', 'screen=annual-report')?.tab.to).toBe(

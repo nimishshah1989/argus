@@ -7,14 +7,13 @@ import { signIn } from './fixtures.js';
  * that moves through the router. They run on the Machines register, a v2 screen at its v1 address; the shell is the
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
+/** The menu of five questions (ADR 0071 decision 5); the Guide is the header's "?", not a rail entry. */
 const SECTIONS = [
-  'Today',
-  'Machines',
-  'Problems',
-  'Reliability & forecast',
-  'People & money',
-  'Reports',
-  'Guide',
+  'What needs me now',
+  'Why machines stop',
+  'Which machines hurt',
+  'Is the team coping',
+  'How the month went',
 ];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
@@ -33,24 +32,28 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
 }) => {
   await openMachines(page, 'head');
   await expect(rail(page).getByRole('link')).toHaveText([...SECTIONS, 'Desk']);
-  await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(
+    rail(page).getByRole('link', { name: 'Which machines hurt', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
   await rail(page).getByRole('link', { name: 'Desk', exact: true }).click();
   await expect(page).toHaveURL(/\/desk(\/|$|\?)/);
 });
 
-test('a technician has the Guide and the way out to the desk, and no figures sections', async ({
+const guide = (page: Page) =>
+  page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true });
+
+test('a technician has the way out to the desk on the rail, the Guide in the header, and no figures sections', async ({
   page,
 }) => {
   await openMachines(page, 'asha');
-  await expect(rail(page).getByRole('link')).toHaveText(['Guide', 'Desk']);
+  await expect(rail(page).getByRole('link')).toHaveText(['Desk']);
+  await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
-test('an operator has the Guide alone: no desk to go to', async ({ page }) => {
+test('an operator has the Guide alone, in the header: no desk to go to', async ({ page }) => {
   await openMachines(page, 'op');
-  await expect(rail(page).getByRole('link')).toHaveText(['Guide']);
+  await expect(rail(page).getByRole('link')).toHaveCount(0);
+  await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
 test('Ctrl K opens a search over every page, typing narrows it, Enter goes there and Esc puts focus back', async ({
@@ -63,14 +66,13 @@ test('Ctrl K opens a search over every page, typing narrows it, Enter goes there
   await expect(page.getByRole('combobox', { name: 'Type a section or screen name' })).toBeFocused();
   await page.keyboard.type('mttr');
   await expect(palette.getByRole('option')).toHaveCount(1);
-  await expect(palette.getByRole('option')).toContainText('Screen in Problems');
+  await expect(palette.getByRole('option')).toContainText('Screen in Why machines stop');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a3-mttr-mtbf$/);
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
-  await expect(rail(page).getByRole('link', { name: 'Problems', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
-  );
+  await expect(
+    rail(page).getByRole('link', { name: 'Why machines stop', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
 
   await page.goto('/analytics/machines');
   await expect(searchButton(page)).toBeVisible();
@@ -86,7 +88,7 @@ test('Ctrl K opens a search over every page, typing narrows it, Enter goes there
 
 test('a click on the section you are already on adds no history entry', async ({ page }) => {
   await openMachines(page, 'head');
-  await rail(page).getByRole('link', { name: 'Machines', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'Which machines hurt', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/machines$/);
   await page.goBack();
   await expect(page).not.toHaveURL(/\/analytics\/machines$/);
@@ -97,7 +99,7 @@ test('a rail click goes to the page without loading a new document', async ({ pa
   await page.evaluate(() => {
     (window as unknown as { stayed: boolean }).stayed = true;
   });
-  await rail(page).getByRole('link', { name: 'Reports', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'How the month went', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/reports$/);
   // Reports opens on the monthly report, a v2 page since ticket 763.
   await expect(page.getByRole('heading', { level: 1, name: 'Monthly report' })).toBeVisible();

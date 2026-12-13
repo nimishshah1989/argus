@@ -1,0 +1,19 @@
+# Coverage: the menu of five questions (ADR 0071 decision 5, ticket 8 of #886)
+
+The app frame, not a screen: wireframe S01 draws the rail and the header. Every old menu destination stays reachable.
+
+| Item (old menu entry)                                                | Source (v1 file or spec line)         | v2    | Where in v2                                                                                                                     |
+| -------------------------------------------------------------------- | ------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Today → Dashboard                                                    | `shell-data.ts` section `today`       | moved | What needs me now → Today                                                                                                       |
+| Today → Action Center                                                | `shell-data.ts` section `today`       | moved | Folds into Today (ADR 0071 decision 3, ticket 4); still at its route, linked from the Dashboard, found by the search            |
+| Today → Data checklist                                               | `shell-data.ts` section `today`       | moved | The header's pill: "N records to fix" counted from the engine's `data-checklist` figure, or "Data checklist" when there is none |
+| Machines → Registers, Age, Footprint, OEM, Energy, Compare, Cell log | `shell-data.ts` section `machines`    | moved | Which machines hurt, each a tab                                                                                                 |
+| Problems → Breakdown log, Problem analysis, Why-Why, Fix Finder      | `shell-data.ts` section `problems`    | moved | Why machines stop, each a tab, after the Breakdown explorer (MTTR and MTBF until ticket 5)                                      |
+| Problems → BD % and PM, Category and cell, Shift KPIs, MTTR and MTBF | `shell-data.ts` section `problems`    | moved | Fold into the Breakdown explorer (ticket 5); until then on the breakdowns screen row and in the search                          |
+| Problems → Manpower                                                  | `shell-data.ts` section `problems`    | moved | Is the team coping → Manpower                                                                                                   |
+| Reliability & forecast → Bottleneck and forecast, Forecast Lab       | `shell-data.ts` section `reliability` | moved | How the month went, the last two tabs                                                                                           |
+| People & money → Team Focus                                          | `shell-data.ts` section `people`      | moved | Folds into Today (ticket 4); the Team load entry points at Today; the page stays at its route and in the search                 |
+| People & money → Money Matters (money roles only)                    | `shell-data.ts` section `people`      | moved | Is the team coping → Money Matters (money roles only, as before)                                                                |
+| Reports → Monthly, Annual, PM calendar                               | `shell-data.ts` section `reports`     | moved | How the month went                                                                                                              |
+| Guide                                                                | `shell-data.ts` section `guide`       | moved | The header's round "?" for every login; still in the search                                                                     |
+| Desk                                                                 | `nav.ts`                              | same  | Foot of the rail                                                                                                                |

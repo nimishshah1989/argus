@@ -15,15 +15,24 @@ async function open(page: Page, width = 1440, theme = 'light') {
   await expect(search(page)).toBeVisible();
 }
 
-test('the rail has the sections and, last, the way out to the desk', async ({ page }) => {
+test('the rail has the five questions and, last, the way out to the desk', async ({ page }) => {
   await open(page);
   const links = rail(page).getByRole('link');
-  await expect(links).toHaveCount(8);
+  // ADR 0071 decision 5: five questions, then the desk; the Guide and the Data checklist are in the header.
+  await expect(links).toHaveCount(6);
   await expect(links.last()).toHaveText('Desk');
   await expect(links.last()).toHaveAttribute('href', '/desk');
-  await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
-    'aria-current',
-    'page',
+  await expect(
+    rail(page).getByRole('link', { name: 'What needs me now', exact: true }),
+  ).toHaveAttribute('aria-current', 'page');
+  const header = page.locator('header.v2-header');
+  await expect(header.getByRole('link', { name: 'Guide', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/guide',
+  );
+  await expect(header.getByRole('link', { name: 'Data checklist', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/today/checklist',
   );
 });
 
@@ -37,7 +46,7 @@ test('Ctrl K opens the search with the cursor in its box; typing narrows it; Esc
   await expect(box).toBeFocused();
   await page.keyboard.type('mttr');
   await expect(palette(page).getByRole('option')).toHaveCount(1);
-  await expect(palette(page).getByRole('option')).toContainText('Screen in Problems');
+  await expect(palette(page).getByRole('option')).toContainText('Screen in Why machines stop');
   await page.keyboard.press('Control+a');
   await page.keyboard.type('zzzz');
   await expect(palette(page).getByRole('option')).toHaveCount(0);
@@ -117,11 +126,11 @@ test('a rail click goes through the router, and a Ctrl click keeps the browser i
   });
   const popup = context.waitForEvent('page');
   await rail(page)
-    .getByRole('link', { name: 'Reports', exact: true })
+    .getByRole('link', { name: 'How the month went', exact: true })
     .click({ modifiers: ['Control'] });
   await (await popup).close();
   await expect(page).toHaveURL(/view=v2-dashboard/);
-  await rail(page).getByRole('link', { name: 'Reports', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'How the month went', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/reports$/);
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
 });
@@ -134,7 +143,9 @@ test('on a phone the menu opens on the first section, Esc closes it, and nothing
   await expect(rail(page)).toBeHidden();
   await menu.click();
   await expect(rail(page)).toBeVisible();
-  await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toBeFocused();
+  await expect(
+    rail(page).getByRole('link', { name: 'What needs me now', exact: true }),
+  ).toBeFocused();
   // Open, the menu is a modal: it is a dialog for a screen reader and the page behind it, header included, is inert.
   await expect(
     page.getByRole('dialog', { name: 'Analytics', exact: true, includeHidden: true }),
