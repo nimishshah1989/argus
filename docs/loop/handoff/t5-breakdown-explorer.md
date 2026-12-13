@@ -7,15 +7,15 @@ Branch `claude/project-thread-om4cza-t5-breakdown-explorer`, base `claude/projec
 - `apps/web/src/screens/v2/mttr-mtbf/`: the explorer lives in the S09 folder and replaces what the `mttr-mtbf` screen key serves.
   - `model.ts`: the switch state, pure and unit-tested (`model.test.ts`): measures BD hours, breakdowns, MTTR, MTBF, BD %, PM %; groups category, cell, age band, machine, shift; ranking or by month. `settle`/`choose` keep the pressed switch and move the other to the nearest combination the pages print. `PRESETS` per merged screen; `fromSearch`/`searchFor` keep the switches in the URL (`measure`, `by`, `view`).
   - `explore-data.ts`: reads the chart's data only from printed pages (a3, a1, shift split, breakdown map). Not printed, so not drawn: BD %/PM % by category, age band, machine, shift; breakdowns by month; anything by month for category.
-  - `fix.ts`: `fixFirstBreaches` over cells, categories, age bands and shifts for MTTR, MTBF and BD %: year figure ≥ 2× the plant, or the latest month worse than each of the 3 before. Machines are left out on purpose (a machine's average over a few breakdowns is noisy); they are lit in the chart only when a card names them.
+  - `fix.ts`: `fixFirstBreaches` for MTTR and MTBF over cells, categories, age bands and shifts, and for BD % over cells only: year figure ≥ 2× the plant, or the latest month worse than each of the 3 before. Machines are left out on purpose (a machine's average over a few breakdowns is noisy); they are lit in the chart only when a card names them.
   - `explorer.ts`: composes verdict, cards, chart data and the four old models (All the numbers). Every takeaway inside is made neutral (UX-RULES 8a).
   - `ExplorerView.tsx`, `ExploreChart.tsx`, `chart-data.ts`, `AllNumbers.tsx`.
-- Routes (`screens/v2/live.tsx`): `a3-mttr-mtbf`, `a1-bd-pm`, `a2-category-cell` and `shift-kpis` all draw the explorer, each with its preset and its old title. They draw in place, not as URL redirects (ADR 0071 decision 4 as briefed); `live-frame.test.ts` asserts each route draws `ExplorerView` with its preset under its old title. Ticket 8 (nav) can turn them into real redirects.
+- Routes (`screens/v2/live.tsx`): `a3-mttr-mtbf`, `a1-bd-pm`, `a2-category-cell` and `shift-kpis` all draw the explorer, each with its preset and its old title. They draw in place, not as URL redirects (ADR 0072 decision 4 as briefed); `live-frame.test.ts` asserts each route draws `ExplorerView` with its preset under its old title. Ticket 8 (nav) can turn them into real redirects.
 - `shift-kpis/View.tsx`: `SectionView` exported, nothing else changed; All the numbers reuses it.
 - `card-models.ts`: the `mttr-mtbf` entry walks the explorer model.
 - Coverage: "Breakdown explorer" sections in `docs/design/v2/scope/{mttr-mtbf,shift-kpis,bd-pm,category-cell}.md` and a summary in `docs/design/v2/COVERAGE.md`.
 
-## Plan seed (ADR 0071)
+## Plan seed (ADR 0072)
 
 Seed `plan/t5-breakdown-explorer-seed` (Plan-base in the PR body) changed the tests and protected docs the old spec held:
 `shift-kpis/insight.test.ts` (breakdown-map line neutral, tag Note), `live-frame.test.ts` (the four routes draw the

@@ -10,7 +10,7 @@ import { ScreenStates } from '../ui/v2/screen-states.js';
 import { previewProvider } from './v2-preview.js';
 
 const presetOf = (value: string | null): Preset =>
-  value !== null && value in PRESETS ? (value as Preset) : 'mttr-mtbf';
+  value !== null && Object.hasOwn(PRESETS, value) ? (value as Preset) : 'mttr-mtbf';
 
 /**
  * The Breakdown explorer as it will run: the model through the shared seam, the load states from the kit in the same

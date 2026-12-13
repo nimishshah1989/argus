@@ -56,11 +56,6 @@ export type Explore = {
 export const drawable = (explore: Explore, s: ExploreState): boolean =>
   (s.view === 'rank' ? explore.rank : explore.month)[combo(s.group, s.measure)] !== undefined;
 
-/**
- * The state nearest to `wanted` that can be drawn, keeping the switch the reader just pressed (`kept`): first the
- * other switch moves to its first drawable choice, then the view falls back to the ranking, then anything drawable.
- * Null only when the pages hold nothing at all.
- */
 /** The states to try for `wanted`, nearest first, in one view: the kept switch stays, the others move. */
 function nearIn(wanted: ExploreState, view: View, kept: keyof ExploreState): ExploreState[] {
   if (kept === 'group') return MEASURES.map((measure) => ({ ...wanted, view, measure }));
@@ -70,6 +65,11 @@ function nearIn(wanted: ExploreState, view: View, kept: keyof ExploreState): Exp
   );
 }
 
+/**
+ * The state nearest to `wanted` that can be drawn, keeping the switch the reader just pressed (`kept`): first the
+ * other switch moves to its first drawable choice, then the view falls back to the ranking, then anything drawable.
+ * Null only when the pages hold nothing at all.
+ */
 export function settle(
   explore: Explore,
   wanted: ExploreState,
