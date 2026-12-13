@@ -1,0 +1,1 @@
+Analytics: pages no longer show the "On this page" list at the right (or its menu on a phone). A page's sections are still found by typing their name in the search, and a link to a section still lands on it (ADR 0080).
