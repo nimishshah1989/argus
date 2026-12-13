@@ -107,7 +107,7 @@ async function open(page: Page, screen: string, theme: 'light' | 'dark' = 'light
   await page.mouse.move(900, 700);
 }
 
-/** ADR 0071 layer 4 on Manpower: every figure, the engine's chart and every table, closed until opened. */
+/** ADR 0072 layer 4 on Manpower: every figure, the engine's chart and every table, closed until opened. */
 const ALL_NUMBERS = 'All the numbers: every figure, chart and table from this page';
 const openAllNumbers = (page: Page) => page.locator('summary', { hasText: ALL_NUMBERS }).click();
 

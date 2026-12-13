@@ -5,7 +5,7 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
 
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
-/** ADR 0071 layer 4: every figure, the engine's chart and every table sit here, closed until the reader opens it. */
+/** ADR 0072 layer 4: every figure, the engine's chart and every table sit here, closed until the reader opens it. */
 const ALL_NUMBERS = 'All the numbers: every figure, chart and table from this page';
 const HEADLINE =
   '1,279 breakdowns handled by 14 people. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.';
