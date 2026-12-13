@@ -8,7 +8,8 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - Wireframes S01, S03, S09, S10, S12 drawn (this PR); each needs `loop approve <id>` by Nimish. S02, S17 fold into S01; S07, S08, S20 into S09.
 - Tracking issue #886 lists the 8 tickets in order; seed each with `loop plan` once its wireframe is approved (engine tickets 1–2 can start after #885 merges).
-- All five wireframes approved by Nimish (13 Dec, hashes match). Ticket 1 contract: PR #887 (`packages/shared/src/issues-first.ts`). Ticket 2a breach-only tones: PR #888. Ticket 2b waits on Nimish's choice of what makes a Fix-first breach (trend+peers now / targets only / trend only): the engine has no plant targets; "Against target" exists only in the demo dashboard.
+- All five wireframes approved by Nimish (13 Dec, hashes match). Breach rule decided: 3-month trend or 2× peers, targets later (ADR 0069 decision 6).
+- Open PRs, merge in order: #885 (ADR, rules, wireframes), #887 contract (`packages/shared/src/issues-first.ts`), #888 neutral outlier/concentration tones, #889 `fixFirstBreaches` (`packages/domain/src/analytics/fix-first.ts`), #890 kit `FixFirst`. Then tickets 4–8 of #886 (screens) build on them.
 - The gallery Dashboard is the demo; the live Dashboard is a needs-now table, 17 cards and charts. Reuse `ui/v2/domain/decision-row.tsx` for the inbox row.
 - Not yet checked with a maintenance head in use.
 
