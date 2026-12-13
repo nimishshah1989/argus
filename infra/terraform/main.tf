@@ -239,6 +239,8 @@ resource "aws_db_instance" "postgres" {
   # (no restart), so until then the window stays 7 days (infra/STAGING.md step 3 shows both numbers).
   backup_retention_period = 14
   skip_final_snapshot     = false
+  # A `terraform destroy` or a stray replace must not delete the plant's records: AWS refuses until this is set false.
+  deletion_protection     = true
   tags                    = { Name = "${var.app}-postgres" }
 }
 
