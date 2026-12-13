@@ -25,7 +25,7 @@ import { countRows, type ExploreMode } from './explore.js';
 import type { ProblemAnalysisModel, ProblemChart } from './model.js';
 
 /**
- * Every table, whole, in the engine order. The three cleaning tables print on the Data checklist (ADR 0071 decision 7),
+ * Every table, whole, in the engine order. The three cleaning tables print on the Data checklist (ADR 0072 decision 7),
  * not here.
  */
 function Tables({ model }: { model: ProblemAnalysisModel }) {
