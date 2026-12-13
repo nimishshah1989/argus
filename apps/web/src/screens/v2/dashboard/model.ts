@@ -23,7 +23,7 @@ import type { VerdictData } from '../../../ui/v2/verdict.js';
 export type DashboardModel = {
   verdict: VerdictData;
   /**
-   * Today's one action inbox (ADR 0069 decision 3): the Action Center's nudges and Team Focus' actions, every status,
+   * Today's one action inbox (ADR 0072 decision 3): the Action Center's nudges and Team Focus' actions, every status,
    * in Today's order (`inboxOf` in `inbox.ts`). The page adds any extra items (the server's inbox) at render.
    */
   inbox: InboxItem[];

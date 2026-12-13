@@ -17,7 +17,7 @@ import { screenHref } from '../destinations.js';
 import type { PlantMachine } from './model.js';
 
 /**
- * Today's one action inbox (ADR 0069 decision 3): the Action Center's nudges and Team Focus' actions of the month as
+ * Today's one action inbox (ADR 0072 decision 3): the Action Center's nudges and Team Focus' actions of the month as
  * `InboxItem`s, in one list ranked by stake. Pure: replies and words go in, items come out. Nothing here sizes an item
  * the source did not size: a nudge has no hours or rupees, so its size stays null and it ranks after sized items.
  */
