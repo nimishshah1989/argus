@@ -40,14 +40,15 @@ describe('which sections a login sees', () => {
       expect(names(role), role).toEqual(SECTIONS.map((section) => section.id));
   });
 
-  it('keeps money from a supervisor but not the rest of Is the team coping: Team load, then Manpower', () => {
-    // ADR 0072 decision 5 lists the section as load, Manpower, Money; Team load is a side card on Today (decision 3).
+  it('keeps money from a supervisor but not the rest of How the month went, and gives the team Manpower and the PM calendar', () => {
+    // ADR 0076 decisions 2 to 4: Money sits under the month, money roles only; Team load stays on Today.
     expect(names('supervisor')).toContain('people');
     expect(tabsOf('supervisor', 'people')).toEqual([
-      '/analytics/today',
       '/analytics/breakdowns?screen=a4-manpower',
+      '/analytics/pm',
     ]);
-    expect(tabsOf('head', 'people')).toContain('/analytics/cost');
+    expect(tabsOf('supervisor', 'reports')).not.toContain('/analytics/cost');
+    expect(tabsOf('head', 'reports')).toContain('/analytics/cost');
   });
 
   it('gives a login the engine refuses the Guide alone', () => {
@@ -61,9 +62,14 @@ describe('which sections a login sees', () => {
 });
 
 describe('which tab a page marks', () => {
-  it('marks Team focus under Today, which it folds into, and the dashboard on the bare route', () => {
-    // ADR 0072 decision 3: Action Center and Team Focus fold into Today's one inbox.
-    expect(locate('/analytics/today', 'screen=team-focus')?.section.id).toBe('today');
+  it('marks Team focus and the Action Center as tabs of What needs me now, and the inbox on the bare route', () => {
+    // ADR 0076 decision 2: Today (the inbox), Action Center (nudges), Team Focus (owners).
+    expect(locate('/analytics/today', 'screen=team-focus')?.tab.to).toBe(
+      '/analytics/today?screen=team-focus',
+    );
+    expect(locate('/analytics/today/action-center', '')?.tab.to).toBe(
+      '/analytics/today/action-center',
+    );
     expect(locate('/analytics/today', '')?.tab.to).toBe('/analytics/today');
     expect(locate('/analytics/today', 'drill=machine%3Aa')?.tab.to).toBe('/analytics/today');
   });
@@ -88,14 +94,14 @@ describe('the search entries', () => {
 });
 
 describe('the forecast tabs', () => {
-  it('has A9 and the Forecast Lab as the last tabs of How the month went, so they need no second menu', () => {
-    // ADR 0072 decision 5: How the month went holds Monthly, Annual, the PM calendar, the forecast scorecard and lab.
+  it('puts Bottleneck under machines as Risk next and the Forecast Lab last under the month (ADR 0076 decision 3)', () => {
     expect(tabsOf('head', 'reliability')).toBeUndefined();
-    expect(tabsOf('head', 'reports')?.slice(-2)).toEqual([
-      '/analytics/forecast-scorecard',
+    expect(tabsOf('head', 'machines')).toContain('/analytics/forecast-scorecard');
+    expect(tabsOf('head', 'reports')?.at(-1)).toBe(
       '/analytics/forecast-scorecard?screen=forecast-lab',
-    ]);
-    expect(locate('/analytics/forecast-scorecard', '')?.tab.to).toBe(
+    );
+    expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('machines');
+    expect(locate('/analytics/forecast-scorecard', 'screen=a9-bottleneck-forecast')?.tab.to).toBe(
       '/analytics/forecast-scorecard',
     );
     expect(locate('/analytics/forecast-scorecard', 'screen=forecast-lab')?.tab.to).toBe(
@@ -105,18 +111,27 @@ describe('the forecast tabs', () => {
 });
 
 describe('the reports tabs', () => {
-  it('has Monthly, Annual, the PM calendar and the forecast screens as tabs, so the month needs no second menu', () => {
+  it('has Monthly, Annual, Money and Forecast as tabs, so the month needs no second menu', () => {
     expect(tabsOf('head', 'reports')).toEqual([
       '/analytics/reports',
       '/analytics/reports?screen=annual-report',
-      '/analytics/pm',
-      '/analytics/forecast-scorecard',
+      '/analytics/cost',
       '/analytics/forecast-scorecard?screen=forecast-lab',
     ]);
     expect(locate('/analytics/reports', '')?.tab.to).toBe('/analytics/reports');
     expect(locate('/analytics/reports', 'screen=annual-report')?.tab.to).toBe(
       '/analytics/reports?screen=annual-report',
     );
+  });
+});
+
+describe('the explorer tab', () => {
+  it('is the tab of all four explorer routes (ADR 0076 decision 2)', () => {
+    for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
+      expect(locate('/analytics/breakdowns', `screen=${screen}`)?.tab.label, screen).toBe(
+        'ashell.tab.explorer',
+      );
+    expect(locate('/analytics/breakdowns', '')?.tab.label).toBe('analytics.screen.breakdown-log');
   });
 });
 
