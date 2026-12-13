@@ -44,7 +44,7 @@ Remove `registerInsightRoutes` from `apps/server/src/modules/analytics/routes.ts
 
 ## Consequences
 
-- The analyses read all data till date (Nimish, 13 Dec: "why can't they be run on the data we already have till date?"): the 2022 to 2025 history and live tickets together, `?from=` to narrow. In the converted history (4,220 breakdowns, 83 machines) every row has "done by" and a shift and 3,679 a maintenance code; none has a response time, a pause, a spare or a failure code (the time split is stored as 0). So repeat failures, coverage, failure modes (on the maintenance code), PM effect and reliability advice run on history now; the time split, waits, handover and response by hour wait for live tickets.
+- The analyses with an `all data` window read all data till date (Nimish, 13 Dec: "why can't they be run on the data we already have till date?"): the 2022 to 2025 history and live tickets together, `?from=` to narrow. In the converted history (4,220 breakdowns, 83 machines) every row has "done by" and a shift and 3,679 a maintenance code; none has a response time, a pause, a spare or a failure code (the time split is stored as 0). So repeat failures, coverage, failure modes (on the maintenance code), PM effect and reliability advice run on history now; the time split, waits, handover and response by hour wait for live tickets.
 - Two new routes take the reply contract's pinned route count from 158 to 160 (`apps/server/test/reply-contract.test.ts`).
 - Inbox items use a local copy of `InboxItem` until ADR 0069's shared contract (PR #887) merges.
 
