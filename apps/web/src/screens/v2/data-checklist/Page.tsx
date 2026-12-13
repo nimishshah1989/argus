@@ -1,4 +1,4 @@
-import { useContext, type ReactElement } from 'react';
+import { useContext, type ReactElement, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DrillOpenContext } from '../../../ui/v2/drill.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
@@ -15,10 +15,12 @@ export function DataChecklistLive({
   model,
   nav,
   title,
+  insights,
 }: {
   model: DataChecklistModel;
   nav: NavItem[];
   title: string;
+  insights?: ReactNode;
 }): ReactElement {
   const openDrill = useContext(DrillOpenContext);
   const navigate = useNavigate();
@@ -27,6 +29,7 @@ export function DataChecklistLive({
       model={model}
       nav={nav}
       title={title}
+      insights={insights}
       onFix={(id) => {
         const target = fixTarget(id, model.drill);
         if ('drill' in target) openDrill(target.drill);

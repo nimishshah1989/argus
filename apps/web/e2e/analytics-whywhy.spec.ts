@@ -147,7 +147,7 @@ test('a head starts a Why-Why on the first candidate, saves it, sees Completed a
   await signIn(page, 'head');
   await page.goto('/analytics/breakdowns?screen=a6-why-why');
 
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
   await expect(tabs.getByRole('button', { name: 'Why-Why', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

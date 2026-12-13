@@ -2,9 +2,8 @@ import type { BottleneckCore } from './a9-bottleneck.js';
 import {
   episodesOf,
   quantile,
-  quantileOfSorted,
+  quantilesOf,
   simulate,
-  sortedAsc,
   type DrawModel,
   type Episode,
 } from './a9-forecast-sim.js';
@@ -152,6 +151,10 @@ export function actualOf(
   return actual;
 }
 
+/** The mean of the values with each one capped; 0 for none. */
+const cappedMean = (values: readonly number[], cap: number): number =>
+  values.length === 0 ? 0 : sum(values.map((hours) => Math.min(hours, cap))) / values.length;
+
 /** The draws' inputs: the category pool (or the fleet's), the cap, the mixture weight and the month's count. */
 function drawModels(base: readonly LabMachine[], lam: readonly number[], days: number): LabDraw[] {
   const byCategory = new Map<string, number[]>();
@@ -161,19 +164,20 @@ function drawModels(base: readonly LabMachine[], lam: readonly number[], days: n
     byCategory.set(machine.category, list);
   }
   const fleetDurations = base.flatMap((machine) => machine.durations);
-  const caps = new Map<readonly number[], number>();
+  // Machines share a few pools: each pool's cap and capped mean are worked out once, not once per machine.
+  const pools = new Map<readonly number[], { cap: number; mean: number }>();
   return base.map((machine, index) => {
     const categoryDurations = byCategory.get(machine.category) ?? [];
     const pool = categoryDurations.length >= 15 ? categoryDurations : fleetDurations;
-    let cap = caps.get(pool);
-    if (cap === undefined) {
-      cap = quantile(pool, 0.9);
-      caps.set(pool, cap);
+    let shared = pools.get(pool);
+    if (shared === undefined) {
+      const poolCap = quantile(pool, 0.9);
+      shared = { cap: poolCap, mean: cappedMean(pool, poolCap) };
+      pools.set(pool, shared);
     }
-    const capped = (values: readonly number[]): number =>
-      values.length === 0 ? 0 : sum(values.map((hours) => Math.min(hours, cap))) / values.length;
+    const { cap, mean: poolMean } = shared;
+    const capped = (values: readonly number[]): number => cappedMean(values, cap);
     const w = machine.n / (machine.n + 4);
-    const poolMean = capped(pool);
     const ownMean = machine.durations.length === 0 ? poolMean : capped(machine.durations);
     const expN = (lam[index] ?? 0) * days;
     return {
@@ -196,27 +200,12 @@ export function runMonth(
   const models = drawModels(base, lam, days);
   const { machine, plant } = simulate(models, LAB_RUNS);
   const results = models.map((model, index) => {
-    const sims = sortedAsc(machine[index] ?? []);
-    const p50 = quantileOfSorted(sims, 0.5);
-    const p80 = Math.max(model.expH, quantileOfSorted(sims, 0.8));
-    return {
-      id: model.id,
-      expH: model.expH,
-      p50,
-      p80,
-      p90: Math.max(p80, quantileOfSorted(sims, 0.9)),
-    };
+    const [p50 = 0, q80 = 0, q90 = 0] = quantilesOf(machine[index] ?? [], [0.5, 0.8, 0.9]);
+    const p80 = Math.max(model.expH, q80);
+    return { id: model.id, expH: model.expH, p50, p80, p90: Math.max(p80, q90) };
   });
-  const plantSorted = sortedAsc(plant);
-  return {
-    results,
-    plant: {
-      p10: quantileOfSorted(plantSorted, 0.1),
-      p50: quantileOfSorted(plantSorted, 0.5),
-      p80: quantileOfSorted(plantSorted, 0.8),
-      p90: quantileOfSorted(plantSorted, 0.9),
-    },
-  };
+  const [p10 = 0, p50 = 0, p80 = 0, p90 = 0] = quantilesOf(plant, [0.1, 0.5, 0.8, 0.9]);
+  return { results, plant: { p10, p50, p80, p90 } };
 }
 
 /** The pinball losses at .5/.8/.9, the range coverage and the top-10 share for one machine-month. */
