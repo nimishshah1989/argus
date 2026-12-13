@@ -1,4 +1,4 @@
-# Handoff: Today as one action inbox (#886 ticket 4, ADR 0071 decisions 1, 3 and 6)
+# Handoff: Today as one action inbox (#886 ticket 4, ADR 0072 decisions 1, 3 and 6)
 
 Branch `claude/project-thread-om4cza-t4-today-inbox`, base `claude/project-thread-om4cza`. Wireframe S01-dashboard (approved 13-Dec-2026).
 
