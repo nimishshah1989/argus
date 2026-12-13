@@ -32,6 +32,8 @@ export interface RegisterTable {
   title: string | null;
   header: string[];
   rows: string[][];
+  /** The ticket behind each kept row, when the engine printed one per row ('' for a row it could not name). */
+  rowTicketIds?: string[];
 }
 
 export interface RegisterPage {
@@ -54,12 +56,25 @@ function parseTable(raw: unknown): RegisterTable[] {
   const table = bag(raw);
   if (!table) return [];
   const header = texts(table.header);
-  const rows = list(table.rows).flatMap((row) => {
+  // One string per printed row, or none: a partial list could tie a row to another row's ticket.
+  const given = table.rowTicketIds;
+  const ids =
+    Array.isArray(given) &&
+    given.length === list(table.rows).length &&
+    given.every((id) => typeof id === 'string')
+      ? (given as string[])
+      : null;
+  const rows: string[][] = [];
+  const rowTicketIds: string[] = [];
+  list(table.rows).forEach((row, at) => {
     const cells = list(row).map(printable);
-    return cells.length > 0 && cells.every((cell) => cell !== null) ? [cells as string[]] : [];
+    if (cells.length === 0 || !cells.every((cell) => cell !== null)) return;
+    rows.push(cells as string[]);
+    const id = ids?.[at];
+    rowTicketIds.push(id ?? '');
   });
   if (header.length === 0 && rows.length === 0) return [];
-  return [{ title: text(table.title), header, rows }];
+  return [{ title: text(table.title), header, rows, ...(ids ? { rowTicketIds } : {}) }];
 }
 
 function parsePage(raw: unknown): RegisterPage[] {

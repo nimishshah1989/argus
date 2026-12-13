@@ -2,12 +2,15 @@
 export const analyticsV2TeamMachinesEn = {
   // Team (Manpower). The verdict (S10 wireframe): the breakdowns, the people, then the breach counts of Fix first.
   'v2fx.mp.verdict.both':
-    '{total} breakdowns handled by {people} people. {k} of them did {count} ({pct}), and repairs by {m} of them take twice the team’s time or more.',
+    '{total} breakdowns handled by {people}. {k} of them did {count} ({pct}), and repairs by {m} of them take twice the team’s time or more.',
   'v2fx.mp.verdict.load':
-    '{total} breakdowns handled by {people} people. {k} of them did {count} ({pct}).',
+    '{total} breakdowns handled by {people}. {k} of them did {count} ({pct}).',
   'v2fx.mp.verdict.slow':
-    '{total} breakdowns handled by {people} people. Repairs by {m} of them take twice the team’s time or more.',
-  'v2fx.mp.verdict.none': '{total} breakdowns handled by {people} people.',
+    '{total} breakdowns handled by {people}. Repairs by {m} of them take twice the team’s time or more.',
+  'v2fx.mp.verdict.none': '{total} breakdowns handled by {people}.',
+  'v2fx.mp.people': '{n} people',
+  'v2fx.mp.withVendor': '{n} people and {v} vendor team',
+  'v2fx.mp.withVendors': '{n} people and {v} vendor teams',
   'v2fx.mp.fixTitle': 'Fix first where the team is stretched or slowed',
   'v2fx.mp.fixSub':
     '{n} of {total} people stand at twice the team figure or more. No plant targets are set yet, so each card is held against the team.',
