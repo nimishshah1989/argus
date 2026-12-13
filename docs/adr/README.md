@@ -23,3 +23,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0067-the-site-shows-real-data-only-and-screens-refresh.md` — no gallery and no fixture code on the deployed site; the Machine page refreshes with the figures
 - `0068-every-figure-counts-the-apps-own-breakdowns.md` — one counted log (history plus the app's own breakdowns on production machines) for every figure that read history rows; the Shift KPIs platform column stays history only; live rows numbered after the import
 - `0069-ci-runs-on-every-push-to-main.md` — `ci.yml` also runs every suite on each push to main; main runs are never cancelled; deploy does not wait for it (yet)
+- `0070-insights-on-recorded-data.md` — thirteen insights on data recorded but never analysed, as `@uptimo/domain/insights` beside the figure registry; served per request; placed in ADR 0069's slots
