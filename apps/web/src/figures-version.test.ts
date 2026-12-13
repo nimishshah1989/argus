@@ -35,7 +35,7 @@ describe('watchFiguresVersion', () => {
     const stop = watchFiguresVersion(client, null, () => (moves += 1));
     await vi.waitFor(() => expect(server.asked).toHaveLength(1));
     await settle();
-    expect(server.asked[0]).toBe('HEAD /api/v1/analytics/figures x-figures-version');
+    expect(server.asked[0]).toBe('HEAD /api/v1/analytics/figures?only=version x-figures-version');
     expect(moves).toBe(0);
     await refetch(client, null);
     expect(moves).toBe(0);
@@ -56,7 +56,7 @@ describe('watchFiguresVersion', () => {
     await vi.waitFor(() => expect(server.asked).toHaveLength(1));
     await settle();
     expect(server.asked[0]).toBe(
-      'HEAD /api/v1/analytics/figures?years=2022-2026 x-figures-version',
+      'HEAD /api/v1/analytics/figures?only=version&years=2022-2026 x-figures-version',
     );
     await refetch(client, '2022-2026');
     expect(moves).toBe(0);
