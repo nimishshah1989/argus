@@ -2,7 +2,7 @@
 
 Date: 13 Dec 2026 · Decided by: Nimish, on the proposal canvas "Argus: issues-first page redesign"
 (https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x), choosing "Approve all four changes", 13 Dec 2026.
-Nimish said yes: 13-Dec-2026 (scope rule, UX-RULES §11 rule 59).
+Nimish said yes: 13-Dec-2026 (scope rule, UX-RULES §11 rules 57 and 59).
 
 Numbering: written as ADR 0069; renumbered 0071 on 13 Dec 2026 because 0069 (CI on main) and 0070 (insights) merged first. The approved wireframes S01, S03, S09, S10 and S12 still say "ADR 0069"; they mean this ADR (they are left unedited so their approvals stay valid).
 
@@ -25,8 +25,8 @@ Three causes:
    each with what, how big, why and one action; one chart with switches, the Fix-first items lit and the rest grey;
    "All the numbers", closed by default, holding every v1 table (searchable, sortable, exportable). Layers 1 to 3 fit in
    1.5 screens at 1440×900 and one phone screen.
-2. **Warnings only on a breach (amends rule 60):** a tone tag appears only when a figure misses its target or breaks its
-   own three-month trend. A concentration fact ("3 of 14 make up 51%") prints in grey in the table footer. When nothing
+2. **Warnings only on a breach (amends rule 60):** a tone tag appears only when a figure misses its target, breaks its
+   own three-month trend, or is at least 2× its peers (decision 6). A concentration fact ("3 of 14 make up 51%") prints in grey in the table footer. When nothing
    breaches, "Fix first" is one green line.
 3. **One action inbox on Today:** Decide today, Action Center nudges and Team Focus "Needs an owner" become one list,
    ranked by rupees a year. Acknowledged, snoozed and resolved stay as filters. Team load stays on Today as a side card.
