@@ -18,6 +18,9 @@ The source of truth for how a v2 screen behaves, adapted for Argus from the rule
 7. Every card that shows a problem ends in the next action ("Assign a root-cause fix", "Schedule an inspection", "Add to Team Focus"). A number no one can act on is a candidate for a next action or an explanation, never for deletion (see section 11).
 8. Lead with exceptions: machines down, repeat offenders, PMs overdue, a decision waiting. Normal can be one line.
 
+8a. **Page shape (ADR 0069, Nimish, 13 Dec 2026).** Every analytics page has four layers, in order: the verdict line; "Fix first", at most 3 cards ranked by hours or rupees, each with what, how big, why and one action (nothing else on the page is red); one chart with switches, the Fix-first items lit; "All the numbers", closed by default, holding every other table. Layers 1 to 3 fit in 1.5 screens at 1440×900 and one phone screen. When nothing breaches a target, "Fix first" is one green line.
+8b. One list of actions (ADR 0069): decisions, nudges and unowned actions live in one inbox on Today, never on three screens.
+
 ## 3. Detail hidden, always reachable
 
 9. Summary on screen, detail on demand. Three levels at most: card → drawer or expanded row → full page.
@@ -106,8 +109,8 @@ Motion is a second channel for information, not decoration. It lets a page hold 
 
 ## 11. Insight first (ADR 0023)
 
-60. Every table, chart and section opens with a one-line takeaway that names the outlier and its size, computed from the data.
-61. The outlier is marked with a tone tag (icon + word); everything else stays quiet. Colour still ≤ ~20 % of cells.
+60. Every table, chart and section opens with a one-line takeaway that names the outlier and its size, computed from the data. **Amended by ADR 0069 (Nimish, 13 Dec 2026):** the takeaway wears a tone tag only when a figure misses its target or breaks its own three-month trend; a plain fact ("3 of 14 make up 51%") prints in grey in the table footer.
+61. The outlier is marked with a tone tag (icon + word) only on such a breach; everything else stays quiet. Colour still ≤ ~20 % of cells.
 62. Every key number carries a yardstick inline: delta tag vs last period, bullet bar vs target, or cell bar vs peers.
 63. Default sort is worst/biggest first; top 3 stand out; the long tail collapses ("+ 9 more, all within target").
 64. Rows expand in place for detail; the default view shows ≤ 5 columns.
