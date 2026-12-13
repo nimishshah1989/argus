@@ -41,7 +41,8 @@ export {
 export { registerReplyCheck, replyProblem } from './reply-check.js';
 export { registerHealth, releaseFromEnv, type Release } from './health.js';
 export { bindLog, loggerOptions } from './logging.js';
-export { createPool } from './db.js';
+export { createPool, type PoolErrorSink } from './db.js';
+export { closeOnSignal, logFatalErrors, type ProcessLike } from './lifecycle.js';
 export { alarmLine, logFailures, type JobAlarm } from './job-log.js';
 export { assertClockNearDatabase, jobDb, type JobRole, type JobsHandle } from './jobs.js';
 export { rateLimitFromEnv } from './rate-limit-env.js';
