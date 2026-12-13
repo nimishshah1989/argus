@@ -11,6 +11,7 @@ import { ReportControls } from './actions/ReportControls.js';
 import { LockoutGate } from './LockoutGate.js';
 import { hasReportContext, lockoutFor, type TicketModel } from './model.js';
 import { AdminCard } from './parts/AdminCard.js';
+import { DiagnosisCard, seesDiagnosis } from './parts/DiagnosisCard.js';
 import { DownloadPdfButton } from './parts/DownloadPdf.js';
 import { Facts } from './parts/Facts.js';
 import { LockoutCard } from './parts/LockoutCard.js';
@@ -201,7 +202,7 @@ function Report({
 
 /**
  * S29 Ticket body on the v2 kit (wireframe S29-ticket.html): the verdict, the action bar, the clocks and figures, then
- * two columns (facts, people, lockout | history, sign-off, report, follow-up task, admin); one column on a phone in the
+ * two columns (facts, people, lockout, likely causes | history, sign-off, report, follow-up task, admin); one column on a phone in the
  * same order. While production's OK is awaited, the sign-off card goes first. Takeaways are text lines, never headings.
  */
 export function TicketView(props: TicketViewProps): ReactNode {
@@ -227,6 +228,9 @@ export function TicketView(props: TicketViewProps): ReactNode {
             </Panel>
             <People model={model} />
             <LockoutCard names={names} timeZone={config?.timeZone} />
+            {ticket.kind === 'stopped' && seesDiagnosis(me) ? (
+              <DiagnosisCard ticketId={ticket.id} />
+            ) : null}
           </div>
           <div className="v2-stack v2-ticket">
             <History model={model} />

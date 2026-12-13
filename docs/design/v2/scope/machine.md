@@ -53,3 +53,11 @@ The adapter is `screens/v2/machine/adapter.ts`; its tests run the real engine ov
 | later: repeat fault, did the fix hold | "Coolant leak 4 times since the pump-seal fix"       | repeat faults, past actions | yes: `a9-repeat.ts`, `fix-finder.ts`    |
 | later: warranty, AMC and legal dates  | "Warranty ends 12-Jan-2027"                          | `asset_register`            | data built; nudges `amc`, `legal` exist |
 | later: PM effectiveness               | "Breakdowns in the 30 days after a PM: 1; before: 4" | PM tickets, breakdowns      | not computed                            |
+
+## Likely causes card (AI diagnosis, slice 72c; S29 re-approved 13-Dec-2026)
+
+Adds one read-only card; every row above is unchanged.
+
+| Item                                                                                                                                                       | Source                             | v2  | Where in v2                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Likely causes: lockout line, safety box, up to three causes with evidence refs, first check, expected fix, coverage line; working / failed / sample states | `GET /tickets/:id/diagnosis` (new) | new | ticket page under Lockout, Machine stopped tickets, supervisors/heads/plant head/admin; Machine page under open tickets while a breakdown is open |

@@ -47,6 +47,8 @@ import { closesGu } from './closes.gu.js';
 import { signinEn } from './signin.en.js';
 import { signinGu } from './signin.gu.js';
 import { signoffEn } from './signoff.en.js';
+import { diagnosisEn } from './diagnosis.en.js';
+import { diagnosisGu } from './diagnosis.gu.js';
 import { signoffGu } from './signoff.gu.js';
 import { plantEn } from './plant.en.js';
 import { plantGu } from './plant.gu.js';
@@ -144,6 +146,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   closes: closesEn,
   signin: signinEn,
   signoff: signoffEn,
+  diagnosis: diagnosisEn,
   plant: plantEn,
   pm: pmEn,
   lockout: lockoutEn,
@@ -206,6 +209,7 @@ export const en = {
   ...closesEn,
   ...signinEn,
   ...signoffEn,
+  ...diagnosisEn,
   ...plantEn,
   ...pmEn,
   ...lockoutEn,
@@ -271,6 +275,7 @@ export const gu = {
   ...closesGu,
   ...signinGu,
   ...signoffGu,
+  ...diagnosisGu,
   ...plantGu,
   ...pmGu,
   ...lockoutGu,
