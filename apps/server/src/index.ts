@@ -32,7 +32,7 @@ if (!url) throw new Error('DATABASE_URL is required');
 const supportKeys = parseSupportKeys(process.env.SUPPORT_KEYS);
 
 // Background work (jobs, engine, retention) keeps this pool with no statement limit; HTTP requests get their own
-// limited pool below (ADR 0071), so ROLE=all never puts a long job under the request limit.
+// limited pool below, so ROLE=all never puts a long job under the request limit.
 const pool = createPool(url);
 const role = (process.env.ROLE as JobRole | undefined) ?? 'all';
 const runtime: { boss?: PgBoss } = {};
