@@ -136,7 +136,9 @@ function chartsOf(reply: FiguresReply, plant: readonly PlantMachine[], t: Transl
 /** The inbox from the board and the Team Focus figure (with the month's notes laid over it). */
 function inboxFrom(facts: DashboardFacts, t: Translate): DashboardModel['inbox'] {
   const figure = facts.reply.figures.find((f) => f.key === 'team-focus');
-  const actions = figure?.status === 'ready' ? focusActions(figure.value) : [];
+  // Notes null = the read failed: with no notes every action reads as open, so Team Focus items wait for them.
+  const actions =
+    figure?.status === 'ready' && facts.notes !== null ? focusActions(figure.value) : [];
   return inboxOf([
     ...nudgeItems(facts.board, facts.machines, t),
     ...focusItems(withNotes(actions, facts.notes ?? {}), t),
@@ -171,7 +173,8 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
   }));
   const costliest = figureOf(dash('costliest-problems'));
   const inbox = inboxFrom(facts, t);
-  const read = board !== null || figureOf('team-focus')?.status === 'ready';
+  const read =
+    board !== null || (figureOf('team-focus')?.status === 'ready' && facts.notes !== null);
   return {
     verdict: verdictOf(
       figureOf(dash('fleet-availability')),
@@ -181,7 +184,7 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
     ),
     inbox,
     down: downOf(open, machines, t),
-    teamLoad: teamLoadOf(reply, facts.notes ?? null, t),
+    teamLoad: teamLoadOf(reply, facts.notes === undefined ? {} : facts.notes, t),
     needs,
     actionCenter: actionCenterOf(board, t),
     teamFocus: teamFocusOf(reply, t),

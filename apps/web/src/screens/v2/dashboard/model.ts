@@ -161,7 +161,7 @@ export type DashboardFacts = {
   prior?: FiguresReply;
   open: { tickets: readonly Ticket[]; now: string } | null;
   board: ActionCenterBoardReply | null;
-  /** The month's saved Team Focus notes by action key; null or absent when not read (every action then reads as open). */
+  /** The month's saved Team Focus notes by action key; null when the read failed (Team Focus items and the load card wait); absent when there is no month (every action reads as open). */
   notes?: Readonly<Record<string, FocusNote>> | null;
   machines: readonly PlantMachine[];
 };

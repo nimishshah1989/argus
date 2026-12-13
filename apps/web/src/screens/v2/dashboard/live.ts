@@ -34,7 +34,8 @@ export async function dashboardFacts(client: QueryClient | undefined): Promise<D
     ...(prior ? { prior } : {}),
     open: state ? { tickets: state.open, now: state.now } : null,
     board,
-    notes: notes?.notes ?? null,
+    // No month means no notes to read (absent); a failed read is null, which withholds Team Focus items.
+    ...(period === null ? {} : { notes: notes?.notes ?? null }),
     machines: (config?.machines ?? []).map((m) => ({
       id: m.id,
       code: m.code,

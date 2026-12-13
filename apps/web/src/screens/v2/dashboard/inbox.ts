@@ -172,8 +172,13 @@ export function rowOf(item: InboxItem, t: Translate): DecisionData {
     id: item.id,
     kind: TONE_KIND[item.tone],
     kindLabel: t(`v2d.inbox.kind.${item.kind}`),
-    codes: item.entities.map((e) =>
-      e.kind === 'machine' ? machineChip(e.id) : { kind: 'cell', id: e.id, label: e.id },
+    // The chip shows a machine, cell, person or decision; a ticket opens on the desk and has no chip.
+    codes: item.entities.flatMap((e): DecisionData['codes'] =>
+      e.kind === 'machine'
+        ? [machineChip(e.id)]
+        : e.kind === 'ticket'
+          ? []
+          : [{ kind: e.kind, id: e.id, label: e.id }],
     ),
     title: item.title,
     keys:

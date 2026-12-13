@@ -4,6 +4,7 @@ import { fill } from '../../../i18n/fill.js';
 import { downNow } from '../../../components/liveDowntime.js';
 import { focusActions } from '../../analytics/team-focus-actions.js';
 import { machineChip, type Translate } from '../figures/read.js';
+import { takeawayFor } from '../insight.js';
 import { teamFocusModel, withNotes } from '../team-focus/adapter.js';
 import { TEAM_FOCUS_PATH } from './banners.js';
 import type { DashboardFacts, DownModel, TeamLoadModel } from './model.js';
@@ -81,6 +82,8 @@ export function teamLoadOf(
 ): TeamLoadModel | null {
   const figure = reply.figures.find((f) => f.key === 'team-focus');
   if (figure?.status !== 'ready') return null;
+  // A failed notes read (null) would show done and skipped actions as open, so the card stays off until notes load.
+  if (notes === null) return null;
   const actions = withNotes(focusActions(figure.value), notes ?? {});
   if (actions.length === 0) return null;
   const model = teamFocusModel(actions, reply.asOf, t as unknown as TFunction);
@@ -88,9 +91,18 @@ export function teamLoadOf(
     (a) => a.owner === '' && a.status !== 'done' && a.status !== 'skip',
   ).length;
   const people = model.people.filter((p) => p.open > 0);
+  if (people.length === 0 && unowned === 0) return null;
+  const say = (key: string) => t(key);
   return {
     title: t('v2d.side.load'),
-    takeaway: people.length >= 2 ? (model.takeaways?.people ?? null) : null,
+    takeaway:
+      people.length >= 2
+        ? takeawayFor(
+            people.map((p) => ({ name: p.chip.label, value: p.hours.value, shown: p.hours.shown })),
+            { worse: 'high', additive: true },
+            say,
+          )
+        : null,
     people: people.map((p) => ({
       chip: p.chip,
       text: fill(t(p.open === 1 ? 'v2d.side.loadOne' : 'v2d.side.loadMany'), {
