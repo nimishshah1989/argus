@@ -236,6 +236,10 @@ export interface RedactionTerms {
   phones: string[];
   usernames: string[];
   tenantName: string;
+  /** ADR 0076: first names to redact; derived from the names when absent (an empty list turns them off). */
+  firstNames?: string[];
+  /** ADR 0076: respect suffixes a name may carry ("-bhai", "-ben"); `HONORIFICS` when absent. */
+  honorifics?: readonly string[];
 }
 
 const clean = (values: (string | null)[]): string[] => [
