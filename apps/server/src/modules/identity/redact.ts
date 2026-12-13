@@ -39,8 +39,9 @@ const TITLES = new Set(['mr', 'mrs', 'ms', 'dr', 'shri', 'sri', 'smt', 'kum', 'm
 const MIN_FIRST_NAME = 3;
 
 /**
- * The first word of every multi-word name or short name ("Tarak" of "Tarak Patel"), skipping a title. A word under
- * three letters is left out: it would match ordinary words ("Om", "Al") more often than a person.
+ * The first word of every multi-word name or short name ("Tarak" of "Tarak Patel"), skipping a title ("Asha" of
+ * "Dr. Asha"). A word under three letters is left out: it would match ordinary words ("Om", "Al") more often than a
+ * person.
  */
 export function firstNamesOf(names: readonly string[]): string[] {
   const out = new Set<string>();
@@ -48,8 +49,7 @@ export function firstNamesOf(names: readonly string[]): string[] {
     const words = name.trim().split(/\s+/u);
     if (words.length < 2) continue;
     const first = words.find((w) => !TITLES.has(w.replace(/\.$/u, '').toLowerCase()));
-    if (first && first !== words[words.length - 1] && [...first].length >= MIN_FIRST_NAME)
-      out.add(first);
+    if (first && [...first].length >= MIN_FIRST_NAME) out.add(first);
   }
   return [...out];
 }
@@ -64,33 +64,38 @@ export function createRedactor(terms: RedactionTerms): Redactor {
     .sort(byLength);
   const plant = terms.tenantName.toLowerCase();
   const phones = new Set(terms.phones);
+  const personKeys = new Set(people.map((p) => p.toLowerCase()));
   const others = [
-    ...new Set([
-      ...terms.usernames.filter((t) => t.length >= 2),
-      ...terms.phones,
-      terms.tenantName,
-    ]),
-  ]
-    .filter((term) => term && !people.some((p) => p.toLowerCase() === term.toLowerCase()))
-    .sort(byLength);
+    ...terms.usernames.filter((t) => t.length >= 2),
+    ...terms.phones,
+    terms.tenantName,
+  ].filter((term) => term && !personKeys.has(term.toLowerCase()));
   const flags = (extra: string): string => `${extra}iu`;
-  const suffix = honorifics.length
-    ? `(?<honorific>[\\s-]?(?:${[...honorifics].sort(byLength).map(escape).join('|')}))?`
-    : '';
-  const personSource = people.length
-    ? `${EDGE_BEFORE}(?<person>${people.map(escape).join('|')})${suffix}${EDGE_AFTER}`
+  const suffixes = [...honorifics].sort(byLength).map(escape).join('|');
+  const suffix = honorifics.length ? `(?:[\\s-]?(?:${suffixes}))?` : '';
+  const trailing = honorifics.length ? new RegExp(`[\\s-]?(?:${suffixes})$`, 'iu') : null;
+  // One alternation, longest term first, so a login "tarak.f" wins over the first name "Tarak" inside it.
+  const literals = [
+    ...people.map((term) => ({ term, source: `${escape(term)}${suffix}` })),
+    ...[...new Set(others)].map((term) => ({ term, source: escape(term) })),
+  ].sort((x, y) => byLength(x.term, y.term));
+  const termSource = literals.length
+    ? `${EDGE_BEFORE}(?:${literals.map((l) => l.source).join('|')})${EDGE_AFTER}`
     : null;
-  const otherSource = others.length
-    ? `${EDGE_BEFORE}(?:${others.map(escape).join('|')})${EDGE_AFTER}`
-    : null;
-  const sources = [personSource, otherSource, PHONE_SHAPE].filter((s): s is string => s !== null);
+  const sources = [termSource, PHONE_SHAPE].filter((s): s is string => s !== null);
   const pattern = sources.join('|');
   const placeholders = new Map<string, string>();
 
-  function placeholder(match: string, ...rest: unknown[]): string {
-    const groups = rest[rest.length - 1] as { person?: string } | undefined;
-    // "Tarakbhai" and "Tarak" are the same person to the reader: one placeholder for both.
-    const key = (groups?.person ?? match).toLowerCase();
+  /** "Tarakbhai" and "Tarak" are the same person to the reader: one placeholder for both. */
+  function keyOf(match: string): string {
+    const key = match.toLowerCase();
+    if (personKeys.has(key) || !trailing) return key;
+    const bare = key.replace(trailing, '');
+    return personKeys.has(bare) ? bare : key;
+  }
+
+  function placeholder(match: string): string {
+    const key = keyOf(match);
     if (key === plant) return '[PLANT]';
     if (phones.has(match) || PHONE_ONLY.test(match)) return '[PHONE]';
     let found = placeholders.get(key);
