@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 /**
  * One row of a ranked list (ADR 0036 R20, R12). `value` places the bar; `valueText`/`countText`/`moneyText` are the
- * engine's printed figures. `rest` marks the "everything else" row: drawn last, never inside the half.
+ * engine's printed figures. `rest` marks the "everything else" row: drawn last, never inside the half. `lit` marks a
+ * row the page has singled out (e.g. a Fix-first group, ADR 0071): when any row is lit, only lit bars are drawn bad.
  */
 export type RankedRow = {
   key: string;
@@ -13,6 +14,7 @@ export type RankedRow = {
   countText?: string;
   moneyText?: string;
   rest?: boolean;
+  lit?: boolean;
 };
 
 /** A row with its share of the total (0..1) and its bar width against the largest value (0..1). */
@@ -60,7 +62,8 @@ export function halfBars(values: readonly number[], rest: readonly boolean[] = [
  * `rankRows` row with an inline bar (`.v2-cellbar` pattern, width = `width`) and the text
  * `valueText · {round(share × 100)}% · countText` (missing parts skipped), then `moneyText` when given. After the last
  * of the first `halfBars` rows, one `<li class="v2-half" aria-label={t('insight.half')}>`; none when `halfBars` is 0.
- * `data-half` on the rows inside the half (their bars are bad), `data-rest` on a rest row.
+ * `data-half` on the rows inside the half (their bars are bad), `data-rest` on a rest row. When any row is `lit`,
+ * `data-lit` on the list and on each lit row: the lit bars are bad and the half's bars stay quiet; the marker stays.
  */
 export function RankedBars({ rows, label }: { rows: RankedRow[]; label: string }): ReactNode {
   const { t } = useTranslation();
@@ -69,8 +72,9 @@ export function RankedBars({ rows, label }: { rows: RankedRow[]; label: string }
     ranked.map((r) => r.value),
     ranked.map((r) => !!r.rest),
   );
+  const lit = ranked.some((r) => r.lit);
   return (
-    <ol className="v2-ranked" aria-label={label}>
+    <ol className="v2-ranked" aria-label={label} data-lit={lit ? '' : undefined}>
       {ranked.flatMap((r, i) => {
         const text = [r.valueText, `${Math.round(r.share * 100)}%`, r.countText]
           .filter(Boolean)
@@ -81,6 +85,7 @@ export function RankedBars({ rows, label }: { rows: RankedRow[]; label: string }
             className="v2-ranked-row"
             data-half={i < half ? '' : undefined}
             data-rest={r.rest ? '' : undefined}
+            data-lit={r.lit ? '' : undefined}
           >
             <span className="v2-ranked-label">{r.label}</span>
             <span className="v2-ranked-track" aria-hidden="true">
