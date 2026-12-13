@@ -231,7 +231,8 @@ async function firstManpowerName(page: Page): Promise<string> {
 /** A4: the page, its three figures, the chart and every table of the key, in the v2 look at v1's address. */
 async function openA4(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a4-manpower');
-  const tabs = page.getByRole('group', { name: 'Breakdowns screens', exact: true });
+  // Manpower is a tab of "Is the team coping" now (ADR 0072 decision 5), beside Team load and Money Matters.
+  const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
   await expect(tabs.getByRole('button', { name: 'Manpower', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

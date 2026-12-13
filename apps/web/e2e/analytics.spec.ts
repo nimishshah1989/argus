@@ -315,10 +315,17 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
  */
 function checklistPill(reply: FiguresReply): string {
   const figure = reply.figures.find((f) => f.key === 'data-checklist');
-  const open =
+  // Counts as the header's `itemsOf` does: an item without its group, key and plain words is not an open item.
+  const items =
     figure?.status === 'ready' && typeof figure.value === 'object' && figure.value !== null
-      ? (figure.value as { items: unknown[] }).items.length
-      : 0;
+      ? (figure.value as { items: Record<string, unknown>[] }).items
+      : [];
+  const open = items.filter(
+    (i) =>
+      typeof i === 'object' &&
+      i !== null &&
+      [i.group, i.key, i.plain].every((x) => typeof x === 'string'),
+  ).length;
   return open === 0 ? 'Data checklist' : `${open} ${open === 1 ? 'record' : 'records'} to fix`;
 }
 
