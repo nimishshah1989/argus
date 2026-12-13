@@ -53,7 +53,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R11 readable / rupees / exact | done           | `exact` for the bar values                                                                                                                                                                                                                                        |
 | R2 ActionStrips, R4, R5, R17  | not applicable | ADR 0041                                                                                                                                                                                                                                                          |
 
-## Issues-first layout (ADR 0069, ticket #886 t6, 13-Dec-2026)
+## Issues-first layout (ADR 0072, ticket #886 t6, 13-Dec-2026)
 
 Wireframe `design/wireframes/S12-problem-analysis.html` (approved 13-Dec-2026). The page is now: verdict line, Fix first,
 one chart with switches, "All the numbers" (closed). Nothing is removed; every item of the table above is still on the page.

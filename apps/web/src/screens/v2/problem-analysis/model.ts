@@ -34,7 +34,7 @@ export type ProblemAnalysisWords = {
   source: string;
   /** Said above the group list: it is read-only until editing the groups is built. */
   editorReadOnly: string;
-  /** Layer 2 (ADR 0069): the Fix-first cards. */
+  /** Layer 2 (ADR 0072): the Fix-first cards. */
   fix: ProblemFixWords;
   /** Layer 3: the one chart's switches, and the words of the count view the groups table feeds. */
   explore: {
@@ -51,7 +51,7 @@ export type ProblemAnalysisWords = {
   allNumbers: string;
   /** `{label}`, `{value}`, `{sub}`: the quick-stops figure, as the line "not worth chasing first". */
   notFirst: string;
-  /** `{unplaced}`, `{words}`: the note that the cleaning tables moved to the Data checklist (ADR 0069 decision 7). */
+  /** `{unplaced}`, `{words}`: the note that the cleaning tables moved to the Data checklist (ADR 0072 decision 7). */
   moved: string;
   movedLink: string;
 };
@@ -74,7 +74,7 @@ export type ProblemAnalysisModel = {
   repeats: PrintedTable | null;
   /**
    * The cleaning tables (unplaced entries, unrecognised words, the keyword list). Kept in the model and the Excel
-   * download; ADR 0069 decision 7 prints them on the Data checklist (`cleanup.ts`), not on this page.
+   * download; ADR 0072 decision 7 prints them on the Data checklist (`cleanup.ts`), not on this page.
    */
   unplaced: PrintedTable | null;
   unrecognised: PrintedTable | null;

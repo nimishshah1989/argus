@@ -130,7 +130,7 @@ function CountBody({ model }: { model: ProblemAnalysisModel }) {
 }
 
 /**
- * Layer 3 (ADR 0069): one chart with switches. Hours is the engine's bar; Count is breakdowns per group from the groups
+ * Layer 3 (ADR 0072): one chart with switches. Hours is the engine's bar; Count is breakdowns per group from the groups
  * table; Often or long is the engine's quadrant. Only the chosen view is drawn.
  */
 function Explore({ model }: { model: ProblemAnalysisModel }) {
@@ -187,7 +187,7 @@ function AllNumbers({ model }: { model: ProblemAnalysisModel }) {
   );
 }
 
-/** Where the cleaning tables belong (ADR 0069 decision 7), with their counts and a link. */
+/** Where the cleaning tables belong (ADR 0072 decision 7), with their counts and a link. */
 function Moved({ model }: { model: ProblemAnalysisModel }) {
   if (!model.unplaced && !model.unrecognised && !model.editor) return null;
   const { words } = model;
@@ -205,7 +205,7 @@ function Moved({ model }: { model: ProblemAnalysisModel }) {
 }
 
 /**
- * Problem Analysis, issues-first (ADR 0069): the verdict line; Fix first, at most three problem groups that breach;
+ * Problem Analysis, issues-first (ADR 0072): the verdict line; Fix first, at most three problem groups that breach;
  * one chart with switches; "All the numbers", closed, holding every figure, chart and table of the old page. The
  * cleaning tables are the Data checklist's job now; a note says so and links there. A machine or a person in a table is a chip that opens its drawer.
  */

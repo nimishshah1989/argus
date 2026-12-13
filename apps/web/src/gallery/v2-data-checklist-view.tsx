@@ -10,7 +10,7 @@ import { ScreenStates } from '../ui/v2/screen-states.js';
 import { previewProvider, toggled } from './v2-preview.js';
 
 /**
- * The cleaning tables ADR 0069 decision 7 moved here, from the frozen 11 November Problem Analysis answer. The approved
+ * The cleaning tables ADR 0072 decision 7 moved here, from the frozen 11 November Problem Analysis answer. The approved
  * fixture stays as it is (its tests pin it); the gallery adds the tables beside it, as the live provider does.
  */
 function useGalleryCleanup(): ProblemCleanup | null {

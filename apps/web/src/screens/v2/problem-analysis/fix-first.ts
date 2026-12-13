@@ -53,7 +53,7 @@ function repeatMachines(repeats: PrintedTable | null, group: string): EntityChip
 }
 
 /**
- * The problem groups as peers (ADR 0069 decision 6): value and weight are each group's hours; the plant figure is the
+ * The problem groups as peers (ADR 0072 decision 6): value and weight are each group's hours; the plant figure is the
  * average group's hours (all hours over all groups with a number). Null without a groups table or an Hours column.
  */
 export function groupPeers(

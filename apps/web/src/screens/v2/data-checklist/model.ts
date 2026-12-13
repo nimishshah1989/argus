@@ -58,7 +58,7 @@ export type DataChecklistModel = {
   /** Where the figures came from and how fresh they are (DD-MMM-YYYY, IST). */
   source: string;
   /**
-   * Problem Analysis's cleaning tables, moved here by ADR 0069 decision 7: unplaced entries, unrecognised words, the
+   * Problem Analysis's cleaning tables, moved here by ADR 0072 decision 7: unplaced entries, unrecognised words, the
    * keyword list. Absent when the `a10-problems` figure is not computed (and in the approved gallery fixture).
    */
   cleanup?: ProblemCleanup;

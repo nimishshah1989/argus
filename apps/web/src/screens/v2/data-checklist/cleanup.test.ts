@@ -15,7 +15,7 @@ import type { DataChecklistModel } from './model.js';
 import { screen } from './register.js';
 import { DataChecklistView } from './View.js';
 
-/** ADR 0069 decision 7: Problem Analysis's cleaning tables print on the Data checklist, built and drawn as before. */
+/** ADR 0072 decision 7: Problem Analysis's cleaning tables print on the Data checklist, built and drawn as before. */
 const live = vi.hoisted(() => ({ reply: undefined as unknown }));
 vi.mock('../figures/live.js', async (actual) => ({
   ...(await actual<typeof import('../figures/live.js')>()),
@@ -40,7 +40,7 @@ beforeEach(() => {
   live.reply = realReply();
 });
 
-describe('the cleaning tables on the Data checklist (ADR 0069 decision 7)', () => {
+describe('the cleaning tables on the Data checklist (ADR 0072 decision 7)', () => {
   it('are the very tables Problem Analysis built: unplaced, unrecognised words, the keyword list', () => {
     expect(cleanup.unplaced).toBe(pa.unplaced);
     expect(cleanup.unrecognised).toBe(pa.unrecognised);
