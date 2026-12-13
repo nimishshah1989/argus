@@ -4,7 +4,7 @@ import { EntityChip, type EntityChipProps } from './entity-chip.js';
 import { Icon } from './icons.js';
 import { KeyPill, type PillTone } from './key-pill.js';
 
-/** One "Fix first" card as a screen's adapter wrote it from the engine's breach (ADR 0069). */
+/** One "Fix first" card as a screen's adapter wrote it from the engine's breach (ADR 0071). */
 export type FixCardView = {
   id: string;
   tag: string;
@@ -21,7 +21,7 @@ export type FixCardView = {
 };
 
 /**
- * Layer 2 of an issues-first page (ADR 0069, UX-RULES 8a): at most three cards, the worst first, each with what, how
+ * Layer 2 of an issues-first page (ADR 0071, UX-RULES 8a): at most three cards, the worst first, each with what, how
  * big, why and one action. With no card, the one green line `allNormal` says nothing is past its trend or peers, and
  * the page stays short. Cards past the third are not drawn: the engine never sends more.
  */
