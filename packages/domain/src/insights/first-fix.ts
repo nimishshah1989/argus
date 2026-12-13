@@ -9,8 +9,7 @@ import {
   hoursOf,
   inWindow,
   round1,
-  WINDOW_DAYS,
-  windowStart,
+  analysisFrom,
 } from './common.js';
 import type { Basis, InsightInput, InsightReport } from './types.js';
 
@@ -142,7 +141,7 @@ const heldRate = (n: number, d: number): number | null =>
   d === 0 ? null : round1((1 - n / d) * 1000) / 1000;
 
 export function firstFix(input: InsightInput): FirstFix {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const from = analysisFrom(input);
   const machines = byId(input.machines);
   const codeOf = (id: string) => machines.get(id)?.code ?? id;
   const fixes = input.reports

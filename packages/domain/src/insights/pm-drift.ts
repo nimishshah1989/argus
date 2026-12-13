@@ -1,4 +1,4 @@
-import { basis, byId, round1, WINDOW_DAYS, windowStart } from './common.js';
+import { basis, byId, round1, analysisFrom } from './common.js';
 import type { Basis, InsightInput } from './types.js';
 
 /**
@@ -93,7 +93,7 @@ function seriesOf(
 }
 
 export function pmDrift(input: InsightInput): PmDrift {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history * 3);
+  const from = analysisFrom(input);
   const machines = byId(input.machines);
   const labels = new Map<string, { label: string; unit: string }>();
   for (const plan of input.pmPlans)

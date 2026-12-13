@@ -127,7 +127,8 @@ describe('insight 7: did the PM work', () => {
     expect(result.pmJobs).toBe(1);
     expect(result.afterPm[0]).toMatchObject({ pmTicketId: 'pm1', days: 5 });
     expect(result.observedShare).toBe(1);
-    expect(result.expectedShare).toBeCloseTo(1 - Math.exp(-14 / 365), 3);
+    // One breakdown over the 61 plant dates the data covers (the PM's close to today).
+    expect(result.expectedShare).toBeCloseTo(1 - Math.exp(-14 / 61), 3);
     expect(result.lateMachines.map((m) => m.code)).toEqual(['M1']);
   });
 });

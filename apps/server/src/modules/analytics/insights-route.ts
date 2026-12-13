@@ -20,22 +20,27 @@ import { readProfile } from './profile.js';
 /**
  * The insight layer's two routes (docs/plan/insights.md).
  *
- * `GET /api/v1/analytics/insights?asOf=YYYY-MM-DD`: the thirteen insights and their action-inbox items for the plant
- * date (today when not given). Auth as `/analytics/figures`: `requireAuth`, then `canAnalytics` or 403. Rupees
+ * `GET /api/v1/analytics/insights?asOf=YYYY-MM-DD&from=YYYY-MM-DD`: the thirteen insights and their action-inbox
+ * items for the plant date (today when not given). The analyses read from `from`, or every row (the 2022 to 2025
+ * history and the live tickets) when it is not given; the live-only insights and inbox alerts keep recent windows. Auth as `/analytics/figures`: `requireAuth`, then `canAnalytics` or 403. Rupees
  * (`rupeesYear`, spare costs) are null for anyone but heads and admin (`canMoney`). Computed per request from one
  * load of the plant, as the Compare route is; serve from the kept run if a plant's load passes a second.
  *
  * `POST /api/v1/analytics/interventions`: record a change on a machine or a PM plan so insight 10 can judge it.
  * Maintenance head and admin (`canSettingsLists`, the same people who change machines and lists). Audited.
  */
+const plantDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .optional();
+
 const querySchema = z
-  .object({
-    asOf: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-      .optional(),
-  })
-  .strict();
+  .object({ asOf: plantDate, from: plantDate })
+  .strict()
+  .refine((q) => !q.asOf || !q.from || q.from <= q.asOf, {
+    message: 'Start on or before the as-of date',
+    path: ['from'],
+  });
 
 const bodySchema = z
   .object({
@@ -63,19 +68,19 @@ function registerInsightsRead(app: FastifyInstance, pool: Pool): void {
     if (!canAnalytics(actor)) return forbidden(reply);
     const parsed = querySchema.safeParse(request.query);
     if (!parsed.success) {
-      const problem = refuse(422, 'validation', 'Use a date like 2026-11-14', 'asOf');
+      const field = String(parsed.error.issues[0]?.path[0] ?? 'asOf');
+      const problem = refuse(422, 'validation', 'Use a date like 2026-11-14', field);
       return reply.code(problem.status).send(problem.body);
     }
     const money = canMoney(actor);
     const result = await withTenant(pool, ctx.tenantId, async (tx) => {
       const asOf = parsed.data.asOf ?? (await plantToday(tx, ctx.tenantId));
       const profile = await readProfile(tx, ctx.tenantId);
-      const input = await loadInsightInput(
-        tx,
-        ctx.tenantId,
+      const input = await loadInsightInput(tx, ctx.tenantId, {
         asOf,
-        money ? profile.mmThroughput : null,
-      );
+        from: parsed.data.from ?? null,
+        rupeesPerHour: money ? profile.mmThroughput : null,
+      });
       const data = await loadEngineData(tx, ctx.tenantId);
       const fit = COMPUTERS.reliability!({ data, asOf, profile })
         .value as unknown as ReliabilityValue;

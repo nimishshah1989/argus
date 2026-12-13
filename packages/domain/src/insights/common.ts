@@ -2,7 +2,10 @@ import { plantDay } from '../analytics/plant-day.js';
 import { dayNumber, dmyOfDay } from '../analytics/plant-date.js';
 import type { Basis, InsightInput, InsightTicket } from './types.js';
 
-/** How far back each insight reads by default, in days ending on the as-of date. */
+/**
+ * How far back the live-only insights (time split, waits, handover, data health) and the inbox alerts read, in days
+ * ending on the as-of date. `history` is kept for callers that want a one-year view; the analyses read `analysisFrom`.
+ */
 export const WINDOW_DAYS = { live: 90, history: 365 } as const;
 
 const DAY_MS = 86_400_000;
@@ -93,4 +96,30 @@ export function dmyOf(date: string): string {
 /** Minutes between two instants, never below zero. */
 export function minutesBetween(a: string, b: string): number {
   return Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 60_000));
+}
+
+/**
+ * The first plant date the analyses read: the caller's `from` when given, else the earliest report, ticket or event date,
+ * so the 2022 to 2025 history and the live tickets count together. With no rows at all it is the as-of date.
+ */
+export function analysisFrom(input: InsightInput): string {
+  if (input.from !== null) return input.from;
+  let first = input.asOf;
+  for (const report of input.reports) if (report.date < first) first = report.date;
+  for (const ticket of input.tickets) {
+    for (const at of [ticket.reportedAt, ticket.closedAt]) {
+      const day = at === null ? first : plantDay(at, input.timeZone);
+      if (day < first) first = day;
+    }
+  }
+  for (const event of input.events) {
+    const day = plantDay(event.at, input.timeZone);
+    if (day < first) first = day;
+  }
+  return first;
+}
+
+/** Plant dates in the window from `from` to `asOf`, both counted; at least 1. */
+export function spanDays(from: string, asOf: string): number {
+  return Math.max(1, (daysBetween(from, asOf) ?? 0) + 1);
 }

@@ -7,15 +7,14 @@ import {
   inWindow,
   round1,
   sum,
-  WINDOW_DAYS,
-  windowStart,
+  analysisFrom,
 } from './common.js';
 import { isFix } from './first-fix.js';
 import type { Basis, InsightInput, InsightMachine, InsightReport } from './types.js';
 
 /**
  * Insight 8, failure modes by component and machine model. It reads the four failure codes on breakdown reports
- * (live reports carry them; history rows only once mapped). For each component: how often it failed, the downtime,
+ * (live reports carry them; an old history row falls back to its maintenance code, `componentOf`). For each component: how often it failed, the downtime,
  * the commonest mode and cause, and how long it lasts between failures on the same machine (the median gap between
  * two failures of that component on one machine). The same cut by make and model shows a weakness of a machine
  * type rather than of one machine.
@@ -84,15 +83,23 @@ const modelOf = (machine: InsightMachine | undefined): string | null => {
   return name === '' ? null : name;
 };
 
+/**
+ * What failed: the report's failure component, else (an old history row, which has no failure codes) its maintenance
+ * code's label such as `ATC (Automatic Tool Changer)` or `E (Electrical)`. Bhavin's codes mix systems and trades, so
+ * the history cut is coarser than the live one; it is what the old log can say.
+ */
+export const componentOf = (r: InsightReport): string | null =>
+  norm(r.failure.component) ?? norm(r.maintLabel);
+
 export function failureModes(input: InsightInput): FailureModes {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const from = analysisFrom(input);
   const machines = byId(input.machines);
   const coded = input.reports.filter(
-    (r) => isFix(r) && norm(r.failure.component) !== null && inWindow(r.date, from, input.asOf),
+    (r) => isFix(r) && componentOf(r) !== null && inWindow(r.date, from, input.asOf),
   );
-  const component = (r: InsightReport) => norm(r.failure.component)!.toLowerCase();
+  const component = (r: InsightReport) => componentOf(r)!.toLowerCase();
   const components = [...groupBy(coded, component)].map(([, rows]) => ({
-    component: norm(rows[0]!.failure.component)!,
+    component: componentOf(rows[0]!)!,
     failures: rows.length,
     downtimeHours: hoursOf(sum(rows.map((r) => r.downtimeMin))),
     machines: new Set(rows.map((r) => r.machineId)).size,
@@ -114,7 +121,7 @@ export function failureModes(input: InsightInput): FailureModes {
     const model = key.slice(0, key.indexOf('|'));
     return {
       model,
-      component: norm(rows[0]!.failure.component)!,
+      component: componentOf(rows[0]!)!,
       failures: rows.length,
       fleet: fleet.get(model)?.length ?? 0,
       affected: new Set(rows.map((r) => r.machineId)).size,

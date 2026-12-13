@@ -60,6 +60,7 @@ export function report(id: string, extra: Partial<InsightReport> = {}): InsightR
     downtimeMin: 60,
     responseMin: null,
     maintCode: 'BD',
+    maintLabel: null,
     category: 'Mechanical',
     spareUsed: null,
     spareCost: null,
@@ -82,6 +83,7 @@ export function event(
 export function input(extra: Partial<InsightInput> = {}): InsightInput {
   return {
     asOf: AS_OF,
+    from: null,
     timeZone: TZ,
     machines: [machine('m1'), machine('m2'), machine('m3', { model: 'VM-2' })],
     people: [],

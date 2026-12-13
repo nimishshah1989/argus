@@ -1,4 +1,4 @@
-import { basis, byId, inWindow, round1, WINDOW_DAYS, windowStart } from './common.js';
+import { basis, byId, inWindow, round1, analysisFrom } from './common.js';
 import { isFix } from './first-fix.js';
 import type { Basis, InsightCover, InsightInput, InsightReport } from './types.js';
 
@@ -74,7 +74,7 @@ function claimOf(
 }
 
 export function coverClaims(input: InsightInput): CoverClaims {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const from = analysisFrom(input);
   const machines = byId(input.machines);
   const money = input.rupeesPerHour !== null;
   const claims = input.reports.flatMap((report) => {

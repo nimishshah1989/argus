@@ -65,6 +65,8 @@ export interface InsightReport {
   downtimeMin: number;
   responseMin: number | null;
   maintCode: string | null;
+  /** The maintenance code's label in the plant's list (`ATC (Automatic Tool Changer)`), or the code; null without one. */
+  maintLabel: string | null;
   category: string | null;
   spareUsed: string | null;
   spareCost: number | null;
@@ -142,6 +144,11 @@ export interface InsightInput {
   interventions: readonly InsightIntervention[];
   cover: readonly InsightCover[];
   waitReasons: readonly InsightWaitReason[];
+  /**
+   * The first plant date the analyses read; null reads every row up to `asOf` (the default: history and live
+   * together). Inbox alerts keep their own recent windows whatever this says.
+   */
+  from: string | null;
   /** Rupees per lost machine-hour (the profile's `mmThroughput`); null when the reader may not see money. */
   rupeesPerHour: number | null;
 }

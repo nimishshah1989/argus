@@ -1,4 +1,4 @@
-import { basis, inWindow, round1, WINDOW_DAYS, windowStart } from './common.js';
+import { basis, inWindow, round1, analysisFrom } from './common.js';
 import type { Basis, InsightInput } from './types.js';
 
 /**
@@ -73,7 +73,7 @@ export function localSlot(
 }
 
 export function responseHours(input: InsightInput): ResponseHours {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const from = analysisFrom(input);
   const tickets = new Map(input.tickets.map((t) => [t.id, t]));
   const rows = input.reports.filter(
     (r) =>
@@ -81,6 +81,9 @@ export function responseHours(input: InsightInput): ResponseHours {
       r.readings === null &&
       r.responseMin !== null &&
       r.responseMin >= 0 &&
+      // The old history has no response time (stored as 0) and no clock time; only app tickets count.
+      r.ticketId !== null &&
+      tickets.get(r.ticketId)?.source === 'live' &&
       inWindow(r.date, from, input.asOf),
   );
   const bands: number[][] = Array.from({ length: 12 }, () => []);

@@ -92,7 +92,7 @@ function readingsOf(value: unknown): Record<string, number> | null {
   return out;
 }
 
-function reportOf(row: Row, clean: Clean, label: (code: unknown) => string | null): InsightReport {
+function reportOf(row: Row, clean: Clean, label: { failure: Label; maint: Label }): InsightReport {
   return {
     id: row.id as string,
     ticketId: text(row.ticket_id),
@@ -104,15 +104,16 @@ function reportOf(row: Row, clean: Clean, label: (code: unknown) => string | nul
     downtimeMin: num(row.downtime_min) ?? 0,
     responseMin: num(row.response_min),
     maintCode: text(row.maint_code),
+    maintLabel: label.maint(row.maint_code),
     category: text(row.breakdown_category),
     spareUsed: clean(text(row.spare_used)),
     spareCost: num(row.spare_cost),
     doneBy: row.done_by as string[],
     failure: {
-      component: label(row.failure_component),
-      mode: label(row.failure_mode),
-      cause: label(row.failure_cause),
-      action: label(row.failure_action),
+      component: label.failure(row.failure_component),
+      mode: label.failure(row.failure_mode),
+      cause: label.failure(row.failure_cause),
+      action: label.failure(row.failure_action),
     },
     readings: row.readings === null || row.readings === undefined ? null : readingsOf(row.readings),
   };
@@ -161,16 +162,27 @@ const coverOf = (rows: readonly Row[]): InsightCover[] =>
       endsOn: text(row.ends_on),
     }));
 
-/** The failure code a report stores, as its label in the plant's list; an unknown code prints as stored. */
-function labelsOf(lists: readonly Row[]): (code: unknown) => string | null {
+type Label = (code: unknown) => string | null;
+
+/** The code a report stores, as its label in the plant's list; an unknown code prints as stored. */
+function labelsOf(lists: readonly Row[], list: string): Label {
   const labels = new Map(
-    lists
-      .filter((row) => row.list === 'failure_code')
-      .map((row) => [String(row.code), String(row.label)]),
+    lists.filter((row) => row.list === list).map((row) => [String(row.code), String(row.label)]),
   );
   return (code) => {
     const value = text(code)?.trim();
     return value ? (labels.get(value) ?? value) : null;
+  };
+}
+
+/** A maintenance code as the platform writes it, `ATC (Automatic Tool Changer)` (as `codeTitle` does). */
+function maintTitlesOf(lists: readonly Row[]): Label {
+  const plain = labelsOf(lists, 'maint_code');
+  return (code) => {
+    const value = text(code)?.trim();
+    if (!value) return null;
+    const label = plain(value)!.split('—')[0]!.trim();
+    return label === value || label === '' ? value : `${value} (${label})`;
   };
 }
 
@@ -182,14 +194,15 @@ function labelsOf(lists: readonly Row[]): (code: unknown) => string | null {
 export async function loadInsightInput(
   tx: Db,
   tenantId: string,
-  asOf: string,
-  rupeesPerHour: number | null,
+  window: { asOf: string; from: string | null; rupeesPerHour: number | null },
 ): Promise<InsightInput> {
+  const { asOf, from, rupeesPerHour } = window;
   const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
   const redactor = createRedactor(await redactionTerms(tx, tenantId));
   const clean: Clean = (value) => (value === null ? null : (redactor.redact(value) as string));
   const names = await personNames(tx, tenantId);
-  const label = labelsOf(await listsForEngine(tx));
+  const lists = await listsForEngine(tx);
+  const label = { failure: labelsOf(lists, 'failure_code'), maint: maintTitlesOf(lists) };
   const people: InsightPerson[] = (await peopleForEngine(tx)).map((row) => ({
     id: row.id,
     displayName: names.get(personCode(row.id)) ?? 'Former staff',
@@ -198,6 +211,7 @@ export async function loadInsightInput(
   }));
   return {
     asOf,
+    from,
     timeZone,
     machines: (await machinesForEngine(tx)).map(machine),
     people,

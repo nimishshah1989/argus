@@ -1,4 +1,4 @@
-import { basis, byId, groupBy, inWindow, WINDOW_DAYS, windowStart } from './common.js';
+import { basis, byId, groupBy, inWindow, analysisFrom } from './common.js';
 import { isFix } from './first-fix.js';
 import type { Basis, InsightInput, InsightPerson, InsightReport } from './types.js';
 
@@ -73,7 +73,7 @@ const riskFirst = (a: CoverageRow, b: CoverageRow): number => {
 };
 
 export function coverage(input: InsightInput): Coverage {
-  const from = windowStart(input.asOf, WINDOW_DAYS.history);
+  const from = analysisFrom(input);
   const people = byId(input.people);
   const machines = byId(input.machines);
   const fixes = input.reports.filter(
