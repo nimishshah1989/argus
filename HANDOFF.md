@@ -2,12 +2,17 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-13 · **By:** session `01KEBF28…` · **Mode (ADR 0057):** organic session · **Branch:** claude/project-thread-nmoaa7 · Production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`) and its PR: the API no longer crashes when Postgres drops an idle connection, shuts down cleanly on SIGTERM, logs crashes as level-60 JSON (alarmed), Caddy sends security headers, compression and cache rules, RDS `deletion_protection` (needs `terraform apply`). Open from the audit: H4 (one 1000/min rate limit shared by every floor device behind the factory's address; Nimish to give the device count), M1-M7.
+**Updated:** 2026-12-13 · **By:** project thread "Simplify pages to show issues first" · **Branch:** plan/adr-0069-issues-first (ADR renumbered 0072) · Nimish approved the issues-first redesign (ADR 0072, 13 Dec): page shape of four layers, warnings only on a breach (UX-RULES rule 60 amended, 8a, 8b), one action inbox on Today, a Breakdown explorer merging four screens, a five-question menu. Proposal canvas with before/after for five pages: https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x
 
-## Trial check (13 Dec, thread "Verify end-to-end flows before factory trial")
+## Next (ADR 0072)
 
-- #891 `trial-journey.spec.ts`: floor report → desk close with report → sign-off → PDF → Breakdown Log row and Dashboard total + 1, through the warm job (about 23 s on an almost empty plant; the test allows 60 s). #894: CI runs every suite on each push to main (ADR 0069). #899: six specs that failed only in a full run (one spec left a breakdown open on the shared desk machine; People list paging; Action Center data; PDF text reader dropped a font whose stream ends in CR). Full local run before: 495 pass / 5 fail.
-- First CI run on main (8efd239): green except gallery `v2-problem-analysis.spec.ts:49` ("On this page" jump lands too low, the item below).
+- Wireframes S01, S03, S09, S10, S12 drawn in this PR and approved by Nimish (13 Dec, hashes match). S02, S17 fold into S01; S07, S08, S20 into S09.
+- Tracking issue #886 lists the 8 tickets in order; seed each with `loop plan` once its wireframe is approved (engine tickets 1–2 can start after #885 merges).
+- Breach rule decided: 3-month trend or 2× peers, targets later (ADR 0072 decision 6).
+- Open PRs, merge in order: #885 (ADR, rules, wireframes), #887 contract (`packages/shared/src/issues-first.ts`), #888 neutral outlier/concentration tones, #889 `fixFirstBreaches` (`packages/domain/src/analytics/fix-first.ts`), #890 kit `FixFirst`. Then the screen PRs: #895 Today inbox, #897 Breakdown explorer, #900 Problem analysis, #898 Team and Machines, #896 menu (each has a plan/<slug>-seed for its test changes).
+- The gallery Dashboard is the demo; the live Dashboard is a needs-now table, 17 cards and charts. Reuse `ui/v2/domain/decision-row.tsx` for the inbox row.
+- Not yet checked with a maintenance head in use.
+- Still open from the 13 Dec production-readiness audit (`docs/audit/2026-12-13-production-readiness.md`): RDS `deletion_protection` needs `terraform apply`; H4 (one 1000/min rate limit shared by every floor device; Nimish to give the device count); M1–M7.
 
 ## State (merged to main)
 
@@ -25,10 +30,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - #881: staging built without `VITE_GALLERY`; ADR 0067, ADR 0068. #880: fixture imports compiled out of deployed builds (precache 119 → 86, no fixture text in `dist/`); Machine page refreshes with the figures; `countedLog` in every figure that read history rows (`live-breakdowns-count.test.ts`; Shift KPIs platform column stays history-only; Nimish asked whether to change it, no answer yet).
 - Checked on staging (bf2318c, 8 Dec): health ok, 15/15 migrations; `/gallery?view=v2-dashboard` shows "Page not found"; service worker precaches 86 entries; none of "Arjun V", "20-Nov-2026", "Stop axis motor", "VC-67", "Person 11" in the 79 served JS files.
 - The c0b8e74 deploy failed on QEMU "Illegal instruction" during `pnpm install` in `server.Dockerfile` (cross-arch build; no dependency changed); the next deploy passed. Watch for a repeat.
-- An app breakdown reaching the Dashboard count and Breakdown Log is now proven in E2E (#891), not yet on staging; #880's last `api (1/5)`, `api (5/5)` were cancelled by the merge, and #882 merged before its CI ran. CI does not run on push to main, so `analytics-compare.spec.ts` with `/^Down/` has not run anywhere yet (the gallery Fix Finder spec passed 4/4 locally).
+- Unverified: a breakdown raised and closed in the app showing in the Dashboard count and Breakdown Log (needs a signed-in user); #880's last `api (1/5)`, `api (5/5)` were cancelled by the merge, and #882 merged before its CI ran. CI does not run on push to main, so `analytics-compare.spec.ts` with `/^Down/` has not run anywhere yet (the gallery Fix Finder spec passed 4/4 locally).
 
 ## Red on main (merged past on Nimish's say-so)
 
+- `analytics.spec.ts:335` checklist row locator can match two rows (flaky, needs `exact: true`); not fixed, Nimish only asked for Down.
 - `v2-problem-analysis.spec.ts:66`: a pasted section link lands 347 px down, expected under 200 (likely real, from #875).
 - #875 `api (1/5)`: `sla-timers.test.ts` concurrent-raise failed once; #875 touched no server code; not rerun. `browser (2/5)`: install failure, tests never ran.
 
@@ -42,4 +48,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Don't repeat
 
-- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0071).
+- "What's left" comes from the guards, never memory. Protected files only on plan/ branches; a PR's `Screens:` line holds approval ids or `none`. Reserve ADR numbers (next 0073).
