@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { QueryObserver, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import { analyticsFiguresQuery, yearsFrom } from '../../analytics-figures.js';
+import { watchFiguresVersion } from '../../figures-version.js';
 import type { LoadState } from '../../ui/v2/screen-states.js';
 
 /**
@@ -23,7 +24,8 @@ export function watchFigures(client: QueryClient, onNewFigures: () => void): () 
 
 /**
  * A screen built from the engine's figures stays as current as v1 was: it is asked to load again when they refresh.
- * It watches the figures for the years the address asks for, so a new choice watches its own copy (ADR 0063).
+ * It watches the figures for the years the address asks for, so a new choice watches its own copy (ADR 0063), and
+ * the server's kept-run version, so a change shows in seconds.
  */
 export function useRefreshOnFigures(reload: () => void): void {
   const client = useQueryClient();
@@ -31,6 +33,14 @@ export function useRefreshOnFigures(reload: () => void): void {
   latest.current = reload;
   const years = yearsFrom(useLocation().search);
   useEffect(() => watchFigures(client, () => latest.current()), [client, years]);
+  // A new kept run on the server refetches the figures now; the watch above then reloads the screen.
+  useEffect(
+    () =>
+      watchFiguresVersion(client, years, () => {
+        void client.invalidateQueries({ queryKey: ['analytics-figures'] });
+      }),
+    [client, years],
+  );
 }
 
 /**
