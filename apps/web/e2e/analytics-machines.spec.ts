@@ -268,6 +268,10 @@ test('a head opens a register page, the cell change log and a machine page that 
   await page.goto('/analytics/machines');
   await expect(page.getByRole('heading', { level: 1, name: 'Machines register' })).toBeVisible();
   await expect(page.locator('.v2-lede')).toContainText('CNC Machines: 126');
+  // ADR 0072: the register's cards sit in "All the numbers", closed until the reader opens it.
+  await page
+    .locator('summary', { hasText: 'All the numbers: every card and table of this register' })
+    .click();
   await expect(page.getByText('2,812.0 KVA', { exact: true })).toBeVisible();
   const registers = page.getByRole('group', { name: 'Registers', exact: true });
   await expect(registers.getByRole('button', { name: 'CNC', exact: true })).toHaveAttribute(
