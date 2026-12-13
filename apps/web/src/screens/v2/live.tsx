@@ -155,11 +155,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'breakdowns',
-    section: 'problems',
+    section: 'people',
     screen: 'a4-manpower',
     page: () => (
       <ModelPage
-        entry={screenOf('breakdowns', 'problems', 'a4-manpower')}
+        entry={screenOf('breakdowns', 'people', 'a4-manpower')}
         screen="manpower"
         empty="analytics.notComputed"
         title="v2r.mp.title"
@@ -253,11 +253,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'reliability',
+    section: 'reports',
     screen: 'a9-bottleneck-forecast',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reliability', 'a9-bottleneck-forecast')}
+        entry={screenOf(FORECAST, 'reports', 'a9-bottleneck-forecast')}
         screen="bottleneck"
         empty="analytics.notComputed"
         title="v2b.title"
@@ -267,11 +267,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'reliability',
+    section: 'reports',
     screen: 'forecast-lab',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reliability', 'forecast-lab')}
+        entry={screenOf(FORECAST, 'reports', 'forecast-lab')}
         screen="forecast-lab"
         empty="analytics.notComputed"
         title="analytics.screen.forecast-lab"

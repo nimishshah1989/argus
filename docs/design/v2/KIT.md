@@ -67,9 +67,10 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 ### `Shell` — `shell.tsx`
 
-- **For:** the app frame around every desk screen: the left rail of sections, the glass header with the page title, the plant name, the page search, the alerts bell, and the right drawer.
+- **For:** the app frame around every desk screen: the left rail of sections, the glass header with the page title, the plant name, the page search, the header links, the alerts bell, and the right drawer.
 - **Pick it when:** never directly in a screen; screens use `EntityShell` (below), which wraps `Shell` and wires the drawer to the URL. `Shell` is the plain frame for a preview or test.
-- **Key props:** `nav` (rail items: `id`, `label`, `icon`, `href`, `current`, `end` for the foot of the rail), `title`, `plant`, `search` (pages for the search; none means no search box), `at` (current address, closes menus on change), `alerts` and `onAlerts`, `drawer` (a `DrawerSpec` or null).
+- **Key props:** `nav` (rail items: `id`, `label`, `icon`, `href`, `current`, `end` for the foot of the rail), `title`, `plant`, `search` (pages for the search; none means no search box), `at` (current address, closes menus on change), `alerts` and `onAlerts`, `drawer` (a `DrawerSpec` or null), `links` (header links between the search and the bell, `HeaderLink`: `id`, `label`, `href`, `kind`, `tone`, `current`; ADR 0072 decision 5).
+- **Header links (ADR 0072 decision 5, wireframe S01):** the header is `shell-header.tsx` (`Header`, kit-internal). A `pill` link shows its label in a pill (`tone` risk while records wait to be fixed, neutral otherwise): the Data checklist's "N records to fix". A `help` link is a round "?" that names itself with its label: the Guide. Both go through `NavigateContext`, like the rail.
 - **Used by:** entity (through `EntityShell`). Also exports `NavigateContext`, which routes rail and search links without a page reload.
 - **On this page (ADR 0061):** the Shell reads every titled part of the page (each `h2` inside it: a `SectionHead`, a `Panel`, a table's or a chart card's title) into `OnThisPage`, and adds them to the ⌘ K search ("Repeat offenders" jumps there). Nothing to pass.
 
