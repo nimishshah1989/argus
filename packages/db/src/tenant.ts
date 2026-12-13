@@ -48,6 +48,7 @@ export async function withTenant<T>(
   }
   await roleCheck;
   const client = await pool.connect();
+  let broken = false;
   try {
     await client.query('BEGIN');
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
@@ -55,9 +56,15 @@ export async function withTenant<T>(
     await client.query('COMMIT');
     return result;
   } catch (error) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // The connection is gone or unusable: the first error is the one that explains what went wrong, so it is the
+      // one thrown, and the client is destroyed instead of going back to the pool.
+      broken = true;
+    }
     throw error;
   } finally {
-    client.release();
+    client.release(broken);
   }
 }
