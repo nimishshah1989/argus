@@ -424,15 +424,3 @@
     transform: none;
   }
 }
-
-/* The header's links beside the search (ADR 0069 decision 5): the records-to-fix pill and the Guide's "?". A pill is
-   small to the eye and 44 px to the finger. */
-.v2-header-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-}
-.v2-header-link[aria-current='page'] {
-  color: var(--color-v2-accent);
-}

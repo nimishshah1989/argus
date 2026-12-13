@@ -1,1 +1,1 @@
-Analytics: the menu asks five questions (What needs me now, Why machines stop, Which machines hurt, Is the team coping, How the month went), and the Guide and the Data checklist move to the header as a "?" and a records-to-fix badge (ADR 0069 decision 5).
+Analytics: the menu asks five questions (What needs me now, Why machines stop, Which machines hurt, Is the team coping, How the month went), each holding the pages ADR 0069 lists for it; the Guide and the Data checklist stay where they were until the header can hold them.

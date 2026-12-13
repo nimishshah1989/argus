@@ -27,8 +27,6 @@ export interface ShellSection {
   id: SectionId;
   label: MessageKey;
   tabs: ShellTab[];
-  /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0069 decision 5). */
-  header?: boolean;
 }
 
 const BREAKDOWNS = '/analytics/breakdowns';
@@ -42,8 +40,12 @@ export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',
     label: 'ashell.question.now',
-    // Action Center and Team Focus fold into Today's one inbox (ADR 0069 decision 3); the Data checklist is the header's badge.
-    tabs: [{ to: '/analytics/today', label: 'ashell.section.today' }],
+    // Action Center and Team Focus fold into Today's one inbox (ADR 0069 decision 3). The Data checklist stays a tab until
+    // the shell's header can hold its badge (the kit's `shell.tsx` is a plan-only file).
+    tabs: [
+      { to: '/analytics/today', label: 'ashell.section.today' },
+      { to: CHECKLIST_PATH, label: 'analytics.screen.data-checklist' },
+    ],
   },
   {
     id: 'problems',
@@ -95,9 +97,9 @@ export const SECTIONS: readonly ShellSection[] = [
     ],
   },
   {
+    // ADR 0069 decision 5 puts the Guide in the header as "?"; it stays the rail's last entry until the header can hold it.
     id: 'guide',
     label: 'ashell.section.guide',
-    header: true,
     tabs: [{ to: '/analytics/guide', label: 'ashell.section.guide' }],
   },
 ];
@@ -165,8 +167,7 @@ export interface SearchEntry {
 
 /**
  * Sections first, then their tabs, then the screens inside a group page: what the search can open. A screen already
- * listed as a tab under the same name is not listed twice. A login that reads the figures can also find the Data
- * checklist, which lives in the header (ADR 0069 decision 5).
+ * listed as a tab under the same name is not listed twice.
  */
 export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] {
   const out: SearchEntry[] = [];
@@ -190,7 +191,5 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
             name: SCREEN_LABELS[screen]!,
             section: section.label,
           });
-  if (sections.some((section) => section.id === 'today'))
-    add({ to: CHECKLIST_PATH, name: 'analytics.screen.data-checklist', section: null });
   return out;
 }
