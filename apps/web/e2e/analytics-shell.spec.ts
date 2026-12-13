@@ -7,7 +7,7 @@ import { signIn } from './fixtures.js';
  * annual report, the last page to leave the v1 frame (ticket 765): the v1 header's disabled Period picker went with it,
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
-/** The menu of five questions (ADR 0071 decision 5); the Guide is the header's "?", not a rail entry. */
+/** The menu of five questions (ADR 0072 decision 5); the Guide is the header's "?", not a rail entry. */
 const SECTIONS = [
   'What needs me now',
   'Why machines stop',
@@ -116,7 +116,7 @@ test('on a phone the menu is a drawer that closes on a choice and on Escape', as
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
 
-test('a login the engine refuses has the Guide and nothing else: the header\'s "?", no rail entry', async ({
+test('a login the engine refuses has the Guide in the header\'s "?" and the way out to the desk', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -124,7 +124,7 @@ test('a login the engine refuses has the Guide and nothing else: the header\'s "
   await page.goto('/analytics/guide');
   const guide = page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true });
   await expect(guide).toHaveAttribute('aria-current', 'page');
-  // An operator has no desk (roles.ts), and the Guide left the rail (ADR 0071 decision 5).
+  // The Guide left the rail (ADR 0072 decision 5); the Guide page still shows the way out to the desk, as v1 did.
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveCount(0);
+  await expect(menu.getByRole('link')).toHaveText(['Desk']);
 });
