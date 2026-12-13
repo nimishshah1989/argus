@@ -11,6 +11,7 @@ MTTR and MTBF 8.4 (7 charts, 8 tables), Problem Analysis 7.2, Manpower 6.5, Cate
 Footprint 4.3, Dashboard 3.6. UX-RULES §2 already asks for the answer first, but most pages are v1 reports laid end to end.
 
 Three causes:
+
 1. Rule 60 ("every table opens with a takeaway") tags every table Risk or Loss, even facts such as the controller mix
    ("Fanuc is 6.3× the average of the others"). When every table warns, the real outliers do not stand out.
 2. The same actions are listed three times: Dashboard "Decide today", Action Center "Nudges", Team Focus "Needs an owner".
