@@ -40,7 +40,13 @@ describe('the analyses read the old history, not only the last year', () => {
     const reports = Array.from({ length: 30 }, (_, i) =>
       old(`r${i}`, `2024-0${(i % 9) + 1}-1${i % 9}`, { doneBy: ['p1'] }),
     );
-    expect(coverage(input({ reports })).basis.enough).toBe(true);
+    const people = [
+      { id: 'p1', displayName: 'Tech One', team: 'maintenance' as const, active: true },
+    ];
+    const result = coverage(input({ reports, people }));
+    expect(result.basis.enough).toBe(true);
+    expect(result.machines[0]).toMatchObject({ fixes: 30, risk: 'single' });
+    expect(result.machines[0]?.fixers.map((f) => [f.name, f.fixes])).toEqual([['Tech One', 30]]);
   });
 
   it('falls back to the maintenance code where an old row has no failure code', () => {
@@ -50,9 +56,17 @@ describe('the analyses read the old history, not only the last year', () => {
         maintLabel: 'ATC (Automatic Tool Changer)',
       }),
     );
-    const result = failureModes(input({ reports }));
+    const tickets = reports.map((r) => oldTicket(r.id, r.date));
+    const result = failureModes(input({ reports, tickets }));
     expect(result.coded).toBe(15);
     expect(result.components[0]?.component).toBe('ATC (Automatic Tool Changer)');
+  });
+
+  it('never files a live report with no failure code under its maintenance code', () => {
+    const reports = [
+      report('live', { maintCode: 'ATC', maintLabel: 'ATC (Automatic Tool Changer)' }),
+    ];
+    expect(failureModes(input({ reports, tickets: [ticket('t-live')] })).coded).toBe(0);
   });
 
   it('counts an old PM-coded row as a PM job, with no lateness verdict', () => {

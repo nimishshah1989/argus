@@ -149,10 +149,10 @@ describe('insight 13: data health', () => {
 });
 
 describe('insight 4: response time by hour and weekday', () => {
-  it('reads the local hour and weekday, and treats exactly midnight as a date with no time', () => {
-    // 2026-12-07 is a Monday; 03:30Z is 09:00 in Kolkata.
+  it('reads the local hour and weekday, midnight included (old rows are kept out by source)', () => {
+    // 2026-12-07 is a Monday; 03:30Z is 09:00 in Kolkata, 18:30Z the day before is 00:00.
     expect(localSlot('2026-12-07T03:30:00Z', 'Asia/Kolkata')).toEqual({ hour: 9, weekday: 0 });
-    expect(localSlot('2026-12-06T18:30:00Z', 'Asia/Kolkata')).toBeNull();
+    expect(localSlot('2026-12-06T18:30:00Z', 'Asia/Kolkata')).toEqual({ hour: 0, weekday: 0 });
   });
 
   it('finds the band where response is at least twice the plant median', () => {
@@ -178,7 +178,8 @@ describe('insight 4: response time by hour and weekday', () => {
     const result = responseHours(
       input({
         machines: [machine('m1')],
-        reports: [report('pm', { maintCode: 'PM', responseMin: 5 })],
+        tickets: [ticket('t-pm')],
+        reports: [report('pm', { ticketId: 't-pm', maintCode: 'PM', responseMin: 5 })],
       }),
     );
     expect(result.plant.rows).toBe(0);

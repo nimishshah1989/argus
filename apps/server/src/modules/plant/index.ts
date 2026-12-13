@@ -49,6 +49,7 @@ export {
 export {
   insertIntervention,
   interventionsForInsights,
+  interventionTargetProblem,
   type InterventionInput,
 } from './repo/interventions.js';
 export { settingRowStore } from './repo/setting-row.js';

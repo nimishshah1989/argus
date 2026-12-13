@@ -24,6 +24,8 @@ export interface ReadingSeries {
   itemId: string;
   label: string;
   unit: string;
+  /** Every reading in the window; `points` keeps only the latest for the chart. */
+  readings: number;
   points: ReadingPoint[];
   band: { mean: number; low: number; high: number } | null;
   flag: 'trend' | 'outside' | null;
@@ -85,6 +87,7 @@ function seriesOf(
     itemId,
     label: item?.label ?? itemId,
     unit: item?.unit ?? '',
+    readings: points.length,
     points: points.slice(-KEEP),
     band,
     flag,
@@ -114,7 +117,7 @@ export function pmDrift(input: InsightInput): PmDrift {
   series.sort(
     (a, b) => a.machineCode.localeCompare(b.machineCode) || a.label.localeCompare(b.label),
   );
-  const longest = series.reduce((max, s) => Math.max(max, s.points.length), 0);
+  const longest = series.reduce((max, s) => Math.max(max, s.readings), 0);
   return {
     basis: basis(longest, NEEDED, from, input.asOf),
     series,

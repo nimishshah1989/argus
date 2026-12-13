@@ -20,7 +20,7 @@ import type { Basis, InsightCover, InsightEvent, InsightInput, InsightTicket } f
 export interface Wait {
   ticketId: string;
   reason: string;
-  isVendor: boolean;
+  isVendor: boolean | null;
   minutes: number;
   at: string;
 }
@@ -46,40 +46,57 @@ const NOT_A_PART = new Set(['', '-', 'na', 'n/a', 'nil', 'no', 'none', 'yes']);
 const SPARE = /spare|part|material|store/i;
 const UNNAMED_VENDOR = 'Vendor not named';
 
-/** The waits of one ticket, in order. A pause still open at the close ends at the close. */
+/**
+ * The waits of one ticket, in order. A pause still open at the close ends at the close. Time the ticket spent
+ * cancelled before a restore is not waiting (Nimish, 14 Nov 2026, as `figures.ts` counts it).
+ */
 export function waitsOf(ticket: InsightTicket, events: readonly InsightEvent[]): Wait[] {
   const waits: Wait[] = [];
   let open: InsightEvent | null = null;
+  let cancelledAt: string | null = null;
+  let cancelled = 0;
   const sorted = [...events].sort((a, b) => a.at.localeCompare(b.at));
   for (const event of sorted) {
-    if (event.type === 'pause') open = event;
-    else if ((event.type === 'resume' || event.type === 'close') && open) {
-      waits.push({
-        ticketId: ticket.id,
-        reason: open.reason ?? 'unknown',
-        isVendor: open.isVendor,
-        minutes: minutesBetween(open.at, event.at),
-        at: open.at,
-      });
+    if (event.type === 'pause') {
+      open = event;
+      cancelled = 0;
+    } else if (event.type === 'cancel') cancelledAt = event.at;
+    else if (event.type === 'restore' && cancelledAt !== null) {
+      if (open) cancelled += minutesBetween(cancelledAt, event.at);
+      cancelledAt = null;
+    } else if ((event.type === 'resume' || event.type === 'close') && open) {
+      waits.push(
+        waitOf(ticket.id, open, Math.max(0, minutesBetween(open.at, event.at) - cancelled)),
+      );
       open = null;
     }
   }
   return waits;
 }
 
+const waitOf = (ticketId: string, pause: InsightEvent, minutes: number): Wait => ({
+  ticketId,
+  reason: pause.reason ?? 'unknown',
+  isVendor: pause.isVendor,
+  minutes,
+  at: pause.at,
+});
+
 export const partKey = (text: string | null): string | null => {
   const key = (text ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
   return NOT_A_PART.has(key) ? null : key;
 };
 
+/** The vendor covering the machine that day: a warranty before an AMC, as the claims insight prefers. */
 function vendorOn(cover: readonly InsightCover[], machineId: string | null, day: string): string {
-  const line = cover.find(
+  const active = cover.filter(
     (c) =>
       c.machineId === machineId &&
       c.vendor !== null &&
       (c.startsOn === null || c.startsOn <= day) &&
       (c.endsOn === null || c.endsOn >= day),
   );
+  const line = active.find((c) => c.kind === 'warranty') ?? active[0];
   return line?.vendor ?? UNNAMED_VENDOR;
 }
 
@@ -120,7 +137,8 @@ function groupWaits(
   const vendorFlags = new Map<string, boolean>();
   for (const wait of waits) {
     const reason = reasons.get(wait.reason);
-    const isVendor = wait.isVendor || reason?.isVendor === true;
+    // The flag the pause was recorded with wins; the list's current flag only fills a line written before it existed.
+    const isVendor = wait.isVendor ?? reason?.isVendor === true;
     vendorFlags.set(wait.reason, isVendor);
     groups.reason.add(wait.reason, reason?.label ?? wait.reason, wait);
     const context = contextOf(wait.ticketId);

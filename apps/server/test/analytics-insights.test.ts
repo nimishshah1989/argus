@@ -92,10 +92,19 @@ describe('GET /analytics/insights', () => {
   });
 
   it('hides rupees from a reader who may not see money', async () => {
-    const res = await get(f.tokens.supervisor!);
-    expect(res.statusCode).toBe(200);
-    for (const item of res.json().inbox as { size: { rupeesYear: unknown } }[])
-      expect(item.size.rupeesYear).toBeNull();
+    // A paid spare on a machine under warranty raises a claim item that carries rupees.
+    await f.admin.query(
+      `INSERT INTO asset_register (tenant_id, kind, machine_id, vendor, starts_on) VALUES ($1, 'warranty', $2, 'Maker', '2020-01-01')`,
+      [A, M_FREE],
+    );
+    await f.admin.query(`UPDATE breakdown_report SET spare_cost = 4500 WHERE tenant_id = $1`, [A]);
+    type Item = { kind: string; size: { rupeesYear: number | null } };
+    const claimOf = async (token: string) =>
+      ((await get(token)).json().inbox as Item[]).find((i) => i.kind === 'warranty-claim');
+    expect((await claimOf(f.tokens.head!))?.size.rupeesYear).toBe(4500);
+    const hidden = await claimOf(f.tokens.supervisor!);
+    expect(hidden).toBeDefined();
+    expect(hidden?.size.rupeesYear).toBeNull();
   });
 
   it('refuses a role without analytics, and a bad date', async () => {
@@ -138,6 +147,20 @@ describe('POST /analytics/interventions', () => {
     expect(future.statusCode).toBe(422);
     const none = await f.call('POST', CHANGE, f.tokens.head!, { changedOn: today, what: 'x' });
     expect(none.statusCode).toBe(422);
+  });
+
+  it('refuses an impossible date, two targets, and a machine or comparison this plant does not hold', async () => {
+    const post = (body: object) => f.call('POST', CHANGE, f.tokens.head!, body);
+    const base = { machineId: M_FREE, changedOn: today, what: 'x' };
+    expect((await post({ ...base, changedOn: '2026-02-31' })).statusCode).toBe(422);
+    const plan = '00000000-0000-4000-8000-000000000001';
+    expect((await post({ ...base, pmPlanId: plan })).statusCode).toBe(422);
+    const stranger = '00000000-0000-4000-8000-000000000002';
+    const machine = await post({ ...base, machineId: stranger });
+    expect([machine.statusCode, machine.json().error.field]).toEqual([422, 'machineId']);
+    const control = await post({ ...base, control: [stranger] });
+    expect([control.statusCode, control.json().error.field]).toEqual([422, 'control']);
+    expect((await f.call('GET', `${URL}?asOf=2026-02-31`, f.tokens.head!)).statusCode).toBe(422);
   });
 
   it('never shows one plant’s changes to another', async () => {

@@ -47,3 +47,25 @@ export async function insertIntervention(tx: Db, input: InterventionInput): Prom
   ).rows[0];
   return row as Row;
 }
+
+/**
+ * The field that names something this plant does not hold, or null when every id resolves: the machine, the PM plan
+ * (a machine plan only: a category plan has no one machine to judge) and each comparison machine. Read under the
+ * tenant's row-level security, so another plant's id is as unknown as a made-up one.
+ */
+export async function interventionTargetProblem(
+  tx: Db,
+  target: { machineId: string | null; pmPlanId: string | null; control: readonly string[] },
+): Promise<'machineId' | 'pmPlanId' | 'control' | null> {
+  const ids = [...new Set([target.machineId, ...target.control].filter((id) => id !== null))];
+  const known = new Set(
+    (await tx.query(`SELECT id FROM machine WHERE id = ANY($1::uuid[])`, [ids])).rows.map(
+      (row) => row.id as string,
+    ),
+  );
+  if (target.machineId !== null && !known.has(target.machineId)) return 'machineId';
+  if (target.control.some((id) => !known.has(id))) return 'control';
+  if (target.pmPlanId === null) return null;
+  const plan = await tx.query(`SELECT machine_id FROM pm_plan WHERE id = $1`, [target.pmPlanId]);
+  return plan.rows[0]?.machine_id ? null : 'pmPlanId';
+}

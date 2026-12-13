@@ -14,7 +14,7 @@ import type { Basis, InsightInput, InsightMachine, InsightReport } from './types
 
 /**
  * Insight 8, failure modes by component and machine model. It reads the four failure codes on breakdown reports
- * (live reports carry them; an old history row falls back to its maintenance code, `componentOf`). For each component: how often it failed, the downtime,
+ * (live reports carry them; an old history row falls back to its maintenance code, `componentReader`). For each component: how often it failed, the downtime,
  * the commonest mode and cause, and how long it lasts between failures on the same machine (the median gap between
  * two failures of that component on one machine). The same cut by make and model shows a weakness of a machine
  * type rather than of one machine.
@@ -84,15 +84,20 @@ const modelOf = (machine: InsightMachine | undefined): string | null => {
 };
 
 /**
- * What failed: the report's failure component, else (an old history row, which has no failure codes) its maintenance
+ * What failed: the report's failure component, else, for an old history row only (it has no failure codes), its maintenance
  * code's label such as `ATC (Automatic Tool Changer)` or `E (Electrical)`. Bhavin's codes mix systems and trades, so
  * the history cut is coarser than the live one; it is what the old log can say.
  */
-export const componentOf = (r: InsightReport): string | null =>
-  norm(r.failure.component) ?? norm(r.maintLabel);
+export function componentReader(input: InsightInput): (r: InsightReport) => string | null {
+  const history = new Set(input.tickets.filter((t) => t.source === 'history').map((t) => t.id));
+  return (r) =>
+    norm(r.failure.component) ??
+    (r.ticketId !== null && history.has(r.ticketId) ? norm(r.maintLabel) : null);
+}
 
 export function failureModes(input: InsightInput): FailureModes {
   const from = analysisFrom(input);
+  const componentOf = componentReader(input);
   const machines = byId(input.machines);
   const coded = input.reports.filter(
     (r) => isFix(r) && componentOf(r) !== null && inWindow(r.date, from, input.asOf),

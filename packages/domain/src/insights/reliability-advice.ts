@@ -54,7 +54,7 @@ function sentenceOf(advice: Omit<ReliabilityAdvice, 'sentence'>): string {
       ? `Breaks down soon after repairs (about every ${days} days on average). More PM will not help: check how the last fixes and parts were done.`
       : advice.pattern === 'random'
         ? `Breaks down at random, about every ${days} days. Fixed-interval PM will not prevent it: keep its spares ready and check its condition instead.`
-        : `Wears out: about every ${days} days on average. PM every ${Math.floor(advice.suggestedPmDays!)} days would catch most of it`;
+        : `Wears out: about every ${days} days on average. PM every ${Math.max(1, Math.floor(advice.suggestedPmDays!))} days would catch most of it`;
   if (advice.pattern !== 'wear-out') return base;
   const current = advice.currentPmDays;
   if (current === null) return `${base}; it has no PM plan today.`;

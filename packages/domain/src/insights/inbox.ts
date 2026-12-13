@@ -56,8 +56,8 @@ function bounceItems(source: FirstFix, input: InsightInput): InboxItem[] {
     }));
 }
 
-function recentStart(asOf: string): string {
-  const day = new Date(`${asOf}T00:00:00Z`).getTime() - RECENT * 86_400_000;
+function recentStart(asOf: string, days: number = RECENT): string {
+  const day = new Date(`${asOf}T00:00:00Z`).getTime() - days * 86_400_000;
   return new Date(day).toISOString().slice(0, 10);
 }
 
@@ -118,42 +118,46 @@ function coverageItem(row: CoverageRow, what: 'machine' | 'category'): InboxItem
   };
 }
 
-function claimItems(source: CoverClaims): InboxItem[] {
-  return source.claims.map((claim) => ({
-    id: `warranty-claim:${claim.reportId}`,
-    kind: 'warranty-claim',
-    tone: 'decide',
-    entities: [{ kind: 'machine', id: claim.machineId, label: claim.machineCode }],
-    title: `${claim.machineCode}: paid spare while under ${claim.coverKind === 'amc' ? 'AMC' : 'warranty'}`,
-    why: `${claim.spare ?? 'A spare'} on ${dmyOf(claim.date)}; cover with ${claim.vendor ?? 'the vendor'} runs to ${claim.coverEnds ? dmyOf(claim.coverEnds) : 'an unknown date'}. Check whether it can be claimed.`,
-    size: { hoursMonth: null, rupeesYear: claim.cost },
-    action: {
-      label: 'Open the ticket',
-      destination: claim.ticketId ? ticketPath(claim.ticketId) : machinePath(claim.machineId),
-    },
-    owner: null,
-    status: 'open',
-    source: 'insights.cover-claims',
-  }));
+function claimItems(source: CoverClaims, since: string): InboxItem[] {
+  return source.claims
+    .filter((claim) => claim.date >= since)
+    .map((claim) => ({
+      id: `warranty-claim:${claim.reportId}`,
+      kind: 'warranty-claim',
+      tone: 'decide',
+      entities: [{ kind: 'machine', id: claim.machineId, label: claim.machineCode }],
+      title: `${claim.machineCode}: paid spare while under ${claim.coverKind === 'amc' ? 'AMC' : 'warranty'}`,
+      why: `${claim.spare ?? 'A spare'} on ${dmyOf(claim.date)}; cover with ${claim.vendor ?? 'the vendor'} runs to ${claim.coverEnds ? dmyOf(claim.coverEnds) : 'an unknown date'}. Check whether it can be claimed.`,
+      size: { hoursMonth: null, rupeesYear: claim.cost },
+      action: {
+        label: 'Open the ticket',
+        destination: claim.ticketId ? ticketPath(claim.ticketId) : machinePath(claim.machineId),
+      },
+      owner: null,
+      status: 'open',
+      source: 'insights.cover-claims',
+    }));
 }
 
-function driftItems(source: PmDrift): InboxItem[] {
-  return source.flagged.map((s) => ({
-    id: `pm-drift:${s.machineId}:${s.itemId}`,
-    kind: 'pm-drift',
-    tone: 'risk',
-    entities: [{ kind: 'machine', id: s.machineId, label: s.machineCode }],
-    title: `${s.machineCode}: ${s.label} is ${s.flag === 'outside' ? 'outside its normal range' : `going ${s.direction}`}`,
-    why:
-      s.flag === 'outside'
-        ? `The latest PM reading is outside the band of its earlier ${s.points.length - 1} readings.`
-        : 'The last four PM readings moved the same way each time.',
-    size: { hoursMonth: null, rupeesYear: null },
-    action: { label: 'Open the machine', destination: machinePath(s.machineId) },
-    owner: null,
-    status: 'open',
-    source: 'insights.pm-drift',
-  }));
+function driftItems(source: PmDrift, since: string): InboxItem[] {
+  return source.flagged
+    .filter((s) => (s.points[s.points.length - 1]?.date ?? '') >= since)
+    .map((s) => ({
+      id: `pm-drift:${s.machineId}:${s.itemId}`,
+      kind: 'pm-drift',
+      tone: 'risk',
+      entities: [{ kind: 'machine', id: s.machineId, label: s.machineCode }],
+      title: `${s.machineCode}: ${s.label} is ${s.flag === 'outside' ? 'outside its normal range' : `going ${s.direction}`}`,
+      why:
+        s.flag === 'outside'
+          ? `The latest PM reading is outside the band of its earlier ${s.readings - 1} readings.`
+          : 'The last four PM readings moved the same way each time.',
+      size: { hoursMonth: null, rupeesYear: null },
+      action: { label: 'Open the machine', destination: machinePath(s.machineId) },
+      owner: null,
+      status: 'open',
+      source: 'insights.pm-drift',
+    }));
 }
 
 function gapItems(source: DataHealth): InboxItem[] {
@@ -174,12 +178,13 @@ function gapItems(source: DataHealth): InboxItem[] {
     }));
 }
 
+/** Who-can-fix-it risks, once the insight has its 30 fixes and each machine or category at least five. */
 function coverageItems(source: Coverage): InboxItem[] {
+  if (!source.basis.enough) return [];
+  const ripe = (row: { risk: unknown; fixes: number }) => row.risk && row.fixes >= LEAST_FIXES;
   return [
-    ...source.machines
-      .filter((row) => row.risk && row.fixes >= LEAST_FIXES)
-      .map((row) => coverageItem(row, 'machine')),
-    ...source.categories.filter((row) => row.risk).map((row) => coverageItem(row, 'category')),
+    ...source.machines.filter(ripe).map((row) => coverageItem(row, 'machine')),
+    ...source.categories.filter(ripe).map((row) => coverageItem(row, 'category')),
   ];
 }
 
@@ -189,8 +194,9 @@ export function inboxItems(sources: InboxSources, input: InsightInput): InboxIte
     ...waitItems(sources.waits.byPart, 'spares-wait', input),
     ...waitItems(sources.waits.byVendor, 'vendor-wait', input),
     ...coverageItems(sources.coverage),
-    ...claimItems(sources.claims),
-    ...driftItems(sources.drift),
+    // Claims and readings from years back are not actionable: only the last 90 days raise an alert.
+    ...claimItems(sources.claims, recentStart(input.asOf, WINDOW_DAYS.live)),
+    ...driftItems(sources.drift, recentStart(input.asOf, WINDOW_DAYS.live)),
     ...gapItems(sources.health),
   ].sort(
     (a, b) =>

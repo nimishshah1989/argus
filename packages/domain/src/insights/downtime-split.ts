@@ -98,7 +98,10 @@ export function downtimeSplit(input: InsightInput): DowntimeSplit {
     (part): part is Exclude<SplitPart, 'repair'> => part !== 'repair',
   );
   const top = [...waits].sort((a, b) => shares[b] - shares[a])[0]!;
-  const leadingWait = shares[top] >= LEAD_SHARE ? { part: top, share: shares[top] } : null;
+  const leadingWait =
+    tickets.length >= NEEDED && shares[top] >= LEAD_SHARE
+      ? { part: top, share: shares[top] }
+      : null;
   const machineRows = [...groupBy(tickets, (t) => t.machineId)].map(([id, rows]) =>
     rowOf(id, machines.get(id)?.code ?? id, rows),
   );
@@ -154,8 +157,9 @@ export function handoverCost(input: InsightInput): HandoverCost {
     basis: basis(crossed.length, HANDOVER_NEEDED, from, input.asOf),
     crossed: crossed.length,
     stayed: stayed.length,
-    medianCrossedHours: medianOf(crossed),
-    medianStayedHours: medianOf(stayed),
+    // No comparison until five crossed jobs: one long job would read as a pattern.
+    medianCrossedHours: crossed.length >= HANDOVER_NEEDED ? medianOf(crossed) : null,
+    medianStayedHours: crossed.length >= HANDOVER_NEEDED ? medianOf(stayed) : null,
     handoverWaitHours: hoursOf(sum(crossed.map((t) => t.handoverWaitMin ?? 0))),
     ticketIds: [...crossed]
       .sort((a, b) => (b.handoverWaitMin ?? 0) - (a.handoverWaitMin ?? 0))

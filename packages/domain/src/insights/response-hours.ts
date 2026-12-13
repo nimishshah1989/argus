@@ -4,7 +4,7 @@ import type { Basis, InsightInput } from './types.js';
 /**
  * Insight 4, response time by hour and weekday: minutes from a breakdown being reported to someone starting on it,
  * read from the report (history rows carry it too). The hour is the ticket's report time in the plant's zone. A row
- * reported at exactly 00:00 is a date with no time (old imports), so it counts in its shift but not in any hour.
+ * from the old history (no response time, no clock time) never counts: only the app's own tickets do.
  *
  * Medians, not averages: one breakdown left overnight would otherwise drag a whole hour band. A band needs at least
  * five rows before it prints a median.
@@ -46,7 +46,7 @@ const cellOf = (values: readonly number[], least = 1): Cell => ({
 
 const clocks = new Map<string, Intl.DateTimeFormat>();
 
-/** The local hour (0..23) and weekday (Monday 0) of an instant; null at exactly local midnight. */
+/** The local hour (0..23) and weekday (Monday 0) of an instant. */
 export function localSlot(
   instant: string,
   timeZone: string,
@@ -66,8 +66,6 @@ export function localSlot(
     clock.formatToParts(new Date(instant)).map((p) => [p.type, p.value]),
   );
   const hour = Number(parts.hour);
-  const minute = Number(parts.minute);
-  if (hour === 0 && minute === 0) return null;
   const weekday = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(parts.weekday ?? '');
   return weekday < 0 ? null : { hour, weekday };
 }

@@ -91,11 +91,11 @@ export async function waitReasonsForInsights(tx: Db): Promise<Row[]> {
   ).rows;
 }
 
-/** Every PM plan with its title and checklist (insights 5 and 9 read the interval and the reading items). */
+/** Every PM plan with its title and checklist (insights 5 and 9 read the interval and the reading items); a category plan carries its category. */
 export async function pmPlansForInsights(tx: Db): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT id, machine_id, title, interval_days, checklist, active FROM pm_plan ORDER BY created_at, id`,
+      `SELECT id, machine_id, category, title, interval_days, checklist, active FROM pm_plan ORDER BY created_at, id`,
     )
   ).rows;
 }

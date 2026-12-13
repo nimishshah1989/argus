@@ -80,7 +80,7 @@ const event = (row: Row): InsightEvent => ({
   type: row.type as string,
   at: iso(row.at)!,
   reason: text(row.reason),
-  isVendor: row.is_vendor === true,
+  isVendor: typeof row.is_vendor === 'boolean' ? row.is_vendor : null,
 });
 
 /** A PM report's readings: numbers only, anything else dropped. */
@@ -119,11 +119,11 @@ function reportOf(row: Row, clean: Clean, label: { failure: Label; maint: Label 
   };
 }
 
-function pmPlan(row: Row): InsightPmPlan {
+function pmPlan(row: Row, machineId: string | null): InsightPmPlan {
   const checklist = Array.isArray(row.checklist) ? (row.checklist as Row[]) : [];
   return {
     id: row.id as string,
-    machineId: text(row.machine_id),
+    machineId,
     title: String(row.title),
     intervalDays: num(row.interval_days),
     readings: checklist
@@ -137,7 +137,7 @@ function pmPlan(row: Row): InsightPmPlan {
   };
 }
 
-function intervention(row: Row): InsightIntervention {
+function intervention(row: Row, clean: Clean): InsightIntervention {
   const after = (row.after as Record<string, unknown> | null) ?? {};
   const control = Array.isArray(row.control) ? (row.control as unknown[]).map(String) : [];
   return {
@@ -145,7 +145,7 @@ function intervention(row: Row): InsightIntervention {
     machineId: text(row.machine_id),
     pmPlanId: text(row.pm_plan_id),
     changedOn: row.changed_on as string,
-    what: typeof after.what === 'string' ? after.what : '',
+    what: typeof after.what === 'string' ? (clean(after.what) ?? '') : '',
     control,
   };
 }
@@ -175,6 +175,19 @@ function labelsOf(lists: readonly Row[], list: string): Label {
   };
 }
 
+/**
+ * Plans by machine: a machine plan as it is, a category plan once for every machine of that category (same plan id),
+ * so the insights that look a plan up by machine (advice, readings, data health) see category plans too.
+ */
+function plansPerMachine(rows: readonly Row[], machines: readonly Row[]): InsightPmPlan[] {
+  return rows.flatMap((row) => {
+    if (row.machine_id) return [pmPlan(row, row.machine_id as string)];
+    return machines
+      .filter((m) => m.category !== null && m.category === row.category)
+      .map((m) => pmPlan(row, m.id as string));
+  });
+}
+
 /** A maintenance code as the platform writes it, `ATC (Automatic Tool Changer)` (as `codeTitle` does). */
 function maintTitlesOf(lists: readonly Row[]): Label {
   const plain = labelsOf(lists, 'maint_code');
@@ -201,6 +214,7 @@ export async function loadInsightInput(
   const redactor = createRedactor(await redactionTerms(tx, tenantId));
   const clean: Clean = (value) => (value === null ? null : (redactor.redact(value) as string));
   const names = await personNames(tx, tenantId);
+  const machineRows = await machinesForEngine(tx);
   const lists = await listsForEngine(tx);
   const label = { failure: labelsOf(lists, 'failure_code'), maint: maintTitlesOf(lists) };
   const people: InsightPerson[] = (await peopleForEngine(tx)).map((row) => ({
@@ -213,13 +227,13 @@ export async function loadInsightInput(
     asOf,
     from,
     timeZone,
-    machines: (await machinesForEngine(tx)).map(machine),
+    machines: machineRows.map(machine),
     people,
     tickets: (await ticketsForInsights(tx)).map(ticket),
     events: (await eventsForInsights(tx)).map(event),
     reports: (await reportsForInsights(tx)).map((row) => reportOf(row, clean, label)),
-    pmPlans: (await pmPlansForInsights(tx)).map(pmPlan),
-    interventions: (await interventionsForInsights(tx)).map(intervention),
+    pmPlans: plansPerMachine(await pmPlansForInsights(tx), machineRows),
+    interventions: (await interventionsForInsights(tx)).map((row) => intervention(row, clean)),
     cover: coverOf(await assetRegistersForEngine(tx, tenantId)),
     waitReasons: (await waitReasonsForInsights(tx)).map((row) => ({
       code: String(row.code),

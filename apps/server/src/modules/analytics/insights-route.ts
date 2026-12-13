@@ -9,10 +9,17 @@ import {
   type ReliabilityValue,
 } from '@uptimo/domain';
 import { insights } from '@uptimo/domain/insights';
+import { calendarDay } from '@uptimo/shared';
 import { fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
-import { actorOf, forbidden, insertIntervention, plantToday } from '../plant/index.js';
+import {
+  actorOf,
+  forbidden,
+  insertIntervention,
+  interventionTargetProblem,
+  plantToday,
+} from '../plant/index.js';
 import { loadInsightInput } from './insights-load.js';
 import { loadEngineData } from './load.js';
 import { readProfile } from './profile.js';
@@ -29,10 +36,7 @@ import { readProfile } from './profile.js';
  * `POST /api/v1/analytics/interventions`: record a change on a machine or a PM plan so insight 10 can judge it.
  * Maintenance head and admin (`canSettingsLists`, the same people who change machines and lists). Audited.
  */
-const plantDate = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .optional();
+const plantDate = calendarDay.optional();
 
 const querySchema = z
   .object({ asOf: plantDate, from: plantDate })
@@ -46,15 +50,22 @@ const bodySchema = z
   .object({
     machineId: z.string().uuid().nullable().default(null),
     pmPlanId: z.string().uuid().nullable().default(null),
-    changedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    changedOn: calendarDay,
     what: z.string().trim().min(1).max(300),
     control: z.array(z.string().uuid()).max(30).default([]),
   })
   .strict()
-  .refine((body) => body.machineId !== null || body.pmPlanId !== null, {
-    message: 'Choose a machine or a PM plan',
+  .refine((body) => (body.machineId === null) !== (body.pmPlanId === null), {
+    message: 'Choose a machine or a PM plan, not both',
     path: ['machineId'],
   });
+
+const REFUSALS = {
+  changedOn: 'The change date cannot be in the future',
+  machineId: 'No such machine in this plant',
+  pmPlanId: 'Choose a machine plan: a category plan has no one machine to judge',
+  control: 'A comparison machine is not in this plant',
+} as const;
 
 /** Production hours per calendar day: the profile's hours a day × working days a year ÷ 365. */
 const hoursPerDayOf = (profile: { prodHrsPerDay: number; workDaysPerYear: number }): number =>
@@ -103,7 +114,9 @@ function registerInterventionWrite(app: FastifyInstance, pool: Pool): void {
     }
     const body = parsed.data;
     const row = await withTenant(pool, ctx.tenantId, async (tx) => {
-      if (body.changedOn > (await plantToday(tx, ctx.tenantId))) return null;
+      if (body.changedOn > (await plantToday(tx, ctx.tenantId))) return 'changedOn' as const;
+      const unknown = await interventionTargetProblem(tx, body);
+      if (unknown !== null) return unknown;
       const saved = await insertIntervention(tx, {
         tenantId: ctx.tenantId,
         ...body,
@@ -121,13 +134,8 @@ function registerInterventionWrite(app: FastifyInstance, pool: Pool): void {
       });
       return saved;
     });
-    if (row === null) {
-      const problem = refuse(
-        422,
-        'validation',
-        'The change date cannot be in the future',
-        'changedOn',
-      );
+    if (typeof row === 'string') {
+      const problem = refuse(422, 'validation', REFUSALS[row], row);
       return reply.code(problem.status).send(problem.body);
     }
     return reply.code(201).send(row);

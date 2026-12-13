@@ -43,7 +43,8 @@ export interface InsightEvent {
   at: string;
   /** A pause's wait reason code, a dispute's reason. */
   reason: string | null;
-  isVendor: boolean;
+  /** The pause's own vendor flag, as recorded then; null on a line written before pauses carried it. */
+  isVendor: boolean | null;
 }
 
 export interface FailureCodes {

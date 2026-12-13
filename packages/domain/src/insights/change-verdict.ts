@@ -32,7 +32,8 @@ export interface ChangeVerdict {
   control: Side & { basis: 'chosen' | 'model' | 'segment' | 'none' };
   /** Below 1: the machine improved more than the group. */
   ratio: number | null;
-  verdict: 'too-early' | 'worked' | 'no-clear-change' | 'worse';
+  /** `no-comparison`: no machine to compare against, so a change in the plant's luck cannot be told from the fix. */
+  verdict: 'too-early' | 'no-comparison' | 'worked' | 'no-clear-change' | 'worse';
 }
 
 const WINDOW = 180;
@@ -108,14 +109,15 @@ function verdictFor(
   const span = {
     start: isoOfDay(changedDay - WINDOW),
     changed: change.changedOn,
-    end: isoOfDay(changedDay + daysAfter),
+    // `daysAfter` plant dates from the change day on, both ends counted, as `rateOf` divides by.
+    end: isoOfDay(changedDay + Math.max(daysAfter, 1) - 1),
     afterDays: daysAfter,
   };
   const control = controlOf(target, change, input.machines);
   const t = sideOf([target.id], byMachine, span);
   const c = sideOf(control.ids, byMachine, span);
-  const groupRate = control.ids.length > 0 ? rateOf(c, daysAfter) : 1;
-  const ratio = daysAfter < WAIT ? null : round1((rateOf(t, daysAfter) / groupRate) * 100) / 100;
+  const judged = daysAfter >= WAIT && control.ids.length > 0;
+  const ratio = judged ? round1((rateOf(t, daysAfter) / rateOf(c, daysAfter)) * 100) / 100 : null;
   return {
     interventionId: change.id,
     machineId: target.id,
@@ -126,7 +128,7 @@ function verdictFor(
     target: t,
     control: { ...c, basis: control.basis },
     ratio,
-    verdict: verdictOf(ratio),
+    verdict: daysAfter >= WAIT && control.ids.length === 0 ? 'no-comparison' : verdictOf(ratio),
   };
 }
 

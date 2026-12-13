@@ -18,14 +18,14 @@ export async function ticketsForInsights(tx: Db): Promise<Row[]> {
   ).rows;
 }
 
-/** The history lines the insights time waits and disputes by: pauses with their reason, resumes, closes, disputes. */
+/** The history lines the insights time waits and disputes by: pauses with their reason, resumes, closes, cancels and restores, disputes. */
 export async function eventsForInsights(tx: Db): Promise<Row[]> {
   return (
     await tx.query(
       `SELECT ticket_id, type, at, COALESCE(payload->>'reason', text) AS reason,
-              COALESCE((payload->>'isVendor')::boolean, false) AS is_vendor
+              (payload->>'isVendor')::boolean AS is_vendor
          FROM ticket_event
-        WHERE type IN ('pause', 'resume', 'close', 'handback_dispute')
+        WHERE type IN ('pause', 'resume', 'close', 'cancel', 'restore', 'handback_dispute')
         ORDER BY ticket_id, seq`,
     )
   ).rows;

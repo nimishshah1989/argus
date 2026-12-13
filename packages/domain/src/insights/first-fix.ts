@@ -90,6 +90,15 @@ export function faultOf(report: InsightReport): string | null {
   return group === OTHER_PROBLEM ? null : `group:${group}`;
 }
 
+/** Same failure component when both reports name one, else the same problem group (the documented fallback). */
+function sameFault(a: InsightReport, b: InsightReport): boolean {
+  const ca = a.failure.component?.trim().toLowerCase();
+  const cb = b.failure.component?.trim().toLowerCase();
+  if (ca && cb) return ca === cb;
+  const ga = problemGroupOf(asReportRow(a));
+  return ga !== OTHER_PROBLEM && ga === problemGroupOf(asReportRow(b));
+}
+
 const label = (fault: string): string => fault.slice(fault.indexOf(':') + 1);
 
 export const isFix = (report: InsightReport): boolean =>
@@ -106,7 +115,8 @@ function repeatOf(
   for (const later of rows.slice(index + 1)) {
     const gap = daysBetween(first.date, later.date) ?? Infinity;
     if (gap > LONG) return null;
-    if (gap > 0 && faultOf(later) === fault) return { repeat: later, fault, gap };
+    // A second report the same day is a repeat too: `rows` is in date order, so `later` came after `first`.
+    if (gap >= 0 && sameFault(first, later)) return { repeat: later, fault, gap };
   }
   return null;
 }

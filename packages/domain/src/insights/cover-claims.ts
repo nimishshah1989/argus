@@ -43,8 +43,7 @@ function coverOn(
     (c) =>
       c.machineId === machineId &&
       (c.startsOn === null || c.startsOn <= day) &&
-      c.endsOn !== null &&
-      c.endsOn >= day,
+      (c.endsOn === null || c.endsOn >= day), // no end date: cover with no expiry recorded
   );
   return live.find((c) => c.kind === 'warranty') ?? live[0] ?? null;
 }

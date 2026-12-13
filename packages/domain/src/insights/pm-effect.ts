@@ -9,6 +9,7 @@ import {
   analysisFrom,
   spanDays,
 } from './common.js';
+import { plantDay } from '../analytics/plant-day.js';
 import { isFix } from './first-fix.js';
 import type { Basis, InsightInput, InsightReport, InsightTicket } from './types.js';
 
@@ -126,6 +127,10 @@ function machineRows(
   }));
 }
 
+/** A PM job's due date: its expected date, else the day it was raised (as the PM scheduler treats it). */
+const scheduledDay = (t: InsightTicket, timeZone: string): string =>
+  t.scheduledOn ?? plantDay(t.reportedAt, timeZone);
+
 /** The app's closed PM jobs, then the old history's PM-coded rows that are not one of them. */
 function pmJobs(input: InsightInput, from: string): PmJob[] {
   const appJobs = new Set<string>();
@@ -134,7 +139,7 @@ function pmJobs(input: InsightInput, from: string): PmJob[] {
     appJobs.add(t.id);
     const day = closedDay(t, input.timeZone);
     return day !== null && inWindow(day, from, input.asOf)
-      ? [{ id: t.id, machineId: t.machineId, day, scheduledOn: t.scheduledOn }]
+      ? [{ id: t.id, machineId: t.machineId, day, scheduledOn: scheduledDay(t, input.timeZone) }]
       : [];
   });
   for (const r of input.reports) {
