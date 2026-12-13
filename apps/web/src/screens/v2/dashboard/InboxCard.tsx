@@ -84,7 +84,8 @@ export function Inbox({
   };
   const words = {
     why: t('v2d.inbox.why'),
-    perMonth: t('v2d.inbox.perMonth'),
+    // The size carries its own unit; the row's separate per-month word stays empty.
+    perMonth: '',
     stripCaption: '',
   };
   return (

@@ -5,12 +5,12 @@ Branch `claude/project-thread-om4cza-t4-today-inbox`, base `claude/project-threa
 ## What changed
 
 - `apps/web/src/screens/v2/dashboard/inbox.ts` (new, pure): `nudgeItems` (Action Center board → `InboxItem`, good news left out, machine ids made codes, link opens the nudge in the Action Center drawer), `focusItems` (Team Focus actions with the month's notes → `unowned-action` / `decision` / `data-gap` for lane E), `byInbox` (`byStake`, `data-gap` last), `inboxOf(own, extra)` (the seam), `statusCounts`, `rowOf` (item → kit `DecisionData`). Tests in `inbox.test.ts`.
-- `Inbox.tsx` (new): the "What needs you now" card: status filter (Open, Acknowledged, Snoozed, Resolved, each with its count), the inbox as kit `DecisionRow`s, then the desk's tickets past their clock (the old needs-now table, now titled "Open tickets past their clock" with the card's heading as its own).
+- `InboxCard.tsx` (new; not `Inbox.tsx`, which clashes by case with `inbox.ts`): the "What needs you now" card: status filter (Open, Acknowledged, Snoozed, Resolved, each with its count), the inbox as kit `DecisionRow`s, then the desk's tickets past their clock (the old needs-now table, now titled "Open tickets past their clock" with the card's heading as its own).
 - `View.tsx`: verdict → strips → Breakdown overview cards → inbox → "All the numbers" (`ShowDetail`, closed) with every other card group, the costliest problems, the failing-faster list, both pictures and the machines table, in the old order. `DashboardView` takes an optional `extra: InboxItem[]`.
 - `adapter.ts` / `model.ts` / `live.ts`: `DashboardModel.inbox`; the page now also reads the month's Team Focus notes (optional, same query key as Team Focus) so owners and statuses are right.
-- Kit: `EngineTable` passes `headed` through to `DataTable`; `DecisionRow` no longer prints "a month ·" when an item has no hours or no money.
+- Kit: `EngineTable` passes `headed` through to `DataTable`. Each row prints its size with its own unit ("48.1 h a month"). `DecisionRow`'s list-wide per-month word is left empty.
 - i18n: `v2d.inbox.*` and `v2d.allNumbers` (English; Gujarati falls back, as the rest of the namespace).
-- Coverage rows for S01, S02 and S17 in `docs/design/v2/COVERAGE.md` and `docs/design/v2/scope/dashboard.md`.
+- Coverage rows for S01, S02 and S17 are in `docs/design/v2/scope/dashboard.md` and in the PR body. `docs/design/v2/COVERAGE.md` is protected: loop-guard refused it on a build branch, so the edit there was reverted. A plan branch should copy the section into it.
 
 ## The seam for PR #892
 
@@ -22,6 +22,10 @@ Branch `claude/project-thread-om4cza-t4-today-inbox`, base `claude/project-threa
 - The Breakdown overview cards stay above the inbox, as in the wireframe's figure row. The other 12 cards and all charts are in "All the numbers".
 - The needs-now ticket table stays visible, inside the inbox card, because the ticket isn't an `InboxKind`.
 - Nudges have no hours or rupees, so they rank after every sized item (`byStake` puts unknown sizes last).
+
+## Follow-up for a plan branch
+
+- `ui/v2/domain/decision-row.tsx` is protected. It always prints `{perMonth} · {money}`, so an inbox row prints a stray " · " after its size, and a row with no size prints only " · ". The fix is to join only the non-empty parts. Loop-guard refused it on this build branch.
 
 ## Not done (what must be decided)
 
@@ -36,4 +40,3 @@ Nothing.
 ## Unverified
 
 - Not run in a browser; the e2e specs (`v2-dashboard-live.spec.ts`, `analytics.spec.ts`) weren't run. The heading and region "What needs you now" stay unique by design (the tickets table's label changed), but that was checked only in static markup.
-- Gallery visual baselines (Team Focus decision rows lose a trailing " · ") not re-run.

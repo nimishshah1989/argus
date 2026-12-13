@@ -123,7 +123,7 @@ export function DecisionRow({
           <div>
             <span className="v2-num">{d.hours}</span>{' '}
             <span className="v2-sub">
-              {[d.hours === '' ? '' : words.perMonth, d.money].filter((x) => x !== '').join(' · ')}
+              {words.perMonth} · {d.money}
             </span>
           </div>
           <EventStrip days={d.days} label={d.stripLabel} caption={words.stripCaption} />

@@ -170,7 +170,7 @@ export const analyticsV2TodayEn = {
   'v2d.inbox.count.one': '1 item',
   'v2d.inbox.empty': 'Nothing in this list.',
   'v2d.inbox.perYear': '{money} a year',
-  'v2d.inbox.perMonth': 'a month',
+  'v2d.inbox.hoursMonth': '{hours} h a month',
   'v2d.inbox.why': 'Why?',
   'v2d.inbox.kind.decision': 'Decide',
   'v2d.inbox.kind.nudge': 'Nudge',
