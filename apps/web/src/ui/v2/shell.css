@@ -1,4 +1,5 @@
-/* The v2 app frame (shell.tsx, drawer.tsx), `.v2-frame` and never the base `.v2-app` a full-page screen also wears: rail, glass header, full-width page, the drawer that reflows it. */
+/* The v2 app frame (shell.tsx, drawer.tsx), `.v2-frame` and never the base `.v2-app` a full-page screen also wears: rail, glass header, full-width page, the drawer that reflows it
+   from 1440 px and floats over it below (ADR 0081). */
 
 .v2-frame {
   display: grid;
@@ -335,6 +336,35 @@
   position: absolute;
   top: 12px;
   right: 12px;
+}
+
+/* A laptop, 761 to 1439 px (ADR 0081): the open drawer floats over the page's right edge instead of taking a column,
+   so the page keeps its full width and the rail stays as it was. From 1440 px the drawer reflows the page as before. */
+@media (min-width: 761px) and (max-width: 1439px) {
+  .v2-frame[data-drawer='true'] {
+    grid-template-columns: var(--size-v2-rail) minmax(0, 1fr) 0;
+  }
+  .v2-frame[data-drawer='true'] > .v2-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 4;
+    width: var(--size-v2-drawer);
+    /* Solid over the page: glass would show the page's text through the detail. */
+    background: var(--color-v2-panel);
+  }
+}
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .v2-frame[data-drawer='true'] {
+    grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
+  }
+  .v2-frame[data-drawer='true'] .v2-rail {
+    width: var(--size-v2-rail-open);
+    box-shadow: none;
+  }
+  .v2-frame[data-drawer='true'] .v2-rail-label {
+    opacity: 1;
+  }
 }
 
 /* A phone: the rail is a menu, the drawer covers the page, the header keeps a 16 px gutter. */
