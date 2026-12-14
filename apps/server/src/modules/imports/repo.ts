@@ -202,10 +202,10 @@ export interface StuckBatch {
   imported: number;
 }
 
-/** Batches still marked running although they started before `cutoff`: the process that ran them is gone. */
+/** Batches still marked running although they started before `cutoff`. Whether one is truly dead is the caller's check. */
 export async function stuckBatches(tx: Db, tenantId: string, cutoff: Date): Promise<StuckBatch[]> {
   const result = await tx.query(
-    `SELECT b.id, b.started_at AS "startedAt",
+    `SELECT b.id, coalesce(b.started_at, b.created_at) AS "startedAt",
             (SELECT count(*)::int FROM import_row r
               WHERE r.batch_id = b.id AND r.tenant_id = b.tenant_id AND r.status = 'imported') AS imported
        FROM import_batch b
@@ -219,4 +219,15 @@ export async function stuckBatches(tx: Db, tenantId: string, cutoff: Date): Prom
     startedAt: new Date(row.startedAt as string).toISOString(),
     imported: row.imported as number,
   }));
+}
+
+/**
+ * True when no import of this customer is in flight. An import holds this lock for its whole transaction, and its
+ * rows and tickets are invisible until it commits, so a "running" batch must not be judged while the lock is taken.
+ */
+export async function noImportInFlight(tx: Db, tenantId: string): Promise<boolean> {
+  const result = await tx.query('SELECT pg_try_advisory_xact_lock(hashtext($1)) AS free', [
+    `bhavin-import:${tenantId}`,
+  ]);
+  return result.rows[0].free === true;
 }

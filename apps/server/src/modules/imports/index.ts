@@ -20,6 +20,7 @@ export {
   heldSourceRefs,
   legacyYearByTicket,
   lockBatchRow,
+  noImportInFlight,
   stripOldImportPayloads,
   stuckBatches,
   type StuckBatch,
