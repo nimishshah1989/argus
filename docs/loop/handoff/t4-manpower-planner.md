@@ -21,8 +21,8 @@
   the same rule, and `applyChanges` refuses the change with a reason.
 - Undo is a list of changes that put the board back, checked against a fingerprint of the board, so it never
   overwrites somebody else's later change.
-- Cell leaders are derived: a person whose roster role is a staff role leads their home cell. His data agrees on all
-  30 of its leader entries.
+- Cell leaders are derived: a person whose roster role is a staff role leads their home cell. Each of the 30
+  leader names in his data has that role and that home cell.
 
 ## Not carried from his Checks tab
 

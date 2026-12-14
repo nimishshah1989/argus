@@ -28,6 +28,7 @@ export function shiftsOfPeople(board: RosterBoard): Map<string, string[]> {
   const ix = indexBoard(board);
   const out = new Map<string, string[]>();
   for (const p of board.people) {
+    if (!p.active) continue;
     const codes = ix.spans.map((s) => s.code).filter((c) => ix.shiftUse(p.id, c) > 0);
     if (codes.length) out.set(p.id, codes);
   }

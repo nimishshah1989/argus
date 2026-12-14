@@ -14,6 +14,7 @@ export const CHANGE_PROBLEMS = [
   'unknown_position',
   'unknown_person',
   'unknown_shift',
+  'position_off',
   'person_left',
   'already_there',
   'not_there',
@@ -99,11 +100,23 @@ function known(d: Draft, p: Where, at: number): boolean {
   return false;
 }
 
+/** A new placement needs a position that is switched on and a person who still works here. */
+function open(d: Draft, p: Where, at: number): boolean {
+  if (!known(d, p, at)) return false;
+  const where = { at, ...whereOf(p) };
+  if (!d.ix.position.get(p.positionId)!.active)
+    d.refusals.push({ problem: 'position_off', ...where });
+  else if (!d.ix.person.get(p.personId)!.active)
+    d.refusals.push({ problem: 'person_left', ...where });
+  else return true;
+  return false;
+}
+
 function replace(d: Draft, c: Extract<RosterChange, { op: 'replace' }>, at: number): void {
   const cells = c.cells?.length ? new Set(c.cells) : null;
   const inScope = (p: Placement) =>
     !cells || cells.has(d.ix.position.get(p.positionId)?.cell ?? '');
-  if (!c.placements.every((p) => known(d, p, at))) return;
+  if (!c.placements.every((p) => open(d, p, at))) return;
   const twice = c.placements.find(
     (p, i) => c.placements.findIndex((x) => placementKey(x) === placementKey(p)) < i,
   );
@@ -117,14 +130,13 @@ function replace(d: Draft, c: Extract<RosterChange, { op: 'replace' }>, at: numb
 }
 
 function edit(d: Draft, c: Exclude<RosterChange, { op: 'replace' }>, at: number): void {
-  if (!known(d, c, at)) return;
+  if (!(c.op === 'place' ? open(d, c, at) : known(d, c, at))) return;
   const { positionId, shiftCode, personId } = c;
   const where = { positionId, shiftCode, personId };
   const refuse = (problem: ChangeProblem) => d.refusals.push({ problem, at, ...where });
   const i = d.now.findIndex((p) => placementKey(p) === placementKey(c));
   if (c.op === 'place') {
     if (i >= 0) return void refuse('already_there');
-    if (!d.ix.person.get(personId)!.active) return void refuse('person_left');
     d.now.push({ ...where, hours: c.hours ?? null });
     d.undo.unshift({ op: 'remove', ...where });
     return;
