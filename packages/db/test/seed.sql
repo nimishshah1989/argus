@@ -146,3 +146,7 @@ INSERT INTO intervention (id, tenant_id, machine_id, pm_plan_id, changed_on, con
 INSERT INTO asset_register (id, tenant_id, kind, machine_id, vendor, reference, starts_on, ends_on, due_on, lead_days, notes) VALUES
   ('10000000-0000-0000-0000-000000000027', '10000000-0000-0000-0000-000000000001', 'amc', '10000000-0000-0000-0000-000000000008', 'Machine Tools Ltd', 'AMC-1', '2026-01-01', '2026-12-31', '2026-12-01', 30, 'Annual maintenance contract'),
   ('20000000-0000-0000-0000-000000000027', '20000000-0000-0000-0000-000000000001', 'calibration', '20000000-0000-0000-0000-000000000008', 'Calibration Co', 'CAL-1', '2026-02-01', '2027-01-31', '2026-12-15', 45, 'Annual calibration');
+
+INSERT INTO access_role (id, tenant_id, key, name, base, system, capabilities) VALUES
+  ('10000000-0000-0000-0000-000000000028', '10000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}'),
+  ('20000000-0000-0000-0000-000000000028', '20000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}');

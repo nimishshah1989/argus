@@ -35,3 +35,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0079-weekly-dump-reads-through-app-backup.md` — the weekly dump reads through a read-only `app_backup` role
 - `0080-no-on-this-page-index.md` — no "On this page" rail or jump menu on any page; a page's sections stay in the search and a pasted `#section` link still lands
 - `0081-drawer-floats-over-the-page-below-1440.md` — from 761 to 1439 px the open drawer floats over the page's right edge, so the page keeps its width; from 1440 px it still reflows the page
+- `0130-the-access-map-is-the-plants-own.md` — capabilities are the product's list, who holds them is the plant admin's; DOMAIN §3 is the built-in default; one `access_role` table; plant-made roles have a base; view as a role; `POST /tickets` asks `canRaise`
