@@ -184,3 +184,84 @@ export async function legacyYearByTicket(tx: Db, tenantId: string): Promise<Map<
   );
   return new Map(rows.rows.map((row) => [row.ticket_id as string, Number(row.year)]));
 }
+
+/** Company setup (ADR 0135): one uploaded file is one batch, `source` = `setup:<step>`, kept `pending` until applied. */
+export async function insertSetupBatch(
+  tx: Db,
+  input: { tenantId: string; step: string; stats: string; rows: readonly unknown[] },
+): Promise<string> {
+  const source = `setup:${input.step}`;
+  // A newer upload replaces an unapplied one: its rows are emptied, because a file of people is personal data.
+  await tx.query(
+    `UPDATE import_row r SET payload = '{}', updated_at = now() FROM import_batch b
+      WHERE b.id = r.batch_id AND b.tenant_id = $1 AND b.source = $2 AND b.status = 'pending'`,
+    [input.tenantId, source],
+  );
+  await tx.query(
+    `UPDATE import_batch SET status = 'failed', finished_at = clock_timestamp(), updated_at = now()
+      WHERE tenant_id = $1 AND source = $2 AND status = 'pending'`,
+    [input.tenantId, source],
+  );
+  const batch = await tx.query(
+    `INSERT INTO import_batch (tenant_id, source, status, started_at, stats)
+     VALUES ($1, $2, 'pending', clock_timestamp(), $3) RETURNING id`,
+    [input.tenantId, source, input.stats],
+  );
+  const batchId = batch.rows[0].id as string;
+  await tx.query(
+    `INSERT INTO import_row (tenant_id, batch_id, row_number, status, payload)
+     SELECT $1, $2, (item ->> 'row')::int, 'pending', item FROM jsonb_array_elements($3::jsonb) AS item`,
+    [input.tenantId, batchId, JSON.stringify(input.rows)],
+  );
+  return batchId;
+}
+
+/** The unapplied batch and its rows in file order, locked; undefined when it is not there or already applied. */
+export async function pendingSetupBatch(
+  tx: Db,
+  batchId: string,
+): Promise<{ step: string; rows: Rows } | undefined> {
+  const batch = await tx.query(
+    `SELECT source FROM import_batch WHERE id = $1 AND source LIKE 'setup:%' AND status = 'pending' FOR UPDATE`,
+    [batchId],
+  );
+  if (!batch.rows[0]) return undefined;
+  const rows = await tx.query(
+    'SELECT payload FROM import_row WHERE batch_id = $1 ORDER BY row_number',
+    [batchId],
+  );
+  return { step: (batch.rows[0].source as string).slice('setup:'.length), rows: rows.rows };
+}
+
+/** The applied batch keeps what happened to each row and drops what the row said: the plant's tables hold that now. */
+export async function finishSetupBatch(
+  tx: Db,
+  input: { batchId: string; stats: string; rows: readonly unknown[] },
+): Promise<void> {
+  await tx.query(
+    `UPDATE import_row r SET payload = '{}', updated_at = now(), error = item ->> 'problem',
+            status = CASE item ->> 'state' WHEN 'error' THEN 'error' WHEN 'same' THEN 'skipped' ELSE 'imported' END
+       FROM jsonb_array_elements($2::jsonb) AS item
+      WHERE r.batch_id = $1 AND r.row_number = (item ->> 'row')::int`,
+    [input.batchId, JSON.stringify(input.rows)],
+  );
+  await tx.query(
+    `UPDATE import_batch SET status = 'done', finished_at = clock_timestamp(), updated_at = now(),
+            stats = stats || $2::jsonb WHERE id = $1`,
+    [input.batchId, input.stats],
+  );
+}
+
+/** When a file of each step was last applied, by step. */
+export async function lastSetupLoads(tx: Db): Promise<Map<string, string>> {
+  const result = await tx.query(
+    `SELECT source, max(finished_at) AS at FROM import_batch
+      WHERE source LIKE 'setup:%' AND status = 'done' GROUP BY source`,
+  );
+  return new Map(
+    result.rows.map((row) => [
+      (row.source as string).slice('setup:'.length),
+      new Date(row.at as string).toISOString(),
+    ]),
+  );
+}

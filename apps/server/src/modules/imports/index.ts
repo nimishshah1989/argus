@@ -1,6 +1,7 @@
 import { defineModule } from '../../kernel/index.js';
+import { registerSetupRoutes } from './setup/routes.js';
 
-export const importsModule = defineModule({ name: 'imports', register: () => undefined });
+export const importsModule = defineModule({ name: 'imports', register: registerSetupRoutes });
 
 export { importBhavin, undoImport } from './bhavin.js';
 export { importRealExport } from './real-import.js';

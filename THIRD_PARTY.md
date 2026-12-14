@@ -43,6 +43,7 @@ Every dependency is listed here with its licence. CI checks the allowlist; an ad
 | idb                                                                                             | offline outbox      | ISC              |
 | web-push                                                                                        | push                | MPL-2.0          |
 | qrcode (node-qrcode)                                                                            | QR generation       | MIT              |
+| read-excel-file                                                                                 | reading setup files | MIT              |
 | zxing-wasm + barcode-detector                                                                   | QR scanning         | MIT              |
 | Vitest                                                                                          | tests               | MIT              |
 | Testcontainers                                                                                  | database tests      | MIT              |
