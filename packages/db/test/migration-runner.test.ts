@@ -85,6 +85,15 @@ const ARTIFACTS: Record<string, string> = {
         LIKE '%''inspection''%' AS installed`,
   '0016_backup_reader.sql': `SELECT to_regrole('app_backup') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'backup_read') AS installed`,
+  '0017_work_foundation.sql': `SELECT (SELECT count(*) FROM pg_class
+         WHERE relnamespace = 'public'::regnamespace AND relkind = 'r'
+           AND relname IN ('spare', 'spare_issue', 'pm_occurrence', 'pm_assignment', 'position', 'placement',
+                           'plan_snapshot', 'thread', 'message', 'thread_member', 'dashboard')) = 11
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'person' AND column_name = 'employee_code')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
   '0040_voice_content.sql': `SELECT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds'
   ) AS installed`,
@@ -159,11 +168,18 @@ async function ledger(pool: Pool): Promise<string[]> {
 }
 
 /**
- * Reverting 0009 on a fully migrated database needs 0014 and 0013 reverted first, newest first: 0014's trigger watches
- * `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a six-argument version while
- * 0009's revert drops the four-argument one. Both are forgotten by the ledger so the next run applies them again.
+ * Reverting 0009 on a fully migrated database needs 0017, 0014 and 0013 reverted first, newest first: the triggers of
+ * 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
+ * six-argument version while 0009's revert drops the four-argument one. All three are forgotten by the ledger so the
+ * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0017_work_foundation.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(new URL('../migrations/down/0014_m4a_schema.down.sql', import.meta.url), 'utf8'),
   );
