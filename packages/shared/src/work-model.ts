@@ -19,6 +19,15 @@ export const spareAliasSchema = z
   .transform((v) => v.trim().toLowerCase())
   .pipe(z.string().min(1).max(120));
 
+/** `spare_issue.override_reason` (migration 0025, ADR 0090): why a line was allowed to take the stock below zero. */
+export const SPARE_OVERRIDE_REASONS = [
+  'stock_file_old',
+  'received_not_posted',
+  'count_wrong',
+  'borrowed',
+] as const;
+export type SpareOverrideReason = (typeof SPARE_OVERRIDE_REASONS)[number];
+
 // PM workflow --------------------------------------------------------------------------------------------------------
 
 /** `pm_occurrence.state`, in the order a planned PM walks through it; `cancelled` can follow any open state. */
