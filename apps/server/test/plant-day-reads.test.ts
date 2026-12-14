@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { withTenant } from '@uptimo/db';
 import { diagnosisFeature } from '../src/modules/ai/diagnosis.js';
-import { buildEvidence, plantDay } from '../src/modules/ai/diagnosis-rules.js';
+import { buildEvidence } from '../src/modules/ai/diagnosis-rules.js';
 import { notesSeenElsewhere, type HistoryRow } from '../src/modules/tickets/index.js';
 import { startTestDb, type TestDb } from './harness.js';
 
@@ -13,14 +13,7 @@ const A = '73000000-0000-4000-8000-00000000000a';
 const id = (n: number): string => `73000000-0000-4000-8000-0000000002${String(n).padStart(2, '0')}`;
 const [OWN, X1, X2, X3] = [id(1), id(2), id(3), id(4)];
 
-describe('the plant day of a moment', () => {
-  it('is the next day once the plant has passed midnight, though UTC has not', () => {
-    const justAfterMidnight = new Date('2026-12-14T18:35:00Z');
-    expect(plantDay(justAfterMidnight, 'Asia/Kolkata')).toBe('2026-12-15');
-    expect(plantDay(new Date('2026-12-14T18:25:00Z'), 'Asia/Kolkata')).toBe('2026-12-14');
-    expect(plantDay(justAfterMidnight)).toBe('2026-12-14');
-  });
-
+describe('the evidence the diagnosis reads', () => {
   it('dates each past ticket the model reads by the plant day', () => {
     const past: HistoryRow = {
       id: id(90),

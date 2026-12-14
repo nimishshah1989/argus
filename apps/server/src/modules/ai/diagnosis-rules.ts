@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { plantDay } from '@uptimo/domain';
 import type { DiagnosisCoverage, DiagnosisOutputV1 } from '@uptimo/shared';
 import type { HistoryRow } from '../tickets/index.js';
 
@@ -115,11 +116,6 @@ const RECENT_MS = 30 * 24 * 3600 * 1000;
 const clip = (v: string | null): string | undefined => v?.trim().slice(0, 500) || undefined;
 const isText = (v: string | null): v is string => v !== null;
 
-/** The calendar day of a moment on the plant's wall clock (`YYYY-MM-DD`); the UTC day is a day early before 05:30 in India. */
-export function plantDay(at: Date, timeZone = 'UTC'): string {
-  return at.toLocaleDateString('en-CA', { timeZone });
-}
-
 export function buildEvidence(input: EvidenceInput): Evidence {
   const keys: Record<string, string> = {};
   let templatesLeftOut = 0;
@@ -144,7 +140,7 @@ export function buildEvidence(input: EvidenceInput): Evidence {
     };
     return {
       key,
-      date: plantDay(r.reportedAt, input.timeZone),
+      date: plantDay(r.reportedAt, input.timeZone ?? 'UTC'),
       problem: clip(r.problem) ?? '',
       ...Object.fromEntries(Object.entries(optional).filter(([, v]) => v !== undefined)),
     };

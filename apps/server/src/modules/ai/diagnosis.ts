@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { PoolClient } from 'pg';
+import { plantDay } from '@uptimo/domain';
 import { tenantInfo } from '../identity/index.js';
 import { machineFamily } from '../plant/index.js';
 import { machineHistory, notesSeenElsewhere, pdfTicketRow, refsByIds } from '../tickets/index.js';
@@ -11,7 +12,6 @@ import {
   diagnosisAnswerSchema,
   groundAnswer,
   normaliseNote,
-  plantDay,
   type DiagnosisAnswer,
 } from './diagnosis-rules.js';
 import type { AiFeature, AiGrounded, AiLoaded } from './suggest.js';
