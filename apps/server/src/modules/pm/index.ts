@@ -11,6 +11,7 @@ export {
 export { PM_ADVANCE_CRON, startPmAdvanceJobs, type PmAdvanceJobDeps } from './jobs.js';
 export { setRosterAvailability } from './ports.js';
 export { pmBlocks } from './repo/assignments.js';
+export { pmThreadFacts, type PmThreadFacts } from './thread-facts.js';
 export { machinesWithOpenOccurrence } from './repo/occurrences.js';
 
 /**

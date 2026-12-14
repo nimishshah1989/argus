@@ -8,6 +8,7 @@ import { addDays } from '@uptimo/shared';
 import {
   machinesWithOpenOccurrence,
   pmBlocks,
+  pmThreadFacts,
   runPmAdvance,
   setRosterAvailability,
 } from '../src/modules/pm/index.js';
@@ -681,5 +682,22 @@ describe('the notice window is a plant setting', () => {
     expect((await get(id)).json().state).toBe('proposed');
     await advance(clockAt(addDays(today, 20)));
     expect((await get(id)).json().state).toBe('notified');
+  });
+});
+
+describe('what the conversation module reads', () => {
+  it('is the machine, its cell and the people planned on the date; null for an unknown or foreign date', async () => {
+    const machineId = await machine('VC-29');
+    await plan(machineId);
+    const id = await created(machineId, workingDay(addDays(today, 40)));
+    const facts = await withTenant(f.db.app, A, (client) => pmThreadFacts(client, A, id));
+    expect(facts).toMatchObject({ machineId, assignedPersonIds: [] });
+    expect(facts).toHaveProperty('cell');
+    expect(await withTenant(f.db.app, B, (client) => pmThreadFacts(client, B, id))).toBeNull();
+    expect(
+      await withTenant(f.db.app, A, (client) =>
+        pmThreadFacts(client, A, '00000000-0000-4000-8000-000000000000'),
+      ),
+    ).toBeNull();
   });
 });
