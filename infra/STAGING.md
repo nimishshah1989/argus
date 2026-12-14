@@ -210,6 +210,21 @@ APP_ENV=staging DATABASE_URL="$APP_URL" pnpm import:bhavin ~/Desktop/tickets-exp
 - An earlier pull's batch (ids in HANDOFF.md, "Staging data") can stay: its unchanged tickets are skipped as held, its
   changed ones are listed. Undo it first only if his current version should replace it.
 
+### After any load: store the glossary readings (`pnpm glossary:backfill`)
+
+An import writes the workers' words and no reading of them (ADR 0106). The nightly job `glossary.reread` fills the gap
+at 03:10 UTC; to have it at once, with the tunnel and `APP_URL` from part 2:
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm glossary:backfill --tenant cosmos
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm glossary:backfill --tenant cosmos --apply
+```
+
+The first is the dry run: rows per field and, per glossary term, how many texts name it and under which spellings
+(a line like `leakage: N texts (leakge n, lekage n)`). It prints glossary words and counts only, never a sentence. Read it,
+then run the second. It changes no word a worker wrote, needs no snapshot, and a second `--apply` ends with
+`Every reading is up to date; nothing to write.`
+
 PM Plan and PM Reports belong to the PM importer; AMC, legal, why-why, settings and the analytics tabs are not loaded.
 
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
