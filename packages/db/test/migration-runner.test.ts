@@ -94,6 +94,10 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0055_dashboard_shared_with.sql': `SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'dashboard' AND column_name = 'shared_with'
+  ) AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
