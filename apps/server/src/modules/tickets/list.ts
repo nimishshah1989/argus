@@ -259,7 +259,7 @@ async function machineAverageOf(
   if (ticket.kind !== 'stopped' || !ticket.machineId) return null;
   const reports = await machineDowntimeReports(client, tenantId, {
     machineId: ticket.machineId,
-    before: ticket.reportedAt,
+    before: await report.plantDateAt(client, tenantId, ticket.reportedAt),
     ticketId: ticket.id,
   });
   return domain.machineAverageDowntime(reports);
