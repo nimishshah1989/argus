@@ -18,6 +18,7 @@
 
 ## Open
 
+- `docs/adr/README.md` has no line for ADR 0135 or 0136. The index is a protected file; when main changes it after a PR's seed, loop-guard reads the merge as a build-branch edit, so the lines were dropped twice. They need a small plan/ seed of their own, merged while nothing else touches the index.
 - `design/approved.json` has no S70 entry: the approval is Nimish's to record (`loop approve S70-company-setup`). The wireframe is a low-fidelity sketch and is behind the built screen (it says "steps done"; the screen counts lists with data).
 - Document numbers per company (`DOC_REF` is a constant) are not part of setup yet.
 - There is no page that lists segments on their own: the Segments step opens "Segments and groups", which shows each group with its segment.
