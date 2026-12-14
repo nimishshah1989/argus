@@ -46,6 +46,14 @@ describe('finding a machine', () => {
     expect((await search('hmc')).machines.map((m) => m.code)).toEqual(['HMC-01', 'HMC-02']);
   });
 
+  it('lists codes as a person counts them: VC-2 before VC-10', async () => {
+    expect((await search('vc-', 'head', '&limit=3')).machines.map((m) => m.code)).toEqual([
+      'VC-2',
+      'VC-10',
+      'VC-32',
+    ]);
+  });
+
   it('finds it by make, model, category or cell', async () => {
     expect((await search('mazak')).machines.map((m) => m.code)).toEqual(['HMC-01', 'HMC-02']);
     expect((await search('nexus 5000')).machines.map((m) => m.code)).toEqual(['HMC-02']);
@@ -217,6 +225,8 @@ beforeAll(async () => {
   const hmc = (model: string) => ({ make: 'Mazak', model, category: 'HMC', cell: 'Cell 2' });
   await machine('VC-32', vmc('Gaurav', 'Cell 4'));
   await machine('VC-320', vmc('Agni', 'Cell 1'), { status: 'scrapped' });
+  await machine('VC-10', vmc('Agni', 'Cell 1'));
+  await machine('VC-2', vmc('Agni', 'Cell 1'));
   await machine('HMC-01', hmc('Nexus 4000'));
   await machine('HMC-02', hmc('Nexus 5000'));
   await machine(

@@ -32,7 +32,7 @@ export function searchTerms(q: string): SearchTerms {
 /**
  * Machines whose code, make, model, category or cell holds the text. A code is also matched without its punctuation,
  * so "32" and "vc32" both find VC-32. The code that is the text comes first, then codes that start with it, then
- * codes that hold it, then the rest, each in code order. Scrapped machines are found too: their history stays readable.
+ * codes that hold it, then the rest; within each, shorter codes first (VC-2 before VC-10), then in code order. Scrapped machines are found too: their history stays readable.
  */
 export async function searchMachines(
   tx: Db,
@@ -54,7 +54,7 @@ export async function searchMachines(
                       WHEN $3 <> '' AND bare LIKE $3 || '%' THEN 1
                       WHEN $3 <> '' AND bare LIKE '%' || $3 || '%' THEN 2
                       ELSE 3 END,
-                 code
+                 length(code), code
         LIMIT $4`,
       [tenantId, terms.like, terms.bare, limit],
     )
