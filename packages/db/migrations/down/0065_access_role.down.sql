@@ -3,6 +3,8 @@
 --   `login.access_role_id`. Every login falls back to the built-in capabilities of its `role`.
 -- backup: snapshot first (RDS: aws rds create-db-snapshot; elsewhere pg_dump -Fc); the snapshot is the only way back
 --   to a plant's own access map.
+-- order: put back the server build from before 0065 first. The build that ships with 0065 reads `access_role` and
+--   `login.access_role_id` on every sign-in, so running this under it stops every sign-in.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 

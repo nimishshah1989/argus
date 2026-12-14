@@ -5,7 +5,8 @@
 -- no data is seeded and a new plant needs no setup step. `login.role` stays the built-in role a login works like;
 -- `login.access_role_id` names the plant-made role when it has one.
 -- approved-by: ADR 0130 and the PR review on this file (thread "Let admins set who sees what", 14 Dec). Additive: one
---   table, one nullable column, one trigger; no row is read, rewritten or removed.
+--   table, one nullable column, two triggers (login_access_role_check, access_role_base_check); no row is read,
+--   rewritten or removed.
 -- backup: none needed, no existing row changes. Revert: packages/db/migrations/down/0065_access_role.down.sql.
 
 CREATE TABLE access_role (
@@ -54,10 +55,14 @@ CREATE INDEX login_tenant_access_role_idx ON login (tenant_id, access_role_id) W
 CREATE FUNCTION login_check_access_role() RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER AS $$
 BEGIN
-  IF NEW.access_role_id IS NOT NULL AND NOT EXISTS (
-    SELECT 1 FROM access_role r
+  IF NEW.access_role_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  -- FOR SHARE: a change to that role's base, made at the same moment, waits for this login and then sees it.
+  PERFORM 1 FROM access_role r
     WHERE r.tenant_id = NEW.tenant_id AND r.id = NEW.access_role_id AND NOT r.system AND r.base = NEW.role
-  ) THEN
+    FOR SHARE;
+  IF NOT FOUND THEN
     RAISE EXCEPTION 'login: access_role_id must name a role of this plant whose base is "%"', NEW.role
       USING ERRCODE = 'check_violation';
   END IF;
@@ -66,16 +71,18 @@ END $$;
 CREATE TRIGGER login_access_role_check BEFORE INSERT OR UPDATE OF role, access_role_id ON login
   FOR EACH ROW EXECUTE FUNCTION login_check_access_role();
 
--- The other side of the same rule: a role's base cannot change while a login holds it.
+-- The other side of the same rule: while a login holds a role, its base cannot change and it cannot be turned into
+-- a built-in role's row (`system`, `key`).
 CREATE FUNCTION access_role_check_base() RETURNS trigger
 LANGUAGE plpgsql SECURITY INVOKER AS $$
 BEGIN
-  IF NEW.base IS DISTINCT FROM OLD.base AND EXISTS (
+  IF (NEW.base IS DISTINCT FROM OLD.base OR NEW.system IS DISTINCT FROM OLD.system OR NEW.key IS DISTINCT FROM OLD.key)
+    AND EXISTS (
     SELECT 1 FROM login l WHERE l.tenant_id = OLD.tenant_id AND l.access_role_id = OLD.id
   ) THEN
-    RAISE EXCEPTION 'access_role: the base of a role in use cannot change' USING ERRCODE = 'check_violation';
+    RAISE EXCEPTION 'access_role: the base, key and kind of a role in use cannot change' USING ERRCODE = 'check_violation';
   END IF;
   RETURN NEW;
 END $$;
-CREATE TRIGGER access_role_base_check BEFORE UPDATE OF base ON access_role
+CREATE TRIGGER access_role_base_check BEFORE UPDATE OF base, system, key ON access_role
   FOR EACH ROW EXECUTE FUNCTION access_role_check_base();
