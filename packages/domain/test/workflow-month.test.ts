@@ -61,8 +61,8 @@ function input(extra: Partial<FlowInput>): FlowInput {
     timeZone: ZONE,
     now: ist('2026-12-31', '23:59'),
     people: [
-      { id: 'p1', name: 'Asha', active: true },
       { id: 'p2', name: 'Bala', active: true },
+      { id: 'p1', name: 'Asha', active: true },
     ],
     tickets: [],
     events: [],
