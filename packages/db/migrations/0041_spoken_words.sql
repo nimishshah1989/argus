@@ -6,7 +6,12 @@
 -- the heard and approved texts of a voice note (`ai_suggestion`, feature 'transcription') were out of reach of the
 -- router role. A trigger in the manner of 0014 and 0017 replaces the leaver's name in all of them.
 -- Apply with scripts/migrate.ts, not raw psql: only the runner lends app_router CREATE on schema public for OWNER TO.
--- No row is read or changed by this migration; no table is added (D17).
+-- approved-by: ADR 0105 item 10 and the PR review on this file (PR 944, thread "Add voice entry in Gujarati", 14 Dec).
+--   The UPDATE statements below are the body of the erasure trigger: they run when a person is erased, never when
+--   this file is applied. The REVOKE takes every right on the new function from PUBLIC, as 0014 and 0017 do.
+-- backup: none needed for the up: it adds two empty columns, one grant, one function and one trigger, and reads or
+--   changes no row. No table is added (D17). Revert: packages/db/migrations/down/0041_spoken_words.down.sql (it drops
+--   the two columns with the words in them, so snapshot first).
 BEGIN;
 ALTER TABLE breakdown_report
   ADD COLUMN problem_lang text CHECK (problem_lang IS NULL OR length(problem_lang) <= 2000),
