@@ -7,6 +7,7 @@ import {
   DEFAULT_DASHBOARDS,
   GRID_COLUMNS,
   INSIGHT_WIDGETS,
+  LIVE_FIELDS,
   MIN_SIZE,
   MONEY_ROLES,
   SOFT_LIMIT,
@@ -23,6 +24,7 @@ import { en, gu } from '../packages/shared/src/i18n/index.js';
 import {
   DASHBOARD_MAX_ITEMS,
   LOGIN_ROLES,
+  boardTodayReplySchema,
   dashboardItemSchema,
   type DashboardItem,
 } from '../packages/shared/src/index.js';
@@ -42,16 +44,25 @@ describe('widget catalogue', () => {
     expect([...registered].sort()).toEqual(FIGURES.map((f) => f.key).sort());
   });
 
-  it('registers every insight exactly once', () => {
-    const registered = WIDGETS.flatMap((w) =>
-      w.source.type === 'insight' ? [w.source.insight] : [],
-    );
-    expect(registered).toHaveLength(13);
-    expect([...registered].sort()).toEqual(
+  it('registers every insight exactly once, under the name the reply gives it', () => {
+    const insights = WIDGETS.filter((w) => w.source.type === 'insight');
+    expect(insights).toHaveLength(13);
+    expect(
+      insights.map((w) => (w.source.type === 'insight' ? w.source.insight : '')).sort(),
+    ).toEqual(Object.keys(INSIGHT_WIDGETS).sort());
+    expect(insights.map((w) => w.key).sort()).toEqual(
       Object.values(INSIGHT_WIDGETS)
-        .map((each) => each.key)
+        .map((each) => `insight.${each.key}`)
         .sort(),
     );
+  });
+
+  it('reads each live card from a field the live board sends', () => {
+    const sent = Object.keys(boardTodayReplySchema.shape);
+    const live = WIDGETS.filter((w) => w.source.type === 'live');
+    expect(live).toHaveLength(Object.keys(LIVE_FIELDS).length);
+    for (const widget of live)
+      expect(sent, widget.key).toContain(widget.source.type === 'live' ? widget.source.field : '');
   });
 
   it('gives every widget a key a card can store, used once', () => {
@@ -168,6 +179,8 @@ describe('card rules', () => {
     );
     expect(itemProblem(card('figure.registers', 'table', { w: 2 }), 'head')).toBe('size');
     expect(itemProblem(card('figure.registers', 'number', { x: 10 }), 'head')).toBe('grid');
+    for (const bad of [{ x: -1 }, { y: 0.5 }, { w: 3.5 }, { h: Number.NaN }])
+      expect(itemProblem(card('figure.registers', 'number', bad), 'head')).toBe('grid');
     expect(
       itemProblem(card('live.tickets', 'number', { scope: { years: '2026' } }), 'technician'),
     ).toBe('filter');
