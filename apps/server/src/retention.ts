@@ -2,7 +2,7 @@ import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { assertClockNearDatabase, logFailures, withTenant, type JobRole } from './kernel/index.js';
 import { jobTenantIds, purgeDeadSessions } from './modules/identity/index.js';
-import { stripOldImportPayloads } from './modules/imports/index.js';
+import { dropUnloadedSetupBatches, stripOldImportPayloads } from './modules/imports/index.js';
 import { purgeRoster } from './modules/accountability/index.js';
 import { purgeNotifications } from './modules/notifications/index.js';
 import {
@@ -49,7 +49,12 @@ const JOBS = {
   },
   'import.purge': {
     cron: '30 2 * * *',
-    run: async (c, t, now) => count(await stripOldImportPayloads(c, t, before(now, 365))),
+    // A setup upload nobody loaded within a week is closed and emptied (ADR 0135): it may hold people's details.
+    run: async (c, t, now) =>
+      count(
+        (await stripOldImportPayloads(c, t, before(now, 365))) +
+          (await dropUnloadedSetupBatches(c, t, { before: before(now, 7) })),
+      ),
   },
   'notification.purge': {
     cron: '40 2 * * *',
