@@ -15,6 +15,8 @@ export * from './people.js';
 export * from './form.js';
 export * from './plant-settings.js';
 export * from './pm.js';
+export * from './pm-occurrence.js';
+export * from './roster-port.js';
 export * from './support-access.js';
 export * from './lockout.js';
 export * from './escalation-settings.js';

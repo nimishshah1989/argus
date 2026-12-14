@@ -1,0 +1,179 @@
+import { z } from 'zod';
+import { calendarDay } from './plant-settings.js';
+import { isoDateTimeSchema } from './ticket-reply.js';
+import {
+  PM_ASSIGNMENT_ROLES,
+  PM_OCCURRENCE_SOURCES,
+  PM_OCCURRENCE_STATES,
+  type PmOccurrenceState,
+} from './work-model.js';
+
+/**
+ * The contracts of the PM occurrence lifecycle (ADR 0095): a planned PM date walks from proposed to done with
+ * production's agreement. The stored states are `PM_OCCURRENCE_STATES` (work-model.ts); this file holds what the
+ * routes under `/api/v1/pm/occurrences` take and return, the `pm_notice_days` setting and the `pm.advance` job payload.
+ */
+
+const id = z.string().uuid();
+
+/** The `setting` key: how many days before a planned PM production is asked to confirm it. */
+export const PM_NOTICE_DAYS_SETTING = 'pm_notice_days';
+export const PM_NOTICE_DAYS_DEFAULT = 15;
+export const pmNoticeDaysSchema = z.number().int().min(1).max(60);
+
+/** The stored setting, or the default when it is missing or no longer valid. */
+export function pmNoticeDaysOf(stored: unknown): number {
+  const parsed = pmNoticeDaysSchema.safeParse(stored);
+  return parsed.success ? parsed.data : PM_NOTICE_DAYS_DEFAULT;
+}
+
+/**
+ * What a screen shows for a planned PM: the stored state, with `locked` split three ways. `assigned` is locked with
+ * people on it and no job yet; `in_progress` is locked with its job raised and not closed.
+ */
+export const PM_OCCURRENCE_STAGES = [
+  'proposed',
+  'notified',
+  'confirmed',
+  'locked',
+  'assigned',
+  'in_progress',
+  'done',
+  'missed',
+  'cancelled',
+] as const satisfies readonly (PmOccurrenceState | 'assigned' | 'in_progress')[];
+export type PmOccurrenceStage = (typeof PM_OCCURRENCE_STAGES)[number];
+
+/** The moves a person makes through the API, as the route names them. */
+export const PM_OCCURRENCE_COMMANDS = [
+  'confirm',
+  'propose-date',
+  'move',
+  'lock',
+  'unlock',
+  'start',
+  'cancel',
+] as const;
+export type PmOccurrenceCommand = (typeof PM_OCCURRENCE_COMMANDS)[number];
+
+/** Why, in the person's words. It is kept in the audit entry only; the tables have no note columns (ADR 0082). */
+const reason = z.string().trim().min(1).max(500).optional();
+
+/** `GET /pm/occurrences`: every filter is optional; `from` and `to` are plant days, both inclusive. */
+export const pmOccurrenceQuerySchema = z
+  .object({
+    from: calendarDay.optional(),
+    to: calendarDay.optional(),
+    state: z.enum(PM_OCCURRENCE_STATES).optional(),
+    machineId: id.optional(),
+  })
+  .strict()
+  .refine((q) => !q.from || !q.to || q.from <= q.to, {
+    message: 'from must be on or before to',
+    path: ['from'],
+  });
+export type PmOccurrenceQuery = z.infer<typeof pmOccurrenceQuerySchema>;
+
+/** `POST /pm/occurrences`: maintenance adds one date by hand, on the machine's effective plan. */
+export const pmOccurrenceCreateSchema = z
+  .object({ machineId: id, plannedOn: calendarDay, reason })
+  .strict();
+export type PmOccurrenceCreate = z.infer<typeof pmOccurrenceCreateSchema>;
+
+/** The body of confirm, lock, unlock, start and cancel. */
+export const pmOccurrenceActionSchema = z.object({ reason }).strict();
+/** The body of propose-date and move: the new plant day. */
+export const pmOccurrenceDateSchema = z.object({ plannedOn: calendarDay, reason }).strict();
+
+export const pmAssignmentSchema = z
+  .object({ personId: id, role: z.enum(PM_ASSIGNMENT_ROLES) })
+  .strict();
+export type PmAssignmentInput = z.infer<typeof pmAssignmentSchema>;
+
+/** `PUT /pm/occurrences/:id/assignments`: the whole list, replacing what was there. A person appears once. */
+export const pmAssignmentsPutSchema = z
+  .object({ assignments: z.array(pmAssignmentSchema).max(20), reason })
+  .strict()
+  .refine(
+    (body) => new Set(body.assignments.map((a) => a.personId)).size === body.assignments.length,
+    {
+      message: 'A person can be on a PM only once',
+      path: ['assignments'],
+    },
+  );
+export type PmAssignmentsPut = z.infer<typeof pmAssignmentsPutSchema>;
+
+export const pmOccurrenceReplySchema = z
+  .object({
+    id,
+    machineId: id,
+    machineCode: z.string(),
+    cell: z.string().nullable(),
+    planId: id,
+    planTitle: z.string(),
+    plannedOn: calendarDay,
+    /** How many days after `plannedOn` the PM can still be done before it counts as missed. */
+    toleranceDays: z.number().int().min(1),
+    source: z.enum(PM_OCCURRENCE_SOURCES),
+    state: z.enum(PM_OCCURRENCE_STATES),
+    stage: z.enum(PM_OCCURRENCE_STAGES),
+    notifiedAt: isoDateTimeSchema.nullable(),
+    confirmedAt: isoDateTimeSchema.nullable(),
+    confirmedByPersonId: id.nullable(),
+    lockedAt: isoDateTimeSchema.nullable(),
+    doneOn: calendarDay.nullable(),
+    assignments: z.array(
+      z.object({ personId: id, name: z.string(), role: z.enum(PM_ASSIGNMENT_ROLES) }).strict(),
+    ),
+    ticket: z.object({ id, ref: z.string(), status: z.string() }).strict().nullable(),
+  })
+  .strict();
+export type PmOccurrenceReply = z.infer<typeof pmOccurrenceReplySchema>;
+
+export const pmOccurrenceListReplySchema = z
+  .object({
+    today: calendarDay,
+    noticeDays: z.number().int(),
+    items: z.array(pmOccurrenceReplySchema),
+  })
+  .strict();
+export type PmOccurrenceListReply = z.infer<typeof pmOccurrenceListReplySchema>;
+
+/** One line of a planned PM's history, from the audit trail: who moved it, from what to what, and why. */
+export const pmOccurrenceHistorySchema = z
+  .object({
+    at: isoDateTimeSchema,
+    action: z.string(),
+    /** The login that acted; null when the daily job or a ticket close did. */
+    loginId: id.nullable(),
+    personId: id.nullable(),
+    fromState: z.enum(PM_OCCURRENCE_STATES).nullable(),
+    toState: z.enum(PM_OCCURRENCE_STATES).nullable(),
+    fromDate: calendarDay.nullable(),
+    toDate: calendarDay.nullable(),
+    reason: z.string().nullable(),
+  })
+  .strict();
+export type PmOccurrenceHistory = z.infer<typeof pmOccurrenceHistorySchema>;
+
+export const pmOccurrenceDetailReplySchema = pmOccurrenceReplySchema
+  .extend({ history: z.array(pmOccurrenceHistorySchema) })
+  .strict();
+export type PmOccurrenceDetailReply = z.infer<typeof pmOccurrenceDetailReplySchema>;
+
+const P = '/api/v1/pm/occurrences';
+
+/** The occurrence routes, spread into `REPLY_SCHEMAS`: every write answers with the occurrence as it now is. */
+export const PM_OCCURRENCE_REPLIES = {
+  [`GET ${P}`]: pmOccurrenceListReplySchema,
+  [`GET ${P}/:id`]: pmOccurrenceDetailReplySchema,
+  [`POST ${P}`]: pmOccurrenceReplySchema,
+  ...Object.fromEntries(
+    PM_OCCURRENCE_COMMANDS.map((command) => [`POST ${P}/:id/${command}`, pmOccurrenceReplySchema]),
+  ),
+  [`PUT ${P}/:id/assignments`]: pmOccurrenceReplySchema,
+} as Record<string, z.ZodTypeAny>;
+
+/** The `pm.advance` job payload: tenant-agnostic, so one daily schedule serves every plant. */
+export const pmAdvancePayloadSchema = z.object({ v: z.literal(1) }).strict();
+export type PmAdvancePayload = z.infer<typeof pmAdvancePayloadSchema>;
