@@ -3,6 +3,8 @@
 --   text, so nothing a person wrote is lost.
 -- backup: none needed, every dropped value can be recomputed.
 BEGIN;
+-- A stuck revert must fail, not queue behind a long transaction and block the app behind it.
+SET LOCAL lock_timeout = '5s';
 DROP TRIGGER report_reading_follows_words ON breakdown_report;
 DROP FUNCTION report_reading_follows_words();
 DROP TRIGGER ticket_reading_follows_words ON ticket;
