@@ -34,3 +34,4 @@ One page per irreversible or expensive-to-reverse decision. Each records the con
 - `0078-five-question-pages-every-surface-under-one.md` — five question pages, every surface placed under one question, each page showing only its own tabs (the approved map)
 - `0079-weekly-dump-reads-through-app-backup.md` — the weekly dump reads through a read-only `app_backup` role
 - `0080-no-on-this-page-index.md` — no "On this page" rail or jump menu on any page; a page's sections stay in the search and a pasted `#section` link still lands
+- `0081-drawer-floats-over-the-page-below-1440.md` — from 761 to 1439 px the open drawer floats over the page's right edge, so the page keeps its width; from 1440 px it still reflows the page
