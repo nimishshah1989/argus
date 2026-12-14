@@ -147,9 +147,10 @@ async function reportValues(
     problem: b.problem ?? input.ticket.problem,
     observedBy: n(b.observedBy),
     correctiveAction: n(b.correctiveAction),
-    problemLang: n(b.problemLang),
+    // Blank is none: a '' here would stop the ticket's own words being carried over.
+    problemLang: b.problemLang?.trim() || null,
     // Words with no English beside them would be an orphan: kept only with the action they belong to.
-    correctiveActionLang: b.correctiveAction ? n(b.correctiveActionLang) : null,
+    correctiveActionLang: b.correctiveAction ? b.correctiveActionLang?.trim() || null : null,
     breakdownCategory: n(b.breakdownCategory),
     maintCode: codes.maintCode,
     spareUsed: n(b.spareUsed),

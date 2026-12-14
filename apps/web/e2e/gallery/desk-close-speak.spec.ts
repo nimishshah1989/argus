@@ -63,6 +63,11 @@ test('both long boxes of the report have the button, and the keyboard hint is sa
 test('a technician says what was done in Gujarati, approves it, and it is added after what was typed', async ({
   page,
 }) => {
+  const writes: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'GET' && !request.url().includes('/speech/'))
+      writes.push(request.url());
+  });
   const form = await reportForm(page);
   const action = form.getByLabel('Corrective Action');
   await action.fill('Part 6204.');
@@ -76,8 +81,8 @@ test('a technician says what was done in Gujarati, approves it, and it is added 
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
   await expect(sheet).toBeHidden();
   await expect(action).toHaveValue(`Part 6204. ${ENGLISH}`);
-  // The form was not sent by anything in the sheet.
-  await expect(form).toBeVisible();
+  // Nothing in the sheet sent the form: no write went to the server.
+  expect(writes).toEqual([]);
 });
 
 test('the problem box is filled the same way, and Cancel leaves the box as it was', async ({

@@ -39,6 +39,11 @@ describe('the words as spoken travel beside the English', () => {
     expect(afterTyping('બેરિંગ', '  ')).toEqual({ value: '  ', lang: '' });
   });
 
+  it('when the English does not fit in the box, the words as spoken are not added either', () => {
+    const full = { value: 'x'.repeat(3995), lang: 'પહેલું' };
+    expect(afterSpeaking(full, said, 4000).lang).toBe('પહેલું');
+  });
+
   it('the report sent to the server carries them only when there are any', () => {
     const values = {
       problem: 'Spindle noise',

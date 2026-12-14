@@ -22,15 +22,19 @@ export function afterTyping(lang: string, value: string): SpokenBoxText {
 
 /**
  * Approving the speak sheet adds the English to the box and the words as spoken beside it. English speech has no
- * second text (`original` is null): the box alone holds it.
+ * second text (`original` is null): the box alone holds it. When the English does not wholly fit in the box, the
+ * words as spoken are not added: they would say more than the English beside them.
  */
 export function afterSpeaking(
   box: SpokenBoxText,
   spoken: { text: string; original: string | null },
   max: number,
 ): SpokenBoxText {
+  const value = addSpoken(box.value, spoken.text, max);
+  const fitted = value === addSpoken(box.value, spoken.text, Number.MAX_SAFE_INTEGER);
   return {
-    value: addSpoken(box.value, spoken.text, max),
-    lang: spoken.original === null ? box.lang : addSpoken(box.lang, spoken.original, max),
+    value,
+    lang:
+      spoken.original === null || !fitted ? box.lang : addSpoken(box.lang, spoken.original, max),
   };
 }

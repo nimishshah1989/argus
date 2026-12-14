@@ -117,6 +117,15 @@ describe('the words as spoken stay on the breakdown report', () => {
     ).toMatchObject({ problem_lang: 'બેરિંગ ખરાબ', corrective_action_lang: null });
   });
 
+  it('blank words are none: the floor worker’s words are still carried over', async () => {
+    expect(
+      await closed({ correctiveAction: 'Changed', problemLang: '  ', correctiveActionLang: '' }),
+    ).toMatchObject({
+      problem_lang: FLOOR_WORDS,
+      corrective_action_lang: null,
+    });
+  });
+
   it('refuses words longer than the box they belong to', async () => {
     const id = await started();
     const res = await post(`/api/v1/tickets/${id}/close`, {
