@@ -133,7 +133,7 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **For:** the modal for pages without the Shell: a sheet from the bottom on a phone, a right panel from 1024 px. Focus is trapped, Esc closes, the title names the dialog.
 - **Pick it when:** the floor or any page outside the Shell needs a panel. Inside the Shell use the `Drawer` (through `EntityShell`).
 - **Key props:** `open`, `onOpenChange`, `title`, `children`.
-- **Used by:** floor; kit: `account-sheet.tsx`.
+- **Used by:** floor; kit: `account-sheet.tsx`; kit: `speak-field.tsx`.
 
 ### Style loader — `sheets.ts`
 
