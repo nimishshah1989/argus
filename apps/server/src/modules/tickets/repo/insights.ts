@@ -45,3 +45,28 @@ export async function reportsForInsights(tx: Db): Promise<Row[]> {
     )
   ).rows;
 }
+
+/**
+ * The plain facts of some tickets for a module that hangs rows off them (spares, ADR 0090): which machine, what state.
+ * No text and no names. An id of another plant, or of no ticket, is simply not in the answer.
+ */
+export async function ticketFactsByIds(
+  tx: Db,
+  tenantId: string,
+  ids: readonly string[],
+): Promise<
+  { id: string; ref: string; status: string; machineId: string | null; reportedAt: string }[]
+> {
+  if (ids.length === 0) return [];
+  const result = await tx.query(
+    `SELECT id, ref, status, machine_id, reported_at FROM ticket WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+    [tenantId, ids],
+  );
+  return result.rows.map((row) => ({
+    id: row.id as string,
+    ref: row.ref as string,
+    status: row.status as string,
+    machineId: (row.machine_id as string | null) ?? null,
+    reportedAt: new Date(row.reported_at as string).toISOString(),
+  }));
+}

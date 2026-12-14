@@ -25,7 +25,12 @@ export {
   type DownFacts,
 } from './repo/escalation.js';
 export { oemCauseEventRows, plantEventLines, whyWhyEventRows } from './repo/events.js';
-export { eventsForInsights, reportsForInsights, ticketsForInsights } from './repo/insights.js';
+export {
+  eventsForInsights,
+  reportsForInsights,
+  ticketFactsByIds,
+  ticketsForInsights,
+} from './repo/insights.js';
 export { loadSeverityMatrix, refreshMachineSeverity } from './severity.js';
 export {
   loadWhyWhy,

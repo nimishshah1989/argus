@@ -46,6 +46,7 @@
     "import:bhavin": "tsx tools/import-bhavin.ts",
     "import:legacy": "tsx tools/import-legacy.ts",
     "cutover:import": "tsx tools/cutover-import.ts",
+    "spares:collect": "tsx tools/spares-collect.ts",
     "validate:full": "tsx tools/validate-full.ts",
     "load:figures": "tsx tools/load-figures.ts",
     "import:undo": "tsx tools/import-bhavin.ts undo",

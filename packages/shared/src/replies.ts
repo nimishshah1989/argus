@@ -59,6 +59,20 @@ import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { AUDIT_REPLIES } from './audit.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
+import {
+  consumptionFileReplySchema,
+  consumptionReplySchema,
+  criticalReplySchema,
+  spareLineReplySchema,
+  spareListReplySchema,
+  spareQueueReplySchema,
+  spareReplySchema,
+  sparesAnalysisReplySchema,
+  stockApplyReplySchema,
+  stockPreviewReplySchema,
+  stockUploadReplySchema,
+  ticketSparesReplySchema,
+} from './spares.js';
 import { oemCausePayloadSchema } from './oem-cause.js';
 import {
   escalationStateSchema,
@@ -326,4 +340,25 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,
+  [`GET ${P}/spares`]: spareListReplySchema,
+  [`POST ${P}/spares`]: spareReplySchema,
+  [`PATCH ${P}/spares/:id`]: spareReplySchema,
+  [`GET ${P}/tickets/:id/spares`]: ticketSparesReplySchema,
+  [`POST ${P}/tickets/:id/spares`]: spareLineReplySchema,
+  [`POST ${P}/spare-lines/:id/void`]: spareLineReplySchema,
+  [`POST ${P}/spares/stock/upload`]: stockUploadReplySchema,
+  [`POST ${P}/spares/stock/batches/:id/check`]: stockPreviewReplySchema,
+  [`POST ${P}/spares/stock/batches/:id/load`]: stockApplyReplySchema,
+  [`GET ${P}/spares/consumption`]: consumptionReplySchema,
+  [`POST ${P}/spares/consumption/file`]: consumptionFileReplySchema,
+  [`GET ${P}/spares/consumption/file`]: null,
+  [`GET ${P}/spares/queue`]: spareQueueReplySchema,
+  [`POST ${P}/spares/queue/collect`]: z
+    .object({ spellings: z.number(), known: z.number(), added: z.number() })
+    .strict(),
+  [`POST ${P}/spares/:id/merge`]: spareReplySchema,
+  [`POST ${P}/spares/:id/accept`]: spareReplySchema,
+  [`GET ${P}/spares/critical`]: criticalReplySchema,
+  [`POST ${P}/spares/:id/critical`]: spareReplySchema,
+  [`GET ${P}/spares/analysis`]: sparesAnalysisReplySchema,
 };

@@ -22,3 +22,5 @@ export {
   legacyYearByTicket,
   stripOldImportPayloads,
 } from './repo.js';
+export { finishUploadBatch, insertUploadBatch, pendingUploadBatch } from './repo/uploads.js';
+export { readGrid } from './setup/file.js';
