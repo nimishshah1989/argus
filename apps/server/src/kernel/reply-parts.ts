@@ -4,7 +4,7 @@ import type { AuthContext } from './context.js';
 
 /** Who is asking: the session's login and its acting person. A part may answer for them (what they may do). */
 export type TicketActor = Pick<AuthContext, 'loginId' | 'role' | 'shared' | 'personId'> & {
-  grants?: readonly string[] | null;
+  grants: readonly string[] | null;
 };
 
 export interface TicketWrite {

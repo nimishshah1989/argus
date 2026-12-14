@@ -133,6 +133,12 @@ describe("a plant's own grants replace the defaults for a role", () => {
     expect(canClose(actor('operator', ['tickets.close_own']), ticket)).toBe(true);
     expect(canClose(actor('operator', ['tickets.close_own']), stranger)).toBe(false);
     expect(canClose(actor('operator', ['tickets.close_any']), stranger)).toBe(true);
+    const crewOf = (role: 'primary' | 'support'): TicketContext => ({
+      ...stranger,
+      crew: [{ personId: 'person-1', role }],
+    });
+    expect(canClose(actor('operator', ['tickets.close_own']), crewOf('primary'))).toBe(true);
+    expect(canClose(actor('operator', ['tickets.close_own']), crewOf('support'))).toBe(false);
   });
 
   it('the access map is edited on a personal login only', () => {

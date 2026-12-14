@@ -89,6 +89,7 @@ export async function buildApp(config: AppConfig) {
   registerAuthGuard(
     app,
     async (token, host, call, view) => {
+      // A support call is answered as support and nothing else: a view-as header on it is not read.
       if (call) return support(token, host, call);
       const auth = await authenticate(config.pool, token, host);
       return auth && view ? viewAs(config.pool, auth, view) : auth;
