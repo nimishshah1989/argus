@@ -150,7 +150,9 @@ async function reportValues(
     // Blank is none: a '' here would stop the ticket's own words being carried over.
     problemLang: b.problemLang?.trim() || null,
     // Words with no English beside them would be an orphan: kept only with the action they belong to.
-    correctiveActionLang: b.correctiveAction ? b.correctiveActionLang?.trim() || null : null,
+    correctiveActionLang: b.correctiveAction?.trim()
+      ? b.correctiveActionLang?.trim() || null
+      : null,
     breakdownCategory: n(b.breakdownCategory),
     maintCode: codes.maintCode,
     spareUsed: n(b.spareUsed),

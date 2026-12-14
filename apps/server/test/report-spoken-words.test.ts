@@ -126,6 +126,14 @@ describe('the words as spoken stay on the breakdown report', () => {
     });
   });
 
+  it('an action of spaces only is no action, so its words are not kept', async () => {
+    expect(
+      await closed({ correctiveAction: '   ', correctiveActionLang: 'બેરિંગ બદલ્યું' }),
+    ).toMatchObject({
+      corrective_action_lang: null,
+    });
+  });
+
   it('refuses words longer than the box they belong to', async () => {
     const id = await started();
     const res = await post(`/api/v1/tickets/${id}/close`, {
