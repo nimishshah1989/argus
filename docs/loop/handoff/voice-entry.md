@@ -38,8 +38,9 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 
 ## Blocked
 
-- `design/approved.json` for S27 still holds the 25 Nov hash. The wireframe changed (mic button, speak sheet), so its
-  approval is void until Nimish approves: `loop approve S27-floor`, or his yes on the card in the thread. The session
+- `design/approved.json` still holds the old hashes for S27 and S29. Both wireframes changed (the mic button and
+  speak sheet on the floor; the two buttons on the breakdown report), so their approvals are void until Nimish
+  approves: `loop approve S27-floor` and `loop approve S29-ticket`, or his yes on the card in the thread. The session
   was not allowed to write the approval on his behalf.
 
 ## Next
@@ -48,7 +49,7 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
   (`{status, signedOn, keepAudio}`) once the plant has signed. Nothing was called against Sarvam: there is no key, so
   the real request and its accuracy are untested.
 - Not built: a screen for the learned corrections (the route exists), fine-tuning on kept recordings, normalised
-  terms stored on tickets with the backfill tool, the mic on the maintenance close form (S29).
+  terms stored on tickets with the backfill tool, a screen that shows the technician's own words of a report.
 - Unverified: real-phone recogniser spellings; `hi-IN` and `en-IN` on a device; the Gujarati interface strings need a
   native reader's check.
 - The figures (Problem Analysis words table) do not read the glossary yet: they reproduce Bhavin's answer key, so
@@ -66,5 +67,3 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
   Hindi script is not found by the name rule; that limit is the same for every free-text column.
 - Checks: `spoken.test.ts`, `report-spoken-words.test.ts` (close and erasure, real database), gallery
   `desk-close-speak` 3 of 3 with a fake recogniser.
-- Blocked: the S27 and S29 wireframes changed, so both need Nimish's approval (`loop approve S27-floor`,
-  `loop approve S29-ticket`).
