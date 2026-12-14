@@ -25,6 +25,7 @@ import {
   countOwn,
   deleteDashboard,
   insertPersonal,
+  lockPerson,
   selectForReader,
   selectForUpdate,
   selectRoleDefault,
@@ -159,6 +160,7 @@ export async function createDashboard(
     };
   const refusal = itemsRefusal(body.items, reader.role);
   if (refusal) return { refusal };
+  await lockPerson(tx, reader.personId);
   const held = await countOwn(tx, reader.personId);
   if (held >= DASHBOARDS_PER_PERSON)
     return {
@@ -183,6 +185,8 @@ export async function createDashboard(
 
 /** The reader's own dashboard by id, locked; a dashboard that is not theirs is not found, as if it did not exist. */
 async function own(tx: PoolClient, reader: Reader, id: string): Promise<DashboardRow | null> {
+  if (reader.personId === null) return null;
+  await lockPerson(tx, reader.personId);
   const row = await selectForUpdate(tx, id);
   return row && row.ownerPersonId !== null && row.ownerPersonId === reader.personId ? row : null;
 }

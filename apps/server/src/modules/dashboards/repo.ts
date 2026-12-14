@@ -47,6 +47,14 @@ export async function selectRoleDefaults(tx: Db): Promise<DashboardRow[]> {
   return result.rows as DashboardRow[];
 }
 
+/**
+ * One person's saves happen one at a time (held until the transaction ends), so two at the same moment cannot both
+ * pass the limit or both mark a dashboard as the one that opens first.
+ */
+export async function lockPerson(tx: Db, personId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`dashboards:${personId}`]);
+}
+
 export async function countOwn(tx: Db, personId: string): Promise<number> {
   const result = await tx.query(
     'SELECT count(*)::int AS n FROM dashboard WHERE owner_person_id = $1',

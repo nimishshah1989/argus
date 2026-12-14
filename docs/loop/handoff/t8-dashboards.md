@@ -18,7 +18,7 @@
 - Who may see a card is derived from `canAnalytics`, `canMoney` and `canLiveBoard` in `catalogue.ts`. When the access map (ADR 0130, PR 945) lands, that is the one place to switch to capabilities.
 - The technician and the TV get live-board numbers only, because they read no figures (DOMAIN section 3). Not changed here.
 
-- Every call reaches the dashboards routes with a person: the guard makes a shared phone choose who is using it first. A wall screen signed in on a shared `board` login with nobody chosen cannot read `GET /dashboards` (it gets `choose_acting_person`, like every other route).
+- A plant login always reaches the dashboards routes with a person (a support grant has none: it can read the role's standard and cannot save): the guard makes a shared phone choose who is using it first. A wall screen signed in on a shared `board` login with nobody chosen cannot read `GET /dashboards` (it gets `choose_acting_person`, like every other route).
 - A role default saved by the admin must hold only cards that role may see; a personal dashboard shared with a role may hold more, and each reader gets it cut to their own role.
 - Revert order: 0055 before 0017.
 
