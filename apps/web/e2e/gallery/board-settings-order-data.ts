@@ -81,6 +81,7 @@ export const PHONE: [string, string[]][] = [
     '/settings',
     [
       ...SHELL,
+      'a: Company setu',
       'a: Machines Cod',
       'a: Segments and',
       'a: Shifts Busin',
