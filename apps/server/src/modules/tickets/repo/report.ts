@@ -66,6 +66,9 @@ interface ReportValues {
   problem: string;
   observedBy: string | null;
   correctiveAction: string | null;
+  /** The words as spoken, beside the English above (migration 0041). Stored; no reply carries them yet. */
+  problemLang: string | null;
+  correctiveActionLang: string | null;
   downtimeMin: number;
   responseMin: number | null;
   repairMin: number | null;
@@ -82,12 +85,18 @@ interface ReportValues {
   handoverName: string | null;
 }
 
+// problem_lang: what the technician spoke on the report, else the words the floor worker approved on the ticket when
+// the report keeps the ticket's problem as it is.
 const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
   (tenant_id, ticket_id, machine_id, date, shift_code, problem, observed_by, corrective_action,
    downtime_min, response_min, repair_min, breakdown_category, maint_code, spare_used, root_cause,
    handover_name, handover_person_id, submitted_by_person_id,
-   failure_component, failure_mode, failure_cause, failure_action, pm_report)
-  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23)
+   failure_component, failure_mode, failure_cause, failure_action, pm_report,
+   problem_lang, corrective_action_lang)
+  VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
+    COALESCE($24::text, (SELECT t.problem_lang FROM ticket t
+                          WHERE t.tenant_id = $1 AND t.id = $2 AND t.problem = $6)),
+    $25)
   RETURNING id, submitted_at`;
 
 function n(value: string | undefined): string | null {
@@ -138,6 +147,9 @@ async function reportValues(
     problem: b.problem ?? input.ticket.problem,
     observedBy: n(b.observedBy),
     correctiveAction: n(b.correctiveAction),
+    problemLang: n(b.problemLang),
+    // Words with no English beside them would be an orphan: kept only with the action they belong to.
+    correctiveActionLang: b.correctiveAction ? n(b.correctiveActionLang) : null,
     breakdownCategory: n(b.breakdownCategory),
     maintCode: codes.maintCode,
     spareUsed: n(b.spareUsed),
@@ -287,6 +299,8 @@ async function insertReportRow(
       values.failureCause,
       values.failureAction,
       values.pmReport,
+      values.problemLang,
+      values.correctiveActionLang,
     ]);
   } catch (error) {
     // The list is the database's (`breakdown_report_check_failure_codes`): map its refusal, never re-check it here.

@@ -15,6 +15,9 @@ export interface ReportValues {
   problem: string;
   observedBy: string;
   correctiveAction: string;
+  /** The words as spoken for the two boxes above, empty when the box was typed (ADR 0105 item 10). */
+  problemLang?: string;
+  correctiveActionLang?: string;
   doneBy: string[];
   supportedBy: string;
   downtimeMin: string;
@@ -119,6 +122,8 @@ export function buildReportBody(values: ReportValues): BreakdownReportBody {
     problem: text(values.problem),
     observedBy: text(values.observedBy),
     correctiveAction: text(values.correctiveAction),
+    problemLang: text(values.problemLang ?? ''),
+    correctiveActionLang: text(values.correctiveActionLang ?? ''),
     doneByPersonIds: people(values.doneBy),
     supportedByPersonIds: people([values.supportedBy]),
     downtimeMin: minutes(values.downtimeMin),

@@ -14,7 +14,7 @@ import {
   shiftOptions,
   type ReportValues,
 } from '../../../../components/reportFields.js';
-import { addSpoken } from './spoken.js';
+import { afterSpeaking, afterTyping, type SpokenBoxText } from './spoken.js';
 
 export interface SectionProps {
   values: ReportValues;
@@ -52,12 +52,15 @@ function SpokenBox(p: {
   label: string;
   max: number;
   value: string;
+  /** The words as spoken so far for this box; empty when it was only typed. */
+  lang: string;
   placeholder?: string;
   speech: SpeakService;
   /** The keyboard-microphone line is said once on the form, under the first box. */
   hint?: boolean;
-  onChange: (value: string) => void;
+  onChange: (value: string, lang: string) => void;
 }) {
+  const set = (next: SpokenBoxText) => p.onChange(next.value, next.lang);
   return (
     <Field id={p.id} label={p.label}>
       <textarea
@@ -65,17 +68,20 @@ function SpokenBox(p: {
         maxLength={p.max}
         placeholder={p.placeholder}
         value={p.value}
-        onChange={(event) => p.onChange(event.target.value)}
+        onChange={(event) => set(afterTyping(p.lang, event.target.value))}
       />
       <SpeakToFill
         fieldName={p.label}
         service={p.speech}
         hint={p.hint}
-        onUse={(spoken) => p.onChange(addSpoken(p.value, spoken.text, p.max))}
+        onUse={(spoken) => set(afterSpeaking(p, spoken, p.max))}
       />
     </Field>
   );
 }
+
+const nameOptions = (config: Config) =>
+  activePeople(config.people).map((person) => ({ value: person.name, label: person.name }));
 
 /** Machine, date, shift, the problem and what was done (the top of v3's form). */
 export function WhatHappened({
@@ -86,10 +92,7 @@ export function WhatHappened({
 }: SectionProps & { machineCode: string }) {
   const { t } = useTranslation();
   const speech = { problem: useSpeechService('problem'), action: useSpeechService('action') };
-  const names = activePeople(config.people).map((person) => ({
-    value: person.name,
-    label: person.name,
-  }));
+  const names = nameOptions(config);
   return (
     <div className="flex flex-col gap-3">
       <Field id="report-machine" label={t('closes.form.machine')}>
@@ -112,8 +115,9 @@ export function WhatHappened({
         label={t('closes.form.problem')}
         max={2000}
         value={values.problem}
+        lang={values.problemLang ?? ''}
         speech={speech.problem}
-        onChange={(problem) => update({ problem })}
+        onChange={(problem, problemLang) => update({ problem, problemLang })}
       />
       <Choice
         id="report-observed"
@@ -128,9 +132,12 @@ export function WhatHappened({
         max={4000}
         placeholder={t('closes.form.correctivePlaceholder')}
         value={values.correctiveAction}
+        lang={values.correctiveActionLang ?? ''}
         speech={speech.action}
         hint={false}
-        onChange={(correctiveAction) => update({ correctiveAction })}
+        onChange={(correctiveAction, correctiveActionLang) =>
+          update({ correctiveAction, correctiveActionLang })
+        }
       />
     </div>
   );
