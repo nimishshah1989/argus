@@ -11,7 +11,8 @@ Date: 14 Dec 2026 · Decided by: Nimish (staging feedback, 14 Dec: "page is half
 
 1. From 761 to 1439 px the open drawer is fixed to the right edge, over the page. The page keeps its full width, and from 1280 px the rail keeps its names as it does with the drawer closed.
 2. From 1440 px the drawer still takes its own column and the page reflows beside it (about 960 px of page or more).
-3. The page under the floating drawer stays live: pressing another chip or figure swaps the drawer, and Close, Escape or Back close it, as before. No scrim, so the page can still be read beside it.
+3. The Desk and the board keep the ticket beside the list (ADR 0056) at every width above a phone: they are locked to the incumbent flow.
+4. The page under the floating drawer stays live: pressing another chip or figure swaps the drawer, and Close, Escape or Back close it, as before. No scrim, so the page can still be read beside it.
 
 ## Consequences
 
