@@ -25,6 +25,9 @@ Date: 14 Dec 2026 · Decided by: Nimish (project chat, 14 Dec, three messages: f
    - later, not built here: once a few hundred consented pairs exist, fine-tune or adapt an open model on them and compare it to the hosted one on held-out notes.
 7. **Consent and retention.** Audio is personal data. It is kept 90 days after approval, and only when the plant has switched on keeping audio. The transcript pair is kept with the ticket.
 
+8. **Where it is stored: no new table (D17).** What the service heard and what the worker approved are one `ai_suggestion` row (feature `transcription`): the reading is the suggestion, the approval is the decision (`accepted` when nothing was changed, `changed` otherwise). A kept recording is a `file` row of kind `voice` with its bytes in the row, at most 512 KB; migration 0040 widens the rule that only a logo may carry bytes. The nightly job `speech.purge` empties recordings after 90 days.
+9. **Gates before a recording leaves the plant:** a key (`SARVAM_API_KEY`), the plant's signed consent (setting `speech.consent`, which like `ai.consent` has no write path in the app yet and is recorded by us with the signed file), and a daily limit per plant (`SPEECH_DAILY_NOTES`, 300 by default). Any gate closed, or the service failing, and the phone falls back to its own recogniser. There is no pretend transcription outside tests.
+
 ## Providers compared (checked 14 Dec 2026; none measured on Cosmos audio yet)
 
 | Option                                        | Gujarati and Hindi                                         | Hosting                                                          | Cost                                           | What was verified                                                                                                                  | What was not                                                                 |

@@ -138,7 +138,7 @@ describe('time zones are stored as the database spells them', () => {
   });
 });
 
-describe('a logo is kept in the file row, and nothing else may carry content', () => {
+describe('a logo or a voice note is kept in the file row, and nothing else may carry content', () => {
   const insert = (kind: string, bytes: number) =>
     db.query(
       `INSERT INTO file (tenant_id, kind, s3_key, mime, bytes, sha256, content)
@@ -146,12 +146,14 @@ describe('a logo is kept in the file row, and nothing else may carry content', (
       [A, kind, `db:test/${kind}-${bytes}-${Math.random()}`, bytes, Buffer.alloc(bytes)],
     );
 
-  it('accepts a logo up to 256 KB, refuses a bigger one and content on any other kind', async () => {
+  it('accepts a logo up to 256 KB and a voice note up to 512 KB (0040), refuses bigger ones and content on any other kind', async () => {
     await insert('logo', 10);
     await insert('logo', 256 * 1024);
-    await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_logo_only/);
-    for (const kind of ['pdf', 'photo', 'voice', 'signature', 'import']) {
-      await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_logo_only/);
+    await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
+    await insert('voice', 512 * 1024);
+    await expect(insert('voice', 512 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
+    for (const kind of ['pdf', 'photo', 'signature', 'import']) {
+      await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_kinds/);
     }
   });
 
