@@ -149,6 +149,8 @@ const storedRows = (rows: { payload: unknown }[]): TableRow[] =>
     };
   });
 
+const PEOPLE_REASON = 'Left out. The reason was shown when the file was checked.';
+
 async function applyBatch(tx: PoolClient, ctx: AuthContext, batchId: string) {
   const batch = await pendingSetupBatch(tx, batchId);
   if (!batch || !isSetupTemplateStep(batch.step)) return null;
@@ -157,7 +159,12 @@ async function applyBatch(tx: PoolClient, ctx: AuthContext, batchId: string) {
   await finishSetupBatch(tx, {
     batchId,
     stats: JSON.stringify({ applied: counts }),
-    rows: rows.map(({ row, state, problem }) => ({ row, state, problem })),
+    // A reason on a people row names the person, so the kept row says only that it was left out.
+    rows: rows.map(({ row, state, problem }) => ({
+      row,
+      state,
+      problem: problem && batch.step === 'people' ? PEOPLE_REASON : problem,
+    })),
   });
   await audit.record(tx, {
     tenantId: ctx.tenantId,
@@ -198,11 +205,6 @@ async function whenReady(reply: FastifyReply, work: () => Promise<void>): Promis
 
 export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
-  app.addContentTypeParser(
-    UPLOAD_MIME,
-    { parseAs: 'buffer', bodyLimit: SETUP_MAX_BYTES },
-    (_request, body, done) => done(null, body),
-  );
   app.get('/api/v1/setup', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (ctx) reply.send(await progress(pool, ctx));
@@ -216,9 +218,19 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
       .header('content-disposition', `attachment; filename="${setupTemplateFile(step)}"`)
       .send(Buffer.from(templateBytes(step)));
   });
-  app.post('/api/v1/setup/:step/preview', { bodyLimit: SETUP_MAX_BYTES }, (request, reply) =>
-    whenReady(reply, () => preview(pool, request, reply)),
-  );
+  // The raw-bytes reader belongs to this route alone: registered on the whole app, it would change what every
+  // other route answers to a body of this type (the company logo refuses it with 415).
+  void app.register((scope, _options, done) => {
+    scope.addContentTypeParser(
+      UPLOAD_MIME,
+      { parseAs: 'buffer', bodyLimit: SETUP_MAX_BYTES },
+      (_request, body, parsed) => parsed(null, body),
+    );
+    scope.post('/api/v1/setup/:step/preview', { bodyLimit: SETUP_MAX_BYTES }, (request, reply) =>
+      whenReady(reply, () => preview(pool, request, reply)),
+    );
+    done();
+  });
   app.post('/api/v1/setup/batches/:id/apply', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (!ctx) return;

@@ -172,6 +172,7 @@ const pmPlans = plantStep(
         : plans.find(
             (p) =>
               !p.machineId &&
+              p.active === true &&
               fold(p.category) === fold(values.category) &&
               fold(p.title) === fold(values.title),
           );

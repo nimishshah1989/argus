@@ -15,4 +15,9 @@ export {
   parseCliArgs,
   type CliCommand,
 } from './security.js';
-export { countImportBatches, legacyYearByTicket, stripOldImportPayloads } from './repo.js';
+export {
+  countImportBatches,
+  dropUnloadedSetupBatches,
+  legacyYearByTicket,
+  stripOldImportPayloads,
+} from './repo.js';

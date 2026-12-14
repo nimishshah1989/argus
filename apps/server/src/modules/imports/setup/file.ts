@@ -46,12 +46,25 @@ const isZip = (bytes: Buffer): boolean =>
 /** One cell and what ends it: a quoted cell may hold commas, line breaks and doubled quotes (RFC 4180). */
 const CSV_CELL = /("(?:[^"]|"")*"|[^",\r\n]*)(,|\r\n|\n|\r|$)/g;
 
-/** The rows of a CSV, any line ending. A leading byte-order mark (Excel writes one) is dropped. */
-export function parseCsv(text: string): Grid {
+const lineAt = (source: string, at: number): number =>
+  source.slice(0, at).split(/\r\n|\n|\r/).length;
+
+/**
+ * The rows of a CSV, any line ending. A leading byte-order mark (Excel writes one) is dropped. A quote mark that does
+ * not open and close a whole cell refuses the file: read on, it would drop text and shift the cells after it.
+ */
+export function parseCsv(text: string): Grid | FileProblem {
   const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const grid: string[][] = [];
   let row: string[] = [];
-  for (const [whole, raw = '', end] of source.matchAll(CSV_CELL)) {
+  let at = 0;
+  for (const match of source.matchAll(CSV_CELL)) {
+    const [whole, raw = '', end] = match;
+    if (match.index !== at)
+      return {
+        problem: `Line ${lineAt(source, at)} of the CSV has a quote mark (") that does not open and close a whole cell. Fix that line, or save the file as .xlsx, and upload it again.`,
+      };
+    at += whole.length;
     // The empty match at the very end: a row is open only when the file ended on a comma.
     if (whole === '') {
       if (row.length > 0) grid.push([...row, '']);
@@ -64,6 +77,15 @@ export function parseCsv(text: string): Grid {
     if (end === '') break;
   }
   return grid;
+}
+
+/** A CSV's text. Excel's plain "CSV" is not UTF-8: read as if it were, a name with an accent or in Gujarati is garbled. */
+function csvText(bytes: Buffer): string | null {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 /** The first sheet of an Excel workbook, or the rows of a CSV. Anything else is refused by name. */
@@ -79,7 +101,13 @@ export async function readGrid(bytes: Buffer): Promise<Grid | FileProblem> {
   }
   if (bytes.includes(0))
     return { problem: 'Upload an Excel file (.xlsx) or a CSV file. Old .xls files are not read.' };
-  return parseCsv(bytes.toString('utf8'));
+  const text = csvText(bytes);
+  if (text === null)
+    return {
+      problem:
+        'This CSV is not saved as UTF-8, so some letters would be read wrongly. In Excel choose "CSV UTF-8" or save as .xlsx, and upload it again.',
+    };
+  return parseCsv(text);
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -188,12 +216,35 @@ function matchHeaders(
   return missing ? { problem: `Column "${missing.header}" is missing. ${again}` } : columns;
 }
 
+/** A, B … Z, AA: the column as a spreadsheet names it. */
+function columnLetter(index: number): string {
+  let n = index + 1;
+  let letters = '';
+  while (n > 0) {
+    letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
+    n = Math.floor((n - 1) / 26);
+  }
+  return letters;
+}
+
+/** A value under no heading would be dropped without a word, so it refuses the file instead. */
+function strayValue(grid: Grid, top: number, columns: (SetupColumn | undefined)[]): string | null {
+  for (let i = top + 1; i < grid.length; i++) {
+    const at = grid[i]!.findIndex((cell, index) => !columns[index] && !isEmpty(cell));
+    if (at >= 0)
+      return `Row ${i + 1} has a value in column ${columnLetter(at)}, which has no heading. Give the column its heading from the template, or empty it.`;
+  }
+  return null;
+}
+
 /** The first row that says anything is the headings; every later row that says anything is data. */
 export function readTable(step: SetupTemplateStep, grid: Grid): Table | FileProblem {
   const top = grid.findIndex((row) => row.some((cell) => !isEmpty(cell)));
   if (top < 0) return { problem: 'The file is empty.' };
   const columns = matchHeaders(step, grid[top]!);
   if ('problem' in columns) return columns;
+  const stray = strayValue(grid, top, columns);
+  if (stray) return { problem: stray };
   const rows: TableRow[] = [];
   for (let i = top + 1; i < grid.length; i++) {
     if (grid[i]!.every(isEmpty)) continue;

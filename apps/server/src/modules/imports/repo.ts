@@ -185,23 +185,43 @@ export async function legacyYearByTicket(tx: Db, tenantId: string): Promise<Map<
   return new Map(rows.rows.map((row) => [row.ticket_id as string, Number(row.year)]));
 }
 
+/**
+ * An upload nobody loaded is closed: its rows drop what they said (a file of people is personal data) and say why they
+ * were never loaded. Used when a newer upload of the step replaces it, and by retention for one left behind.
+ */
+export async function dropUnloadedSetupBatches(
+  tx: Db,
+  tenantId: string,
+  which: { source: string } | { before: Date },
+): Promise<number> {
+  const source = 'source' in which ? which.source : null;
+  const before = 'before' in which ? which.before : null;
+  const reason = source ? 'Replaced by a newer upload before it was loaded' : 'Never loaded';
+  const mine = `b.tenant_id = $1 AND b.status = 'pending' AND b.source LIKE 'setup:%'
+        AND ($2::text IS NULL OR b.source = $2) AND ($3::timestamptz IS NULL OR b.started_at < $3)`;
+  await tx.query(
+    `UPDATE import_row r SET payload = '{}', status = 'skipped', error = $4, updated_at = now() FROM import_batch b
+      WHERE b.id = r.batch_id AND r.tenant_id = $1 AND ${mine}`,
+    [tenantId, source, before, reason],
+  );
+  const closed = await tx.query(
+    `UPDATE import_batch b SET status = 'failed', finished_at = clock_timestamp(), updated_at = now() WHERE ${mine}`,
+    [tenantId, source, before],
+  );
+  return closed.rowCount ?? 0;
+}
+
 /** Company setup (ADR 0135): one uploaded file is one batch, `source` = `setup:<step>`, kept `pending` until applied. */
 export async function insertSetupBatch(
   tx: Db,
   input: { tenantId: string; step: string; stats: string; rows: readonly unknown[] },
 ): Promise<string> {
   const source = `setup:${input.step}`;
-  // A newer upload replaces an unapplied one: its rows are emptied, because a file of people is personal data.
-  await tx.query(
-    `UPDATE import_row r SET payload = '{}', updated_at = now() FROM import_batch b
-      WHERE b.id = r.batch_id AND b.tenant_id = $1 AND b.source = $2 AND b.status = 'pending'`,
-    [input.tenantId, source],
-  );
-  await tx.query(
-    `UPDATE import_batch SET status = 'failed', finished_at = clock_timestamp(), updated_at = now()
-      WHERE tenant_id = $1 AND source = $2 AND status = 'pending'`,
-    [input.tenantId, source],
-  );
+  // One upload of a step at a time: two at once would both find nothing to replace, and both stay loadable.
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${input.tenantId}/${source}`,
+  ]);
+  await dropUnloadedSetupBatches(tx, input.tenantId, { source });
   const batch = await tx.query(
     `INSERT INTO import_batch (tenant_id, source, status, started_at, stats)
      VALUES ($1, $2, 'pending', clock_timestamp(), $3) RETURNING id`,

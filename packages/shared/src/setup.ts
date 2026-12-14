@@ -10,7 +10,10 @@ import { z } from 'zod';
 export type SetupColumnKind = 'text' | 'number' | 'day' | 'clock' | 'choice';
 
 export interface SetupColumn {
-  /** The key the settings contract of this step uses (`machineCreateSchema.code`). */
+  /**
+   * The name the loader knows the value by. Mostly the settings contract's own key (`machineCreateSchema.code`); a
+   * `…Code` key names another row by its code (`segmentCode`), which the loader turns into that row's id.
+   */
   key: string;
   /** The column heading in the file, as a person reads it. */
   header: string;
@@ -173,12 +176,12 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
 export const setupTemplateFile = (step: SetupTemplateStep): string => `argus-setup-${step}.xlsx`;
 
 /** A heading as it is compared: letter case, extra spaces and a trailing `*` (the required mark) do not matter. */
-export const setupHeaderKey = (header: string): string =>
-  header
-    .replace(/\*+\s*$/, '')
-    .trim()
-    .replace(/\s+/g, ' ')
-    .toLowerCase();
+export const setupHeaderKey = (header: string): string => {
+  const text = header.trim();
+  let end = text.length;
+  while (end > 0 && (text[end - 1] === '*' || text[end - 1] === ' ')) end -= 1;
+  return text.slice(0, end).replace(/\s+/g, ' ').toLowerCase();
+};
 
 export const SETUP_MAX_ROWS = 5000;
 export const SETUP_MAX_BYTES = 5 * 1024 * 1024;
@@ -233,7 +236,7 @@ export const setupProgressSchema = z
           /** How many rows the plant holds for this step; null for a step that is a link to another page. */
           count: z.number().nullable(),
           /** When a file of this step was last loaded. */
-          lastLoadedAt: z.string().nullable(),
+          lastLoadedAt: z.string().datetime().nullable(),
         })
         .strict(),
     ),

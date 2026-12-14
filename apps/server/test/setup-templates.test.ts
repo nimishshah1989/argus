@@ -1,7 +1,14 @@
 import { readSheet } from 'read-excel-file/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SETUP_TEMPLATES, type SetupPreview, type SetupTemplateStep } from '@uptimo/shared';
+import {
+  SETUP_TEMPLATES,
+  setupHeaderKey,
+  type SetupPreview,
+  type SetupTemplateStep,
+} from '@uptimo/shared';
 import { workbookBytes } from '@uptimo/shared/xlsx';
+import { withTenant } from '../src/kernel/index.js';
+import { dropUnloadedSetupBatches } from '../src/modules/imports/index.js';
 import { B, startFixture, type Fixture, type Res } from './plant-settings-fixture.js';
 
 /**
@@ -170,6 +177,15 @@ describe('setting a plant up from files', () => {
       [B],
     );
     expect(audits.rows.filter((r) => r.action === 'machine.create')).toHaveLength(2);
+    // Checking a file writes nothing to the audit trail; each load writes one line.
+    const loads = audits.rows.filter((r) => r.action === 'setup.load').length;
+    expect(loads).toBeGreaterThan(0);
+    await upload('machines', xlsx([headings('machines', ['code']), ['TW-NOT-LOADED']]));
+    const after = await f.admin.query(
+      "SELECT count(*)::int AS n FROM audit_log WHERE tenant_id = $1 AND action IN ('machine.create', 'setup.load')",
+      [B],
+    );
+    expect(after.rows[0].n).toBe(audits.rows.length);
 
     // 0.625 of a day is 15:00: a time cell that Excel stored as a number reads like one typed as text.
     await load(
@@ -327,10 +343,102 @@ describe('an upload once it is loaded', () => {
       xlsx([headings('people', ['name', 'team']), ['Test Vendor Eight', 'vendor']]),
     );
     expect((await apply(pending.batchId)).statusCode).toBe(409);
-    const replaced = await f.admin.query('SELECT payload FROM import_row WHERE batch_id = $1', [
-      pending.batchId,
+    const replaced = await f.admin.query(
+      'SELECT payload, status, error FROM import_row WHERE batch_id = $1',
+      [pending.batchId],
+    );
+    expect(replaced.rows).toEqual([
+      { payload: {}, status: 'skipped', error: 'Replaced by a newer upload before it was loaded' },
     ]);
-    expect(replaced.rows).toEqual([{ payload: {} }]);
     expect((await list('people')).map((p) => p.name)).not.toContain('Test Vendor Seven');
+  });
+});
+
+describe('a file that would be half-read', () => {
+  const glossaryHead = 'Word used on the floor,English meaning,Written in';
+
+  it('refuses a CSV with a quote mark that does not close a cell, naming the line', async () => {
+    const res = await upload('glossary', Buffer.from(`${glossaryHead}\nchalu,"running,gu-Latn\n`));
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.message).toContain('Line 2 of the CSV has a quote mark');
+    const stray = await upload(
+      'glossary',
+      Buffer.from(`${glossaryHead}\nbandh,st"op"ped,gu-Latn\n`),
+    );
+    expect(stray.statusCode).toBe(422);
+  });
+
+  it('refuses a CSV that is not UTF-8 instead of loading garbled names', async () => {
+    const latin1 = Buffer.from(`${glossaryHead}\ncaf\u00e9,coffee,en\n`, 'latin1');
+    const res = await upload('glossary', latin1);
+    expect(res.statusCode).toBe(422);
+    expect(res.json().error.message).toContain('not saved as UTF-8');
+  });
+
+  it('refuses a value that sits under no heading, naming the row and the column', async () => {
+    const blank = await upload(
+      'machines',
+      xlsx([
+        ['Machine code *', '', 'Make'],
+        ['TW-BLANK', 'Lathe', 'Acme Tools'],
+      ]),
+    );
+    expect(blank.statusCode).toBe(422);
+    expect(blank.json().error.message).toContain('Row 2 has a value in column B');
+    const beyond = await upload('machines', Buffer.from('Machine code\nTW-BEYOND,,,left over\n'));
+    expect(beyond.json().error.message).toContain('Row 2 has a value in column D');
+    // An empty column between two headings is harmless.
+    const gap = await upload(
+      'machines',
+      xlsx([
+        ['Machine code *', '', 'Make'],
+        ['TW-GAP', '', 'Acme Tools'],
+      ]),
+    );
+    expect(gap.statusCode, gap.body).toBe(200);
+  });
+
+  it('reads a heading with any run of stars without slowing down', () => {
+    const started = Date.now();
+    expect(setupHeaderKey(`${'*'.repeat(200_000)}x`)).toBe(`${'*'.repeat(200_000)}x`);
+    expect(setupHeaderKey('  Machine   code ** ')).toBe('machine code');
+    expect(Date.now() - started).toBeLessThan(1000);
+  });
+});
+
+describe('an upload nobody loaded', () => {
+  it('is closed and emptied by retention after a week, and people rows keep no name in their reason', async () => {
+    const left = (
+      await upload(
+        'people',
+        xlsx([headings('people', ['name', 'team']), ['Test Vendor Nine', 'vendor']]),
+      )
+    ).json() as SetupPreview;
+    const week = 8 * 86_400_000;
+    await withTenant(f.admin, B, async (tx) => {
+      expect(await dropUnloadedSetupBatches(tx, B, { before: new Date(Date.now() - week) })).toBe(
+        0,
+      );
+      // Uploads left by the tests above are closed with it.
+      const closed = await dropUnloadedSetupBatches(tx, B, { before: new Date(Date.now() + week) });
+      expect(closed).toBeGreaterThanOrEqual(1);
+    });
+    expect((await apply(left.batchId)).statusCode).toBe(409);
+    const rows = await f.admin.query(
+      'SELECT payload, status, error FROM import_row WHERE batch_id = $1',
+      [left.batchId],
+    );
+    expect(rows.rows).toEqual([{ payload: {}, status: 'skipped', error: 'Never loaded' }]);
+
+    const twice = ['Test Vendor Ten', 'vendor'];
+    const { preview } = await load('people', ['name', 'team'], [twice, twice]);
+    expect(preview.rows[1]!.problem).toContain('Test Vendor Ten');
+    const kept = await f.admin.query(
+      'SELECT error FROM import_row WHERE batch_id = $1 AND status = $2',
+      [preview.batchId, 'error'],
+    );
+    expect(kept.rows).toEqual([
+      { error: 'Left out. The reason was shown when the file was checked.' },
+    ]);
   });
 });
