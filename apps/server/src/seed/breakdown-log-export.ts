@@ -65,7 +65,7 @@ export const SHIFT_START: Record<string, string> = {
  * `3` has no seeded shift row, so it folds into the night window `2` until Q8 settles the platform's third
  * choice. `1ST` and `2ND` are the same windows under another name.
  */
-const SHIFT_CODES: AliasMap = {
+export const SHIFT_CODES: AliasMap = {
   '1': '1',
   '1ST': '1',
   '2': '2',
@@ -197,9 +197,12 @@ export function addMinutes(at: string, minutes: number): string {
   return new Date(Date.parse(at) + minutes * 60_000).toISOString();
 }
 
-/** `BD-9` then the srNo padded to four: BD-90001…BD-91357. A duplicate srNo steps one number in the same band. */
-function ticketRefs(rows: readonly BreakdownRow[]): string[] {
-  const used = new Set<string>();
+/**
+ * `BD-9` then the srNo padded to four: BD-90001…BD-91357. A duplicate srNo, or a number the plant already uses
+ * (`taken`), steps one number in the same band.
+ */
+function ticketRefs(rows: readonly BreakdownRow[], taken: ReadonlySet<string>): string[] {
+  const used = new Set<string>(taken);
   return rows.map((row) => {
     let suffix = REF_BAND + row.srNo;
     while (used.has(`BD-${suffix}`)) suffix += 1;
@@ -357,9 +360,12 @@ function ticketFor(row: BreakdownRow, ref: string): Record<string, unknown> {
   };
 }
 
-export function breakdownLogExport(input: unknown): SyntheticExport {
+export function breakdownLogExport(
+  input: unknown,
+  taken: ReadonlySet<string> = new Set(),
+): SyntheticExport {
   const rows = readRows(input).filter((row) => !row.id.startsWith(LIVE_ROW_PREFIX));
-  const refs = ticketRefs(rows);
+  const refs = ticketRefs(rows, taken);
   return {
     source: SOURCE,
     aliases: {

@@ -27,7 +27,7 @@ _Written on 2026-11-23 from the code at `e468e31a`, the docs and the PR history,
 
 ## 3. Data model
 
-- **Source of truth:** `packages/db/migrations/0001…0015_*.sql` (raw SQL, applied in order by `pnpm migrate`; downs in `migrations/down/`). There is **no `db/schema.sql`**: no Postgres was available to this session to dump one (Docker refused). Guards: `pnpm migrations:check`, `pnpm migrations:immutable`. Table budget: 40 (D17); 37 built.
+- **Source of truth:** `packages/db/migrations/0001…0017_*.sql` (raw SQL, applied in order by `pnpm migrate`; downs in `migrations/down/`). There is **no `db/schema.sql`**: no Postgres was available to this session to dump one (Docker refused). Guards: `pnpm migrations:check`, `pnpm migrations:immutable`. Table budget: 51 (D17 as amended by ADR 0082); 48 built.
 - **Entities and why they exist** (grouped by owning module; columns live in the migrations, meanings in `docs/DATA-MAP.md`):
 
 | Tables                                                                                                                       | Holds                                                              | Notes                                          |
@@ -40,6 +40,8 @@ _Written on 2026-11-23 from the code at `e468e31a`, the docs and the PR history,
 | file, audit_log, import_batch, import_row                                                                                    | uploads, audit trail, imports with undo                            | audit purge: `scripts/audit-purge.ts`          |
 | kpi_snapshot, forecast, pm_plan, intervention, asset_register                                                                | engine figures, frozen forecasts, PM plans, registers              |                                                |
 | ai_suggestion                                                                                                                | AI output in shadow                                                | DATA-MAP still calls it "planned": out of date |
+| spare, spare_issue, pm_occurrence, pm_assignment, position, placement, plan_snapshot                                         | spares, planned PM dates, the manpower board                       | migration 0017, ADR 0082                       |
+| thread, message, thread_member, dashboard                                                                                    | conversation on work, arranged dashboards                          | migration 0017, ADR 0082                       |
 
 - **Core flows through the data:** a floor report creates a `ticket` + first `ticket_event` → acknowledge/start/pause/running-again/close append events, `crew_member`/`work_segment` record hands-on time, `sla_timer` runs the clocks and `escalation_rule` + `roster_entry` decide who is told → close writes `breakdown_report` (codes, PDF) → handback → the engine reads events into `kpi_snapshot` figures and `forecast`s.
 - **Invariants (each has tests today):** no row is readable across tenants (`packages/db/test/isolation.test.ts`, `apps/server/test/rls.test.ts`); a ticket's history is append-only and figures recompute from it; erased people stay erased (`apps/server/test/erased-stays-erased.test.ts`); figures equal the answer key (`tools/answer-key.test.ts`, engine tests); a merged migration never changes (`tools/migration-immutability.test.ts`).
