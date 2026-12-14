@@ -68,22 +68,27 @@ export async function storedTextPage(
   return result.rows as StoredText[];
 }
 
+/** A reading to store, with the row's words and the reading it had when this run read it (`was`). */
+export type ReadingToStore = Reading & { id: string; text: string; was: string | null };
+
 /**
- * Stores new readings. A row whose words changed since they were read here is left alone (the trigger of 0041 has
- * already emptied its reading; the next run reads the new words). Returns how many rows were written.
+ * Stores new readings. A row is left alone when its words changed since this run read them (the trigger of 0041 has
+ * already emptied its reading) or when another run stored a reading meanwhile; the next run settles it. Returns how
+ * many rows were written.
  */
 export async function storeReadings(
   client: PoolClient,
   tenantId: string,
   field: ReadField,
-  rows: readonly (Reading & { id: string; text: string })[],
+  rows: readonly ReadingToStore[],
 ): Promise<number> {
   if (rows.length === 0) return 0;
   const result = await client.query(
     `UPDATE ${field.table} t SET ${field.norm} = v.norm,
          ${field.terms} = ARRAY(SELECT jsonb_array_elements_text(v.terms))
-       FROM jsonb_to_recordset($2::jsonb) AS v(id uuid, text text, norm text, terms jsonb)
-       WHERE t.tenant_id = $1 AND t.id = v.id AND t.${field.text} = v.text`,
+       FROM jsonb_to_recordset($2::jsonb) AS v(id uuid, text text, was text, norm text, terms jsonb)
+       WHERE t.tenant_id = $1 AND t.id = v.id AND t.${field.text} = v.text
+         AND t.${field.norm} IS NOT DISTINCT FROM v.was`,
     [tenantId, JSON.stringify(rows)],
   );
   return result.rowCount ?? 0;
