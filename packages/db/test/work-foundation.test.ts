@@ -117,7 +117,7 @@ describe('tenancy of the eleven tables', () => {
     );
     for (const row of policies.rows)
       expect(row.names, row.tablename).toEqual(
-        row.tablename === 'message'
+        row.tablename === 'message' || row.tablename === 'thread'
           ? ['backup_read', 'router_definer', 'tenant_isolation']
           : ['backup_read', 'tenant_isolation'],
       );
@@ -524,6 +524,10 @@ describe('erasing a person', () => {
            ($1, $2, 51, $4, 'Ask leaverbhai for the key. Leaverbhais locker is not his name.')`,
         [A, id('1', '37'), person, id('1', '02')],
       );
+      await admin.query(
+        `INSERT INTO thread (id, tenant_id, kind, title) VALUES ($1, $2, 'room', 'Leaverbhai and the night shift')`,
+        ['10000000-0000-0000-0000-0000000000f2', A],
+      );
       await admin.query('BEGIN');
       await admin.query('SET LOCAL ROLE app_router');
       await admin.query('SELECT erase_person($1, $2, $3, $4, $5, $6)', [
@@ -559,6 +563,13 @@ describe('erasing a person', () => {
         'I am Former staff, on my way',
         'Ask Former staff for the key. Leaverbhais locker is not his name.',
       ]);
+      expect(
+        (
+          await admin.query(
+            "SELECT title FROM thread WHERE id = '10000000-0000-0000-0000-0000000000f2'",
+          )
+        ).rows,
+      ).toEqual([{ title: 'Former staff and the night shift' }]);
       // Another plant's messages are never touched, and the trigger's owner can do nothing else to a message.
       expect(
         (await admin.query('SELECT body FROM message WHERE tenant_id = $1', [B])).rows,
@@ -566,9 +577,15 @@ describe('erasing a person', () => {
       const rights = await admin.query(
         `SELECT has_table_privilege('app_router', 'public.message', 'DELETE') AS del,
                 has_table_privilege('app_router', 'public.message', 'INSERT') AS ins,
+                has_table_privilege('app_router', 'public.thread', 'DELETE') AS thread_del,
                 has_function_privilege('app_user', 'person_erased_scrub_work()', 'EXECUTE') AS app_runs`,
       );
-      expect(rights.rows[0]).toEqual({ del: false, ins: false, app_runs: false });
+      expect(rights.rows[0]).toEqual({
+        del: false,
+        ins: false,
+        thread_del: false,
+        app_runs: false,
+      });
     } finally {
       await admin.query('ROLLBACK').catch(() => undefined);
       await admin.end();

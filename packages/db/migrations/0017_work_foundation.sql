@@ -432,11 +432,13 @@ GRANT DELETE ON pm_assignment, placement, plan_snapshot, thread_member, dashboar
 -- ---------------------------------------------------------------------------------------------------------------------
 -- 8. Erased stays erased. When a person is erased (the row gets its erasure hash, 0013) the roster columns added above
 -- are cleared on the same row, and the person's name, short name, number and own usernames are replaced in every
--- message body of the plant, with the whole-word rule of `erase_person` and of 0014's notes trigger. It runs as the
--- router role, as those do, so the router role gets exactly this much on `message`.
+-- message body and every room title of the plant, with the whole-word rule of `erase_person` and of 0014's notes
+-- trigger. It runs as the router role, as those do, so the router role gets exactly this much on `message` and `thread`.
 -- ---------------------------------------------------------------------------------------------------------------------
 GRANT SELECT (tenant_id, body), UPDATE (body, updated_at) ON message TO app_router;
 CREATE POLICY router_definer ON message TO app_router USING (true) WITH CHECK (true);
+GRANT SELECT (tenant_id, title), UPDATE (title, updated_at) ON thread TO app_router;
+CREATE POLICY router_definer ON thread TO app_router USING (true) WITH CHECK (true);
 CREATE FUNCTION person_erased_scrub_work() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, pg_temp AS $$
 DECLARE pat text;
@@ -464,6 +466,8 @@ BEGIN
   IF pat IS NOT NULL THEN
     UPDATE message SET body = regexp_replace(body, pat, 'Former staff', 'gi'), updated_at = now()
     WHERE tenant_id = OLD.tenant_id AND body ~* pat;
+    UPDATE thread SET title = regexp_replace(title, pat, 'Former staff', 'gi'), updated_at = now()
+    WHERE tenant_id = OLD.tenant_id AND title ~* pat;
   END IF;
   RETURN NEW;
 END $$;
