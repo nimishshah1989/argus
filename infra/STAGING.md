@@ -188,6 +188,28 @@ Four things it does not do, each printed in the report:
 - **A ticket that is open on Cosmos but closed in the workbook is listed, not edited.** Close it on the Desk, or wait for
   the full ticket file from his `/api/export` (part 2 loads it).
 
+### After the workbook: the full phone tickets from his app (`import:bhavin --keep-held`)
+
+The workbook gives a phone ticket one flat row. His app's `/api/export` file gives the whole ticket: every report, the
+event times (so follow-up minutes are derived), and open tickets. Loading it is how the two gaps above close. It needs
+a fresh export file from Bhavin's app (an admin login there, or the file itself), saved outside the repo.
+
+```bash
+aws rds create-db-snapshot --db-instance-identifier uptimo-postgres --db-snapshot-identifier uptimo-before-phone-pull
+aws rds wait db-snapshot-available --db-snapshot-identifier uptimo-before-phone-pull
+ROUTER_DATABASE_URL="$OWNER_URL" APP_ENV=staging pnpm import:undo <phone tickets batch id> --tenant cosmos --operator nimish
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm import:bhavin ~/Desktop/tickets-export.json --tenant cosmos --keep-held
+```
+
+- The undo takes the flat workbook copies of the phone tickets back, so the pull can load them in full. It refuses if
+  any ticket of that batch was touched since the load: nobody edits those history tickets between the two steps.
+- Without `--keep-held` the pull stops on the first ticket Cosmos holds with different content and loads nothing. With
+  it, such a ticket is left exactly as it is and named in `changedSinceLoad`; a ticket number held by something that is
+  not an import is named in `heldElsewhere`. Everything else loads. Read both lists: each entry is a ticket Cosmos and
+  his app disagree on, to settle by hand.
+- An earlier pull's batch (ids in HANDOFF.md, "Staging data") can stay: its unchanged tickets are skipped as held, its
+  changed ones are listed. Undo it first only if his current version should replace it.
+
 PM Plan and PM Reports belong to the PM importer; AMC, legal, why-why, settings and the analytics tabs are not loaded.
 
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
