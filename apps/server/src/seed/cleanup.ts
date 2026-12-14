@@ -40,6 +40,51 @@ export interface CleanupResult {
 
 const unreferenced = (person: Placeholder): boolean => Object.keys(person.references).length === 0;
 
+type Tx = Parameters<Parameters<typeof withTenant>[2]>[0];
+
+async function switchOff(
+  tx: Tx,
+  tenantId: string,
+  people: readonly Placeholder[],
+  operator: string,
+): Promise<void> {
+  for (const person of people) {
+    if (!(await deactivatePlaceholder(tx, tenantId, person.id))) continue;
+    await audit.record(tx, {
+      tenantId,
+      loginId: null,
+      action: 'cleanup.placeholder_off',
+      entity: 'person',
+      entityId: person.id,
+      before: { active: true },
+      after: { active: false, operator },
+    });
+  }
+}
+
+async function closeBatches(
+  tx: Tx,
+  tenantId: string,
+  batches: readonly StuckBatch[],
+  operator: string,
+): Promise<void> {
+  for (const batch of batches) {
+    const before = await lockBatchRow(tx, tenantId, batch.id);
+    const kept = (before?.stats ?? {}) as Record<string, unknown>;
+    const stats = JSON.stringify({ ...kept, abandoned: true, operator });
+    if ((await failBatch(tx, { stats, batchId: batch.id, tenantId })) !== 1) continue;
+    await audit.record(tx, {
+      tenantId,
+      loginId: null,
+      action: 'cleanup.batch_failed',
+      entity: 'import_batch',
+      entityId: batch.id,
+      before: { status: before?.status ?? null, stats: before?.stats ?? null },
+      after: { status: 'failed', abandoned: true, operator },
+    });
+  }
+}
+
 export async function runCleanup(
   pool: Pool,
   tenantId: string,
@@ -65,32 +110,8 @@ export async function runCleanup(
       },
     };
     if (!options.apply) return result;
-    const line = { tenantId, loginId: null };
-    for (const person of result.people.off) {
-      if (!(await deactivatePlaceholder(tx, tenantId, person.id))) continue;
-      await audit.record(tx, {
-        ...line,
-        action: 'cleanup.placeholder_off',
-        entity: 'person',
-        entityId: person.id,
-        before: { active: true },
-        after: { active: false, operator: options.operator },
-      });
-    }
-    for (const batch of result.batches.failed) {
-      const before = await lockBatchRow(tx, tenantId, batch.id);
-      const kept = (before?.stats ?? {}) as Record<string, unknown>;
-      const stats = JSON.stringify({ ...kept, abandoned: true, operator: options.operator });
-      if ((await failBatch(tx, { stats, batchId: batch.id, tenantId })) !== 1) continue;
-      await audit.record(tx, {
-        ...line,
-        action: 'cleanup.batch_failed',
-        entity: 'import_batch',
-        entityId: batch.id,
-        before: { status: before?.status ?? null, stats: before?.stats ?? null },
-        after: { status: 'failed', abandoned: true, operator: options.operator },
-      });
-    }
+    await switchOff(tx, tenantId, result.people.off, options.operator);
+    await closeBatches(tx, tenantId, result.batches.failed, options.operator);
     return result;
   });
 }
