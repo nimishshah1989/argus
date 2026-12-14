@@ -31,3 +31,4 @@ export { OnlineContext, syncId, useOnline, useSyncStatus } from './sync.js';
 export type { SyncId } from './sync.js';
 export { currentWho, forgetPushBinding, isMine, PUSH_BOUND_KEY, rememberWho } from './who.js';
 export type { Who } from './who.js';
+export { useSpeechService } from './speech.js';

@@ -23,6 +23,18 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 - Checks: 3,068 unit tests pass; gallery `floor-speak` 6 of 6 with a fake recogniser (Gujarati fills and saves, typed
   fallback, no-recogniser, blocked mic), `floor-order` and `floor-native` pass.
 
+- Server voice notes (`apps/server/src/modules/ai/speech/`): `GET /speech`, `POST /speech/notes` (the recording as
+  the body), `POST /speech/approved`, `GET /speech/learned`. Sarvam `saaras:v4` behind `SpeechProvider`. Gates: key,
+  the plant's `speech.consent` setting, a daily limit. Any gate closed or the service failing answers 503 and the
+  phone uses its own recogniser. No fake transcription outside tests.
+- Storage without a new table: the pair is an `ai_suggestion` row (feature `transcription`), a kept recording is a
+  `file` row of kind `voice` (migration 0040), emptied after 90 days by the nightly `speech.purge`.
+- Learning loop, part built: `corrections()` in the domain glossary counts the words workers change; they are sent to
+  Sarvam as key terms with the plant's glossary words, and listed by `GET /speech/learned` with the share of notes
+  approved unchanged.
+- The kit sheet records a voice note when the server path is on (`voice-note.ts`, `speak-state.ts`), and falls back
+  to the phone's recogniser after one failed note.
+
 ## Blocked
 
 - `design/approved.json` for S27 still holds the 25 Nov hash. The wireframe changed (mic button, speak sheet), so its
@@ -31,8 +43,11 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 
 ## Next
 
-- Server speech module: voice note upload, Sarvam provider behind an interface, `speech_note` table (migration 0040)
-  for labelled pairs, corrections to glossary suggestions, stored terms and the backfill tool, mic on the close form.
+- To switch the server path on: set `SARVAM_API_KEY` on the server, and insert the plant's `speech.consent` setting
+  (`{status, signedOn, keepAudio}`) once the plant has signed. Nothing was called against Sarvam: there is no key, so
+  the real request and its accuracy are untested.
+- Not built: a screen for the learned corrections (the route exists), fine-tuning on kept recordings, normalised
+  terms stored on tickets with the backfill tool, the mic on the maintenance close form (S29).
 - Unverified: real-phone recogniser spellings; `hi-IN` and `en-IN` on a device; the Gujarati interface strings need a
   native reader's check.
 - The figures (Problem Analysis words table) do not read the glossary yet: they reproduce Bhavin's answer key, so

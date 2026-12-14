@@ -5,6 +5,7 @@ import { jobTenantIds, purgeDeadSessions } from './modules/identity/index.js';
 import { stripOldImportPayloads } from './modules/imports/index.js';
 import { purgeRoster } from './modules/accountability/index.js';
 import { purgeNotifications } from './modules/notifications/index.js';
+import { purgeVoiceContent } from './modules/files/index.js';
 import { figureDrift, purgeIdempotencyKeys, type DriftLine } from './modules/tickets/index.js';
 
 /**
@@ -49,6 +50,11 @@ const JOBS = {
   'notification.purge': {
     cron: '40 2 * * *',
     run: async (c, t, now) => count(await purgeNotifications(c, t, before(now, 90))),
+  },
+  // Voice recordings are kept 90 days (ADR 0105); the texts stay.
+  'speech.purge': {
+    cron: '45 2 * * *',
+    run: async (c, t, now) => count(await purgeVoiceContent(c, t, before(now, 90))),
   },
   'roster.purge': {
     cron: '50 2 * * *',

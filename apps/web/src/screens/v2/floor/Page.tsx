@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { raiseTicket, tickets, type Ticket } from '../../../api.js';
 import { signoffRefusal, type Refusal } from '../../../components/signoff.js';
-import { useCommand, useOnline } from '../../../data/index.js';
+import { useCommand, useOnline, useSpeechService } from '../../../data/index.js';
 import { startsNow, useReport } from '../../../faces/floor/report-state.js';
 import { FLOOR, readRecent, useFloorData, type FloorData } from '../../../faces/floor/use-floor.js';
 import { viewState } from '../../../patterns/view-state.js';
@@ -38,6 +38,7 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
   const navigate = useNavigate();
   const { data } = p;
   const report = useReport(data, p.deepLink);
+  const speech = useSpeechService('problem');
   const model = reportModel(data, { ...report, recent: readRecent() }, t);
   const machineById = (id: string) => data.config.machines.find((m) => m.id === id);
   const chooseKind = (kind: 'stopped' | 'support', next: () => void) => {
@@ -68,6 +69,7 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
         onProblem: report.setProblem,
         onChip: report.pickChip,
         onSpoken: report.addSpoken,
+        speech,
         onStartNow: report.setStartNow,
         onSend: report.send,
         onCloseSheet: () => report.setSheet(null),

@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { corrections } from '../src/glossary/index.js';
+
+describe('corrections: what the workers keep changing', () => {
+  it('counts a changed word across notes and lists the most frequent first', () => {
+    const pairs = [
+      { heard: 'કુલર પાઇપ લીકેજ', approved: 'કૂલન્ટ પાઇપ લીકેજ' },
+      { heard: 'કુલર ઓછું છે', approved: 'કૂલન્ટ ઓછું છે' },
+      { heard: 'ચક ઢીલો છે', approved: 'ચક ઢીલો છે' },
+      { heard: 'સ્પિંડલ ચેક', approved: 'સ્પિન્ડલ ચક' },
+    ];
+    expect(corrections(pairs)).toEqual([{ heard: 'કુલર', approved: 'કૂલન્ટ', count: 2 }]);
+    expect(corrections(pairs, 1).map((c) => c.heard)).toEqual(['કુલર', 'ચેક']);
+  });
+
+  it('reads nothing from a rewritten sentence, and two spellings of one word are not a correction', () => {
+    expect(
+      corrections(
+        [
+          { heard: 'oil leak', approved: 'oil is leaking from the pipe' },
+          { heard: 'Oil leak', approved: 'oil leak' },
+          { heard: 'Oil leak', approved: 'oil leak' },
+        ],
+        1,
+      ),
+    ).toEqual([]);
+  });
+});

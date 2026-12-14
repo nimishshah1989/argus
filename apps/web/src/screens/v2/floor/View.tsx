@@ -7,6 +7,7 @@ import { BottomSheet } from '../../../ui/v2/bottom-sheet.js';
 import { DraftsList } from '../../../ui/v2/drafts-list.js';
 import { FloorPanel, FloorStates, FloorTabs, Line } from '../../../ui/v2/floor-kit.js';
 import type { SpokenText } from '../../../ui/v2/speak-field.js';
+import type { SpeakService } from '../../../ui/v2/voice-note.js';
 import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { Wizard, type WizardStep } from '../../../ui/v2/wizard.js';
 import type {
@@ -48,6 +49,8 @@ export type ReportActions = {
   onChip: (label: string) => void;
   /** "Use this" on the speak sheet: the checked text, and the person's own words. */
   onSpoken: (said: SpokenText) => void;
+  /** Voice notes read on the server and the record of what was approved; absent, the phone's own recogniser. */
+  speech?: SpeakService;
   onStartNow: (on: boolean) => void;
   /** The wizard's finish: a throw shows "Could not send. Try again.", `false` stays without an error. */
   onSend: () => Promise<void | false>;

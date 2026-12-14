@@ -1,26 +1,15 @@
 /* eslint-disable i18next/no-literal-string -- ids, class names and i18n keys only; every visible word goes through t() */
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BottomSheet } from './bottom-sheet.js';
 import { Button } from './button.js';
 import { Icon } from './icons.js';
-import { rulesToEnglish, type SpeakConvert, type SpokenEnglish } from './speak-convert.js';
-import {
-  askMicrophone,
-  recogniserCtor,
-  SPEECH_LANGS,
-  startDictation,
-  type DictationStatus,
-  type SpeechLang,
-} from './speech.js';
+import { rulesToEnglish, type SpeakConvert } from './speak-convert.js';
+import { useSpeak, type SpokenText } from './speak-state.js';
+import { SPEECH_LANGS, type SpeechLang } from './speech.js';
+import type { SpeakService } from './voice-note.js';
 
-/** What "Use this" hands back: the text for the field, and the person's own words when they differ from it. */
-export interface SpokenText {
-  text: string;
-  /** What was said or typed in the person's language; null when it is the text itself (English). */
-  original: string | null;
-  lang: SpeechLang;
-}
+export type { SpokenText } from './speak-state.js';
 
 const LANG_KEY = 'uptimo.speakLang';
 
@@ -39,118 +28,6 @@ function rememberLang(lang: SpeechLang): void {
   } catch {
     // A phone that refuses storage just starts in Gujarati next time.
   }
-}
-
-/** The English made from the words in box 1, and the words it was made from (so a later edit is noticed). */
-type Checked = SpokenEnglish & { from: string };
-type SpeakState = {
-  said: string;
-  english: Checked | null;
-  status: DictationStatus | 'converting' | 'nothing';
-  listening: boolean;
-};
-const EMPTY: SpeakState = { said: '', english: null, status: 'idle', listening: false };
-const LISTENING: readonly SpeakState['status'][] = ['starting', 'listening', 'noSpeech'];
-
-/** Listening, converting and the two boxes of the sheet, apart from how they are drawn. */
-function useSpeak(lang: SpeechLang, convert: SpeakConvert, open: boolean) {
-  const [state, setState] = useState<SpeakState>(EMPTY);
-  const session = useRef<{ stop: () => void } | null>(null);
-  const said = useRef('');
-  const patch = (next: Partial<SpeakState>) => setState((old) => ({ ...old, ...next }));
-  const setSaid = (text: string) => {
-    said.current = text;
-    patch({ said: text });
-  };
-
-  const toEnglish = () => convertSaid({ convert, lang, from: said.current.trim(), patch });
-  const stop = (thenConvert: boolean) => {
-    session.current?.stop();
-    session.current = null;
-    patch({ listening: false });
-    if (thenConvert && lang !== 'en-IN') void toEnglish();
-  };
-  const start = async () => {
-    // No recogniser: say so at once, without asking for a microphone that would not be used.
-    if (recogniserCtor() === null) return patch({ status: 'unsupported' });
-    patch({ status: 'starting', listening: true });
-    const refused = await askMicrophone();
-    if (refused !== null) return patch({ status: refused, listening: false });
-    session.current = startDictation({
-      lang,
-      before: said.current,
-      onText: setSaid,
-      onStatus: (status) => patch({ status, listening: LISTENING.includes(status) }),
-    });
-    if (session.current === null) patch({ listening: false });
-  };
-  const fresh = () => {
-    stop(false);
-    said.current = '';
-    setState(EMPTY);
-  };
-
-  // Closing the sheet or changing the language ends the session and clears both boxes.
-  useEffect(() => fresh, [open, lang]);
-  return {
-    state,
-    setSaid,
-    setEnglish: (english: string) =>
-      patch({
-        english: { terms: [], via: 'rules', from: said.current.trim(), ...state.english, english },
-      }),
-    toggle: () => (state.listening ? stop(true) : void start()),
-    fresh,
-    toEnglish,
-    /** What "Looks right" puts in the field; null (with the reason shown) when there is nothing to use. */
-    spoken: () =>
-      resolveSpoken(
-        { lang, original: said.current.trim(), checked: state.english, toEnglish },
-        () => patch({ status: 'nothing' }),
-      ),
-  };
-}
-
-/** The English for what is in box 1 now; null (with the reason shown) when there is nothing or it failed. */
-async function convertSaid(o: {
-  convert: SpeakConvert;
-  lang: SpeechLang;
-  from: string;
-  patch: (next: Partial<SpeakState>) => void;
-}): Promise<Checked | null> {
-  if (o.from === '') {
-    o.patch({ status: 'nothing' });
-    return null;
-  }
-  o.patch({ status: 'converting' });
-  try {
-    const english = { ...(await o.convert(o.from, o.lang)), from: o.from };
-    o.patch({ english, status: 'stopped' });
-    return english;
-  } catch {
-    o.patch({ status: 'failed' });
-    return null;
-  }
-}
-
-/** Plain English is used as it stands. Otherwise the English still matching box 1 is used, else a fresh one. */
-async function resolveSpoken(
-  o: {
-    lang: SpeechLang;
-    original: string;
-    checked: Checked | null;
-    toEnglish: () => Promise<Checked | null>;
-  },
-  nothing: () => void,
-): Promise<SpokenText | null> {
-  const { lang, original } = o;
-  if (lang === 'en-IN') {
-    if (original === '') nothing();
-    return original === '' ? null : { text: original, original: null, lang };
-  }
-  const english = o.checked?.from === original ? o.checked : await o.toEnglish();
-  const text = english?.english.trim() ?? '';
-  return text === '' ? null : { text, original, lang };
 }
 
 type Speak = ReturnType<typeof useSpeak>;
@@ -241,6 +118,8 @@ export function SpeakToFill(p: {
   /** The box this fills, as its label reads ("What is wrong"). */
   fieldName: string;
   convert?: SpeakConvert;
+  /** Voice notes read on the server, and the record of what was approved. Absent: the phone's own recogniser. */
+  service?: SpeakService;
   onUse: (spoken: SpokenText) => void;
 }) {
   const { t } = useTranslation();
@@ -250,12 +129,20 @@ export function SpeakToFill(p: {
     rememberLang(next);
     setLang(next);
   };
-  const speak = useSpeak(lang, p.convert ?? rulesToEnglish, open);
+  const speak = useSpeak({ lang, convert: p.convert ?? rulesToEnglish, open, service: p.service });
   const language = t(`speak.lang.${lang}`);
   const plain = lang === 'en-IN';
   const use = async () => {
     const spoken = await speak.spoken();
     if (spoken === null) return;
+    const machine = speak.machine();
+    if (machine.heard !== '')
+      p.service?.approved({
+        ...machine,
+        lang,
+        approved: spoken.original ?? spoken.text,
+        english: spoken.original === null ? '' : spoken.text,
+      });
     p.onUse(spoken);
     setOpen(false);
   };
