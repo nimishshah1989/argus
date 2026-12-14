@@ -8,7 +8,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - `pnpm cutover:import <export.xlsx> --tenant cosmos [--apply]` (infra/STAGING.md part 4): add-only load of Bhavin's Excel export. Dry run by default; prints a reconciliation report; typed rows and phone tickets load in two batches. Code: `apps/server/src/seed/cutover-{sheets,plan,phone,load}.ts`, `tools/cutover-import.ts`. The PM importer should read the PM tabs with `readTable(grids, 'pmPlan' | 'pmReports')` from `cutover-sheets.ts`.
 - Trial on the 14 Dec export against a throwaway local database seeded with the fixture Cosmos: 4 machines, 15 moves, 1,283 typed rows and 335 phone tickets loaded; the second run added nothing. Not run against staging from this thread.
-- The export has 18 tabs (not 21). 349 phone rows are 335 tickets: 14 tickets have two rows and a ticket holds one report, so 14 rows are not loaded. Follow-up minutes (36 tickets) are not carried: the importer derives them from events.
+- The export has 18 tabs (not 21). 349 phone rows are 335 tickets: 14 tickets have two rows and a ticket holds one report, so 14 rows are not loaded. Follow-up minutes (36 tickets) are not carried: a history ticket is a stop and a close, and the workbook has no events to hold them.
 - Unverified: which of a ticket's two rows is the right one (ask Bhavin); how staging's batch `8e4ffdce` numbered its tickets (the dry run on staging answers it).
 - Not built yet in this thread: demo company script (must never target staging), pull-sync design, cutover checklist.
 

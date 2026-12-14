@@ -41,10 +41,12 @@ describe('cutover import into a seeded plant', () => {
     const lines = resultLines(dry);
     expect(lines).toContain('machines: 9 in the workbook; 7 already held; 2 to add (TC-91, VC-91)');
     expect(lines).toContain(
-      'typed breakdown rows: 6 in the workbook; 0 already held; 5 to add; 1 name no machine (bd_fix0006)',
+      'typed breakdown rows: 7 in the workbook; 0 already held; 5 to add; 1 name no machine (bd_fix0006); ' +
+        '1 with an unreadable date or shift (bd_fix00012)',
     );
     expect(lines).toContain(
-      'phone breakdown rows: 5 rows = 4 tickets; 0 already held; 4 to add; 0 name no machine',
+      'phone breakdown rows: 5 rows = 4 tickets; 0 already held; 4 to add; 0 name no machine; ' +
+        '0 with an unreadable date or shift',
     );
     expect(lines.at(-1)).toBe('DRY RUN: nothing was written. Run again with --apply to load.');
     expect(await count('SELECT count(*) AS n FROM machine')).toBe(before);
