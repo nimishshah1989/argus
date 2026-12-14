@@ -17,6 +17,7 @@ import {
   TextArea,
   TextInput,
 } from '../../../ui/v2/floor-kit.js';
+import { SpeakToFill } from '../../../ui/v2/speak-field.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { type WizardStep } from '../../../ui/v2/wizard.js';
 import type {
@@ -224,13 +225,14 @@ export function problemStep(problem: ProblemModel, on: ReportActions): WizardSte
             placeholder={problem.placeholder}
             onChange={(e) => on.onProblem(e.target.value)}
           />
+          <SpeakToFill fieldName={problem.label} onUse={on.onSpoken} />
           <div className="v2-floor-chips">
             {problem.chips.map((chip) => (
               <QuickChip
                 key={chip.id}
                 label={chip.label}
                 pressed={chip.pressed}
-                onClick={() => on.onProblem(chip.label)}
+                onClick={() => on.onChip(chip.label)}
               />
             ))}
           </div>

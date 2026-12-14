@@ -66,6 +66,8 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
           onSupport(next);
         },
         onProblem: report.setProblem,
+        onChip: report.pickChip,
+        onSpoken: report.addSpoken,
         onStartNow: report.setStartNow,
         onSend: report.send,
         onCloseSheet: () => report.setSheet(null),
