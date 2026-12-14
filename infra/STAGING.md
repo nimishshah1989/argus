@@ -212,6 +212,33 @@ APP_ENV=staging DATABASE_URL="$APP_URL" pnpm import:bhavin ~/Desktop/tickets-exp
 
 PM Plan and PM Reports belong to the PM importer; AMC, legal, why-why, settings and the analytics tabs are not loaded.
 
+## 5. Clean rows that are provably not real (`pnpm cleanup:test-rows`)
+
+No raw SQL on this database. The command is a dry run unless `--apply`, deletes nothing, and writes every change to
+the audit trail with the operator's name.
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cleanup:test-rows --tenant cosmos --operator nimish
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cleanup:test-rows --tenant cosmos --operator nimish --apply
+```
+
+What it does, and nothing else:
+
+- **Coded placeholder people** (`Person 11`, made by an import from the coded fixture) that no row points at are
+  switched off (`active = false`). One that anything points at is listed and left alone. People are never deleted:
+  the app login cannot delete a person, by design (migration 0009).
+- **Import batches stuck "running"** for more than 6 hours (`--stuck-after-hours`) that made no ticket are closed
+  as `failed`, and only while no import is in flight (a live import's rows are invisible until it commits; the
+  command says so and judges no batch). One that made tickets is listed and left alone. Batches already `failed` or `undone` are already in
+  their true final state and are not touched.
+
+What it deliberately does not do:
+
+- **Cancel a test ticket.** An admin cancels it on the Desk with a reason; that is already audited under their own
+  login, which is better evidence than a script.
+- **Retire the old PM plans and the work requests they raised.** That belongs to the PM importer that replaces
+  them, in the same step, so the plant is never without a PM plan.
+
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
 
 1. `export AWS_PROFILE=argus`, then `cd infra/terraform`, then `cp terraform.tfvars.example terraform.tfvars`.
