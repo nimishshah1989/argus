@@ -80,6 +80,10 @@ async function answerMine(
   const { key, body } = answer;
   const name = await myName(tx, ctx);
   const rowKey = `${NUDGE_PREFIX}${key}`;
+  // One answer at a time per item: a late "not done" must not undo a "done" that has just been saved.
+  await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+    `nudge-answer:${ctx.tenantId}:${key}`,
+  ]);
   const existing = await selectNudgeAck(tx, rowKey);
   const stored = existing?.value as NudgeAck | undefined;
   if (name === null || !isMine(stored, name))

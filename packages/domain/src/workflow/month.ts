@@ -29,7 +29,7 @@ import type { FlowInput, FlowTicket } from './types.js';
  */
 
 const MINUTE_MS = 60_000;
-const MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const MONTH = /^(2\d{3})-(0[1-9]|1[0-2])$/;
 
 /** Every plant date of `YYYY-MM`. */
 export function monthDates(month: string): string[] {

@@ -139,7 +139,8 @@ function personRow(
   const days = [...mine.values()].sort((a, b) => a.date.localeCompare(b.date));
   const jobs = new Set<string>();
   for (const one of days)
-    for (const block of one.blocks) if (block.kind === 'work') jobs.add(block.ticketId as string);
+    for (const block of one.blocks)
+      if (block.kind === 'work' || block.kind === 'long') jobs.add(block.ticketId as string);
   return {
     personId,
     name: ground.nameOf(personId),

@@ -173,8 +173,9 @@ export const myActionSchema = z
     key: z.string().min(1),
     title: z.string(),
     due,
-    note,
-    assignedAt: z.string().datetime(),
+    /** As stored: a note written before the 500-character limit still reads. */
+    note: z.string(),
+    assignedAt: z.string().datetime({ offset: true }),
   })
   .strict();
 export type MyAction = z.infer<typeof myActionSchema>;

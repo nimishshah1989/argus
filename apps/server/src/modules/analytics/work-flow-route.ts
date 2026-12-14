@@ -19,7 +19,7 @@ const querySchema = z
   .object({
     month: z
       .string()
-      .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-12')
+      .regex(/^2\d{3}-(0[1-9]|1[0-2])$/, 'Use a month like 2026-12')
       .optional(),
     day: calendarDay.optional(),
   })

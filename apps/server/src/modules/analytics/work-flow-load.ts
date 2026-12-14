@@ -5,7 +5,7 @@ import { peopleForEngine, personCode, personNames, tenantInfo } from '../identit
 import { waitReasonsForInsights } from '../plant/index.js';
 import {
   eventsForWorkFlow,
-  liveBreakdownSpan,
+  liveBreakdownMonths,
   stretchesForWorkFlow,
   ticketsForWorkFlow,
 } from '../tickets/index.js';
@@ -64,21 +64,6 @@ const event = (row: Row): FlowEvent => ({
   reason: text(row.reason),
 });
 
-/** Every `YYYY-MM` from the first to the last instant, in the plant's zone. */
-function monthsBetween(first: Date, last: Date, timeZone: string): string[] {
-  const of = (at: Date): string => at.toLocaleDateString('en-CA', { timeZone }).slice(0, 7);
-  const months: string[] = [];
-  let [year, month] = of(first).split('-').map(Number) as [number, number];
-  const end = of(last);
-  for (;;) {
-    const key = `${year}-${String(month).padStart(2, '0')}`;
-    months.push(key);
-    if (key >= end) return months;
-    month += 1;
-    if (month > 12) [year, month] = [year + 1, 1];
-  }
-}
-
 /**
  * The plant's rows for one window, as the work-flow layer's input (ADR 0110), read through the tickets, plant and
  * identity interfaces in the tenant's transaction. People carry their names (ADR 0059: screens show real names);
@@ -91,7 +76,6 @@ export async function loadFlowInput(
 ): Promise<{ input: FlowInput; months: string[] }> {
   const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
   const names = await personNames(tx, tenantId);
-  const span = await liveBreakdownSpan(tx, BREAKDOWN_CHANNELS);
   return {
     input: {
       timeZone,
@@ -109,8 +93,6 @@ export async function loadFlowInput(
         label: String(row.label),
       })),
     },
-    months: span.first
-      ? monthsBetween(new Date(span.first as Date), new Date(span.last as Date), timeZone)
-      : [],
+    months: await liveBreakdownMonths(tx, BREAKDOWN_CHANNELS, timeZone),
   };
 }
