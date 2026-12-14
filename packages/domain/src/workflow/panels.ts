@@ -221,7 +221,7 @@ export function nowOf(input: FlowInput): FlowNow {
       .filter((t) => t.handbackSince !== null)
       .map((t) => ({ ...brief(t), since: t.handbackSince! })),
     notStarted: input.tickets
-      .filter((t) => t.status === 'open' && t.live && !t.planned)
+      .filter((t) => t.status === 'open' && t.kind === 'stopped' && t.live && !t.planned)
       .map((t) => ({ ...brief(t), since: t.reportedAt })),
   };
 }

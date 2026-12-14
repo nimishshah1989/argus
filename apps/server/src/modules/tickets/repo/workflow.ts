@@ -61,13 +61,18 @@ export async function eventsForWorkFlow(tx: Db, from: Date, to: Date): Promise<R
   ).rows;
 }
 
-/** The first and last instant a breakdown was raised in the app, for the month picker; nulls on a plant with none. */
-export async function liveBreakdownSpan(tx: Db, channels: readonly string[]): Promise<Row> {
-  return (
+/** The plant months (`YYYY-MM`) with a breakdown raised in the app, oldest first, for the month picker. */
+export async function liveBreakdownMonths(
+  tx: Db,
+  channels: readonly string[],
+  timeZone: string,
+): Promise<string[]> {
+  const rows = (
     await tx.query(
-      `SELECT min(reported_at) AS first, max(reported_at) AS last
-         FROM ticket WHERE kind = 'stopped' AND raised_channel = ANY($1)`,
-      [channels],
+      `SELECT DISTINCT to_char(reported_at AT TIME ZONE $2, 'YYYY-MM') AS month
+         FROM ticket WHERE kind = 'stopped' AND raised_channel = ANY($1) ORDER BY 1`,
+      [channels, timeZone],
     )
-  ).rows[0]!;
+  ).rows;
+  return rows.map((row) => row.month as string);
 }

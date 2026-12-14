@@ -28,7 +28,7 @@ export { oemCauseEventRows, plantEventLines, whyWhyEventRows } from './repo/even
 export { eventsForInsights, reportsForInsights, ticketsForInsights } from './repo/insights.js';
 export {
   eventsForWorkFlow,
-  liveBreakdownSpan,
+  liveBreakdownMonths,
   stretchesForWorkFlow,
   ticketsForWorkFlow,
 } from './repo/workflow.js';
