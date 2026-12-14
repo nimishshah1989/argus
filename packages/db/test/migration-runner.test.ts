@@ -94,6 +94,12 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0060_conversation_files_direct.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'name')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'thread' AND column_name = 'direct_key')
+    AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_file_names') AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
@@ -171,6 +177,13 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  // 0060 changed `thread` (made by 0017) and added one more trigger on `person.erasure_hash`: it goes first.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0060_conversation_files_direct.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(
       new URL('../migrations/down/0017_work_foundation.down.sql', import.meta.url),
