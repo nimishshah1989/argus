@@ -155,9 +155,10 @@ export function levelOf(grants: readonly string[], module: AccessModule): Access
   const views = all.filter((key) => CAPABILITIES[key].level === 'view');
   const held = all.filter((key) => grants.includes(key));
   if (held.length === 0) return 'none';
-  if (held.length === all.length) return 'edit';
+  // a module where every capability is a "see" one (Money, Analytics) tops out at View: there is no Edit to hold
   const onlyViews = held.length === views.length && held.every((key) => views.includes(key));
-  return onlyViews ? 'view' : 'custom';
+  if (onlyViews) return 'view';
+  return held.length === all.length ? 'edit' : 'custom';
 }
 
 /** The capabilities a level stands for in a module; a module with nothing to read has no "view". */

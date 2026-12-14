@@ -44,7 +44,8 @@ export const userSchema = z
     // built-in role the login works like; `accessRole` names the plant-made role when it has one.
     grants: z.array(z.string()).optional(),
     accessRole: z.object({ id: z.string(), name: z.string() }).strict().nullable().optional(),
-    // Set while an admin is looking at the app as another role (read-only): that role's name.
+    // Set while an admin is looking at the app as another role (read-only): a plant-made role's name, or a
+    // built-in role's key (`plant_head`), which the app translates.
     viewingAs: z.string().optional(),
     // Who is acting now; null on a shared phone whose acting person was switched off, until the app asks again.
     actingPerson: z

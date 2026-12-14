@@ -173,7 +173,7 @@ async function create(
   const bad = unknownCapability(parsed.data.capabilities ?? []);
   if (bad) return fail(bad);
   await lockAccessWrites(tx, ctx.tenantId);
-  if (await nameTaken(tx, ctx.tenantId, name, null))
+  if (isBuiltInName(name) || (await nameTaken(tx, ctx.tenantId, name, null)))
     return fail(refuse(409, 'conflict', 'A role with that name already exists', 'name'));
   // left out, a new role starts with what its base holds at this plant now
   const start =
@@ -198,6 +198,18 @@ async function create(
 }
 
 /** What a change asks for, judged against the role as it stands; the refusal, or what the role becomes. */
+/**
+ * A plant-made role may not take a built-in role's name ("Supervisor", "plant head"): two roles would read the
+ * same, and the plant's own version of that built-in role is stored under the same name.
+ */
+function isBuiltInName(name: string): boolean {
+  const plain = name
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '_');
+  return (LOGIN_ROLES as readonly string[]).includes(plain);
+}
+
 async function nextState(
   tx: PoolClient,
   tenantId: string,
@@ -211,7 +223,7 @@ async function nextState(
   const floor = belowAdminFloor(before.base, before.system, capabilities);
   if (floor) return floor;
   const renamed = !before.system && name !== before.name;
-  if (renamed && (await nameTaken(tx, tenantId, name, before.key)))
+  if (renamed && (isBuiltInName(name) || (await nameTaken(tx, tenantId, name, before.key))))
     return refuse(409, 'conflict', 'A role with that name already exists', 'name');
   return { name, capabilities };
 }
@@ -231,6 +243,10 @@ async function change(
   if (!before) return fail(unknownRole());
   const next = await nextState(tx, ctx.tenantId, before, parsed.data);
   if ('status' in next) return fail(next);
+  // nothing asked for differs from what is stored: no row, no audit line, and a built-in role stays unchanged
+  const sameName = before.system || next.name === before.name;
+  if (sameName && next.capabilities.join() === cleanGrants(before.capabilities).join())
+    return { ok: true, value: before };
   const exists = (await accessRoleByKey(tx, ctx.tenantId, key)) !== undefined;
   const row = exists
     ? await updateAccessRole(tx, ctx.tenantId, key, next)
