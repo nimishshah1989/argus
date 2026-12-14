@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Role } from '../types.js';
-import { searchScope } from './search.js';
+import { searchScope, type Role } from '../src/index.js';
 
 const scope = (role: Role) => searchScope({ role });
 
