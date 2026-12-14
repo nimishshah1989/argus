@@ -195,6 +195,43 @@ export async function legacyYearByTicket(tx: Db, tenantId: string): Promise<Map<
   return new Map(rows.rows.map((row) => [row.ticket_id as string, Number(row.year)]));
 }
 
+export interface StuckBatch {
+  id: string;
+  startedAt: string;
+  /** Rows of this batch that made a ticket. A batch with any is listed, never closed here. */
+  imported: number;
+}
+
+/** Batches still marked running although they started before `cutoff`. Whether one is truly dead is the caller's check. */
+export async function stuckBatches(tx: Db, tenantId: string, cutoff: Date): Promise<StuckBatch[]> {
+  const result = await tx.query(
+    `SELECT b.id, coalesce(b.started_at, b.created_at) AS "startedAt",
+            (SELECT count(*)::int FROM import_row r
+              WHERE r.batch_id = b.id AND r.tenant_id = b.tenant_id AND r.status = 'imported') AS imported
+       FROM import_batch b
+      WHERE b.tenant_id = $1 AND b.source = 'bhavin' AND b.status = 'running'
+        AND coalesce(b.started_at, b.created_at) < $2
+      ORDER BY b.created_at`,
+    [tenantId, cutoff],
+  );
+  return result.rows.map((row) => ({
+    id: row.id as string,
+    startedAt: new Date(row.startedAt as string).toISOString(),
+    imported: row.imported as number,
+  }));
+}
+
+/**
+ * True when no import of this customer is in flight. An import holds this lock for its whole transaction, and its
+ * rows and tickets are invisible until it commits, so a "running" batch must not be judged while the lock is taken.
+ */
+export async function noImportInFlight(tx: Db, tenantId: string): Promise<boolean> {
+  const result = await tx.query('SELECT pg_try_advisory_xact_lock(hashtext($1)) AS free', [
+    `bhavin-import:${tenantId}`,
+  ]);
+  return result.rows[0].free === true;
+}
+
 /**
  * An upload nobody loaded is closed: its rows drop what they said (a file of people is personal data) and say why they
  * were never loaded. Used when a newer upload of the step replaces it, and by retention for one left behind.
