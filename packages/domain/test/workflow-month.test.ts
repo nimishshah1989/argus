@@ -313,3 +313,34 @@ describe('the Work Flow month', () => {
     expect(workFlowMonth(input({}), '2026-12', '2026-11-30').day).toBeNull();
   });
 });
+
+describe('review points', () => {
+  it('counts a job whose only minutes this month lie beyond four hours', () => {
+    const month = workFlowMonth(
+      input({
+        stretches: [stretch('p1', 'x', ist('2026-11-30', '18:00'), ist('2026-12-01', '02:00'))],
+      }),
+      '2026-12',
+    );
+    expect(month.people[0]).toMatchObject({ jobs: 1, workedMin: 0 });
+    expect(month.people[0]!.days[0]).toMatchObject({ date: '2026-12-01', longMin: 120 });
+  });
+
+  it('lists only breakdowns as not started, never a support or general ticket', () => {
+    const open = { status: 'open', closedAt: null } as const;
+    const month = workFlowMonth(
+      input({
+        tickets: [
+          ticket('bd', ist('2026-12-02', '09:00'), open),
+          ticket('help', ist('2026-12-02', '09:00'), { ...open, kind: 'support' }),
+        ],
+      }),
+      '2026-12',
+    );
+    expect(month.now.notStarted.map((t) => t.ticketId)).toEqual(['bd']);
+  });
+
+  it('refuses a year it cannot place', () => {
+    expect(() => monthDates('0099-01')).toThrow(RangeError);
+  });
+});
