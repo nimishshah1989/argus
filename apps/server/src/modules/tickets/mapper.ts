@@ -8,10 +8,12 @@ import {
   canRestore,
   canWork,
   figures as computeFigures,
+  has,
   mayAcknowledgeLevel,
   transition,
   TransitionError,
   type ActorContext,
+  type Capability,
   type Command,
   type CrewMember,
   type EscalationLevel,
@@ -259,12 +261,47 @@ const ROLE_GATES: Partial<Record<CommandAction, (actor: ActorContext) => boolean
   'upgrade-kind': canRaise,
   acknowledge: (actor) => canAcknowledge(actor, { onRoster: true, assignedToActor: false }),
   'acknowledge-escalation': (actor) =>
-    actor.personId !== null && mayAcknowledgeLevel(actor.role, 'L1'),
+    actor.personId !== null &&
+    has(actor, 'tickets.acknowledge_escalation') &&
+    mayAcknowledgeLevel(actor.role, 'L1'),
   report: canLateReport,
   restore: canRestore,
   correct: canCorrect,
   handback: (actor) => canAnswerHandbackAtAll(actor),
 };
+
+/**
+ * What a command could ever need (ADR 0130): a login that holds none of these is refused before its request is
+ * read, so every command answers a login with nothing the same way. The finer rules (own ticket, lead, roster,
+ * cell) are still judged with the ticket in hand.
+ */
+const COMMAND_NEEDS: Record<CommandAction, readonly Capability[]> = {
+  start: ['tickets.work'],
+  join: ['tickets.work'],
+  leave: ['tickets.work'],
+  pause: ['tickets.work'],
+  resume: ['tickets.work'],
+  transfer: ['tickets.work'],
+  update: ['tickets.work'],
+  'machine-running': ['tickets.work'],
+  'machine-stopped': ['tickets.work'],
+  'lockout-confirm': ['tickets.work'],
+  // an open task is started by whoever closes it, so being allowed to work is enough there
+  close: ['tickets.close_own', 'tickets.close_any', 'tickets.work'],
+  report: ['tickets.late_report'],
+  cancel: ['tickets.cancel_own', 'tickets.cancel_any'],
+  restore: ['tickets.restore'],
+  correct: ['tickets.correct'],
+  'upgrade-kind': ['tickets.raise'],
+  acknowledge: ['tickets.acknowledge'],
+  'acknowledge-escalation': ['tickets.acknowledge_escalation'],
+  handback: ['tickets.handback_own', 'tickets.handback_any'],
+};
+
+export function mayEverRun(action: CommandAction, auth: ActorAuth): boolean {
+  const who = { role: auth.role as Role, grants: auth.grants };
+  return COMMAND_NEEDS[action].some((capability) => has(who, capability));
+}
 
 export function gatePermission(
   action: CommandAction,

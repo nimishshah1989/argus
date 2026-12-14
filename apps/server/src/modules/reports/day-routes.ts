@@ -172,6 +172,11 @@ async function sendDayPdf(
 ): Promise<void> {
   const auth = await requireAuth(deps.pool, request, reply);
   if (!auth) return;
+  // asked before the query is read: a login with no day report at all gets the same answer whatever it sends
+  if (dayReportReach({ role: auth.role as ActorContext['role'], grants: auth.grants }) === null) {
+    reply.code(403).send(apiError('forbidden', 'Day reports are unavailable for your role'));
+    return;
+  }
   const parsed = dayReportQuerySchema.safeParse(request.query ?? {});
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path.join('.');
