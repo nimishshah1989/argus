@@ -1,6 +1,6 @@
 # Handoff: the access map, server side (ADR 0130)
 
-Branch `claude/project-thread-ttv7eh`. Plan seed: `plan/access-map-seed` (2eda0bca0863cb4fce5b8b90798af41a826782af): ADR 0130, migration 0065 and its
+Branch `claude/project-thread-ttv7eh`. Plan seed: `plan/access-map-seed` (e956905c5008204cf6365acb57d81a803361b195): ADR 0130, migration 0065 and its
 revert, and the existing tests that list every table, migration, reply route and domain export.
 
 ## Done
