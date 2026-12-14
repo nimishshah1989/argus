@@ -93,8 +93,9 @@ describe('work-model shapes', () => {
     const b = '10000000-0000-0000-0000-000000000002';
     expect(directKey(a, b)).toBe(directKey(b, a));
     expect(directKey(a, b)).toBe(`${b}:${a.toLowerCase()}`);
-    const pattern = /direct_key ~ '([^']+)'/.exec(SQL_0060)?.[1] ?? '';
-    expect(new RegExp(pattern).test(directKey(a, b))).toBe(true);
+    const pattern = /direct_key ~ '([^']+)'/.exec(SQL_0060)?.[1];
+    expect(pattern).toBeDefined();
+    expect(new RegExp(pattern as string).test(directKey(a, b))).toBe(true);
   });
 
   it('keeps names out of a message payload', () => {
