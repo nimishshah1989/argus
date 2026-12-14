@@ -12,3 +12,9 @@ export {
   type NewAssetRegister,
   type PmPlanTopUp,
 } from './repo/seed.js';
+export {
+  addRegisterRows,
+  registerState,
+  type RegisterMove,
+  type RegisterState,
+} from './repo/cutover.js';

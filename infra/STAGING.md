@@ -143,7 +143,52 @@ Sub-folders such as `legacy/2022/` are fine. The job copies them to a temporary 
 `tools/load-legacy.ts` and deletes the folder whatever happens. To take a load back: `import:undo <batchId>` per batch (part 2), or
 restore the snapshot (`infra/RESTORE.md`).
 
-Terraform binary: `.tools/bin/terraform` on Nimish's Mac (the sandbox builder used `/tmp/tf/terraform`).
+## 4. Bring Cosmos level with Bhavin's Excel export (`pnpm cutover:import`)
+
+One command reads his "Export all" workbook (18 tabs) and adds what Cosmos lacks: machines, today's cell and location,
+cell moves, the typed breakdown rows and the phone breakdowns under his own `BD-` numbers. It never deletes or edits a
+row, so running it twice adds nothing the second time. The workbook holds real names: keep it outside the `argus` folder
+(for example `~/Desktop/cosmos-export.xlsx`), never in the repo, a PR or a chat.
+
+With the tunnel, `OWNER_URL` and `APP_URL` from part 2, in this order:
+
+```bash
+aws rds create-db-snapshot --db-instance-identifier uptimo-postgres --db-snapshot-identifier uptimo-before-cutover-import
+aws rds wait db-snapshot-available --db-snapshot-identifier uptimo-before-cutover-import
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cutover:import ~/Desktop/cosmos-export.xlsx --tenant cosmos
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cutover:import ~/Desktop/cosmos-export.xlsx --tenant cosmos --apply
+```
+
+The first `cutover:import` is the dry run: it prints the reconciliation report and writes nothing. Read it before the
+second. On the 14 December export it must say, tab by tab: 196 machines, 1,283 typed breakdown rows, 349 phone rows =
+335 tickets, 15 cell moves. "Already held" is what Cosmos has under the same key; "to add" is what `--apply` writes. The
+report prints counts, machine codes, record ids and ticket numbers only.
+
+What `--apply` prints at the end:
+
+- `typed rows: batch <id> done | imported N ...` and `phone tickets: batch <id> done | imported N ...`. Keep both batch
+  ids: each kind is its own batch, so either can be taken back alone with `import:undo` (part 2).
+- `APPLIED: a second run would add nothing.` is success. `APPLIED WITH GAPS` means a row was refused: paste the lines.
+
+How a row is matched (so nothing loads twice):
+
+| Row                 | Held when                                                                                   |
+| ------------------- | ------------------------------------------------------------------------------------------- |
+| machine             | Cosmos has the machine code                                                                 |
+| cell move           | Cosmos has a move with the same machine, day, from cell and to cell                         |
+| typed breakdown row | an import batch holds its record id (`bd_...`)                                              |
+| phone breakdown     | a ticket has his number (`BD-0035`), or an import batch holds its record id (`bd_live_...`) |
+
+Four things it does not do, each printed in the report:
+
+- **It undoes nothing.** A row Cosmos already holds stays exactly as it is, whatever names it carries. To reload a
+  batch, undo it first (`import:undo <batchId>`, part 2), then run this command: its rows are then "to add".
+- **A phone ticket holds one report.** 14 tickets have two rows in the 14 December log; the second row is not loaded.
+- **Follow-up minutes are not carried** (36 tickets): they are derived from a ticket's events, and the workbook has none.
+- **A ticket that is open on Cosmos but closed in the workbook is listed, not edited.** Close it on the Desk, or wait for
+  the full ticket file from his `/api/export` (part 2 loads it).
+
+PM Plan and PM Reports belong to the PM importer; AMC, legal, why-why, settings and the analytics tabs are not loaded.
 
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
 

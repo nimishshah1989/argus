@@ -2,7 +2,15 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-13 · **By:** project thread "Simplify pages to show issues first" · **Branch:** plan/adr-0069-issues-first (ADR renumbered 0072) · Nimish approved the issues-first redesign (ADR 0072, 13 Dec): page shape of four layers, warnings only on a breach (UX-RULES rule 60 amended, 8a, 8b), one action inbox on Today, a Breakdown explorer merging four screens, a five-question menu. Proposal canvas with before/after for five pages: https://claude.ai/artifact/W48pTr1cJjbYey9vJwsW9x
+**Updated:** 2026-12-14 · **By:** project thread "Prepare cutover and demo company" · **Branch:** claude/project-thread-w8qrub
+
+## Cutover importer (14 Dec)
+
+- `pnpm cutover:import <export.xlsx> --tenant cosmos [--apply]` (infra/STAGING.md part 4): add-only load of Bhavin's Excel export. Dry run by default; prints a reconciliation report; typed rows and phone tickets load in two batches. Code: `apps/server/src/seed/cutover-{sheets,plan,phone,load}.ts`, `tools/cutover-import.ts`. The PM importer should read the PM tabs with `readTable(grids, 'pmPlan' | 'pmReports')` from `cutover-sheets.ts`.
+- Trial on the 14 Dec export against a throwaway local database seeded with the fixture Cosmos: 4 machines, 15 moves, 1,283 typed rows and 335 phone tickets loaded; the second run added nothing. Not run against staging from this thread.
+- The export has 18 tabs (not 21). 349 phone rows are 335 tickets: 14 tickets have two rows and a ticket holds one report, so 14 rows are not loaded. Follow-up minutes (36 tickets) are not carried: the importer derives them from events.
+- Unverified: which of a ticket's two rows is the right one (ask Bhavin); how staging's batch `8e4ffdce` numbered its tickets (the dry run on staging answers it).
+- Not built yet in this thread: demo company script (must never target staging), pull-sync design, cutover checklist.
 
 ## Audit follow-ups (13 Dec): all fixes merged (#884, #901-#907)
 
