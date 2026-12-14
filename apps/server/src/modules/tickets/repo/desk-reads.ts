@@ -10,13 +10,16 @@ const AVERAGE_DAYS = 365;
 export async function machineDowntimeReports(
   client: Db,
   tenantId: string,
-  query: { machineId: string; before: Date; ticketId: string },
+  query: { machineId: string; before: Date; ticketId: string; timeZone: string },
 ): Promise<DowntimeReport[]> {
   const result = await client.query(
+    // A report's `date` is the plant's day, so the moment becomes a day in the plant's zone, not the database's:
+    // between the plant's midnight and UTC's the two differ, and that day's reports fell out of the average.
     `SELECT downtime_min, maint_code FROM breakdown_report
      WHERE tenant_id = $1 AND machine_id = $2 AND ticket_id IS DISTINCT FROM $3
-       AND date >= ($4::timestamptz - make_interval(days => $5))::date AND date <= $4::timestamptz::date`,
-    [tenantId, query.machineId, query.ticketId, query.before, AVERAGE_DAYS],
+       AND date >= ($4::timestamptz AT TIME ZONE $6)::date - $5::int
+       AND date <= ($4::timestamptz AT TIME ZONE $6)::date`,
+    [tenantId, query.machineId, query.ticketId, query.before, AVERAGE_DAYS, query.timeZone],
   );
   return result.rows.map((row) => ({
     downtimeMin: row.downtime_min as number,
