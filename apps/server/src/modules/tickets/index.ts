@@ -89,6 +89,7 @@ export {
   setParent,
   ticketParents,
   ticketRefsLike,
+  ticketStatusByRef,
 } from './repo/imported.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';
