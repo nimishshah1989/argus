@@ -4,6 +4,7 @@ import { registerIdentityRoutes } from './routes.js';
 export {
   activePeople,
   activePerson,
+  countOtherTenants,
   deleteTenantBySlug,
   ensurePendingPerson,
   insertPeople,

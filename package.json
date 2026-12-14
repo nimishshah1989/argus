@@ -47,6 +47,8 @@
     "import:legacy": "tsx tools/import-legacy.ts",
     "cleanup:test-rows": "tsx tools/cleanup-test-rows.ts",
     "cutover:import": "tsx tools/cutover-import.ts",
+    "demo:create": "tsx tools/demo-company.ts create",
+    "demo:reset": "tsx tools/demo-company.ts reset",
     "validate:full": "tsx tools/validate-full.ts",
     "load:figures": "tsx tools/load-figures.ts",
     "import:undo": "tsx tools/import-bhavin.ts undo",

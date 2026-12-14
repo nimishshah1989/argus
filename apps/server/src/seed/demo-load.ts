@@ -1,0 +1,155 @@
+import type { Pool, PoolClient } from 'pg';
+import { withTenant } from '@uptimo/db';
+import { reconcileSlaPolicies } from '../modules/accountability/index.js';
+import { DATA_FROM_KEY } from '../modules/analytics/index.js';
+import {
+  countOtherTenants,
+  deleteTenantBySlug,
+  hashPassword,
+  insertPeople,
+  insertTenant,
+  lockTenantBySlug,
+} from '../modules/identity/index.js';
+import { importBhavin } from '../modules/imports/index.js';
+import { upsertSetting } from '../modules/plant/index.js';
+import {
+  insertListItems,
+  insertMachines,
+  insertPmPlans,
+  insertSegments,
+  insertSettings,
+  insertShifts,
+} from '../modules/plant/seed.js';
+import { initRefCounters } from '../modules/tickets/index.js';
+import { breakdownLogExport } from './breakdown-log-export.js';
+import { demoBreakdowns } from './demo-breakdowns.js';
+import { settingsFor } from './cosmos.js';
+import { phoneExport } from './cutover-phone.js';
+import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js';
+
+/**
+ * Creates or rebuilds the demo company. It lives in a database of its own: the command refuses a database that
+ * holds any other customer, so it can never be created beside a real plant (Nimish, 14 Dec 2026).
+ */
+
+const SEGMENT_CODES = ['CNC', 'Conventional', 'Process', 'Utility', 'DG', 'Robot'];
+const MIN_PASSWORD = 12;
+
+export interface DemoOptions {
+  /** The plant day the twelve months end on, `YYYY-MM-DD`. */
+  asOf: string;
+  /** Every demo login's first password. Never in the repo. */
+  password: string;
+  /** Rebuild a demo company that already exists. */
+  reset: boolean;
+}
+
+export interface DemoReport {
+  machines: number;
+  people: number;
+  pmPlans: number;
+  tickets: number;
+  batchStatus: string;
+}
+
+/** The demo's logins are shared with a prospect: never where a real plant's server says it is. */
+export function assertDemoAllowed(env: { APP_ENV?: string }, options: DemoOptions): void {
+  if (env.APP_ENV === 'staging' || env.APP_ENV === 'production')
+    throw new Error(
+      `demo: refused on ${env.APP_ENV}; the demo company lives in a database of its own`,
+    );
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(options.asOf) || Number.isNaN(Date.parse(options.asOf)))
+    throw new Error('demo: --as-of must be a day like 2026-12-17');
+  if (options.password.length < MIN_PASSWORD)
+    throw new Error(`demo: DEMO_PASSWORD must be at least ${MIN_PASSWORD} characters`);
+}
+
+async function assertDemoOnly(client: PoolClient, reset: boolean): Promise<void> {
+  const others = await countOtherTenants(client, DEMO_SLUG);
+  if (others > 0)
+    throw new Error(
+      `demo: this database holds ${others} other ${others === 1 ? 'company' : 'companies'}; nothing was changed. ` +
+        'The demo company lives in a database of its own.',
+    );
+  const existing = await lockTenantBySlug(client, DEMO_SLUG);
+  if (!existing) return;
+  if (!reset)
+    throw new Error(
+      'demo: the demo company already exists; nothing was changed. Run demo:reset to rebuild it.',
+    );
+  await deleteTenantBySlug(client, DEMO_SLUG);
+}
+
+async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
+  const plant = demoPlant(options.asOf);
+  const passwordHash = await hashPassword(options.password);
+  const client = await owner.connect();
+  try {
+    await client.query('BEGIN');
+    await assertDemoOnly(client, options.reset);
+    const tenantId = await insertTenant(client, {
+      slug: DEMO_SLUG,
+      name: DEMO_NAME,
+      language: 'en',
+      timeZone: DEMO_TIME_ZONE,
+    });
+    // Row security filters every login but a superuser: name the tenant.
+    await client.query("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
+    const segmentIds = await insertSegments(client, tenantId, SEGMENT_CODES);
+    await insertMachines(client, tenantId, segmentIds, plant.machines);
+    await insertPeople(client, tenantId, plant.people, passwordHash);
+    await insertListItems(client, tenantId, plant.lists);
+    await insertShifts(client, tenantId, plant.shifts);
+    const settings = settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>
+      key === 'language' ? [key, 'en'] : [key, value],
+    );
+    await insertSettings(client, tenantId, settings);
+    await insertPmPlans(client, tenantId, plant.pmPlans, DEMO_TIME_ZONE);
+    await initRefCounters(client, tenantId);
+    await client.query('COMMIT');
+    return tenantId;
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/** `owner` creates the company (the migration login); `app` loads its tickets the way a real import does. */
+export async function createDemo(
+  pools: { owner: Pool; app: Pool },
+  options: DemoOptions,
+): Promise<DemoReport> {
+  const plant = demoPlant(options.asOf);
+  const rows = demoBreakdowns(options.asOf);
+  const tenantId = await writePlant(pools.owner, options);
+  const firstDay = new Date(Date.parse(`${options.asOf}T00:00:00Z`) - 365 * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+  await withTenant(pools.app, tenantId, (tx) =>
+    upsertSetting(tx, tenantId, DATA_FROM_KEY, firstDay),
+  );
+  const { maintenanceCodes } = breakdownLogExport({ breakdowns: [] }).aliases;
+  const { stats } = await importBhavin(pools.app, tenantId, phoneExport(rows, maintenanceCodes), {
+    timeZone: DEMO_TIME_ZONE,
+    afterImport: (client, id) => reconcileSlaPolicies(client, id),
+  });
+  return {
+    machines: plant.machines.length,
+    people: plant.people.length,
+    pmPlans: plant.pmPlans.length,
+    tickets: stats.imported,
+    batchStatus: stats.status,
+  };
+}
+
+export function demoLines(report: DemoReport): string[] {
+  return [
+    `company: ${DEMO_NAME} (${DEMO_SLUG})`,
+    `machines: ${report.machines}`,
+    `people with a login: ${report.people}`,
+    `PM plans: ${report.pmPlans}`,
+    `breakdowns over twelve months: ${report.tickets} (batch ${report.batchStatus})`,
+  ];
+}
