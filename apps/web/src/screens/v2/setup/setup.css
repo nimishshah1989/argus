@@ -1,0 +1,22 @@
+/* Company setup (S70, ADR 0135): a list of step cards. Tokens only. */
+.v2-setup-list {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: var(--space-v2-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-setup-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+/* The template button sits on the file box's line, not stretched to the label above it. */
+.v2-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-v2-inner);
+}

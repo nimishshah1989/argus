@@ -1,0 +1,125 @@
+<!-- Wireframe for S70 Company setup (/settings/setup). Low fidelity, invented data only.
+Reference: the Settings tab of Bhavin's Manpower Planner v0.9.0 (cards General, Roles, Segments, Machines with
+"Import machine list…", Data). Same idea, in our kit: one card per thing a plant must hold, each with its own
+import. What we add: a downloadable template per card, a preview before anything is saved, and a count of what
+the plant already holds. States drawn: checklist, preview with rows left out, file refused, loaded. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Company setup (wireframe)</title>
+    <style>
+      body { font: 14px/1.45 system-ui, sans-serif; color: #222; background: #f4f4f4; margin: 0; padding: 24px; }
+      main { max-width: 980px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #666; margin: 32px 0 8px; }
+      .lead { font-size: 16px; margin: 0 0 16px; }
+      .card { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 14px 16px; margin: 0 0 10px; }
+      .step { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: start; }
+      .n { width: 24px; height: 24px; border: 1px solid #888; border-radius: 50%; text-align: center; line-height: 24px; }
+      .done .n { background: #333; color: #fff; border-color: #333; }
+      .name { font-weight: 600; }
+      .sub { color: #555; }
+      .pill { display: inline-block; border: 1px solid #999; border-radius: 99px; padding: 0 8px; font-size: 12px; margin-left: 8px; }
+      .btn { display: inline-block; border: 1px solid #555; border-radius: 6px; padding: 5px 10px; background: #fff; margin-left: 6px; }
+      .btn.primary { background: #333; color: #fff; }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+      .tile { border: 1px solid #ccc; border-radius: 6px; padding: 8px 10px; }
+      .tile b { display: block; font-size: 22px; }
+      table { width: 100%; border-collapse: collapse; margin: 8px 0; }
+      th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #ddd; vertical-align: top; }
+      th { font-size: 12px; color: #555; }
+      .alert { border-left: 4px solid #333; background: #eee; padding: 10px 12px; }
+      .note { color: #555; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Company setup</h1>
+      <p class="lead">3 of 9 steps done. Next: <b>Machines</b>.</p>
+
+      <div class="card step done">
+        <div class="n">1</div>
+        <div><span class="name">Company</span><span class="pill">Done</span>
+          <div class="sub">Name, language, time zone and logo.</div></div>
+        <div><span class="btn">Open Company</span></div>
+      </div>
+      <div class="card step done">
+        <div class="n">2</div>
+        <div><span class="name">Segments</span><span class="pill">4 segments</span>
+          <div class="sub">The big parts of the plant: CNC, Utilities, Assembly.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span><span class="btn">Open list</span></div>
+      </div>
+      <div class="card step done">
+        <div class="n">3</div>
+        <div><span class="name">Groups</span><span class="pill">12 groups</span>
+          <div class="sub">The groups of machines inside each segment.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span><span class="btn">Open list</span></div>
+      </div>
+
+      <!-- The open step: a file was chosen, this is its preview. Nothing is saved yet. -->
+      <div class="card">
+        <div class="step">
+          <div class="n">4</div>
+          <div><span class="name">Machines and utilities</span><span class="pill">Not started</span>
+            <div class="sub">Every machine, compressor, DG set and crane, with its segment and group.</div></div>
+          <div><span class="btn">Download template</span><span class="btn">Upload file</span></div>
+        </div>
+        <p><b>machines-plant-1.xlsx</b> · checked, nothing saved yet</p>
+        <div class="tiles">
+          <div class="tile"><b>194</b>New</div>
+          <div class="tile"><b>0</b>Changes</div>
+          <div class="tile"><b>0</b>Already there</div>
+          <div class="tile"><b>2</b>Cannot load</div>
+        </div>
+        <p class="note">2 rows will be left out. Fix them in the file and upload it again: rows that are already loaded are left alone.</p>
+        <table>
+          <tr><th>Row</th><th>Machine</th><th>Result</th><th>Why</th></tr>
+          <tr><td>17</td><td>TC-17</td><td>Cannot load</td><td>Segment "PAINT" is not set up yet. Load the Segments file first.</td></tr>
+          <tr><td>88</td><td>VC-41</td><td>Cannot load</td><td>"Year" should be a number, but the file says "old"</td></tr>
+          <tr><td>2</td><td>VC-01</td><td>New</td><td></td></tr>
+          <tr><td>3</td><td>VC-02</td><td>New</td><td></td></tr>
+          <tr><td colspan="4" class="note">Rows 1 to 10 of 196 · Next</td></tr>
+        </table>
+        <span class="btn primary">Load 194 machines</span><span class="btn">Choose another file</span>
+      </div>
+
+      <div class="card step"><div class="n">5</div>
+        <div><span class="name">Shifts</span><span class="pill">Not started</span><div class="sub">Shift names and timings.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span></div></div>
+      <div class="card step"><div class="n">6</div>
+        <div><span class="name">People</span><span class="pill">Not started</span><div class="sub">Maintenance, production and vendor people. Sign-ins are made on the Logins page: a password never travels in a spreadsheet.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span></div></div>
+      <div class="card step"><div class="n">7</div>
+        <div><span class="name">Who sees what</span><span class="pill">Opens another page</span><div class="sub">Roles and what each may see and change.</div></div>
+        <div><span class="btn">Open access</span></div></div>
+      <div class="card step"><div class="n">8</div>
+        <div><span class="name">PM plans</span><span class="pill">Not started</span><div class="sub">What is maintained, and how often.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span></div></div>
+      <div class="card step"><div class="n">9</div>
+        <div><span class="name">Floor words</span><span class="pill">Not started</span><div class="sub">The words your people use, and what they mean.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span></div></div>
+
+      <h2>State: the file is not the template</h2>
+      <div class="card">
+        <div class="alert"><b>This file was not read.</b> Column "Colour" is not part of the Machines template. The template has: Machine code, Machine type, Segment code, Group code, Cell, Area, Location, Criticality, Make, Model, Serial number, Year, Status. Download the Machines template again and copy your data into it.</div>
+        <p><span class="btn">Download template</span><span class="btn">Choose another file</span></p>
+      </div>
+
+      <h2>State: loaded</h2>
+      <div class="card step done"><div class="n">4</div>
+        <div><span class="name">Machines and utilities</span><span class="pill">194 machines</span>
+          <div class="sub">Loaded 194 machines just now. 2 rows were left out.</div></div>
+        <div><span class="btn">Download template</span><span class="btn">Upload file</span><span class="btn">Open list</span></div></div>
+
+      <h2>Read from documents (second step of the build)</h2>
+      <div class="card">
+        <p><span class="name">No spreadsheet? Upload the document.</span></p>
+        <p class="sub">A machine list, a manual or a PM schedule as a PDF. Argus reads it and fills the same preview, with the page each value came from. Nothing is saved until you press Load.</p>
+        <span class="btn">Upload a PDF</span>
+        <p class="note">Shown only when the plant has AI reading switched on. A Google Drive folder is the same flow with a different way in; it comes after uploads.</p>
+      </div>
+    </main>
+  </body>
+</html>
