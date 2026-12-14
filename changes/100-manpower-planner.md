@@ -1,0 +1,1 @@
+Manpower planner: the rules of Bhavin's planner (coverage, smart plan, checks, rotation, comparing plans, undo) now exist in Argus as tested functions that reproduce his figures on his sample data: 63% of machine hours covered as loaded, 71% with the smart plan. Added for maintenance crews: a warning when planned overtime passes the weekly limit. No screen yet.
