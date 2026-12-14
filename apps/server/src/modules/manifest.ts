@@ -55,6 +55,13 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   ai: ['ai_suggestion'],
   analytics: [],
   search: [],
+  // Migration 0017 (ADR 0082): the tables of the five modules the 14 Dec build adds. Each is listed here before its
+  // module folder exists, so the threads that build them never edit the same lines.
+  spares: ['spare', 'spare_issue'],
+  pm: ['pm_occurrence', 'pm_assignment'],
+  roster: ['position', 'placement', 'plan_snapshot'],
+  conversation: ['thread', 'message', 'thread_member'],
+  dashboards: ['dashboard'],
 };
 
 /** Which modules each module may call (through their index.ts). Acyclic, bottom-up. */
@@ -72,6 +79,11 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   ai: ['tickets', 'identity', 'plant'],
   analytics: ['tickets', 'identity', 'plant', 'ops'],
   search: ['tickets', 'identity', 'plant'],
+  spares: ['imports', 'tickets', 'identity', 'plant', 'files', 'ops'],
+  pm: ['tickets', 'identity', 'plant', 'notifications', 'ops'],
+  roster: ['identity', 'plant', 'ops'],
+  conversation: ['pm', 'tickets', 'identity', 'plant', 'files', 'notifications', 'ops'],
+  dashboards: ['analytics', 'identity', 'ops'],
 };
 
 /** A call outside CALLS that stays until its ticket removes it; `file` is repo-relative. */
