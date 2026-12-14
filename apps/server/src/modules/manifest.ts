@@ -9,6 +9,7 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'login',
     'session',
     'platform_access',
+    'access_role',
     'auth_lookup',
     'tenant_by_slug',
     'tenant_info',

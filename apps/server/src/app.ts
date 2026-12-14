@@ -16,7 +16,7 @@ import {
   type AppConfig,
 } from './kernel/index.js';
 import { modules } from './modules/index.js';
-import { authenticate, supportAuthenticator } from './modules/identity/index.js';
+import { authenticate, supportAuthenticator, viewAs } from './modules/identity/index.js';
 import { passwordChangeEnforced } from './modules/plant/index.js';
 
 /** The app's one error handler: every failure answers in the `apiError` shape. */
@@ -88,8 +88,11 @@ export async function buildApp(config: AppConfig) {
   const support = supportAuthenticator(config.pool, config.supportKeys);
   registerAuthGuard(
     app,
-    (token, host, call) =>
-      call ? support(token, host, call) : authenticate(config.pool, token, host),
+    async (token, host, call, view) => {
+      if (call) return support(token, host, call);
+      const auth = await authenticate(config.pool, token, host);
+      return auth && view ? viewAs(config.pool, auth, view) : auth;
+    },
     (auth) => passwordChangeEnforced(config.pool, auth.tenantId),
   );
   await registerRateLimits(app, config);

@@ -55,6 +55,7 @@ import { lockoutSchema } from './lockout.js';
 import { handbackSchema, slaPolicySchema, slaProjectionSchema } from './sla.js';
 import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
+import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
@@ -266,6 +267,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/push/test`]: pushSentReplySchema,
   ...PEOPLE_REPLIES,
   ...SUPPORT_ACCESS_REPLIES,
+  ...ACCESS_REPLIES,
   ...AUDIT_REPLIES,
   ...settingsResource('machines', machineReplySchema),
   ...settingsResource('segments', segmentReplySchema),

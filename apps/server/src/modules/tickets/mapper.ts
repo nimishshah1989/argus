@@ -36,6 +36,8 @@ export interface ActorAuth {
   personId: string | null;
   /** The cell of this login, null when it has none. */
   cell: string | null;
+  /** The capabilities of this login's role at its plant (ADR 0130); left out, the built-in ones apply. */
+  grants?: readonly string[] | null;
 }
 
 /** A ticket_event row rehydrated into a domain event plus the columns the API exposes. */
@@ -261,7 +263,7 @@ const ROLE_GATES: Partial<Record<CommandAction, (actor: ActorContext) => boolean
   report: canLateReport,
   restore: canRestore,
   correct: canCorrect,
-  handback: (actor) => canAnswerHandbackAtAll(actor.role),
+  handback: (actor) => canAnswerHandbackAtAll(actor),
 };
 
 export function gatePermission(
@@ -274,6 +276,7 @@ export function gatePermission(
     loginId: tx.auth.loginId,
     personId,
     shared: tx.auth.shared,
+    grants: tx.auth.grants,
   };
   const denied = {
     status: 403,
@@ -325,6 +328,7 @@ export function applyTransition(
         loginId: tx.auth.loginId,
         personId,
         shared: tx.auth.shared,
+        grants: tx.auth.grants,
         now: new Date(),
       },
     });

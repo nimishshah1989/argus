@@ -52,13 +52,16 @@ async function validateMachine(
  * themselves. Refused before anything is looked up, so a refusal says nothing about who exists.
  */
 function raiseRefusal(tx: RaiseTx): Outcome | null {
-  const { role, loginId, personId, shared: sharedLogin } = tx.auth;
-  const maintenance = domain.canWork({
-    role: role as domain.Role,
-    loginId,
-    personId,
-    shared: sharedLogin,
-  });
+  const { role, loginId, personId, shared: sharedLogin, grants } = tx.auth;
+  const actor = { role: role as domain.Role, loginId, personId, shared: sharedLogin, grants };
+  // DOMAIN §3 "Raise machine ticket or work request": not the board, and not a role the plant took it from
+  if (!domain.canRaise(actor)) {
+    return {
+      status: 403,
+      body: shared.apiError('forbidden', 'You do not have permission for this action'),
+    };
+  }
+  const maintenance = domain.canWork(actor);
   if (tx.body.startNow || tx.body.startByPersonId !== undefined) {
     const named = tx.body.startByPersonId as string | undefined;
     const refused = actingRefusal(tx.auth, named, 'startByPersonId');

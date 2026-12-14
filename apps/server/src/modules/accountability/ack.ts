@@ -21,6 +21,7 @@ export async function loadCanAcknowledge(
     loginId: actor.loginId,
     personId: actor.personId,
     shared: actor.shared,
+    grants: actor.grants,
   };
   // the role alone rules out an operator, the board and an admin, whatever the roster says
   if (!canAcknowledge(ctx, { onRoster: true, assignedToActor: true })) return answers;

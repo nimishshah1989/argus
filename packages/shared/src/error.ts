@@ -17,6 +17,7 @@ export const errorCodeSchema = z.enum([
   'steps_changed',
   'reopen_blocked',
   'other_cell',
+  'view_only',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
