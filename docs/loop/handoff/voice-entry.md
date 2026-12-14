@@ -54,11 +54,17 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 - The figures (Problem Analysis words table) do not read the glossary yet: they reproduce Bhavin's answer key, so
   that is a separate decision.
 
-## Mic on the breakdown report (S29), built after PR 944, not pushed with it
+## Mic on the breakdown report (S29), in PR 944
 
 - `SpokenBox` in `apps/web/src/screens/v2/ticket/close/ReportSections.tsx`: "Speak in Gujarati" under Problem
   Description and Corrective Action, as in Bhavin's maintenance form. Approved English is added after typed text.
-- Checks: `spoken.test.ts`, gallery `desk-close-speak` 3 of 3 with a fake recogniser.
-- Blocked: the S29 wireframe changed, so it needs Nimish's `loop approve S29-ticket`.
-- Open question: the report has no column for the technician's own words (the floor has `problem_lang`). They are
-  kept only in the approved pair. A `corrective_action_lang` column would need a migration and the erasure rules.
+- Migration 0041: `breakdown_report.problem_lang` and `corrective_action_lang` hold the words as spoken. The report
+  body takes `problemLang` and `correctiveActionLang`; an unchanged problem carries `ticket.problem_lang` over. No
+  reply or screen shows them yet.
+- Erasure: trigger `person_erased_scrubs_spoken` replaces a leaver's name in those two columns, in
+  `ticket.problem_lang` (nothing scrubbed it before) and in the texts of voice notes. A name written in Gujarati or
+  Hindi script is not found by the name rule; that limit is the same for every free-text column.
+- Checks: `spoken.test.ts`, `report-spoken-words.test.ts` (close and erasure, real database), gallery
+  `desk-close-speak` 3 of 3 with a fake recogniser.
+- Blocked: the S27 and S29 wireframes changed, so both need Nimish's approval (`loop approve S27-floor`,
+  `loop approve S29-ticket`).
