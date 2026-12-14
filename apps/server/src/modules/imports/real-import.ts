@@ -195,6 +195,14 @@ async function ledgerIdentity(tx: PoolClient, tenantId: string): Promise<Map<str
   return found;
 }
 
+/** What decides, before anything is read or written for a ticket, whether the plant's copy is kept. */
+interface Held {
+  known: Map<string, Known>;
+  /** `keepHeld`: every ticket number the plant holds. Undefined in the strict mode, where a held ticket is an error. */
+  heldRefs?: ReadonlySet<string>;
+  stats: RealImportStats;
+}
+
 interface Run {
   tx: PoolClient;
   tenantId: string;
@@ -202,8 +210,6 @@ interface Run {
   ctx: RowContext;
   pausesSla: Map<string, boolean>;
   known: Map<string, Known>;
-  /** `keepHeld`: every ticket number the plant holds. Undefined in the strict mode, where a held ticket is an error. */
-  heldRefs?: ReadonlySet<string>;
   stats: RealImportStats;
 }
 
@@ -211,7 +217,11 @@ interface Run {
  * A ticket the plant already holds in a way this pull must not touch. Strict mode: a changed ticket stops the pull.
  * `keepHeld`: it is listed and left exactly as it is, with no ledger row of its own.
  */
-function keptAsHeld(r: Run, t: RealTicket, identity: string): boolean {
+function keptAsHeld(r: Held, t: RealTicket): boolean {
+  const identity = makeRawEnvelope(
+    { ...t, legacyId: t.id, entryType: 'ordinary' },
+    NO_ALIASES,
+  ).identitySha256;
   const before = r.known.get(t.id);
   if (!before) {
     if (!r.heldRefs?.has(t.ref)) return false;
@@ -229,7 +239,6 @@ function keptAsHeld(r: Run, t: RealTicket, identity: string): boolean {
 async function importOne(r: Run, t: RealTicket, rowNumber: number): Promise<void> {
   const { tx, tenantId, batchId, stats } = r;
   const envelope = makeRawEnvelope({ ...t, legacyId: t.id, entryType: 'ordinary' }, NO_ALIASES);
-  if (keptAsHeld(r, t, envelope.identitySha256)) return;
   const before = r.known.get(t.id);
   // The earlier row was erased with a person: this one names the same people, so it keeps no raw text either.
   const erased = before !== undefined && before.hash === null;
@@ -325,16 +334,22 @@ async function run(
     await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`bhavin-import:${tenantId}`]);
     await lockRefCounter(tx, tenantId, 'BD');
     await lockRefCounter(tx, tenantId, 'WR');
-    const { ctx, pending, created, pausesSla } = await context(tx, tenantId, tickets);
-    const stats: RealImportStats = newStats(tickets.length, pending, figures);
-    await flagPossiblyErased(tx, tenantId, { tickets, created }, stats);
+    const stats: RealImportStats = newStats(tickets.length, 0, figures);
     const known = await ledgerIdentity(tx, tenantId);
     const heldRefs = input.keepHeld
       ? new Set((await ticketParents(tx, tenantId)).map((row) => row.ref as string))
       : undefined;
-    const r: Run = { tx, tenantId, batchId, ctx, pausesSla, known, heldRefs, stats };
-    for (const [index, t] of tickets.entries()) await importOne(r, t, index + 1);
-    await linkParents(tx, tenantId, tickets);
+    // Decided first: a ticket the plant keeps is not read for people or machines, not written and not re-parented.
+    const load = tickets
+      .map((t, index) => ({ t, rowNumber: index + 1 }))
+      .filter(({ t }) => !keptAsHeld({ known, heldRefs, stats }, t));
+    const loading = load.map(({ t }) => t);
+    const { ctx, pending, created, pausesSla } = await context(tx, tenantId, loading);
+    stats.pendingPeople = pending;
+    await flagPossiblyErased(tx, tenantId, { tickets, created }, stats);
+    const r: Run = { tx, tenantId, batchId, ctx, pausesSla, known, stats };
+    for (const { t, rowNumber } of load) await importOne(r, t, rowNumber);
+    await linkParents(tx, tenantId, loading);
     stats.refCounters = await advanceCounters(tx, tenantId, tickets);
     await input.afterImport?.(tx, tenantId);
     stats.completion = makeCompletionFingerprint(

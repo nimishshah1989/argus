@@ -75,6 +75,7 @@ function parseTokens(argv: string[], start: number): CliTokens {
       if (tokens.productionConfirm) invalid('duplicate --production-confirm');
       tokens.productionConfirm = true;
     } else if (arg === '--keep-held') {
+      if (tokens.keepHeld) invalid('duplicate --keep-held');
       tokens.keepHeld = true;
     } else if (arg?.startsWith('-')) {
       invalid(`unknown flag: ${arg}`);

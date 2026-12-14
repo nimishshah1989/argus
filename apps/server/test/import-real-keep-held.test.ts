@@ -36,6 +36,8 @@ const summary = late.find(
 const changed = (): Ticket[] => {
   const tickets = fixture();
   (tickets[0] as Ticket).problem = `${String((tickets[0] as Ticket).problem)} (edited)`;
+  // Its machine is one the plant does not have: a kept ticket is never read, so this must not stop the pull.
+  (tickets[0] as Ticket).machine = 'ZZ-99';
   return tickets;
 };
 
