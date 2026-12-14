@@ -2,7 +2,6 @@ import { statSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { resultLines, runCutover, succeeded } from '../apps/server/src/seed/cutover-load.js';
 import { connect } from '../apps/server/src/seed/legacy-load.js';
-import { describeFailure } from '../apps/server/src/seed/pm-plans-load.js';
 import { readWorkbook } from './answer-key/xlsx.js';
 
 /**
@@ -63,7 +62,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   main().catch((error: unknown) => {
-    console.error(`cutover import failed: ${describeFailure(error)}`);
+    // A refused connection is an AggregateError with an empty message: its code and inner errors carry the reason.
+    const inner = error instanceof AggregateError ? error.errors.map(String) : [];
+    const code = (error as { code?: unknown } | null)?.code;
+    const parts = [error instanceof Error ? error.message : String(error), code, ...inner];
+    console.error(`cutover import failed: ${[...new Set(parts.filter(Boolean))].join('; ')}`);
     process.exitCode = 1;
   });
 }

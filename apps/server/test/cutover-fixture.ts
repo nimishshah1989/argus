@@ -101,6 +101,7 @@ export const FIXTURE_SHEETS: Sheet[] = [
       phone(9, 'VC-6', 'BD-0702', '30'),
       phone(10, 'VC-91', 'BD-0703', '0'),
       phone(11, 'TMC-2', 'BD-0704', ''),
+      typed(12, 'TC-3', '31-02-2026', 20),
     ],
   },
   {
@@ -110,6 +111,7 @@ export const FIXTURE_SHEETS: Sheet[] = [
       '03-08-2026|VC-6|4|2|434|841-B|cellchg_fix1'.split('|'),
       '17-08-2026|TMC-2|1|2|445|841-B|cellchg_fix2'.split('|'),
       'someday|TC-3|1|2|445|445|cellchg_fix3'.split('|'),
+      '17-08-2026|TMC-2|1|2|445|841-B|cellchg_fix4'.split('|'),
     ],
   },
   { name: 'Why-Why Analysis', rows: ['Machine ID|Date|Down (Hrs)|Problem|Why 1'.split('|')] },

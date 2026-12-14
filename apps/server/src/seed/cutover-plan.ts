@@ -1,7 +1,8 @@
-import { breakdownLogExport, type SyntheticExport } from './breakdown-log-export.js';
+import { SHIFT_CODES, breakdownLogExport, type SyntheticExport } from './breakdown-log-export.js';
 import type { MachineSeed } from './cosmos-data.js';
 import { phoneExport } from './cutover-phone.js';
 import {
+  isoDate,
   readBreakdowns,
   readCellMoves,
   readMachines,
@@ -43,8 +44,22 @@ export interface CutoverPlan {
     extra: string[];
     repeated: string[];
   };
-  moves: { inExport: number; held: number; add: CellMove[]; unreadable: string[] };
-  typed: { rows: number; held: number; add: LogRow[]; unknownMachine: string[] };
+  /** `repeated`: a move the workbook lists twice (same machine, day and cells); loaded once. */
+  moves: {
+    inExport: number;
+    held: number;
+    add: CellMove[];
+    unreadable: string[];
+    repeated: number;
+  };
+  typed: {
+    rows: number;
+    held: number;
+    add: LogRow[];
+    unknownMachine: string[];
+    /** Rows whose date or shift cannot be read: not loaded, listed by record id. */
+    unreadable: string[];
+  };
   phone: {
     rows: number;
     tickets: number;
@@ -60,12 +75,17 @@ export interface CutoverPlan {
     /** Ticket numbers that carry two or more log rows. */
     repeated: string[];
     unknownMachine: string[];
+    /** Tickets whose date or shift cannot be read: not loaded, listed by number. */
+    unreadable: string[];
   };
 }
 
 const moveKey = (code: string, day: string, from: string | null, to: string | null): string =>
   [code, day, from ?? '', to ?? ''].join('|');
 const OPEN = new Set(['open', 'working', 'waiting']);
+/** A log row the loaders can place in time: a real `DD-MM-YYYY` date and a shift they know. */
+const readable = (row: LogRow): boolean =>
+  isoDate(row.date) !== null && SHIFT_CODES[row.shift] !== undefined;
 
 function planMachines(grids: Grids, held: Held): CutoverPlan['machines'] {
   const { machines, repeated } = readMachines(grids);
@@ -91,13 +111,19 @@ function planMoves(grids: Grids, held: Held, known: ReadonlySet<string>): Cutove
   const moves = readCellMoves(grids) ?? [];
   const have = new Set(held.moves.map((m) => moveKey(m.code, m.day, m.fromCell, m.toCell)));
   const readable = moves.filter((move) => move.date !== null && known.has(move.machineId));
-  const isHeld = (move: CellMove): boolean =>
-    have.has(moveKey(move.machineId, move.date as string, move.fromCell, move.toCell));
+  const keyOf = (move: CellMove): string =>
+    moveKey(move.machineId, move.date as string, move.fromCell, move.toCell);
+  const fresh = new Map<string, CellMove>();
+  for (const move of readable) {
+    if (!have.has(keyOf(move)) && !fresh.has(keyOf(move))) fresh.set(keyOf(move), move);
+  }
+  const heldCount = readable.filter((move) => have.has(keyOf(move))).length;
   return {
     inExport: moves.length,
-    held: readable.filter(isHeld).length,
-    add: readable.filter((move) => !isHeld(move)),
+    held: heldCount,
+    add: [...fresh.values()],
     unreadable: moves.filter((move) => !readable.includes(move)).map((move) => move.recordId),
+    repeated: readable.length - heldCount - fresh.size,
   };
 }
 
@@ -109,7 +135,8 @@ function planPhone(rows: LogRow[], held: Held, known: ReadonlySet<string>): Cuto
     held.tickets.has(group[0]?.ticketNo ?? '') ||
     group.some((row) => held.sourceRefs.has(row.recordId));
   const fresh = groups.filter((group) => !isHeld(group));
-  const loadable = fresh.filter((group) => known.has(group[0]?.machineId ?? ''));
+  const placed = fresh.filter((group) => readable(group[0] as LogRow));
+  const loadable = placed.filter((group) => known.has(group[0]?.machineId ?? ''));
   const add = loadable.map((group) => group[0] as LogRow);
   return {
     rows: rows.length,
@@ -123,8 +150,11 @@ function planPhone(rows: LogRow[], held: Held, known: ReadonlySet<string>): Cuto
       .filter((group) => group.length > 1)
       .map((group) => group[0]?.ticketNo ?? '')
       .sort(),
-    unknownMachine: fresh
+    unknownMachine: placed
       .filter((group) => !loadable.includes(group))
+      .map((group) => group[0]?.ticketNo ?? ''),
+    unreadable: fresh
+      .filter((group) => !placed.includes(group))
       .map((group) => group[0]?.ticketNo ?? ''),
   };
 }
@@ -136,6 +166,7 @@ export function planCutover(grids: Grids, held: Held): CutoverPlan {
   const phoneRows = log.filter((row) => row.ticketNo !== '');
   const typedRows = log.filter((row) => row.ticketNo === '');
   const fresh = typedRows.filter((row) => !held.sourceRefs.has(row.recordId));
+  const placed = fresh.filter(readable);
   return {
     sheets: sheetCounts(grids),
     machines,
@@ -143,8 +174,9 @@ export function planCutover(grids: Grids, held: Held): CutoverPlan {
     typed: {
       rows: typedRows.length,
       held: typedRows.length - fresh.length,
-      add: fresh.filter((row) => known.has(row.machineId)),
-      unknownMachine: fresh.filter((row) => !known.has(row.machineId)).map((row) => row.recordId),
+      add: placed.filter((row) => known.has(row.machineId)),
+      unknownMachine: placed.filter((row) => !known.has(row.machineId)).map((row) => row.recordId),
+      unreadable: fresh.filter((row) => !placed.includes(row)).map((row) => row.recordId),
     },
     phone: planPhone(phoneRows, held, known),
   };
@@ -202,13 +234,18 @@ export function reportLines(plan: CutoverPlan): string[] {
     `machine codes repeated in the workbook: ${machines.repeated.length}` + list(machines.repeated),
     `cell moves: ${moves.inExport} in the workbook; ${moves.held} already held; ${moves.add.length} to add; ` +
       `${moves.unreadable.length} unreadable` +
-      list(moves.unreadable),
+      list(moves.unreadable) +
+      `; ${moves.repeated} listed twice`,
     `typed breakdown rows: ${typed.rows} in the workbook; ${typed.held} already held; ${typed.add.length} to add; ` +
       `${typed.unknownMachine.length} name no machine` +
-      list(typed.unknownMachine),
+      list(typed.unknownMachine) +
+      `; ${typed.unreadable.length} with an unreadable date or shift` +
+      list(typed.unreadable),
     `phone breakdown rows: ${phone.rows} rows = ${phone.tickets} tickets; ${phone.held} already held; ` +
       `${phone.add.length} to add; ${phone.unknownMachine.length} name no machine` +
-      list(phone.unknownMachine),
+      list(phone.unknownMachine) +
+      `; ${phone.unreadable.length} with an unreadable date or shift` +
+      list(phone.unreadable),
     `phone tickets with two or more rows: ${phone.repeated.length}` + list(phone.repeated),
     `phone log rows not loaded because their ticket already has its one report: ${phone.extraRows}`,
     `phone tickets whose follow-up minutes are not carried (they need the ticket's events): ${phone.followUps}`,

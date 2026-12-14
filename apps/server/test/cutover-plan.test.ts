@@ -63,8 +63,8 @@ describe('cutover plan on the made-up workbook', () => {
       'sheet Process Machines: 1 rows',
       'sheet DG Sets: 1 rows',
       'sheet Utilities: 1 rows',
-      'sheet Breakdown Log: 11 rows',
-      'sheet Cell Change Log: 3 rows',
+      'sheet Breakdown Log: 12 rows',
+      'sheet Cell Change Log: 4 rows',
       'sheet PM Plan: 3 rows',
       'sheet PM Reports: 1 rows',
       'sheet AMC & Warranty: 1 rows',
@@ -74,9 +74,11 @@ describe('cutover plan on the made-up workbook', () => {
       'machines whose cell or location differs from the workbook (not edited): 0',
       'machines on the plant but not in the workbook: 0',
       'machine codes repeated in the workbook: 0',
-      'cell moves: 3 in the workbook; 0 already held; 2 to add; 1 unreadable (cellchg_fix3)',
-      'typed breakdown rows: 6 in the workbook; 0 already held; 5 to add; 1 name no machine (bd_fix0006)',
-      'phone breakdown rows: 5 rows = 4 tickets; 0 already held; 4 to add; 0 name no machine',
+      'cell moves: 4 in the workbook; 0 already held; 2 to add; 1 unreadable (cellchg_fix3); 1 listed twice',
+      'typed breakdown rows: 7 in the workbook; 0 already held; 5 to add; 1 name no machine (bd_fix0006); ' +
+        '1 with an unreadable date or shift (bd_fix00012)',
+      'phone breakdown rows: 5 rows = 4 tickets; 0 already held; 4 to add; 0 name no machine; ' +
+        '0 with an unreadable date or shift',
       'phone tickets with two or more rows: 1 (BD-0701)',
       'phone log rows not loaded because their ticket already has its one report: 1',
       "phone tickets whose follow-up minutes are not carried (they need the ticket's events): 1",
@@ -91,9 +93,19 @@ describe('cutover plan on the made-up workbook', () => {
     expect(plan.machines.add.map((m) => m.code)).toEqual(['TC-91', 'VC-91']);
     expect(plan.machines.cells).toEqual([{ code: 'VC-6', cell: '2', location: '841-A' }]);
     expect(plan.machines.extra).toEqual(['OLD-1']);
-    expect(plan.moves).toMatchObject({ inExport: 3, held: 1, unreadable: ['cellchg_fix3'] });
+    expect(plan.moves).toMatchObject({
+      inExport: 4,
+      held: 1,
+      unreadable: ['cellchg_fix3'],
+      repeated: 1,
+    });
     expect(plan.moves.add.map((m) => m.recordId)).toEqual(['cellchg_fix2']);
-    expect(plan.typed).toMatchObject({ rows: 6, held: 2, unknownMachine: ['bd_fix0006'] });
+    expect(plan.typed).toMatchObject({
+      rows: 7,
+      held: 2,
+      unknownMachine: ['bd_fix0006'],
+      unreadable: ['bd_fix00012'],
+    });
     expect(plan.typed.add.map((r) => r.recordId)).toEqual([
       'bd_fix0003',
       'bd_fix0004',
