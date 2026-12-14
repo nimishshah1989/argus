@@ -19,7 +19,7 @@ import { ensurePeople, type Tenant } from './legacy-load.js';
 
 /**
  * The cutover load (`pnpm cutover:import`): Bhavin's Excel export into a plant that already exists. It reads what the
- * plant holds, prints the plan, and with `apply` writes only what is missing: machines, today's cells, cell moves,
+ * plant holds, prints the plan, and with `apply` writes only what is missing: machines, cell moves,
  * then the typed log rows and the phone tickets, each kind of ticket in an import batch of its own (so either can be
  * taken back with `import:undo`). It deletes and replaces nothing, so a second run adds nothing.
  */
@@ -80,7 +80,6 @@ export async function runCutover(
   await withTenant(pool, tenant.id, (tx) =>
     addRegisterRows(tx, tenant.id, {
       machines: plan.machines.add,
-      cells: plan.machines.cells,
       moves: plan.moves.add.map((move) => ({
         code: move.machineId,
         day: move.date as string,

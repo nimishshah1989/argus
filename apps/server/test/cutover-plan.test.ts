@@ -71,7 +71,7 @@ describe('cutover plan on the made-up workbook', () => {
       'sheet Legal Compliance: 1 rows',
       'sheet Why-Why Analysis: 0 rows',
       'machines: 9 in the workbook; 0 already held; 9 to add (TC-3, VC-6, TMC-2, TC-91, VC-91, BS-01, HTP-1, DG-1, COMP.-01)',
-      "machine cells: 0 to set to the workbook's cell or location",
+      'machines whose cell or location differs from the workbook (not edited): 0',
       'machines on the plant but not in the workbook: 0',
       'machine codes repeated in the workbook: 0',
       'cell moves: 3 in the workbook; 0 already held; 2 to add; 1 unreadable (cellchg_fix3)',

@@ -3,6 +3,7 @@ import {
   NO_PROBLEM_TEXT,
   OBSERVED_BY,
   PLANT_OFFSET,
+  SHIFT_CODES,
   SHIFT_START,
   SUBMITTER_FALLBACK,
   addMinutes,
@@ -23,7 +24,6 @@ import { isoDate, type LogRow } from './cutover-sheets.js';
  * (events, crew, open work) is only in his `/api/export`; these tickets load in a batch of their own so that batch
  * can be undone when that file arrives.
  */
-const SHIFTS: Record<string, string> = { '1': '1', '1ST': '1', '2': '2', '2ND': '2', '3': '2' };
 
 function names(value: string): string[] {
   const seen = new Set<string>();
@@ -40,7 +40,7 @@ function names(value: string): string[] {
 
 function closeOf(row: LogRow): { date: string; shiftCode: string; closedAt: string } {
   const date = isoDate(row.date);
-  const shiftCode = SHIFTS[row.shift];
+  const shiftCode = SHIFT_CODES[row.shift];
   const startsAt = shiftCode ? SHIFT_START[shiftCode] : undefined;
   if (!date || !shiftCode || !startsAt)
     throw new Error(`breakdown ${row.recordId} has an unreadable date or shift`);

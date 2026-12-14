@@ -65,7 +65,7 @@ export const SHIFT_START: Record<string, string> = {
  * `3` has no seeded shift row, so it folds into the night window `2` until Q8 settles the platform's third
  * choice. `1ST` and `2ND` are the same windows under another name.
  */
-const SHIFT_CODES: AliasMap = {
+export const SHIFT_CODES: AliasMap = {
   '1': '1',
   '1ST': '1',
   '2': '2',
