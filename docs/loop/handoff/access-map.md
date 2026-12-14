@@ -17,6 +17,13 @@ revert, and the existing tests that list every table, migration, reply route and
 - Tests: `apps/server/test/access-map.test.ts` (23 cases, the done-check among them),
   `packages/domain/test/capabilities.test.ts`.
 
+- Every route asks first: `apps/server/test/access-every-route.test.ts` signs in a login whose role holds nothing
+  and calls every route in the route table; each must answer 403 unless `access-open-routes.ts` lists it with a
+  reason (own session, own phone alerts, and the reads every sign-in has had since M1). Ticket commands, raising and
+  the day report PDF used to answer 422 or 404 before the role question; they now ask before reading the request
+  (`COMMAND_NEEDS` in `tickets/mapper.ts`). Acknowledging an escalation is its own capability,
+  `tickets.acknowledge_escalation` (33 capabilities now); the level a role answers up to still follows its base.
+
 ## Checked
 
 - Sandbox, 14 Dec: vitest on apps/server, packages/db, packages/shared, tools: 2,886 pass before the table-list test
@@ -27,6 +34,5 @@ revert, and the existing tests that list every table, migration, reply route and
 
 - No screen yet: the Access screen and the logins form's role picker come in their own PR with a wireframe.
 - The app's menu and landing still read role names, so a plant-made role sees the menu of its base.
-- Not every route declares its capability in one place yet; that check is the next PR.
 - e2e not run for this PR in the sandbox.
 - `graphify` is not installed in the cloud sandbox, so the graph was not updated.
