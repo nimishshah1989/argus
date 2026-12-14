@@ -75,9 +75,25 @@ describe('the one tab row of a question page', () => {
   });
 
   it('gives the Action Center, Team Focus and the inbox What needs me now’s row', () => {
-    expect(row(ACTION_CENTER_PATH).tabs).toEqual(['Inbox', '[Nudges]', 'Owners']);
-    expect(entry('today', 'team-focus').tabs).toEqual(['Inbox', 'Nudges', '[Owners]']);
-    expect(entry('today', 'dashboard').tabs).toEqual(['[Inbox]', 'Nudges', 'Owners']);
+    expect(row(ACTION_CENTER_PATH).tabs).toEqual(['Inbox', '[Nudges]', 'Owners', 'My dashboard']);
+    expect(entry('today', 'team-focus').tabs).toEqual([
+      'Inbox',
+      'Nudges',
+      '[Owners]',
+      'My dashboard',
+    ]);
+    expect(entry('today', 'dashboard').tabs).toEqual([
+      '[Inbox]',
+      'Nudges',
+      'Owners',
+      'My dashboard',
+    ]);
+    expect(row('/analytics/today/dashboards').tabs).toEqual([
+      'Inbox',
+      'Nudges',
+      'Owners',
+      '[My dashboard]',
+    ]);
   });
 
   it('puts Money Matters under the month for a money role, and draws no row for a login it is withheld from', () => {
