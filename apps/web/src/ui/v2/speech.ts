@@ -62,6 +62,10 @@ export function recogniserCtor(scope: unknown = globalThis): RecogniserCtor | nu
  * results, so the sentence is rebuilt from every result each time, and a later result that starts with an earlier
  * one replaces it (a growing sentence) instead of being added to it.
  */
+/** True when `text` is `earlier` said again or grown by whole words ("oil" then "oil leak", not "oily smell"). */
+const repeats = (text: string, earlier: string): boolean =>
+  text === earlier || text.startsWith(`${earlier} `);
+
 export function mergeTranscript(parts: readonly SpokenPart[]): string {
   const finals = parts.filter((p) => p.isFinal).map((p) => p.transcript.trim());
   const interim =
@@ -72,7 +76,7 @@ export function mergeTranscript(parts: readonly SpokenPart[]): string {
   const out: string[] = [];
   for (const text of [...finals, interim]) {
     if (text === '') continue;
-    while (out.length > 0 && text.startsWith(out[out.length - 1]!)) out.pop();
+    while (out.length > 0 && repeats(text, out[out.length - 1]!)) out.pop();
     out.push(text);
   }
   return out.join(' ');
@@ -133,6 +137,8 @@ function wire(rec: Recogniser, o: DictationOptions, run: { wanted: boolean; star
   let kept = o.before.trim();
   let latest = kept;
   rec.onstart = () => {
+    // A start that arrives after Stop or the watchdog is not a session any more.
+    if (!run.wanted) return;
     run.started = true;
     o.onStatus('listening');
   };

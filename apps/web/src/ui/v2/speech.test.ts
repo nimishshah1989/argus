@@ -95,6 +95,15 @@ describe('kit speech: one sentence from many results', () => {
     ).toBe('મશીન બંધ છે કૂલન્ટ');
   });
 
+  it('a new phrase that only shares its first letters with the last one is kept beside it', () => {
+    expect(
+      mergeTranscript([
+        { transcript: 'oil', isFinal: true },
+        { transcript: 'oily smell', isFinal: true },
+      ]),
+    ).toBe('oil oily smell');
+  });
+
   it('a later result that repeats an earlier one replaces it (Android Chrome)', () => {
     expect(
       mergeTranscript([

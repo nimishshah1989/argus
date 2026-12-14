@@ -33,4 +33,9 @@ describe('kit speak: the conversion that needs no service', () => {
     expect(out.english).toBe('Machine stopped hai');
     expect(out.terms).toEqual(['machine', 'stopped']);
   });
+
+  it('keeps numbers, punctuation and machine codes as written', async () => {
+    const out = await rulesToEnglish('VC-6 માં પ્રેશર 2.5 bar, લીકેજ છે.', 'gu-IN');
+    expect(out.english).toBe('VC-6 man pressure 2.5 bar, leakage chhe.');
+  });
 });

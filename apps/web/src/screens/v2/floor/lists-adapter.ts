@@ -121,7 +121,7 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     kindLine: `${t(KIND[ticket.kind])} · ${ticket.ref}`,
     stopped: ticket.kind === 'stopped',
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
-    problem: ticket.problemLang ?? ticket.problem,
+    problem: ticket.problemLang?.trim() || ticket.problem,
     reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
     cancel: mayCancel(ticket, ctx.me) ? t('action.cancel') : null,
     signoff: signoffOf(ticket, ctx, t),

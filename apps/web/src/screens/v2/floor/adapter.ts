@@ -97,7 +97,7 @@ export function ticketFacts(data: FloorData, ticket: Ticket, t: TFunction): Tick
     status: rowStatus(ticket),
     number: t('reportFloor.ticketNumber', { ref: ticket.ref }),
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
-    problem: ticket.problemLang ?? ticket.problem,
+    problem: ticket.problemLang?.trim() || ticket.problem,
     reported: t('reportFloor.reportedBy', {
       time: clock(ticket.reportedAt),
       who: reporterName(data, ticket),

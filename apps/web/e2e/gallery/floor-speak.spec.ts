@@ -124,6 +124,7 @@ test('Hindi is one tap away, the recogniser is asked for it, and the phone remem
     await page.evaluate(() => (window as unknown as { __heardLang: string }).__heardLang),
   ).toBe('hi-IN');
   await say(page, 'मोटर से आवाज़ आ रही है');
+  await sheet.getByRole('button', { name: 'Stop' }).click();
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
   await expect(page.getByLabel('What is wrong?')).toHaveValue('Motor se noise a rahi hai');
   await expect(page.getByRole('button', { name: 'Speak in Hindi' })).toBeVisible();
@@ -170,5 +171,31 @@ test('typing in the problem box needs no sheet, and sends no second text', async
   await page.getByRole('button', { name: 'Send: machine has stopped' }).click();
   await expect(page.getByRole('heading', { name: 'Sent to maintenance' })).toBeVisible();
   expect(sent[0]).toMatchObject({ problem: 'coolant leakge' });
+  expect(sent[0]).not.toHaveProperty('problemLang');
+});
+
+test('a quick chip after speaking replaces the problem, and the spoken words are not sent with it', async ({
+  page,
+}) => {
+  await page.addInitScript(fakeRecogniser, 'allowed');
+  const { sent } = await problemStep(page);
+  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Start speaking' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
+  // Nothing can be approved while it is still listening.
+  await expect(sheet.getByRole('button', { name: 'Looks right, use it' })).toBeDisabled();
+  await say(page, SAID_GU);
+  await sheet.getByRole('button', { name: 'Stop' }).click();
+  await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
+  await expect(page.getByLabel('What is wrong?')).toHaveValue(ENGLISH_GU);
+
+  const chip = page.locator('.v2-floor-chip').first();
+  const label = (await chip.textContent()) ?? '';
+  await chip.click();
+  await expect(page.getByLabel('What is wrong?')).toHaveValue(label);
+  await page.getByRole('button', { name: 'Send: machine has stopped' }).click();
+  await expect(page.getByRole('heading', { name: 'Sent to maintenance' })).toBeVisible();
+  expect(sent[0]).toMatchObject({ problem: label });
   expect(sent[0]).not.toHaveProperty('problemLang');
 });
