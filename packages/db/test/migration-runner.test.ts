@@ -85,6 +85,9 @@ const ARTIFACTS: Record<string, string> = {
         LIKE '%''inspection''%' AS installed`,
   '0016_backup_reader.sql': `SELECT to_regrole('app_backup') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'backup_read') AS installed`,
+  '0040_voice_content.sql': `SELECT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds'
+  ) AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
