@@ -18,6 +18,9 @@
 - The app role cannot delete a `spare`, `spare_issue`, `pm_occurrence`, `position`, `thread` or `message`.
 - `message.seq` and `thread.last_seq`: take the number under a row lock on the thread, as tickets do with `last_event_seq`.
 - Reverting 0015 or 0013 now needs 0017 reverted first.
+- `spare.aliases` is cleaned by a trigger (trimmed, lower case, no repeats): search with the typed spelling lower-cased. A stock batch needs a stock figure; a hand-keyed figure may have no batch.
+- `message.payload` and `plan_snapshot.summary` have no shared shape yet: the thread that writes one adds its schema to `work-model.ts`.
+- Open review point on ADR 0083: CI cannot tell an approval recorded on Nimish's behalf from his own. Left for him to decide whether to add a check.
 
 ## Unverified
 
