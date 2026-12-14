@@ -11,11 +11,16 @@ const D17_TABLES = [
   ...'roster_entry escalation_rule notification kpi_snapshot forecast intervention pm_plan asset_register ai_suggestion document document_chunk wa_message'.split(
     ' ',
   ),
+  // ADR 0082 (14 Dec 2026) amends D17: eleven tables for spares, the PM workflow, the manpower planner, conversation
+  // and boards. The rule itself stands: a table only when the data cannot live in an existing one.
+  ...'spare spare_issue pm_occurrence pm_assignment position placement plan_snapshot thread message thread_member dashboard'.split(
+    ' ',
+  ),
 ];
 const DATED_TABLES: Record<string, string> = {};
 
 const ROUTER_TABLES =
-  'person login session push_subscription ticket ticket_event work_segment crew_member breakdown_report breakdown_report_person file import_batch import_row audit_log command_idempotency sla_policy ai_suggestion setting'.split(
+  'person login session push_subscription ticket ticket_event work_segment crew_member breakdown_report breakdown_report_person file import_batch import_row audit_log command_idempotency sla_policy ai_suggestion setting message'.split(
     ' ',
   );
 
@@ -132,7 +137,7 @@ describe('schema v1 isolation', () => {
   });
 
   it('allows no table outside the D17 budget', async () => {
-    expect(D17_TABLES).toHaveLength(40);
+    expect(D17_TABLES).toHaveLength(51);
     expect(budgetProblems(await names(TABLES_SQL))).toEqual([]);
   });
 

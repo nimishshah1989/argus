@@ -2,6 +2,8 @@
 
 Date: 13 November 2026. Supersedes the planned-table list in `docs/DATA-MAP.md` §2 where they differ.
 
+**Amended 14 December 2026 by ADR 0082:** eleven more tables for spares, the PM workflow, the manpower planner, conversation and dashboards (migration 0017), so the budget is **51**. The rule below is unchanged, and ADR 0082 lists eleven asked-for tables that were kept out under it.
+
 **Decision.** Uptimo has **28 tables today** (29 built, `ticket_tag` removed before cutover) and adds **at most 12** for everything in the BRIEF (M1, M2, M4a, M4b, M6, M3): **40 in total**. A new table is allowed only if the `schema-reviewer` confirms, in writing, that the data cannot live in an existing table (a row kind, a status column, a `list_item` list, a `setting` key, a `ticket_event` type or the `file` table). The table count is checked in CI against this budget.
 
 **Why.** The product owner requires an efficient codebase with no duplicate or speculative tables. The reviewed design had 35 planned tables (63 in total); 23 of them re-stored something an existing table already holds, and 12 remain.
