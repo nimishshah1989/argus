@@ -164,7 +164,7 @@ export function SpeakToFill(p: {
           <SaidBox lang={lang} language={language} speak={speak} />
           {plain || speak.state.english === null ? null : <EnglishBox speak={speak} />}
           <div className="v2-floor-actions">
-            <Button primary={!speak.state.listening} onClick={() => void use()}>
+            <Button primary disabled={speak.state.listening} onClick={() => void use()}>
               {t('speak.use')}
             </Button>
             <Button onClick={() => setOpen(false)}>{t('speak.cancel')}</Button>

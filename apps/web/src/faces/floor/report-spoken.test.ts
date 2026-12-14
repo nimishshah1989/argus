@@ -19,7 +19,8 @@ describe('addSpokenText', () => {
       lang: 'gu-IN',
     });
     expect(twice.problem).toBe('Alarm 1001. Motor hot chhe Noise from spindle');
-    expect(twice.problemLang).toBe('મોટર ગરમ છે સ્પિન્ડલમાંથી અવાજ');
+    // The floor card shows these words, so the typed start stays in front of them.
+    expect(twice.problemLang).toBe('Alarm 1001. મોટર ગરમ છે સ્પિન્ડલમાંથી અવાજ');
   });
 
   it('English speech has no second text', () => {

@@ -1,4 +1,4 @@
-import { normaliseText } from '@uptimo/domain/glossary';
+import { hasIndicScript, normaliseText } from '@uptimo/domain/glossary';
 import type { SpeechLang } from './speech.js';
 
 /** The English a person is asked to check, the glossary terms found in it, and how it was made. */
@@ -10,6 +10,9 @@ export interface SpokenEnglish {
 }
 
 /** Turns what was said into the English to check. A screen may pass its own (a server translation). */
+/** One written word of any script, with a hyphen or apostrophe allowed inside. */
+const WORD = /[\p{L}\p{M}\p{N}\u200c\u200d]+(?:[-'][\p{L}\p{M}\p{N}\u200c\u200d]+)*/gu;
+
 export type SpeakConvert = (said: string, lang: SpeechLang) => Promise<SpokenEnglish>;
 
 /**
@@ -18,7 +21,15 @@ export type SpeakConvert = (said: string, lang: SpeechLang) => Promise<SpokenEng
  * is why the sheet asks the person to check it.
  */
 export const rulesToEnglish: SpeakConvert = (said) => {
-  const { normalised, terms } = normaliseText(said);
-  const english = normalised.charAt(0).toUpperCase() + normalised.slice(1);
-  return Promise.resolve({ english, terms, via: 'rules' });
+  const { terms } = normaliseText(said);
+  // Word by word, so numbers ("2.5 bar"), punctuation and machine codes ("VC-6") stay as written.
+  const english = said.trim().replace(WORD, (word) => {
+    const one = normaliseText(word);
+    return one.terms.length > 0 || hasIndicScript(word) ? one.normalised : word;
+  });
+  return Promise.resolve({
+    english: english.charAt(0).toUpperCase() + english.slice(1),
+    terms,
+    via: 'rules',
+  });
 };

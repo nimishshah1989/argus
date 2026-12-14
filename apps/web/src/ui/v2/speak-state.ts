@@ -81,6 +81,8 @@ interface Listen {
 function useListening(o: Listen) {
   const { lang, said, patch, note } = o;
   const session = useRef<{ stop: () => void; note?: Recording } | null>(null);
+  // Counts starts and stops, so a microphone answer that arrives after Stop, Close or a language change is dropped.
+  const turn = useRef(0);
   const readNote = async (recording: Recording, send: boolean) => {
     const result = await note.finish(recording, send);
     if (result === null) return;
@@ -92,6 +94,7 @@ function useListening(o: Listen) {
     patch({ english: { english: result.english, terms: [], via: 'ai', from }, status: 'stopped' });
   };
   const stop = (thenConvert: boolean) => {
+    turn.current += 1;
     const current = session.current;
     session.current = null;
     if (current?.note) return void readNote(current.note, thenConvert);
@@ -100,15 +103,20 @@ function useListening(o: Listen) {
     if (thenConvert && lang !== 'en-IN') void o.toEnglish();
   };
   const startNote = async () => {
+    const mine = (turn.current += 1);
     const recording = await note.begin(() => stop(true));
-    if (recording) session.current = { stop: () => undefined, note: recording };
+    if (!recording) return;
+    if (turn.current !== mine) return void recording.stop();
+    session.current = { stop: () => undefined, note: recording };
   };
   const start = async () => {
     if (note.on()) return startNote();
     // No recogniser: say so at once, without asking for a microphone that would not be used.
     if (recogniserCtor() === null) return patch({ status: 'unsupported' });
     patch({ status: 'starting', listening: true });
+    const mine = (turn.current += 1);
     const refused = await askMicrophone();
+    if (turn.current !== mine) return;
     if (refused !== null) return patch({ status: refused, listening: false });
     session.current = startDictation({
       lang,
@@ -216,5 +224,6 @@ async function resolveSpoken(
   }
   const english = o.checked?.from === original ? o.checked : await o.toEnglish();
   const text = english?.english.trim() ?? '';
+  if (text === '') nothing();
   return text === '' ? null : { text, original, lang };
 }

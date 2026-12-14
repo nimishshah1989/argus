@@ -142,7 +142,11 @@ export function addSpokenText(
     [a.trim(), (b ?? '').trim()].filter(Boolean).join(' ');
   return {
     problem: join(old.problem, said.text),
-    problemLang: join(old.problemLang, said.original),
+    // The floor card shows these words, so what was typed before the first spoken phrase stays in front of it.
+    problemLang:
+      said.original === null
+        ? old.problemLang && join(old.problemLang, said.text)
+        : join(old.problemLang || old.problem, said.original),
   };
 }
 
