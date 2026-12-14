@@ -125,6 +125,8 @@ export function SpeakToFill(p: {
   /** Voice notes read on the server, and the record of what was approved. Absent: the phone's own recogniser. */
   service?: SpeakService;
   onUse: (spoken: SpokenText) => void;
+  /** False leaves out the keyboard-microphone line, for a second box on the same form. */
+  hint?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -156,7 +158,7 @@ export function SpeakToFill(p: {
         <Icon name="mic" size={22} />
         {t('speak.open', { language })}
       </button>
-      <p className="v2-sub">{t('speak.keyboardHint')}</p>
+      {p.hint === false ? null : <p className="v2-sub">{t('speak.keyboardHint')}</p>}
       <BottomSheet
         open={open}
         onOpenChange={setOpen}

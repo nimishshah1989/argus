@@ -53,3 +53,12 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
   native reader's check.
 - The figures (Problem Analysis words table) do not read the glossary yet: they reproduce Bhavin's answer key, so
   that is a separate decision.
+
+## Mic on the breakdown report (S29), built after PR 944, not pushed with it
+
+- `SpokenBox` in `apps/web/src/screens/v2/ticket/close/ReportSections.tsx`: "Speak in Gujarati" under Problem
+  Description and Corrective Action, as in Bhavin's maintenance form. Approved English is added after typed text.
+- Checks: `spoken.test.ts`, gallery `desk-close-speak` 3 of 3 with a fake recogniser.
+- Blocked: the S29 wireframe changed, so it needs Nimish's `loop approve S29-ticket`.
+- Open question: the report has no column for the technician's own words (the floor has `problem_lang`). They are
+  kept only in the approved pair. A `corrective_action_lang` column would need a migration and the erasure rules.
