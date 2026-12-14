@@ -245,6 +245,21 @@ describe('spares', () => {
     );
     const found = await db.query("SELECT code FROM spare WHERE aliases @> ARRAY['coolent pipe']");
     expect(found.rows).toEqual([{ code: 'SP-0004' }]);
+    // Spellings are stored trimmed, lower case and once each, however they were typed.
+    await db.query(
+      'UPDATE spare SET aliases = \'{" Hose ",HOSE,"",Coolent Pipe}\' WHERE code = \'SP-0004\' AND tenant_id = $1',
+      [A],
+    );
+    expect(
+      (await db.query("SELECT aliases FROM spare WHERE code = 'SP-0004' AND tenant_id = $1", [A]))
+        .rows,
+    ).toEqual([{ aliases: ['coolent pipe', 'hose'] }]);
+    // A stock batch without a stock figure means nothing.
+    await expect(
+      db.query('UPDATE spare SET stock_qty = NULL, stock_as_of = NULL WHERE id = $1', [
+        id('1', '30'),
+      ]),
+    ).rejects.toThrow(/spare_stock_batch_needs_stock/);
   });
 
   it('refuses an issue of nothing, and voids instead of deleting', async () => {
