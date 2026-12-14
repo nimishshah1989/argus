@@ -6,17 +6,21 @@ type Db = Pick<PoolClient, 'query'>;
 /** How far back a machine's average downtime looks: one year before the breakdown was reported. */
 const AVERAGE_DAYS = 365;
 
-/** A machine's breakdown reports of the year before `before`, this ticket's own report left out. */
+/**
+ * A machine's breakdown reports of the year up to `beforeDate`, this ticket's own report left out. `beforeDate` is a
+ * plant calendar date (YYYY-MM-DD), the same clock `breakdown_report.date` is written on; a UTC date here drops the
+ * reports of the plant's early morning.
+ */
 export async function machineDowntimeReports(
   client: Db,
   tenantId: string,
-  query: { machineId: string; before: Date; ticketId: string },
+  query: { machineId: string; beforeDate: string; ticketId: string },
 ): Promise<DowntimeReport[]> {
   const result = await client.query(
     `SELECT downtime_min, maint_code FROM breakdown_report
      WHERE tenant_id = $1 AND machine_id = $2 AND ticket_id IS DISTINCT FROM $3
-       AND date >= ($4::timestamptz - make_interval(days => $5))::date AND date <= $4::timestamptz::date`,
-    [tenantId, query.machineId, query.ticketId, query.before, AVERAGE_DAYS],
+       AND date >= $4::date - $5::int AND date <= $4::date`,
+    [tenantId, query.machineId, query.ticketId, query.beforeDate, AVERAGE_DAYS],
   );
   return result.rows.map((row) => ({
     downtimeMin: row.downtime_min as number,
