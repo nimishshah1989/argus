@@ -148,6 +148,22 @@ export async function machinesWithOpenOccurrence(
   return new Set(rows.map((row) => row.machine_id as string));
 }
 
+/** The jobs among `ticketIds` that a planned PM date already holds, whatever the date's state. */
+export async function ticketsWithDate(
+  tx: Db,
+  tenantId: string,
+  ticketIds: readonly string[],
+): Promise<Set<string>> {
+  if (ticketIds.length === 0) return new Set();
+  const rows = (
+    await tx.query(
+      `SELECT ticket_id FROM pm_occurrence WHERE tenant_id = $1 AND ticket_id = ANY($2::uuid[])`,
+      [tenantId, ticketIds],
+    )
+  ).rows;
+  return new Set(rows.map((row) => row.ticket_id as string));
+}
+
 /** A new date in `proposed`; null when the plan already has this machine on this day. */
 export async function insertOccurrence(
   tx: Db,
@@ -206,4 +222,29 @@ export async function saveOccurrence(
       next.ticketId,
     ],
   );
+}
+
+const DAY_UNIQUE = 'pm_occurrence_plan_machine_day_unique';
+
+/**
+ * `saveOccurrence` for a move to another day: false when the plan already has this machine on that day. `dayTaken`
+ * answers that for the rows it can see; a date another request is putting on the same day at the same moment is seen
+ * only by the table's unique key, so the write runs under a savepoint and the transaction stays usable.
+ */
+export async function saveOccurrenceDay(
+  tx: Db,
+  tenantId: string,
+  id: string,
+  next: PmOccurrenceFacts,
+): Promise<boolean> {
+  await tx.query('SAVEPOINT pm_occurrence_day');
+  try {
+    await saveOccurrence(tx, tenantId, id, next);
+  } catch (error) {
+    if ((error as { constraint?: string }).constraint !== DAY_UNIQUE) throw error;
+    await tx.query('ROLLBACK TO SAVEPOINT pm_occurrence_day');
+    return false;
+  }
+  await tx.query('RELEASE SAVEPOINT pm_occurrence_day');
+  return true;
 }

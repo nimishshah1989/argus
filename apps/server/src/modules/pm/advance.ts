@@ -5,7 +5,7 @@ import { addDays } from '@uptimo/shared';
 import { assertClockNearDatabase, withTenant } from '../../kernel/index.js';
 import { jobTenantIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
-import { pmTicketFacts } from '../tickets/index.js';
+import { lockPmSchedule, pmTicketFacts } from '../tickets/index.js';
 import { isRefusal, movePm, PM_ENTITY, pmEnv, SYSTEM, toleranceOf, type PmEnv } from './core.js';
 import { tellProductionNotice, tellUnconfirmed } from './notices.js';
 import { openOccurrencesThrough, type OccurrenceRow } from './repo/occurrences.js';
@@ -39,9 +39,10 @@ type Counts = Omit<PmAdvanceResult, 'tenants'>;
 const zero = (): Counts => ({ settled: 0, missed: 0, notified: 0, raised: 0, unconfirmed: 0 });
 
 /**
- * Whether a job was already raised for this date on this planned day. The table has no column for it, so the audit
- * trail answers: a job a person cancelled is not raised again night after night; a person starts it again by hand,
- * moves the date or cancels it.
+ * Whether a job was already raised for this date since it last came to this planned day. The table has no column
+ * for it, so the audit trail answers: a job a person cancelled is not raised again night after night; a person
+ * starts it again by hand, moves the date or cancels it. A date moved away and back is asked from the start, so a
+ * start from before the move does not count.
  */
 async function startedBefore(client: PoolClient, env: PmEnv, occ: OccurrenceRow): Promise<boolean> {
   const trail = await audit.trail(client, {
@@ -49,11 +50,14 @@ async function startedBefore(client: PoolClient, env: PmEnv, occ: OccurrenceRow)
     entity: PM_ENTITY,
     entityId: occ.id,
   });
-  return trail.some(
-    (row) =>
-      row.action === `${PM_ENTITY}.start` &&
-      (row.after as { plannedOn?: unknown } | null)?.plannedOn === occ.plannedOn,
-  );
+  const day = (values: unknown): unknown => (values as { plannedOn?: unknown } | null)?.plannedOn;
+  let started = false;
+  for (const row of trail) {
+    if (row.action === `${PM_ENTITY}.start`) started = day(row.after) === occ.plannedOn;
+    else if (row.before && day(row.before) !== undefined && day(row.before) !== day(row.after))
+      started = false;
+  }
+  return started;
 }
 
 /** A date with a job: done when the job closed, given back when it was cancelled, otherwise left to the job. */
@@ -132,6 +136,8 @@ async function advanceTenant(
     actor: SYSTEM,
   });
   const counts = zero();
+  // Before the rows are locked, in the order every start takes the two: see `startPm`.
+  await lockPmSchedule(client, tenantId);
   const rows = await openOccurrencesThrough(client, tenantId, addDays(env.today, env.noticeDays));
   if (rows.length === 0) return counts;
   const context = await pmContext(client, tenantId, rows);

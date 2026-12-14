@@ -15,10 +15,14 @@ export interface AuditEntry {
   supportGrantId?: string | null;
 }
 
+/**
+ * `at` is the transaction's time, so two entries of one transaction share it. `created_at` is the moment of the
+ * write itself, which is what keeps them in the order they were written when a trail is read (`entityTrail`).
+ */
 export async function recordAudit(tx: Pick<PoolClient, 'query'>, entry: AuditEntry): Promise<void> {
   const grant = entry.supportGrantId ?? null;
   await tx.query(
-    'INSERT INTO audit_log (tenant_id, login_id, platform_access_id, action, entity, entity_id, before, after) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+    'INSERT INTO audit_log (tenant_id, login_id, platform_access_id, action, entity, entity_id, before, after, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp())',
     [
       entry.tenantId,
       grant ? null : entry.loginId,

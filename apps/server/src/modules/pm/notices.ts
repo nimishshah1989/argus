@@ -1,13 +1,14 @@
 import type { PoolClient } from 'pg';
-import { peopleWithRole } from '../identity/index.js';
+import { peopleOnSharedPhones, peopleWithRole } from '../identity/index.js';
 import { notify, type NotifyKind } from '../notifications/index.js';
 import type { PmEnv } from './core.js';
 import type { OccurrenceRow } from './repo/occurrences.js';
 
 /**
- * Who hears what about a planned PM date (ADR 0095). Production is the supervisors of the machine's cell (a
- * supervisor login with no cell covers every cell) and the plant head; maintenance is the head. A message goes to
- * people with a personal login who are still on, never to the person who made the move. A row holds ids only.
+ * Who hears what about a planned PM date (ADR 0095). Production is the supervisors of the machine's cell and the
+ * plant head; maintenance is the head. A supervisor is reached two ways: a personal login (it has no cell, so it
+ * covers every cell), and a cell's shared login through the person using that phone now. A message goes to people
+ * who are still on, never to the person who made the move: they know. A row holds ids only.
  */
 
 const PRODUCTION_ALL = ['plant_head'] as const;
@@ -18,9 +19,12 @@ async function production(
   tenantId: string,
   cell: string | null,
 ): Promise<string[]> {
-  const supervisors = await peopleWithRole(client, tenantId, ['supervisor'], cell);
   return [
-    ...new Set([...supervisors, ...(await peopleWithRole(client, tenantId, PRODUCTION_ALL))]),
+    ...new Set([
+      ...(await peopleWithRole(client, tenantId, ['supervisor'], cell)),
+      ...(await peopleOnSharedPhones(client, tenantId, 'supervisor', cell)),
+      ...(await peopleWithRole(client, tenantId, PRODUCTION_ALL)),
+    ]),
   ];
 }
 

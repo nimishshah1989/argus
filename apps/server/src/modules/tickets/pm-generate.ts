@@ -4,7 +4,7 @@ import { jobTenantIds, tenantInfo } from '../identity/index.js';
 import { pmPlansForScheduling } from '../plant/index.js';
 import { pmDue } from './pm-due.js';
 import { raisePlannedTicket } from './planned.js';
-import { latestPmReadings, openPmMachineIds } from './repo/pm.js';
+import { latestPmReadings, lockPmSchedule, openPmMachineIds } from './repo/pm.js';
 
 const DAY = 86_400_000;
 /** A job whose clock is further than this from the database's refuses to run: a wrong clock raises the wrong jobs. */
@@ -50,7 +50,8 @@ async function assertClockNearDatabase(pool: Pool, now: Date): Promise<void> {
 /**
  * One customer's day, under its row security: its effective plans (R3), the machines with a PM job already open,
  * and the measurement baselines (R6). A machine that has an open planned PM date is left out (ADR 0095). A due plan raises 46c's `general`/`pm` ticket with only the merged input
- * (`tenantId, machineId, channel, problem, at`); planned work carries no SLA clock, drift or escalation (R4).
+ * (`tenantId, machineId, channel, problem, at`); planned work carries no SLA clock, drift or escalation (R4). The run
+ * holds the plant's PM schedule lock, so it and the start of a planned date never raise side by side.
  */
 async function generateForTenant(
   client: PoolClient,
@@ -58,6 +59,8 @@ async function generateForTenant(
   options: PmGenerateOptions,
 ): Promise<number> {
   const { now, horizonDays = 0 } = options;
+  // Before the first read: a planned PM date that starts at the same moment waits here, then finds this run's job.
+  await lockPmSchedule(client, tenantId);
   const everyPlan = await pmPlansForScheduling(client, tenantId);
   const elsewhere = options.scheduledElsewhere
     ? await options.scheduledElsewhere(

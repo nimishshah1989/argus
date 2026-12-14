@@ -9,7 +9,8 @@ export const KINDS = {
   'handback.disputed': 'Fix sent back',
   'escalation.step': 'A ticket needs attention',
   'register.due': 'Register item due',
-  // The planned PM dates (ADR 0095). A row holds no ticket until the job is raised, so the app opens the PM list.
+  // The planned PM dates (ADR 0095). A row holds no ticket, and the payload carries `kind`; the phone's service worker
+  // does not read it yet, so a tap opens the desk.
   'pm.notice': 'A planned PM needs production to confirm its date',
   'pm.confirmed': 'Production confirmed a planned PM',
   'pm.date_proposed': 'Production named another date for a planned PM',

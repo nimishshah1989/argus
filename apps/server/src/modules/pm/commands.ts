@@ -4,11 +4,13 @@ import { canAnswerPm, canPlanPm, canStartPm, type PmAction } from '@uptimo/domai
 import type { PmOccurrenceCommand } from '@uptimo/shared';
 import { refuse, type Refusal } from '../../kernel/index.js';
 import { machinesByIds, pmPlanForMachine, pmPlansByIds } from '../plant/index.js';
-import { auditPm, isRefusal, movePm, toleranceOf, type PmEnv } from './core.js';
+import { lockPmSchedule, pmTicketFacts } from '../tickets/index.js';
+import { auditPm, isRefusal, movePm, SYSTEM, toleranceOf, type PmEnv } from './core.js';
 import { tellAssigned, tellMaintenance, tellProductionMoved } from './notices.js';
 import { assignmentsOf } from './repo/assignments.js';
 import { insertOccurrence, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { startPm } from './start.js';
+import { settleWithTicket } from './ticket-listener.js';
 
 export const FORBIDDEN = refuse(403, 'forbidden', 'You do not have permission for this action');
 export const UNKNOWN = refuse(404, 'not_found', 'Unknown PM date', 'id');
@@ -43,7 +45,8 @@ async function tellAfter(
   // Production is told of a move only when it knew the old date; a date nobody was asked about just moves.
   if (command === 'move' && (before.notifiedAt || before.confirmedAt))
     await tellProductionMoved(client, env, after, cell);
-  if (command === 'lock') {
+  // A start from confirmed is the lock as well, so the people planned on the date hear of it the same way.
+  if (command === 'lock' || (command === 'start' && before.state === 'confirmed')) {
     const people = await assignmentsOf(client, env.tenantId, [after.id]);
     await tellAssigned(
       client,
@@ -63,20 +66,35 @@ export interface PmCommand {
 }
 
 /**
+ * The date as its job leaves it. A job's close or cancel moves its date in the same transaction, but a fault there
+ * never stops the ticket write (ADR 0095 point 8), so a date can still hold a job that has ended. It is settled
+ * here, as the daily run would, before the person's move is judged; the entry is the system's, not the person's.
+ */
+async function settled(client: PoolClient, env: PmEnv, occ: OccurrenceRow): Promise<OccurrenceRow> {
+  if (occ.state !== 'locked' || !occ.ticketId) return occ;
+  const ticket = (await pmTicketFacts(client, env.tenantId, [occ.ticketId])).get(occ.ticketId);
+  const moved = await settleWithTicket(client, { ...env, actor: SYSTEM }, occ, ticket);
+  return moved ? ((await occurrenceById(client, env.tenantId, occ.id, 'update')) ?? occ) : occ;
+}
+
+/**
  * One move a person makes on one date, in the caller's tenant transaction: the row is locked, the role (and for a
  * supervisor the cell) is checked against the machine, the lifecycle rule is asked, and the move is stored with its
- * audit entry and its messages. A refusal has written nothing.
+ * audit entry and its messages. A refused move has written nothing of its own.
  */
 export async function runPmCommand(
   client: PoolClient,
   env: PmEnv,
   input: PmCommand,
 ): Promise<OccurrenceRow | Refusal> {
-  const occ = await occurrenceById(client, env.tenantId, input.id, 'update');
-  if (!occ) return UNKNOWN;
-  const machine = (await machinesByIds(client, env.tenantId, [occ.machineId]))[0];
+  // A start may raise a job: the plant's PM schedule lock comes before the date's row, as in the daily run.
+  if (input.command === 'start') await lockPmSchedule(client, env.tenantId);
+  const stored = await occurrenceById(client, env.tenantId, input.id, 'update');
+  if (!stored) return UNKNOWN;
+  const machine = (await machinesByIds(client, env.tenantId, [stored.machineId]))[0];
   const cell = machine?.cell ?? null;
   if (!allowed(input.command, input.actor, cell)) return FORBIDDEN;
+  const occ = await settled(client, env, stored);
   const plan = (await pmPlansByIds(client, env.tenantId, [occ.planId])).get(occ.planId);
   const moved =
     input.command === 'start'

@@ -23,6 +23,33 @@ export async function openPmMachineIds(
   return new Set(rows.map((row) => row.machine_id as string));
 }
 
+/**
+ * One writer at a time on a plant's PM schedule, to the end of the transaction: a reschedule, the `pm.generate` run
+ * and the start of a planned PM date (ADR 0095). Each reads what is open and then raises, so two of them at once
+ * could both see nothing and both raise a job for one machine.
+ */
+export async function lockPmSchedule(tx: Db, tenantId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [tenantId]);
+}
+
+/** The PM jobs open on one machine (open, being worked or waiting), oldest first. */
+export async function openPmTicketIds(
+  tx: Db,
+  tenantId: string,
+  machineId: string,
+): Promise<string[]> {
+  const rows = (
+    await tx.query(
+      `SELECT id FROM ticket
+        WHERE tenant_id = $1 AND raised_channel = 'pm'
+          AND status IN ('open', 'working', 'waiting') AND machine_id = $2
+        ORDER BY reported_at, id`,
+      [tenantId, machineId],
+    )
+  ).rows;
+  return rows.map((row) => row.id as string);
+}
+
 /** What a planned PM date needs to know about its job: the reference, where it stands and when it closed. */
 export interface PmTicketFacts {
   ref: string;

@@ -11,7 +11,12 @@ import { refuse, type Refusal } from '../../kernel/index.js';
 import { audit } from '../ops/index.js';
 import { plantToday, setting, type PmPlan } from '../plant/index.js';
 import { assignmentsOf, replaceAssignments } from './repo/assignments.js';
-import { dayTaken, saveOccurrence, type OccurrenceRow } from './repo/occurrences.js';
+import {
+  dayTaken,
+  saveOccurrence,
+  saveOccurrenceDay,
+  type OccurrenceRow,
+} from './repo/occurrences.js';
 
 /** The audit entity of a planned PM date, and the prefix of every action on it. */
 export const PM_ENTITY = 'pm_occurrence';
@@ -158,10 +163,10 @@ export async function movePm(
   let removed: string[] = [];
   if (dayChanged) {
     if (await dayTaken(client, env.tenantId, occ, next.plannedOn)) return DAY_TAKEN;
+    if (!(await saveOccurrenceDay(client, env.tenantId, occ.id, next))) return DAY_TAKEN;
     removed = (await assignmentsOf(client, env.tenantId, [occ.id])).map((a) => a.personId);
     if (removed.length > 0) await replaceAssignments(client, env.tenantId, occ.id, []);
-  }
-  await saveOccurrence(client, env.tenantId, occ.id, next);
+  } else await saveOccurrence(client, env.tenantId, occ.id, next);
   await auditPm(client, env, {
     id: occ.id,
     action,

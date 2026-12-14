@@ -85,8 +85,12 @@ export const pmOccurrenceActionSchema = z.object({ reason }).strict();
 /** The body of propose-date and move: the new plant day. */
 export const pmOccurrenceDateSchema = z.object({ plannedOn: calendarDay, reason }).strict();
 
+/** A person id is kept in lower case, as the database spells it, so one person written two ways is one person. */
 export const pmAssignmentSchema = z
-  .object({ personId: id, role: z.enum(PM_ASSIGNMENT_ROLES) })
+  .object({
+    personId: id.transform((value) => value.toLowerCase()),
+    role: z.enum(PM_ASSIGNMENT_ROLES),
+  })
   .strict();
 export type PmAssignmentInput = z.infer<typeof pmAssignmentSchema>;
 
@@ -151,6 +155,13 @@ export const pmOccurrenceHistorySchema = z
     toState: z.enum(PM_OCCURRENCE_STATES).nullable(),
     fromDate: calendarDay.nullable(),
     toDate: calendarDay.nullable(),
+    /** The job the move raised, took over, closed or gave back; null for a move that touched none. */
+    ticketId: id.nullable(),
+    /** A change of people: the list before and after. Null on every other entry. */
+    assignmentsBefore: z.array(pmAssignmentSchema).nullable(),
+    assignmentsAfter: z.array(pmAssignmentSchema).nullable(),
+    /** The people a move to another day took off the date; empty when it took none. */
+    unassignedPersonIds: z.array(id),
     reason: z.string().nullable(),
   })
   .strict();

@@ -35,7 +35,12 @@ export {
   refuseErased,
 } from './repo/erasure.js';
 export { nameCodes, personNames } from './repo/names.js';
-export { actingTeams, listActingChoices, type ActingChoice } from './repo/acting.js';
+export {
+  actingTeams,
+  listActingChoices,
+  peopleOnSharedPhones,
+  type ActingChoice,
+} from './repo/acting.js';
 export { setTenantLogo, tenantLogoId, updateTenantProfile } from './repo/profile.js';
 export {
   clearActingPerson,

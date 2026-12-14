@@ -126,7 +126,10 @@ const FROM: Record<PmAction, readonly PmOccurrenceState[]> = {
   cancel: PM_OCCURRENCE_OPEN_STATES,
 };
 
-/** The new day of `propose_date` or `move`, or why it will not do. Production names a future working day. */
+/**
+ * The new day of `propose_date` or `move`, or why it will not do. Production names a working day after today; it
+ * may be earlier than the day it replaces, because the machine can be free sooner (ADR 0095 point 2).
+ */
 function newDateProblem(
   occ: PmOccurrenceFacts,
   action: PmAction,
@@ -236,14 +239,18 @@ export function pmMove(occ: PmOccurrenceFacts, action: PmAction, input: PmMoveIn
 
 /**
  * What a screen shows: the stored state, with `locked` split by what has happened since. `assigned` is locked with
- * people on it and no job; `in_progress` is locked with its job raised and not yet closed.
+ * people on it and no job; `in_progress` is locked with its job raised and not yet closed. `ticketStatus` is the
+ * job's own status when the caller has read it: a job that has closed or been cancelled while the date still holds
+ * it (the daily run settles such a date) shows as what it is, done or without a job, not as in progress.
  */
 export function pmStage(
   occ: Pick<PmOccurrenceFacts, 'state' | 'ticketId'>,
   assignedCount: number,
+  ticketStatus?: string | null,
 ): PmOccurrenceStage {
   if (occ.state !== 'locked') return occ.state;
-  if (occ.ticketId) return 'in_progress';
+  if (occ.ticketId && ticketStatus === 'closed') return 'done';
+  if (occ.ticketId && ticketStatus !== 'cancelled') return 'in_progress';
   return assignedCount > 0 ? 'assigned' : 'locked';
 }
 

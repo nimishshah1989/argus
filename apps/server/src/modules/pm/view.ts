@@ -1,6 +1,11 @@
 import type { PoolClient } from 'pg';
 import { pmStage } from '@uptimo/domain/pm-lifecycle';
-import type { PmOccurrenceHistory, PmOccurrenceReply, PmOccurrenceState } from '@uptimo/shared';
+import {
+  pmAssignmentSchema,
+  type PmOccurrenceHistory,
+  type PmOccurrenceReply,
+  type PmOccurrenceState,
+} from '@uptimo/shared';
 import { peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../plant/index.js';
@@ -51,8 +56,14 @@ export async function occurrenceReplies(
   const people = await peopleByIds(client, tenantId, unique(assignments.map((a) => a.personId)));
   const names = new Map(people.map((person) => [person.id, person.name]));
   const tickets = await pmTicketFacts(client, tenantId, unique(rows.map((r) => r.ticketId)));
+  const byDate = new Map<string, typeof assignments>();
+  for (const one of assignments) {
+    const list = byDate.get(one.occurrenceId);
+    if (list) list.push(one);
+    else byDate.set(one.occurrenceId, [one]);
+  }
   return rows.map((row) => {
-    const mine = assignments.filter((a) => a.occurrenceId === row.id);
+    const mine = byDate.get(row.id) ?? [];
     const machine = machines.get(row.machineId);
     const plan = plans.get(row.planId);
     const ticket = row.ticketId ? tickets.get(row.ticketId) : undefined;
@@ -67,7 +78,7 @@ export async function occurrenceReplies(
       toleranceDays: toleranceOf(plan),
       source: row.source,
       state: row.state,
-      stage: pmStage(row, mine.length),
+      stage: pmStage(row, mine.length, ticket?.status),
       notifiedAt: iso(row.notifiedAt),
       confirmedAt: iso(row.confirmedAt),
       confirmedByPersonId: row.confirmedByPersonId,
@@ -87,10 +98,28 @@ export async function occurrenceReplies(
 }
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);
-const field = (values: unknown, key: string): string | null =>
-  values && typeof values === 'object' ? text((values as Record<string, unknown>)[key]) : null;
+const part = (values: unknown, key: string): unknown =>
+  values && typeof values === 'object' ? (values as Record<string, unknown>)[key] : undefined;
+const field = (values: unknown, key: string): string | null => text(part(values, key));
 
-/** The date's history, oldest first, read from the audit trail: every move and every change of people. */
+/** The list of people an entry holds under `assignments`, or null when the entry is not a change of people. */
+function peopleOf(values: unknown): PmOccurrenceHistory['assignmentsAfter'] {
+  const list = part(values, 'assignments');
+  if (!Array.isArray(list)) return null;
+  const parsed = pmAssignmentSchema.array().safeParse(list);
+  return parsed.success ? parsed.data : [];
+}
+
+/** The people a move to another day took off the date. */
+function takenOff(values: unknown): string[] {
+  const list = part(values, 'unassigned');
+  return Array.isArray(list) ? list.filter((id): id is string => typeof id === 'string') : [];
+}
+
+/**
+ * The date's history, oldest first, read from the audit trail: every move with its job, and every change of
+ * people with the list before and after.
+ */
 export async function occurrenceHistory(
   client: PoolClient,
   tenantId: string,
@@ -106,6 +135,10 @@ export async function occurrenceHistory(
     toState: field(row.after, 'state') as PmOccurrenceState | null,
     fromDate: field(row.before, 'plannedOn'),
     toDate: field(row.after, 'plannedOn'),
+    ticketId: field(row.after, 'ticketId') ?? field(row.before, 'ticketId'),
+    assignmentsBefore: peopleOf(row.before),
+    assignmentsAfter: peopleOf(row.after),
+    unassignedPersonIds: takenOff(row.after),
     reason: field(row.after, 'reason'),
   }));
 }

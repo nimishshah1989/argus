@@ -20,6 +20,8 @@ export {
   type PmScheduledElsewhere,
 } from './pm-generate.js';
 export {
+  lockPmSchedule,
+  openPmTicketIds,
   pmReportsForExport,
   pmTicketFacts,
   type PmExportReportRow,
