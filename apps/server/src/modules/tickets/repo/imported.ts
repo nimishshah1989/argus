@@ -41,6 +41,13 @@ export async function ticketParents(tx: Db, tenantId: string): Promise<Rows> {
   ).rows;
 }
 
+/** Every ticket's number and status: what an add-only load compares a file against. */
+export async function ticketStatusByRef(tx: Db, tenantId: string): Promise<Map<string, string>> {
+  const rows = (await tx.query('SELECT ref, status FROM ticket WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{ ref: string; status: string }>;
+  return new Map(rows.map((row) => [row.ref, row.status]));
+}
+
 export async function setParent(
   tx: Db,
   input: { tenantId: string; childId: string; parentId: string },
