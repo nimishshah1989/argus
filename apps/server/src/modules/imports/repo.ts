@@ -298,6 +298,10 @@ export async function insertSetupDocument(
   input: { tenantId: string; step: string; fileName: string | null; pages: readonly string[] },
 ): Promise<string> {
   const source = `setup:doc:${input.step}`;
+  // One document of a step at a time, as for a file (`insertSetupBatch`).
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${input.tenantId}/${source}`,
+  ]);
   await dropUnloadedSetupBatches(tx, input.tenantId, { source });
   const batch = await tx.query(
     `INSERT INTO import_batch (tenant_id, source, status, started_at, stats)

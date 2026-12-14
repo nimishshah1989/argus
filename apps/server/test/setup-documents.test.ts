@@ -238,4 +238,20 @@ describe('checking an answer against the page', () => {
       dropped: 1,
     });
   });
+
+  it('keeps whole words only, never what the redactor left, and compares Gujarati as written', () => {
+    const pages = [{ page: 1, text: 'TW-42 Lathe at [PLANT] plant\nકોમ્પ્રેસર Airwell' }];
+    const cell = (value: string) => ({ page: 1, cells: [{ column: 'Machine code', value }] });
+    const kept = (value: string) =>
+      groundRows({ rows: [cell(value)] }, 'machines', pages).dropped === 0;
+    expect(kept('TW-42')).toBe(true);
+    expect(kept('tw 42')).toBe(true);
+    // A cut code is not on the page, and neither is a word found only inside another.
+    expect(kept('TW-4')).toBe(false);
+    expect(kept('Lath')).toBe(false);
+    expect(kept('[PLANT]')).toBe(false);
+    expect(kept('કોમ્પ્રેસર')).toBe(true);
+    // The same consonants with other vowel signs is another word.
+    expect(kept('કમપરસર')).toBe(false);
+  });
 });

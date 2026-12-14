@@ -76,7 +76,11 @@ const GONE = 'This document was already read or replaced. Upload it again.';
 const whyFailed = (read: StoredSuggestion | null): string =>
   FAILED[read?.outcome ?? ''] ?? FAILED_OTHER;
 
-/** Where the reading stands. Once it has ended either way, the document is closed and its page text dropped. */
+/**
+ * Where the reading stands. A reading that failed or ran out of time closes the document here and drops its page
+ * text. One that is ready stays open until its preview is stored (`result`), so a failure in between loses nothing:
+ * the next poll builds the preview again.
+ */
 async function readState(tx: PoolClient, tenantId: string, id: string) {
   const document = await setupDocumentPages(tx, id, true);
   if (!document || !isSetupDocumentStep(document.step)) return null;
@@ -89,8 +93,10 @@ async function readState(tx: PoolClient, tenantId: string, id: string) {
   const ended = status === 'ready' || status === 'failed';
   if (!ended && Date.now() - document.startedAt.getTime() <= GIVE_UP_MS)
     return { status: 'reading' as const };
-  await closeSetupDocument(tx, id, status === 'ready');
-  if (!read || status !== 'ready') return { status: 'failed' as const, problem: whyFailed(read) };
+  if (!read || status !== 'ready') {
+    await closeSetupDocument(tx, id, false);
+    return { status: 'failed' as const, problem: whyFailed(read) };
+  }
   return { status: 'ready' as const, step: document.step, fileName: document.fileName, read };
 }
 
@@ -105,23 +111,27 @@ async function result(
     return { status: 'reading', problem: null, preview: null, dropped: 0 };
   if (state.status === 'failed')
     return { status: 'failed', problem: state.problem, preview: null, dropped: 0 };
+  const close = (read: boolean) =>
+    withTenant(pool, ctx.tenantId, (tx) => closeSetupDocument(tx, id, read));
   const output = setupReadOutputSchema.safeParse(state.read.output);
-  if (!output.success)
-    return { status: 'failed', problem: FAILED.schema_invalid!, preview: null, dropped: 0 };
-  const table = tableOfRows(state.step, output.data);
-  if ('problem' in table)
+  const table = output.success ? tableOfRows(state.step, output.data) : null;
+  const dropped = output.success ? output.data.dropped : 0;
+  if (!table || 'problem' in table) {
+    await close(false);
     return {
       status: 'failed',
-      problem: table.problem,
+      problem: table ? table.problem : FAILED.schema_invalid!,
       preview: null,
-      dropped: output.data.dropped,
+      dropped,
     };
+  }
   const preview = await storePreview(pool, ctx, {
     step: state.step,
     table,
     fileName: state.fileName,
   });
-  return { status: 'ready', problem: null, preview, dropped: output.data.dropped };
+  await close(true);
+  return { status: 'ready', problem: null, preview, dropped };
 }
 
 const fileName = (request: FastifyRequest): string | null => {

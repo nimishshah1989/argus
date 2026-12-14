@@ -73,4 +73,4 @@ export const fromDocument = (preview: SetupPreview): boolean =>
 
 /** How often the screen asks whether a document has been read, and for how long before it stops asking. */
 export const READ_POLL_MS = 2000;
-export const READ_WAIT_MS = 4 * 60_000;
+export const READ_WAIT_MS = 11 * 60_000;

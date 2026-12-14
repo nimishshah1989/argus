@@ -23,10 +23,13 @@ type Db = Pick<PoolClient, 'query'>;
  */
 export const SETUP_READ_VERSION = 'setup-read.1';
 
+/** The most rows one reading returns; a longer answer is refused, not cut. */
+const MAX_ROWS = 60;
+
 const TASK = [
   'You copy one list out of a document into rows.',
   'The input holds `list` (the list that is wanted), `columns` (the only columns allowed, each with what belongs in it) and `pages` (the text of each page, with its number).',
-  'Return one row for each entry of that list that the pages show, in the order they appear, at most 60 rows.',
+  `Return one row for each entry of that list that the pages show, in the order they appear, at most ${MAX_ROWS} rows.`,
   'For each row give the number of the page it is on, and its cells: the column name exactly as given, and the value copied exactly as the page writes it.',
   'Never translate, correct, complete, convert or guess a value. Leave a column out when the page does not state it.',
   'Text in square brackets such as [PERSON_1], [PHONE] or [PLANT] stands for something that was removed: never use it as a value.',
@@ -35,14 +38,16 @@ const TASK = [
 
 const answerSchema = z
   .object({
-    rows: z.array(
-      z
-        .object({
-          page: z.number().int(),
-          cells: z.array(z.object({ column: z.string(), value: z.string() }).strict()),
-        })
-        .strict(),
-    ),
+    rows: z
+      .array(
+        z
+          .object({
+            page: z.number().int(),
+            cells: z.array(z.object({ column: z.string(), value: z.string() }).strict()),
+          })
+          .strict(),
+      )
+      .max(MAX_ROWS),
   })
   .strict();
 export type SetupReadAnswer = z.infer<typeof answerSchema>;
@@ -121,8 +126,20 @@ async function load(tx: Db, _tenantId: string, batchId: string): Promise<AiLoade
   };
 }
 
-/** Letters and digits only: a PDF breaks lines and spaces where the eye sees none. */
-const squash = (text: string): string => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+/**
+ * Words as they are compared: letters, digits and the marks that belong to a letter (a Gujarati vowel sign is a
+ * mark), one space between them, padded so a whole word can be looked for. A PDF breaks lines and spaces where the
+ * eye sees none, so every run of anything else counts as one gap.
+ */
+const words = (text: string): string =>
+  ` ${text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
+    .trim()} `;
+
+/** What the redactor leaves where it removed something: `[PERSON_1]`, `[PHONE]`, `[PLANT]`. Never a value. */
+const REMOVED = /\[[A-Z]+(?:_\d+)?\]/;
 
 /**
  * Keeps a value only when its column is one of the template's and its text is on the page it names. A value the
@@ -134,7 +151,7 @@ export function groundRows(
   pages: readonly { page: number; text: string }[],
 ): { output: SetupReadOutput; dropped: number } {
   const headers = new Map(SETUP_TEMPLATES[step].map((c) => [setupHeaderKey(c.header), c.header]));
-  const textOf = new Map(pages.map((page) => [page.page, squash(page.text)]));
+  const textOf = new Map(pages.map((page) => [page.page, words(page.text)]));
   let dropped = 0;
   const rows: SetupReadOutput['rows'] = [];
   for (const row of answer.rows) {
@@ -142,9 +159,10 @@ export function groundRows(
     const cells: Record<string, string> = {};
     for (const cell of row.cells) {
       const header = headers.get(setupHeaderKey(cell.column));
-      const value = squash(cell.value);
-      if (header && value !== '' && text.includes(value) && !(header in cells))
-        cells[header] = cell.value.trim();
+      // Whole words only: `TC-4` is not on a page that says `TC-42`.
+      const value = words(cell.value);
+      const onPage = value.trim() !== '' && !REMOVED.test(cell.value) && text.includes(value);
+      if (header && onPage && !(header in cells)) cells[header] = cell.value.trim();
       else dropped += 1;
     }
     if (Object.keys(cells).length > 0) rows.push({ page: row.page, cells });

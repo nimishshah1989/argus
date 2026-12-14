@@ -190,7 +190,8 @@ export const SETUP_MAX_ROWS = 5000;
  * leaves the server, so a list of people would come back as placeholders.
  */
 export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter((step) => step !== 'people');
-export const isSetupDocumentStep = (step: string): step is SetupTemplateStep =>
+export type SetupDocumentStep = Exclude<SetupTemplateStep, 'people'>;
+export const isSetupDocumentStep = (step: string): step is SetupDocumentStep =>
   (SETUP_DOCUMENT_STEPS as readonly string[]).includes(step);
 /** One reading is one model call with a bounded answer, so a document is kept short. */
 export const SETUP_DOCUMENT_MAX_PAGES = 10;

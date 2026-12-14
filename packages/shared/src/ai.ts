@@ -6,6 +6,12 @@ export type AiFeatureName = (typeof AI_FEATURES)[number];
 export const AI_SUBJECT_TYPES = ['ticket', 'import_batch'] as const;
 export type AiSubjectType = (typeof AI_SUBJECT_TYPES)[number];
 
+/** What each feature is about: a suggestion stored under another subject would be read by nothing. */
+export const AI_FEATURE_SUBJECT: Record<AiFeatureName, AiSubjectType> = {
+  diagnosis: 'ticket',
+  setup_read: 'import_batch',
+};
+
 export const aiSuggestPayloadSchema = z
   .object({
     v: z.literal(1),
@@ -15,7 +21,11 @@ export const aiSuggestPayloadSchema = z
     subjectId: z.string().uuid(),
     promptVersion: z.string().min(1).max(40),
   })
-  .strict();
+  .strict()
+  .refine((payload) => AI_FEATURE_SUBJECT[payload.feature] === payload.subjectType, {
+    message: 'this feature is not about that kind of subject',
+    path: ['subjectType'],
+  });
 export type AiSuggestPayload = z.infer<typeof aiSuggestPayloadSchema>;
 
 export const aiConsentSchema = z.object({
