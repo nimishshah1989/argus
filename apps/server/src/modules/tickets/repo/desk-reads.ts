@@ -6,21 +6,20 @@ type Db = Pick<PoolClient, 'query'>;
 /** How far back a machine's average downtime looks: one year before the breakdown was reported. */
 const AVERAGE_DAYS = 365;
 
-/**
- * A machine's breakdown reports of the year up to `before`, this ticket's own report left out.
- * `before` is a plant day (YYYY-MM-DD): a report's date is the plant's day, so the UTC day would drop
- * the reports of the hours after the plant's midnight.
- */
+/** A machine's breakdown reports of the year before `before`, this ticket's own report left out. */
 export async function machineDowntimeReports(
   client: Db,
   tenantId: string,
-  query: { machineId: string; before: string; ticketId: string },
+  query: { machineId: string; before: Date; ticketId: string; timeZone: string },
 ): Promise<DowntimeReport[]> {
   const result = await client.query(
+    // A report's `date` is the plant's day, so the moment becomes a day in the plant's zone, not the database's:
+    // between the plant's midnight and UTC's the two differ, and that day's reports fell out of the average.
     `SELECT downtime_min, maint_code FROM breakdown_report
      WHERE tenant_id = $1 AND machine_id = $2 AND ticket_id IS DISTINCT FROM $3
-       AND date >= $4::date - $5::int AND date <= $4::date`,
-    [tenantId, query.machineId, query.ticketId, query.before, AVERAGE_DAYS],
+       AND date >= ($4::timestamptz AT TIME ZONE $6)::date - $5::int
+       AND date <= ($4::timestamptz AT TIME ZONE $6)::date`,
+    [tenantId, query.machineId, query.ticketId, query.before, AVERAGE_DAYS, query.timeZone],
   );
   return result.rows.map((row) => ({
     downtimeMin: row.downtime_min as number,
