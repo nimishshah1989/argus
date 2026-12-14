@@ -1,0 +1,23 @@
+# Company setup (S70) — spec note
+
+Reference: the Settings tab of Bhavin's Manpower Planner v0.9.0 (`bhavin/planner-read/Settings.png` in the project files). ADR 0135.
+
+| Bhavin's Settings tab                 | Company setup                                                                                    |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| General: company name                 | Step 1, Company: opens the Company page (name, language, time zone, logo)                        |
+| General: three shifts with timings    | Step 5, Shifts: template (code, name, starts, ends), any number of shifts                        |
+| Roles and hierarchy                   | Step 7, Who sees what: opens the access page (its own thread)                                    |
+| Sections (a section inside a cell)    | Steps 2 and 3, Segments and Groups: one template each                                            |
+| Machines: "Import machine list…"      | Step 4, Machines and utilities: template, preview, load                                          |
+| Data: download backup, restore, reset | Not here: the platform backs the database up; a load is corrected by loading a corrected file    |
+| (not in his tool)                     | Step 6 People, step 8 PM plans, step 9 Floor words                                               |
+| (not in his tool)                     | Download template; preview with row-by-row reasons; "already there" when the same file is loaded |
+
+What the page shows, top to bottom:
+
+1. One line: how many steps are done and which is next.
+2. One card per step, numbered: its name, how many rows the plant holds (or "Not started"), one line of what it is, and its actions (Download template, Upload file, Open list).
+3. Under the step whose file was chosen: the file name, four counts (New, Changes, Already there, Cannot load), the rows that cannot load first with the reason, then the rest, and Load / Choose another file.
+4. A refused file shows the server's sentence as it is, with Download template beside it.
+
+Not built in the first pull request, by ADR 0135: reading PDFs (second pull request), a Google Drive folder, spares, document numbers.
