@@ -24,12 +24,12 @@ import {
 import { LIST_RESOURCES } from './settings-lists.js';
 import { plantToday, RESOURCES, type Problem, type Resource } from './settings-resources.js';
 
-type Ctx = NonNullable<Awaited<ReturnType<typeof requireAuth>>>;
+export type Ctx = NonNullable<Awaited<ReturnType<typeof requireAuth>>>;
 type Reply = Record<string, unknown>;
 type Outcome = Refusal;
 
 /** The resource's own store, or the generic one over one of the plant's own tables. */
-const storeOf = (resource: Resource): Store =>
+export const storeOf = (resource: Resource): Store =>
   resource.store ?? tableStore(resource.table as SettingsTable, resource.order, resource.scope);
 
 const invalid = ({ field, message, conflict, missing }: Problem) =>
@@ -151,7 +151,12 @@ function auditEntry(ctx: Ctx, resource: Resource, action: string, entityId: stri
   } as const;
 }
 
-async function create(tx: PoolClient, ctx: Ctx, resource: Resource, body: Reply): Promise<Outcome> {
+export async function create(
+  tx: PoolClient,
+  ctx: Ctx,
+  resource: Resource,
+  body: Reply,
+): Promise<Outcome> {
   const fields = tidy(body);
   await resource.prepare?.(tx, ctx);
   const problem = await resource.check?.(tx, fields, undefined, ctx.tenantId);
@@ -214,7 +219,7 @@ async function remove(
 const isProblem = (value: Reply | Problem): value is Problem =>
   'message' in value && 'field' in value;
 
-async function edit(
+export async function edit(
   tx: PoolClient,
   ctx: Ctx,
   resource: Resource,
