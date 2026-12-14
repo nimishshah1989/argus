@@ -36,7 +36,7 @@ export {
 } from './repo/erasure.js';
 export { nameCodes, personNames } from './repo/names.js';
 export { customRoleById, loginCapabilities } from './repo/access.js';
-export { viewAs } from './access.js';
+export { viewAs } from './access-view.js';
 export { grantsOf } from './service.js';
 export { actingTeams, listActingChoices, type ActingChoice } from './repo/acting.js';
 export { setTenantLogo, tenantLogoId, updateTenantProfile } from './repo/profile.js';

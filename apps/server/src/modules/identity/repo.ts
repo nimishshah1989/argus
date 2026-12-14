@@ -1,5 +1,6 @@
 import { refuseErased } from './repo/erasure.js';
 import { actingTeams } from './repo/acting.js';
+import { ROLE_JOIN } from './repo/access.js';
 import type { Pool, PoolClient } from 'pg';
 import { withTenant } from '../../kernel/index.js';
 
@@ -33,13 +34,6 @@ export async function lookupSession(
 ): Promise<SessionLookup | undefined> {
   return (await pool.query('SELECT * FROM auth_lookup($1)', [tokenHash])).rows[0];
 }
-
-/**
- * The plant's row for a login's role (ADR 0130): the plant-made role it points at, or the plant's own version of
- * its built-in role. No row means the built-in capabilities apply.
- */
-export const ROLE_JOIN = `LEFT JOIN access_role ar ON ar.tenant_id = l.tenant_id
-  AND (ar.id = l.access_role_id OR (l.access_role_id IS NULL AND ar.system AND ar.key = l.role))`;
 
 /** A session is slid forward at most this often; a burst of reads does not rewrite it each time. */
 const TOUCH_AFTER = "interval '5 minutes'";

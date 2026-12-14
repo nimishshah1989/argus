@@ -12,6 +12,13 @@ export interface AccessRoleRow {
   capabilities: string[];
 }
 
+/**
+ * The plant's row for a login's role (ADR 0130): the plant-made role it points at, or the plant's own version of
+ * its built-in role. No row means the built-in capabilities apply.
+ */
+export const ROLE_JOIN = `LEFT JOIN access_role ar ON ar.tenant_id = l.tenant_id
+  AND (ar.id = l.access_role_id OR (l.access_role_id IS NULL AND ar.system AND ar.key = l.role))`;
+
 const COLUMNS = 'id, key, name, base, system, capabilities';
 
 /** One writer at a time per plant: the admin-floor check and the in-use check read, then write. */
@@ -138,12 +145,8 @@ export async function loginCapabilities(
   loginId: string,
 ): Promise<{ role: string; capabilities: string[] | null } | undefined> {
   return (
-    await tx.query(
-      `SELECT l.role, ar.capabilities FROM login l
-       LEFT JOIN access_role ar ON ar.tenant_id = l.tenant_id
-         AND (ar.id = l.access_role_id OR (l.access_role_id IS NULL AND ar.system AND ar.key = l.role))
-       WHERE l.id = $1`,
-      [loginId],
-    )
+    await tx.query(`SELECT l.role, ar.capabilities FROM login l ${ROLE_JOIN} WHERE l.id = $1`, [
+      loginId,
+    ])
   ).rows[0];
 }
