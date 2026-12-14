@@ -121,6 +121,13 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Key props:** `title`, `sub`.
 - **Used by:** annual-report, dashboard, money-matters, monthly-report, password, sign-in, who.
 
+### `SpeakToFill` — `speak-field.tsx`
+
+- **For:** voice entry under a text box (ADR 0105): one full-width "Speak in Gujarati" button with the keyboard-microphone hint, and the sheet it opens: a language picker (Gujarati, Hindi, English), the text that was heard in an editable box, a status line, Start speaking / Stop, Start fresh, the system's English with the glossary words found, and "Looks right, use it". Without a recogniser the same box is typed in.
+- **Pick it when:** a floor worker fills a free-text box. Not for the desk: the rest of the tool is English.
+- **Key props:** `fieldName` (the box's label, for the sheet title), `convert` (how the English is made; the rule path by default), `onUse` (`{ text, original, lang }`).
+- **Used by:** floor; kit: `speech.ts` (the recogniser), `speak-convert.ts` (the rule path), `bottom-sheet.tsx`.
+
 ### `BottomSheet` — `bottom-sheet.tsx`
 
 - **For:** the modal for pages without the Shell: a sheet from the bottom on a phone, a right panel from 1024 px. Focus is trapped, Esc closes, the title names the dialog.
