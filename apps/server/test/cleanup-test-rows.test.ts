@@ -156,6 +156,24 @@ describe('cleanup:test-rows', () => {
     expect(lines.n).toBe(2);
   });
 
+  it('keeps a coded placeholder that is held only through a key over tenant and person', async () => {
+    const held = await person('Person 913');
+    const position = await one<{ id: string }>(
+      `INSERT INTO position (tenant_id, kind, cell, label) VALUES ($1, 'support', 'Stores', 'Stores helper') RETURNING id`,
+      [tenantId],
+    );
+    await db.admin.query(
+      `INSERT INTO placement (tenant_id, position_id, shift_code, person_id) VALUES ($1, $2, 'A', $3)`,
+      [tenantId, position.id, held],
+    );
+    const result = await runCleanup(db.app, tenantId, { ...options, apply: true });
+    expect(result.people.off).toEqual([]);
+    expect(result.people.referenced.find((p) => p.id === held)?.references).toEqual({
+      'placement.person_id': 1,
+    });
+    expect(await one('SELECT active FROM person WHERE id = $1', [held])).toEqual({ active: true });
+  });
+
   it('needs a tenant and an operator', () => {
     expect(parseArgs(['--tenant', 'cosmos', '--operator', 'nimish'])).toMatchObject({
       apply: false,
