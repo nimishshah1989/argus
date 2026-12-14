@@ -1,0 +1,1 @@
+Conversation on work, schema step: a photo or document shared in a conversation keeps its bytes (up to 10 MB) and its name in its file record, two people can have one direct conversation, and erasing a person also cleans file names (migration 0060, ADR 0125). No screen yet.
