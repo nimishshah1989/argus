@@ -24,3 +24,4 @@ export * from './oem-cause.js';
 export * from './action-center.js';
 export * from './team-focus-notes.js';
 export * from './compare-pair.js';
+export * from './search.js';
