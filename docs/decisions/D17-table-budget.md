@@ -1,6 +1,8 @@
-# D17 — Table budget: 40 tables for the whole product, no duplicates
+# D17 — Table budget: 51 tables for the whole product (40 until ADR 0082), no duplicates
 
 Date: 13 November 2026. Supersedes the planned-table list in `docs/DATA-MAP.md` §2 where they differ.
+
+**Amended 14 December 2026 by ADR 0082:** eleven more tables for spares, the PM workflow, the manpower planner, conversation and dashboards (migration 0017), so the budget is **51**. Where the text below says 40, read 51: it is kept as written on 13 November, and ADR 0082 holds the list of the eleven added tables and of eleven asked-for tables that were kept out. The rule itself is unchanged.
 
 **Decision.** Uptimo has **28 tables today** (29 built, `ticket_tag` removed before cutover) and adds **at most 12** for everything in the BRIEF (M1, M2, M4a, M4b, M6, M3): **40 in total**. A new table is allowed only if the `schema-reviewer` confirms, in writing, that the data cannot live in an existing table (a row kind, a status column, a `list_item` list, a `setting` key, a `ticket_event` type or the `file` table). The table count is checked in CI against this budget.
 
