@@ -1,0 +1,1 @@
+Operations: `pnpm cutover:import <export.xlsx> --tenant <slug>` brings a plant level with Bhavin's Excel export. It adds the machines, cell moves, typed breakdown rows and phone breakdowns the plant lacks (phone breakdowns under his own BD numbers), prints a reconciliation report first (a dry run unless `--apply`), and adds nothing on a second run.
