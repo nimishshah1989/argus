@@ -84,8 +84,14 @@ interface Draft {
   refusals: ChangeRefusal[];
 }
 
+const whereOf = (p: Where): Where => ({
+  personId: p.personId,
+  positionId: p.positionId,
+  shiftCode: p.shiftCode,
+});
+
 function known(d: Draft, p: Where, at: number): boolean {
-  const where = { at, personId: p.personId, positionId: p.positionId, shiftCode: p.shiftCode };
+  const where = { at, ...whereOf(p) };
   if (!d.ix.position.has(p.positionId)) d.refusals.push({ problem: 'unknown_position', ...where });
   else if (!d.ix.person.has(p.personId)) d.refusals.push({ problem: 'unknown_person', ...where });
   else if (!d.shifts.has(p.shiftCode)) d.refusals.push({ problem: 'unknown_shift', ...where });
@@ -98,6 +104,10 @@ function replace(d: Draft, c: Extract<RosterChange, { op: 'replace' }>, at: numb
   const inScope = (p: Placement) =>
     !cells || cells.has(d.ix.position.get(p.positionId)?.cell ?? '');
   if (!c.placements.every((p) => known(d, p, at))) return;
+  const twice = c.placements.find(
+    (p, i) => c.placements.findIndex((x) => placementKey(x) === placementKey(p)) < i,
+  );
+  if (twice) return void d.refusals.push({ problem: 'already_there', at, ...whereOf(twice) });
   d.undo.unshift({
     op: 'replace',
     placements: d.now.filter(inScope),

@@ -208,9 +208,8 @@ describe('gaps, leaders and comparing plans', () => {
   });
 
   it('lists the people his board leaves unplaced', () => {
-    expect(unplacedPeople(BOARD)).toHaveLength(
-      BOARD.people.length - new Set(BOARD.placements.map((p) => p.personId)).size,
-    );
+    expect(unplacedPeople(BOARD)).toEqual(EXPECTED.unplaced);
+    expect(EXPECTED.unplaced.length).toBeGreaterThan(0);
   });
 
   it('names a cell’s leaders by role, highest first', () => {
