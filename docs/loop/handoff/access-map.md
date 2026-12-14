@@ -5,7 +5,7 @@ revert, and the existing tests that list every table, migration, reply route and
 
 ## Done
 
-- `packages/domain/src/permissions/capabilities.ts`: 32 capabilities in 9 modules, `DEFAULT_GRANTS` (DOMAIN §3 cell
+- `packages/domain/src/permissions/capabilities.ts`: 33 capabilities in 9 modules, `DEFAULT_GRANTS` (DOMAIN §3 cell
   for cell), `has(ctx, capability)`. Every `canX` in `permissions/` asks `has`; none names a role.
 - Server: `readAuthRows` and `findLogin` join `access_role`; `AuthContext.grants` is always filled in; every actor
   builder passes it on. The direct role checks in day reports, breakdown PDF, sign-off and cancel read capabilities.
@@ -17,12 +17,17 @@ revert, and the existing tests that list every table, migration, reply route and
 - Tests: `apps/server/test/access-map.test.ts` (23 cases, the done-check among them),
   `packages/domain/test/capabilities.test.ts`.
 
-- Every route asks first: `apps/server/test/access-every-route.test.ts` signs in a login whose role holds nothing
-  and calls every route in the route table; each must answer 403 unless `access-open-routes.ts` lists it with a
-  reason (own session, own phone alerts, and the reads every sign-in has had since M1). Ticket commands, raising and
+- Every route refuses first: `apps/server/test/access-every-route.test.ts` signs in a login whose role holds nothing
+  and calls every route in the route table except `HEAD` and the four public ones (health, config, sign-in, the
+  logo); each must answer 403 unless `access-open-routes.ts` lists it with a reason (own session, own phone alerts, and the reads every sign-in has had since M1). Ticket commands, raising and
   the day report PDF used to answer 422 or 404 before the role question; they now ask before reading the request
   (`COMMAND_NEEDS` in `tickets/mapper.ts`). Acknowledging an escalation is its own capability,
   `tickets.acknowledge_escalation` (33 capabilities now); the level a role answers up to still follows its base.
+
+- Not one place: each handler still names its own capability; the sweep proves the refusal, not a single registry.
+- Logins: sending back the same built-in `role` with no `accessRoleId` keeps a login's plant-made role; nobody can
+  give a role that holds more of the `people.*` rights than their own (403); a plant-made role cannot take a
+  built-in role's name.
 
 ## Checked
 

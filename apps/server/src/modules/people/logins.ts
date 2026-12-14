@@ -1,10 +1,15 @@
+import { capabilitiesOf } from '@uptimo/domain';
 import type { LoginAdmin, LoginCreate, LoginPatch } from '@uptimo/shared';
 import {
+  accessRoleByKey,
   customRoleById,
   endSessions,
+  grantsOf,
   hashPassword,
   insertLogin,
+  lockAccessWrites,
   loginAdminById,
+  loginCapabilities,
   otherAdminCount,
   personAdminById,
   updateLogin,
@@ -38,26 +43,68 @@ function loginSnapshot(l: LoginAdmin) {
 
 const SHARED_ADMIN = 'A shared login cannot be an admin: admin actions must name a person';
 
+/** No plant-made role is named: the role stays, or the same built-in one is sent back, or another one is given. */
+function builtInAsk(
+  ask: { role?: string; accessRoleId?: string | null },
+  before?: LoginAdmin,
+): { role?: string; accessRoleId?: string | null } {
+  if (ask.role === undefined && ask.accessRoleId === undefined) return {};
+  const keepsMade =
+    ask.accessRoleId === undefined && Boolean(before?.accessRoleId) && ask.role === before?.role;
+  return keepsMade ? { role: ask.role } : { role: ask.role, accessRoleId: null };
+}
+
 /**
- * The role a request asks for (ADR 0130). A plant-made role decides the built-in `role` the login works like, so
- * the two are settled together: naming one whose base is not the `role` sent with it is refused, and naming a
- * built-in `role` alone takes the login off any plant-made one.
+ * Which role a login is to hold. A plant-made role (`accessRoleId`, ADR 0130) and the built-in `role` are settled
+ * together: naming a plant-made role whose base is not the `role` sent with it is refused, and naming a different
+ * built-in `role` alone takes the login off its plant-made one. A form that sends back the same built-in `role`
+ * and no `accessRoleId` (the Logins form) leaves the plant-made role where it is.
  */
 async function wantedRole(
   tx: Tx,
   actor: Actor,
   ask: { role?: string; accessRoleId?: string | null },
+  before?: LoginAdmin,
 ): Promise<{ role?: string; accessRoleId?: string | null } | Outcome<never>> {
-  if (!ask.accessRoleId) {
-    return ask.role === undefined && ask.accessRoleId === undefined
-      ? {}
-      : { role: ask.role, accessRoleId: null };
-  }
+  if (!ask.accessRoleId) return builtInAsk(ask, before);
+  // the same lock a role's deletion takes, so the role cannot go between this look and the write
+  await lockAccessWrites(tx, actor.tenantId);
   const made = await customRoleById(tx, actor.tenantId, ask.accessRoleId);
   if (!made) return fail(404, 'not_found', 'Unknown role', 'accessRoleId');
   if (ask.role !== undefined && ask.role !== made.base)
     return fail(422, 'validation', `That role works like ${made.base}`, 'role');
   return { role: made.base, accessRoleId: made.id };
+}
+
+/** The rights over people and access themselves: the ones a login must hold before it can hand them out. */
+const PEOPLE_RIGHTS = capabilitiesOf('people');
+
+/**
+ * Nobody hands out more say over people and access than they hold (ADR 0130): a login that may manage logins but
+ * not, say, change the access map cannot put itself or anyone else on a role that can. Asked only when the role a
+ * login holds is being set or changed.
+ */
+async function outranksActor(
+  tx: Tx,
+  actor: Actor,
+  wanted: { role?: string; accessRoleId?: string | null },
+): Promise<Outcome<never> | null> {
+  if (wanted.role === undefined) return null;
+  const mine = await loginCapabilities(tx, actor.loginId);
+  const held = mine ? grantsOf(mine) : [];
+  const target = wanted.accessRoleId
+    ? await customRoleById(tx, actor.tenantId, wanted.accessRoleId)
+    : ((await accessRoleByKey(tx, actor.tenantId, wanted.role)) ?? { role: wanted.role });
+  const gives = target ? grantsOf({ role: wanted.role, ...target }) : [];
+  const beyond = PEOPLE_RIGHTS.some((right) => gives.includes(right) && !held.includes(right));
+  return beyond
+    ? fail(
+        403,
+        'forbidden',
+        'You cannot give a role that holds more say over people than yours',
+        'role',
+      )
+    : null;
 }
 
 export async function createLogin(
@@ -72,6 +119,8 @@ export async function createLogin(
   if (denied) return denied;
   const wanted = await wantedRole(tx, actor, body);
   if ('status' in wanted) return wanted;
+  const beyond = await outranksActor(tx, actor, { role: body.role, ...wanted });
+  if (beyond) return beyond;
   const personId = body.personId ?? null;
   if (personId) {
     const person = await personAdminById(tx, personId);
@@ -193,6 +242,22 @@ async function auditLoginChange(
   });
 }
 
+/** The role an edit leaves the login on, refused when it is one the editor may not give. */
+async function newRole(
+  tx: Tx,
+  actor: Actor,
+  patch: LoginPatch,
+  before: LoginAdmin,
+): Promise<{ role?: string; accessRoleId?: string | null } | Outcome<never>> {
+  const wanted = await wantedRole(tx, actor, patch, before);
+  if ('status' in wanted || wanted.role === undefined) return wanted;
+  const roleMoved = wanted.role !== before.role;
+  const madeMoved =
+    wanted.accessRoleId !== undefined && wanted.accessRoleId !== (before.accessRoleId ?? null);
+  const beyond = roleMoved || madeMoved ? await outranksActor(tx, actor, wanted) : null;
+  return beyond ?? wanted;
+}
+
 export async function patchLogin(
   tx: Tx,
   actor: Actor,
@@ -203,7 +268,7 @@ export async function patchLogin(
   if (denied) return denied;
   const before = await loginAdminById(tx, id);
   if (!before) return fail(404, 'not_found', 'Unknown login');
-  const wanted = await wantedRole(tx, actor, patch);
+  const wanted = await newRole(tx, actor, patch, before);
   if ('status' in wanted) return wanted;
   // judged on the role the login ends up working like, whichever way it was named
   const asked = { ...patch, role: (wanted.role ?? patch.role) as LoginPatch['role'] };

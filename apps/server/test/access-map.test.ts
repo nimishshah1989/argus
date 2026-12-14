@@ -47,7 +47,7 @@ const send = ({ method, url, token, payload, host, viewAs }: Ask): Promise<Res> 
       ...(payload ? { 'content-type': 'application/json' } : {}),
       'idempotency-key': randomUUID(),
       authorization: `Bearer ${token}`,
-      ...(viewAs ? { [VIEW_AS_HEADER]: viewAs } : {}),
+      ...(viewAs === undefined ? {} : { [VIEW_AS_HEADER]: viewAs }),
     },
     ...(payload ? { payload } : {}),
   });
@@ -175,7 +175,7 @@ describe('a role the admin makes', () => {
       await t.signIn('technician'),
       TICKET,
     );
-    expect(technician.statusCode, technician.body).not.toBe(403);
+    expect(technician.statusCode, technician.body).toBe(201);
 
     const edit = await send({
       method: 'PUT',
@@ -186,7 +186,7 @@ describe('a role the admin makes', () => {
     expect(edit.statusCode, edit.body).toBe(200);
     // the same sign-in, no new login: the next request already carries the new answer
     const allowed = await t.call('POST', '/api/v1/tickets', token, TICKET);
-    expect(allowed.statusCode, allowed.body).not.toBe(403);
+    expect(allowed.statusCode, allowed.body).toBe(201);
   });
 
   it('can hold what its base never had: a technician-like role that reads analytics', async () => {
@@ -302,9 +302,13 @@ describe('the change log', () => {
       action: string;
       roleKey: string;
       by: string;
+      at: string;
       granted: string[];
       removed: string[];
     }[];
+    expect(items.length).toBeGreaterThan(1);
+    const times = items.map((item) => Date.parse(item.at));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
     expect(items.map((item) => item.by)).toEqual(items.map(() => 'Asha Admin'));
     const cut = items.find((i) => i.action === 'access_role.update' && i.roleKey === 'supervisor');
     expect(cut).toMatchObject({ removed: ['analytics.view'], granted: [] });
@@ -412,5 +416,108 @@ describe('two plants', () => {
     ).rejects.toThrow();
     const rows = await t.db.admin.query('SELECT DISTINCT tenant_id FROM access_role');
     expect(rows.rows.map((row) => row.tenant_id)).toEqual([A]);
+  });
+});
+
+describe('what the automated review found', () => {
+  const login = (token: string, id: string, body: object) =>
+    send({ method: 'PUT', url: `/api/v1/logins/${id}`, token, payload: body });
+  const made = async (name: string, capabilities?: string[]) => {
+    const res = await send({
+      method: 'POST',
+      url: `${URL}/roles`,
+      token: admin,
+      payload: { name, base: 'technician', ...(capabilities ? { capabilities } : {}) },
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    return res.json() as { id: string; key: string };
+  };
+  const firstTechnician = async () => {
+    const all = (await send({ method: 'GET', url: '/api/v1/logins', token: admin })).json()
+      .items as {
+      id: string;
+      role: string;
+      shared: boolean;
+      active: boolean;
+    }[];
+    return all.find((l) => l.role === 'technician' && !l.shared && l.active)!;
+  };
+
+  it('keeps a plant-made role when the Logins form sends back the same built-in role', async () => {
+    const role = await made('Fitter crew');
+    const target = await firstTechnician();
+    expect((await login(admin, target.id, { accessRoleId: role.id })).statusCode).toBe(200);
+    const again = await login(admin, target.id, { role: 'technician', cell: null });
+    expect(again.statusCode, again.body).toBe(200);
+    expect(again.json()).toMatchObject({ role: 'technician', accessRoleId: role.id });
+    // naming another built-in role still takes it off
+    const off = await login(admin, target.id, { role: 'supervisor' });
+    expect(off.json()).toMatchObject({ role: 'supervisor', accessRoleId: null });
+    expect((await login(admin, target.id, { role: 'technician' })).statusCode).toBe(200);
+  });
+
+  it('refuses a plant-made role named like a built-in one', async () => {
+    for (const name of ['Supervisor', 'plant head']) {
+      const res = await send({
+        method: 'POST',
+        url: `${URL}/roles`,
+        token: admin,
+        payload: { name, base: 'technician' },
+      });
+      expect(res.statusCode, name).toBe(409);
+    }
+  });
+
+  it('writes nothing when a built-in role is saved as it already is', async () => {
+    const before = (await send({ method: 'GET', url: URL, token: admin })).json().roles as {
+      key: string;
+      changed: boolean;
+      capabilities: string[];
+    }[];
+    const head = before.find((r) => r.key === 'plant_head')!;
+    expect(head.changed).toBe(false);
+    const res = await send({
+      method: 'PUT',
+      url: `${URL}/roles/plant_head`,
+      token: admin,
+      payload: { capabilities: head.capabilities },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.json().changed).toBe(false);
+  });
+
+  it('answers an empty view-as header as no header, and a malformed log cursor with 422', async () => {
+    const plain = await send({
+      method: 'GET',
+      url: URL,
+      token: admin,
+      viewAs: '',
+    });
+    expect(plain.statusCode, plain.body).toBe(200);
+    const cursor = Buffer.from('hello 2020|00000000-0000-4000-8000-000000000000').toString(
+      'base64url',
+    );
+    const bad = await send({ method: 'GET', url: `${URL}/changes?cursor=${cursor}`, token: admin });
+    expect(bad.statusCode, bad.body).toBe(422);
+  });
+
+  it('lets nobody give a role with more say over people than their own', async () => {
+    // a role that may manage logins, and nothing else over people
+    const role = await made('Login clerk', ['people.manage']);
+    const all = (await send({ method: 'GET', url: '/api/v1/logins', token: admin })).json()
+      .items as {
+      id: string;
+      username: string;
+    }[];
+    const clerk = all.find((l) => l.username === 'technician')!;
+    expect((await login(admin, clerk.id, { accessRoleId: role.id })).statusCode).toBe(200);
+    const token = await t.signIn('technician');
+    const self = await login(token, clerk.id, { role: 'admin' });
+    expect(self.statusCode, self.body).toBe(403);
+    // what it may give: a role with no more say over people than its own
+    const other = all.find((l) => l.username === 'supervisor')!;
+    const fine = await login(token, other.id, { cell: null });
+    expect(fine.statusCode, fine.body).not.toBe(403);
+    expect((await login(admin, clerk.id, { role: 'technician' })).statusCode).toBe(200);
   });
 });

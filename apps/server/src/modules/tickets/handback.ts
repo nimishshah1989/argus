@@ -14,14 +14,14 @@ function cellAtReport(row: Record<string, unknown>): string | null {
 const ownOnly = (tx: Tx): boolean =>
   handbackOwnOnly({ role: tx.auth.role as Role, grants: tx.auth.grants });
 
-/** DOMAIN §3: an operator login whose cell is the cell the machine was reported in may answer for it. */
+/** DOMAIN §3: a login held to its own tickets (the operator, unless the plant changed it) whose cell is the cell the machine was reported in may answer for it. */
 export function loginInTicketCell(tx: Tx, row: Record<string, unknown>): boolean {
   const cell = cellAtReport(row);
   return cell !== null && ownOnly(tx) && tx.auth.cell === cell;
 }
 
 /**
- * A sign-off refused to an operator, who answers only for their own cell, says which cell the machine was in and
+ * A sign-off refused to a login held to its own tickets (the operator by default), which answers only for its own cell, says which cell the machine was in and
  * which is theirs, so the app can tell them where to go. That needs both cells to be known and to differ; any other
  * refusal (a login or a machine with no cell, or not an operator) stays the plain one.
  */

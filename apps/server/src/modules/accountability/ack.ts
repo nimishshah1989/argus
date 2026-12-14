@@ -23,7 +23,7 @@ export async function loadCanAcknowledge(
     shared: actor.shared,
     grants: actor.grants,
   };
-  // the role alone rules out an operator, the board and an admin, whatever the roster says
+  // what the login holds rules it out first (by default an operator, the board and an admin), whatever the roster says
   if (!canAcknowledge(ctx, { onRoster: true, assignedToActor: true })) return answers;
   const onRoster = await isOnRoster(client, tenantId, actor.personId, now);
   for (const fact of await ticketAckFacts(client, tenantId, ticketIds)) {

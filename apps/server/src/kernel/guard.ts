@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest, preParsingAsyncHookHandler } from 'fastify';
-import { apiError } from '@uptimo/shared';
+import { apiError, VIEW_AS_HEADER } from '@uptimo/shared';
 import type { AuthContext } from './context.js';
 import type { Refusal } from './contract.js';
 import { bindLog } from './logging.js';
@@ -70,9 +70,6 @@ export type Authenticate = (
   view?: ViewAs,
 ) => Promise<AuthContext | Refusal | null>;
 
-/** The header an admin sends to look at the app as another role (ADR 0130): that role's key. Read-only. */
-const VIEW_AS_HEADER = 'x-view-as-role';
-
 /** A call that asks to be answered as another role would be. */
 export interface ViewAs {
   role: string;
@@ -81,7 +78,8 @@ export interface ViewAs {
 
 function viewAsOf(request: FastifyRequest): ViewAs | undefined {
   const role = request.headers[VIEW_AS_HEADER];
-  return role === undefined ? undefined : { role: String(role), method: request.method };
+  // an empty header asks for nothing
+  return role ? { role: String(role), method: request.method } : undefined;
 }
 
 function supportCallOf(request: FastifyRequest): SupportCall | undefined {

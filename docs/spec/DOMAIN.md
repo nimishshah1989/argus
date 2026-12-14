@@ -139,8 +139,8 @@ Base `/api/v1`, JSON. **Tenant from the host name** (`cosmos.<domain>`), resolve
 | `GET /support-access/{id}/actions` (admin) | `?cursor=&limit=` | `{items:[{id, at, kind:'request'\|'refused', method, route, ip}], nextCursor}` | new |
 | any route, called by our staff | `Authorization: Bearer <support key>` and `X-Support-Grant: <grant id>` | `401` unknown key; `403` grant not usable here, or a write that is not a plant setting or list; `429` after repeated wrong keys | new |
 | `GET /access` (access map editor) |  | `{modules:[{id, capabilities:[{key, level:'view'\|'edit'}]}], roles:[{key, id, name, base, system, changed, capabilities[], logins}], adminFloor[]}`: the seven built-in roles first, then the plant's own | new |
-| `POST /access/roles` | `{name, base, capabilities?}`; left out, the capabilities of the base as it stands | `201 {role}`; `409` name taken; `422` unknown capability | new |
-| `PUT /access/roles/{key}` | `{name?, capabilities?}`; a built-in role keeps its name | `{role}`; `409` when the admin role would lose people or the access map | new |
+| `POST /access/roles` | `{name, base, capabilities?}`; left out, the capabilities of the base as it stands | `201 {key, id, name, base, system, changed, capabilities[], logins}`; `409` name taken; `422` unknown capability | new |
+| `PUT /access/roles/{key}` | `{name?, capabilities?}`; a built-in role keeps its name | `{key, id, name, base, system, changed, capabilities[], logins}`; `409` when the admin role would lose people or the access map | new |
 | `POST /access/roles/{key}/reset` · `DELETE /access/roles/{key}` |  | a built-in role back to the table above; a plant-made role removed, `409` while a login holds it | new |
 | `GET /access/changes` | `?cursor=&limit=` | `{items:[{id, at, action, roleKey, roleName, by, granted[], removed[], renamedFrom}], nextCursor}`, newest first | new |
 | any `GET`, with `X-View-As-Role: <role key>` (access map editor) |  | answered as that role would be; any other method `403 view_only` | new |

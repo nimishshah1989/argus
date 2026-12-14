@@ -8,7 +8,8 @@ const isRead = (method: string): boolean => method === 'GET' || method === 'HEAD
 /**
  * The same sign-in, answered as another role would be (ADR 0130): its built-in base and its capabilities, so every
  * check downstream judges the role being looked at. Only for someone who may edit the access map, and only for
- * reads: nothing can be changed while looking, so the look can never do what the looker could not.
+ * reads: nothing can be changed while looking. The answers are the looked-at role's, which may show what the looker's
+ * own role does not hold; only someone trusted with the whole access map may look.
  */
 export async function viewAs(
   pool: Pool,

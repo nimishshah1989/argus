@@ -43,10 +43,13 @@ function changeOf(row: AuditPageRow, names: Map<string, string>): AccessChange {
 const encodeCursor = (at: string, id: string): string =>
   Buffer.from(`${at}|${id}`, 'utf8').toString('base64url');
 
+/** What `at::text` looks like; `Date.parse` alone lets through strings Postgres then refuses with a 500. */
+const TIMESTAMP = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(\.\d+)?([+-]\d{2}(:?\d{2})?|Z)?$/;
+
 function decodeCursor(cursor: string | undefined): { at: string; id: string } | null | undefined {
   if (!cursor) return null;
   const [at = '', id = ''] = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
-  return isUuid(id) && !Number.isNaN(Date.parse(at)) ? { at, id } : undefined;
+  return isUuid(id) && TIMESTAMP.test(at) && !Number.isNaN(Date.parse(at)) ? { at, id } : undefined;
 }
 
 export async function accessChanges(

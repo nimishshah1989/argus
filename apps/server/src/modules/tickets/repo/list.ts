@@ -75,6 +75,8 @@ export async function needReportRows(
 ): Promise<Rows> {
   const actingPersonId = actor.personId;
   const seesAll = seesAllNeedReport({ role: actor.role as Role, grants: actor.grants });
+  // no person to scope to and no right to see them all: nothing, never everyone's
+  if (!seesAll && !actingPersonId) return [];
   const params: unknown[] = [tenantId];
   let where =
     "tenant_id = $1 AND status = 'closed' AND close_kind = 'no_report' AND closed_at > now() - interval '7 days'";
