@@ -339,12 +339,13 @@
 }
 
 /* A laptop, 761 to 1439 px (ADR 0081): the open drawer floats over the page's right edge instead of taking a column,
-   so the page keeps its full width and the rail stays as it was. From 1440 px the drawer reflows the page as before. */
+   so the page keeps its full width and the rail stays as it was. From 1440 px the drawer reflows the page as before.
+   The Desk and the board keep their ticket beside the list (ADR 0056), so they reflow at every width. */
 @media (min-width: 761px) and (max-width: 1439px) {
-  .v2-frame[data-drawer='true'] {
+  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) {
     grid-template-columns: var(--size-v2-rail) minmax(0, 1fr) 0;
   }
-  .v2-frame[data-drawer='true'] > .v2-drawer {
+  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) > .v2-drawer {
     position: fixed;
     top: 0;
     right: 0;
@@ -355,14 +356,14 @@
   }
 }
 @media (min-width: 1280px) and (max-width: 1439px) {
-  .v2-frame[data-drawer='true'] {
+  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) {
     grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
   }
-  .v2-frame[data-drawer='true'] .v2-rail {
+  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) .v2-rail {
     width: var(--size-v2-rail-open);
     box-shadow: none;
   }
-  .v2-frame[data-drawer='true'] .v2-rail-label {
+  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) .v2-rail-label {
     opacity: 1;
   }
 }
