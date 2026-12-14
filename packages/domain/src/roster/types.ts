@@ -1,3 +1,10 @@
+import {
+  POSITION_CATEGORIES,
+  ROSTER_TEAMS,
+  type PositionCategory,
+  type RosterTeam,
+} from '@uptimo/shared';
+
 /**
  * The manpower planner (ADR 0100), after Bhavin's Manpower Planner v0.9.0: people placed on positions per roster
  * shift. Everything in this folder is a pure function of a `RosterBoard`; ids are opaque strings.
@@ -21,11 +28,8 @@ export interface RosterMachine {
   needsPosition: boolean;
 }
 
-export const POSITION_CATEGORIES = ['staff', 'setter', 'operator', 'finishing', 'support'] as const;
-export type PositionCategory = (typeof POSITION_CATEGORIES)[number];
-
-export const ROSTER_TEAMS = ['production', 'maintenance'] as const;
-export type RosterTeam = (typeof ROSTER_TEAMS)[number];
+export { POSITION_CATEGORIES, ROSTER_TEAMS };
+export type { PositionCategory, RosterTeam };
 
 export interface RosterPosition {
   id: string;
