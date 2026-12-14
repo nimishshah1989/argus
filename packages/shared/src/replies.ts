@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { diagnosisReplySchema } from './ai.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
-import { actionCenterBoardSchema, nudgeTicketReplySchema } from './action-center.js';
+import {
+  actionCenterBoardSchema,
+  myActionsReplySchema,
+  nudgeTicketReplySchema,
+} from './action-center.js';
+import { workFlowReplySchema } from './work-flow-reply.js';
 import {
   drillReplySchema,
   figuresReplySchema,
@@ -238,6 +243,9 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,
   [`POST ${P}/analytics/interventions`]: interventionReplySchema,
+  [`GET ${P}/analytics/work-flow`]: workFlowReplySchema,
+  [`GET ${P}/my/actions`]: myActionsReplySchema,
+  [`PUT ${P}/my/actions/:key`]: myActionsReplySchema,
   [`POST ${P}/auth/login`]: loginReplySchema,
   [`GET ${P}/auth/me`]: meReplySchema,
   [`GET ${P}/auth/sessions`]: devicesReplySchema,

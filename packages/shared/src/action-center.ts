@@ -163,3 +163,26 @@ export type ActionCenterBoardReply = z.infer<typeof actionCenterBoardSchema>;
 
 /** The reply is the board itself: `GET`, the write and the reopen all answer it whole. */
 export const actionCenterBoardReplySchema = actionCenterBoardSchema;
+
+/**
+ * One Action Center item as its owner sees it (ADR 0111): the item's sentence, the plant date it is due (or ''),
+ * the note so far and the instant it was assigned. `key` is the engine's own key, sent back on the answer.
+ */
+export const myActionSchema = z
+  .object({
+    key: z.string().min(1),
+    title: z.string(),
+    due,
+    note,
+    assignedAt: z.string().datetime(),
+  })
+  .strict();
+export type MyAction = z.infer<typeof myActionSchema>;
+
+/** `GET /my/actions` and the answer to `PUT /my/actions/:key`: the signed-in person's open items. */
+export const myActionsReplySchema = z.object({ actions: z.array(myActionSchema) }).strict();
+export type MyActionsReply = z.infer<typeof myActionsReplySchema>;
+
+/** `PUT /my/actions/:key`: the owner's answer. Done resolves the item; not done keeps it, with the note. */
+export const myActionBodySchema = z.object({ done: z.boolean(), note: note.optional() }).strict();
+export type MyActionBody = z.infer<typeof myActionBodySchema>;
