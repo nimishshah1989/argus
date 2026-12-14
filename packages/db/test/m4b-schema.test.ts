@@ -26,6 +26,11 @@ const TICKET_A = '10000000-0000-0000-0000-00000000000e';
 const MACHINE_A = '10000000-0000-0000-0000-000000000008';
 const FORECAST_A = '10000000-0000-0000-0000-000000000024';
 const PM_PLAN_B = '20000000-0000-0000-0000-000000000025';
+// Reverts run newest first: 0017's `pm_occurrence` points at `pm_plan`, so 0017 is reverted before 0015 can be.
+const DOWN_0017 = readFileSync(
+  new URL('../migrations/down/0017_work_foundation.down.sql', import.meta.url),
+  'utf8',
+);
 const OWNER_PASSWORD = 'm4b-owner-password';
 
 let container: StartedPostgreSqlContainer;
@@ -358,6 +363,7 @@ describe('the revert', () => {
     await db.query("UPDATE ticket SET raised_channel = 'floor' WHERE ref = 'PM-DOWN'");
     await db.query('RESET ROLE');
 
+    await db.query(DOWN_0017);
     await db.query(DOWN);
     const gone = await db.query(
       `SELECT to_regclass('public.forecast') IS NULL AND to_regclass('public.intervention') IS NULL
