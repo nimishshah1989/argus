@@ -65,7 +65,9 @@ export interface WidgetShape {
 /** Where a widget's number comes from. */
 export type WidgetSource =
   | { type: 'figure'; figure: string }
+  /** `insight` is the name the insights reply gives it (`downtimeSplit`). */
   | { type: 'insight'; insight: string }
+  /** `field` is the field of the live board's reply (`stillOpen`). */
   | { type: 'live'; field: string };
 
 /** The page that explains a card: an analytics screen by its engine id, or a route outside analytics. */

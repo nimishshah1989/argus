@@ -37,8 +37,10 @@ export function itemProblem(item: DashboardItem, role: Role): ItemProblem | null
   if (!widget.shapes.some((each) => each.kind === item.shape)) return 'shape';
   if (!mayOpen(widget, role)) return 'forbidden';
   const least = MIN_SIZE[item.shape as WidgetKind];
+  // Whole cells only, on the grid: the schema says the same, and this must not pass a card the schema refuses.
+  const whole = [item.x, item.y, item.w, item.h].every((n) => Number.isInteger(n) && n >= 0);
+  if (!whole || item.x + item.w > GRID_COLUMNS) return 'grid';
   if (item.w < least.w || item.h < least.h) return 'size';
-  if (item.x + item.w > GRID_COLUMNS) return 'grid';
   for (const [key, value] of Object.entries(item.scope)) {
     const known = (WIDGET_FILTERS as readonly string[]).includes(key);
     if (!known || !widget.filters.includes(key as WidgetFilter)) return 'filter';

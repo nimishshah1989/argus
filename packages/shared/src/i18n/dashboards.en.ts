@@ -5,8 +5,9 @@
  * has no name or no question here.
  */
 export const dashboardsEn = {
-  'wdg.t.figure.dashboard.total-machines': 'Machines in the plant',
-  'wdg.q.figure.dashboard.total-machines': 'How many machines do we look after?',
+  'wdg.t.figure.dashboard.total-machines': 'Production machines',
+  'wdg.q.figure.dashboard.total-machines':
+    'How many production machines do we run (CNC, conventional and process)?',
   'wdg.t.figure.dashboard.utilities': 'Utilities',
   'wdg.q.figure.dashboard.utilities': 'How many utility machines do we run?',
   'wdg.t.figure.dashboard.dg-sets': 'DG sets',

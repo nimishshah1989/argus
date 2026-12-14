@@ -52,7 +52,7 @@ const LIVE: readonly Card[] = [
 /**
  * The dashboard each role opens to before anyone changes anything (ADR 0120), as data. An admin's saved dashboard for
  * a role replaces the one here for that plant. Every card is in the catalogue and open to its role
- * (`widgets.test.ts`), and none holds more than `SOFT_LIMIT` cards: the page exists to show where the trouble is.
+ * (`tools/widget-catalogue.test.ts`), and none holds more than `SOFT_LIMIT` cards: the page exists to show where the trouble is.
  */
 export const DEFAULT_DASHBOARDS: Readonly<Partial<Record<Role, readonly DashboardItem[]>>> = {
   // Technician: the day's work, from the live board.

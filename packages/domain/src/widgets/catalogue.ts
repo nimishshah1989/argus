@@ -1,4 +1,4 @@
-import { LOGIN_ROLES } from '@uptimo/shared';
+import { LOGIN_ROLES, type BoardToday } from '@uptimo/shared';
 import { FIGURES, type FigureDef } from '../analytics/registry.js';
 import type { Insights } from '../insights/index.js';
 import { canAnalytics, canLiveBoard, canMoney } from '../permissions/views.js';
@@ -26,7 +26,10 @@ const rolesWhere = (may: (ctx: ActorContext) => boolean): readonly Role[] =>
 /** Who reads the figures and the insights, who reads rupees, and who sees the live board: the server's own rules. */
 export const ANALYTICS_ROLES = rolesWhere(canAnalytics);
 export const MONEY_ROLES = rolesWhere((ctx) => canAnalytics(ctx) && canMoney(ctx));
-/** The floor sees the live board only where the plant switched that on, so an operator's dashboard holds no card. */
+/**
+ * The floor sees the live board only where the plant switched that on, and its phone is the report form: the operator
+ * has no dashboard in either case (ADR 0120 decision 5), so no live card names the operator.
+ */
 export const LIVE_ROLES = rolesWhere((ctx) => ctx.role !== 'operator' && canLiveBoard(ctx, false));
 
 const shape = (kind: WidgetKind, scope: WidgetScope = {}): WidgetShape => ({ kind, scope });
@@ -178,30 +181,34 @@ export const INSIGHT_WIDGETS: Readonly<Record<InsightName, { key: string; screen
   dataHealth: { key: 'data-health', screen: 'data-checklist' },
 };
 
-const insightWidget = (insight: string, screen: string): WidgetDef => ({
-  key: `insight.${insight}`,
-  source: { type: 'insight', insight },
+const insightWidget = (name: InsightName): WidgetDef => ({
+  key: `insight.${INSIGHT_WIDGETS[name].key}`,
+  // The name the reply gives the insight, so a card reads `reply[source.insight]`.
+  source: { type: 'insight', insight: name },
   shapes: [shape('finding'), shape('table', { rows: 8 })],
   filters: ['rows'],
   roles: ANALYTICS_ROLES,
-  home: { screen },
+  home: { screen: INSIGHT_WIDGETS[name].screen },
   coverage: 'records',
 });
 
-/** The live board's own numbers of the plant's day (`GET /board/today`), for the logins that read no figures. */
-export const LIVE_FIELDS = [
-  'tickets',
-  'still-open',
-  'not-started',
-  'response',
-  'repair',
-  'waiting',
-] as const;
+/**
+ * The live board's own numbers of the plant's day (`GET /board/today`), for the logins that read no figures: the
+ * card's key and the field of the reply it shows.
+ */
+export const LIVE_FIELDS = {
+  tickets: 'tickets',
+  'still-open': 'stillOpen',
+  'not-started': 'notStarted',
+  response: 'responseMin',
+  repair: 'repairMin',
+  waiting: 'waitingMin',
+} as const satisfies Record<string, keyof BoardToday>;
 export const LIVE_BOARD_PATH = '/desk/board';
 
-const liveWidget = (field: string): WidgetDef => ({
-  key: `live.${field}`,
-  source: { type: 'live', field },
+const liveWidget = (key: keyof typeof LIVE_FIELDS): WidgetDef => ({
+  key: `live.${key}`,
+  source: { type: 'live', field: LIVE_FIELDS[key] },
   shapes: [number()],
   filters: [],
   roles: LIVE_ROLES,
@@ -212,8 +219,8 @@ const liveWidget = (field: string): WidgetDef => ({
 /** The catalogue: every figure, every insight and the live board's numbers, each exactly once. */
 export const WIDGETS: readonly WidgetDef[] = [
   ...FIGURES.map(figureWidget),
-  ...Object.values(INSIGHT_WIDGETS).map((each) => insightWidget(each.key, each.screen)),
-  ...LIVE_FIELDS.map(liveWidget),
+  ...(Object.keys(INSIGHT_WIDGETS) as InsightName[]).map(insightWidget),
+  ...(Object.keys(LIVE_FIELDS) as (keyof typeof LIVE_FIELDS)[]).map(liveWidget),
 ];
 
 const BY_KEY: ReadonlyMap<string, WidgetDef> = new Map(WIDGETS.map((each) => [each.key, each]));
