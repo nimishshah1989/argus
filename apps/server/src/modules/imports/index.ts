@@ -22,3 +22,4 @@ export {
   legacyYearByTicket,
   stripOldImportPayloads,
 } from './repo.js';
+export { setupReadFeature } from './setup/document.js';
