@@ -45,7 +45,9 @@ export function isLegacyYearFile(input: unknown): boolean {
 }
 
 function printUsage(): void {
-  console.error('usage: import:bhavin <file.json> --tenant <slug> [--production-confirm]');
+  console.error(
+    'usage: import:bhavin <file.json> --tenant <slug> [--keep-held] [--production-confirm]',
+  );
   console.error(
     '       import:undo <batchId> --tenant <slug> --operator <name> [--production-confirm]',
   );
@@ -113,7 +115,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     const afterImport = (client: PoolClient, tenantId: string) =>
       reconcileSlaPolicies(client, tenantId, runtime.boss);
     const { batchId, stats } = looksLikeBhavinExport(input)
-      ? await importRealExport(pool, tenant.id, input, { afterImport })
+      ? await importRealExport(pool, tenant.id, input, { afterImport, keepHeld: command.keepHeld })
       : await importBhavin(pool, tenant.id, input, { timeZone: tenant.time_zone, afterImport });
     console.log(JSON.stringify({ batchId, stats }));
     if (stats.status === 'failed') process.exitCode = 1;
