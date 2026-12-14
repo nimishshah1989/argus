@@ -145,6 +145,9 @@ export type FileKind = (typeof FILE_KINDS)[number];
 /** Who can own a role dashboard: every sign-in role; `board` is the TV. */
 export const DASHBOARD_OWNER_ROLES = LOGIN_ROLES;
 
+/** The roles a person's dashboard can be shared with, read-only (`dashboard.shared_with`, migration 0055, ADR 0121). */
+export const DASHBOARD_SHARE_ROLES = LOGIN_ROLES;
+
 /** The most cards the database lets one dashboard hold (the screen warns well before). */
 export const DASHBOARD_MAX_ITEMS = 24;
 
