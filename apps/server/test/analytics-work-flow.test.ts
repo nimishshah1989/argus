@@ -168,6 +168,8 @@ describe('GET /analytics/work-flow', () => {
       '?month=dec',
       '?day=2026-10-40',
       '?month=2026-11&day=2026-10-08',
+      '?day=1999-01-01',
+      '?month=1999-01',
       '?year=2026',
     ])
       expect((await get(query)).statusCode, query).toBe(422);

@@ -213,4 +213,14 @@ describe('pause windows', () => {
       { from: Date.parse(ist('12:00')), to: null, reason: 'vendor' },
     ]);
   });
+
+  it.each(['close', 'cancel'] as const)('ends an open pause when the job gets a %s', (type) => {
+    const windows = pauseWindows([
+      { ticketId: 't1', type: 'pause', at: ist('10:00'), reason: 'spare' },
+      { ticketId: 't1', type, at: ist('10:45'), reason: null },
+    ]);
+    expect(windows.get('t1')).toEqual([
+      { from: Date.parse(ist('10:00')), to: Date.parse(ist('10:45')), reason: 'spare' },
+    ]);
+  });
 });
