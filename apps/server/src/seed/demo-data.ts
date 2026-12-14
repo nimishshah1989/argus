@@ -188,7 +188,11 @@ const PEOPLE: readonly Row[] = [
   ['Demo Admin', 'admin', 'admin', 'maintenance', 'Administrator', null],
   ['Shop Floor Board', 'board', 'board', 'production', 'Live board', null],
 ];
-export const CREW = PEOPLE.filter(([, , role]) => role === 'technician').map(([name]) => name);
+/** The technicians rostered on a shift, by the roster itself. */
+export const crewOn = (shift: string): string[] =>
+  PEOPLE.filter(([, , role, , , on]) => role === 'technician' && on === shift).map(
+    ([name]) => name,
+  );
 
 export function demoPeople(): { people: PersonSeed[]; teamShifts: Record<string, string> } {
   const people = PEOPLE.map(([name, username, role, team, title, shift]) => ({

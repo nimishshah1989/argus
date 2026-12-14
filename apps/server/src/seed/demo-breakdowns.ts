@@ -1,6 +1,6 @@
 import type { MachineSeed } from './cosmos-data.js';
 import type { LogRow } from './cutover-sheets.js';
-import { CREW, SEED, dayPlus, demoMachines, dice, pad, type Dice } from './demo-data.js';
+import { SEED, crewOn, dayPlus, demoMachines, dice, pad, type Dice } from './demo-data.js';
 
 /** The demo company's twelve months of breakdowns: log rows in the shape of the cutover workbook's phone rows. */
 
@@ -148,7 +148,7 @@ function weightedCodes(machines: readonly MachineSeed[]): string[] {
 function breakdownRow(roll: Dice, codes: readonly string[], n: number, isoDay: string): LogRow {
   const fault = roll.pick(FAULTS);
   const shift = roll.next() < 0.62 ? '1' : '2';
-  const crew = CREW.filter((_, i) => (shift === '1' ? i < 4 : i >= 4));
+  const crew = crewOn(shift);
   const doneBy = roll.pick(crew);
   const helper = roll.next() < 0.3 ? roll.pick(crew.filter((name) => name !== doneBy)) : '';
   const downMin = Math.max(10, Math.round(fault.down * (0.5 + roll.next() * 1.4)));

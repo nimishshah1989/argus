@@ -1,3 +1,4 @@
+import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseArgs } from '../../../tools/demo-company.js';
 import { demoBreakdowns } from '../src/seed/demo-breakdowns.js';
@@ -38,6 +39,7 @@ describe('the demo company on paper', () => {
       'refused on production',
     );
     expect(() => assertDemoAllowed({}, { ...options, asOf: '17 Dec' })).toThrow('--as-of');
+    expect(() => assertDemoAllowed({}, { ...options, asOf: '2026-02-30' })).toThrow('--as-of');
     expect(() => assertDemoAllowed({}, { ...options, password: 'short' })).toThrow('DEMO_PASSWORD');
     expect(() => assertDemoAllowed({}, options)).not.toThrow();
   });
@@ -107,6 +109,20 @@ describe('the demo company in a database of its own', () => {
     expect(report.tickets).toBe(695);
     expect(await state()).toEqual(before);
     expect(await count('SELECT count(*) AS n FROM tenant')).toBe(1);
+  }, 180_000);
+
+  it('a build that fails after the company is written takes the half-built company away', async () => {
+    const unreachable = new Pool({ connectionString: 'postgres://nobody:none@127.0.0.1:1/none' });
+    try {
+      await expect(
+        createDemo({ owner: db.admin, app: unreachable }, { ...options, reset: true }),
+      ).rejects.toThrow();
+    } finally {
+      await unreachable.end();
+    }
+    expect(await count('SELECT count(*) AS n FROM tenant')).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM machine')).toBe(0);
+    expect((await createDemo({ owner: db.admin, app: db.app }, options)).tickets).toBe(695);
   }, 180_000);
 
   it('refuses a database that holds any other company, and leaves both untouched', async () => {

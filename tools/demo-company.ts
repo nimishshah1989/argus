@@ -47,8 +47,17 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (!ownerUrl || !appUrl || !password) throw new Error(USAGE);
   const options: DemoOptions = { asOf: args.asOf ?? plantToday(), password, reset: args.reset };
   assertDemoAllowed(process.env, options);
-  assertLocalUrl(ownerUrl, args.allowRemote);
-  assertLocalUrl(appUrl, args.allowRemote);
+  for (const [name, url] of [
+    ['MIGRATION_DATABASE_URL', ownerUrl],
+    ['DATABASE_URL', appUrl],
+  ] as const) {
+    try {
+      assertLocalUrl(url, args.allowRemote);
+    } catch (error) {
+      const said = error instanceof Error ? error.message : 'DATABASE_URL is not allowed';
+      throw new Error(said.replace('DATABASE_URL', name), { cause: error });
+    }
+  }
   const owner = createPool(ownerUrl);
   const app = createPool(appUrl);
   try {

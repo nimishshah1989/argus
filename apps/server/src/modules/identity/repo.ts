@@ -280,8 +280,9 @@ export async function lockTenantBySlug(
     .rows[0];
 }
 
-/** How many customers this database holds besides the named one, whatever their status. */
+/** How many customers this database holds besides the named one; the table stays locked to the transaction's end. */
 export async function countOtherTenants(tx: Db, slug: string): Promise<number> {
+  await tx.query('LOCK TABLE tenant IN SHARE ROW EXCLUSIVE MODE');
   const row = (await tx.query('SELECT count(*)::int AS n FROM tenant WHERE slug <> $1', [slug]))
     .rows[0] as { n: number };
   return row.n;
