@@ -19,9 +19,9 @@ stay outside the repo._
 
 ## On the day, in this order
 
-1. [ ] Bhavin makes his phone app read-only, or the floor is told to stop using it at an agreed minute.
-2. [ ] Close what can be closed in his app, and list every ticket still open there. Do not re-raise them yet: step 6
-       shows which ones the pull loaded. Re-raise by hand only those it did not.
+1. [ ] The floor closes what can be closed in his app, and every ticket still open there is listed. Do not re-raise
+       them yet: step 6 shows which ones the pull loaded. Re-raise by hand only those it did not.
+2. [ ] Then Bhavin makes his phone app read-only, or the floor is told to stop using it at an agreed minute.
 3. [ ] Take his final Excel export and his final ticket file (`/api/export`).
 4. [ ] Snapshot the database.
 5. [ ] `cutover:import` dry run. Read the report. Then `--apply`. It must end with
