@@ -1,0 +1,1 @@
+Voice entry, step 1: a maintenance glossary in the domain package. One term for every way the floor writes a word (misspelled English, Gujarati or Hindi in English letters, Gujarati or Devanagari script through a fixed rule table), with the worker's own words kept beside the normalised form. Unknown near-spellings are only suggested; a person confirms them.

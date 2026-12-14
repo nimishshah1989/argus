@@ -130,6 +130,16 @@ export async function provenanceRows(tx: Db, tenantId: string, contract: string)
   return result.rows;
 }
 
+/** The source ids (his record or ticket ids) of every imported row that still has its ticket, whatever the contract. */
+export async function heldSourceRefs(tx: Db, tenantId: string): Promise<Set<string>> {
+  const result = await tx.query(
+    `SELECT DISTINCT r.source_ref FROM import_row r
+      WHERE r.tenant_id = $1 AND r.ticket_id IS NOT NULL AND r.source_ref IS NOT NULL`,
+    [tenantId],
+  );
+  return new Set(result.rows.map((row) => (row as { source_ref: string }).source_ref));
+}
+
 export async function lockBatchRow(
   tx: Db,
   tenantId: string,

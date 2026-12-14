@@ -18,6 +18,7 @@ export {
 export {
   countImportBatches,
   dropUnloadedSetupBatches,
+  heldSourceRefs,
   legacyYearByTicket,
   stripOldImportPayloads,
 } from './repo.js';
