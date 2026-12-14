@@ -1,5 +1,6 @@
 export type PlantPage =
   | 'home'
+  | 'setup'
   | 'machines'
   | 'groups'
   | 'shifts'
@@ -17,6 +18,7 @@ export type PlantPage =
   | 'translations'
   | 'analytics-profile';
 type Key =
+  | 'setup.menu'
   | 'plant.menu.machines'
   | 'plant.menu.groups'
   | 'plant.menu.shifts'
@@ -46,6 +48,7 @@ export interface PlantPageSpec {
  * to `/settings/<page>`, the menu and the phone list read the same entries, and `registry.ts` draws each page.
  */
 export const PLANT_PAGES: readonly PlantPageSpec[] = [
+  { page: 'setup', key: 'setup.menu' },
   { page: 'machines', key: 'plant.menu.machines' },
   { page: 'groups', key: 'plant.menu.groups' },
   { page: 'shifts', key: 'plant.menu.shifts' },
