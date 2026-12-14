@@ -26,13 +26,13 @@ MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<12+
 
 ## What is in it
 
-| What       | How many                                                                                                |
-| ---------- | ------------------------------------------------------------------------------------------------------- |
-| Machines   | 36: 26 CNC, 4 conventional, 2 washing, 3 compressors, 1 generator, in four cells and a utility yard     |
-| People     | 19 logins: maintenance head, 2 supervisors, 7 technicians, 6 operators, plant head, admin, live board   |
-| Breakdowns | about 700 closed tickets over twelve months, each with problem, action, spare, response and repair time |
-| PM plans   | 36, one per machine; a few are due and a few are late on any day                                        |
-| Roster     | two shifts, each maintenance person on one                                                              |
+| What       | How many                                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Machines   | 36: 26 CNC, 4 conventional, 2 washing, 3 compressors, 1 generator, in four cells and a utility yard                          |
+| People     | 19 logins: maintenance head, 2 supervisors, 7 technicians, 6 operators, plant head, admin, live board                        |
+| Breakdowns | about 700 closed tickets over twelve months, each with problem, action, response and repair time; a spare where one was used |
+| PM plans   | 36, one per machine; a few are due and a few are late on any day                                                             |
+| Roster     | two shifts, each maintenance person on one                                                                                   |
 
 The logins are the first names in lower case (`tarak` is the maintenance head, `admin` the administrator, `board` the
 live board), all with `DEMO_PASSWORD`. A few machines break down far more than the rest, and breakdowns fall over the

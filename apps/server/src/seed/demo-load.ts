@@ -52,14 +52,23 @@ export interface DemoReport {
   batchStatus: string;
 }
 
+/** A day that exists: 2026-02-30 parses, as 2 March, so the day is read back and compared. */
+const isRealDay = (day: string): boolean => {
+  const at = Date.parse(`${day}T00:00:00Z`);
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(day) &&
+    !Number.isNaN(at) &&
+    new Date(at).toISOString().startsWith(day)
+  );
+};
+
 /** The demo's logins are shared with a prospect: never where a real plant's server says it is. */
 export function assertDemoAllowed(env: { APP_ENV?: string }, options: DemoOptions): void {
   if (env.APP_ENV === 'staging' || env.APP_ENV === 'production')
     throw new Error(
       `demo: refused on ${env.APP_ENV}; the demo company lives in a database of its own`,
     );
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(options.asOf) || Number.isNaN(Date.parse(options.asOf)))
-    throw new Error('demo: --as-of must be a day like 2026-12-17');
+  if (!isRealDay(options.asOf)) throw new Error('demo: --as-of must be a day like 2026-12-17');
   if (options.password.length < MIN_PASSWORD)
     throw new Error(`demo: DEMO_PASSWORD must be at least ${MIN_PASSWORD} characters`);
 }
@@ -122,16 +131,29 @@ export async function createDemo(
   options: DemoOptions,
 ): Promise<DemoReport> {
   const plant = demoPlant(options.asOf);
-  const rows = demoBreakdowns(options.asOf);
   const tenantId = await writePlant(pools.owner, options);
+  try {
+    return await loadHistory(pools.app, tenantId, options, plant);
+  } catch (error) {
+    // The company is committed before its history loads (two logins): a half-built one is taken away again.
+    await deleteTenantBySlug(pools.owner, DEMO_SLUG);
+    throw error;
+  }
+}
+
+async function loadHistory(
+  app: Pool,
+  tenantId: string,
+  options: DemoOptions,
+  plant: ReturnType<typeof demoPlant>,
+): Promise<DemoReport> {
+  const rows = demoBreakdowns(options.asOf);
   const firstDay = new Date(Date.parse(`${options.asOf}T00:00:00Z`) - 365 * 86_400_000)
     .toISOString()
     .slice(0, 10);
-  await withTenant(pools.app, tenantId, (tx) =>
-    upsertSetting(tx, tenantId, DATA_FROM_KEY, firstDay),
-  );
+  await withTenant(app, tenantId, (tx) => upsertSetting(tx, tenantId, DATA_FROM_KEY, firstDay));
   const { maintenanceCodes } = breakdownLogExport({ breakdowns: [] }).aliases;
-  const { stats } = await importBhavin(pools.app, tenantId, phoneExport(rows, maintenanceCodes), {
+  const { stats } = await importBhavin(app, tenantId, phoneExport(rows, maintenanceCodes), {
     timeZone: DEMO_TIME_ZONE,
     afterImport: (client, id) => reconcileSlaPolicies(client, id),
   });
