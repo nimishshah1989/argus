@@ -293,7 +293,7 @@ MIGRATION_DATABASE_URL="$OWNER_URL" pnpm audit:purge --operator nimish --confirm
 ## Spare names from the old reports (`pnpm spares:collect`)
 
 The breakdown reports loaded in parts 3 and 4 carry spare names as typed text. This command puts every spelling that
-no spare carries yet into the storekeeper's queue (Spares, SAP files, "Names to match"), where a person says which
+no spare carries yet into the storekeeper's queue (server side for now: `GET /api/v1/spares/queue`; the Spares screen that shows it comes in the next PR), where a person says which
 spare each one is. It reads the database only, so it needs no file. It writes names, never a quantity or a line, and a
 second run adds nothing. It prints counts only.
 

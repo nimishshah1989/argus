@@ -14,11 +14,16 @@ export interface MatchSuggestion {
   score: number;
 }
 
-/** Lower case, punctuation to spaces, one space between words. */
+/**
+ * Lower case, punctuation to spaces, one space between words. Combining marks stay: in Gujarati and Hindi the vowel
+ * signs are marks, and without them "belt" and "bolt" are one word. A size is one word however it was spaced:
+ * "35 x 52 x 7", "35X52X7" and "35×52×7" are all "35x52x7".
+ */
 export const spareKey = (text: string): string =>
   text
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}.]+/gu, ' ')
+    .replace(/(\d)\s*[x×*]\s*(?=\d)/g, '$1x')
+    .replace(/[^\p{L}\p{M}\p{N}.]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
@@ -48,13 +53,8 @@ function sameWord(a: string, b: string): boolean {
   return longest >= 4 && editDistance(a, b) <= (longest >= 8 ? 2 : 1);
 }
 
-/**
- * 0 to 1: the share of words the two names have in common, a misspelt word counting as the word. A size or part
- * number (any word with a digit) that one name has and the other contradicts makes them different parts: 0.
- */
-export function similarity(a: string, b: string): number {
-  const left = tokens(spareKey(a));
-  const right = tokens(spareKey(b));
+/** 0 to 1 for two names already cut into words; see `similarity`. */
+function wordsAlike(left: readonly string[], right: readonly string[]): number {
   if (left.length === 0 || right.length === 0) return 0;
   const leftNumbers = left.filter(hasDigit);
   const rightNumbers = right.filter(hasDigit);
@@ -76,7 +76,37 @@ export function similarity(a: string, b: string): number {
   return common / (left.length + right.length - common);
 }
 
+/**
+ * 0 to 1: the share of words the two names have in common, a misspelt word counting as the word. A size or part
+ * number (any word with a digit) that one name has and the other contradicts makes them different parts: 0.
+ */
+export const similarity = (a: string, b: string): number =>
+  wordsAlike(tokens(spareKey(a)), tokens(spareKey(b)));
+
 export const MATCH_FLOOR = 0.5;
+
+/** A spare's spellings, keyed and cut into words once. */
+interface Prepared {
+  id: string;
+  names: { key: string; words: string[] }[];
+}
+
+/** One list of spares is prepared once however many typed names are held against it (a queue asks per name). */
+const PREPARED = new WeakMap<readonly MatchTarget[], Prepared[]>();
+
+function prepared(targets: readonly MatchTarget[]): Prepared[] {
+  const known = PREPARED.get(targets);
+  if (known) return known;
+  const made = targets.map((target) => ({
+    id: target.id,
+    names: [target.name, target.code, ...target.aliases].map((name) => {
+      const key = spareKey(name);
+      return { key, words: tokens(key) };
+    }),
+  }));
+  PREPARED.set(targets, made);
+  return made;
+}
 
 /** Up to three spares the typed name may be, best first; a spelling already kept as an alias scores 1. */
 export function suggestMatches(
@@ -85,16 +115,16 @@ export function suggestMatches(
   limit = 3,
 ): MatchSuggestion[] {
   const key = spareKey(typed);
-  const scored = targets.map((target) => {
-    const names = [target.name, target.code, ...target.aliases];
-    const exact = names.some((name) => spareKey(name) === key);
-    const score = exact ? 1 : Math.max(...names.map((name) => similarity(typed, name)));
-    return { id: target.id, score: Math.round(score * 100) / 100 };
-  });
-  return scored
-    .filter((s) => s.score >= MATCH_FLOOR)
-    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
-    .slice(0, limit);
+  const words = tokens(key);
+  const scored: MatchSuggestion[] = [];
+  for (const target of prepared(targets)) {
+    const exact = target.names.some((name) => name.key === key);
+    const score = exact
+      ? 1
+      : Math.max(...target.names.map((name) => wordsAlike(words, name.words)));
+    if (score >= MATCH_FLOOR) scored.push({ id: target.id, score: Math.round(score * 100) / 100 });
+  }
+  return scored.sort((a, b) => b.score - a.score || a.id.localeCompare(b.id)).slice(0, limit);
 }
 
 const NOT_A_SPARE = new Set([

@@ -8,12 +8,20 @@ import { SPARE_OVERRIDE_REASONS } from './work-model.js';
 const id = z.string().uuid();
 const when = z.string();
 const amount = z.number().nonnegative();
+/** Whether a number has at most three decimals. The thousandfold is rounded first: 68376362.291 * 1000 is not whole. */
+const threeDecimals = (v: number): boolean => Number.isInteger(Number((v * 1000).toFixed(6)));
 /** A quantity: above zero, at most three decimals, as the column holds. */
 export const spareQtySchema = z
   .number()
   .positive()
   .max(99_999_999)
-  .refine((v) => Math.abs(v * 1000 - Math.round(v * 1000)) < 1e-6, 'At most three decimals');
+  .refine(threeDecimals, 'At most three decimals');
+/** A minimum to keep: a quantity, or zero. */
+export const spareMinQtySchema = z
+  .number()
+  .nonnegative()
+  .max(99_999_999)
+  .refine(threeDecimals, 'At most three decimals');
 
 export const SPARES_UPLOAD_MAX_BYTES = 8 * 1024 * 1024;
 
@@ -66,7 +74,7 @@ export const spareCreateSchema = z
     code: z.string().trim().min(1).max(60),
     name: z.string().trim().min(1).max(200),
     unit: z.string().trim().min(1).max(20).default('nos'),
-    minQty: amount.nullable().default(null),
+    minQty: spareMinQtySchema.nullable().default(null),
   })
   .strict();
 
@@ -76,7 +84,7 @@ export const sparePatchSchema = z
     nameGu: optionalText(200),
     nameHi: optionalText(200),
     unit: z.string().trim().min(1).max(20),
-    minQty: amount.nullable(),
+    minQty: spareMinQtySchema.nullable(),
     aliases: z.array(z.string().trim().min(1).max(120)).max(50),
     active: z.boolean(),
   })
@@ -306,10 +314,16 @@ export const sparesAnalysisReplySchema = z
   .strict();
 export type SparesAnalysisReply = z.infer<typeof sparesAnalysisReplySchema>;
 
+/** A day of the calendar: 2026-02-30 and 2026-13-01 have the shape of a date and are not one. */
+const calendarDay = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((day) => {
+    const date = new Date(`${day}T00:00:00.000Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  }, 'Not a day of the calendar');
+
 export const sparesPeriodSchema = z
-  .object({
-    from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  })
+  .object({ from: calendarDay, to: calendarDay })
   .strict()
   .refine((p) => p.from <= p.to, 'The period ends before it starts');

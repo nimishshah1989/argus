@@ -7,12 +7,17 @@ type Db = Pick<PoolClient, 'query'>;
 
 /**
  * Marks every waiting line as sent, at one time to the millisecond, and returns that time; null when nothing waits.
- * Two people pressing at once: the second waits for the first's rows, finds them sent, and takes only what is left.
+ * The time is the file's name, so no two files share one: a file is made one at a time per plant (the lock), and at
+ * least a millisecond after the plant's last. Of two people pressing at once, the second finds only what is left.
  */
-export async function markLinesSent(tx: Db): Promise<Date | null> {
+export async function markLinesSent(tx: Db, tenantId: string): Promise<Date | null> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${tenantId}/spares:consumption`,
+  ]);
   const result = await tx.query(
     `UPDATE spare_issue SET exported_at = t.at, updated_at = now()
-       FROM (SELECT date_trunc('milliseconds', clock_timestamp()) AS at) t
+       FROM (SELECT greatest(date_trunc('milliseconds', clock_timestamp()),
+                             (SELECT max(exported_at) FROM spare_issue) + interval '1 millisecond') AS at) t
       WHERE exported_at IS NULL AND voided_at IS NULL RETURNING exported_at`,
   );
   return result.rows[0] ? new Date(result.rows[0].exported_at as string) : null;

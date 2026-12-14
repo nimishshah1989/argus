@@ -74,7 +74,12 @@ export async function finishUploadBatch(
   input: {
     batchId: string;
     stats: string;
-    rows: readonly { row: number; state: string; problem: string | null }[];
+    /** `same`: the row changed nothing and is kept as skipped; `new` and `changed` rows are kept as imported. */
+    rows: readonly {
+      row: number;
+      state: 'new' | 'changed' | 'same' | 'error';
+      problem: string | null;
+    }[];
   },
 ): Promise<void> {
   await tx.query(
@@ -89,4 +94,32 @@ export async function finishUploadBatch(
             stats = stats || $2::jsonb WHERE id = $1`,
     [input.batchId, input.stats],
   );
+}
+
+/**
+ * An upload of this source that nobody loaded since `before` is closed and emptied, as a replaced one is: the file's
+ * rows are not kept for ever waiting for a press that will not come. Returns how many uploads were closed.
+ */
+export async function dropStaleUploadBatches(
+  tx: Db,
+  input: { tenantId: string; source: string; before: Date },
+): Promise<number> {
+  const old = await tx.query(
+    `SELECT id FROM import_batch
+      WHERE tenant_id = $1 AND source = $2 AND status = 'pending' AND started_at < $3 FOR UPDATE`,
+    [input.tenantId, input.source, input.before],
+  );
+  const ids = old.rows.map((row) => row.id as string);
+  if (ids.length === 0) return 0;
+  await tx.query(
+    `UPDATE import_row SET payload = '{}', status = 'skipped', error = 'Never loaded', updated_at = now()
+      WHERE batch_id = ANY($1::uuid[])`,
+    [ids],
+  );
+  await tx.query(
+    `UPDATE import_batch SET status = 'failed', finished_at = clock_timestamp(), updated_at = now()
+      WHERE id = ANY($1::uuid[])`,
+    [ids],
+  );
+  return ids.length;
 }

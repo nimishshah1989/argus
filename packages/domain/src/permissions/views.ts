@@ -59,7 +59,7 @@ export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role'>): boolean {
 
 // Spares (ADR 0090) -----------------------------------------------------------------------------------------------
 
-const spareRole = (ctx: Pick<ActorContext, 'role'>, ...roles: string[]): boolean =>
+const spareRole = (ctx: Pick<ActorContext, 'role'>, ...roles: ActorContext['role'][]): boolean =>
   roles.includes(ctx.role);
 
 /** Who reads the spare list and the picker: everyone who works a job or runs maintenance. */

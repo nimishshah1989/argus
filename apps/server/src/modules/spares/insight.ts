@@ -1,10 +1,17 @@
 import type { PoolClient } from 'pg';
-import { CRITICAL_DAYS, isCriticalCandidate, qty3, spareWaitMinutes } from '@uptimo/domain';
+import {
+  CRITICAL_DAYS,
+  isCriticalCandidate,
+  plantDayStart,
+  qty3,
+  spareWaitMinutes,
+} from '@uptimo/domain';
 import type { CriticalReply, Spare, SparesAnalysisReply } from '@uptimo/shared';
 import { refuse, type AuthContext } from '../../kernel/index.js';
 import { audit } from '../ops/index.js';
-import { listsForEngine, machinesByIds } from '../plant/index.js';
-import { eventsForInsights, reportsForInsights, ticketFactsByIds } from '../tickets/index.js';
+import { tenantInfo } from '../identity/index.js';
+import { listsForEngine, machinesByIds, waitReasonsForInsights } from '../plant/index.js';
+import { eventsForInsights, reportCodesByTicketIds, ticketFactsByIds } from '../tickets/index.js';
 import type { Outcome } from './lines.js';
 import * as repo from './repo.js';
 import { spareView } from './view.js';
@@ -18,7 +25,16 @@ async function waitsByTicket(tx: PoolClient, from: Date, to: Date): Promise<Map<
     at: new Date(row.at as string).toISOString(),
     reason: (row.reason as string | null) ?? null,
   }));
-  return spareWaitMinutes(events, from.toISOString(), to.toISOString());
+  // The plant words its own reasons: a code that says nothing ("R3") is known by its label.
+  const labels = new Map(
+    (await waitReasonsForInsights(tx)).map((row) => [String(row.code), String(row.label ?? '')]),
+  );
+  return spareWaitMinutes(
+    events,
+    from.toISOString(),
+    to.toISOString(),
+    (reason) => labels.get(reason) ?? '',
+  );
 }
 
 /** The critical list, and the spares a supervisor has not yet been asked about (ADR 0090, point 8). */
@@ -28,13 +44,19 @@ export async function critical(tx: PoolClient): Promise<CriticalReply> {
   const lines = await repo.linesBetween(tx, from, to);
   const waited = await waitsByTicket(tx, from, to);
   const jobs = new Map<string, Set<string>>();
-  for (const line of lines)
+  const sparesOf = new Map<string, Set<string>>();
+  for (const line of lines) {
     jobs.set(line.spareId, (jobs.get(line.spareId) ?? new Set()).add(line.ticketId));
+    sparesOf.set(line.ticketId, (sparesOf.get(line.ticketId) ?? new Set()).add(line.spareId));
+  }
+  // A wait says "for a spare", not which one. Only a job that used one spare can pin its wait on that spare.
+  const waitedFor = (ticketId: string): boolean =>
+    (waited.get(ticketId) ?? 0) > 0 && sparesOf.get(ticketId)?.size === 1;
   const used = await repo.sparesByIds(tx, [...jobs.keys()]);
   const candidates = used
     .map((spare) => {
       const tickets = jobs.get(spare.id) ?? new Set<string>();
-      const waits = [...tickets].filter((id) => (waited.get(id) ?? 0) > 0).length;
+      const waits = [...tickets].filter(waitedFor).length;
       return { spare, jobs: tickets.size, waits };
     })
     .filter(({ spare, jobs: n, waits }) =>
@@ -159,12 +181,10 @@ async function factsOf(tx: PoolClient, tenantId: string, ticketIds: string[]): P
   const tickets = await ticketFactsByIds(tx, tenantId, ticketIds);
   const machineIds = [...new Set(tickets.flatMap((t) => (t.machineId ? [t.machineId] : [])))];
   const machines = await machinesByIds(tx, tenantId, machineIds);
-  const wanted = new Set(ticketIds);
   const problemOf = new Map<string, string>();
-  for (const report of ticketIds.length > 0 ? await reportsForInsights(tx) : []) {
-    const code = ((report.maint_code as string | null) ?? '').trim();
-    if (code !== '' && wanted.has(report.ticket_id as string))
-      problemOf.set(report.ticket_id as string, code);
+  for (const report of await reportCodesByTicketIds(tx, ticketIds)) {
+    const code = (report.maintCode ?? '').trim();
+    if (code !== '') problemOf.set(report.ticketId, code);
   }
   const lists = (await listsForEngine(tx)).filter((row) => row.list === 'maint_code');
   return {
@@ -238,8 +258,11 @@ export async function analysis(
   period: { from: string; to: string },
   money: boolean,
 ): Promise<SparesAnalysisReply> {
-  const from = new Date(`${period.from}T00:00:00.000Z`);
-  const to = new Date(new Date(`${period.to}T00:00:00.000Z`).getTime() + DAY);
+  // The period's days are the plant's days: each begins at the plant's own midnight, not at UTC's.
+  const { time_zone: zone } = await tenantInfo(tx, tenantId);
+  const dayAfter = new Date(new Date(`${period.to}T00:00:00.000Z`).getTime() + DAY);
+  const from = plantDayStart(period.from, zone);
+  const to = plantDayStart(dayAfter.toISOString().slice(0, 10), zone);
   const lines = await repo.linesBetween(tx, from, to);
   const waited = await waitsByTicket(tx, from, to);
   const ticketIds = [...new Set([...lines.map((l) => l.ticketId), ...waited.keys()])];

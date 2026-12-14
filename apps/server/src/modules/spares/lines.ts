@@ -37,6 +37,10 @@ async function spareForTypedName(
 ): Promise<repo.SpareRow> {
   const known = await repo.spareBySpelling(tx, typed);
   if (known) return known;
+  // Two jobs typing the same new name at once must end on one waiting name: look again once the plant's lock is held.
+  await repo.lockSpareNames(tx, tenantId);
+  const made = await repo.spareBySpelling(tx, typed);
+  if (made) return made;
   for (;;) {
     const code = `TYPED-${randomUUID().slice(0, 8).toUpperCase()}`;
     const id = await repo.insertSpare(tx, {
@@ -97,9 +101,10 @@ export async function addLine(
 ): Promise<Outcome<SpareLine>> {
   const problem = await ticketProblem(tx, ctx.tenantId, ticketId, true);
   if (problem) return { refusal: problem };
+  const spare = await lockedSpare(tx, ctx.tenantId, body);
+  // Read with the spare held: a retry that overlaps the first try waits for it, then finds its line.
   const before = await sentBefore(tx, ticketId, body.id);
   if (before) return before;
-  const spare = await lockedSpare(tx, ctx.tenantId, body);
   if (!spare) return { refusal: NOT_LISTED };
   const short = stockRefusal(spare, body);
   if (short) return { refusal: short };

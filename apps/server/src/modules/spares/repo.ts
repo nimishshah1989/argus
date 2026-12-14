@@ -102,8 +102,20 @@ export function lineOf(row: Raw): LineRow {
 /** `%` and `_` typed by a person are letters, not wildcards. */
 const likeText = (text: string): string => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
+// Rounded as `stockNow` rounds it, so the low list and its count hold exactly the spares a reply marks low.
 const LOW =
-  'v.stock_qty IS NOT NULL AND v.min_qty IS NOT NULL AND v.stock_qty - v.used <= v.min_qty';
+  'v.stock_qty IS NOT NULL AND v.min_qty IS NOT NULL AND round((v.stock_qty - v.used)::numeric, 3) <= v.min_qty';
+
+/**
+ * One writer of spare identity at a time, per plant: a code, a name or another spelling is checked and then written,
+ * and two requests that both check before either writes would both pass. Held to the end of the transaction. Always
+ * taken before any spare row is locked, so it can never be the second half of a deadlock.
+ */
+export async function lockSpareNames(tx: Db, tenantId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${tenantId}/spares:names`,
+  ]);
+}
 const FILTERS: Record<SpareFilter, string> = {
   all: 'NOT v.pending',
   low: `NOT v.pending AND ${LOW}`,
@@ -181,22 +193,26 @@ export async function spareBySpelling(tx: Db, spelling: string): Promise<SpareRo
   const result = await tx.query(
     `SELECT ${SPARE} FROM spare s
       WHERE s.active AND (lower(s.name) = $1 OR lower(s.code) = $1 OR s.aliases @> ARRAY[$1])
-      ORDER BY s.pending, s.created_at LIMIT 1`,
+      ORDER BY (lower(s.code) = $1) DESC, s.pending, s.created_at LIMIT 1`,
     [key],
   );
   return result.rows[0] ? spareOf(result.rows[0] as Raw) : undefined;
 }
 
-/** The switched-on spare, other than `exceptId`, that already holds one of these spellings; undefined when free. */
+/**
+ * The switched-on spare, other than `exceptId`, that already holds one of these spellings as its code, its name or
+ * another spelling (a typed name is looked up in all three); undefined when free.
+ */
 export async function spellingOwner(
   tx: Db,
   spellings: readonly string[],
-  exceptId: string,
+  exceptId: string | null,
 ): Promise<{ code: string; spelling: string } | undefined> {
   const keys = spellings.map((s) => s.trim().toLowerCase());
   const result = await tx.query(
     `SELECT s.code, k AS spelling FROM spare s, unnest($1::text[]) k
-      WHERE s.active AND s.id <> $2 AND (lower(s.name) = k OR s.aliases @> ARRAY[k]) LIMIT 1`,
+      WHERE s.active AND ($2::uuid IS NULL OR s.id <> $2)
+        AND (lower(s.code) = k OR lower(s.name) = k OR s.aliases @> ARRAY[k]) LIMIT 1`,
     [keys, exceptId],
   );
   return result.rows[0] as { code: string; spelling: string } | undefined;

@@ -28,10 +28,11 @@ function registerMaster(app: FastifyInstance, pool: Pool): void {
   app.get(
     `${P}/spares`,
     guarded(pool, canSeeSpares, async ({ ctx, request, reply, tx }) => {
-      const query = request.query as { q?: string; filter?: string; limit?: string };
+      const query = request.query as { q?: string | string[]; filter?: string; limit?: string };
       const known = (SPARE_FILTERS as readonly string[]).includes(query.filter ?? '');
       const filter = known ? (query.filter as SpareFilter) : 'all';
-      const q = (query.q ?? '').slice(0, 100);
+      // A repeated `q` arrives as a list; the first is the one a person typed.
+      const q = String([query.q ?? ''].flat()[0] ?? '').slice(0, 100);
       const limit = query.limit === 'picker' ? PICKER_LIMIT : LIST_LIMIT;
       const body = await tx(async (client) => {
         const { stockAsOf, ...counts } = await repo.spareCounts(client);

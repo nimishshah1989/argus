@@ -65,7 +65,11 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main().catch((error: unknown) => {
-    console.error(error instanceof Error ? error.message : String(error));
+    // A refused connection is an AggregateError with an empty message: its code and inner errors say why.
+    const inner = error instanceof AggregateError ? error.errors.map(String) : [];
+    const code = (error as { code?: unknown } | null)?.code;
+    const parts = [error instanceof Error ? error.message : String(error), code, ...inner];
+    console.error([...new Set(parts.filter(Boolean))].join('; '));
     process.exitCode = 1;
   });
 }

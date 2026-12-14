@@ -9,12 +9,19 @@ import { spareView } from './view.js';
 const codeTaken = (code: string) =>
   refuse(409, 'conflict', `Another spare already has the code ${code}`, 'code');
 
+/** A spelling belongs to one spare: the picker must never offer two parts for one typed name. */
+export const spellingTaken = (owner: { code: string; spelling: string }, field = 'name') =>
+  refuse(409, 'conflict', `"${owner.spelling}" already belongs to the spare ${owner.code}`, field);
+
 /** A spare added by hand, for a plant with no stock file yet or a part the file does not carry. */
 export async function createSpare(
   tx: PoolClient,
   ctx: AuthContext,
   body: { code: string; name: string; unit: string; minQty: number | null },
 ): Promise<Outcome<Spare>> {
+  await repo.lockSpareNames(tx, ctx.tenantId);
+  const owner = await repo.spellingOwner(tx, [body.name], null);
+  if (owner) return { refusal: spellingTaken(owner) };
   const taken = await repo.codeTaken(tx, body.code, null);
   const id = taken
     ? null
@@ -50,21 +57,13 @@ export async function patchSpare(
   spareId: string,
   body: SparePatch,
 ): Promise<Outcome<Spare>> {
+  await repo.lockSpareNames(tx, ctx.tenantId);
   const before = await repo.spareById(tx, spareId, true);
   if (!before) return { refusal: refuse(404, 'not_found', 'Unknown spare', 'id') };
-  // A spelling belongs to one spare: the picker must never offer two parts for one typed name.
   const spellings = [...(body.aliases ?? []), ...(body.name ? [body.name] : [])];
   const owner =
     spellings.length > 0 ? await repo.spellingOwner(tx, spellings, before.id) : undefined;
-  if (owner)
-    return {
-      refusal: refuse(
-        409,
-        'conflict',
-        `"${owner.spelling}" already belongs to the spare ${owner.code}`,
-        'aliases',
-      ),
-    };
+  if (owner) return { refusal: spellingTaken(owner, 'aliases') };
   await repo.updateSpare(tx, before.id, { ...body });
   const was = before as unknown as Record<string, unknown>;
   await audit.record(tx, {

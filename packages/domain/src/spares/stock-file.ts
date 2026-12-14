@@ -127,11 +127,19 @@ export function mappingProblem(headers: readonly string[], mapping: StockMapping
   return null;
 }
 
-/** A quantity or a price as a file writes it: 12, 12.5, "1,234.50", "1,23,456". Null when it is not a number. */
+/** Digits with a decimal point, plain or grouped by commas the western ("1,234,567") or the Indian ("12,34,567") way. */
+const FILE_NUMBER = /^-?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d+)?$/;
+
+/**
+ * A quantity or a price as a file writes it: 12, 12.5, "1,234.50", "1,23,456". Null when it is not a number. A comma
+ * is only ever a thousands mark: "12,5" is refused, never read as 125, because a wrong stock figure is worse than a
+ * row left out.
+ */
 export function fileNumber(cell: FileCell | undefined): number | null {
   if (typeof cell === 'number') return Number.isFinite(cell) ? cell : null;
-  const text = cellText(cell).replace(/,/g, '');
-  return /^-?\d+(\.\d+)?$/.test(text) ? Number(text) : null;
+  const text = cellText(cell);
+  const value = FILE_NUMBER.test(text) ? Number(text.replace(/,/g, '')) : Number.NaN;
+  return Number.isFinite(value) ? value : null;
 }
 
 type Columns = Record<StockField, number | undefined>;
@@ -154,12 +162,15 @@ function numberOr(
 function columnsOf(grid: FileGrid, file: StockFile, mapping: StockMapping): Columns {
   const headings = (grid[file.top] ?? []).map((cell) => headingKey(cellText(cell)));
   const at = (field: StockField): number | undefined => {
-    const heading = mapping[field];
-    const index = heading ? headings.indexOf(headingKey(heading)) : -1;
+    // A heading of no letters or digits has an empty key, as a blank cell has: it names no column.
+    const key = headingKey(mapping[field] ?? '');
+    const index = key === '' ? -1 : headings.indexOf(key);
     return index >= 0 ? index : undefined;
   };
   return Object.fromEntries(STOCK_FIELDS.map((field) => [field, at(field)])) as Columns;
 }
+
+const ONE_ROW = 'One spare is one row; add the rows up in the file and upload again';
 
 /** What is wrong with the code and the name, if anything; `seen` remembers the row each code first came on. */
 function identityProblem(
@@ -173,9 +184,8 @@ function identityProblem(
   const first = seen.get(code.toLowerCase());
   if (first === undefined) seen.set(code.toLowerCase(), row);
   if (name === '') return 'The spare name is empty';
-  return first === undefined
-    ? null
-    : `The code ${code} is already on row ${first}. One spare is one row; add the rows up in the file and upload again`;
+  if (name.length > 200) return 'The spare name is longer than 200 characters';
+  return first === undefined ? null : `The code ${code} is already on row ${first}. ${ONE_ROW}`;
 }
 
 function readRow(
@@ -197,7 +207,7 @@ function readRow(
   return {
     row,
     code,
-    name: name.slice(0, 200),
+    name,
     stock,
     unit: unit === '' ? null : unit,
     minQty,
@@ -218,6 +228,13 @@ export function readStockRows(
   for (let i = file.top + 1; i < grid.length; i++) {
     const cells = grid[i] ?? [];
     if (!cells.every(isEmpty)) rows.push(readRow(cells, cols, i + 1, seen));
+  }
+  // The first row of a repeated code is as doubtful as the second: neither figure is the spare's stock.
+  for (const row of rows) {
+    const first = seen.get(row.code.toLowerCase());
+    if (first === undefined || first === row.row) continue;
+    const head = rows.find((other) => other.row === first);
+    if (head) head.problem ??= `The code ${row.code} is on row ${row.row} too. ${ONE_ROW}`;
   }
   if (rows.length === 0) return { problem: 'The file has headings but no rows under them.' };
   if (rows.length > STOCK_MAX_ROWS)

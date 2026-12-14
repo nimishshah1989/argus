@@ -46,6 +46,23 @@ export async function reportsForInsights(tx: Db): Promise<Row[]> {
   ).rows;
 }
 
+/** The problem code and the spare text of the reports of some tickets: what spares reads, and nothing else. */
+export async function reportCodesByTicketIds(
+  tx: Db,
+  ids: readonly string[],
+): Promise<{ ticketId: string; maintCode: string | null }[]> {
+  if (ids.length === 0) return [];
+  const result = await tx.query(
+    `SELECT r.ticket_id, r.maint_code FROM breakdown_report r
+      WHERE r.ticket_id = ANY($1::uuid[]) ORDER BY r.date, r.id`,
+    [ids],
+  );
+  return result.rows.map((row) => ({
+    ticketId: row.ticket_id as string,
+    maintCode: row.maint_code as string | null,
+  }));
+}
+
 /**
  * The plain facts of some tickets for a module that hangs rows off them (spares, ADR 0090): which machine, what state.
  * No text and no names. An id of another plant, or of no ticket, is simply not in the answer.

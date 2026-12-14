@@ -1,7 +1,9 @@
 import type { PoolClient } from 'pg';
 import { workbookBytes } from '@uptimo/shared/xlsx';
 import type { ConsumptionFileReply, ConsumptionReply } from '@uptimo/shared';
+import { plantDay } from '@uptimo/domain';
 import type { AuthContext } from '../../kernel/index.js';
+import { tenantInfo } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { machinesByIds } from '../plant/index.js';
 import { ticketFactsByIds } from '../tickets/index.js';
@@ -47,6 +49,8 @@ async function fileOf(
   const machines = new Map(
     (await machinesByIds(tx, tenantId, machineIds)).map((m) => [m.id, m.code]),
   );
+  // "Used on" is the plant's day: a part fitted at 02:00 in India was not used the day before.
+  const { time_zone: zone } = await tenantInfo(tx, tenantId);
   const rows = lines.map((line) => {
     const ticket = ticketById.get(line.ticketId);
     return [
@@ -54,7 +58,7 @@ async function fileOf(
       line.name,
       line.qty,
       line.unit,
-      line.issuedAt.toISOString().slice(0, 10),
+      plantDay(line.issuedAt, zone),
       ticket?.ref ?? '',
       (ticket?.machineId && machines.get(ticket.machineId)) || '',
       line.pending ? 'Not in the spare list: typed on the job' : '',
@@ -76,7 +80,7 @@ export async function newConsumptionFile(
   tx: PoolClient,
   ctx: AuthContext,
 ): Promise<ConsumptionFileReply | null> {
-  const sentAt = await markLinesSent(tx);
+  const sentAt = await markLinesSent(tx, ctx.tenantId);
   if (!sentAt) return null;
   const lines = (await linesSentAt(tx, sentAt)).length;
   await audit.record(tx, {
@@ -92,7 +96,11 @@ export async function newConsumptionFile(
   return named(sentAt, lines);
 }
 
-/** The same file again, by the time it was made; null when no file was made at that time. */
+/**
+ * The same file again, by the time it was made; null when no file was made at that time. "The same" means the same
+ * lines and quantities, which nothing can change once sent. A code and a name are read from the spare list as it is
+ * now: a typed name the storekeeper has since matched comes out under its real code, which is what SAP needs.
+ */
 export async function consumptionFileAt(
   tx: PoolClient,
   tenantId: string,

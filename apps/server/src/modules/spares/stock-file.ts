@@ -95,6 +95,8 @@ interface Checked {
   was: (number | null)[];
   writes: StockWrite[];
   notInFile: number;
+  /** The newest file date already saved on a spare this file names; null when it names only new ones. */
+  latest: Date | null;
   asOf: Date;
 }
 
@@ -137,14 +139,17 @@ function compare(rows: readonly StockFileRow[], known: Map<string, repo.SpareRow
   const states: StockRowState[] = [];
   const was: (number | null)[] = [];
   const writes: StockWrite[] = [];
+  let latest: Date | null = null;
   for (const row of rows) {
     const spare = known.get(row.code.toLowerCase());
     was.push(spare?.fileQty ?? null);
+    // A row left out for a mistake still names its spare: the file does not omit it.
+    named.add(row.code.toLowerCase());
+    if (spare?.fileAsOf && (latest === null || spare.fileAsOf > latest)) latest = spare.fileAsOf;
     if (row.problem !== null || row.stock === null) {
       states.push('error');
       continue;
     }
-    named.add(row.code.toLowerCase());
     const { code, name, unit, minQty, unitCost, stock } = row;
     writes.push({ id: spare?.id ?? null, code, name, unit, minQty, unitCost, stock });
     states.push(stateOf(spare, row));
@@ -152,7 +157,7 @@ function compare(rows: readonly StockFileRow[], known: Map<string, repo.SpareRow
   const notInFile = [...known.values()].filter(
     (spare) => spare.active && !spare.pending && !named.has(spare.code.toLowerCase()),
   ).length;
-  return { states, was, writes, notInFile };
+  return { states, was, writes, notInFile, latest };
 }
 
 /** Reads the kept rows with the chosen columns and compares each with the plant's spares. Writes nothing. */
@@ -171,7 +176,14 @@ async function check(
   if (wrong) return fileRefusal(wrong, 'mapping');
   const rows = readStockRows(grid, { headers, top }, body.mapping);
   if ('problem' in rows) return fileRefusal(rows.problem);
-  return { ok: { rows, asOf, ...compare(rows, await repo.sparesByCode(tx)) } };
+  const compared = compare(rows, await repo.sparesByCode(tx));
+  // An older file would move the stock and its date backwards, and count lines the stores already posted twice.
+  if (compared.latest && asOf < compared.latest)
+    return fileRefusal(
+      `Stock was already loaded from a file taken on ${compared.latest.toISOString()}, which is later than this one. Load the newer file, or correct the date and time this file was taken from SAP.`,
+      'asOf',
+    );
+  return { ok: { rows, asOf, ...compared } };
 }
 
 function countsOf(states: readonly StockRowState[]): StockPreviewReply['counts'] {
@@ -211,6 +223,21 @@ export async function checkStockFile(
   };
 }
 
+/** A code that is on more than one row, with those rows; undefined when every code is on one row. */
+function repeatedCode(rows: readonly StockFileRow[]): { code: string; rows: number[] } | undefined {
+  const at = new Map<string, number[]>();
+  for (const row of rows) {
+    if (row.code === '') continue;
+    const key = row.code.toLowerCase();
+    at.set(key, [...(at.get(key) ?? []), row.row]);
+  }
+  for (const row of rows) {
+    const found = at.get(row.code.toLowerCase());
+    if (found && found.length > 1) return { code: row.code, rows: found };
+  }
+  return undefined;
+}
+
 /** Loads the file: the same check, then the write, the batch closed, the columns remembered, one audit line. */
 export async function loadStockFile(
   tx: PoolClient,
@@ -218,9 +245,17 @@ export async function loadStockFile(
   batchId: string,
   body: StockCheckBody,
 ): Promise<Outcome<{ batchId: string; asOf: string; counts: StockPreviewReply['counts'] }>> {
+  // Taken before the file is compared with the spares, so no code or name can appear between the check and the write.
+  await repo.lockSpareNames(tx, ctx.tenantId);
   const checked = await check(tx, batchId, body);
   if ('refusal' in checked) return checked;
   const { rows, states, writes, asOf } = checked.ok;
+  // ADR 0090: a file with one row per store or per batch of a code is refused whole, never summed or half loaded.
+  const twice = repeatedCode(rows);
+  if (twice)
+    return fileRefusal(
+      `The code ${twice.code} is on rows ${twice.rows.join(' and ')}. One spare is one row; add the rows up in the file and upload again. Nothing was loaded.`,
+    );
   if (writes.length === 0)
     return fileRefusal('No row of this file can be loaded. Check the file and the columns chosen.');
   await writeStockRows(tx, { tenantId: ctx.tenantId, batchId, asOf, rows: writes });
@@ -230,7 +265,7 @@ export async function loadStockFile(
     stats: JSON.stringify({ loaded: counts, asOf: asOf.toISOString(), mapping: body.mapping }),
     rows: rows.map((row, i) => ({
       row: row.row,
-      state: states[i] === 'error' ? 'error' : 'loaded',
+      state: states[i] as StockRowState,
       problem: row.problem,
     })),
   });

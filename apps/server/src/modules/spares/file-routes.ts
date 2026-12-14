@@ -131,7 +131,7 @@ function registerQueue(app: FastifyInstance, pool: Pool): void {
   app.post(
     `${P}/spares/queue/collect`,
     guarded(pool, canManageSpares, async ({ ctx, reply, tx }) => {
-      reply.send(await tx((client) => collectReportNames(client, ctx.tenantId, true)));
+      reply.send(await tx((client) => collectReportNames(client, ctx.tenantId, true, ctx)));
     }),
   );
   app.post(

@@ -31,3 +31,16 @@
 - The consumption file's columns are plain ones of ours; what SAP accepts on upload is unknown.
 - The critical thresholds (three jobs in ninety days) are a first guess.
 - Not run against staging. Nothing was written to staging by this thread.
+
+## Review round (14 Dec, late)
+
+The automated review of the server PR raised 43 points; 39 are fixed in the second commit, each with a test where a test can show it. What changed in behaviour:
+
+- A stock file with one code on two rows is refused whole at load (the preview marks both rows). A file dated earlier than the last loaded one is refused.
+- A comma in a number is only a thousands mark; "12,5" is refused, not read as 125.
+- Matching keeps Gujarati and Hindi vowel signs, and reads "35 x 52 x 7" as "35x52x7".
+- Days are the plant's days (analysis period, "Used on" in the consumption file).
+- One writer of spare identity at a time per plant (advisory lock), so two requests cannot both create the same code or name.
+- A wait counts towards the critical question only when the job used exactly one spare.
+
+Not changed, with reasons on the PR: a file downloaded again reads codes and names from today's list (lines and quantities are frozen); the ADR's wording on two presses and on who reads the critical list is corrected in the next seed; `critical_decided_by_person_id` may stay null because a login need not be a person.

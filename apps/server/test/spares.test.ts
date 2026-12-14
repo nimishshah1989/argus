@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { plantDay } from '@uptimo/domain';
 import { workbookBytes } from '@uptimo/shared/xlsx';
 import { readWorkbook } from '../../../tools/answer-key/xlsx.js';
 import { A, M_FREE, startFixture, type Fixture, type Res } from './plant-settings-fixture.js';
@@ -21,6 +22,13 @@ afterAll(async () => {
   await f.stop();
   rmSync(dir, { recursive: true, force: true });
 });
+
+/** Today as the plant counts it: after 18:30 UTC it is already tomorrow in India. */
+async function plantToday(): Promise<string> {
+  const zone = (await f.admin.query('SELECT time_zone FROM tenant_info($1)', [A])).rows[0]
+    .time_zone as string;
+  return plantDay(new Date(), zone);
+}
 
 const tech = () => f.tokens.technician!;
 const sup = () => f.tokens.supervisor!;
@@ -216,7 +224,7 @@ describe('the pick list at close-out and the consumption file', () => {
       `attachment; filename="${made.json().fileName}"`,
     );
     const ref = closed.json().ticket.ref as string;
-    const today = new Date().toISOString().slice(0, 10);
+    const today = await plantToday();
     expect(sheet(file)).toEqual([
       ['Spare code', 'Spare name', 'Quantity', 'Unit', 'Used on', 'Ticket', 'Machine', 'Note'],
       ['B-6204', 'Bearing 6204 ZZ', 2, 'nos', today, ref, 'VC-01'],
@@ -438,7 +446,7 @@ describe('not in the list, the queue and the critical list', () => {
 
 describe('the analysis', () => {
   it('counts lines per spare and machine, and shows money only when a line has a price and the reader may see it', async () => {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = await plantToday();
     const url = `/api/v1/spares/analysis?from=${today}&to=${today}`;
     const plain = (await get(url, f.tokens.head!)).json();
     expect(plain.hasCost).toBe(false);
@@ -497,5 +505,140 @@ describe('the analysis', () => {
       minQty: 1,
     });
     expect(other.statusCode).toBe(404);
+  });
+});
+
+describe('one spare, one identity', () => {
+  const check = (batchId: string) =>
+    post(`/api/v1/spares/stock/batches/${batchId}/check`, sup(), { mapping: MAPPING });
+  const queued = async (name: string) =>
+    (await get('/api/v1/spares/queue', sup()))
+      .json()
+      .names.filter((n: { spare: { name: string } }) => n.spare.name === name);
+  const typed = (ticket: string, typedName: string) =>
+    post(`/api/v1/tickets/${ticket}/spares`, tech(), { typedName, qty: 1 });
+
+  it('refuses a file whole when a code is on two rows, and shows both rows as wrong first', async () => {
+    const up = await upload(
+      stockFile([
+        ['DUP-1', 'Coupling insert', 'nos', 3],
+        ['dup-1', 'Coupling insert', 'nos', 4],
+        ['OK-1', 'Grease nipple', 'nos', 9],
+      ]),
+    );
+    const seen = (await check(up.json().batchId)).json();
+    expect(seen.counts).toMatchObject({ new: 1, error: 2 });
+    const load = await post(`/api/v1/spares/stock/batches/${up.json().batchId}/load`, sup(), {
+      mapping: MAPPING,
+    });
+    expect(load.statusCode).toBe(422);
+    expect(load.json().error.message).toMatch(
+      /^The code DUP-1 is on rows 4 and 5\. .* Nothing was loaded\.$/,
+    );
+    expect(await spare('OK-1')).toBeUndefined();
+  });
+
+  it('refuses a stock file older than the one already loaded', async () => {
+    const before = await spare('B-6204');
+    const old = await loadStock(
+      [['B-6204', 'Bearing 6204 ZZ', 'nos', 500]],
+      '2020-01-01T00:00:00.000Z',
+    );
+    expect(old.statusCode).toBe(422);
+    expect(old.json().error).toMatchObject({ field: 'asOf' });
+    expect(await spare('B-6204')).toMatchObject({
+      fileQty: before.fileQty,
+      fileAsOf: before.fileAsOf,
+    });
+  });
+
+  it('never lets a name or a code of one spare become another’s', async () => {
+    const byHand = await post('/api/v1/spares', sup(), {
+      code: 'NEW-9',
+      name: 'bearing 6204 zz',
+      unit: 'nos',
+      minQty: null,
+    });
+    expect(byHand.statusCode).toBe(409);
+    expect(byHand.json().error.message).toBe(
+      '"bearing 6204 zz" already belongs to the spare B-6204',
+    );
+
+    const ticket = await openTicket();
+    await typed(ticket, 'Alpha widget 11');
+    await typed(ticket, 'Beta widget 22');
+    const [alpha] = await queued('Alpha widget 11');
+    const [beta] = await queued('Beta widget 22');
+    // A name that still waits is not "in the list": it cannot be what another name is matched to.
+    const toPending = await post(`/api/v1/spares/${alpha.spare.id}/merge`, sup(), {
+      intoSpareId: beta.spare.id,
+    });
+    expect(toPending.statusCode).toBe(422);
+    const asAnother = await post(`/api/v1/spares/${alpha.spare.id}/accept`, sup(), {
+      code: 'AW-11',
+      name: 'Oil seal 35x52x7',
+    });
+    expect(asAnother.statusCode).toBe(409);
+    const asCode = await post(`/api/v1/spares/${alpha.spare.id}/accept`, sup(), {
+      code: 'AW-11',
+      name: 'os-35',
+    });
+    expect(asCode.statusCode).toBe(409);
+    expect(
+      (await post(`/api/v1/spares/${alpha.spare.id}/accept`, sup(), { code: 'AW-11' })).json()
+        .spare,
+    ).toMatchObject({ code: 'AW-11', name: 'Alpha widget 11', pending: false });
+    expect(
+      (await post(`/api/v1/spares/${beta.spare.id}/accept`, sup(), { code: 'BW-22' })).statusCode,
+    ).toBe(200);
+    await post(`/api/v1/tickets/${ticket}/close`, tech(), { kind: 'no_report', note: 'Done' });
+  });
+
+  it('makes one waiting name when two jobs type the same new name at once, and one when two collect at once', async () => {
+    const ticket = await openTicket();
+    const both = await Promise.all([
+      typed(ticket, 'Gamma coupling 33'),
+      typed(ticket, 'gamma coupling 33'),
+    ]);
+    expect(both.map((r) => r.statusCode)).toEqual([200, 200]);
+    const waiting = (await get('/api/v1/spares/queue', sup()))
+      .json()
+      .names.filter((n: { spare: { name: string } }) => /^gamma coupling 33$/i.test(n.spare.name));
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0].lines).toBe(2);
+    await post(`/api/v1/tickets/${ticket}/close`, tech(), { kind: 'no_report', note: 'Done' });
+
+    await f.admin.query(
+      `INSERT INTO breakdown_report (tenant_id, machine_id, date, shift_code, problem, spare_used)
+       VALUES ($1, $2, '2026-03-04', 'DAY', 'Leak', 'Delta gasket 44, delta gasket 44')`,
+      [A, M_FREE],
+    );
+    const runs = await Promise.all([
+      post('/api/v1/spares/queue/collect', sup()),
+      post('/api/v1/spares/queue/collect', sup()),
+    ]);
+    expect(runs.map((r) => r.json().added).sort()).toEqual([0, 1]);
+    const delta = await queued('Delta gasket 44');
+    // The report names the spelling twice and is still one report.
+    expect(delta.map((n: { reports: number }) => n.reports)).toEqual([1]);
+    const audited = await f.admin.query(
+      `SELECT after FROM audit_log WHERE tenant_id = $1 AND action = 'spare.name.collect' ORDER BY at DESC LIMIT 1`,
+      [A],
+    );
+    expect(audited.rows[0].after).toMatchObject({ added: 1 });
+  });
+
+  it('refuses what the columns cannot hold, and reads an odd request without failing', async () => {
+    const bearing = await spare('B-6204');
+    const patch = (minQty: number) =>
+      f.call('PATCH', `/api/v1/spares/${bearing.id}`, sup(), { minQty });
+    expect((await patch(1.23456)).statusCode).toBe(422);
+    expect((await patch(1e11)).statusCode).toBe(422);
+    expect((await patch(0)).statusCode).toBe(200);
+    expect((await get('/api/v1/spares?q=bear&q=seal', sup())).statusCode).toBe(200);
+    for (const day of ['2026-13-01', '2026-02-30'])
+      expect((await get(`/api/v1/spares/analysis?from=${day}&to=${day}`, sup())).statusCode).toBe(
+        422,
+      );
   });
 });

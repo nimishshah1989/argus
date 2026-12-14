@@ -28,6 +28,7 @@ export { oemCauseEventRows, plantEventLines, whyWhyEventRows } from './repo/even
 export {
   eventsForInsights,
   reportsForInsights,
+  reportCodesByTicketIds,
   ticketFactsByIds,
   ticketsForInsights,
 } from './repo/insights.js';
