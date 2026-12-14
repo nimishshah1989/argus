@@ -5,7 +5,7 @@ import {
   READ_FIELDS,
   storedTextPage,
   storeReadings,
-  type Reading,
+  type ReadingToStore,
   type StoredText,
 } from './repo/reading.js';
 
@@ -48,8 +48,6 @@ const PAGE = 500;
 const sameList = (a: readonly string[] | null, b: readonly string[]): boolean =>
   a !== null && a.length === b.length && a.every((value, index) => value === b[index]);
 
-type ToStore = Reading & { id: string; text: string };
-
 /** Adds one text that is about to be written to the per-term counts. */
 function countTerms(terms: Map<string, RereadTerm>, read: Normalised): void {
   for (const term of read.terms) {
@@ -69,14 +67,20 @@ function pageToStore(
   glossary: Glossary,
   count: RereadField,
   terms: Map<string, RereadTerm>,
-): ToStore[] {
-  const toStore: ToStore[] = [];
+): ReadingToStore[] {
+  const toStore: ReadingToStore[] = [];
   for (const row of page) {
     const read = normaliseText(row.text, glossary);
     if (row.norm === read.normalised && sameList(row.terms, read.terms)) continue;
     if (row.norm === null) count.unread += 1;
     else count.stale += 1;
-    toStore.push({ id: row.id, text: row.text, norm: read.normalised, terms: [...read.terms] });
+    toStore.push({
+      id: row.id,
+      text: row.text,
+      was: row.norm,
+      norm: read.normalised,
+      terms: [...read.terms],
+    });
     countTerms(terms, read);
   }
   return toStore;
