@@ -53,7 +53,7 @@ Date: 14 Dec 2026 · Proposed in the thread "Lay the data model foundation"; tak
 
 8. **Tenancy as everywhere.** Each table has `tenant_id`, forced row security, `tenant_isolation`, and 0016's `backup_read` with its grant. Every link between two tenant tables is a composite foreign key on `(tenant_id, id)`, so a row cannot point into another plant.
 
-9. **Erased stays erased.** A trigger on `person` (the pattern of 0014) clears the eight planner columns and replaces the person's name, short name, number and usernames in every message body of the plant. Free-text note columns were left out of the new tables on purpose: a note about a planned PM or a spare belongs in its thread, where erasure reaches it.
+9. **Erased stays erased.** A trigger on `person` (the pattern of 0014) clears the eight planner columns and replaces the person's name, short name, number and usernames in every message body and room title of the plant. Free-text note columns were left out of the new tables on purpose: a note about a planned PM or a spare belongs in its thread, where erasure reaches it.
 
 10. **Shared words.** `packages/shared/src/work-model.ts` lists every CHECK value and the shapes of the planner and dashboard JSON columns (`position.required`, `plan_snapshot.placements`, `dashboard.items`, the `roster_shifts` setting). `message.payload` and `plan_snapshot.summary` are left open until the threads that write them fix their shape. `tools/work-model-contract.test.ts` reads the migration and fails when a CHECK list or a limit differs from the shared one; the JSON shapes are held by the schemas in code, not by the database.
 
