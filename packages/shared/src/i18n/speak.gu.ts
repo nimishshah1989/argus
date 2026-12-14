@@ -38,5 +38,7 @@ export const speakGu = gujarati(speakEn, {
     'અહીં {{language}} અવાજ ઉપલબ્ધ નથી. કીબોર્ડનું માઇક વાપરો અને {{language}} પસંદ કરો.',
   'speak.status.noMic': 'આ ફોનમાં માઇક્રોફોન મળ્યું નથી.',
   'speak.status.failed': 'તે થઈ શક્યું નહીં. તમે લખી શકો છો, અથવા ફરી પ્રયત્ન કરો.',
+  'speak.status.reading': 'તમારી વૉઇસ નોટ મોકલીને વાંચે છે.',
+  'speak.status.noteFailed': 'વૉઇસ નોટ વાંચી શકાઈ નહીં. બોલવાનું શરૂ કરો દબાવો અને ફરી બોલો.',
   'speak.status.nothing': 'હજી વાપરવા જેવું કંઈ નથી. પહેલાં બોલો અથવા લખો.',
 });

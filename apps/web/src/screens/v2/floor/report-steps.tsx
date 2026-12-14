@@ -225,7 +225,7 @@ export function problemStep(problem: ProblemModel, on: ReportActions): WizardSte
             placeholder={problem.placeholder}
             onChange={(e) => on.onProblem(e.target.value)}
           />
-          <SpeakToFill fieldName={problem.label} onUse={on.onSpoken} />
+          <SpeakToFill fieldName={problem.label} service={on.speech} onUse={on.onSpoken} />
           <div className="v2-floor-chips">
             {problem.chips.map((chip) => (
               <QuickChip

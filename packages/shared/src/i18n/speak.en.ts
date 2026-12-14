@@ -38,5 +38,7 @@ export const speakEn = {
     '{{language}} voice is not available here. Use the keyboard mic and choose {{language}}.',
   'speak.status.noMic': 'No microphone found on this device.',
   'speak.status.failed': 'That did not work. You can type instead, or try again.',
+  'speak.status.reading': 'Sending your voice note and reading it.',
+  'speak.status.noteFailed': 'Could not read the voice note. Tap Start speaking and say it again.',
   'speak.status.nothing': 'Nothing to use yet. Speak or type first.',
 };

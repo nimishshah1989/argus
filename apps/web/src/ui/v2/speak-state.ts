@@ -1,0 +1,220 @@
+import { useEffect, useRef, useState } from 'react';
+import type { SpeakConvert, SpokenEnglish } from './speak-convert.js';
+import {
+  askMicrophone,
+  recogniserCtor,
+  startDictation,
+  type DictationStatus,
+  type SpeechLang,
+} from './speech.js';
+import { canRecord, startRecording, type Recording, type SpeakService } from './voice-note.js';
+
+/** What "Use this" hands back: the text for the field, and the person's own words when they differ from it. */
+export interface SpokenText {
+  text: string;
+  /** What was said or typed in the person's language; null when it is the text itself (English). */
+  original: string | null;
+  lang: SpeechLang;
+}
+
+/** The English made from the words in box 1, and the words it was made from (so a later edit is noticed). */
+type Checked = SpokenEnglish & { from: string };
+export type SpeakState = {
+  said: string;
+  english: Checked | null;
+  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed';
+  listening: boolean;
+};
+const EMPTY: SpeakState = { said: '', english: null, status: 'idle', listening: false };
+const LISTENING: readonly SpeakState['status'][] = ['starting', 'listening', 'noSpeech'];
+
+type Patch = (next: Partial<SpeakState>) => void;
+const joined = (before: string, heard: string) =>
+  before.trim() ? `${before.trim()} ${heard}` : heard;
+
+/**
+ * The voice note path: record, send, show what the server heard. One failed note switches this sheet to the phone's
+ * own recogniser. `heard` and `noteId` say what the machine produced, for the pair recorded on approval.
+ */
+function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; patch: Patch }) {
+  const off = useRef(false);
+  const noteId = useRef<string | undefined>(undefined);
+  const on = () => Boolean(o.service?.server) && !off.current && canRecord();
+  const begin = async (onLimit: () => void): Promise<Recording | null> => {
+    o.patch({ status: 'starting', listening: true });
+    const recording = await startRecording(onLimit);
+    if (typeof recording === 'string') {
+      o.patch({ status: recording, listening: false });
+      return null;
+    }
+    o.patch({ status: 'listening' });
+    return recording;
+  };
+  /** Ends the recording; with `send`, resolves what the server heard (null: it could not). */
+  const finish = async (recording: Recording, send: boolean) => {
+    o.patch({ listening: false, ...(send ? { status: 'reading' as const } : {}) });
+    const audio = await recording.stop();
+    if (!send || !o.service) return null;
+    const heard = await o.service.hear(audio, o.lang).catch(() => null);
+    if (heard === null) {
+      off.current = true;
+      o.patch({ status: 'noteFailed' });
+      return null;
+    }
+    noteId.current = heard.noteId;
+    return heard;
+  };
+  const reset = () => (noteId.current = undefined);
+  return { on, begin, finish, noteId, reset };
+}
+
+interface Listen {
+  lang: SpeechLang;
+  said: { current: string };
+  patch: Patch;
+  setHeard: (text: string) => void;
+  toEnglish: () => Promise<Checked | null>;
+  note: ReturnType<typeof useVoiceNote>;
+}
+
+/** Start and stop, by voice note when the server reads them, otherwise by the phone's own recogniser. */
+function useListening(o: Listen) {
+  const { lang, said, patch, note } = o;
+  const session = useRef<{ stop: () => void; note?: Recording } | null>(null);
+  const readNote = async (recording: Recording, send: boolean) => {
+    const result = await note.finish(recording, send);
+    if (result === null) return;
+    const before = said.current;
+    o.setHeard(joined(before, result.heard));
+    if (lang === 'en-IN') return patch({ status: 'stopped' });
+    if (result.english === null || before.trim() !== '') return void o.toEnglish();
+    const from = said.current.trim();
+    patch({ english: { english: result.english, terms: [], via: 'ai', from }, status: 'stopped' });
+  };
+  const stop = (thenConvert: boolean) => {
+    const current = session.current;
+    session.current = null;
+    if (current?.note) return void readNote(current.note, thenConvert);
+    current?.stop();
+    patch({ listening: false });
+    if (thenConvert && lang !== 'en-IN') void o.toEnglish();
+  };
+  const startNote = async () => {
+    const recording = await note.begin(() => stop(true));
+    if (recording) session.current = { stop: () => undefined, note: recording };
+  };
+  const start = async () => {
+    if (note.on()) return startNote();
+    // No recogniser: say so at once, without asking for a microphone that would not be used.
+    if (recogniserCtor() === null) return patch({ status: 'unsupported' });
+    patch({ status: 'starting', listening: true });
+    const refused = await askMicrophone();
+    if (refused !== null) return patch({ status: refused, listening: false });
+    session.current = startDictation({
+      lang,
+      before: said.current,
+      onText: o.setHeard,
+      onStatus: (status) => patch({ status, listening: LISTENING.includes(status) }),
+    });
+    if (session.current === null) patch({ listening: false });
+  };
+  return { start, stop };
+}
+
+export interface SpeakOptions {
+  lang: SpeechLang;
+  convert: SpeakConvert;
+  open: boolean;
+  service?: SpeakService;
+}
+
+/** Listening, converting and the two boxes of the sheet, apart from how they are drawn. */
+export function useSpeak(o: SpeakOptions) {
+  const { lang, convert, open } = o;
+  const [state, setState] = useState<SpeakState>(EMPTY);
+  const said = useRef('');
+  const heard = useRef('');
+  const patch: Patch = (next) => setState((old) => ({ ...old, ...next }));
+  const note = useVoiceNote({ service: o.service, lang, patch });
+  const setSaid = (text: string) => {
+    said.current = text;
+    patch({ said: text });
+  };
+  const setHeard = (text: string) => {
+    heard.current = text;
+    setSaid(text);
+  };
+  const toEnglish = () => convertSaid({ convert, lang, from: said.current.trim(), patch });
+  const { start, stop } = useListening({ lang, said, patch, setHeard, toEnglish, note });
+  const fresh = () => {
+    stop(false);
+    said.current = '';
+    heard.current = '';
+    note.reset();
+    setState(EMPTY);
+  };
+
+  // Closing the sheet or changing the language ends the session and clears both boxes.
+  useEffect(() => fresh, [open, lang]);
+  return {
+    state,
+    setSaid,
+    setEnglish: (english: string) =>
+      patch({
+        english: { terms: [], via: 'rules', from: said.current.trim(), ...state.english, english },
+      }),
+    toggle: () => (state.listening ? stop(true) : void start()),
+    fresh,
+    toEnglish,
+    /** What the machine heard (empty when everything was typed), and the server note it came from. */
+    machine: () => ({ heard: heard.current.trim(), noteId: note.noteId.current }),
+    /** What "Looks right" puts in the field; null (with the reason shown) when there is nothing to use. */
+    spoken: () =>
+      resolveSpoken(
+        { lang, original: said.current.trim(), checked: state.english, toEnglish },
+        () => patch({ status: 'nothing' }),
+      ),
+  };
+}
+
+/** The English for what is in box 1 now; null (with the reason shown) when there is nothing or it failed. */
+async function convertSaid(o: {
+  convert: SpeakConvert;
+  lang: SpeechLang;
+  from: string;
+  patch: Patch;
+}): Promise<Checked | null> {
+  if (o.from === '') {
+    o.patch({ status: 'nothing' });
+    return null;
+  }
+  o.patch({ status: 'converting' });
+  try {
+    const english = { ...(await o.convert(o.from, o.lang)), from: o.from };
+    o.patch({ english, status: 'stopped' });
+    return english;
+  } catch {
+    o.patch({ status: 'failed' });
+    return null;
+  }
+}
+
+/** Plain English is used as it stands. Otherwise the English still matching box 1 is used, else a fresh one. */
+async function resolveSpoken(
+  o: {
+    lang: SpeechLang;
+    original: string;
+    checked: Checked | null;
+    toEnglish: () => Promise<Checked | null>;
+  },
+  nothing: () => void,
+): Promise<SpokenText | null> {
+  const { lang, original } = o;
+  if (lang === 'en-IN') {
+    if (original === '') nothing();
+    return original === '' ? null : { text: original, original: null, lang };
+  }
+  const english = o.checked?.from === original ? o.checked : await o.toEnglish();
+  const text = english?.english.trim() ?? '';
+  return text === '' ? null : { text, original, lang };
+}

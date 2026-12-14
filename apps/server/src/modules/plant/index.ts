@@ -53,6 +53,7 @@ export {
   type InterventionInput,
 } from './repo/interventions.js';
 export { settingRowStore } from './repo/setting-row.js';
+export { glossaryWords } from './repo/glossary-words.js';
 export {
   assetRegistersForEngine,
   dueRegisterItems,
