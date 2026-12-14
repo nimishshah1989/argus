@@ -197,19 +197,15 @@ async function create(
   return { ok: true, value: custom(row, 0), status: 201 };
 }
 
-/** What a change asks for, judged against the role as it stands; the refusal, or what the role becomes. */
 /**
  * A plant-made role may not take a built-in role's name ("Supervisor", "plant head"): two roles would read the
  * same, and the plant's own version of that built-in role is stored under the same name.
  */
 function isBuiltInName(name: string): boolean {
-  const plain = name
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '_');
-  return (LOGIN_ROLES as readonly string[]).includes(plain);
+  return isBuiltIn(slug(name));
 }
 
+/** What a change asks for, judged against the role as it stands; the refusal, or what the role becomes. */
 async function nextState(
   tx: PoolClient,
   tenantId: string,
