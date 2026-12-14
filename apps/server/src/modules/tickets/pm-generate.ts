@@ -10,6 +10,17 @@ const DAY = 86_400_000;
 /** A job whose clock is further than this from the database's refuses to run: a wrong clock raises the wrong jobs. */
 const MAX_CLOCK_SKEW_MS = DAY;
 
+/**
+ * The machines among `machineIds` that something else schedules (ADR 0095): a machine with an open planned PM date is
+ * raised from that date by `pm.advance`, so this job leaves it alone. Tickets may not call the PM module, so the
+ * answer is passed in where the job is registered.
+ */
+export type PmScheduledElsewhere = (
+  client: PoolClient,
+  tenantId: string,
+  machineIds: readonly string[],
+) => Promise<Set<string>>;
+
 export interface PmGenerateOptions {
   now: Date;
   /** One customer only; the default fans out over `jobTenantIds()` like the retention jobs. */
@@ -18,6 +29,8 @@ export interface PmGenerateOptions {
   horizonDays?: number;
   /** Only a test with a fake clock passes this. */
   allowFakeClock?: boolean;
+  /** Left out: every machine with a plan is this job's to raise. */
+  scheduledElsewhere?: PmScheduledElsewhere;
 }
 
 export interface PmGenerateResult {
@@ -36,16 +49,24 @@ async function assertClockNearDatabase(pool: Pool, now: Date): Promise<void> {
 
 /**
  * One customer's day, under its row security: its effective plans (R3), the machines with a PM job already open,
- * and the measurement baselines (R6). A due plan raises 46c's `general`/`pm` ticket with only the merged input
+ * and the measurement baselines (R6). A machine that has an open planned PM date is left out (ADR 0095). A due plan raises 46c's `general`/`pm` ticket with only the merged input
  * (`tenantId, machineId, channel, problem, at`); planned work carries no SLA clock, drift or escalation (R4).
  */
 async function generateForTenant(
   client: PoolClient,
   tenantId: string,
-  now: Date,
-  horizonDays: number,
+  options: PmGenerateOptions,
 ): Promise<number> {
-  const plans = await pmPlansForScheduling(client, tenantId);
+  const { now, horizonDays = 0 } = options;
+  const everyPlan = await pmPlansForScheduling(client, tenantId);
+  const elsewhere = options.scheduledElsewhere
+    ? await options.scheduledElsewhere(
+        client,
+        tenantId,
+        everyPlan.map((plan) => plan.machineId),
+      )
+    : new Set<string>();
+  const plans = everyPlan.filter((plan) => !elsewhere.has(plan.machineId));
   if (plans.length === 0) return 0;
   const machineIds = plans.map((plan) => plan.machineId);
   const openPm = await openPmMachineIds(client, tenantId, machineIds);
@@ -96,13 +117,12 @@ export async function runPmGenerate(
 ): Promise<PmGenerateResult> {
   if (!options.allowFakeClock) await assertClockNearDatabase(pool, options.now);
   const tenantIds = options.tenantId ? [options.tenantId] : await jobTenantIds(pool);
-  const horizonDays = options.horizonDays ?? 0;
   const result: PmGenerateResult = { tenants: 0, raised: 0 };
   const errors: unknown[] = [];
   for (const tenantId of tenantIds) {
     try {
       const raised = await withTenant(pool, tenantId, (client) =>
-        generateForTenant(client, tenantId, options.now, horizonDays),
+        generateForTenant(client, tenantId, options),
       );
       result.tenants += 1;
       result.raised += raised;

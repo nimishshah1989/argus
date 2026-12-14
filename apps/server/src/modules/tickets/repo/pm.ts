@@ -23,6 +23,39 @@ export async function openPmMachineIds(
   return new Set(rows.map((row) => row.machine_id as string));
 }
 
+/** What a planned PM date needs to know about its job: the reference, where it stands and when it closed. */
+export interface PmTicketFacts {
+  ref: string;
+  status: string;
+  closedAt: Date | null;
+}
+
+/** The PM jobs with these ids, by id (ADR 0095). A ticket of another channel is not a PM job and is left out. */
+export async function pmTicketFacts(
+  tx: Db,
+  tenantId: string,
+  ticketIds: readonly string[],
+): Promise<Map<string, PmTicketFacts>> {
+  if (ticketIds.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT id, ref, status, closed_at FROM ticket
+        WHERE tenant_id = $1 AND raised_channel = 'pm' AND id = ANY($2::uuid[])`,
+      [tenantId, ticketIds],
+    )
+  ).rows;
+  return new Map(
+    rows.map((row) => [
+      row.id as string,
+      {
+        ref: row.ref as string,
+        status: row.status as string,
+        closedAt: row.closed_at === null ? null : new Date(row.closed_at as string | number | Date),
+      },
+    ]),
+  );
+}
+
 /**
  * The meter reading of each machine's most recent closed PM job: the baseline R6 measures the plan's
  * `last_meter_reading` against. The most recent report always wins; it carries no numeric `readings.meter`
