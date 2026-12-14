@@ -457,7 +457,7 @@ describe('what the automated review found', () => {
   });
 
   it('refuses a plant-made role named like a built-in one', async () => {
-    for (const name of ['Supervisor', 'plant head']) {
+    for (const name of ['Supervisor', 'plant head', 'Plant-head!']) {
       const res = await send({
         method: 'POST',
         url: `${URL}/roles`,
