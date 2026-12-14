@@ -9,6 +9,7 @@ import { withTenant } from '@uptimo/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { rereadFloorText, rereadLines } from '../src/modules/tickets/index.js';
+import { READ_FIELDS, storeReadings, type ReadField } from '../src/modules/tickets/repo/reading.js';
 import { runRetentionJob } from '../src/retention.js';
 import { parseArgs } from '../../../tools/glossary-backfill.js';
 import { startTestDb, type TestDb } from './harness.js';
@@ -320,9 +321,15 @@ describe('a reading never outlives its words', () => {
     const again = await reread(OTHER, true);
     expect(again.written).toBe(2);
     expect((await ticketRow(id)).problem_norm).toBe('spindle noise reported by former staff');
-    expect((await snapshot(OTHER)).readings).not.toBeNull();
+    expect(await reportRow(id)).toMatchObject({
+      corrective_action: 'Chek by Former staff',
+      action_norm: 'check by former staff',
+      action_terms: ['check'],
+    });
     const left = await admin.query(
-      `SELECT count(*)::int AS n FROM ticket WHERE tenant_id = $1 AND problem_norm ~* 'zed'`,
+      `SELECT (SELECT count(*) FROM ticket WHERE tenant_id = $1 AND problem_norm ~* 'zed')::int
+            + (SELECT count(*) FROM breakdown_report WHERE tenant_id = $1
+                 AND concat_ws(' ', problem_norm, action_norm, cause_norm) ~* 'zed')::int AS n`,
       [OTHER],
     );
     expect(left.rows[0].n).toBe(0);
@@ -475,6 +482,25 @@ describe('the re-read of history rows', () => {
       (await runRetentionJob(db.app, 'glossary.reread', { now: new Date(), tenantId: HISTORY }))
         .affected,
     ).toBe(0);
+  });
+
+  it('does not put an older reading over one another run stored meanwhile', async () => {
+    const id = ids[3] as string;
+    // This run read the row as it was; before it wrote, another run (with a newer glossary) stored a reading.
+    await admin.query(
+      `UPDATE ticket SET problem_norm = 'gate open', problem_terms = '{gate,open}' WHERE id = $1`,
+      [id],
+    );
+    const written = await withTenant(db.app, HISTORY, (client) =>
+      storeReadings(client, HISTORY, READ_FIELDS[0] as ReadField, [
+        { id, text: 'Door open', was: 'door open', norm: 'door open', terms: ['door', 'open'] },
+      ]),
+    );
+    expect(written).toBe(0);
+    expect((await ticketRow(id)).problem_norm).toBe('gate open');
+    // The next run sees the difference itself and settles it.
+    expect((await reread(HISTORY, true)).written).toBe(1);
+    expect((await ticketRow(id)).problem_terms).toEqual(['door', 'open']);
   });
 
   it('every live plant row was already read at write time', async () => {
