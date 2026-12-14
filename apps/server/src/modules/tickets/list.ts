@@ -173,7 +173,7 @@ export async function loadState(
 ): Promise<{ open: unknown[]; needReport: unknown[] }> {
   return withTenant(pool, tenantId, async (client) => {
     const openRows = await openTicketRows(client, tenantId);
-    const reportRows = await needReportRows(client, tenantId, actor.personId, actor.role);
+    const reportRows = await needReportRows(client, tenantId, actor);
     const rows = [...openRows, ...reportRows];
     const all = await withTicketParts(client, { tenantId, actor }, rows, (row) =>
       projectTicket(row),

@@ -1,9 +1,11 @@
 import type { PoolClient } from 'pg';
-import { passwordProblem } from '@uptimo/domain';
+import { has, passwordProblem, type Role } from '@uptimo/domain';
 import { apiError, type ErrorBody, type ErrorCode } from '@uptimo/shared';
 import {
+  grantsOf,
   lockPeopleWrites,
   loginAdminById,
+  loginCapabilities,
   passwordMessage,
   personAdminById,
 } from '../identity/index.js';
@@ -42,13 +44,18 @@ export function weakPassword(
 }
 
 /**
- * Takes the one-writer-at-a-time lock for the customer, then checks that the admin who asked is still an admin:
- * the sign-in was checked before the lock, and the admin may have been switched off or demoted while waiting.
+ * Takes the one-writer-at-a-time lock for the customer, then checks that the admin who asked may still manage people
+ * (`people.manage`, ADR 0130): the sign-in was checked before the lock, and the admin may have been switched off or
+ * demoted, or the role may have lost the capability, while waiting.
  */
 export async function lockAsAdmin(tx: Tx, actor: Actor): Promise<Outcome<never> | null> {
   await lockPeopleWrites(tx, actor.tenantId);
   const me = await loginAdminById(tx, actor.loginId);
   const person = me?.personId ? await personAdminById(tx, me.personId) : undefined;
-  const stillAdmin = me && me.active && !me.shared && me.role === 'admin' && person?.active;
+  const held = await loginCapabilities(tx, actor.loginId);
+  const manages = held
+    ? has({ role: held.role as Role, grants: grantsOf(held) }, 'people.manage')
+    : false;
+  const stillAdmin = me && me.active && !me.shared && manages && person?.active;
   return stillAdmin ? null : fail(403, 'forbidden', 'You do not have permission for this action');
 }

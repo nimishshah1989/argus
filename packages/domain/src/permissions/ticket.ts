@@ -1,6 +1,5 @@
 import type { ActorContext, TicketContext } from '../types.js';
-
-const WORK_ROLES = ['technician', 'supervisor', 'head', 'admin'] as const;
+import { has, type Grantee } from './capabilities.js';
 
 function isOwn(ctx: ActorContext, ticket: TicketContext): boolean {
   return ctx.loginId === ticket.raisedLoginId;
@@ -15,38 +14,32 @@ function isLeadOrPrimary(ctx: ActorContext, ticket: TicketContext): boolean {
 }
 
 export function canRaise(ctx: ActorContext): boolean {
-  return ctx.role !== 'board';
+  return has(ctx, 'tickets.raise');
 }
 
 export function canCancel(ctx: ActorContext, ticket: TicketContext): boolean {
-  if (ctx.role === 'operator') return isOwn(ctx, ticket) && !ticket.startedAt;
-  if (
-    ctx.role === 'technician' ||
-    ctx.role === 'supervisor' ||
-    ctx.role === 'head' ||
-    ctx.role === 'admin'
-  ) {
+  if (has(ctx, 'tickets.cancel_any'))
     return ticket.status !== 'closed' && ticket.status !== 'cancelled';
-  }
-  return false;
+  return has(ctx, 'tickets.cancel_own') && isOwn(ctx, ticket) && !ticket.startedAt;
+}
+
+/** Whether cancelling is this login's to ask for on any ticket at all; the answer needs no ticket. */
+export function canCancelAtAll(ctx: Grantee): boolean {
+  return has(ctx, 'tickets.cancel_any') || has(ctx, 'tickets.cancel_own');
 }
 
 export function canWork(ctx: ActorContext): boolean {
-  return (WORK_ROLES as readonly string[]).includes(ctx.role);
+  return has(ctx, 'tickets.work');
 }
 
 export function canClose(ctx: ActorContext, ticket: TicketContext): boolean {
-  if (ctx.role === 'supervisor' || ctx.role === 'head' || ctx.role === 'admin') return true;
-  if (ctx.role === 'technician') return ctx.shared || isLeadOrPrimary(ctx, ticket);
-  return false;
+  if (has(ctx, 'tickets.close_any')) return true;
+  return has(ctx, 'tickets.close_own') && (ctx.shared || isLeadOrPrimary(ctx, ticket));
 }
 
 export function canLateReport(ctx: ActorContext): boolean {
-  return (WORK_ROLES as readonly string[]).includes(ctx.role);
+  return has(ctx, 'tickets.late_report');
 }
-
-/** Roles that can sit on a duty roster line or be given a ticket (DOMAIN §3: technician L1 up to plant head L4). */
-const ACKNOWLEDGE_ROLES: readonly string[] = ['technician', 'supervisor', 'head', 'plant_head'];
 
 /**
  * Who may acknowledge a ticket (DOMAIN §2: "assignee or any on-duty technician"): the person it is assigned to, or
@@ -58,7 +51,7 @@ export function canAcknowledge(
   ctx: ActorContext,
   facts: { onRoster: boolean; assignedToActor: boolean },
 ): boolean {
-  if (ctx.personId === null || !ACKNOWLEDGE_ROLES.includes(ctx.role)) return false;
+  if (ctx.personId === null || !has(ctx, 'tickets.acknowledge')) return false;
   return facts.onRoster || facts.assignedToActor;
 }
 
@@ -100,21 +93,12 @@ export function offersAcknowledge(
 }
 
 export function canRestore(ctx: ActorContext): boolean {
-  return ctx.role === 'admin';
+  return has(ctx, 'tickets.restore');
 }
 
 export function canCorrect(ctx: ActorContext): boolean {
-  return ctx.role === 'admin';
+  return has(ctx, 'tickets.correct');
 }
-
-/** An allow-list: a role added later gets no breakdown PDF until it is named here. */
-const BREAKDOWN_PDF_ROLES: readonly string[] = [
-  'technician',
-  'supervisor',
-  'head',
-  'plant_head',
-  'admin',
-];
 
 /**
  * Who may print a breakdown PDF (DOMAIN §3). An operator gets the breakdowns they reported; a shared floor login
@@ -125,18 +109,29 @@ export function canBreakdownPdf(
   ctx: ActorContext,
   ticket: { raisedLoginId: string | null; cell: string | null },
 ): boolean {
-  if (ctx.role === 'operator') {
-    if (isOwn(ctx, { raisedLoginId: ticket.raisedLoginId } as TicketContext)) return true;
-    return ctx.shared && ctx.cell != null && ctx.cell === ticket.cell;
-  }
-  return BREAKDOWN_PDF_ROLES.includes(ctx.role);
+  if (has(ctx, 'reports.breakdown_pdf_all')) return true;
+  if (!has(ctx, 'reports.breakdown_pdf_own')) return false;
+  if (isOwn(ctx, { raisedLoginId: ticket.raisedLoginId } as TicketContext)) return true;
+  return ctx.shared && ctx.cell != null && ctx.cell === ticket.cell;
 }
 
-const HANDBACK_ROLES = ['supervisor', 'head', 'plant_head', 'admin'] as const;
+/** Whether the breakdown PDF rule needs this login's cell: only a login held to its own reports. */
+export function breakdownPdfNeedsCell(ctx: Grantee): boolean {
+  return !has(ctx, 'reports.breakdown_pdf_all') && has(ctx, 'reports.breakdown_pdf_own');
+}
 
-/** Technicians and the board never answer a sign-off (DOMAIN §3); this is the check that needs no ticket. */
-export function canAnswerHandbackAtAll(role: string): boolean {
-  return role === 'operator' || (HANDBACK_ROLES as readonly string[]).includes(role);
+/**
+ * Technicians and the board never answer a sign-off (DOMAIN §3); this is the check that needs no ticket. A bare role
+ * name is still taken, and answers with that role's built-in capabilities.
+ */
+export function canAnswerHandbackAtAll(who: string | Grantee): boolean {
+  const ctx = typeof who === 'string' ? ({ role: who } as Grantee) : who;
+  return has(ctx, 'tickets.handback_any') || has(ctx, 'tickets.handback_own');
+}
+
+/** Held to its own tickets and its own cell's machines when answering a sign-off (DOMAIN §3: the operator). */
+export function handbackOwnOnly(ctx: Grantee): boolean {
+  return !has(ctx, 'tickets.handback_any') && has(ctx, 'tickets.handback_own');
 }
 
 /**
@@ -148,8 +143,8 @@ export function canAnswerHandback(
   ticket: { raisedLoginId: string | null; reportedByPersonId: string | null },
   sameCell: boolean,
 ): boolean {
-  if ((HANDBACK_ROLES as readonly string[]).includes(ctx.role)) return true;
-  if (ctx.role !== 'operator') return false;
+  if (has(ctx, 'tickets.handback_any')) return true;
+  if (!has(ctx, 'tickets.handback_own')) return false;
   const reporter = ctx.personId !== null && ctx.personId === ticket.reportedByPersonId;
   return ctx.loginId === ticket.raisedLoginId || reporter || sameCell;
 }

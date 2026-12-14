@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import { apiError } from '@uptimo/shared';
+import { handbackOwnOnly, type Role } from '@uptimo/domain';
 import type { Outcome, Tx } from './mapper.js';
 import { openTicketOn } from './repo/list.js';
 
@@ -9,10 +10,14 @@ function cellAtReport(row: Record<string, unknown>): string | null {
   return snapshot.cell ?? null;
 }
 
+/** A login held to its own tickets and its own cell when it answers a sign-off (the operator, DOMAIN §3). */
+const ownOnly = (tx: Tx): boolean =>
+  handbackOwnOnly({ role: tx.auth.role as Role, grants: tx.auth.grants });
+
 /** DOMAIN §3: an operator login whose cell is the cell the machine was reported in may answer for it. */
 export function loginInTicketCell(tx: Tx, row: Record<string, unknown>): boolean {
   const cell = cellAtReport(row);
-  return cell !== null && tx.auth.role === 'operator' && tx.auth.cell === cell;
+  return cell !== null && ownOnly(tx) && tx.auth.cell === cell;
 }
 
 /**
@@ -21,7 +26,7 @@ export function loginInTicketCell(tx: Tx, row: Record<string, unknown>): boolean
  * refusal (a login or a machine with no cell, or not an operator) stays the plain one.
  */
 export function otherCellRefusal(tx: Tx, row: Record<string, unknown>, refused: Outcome): Outcome {
-  if (refused.status !== 403 || tx.action !== 'handback' || tx.auth.role !== 'operator') {
+  if (refused.status !== 403 || tx.action !== 'handback' || !ownOnly(tx)) {
     return refused;
   }
   const machineCell = cellAtReport(row);

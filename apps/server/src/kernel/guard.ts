@@ -67,7 +67,22 @@ export type Authenticate = (
   token: string,
   host: string,
   support?: SupportCall,
+  view?: ViewAs,
 ) => Promise<AuthContext | Refusal | null>;
+
+/** The header an admin sends to look at the app as another role (ADR 0130): that role's key. Read-only. */
+const VIEW_AS_HEADER = 'x-view-as-role';
+
+/** A call that asks to be answered as another role would be. */
+export interface ViewAs {
+  role: string;
+  method: string;
+}
+
+function viewAsOf(request: FastifyRequest): ViewAs | undefined {
+  const role = request.headers[VIEW_AS_HEADER];
+  return role === undefined ? undefined : { role: String(role), method: request.method };
+}
 
 function supportCallOf(request: FastifyRequest): SupportCall | undefined {
   const grant = request.headers[SUPPORT_GRANT_HEADER];
@@ -113,7 +128,12 @@ export function registerAuthGuard(
   const guard: preParsingAsyncHookHandler = async (request, reply, payload) => {
     const token = bearerToken(request.headers.authorization);
     if (!token) return reply.code(401).send(apiError('unauthenticated', AUTH_MESSAGES.missing));
-    const auth = await authenticate(token, request.headers.host ?? '', supportCallOf(request));
+    const auth = await authenticate(
+      token,
+      request.headers.host ?? '',
+      supportCallOf(request),
+      viewAsOf(request),
+    );
     if (!auth) return reply.code(401).send(apiError('unauthenticated', AUTH_MESSAGES.ended));
     if ('status' in auth) return reply.code(auth.status).send(auth.body);
     request.auth = auth;
