@@ -73,7 +73,11 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
         {state.status === 'idle' ? '' : t(`speak.status.${state.status}`, { language: p.language })}
       </p>
       <div className="v2-floor-pair">
-        <Button primary={state.listening} onClick={p.speak.toggle}>
+        <Button
+          primary={state.listening}
+          disabled={state.status === 'reading'}
+          onClick={p.speak.toggle}
+        >
           {t(state.listening ? 'speak.stop' : 'speak.start')}
         </Button>
         <Button onClick={p.speak.fresh}>{t('speak.fresh')}</Button>

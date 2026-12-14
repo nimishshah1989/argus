@@ -12,6 +12,8 @@ export interface SpeechResult {
   heard: string;
   /** The provider's own English, or null when it gives none. */
   english: string | null;
+  /** Why English was asked for and not given; the note itself is still good. */
+  englishFailed?: SpeechErrorCode;
 }
 export interface SpeechProvider {
   /** Stored on every note: which service and model read it. */

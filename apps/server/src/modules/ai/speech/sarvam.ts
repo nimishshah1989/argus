@@ -1,5 +1,6 @@
 import {
   SpeechProviderError,
+  type SpeechErrorCode,
   type SpeechProvider,
   type SpeechRequest,
   type SpeechResult,
@@ -72,18 +73,26 @@ async function call(
 
 /**
  * Sarvam speech-to-text (ADR 0105). One call reads the note in the language spoken; for Gujarati and Hindi a second
- * call asks for English. A failed English call is not a failure: the rule path makes the English instead.
+ * call asks for English. A failed English call is not a failure: the rule path makes the English instead,
+ * and the result says why so the caller can log it.
  */
 export function createSarvamProvider(options: SarvamOptions): SpeechProvider {
   return {
     ref: `sarvam/${MODEL}`,
     async transcribe(request): Promise<SpeechResult> {
       const wantsEnglish = request.lang !== 'en-IN';
+      let englishFailed: SpeechErrorCode | undefined;
       const [heard, english] = await Promise.all([
         call(options, request, 'transcribe'),
-        wantsEnglish ? call(options, request, 'translate').catch(() => null) : null,
+        wantsEnglish
+          ? call(options, request, 'translate').catch((error: unknown) => {
+              englishFailed = error instanceof SpeechProviderError ? error.code : 'provider_error';
+              return null;
+            })
+          : null,
       ]);
-      return { heard, english: english === '' ? null : english };
+      const result: SpeechResult = { heard, english: english === '' ? null : english };
+      return englishFailed ? { ...result, englishFailed } : result;
     },
   };
 }

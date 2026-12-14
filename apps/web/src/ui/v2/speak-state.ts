@@ -50,14 +50,18 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
     o.patch({ status: 'listening' });
     return recording;
   };
-  /** Ends the recording; with `send`, resolves what the server heard (null: it could not). */
-  const finish = async (recording: Recording, send: boolean) => {
+  /**
+   * Ends the recording; with `send`, resolves what the server heard (null: it could not, or the answer came after
+   * the sheet moved on: `live` says whether it is still wanted).
+   */
+  const finish = async (recording: Recording, send: boolean, live: () => boolean) => {
     o.patch({ listening: false, ...(send ? { status: 'reading' as const } : {}) });
     const audio = await recording.stop();
     if (!send || !o.service) return null;
     const heard = await o.service.hear(audio, o.lang).catch(() => null);
+    if (heard === null) off.current = true;
+    if (!live()) return null;
     if (heard === null) {
-      off.current = true;
       o.patch({ status: 'noteFailed' });
       return null;
     }
@@ -72,7 +76,8 @@ interface Listen {
   lang: SpeechLang;
   said: { current: string };
   patch: Patch;
-  setHeard: (text: string) => void;
+  /** Puts text in box 1. `machine` is the part a machine produced, when it is not all of it. */
+  setHeard: (text: string, machine?: string) => void;
   toEnglish: () => Promise<Checked | null>;
   note: ReturnType<typeof useVoiceNote>;
 }
@@ -84,10 +89,13 @@ function useListening(o: Listen) {
   // Counts starts and stops, so a microphone answer that arrives after Stop, Close or a language change is dropped.
   const turn = useRef(0);
   const readNote = async (recording: Recording, send: boolean) => {
-    const result = await note.finish(recording, send);
+    // A note still being read when the sheet is closed, cleared or switched must not fill the fresh sheet.
+    const mine = turn.current;
+    const result = await note.finish(recording, send, () => turn.current === mine);
     if (result === null) return;
     const before = said.current;
-    o.setHeard(joined(before, result.heard));
+    // The server matches an approval against its own transcript, so words already in the box stay out of `machine`.
+    o.setHeard(joined(before, result.heard), result.heard);
     if (lang === 'en-IN') return patch({ status: 'stopped' });
     if (result.english === null || before.trim() !== '') return void o.toEnglish();
     const from = said.current.trim();
@@ -148,8 +156,10 @@ export function useSpeak(o: SpeakOptions) {
     said.current = text;
     patch({ said: text });
   };
-  const setHeard = (text: string) => {
-    heard.current = text;
+  const setHeard = (text: string, machine?: string) => {
+    // Text from the phone's own recogniser is all of the box and belongs to no server note.
+    if (machine === undefined) note.reset();
+    heard.current = machine ?? text;
     setSaid(text);
   };
   const toEnglish = () => convertSaid({ convert, lang, from: said.current.trim(), patch });
