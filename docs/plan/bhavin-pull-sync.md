@@ -29,7 +29,8 @@ key can also raise and close tickets.
    days) to now, page until `offset >= total`, hand the tickets to `importRealExport` with `keepHeld`. The overlap makes
    paging safe: a ticket that shifts pages is seen on the next run and skipped if held.
 4. **A nightly wide pull** (last 60 days) catches corrections older than the 7 days `/api/edits` covers.
-5. **The one missing piece of code: replace a ticket that changed.** Today a changed ticket is listed and left
+5. **The hard part still to write: replace a ticket that changed.** (The job, its cursor, the alarm, the version
+   check and the conflict list are also unbuilt, but they are routine.) Today a changed ticket is listed and left
    (`changedSinceLoad`). An open ticket changes at every step, so a real sync must replace it. Rule: replace only a
    ticket that came from this import and that nobody touched in Argus (the same fingerprint `import:undo` checks);
    undo that one ticket and load the new version in one transaction. A ticket touched in Argus is never overwritten:

@@ -13,11 +13,11 @@ describe('cutover plan: a phone row the importer cannot place', () => {
     const last = log.find((row) => row.includes('BD-0704')) ?? [];
     last[header.indexOf('Shift')] = 'night';
     const plan = planCutover({ ...grids, 'Breakdown Log': log }, EMPTY);
-    expect(plan.phone.unreadable).toHaveLength(1);
+    expect(plan.phone.unreadable).toEqual(['BD-0704']);
     expect(plan.phone.add.map((r) => r.ticketNo)).toEqual(['BD-0701', 'BD-0702', 'BD-0703']);
     expect(reportLines(plan)).toContain(
       'phone breakdown rows: 5 rows = 4 tickets; 0 already held; 3 to add; 0 name no machine; ' +
-        `1 with an unreadable date or shift (${plan.phone.unreadable[0]})`,
+        '1 with an unreadable date or shift (BD-0704)',
     );
     expect(() => phoneTickets(plan, EMPTY)).not.toThrow();
   });

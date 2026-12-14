@@ -7,7 +7,7 @@ stay outside the repo._
 
 - [ ] The weekly database dump ran green this week, and one dump was restored once (the S3 restore drill is still
       not done).
-- [ ] Deletion protection is on (`terraform apply` is still pending). Decide on the second zone (PR 917).
+- [ ] Deletion protection is off until `terraform apply` runs: run it. Decide on the second zone (PR 917).
 - [ ] The address people will use. The present one is a temporary `sslip.io` name, not a production address.
 - [ ] Leftovers removed from the plant: the two open test tickets (BD-0170, BD-91287) and the failed, undone and
       stuck import batches. Deleting is Nimish's call; list first, delete second.
@@ -20,13 +20,14 @@ stay outside the repo._
 ## On the day, in this order
 
 1. [ ] Bhavin makes his phone app read-only, or the floor is told to stop using it at an agreed minute.
-2. [ ] Close or list every ticket still open in his app. Open ones are re-raised in Argus by hand.
+2. [ ] Close what can be closed in his app, and list every ticket still open there. Do not re-raise them yet: step 6
+       shows which ones the pull loaded. Re-raise by hand only those it did not.
 3. [ ] Take his final Excel export and his final ticket file (`/api/export`).
 4. [ ] Snapshot the database.
 5. [ ] `cutover:import` dry run. Read the report. Then `--apply`. It must end with
        `APPLIED: a second run would add nothing.`
-6. [ ] Undo the workbook's phone batch, then `import:bhavin <ticket file> --keep-held`. Read `changedSinceLoad` and
-       `heldElsewhere`; settle each by hand.
+6. [ ] Snapshot again (`uptimo-before-phone-pull`). Undo the workbook's phone batch, then
+       `import:bhavin <ticket file> --keep-held`. Read `changedSinceLoad` and `heldElsewhere`; settle each by hand.
 7. [ ] Reconcile against his tool, month by month for 2026: number of breakdowns, total downtime minutes, and the
        five worst machines. Any difference is explained in writing before the floor starts.
 8. [ ] One real round trip: raise a breakdown from a phone, start it, close it, see it on the board and in the
