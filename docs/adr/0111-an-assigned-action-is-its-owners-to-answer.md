@@ -14,7 +14,7 @@ Date: 14 Dec 2026 · Thread T6 of the 14 Dec build. Asked for by Nimish on 14 De
 2. **Done closes the item.** It sets the record's status to `done`, which the Action Center already shows as Resolved. Not done keeps the item acknowledged and theirs. Either way the note is saved and the owner and due date stay as the supervisor set them.
 3. **Only the owner may answer**, and only while the item is acknowledged. Anyone else, and a second answer after done, gets 404. Any signed-in person may ask for their own list; a login with no person behind it has none.
 4. **The owner is matched by name**, trimmed and without regard to case. That is how the record has always held the owner and how the Action Center draws the owner chip.
-5. **Each answer is one audit line** under the owner's own login: `nudge.owner_note` or `nudge.resolve`.
+5. **Each answer is one audit line** under the login the owner is signed in with: `nudge.owner_note` or `nudge.resolve`. On a shared phone that is the shared login; the line's before and after values carry the owner's name, which is how the audit log already records who a shared login acted for on a setting.
 
 ## Rejected
 
