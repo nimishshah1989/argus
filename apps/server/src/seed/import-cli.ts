@@ -44,6 +44,12 @@ export function isLegacyYearFile(input: unknown): boolean {
   );
 }
 
+/** `--keep-held` only means something for his app export; on any other file it would be silently ignored. */
+function refuseKeepHeldOnOtherFiles(command: { keepHeld?: true }, input: unknown): void {
+  if (command.keepHeld && !looksLikeBhavinExport(input))
+    throw new CliUsageError("--keep-held applies to a pull of Bhavin's app export only");
+}
+
 function printUsage(): void {
   console.error(
     'usage: import:bhavin <file.json> --tenant <slug> [--keep-held] [--production-confirm]',
@@ -114,8 +120,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     if (!tenant) throw new Error(`Unknown tenant: ${command.tenantSlug}`);
     const afterImport = (client: PoolClient, tenantId: string) =>
       reconcileSlaPolicies(client, tenantId, runtime.boss);
-    if (command.keepHeld && !looksLikeBhavinExport(input))
-      throw new CliUsageError("--keep-held applies to a pull of Bhavin's app export only");
+    refuseKeepHeldOnOtherFiles(command, input);
     const { batchId, stats } = looksLikeBhavinExport(input)
       ? await importRealExport(pool, tenant.id, input, { afterImport, keepHeld: command.keepHeld })
       : await importBhavin(pool, tenant.id, input, { timeZone: tenant.time_zone, afterImport });
