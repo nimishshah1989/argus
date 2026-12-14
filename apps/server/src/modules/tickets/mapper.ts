@@ -38,8 +38,8 @@ export interface ActorAuth {
   personId: string | null;
   /** The cell of this login, null when it has none. */
   cell: string | null;
-  /** The capabilities of this login's role at its plant (ADR 0130); left out, the built-in ones apply. */
-  grants?: readonly string[] | null;
+  /** The capabilities of this login's role at its plant (ADR 0130); null means the built-in ones apply. */
+  grants: readonly string[] | null;
 }
 
 /** A ticket_event row rehydrated into a domain event plus the columns the API exposes. */

@@ -8,7 +8,7 @@ export function actorOf(ctx: {
   loginId: string;
   personId: string | null;
   shared: boolean;
-  grants?: readonly string[] | null;
+  grants: readonly string[] | null;
 }): ActorContext {
   return {
     role: ctx.role as ActorContext['role'],
