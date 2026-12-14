@@ -16,7 +16,11 @@ export {
 } from './security.js';
 export {
   countImportBatches,
+  failBatch,
   heldSourceRefs,
   legacyYearByTicket,
+  lockBatchRow,
   stripOldImportPayloads,
+  stuckBatches,
+  type StuckBatch,
 } from './repo.js';

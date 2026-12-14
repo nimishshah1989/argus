@@ -194,3 +194,29 @@ export async function legacyYearByTicket(tx: Db, tenantId: string): Promise<Map<
   );
   return new Map(rows.rows.map((row) => [row.ticket_id as string, Number(row.year)]));
 }
+
+export interface StuckBatch {
+  id: string;
+  startedAt: string;
+  /** Rows of this batch that made a ticket. A batch with any is listed, never closed here. */
+  imported: number;
+}
+
+/** Batches still marked running although they started before `cutoff`: the process that ran them is gone. */
+export async function stuckBatches(tx: Db, tenantId: string, cutoff: Date): Promise<StuckBatch[]> {
+  const result = await tx.query(
+    `SELECT b.id, b.started_at AS "startedAt",
+            (SELECT count(*)::int FROM import_row r
+              WHERE r.batch_id = b.id AND r.tenant_id = b.tenant_id AND r.status = 'imported') AS imported
+       FROM import_batch b
+      WHERE b.tenant_id = $1 AND b.source = 'bhavin' AND b.status = 'running'
+        AND coalesce(b.started_at, b.created_at) < $2
+      ORDER BY b.created_at`,
+    [tenantId, cutoff],
+  );
+  return result.rows.map((row) => ({
+    id: row.id as string,
+    startedAt: new Date(row.startedAt as string).toISOString(),
+    imported: row.imported as number,
+  }));
+}
