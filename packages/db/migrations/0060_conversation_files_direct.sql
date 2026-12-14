@@ -43,7 +43,10 @@ ALTER TABLE file ADD COLUMN name text CHECK (name IS NULL OR (btrim(name) <> '' 
 
 -- 3. Direct conversations. `direct_key` is `<person id>:<person id>`, the smaller id first.
 ALTER TABLE thread ADD COLUMN direct_key text
-  CHECK (direct_key IS NULL OR direct_key ~ '^[0-9a-f-]{36}:[0-9a-f-]{36}$');
+  CHECK (direct_key IS NULL OR (
+    direct_key ~ '^[0-9a-f-]{36}:[0-9a-f-]{36}$'
+    AND split_part(direct_key, ':', 1) COLLATE "C" < split_part(direct_key, ':', 2) COLLATE "C"
+  ));
 ALTER TABLE thread DROP CONSTRAINT thread_kind_check;
 ALTER TABLE thread ADD CONSTRAINT thread_kind_check CHECK (kind IN ('ticket', 'pm', 'machine', 'room', 'direct'));
 ALTER TABLE thread DROP CONSTRAINT thread_target;

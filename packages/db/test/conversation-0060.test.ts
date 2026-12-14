@@ -140,6 +140,12 @@ describe('a direct conversation', () => {
         "INSERT INTO thread (tenant_id, kind, direct_key) VALUES (:tenant, 'direct', 'two people')",
       ),
     ).rejects.toThrow(/thread_direct_key_check/);
+    const [low, high] = [P1, other].sort() as [string, string];
+    await expect(
+      q("INSERT INTO thread (tenant_id, kind, direct_key) VALUES (:tenant, 'direct', $1)", [
+        `${high}:${low}`,
+      ]),
+    ).rejects.toThrow(/thread_direct_key_check/);
   });
 });
 
