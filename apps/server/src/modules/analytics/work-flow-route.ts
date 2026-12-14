@@ -24,6 +24,10 @@ const querySchema = z
     day: calendarDay.optional(),
   })
   .strict()
+  .refine((q) => !q.day || q.day.startsWith('2'), {
+    message: 'Choose a day from 2000 on',
+    path: ['day'],
+  })
   .refine((q) => !q.day || !q.month || q.day.startsWith(q.month), {
     message: 'Choose a day in the month',
     path: ['day'],
