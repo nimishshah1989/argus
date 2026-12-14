@@ -228,7 +228,8 @@ What it does, and nothing else:
   switched off (`active = false`). One that anything points at is listed and left alone. People are never deleted:
   the app login cannot delete a person, by design (migration 0009).
 - **Import batches stuck "running"** for more than 6 hours (`--stuck-after-hours`) that made no ticket are closed
-  as `failed`. One that made tickets is listed and left alone. Batches already `failed` or `undone` are already in
+  as `failed`, and only while no import is in flight (a live import's rows are invisible until it commits; the
+  command says so and judges no batch). One that made tickets is listed and left alone. Batches already `failed` or `undone` are already in
   their true final state and are not touched.
 
 What it deliberately does not do:

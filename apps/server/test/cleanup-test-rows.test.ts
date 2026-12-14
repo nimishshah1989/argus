@@ -24,8 +24,9 @@ async function person(name: string, pending = true): Promise<string> {
 
 async function batch(hoursAgo: number, importedRows: number): Promise<string> {
   const row = await one<{ id: string }>(
-    `INSERT INTO import_batch (tenant_id, source, status, started_at)
-     VALUES ($1, 'bhavin', 'running', now() - make_interval(hours => $2)) RETURNING id`,
+    `INSERT INTO import_batch (tenant_id, source, status, started_at, stats)
+     VALUES ($1, 'bhavin', 'running', now() - make_interval(hours => $2), '{"contract":"made-up/v1"}')
+     RETURNING id`,
     [tenantId, hoursAgo],
   );
   for (let i = 0; i < importedRows; i += 1)
@@ -94,6 +95,24 @@ describe('cleanup:test-rows', () => {
     expect(await state()).toEqual(before);
   });
 
+  it('judges no batch while an import is in flight', async () => {
+    const importer = await db.admin.connect();
+    try {
+      await importer.query('BEGIN');
+      await importer.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
+        `bhavin-import:${tenantId}`,
+      ]);
+      const result = await runCleanup(db.app, tenantId, options);
+      expect(result.batches).toEqual({ failed: [], holdTickets: [], importRunning: true });
+      expect(cleanupLines(result)).toContain(
+        'an import is running now: no batch was judged or closed; run again when it has finished',
+      );
+    } finally {
+      await importer.query('ROLLBACK');
+      importer.release();
+    }
+  });
+
   it('apply switches off only the unused coded placeholder and closes only the empty stuck batch, each audited', async () => {
     const result = await runCleanup(db.app, tenantId, { ...options, apply: true });
     expect(cleanupLines(result).at(-1)).toBe('APPLIED: every change is in the audit trail.');
@@ -111,6 +130,10 @@ describe('cleanup:test-rows', () => {
       await status(ids.withTickets),
       await status(ids.fresh),
     ]).toEqual(['failed', 'running', 'running']);
+    // What the batch already recorded about itself is kept; only the flags are added.
+    expect(await one('SELECT stats FROM import_batch WHERE id = $1', [ids.stuck])).toEqual({
+      stats: { contract: 'made-up/v1', abandoned: true, operator: 'tester' },
+    });
     const audit = (
       await db.admin.query(
         `SELECT action, entity_id, after->>'operator' AS operator FROM audit_log

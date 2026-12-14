@@ -8,6 +8,7 @@ import {
 import {
   failBatch,
   lockBatchRow,
+  noImportInFlight,
   stuckBatches,
   type StuckBatch,
 } from '../modules/imports/index.js';
@@ -17,7 +18,7 @@ import { audit } from '../modules/ops/index.js';
  * Cleans rows that are provably not real, without raw SQL: a dry run first, every change in the audit trail.
  *
  * It deletes nothing. A coded placeholder person ("Person 11") that nothing points at is switched off; an import
- * batch left "running" by a process that died, and that made no ticket, is closed as failed. Anything else it finds
+ * batch left "running" by a process that died (running for hours, no ticket made, no import in flight) is closed as failed. Anything else it finds
  * is listed and left alone.
  */
 
@@ -33,7 +34,8 @@ export interface CleanupOptions {
 export interface CleanupResult {
   applied: boolean;
   people: { off: Placeholder[]; referenced: Placeholder[] };
-  batches: { failed: StuckBatch[]; holdTickets: StuckBatch[] };
+  /** `importRunning`: an import was in flight, so no batch was judged or closed. */
+  batches: { failed: StuckBatch[]; holdTickets: StuckBatch[]; importRunning: boolean };
 }
 
 const unreferenced = (person: Placeholder): boolean => Object.keys(person.references).length === 0;
@@ -48,7 +50,8 @@ export async function runCleanup(
   );
   return withTenant(pool, tenantId, async (tx) => {
     const people = await codedPlaceholders(tx, tenantId);
-    const batches = await stuckBatches(tx, tenantId, cutoff);
+    const idle = await noImportInFlight(tx, tenantId);
+    const batches = idle ? await stuckBatches(tx, tenantId, cutoff) : [];
     const result: CleanupResult = {
       applied: options.apply,
       people: {
@@ -58,6 +61,7 @@ export async function runCleanup(
       batches: {
         failed: batches.filter((batch) => batch.imported === 0),
         holdTickets: batches.filter((batch) => batch.imported > 0),
+        importRunning: !idle,
       },
     };
     if (!options.apply) return result;
@@ -75,7 +79,8 @@ export async function runCleanup(
     }
     for (const batch of result.batches.failed) {
       const before = await lockBatchRow(tx, tenantId, batch.id);
-      const stats = JSON.stringify({ abandoned: true, operator: options.operator });
+      const kept = (before?.stats ?? {}) as Record<string, unknown>;
+      const stats = JSON.stringify({ ...kept, abandoned: true, operator: options.operator });
       if ((await failBatch(tx, { stats, batchId: batch.id, tenantId })) !== 1) continue;
       await audit.record(tx, {
         ...line,
@@ -105,6 +110,9 @@ export function cleanupLines(result: CleanupResult): string[] {
     `coded placeholder people still in use (left alone): ${people.referenced.length}${names(people.referenced)}`,
     `import batches stuck running with no ticket: ${batches.failed.length} ${closed}${ids(batches.failed)}`,
     `import batches stuck running that made tickets (left alone): ${batches.holdTickets.length}${ids(batches.holdTickets)}`,
+    ...(batches.importRunning
+      ? ['an import is running now: no batch was judged or closed; run again when it has finished']
+      : []),
     result.applied
       ? 'APPLIED: every change is in the audit trail.'
       : 'DRY RUN: nothing was written. Run again with --apply.',

@@ -12,13 +12,18 @@ export interface Placeholder {
   references: Record<string, number>;
 }
 
-/** Every `table.column` whose foreign key points at `person.id`, read from the catalogue so no table is forgotten. */
+/**
+ * Every `table.column` whose foreign key points at `person.id`, read from the catalogue so no table is forgotten.
+ * A key over several columns (tenant and person) counts too: the column paired with `person.id` is the one returned.
+ */
 async function personColumns(tx: Db): Promise<Array<{ table: string; column: string }>> {
   const result = await tx.query(
-    `SELECT c.conrelid::regclass::text AS "table", a.attname AS "column"
+    `SELECT DISTINCT c.conrelid::regclass::text AS "table", child.attname AS "column"
        FROM pg_constraint c
-       JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = c.conkey[1]
-      WHERE c.contype = 'f' AND c.confrelid = 'person'::regclass AND cardinality(c.conkey) = 1
+       CROSS JOIN LATERAL unnest(c.conkey, c.confkey) AS pair(child_no, parent_no)
+       JOIN pg_attribute child ON child.attrelid = c.conrelid AND child.attnum = pair.child_no
+       JOIN pg_attribute parent ON parent.attrelid = c.confrelid AND parent.attnum = pair.parent_no
+      WHERE c.contype = 'f' AND c.confrelid = 'person'::regclass AND parent.attname = 'id'
       ORDER BY 1, 2`,
   );
   return result.rows as Array<{ table: string; column: string }>;
