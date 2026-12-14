@@ -43,6 +43,7 @@ Every dependency is listed here with its licence. CI checks the allowlist; an ad
 | idb                                                                                             | offline outbox      | ISC              |
 | web-push                                                                                        | push                | MPL-2.0          |
 | qrcode (node-qrcode)                                                                            | QR generation       | MIT              |
+| read-excel-file                                                                                 | reading setup files | MIT              |
 | zxing-wasm + barcode-detector                                                                   | QR scanning         | MIT              |
 | Vitest                                                                                          | tests               | MIT              |
 | Testcontainers                                                                                  | database tests      | MIT              |
@@ -53,6 +54,8 @@ Every dependency is listed here with its licence. CI checks the allowlist; an ad
 
 FullCalendar 7.1.5 is the `@fullcalendar/react` entry; it brings `@fullcalendar/core` 7.1.5 and
 `@full-ui/headless-calendar` 7.1.5 (both MIT), and `temporal-polyfill` 1.0.8 is its MIT peer.
+
+`read-excel-file` 9.3.28 brings `fflate` 0.8.4, `saxen` 12.1.0, `unzipper-esm` 0.13.3 and `worker-f` 0.1.26 (all MIT).
 
 ## Tools and infrastructure (not shipped as code)
 

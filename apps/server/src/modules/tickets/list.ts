@@ -4,7 +4,7 @@ import { apiError, isBreakdownChannel, listTicketsQuerySchema } from '@uptimo/sh
 import * as domain from '@uptimo/domain';
 import { withTenant } from '@uptimo/db';
 import { withTicketParts, type TicketActor } from '../../kernel/index.js';
-import { requireAuth } from '../identity/index.js';
+import { requireAuth, tenantInfo } from '../identity/index.js';
 import { pmPlanForMachine } from '../plant/index.js';
 import { toldByEscalationStep } from '../notifications/index.js';
 import * as tm from './mapper.js';
@@ -259,8 +259,9 @@ async function machineAverageOf(
   if (ticket.kind !== 'stopped' || !ticket.machineId) return null;
   const reports = await machineDowntimeReports(client, tenantId, {
     machineId: ticket.machineId,
-    beforeDate: await report.plantDateAt(client, tenantId, ticket.reportedAt),
+    before: ticket.reportedAt,
     ticketId: ticket.id,
+    timeZone: (await tenantInfo(client, tenantId)).time_zone,
   });
   return domain.machineAverageDowntime(reports);
 }
