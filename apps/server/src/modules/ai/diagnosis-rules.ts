@@ -67,6 +67,7 @@ export interface EvidenceInput {
   siblings: readonly HistoryRow[]; // same-model machines, newest first
   siblingCodes: ReadonlyMap<string, string>; // machine id -> code
   seenElsewhere: ReadonlySet<string>; // from tickets.notesSeenElsewhere
+  timeZone?: string; // the plant's zone, so each ticket carries the plant's day; UTC only when a caller has none
 }
 export interface Evidence {
   thisMachine: HistoryItem[];
@@ -114,6 +115,11 @@ const RECENT_MS = 30 * 24 * 3600 * 1000;
 const clip = (v: string | null): string | undefined => v?.trim().slice(0, 500) || undefined;
 const isText = (v: string | null): v is string => v !== null;
 
+/** The calendar day of a moment on the plant's wall clock (`YYYY-MM-DD`); the UTC day is a day early before 05:30 in India. */
+export function plantDay(at: Date, timeZone = 'UTC'): string {
+  return at.toLocaleDateString('en-CA', { timeZone });
+}
+
 export function buildEvidence(input: EvidenceInput): Evidence {
   const keys: Record<string, string> = {};
   let templatesLeftOut = 0;
@@ -138,7 +144,7 @@ export function buildEvidence(input: EvidenceInput): Evidence {
     };
     return {
       key,
-      date: r.reportedAt.toISOString().slice(0, 10),
+      date: plantDay(r.reportedAt, input.timeZone),
       problem: clip(r.problem) ?? '',
       ...Object.fromEntries(Object.entries(optional).filter(([, v]) => v !== undefined)),
     };
