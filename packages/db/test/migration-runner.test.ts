@@ -85,6 +85,12 @@ const ARTIFACTS: Record<string, string> = {
         LIKE '%''inspection''%' AS installed`,
   '0016_backup_reader.sql': `SELECT to_regrole('app_backup') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'backup_read') AS installed`,
+  '0065_access_role.sql': `SELECT to_regclass('public.access_role') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'login' AND column_name = 'access_role_id')
+    AND to_regprocedure('login_check_access_role()') IS NOT NULL
+    AND to_regprocedure('access_role_check_base()') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'login_access_role_check') AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
