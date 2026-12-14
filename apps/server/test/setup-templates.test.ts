@@ -402,6 +402,7 @@ describe('a file that would be half-read', () => {
     const started = Date.now();
     expect(setupHeaderKey(`${'*'.repeat(200_000)}x`)).toBe(`${'*'.repeat(200_000)}x`);
     expect(setupHeaderKey('  Machine   code ** ')).toBe('machine code');
+    expect(setupHeaderKey('Machine code\t*')).toBe('machine code');
     expect(Date.now() - started).toBeLessThan(1000);
   });
 });

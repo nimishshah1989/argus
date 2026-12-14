@@ -179,7 +179,7 @@ export const setupTemplateFile = (step: SetupTemplateStep): string => `argus-set
 export const setupHeaderKey = (header: string): string => {
   const text = header.trim();
   let end = text.length;
-  while (end > 0 && (text[end - 1] === '*' || text[end - 1] === ' ')) end -= 1;
+  while (end > 0 && /[*\s]/.test(text[end - 1]!)) end -= 1;
   return text.slice(0, end).replace(/\s+/g, ' ').toLowerCase();
 };
 

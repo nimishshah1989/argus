@@ -28,9 +28,6 @@ type Upload =
   | { phase: 'preview'; preview: SetupPreview; busy: boolean }
   | { phase: 'loaded'; result: SetupApply };
 
-/** The lists a load changes are read again by every screen that shows them. */
-const STALE = ['setup', 'machines', 'segments', 'groups', 'shifts', 'people', 'config'];
-
 function useUpload(step: SetupTemplateStep) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -52,7 +49,8 @@ function useUpload(step: SetupTemplateStep) {
     setUpload({ phase: 'preview', preview, busy: true });
     try {
       const result = await applySetupBatch(preview.batchId);
-      await client.invalidateQueries({ predicate: (q) => STALE.includes(String(q.queryKey[0])) });
+      // A load can change any list the app shows (machines, people, plans, words): all of them are read again.
+      await client.invalidateQueries();
       setUpload({ phase: 'loaded', result });
     } catch (error) {
       setUpload(refused(error, t('setup.loadFailed')));
@@ -66,12 +64,6 @@ function TemplateActions({ step, name }: { step: SetupTemplateStep; name: string
   const { t } = useTranslation();
   const { upload, check, load, reset } = useUpload(step);
   const [failed, setFailed] = useState(false);
-  // A new key empties the file box, so the same file can be chosen again after a fix.
-  const [box, setBox] = useState(0);
-  const again = () => {
-    reset();
-    setBox((n) => n + 1);
-  };
   return (
     <>
       <div className="v2-setup-actions">
@@ -81,12 +73,16 @@ function TemplateActions({ step, name }: { step: SetupTemplateStep; name: string
         <label className="v2-crud-field">
           {t('setup.upload')}
           <input
-            key={box}
             type="file"
             aria-label={t('setup.upload.for', { step: name })}
             accept=".xlsx,.csv"
             disabled={upload.phase === 'checking'}
-            onChange={(e) => void check(e.target.files?.[0])}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              // Emptied at once, so choosing the same file again after fixing it is still a change.
+              e.target.value = '';
+              void check(file);
+            }}
           />
         </label>
       </div>
@@ -101,8 +97,8 @@ function TemplateActions({ step, name }: { step: SetupTemplateStep; name: string
         <PreviewPanel
           preview={upload.preview}
           busy={upload.busy}
-          onLoad={() => void load(upload.preview).then(() => setBox((n) => n + 1))}
-          onCancel={again}
+          onLoad={() => void load(upload.preview)}
+          onCancel={reset}
         />
       ) : null}
       {upload.phase === 'loaded' ? (

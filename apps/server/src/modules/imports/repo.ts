@@ -207,18 +207,27 @@ export async function dropUnloadedSetupBatches(
   const source = 'source' in which ? which.source : null;
   const before = 'before' in which ? which.before : null;
   const reason = source ? 'Replaced by a newer upload before it was loaded' : 'Never loaded';
-  const mine = `b.tenant_id = $1 AND b.status = 'pending' AND b.source LIKE 'setup:%'
-        AND ($2::text IS NULL OR b.source = $2) AND ($3::timestamptz IS NULL OR b.started_at < $3)`;
-  await tx.query(
-    `UPDATE import_row r SET payload = '{}', status = 'skipped', error = $4, updated_at = now() FROM import_batch b
-      WHERE b.id = r.batch_id AND r.tenant_id = $1 AND ${mine}`,
-    [tenantId, source, before, reason],
-  );
-  const closed = await tx.query(
-    `UPDATE import_batch b SET status = 'failed', finished_at = clock_timestamp(), updated_at = now() WHERE ${mine}`,
+  // The batch is locked before its rows, the order a load takes them in, so the two can never wait on each other.
+  const mine = await tx.query(
+    `SELECT id FROM import_batch
+      WHERE tenant_id = $1 AND status = 'pending' AND source LIKE 'setup:%'
+        AND ($2::text IS NULL OR source = $2) AND ($3::timestamptz IS NULL OR started_at < $3)
+      FOR UPDATE`,
     [tenantId, source, before],
   );
-  return closed.rowCount ?? 0;
+  const ids = mine.rows.map((row) => row.id as string);
+  if (ids.length === 0) return 0;
+  await tx.query(
+    `UPDATE import_row SET payload = '{}', status = 'skipped', error = $2, updated_at = now()
+      WHERE batch_id = ANY($1::uuid[])`,
+    [ids, reason],
+  );
+  await tx.query(
+    `UPDATE import_batch SET status = 'failed', finished_at = clock_timestamp(), updated_at = now()
+      WHERE id = ANY($1::uuid[])`,
+    [ids],
+  );
+  return ids.length;
 }
 
 /** Company setup (ADR 0135): one uploaded file is one batch, `source` = `setup:<step>`, kept `pending` until applied. */

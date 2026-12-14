@@ -18,5 +18,6 @@
 
 - `design/approved.json` has no S70 entry: the approval is Nimish's to record (`loop approve S70-company-setup`). The wireframe is a low-fidelity sketch and is behind the built screen (it says "steps done"; the screen counts lists with data).
 - Document numbers per company (`DOC_REF` is a constant) are not part of setup yet.
+- There is no page that lists segments on their own: the Segments step opens "Segments and groups", which shows each group with its segment.
 - A new tenant's People count starts at 1: the admin who signs in is a person.
 - `pnpm size` fails on main for `apps/web/src/api.ts` (410 lines); not caused here.
