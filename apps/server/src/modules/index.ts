@@ -2,6 +2,7 @@ import type { ModuleDefinition } from '../kernel/index.js';
 import { accountabilityModule } from './accountability/index.js';
 import { aiModule } from './ai/index.js';
 import { analyticsModule } from './analytics/index.js';
+import { dashboardsModule } from './dashboards/index.js';
 import { filesModule } from './files/index.js';
 import { identityModule } from './identity/index.js';
 import { importsModule } from './imports/index.js';
@@ -25,4 +26,5 @@ export const modules: readonly ModuleDefinition[] = [
   importsModule,
   aiModule,
   analyticsModule,
+  dashboardsModule,
 ];
