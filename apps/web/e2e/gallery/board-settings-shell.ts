@@ -20,6 +20,7 @@ export const MENU = [
   'a: Open',
   'a: Live',
   'h3: Plant',
+  'a: Company setu',
   'a: Machines',
   'a: Segments and',
   'a: Shifts',
