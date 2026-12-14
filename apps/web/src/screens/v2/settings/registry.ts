@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 import type { PlantPage } from './pages.js';
 import { CompanyView } from './CompanyView.js';
+import { SetupView } from '../setup/View.js';
 import { TranslationsView } from './TranslationsView.js';
 import { JobsView } from './JobsView.js';
 import { AuditView } from '../settings-audit/View.js';
@@ -14,6 +15,8 @@ import { LadderView, PmPlansView, RegistersView, RosterView } from '../settings-
  * ticket adds its lines under its own comment only, so two tickets never edit the same line.
  */
 export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
+  // S70
+  setup: SetupView,
   // S26-1
   jobs: JobsView,
   // S26-2

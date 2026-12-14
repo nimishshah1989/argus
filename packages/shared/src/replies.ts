@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { setupApplySchema, setupPreviewSchema, setupProgressSchema } from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
 import { speechHeardSchema, speechLearnedSchema, speechStatusSchema } from './speech.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
@@ -323,6 +324,10 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/reports/monthly.pdf`]: null,
   [`GET ${P}/reports/annual.pdf`]: null,
   [`GET ${P}/reports/workbook.xlsx`]: null,
+  [`GET ${P}/setup`]: setupProgressSchema,
+  [`GET ${P}/setup/templates/:step`]: null,
+  [`POST ${P}/setup/:step/preview`]: setupPreviewSchema,
+  [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,
