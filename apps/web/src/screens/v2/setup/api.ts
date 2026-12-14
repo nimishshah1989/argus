@@ -1,6 +1,8 @@
 import {
   setupTemplateFile,
   type SetupApply,
+  type SetupDocument,
+  type SetupDocumentResult,
   type SetupPreview,
   type SetupProgress,
   type SetupTemplateStep,
@@ -20,6 +22,17 @@ export const previewSetupFile = (step: SetupTemplateStep, file: File): Promise<S
     },
     body: file,
   });
+
+/** A PDF goes up to be read in the background; its rows are asked for with `getSetupDocument`. */
+export const readSetupDocument = (step: SetupTemplateStep, file: File): Promise<SetupDocument> =>
+  http<SetupDocument>(`/api/v1/setup/${step}/document`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/pdf', 'x-file-name': encodeURIComponent(file.name) },
+    body: file,
+  });
+
+export const getSetupDocument = (id: string): Promise<SetupDocumentResult> =>
+  http<SetupDocumentResult>(`/api/v1/setup/documents/${id}`);
 
 export const applySetupBatch = (batchId: string): Promise<SetupApply> =>
   http<SetupApply>(`/api/v1/setup/batches/${batchId}/apply`, { method: 'POST' });

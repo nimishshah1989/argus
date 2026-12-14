@@ -34,7 +34,7 @@ const PAGE: Record<SetupStep, string> = {
 };
 
 /** The checklist in its fixed order, with what the server counted; a step the reply does not name has nothing yet. */
-export function stepCards(progress: SetupProgress | undefined): StepCard[] {
+export function stepCards(progress: Pick<SetupProgress, 'steps'> | undefined): StepCard[] {
   const byStep = new Map(progress?.steps.map((s) => [s.step, s]));
   return SETUP_STEPS.map((step, index) => ({
     step,
@@ -66,3 +66,11 @@ export function previewRows(preview: SetupPreview): SetupRow[] {
 /** How many rows pressing Load would write. */
 export const loadable = (preview: SetupPreview): number =>
   preview.counts.new + preview.counts.change;
+
+/** A document's rows carry the page they were read from; a spreadsheet's rows carry none. */
+export const fromDocument = (preview: SetupPreview): boolean =>
+  preview.rows.some((row) => row.page !== null);
+
+/** How often the screen asks whether a document has been read, and for how long before it stops asking. */
+export const READ_POLL_MS = 2000;
+export const READ_WAIT_MS = 4 * 60_000;

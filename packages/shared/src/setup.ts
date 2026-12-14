@@ -184,6 +184,17 @@ export const setupHeaderKey = (header: string): string => {
 };
 
 export const SETUP_MAX_ROWS = 5000;
+
+/**
+ * The lists a PDF can be read into (ADR 0136). Never People: names are removed from a document's text before it
+ * leaves the server, so a list of people would come back as placeholders.
+ */
+export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter((step) => step !== 'people');
+export const isSetupDocumentStep = (step: string): step is SetupTemplateStep =>
+  (SETUP_DOCUMENT_STEPS as readonly string[]).includes(step);
+/** One reading is one model call with a bounded answer, so a document is kept short. */
+export const SETUP_DOCUMENT_MAX_PAGES = 10;
+export const SETUP_DOCUMENT_MAX_CHARS = 60_000;
 export const SETUP_MAX_BYTES = 5 * 1024 * 1024;
 
 const rowState = z.enum(['new', 'change', 'same', 'error']);
@@ -202,6 +213,8 @@ export const setupRowSchema = z
     cells: z.record(z.string()),
     /** The headings of the cells that differ from what the plant already holds. */
     changed: z.array(z.string()),
+    /** The page of the document the row was read from; null for a row of a spreadsheet. */
+    page: z.number().int().nullable(),
   })
   .strict();
 export type SetupRow = z.infer<typeof setupRowSchema>;
@@ -227,6 +240,35 @@ export const setupApplySchema = z
   .strict();
 export type SetupApply = z.infer<typeof setupApplySchema>;
 
+/** A PDF handed over for reading: the reader works in the background, the screen asks for the result. */
+export const setupDocumentSchema = z
+  .object({ documentId: z.string().uuid(), pages: z.number().int() })
+  .strict();
+export type SetupDocument = z.infer<typeof setupDocumentSchema>;
+
+export const setupDocumentResultSchema = z
+  .object({
+    status: z.enum(['reading', 'ready', 'failed']),
+    /** Why the reading failed, in words a person can act on. */
+    problem: z.string().nullable(),
+    /** The rows that were read, checked like a file's rows; nothing is saved until they are loaded. */
+    preview: setupPreviewSchema.nullable(),
+    /** Values the reader gave that are not on the page it named; they were left out. */
+    dropped: z.number().int(),
+  })
+  .strict();
+export type SetupDocumentResult = z.infer<typeof setupDocumentResultSchema>;
+
+/** The reader's answer as stored: one row per entry found, each cell by its template heading. */
+export const setupReadOutputSchema = z
+  .object({
+    rows: z.array(z.object({ page: z.number().int(), cells: z.record(z.string()) }).strict()),
+    /** Values the reader gave that are not on the page it named; left out. */
+    dropped: z.number().int(),
+  })
+  .strict();
+export type SetupReadOutput = z.infer<typeof setupReadOutputSchema>;
+
 export const setupProgressSchema = z
   .object({
     steps: z.array(
@@ -240,6 +282,8 @@ export const setupProgressSchema = z
         })
         .strict(),
     ),
+    /** Whether a PDF can be read here, and if not, what is missing. */
+    documents: z.object({ available: z.boolean(), reason: z.string().nullable() }).strict(),
   })
   .strict();
 export type SetupProgress = z.infer<typeof setupProgressSchema>;

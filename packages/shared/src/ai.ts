@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
-export const AI_FEATURES = ['diagnosis'] as const;
+export const AI_FEATURES = ['diagnosis', 'setup_read'] as const;
 export type AiFeatureName = (typeof AI_FEATURES)[number];
-export const AI_SUBJECT_TYPES = ['ticket'] as const;
+/** `import_batch`: an uploaded setup document waiting to be read (ADR 0136). */
+export const AI_SUBJECT_TYPES = ['ticket', 'import_batch'] as const;
+export type AiSubjectType = (typeof AI_SUBJECT_TYPES)[number];
 
 export const aiSuggestPayloadSchema = z
   .object({
