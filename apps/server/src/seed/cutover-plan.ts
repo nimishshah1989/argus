@@ -37,7 +37,7 @@ export interface CutoverPlan {
     inExport: number;
     held: number;
     add: MachineSeed[];
-    /** Held machines whose cell or location differs from the workbook's: set to the workbook's. */
+    /** Held machines whose cell or location differs from the workbook's: listed, never edited. */
     cells: Array<{ code: string; cell: string | null; location: string | null }>;
     /** On the plant, not in the workbook: left alone, listed. */
     extra: string[];
@@ -195,7 +195,7 @@ export function reportLines(plan: CutoverPlan): string[] {
     ),
     `machines: ${machines.inExport} in the workbook; ${machines.held} already held; ${machines.add.length} to add` +
       list(machines.add.map((machine) => machine.code)),
-    `machine cells: ${machines.cells.length} to set to the workbook's cell or location` +
+    `machines whose cell or location differs from the workbook (not edited): ${machines.cells.length}` +
       list(machines.cells.map((machine) => machine.code)),
     `machines on the plant but not in the workbook: ${machines.extra.length}` +
       list(machines.extra),
@@ -222,7 +222,7 @@ export function reportLines(plan: CutoverPlan): string[] {
 /** True when a second run would write nothing. */
 export function nothingToAdd(plan: CutoverPlan): boolean {
   return (
-    plan.machines.add.length + plan.machines.cells.length + plan.moves.add.length === 0 &&
+    plan.machines.add.length + plan.moves.add.length === 0 &&
     plan.typed.add.length + plan.phone.add.length === 0
   );
 }

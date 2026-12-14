@@ -37,15 +37,14 @@ export async function registerState(tx: Db, tenantId: string): Promise<RegisterS
 }
 
 /**
- * The cutover load's register writes, in the caller's tenant transaction: machines the plant lacks, the cell and
- * location a machine stands in today, and cell moves it has no line for. Nothing here replaces or deletes a row.
+ * The cutover load's register writes, in the caller's tenant transaction: machines the plant lacks and cell moves it
+ * has no line for. Inserts only: no row the plant holds is changed or deleted.
  */
 export async function addRegisterRows(
   tx: Db,
   tenantId: string,
   input: {
     machines: readonly NewMachine[];
-    cells: ReadonlyArray<{ code: string; cell: string | null; location: string | null }>;
     moves: readonly RegisterMove[];
   },
 ): Promise<void> {
@@ -55,12 +54,6 @@ export async function addRegisterRows(
   const unknown = input.machines.find((machine) => !segmentIds.has(machine.segment));
   if (unknown) throw new Error(`cutover: machine ${unknown.code} names no segment of this plant`);
   await insertMachines(tx, tenantId, segmentIds, [...input.machines]);
-  for (const { code, cell, location } of input.cells) {
-    await tx.query(
-      'UPDATE machine SET cell = $1, location = $2, updated_at = now() WHERE tenant_id = $3 AND code = $4',
-      [cell, location, tenantId, code],
-    );
-  }
   for (const move of input.moves) {
     await tx.query(
       `INSERT INTO machine_move (tenant_id, machine_id, from_cell, to_cell, from_location, to_location, effective_from)

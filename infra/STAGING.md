@@ -145,8 +145,7 @@ restore the snapshot (`infra/RESTORE.md`).
 
 ## 4. Bring Cosmos level with Bhavin's Excel export (`pnpm cutover:import`)
 
-One command reads his "Export all" workbook (18 tabs) and adds what Cosmos lacks: machines, today's cell and location,
-cell moves, the typed breakdown rows and the phone breakdowns under his own `BD-` numbers. It never deletes or edits a
+One command reads his "Export all" workbook (18 tabs) and adds what Cosmos lacks: machines, cell moves, the typed breakdown rows and the phone breakdowns under his own `BD-` numbers. It never deletes or edits a
 row, so running it twice adds nothing the second time. The workbook holds real names: keep it outside the `argus` folder
 (for example `~/Desktop/cosmos-export.xlsx`), never in the repo, a PR or a chat.
 
@@ -161,7 +160,8 @@ APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cutover:import ~/Desktop/cosmos-exp
 
 The first `cutover:import` is the dry run: it prints the reconciliation report and writes nothing. Read it before the
 second. On the 14 December export it must say, tab by tab: 196 machines, 1,283 typed breakdown rows, 349 phone rows =
-335 tickets, 15 cell moves. "Already held" is what Cosmos has under the same key; "to add" is what `--apply` writes. The
+335 tickets, 15 cell moves. "Already held" is what Cosmos has under the same key; "to add" is what `--apply` writes. On a Cosmos that already
+holds the typed rows (part 3, or an earlier load of the same record ids) they read `1283 already held; 0 to add`. The
 report prints counts, machine codes, record ids and ticket numbers only.
 
 What `--apply` prints at the end:
