@@ -26,3 +26,4 @@ export * from './team-focus-notes.js';
 export * from './compare-pair.js';
 export * from './search.js';
 export * from './work-model.js';
+export * from './setup.js';
