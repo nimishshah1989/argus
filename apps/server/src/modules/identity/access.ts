@@ -14,12 +14,9 @@ import {
 } from '@uptimo/domain';
 import {
   LOGIN_ROLES,
-  accessChangesQuerySchema,
   accessRoleCreateSchema,
   accessRolePatchSchema,
   apiError,
-  isUuid,
-  type AccessChange,
   type AccessMap,
   type AccessRole,
 } from '@uptimo/shared';
@@ -30,7 +27,7 @@ import {
   type AuthContext,
   type Refusal,
 } from '../../kernel/index.js';
-import { audit, type AuditPageRow } from '../ops/index.js';
+import { audit } from '../ops/index.js';
 import {
   accessRoleByKey,
   deleteAccessRole,
@@ -44,8 +41,7 @@ import {
   updateAccessRole,
   type AccessRoleRow,
 } from './repo/access.js';
-import { loginNames } from './repo/people.js';
-import { tenantInfo } from './repo.js';
+import { accessChanges } from './access-log.js';
 import { refuseSupport, requireAuth } from './service.js';
 
 /**
@@ -122,7 +118,7 @@ async function manager(pool: Pool, request: FastifyRequest, reply: FastifyReply)
 
 const send = (reply: FastifyReply, refusal: Refusal) =>
   reply.code(refusal.status).send(refusal.body);
-const unknownRole = () => refuse(404, 'not_found', 'Unknown role', 'key');
+export const unknownRole = () => refuse(404, 'not_found', 'Unknown role', 'key');
 
 /** A capability the product does not know is a mistake in the request, never silently dropped. */
 function unknownCapability(keys: readonly string[]): Refusal | null {
@@ -297,107 +293,6 @@ async function remove(
   return { ok: true, value: { ok: true } };
 }
 
-interface Snapshot {
-  roleKey?: string;
-  name?: string | null;
-  capabilities?: string[];
-}
-
-const snapshotOf = (value: unknown): Snapshot => (value ?? {}) as Snapshot;
-const capabilityDiff = (before: Snapshot, after: Snapshot) => ({
-  was: before.capabilities ?? [],
-  now: after.capabilities ?? [],
-});
-
-function changeOf(row: AuditPageRow, names: Map<string, string>): AccessChange {
-  const before = snapshotOf(row.before);
-  const after = snapshotOf(row.after);
-  const { was, now } = capabilityDiff(before, after);
-  const renamed = Boolean(row.before && row.after) && before.name !== after.name;
-  return {
-    id: row.id,
-    at: row.at.toISOString(),
-    action: row.action as AccessChange['action'],
-    roleKey: after.roleKey ?? before.roleKey ?? '',
-    roleName: after.name ?? before.name ?? null,
-    by: names.get(row.loginId ?? '') ?? null,
-    granted: now.filter((key) => !was.includes(key)),
-    removed: was.filter((key) => !now.includes(key)),
-    renamedFrom: renamed ? (before.name ?? null) : null,
-  };
-}
-
-const encodeCursor = (at: string, id: string): string =>
-  Buffer.from(`${at}|${id}`, 'utf8').toString('base64url');
-
-function decodeCursor(cursor: string | undefined): { at: string; id: string } | null | undefined {
-  if (!cursor) return null;
-  const [at = '', id = ''] = Buffer.from(cursor, 'base64url').toString('utf8').split('|');
-  return isUuid(id) && !Number.isNaN(Date.parse(at)) ? { at, id } : undefined;
-}
-
-async function changes(pool: Pool, ctx: AuthContext, query: unknown, reply: FastifyReply) {
-  const parsed = accessChangesQuerySchema.safeParse(query);
-  if (!parsed.success) return send(reply, fieldProblem(parsed.error));
-  const cursor = decodeCursor(parsed.data.cursor);
-  if (cursor === undefined)
-    return reply.code(422).send(apiError('validation', 'Invalid cursor', 'cursor'));
-  const { limit } = parsed.data;
-  const { tenantId } = ctx;
-  const { rows, names } = await withTenant(pool, tenantId, async (tx) => {
-    const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
-    const found = await audit.page(tx, {
-      tenantId,
-      area: ENTITY,
-      loginIds: [],
-      timeZone,
-      cursor,
-      limit,
-    });
-    const named = found.flatMap((row) => (row.loginId ? [row.loginId] : []));
-    return { rows: found, names: await loginNames(tx, [...new Set(named)]) };
-  });
-  const page = rows.slice(0, limit);
-  const last = page[page.length - 1];
-  return reply.send({
-    items: page.map((row) => changeOf(row, names)),
-    nextCursor: rows.length > limit && last ? encodeCursor(last.atKey, last.id) : null,
-  });
-}
-
-const isRead = (method: string): boolean => method === 'GET' || method === 'HEAD';
-
-/**
- * The same sign-in, answered as another role would be (ADR 0130): its built-in base and its capabilities, so every
- * check downstream judges the role being looked at. Only for someone who may edit the access map, and only for
- * reads: nothing can be changed while looking, so the look can never do what the looker could not.
- */
-export async function viewAs(
-  pool: Pool,
-  auth: AuthContext,
-  view: { role: string; method: string },
-): Promise<AuthContext | Refusal> {
-  const { loginId, personId, shared, grants } = auth;
-  const role = auth.role as ActorContext['role'];
-  if (auth.supportGrantId || !canManageAccess({ role, loginId, personId, shared, grants }))
-    return refuse(403, 'forbidden', 'You do not have permission for this action');
-  if (!isRead(view.method))
-    return refuse(
-      403,
-      'view_only',
-      'You are viewing as another role. Leave the view to make changes',
-    );
-  const target = await findRole(pool, auth.tenantId, view.role);
-  if (!target) return unknownRole();
-  return {
-    ...auth,
-    role: target.base,
-    grants: target.capabilities,
-    accessRole: target.id && target.name ? { id: target.id, name: target.name } : null,
-    viewingAs: target.name ?? target.key,
-  };
-}
-
 export function registerAccessRoutes(app: FastifyInstance, pool: Pool): void {
   const url = '/api/v1/access';
   const write = async <T>(
@@ -422,7 +317,7 @@ export function registerAccessRoutes(app: FastifyInstance, pool: Pool): void {
   });
   app.get(`${url}/changes`, async (request, reply) => {
     const ctx = await manager(pool, request, reply);
-    if (ctx) await changes(pool, ctx, request.query, reply);
+    if (ctx) await accessChanges(pool, ctx, request.query, reply);
   });
   app.post(`${url}/roles`, (request, reply) =>
     write(request, reply, (tx, ctx) => create(tx, ctx, request.body)),
