@@ -55,7 +55,10 @@ export async function startRecording(
   try {
     stream = await s.navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (error) {
-    return (error as { name?: string } | null)?.name === 'NotFoundError' ? 'noMic' : 'blocked';
+    // As `askMicrophone` reads it: only a refusal says "allow the microphone"; a busy or broken one is a failure.
+    const name = (error as { name?: string } | null)?.name;
+    if (name === 'NotAllowedError' || name === 'SecurityError') return 'blocked';
+    return name === 'NotFoundError' ? 'noMic' : 'failed';
   }
   const mimeType = TYPES.find((type) => Recorder.isTypeSupported?.(type));
   const recorder = new Recorder(stream, mimeType ? { mimeType } : undefined);

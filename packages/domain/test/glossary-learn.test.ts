@@ -25,4 +25,17 @@ describe('corrections: what the workers keep changing', () => {
       ),
     ).toEqual([]);
   });
+
+  it('a word swapped for a different word is not a mishearing, and punctuation is not a word', () => {
+    const swapped = { heard: 'machine has stopped today', approved: 'machine has running today' };
+    const comma = { heard: 'oil leak, pipe', approved: 'oil leak pipe' };
+    const dot = { heard: 'spindal noise.', approved: 'spindle noise' };
+    expect(corrections([swapped, swapped, comma, comma], 1)).toEqual([]);
+    expect(corrections([dot, dot])).toEqual([{ heard: 'spindal', approved: 'spindle', count: 2 }]);
+  });
+
+  it('a note with most of its words changed teaches nothing, though the count is the same', () => {
+    const rewritten = { heard: 'pump motor trip', approved: 'pamp moter drip' };
+    expect(corrections([rewritten, rewritten], 1)).toEqual([]);
+  });
 });

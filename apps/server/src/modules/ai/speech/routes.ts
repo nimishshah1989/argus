@@ -18,18 +18,24 @@ import { withTenant, type AuthContext } from '../../../kernel/index.js';
 import { requireAuth } from '../../identity/index.js';
 import { actorOf, forbidden, glossaryWords, setting } from '../../plant/index.js';
 import type { SpeechConfig } from './config.js';
-import { SpeechProviderError, type SpeechProvider } from './provider.js';
+import { SpeechProviderError, type SpeechErrorCode, type SpeechProvider } from './provider.js';
 import {
   approveNote,
   approvedPairs,
+  completeNote,
+  failNote,
   insertBrowserPair,
-  insertNote,
-  serviceNotesSince,
+  pairCounts,
+  reserveNote,
 } from '../repo/speech.js';
 
 type Db = Pick<PoolClient, 'query'>;
 const DAY_MS = 24 * 3_600_000;
 const KEY_TERMS = 50;
+/** Of the hints, this many places are kept for the words workers corrected to, however long the glossary is. */
+const TAUGHT_TERMS = 20;
+/** The longest text kept and answered; the approval that follows must repeat it exactly. */
+const TEXT_MAX = 2000;
 
 /** What the first bytes say the recording is, whatever the sender claimed. */
 export function audioType(bytes: Buffer): string | null {
@@ -48,11 +54,14 @@ async function consentOf(tx: Db, tenantId: string): Promise<{ keepAudio: boolean
   return consent.success && consent.data.status === 'granted' ? consent.data : null;
 }
 
-/** Hints for the service: the plant's own glossary words, then the words workers corrected to. */
+/**
+ * Hints for the service: the words workers corrected to (most frequent first, up to their share), then the plant's
+ * own glossary words, then whatever room is left for more corrections.
+ */
 async function keyTerms(tx: Db, tenantId: string): Promise<string[]> {
   const own = await glossaryWords(tx, tenantId, KEY_TERMS);
   const taught = corrections(await approvedPairs(tx, tenantId)).map((c) => c.approved);
-  return [...new Set([...own, ...taught])].slice(0, KEY_TERMS);
+  return [...new Set([...taught.slice(0, TAUGHT_TERMS), ...own, ...taught])].slice(0, KEY_TERMS);
 }
 
 const unavailable = (reply: FastifyReply, why: string) =>
@@ -78,8 +87,8 @@ function registerStatus(app: FastifyInstance, deps: SpeechDeps): void {
 
 /**
  * `POST /speech/notes?lang=&field=`: the body is the recording itself. Answers what was heard, in the worker's own
- * language, for them to check. 503 when there is no key or no consent, or the service failed: the phone then uses its
- * own recogniser. Nothing is put on a ticket here.
+ * language, for them to check. 503 when there is no key or no consent, or the service failed; 429 when today's limit
+ * is used up. Either way the phone then uses its own recogniser. Nothing is put on a ticket here.
  */
 function registerNotes(app: FastifyInstance, deps: SpeechDeps): void {
   app.addContentTypeParser(
@@ -116,20 +125,29 @@ interface NoteCall {
   log: FastifyBaseLogger;
 }
 
-/** What must hold before a recording leaves: a service, the plant's consent, room in today's limit. */
+/** What must hold before a recording leaves: a service, the plant's consent, a slot in today's limit (taken here). */
 async function gate(deps: SpeechDeps, call: NoteCall) {
   const { ctx, reply } = call;
   const now = (deps.now ?? (() => new Date()))();
-  if (!deps.provider) return void unavailable(reply, 'No speech service is set up');
-  const before = await withTenant(deps.pool, ctx.tenantId, async (tx) => ({
-    consent: await consentOf(tx, ctx.tenantId),
-    used: await serviceNotesSince(tx, ctx.tenantId, new Date(now.getTime() - DAY_MS)),
-    terms: await keyTerms(tx, ctx.tenantId),
-  }));
-  if (!before.consent) return void unavailable(reply, 'The plant has not agreed to voice notes');
-  if (before.used >= deps.config.dailyNotes)
+  const provider = deps.provider;
+  if (!provider) return void unavailable(reply, 'No speech service is set up');
+  const before = await withTenant(deps.pool, ctx.tenantId, async (tx) => {
+    const consent = await consentOf(tx, ctx.tenantId);
+    if (!consent) return 'noConsent' as const;
+    const noteId = await reserveNote(tx, {
+      tenantId: ctx.tenantId,
+      provider: provider.ref,
+      since: new Date(now.getTime() - DAY_MS),
+      limit: deps.config.dailyNotes,
+    });
+    if (!noteId) return 'full' as const;
+    return { consent, noteId, terms: await keyTerms(tx, ctx.tenantId) };
+  });
+  if (before === 'noConsent')
+    return void unavailable(reply, 'The plant has not agreed to voice notes');
+  if (before === 'full')
     return void reply.code(429).send(apiError('rate_limited', 'Voice notes for today are used up'));
-  return { provider: deps.provider, consent: before.consent, terms: before.terms };
+  return { provider, ...before };
 }
 
 async function readNote(deps: SpeechDeps, call: NoteCall, input: NoteInput) {
@@ -137,28 +155,38 @@ async function readNote(deps: SpeechDeps, call: NoteCall, input: NoteInput) {
   const ok = await gate(deps, call);
   if (!ok) return;
   const { bytes, mime, lang, field } = input;
+  const failed = (outcome: SpeechErrorCode | null) =>
+    withTenant(deps.pool, ctx.tenantId, (tx) => failNote(tx, ctx.tenantId, ok.noteId, outcome));
   try {
     const result = await ok.provider.transcribe({ audio: bytes, mime, lang, keyTerms: ok.terms });
-    if (result.heard === '')
+    // Without this a broken English leg would turn every note into rule-made English and nobody would know.
+    if (result.englishFailed)
+      call.log.warn({ speech: result.englishFailed, leg: 'english' }, 'speech service failed');
+    const heard = result.heard.slice(0, TEXT_MAX);
+    if (heard === '') {
+      await failed(null);
       return reply.code(422).send(apiError('validation', 'Nothing was heard', 'audio'));
-    const noteId = await withTenant(deps.pool, ctx.tenantId, (tx) =>
-      insertNote(tx, {
+    }
+    const english = result.english?.slice(0, TEXT_MAX) ?? null;
+    await withTenant(deps.pool, ctx.tenantId, (tx) =>
+      completeNote(tx, {
         tenantId: ctx.tenantId,
+        id: ok.noteId,
         loginId: ctx.loginId,
         personId: ctx.personId,
         lang,
         field,
-        provider: ok.provider.ref,
-        heard: result.heard.slice(0, 2000),
-        english: result.english?.slice(0, 2000) ?? null,
+        heard,
+        english,
         audio: ok.consent.keepAudio ? { bytes, mime } : null,
         audioBytes: bytes.length,
       }),
     );
-    const heard: SpeechHeard = { noteId, heard: result.heard, english: result.english };
-    return reply.send(heard);
+    // Answered exactly as stored: the approval is matched against the stored text.
+    return reply.send({ noteId: ok.noteId, heard, english } satisfies SpeechHeard);
   } catch (error) {
     if (!(error instanceof SpeechProviderError)) throw error;
+    await failed(error.code);
     call.log.warn({ speech: error.code }, 'speech service failed');
     return unavailable(reply, 'The speech service did not answer');
   }
@@ -190,14 +218,12 @@ function registerLearned(app: FastifyInstance, deps: SpeechDeps): void {
     const ctx = await requireAuth(deps.pool, request, reply);
     if (!ctx) return;
     if (!canSettingsLists(actorOf(ctx))) return forbidden(reply);
-    const pairs = await withTenant(deps.pool, ctx.tenantId, (tx) =>
-      approvedPairs(tx, ctx.tenantId),
-    );
-    return reply.send({
-      notes: pairs.length,
-      unchanged: pairs.filter((p) => p.heard.trim() === p.approved.trim()).length,
-      corrections: corrections(pairs).slice(0, 100),
-    } satisfies SpeechLearned);
+    const learned = await withTenant(deps.pool, ctx.tenantId, async (tx) => ({
+      ...(await pairCounts(tx, ctx.tenantId)),
+      // The learner reads the newest pairs; the two counts above are of every pair.
+      corrections: corrections(await approvedPairs(tx, ctx.tenantId)).slice(0, 100),
+    }));
+    return reply.send(learned satisfies SpeechLearned);
   });
 }
 

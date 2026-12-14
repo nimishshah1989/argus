@@ -69,6 +69,11 @@ const WORD = /[\p{L}\p{M}\p{N}\u200c\u200d]+(?:[-'][\p{L}\p{M}\p{N}\u200c\u200d]
 /** Joiners a keyboard or recogniser may leave inside a script word; they carry no sound. */
 const INVISIBLE = /[‌‍]/g;
 
+/** The words of a line as written, without the punctuation around them. */
+export function splitWords(text: string): string[] {
+  return text.match(WORD) ?? [];
+}
+
 /** A written word as the glossary keys it: script read into English letters, lower case. */
 export function wordKey(written: string): string {
   const clean = written.normalize('NFC').replace(INVISIBLE, '').trim();

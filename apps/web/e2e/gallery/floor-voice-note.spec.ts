@@ -116,6 +116,8 @@ test('a voice note is sent, shown in Gujarati, corrected, approved, and the pair
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
   await expect(sheet).toBeHidden();
   await expect(page.getByLabel('What is wrong?')).toHaveValue('Coolant pipe manthi leakage chhe');
+  // The pair is sent without being waited for, so wait for it here.
+  await expect.poll(() => seen.pairs.length).toBe(1);
   expect(seen.pairs).toEqual([
     {
       noteId: '10000000-0000-4000-8000-000000000001',
@@ -159,6 +161,7 @@ test('when the server cannot read the note the sheet says so and the phone recog
   );
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
   expect(seen.notes).toHaveLength(1);
+  await expect.poll(() => seen.pairs.length).toBe(1);
   // A pair from the phone's own recogniser carries no note id.
   expect(seen.pairs).toEqual([
     {
@@ -169,4 +172,27 @@ test('when the server cannot read the note the sheet says so and the phone recog
       english: 'Coolant pipe manthi leakage chhe',
     },
   ]);
+});
+
+test('words typed before the note stay out of what the server is told it heard', async ({
+  page,
+}) => {
+  const seen = await problemStep(page, true);
+  const sheet = page.getByRole('dialog');
+  const said = sheet.getByLabel('1. What you said (Gujarati)');
+  await said.fill('સવારથી');
+  await sheet.getByRole('button', { name: 'Start speaking' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
+  await sheet.getByRole('button', { name: 'Stop' }).click();
+  await expect(said).toHaveValue(`સવારથી ${HEARD}`);
+
+  await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
+  await expect(sheet).toBeHidden();
+  await expect.poll(() => seen.pairs.length).toBe(1);
+  // The server matches the approval against its own transcript: `heard` is the note alone, `approved` the whole box.
+  expect(seen.pairs[0]).toMatchObject({
+    noteId: '10000000-0000-4000-8000-000000000001',
+    heard: HEARD,
+    approved: `સવારથી ${HEARD}`,
+  });
 });

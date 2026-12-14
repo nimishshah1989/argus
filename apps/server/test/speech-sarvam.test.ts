@@ -69,6 +69,7 @@ describe('Sarvam speech provider', () => {
     expect(await provider.transcribe(request('hi-IN'))).toEqual({
       heard: 'मशीन बंद है',
       english: null,
+      englishFailed: 'provider_error',
     });
   });
 

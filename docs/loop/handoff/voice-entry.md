@@ -25,8 +25,9 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 
 - Server voice notes (`apps/server/src/modules/ai/speech/`): `GET /speech`, `POST /speech/notes` (the recording as
   the body), `POST /speech/approved`, `GET /speech/learned`. Sarvam `saaras:v4` behind `SpeechProvider`. Gates: key,
-  the plant's `speech.consent` setting, a daily limit. Any gate closed or the service failing answers 503 and the
-  phone uses its own recogniser. No fake transcription outside tests.
+  the plant's `speech.consent` setting, a daily limit (`SPEECH_DAILY_NOTES`). No key, no consent or the service
+  failing answers 503; the daily limit used up answers 429. Either way the phone uses its own recogniser. A slot is
+  taken before the service is called, so a failed or empty call counts too. No fake transcription outside tests.
 - Storage without a new table: the pair is an `ai_suggestion` row (feature `transcription`), a kept recording is a
   `file` row of kind `voice` (migration 0040), emptied after 90 days by the nightly `speech.purge`.
 - Learning loop, part built: `corrections()` in the domain glossary counts the words workers change; they are sent to

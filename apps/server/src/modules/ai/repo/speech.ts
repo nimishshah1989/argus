@@ -18,11 +18,12 @@ export const BROWSER = 'browser';
 
 export interface NewNote {
   tenantId: string;
+  /** The slot taken for this note before the service was called. */
+  id: string;
   loginId: string;
   personId: string | null;
   lang: SpeechLang;
   field: string;
-  provider: string;
   heard: string;
   english: string | null;
   /** Null unless the plant's consent says recordings are kept. */
@@ -36,12 +37,44 @@ const EXT: Record<string, string> = {
   'audio/mp4': 'm4a',
 };
 
-export async function insertNote(tx: PoolClient, note: NewNote): Promise<string> {
+export interface Slot {
+  tenantId: string;
+  provider: string;
+  /** Calls since this instant count against `limit`. */
+  since: Date;
+  limit: number;
+}
+
+/**
+ * Takes one of the plant's slots BEFORE the speech service is called, so the daily limit bounds the calls that are
+ * paid for: one that fails or hears nothing has still used its slot. The lock makes two notes sent at once count
+ * each other. Null: no slot is left. The phone's own recogniser costs nothing and is not counted.
+ */
+export async function reserveNote(tx: Db, slot: Slot): Promise<string | null> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `speech:${slot.tenantId}`,
+  ]);
+  const used = await tx.query(
+    `SELECT count(*)::int AS n FROM ai_suggestion
+      WHERE tenant_id = $1 AND feature = $2 AND created_at >= $3 AND model_ref <> $4`,
+    [slot.tenantId, FEATURE, slot.since, BROWSER],
+  );
+  if ((used.rows[0].n as number) >= slot.limit) return null;
   const id = randomUUID();
+  await tx.query(
+    `INSERT INTO ai_suggestion (tenant_id, feature, subject_type, subject_id, prompt_version, model_ref, mode, status, attempts)
+     VALUES ($1, $2, $3, $4, $5, $6, 'live', 'running', 1)`,
+    [slot.tenantId, FEATURE, SUBJECT, id, VERSION, slot.provider],
+  );
+  return id;
+}
+
+/** What the service heard, put on the note's slot. Unapproved until the worker answers. */
+export async function completeNote(tx: PoolClient, note: NewNote): Promise<void> {
   const fileId = note.audio
     ? await insertFileRow(tx, {
         tenantId: note.tenantId,
-        key: `db:voice/${id}.${EXT[note.audio.mime] ?? 'wav'}`,
+        key: `db:voice/${note.id}.${EXT[note.audio.mime] ?? 'wav'}`,
         mime: note.audio.mime,
         bytes: note.audio.bytes,
         content: note.audio.bytes,
@@ -60,21 +93,26 @@ export async function insertNote(tx: PoolClient, note: NewNote): Promise<string>
     fileId,
   };
   await tx.query(
-    `INSERT INTO ai_suggestion (tenant_id, feature, subject_type, subject_id, prompt_version, model_ref, mode, status, outcome, output, attempts)
-     VALUES ($1, $2, $3, $4, $5, $6, 'live', 'ready', 'ok', $7, 1)`,
-    [note.tenantId, FEATURE, SUBJECT, id, VERSION, note.provider, JSON.stringify(output)],
+    `UPDATE ai_suggestion SET status = 'ready', outcome = 'ok', output = $3, updated_at = now()
+      WHERE tenant_id = $1 AND feature = $4 AND subject_id = $2 AND status = 'running'`,
+    [note.tenantId, note.id, JSON.stringify(output), FEATURE],
   );
-  return id;
 }
 
-/** Notes read by a speech service since `since`; the phone's own recogniser costs nothing and is not counted. */
-export async function serviceNotesSince(tx: Db, tenantId: string, since: Date): Promise<number> {
-  const result = await tx.query(
-    `SELECT count(*)::int AS n FROM ai_suggestion
-      WHERE tenant_id = $1 AND feature = $2 AND created_at >= $3 AND model_ref <> $4`,
-    [tenantId, FEATURE, since, BROWSER],
+export type NoteFailure = 'provider_error' | 'rate_limited' | 'provider_rejected';
+
+/** The call was made and gave nothing to check. `outcome` null: the service answered, with no words. */
+export async function failNote(
+  tx: Db,
+  tenantId: string,
+  id: string,
+  outcome: NoteFailure | null,
+): Promise<void> {
+  await tx.query(
+    `UPDATE ai_suggestion SET status = 'failed', outcome = $3, updated_at = now()
+      WHERE tenant_id = $1 AND feature = $4 AND subject_id = $2 AND status = 'running'`,
+    [tenantId, id, outcome, FEATURE],
   );
-  return result.rows[0].n as number;
 }
 
 const decisionOf = (body: SpeechApproved): 'accepted' | 'changed' =>
@@ -138,6 +176,19 @@ export async function insertBrowserPair(tx: Db, who: Who, body: SpeechApproved):
       who.loginId,
     ],
   );
+}
+
+/** Every approved note of the plant, and how many were approved exactly as heard. */
+export async function pairCounts(
+  tx: Db,
+  tenantId: string,
+): Promise<{ notes: number; unchanged: number }> {
+  const result = await tx.query(
+    `SELECT count(*)::int AS notes, (count(*) FILTER (WHERE decision = 'accepted'))::int AS unchanged
+       FROM ai_suggestion WHERE tenant_id = $1 AND feature = $2 AND decision IS NOT NULL`,
+    [tenantId, FEATURE],
+  );
+  return result.rows[0] as { notes: number; unchanged: number };
 }
 
 export interface ApprovedPair {

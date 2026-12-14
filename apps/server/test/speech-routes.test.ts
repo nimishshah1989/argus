@@ -144,12 +144,20 @@ describe('voice notes', () => {
     expect((await note('nobody')).statusCode).toBe(401);
   });
 
-  it('a failing service answers 503 and stores nothing', async () => {
-    const before = (await rows()).length;
+  it("a failing service answers 503, and the call still uses one of the day's slots", async () => {
+    const before = await rows();
     fail = true;
     expect((await note(operator())).statusCode).toBe(503);
     fail = false;
-    expect((await rows()).length).toBe(before);
+    const after = await rows();
+    expect(after).toHaveLength(before.length + 1);
+    // Nothing was heard, so there is nothing to approve or learn from.
+    expect(after.at(-1)).toMatchObject({
+      heard: null,
+      approved: null,
+      decision: null,
+      kept: false,
+    });
   });
 
   it('a pair from the phone recogniser is stored with no recording, and the learner counts corrections', async () => {
@@ -177,9 +185,10 @@ describe('voice notes', () => {
     expect(sent[0]!.terms).toContain('કૂલન્ટ');
   });
 
-  it('the daily limit (4 here) stops the fifth note, and another plant sees none of this', async () => {
-    expect((await note(operator())).statusCode).toBe(200);
+  it('the daily limit (4 here) counts the failed call too, and another plant sees none of this', async () => {
+    // Three notes were read and one call failed: the four slots are used.
     expect((await note(operator())).statusCode).toBe(429);
+    expect(sent).toHaveLength(2);
     expect((await f.call('GET', '/api/v1/speech', f.tokens['b-admin']!)).json()).toEqual({
       server: false,
     });
@@ -189,5 +198,16 @@ describe('voice notes', () => {
       corrections: [],
     });
     expect(await rows(B)).toEqual([]);
+  });
+
+  it('six notes sent at the same moment cannot take more than the four slots', async () => {
+    await consent(B, false);
+    sent.length = 0;
+    const codes = await Promise.all(
+      Array.from({ length: 6 }, async () => (await note(f.tokens['b-admin']!)).statusCode),
+    );
+    expect(codes.sort()).toEqual([200, 200, 200, 200, 429, 429]);
+    // Two calls a note (as spoken, and English): only the four that had a slot reached the service.
+    expect(sent).toHaveLength(8);
   });
 });

@@ -52,6 +52,10 @@ describe('voice note recording', () => {
     expect(await startRecording(() => undefined, scope({ refuse: 'NotFoundError' }).value)).toBe(
       'noMic',
     );
+    // A microphone that is busy or broken is not a refusal: the "allow the microphone" help would mislead.
+    expect(await startRecording(() => undefined, scope({ refuse: 'NotReadableError' }).value)).toBe(
+      'failed',
+    );
     expect(canRecord({ navigator: {} } as never)).toBe(false);
   });
 
