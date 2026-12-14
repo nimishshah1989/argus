@@ -151,7 +151,8 @@ describe('GET /analytics/work-flow', () => {
   it("defaults to the plant's current month", async () => {
     const res = await get('');
     expect(res.statusCode).toBe(200);
-    expect(workFlowReplySchema.parse(res.json()).month).toMatch(/^\d{4}-\d{2}$/);
+    const month = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }).slice(0, 7);
+    expect(workFlowReplySchema.parse(res.json()).month).toBe(month);
   });
 
   it('is for supervisors and above', async () => {
