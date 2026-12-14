@@ -528,6 +528,15 @@ describe('erasing a person', () => {
         `INSERT INTO thread (id, tenant_id, kind, title) VALUES ($1, $2, 'room', 'Leaverbhai and the night shift')`,
         ['10000000-0000-0000-0000-0000000000f2', A],
       );
+      // A message and a room title already at their length limit: the longer replacement must not block the erasure.
+      await admin.query(
+        `INSERT INTO message (tenant_id, thread_id, seq, author_person_id, body) VALUES ($1, $2, 52, $3, $4)`,
+        [A, id('1', '37'), id('1', '02'), `Leaverbhai ${'x'.repeat(3989)}`],
+      );
+      await admin.query(
+        `INSERT INTO thread (id, tenant_id, kind, title) VALUES ($1, $2, 'room', $3)`,
+        ['10000000-0000-0000-0000-0000000000f3', A, `Leaverbhai ${'y'.repeat(109)}`],
+      );
       await admin.query('BEGIN');
       await admin.query('SET LOCAL ROLE app_router');
       await admin.query('SELECT erase_person($1, $2, $3, $4, $5, $6)', [
@@ -570,6 +579,13 @@ describe('erasing a person', () => {
           )
         ).rows,
       ).toEqual([{ title: 'Former staff and the night shift' }]);
+      const full = await admin.query(
+        `SELECT (SELECT body FROM message WHERE thread_id = $1 AND seq = 52) AS body,
+                (SELECT title FROM thread WHERE id = '10000000-0000-0000-0000-0000000000f3') AS title`,
+        [id('1', '37')],
+      );
+      expect(full.rows[0].body).toBe(`Former staff ${'x'.repeat(3987)}`);
+      expect(full.rows[0].title).toBe(`Former staff ${'y'.repeat(107)}`);
       // Another plant's messages are never touched, and the trigger's owner can do nothing else to a message.
       expect(
         (await admin.query('SELECT body FROM message WHERE tenant_id = $1', [B])).rows,

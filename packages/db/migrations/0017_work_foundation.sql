@@ -464,9 +464,11 @@ BEGIN
     WHERE length(btrim(coalesce(x, ''))) >= 3 AND lower(btrim(x)) <> 'former staff'
   ) s;
   IF pat IS NOT NULL THEN
-    UPDATE message SET body = regexp_replace(body, pat, 'Former staff', 'gi'), updated_at = now()
+    -- 'Former staff' can be longer than the name it replaces. The result is cut to the column's own limit, so a full
+    -- message or title can never make the length check fail and undo the erasure.
+    UPDATE message SET body = left(regexp_replace(body, pat, 'Former staff', 'gi'), 4000), updated_at = now()
     WHERE tenant_id = OLD.tenant_id AND body ~* pat;
-    UPDATE thread SET title = regexp_replace(title, pat, 'Former staff', 'gi'), updated_at = now()
+    UPDATE thread SET title = left(regexp_replace(title, pat, 'Former staff', 'gi'), 120), updated_at = now()
     WHERE tenant_id = OLD.tenant_id AND title ~* pat;
   END IF;
   RETURN NEW;
