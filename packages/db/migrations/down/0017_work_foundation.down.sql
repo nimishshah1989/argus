@@ -56,6 +56,7 @@ DROP TABLE pm_assignment;
 DROP TABLE pm_occurrence;
 DROP TABLE spare_issue;
 DROP TABLE spare;
+DROP FUNCTION spare_clean_aliases();
 
 DROP INDEX person_employee_code_unique;
 ALTER TABLE person

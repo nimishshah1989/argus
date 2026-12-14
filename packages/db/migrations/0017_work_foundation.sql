@@ -45,7 +45,9 @@ ALTER TABLE glossary_term NO FORCE ROW LEVEL SECURITY;
 -- 217 spellings on 225 rows), as `list_item.aliases` does for breakdown codes. The stock is the figure of the last
 -- upload: `stock_qty` as of `stock_as_of`, from the import batch `stock_batch_id`. What is in stock now is that figure
 -- minus the issues since then, which the spares module works out; it is never stored twice. NULL stock means "no stock
--- file has named this spare yet", which is different from 0.
+-- file has named this spare yet", which is different from 0. A figure keyed in by hand has no batch; a batch without a
+-- figure means nothing, so it is refused. A trigger keeps `aliases` trimmed, lower case and free of repeats, the way
+-- `list_item_check_aliases` does, so a search on a typed spelling cannot miss because of a capital or a space.
 CREATE TABLE spare (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   tenant_id uuid NOT NULL REFERENCES tenant(id) ON DELETE CASCADE,
@@ -68,11 +70,19 @@ CREATE TABLE spare (
   CONSTRAINT spare_tenant_code_unique UNIQUE (tenant_id, code),
   CONSTRAINT spare_tenant_id_unique UNIQUE (tenant_id, id),
   CONSTRAINT spare_stock_pair CHECK ((stock_qty IS NULL) = (stock_as_of IS NULL)),
+  CONSTRAINT spare_stock_batch_needs_stock CHECK (stock_batch_id IS NULL OR stock_qty IS NOT NULL),
   CONSTRAINT spare_stock_batch_tenant_fk FOREIGN KEY (tenant_id, stock_batch_id)
     REFERENCES import_batch (tenant_id, id)
 );
 CREATE UNIQUE INDEX spare_tenant_sap_code_unique ON spare (tenant_id, sap_code) WHERE sap_code IS NOT NULL;
 CREATE INDEX spare_aliases_idx ON spare USING gin (aliases);
+CREATE FUNCTION spare_clean_aliases() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.aliases := ARRAY(SELECT DISTINCT lower(btrim(a)) FROM unnest(NEW.aliases) a WHERE btrim(a) <> '' ORDER BY 1);
+  RETURN NEW;
+END $$;
+CREATE TRIGGER spare_aliases_clean BEFORE INSERT OR UPDATE OF aliases ON spare
+  FOR EACH ROW EXECUTE FUNCTION spare_clean_aliases();
 
 -- One spare used on one job. The job is always a ticket: a breakdown, or a PM job (a ticket raised on the `pm`
 -- channel), so "ticket or PM" is one link. `unit_cost` is the price on the day, kept so a later price change does not
