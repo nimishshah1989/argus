@@ -1,0 +1,1 @@
+Build process: `docs/loop/RESERVED.md` gives each of the thirteen threads of the 14 Dec parallel build its own block of migration numbers (from 0017) and ADR numbers (from 0082), with the rules for adding a table. Nothing in the product changes.
