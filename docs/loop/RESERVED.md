@@ -31,7 +31,7 @@ takes its numbers from there and adds its row here in the same pull request.
    file that is not in it, so a file with a lower number that merges later still runs on staging.
 2. **A migration may rely only on files with a lower number that are already on `main`.** On an empty database
    the files run in number order, so a file that needs a table from a higher-numbered file passes on staging and
-   fails on a fresh install. In practice: rely on `0017` (the shared foundation) and on your own block.
+   fails on a fresh install. In practice: rely on `0017` (the shared foundation), and on a lower-numbered file of your own block only once it is on `main` or sits in the same PR.
 3. **Prefer no migration at all.** `0017` is meant to give every module its tables. A thread adds a migration only
    for something the foundation did not foresee, and its ADR says why the data could not live in an existing
    table (D17's rule, as amended by ADR 0082).
