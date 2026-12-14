@@ -67,8 +67,8 @@ describe('smart plan', () => {
   });
 
   it('leaves the board it was given untouched', () => {
-    const before = linesOf(BOARD.placements);
+    const before = structuredClone(BOARD);
     smartPlan(BOARD, OPTIONS['122M']);
-    expect(linesOf(BOARD.placements)).toEqual(before);
+    expect(BOARD).toEqual(before);
   });
 });

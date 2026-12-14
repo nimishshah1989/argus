@@ -95,6 +95,13 @@ describe('changing the board', () => {
         ]),
       ),
     ).toEqual(['not_there']);
+    const before = structuredClone(BOARD);
+    const half = applyChanges(BOARD, [
+      { op: 'place', ...where },
+      { op: 'remove', ...where, shiftCode: '1' },
+    ]);
+    expect(half).not.toHaveProperty('placements');
+    expect(BOARD).toEqual(before);
     expect(refused(applyChanges(BOARD, [{ op: 'place', ...taken }]))).toEqual(['already_there']);
     expect(refused(applyChanges(BOARD, [{ op: 'place', ...where, shiftCode: '9' }]))).toEqual([
       'unknown_shift',
@@ -107,6 +114,15 @@ describe('changing the board', () => {
       people: BOARD.people.map((p) => (p.id === idle.id ? { ...p, active: false } : p)),
     };
     expect(refused(applyChanges(left, [{ op: 'place', ...where }]))).toEqual(['person_left']);
+  });
+});
+
+describe('replacing the board', () => {
+  it('refuses a plan that names the same placement twice', () => {
+    const plan = [...BOARD.placements, BOARD.placements[0]!];
+    expect(refused(applyChanges(BOARD, [{ op: 'replace', placements: plan }]))).toEqual([
+      'already_there',
+    ]);
   });
 });
 

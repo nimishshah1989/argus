@@ -13,6 +13,7 @@ interface Expected {
   rotation: Record<'forward' | 'backwardWithStaff', Record<string, number>>;
   rotationForwardPlacements: string[];
   gaps: Record<string, number | string>[];
+  unplaced: string[];
 }
 export interface ExpectedMetrics {
   need: number;
