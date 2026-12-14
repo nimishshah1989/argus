@@ -1,0 +1,1 @@
+Operations: `pnpm cleanup:test-rows --tenant <slug> --operator <name> [--apply]` switches off coded placeholder people that nothing points at and closes import batches left running by a dead process. Dry run by default, deletes nothing, every change audited.
