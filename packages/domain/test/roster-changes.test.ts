@@ -109,6 +109,11 @@ describe('changing the board', () => {
     expect(refused(applyChanges(BOARD, [{ op: 'place', ...where, personId: 'nobody' }]))).toEqual([
       'unknown_person',
     ]);
+    const off: RosterBoard = {
+      ...BOARD,
+      positions: BOARD.positions.map((p) => (p.id === elsewhere.id ? { ...p, active: false } : p)),
+    };
+    expect(refused(applyChanges(off, [{ op: 'place', ...where }]))).toEqual(['position_off']);
     const left: RosterBoard = {
       ...BOARD,
       people: BOARD.people.map((p) => (p.id === idle.id ? { ...p, active: false } : p)),
@@ -118,6 +123,16 @@ describe('changing the board', () => {
 });
 
 describe('replacing the board', () => {
+  it('refuses a plan that places somebody who has left', () => {
+    const gone = BOARD.placements[0]!.personId;
+    const left: RosterBoard = {
+      ...BOARD,
+      people: BOARD.people.map((p) => (p.id === gone ? { ...p, active: false } : p)),
+    };
+    const r = applyChanges(left, [{ op: 'replace', placements: BOARD.placements }]);
+    expect(refused(r)).toContain('person_left');
+  });
+
   it('refuses a plan that names the same placement twice', () => {
     const plan = [...BOARD.placements, BOARD.placements[0]!];
     expect(refused(applyChanges(BOARD, [{ op: 'replace', placements: plan }]))).toEqual([

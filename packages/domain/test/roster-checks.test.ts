@@ -183,6 +183,13 @@ describe('rotation', () => {
     };
     const r = rotate(board, { cells: ['2'], direction: 1, includeStaff: false });
     expect(r.fixed).toBeGreaterThan(0);
+    expect(r.moved).toBeGreaterThan(0);
+    const inCell = (list: readonly Placement[]) =>
+      list.filter((p) => BOARD.positions.find((x) => x.id === p.positionId)!.cell === '2');
+    const whole = rotate(BOARD, { cells: [], direction: 1, includeStaff: false }).placements;
+    const others = (list: readonly Placement[]) =>
+      linesOf(inCell(list).filter((p) => p.personId !== first.personId)).sort();
+    expect(others(r.placements)).toEqual(others(whole));
     expect(r.placements).toContainEqual(first);
     const elsewhere = (list: readonly Placement[]) =>
       linesOf(list.filter((p) => BOARD.positions.find((x) => x.id === p.positionId)!.cell !== '2'));

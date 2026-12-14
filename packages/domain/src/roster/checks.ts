@@ -168,7 +168,7 @@ function onePositionChecks(ix: BoardIndex, p: RosterPosition, out: RosterCheck[]
     out.push({ severity: 'warning', type: 'position_not_linked', ...one });
   if (!p.active) return;
   const machine = ix.machine.get(p.machineId ?? '');
-  if (machine && !p.cell.split('-').includes(machine.cell ?? ''))
+  if (machine?.cell && !p.cell.split('-').includes(machine.cell))
     out.push({
       severity: 'warning',
       type: 'cell_differs_from_machine',
