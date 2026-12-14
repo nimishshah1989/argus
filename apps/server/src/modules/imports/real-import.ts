@@ -51,6 +51,10 @@ export interface RealImportStats {
   pendingPeople: number;
   figures: Record<FigureCheck['verdict'], number> & { differences: FigureCheck[] };
   refCounters: { BD: number; WR: number };
+  /** `keepHeld` only: tickets this import loaded before and whose file content has changed since; left as they are. */
+  changedSinceLoad: string[];
+  /** `keepHeld` only: tickets the plant holds under the same number from another load; left as they are. */
+  heldElsewhere: string[];
   fatal: { message: string } | null;
   completion: CompletionFingerprint | null;
 }
@@ -191,6 +195,14 @@ async function ledgerIdentity(tx: PoolClient, tenantId: string): Promise<Map<str
   return found;
 }
 
+/** What decides, before anything is read or written for a ticket, whether the plant's copy is kept. */
+interface Held {
+  known: Map<string, Known>;
+  /** `keepHeld`: every ticket number the plant holds. Undefined in the strict mode, where a held ticket is an error. */
+  heldRefs?: ReadonlySet<string>;
+  stats: RealImportStats;
+}
+
 interface Run {
   tx: PoolClient;
   tenantId: string;
@@ -201,16 +213,33 @@ interface Run {
   stats: RealImportStats;
 }
 
+/**
+ * A ticket the plant already holds in a way this pull must not touch. Strict mode: a changed ticket stops the pull.
+ * `keepHeld`: it is listed and left exactly as it is, with no ledger row of its own.
+ */
+function keptAsHeld(r: Held, t: RealTicket): boolean {
+  const identity = makeRawEnvelope(
+    { ...t, legacyId: t.id, entryType: 'ordinary' },
+    NO_ALIASES,
+  ).identitySha256;
+  const before = r.known.get(t.id);
+  if (!before) {
+    if (!r.heldRefs?.has(t.ref)) return false;
+    r.stats.heldElsewhere.push(t.ref);
+    return true;
+  }
+  const same = (before.hash === null || before.hash === identity) && before.ref === t.ref;
+  if (same) return false;
+  if (!r.heldRefs) throw new Error(`Changed payload for ${t.ref}`);
+  r.stats.changedSinceLoad.push(t.ref);
+  return true;
+}
+
 /** One ticket: its ledger row, then either "already loaded" (same identity) or the write. */
 async function importOne(r: Run, t: RealTicket, rowNumber: number): Promise<void> {
   const { tx, tenantId, batchId, stats } = r;
   const envelope = makeRawEnvelope({ ...t, legacyId: t.id, entryType: 'ordinary' }, NO_ALIASES);
   const before = r.known.get(t.id);
-  if (
-    before &&
-    ((before.hash !== null && before.hash !== envelope.identitySha256) || before.ref !== t.ref)
-  )
-    throw new Error(`Changed payload for ${t.ref}`);
   // The earlier row was erased with a person: this one names the same people, so it keeps no raw text either.
   const erased = before !== undefined && before.hash === null;
   const rowId = await insertPendingRow(tx, {
@@ -281,6 +310,8 @@ function newStats(tickets: number, pending: number, figures: RealImportStats['fi
     pendingPeople: pending,
     figures,
     refCounters: { BD: 0, WR: 0 },
+    changedSinceLoad: [],
+    heldElsewhere: [],
     fatal: null,
     completion: null,
   } satisfies RealImportStats;
@@ -290,7 +321,7 @@ async function run(
   pool: Pool,
   tenantId: string,
   batchId: string,
-  input: { tickets: RealTicket[]; afterImport?: AfterImport },
+  input: { tickets: RealTicket[]; afterImport?: AfterImport; keepHeld?: boolean },
 ): Promise<RealImportStats> {
   const { tickets } = input;
   const figures = summarise(tickets.flatMap(checkTicketFigures));
@@ -303,13 +334,22 @@ async function run(
     await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`bhavin-import:${tenantId}`]);
     await lockRefCounter(tx, tenantId, 'BD');
     await lockRefCounter(tx, tenantId, 'WR');
-    const { ctx, pending, created, pausesSla } = await context(tx, tenantId, tickets);
-    const stats: RealImportStats = newStats(tickets.length, pending, figures);
-    await flagPossiblyErased(tx, tenantId, { tickets, created }, stats);
+    const stats: RealImportStats = newStats(tickets.length, 0, figures);
     const known = await ledgerIdentity(tx, tenantId);
+    const heldRefs = input.keepHeld
+      ? new Set((await ticketParents(tx, tenantId)).map((row) => row.ref as string))
+      : undefined;
+    // Decided first: a ticket the plant keeps is not read for people or machines, not written and not re-parented.
+    const load = tickets
+      .map((t, index) => ({ t, rowNumber: index + 1 }))
+      .filter(({ t }) => !keptAsHeld({ known, heldRefs, stats }, t));
+    const loading = load.map(({ t }) => t);
+    const { ctx, pending, created, pausesSla } = await context(tx, tenantId, loading);
+    stats.pendingPeople = pending;
+    await flagPossiblyErased(tx, tenantId, { tickets, created }, stats);
     const r: Run = { tx, tenantId, batchId, ctx, pausesSla, known, stats };
-    for (const [index, t] of tickets.entries()) await importOne(r, t, index + 1);
-    await linkParents(tx, tenantId, tickets);
+    for (const { t, rowNumber } of load) await importOne(r, t, rowNumber);
+    await linkParents(tx, tenantId, loading);
     stats.refCounters = await advanceCounters(tx, tenantId, tickets);
     await input.afterImport?.(tx, tenantId);
     stats.completion = makeCompletionFingerprint(
@@ -325,12 +365,16 @@ async function run(
   });
 }
 
-/** Imports Bhavin's own `/api/export`: his numbers as recorded, proved against his arithmetic, all or nothing. */
+/**
+ * Imports Bhavin's own `/api/export`: his numbers as recorded, proved against his arithmetic, all or nothing.
+ * `keepHeld` is for a later pull of the same plant: a ticket the plant already holds (changed since its load, or held
+ * under the same number from a workbook load) is left untouched and listed in the stats instead of stopping the file.
+ */
 export async function importRealExport(
   pool: Pool,
   tenantId: string,
   input: unknown,
-  options: { afterImport?: AfterImport } = {},
+  options: { afterImport?: AfterImport; keepHeld?: boolean } = {},
 ): Promise<{ batchId: string; stats: RealImportStats }> {
   const tickets = parseBhavinExport(input).tickets.sort(
     (a, b) => a.downAt.localeCompare(b.downAt) || a.ref.localeCompare(b.ref),

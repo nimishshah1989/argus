@@ -1,0 +1,46 @@
+# Reserved numbers for the 14 Dec parallel build
+
+Thirteen threads build at once. Each owns a block of migration numbers and a block of ADR numbers, so no two of
+them can pick the same file name. Take the lowest free number of your own block, never one from another block.
+
+Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backup_reader.sql` and the last ADR is
+`0081`.
+
+| Thread | Work                                      | Migrations | ADRs      |
+| ------ | ----------------------------------------- | ---------- | --------- |
+| T0     | Data model foundation                     | 0017–0019  | 0082–0084 |
+| T1     | Machine page, search, menu                | 0020–0024  | 0085–0089 |
+| T2     | Spares and the SAP file bridge            | 0025–0029  | 0090–0094 |
+| T3     | PM workflow                               | 0030–0034  | 0095–0099 |
+| T4     | Manpower planner                          | 0035–0039  | 0100–0104 |
+| T5     | Voice entry and glossary                  | 0040–0044  | 0105–0109 |
+| T6     | Day view and work flow                    | 0045–0049  | 0110–0114 |
+| T7     | Cutover importer and demo company         | 0050–0054  | 0115–0119 |
+| T8     | Widget catalogue and boards               | 0055–0059  | 0120–0124 |
+| T9     | Conversation threads on work              | 0060–0064  | 0125–0129 |
+| Access | Let admins set who sees what (access map) | 0065–0069  | 0130–0134 |
+| Setup  | Build company setup with templates        | 0070–0074  | 0135–0139 |
+| Load   | Load real Cosmos data onto staging        | 0075–0079  | 0140–0144 |
+
+The next free numbers after these blocks are migration `0080` and ADR `0145`. A thread that is not in the table
+takes its numbers from there and adds its row here in the same pull request.
+
+## Rules
+
+1. **Gaps are fine.** `scripts/migrate.ts` keeps a ledger of file names (`schema_migration`) and applies every
+   file that is not in it, so a file with a lower number that merges later still runs on staging.
+2. **A migration may rely only on files with a lower number that are already on `main`.** On an empty database
+   the files run in number order, so a file that needs a table from a higher-numbered file passes on staging and
+   fails on a fresh install. In practice: rely on `0017` (the shared foundation), and on a lower-numbered file of your own block only once it is on `main` or sits in the same PR.
+3. **Prefer no migration at all.** `0017` is meant to give every module its tables. A thread adds a migration only
+   for something the foundation did not foresee, and its ADR says why the data could not live in an existing
+   table (D17's rule, as amended by ADR 0082).
+4. **Every new table** carries `tenant_id`, `ENABLE` and `FORCE ROW LEVEL SECURITY`, the `tenant_isolation`
+   policy, the `backup_read` policy with `GRANT SELECT … TO app_backup` (see the end of `0016`), a line in
+   `apps/server/src/modules/manifest.ts`, one seed row per plant in `packages/db/test/seed.sql`, and its name in
+   the table list of `packages/db/test/isolation.test.ts`.
+5. **Migrations, ADRs and changes to existing tests are plan-only** (`.loop.json` `protected`, loop-guard). Put
+   them in a seed commit and name it in the pull request body as `Plan-base: <sha>`.
+6. **Never edit a merged migration** (`pnpm migrations:immutable`). A mistake in `0017` is fixed by a new file
+   from T0's block: tell the T0 thread, do not patch around it in your own block.
+7. An unused number stays unused. Do not hand it to another thread.

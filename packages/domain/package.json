@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./insights": "./src/insights/index.ts",
+    "./glossary": "./src/glossary/index.ts",
     "./fix-first": "./src/analytics/fix-first.ts"
   },
   "dependencies": {
