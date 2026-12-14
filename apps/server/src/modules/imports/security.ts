@@ -1,7 +1,14 @@
 import type { Pool } from 'pg';
 
 export type CliCommand =
-  | { mode: 'import'; file: string; tenantSlug: string; productionConfirm: boolean }
+  | {
+      mode: 'import';
+      file: string;
+      tenantSlug: string;
+      productionConfirm: boolean;
+      /** `--keep-held`: his own export only; tickets the plant already holds are listed, not an error. */
+      keepHeld?: true;
+    }
   | {
       mode: 'undo';
       batchId: string;
@@ -24,6 +31,7 @@ interface CliTokens {
   tenantSlug: string | undefined;
   productionConfirm: boolean;
   operator: string | undefined;
+  keepHeld: boolean;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -53,6 +61,7 @@ function parseTokens(argv: string[], start: number): CliTokens {
     tenantSlug: undefined,
     productionConfirm: false,
     operator: undefined,
+    keepHeld: false,
   };
   for (let index = start; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -65,6 +74,9 @@ function parseTokens(argv: string[], start: number): CliTokens {
     } else if (arg === '--production-confirm') {
       if (tokens.productionConfirm) invalid('duplicate --production-confirm');
       tokens.productionConfirm = true;
+    } else if (arg === '--keep-held') {
+      if (tokens.keepHeld) invalid('duplicate --keep-held');
+      tokens.keepHeld = true;
     } else if (arg?.startsWith('-')) {
       invalid(`unknown flag: ${arg}`);
     } else if (tokens.target !== undefined) {
@@ -82,13 +94,23 @@ export function parseCliArgs(argv: string[]): CliCommand {
   const { target, tenantSlug, productionConfirm, operator } = tokens;
   if (!target) invalid(`${mode} target is required`);
   if (!tenantSlug || !SLUG.test(tenantSlug)) invalid('a valid --tenant slug is required');
-  if (mode === 'undo') {
-    if (!UUID.test(target)) invalid('batch id must be a canonical UUID');
-    if (!operator?.trim()) invalid('undo requires --operator');
-    return { mode, batchId: target, tenantSlug, productionConfirm, operator };
-  }
+  if (mode === 'undo') return undoCommand(tokens, target, tenantSlug);
   if (operator !== undefined) invalid('--operator applies to undo only');
-  return { mode, file: target, tenantSlug, productionConfirm };
+  return {
+    mode,
+    file: target,
+    tenantSlug,
+    productionConfirm,
+    ...(tokens.keepHeld ? { keepHeld: true as const } : {}),
+  };
+}
+
+function undoCommand(tokens: CliTokens, target: string, tenantSlug: string): CliCommand {
+  const { productionConfirm, operator } = tokens;
+  if (!UUID.test(target)) invalid('batch id must be a canonical UUID');
+  if (!operator?.trim()) invalid('undo requires --operator');
+  if (tokens.keepHeld) invalid('--keep-held applies to import only');
+  return { mode: 'undo', batchId: target, tenantSlug, productionConfirm, operator };
 }
 
 export function assertProductionAccess(command: CliCommand, appEnv: string | undefined): void {

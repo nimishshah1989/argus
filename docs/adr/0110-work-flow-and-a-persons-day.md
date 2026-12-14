@@ -19,7 +19,7 @@ Date: 14 Dec 2026 · Thread T6 of the 14 Dec build ("Show each person's working 
 3. **A gap is a gap.** Time with nothing logged is called "nothing logged", in his words: it can be a break, a meeting, work done without the app or time off shift. The brief for this thread said "idle"; the page never does, and nothing fills a gap in.
 4. **People are listed by name. Nothing ranks them.** His page offers "Sort: Hours logged"; this page does not, and has no best, worst, top or bottom. Hours per person are shown because a supervisor needs them, in name order. ADR 0076 holds: the layer reads no problem text, note or typed reason at all, so there is nothing to redact; a ticket is its reference and its place.
 5. **Breakdown figures count live breakdowns only**: a stopped machine raised in the app, not cancelled. History rows have no clock times and planned jobs are not breakdowns. Hours logged count every kind of work, PM jobs included.
-6. **Every figure that needs a recorded time says how many rows had one** (`coverage: { rows, of }`), so a median over 4 timed breakdowns of 40 never reads like one over 40.
+6. **The response and hands-on figures say how many rows had a time** (`coverage: { rows, of }`), so a median over 4 timed breakdowns of 40 never reads like one over 40. The downtime split says how many closed breakdowns had a downtime recorded; inside those, a part the ticket did not record counts as zero and its minutes fall under "other / not recorded". Pauses are counted, not timed, so they need no coverage.
 7. **"Right now"** is added above his panels: who is on what, what is paused and why, what waits for production's sign-off, what nobody has started. It is the same rows read at this instant.
 
 ## Where this departs from his page
