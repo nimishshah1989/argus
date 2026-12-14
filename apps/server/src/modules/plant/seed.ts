@@ -1,4 +1,4 @@
-// The seed's entry into plant: inserts the cosmos seed needs, reached by seed/ only.
+// The seed's entry into plant: the inserts the cosmos seed and the cutover load need, reached by seed/ only.
 export {
   insertAssetRegisters,
   insertGlossaryTerms,
@@ -12,3 +12,9 @@ export {
   type NewAssetRegister,
   type PmPlanTopUp,
 } from './repo/seed.js';
+export {
+  addRegisterRows,
+  registerState,
+  type RegisterMove,
+  type RegisterState,
+} from './repo/cutover.js';
