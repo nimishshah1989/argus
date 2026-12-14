@@ -18,7 +18,12 @@ export {
 export {
   countImportBatches,
   dropUnloadedSetupBatches,
+  failBatch,
   heldSourceRefs,
   legacyYearByTicket,
+  lockBatchRow,
+  noImportInFlight,
   stripOldImportPayloads,
+  stuckBatches,
+  type StuckBatch,
 } from './repo.js';
