@@ -31,6 +31,11 @@ const DOWN_0017 = readFileSync(
   new URL('../migrations/down/0017_work_foundation.down.sql', import.meta.url),
   'utf8',
 );
+// And 0060 changed 0017's `thread`, so it goes before 0017.
+const DOWN_0060 = readFileSync(
+  new URL('../migrations/down/0060_conversation_files_direct.down.sql', import.meta.url),
+  'utf8',
+);
 const OWNER_PASSWORD = 'm4b-owner-password';
 
 let container: StartedPostgreSqlContainer;
@@ -363,6 +368,7 @@ describe('the revert', () => {
     await db.query("UPDATE ticket SET raised_channel = 'floor' WHERE ref = 'PM-DOWN'");
     await db.query('RESET ROLE');
 
+    await db.query(DOWN_0060);
     await db.query(DOWN_0017);
     await db.query(DOWN);
     const gone = await db.query(
