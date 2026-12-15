@@ -6,7 +6,7 @@ import type {
   ThreadSummary,
   ThreadsReply,
 } from '@uptimo/shared';
-import { downloadFile, getToken, http } from '../../../data/index.js';
+import { blobOf, downloadFile, http } from '../../../data/index.js';
 
 /** The conversation routes (ADR 0126). */
 const P = '/api/v1/conversation';
@@ -69,12 +69,7 @@ export const fileKey = (fileId: string) => ['chat', 'file', fileId] as const;
 
 /** A photo's bytes as a page-local address for an <img>; the caller lets it go when done. */
 export async function photoUrl(id: string, fileId: string): Promise<string> {
-  const token = getToken();
-  const res = await fetch(fileUrl(id, fileId), {
-    headers: token ? { authorization: `Bearer ${token}` } : {},
-  });
-  if (!res.ok) throw new Error(String(res.status));
-  return URL.createObjectURL(await res.blob());
+  return URL.createObjectURL(await blobOf(fileUrl(id, fileId)));
 }
 
 export const saveFile = (id: string, fileId: string, name: string): Promise<void> =>
