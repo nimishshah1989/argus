@@ -20,6 +20,15 @@ import { commonWords, tableWords, type CommonWords } from '../figures/words.js';
 import type { MovedModel } from '../dashboard/model.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { hoursByMachine, registerFix } from './fix.js';
+import {
+  hurtByMachine,
+  listedCodes,
+  plantTotals,
+  registerGlance,
+  type Hurt,
+  type PlantTotals,
+} from './glance.js';
+import { registerAddress } from '../rows-behind/register-scope.js';
 
 const NOT_IN_PRODUCTION = ' NOT IN PRODUCTION DATA';
 const ICONS: IconName[] = ['machines', 'gauge', 'clock'];
@@ -91,16 +100,42 @@ function listTable(
   });
 }
 
-type Ctx = { c: CommonWords; t: Translate; source: string; hours: Map<string, number> };
+type Ctx = {
+  c: CommonWords;
+  t: Translate;
+  source: string;
+  hours: Map<string, number>;
+  /** Null when the reply sent no breakdowns by machine: then the page claims nothing about what broke. */
+  hurt: Map<string, Hurt> | null;
+  plant: PlantTotals;
+};
+
+/** "See the N machines" on a page that lists its machines: that register's own rows, never every register's. */
+function pageDrill(
+  page: RegisterPage,
+  t: Translate,
+): { drill?: { figure: string; label: string } } {
+  const n = listedCodes(page).size;
+  return n === 0
+    ? {}
+    : {
+        drill: {
+          figure: registerAddress(page.id),
+          label: fill(t('elevate.register.see'), { n: String(n) }),
+        },
+      };
+}
 
 function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageModel {
   const { c, t, source } = ctx;
   const { summary, controllers, makes } = splitKpis(page);
   const [first, ...others] = summary;
   const fix = registerFix(page, ctx.hours, { c, t });
+  const glance = ctx.hurt ? registerGlance(page, ctx.hurt, ctx.plant, t) : null;
   const verdict = verdictOf(
     [
       ...sentence(t('v2m.reg.headline'), { title: page.title, count: first?.value ?? c.none }),
+      ...(glance?.verdict ?? []),
       ...fix.verdict,
     ],
     others.map((kpi) => `${kpi.label}: ${kpi.value}`).join(' · '),
@@ -146,6 +181,8 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
     kpis: summary.map((kpi, i) => kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source)),
     tables: [...splits, ...printed],
     ...(fix.page ? { fix: fix.page } : {}),
+    ...(glance ? { glance } : {}),
+    ...pageDrill(page, t),
   };
 }
 
@@ -270,10 +307,17 @@ export function registersModel(
     return tab ? t(tab.labelKey) : id;
   };
   const yardstick = yardsticksOf(found, t);
+  const hurt = hurtByMachine(reply);
+  // The registers figure measures every listed machine (one it leaves out had no breakdown): it fills any machine the
+  // CNC figures did not measure, so every register ranks its own machines. An older reply measures only what it did.
+  const plant = plantTotals(found, hurt ?? new Map());
   const hours = hoursByMachine(reply);
+  if (hurt)
+    for (const code of found.flatMap((page) => [...listedCodes(page)]))
+      if (!hours.has(code)) hours.set(code, hurt.get(code)?.hours ?? 0);
   return {
     pages: found.map((page) => {
-      const model = pageModel(page, label(page.id), { c, t, source, hours });
+      const model = pageModel(page, label(page.id), { c, t, source, hours, hurt, plant });
       return {
         ...model,
         kpis: model.kpis.map((kpi) => ({ ...kpi, yardstick: yardstick[kpi.id] })),
@@ -296,6 +340,8 @@ export function registersModel(
       tabs: t('analytics.registers.tabs'),
       why: c.why,
       allNumbers: t('v2fx.reg.allNumbers'),
+      plantWide: t('elevate.register.plantWide'),
+      plantWideSub: t('elevate.register.plantWideSub'),
     },
   };
 }
