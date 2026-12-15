@@ -17,7 +17,7 @@ const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
  * The seven menu entries (ADR 0086, which replaces the five-question rail of ADR 0078) laid on the real analytics
  * routes. A section is one menu entry, named in the floor's own word (Today, Machines, Breakdowns, PM, Spares, Team,
  * Reports); the question it answers is the line above its pages. Its tabs are real routes, never a third level, and
- * every page under it shows that row and no other. An entry with no page yet (Spares, until its screens land) is not
+ * every page under it shows that row and no other. An entry with no page yet is not
  * drawn. Every route of `groups.ts` sits under exactly one section (`shell-data.test.ts` fails when one does not), and
  * no route is renamed (decision 5).
  */
@@ -124,8 +124,13 @@ export const SECTIONS: readonly ShellSection[] = [
     question: 'ashell.question.planned',
     tabs: [{ to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' }],
   },
-  // Spares has its entry and its question; its pages arrive with the spares module and it is not drawn until then.
-  { id: 'spares', label: 'ashell.section.spares', question: 'ashell.question.spares', tabs: [] },
+  // Spares (S72, ADR 0090): one page with its own tabs (stock, names, used, critical, SAP files), for `spares.view`.
+  {
+    id: 'spares',
+    label: 'ashell.section.spares',
+    question: 'ashell.question.spares',
+    tabs: [{ to: '/spares', label: 'ashell.section.spares', needs: 'spares.view' }],
+  },
   {
     id: 'people',
     label: 'ashell.section.team',
