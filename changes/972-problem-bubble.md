@@ -1,0 +1,1 @@
+Page elevation, problem bubble: the "Often or long" chart on Problem Analysis now sizes each dot by the hours that problem group lost (how often × how long), as Bhavin's problem bubble does, so the costliest group is the biggest dot. Quadrant names and printed labels are drawn above the dots with a halo in the card colour, and labels keep clear of the bigger dots.

@@ -1,0 +1,135 @@
+import { z } from 'zod';
+import { MESSAGE_BODY_MAX } from './work-model.js';
+
+/**
+ * The conversation routes (ADR 0125): rooms an admin makes and direct chats between two people. What a person may
+ * send, and what the server answers. Names are shown to readers who may see the thread and are never stored in a
+ * message's payload (ids only).
+ */
+
+const id = z.string().uuid();
+const iso = z.string();
+const body = z
+  .string()
+  .trim()
+  .min(1, 'Write a message')
+  .max(MESSAGE_BODY_MAX, `Use ${MESSAGE_BODY_MAX} characters or fewer`);
+
+/** The most people one message can mention. */
+export const MENTIONS_MAX = 20;
+/** How long the author may edit or withdraw a message. An admin may withdraw at any time. */
+export const MESSAGE_EDIT_MINUTES = 15;
+
+/** `POST /conversation/rooms`: a room, made by an admin; the admin is in it too. */
+export const roomCreateSchema = z
+  .object({
+    title: z.string().trim().min(1, 'Give the room a name').max(120, 'Use 120 characters or fewer'),
+    memberIds: z.array(id).max(300),
+  })
+  .strict();
+export type RoomCreate = z.infer<typeof roomCreateSchema>;
+
+/** `POST /conversation/threads/:id/messages`: `clientKey` is made on the phone, so a retry is stored once. */
+export const messageSendSchema = z
+  .object({
+    body,
+    clientKey: z.string().min(1).max(80),
+    mentions: z.array(id).max(MENTIONS_MAX).optional(),
+  })
+  .strict();
+export type MessageSend = z.infer<typeof messageSendSchema>;
+
+/** `PUT /conversation/threads/:id/messages/:messageId`. */
+export const messageEditSchema = z.object({ body }).strict();
+
+/** `PUT /conversation/threads/:id/read`: the newest message the reader has seen. */
+export const readMarkSchema = z.object({ seq: z.number().int().min(0) }).strict();
+
+/** `PUT /conversation/threads/:id/mute`. */
+export const muteSchema = z.object({ muted: z.boolean() }).strict();
+
+/** `POST /conversation/threads/:id/members`. */
+export const memberAddSchema = z.object({ personId: id }).strict();
+
+export const threadSummarySchema = z
+  .object({
+    id,
+    kind: z.enum(['room', 'direct']),
+    title: z.string(),
+    unread: z.number().int().min(0),
+    muted: z.boolean(),
+    lastBody: z.string().nullable(),
+    lastAt: iso.nullable(),
+  })
+  .strict();
+export type ThreadSummary = z.infer<typeof threadSummarySchema>;
+
+export const threadsReplySchema = z
+  .object({ canCreateRoom: z.boolean(), threads: z.array(threadSummarySchema) })
+  .strict();
+export type ThreadsReply = z.infer<typeof threadsReplySchema>;
+
+/**
+ * One message. A withdrawn message has `body` null and `deleted` true. `readBy` of `recipients` is how many of the other
+ * members have read it: one tick when none, two when some, blue when all (the screen draws it).
+ */
+export const messageSchema = z
+  .object({
+    id,
+    seq: z.number().int().min(1),
+    kind: z.enum(['text', 'system']),
+    authorPersonId: id.nullable(),
+    authorName: z.string().nullable(),
+    body: z.string().nullable(),
+    edited: z.boolean(),
+    deleted: z.boolean(),
+    mentions: z.array(id),
+    createdAt: iso,
+    readBy: z.number().int().min(0),
+    recipients: z.number().int().min(0),
+  })
+  .strict();
+export type Message = z.infer<typeof messageSchema>;
+
+export const messagesReplySchema = z
+  .object({
+    thread: threadSummarySchema.extend({
+      lastReadSeq: z.number().int().min(0),
+      canPost: z.boolean(),
+      canManage: z.boolean(),
+    }),
+    messages: z.array(messageSchema),
+  })
+  .strict();
+export type MessagesReply = z.infer<typeof messagesReplySchema>;
+
+export const memberSchema = z
+  .object({ personId: id, name: z.string(), role: z.enum(['member', 'admin']) })
+  .strict();
+export const membersReplySchema = z.object({ members: z.array(memberSchema) }).strict();
+export type MembersReply = z.infer<typeof membersReplySchema>;
+
+/** `GET /conversation/people`: who a chat can be started with. */
+export const chatPeopleReplySchema = z
+  .object({ people: z.array(z.object({ id, name: z.string() }).strict()) })
+  .strict();
+export type ChatPeopleReply = z.infer<typeof chatPeopleReplySchema>;
+
+const P = '/api/v1/conversation';
+
+/** Reply schema of each conversation route, spread into `REPLY_SCHEMAS`. */
+export const CONVERSATION_REPLIES = {
+  [`GET ${P}/threads`]: threadsReplySchema,
+  [`GET ${P}/people`]: chatPeopleReplySchema,
+  [`POST ${P}/rooms`]: threadSummarySchema,
+  [`PUT ${P}/direct/:personId`]: threadSummarySchema,
+  [`GET ${P}/threads/:id/messages`]: messagesReplySchema,
+  [`POST ${P}/threads/:id/messages`]: messageSchema,
+  [`PUT ${P}/threads/:id/messages/:messageId`]: messageSchema,
+  [`DELETE ${P}/threads/:id/messages/:messageId`]: messageSchema,
+  [`PUT ${P}/threads/:id/read`]: threadSummarySchema,
+  [`PUT ${P}/threads/:id/mute`]: threadSummarySchema,
+  [`GET ${P}/threads/:id/members`]: membersReplySchema,
+  [`POST ${P}/threads/:id/members`]: membersReplySchema,
+  [`DELETE ${P}/threads/:id/members/:personId`]: membersReplySchema,
+} as const;
