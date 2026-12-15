@@ -1,0 +1,260 @@
+import type { PoolClient } from 'pg';
+import type { Standing } from './rules.js';
+
+type Db = Pick<PoolClient, 'query'>;
+
+export interface ThreadRow {
+  id: string;
+  kind: 'room' | 'direct';
+  title: string | null;
+  directKey: string | null;
+  lastSeq: number;
+}
+
+export interface ListedThread extends ThreadRow {
+  muted: boolean;
+  unread: number;
+  lastBody: string | null;
+  lastDeleted: boolean;
+  lastAt: Date | null;
+}
+
+export interface MessageRow {
+  id: string;
+  seq: number;
+  kind: 'text' | 'system';
+  authorPersonId: string | null;
+  body: string | null;
+  payload: { mentions?: string[] };
+  editedAt: Date | null;
+  deletedAt: Date | null;
+  createdAt: Date;
+  readBy: number;
+  recipients: number;
+}
+
+const THREAD = `t.id, t.kind, t.title, t.direct_key AS "directKey", t.last_seq AS "lastSeq"`;
+
+/** Rooms and direct chats the person is in, newest activity first, with what they have not read. */
+export async function selectThreads(tx: Db, personId: string): Promise<ListedThread[]> {
+  const result = await tx.query(
+    `SELECT ${THREAD}, m.muted, t.last_message_at AS "lastAt",
+       (SELECT count(*)::int FROM message x
+         WHERE x.thread_id = t.id AND x.seq > m.last_read_seq AND x.kind = 'text'
+           AND x.deleted_at IS NULL AND x.created_at >= m.created_at
+           AND x.author_person_id IS DISTINCT FROM $1) AS unread,
+       lm.body AS "lastBody", (lm.deleted_at IS NOT NULL) AS "lastDeleted"
+       FROM thread_member m
+       JOIN thread t ON t.id = m.thread_id AND t.tenant_id = m.tenant_id
+       LEFT JOIN LATERAL (SELECT body, deleted_at FROM message x
+                           WHERE x.thread_id = t.id AND x.created_at >= m.created_at
+                           ORDER BY x.seq DESC LIMIT 1) lm ON true
+      WHERE m.person_id = $1 AND t.kind IN ('room', 'direct') AND t.archived_at IS NULL
+      ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC`,
+    [personId],
+  );
+  return result.rows as ListedThread[];
+}
+
+export async function selectThread(
+  tx: Db,
+  id: string,
+  { lock = false }: { lock?: boolean } = {},
+): Promise<ThreadRow | null> {
+  const result = await tx.query(
+    `SELECT ${THREAD} FROM thread t
+      WHERE t.id = $1 AND t.kind IN ('room', 'direct') AND t.archived_at IS NULL ${lock ? 'FOR UPDATE' : ''}`,
+    [id],
+  );
+  return (result.rows[0] as ThreadRow | undefined) ?? null;
+}
+
+export async function selectStanding(
+  tx: Db,
+  threadId: string,
+  personId: string,
+): Promise<Standing | null> {
+  const result = await tx.query(
+    `SELECT role, last_read_seq AS "lastReadSeq", muted, created_at AS "joinedAt"
+       FROM thread_member WHERE thread_id = $1 AND person_id = $2`,
+    [threadId, personId],
+  );
+  return (result.rows[0] as Standing | undefined) ?? null;
+}
+
+export async function insertThread(
+  tx: Db,
+  input: {
+    tenantId: string;
+    kind: 'room' | 'direct';
+    title: string | null;
+    directKey: string | null;
+    by: string;
+  },
+): Promise<ThreadRow | null> {
+  const result = await tx.query(
+    `INSERT INTO thread AS t (tenant_id, kind, title, direct_key, created_by_person_id)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (tenant_id, direct_key) WHERE direct_key IS NOT NULL DO NOTHING
+     RETURNING ${THREAD}`,
+    [input.tenantId, input.kind, input.title, input.directKey, input.by],
+  );
+  return (result.rows[0] as ThreadRow | undefined) ?? null;
+}
+
+export async function selectDirect(tx: Db, directKey: string): Promise<ThreadRow | null> {
+  const result = await tx.query(`SELECT ${THREAD} FROM thread t WHERE t.direct_key = $1`, [
+    directKey,
+  ]);
+  return (result.rows[0] as ThreadRow | undefined) ?? null;
+}
+
+export async function insertMember(
+  tx: Db,
+  input: { tenantId: string; threadId: string; personId: string; role: 'member' | 'admin' },
+): Promise<boolean> {
+  const result = await tx.query(
+    `INSERT INTO thread_member (tenant_id, thread_id, person_id, role) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (tenant_id, thread_id, person_id) DO NOTHING`,
+    [input.tenantId, input.threadId, input.personId, input.role],
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+
+export async function deleteMember(tx: Db, threadId: string, personId: string): Promise<void> {
+  await tx.query('DELETE FROM thread_member WHERE thread_id = $1 AND person_id = $2', [
+    threadId,
+    personId,
+  ]);
+}
+
+export async function selectMembers(
+  tx: Db,
+  threadId: string,
+): Promise<{ personId: string; role: 'member' | 'admin' }[]> {
+  const result = await tx.query(
+    `SELECT person_id AS "personId", role FROM thread_member WHERE thread_id = $1 ORDER BY created_at, person_id`,
+    [threadId],
+  );
+  return result.rows;
+}
+
+const MESSAGE = `m.id, m.seq, m.kind, m.author_person_id AS "authorPersonId", m.body, m.payload,
+  m.edited_at AS "editedAt", m.deleted_at AS "deletedAt", m.created_at AS "createdAt",
+  (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
+     AND tm.person_id IS DISTINCT FROM m.author_person_id AND tm.last_read_seq >= m.seq) AS "readBy",
+  (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
+     AND tm.person_id IS DISTINCT FROM m.author_person_id) AS recipients`;
+
+/** The newest messages the reader may see (none from before they joined), oldest first. */
+export async function selectMessages(
+  tx: Db,
+  input: { threadId: string; since: Date; limit: number },
+): Promise<MessageRow[]> {
+  const result = await tx.query(
+    `SELECT * FROM (SELECT ${MESSAGE} FROM message m
+       WHERE m.thread_id = $1 AND m.created_at >= $2 ORDER BY m.seq DESC LIMIT $3) newest ORDER BY seq`,
+    [input.threadId, input.since, input.limit],
+  );
+  return result.rows as MessageRow[];
+}
+
+export async function selectMessage(
+  tx: Db,
+  threadId: string,
+  id: string,
+): Promise<MessageRow | null> {
+  const result = await tx.query(
+    `SELECT ${MESSAGE} FROM message m WHERE m.thread_id = $1 AND m.id = $2`,
+    [threadId, id],
+  );
+  return (result.rows[0] as MessageRow | undefined) ?? null;
+}
+
+export async function selectByKey(
+  tx: Db,
+  threadId: string,
+  key: string,
+): Promise<MessageRow | null> {
+  const result = await tx.query(
+    `SELECT ${MESSAGE} FROM message m WHERE m.thread_id = $1 AND m.client_key = $2`,
+    [threadId, key],
+  );
+  return (result.rows[0] as MessageRow | undefined) ?? null;
+}
+
+/** The next number of the thread (the caller holds the thread row's lock), then the message under it. */
+export async function insertMessage(
+  tx: Db,
+  input: {
+    tenantId: string;
+    threadId: string;
+    authorId: string;
+    loginId: string;
+    body: string;
+    mentions: string[];
+    key: string;
+  },
+): Promise<string> {
+  const next = await tx.query(
+    `UPDATE thread SET last_seq = last_seq + 1, last_message_at = now(), updated_at = now()
+      WHERE id = $1 RETURNING last_seq`,
+    [input.threadId],
+  );
+  const seq = next.rows[0].last_seq as number;
+  const row = await tx.query(
+    `INSERT INTO message (tenant_id, thread_id, seq, kind, author_person_id, login_id, body, payload, client_key)
+     VALUES ($1, $2, $3, 'text', $4, $5, $6, $7, $8) RETURNING id`,
+    [
+      input.tenantId,
+      input.threadId,
+      seq,
+      input.authorId,
+      input.loginId,
+      input.body,
+      JSON.stringify({ mentions: input.mentions }),
+      input.key,
+    ],
+  );
+  return row.rows[0].id as string;
+}
+
+export async function updateBody(tx: Db, id: string, body: string): Promise<void> {
+  await tx.query(
+    'UPDATE message SET body = $2, edited_at = now(), updated_at = now() WHERE id = $1',
+    [id, body],
+  );
+}
+
+/** A withdrawal blanks the text and its mentions; the row stays so numbering and unread counts hold. */
+export async function blankMessage(tx: Db, id: string): Promise<void> {
+  await tx.query(
+    `UPDATE message SET body = NULL, payload = '{}', deleted_at = now(), updated_at = now() WHERE id = $1`,
+    [id],
+  );
+}
+
+export async function markRead(
+  tx: Db,
+  threadId: string,
+  personId: string,
+  seq: number,
+): Promise<void> {
+  await tx.query(
+    `UPDATE thread_member SET last_read_seq = GREATEST(last_read_seq, LEAST($3, (SELECT last_seq FROM thread WHERE id = $1))),
+       updated_at = now() WHERE thread_id = $1 AND person_id = $2`,
+    [threadId, personId, seq],
+  );
+}
+
+export async function setMuted(
+  tx: Db,
+  threadId: string,
+  personId: string,
+  muted: boolean,
+): Promise<void> {
+  await tx.query(
+    'UPDATE thread_member SET muted = $3, updated_at = now() WHERE thread_id = $1 AND person_id = $2',
+    [threadId, personId, muted],
+  );
+}
