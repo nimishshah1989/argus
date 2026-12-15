@@ -67,3 +67,6 @@ export function visibleItems(
   }
   return { items: kept, omitted };
 }
+
+/** Who sets the dashboard a whole role opens to, for the plant: the admin (ADR 0120 decision 5). */
+export const maySetRoleDashboards = (role: Role): boolean => role === 'admin';

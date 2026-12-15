@@ -13,4 +13,10 @@ export {
   widgetOf,
 } from './catalogue.js';
 export { DASHBOARD_ROLES, DEFAULT_DASHBOARDS, SOFT_LIMIT, layOut } from './defaults.js';
-export { itemProblem, mayOpen, visibleItems, type ItemProblem } from './rules.js';
+export {
+  itemProblem,
+  mayOpen,
+  maySetRoleDashboards,
+  visibleItems,
+  type ItemProblem,
+} from './rules.js';
