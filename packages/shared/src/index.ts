@@ -12,6 +12,7 @@ export * from './sla.js';
 export * from './ai.js';
 export * from './audit.js';
 export * from './dashboards.js';
+export * from './conversation.js';
 export * from './people.js';
 export * from './access.js';
 export * from './form.js';
