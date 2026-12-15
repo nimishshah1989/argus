@@ -9,6 +9,14 @@ export const KINDS = {
   'handback.disputed': 'Fix sent back',
   'escalation.step': 'A ticket needs attention',
   'register.due': 'Register item due',
+  // The planned PM dates (ADR 0095). A row holds no ticket, and the payload carries `kind`; the phone's service worker
+  // does not read it yet, so a tap opens the desk.
+  'pm.notice': 'A planned PM needs production to confirm its date',
+  'pm.confirmed': 'Production confirmed a planned PM',
+  'pm.date_proposed': 'Production named another date for a planned PM',
+  'pm.moved': 'Maintenance moved a planned PM to another date',
+  'pm.assigned': 'You are on a planned PM',
+  'pm.unconfirmed': 'A PM planned for today is not confirmed by production',
   'push.test': 'Push works',
 } as const;
 

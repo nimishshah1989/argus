@@ -13,9 +13,21 @@ export {
   type PlannedTicketInput,
   type PlannedTicketResult,
 } from './planned.js';
-export { runPmGenerate, type PmGenerateOptions, type PmGenerateResult } from './pm-generate.js';
-export { pmReportsForExport, type PmExportReportRow } from './repo/pm.js';
-export { startPmJobs } from './pm-jobs.js';
+export {
+  runPmGenerate,
+  type PmGenerateOptions,
+  type PmGenerateResult,
+  type PmScheduledElsewhere,
+} from './pm-generate.js';
+export {
+  lockPmSchedule,
+  openPmTicketIds,
+  pmReportsForExport,
+  pmTicketFacts,
+  type PmExportReportRow,
+  type PmTicketFacts,
+} from './repo/pm.js';
+export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
 export { ticketAlertFacts, type AlertFacts } from './repo/alerts.js';
 export {
@@ -25,7 +37,19 @@ export {
   type DownFacts,
 } from './repo/escalation.js';
 export { oemCauseEventRows, plantEventLines, whyWhyEventRows } from './repo/events.js';
-export { eventsForInsights, reportsForInsights, ticketsForInsights } from './repo/insights.js';
+export {
+  eventsForInsights,
+  reportsForInsights,
+  reportCodesByTicketIds,
+  ticketFactsByIds,
+  ticketsForInsights,
+} from './repo/insights.js';
+export {
+  eventsForWorkFlow,
+  liveBreakdownMonths,
+  stretchesForWorkFlow,
+  ticketsForWorkFlow,
+} from './repo/workflow.js';
 export { loadSeverityMatrix, refreshMachineSeverity } from './severity.js';
 export {
   loadWhyWhy,
