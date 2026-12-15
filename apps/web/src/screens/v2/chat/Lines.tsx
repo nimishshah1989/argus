@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import type { Message, ThreadSummary } from '@uptimo/shared';
 import { Link } from 'react-router-dom';
-import { runCommand } from '../../../data/command.js';
+import { useCommand } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { EVENT_LABEL_KEYS, EVENT_TONES } from '../ticket/adapter-history.js';
@@ -86,20 +86,24 @@ export function NamedAsk({
 }) {
   const { t } = useTranslation();
   const client = useQueryClient();
+  const command = useCommand();
+  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const ask = namedAsk(ticket, m, me);
-  const act = useMutation({
-    mutationFn: () =>
+  const act = async () => {
+    setBusy(true);
+    const done =
       ask === 'take'
-        ? runCommand(ticketId, 'start', {})
-        : runCommand(ticketId, 'join', { role: 'support' }),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat'] }),
-    onError: () => setFailed(true),
-  });
+        ? await command.run(ticketId, 'start', {})
+        : await command.run(ticketId, 'join', { role: 'support' });
+    setBusy(false);
+    setFailed(!done);
+    if (done) void client.invalidateQueries({ queryKey: ['chat'] });
+  };
   if (!ask) return null;
   return (
     <span className="v2-chat-ask">
-      <Button primary disabled={act.isPending} onClick={() => act.mutate()}>
+      <Button primary disabled={busy} onClick={() => void act()}>
         {ask === 'take' ? t('chat.ask.take') : t('chat.ask.join')}
       </Button>
       {failed ? (
