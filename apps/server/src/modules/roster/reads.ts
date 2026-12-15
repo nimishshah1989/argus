@@ -1,3 +1,4 @@
+import type { PortTx } from '@uptimo/shared';
 import type { PoolClient } from 'pg';
 import { freeIn, shiftsOfPeople, whoIsOn, type RosterBoard } from '@uptimo/domain/roster';
 import { loadBoard } from './board.js';
@@ -103,13 +104,16 @@ export interface RosterAvailability {
  * people for a planned date. Without `personIds`, every active planned person is answered.
  */
 export async function rosterAvailability(
-  tx: Db,
+  port: PortTx,
   tenantId: string,
   q: { from: string; to: string; personIds?: readonly string[] },
 ): Promise<RosterAvailability[]> {
+  const tx = port as Db;
   const wanted = q.personIds ? new Set(q.personIds) : null;
   const out: RosterAvailability[] = [];
   for (const { day, board } of await boardsOf(tx, tenantId, q.from, q.to)) {
+    // A day nobody is planned on is a day the planner is not used for: nobody is known to be away.
+    if (board.placements.length === 0) continue;
     const shifts = shiftsOfPeople(board);
     for (const person of board.people) {
       if (!person.active || (wanted && !wanted.has(person.id))) continue;
