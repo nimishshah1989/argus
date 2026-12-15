@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import type { Message, MessagesReply } from '@uptimo/shared';
 import { Button } from '../../../ui/v2/button.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
@@ -8,6 +9,7 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import * as api from './api.js';
 import { AttachButton, Attachments } from './Files.js';
+import { useTypingSignal } from './presence.js';
 import { clientKey, mentionsIn, stillYours, tickOf, whenLabel, withMentions } from './model.js';
 
 /** An open chat is read again every 5 seconds when the live stream is down, every 30 when it is up (ADR 0128). */
@@ -129,6 +131,8 @@ export function Conversation({
   me,
   isAdmin,
   live,
+  typing,
+  online,
   onBack,
 }: {
   id: string;
@@ -136,6 +140,9 @@ export function Conversation({
   isAdmin: boolean;
   /** Whether the live stream is open: then the chat is polled only as a safety net. */
   live: boolean;
+  /** Who is typing in this chat now, and who has Chat open (ADR 0129). */
+  typing: readonly string[];
+  online: readonly string[];
   onBack: () => void;
 }) {
   const { t } = useTranslation();
@@ -147,7 +154,6 @@ export function Conversation({
   const members = useQuery({
     queryKey: api.membersKey(id),
     queryFn: () => api.getMembers(id),
-    enabled: q.data?.thread.kind === 'room',
   });
   useReadMarker(id, q.data);
   if (q.isPending) return <Skeleton blocks={3} />;
@@ -158,7 +164,7 @@ export function Conversation({
   return (
     <Panel
       title={thread.title}
-      sub={thread.kind === 'room' ? t('chat.people', { count: people.length }) : undefined}
+      sub={subOf(t, { kind: thread.kind, people, me, typing, online })}
       aside={<Head id={id} muted={thread.muted} onBack={onBack} />}
       flush
     >
@@ -173,6 +179,24 @@ export function Conversation({
       />
     </Panel>
   );
+}
+
+/** Under the chat's name: who is typing, else a room's head count, else whether the other person is online. */
+function subOf(
+  t: TFunction,
+  at: {
+    kind: 'room' | 'direct';
+    people: { personId: string; name: string }[];
+    me: string | null;
+    typing: readonly string[];
+    online: readonly string[];
+  },
+): string | undefined {
+  const others = at.people.filter((p) => p.personId !== at.me);
+  const typers = others.filter((p) => at.typing.includes(p.personId)).map((p) => p.name);
+  if (typers.length > 0) return t('chat.typing', { name: typers.join(', ') });
+  if (at.kind === 'room') return t('chat.people', { count: at.people.length });
+  return others.some((p) => at.online.includes(p.personId)) ? t('chat.online') : undefined;
 }
 
 function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack: () => void }) {
@@ -295,6 +319,7 @@ function Composer({
     },
   });
   const body = text.trim();
+  const go = () => body && save.mutate(body);
   return (
     <form
       className="v2-chat-compose"
@@ -311,7 +336,7 @@ function Composer({
       ) : null}
       <div className="v2-chat-compose-row">
         {editing ? null : <AttachButton id={id} />}
-        <Field text={text} onText={setText} onSend={() => body && save.mutate(body)} />
+        <Field text={text} typingIn={editing ? null : id} onText={setText} onSend={go} />
         {editing ? <Button onClick={onDone}>{t('chat.cancel')}</Button> : null}
         <Button primary disabled={!body || save.isPending} onClick={() => save.mutate(body)}>
           {editing ? t('chat.save') : t('chat.send')}
@@ -323,14 +348,18 @@ function Composer({
 
 function Field({
   text,
+  typingIn,
   onText,
   onSend,
 }: {
   text: string;
+  /** The chat told "typing" while keys are pressed; none while an old message is edited (ADR 0129). */
+  typingIn: string | null;
   onText: (v: string) => void;
   onSend: () => void;
 }) {
   const { t } = useTranslation();
+  const signal = useTypingSignal(typingIn ?? '');
   return (
     <textarea
       className="v2-chat-field"
@@ -339,7 +368,10 @@ function Field({
       placeholder={t('chat.compose')}
       aria-label={t('chat.compose')}
       maxLength={4000}
-      onChange={(e) => onText(e.target.value)}
+      onChange={(e) => {
+        onText(e.target.value);
+        if (typingIn && e.target.value.trim()) signal();
+      }}
       onKeyDown={(e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();

@@ -6,9 +6,21 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import { FILTERS, visibleThreads, whenLabel, type ChatFilter } from './model.js';
 
-function Row({ t: thread, open, onOpen }: { t: ThreadSummary; open: boolean; onOpen: () => void }) {
+function Row({
+  t: thread,
+  openId,
+  typing: typingIn,
+  onOpen,
+}: {
+  t: ThreadSummary;
+  openId: string | null;
+  typing: ReadonlySet<string>;
+  onOpen: (id: string) => void;
+}) {
   const { t } = useTranslation();
-  const last = thread.lastBody ?? t('chat.empty');
+  const open = thread.id === openId;
+  const typing = typingIn.has(thread.id);
+  const last = typing ? t('chat.typing.short') : (thread.lastBody ?? t('chat.empty'));
   return (
     <li>
       <button
@@ -16,7 +28,7 @@ function Row({ t: thread, open, onOpen }: { t: ThreadSummary; open: boolean; onO
         className="v2-chat-row"
         data-open={open || undefined}
         data-unread={thread.unread > 0 || undefined}
-        onClick={onOpen}
+        onClick={() => onOpen(thread.id)}
       >
         <span
           className="v2-avatar v2-chat-face"
@@ -30,7 +42,7 @@ function Row({ t: thread, open, onOpen }: { t: ThreadSummary; open: boolean; onO
             <span className="v2-chat-time">{whenLabel(thread.lastAt, new Date())}</span>
           </span>
           <span className="v2-chat-row-line">
-            <span className="v2-chat-last">
+            <span className="v2-chat-last" data-typing={typing || undefined}>
               {thread.muted ? `${t('chat.muted')} · ` : ''}
               {thread.announce ? `${t('chat.announce')} · ` : ''}
               {last}
@@ -47,11 +59,14 @@ function Row({ t: thread, open, onOpen }: { t: ThreadSummary; open: boolean; onO
 export function ChatList({
   threads,
   openId,
+  typing,
   onOpen,
   aside,
 }: {
   threads: readonly ThreadSummary[];
   openId: string | null;
+  /** The chats someone is typing in now (ADR 0129). */
+  typing: ReadonlySet<string>;
   onOpen: (id: string) => void;
   aside: React.ReactNode;
 }) {
@@ -91,7 +106,7 @@ export function ChatList({
       ) : (
         <ul className="v2-chat-rows">
           {shown.map((th) => (
-            <Row key={th.id} t={th} open={th.id === openId} onOpen={() => onOpen(th.id)} />
+            <Row key={th.id} t={th} openId={openId} typing={typing} onOpen={onOpen} />
           ))}
         </ul>
       )}

@@ -307,3 +307,9 @@
   padding: 12px 14px;
   border-top: 1px solid var(--color-v2-line);
 }
+
+/* Someone is typing in this chat (ADR 0129): the preview line says so in the quiet accent. */
+.v2-chat-last[data-typing] {
+  color: var(--color-v2-accent);
+  font-style: italic;
+}
