@@ -125,8 +125,9 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       ['Work flow', '/analytics/work-flow'],
     ]);
     expect(tabs('head', 'pm')).toEqual([
-      ['Planned work', '/analytics/pm'],
+      // PM opens on the loaded PM dates; the calendar is the second tab (Nimish, 15 Dec 2026).
       ['PM dates', '/analytics/pm-dates'],
+      ['Planned work', '/analytics/pm'],
     ]);
     expect(tabs('head', 'people')?.map(([, to]) => to)).not.toContain('/analytics/today');
   });
@@ -136,7 +137,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/today',
       '/analytics/machines',
       '/analytics/breakdowns',
-      '/analytics/pm',
+      '/analytics/pm-dates',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
       '/desk',
