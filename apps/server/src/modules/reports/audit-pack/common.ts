@@ -12,6 +12,17 @@ export interface ChangeEntry {
   entity: string;
 }
 
+/** A critical spare as the register needs it: what it is, its minimum, and the stock the plant holds. */
+export interface CriticalSpare {
+  code: string;
+  name: string;
+  unit: string;
+  minQty: number | null;
+  stockNow: number | null;
+  fileAsOf: string | null;
+  low: boolean;
+}
+
 export interface PackInput {
   tenant: string;
   from: string;
@@ -23,6 +34,8 @@ export interface PackInput {
   forms: AuditForms;
   pmReports: readonly ExportPmReport[];
   changes: readonly ChangeEntry[];
+  /** The plant's critical spares; left out, the register reports that none are listed. */
+  spares?: readonly CriticalSpare[];
 }
 
 export interface AuditRegister {
@@ -76,6 +89,10 @@ const TITLES: Record<AuditRegisterId, { title: string; clauses: string }> = {
   calibration: {
     title: 'Statutory tests and calibration',
     clauses: 'ISO 9001 7.1.5 (monitoring and measuring resources)',
+  },
+  spares: {
+    title: 'Critical spare parts and stock',
+    clauses: 'IATF 16949 8.5.1.5 (availability of replacement parts for key process equipment)',
   },
   changes: {
     title: 'Record of changes',

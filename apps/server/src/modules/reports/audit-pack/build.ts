@@ -209,6 +209,41 @@ function calibrationRegister(input: PackInput): AuditRegister {
   return reg;
 }
 
+function sparesRegister(input: PackInput): AuditRegister {
+  const reg = begin(input, 'spares');
+  const spares = [...(input.spares ?? [])].sort((a, b) => a.code.localeCompare(b.code));
+  reg.columns = ['Code', 'Spare part', 'Unit', 'Minimum', 'In stock', 'Stock as of', 'Status'];
+  reg.rows = spares.map((s) => [
+    s.code,
+    s.name,
+    s.unit,
+    s.minQty,
+    s.stockNow,
+    s.fileAsOf?.slice(0, 10) ?? null,
+    s.stockNow === null ? 'No stock figure' : s.low ? 'Below minimum' : 'In stock',
+  ]);
+  reg.summary = [
+    `${countText(spares.length, 'critical spare', 'critical spares')} marked by the plant. Stock is the last stock file less the parts issued since.`,
+  ];
+  if (spares.length === 0) reg.gaps.push('No spare is marked critical');
+  const noMin = spares.filter((s) => s.minQty === null).length;
+  if (noMin > 0)
+    reg.gaps.push(
+      `${countText(noMin, 'critical spare has', 'critical spares have')} no minimum set`,
+    );
+  const noStock = spares.filter((s) => s.stockNow === null).length;
+  if (noStock > 0)
+    reg.gaps.push(
+      `${countText(noStock, 'critical spare has', 'critical spares have')} no stock figure from a stock file`,
+    );
+  const low = spares.filter((s) => s.low).length;
+  if (low > 0)
+    reg.summary.push(
+      `${countText(low, 'critical spare is', 'critical spares are')} below the minimum.`,
+    );
+  return reg;
+}
+
 function changeRegister(input: PackInput): AuditRegister {
   const reg = begin(input, 'changes');
   reg.columns = ['When', 'Who', 'What', 'Record'];
@@ -228,6 +263,7 @@ export function buildAuditPack(input: PackInput): AuditPack {
     kpis: kpiRegister,
     trend: trendRegister,
     calibration: calibrationRegister,
+    spares: sparesRegister,
     changes: changeRegister,
   };
   return {
@@ -239,7 +275,6 @@ export function buildAuditPack(input: PackInput): AuditPack {
     registers: AUDIT_REGISTERS.map((id) => builders[id](input)),
     notIncluded: [
       'Targets for MTTR, MTBF and PM compliance, and a review of missed targets (IATF 16949 8.5.1.5): Argus holds no targets yet, so none are shown against the figures.',
-      'Spare parts for critical machines (IATF 16949 8.5.1.5 asks for spare parts availability): the spares register is not part of this pack yet.',
       "Records Argus does not hold: the maintenance policy, training records, the management review and any customer-specific requirement. Take these from the plant's own quality system.",
     ],
   };
