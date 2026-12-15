@@ -124,10 +124,7 @@ export function DecisionRow({
             <span className="v2-num">{d.hours}</span>{' '}
             <span className="v2-sub">{[words.perMonth, d.money].filter(Boolean).join(' · ')}</span>
           </div>
-          {/* No events to draw (the Today inbox passes none): no strip, not a row of empty bars. */}
-          {d.days.length > 0 ? (
-            <EventStrip days={d.days} label={d.stripLabel} caption={words.stripCaption} />
-          ) : null}
+          <EventStrip days={d.days} label={d.stripLabel} caption={words.stripCaption} />
         </div>
         <div className="v2-stack v2-gap-6 v2-act">
           <DecisionAction d={d} {...act} />
