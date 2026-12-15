@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { onMachinePage } from './machine-link.js';
 
 const PAGE = '/gallery?view=v2-rows-behind';
 const PM = 'dashboard.pm-hours';
@@ -105,17 +106,21 @@ test('a Pareto bar and a bullet bar open their own rows, and another figure swap
   await closed(page);
 });
 
-test('a machine chip in the rows opens that machine on top, and Back returns to the rows', async ({
+test('a machine chip in the rows goes to that machine’s page, and Back returns to the rows', async ({
   page,
 }) => {
   await open(page, '&drawer=figure:dashboard.conventional-machines');
-  const first = rows(page).first().getByRole('button').first();
-  const code = await first.innerText();
-  await first.click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${code}$`));
-  await page.goBack();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Conventional machines');
+  const first = rows(page).first().locator('a.v2-entity[data-kind="machine"]');
+  const code = await first.innerText();
+  await expect(first).toHaveAttribute('href', `/analytics/machines/${code}`);
+  await first.click();
+  await onMachinePage(page, code);
+  await page.goBack();
   await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.conventional-machines$/);
+  expect(params(page).get('view')).toBe('v2-rows-behind');
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Conventional machines');
+  await expect(rows(page).first().getByRole('link', { name: code, exact: true })).toBeVisible();
 });
 
 for (const state of ['loading', 'error', 'empty']) {

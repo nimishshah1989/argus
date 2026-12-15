@@ -229,14 +229,19 @@ async function assertBoard(page: Page): Promise<void> {
   await expect(risk.getByRole('row')).toHaveCount(2);
   await expect(risk).toContainText('Frequent breakdowns');
   await expect(risk).toContainText('VMC');
-  await risk.getByRole('button', { name: 'VC-1', exact: true }).click();
-  await expect(page).toHaveURL(/drawer=machine:VC-1/);
-  await closeDrawer(page);
+  // a machine's name is the way to its one page (ADR 0085), never a drawer
+  await expect(risk.getByRole('link', { name: 'VC-1', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/machines/VC-1',
+  );
   const freq = rowOf(page, FREQ);
   for (const text of ['Frequent breakdowns', FREQ, '12', '10-Nov-2026'])
     await expect(freq).toContainText(text);
-  // The row's machine is a chip that opens the machine, never a link to a database id.
-  await expect(freq.getByRole('button', { name: 'VC-1', exact: true })).toBeVisible();
+  // The row's machine is a chip that opens the machine by its code, never a link to a database id.
+  await expect(freq.getByRole('link', { name: 'VC-1', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/machines/VC-1',
+  );
   await expect(list(page).getByRole('row')).toHaveCount(6);
   await openNudge(page, GOOD);
   await expect(drawer(page)).toHaveAttribute('aria-label', GOOD);
