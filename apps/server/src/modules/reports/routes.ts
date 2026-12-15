@@ -14,6 +14,7 @@ import { registerSignoffQr } from './signoff-qr.js';
 import { registerWhyWhyPdf } from './why-why.js';
 import { registerReportPdfs } from './report-pdf.js';
 import { registerWorkbookRoute } from './workbook-route.js';
+import { registerAuditPackRoute } from './audit-pack/route.js';
 import { renderOrBusy, sendBytes, type PdfDeps } from './pdf-send.js';
 import { figuresFromRow, loadReport, pdfTicketRow, type StoredReport } from '../tickets/index.js';
 
@@ -215,5 +216,6 @@ export function registerReports(app: FastifyInstance, config: AppConfig): void {
   registerDayReports(app, deps);
   registerReportPdfs(app, deps);
   registerWorkbookRoute(app, deps);
+  registerAuditPackRoute(app, deps);
   registerSignoffQr(app, config);
 }
