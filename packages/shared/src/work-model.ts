@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { LOGIN_ROLES } from './people.js';
 
 /**
- * The words and the stored shapes of migration 0017 (ADR 0082): spares, the PM workflow, the manpower planner,
+ * The words and the stored shapes of migration 0017 (ADR 0082) and of the migrations that add to it (0025, spares,
+ * ADR 0090): spares, the PM workflow, the manpower planner,
  * conversation and dashboards. Every list here is the CHECK of its column, word for word
  * (`tools/work-model-contract.test.ts` reads the migration and fails when they differ), and every object schema is
  * what one JSON column holds. The request and reply contracts of each module live in that module's own file; this
@@ -18,6 +19,15 @@ export const spareAliasSchema = z
   .string()
   .transform((v) => v.trim().toLowerCase())
   .pipe(z.string().min(1).max(120));
+
+/** `spare_issue.override_reason` (migration 0025, ADR 0090): why a line was allowed to take the stock below zero. */
+export const SPARE_OVERRIDE_REASONS = [
+  'stock_file_old',
+  'received_not_posted',
+  'count_wrong',
+  'borrowed',
+] as const;
+export type SpareOverrideReason = (typeof SPARE_OVERRIDE_REASONS)[number];
 
 // PM workflow --------------------------------------------------------------------------------------------------------
 

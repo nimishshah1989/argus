@@ -94,7 +94,7 @@ Every transition is a command handled by `transition(ticket, events, command, ct
 
 ## 3. Permissions matrix
 
-One role vocabulary everywhere (code, API, screens): `operator` (Bhavin's report), `technician` (maint), `supervisor`, `head` (maintenance head, new), `plant_head` (new), `admin`, `board`. Our own staff are not a tenant role: a `platform_access` grant, which only that tenant's admin can create, lets a named platform user read one tenant's data and change its plant settings and lists for at most 7 days, every call logged (D29). Every cell below is a server-side check in `packages/domain` and a test case. "Own" means raised from this login, or on a shared login, raised from the same login.
+One role vocabulary everywhere (code, API, screens): `operator` (Bhavin's report), `technician` (maint), `supervisor`, `head` (maintenance head, new), `plant_head` (new), `admin`, `board`. Our own staff are not a tenant role: a `platform_access` grant, which only that tenant's admin can create, lets a named platform user read one tenant's data and change its plant settings and lists for at most 7 days, every call logged (D29). Every cell below is a server-side check in `packages/domain` and a test case. Since ADR 0130 the table is the **built-in default**, not the last word: each cell is one or more capabilities (`packages/domain/src/permissions/capabilities.ts`), and a plant's admin decides on the Access screen which role holds which, may make roles of its own (each works like one built-in role, its base, for the rules in the next paragraph and the escalation level), and may reset a built-in role to this table. The built-in admin role always keeps people, logins and the access map. "Own" means raised from this login, or on a shared login, raised from the same login.
 
 | Action | operator | technician | supervisor | head | plant\_head | admin | board |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -138,6 +138,12 @@ Base `/api/v1`, JSON. **Tenant from the host name** (`cosmos.<domain>`), resolve
 | `DELETE /support-access/{id}` (admin) |  | `{ok:true}`; ends a live grant now; `404` once it has ended | new |
 | `GET /support-access/{id}/actions` (admin) | `?cursor=&limit=` | `{items:[{id, at, kind:'request'\|'refused', method, route, ip}], nextCursor}` | new |
 | any route, called by our staff | `Authorization: Bearer <support key>` and `X-Support-Grant: <grant id>` | `401` unknown key; `403` grant not usable here, or a write that is not a plant setting or list; `429` after repeated wrong keys | new |
+| `GET /access` (access map editor) |  | `{modules:[{id, capabilities:[{key, level:'view'\|'edit'}]}], roles:[{key, id, name, base, system, changed, capabilities[], logins}], adminFloor[]}`: the seven built-in roles first, then the plant's own | new |
+| `POST /access/roles` | `{name, base, capabilities?}`; left out, the capabilities of the base as it stands | `201 {key, id, name, base, system, changed, capabilities[], logins}`; `409` name taken; `422` unknown capability | new |
+| `PUT /access/roles/{key}` | `{name?, capabilities?}`; a built-in role keeps its name | `{key, id, name, base, system, changed, capabilities[], logins}`; `409` when the admin role would lose people or the access map | new |
+| `POST /access/roles/{key}/reset` · `DELETE /access/roles/{key}` |  | a built-in role back to the table above; a plant-made role removed, `409` while a login holds it | new |
+| `GET /access/changes` | `?cursor=&limit=` | `{items:[{id, at, action, roleKey, roleName, by, granted[], removed[], renamedFrom}], nextCursor}`, newest first | new |
+| any `GET`, with `X-View-As-Role: <role key>` (access map editor) |  | answered as that role would be; any other method `403 view_only` | new |
 | `GET /brand?tenant=slug` |  | `{company, logo}` by host (public, rate-limited); no tenant parameter | `/api/brand` |
 
 **Configuration**

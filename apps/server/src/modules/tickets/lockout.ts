@@ -226,6 +226,7 @@ export async function checkLockout(client: PoolClient, tx: Tx): Promise<Outcome 
     loginId: tx.auth.loginId,
     personId: tx.actingPersonId,
     shared: tx.auth.shared,
+    grants: tx.auth.grants,
   };
   if (!canWork(actor)) return null; // the ordinary 403 answers first
   const facts = await readLockout(

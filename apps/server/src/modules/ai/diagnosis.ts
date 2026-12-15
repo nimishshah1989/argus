@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { PoolClient } from 'pg';
+import { plantDay } from '@uptimo/domain';
+import { tenantInfo } from '../identity/index.js';
 import { machineFamily } from '../plant/index.js';
 import { machineHistory, notesSeenElsewhere, pdfTicketRow, refsByIds } from '../tickets/index.js';
 import {
@@ -56,6 +58,7 @@ async function load(tx: Db, tenantId: string, ticketId: string): Promise<AiLoade
   if (!row || row.kind !== 'stopped' || ['closed', 'cancelled'].includes(row.status))
     return 'stale';
   const reportedAt = row.reported_at as Date;
+  const timeZone = (await tenantInfo(tx, tenantId)).time_zone;
   const family = row.machine_id ? await machineFamily(tx, tenantId, row.machine_id) : null;
   const siblingIds = family?.siblings.map((s) => s.id) ?? [];
   const history = (machineIds: string[], limit: number) =>
@@ -76,6 +79,7 @@ async function load(tx: Db, tenantId: string, ticketId: string): Promise<AiLoade
     siblings,
     siblingCodes: new Map(family?.siblings.map((s) => [s.id, s.code])),
     seenElsewhere,
+    timeZone,
   });
   const machine = family
     ? {
@@ -90,7 +94,7 @@ async function load(tx: Db, tenantId: string, ticketId: string): Promise<AiLoade
   return {
     task: DIAGNOSIS_PROMPT.text,
     input: {
-      ticket: { problem: row.problem, reported: reportedAt.toISOString().slice(0, 10), machine },
+      ticket: { problem: row.problem, reported: plantDay(reportedAt, timeZone), machine },
       thisMachine: ev.thisMachine,
       sameModel: ev.sameModel,
       coverage: ev.coverage,
