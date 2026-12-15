@@ -4,7 +4,7 @@
 
 - Pulse band above the log (`breakdown-log/pulse.ts`, `Pulse.tsx`, `elevate-log.css`): last day and last 7 days against
   normal, 30-day breakdowns + hours combo, "Hit hardest, last 7 days" machines that set the Machine filter.
-- Chips All / Breakdowns / Planned (PM): `LogQuery.kind`, cut in `serve.ts` (`isPlanned`: code PM or a `WR-` ticket).
+- Chips All / Breakdowns / Planned (PM): `LogQuery.kind`, cut in `serve.ts` (`isPlanned`: code PM or the app's "PM due:" job).
 - Cells keep their exact text: planned tag, day totals and code meaning are attributes drawn by CSS (`::before`/`::after`).
 - Code badge dot by E/M family (`LogRow.family`). Words: namespace `log-pulse` (Gujarati blank).
 

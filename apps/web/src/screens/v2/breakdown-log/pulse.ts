@@ -6,12 +6,11 @@ import type { PrintedLog } from './serve.js';
  * normal, drawn above the table so the page opens on where it hurts, not on a wall of equal rows. Everything is
  * counted from the engine's printed log the page already holds; nothing is asked of the server.
  *
- * Planned work is left out of every count here, as the analyses leave it out: a row whose code is PM, or whose ticket
- * is a work request (`WR-`, the app's planned PM jobs and imported work requests), is not a breakdown.
+ * Planned work is left out of every count here, as the analyses leave it out (`isPlanned`).
  */
 
 const DASH = '—';
-const COL = { ticket: 2, date: 3, machine: 5, hours: 8, code: 9 } as const;
+const COL = { date: 3, machine: 5, problem: 6, hours: 8, code: 9 } as const;
 /** How many days the combo and the daily average look back over, ending on the last day on record. */
 export const PULSE_DAYS = 30;
 /** How many machines "hit hardest" names. */
@@ -40,9 +39,13 @@ export type LogPulse = {
 
 const cell = (row: readonly string[], at: number) => row[at] ?? '';
 
-/** Planned work, not a breakdown: code PM, or a work request's ticket number. */
+/**
+ * Planned work, not a breakdown: code PM, or a job the app's PM schedule raised (its problem starts "PM due:", the
+ * words `pm-generate`, `pm/start` and `pm-reschedule` write). A work request number alone says nothing: a breakdown
+ * raised as general work is numbered WR- too.
+ */
 export function isPlanned(row: readonly string[]): boolean {
-  return cell(row, COL.code) === 'PM' || cell(row, COL.ticket).startsWith('WR-');
+  return cell(row, COL.code) === 'PM' || cell(row, COL.problem).startsWith('PM due:');
 }
 
 /** A printed hours cell as a number; a dash (NO DT) or anything unreadable is no hours. */
