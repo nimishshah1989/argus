@@ -119,17 +119,18 @@
       "hash": "adf038f21a224cc4"
     },
     "S27-floor": {
-      "date": "2026-11-25",
-      "hash": "3e1934799758b3ba"
+      "by": "Nimish, in project thread 15 Dec 2026 06:20 UTC: 'you have my approvals for all screen and voice as well' (one-mic Speak button, ADR 0146)",
+      "date": "2026-12-15",
+      "hash": "b1ee0db06d5abe74"
     },
     "S28-desk": {
       "date": "2026-11-26",
       "hash": "e0f094fc0fbf5ef5"
     },
     "S29-ticket": {
-      "by": "Nimish, decision card in project thread 13 Dec 2026 11:49 UTC: 'Approve as drawn' (Likely causes card)",
-      "date": "2026-12-13",
-      "hash": "83f9165983f6a525"
+      "by": "Nimish, in project thread 15 Dec 2026 06:20 UTC: 'you have my approvals for all screen and voice as well' (one-mic Speak button, ADR 0146)",
+      "date": "2026-12-15",
+      "hash": "92d4fc4cec282a54"
     },
     "S30-board": {
       "date": "2026-11-26",
