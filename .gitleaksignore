@@ -24,3 +24,5 @@ d72937ca2ec422939fec9e55d19314d80c246e9a:apps/web/src/screens/analytics/Forecast
 # false positive in PR #529's first commit: the public engine figure key 'a9-bottleneck-forecast' held in a constant and compared in a test, not a credential; renamed afterwards
 847a4a8d56152fb2105c92160b7951bf6f6c1da5:apps/web/src/screens/v2/bottleneck/bottleneck.test.ts:generic-api-key:71
 847a4a8d56152fb2105c92160b7951bf6f6c1da5:apps/web/src/screens/v2/bottleneck/adapter.ts:generic-api-key:24
+# false positive in PR 972: the public widget title key 'wdg.t.figure.a3-mttr-mtbf' compared in a test, not a credential
+ad05064534deabd3ce719711c5a163edc4165f19:apps/web/src/screens/v2/dashboards/view.test.ts:generic-api-key:161

@@ -2,7 +2,13 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-14 · **By:** project thread "Prepare cutover and demo company" · **Branch:** claude/project-thread-w8qrub
+**Updated:** 2026-12-15 · **By:** thread "Ship the spares, dashboards and access screens" · **Branch:** claude/project-thread-v7e5ec
+
+## Screens going live (15 Dec)
+
+- Nimish approved all screens in chat 15 Dec 06:20Z; S70 recorded in `design/approved.json` with his words.
+- My dashboard (S70, ADR 0122) rebased onto main in this PR. Access screen S65 follows in the next PR (bundle `/mnt/project-files/access-map/`).
+- Spares screens: no code survives (local branch lost); only screenshots in `/mnt/project-files/spares/`. Must be rebuilt from ADR 0090 + the server API.
 
 ## Cutover importer (14 Dec)
 
