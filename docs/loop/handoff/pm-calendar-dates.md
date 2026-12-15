@@ -1,0 +1,9 @@
+# PM calendar and compliance read the planned PM dates (15 Dec 2026, ADR 0148)
+
+- Calendar read moved from `tickets/pm-calendar.ts` to `pm/calendar.ts`; `GET /api/v1/pm/calendar` keeps its address and gate. It reads the dates 15 days either side of the range (the widest tolerance) through `occurrenceReplies`, then plan projections only for machines with no open date anywhere (`machinesWithOpenOccurrence`), then open PM jobs no date holds.
+- `POST /pm/reschedule` stays in tickets (legacy jobs only) and asks the pm module's calendar through `tickets/ports.ts` (`setPmCalendar`, wired in `modules/index.ts`). Done/missed dates do not fill a day.
+- Web: the drag sends `sendPmMove` (`pm-calendar/send.ts`): a date → `POST /pm/occurrences/:id/move`; a machine with no date → `POST /pm/occurrences` (proposed); a legacy job → `/pm/reschedule`. `mayMovePm` is now `pm.plan`. Chips: wrench planned, clock open, tick done (gain), cross missed (loss).
+- Engine: `EngineData.pmDates` (loaded via `pmDatesForEngine`; `analytics` may call `pm`; `pm_occurrence` added to `STAMPED_TABLES`). `judgedInWindow` returns `JudgedRow` with `machineId/ticketId/doneOn/sortKey` (no `ticket`); the audit pack's PM register reads those.
+- PM dates: reply gains `intervalDays` and `lastDoneOn`; table gains "How often" and "Last done" (`oftenOf` in model.ts).
+- Verified locally: fast suite (domain, shared, web, tools) green; server pm-calendar, pm-calendar-dates, pm-lifecycle(-review), pm-close, pm-generate, reply-contract, analytics-served, analytics-engine, audit-pack build green on Testcontainers.
+- Not verified locally (sandbox): `load-figures.test.ts` (needs `load-plant.localhost` in /etc/hosts) and `report-pdf.test.ts` (needs fonts); untouched by this change, CI runs them. Staging check after deploy: calendar shows the loaded dates; PM compliance reads the 16 done / 187 missed.

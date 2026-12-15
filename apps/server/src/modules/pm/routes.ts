@@ -1,10 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
-import type { ActorContext } from '@uptimo/domain';
+import { canAnalytics, type ActorContext } from '@uptimo/domain';
 import { canPlanPm, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
 import {
   PM_OCCURRENCE_COMMANDS,
   pmAssignmentsPutSchema,
+  pmCalendarQuerySchema,
   pmOccurrenceActionSchema,
   pmOccurrenceCreateSchema,
   pmOccurrenceDateSchema,
@@ -23,6 +24,7 @@ import type { PoolClient } from 'pg';
 import { requireAuth } from '../identity/index.js';
 import { actorOf } from '../plant/index.js';
 import { setAssignments } from './assignments.js';
+import { pmCalendarFor } from './calendar.js';
 import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
@@ -162,8 +164,25 @@ async function putAssignments(config: AppConfig, request: FastifyRequest, reply:
   });
 }
 
+/**
+ * `GET /api/v1/pm/calendar?from&to` (ADR 0148): the six weeks of the grid, both ends inclusive, for everyone who
+ * reads the analytics (supervisor, head, plant head, admin). The planned PM dates are its truth.
+ */
+async function calendar(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canAnalytics(actorOf(ctx))) return send(reply, FORBIDDEN);
+  const range = parsed(pmCalendarQuerySchema, request.query, reply);
+  if (!range) return;
+  const body = await withTenant(config.pool, ctx.tenantId, (client) =>
+    pmCalendarFor(client, ctx.tenantId, range),
+  );
+  reply.send(body);
+}
+
 /** The planned PM dates (ADR 0095): list, one with its history, a manual date, one POST per move, and the people. */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
+  app.get('/api/v1/pm/calendar', (request, reply) => calendar(config, request, reply));
   app.get(BASE, (request, reply) => list(config, request, reply));
   app.get(`${BASE}/:id`, (request, reply) => detail(config, request, reply));
   app.post(BASE, (request, reply) => create(config, request, reply));

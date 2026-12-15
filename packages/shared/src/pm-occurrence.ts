@@ -115,6 +115,10 @@ export const pmOccurrenceReplySchema = z
     cell: z.string().nullable(),
     planId: id,
     planTitle: z.string(),
+    /** How often the plan comes round, in days; null for a plan with no day interval. */
+    intervalDays: z.number().int().positive().nullable(),
+    /** The machine's last PM done: its newest done date, or the plan's own record when that is newer. */
+    lastDoneOn: calendarDay.nullable(),
     plannedOn: calendarDay,
     /** How many days after `plannedOn` the PM can still be done before it counts as missed. */
     toleranceDays: z.number().int().min(1),

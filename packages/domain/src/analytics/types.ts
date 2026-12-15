@@ -1,4 +1,4 @@
-import type { AnalyticsProfile, DrillType } from '@uptimo/shared';
+import type { AnalyticsProfile, DrillType, PmOccurrenceState } from '@uptimo/shared';
 import type { Period } from './availability.js';
 import type { PlantEventRow } from './plant-events.js';
 import type { ProblemGroup } from './problem-groups.js';
@@ -284,6 +284,20 @@ export interface PmPlanRow {
   updatedAt: string;
 }
 
+/**
+ * One planned PM date (`pm_occurrence`, ADR 0095) as the compliance figure judges it (ADR 0148): its plan (which sets
+ * the tolerance), its planned plant day, its state, the plant day it was done and the job it raised, if any.
+ */
+export interface PmDateRow {
+  id: string;
+  planId: string;
+  machineId: string;
+  plannedOn: string;
+  state: PmOccurrenceState;
+  doneOn: string | null;
+  ticketId: string | null;
+}
+
 export interface EngineData {
   /** The plant's IANA time zone. Every date the engines compare is a plant date, made with `plantDay`. */
   timeZone: string;
@@ -315,6 +329,11 @@ export interface EngineData {
    * and the workbook's next-due row. Optional, so a fixture with no plans reads every PM ticket at the default ±15.
    */
   pmPlans?: readonly PmPlanRow[];
+  /**
+   * The plant's planned PM dates (ADR 0148): the compliance figure judges these, and a PM job one of them holds is
+   * judged through its date, never twice. Optional, so a fixture with none judges every PM job on its own (ticket 50).
+   */
+  pmDates?: readonly PmDateRow[];
   /**
    * The span the run was asked for (ticket 76), set by the engine only when a span was named. A figure that reads the
    * span gets the plant cut to it: its reports, machines and moves end at `period.to`, its tickets are all kept. Only
