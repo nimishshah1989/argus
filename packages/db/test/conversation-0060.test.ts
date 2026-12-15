@@ -95,7 +95,8 @@ describe('bytes in the row', () => {
   it('refuses a larger one, bytes on any other kind, and a logo above 256 KB as before', async () => {
     await expect(insertFile('document', 10_485_761)).rejects.toThrow(/file_content_kinds/);
     await expect(insertFile('pdf', 10)).rejects.toThrow(/file_content_kinds/);
-    await expect(insertFile('voice', 10)).rejects.toThrow(/file_content_kinds/);
+    // 0080 (ADR 0105) lets a voice note keep its recording, up to 512 KB.
+    await expect(insertFile('voice', 524_289)).rejects.toThrow(/file_content_kinds/);
     await expect(insertFile('logo', 262_145)).rejects.toThrow(/file_content_kinds/);
     await insertFile('logo', 262_144);
   });

@@ -77,7 +77,7 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   accountability: ['tickets', 'identity', 'plant', 'notifications', 'ops'],
   reports: ['tickets', 'identity', 'plant', 'files', 'analytics', 'ops', 'spares'],
   imports: ['tickets', 'identity', 'plant', 'people', 'files', 'ops', 'ai'],
-  ai: ['tickets', 'identity', 'plant'],
+  ai: ['tickets', 'identity', 'plant', 'files'],
   analytics: ['tickets', 'identity', 'plant', 'ops'],
   search: ['tickets', 'identity', 'plant'],
   spares: ['imports', 'tickets', 'identity', 'plant', 'files', 'ops'],

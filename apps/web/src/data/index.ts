@@ -1,6 +1,7 @@
 export {
   ApiError,
   askWhoIsActing,
+  blobOf,
   clearToken,
   describeFailure,
   downloadFile,
@@ -31,5 +32,6 @@ export { OnlineContext, syncId, useOnline, useSyncStatus } from './sync.js';
 export type { SyncId } from './sync.js';
 export { currentWho, forgetPushBinding, isMine, PUSH_BOUND_KEY, rememberWho } from './who.js';
 export type { Who } from './who.js';
+export { useSpeechService } from './speech.js';
 export { setViewingAs, viewingAs } from './view-as.js';
 export { holds, holdsAny } from './viewer.js';

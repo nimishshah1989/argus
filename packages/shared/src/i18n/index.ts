@@ -65,6 +65,8 @@ import { companyGu } from './company.gu.js';
 import { lockoutGu } from './lockout.gu.js';
 import { accountEn } from './account.en.js';
 import { accountGu } from './account.gu.js';
+import { speakEn } from './speak.en.js';
+import { speakGu } from './speak.gu.js';
 import { tasksGu } from './tasks.gu.js';
 import { peopleEn } from './people.en.js';
 import { peopleGu } from './people.gu.js';
@@ -147,6 +149,8 @@ import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
 import { freshGu } from './fresh.gu.js';
 import { elevateGu } from './elevate.gu.js';
 import { chatEn } from './chat.en.js';
+import { logPulseEn } from './log-pulse.en.js';
+import { logPulseGu } from './log-pulse.gu.js';
 import { chatGu } from './chat.gu.js';
 import { elevateWorkEn } from './elevate-work.en.js';
 import { elevateWorkGu } from './elevate-work.gu.js';
@@ -184,6 +188,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   pm: pmEn,
   lockout: lockoutEn,
   account: accountEn,
+  speak: speakEn,
   tasks: tasksEn,
   people: peopleEn,
   crud: crudEn,
@@ -225,6 +230,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   fresh: freshEn,
   elevate: elevateEn,
   'elevate-work': elevateWorkEn,
+  'log-pulse': logPulseEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
   chat: chatEn,
@@ -263,6 +269,7 @@ export const en = {
   ...pmEn,
   ...lockoutEn,
   ...accountEn,
+  ...speakEn,
   ...tasksEn,
   ...peopleEn,
   ...crudEn,
@@ -305,6 +312,7 @@ export const en = {
   ...freshEn,
   ...elevateEn,
   ...elevateWorkEn,
+  ...logPulseEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
   ...chatEn,
@@ -345,6 +353,7 @@ export const gu = {
   ...pmGu,
   ...lockoutGu,
   ...accountGu,
+  ...speakGu,
   ...tasksGu,
   ...peopleGu,
   ...crudGu,
@@ -387,6 +396,7 @@ export const gu = {
   ...freshGu,
   ...elevateGu,
   ...elevateWorkGu,
+  ...logPulseGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
   ...chatGu,

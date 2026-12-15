@@ -34,6 +34,7 @@ const message = (over: Partial<Message>): Message => ({
   createdAt: '2026-12-15T06:00:00Z',
   readBy: 0,
   recipients: 2,
+  files: [],
   ...over,
 });
 

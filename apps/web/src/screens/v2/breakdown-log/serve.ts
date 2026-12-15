@@ -1,5 +1,6 @@
 import { dayValue, numberValue } from '../printed-page/printed.js';
 import type { LogFilterId, LogQuery, LogSortKey } from './model.js';
+import { isPlanned } from './pulse.js';
 
 /** What a row carries beside its printed cells: who supported the job and its type (E, M, E/M), as the engine sent them. */
 export type LogDetail = { supportedBy: string; type: string; severity: 'long' | 'watch' | '' };
@@ -114,6 +115,13 @@ function sorted(rows: LogEntry[], sort: NonNullable<LogQuery['sort']>) {
   });
 }
 
+/** The chip's cut: breakdowns only, planned work only, or everything (no chip chosen). */
+function kindKeeps(kind: LogQuery['kind'], cells: string[]): boolean {
+  if (kind === 'stops') return !isPlanned(cells);
+  if (kind === 'planned') return isPlanned(cells);
+  return true;
+}
+
 /** Every entry that matches the query, in the order asked. */
 function matches(log: PrintedLog, query: LogQuery): LogEntry[] {
   const needle = query.query.trim().toLocaleLowerCase();
@@ -131,7 +139,8 @@ function matches(log: PrintedLog, query: LogQuery): LogEntry[] {
         ) &&
         (filters.month === '' ||
           monthOf(cell(entry.cells, FILTER_COLUMN.date)) === filters.month) &&
-        (filters.person === '' || involves(entry, filters.person)),
+        (filters.person === '' || involves(entry, filters.person)) &&
+        kindKeeps(query.kind, entry.cells),
     )
     .filter(
       ({ cells, detail }) =>

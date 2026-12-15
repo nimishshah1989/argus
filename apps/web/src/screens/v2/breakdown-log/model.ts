@@ -12,7 +12,12 @@ export type LogQuery = {
   query: string;
   sort: { key: LogSortKey; dir: 'asc' | 'desc' } | null;
   filters: Record<LogFilterId, string>;
+  /** Breakdowns only, planned work only, or both (absent: both). */
+  kind?: LogKind;
 };
+
+/** The log's chips: every entry, only breakdowns, or only planned work (code PM, or a work request's ticket). */
+export type LogKind = 'all' | 'stops' | 'planned';
 
 export const EMPTY_QUERY: LogQuery = {
   page: 1,
@@ -45,6 +50,12 @@ export type LogRow = {
   type: string;
   /** Who supported the job (Bhavin's 11 Nov detail view), one chip each; empty when nobody did. */
   supportedBy: EntityChipProps[];
+  /** The printed date as YYYYMMDD, for the day lines in the table. */
+  day?: number;
+  /** Planned work (code PM, or a work request's ticket), not a breakdown: drawn apart from the stops. */
+  planned?: boolean;
+  /** Electrical, mechanical or both, from the row's type (or a code that is itself E or M): the code's colour. */
+  family?: 'E' | 'M' | 'EM' | '';
 };
 
 export type LogWords = {

@@ -7,6 +7,7 @@ import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import * as api from './api.js';
+import { AttachButton, Attachments } from './Files.js';
 import { clientKey, mentionsIn, stillYours, tickOf, whenLabel, withMentions } from './model.js';
 
 /** While a chat is open it is read again every 5 seconds (ADR 0126: live delivery comes with the stream). */
@@ -31,8 +32,9 @@ function Ticks({ m }: { m: Message }) {
   );
 }
 
-function Body({ m, names }: { m: Message; names: string[] }) {
+function Body({ id, m, names }: { id: string; m: Message; names: string[] }) {
   const { t } = useTranslation();
+  if (!m.deleted && m.files.length > 0) return <Attachments id={id} files={m.files} />;
   if (m.deleted || m.body === null)
     return <span className="v2-chat-gone">{t('chat.withdrawn')}</span>;
   return (
@@ -75,7 +77,7 @@ function Meta({
       {whenLabel(m.createdAt, new Date())}
       {m.edited && !m.deleted ? ` · ${t('chat.edited')}` : ''}
       {mine && !m.deleted ? <Ticks m={m} /> : null}
-      {own ? (
+      {own && m.files.length === 0 ? (
         <button type="button" className="v2-chat-act" onClick={() => acts.onEdit(m)}>
           {t('chat.edit')}
         </button>
@@ -90,11 +92,13 @@ function Meta({
 }
 
 function Bubble({
+  id,
   m,
   me,
   names,
   acts,
 }: {
+  id: string;
   m: Message;
   me: string | null;
   names: string[];
@@ -109,7 +113,7 @@ function Bubble({
         <EntityChip kind={PERSON} id={m.authorPersonId} label={m.authorName ?? ''} />
       ) : null}
       <div className="v2-chat-box">
-        <Body m={m} names={names} />
+        <Body id={id} m={m} names={names} />
         <Meta m={m} mine={mine} own={own} canWithdraw={canWithdraw} acts={acts} />
       </div>
     </li>
@@ -224,7 +228,7 @@ function Thread({
     <>
       <ol className="v2-chat-msgs" aria-live="polite">
         {messages.map((m) => (
-          <Bubble key={m.id} m={m} me={me} names={names} acts={acts} />
+          <Bubble key={m.id} id={id} m={m} me={me} names={names} acts={acts} />
         ))}
         <li ref={end} aria-hidden="true" />
       </ol>
@@ -279,6 +283,7 @@ function Composer({
         </p>
       ) : null}
       <div className="v2-chat-compose-row">
+        {editing ? null : <AttachButton id={id} />}
         <Field text={text} onText={setText} onSend={() => body && save.mutate(body)} />
         {editing ? <Button onClick={onDone}>{t('chat.cancel')}</Button> : null}
         <Button primary disabled={!body || save.isPending} onClick={() => save.mutate(body)}>

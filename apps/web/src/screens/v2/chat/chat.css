@@ -205,8 +205,53 @@
 }
 .v2-chat-compose-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   gap: 8px;
+}
+.v2-chat-compose-row > .v2-chat-field {
+  flex: 1 1 12rem;
+  width: auto;
+  min-width: 0;
+}
+.v2-chat-compose-row > .v2-sub {
+  flex-basis: 100%;
+  order: 9;
+  margin: 0;
+}
+.v2-chat-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v2-chat-photo {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  min-height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--color-v2-well);
+}
+.v2-chat-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.v2-chat-doc {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 8px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-plan);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 .v2-chat-head-acts,
 .v2-chat-start {

@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { fill } from '../../../i18n/fill.js';
-import { machineChip, personChips, shortDate } from '../printed-page/printed.js';
+import { dayValue, machineChip, personChips, shortDate } from '../printed-page/printed.js';
+import { isPlanned } from './pulse.js';
 import type { LogModel, LogQuery, LogRow, LogWords } from './model.js';
 import type { LogEntry, LogReply } from './serve.js';
 import { logWords } from './words.js';
@@ -14,6 +15,13 @@ const detailOf = (detail: LogEntry['detail'], code: string) => ({
   type: detail.type !== code ? detail.type : '',
   supportedBy: personChips(detail.supportedBy),
 });
+
+/** E, M or both, from the row's type, or from a code that is itself E or M; '' when neither says. */
+function familyOf(type: string, code: string): NonNullable<LogRow['family']> {
+  const said = (type.trim() === '' ? code : type).toUpperCase().replace(/\s/g, '');
+  if (said === 'E/M' || said === 'M/E') return 'EM';
+  return said === 'E' || said === 'M' ? said : '';
+}
 
 /**
  * One printed entry. A ticket number the platform never issued (an imported row carries its workbook id there) is said
@@ -50,6 +58,9 @@ function rowOf(
     code,
     codeLabel: labels[code] ?? null,
     ...detailOf(detail, code),
+    day: dayValue(date),
+    planned: isPlanned(printed),
+    family: familyOf(detail.type, code),
   };
 }
 
