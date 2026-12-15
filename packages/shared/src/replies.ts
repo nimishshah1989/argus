@@ -356,7 +356,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/tickets/:id/pdf`]: null,
   [`GET ${P}/tickets/:id/diagnosis`]: diagnosisReplySchema,
   [`GET ${P}/speech`]: speechStatusSchema,
-  [`PUT ${P}/speech/language`]: null,
+  [`PUT ${P}/speech/language`]: okReplySchema,
   [`POST ${P}/speech/notes`]: speechHeardSchema,
   [`POST ${P}/speech/approved`]: null,
   [`GET ${P}/speech/learned`]: speechLearnedSchema,
