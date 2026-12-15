@@ -88,13 +88,7 @@ export const clientKey = (): string =>
 
 /** The ticket's status chip on a ticket chat (ADR 0160): the same chips as the Desk, plus closed and cancelled. */
 export type TicketChip =
-  | 'stopped'
-  | 'running'
-  | 'support'
-  | 'in_progress'
-  | 'waiting'
-  | 'closed'
-  | 'cancelled';
+  'stopped' | 'running' | 'support' | 'in_progress' | 'waiting' | 'closed' | 'cancelled';
 export function ticketChip(ticket: ThreadSummary['ticket']): TicketChip | null {
   if (!ticket) return null;
   if (ticket.status === 'closed' || ticket.status === 'cancelled') return ticket.status;
