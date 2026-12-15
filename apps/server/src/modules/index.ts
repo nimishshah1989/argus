@@ -12,6 +12,7 @@ import { peopleModule } from './people/index.js';
 import { plantModule } from './plant/index.js';
 import { pmModule } from './pm/index.js';
 import { reportsModule } from './reports/index.js';
+import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { ticketsModule } from './tickets/index.js';
 
@@ -29,6 +30,7 @@ export const modules: readonly ModuleDefinition[] = [
   importsModule,
   aiModule,
   analyticsModule,
+  searchModule,
   dashboardsModule,
   sparesModule,
 ];
