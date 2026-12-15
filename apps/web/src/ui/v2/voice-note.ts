@@ -21,6 +21,12 @@ export interface ApprovedPair {
 export interface SpeakService {
   /** True when this plant's voice notes are read on the server. */
   server: boolean;
+  /** The language the mic listens in: this person's own choice, else the plant's (ADR 0146). Absent: the phone's last pick. */
+  lang?: SpeechLang;
+  /** The plant's language, for "use the plant's" in the picker. */
+  plantLang?: SpeechLang;
+  /** Saves this person's own language; null hands the choice back to the plant. */
+  setLang?: (lang: SpeechLang | null) => void;
   /** Sends one recording. Null: the server could not read it, so the phone's own recogniser takes over. */
   hear: (audio: Blob, lang: SpeechLang) => Promise<HeardNote | null>;
   approved: (pair: ApprovedPair) => void;

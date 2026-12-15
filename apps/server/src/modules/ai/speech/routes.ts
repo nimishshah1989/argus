@@ -7,7 +7,12 @@ import {
   SPEECH_AUDIO_TYPES,
   apiError,
   speechApprovedSchema,
+  SPEECH_DEFAULT_LANG,
+  SPEECH_PLANT_SETTING,
   speechConsentSchema,
+  speechLanguagePutSchema,
+  speechLanguageSchema,
+  speechPersonSetting,
   speechQuerySchema,
   type SpeechHeard,
   type SpeechLang,
@@ -16,7 +21,14 @@ import {
 } from '@uptimo/shared';
 import { withTenant, type AuthContext } from '../../../kernel/index.js';
 import { requireAuth } from '../../identity/index.js';
-import { actorOf, forbidden, glossaryWords, setting } from '../../plant/index.js';
+import {
+  actorOf,
+  deleteSetting,
+  forbidden,
+  glossaryWords,
+  setting,
+  upsertSetting,
+} from '../../plant/index.js';
 import type { SpeechConfig } from './config.js';
 import { SpeechProviderError, type SpeechErrorCode, type SpeechProvider } from './provider.js';
 import {
@@ -79,10 +91,43 @@ function registerStatus(app: FastifyInstance, deps: SpeechDeps): void {
     const ctx = await requireAuth(deps.pool, request, reply);
     if (!ctx) return;
     if (!canSpeak(actorOf(ctx))) return forbidden(reply);
-    const consent =
-      deps.provider &&
-      (await withTenant(deps.pool, ctx.tenantId, (tx) => consentOf(tx, ctx.tenantId)));
-    return reply.send({ server: Boolean(consent) } satisfies SpeechStatus);
+    return withTenant(deps.pool, ctx.tenantId, async (tx) => {
+      const consent = deps.provider ? await consentOf(tx, ctx.tenantId) : null;
+      const plant = speechLanguageSchema.safeParse(
+        await setting(tx, ctx.tenantId, SPEECH_PLANT_SETTING),
+      );
+      const own = ctx.personId
+        ? speechLanguageSchema.safeParse(
+            await setting(tx, ctx.tenantId, speechPersonSetting(ctx.personId)),
+          )
+        : null;
+      const plantLang = plant.success ? plant.data : SPEECH_DEFAULT_LANG;
+      const personChoice = own?.success ? own.data : null;
+      return reply.send({
+        server: Boolean(consent),
+        lang: personChoice ?? plantLang,
+        plantLang,
+        personLang: personChoice,
+      } satisfies SpeechStatus);
+    });
+  });
+  // The person's own language wins over the plant's; null hands the choice back to the plant.
+  app.put('/api/v1/speech/language', async (request, reply) => {
+    const ctx = await requireAuth(deps.pool, request, reply);
+    if (!ctx) return;
+    if (!canSpeak(actorOf(ctx)) || !ctx.personId) return forbidden(reply);
+    const body = speechLanguagePutSchema.safeParse(request.body);
+    if (!body.success)
+      return reply.code(422).send(apiError('validation', 'Invalid language', 'lang'));
+    const personId = ctx.personId;
+    const { lang } = body.data;
+    const key = speechPersonSetting(personId);
+    await withTenant(deps.pool, ctx.tenantId, (tx) =>
+      lang === null
+        ? deleteSetting(tx, ctx.tenantId, key)
+        : upsertSetting(tx, ctx.tenantId, key, lang),
+    );
+    return reply.send({ ok: true });
   });
 }
 

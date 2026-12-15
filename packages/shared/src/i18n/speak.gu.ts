@@ -2,10 +2,14 @@ import { gujarati } from './blank.js';
 import { speakEn } from './speak.en.js';
 
 export const speakGu = gujarati(speakEn, {
-  'speak.open': '{{language}}માં બોલો',
+  'speak.open': 'બોલો',
   'speak.keyboardHint':
     'માઇક ચાલતું નથી? ઉપરના ખાનામાં ટેપ કરો, પછી કીબોર્ડ પરનું નાનું માઇક દબાવીને બોલો.',
-  'speak.title': '{{language}}માં બોલો: {{field}}',
+  'speak.title': 'બોલો: {{field}}',
+  'speak.change': '{{language}}માં સાંભળે છે. બદલો',
+  'speak.usePlant': 'પ્લાન્ટની ભાષા વાપરો',
+  'speak.plantLanguage.help':
+    'ફ્લોર પર માઇક્રોફોન જે ભાષામાં સાંભળે છે. દરેક વ્યક્તિ પોતાની ભાષા પસંદ કરી શકે છે.',
   'speak.lead':
     '"બોલવાનું શરૂ કરો" દબાવીને બોલો, અથવા લખો. જે સંભળાયું તે તપાસો, સુધારો, પછી "બરાબર છે" દબાવો.',
   'speak.language': 'ભાષા',

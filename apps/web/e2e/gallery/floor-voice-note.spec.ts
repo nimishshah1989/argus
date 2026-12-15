@@ -91,7 +91,7 @@ async function problemStep(page: Page, read: boolean): Promise<Seen> {
   });
   await page.goto('/floor?m=CNC-01');
   await page.getByRole('button', { name: /^Machine has stopped/ }).click();
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
   return seen;
 }
 

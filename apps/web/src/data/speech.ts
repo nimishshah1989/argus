@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
-import type { SpeechHeard, SpeechStatus } from '@uptimo/shared';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { SpeechHeard, SpeechLang, SpeechStatus } from '@uptimo/shared';
 import type { SpeakService } from '../ui/v2/voice-note.js';
 import { http } from './client.js';
 
@@ -17,8 +17,20 @@ export function useSpeechService(field: Field): SpeakService {
     staleTime: 10 * 60_000,
     retry: false,
   });
+  const client = useQueryClient();
   return {
     server: status.data?.server === true,
+    lang: status.data?.lang,
+    plantLang: status.data?.plantLang,
+    setLang: (lang: SpeechLang | null) => {
+      void http<unknown>('/api/v1/speech/language', {
+        method: 'PUT',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ lang }),
+      })
+        .then(() => client.invalidateQueries({ queryKey: ['speech'] }))
+        .catch(() => undefined);
+    },
     hear: (audio, lang) =>
       http<SpeechHeard>(`/api/v1/speech/notes?lang=${lang}&field=${field}`, {
         method: 'POST',

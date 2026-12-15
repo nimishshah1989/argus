@@ -74,9 +74,36 @@ const rows = async (tenant = A) =>
     )
   ).rows;
 
+describe('the language the mic listens in (ADR 0146)', () => {
+  const status = async () => (await f.call('GET', '/api/v1/speech', operator())).json();
+  const putOwn = (lang: string | null) =>
+    f.call('PUT', '/api/v1/speech/language', operator(), { lang });
+
+  it("is Gujarati until the plant sets one, then the plant's, then the person's own, and null hands it back", async () => {
+    expect(await status()).toMatchObject({ lang: 'gu-IN', plantLang: 'gu-IN', personLang: null });
+    await f.call('PUT', '/api/v1/settings/speech.language', f.tokens['admin']!, { value: 'hi-IN' });
+    expect(await status()).toMatchObject({ lang: 'hi-IN', plantLang: 'hi-IN', personLang: null });
+    expect((await putOwn('en-IN')).statusCode).toBe(200);
+    expect(await status()).toMatchObject({
+      lang: 'en-IN',
+      plantLang: 'hi-IN',
+      personLang: 'en-IN',
+    });
+    expect((await putOwn('ta-IN')).statusCode).toBe(422);
+    expect((await putOwn(null)).statusCode).toBe(200);
+    expect(await status()).toMatchObject({ lang: 'hi-IN', personLang: null });
+    expect(
+      (await f.call('PUT', '/api/v1/settings/speech.language', operator(), { value: 'gu-IN' }))
+        .statusCode,
+    ).toBe(403);
+  });
+});
+
 describe('voice notes', () => {
   it('without the plant consent nothing is sent, and the phone is told to use its own recogniser', async () => {
-    expect((await f.call('GET', '/api/v1/speech', operator())).json()).toEqual({ server: false });
+    expect((await f.call('GET', '/api/v1/speech', operator())).json()).toMatchObject({
+      server: false,
+    });
     expect((await note(operator())).statusCode).toBe(503);
     await consent(A, false, 'withdrawn');
     expect((await note(operator())).statusCode).toBe(503);
@@ -86,7 +113,9 @@ describe('voice notes', () => {
 
   it('with consent the note is read in the language spoken, hinted with the plant words, and stored unapproved', async () => {
     await consent(A, false);
-    expect((await f.call('GET', '/api/v1/speech', operator())).json()).toEqual({ server: true });
+    expect((await f.call('GET', '/api/v1/speech', operator())).json()).toMatchObject({
+      server: true,
+    });
     const reply = await note(operator());
     expect(reply.statusCode).toBe(200);
     const body = reply.json();
@@ -189,7 +218,7 @@ describe('voice notes', () => {
     // Three notes were read and one call failed: the four slots are used.
     expect((await note(operator())).statusCode).toBe(429);
     expect(sent).toHaveLength(2);
-    expect((await f.call('GET', '/api/v1/speech', f.tokens['b-admin']!)).json()).toEqual({
+    expect((await f.call('GET', '/api/v1/speech', f.tokens['b-admin']!)).json()).toMatchObject({
       server: false,
     });
     expect((await f.call('GET', '/api/v1/speech/learned', f.tokens['b-admin']!)).json()).toEqual({

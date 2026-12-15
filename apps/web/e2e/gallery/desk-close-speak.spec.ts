@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { TICKETS, mockDesk } from './desk-mock.js';
 
 /**
- * Voice entry on the breakdown report (ADR 0105), where the incumbent maintenance form has it: a "Speak in Gujarati"
+ * Voice entry on the breakdown report (ADR 0105), where the incumbent maintenance form has it: a "Speak"
  * button under Problem Description and under Corrective Action. The technician speaks, approves what was heard, and
  * the English is added to the box. The browser's recogniser is replaced by a double.
  */
@@ -56,7 +56,7 @@ test('both long boxes of the report have the button, and the keyboard hint is sa
   page,
 }) => {
   const form = await reportForm(page);
-  await expect(form.getByRole('button', { name: 'Speak in Gujarati' })).toHaveCount(2);
+  await expect(form.getByRole('button', { name: 'Speak', exact: true })).toHaveCount(2);
   await expect(form.getByText(/^Mic not working\?/)).toHaveCount(1);
 });
 
@@ -71,10 +71,8 @@ test('a technician says what was done in Gujarati, approves it, and it is added 
   const form = await reportForm(page);
   const action = form.getByLabel('Corrective Action');
   await action.fill('Part 6204.');
-  await form.getByRole('button', { name: 'Speak in Gujarati' }).nth(1).click();
-  await expect(
-    page.getByRole('dialog', { name: 'Speak in Gujarati: Corrective Action' }),
-  ).toBeVisible();
+  await form.getByRole('button', { name: 'Speak', exact: true }).nth(1).click();
+  await expect(page.getByRole('dialog', { name: 'Speak: Corrective Action' })).toBeVisible();
   const sheet = await speak(page, SAID);
   await expect(sheet.getByLabel('1. What you said (Gujarati)')).toHaveValue(SAID);
   await expect(sheet.getByLabel('2. English for the office')).toHaveValue(ENGLISH);
@@ -91,12 +89,12 @@ test('the problem box is filled the same way, and Cancel leaves the box as it wa
   const form = await reportForm(page);
   const problem = form.getByLabel('Problem Description');
   const before = await problem.inputValue();
-  await form.getByRole('button', { name: 'Speak in Gujarati' }).first().click();
+  await form.getByRole('button', { name: 'Speak', exact: true }).first().click();
   const sheet = await speak(page, SAID);
   await sheet.getByRole('button', { name: 'Cancel' }).click();
   await expect(problem).toHaveValue(before);
 
-  await form.getByRole('button', { name: 'Speak in Gujarati' }).first().click();
+  await form.getByRole('button', { name: 'Speak', exact: true }).first().click();
   await (await speak(page, SAID)).getByRole('button', { name: 'Looks right, use it' }).click();
   await expect(problem).toHaveValue(`${before} ${ENGLISH}`.trim());
 });

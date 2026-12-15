@@ -8,12 +8,13 @@ import { SpeakToFill } from './speak-field.js';
 
 /** The kit's "speak to fill" (ADR 0105). The sheet itself is driven in `e2e/gallery/floor-speak.spec.ts`. */
 describe('kit speak to fill', () => {
-  it('draws one button naming the language and the keyboard-microphone hint, and no open sheet', () => {
+  it('draws one plain mic button and the keyboard-microphone hint, and no open sheet', () => {
     const html = renderToStaticMarkup(
       createElement(SpeakToFill, { fieldName: 'What is wrong?', onUse: () => undefined }),
     );
     expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain('Speak in Gujarati');
+    expect(html).toContain('>Speak</button>');
+    expect(html).not.toContain('Gujarati');
     expect(html).toContain('Mic not working?');
     expect(html).not.toContain('role="dialog"');
   });

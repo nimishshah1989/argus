@@ -65,8 +65,8 @@ test('a worker speaks Gujarati, approves what was heard, and both texts are save
   await page.addInitScript(fakeRecogniser, 'allowed');
   const { sent } = await problemStep(page);
 
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Speak in Gujarati: What is wrong?' });
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
+  const sheet = page.getByRole('dialog', { name: 'Speak: What is wrong?' });
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
   expect(
@@ -95,7 +95,7 @@ test('the worker corrects what was heard before approving, and the correction is
 }) => {
   await page.addInitScript(fakeRecogniser, 'allowed');
   const { sent } = await problemStep(page);
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
@@ -115,9 +115,13 @@ test('Hindi is one tap away, the recogniser is asked for it, and the phone remem
 }) => {
   await page.addInitScript(fakeRecogniser, 'allowed');
   const { sent } = await problemStep(page);
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /Change/ })
+    .click();
   await page.getByRole('dialog').getByRole('button', { name: 'Hindi' }).click();
-  const sheet = page.getByRole('dialog', { name: 'Speak in Hindi: What is wrong?' });
+  const sheet = page.getByRole('dialog', { name: 'Speak: What is wrong?' });
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
   expect(
@@ -127,7 +131,7 @@ test('Hindi is one tap away, the recogniser is asked for it, and the phone remem
   await sheet.getByRole('button', { name: 'Stop' }).click();
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
   await expect(page.getByLabel('What is wrong?')).toHaveValue('Motor se noise a rahi hai');
-  await expect(page.getByRole('button', { name: 'Speak in Hindi' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Speak', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Send: machine has stopped' }).click();
   await expect(page.getByRole('heading', { name: 'Sent to maintenance' })).toBeVisible();
   expect(sent[0]).toMatchObject({ problemLang: 'मोटर से आवाज़ आ रही है' });
@@ -138,7 +142,7 @@ test('with no recogniser in the browser the worker types Gujarati in the same sh
 }) => {
   await page.addInitScript(noRecogniser);
   const { sent } = await problemStep(page);
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toContainText('Voice is not available in this browser');
@@ -156,7 +160,7 @@ test('a refused microphone says how to allow it, and nothing is used until there
 }) => {
   await page.addInitScript(fakeRecogniser, 'refused');
   await problemStep(page);
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toContainText('The microphone is blocked');
@@ -179,7 +183,7 @@ test('a quick chip after speaking replaces the problem, and the spoken words are
 }) => {
   await page.addInitScript(fakeRecogniser, 'allowed');
   const { sent } = await problemStep(page);
-  await page.getByRole('button', { name: 'Speak in Gujarati' }).click();
+  await page.getByRole('button', { name: 'Speak', exact: true }).click();
   const sheet = page.getByRole('dialog');
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
