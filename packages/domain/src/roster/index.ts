@@ -7,3 +7,4 @@ export * from './overtime.js';
 export * from './rotation.js';
 export * from './changes.js';
 export * from './availability.js';
+export * from './permissions.js';

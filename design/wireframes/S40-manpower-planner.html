@@ -1,0 +1,92 @@
+<!-- Wireframe for S40 Manpower planner (/analytics/planner). Low fidelity, invented data only.
+Reference: Bhavin's Manpower Planner v0.9.0, all seven tabs in his order (Board, Smart plan, Gaps, People, Checks,
+Plans & rotation, Settings). Same flow and words, in our kit. What we add: maintenance crews on the same board
+(a Team filter), planned overtime against a weekly limit per team, a plan locked for a period of days, and a server
+behind it, so two planners see one board and a double booking is refused. States drawn: board, a refused change. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manpower planner (wireframe)</title>
+    <style>
+      body { font: 14px/1.45 system-ui, sans-serif; color: #222; background: #f4f4f4; margin: 0; padding: 24px; }
+      main { max-width: 1080px; margin: 0 auto; }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #666; margin: 28px 0 8px; }
+      .card { background: #fff; border: 1px solid #ccc; border-radius: 8px; padding: 12px 14px; margin: 0 0 10px; }
+      .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 10px; }
+      .pill { border: 1px solid #999; border-radius: 99px; padding: 0 8px; font-size: 12px; }
+      .btn, .tab { border: 1px solid #555; border-radius: 6px; padding: 5px 10px; background: #fff; }
+      .tab.on, .btn.primary { background: #333; color: #fff; }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .tile b { display: block; font-size: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; border-top: 1px solid #ddd; padding: 6px 8px; vertical-align: top; }
+      .warn { border-color: #a33; color: #a33; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Manpower planner</h1>
+      <p>3 positions, 5 people.</p>
+      <div class="row">
+        <span class="pill">Approved: Week 1, by A. Head</span>
+        <span class="pill">Locked plan today: Week 1 (4 Jan to 10 Jan)</span>
+        <span class="btn">Undo (2)</span>
+      </div>
+      <div class="row">
+        <span class="tab on">Board</span><span class="tab">Smart plan</span><span class="tab">Gaps</span>
+        <span class="tab">People</span><span class="tab">Checks</span><span class="tab">Plans and rotation</span>
+        <span class="tab">Settings</span>
+      </div>
+
+      <h2>Board</h2>
+      <div class="row">
+        <span class="btn">All cells ▾</span><span class="btn">All roles ▾</span>
+        <span class="btn">Production and maintenance ▾</span>
+        <span class="tab on">All</span><span class="tab">Has vacancy</span><span class="tab">Last shift vacant</span>
+        <span class="tab">Has contract</span><span class="tab">Double-booked</span>
+      </div>
+      <div class="tiles">
+        <div class="card tile">1st shift · 07:00 – 15:30<b>2 / 3 placed</b>1 vacant, 0 over plan</div>
+        <div class="card tile">2nd shift · 15:00 – 23:30<b>1 / 2 placed</b>1 vacant, 0 over plan</div>
+        <div class="card tile">3rd shift · 23:00 – 07:30<b>0 / 1 placed</b>1 vacant, 0 over plan</div>
+        <div class="card tile">Machine hours per day<b>63% covered</b>To cover 48 h, planned 30 h, vacant 18 h</div>
+      </div>
+      <div class="row"><span class="btn">Collapse all</span><span class="btn">Expand all</span><span class="btn">Print</span></div>
+      <div class="card">
+        <b>Cell 1</b> · 2 positions
+        <table>
+          <tr><th>Position</th><th>1st shift</th><th>2nd shift</th><th>3rd shift</th></tr>
+          <tr>
+            <td>[TM-01] Operator</td>
+            <td>Person One · 8 h ▾ · Take off</td>
+            <td>Person Two · 12 h ▾ · Take off</td>
+            <td><span class="pill warn">1 vacant</span> Place a person</td>
+          </tr>
+          <tr>
+            <td>Breakdown crew · Support · Maintenance</td>
+            <td>Person Three · 12 h ▾ · Take off</td>
+            <td><span class="pill warn">1 vacant</span> Place a person</td>
+            <td></td>
+          </tr>
+        </table>
+      </div>
+
+      <h2>A change that is refused</h2>
+      <div class="card warn">
+        <b>Nothing was changed</b>
+        <p>Person One already stands on another position in that shift and has not agreed to two machines there.</p>
+      </div>
+
+      <h2>Other tabs, as his</h2>
+      <div class="card">Smart plan: board now against four plans (8 h only, 12 h pairs, two machines, both), each with covered %, planned h, vacant h, people; "Put on the board".</div>
+      <div class="card">Gaps: need / placed / vacant per cell and shift; planned overtime per person against the team's weekly limit; people who stand nowhere.</div>
+      <div class="card">People: search, the list with what each agreed to, Edit (code, employment, home cell, machine group, role, longest shift, two machines, Sunday, fixed shift).</div>
+      <div class="card">Checks: one card per check that found something, most serious first, with its count.</div>
+      <div class="card">Plans and rotation: save the board (name, optional first and last day), Approve board; saved plans with Compare, Put on the board, Approve, Lock or Unlock, Delete; shift rotation with a preview.</div>
+      <div class="card">Settings: shifts, rules (days a week, overtime limit per team, leader roles, staffed segments), add a position, switch a position off.</div>
+    </main>
+  </body>
+</html>

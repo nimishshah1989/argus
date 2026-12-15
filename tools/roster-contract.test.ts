@@ -42,7 +42,14 @@ describe('roster contract and migration 0035', () => {
   });
 
   it('takes a plan summary keyed by shift code', () => {
-    const summary = { need: 3344, planned: 2112, vacant: 1232, coveredPercent: 63, people: 330 };
+    const summary = {
+      need: 3344,
+      planned: 2112,
+      vacant: 1232,
+      coveredPercent: 63,
+      people: 330,
+      fingerprint: '322-0a1b2c3d',
+    };
     expect(
       planSummarySchema.safeParse({ ...summary, placedByShift: { '1': 181, '2': 141 } }).success,
     ).toBe(true);

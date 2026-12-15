@@ -77,6 +77,7 @@ export {
   type PersonFields,
 } from './repo/people.js';
 export { lockLiveSession } from './repo/session.js';
+export { rosterNames, rosterPeople, updateRosterPerson } from './repo/roster-people.js';
 export { hashPassword } from './routes.js';
 export {
   SUPPORT_NOT_ALLOWED,

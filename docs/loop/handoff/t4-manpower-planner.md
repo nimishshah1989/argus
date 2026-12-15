@@ -36,9 +36,36 @@
 - `overtime_over_limit`: planned overtime per week over the plant's limit for the person's team (Nimish, 14 Dec:
   maintenance overtime is planned and locked ahead).
 
+## Server (second pull request)
+
+- Module `apps/server/src/modules/roster/`, routes under `/api/v1/planner` (contract `packages/shared/src/planner.ts`):
+  the whole board in one read; `POST /changes` applies a list of edits all or nothing and returns its own undo; a
+  refused change answers 200 with `applied: false` and every reason. Positions, a person's planner details, shifts
+  and rules, saved plans with approve, lock, unlock and load. Every write leaves an audit line without names.
+- Migration 0036: on a locked plan nothing may change but the lock itself.
+- Published from `roster/index.ts`: `whoIsOnMachine`, `whoIsFree`, `rosterAvailability`. A day is answered from the
+  locked plan that covers it, else from the board as it stands.
+- Tests: `apps/server/test/planner.test.ts` (25): roles, tenancy, double booking refused by the command and by the
+  database, undo, stale edit, plan compare, approve, lock, the maintenance overtime warning, the published reads.
+
+## Screen (third pull request)
+
+- `/analytics/planner`, a third tab under "Is the team coping": `apps/web/src/screens/v2/planner/`. His seven tabs.
+  Spec note with the coverage table: `docs/design/v2/scope/planner.md`. Journey: `apps/web/e2e/planner.spec.ts`
+  (desktop and phone).
+- The wireframe approval is not recorded in `design/approved.json`: that is Nimish's to record (ADR 0083).
+
+## Not built
+
+- Drag and drop on the board, and his time-axis bars: the board is a table with a picker.
+- "Place by allotment". Per-user cell scope for editors. Printing has no layout of its own.
+- Editing a position's name, cell or head count after it is made (the route exists; the screen only switches it off).
+- No data is loaded: his file is dummy data and the plant's HR list has not been seen.
+
 ## Next
 
-Migration 0035 and ADR 0100, the `roster` server module, the published reads, then the screens.
+- Nimish or Bhavin: the weekly overtime limit per team, the days worked per week, the real HR list.
+- A Gujarati speaker reads `packages/shared/src/i18n/planner*.gu.ts`.
 
 ## Unverified
 
@@ -47,3 +74,6 @@ Migration 0035 and ADR 0100, the `roster` server module, the published reads, th
 ## Landing note (15 Dec)
 
 Main was merged in after PRs 945, 956 and 959 landed; only the pinned lists (migration artifacts) needed a union. Plan-base moved to that merge commit with Nimish's yes.
+- The Gujarati wording.
+- The planner at his real size (219 positions, 363 people) in a browser: the rules are tested at that size, the
+  page was run with a small plant only.

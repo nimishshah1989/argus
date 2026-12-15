@@ -134,10 +134,20 @@ export const ROSTER_RULES_SETTING = 'roster_rules';
 
 const overtimeLimit = z.number().int().min(0).max(84).nullable();
 
+/** A short list of names, each once (compared without case): a role named twice would lead a cell twice. */
+const namesOnce = (max: number) =>
+  z
+    .array(z.string().trim().min(1).max(60))
+    .max(max)
+    .refine((names) => new Set(names.map((n) => n.toLowerCase())).size === names.length, {
+      message: 'Each name may be listed once',
+    });
+
 /**
  * The planner's rules, as the `roster_rules` setting holds them (ADR 0100): the days worked in a week, the most
  * planned overtime hours a person of each team may have in a week (null is "no limit agreed"), and the roster roles
- * that lead a cell instead of standing at a position, highest first.
+ * that lead a cell instead of standing at a position, highest first, and the codes of the machine segments whose
+ * machines each need a position (Cosmos: its CNC machines).
  */
 export const rosterRulesSchema = z
   .object({
@@ -145,7 +155,8 @@ export const rosterRulesSchema = z
     weeklyOvertimeLimit: z
       .object({ production: overtimeLimit, maintenance: overtimeLimit })
       .strict(),
-    staffRoles: z.array(z.string().trim().min(1).max(60)).max(20),
+    staffRoles: namesOnce(20),
+    staffedSegments: namesOnce(40),
   })
   .strict();
 export type RosterRules = z.infer<typeof rosterRulesSchema>;
@@ -155,6 +166,7 @@ export const ROSTER_RULES_DEFAULT: RosterRules = {
   daysPerWeek: 6,
   weeklyOvertimeLimit: { production: null, maintenance: null },
   staffRoles: [],
+  staffedSegments: [],
 };
 
 const hoursTotal = z.number().min(0).max(1_000_000);
@@ -168,6 +180,8 @@ export const planSummarySchema = z
     coveredPercent: z.number().int().min(0).max(100),
     people: z.number().int().min(0),
     placedByShift: z.record(rosterShiftCodeSchema, z.number().int().min(0)),
+    /** The mark of the placements (`fingerprint` in the domain): the board is "as approved" while it has this mark. */
+    fingerprint: z.string().max(40),
   })
   .strict();
 export type PlanSummary = z.infer<typeof planSummarySchema>;
