@@ -7,6 +7,7 @@ export const SHELL = [
   'a: Spares',
   'a: Team',
   'a: Reports',
+  'a: Chat',
   'a: Desk',
   'button: Menu',
   'h1: Settings',

@@ -25,7 +25,7 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
   page,
 }) => {
   await openMachines(page, 'head');
-  await expect(rail(page).getByRole('link')).toHaveText([...SECTIONS, 'Desk']);
+  await expect(rail(page).getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Desk']);
   await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
@@ -41,7 +41,7 @@ test('a technician has the way out to the desk on the rail, the Guide in the hea
   page,
 }) => {
   await openMachines(page, 'asha');
-  await expect(rail(page).getByRole('link')).toHaveText(['Desk']);
+  await expect(rail(page).getByRole('link')).toHaveText(['Chat', 'Desk']);
   await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
@@ -49,7 +49,7 @@ test('an operator has the Guide in the header and no desk: the rail holds the fl
   page,
 }) => {
   await openMachines(page, 'op');
-  await expect(rail(page).getByRole('link')).toHaveText(['Floor', 'Live board']);
+  await expect(rail(page).getByRole('link')).toHaveText(['Floor', 'Chat', 'Live board']);
   await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
