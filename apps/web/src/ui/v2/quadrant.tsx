@@ -103,6 +103,23 @@ function Name({
 
 type Scale = (v: number) => number;
 
+/** The smallest and largest dot, in pixels: a dot's area grows with its x × y (for Problem Analysis, the hours lost). */
+const R_MIN = 4;
+const R_MAX = 14;
+
+/**
+ * Each point's dot radius, as Bhavin's "often or long" bubble draws it: area in proportion to x × y, so the group that
+ * cost the most hours is the biggest dot. The largest product gets `R_MAX`, nothing is drawn under `R_MIN`, and with no
+ * positive product every dot is the plain 5 px dot.
+ */
+export function radii(points: readonly QPoint[]): Map<string, number> {
+  const size = (p: QPoint) => Math.max(0, p.x) * Math.max(0, p.y);
+  const top = Math.max(0, ...points.map(size).filter(Number.isFinite));
+  return new Map(
+    points.map((p) => [p.key, top > 0 ? Math.max(R_MIN, R_MAX * Math.sqrt(size(p) / top)) : 5]),
+  );
+}
+
 /** The points that can be drawn: x and y finite, a negative drawn at 0. */
 const drawable = (points: readonly QPoint[]): QPoint[] =>
   points
@@ -115,7 +132,8 @@ function layout(
   split: Split,
   { sx, sy, top, bottom }: { sx: Scale; sy: Scale; top: number; bottom: number },
 ): { placed: Map<string, Placed>; taken: LabelBox[] } {
-  const dots = drawn.map((p) => ({ x: sx(p.x), y: sy(p.y), r: 5 }));
+  const size = radii(drawn);
+  const dots = drawn.map((p) => ({ x: sx(p.x), y: sy(p.y), r: size.get(p.key) ?? 5 }));
   const asks = labelled(drawn, split).map((p) => ({
     key: p.key,
     cx: sx(p.x),
@@ -126,7 +144,7 @@ function layout(
     placeLabels(asks, dots, { x0: 0, x1: W, y0: top, y1: bottom }).map((l) => [l.key, l]),
   );
   const taken = [
-    ...dots.map((d) => ({ x0: d.x - 5, x1: d.x + 5, y0: d.y - 5, y1: d.y + 5 })),
+    ...dots.map((d) => ({ x0: d.x - d.r, x1: d.x + d.r, y0: d.y - d.r, y1: d.y + d.r })),
     ...[...placed.values()].map((l) => l.box),
   ];
   return { placed, taken };
@@ -140,7 +158,8 @@ function layout(
  * - Two split lines: a vertical one at `split.x`, a horizontal one at `split.y`.
  * - Each of the four quadrants prints its own name from `names` once, as `<text>` inside that quadrant, in the corner
  *   (outer one first) that no dot or offender label touches.
- * - One `<circle>` per drawn point. Each circle holds `<title>{label}</title>` so hovering names it.
+ * - One `<circle>` per drawn point, its area in proportion to x × y (`radii`), as Bhavin's "often or long" bubble.
+ *   Each circle holds `<title>{label}</title>` so hovering names it; printed labels are drawn after every dot.
  * - The `labelled` points (the `offenders`, then the biggest by x × y, at most 6) get their name printed beside their
  *   dot, placed by `placeLabels` so no two labels and no label and dot touch, with a leader line when a label had to
  *   move off its dot's line; a name over 20 characters is cut with "…" and keeps the whole name as its `<title>`.
@@ -171,6 +190,7 @@ export function Quadrant({
   const sy = (v: number) => bottom - (v / view.y1) * (bottom - top);
   const worst = new Set(offenders(points, split).map((p) => p.key));
   const { placed, taken } = layout(drawn, split, { sx, sy, top, bottom });
+  const r = radii(drawn);
   return (
     <svg className="v2-quad" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={aria}>
       <path className="v2-quad-axis" d={`M${left} ${top}V${bottom}H${right}`} fill="none" />
@@ -185,15 +205,6 @@ export function Quadrant({
         d={`M${sx(split.x)} ${top}V${bottom}M${left} ${sy(split.y)}H${right}`}
         fill="none"
       />
-      {(Object.keys(names) as QuadKey[]).map((q) => (
-        <Name
-          key={q}
-          q={q}
-          text={names[q]}
-          cross={{ x: sx(split.x), y: sy(split.y) }}
-          taken={taken}
-        />
-      ))}
       <Leaders placed={placed} />
       {drawn.map((p) => (
         <Dot
@@ -201,8 +212,20 @@ export function Quadrant({
           p={p}
           cx={sx(p.x)}
           cy={sy(p.y)}
+          r={r.get(p.key) ?? 5}
           offender={worst.has(p.key)}
-          label={placed.get(p.key)}
+        />
+      ))}
+      {drawn.map((p) => (
+        <Label key={p.key} p={p} label={placed.get(p.key)} />
+      ))}
+      {(Object.keys(names) as QuadKey[]).map((q) => (
+        <Name
+          key={q}
+          q={q}
+          text={names[q]}
+          cross={{ x: sx(split.x), y: sy(split.y) }}
+          taken={taken}
         />
       ))}
     </svg>
@@ -218,37 +241,35 @@ function Leaders({ placed }: { placed: Map<string, Placed> }) {
   );
 }
 
+/** One dot, sized by `radii`; its whole name is its `<title>`. */
 function Dot({
   p,
   cx,
   cy,
+  r,
   offender,
-  label,
 }: {
   p: QPoint;
   cx: number;
   cy: number;
+  r: number;
   offender: boolean;
-  label?: Placed;
 }) {
+  return (
+    <circle className="v2-quad-dot" data-offender={offender ? '' : undefined} cx={cx} cy={cy} r={r}>
+      <title>{p.label}</title>
+    </circle>
+  );
+}
+
+/** A printed name, drawn after every dot so no bigger dot covers it. */
+function Label({ p, label }: { p: QPoint; label?: Placed }) {
+  if (!label) return null;
   const name = shortName(p.label);
   return (
-    <g>
-      <circle
-        className="v2-quad-dot"
-        data-offender={offender ? '' : undefined}
-        cx={cx}
-        cy={cy}
-        r={5}
-      >
-        <title>{p.label}</title>
-      </circle>
-      {label && (
-        <text className="v2-quad-label" x={label.x} y={label.y} textAnchor={label.anchor}>
-          {name}
-          {name === p.label ? null : <title>{p.label}</title>}
-        </text>
-      )}
-    </g>
+    <text className="v2-quad-label" x={label.x} y={label.y} textAnchor={label.anchor}>
+      {name}
+      {name === p.label ? null : <title>{p.label}</title>}
+    </text>
   );
 }
