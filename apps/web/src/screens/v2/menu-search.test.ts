@@ -5,13 +5,13 @@ import { TEAM_FOCUS_PATH } from './dashboard/banners.js';
 
 /**
  * Pages folded into Today (ADR 0072 decision 3) lost their menu tab but keep their routes: the search still opens
- * them, under "What needs me now", for a login that reads the figures (docs/design/v2/scope/menu.md).
+ * them, under Today, for a login that reads the figures (docs/design/v2/scope/menu.md).
  */
 describe('the search still finds the pages folded into Today', () => {
   it('lists Action Center and Team Focus for a head', () => {
     const entries = searchEntries(sectionsFor('head'));
     for (const to of [ACTION_CENTER_PATH, TEAM_FOCUS_PATH])
-      expect(entries.find((e) => e.to === to)?.section).toBe('ashell.question.now');
+      expect(entries.find((e) => e.to === to)?.section).toBe('ashell.section.today');
   });
 
   it('lists neither for a login refused the figures', () => {

@@ -90,7 +90,7 @@ export const SPARES_MEANING: Meaning & { column: number } = {
 
 /** The lines the spares and tasks sections open with: the table's own takeaway, and what is open and overdue. */
 export function takeawaysOf(
-  spares: MachinePageModel['spares'],
+  spares: MachinePageModel['spares'] | null,
   tasks: MachinePageModel['tasks'],
   t: Translate,
 ): Takeaways {
@@ -101,9 +101,11 @@ export function takeawaysOf(
   });
   const rows = [...tasks.open.rows, ...tasks.pm.rows];
   return {
-    'machine.spares':
-      (spares.table && printedTakeaway(spares.table, t)) ||
-      neutral(spares.note ?? t('insight.none')),
+    ...(spares && {
+      'machine.spares':
+        (spares.table && printedTakeaway(spares.table, t)) ||
+        neutral(spares.note ?? t('insight.none')),
+    }),
     'machine.tasks':
       tasks.unavailable !== null
         ? neutral(tasks.unavailable)

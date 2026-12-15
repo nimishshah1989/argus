@@ -1,15 +1,21 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, type ComponentProps, type ReactNode, useMemo } from 'react';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { useTranslation } from 'react-i18next';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
-import { EntityOpenContext, type EntityRef } from '../../../ui/v2/entity-chip.js';
+import {
+  EntityHrefContext,
+  EntityOpenContext,
+  type EntityRef,
+} from '../../../ui/v2/entity-chip.js';
 import { ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { RowsBehind, type RowsBehindModel } from '../../../ui/v2/domain/rows-behind.js';
 import { DrillOpenContext } from '../../../ui/v2/drill.js';
 import { NavigateContext, Shell } from '../../../ui/v2/shell.js';
 import { useScreenModel, type Provider } from '../data.js';
 import { headerLinks, usePaletteEntries } from '../nav.js';
+import { mayOpenDesk } from '../../../roles.js';
+import { usePlantFind } from '../search/find.js';
 import type { SectionId } from '../../analytics/shell/shell-data.js';
 import { EntityDetail } from './Detail.js';
 import { entityHref } from './href.js';
@@ -133,47 +139,70 @@ function useRowsDrawer(
 }
 
 /**
+ * A machine has its own page, so its name is a link there and it never opens in the drawer (ADR 0085). The page is for
+ * anyone who works at the desk; an operator or the shared board login keeps the drawer it had, never a refused page.
+ */
+const pageFor =
+  (role: string | undefined) =>
+  (ref: EntityRef): string | null =>
+    ref.kind === 'machine' && (role === undefined || mayOpenDesk(role)) ? entityHref(ref) : null;
+
+/**
  * The v2 shell for every screen: the kit's `Shell` with the entity drawer wired to the URL (`?drawer=kind:id`). A
- * chip, row or square anywhere inside opens its thing through `EntityOpenContext`; pressing the open one again
- * closes it. The drawer's content comes from the screen's own `local`, else from the `entity` port. A figure's
- * control opens the rows behind it (`?drawer=figure:<key>`) through `DrillOpenContext`, and a machine pressed in
- * those rows opens on top of them, so Back returns to the rows. The rail's links and the search go through the router
- * (no reload), and the search lists the pages the login's role may open.
+ * machine named anywhere inside (a chip, a row, a square) goes straight to that machine's page; a link that still asks
+ * for a machine in the drawer (`?drawer=machine:TC-12`, pasted or bookmarked) lands on the page too. A cell, person
+ * or decision opens in the drawer through `EntityOpenContext`; pressing the open one again closes it. The drawer's
+ * content comes from the screen's own `local`, else from the `entity` port. A figure's control opens the rows behind
+ * it (`?drawer=figure:<key>`) through `DrillOpenContext`. The rail's links and the search go through the router (no
+ * reload), and the search lists the plant's machines, tickets and people that match, then the pages the login's role
+ * may open.
  */
 export function EntityShell({ local, rows, drawer = null, children, ...shell }: EntityShellProps) {
-  const { current, open, close } = useEntityParam();
+  const { role, company, recordsToFix = null, section = null } = useContext(WhoContext);
+  const pageOf = useMemo(() => pageFor(role), [role]);
+  const { current: asked, open, close } = useEntityParam();
+  const page = asked ? pageOf(asked) : null;
+  const current = page === null ? asked : null;
   const figure = useFigureParam();
   const entityDrawer = useEntityDrawer(current, close, local);
   const rowsDrawer = useRowsDrawer(figure.current, figure.close, rows);
   const chrome = useContext(ChromeContext);
-  const { role, company, recordsToFix = null, section = null } = useContext(WhoContext);
   const pages = usePaletteEntries(role);
+  const find = usePlantFind(role);
   const { t } = useTranslation();
   const links = headerLinks(section, role, recordsToFix, (key, values) =>
     t(key as MessageKey, { ...values }),
   );
   const navigate = useNavigate();
   const location = useLocation();
-  const press = (ref: EntityRef) => (same(current, ref) ? close() : open(ref));
+  const press = (ref: EntityRef) => {
+    const to = pageOf(ref);
+    if (to !== null) return navigate(to, { replace: to === location.pathname });
+    return same(current, ref) ? close() : open(ref);
+  };
   const drill = (d: { figure: string }) =>
     figure.current === d.figure ? figure.close() : figure.open(d.figure);
+  if (page !== null) return <Navigate to={page} replace />;
   return (
     <DrillOpenContext.Provider value={drill}>
-      <EntityOpenContext.Provider value={press}>
-        <NavigateContext.Provider value={(to, options) => navigate(to, options)}>
-          <Shell
-            {...shell}
-            plant={company}
-            search={pages}
-            links={links}
-            at={location.pathname + location.search}
-            drawer={rowsDrawer ?? entityDrawer ?? drawer}
-          >
-            {chrome}
-            {children}
-          </Shell>
-        </NavigateContext.Provider>
-      </EntityOpenContext.Provider>
+      <EntityHrefContext.Provider value={pageOf}>
+        <EntityOpenContext.Provider value={press}>
+          <NavigateContext.Provider value={(to, options) => navigate(to, options)}>
+            <Shell
+              {...shell}
+              plant={company}
+              search={pages}
+              find={find}
+              links={links}
+              at={location.pathname + location.search}
+              drawer={rowsDrawer ?? entityDrawer ?? drawer}
+            >
+              {chrome}
+              {children}
+            </Shell>
+          </NavigateContext.Provider>
+        </EntityOpenContext.Provider>
+      </EntityHrefContext.Provider>
     </DrillOpenContext.Provider>
   );
 }

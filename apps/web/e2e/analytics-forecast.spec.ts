@@ -109,7 +109,7 @@ async function openA9(page: Page): Promise<void> {
   for (const heading of RISK.header)
     await expect(risk.getByRole('columnheader', { name: heading, exact: true })).toBeVisible();
   await expect(
-    risk.getByRole('button', { name: RISK.rows[0]![1]!, exact: true }).first(),
+    risk.getByRole('link', { name: RISK.rows[0]![1]!, exact: true }).first(),
   ).toBeVisible();
   const charts = page.locator('[data-chart-state]');
   await expect(charts).toHaveCount(2);
@@ -144,8 +144,8 @@ async function openMachineDrill(page: Page, figure: string, name: RegExp): Promi
   const drawer = page.locator('aside.v2-drawer');
   await expect(drawer.getByText(new RegExp(`of ${DRILL_IDS.length}$`))).toBeVisible();
   const first = MACHINES[0]!;
-  await drawer.getByRole('button', { name: first.code, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${first.code}`));
+  await drawer.getByRole('link', { name: first.code, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${first.code}$`));
 }
 
 /** The Lab: its method table, its month detail and the one line chart titled with the key's y axis. */

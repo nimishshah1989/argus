@@ -7,14 +7,8 @@ import { signIn } from './fixtures.js';
  * that moves through the router. They run on the Machines register, a v2 screen at its v1 address; the shell is the
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
-/** The menu of five questions (ADR 0072 decision 5); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = [
-  'What needs me now',
-  'Why machines stop',
-  'Which machines hurt',
-  'Is the team coping',
-  'How the month went',
-];
+/** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
+const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
 
@@ -32,9 +26,10 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
 }) => {
   await openMachines(page, 'head');
   await expect(rail(page).getByRole('link')).toHaveText([...SECTIONS, 'Desk']);
-  await expect(
-    rail(page).getByRole('link', { name: 'Which machines hurt', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await rail(page).getByRole('link', { name: 'Desk', exact: true }).click();
   await expect(page).toHaveURL(/\/desk(\/|$|\?)/);
 });
@@ -63,18 +58,24 @@ test('Ctrl K opens a search over every page, typing narrows it, Enter goes there
 }) => {
   await openMachines(page, 'head');
   await page.keyboard.press('Control+k');
-  const palette = page.getByRole('dialog', { name: 'Search sections and screens', exact: true });
+  const palette = page.getByRole('dialog', {
+    name: 'Search machines, tickets, people and pages',
+    exact: true,
+  });
   await expect(palette).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Type a section or screen name' })).toBeFocused();
+  await expect(
+    page.getByRole('combobox', { name: 'Type a machine, ticket number, name or page' }),
+  ).toBeFocused();
   await page.keyboard.type('mttr');
   await expect(palette.getByRole('option')).toHaveCount(1);
-  await expect(palette.getByRole('option')).toContainText('Screen in Why machines stop');
+  await expect(palette.getByRole('option')).toContainText('Screen in Breakdowns');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a3-mttr-mtbf$/);
   await expect(page.getByRole('heading', { level: 1, name: 'MTTR and MTBF' })).toBeVisible();
-  await expect(
-    rail(page).getByRole('link', { name: 'Why machines stop', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(rail(page).getByRole('link', { name: 'Breakdowns', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   await page.goto('/analytics/machines');
   await expect(searchButton(page)).toBeVisible();
@@ -90,7 +91,7 @@ test('Ctrl K opens a search over every page, typing narrows it, Enter goes there
 
 test('a click on the section you are already on adds no history entry', async ({ page }) => {
   await openMachines(page, 'head');
-  await rail(page).getByRole('link', { name: 'Which machines hurt', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'Machines', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/machines$/);
   await page.goBack();
   await expect(page).not.toHaveURL(/\/analytics\/machines$/);
@@ -101,7 +102,7 @@ test('a rail click goes to the page without loading a new document', async ({ pa
   await page.evaluate(() => {
     (window as unknown as { stayed: boolean }).stayed = true;
   });
-  await rail(page).getByRole('link', { name: 'How the month went', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/reports$/);
   // Reports opens on the monthly report, a v2 page since ticket 763.
   await expect(page.getByRole('heading', { level: 1, name: 'Monthly report' })).toBeVisible();
