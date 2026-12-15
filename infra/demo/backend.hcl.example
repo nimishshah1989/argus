@@ -1,0 +1,6 @@
+# Copy to backend.hcl (not committed) and set the bucket made in step 1 of infra/DEMO.md "First time in a new account".
+bucket       = "uptimo-tfstate-<account id>"
+key          = "demo/terraform.tfstate"
+region       = "ap-south-1"
+encrypt      = true
+use_lockfile = true
