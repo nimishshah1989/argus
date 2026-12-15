@@ -138,7 +138,7 @@ describe('time zones are stored as the database spells them', () => {
   });
 });
 
-describe('a logo is kept in the file row, and nothing else may carry content', () => {
+describe('a logo or a voice note is kept in the file row, and nothing else may carry content', () => {
   const insert = (kind: string, bytes: number) =>
     db.query(
       `INSERT INTO file (tenant_id, kind, s3_key, mime, bytes, sha256, content)
@@ -147,12 +147,14 @@ describe('a logo is kept in the file row, and nothing else may carry content', (
     );
 
   // Since 0060 (ADR 0125) a photo or document shared in a conversation keeps its bytes too, so `photo` left the
-  // refused list and the CHECK is `file_content_kinds`; the logo limit and every other kind are as before.
-  it('accepts a logo up to 256 KB, refuses a bigger one and content on any kind that is not shared in a conversation', async () => {
+  // refused list and the CHECK is `file_content_kinds`; a voice note keeps up to 512 KB since 0080.
+  it('accepts a logo up to 256 KB and a voice note up to 512 KB, refuses bigger ones and content on any kind that is not shared in a conversation', async () => {
     await insert('logo', 10);
     await insert('logo', 256 * 1024);
     await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
-    for (const kind of ['pdf', 'voice', 'signature', 'import']) {
+    await insert('voice', 512 * 1024);
+    await expect(insert('voice', 512 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
+    for (const kind of ['pdf', 'signature', 'import']) {
       await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_kinds/);
     }
   });

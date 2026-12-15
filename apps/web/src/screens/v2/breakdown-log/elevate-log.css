@@ -1,0 +1,104 @@
+/* The Breakdown log, elevated (Nimish, 15 Dec: "v bland"). Page-local; tokens only. */
+
+.v2-log-pulse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+}
+.v2-log-pulse-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-v2-gap);
+}
+@media (max-width: 900px) {
+  .v2-log-pulse-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Hit hardest: machine, figures, a bar against the worst. */
+.v2-log-hardest-list {
+  list-style: none;
+  margin: var(--space-v2-inner) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-log-hardest-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: 'name figures' 'bar bar';
+  align-items: baseline;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 8px;
+  background: var(--color-v2-panel);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.v2-log-hardest-row:hover,
+.v2-log-hardest-row:focus-visible {
+  border-color: var(--color-v2-loss);
+}
+.v2-log-hardest-name {
+  grid-area: name;
+  font-weight: 700;
+  font-size: var(--text-v2-body);
+}
+.v2-log-hardest-figures {
+  grid-area: figures;
+  justify-self: end;
+  font-weight: 600;
+}
+.v2-log-hardest-bar {
+  grid-area: bar;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-v2-loss) calc(var(--v2-share, 0) * 100%),
+    var(--color-v2-line) 0
+  );
+}
+
+/* A new day's line under its date: that day's breakdowns and hours on the whole log. Row look is the kit's. */
+.v2-log-date[data-day-sum]::after {
+  content: attr(data-day-sum);
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  color: var(--color-v2-loss);
+  white-space: nowrap;
+}
+
+/* Planned work says so before its problem (the chips above the table show it alone or leave it out). */
+.v2-log-problem[data-planned]::before {
+  content: attr(data-planned);
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  color: var(--color-v2-plan);
+  border: 1px solid var(--color-v2-plan);
+}
+
+/* The code says what it means, under the badge. */
+.v2-log-code[data-meaning]::after {
+  content: attr(data-meaning);
+  display: block;
+  max-width: 16ch;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-v2-label);
+  color: var(--color-v2-ink-2);
+}

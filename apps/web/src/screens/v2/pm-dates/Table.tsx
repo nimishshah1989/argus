@@ -59,11 +59,14 @@ function Row({
   item,
   today,
   open,
+  showPlan,
   onOpen,
 }: {
   item: PmDate;
   today: string;
   open: boolean;
+  /** False when every row has the same plan: the list says it once above the table instead. */
+  showPlan: boolean;
   onOpen: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -75,10 +78,12 @@ function Row({
       <th scope="row">
         <span className="v2-pmd-stack">
           <EntityChip kind="machine" id={item.machineId} label={item.machineCode} />
-          {item.cell ? <span className="v2-sub">{item.cell}</span> : null}
+          {item.cell ? (
+            <span className="v2-sub">{t('pmdates.inCell', { cell: item.cell })}</span>
+          ) : null}
         </span>
       </th>
-      <td>{item.planTitle}</td>
+      {showPlan ? <td>{item.planTitle}</td> : null}
       <td>
         <StagePill stage={item.stage} />
       </td>
@@ -117,36 +122,43 @@ export function DatesTable({
 }) {
   const { t } = useTranslation();
   if (rows.length === 0) return <p className="v2-no-results">{t('pmdates.empty')}</p>;
+  // The loaded workbook gives every machine the same plan name; a column repeating it on every row says nothing.
+  const plan = rows[0]!.planTitle;
+  const showPlan = rows.some((row) => row.planTitle !== plan);
   return (
-    <div className="v2-card v2-flush">
-      <div className="v2-table-scroll">
-        <table className="v2-table v2-pmd-table">
-          <thead>
-            <tr>
-              <th scope="col">{t('pmdates.col.day')}</th>
-              <th scope="col">{t('pmdates.col.machine')}</th>
-              <th scope="col">{t('pmdates.col.plan')}</th>
-              <th scope="col">{t('pmdates.col.stage')}</th>
-              <th scope="col">{t('pmdates.col.people')}</th>
-              <th scope="col">{t('pmdates.col.job')}</th>
-              <th scope="col">
-                <span className="v2-sr">{t('pmdates.open')}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item) => (
-              <Row
-                key={item.id}
-                item={item}
-                today={today}
-                open={item.id === openId}
-                onOpen={onOpen}
-              />
-            ))}
-          </tbody>
-        </table>
+    <>
+      {showPlan ? null : <p className="v2-sub">{t('pmdates.onePlan', { plan })}</p>}
+      <div className="v2-card v2-flush">
+        <div className="v2-table-scroll">
+          <table className="v2-table v2-pmd-table">
+            <thead>
+              <tr>
+                <th scope="col">{t('pmdates.col.day')}</th>
+                <th scope="col">{t('pmdates.col.machine')}</th>
+                {showPlan ? <th scope="col">{t('pmdates.col.plan')}</th> : null}
+                <th scope="col">{t('pmdates.col.stage')}</th>
+                <th scope="col">{t('pmdates.col.people')}</th>
+                <th scope="col">{t('pmdates.col.job')}</th>
+                <th scope="col">
+                  <span className="v2-sr">{t('pmdates.open')}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((item) => (
+                <Row
+                  key={item.id}
+                  item={item}
+                  today={today}
+                  open={item.id === openId}
+                  showPlan={showPlan}
+                  onOpen={onOpen}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

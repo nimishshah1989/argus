@@ -10,6 +10,7 @@ import {
   type ThreadsReply,
 } from '@uptimo/shared';
 import { refuse, type Refusal } from '../../kernel/index.js';
+import { attachmentsOf, blankAttachments } from '../files/index.js';
 import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import * as repo from './repo.js';
@@ -166,6 +167,12 @@ async function shape(tx: PoolClient, rows: repo.MessageRow[], reader: Reader): P
     ...new Set(rows.map((r) => r.authorPersonId).filter((id): id is string => id !== null)),
   ];
   const names = new Map((await peopleByIds(tx, reader.tenantId, ids)).map((p) => [p.id, p.name]));
+  const files = new Map<string, Message['files']>();
+  for (const { messageId, ...file } of await attachmentsOf(
+    tx,
+    rows.map((r) => r.id),
+  ))
+    files.set(messageId, [...(files.get(messageId) ?? []), file]);
   return rows.map((r) => ({
     id: r.id,
     seq: r.seq,
@@ -179,6 +186,7 @@ async function shape(tx: PoolClient, rows: repo.MessageRow[], reader: Reader): P
     createdAt: r.createdAt.toISOString(),
     readBy: r.readBy,
     recipients: r.recipients,
+    files: r.deletedAt ? [] : (files.get(r.id) ?? []),
   }));
 }
 
@@ -210,7 +218,7 @@ export async function readMessages(
   };
 }
 
-async function oneMessage(
+export async function oneMessage(
   tx: PoolClient,
   reader: Reader,
   threadId: string,
@@ -271,6 +279,7 @@ export async function editMessage(
 ): Promise<Outcome<Message>> {
   const own = await ownMessage(tx, reader, ids.thread, ids.message);
   if (!own) return notFound();
+  if (own.row.body === null) return forbidden('A photo or file cannot be edited');
   if (!mayEdit(authored(own.row), reader.personId, new Date()))
     return forbidden('This message can no longer be edited');
   await repo.updateBody(tx, ids.message, body);
@@ -292,6 +301,7 @@ export async function withdrawMessage(
   });
   if (!allowed) return forbidden('This message can no longer be withdrawn');
   await repo.blankMessage(tx, ids.message);
+  await blankAttachments(tx, ids.message);
   await record(tx, reader, {
     action: 'conversation.withdraw',
     threadId: ids.thread,
