@@ -36,6 +36,7 @@ const SCOPE: Record<string, string> = {
   'pm-calendar': 'pm-calendar',
   'problem-analysis': 'a10-problems',
   'shift-kpis': 'shift-kpis',
+  spares: 'spares',
   'team-focus': 'team-focus',
 };
 
