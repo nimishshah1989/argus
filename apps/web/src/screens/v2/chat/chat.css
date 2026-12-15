@@ -78,6 +78,7 @@
   flex: none;
   width: 32px;
   height: 32px;
+  border: 1px solid var(--color-v2-line);
 }
 .v2-chat-face[data-kind='room'] {
   border-radius: 8px;
