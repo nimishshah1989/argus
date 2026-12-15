@@ -8,7 +8,7 @@ import { signIn } from './fixtures.js';
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
 /** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'];
+const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'];
 
 test('a head sees the menu in the floor’s words, the Guide in the header, and tabs inside a section', async ({
   page,

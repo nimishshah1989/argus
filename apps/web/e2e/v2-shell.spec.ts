@@ -8,7 +8,7 @@ import { signIn } from './fixtures.js';
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
 /** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'];
+const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
 
