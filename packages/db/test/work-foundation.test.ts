@@ -19,6 +19,12 @@ const DOWN = readFileSync(
   'utf8',
 );
 
+// Reverts run newest first: 0060 changed `thread`, so it is reverted before 0017 can be.
+const DOWN_0060 = readFileSync(
+  new URL('../migrations/down/0060_conversation_files_direct.down.sql', import.meta.url),
+  'utf8',
+);
+
 const TABLES = [
   'spare',
   'spare_issue',
@@ -625,6 +631,7 @@ describe('erasing a person', () => {
 describe('the revert', () => {
   it('refuses while a shared document or a Hindi term exists, then drops everything and the runner re-applies it', async () => {
     await db.query('RESET ROLE');
+    await db.query(DOWN_0060);
     await expect(db.query(DOWN)).rejects.toThrow(
       /Revert stopped: .*Hindi.*Restore the snapshot instead/,
     );

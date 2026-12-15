@@ -174,8 +174,8 @@ export type PlanSummary = z.infer<typeof planSummarySchema>;
 
 // Conversation -------------------------------------------------------------------------------------------------------
 
-/** `thread.kind`: on a ticket, on a planned PM, on a machine, or a room an admin made. */
-export const THREAD_KINDS = ['ticket', 'pm', 'machine', 'room'] as const;
+/** `thread.kind`: on a ticket, on a planned PM, on a machine, a room an admin made, or two people (0060). */
+export const THREAD_KINDS = ['ticket', 'pm', 'machine', 'room', 'direct'] as const;
 export type ThreadKind = (typeof THREAD_KINDS)[number];
 
 /** `message.kind`: written by a person, or posted by the app when the work changed. */
@@ -188,6 +188,42 @@ export type ThreadMemberRole = (typeof THREAD_MEMBER_ROLES)[number];
 
 /** The longest message body the database takes. */
 export const MESSAGE_BODY_MAX = 4000;
+
+/** The most bytes a shared photo or document may keep in its `file` row (0060). */
+export const ATTACHMENT_MAX_BYTES = 10_485_760;
+/** The longest `file.name`. */
+export const FILE_NAME_MAX = 120;
+
+/** `thread.direct_key`: the two person ids of a direct conversation, the smaller first. */
+export const directKey = (a: string, b: string): string =>
+  [a.toLowerCase(), b.toLowerCase()].sort().join(':');
+
+/** The ticket events that become a system line in the ticket's thread (ADR 0125). */
+export const SYSTEM_EVENTS = [
+  'raised',
+  'started',
+  'paused',
+  'resumed',
+  'closed',
+  'cancelled',
+  'reopened',
+] as const;
+export type SystemEvent = (typeof SYSTEM_EVENTS)[number];
+
+/**
+ * `message.payload` (ADR 0125): ids and codes only, never a name. A text message may carry `mentions`; a system line
+ * carries the ticket event it mirrors.
+ */
+export const messagePayloadSchema = z
+  .object({
+    mentions: z.array(id).max(20).optional(),
+    event: z.enum(SYSTEM_EVENTS).optional(),
+    eventSeq: z.number().int().min(1).optional(),
+    actorPersonId: id.nullable().optional(),
+    reason: z.string().max(60).nullable().optional(),
+  })
+  .strict();
+export type MessagePayload = z.infer<typeof messagePayloadSchema>;
 
 /** `file.kind`; `document` is an office file or PDF shared in a conversation. */
 export const FILE_KINDS = [
