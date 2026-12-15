@@ -90,6 +90,8 @@ export const threadSummarySchema = z
         kind: z.enum(['stopped', 'support', 'general']),
         status: z.enum(['open', 'working', 'waiting', 'closed', 'cancelled']),
         running: z.boolean(),
+        /** The lead and the crew still on it (ADR 0161). */
+        onIt: z.array(id),
       })
       .nullable(),
     unread: z.number().int().min(0),

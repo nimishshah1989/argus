@@ -361,3 +361,15 @@
   color: var(--color-v2-ink);
   font-weight: 600;
 }
+/* Under a message that names you in a ticket's chat (ADR 0161). */
+.v2-chat-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+/* The ticket's status chip sits level with Mute (ADR 0160). */
+.v2-chat-head-acts {
+  align-items: center;
+}
