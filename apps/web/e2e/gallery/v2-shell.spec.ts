@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
-const PALETTE = 'Search sections and screens';
+const PALETTE = 'Search machines, tickets, people and pages';
 const palette = (page: Page) => page.getByRole('dialog', { name: PALETTE, exact: true });
 const search = (page: Page) => page.getByRole('button', { name: /^Search/ });
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
@@ -22,9 +22,10 @@ test('the rail has the five questions and, last, the way out to the desk', async
   await expect(links).toHaveCount(6);
   await expect(links.last()).toHaveText('Desk');
   await expect(links.last()).toHaveAttribute('href', '/desk');
-  await expect(
-    rail(page).getByRole('link', { name: 'What needs me now', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   const header = page.locator('header.v2-header');
   await expect(header.getByRole('link', { name: 'Guide', exact: true })).toHaveAttribute(
     'href',
@@ -42,11 +43,11 @@ test('Ctrl K opens the search with the cursor in its box; typing narrows it; Esc
   await open(page);
   await page.keyboard.press('Control+k');
   await expect(palette(page)).toBeVisible();
-  const box = page.getByRole('combobox', { name: 'Type a section or screen name' });
+  const box = page.getByRole('combobox', { name: 'Type a machine, ticket number, name or page' });
   await expect(box).toBeFocused();
   await page.keyboard.type('mttr');
   await expect(palette(page).getByRole('option')).toHaveCount(1);
-  await expect(palette(page).getByRole('option')).toContainText('Screen in Why machines stop');
+  await expect(palette(page).getByRole('option')).toContainText('Screen in Breakdowns');
   await page.keyboard.press('Control+a');
   await page.keyboard.type('zzzz');
   await expect(palette(page).getByRole('option')).toHaveCount(0);
@@ -71,7 +72,9 @@ test('the arrows move the lit result and Tab stays in the box', async ({ page })
   await page.keyboard.press('ArrowUp');
   await expect(options.last()).toHaveAttribute('aria-selected', 'true');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('combobox', { name: 'Type a section or screen name' })).toBeFocused();
+  await expect(
+    page.getByRole('combobox', { name: 'Type a machine, ticket number, name or page' }),
+  ).toBeFocused();
 });
 
 test('a click outside the search closes it', async ({ page }) => {
@@ -89,14 +92,11 @@ test('Back closes the search that was open, and does not leave it over the page 
   await page
     .locator('article.v2-decision')
     .first()
-    .getByRole('button', { name: 'VC-67', exact: true })
+    .getByRole('button', { name: 'Arjun V', exact: true })
     .click();
-  await expect(page).toHaveURL(/drawer=machine:VC-67$/);
+  await expect(page).toHaveURL(/drawer=person:arjun-v$/);
   // The drawer showing is the page having taken the new address; only then is the search opened over it.
-  await expect(page.locator('aside.v2-drawer')).toHaveAttribute(
-    'aria-label',
-    'Vertical machining centre 67',
-  );
+  await expect(page.locator('aside.v2-drawer')).toHaveAttribute('aria-label', 'Arjun V');
   await page.keyboard.press('Control+k');
   await expect(palette(page)).toBeVisible();
   await page.goBack();
@@ -126,11 +126,11 @@ test('a rail click goes through the router, and a Ctrl click keeps the browser i
   });
   const popup = context.waitForEvent('page');
   await rail(page)
-    .getByRole('link', { name: 'How the month went', exact: true })
+    .getByRole('link', { name: 'Reports', exact: true })
     .click({ modifiers: ['Control'] });
   await (await popup).close();
   await expect(page).toHaveURL(/view=v2-dashboard/);
-  await rail(page).getByRole('link', { name: 'How the month went', exact: true }).click();
+  await rail(page).getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/reports$/);
   expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
 });
@@ -143,9 +143,7 @@ test('on a phone the menu opens on the first section, Esc closes it, and nothing
   await expect(rail(page)).toBeHidden();
   await menu.click();
   await expect(rail(page)).toBeVisible();
-  await expect(
-    rail(page).getByRole('link', { name: 'What needs me now', exact: true }),
-  ).toBeFocused();
+  await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toBeFocused();
   // Open, the menu is a modal: it is a dialog for a screen reader and the page behind it, header included, is inert.
   await expect(
     page.getByRole('dialog', { name: 'Analytics', exact: true, includeHidden: true }),

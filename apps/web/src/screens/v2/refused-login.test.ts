@@ -58,11 +58,15 @@ describe('a refused operator on the live pages', () => {
       expect(markup).not.toContain('data-date');
       expect(markup).not.toContain('aria-label="Breakdowns screens"');
       expect(markup).not.toMatch(/aria-label="Screens in /);
+      expect(markup).not.toContain('data-testid="page-question"');
     });
 
-    it(`${name}: a head, whose answer is a page, does get the row of screens (so the check above can fail)`, () => {
+    it(`${name}: a head, whose answer is a page, does get the entry's question, and its row of screens when the entry has several (so the check above can fail)`, () => {
       const markup = page('head', frame('loading'), 'loading');
-      expect(markup).toMatch(/aria-label="(Breakdowns screens|Screens in [^"]+)"/);
+      // PM is an entry with one page (ADR 0086): the question shows, and there is no row to draw.
+      expect(markup).toContain('data-testid="page-question"');
+      if (name !== 'PM calendar')
+        expect(markup).toMatch(/aria-label="(Breakdowns screens|Screens in [^"]+)"/);
     });
   }
 });

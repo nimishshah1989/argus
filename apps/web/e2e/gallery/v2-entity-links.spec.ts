@@ -1,12 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage, onMachinePage, pressGoesToMachinePage } from './machine-link.js';
 
 const PAGE = '/gallery?view=v2-dashboard';
 const AXIS = 'Stop axis motor and encoder failures';
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
 const decision = (page: Page) => page.locator('article.v2-decision').first();
+/** A cell, a person or a decision: a button that opens the drawer. */
 const chip = (scope: ReturnType<Page['locator']>, name: string) =>
   scope.getByRole('button', { name, exact: true });
+/** A machine: a link to its one page, never the drawer (ADR 0085). */
+const machine = (scope: ReturnType<Page['locator']>, code: string) =>
+  scope.getByRole('link', { name: code, exact: true });
 
 /** The page on a blank history entry, so "Back" past the first step is visible as leaving the gallery. */
 async function open(page: Page, url = PAGE) {
@@ -23,20 +28,46 @@ const params = (page: Page) => new URL(page.url()).searchParams;
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-test('a machine chip opens that machine; Back closes it and the page is as before; Forward reopens it', async ({
+test('a machine chip is a link to that machine’s page and opens no drawer; Back is the page as before; Forward returns to the machine', async ({
   page,
 }) => {
   await open(page);
-  await chip(decision(page), 'VC-67').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 67');
-  await expect(page).toHaveURL(/[?&]drawer=machine:VC-67$/);
+  await machineLinkGoesToPage(page, machine(decision(page), 'VC-67'), 'VC-67');
+  await closed(page);
   expect(params(page).get('view')).toBe('v2-dashboard');
-  await expect(drawer(page).getByText('Breakdown hours', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await page.goForward();
+  await onMachinePage(page, 'VC-67');
+  await page.goBack();
+  await page.goBack();
+  expect(page.url()).toBe('about:blank');
+});
+
+test('a pasted link that asks for a machine in the drawer lands on the machine’s page, with no drawer and no step added', async ({
+  page,
+}) => {
+  await page.goto('about:blank');
+  await page.goto(`${PAGE}&drawer=machine:TC-4`);
+  await onMachinePage(page, 'TC-4');
+  await expect(page).not.toHaveURL(/drawer=/);
+  await page.goBack();
+  expect(page.url()).toBe('about:blank');
+});
+
+test('a person chip opens that person; Back closes it and the page is as before; Forward reopens it', async ({
+  page,
+}) => {
+  await open(page);
+  await chip(decision(page), 'Arjun V').click();
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
+  await expect(page).toHaveURL(/[?&]drawer=person:arjun-v$/);
+  expect(params(page).get('view')).toBe('v2-dashboard');
+  await expect(drawer(page).getByText('Senior technician')).toBeVisible();
   await page.goBack();
   await closed(page);
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await page.goForward();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 67');
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
 });
 
 for (const how of ['the ✕', 'Esc', 'the same chip']) {
@@ -44,12 +75,13 @@ for (const how of ['the ✕', 'Esc', 'the same chip']) {
     page,
   }) => {
     await open(page);
-    await chip(decision(page), 'VC-67').click();
-    await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 67');
+    await chip(decision(page), 'Arjun V').click();
+    await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
     if (how === 'the ✕') await drawer(page).getByRole('button', { name: 'Close' }).click();
     else if (how === 'Esc') await page.keyboard.press('Escape');
-    else await chip(decision(page), 'VC-67').click();
+    else await chip(decision(page), 'Arjun V').click();
     await closed(page);
+    if (how === 'Esc') await expect(chip(decision(page), 'Arjun V')).toBeFocused();
     await page.goBack();
     expect(page.url()).toBe('about:blank');
   });
@@ -58,8 +90,8 @@ for (const how of ['the ✕', 'Esc', 'the same chip']) {
 test('a pasted link opens the drawer, and ✕ removes it without leaving the page or adding a step', async ({
   page,
 }) => {
-  await open(page, `${PAGE}&drawer=machine:TC-4`);
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Turning centre 4');
+  await open(page, `${PAGE}&drawer=cell:Cell%205`);
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 5');
   await drawer(page).getByRole('button', { name: 'Close' }).click();
   await closed(page);
   expect(params(page).get('view')).toBe('v2-dashboard');
@@ -71,20 +103,34 @@ test('another chip while one is open swaps the content, and one Back closes howe
   page,
 }) => {
   await open(page);
-  await chip(decision(page), 'VC-67').click();
-  await chip(drawer(page), 'Cell 5').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 5');
-  await expect(drawer(page).getByText('Machines that cost the most hours')).toBeVisible();
-  await chip(drawer(page), 'VC-67').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 67');
+  await chip(decision(page), 'Arjun V').click();
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
+  await chip(drawer(page), AXIS).click();
+  await expect(drawer(page)).toHaveAttribute('aria-label', AXIS);
+  await expect(drawer(page).getByRole('button', { name: 'Assign a root-cause fix' })).toBeVisible();
+  await chip(drawer(page), 'Arjun V').first().click();
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
   await page.goBack();
   await closed(page);
 });
 
+test('a machine named inside an open drawer goes to its page, and Back returns to that drawer', async ({
+  page,
+}) => {
+  await open(page, `${PAGE}&drawer=cell:Cell%205`);
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 5');
+  const inside = machine(drawer(page), 'VC-67');
+  await expect(inside).toHaveAttribute('href', '/analytics/machines/VC-67');
+  await inside.click();
+  await onMachinePage(page, 'VC-67');
+  await page.goBack();
+  await expect(page).toHaveURL(/[?&]drawer=cell:Cell(%20| )5$/);
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 5');
+  await expect(drawer(page).getByText('Machines that cost the most hours')).toBeVisible();
+});
+
 test('a chip in a clickable row opens its own thing, not the row’s item', async ({ page }) => {
   await open(page);
-  await chip(decision(page), 'VC-94').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 94');
   await chip(decision(page), 'Arjun V').click();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
   await expect(drawer(page).getByText('Senior technician')).toBeVisible();
@@ -94,7 +140,7 @@ test('a chip in a clickable row opens its own thing, not the row’s item', asyn
   await expect(page.locator('tr[data-selected="true"]')).toHaveCount(0);
 });
 
-test('a row still opens its machine, a decision opens with its Decide button, and each has its full page', async ({
+test('a decision opens with its Decide button and has its full page; a row goes to its machine’s page', async ({
   page,
 }) => {
   await open(page);
@@ -105,17 +151,22 @@ test('a row still opens its machine, a decision opens with its Decide button, an
     'href',
     '/analytics/today/action-center?drawer=decision:axis',
   );
+  await expect(drawer(page).getByRole('link', { name: 'Open full page' })).toBeInViewport();
+  const withDecision = page.url();
   await page.getByRole('button', { name: 'Open TC-56' }).click();
-  await expect(page).toHaveURL(/drawer=machine:TC-56$/);
-  const full = drawer(page).getByRole('link', { name: 'Open full page' });
-  await expect(full).toHaveAttribute('href', '/analytics/machines/TC-56');
-  await expect(full).toBeInViewport();
+  await onMachinePage(page, 'TC-56');
+  await page.goBack();
+  await expect(page).toHaveURL(withDecision);
+  await expect(drawer(page).getByRole('button', { name: 'Assign a root-cause fix' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await closed(page);
+  await pressGoesToMachinePage(page, page.getByRole('button', { name: 'Open TC-56' }), 'TC-56');
 });
 
 test('a thing that is not there says so inside the drawer, and an unknown kind opens nothing', async ({
   page,
 }) => {
-  await open(page, `${PAGE}&drawer=machine:NOPE-1`);
+  await open(page, `${PAGE}&drawer=cell:NOPE`);
   await expect(drawer(page).getByText('We could not find this one.')).toBeVisible();
   await drawer(page).getByRole('button', { name: 'Close' }).click();
   await closed(page);
@@ -128,17 +179,25 @@ test('on a phone the drawer covers the page and its full-page link stays in reac
 }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page);
-  await chip(decision(page), 'VC-67').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 67');
-  await expect(drawer(page).getByRole('link', { name: 'Open full page' })).toBeInViewport();
+  await chip(decision(page), 'Arjun V').click();
+  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
+  const box = await drawer(page).boundingBox();
+  expect(box?.x).toBe(0);
+  expect(box?.width).toBe(390);
+  const full = drawer(page).getByRole('link', { name: 'Open full page' });
+  await expect(full).toHaveAttribute(
+    'href',
+    '/analytics/today?screen=team-focus&drawer=person:arjun-v',
+  );
+  await expect(full).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`axe finds nothing in ${theme} with a machine, a cell and a person open`, async ({
+  test(`axe finds nothing in ${theme} with a cell, a person and a decision open`, async ({
     page,
   }) => {
-    for (const drawerParam of ['machine:VC-67', 'cell:Cell%205', 'person:arjun-v']) {
+    for (const drawerParam of ['cell:Cell%205', 'person:arjun-v', 'decision:axis']) {
       await open(page, `${PAGE}&theme=${theme}&drawer=${drawerParam}`);
       await expect(drawer(page)).not.toHaveAttribute('inert', '');
       await expect(drawer(page).getByRole('heading', { level: 2 })).toBeVisible();

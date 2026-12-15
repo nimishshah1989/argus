@@ -125,9 +125,12 @@ describe('the Compare screen', () => {
     expect(text(out)).toMatch(/\d\.\d× more/);
   });
 
-  it('prints machines and cells as chips, and opens one from a pasted link', () => {
-    expect(out.match(/<button type="button" class="v2-entity[^"]*"/g)!.length).toBeGreaterThan(8);
-    const open = render('/gallery?view=v2-compare&drawer=machine:VC-18');
-    expect(open).not.toMatch(/<aside[^>]*inert/);
+  it('prints machines and cells as chips, and a pasted machine link leaves for the machine page (ADR 0085)', () => {
+    expect(
+      out.match(/<(?:button type="button"|a) class="v2-entity[^"]*"/g)!.length,
+    ).toBeGreaterThan(8);
+    expect(out).toMatch(/<a class="v2-entity v2-code"[^>]*href="\/analytics\/machines\/[^"]+"/);
+    // The page redirects to the machine's own page, so nothing of Compare (and no drawer) is drawn.
+    expect(render('/gallery?view=v2-compare&drawer=machine:VC-18')).not.toContain('v2-drawer');
   });
 });
