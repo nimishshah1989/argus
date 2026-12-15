@@ -30,8 +30,10 @@ export function pmRegister(input: PackInput): AuditRegister {
   const rows: Cell[][] = judgedInWindow(data, { from, to, asOf })
     .filter((j) => j.pm !== null)
     .map((j) => {
+      // Done on prints only for a close the outcome counts (by the period's end): the row and the counts then agree.
+      const counted = j.pm === 'onTime' || j.pm === 'early' || j.pm === 'late';
       const closed =
-        j.ticket.closedAt === null ? null : plantDayOf(j.ticket.closedAt, data.timeZone);
+        counted && j.ticket.closedAt !== null ? plantDayOf(j.ticket.closedAt, data.timeZone) : null;
       const days =
         closed === null
           ? null
@@ -50,7 +52,7 @@ export function pmRegister(input: PackInput): AuditRegister {
   const counts = computePmCompliance(data, { from, to, asOf }).value.pm;
   reg.figure = counts.pct;
   reg.summary = [
-    `${counts.onTime} on time, ${counts.early} early, ${counts.late} late, ${counts.overdue} not done, ${counts.pending} not yet due`,
+    `${counts.onTime} on time, ${counts.early} early, ${counts.late} late, ${counts.overdue} not done, ${counts.cancelled} cancelled, ${counts.pending} not yet due`,
     counts.pct === null
       ? 'PM compliance: no visit was due in the period'
       : `PM compliance in the period: ${counts.pct}% (on time, out of every visit judged; the same rule as the analytics pages)`,
