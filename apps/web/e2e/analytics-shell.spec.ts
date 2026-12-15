@@ -48,11 +48,11 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
       .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
       .getByRole('button'),
   ).toHaveText(['Manpower', 'Manpower planner', 'Work flow']);
-  // PM opens the PM calendar the same way, and Breakdowns opens the log, first in its row. A phone's menu closes on
+  // PM opens PM dates (the calendar is its second tab), and Breakdowns opens the log, first in its row. A phone's menu closes on
   // each move, so it opens again first.
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await menu.getByRole('link', { name: 'PM', exact: true }).click();
-  await expect(page).toHaveURL(/\/analytics\/pm$/);
+  await expect(page).toHaveURL(/\/analytics\/pm-dates$/);
   await expect(page.getByTestId('page-question')).toHaveText('Is planned work on time');
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await menu.getByRole('link', { name: 'Breakdowns', exact: true }).click();
