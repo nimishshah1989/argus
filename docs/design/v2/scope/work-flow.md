@@ -2,25 +2,25 @@
 
 New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (the server's `canAnalytics`). Spec: the Work Flow page of Bhavin's tool (`renderFlow`, v10.5.6), which ADR 0083 makes the reference. Screens approved by Nimish in the project thread on 15 Dec 2026, 06:20Z ("you have my approvals for all screen").
 
-| Item                                                        | Source                 | v2        | Where in v2                                                          |
-| ----------------------------------------------------------- | ---------------------- | --------- | -------------------------------------------------------------------- |
-| Month picker                                                | his page               | built     | Toolbar: months with a live breakdown, newest first                  |
-| Download the month to Excel                                 | his page               | built     | Toolbar: people by day, breakdowns raised, exact minutes             |
-| What needs a look now                                       | ADR 0110 §7            | new       | First card: not started, paused, waiting for production, slow starts |
-| Right now: on what, paused and why, handback                | ADR 0110 §7            | new       | "Right now" panel, four lists, each ticket opens on the Desk         |
-| Raised, response, hands-on, paused, hours, crew             | his 8 KPIs             | built     | Figure tiles, each says how many rows it was read from               |
-| Where the downtime goes                                     | his page               | built     | One stacked bar with minutes and shares                              |
-| Who was engaged (people by day)                             | his page               | built     | Heat grid in name order; over-4 h days hatched; press opens the day  |
-| The day: a bar per person 00-24, breakdown lines            | his page               | built     | Day view under the grid; red dashed line per breakdown raised        |
-| Breakdowns raised while someone had nothing logged          | his page               | built     | "When a breakdown was raised" (three groups) and a mark on the cell  |
-| When complaints come (weekday by hour)                      | his page               | built     | Heat table, weekday by hour                                          |
-| Who fixes what                                              | his page               | built     | Person by problem type table                                         |
-| Workload                                                    | his page               | built     | Hours, jobs and over-4 h columns of the people grid                  |
-| Longest to start                                            | his page               | built     | Table, not-started jobs say so                                       |
-| Why paused                                                  | his page               | built     | Reason table with the plant's labels                                 |
-| Day by day: breakdowns raised (bars) vs hours logged (line) | catalogue pattern 3    | new       | Combo chart; press a day to open it                                  |
-| Shift bands on the day ruler                                | catalogue pattern 7    | new       | Shift names from plant settings above the 00-24 ruler                |
-| Top-50% shading, bar in number cell, running %              | catalogue drill recipe | new       | Longest to start and Why paused tables                               |
-| Sort people by hours logged                                 | his page               | not built | ADR 0110 §4: nothing ranks people                                    |
-| Assigned actions, the owner's side                          | ADR 0111               | new       | Desk, Mine: "Assigned to you", Done / Not done yet with a note       |
-| Menu entry under Team                                       | ADR 0086 menu          | built     | Third tab under Team, after Manpower planner                         |
+| Item                                                        | Source                 | v2           | Where in v2                                                          |
+| ----------------------------------------------------------- | ---------------------- | ------------ | -------------------------------------------------------------------- |
+| Month picker                                                | his page               | built        | Toolbar: months with a live breakdown, newest first                  |
+| Download the month to Excel                                 | his page               | built        | Toolbar: people by day, breakdowns raised, exact minutes             |
+| What needs a look now                                       | ADR 0110 §7            | new          | First card: not started, paused, waiting for production, slow starts |
+| Right now: on what, paused and why, handback                | ADR 0110 §7            | new          | "Right now" panel, four lists, each ticket opens on the Desk         |
+| Raised, response, hands-on, paused, hours, crew             | his 8 KPIs             | built        | Figure tiles, each says how many rows it was read from               |
+| Where the downtime goes                                     | his page               | built        | One stacked bar with minutes and shares                              |
+| Who was engaged (people by day)                             | his page               | built        | Heat grid in name order; over-4 h days hatched; press opens the day  |
+| The day: a bar per person 00-24, breakdown lines            | his page               | built        | Day view under the grid; red dashed line per breakdown raised        |
+| Breakdowns raised while someone had nothing logged          | his page               | built        | "When a breakdown was raised" (three groups) and a mark on the cell  |
+| When complaints come (weekday by hour)                      | his page               | built        | Heat table, weekday by hour                                          |
+| Who fixes what                                              | his page               | built        | Person by problem type table                                         |
+| Workload                                                    | his page               | built        | Hours, jobs and over-4 h columns of the people grid                  |
+| Longest to start                                            | his page               | built        | Table, not-started jobs say so                                       |
+| Why paused                                                  | his page               | built        | Reason table with the plant's labels                                 |
+| Day by day: breakdowns raised (bars) vs hours logged (line) | catalogue pattern 3    | new          | Combo chart; press a day to open it                                  |
+| Shift bands on the day ruler                                | catalogue pattern 7    | new          | Shift names from plant settings above the 00-24 ruler                |
+| Top-50% shading, bar in number cell, running %              | catalogue drill recipe | new          | Longest to start and Why paused tables                               |
+| Sort people by hours logged                                 | his page               | not built    | ADR 0110 §4: nothing ranks people                                    |
+| Assigned actions, the owner's side                          | ADR 0111               | new          | Desk, Mine: "Assigned to you", Done / Not done yet with a note       |
+| Menu entry under Team                                       | ADR 0086 menu          | follow-up PR | After the seven-entry menu (PR 973) merges                           |
