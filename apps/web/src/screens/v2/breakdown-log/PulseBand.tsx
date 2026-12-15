@@ -22,7 +22,8 @@ function Hardest({ pulse, onMachine }: { pulse: LogPulse; onMachine: (machine: s
               <button
                 type="button"
                 className="v2-log-hardest-row"
-                aria-label={t('logPulse.hardest.show', { machine: hit.machine })}
+                // The name is what it shows (WCAG 2.5.3); what pressing does is the card's line and the title.
+                title={t('logPulse.hardest.show', { machine: hit.machine })}
                 onClick={() => onMachine(hit.machine)}
               >
                 <span className="v2-log-hardest-name v2-num">{hit.machine}</span>
