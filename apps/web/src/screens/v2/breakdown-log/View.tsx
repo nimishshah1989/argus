@@ -189,11 +189,12 @@ function columns(model: LogModel, marks: Marks): Column<LogRow>[] {
   return [
     { ...sortable('srNo'), numeric: true, look: 'plain', cell: (r) => r.srNo },
     { ...sortable('ticket'), cell: (r) => <TicketLink row={r} label={model.words.openTicket} /> },
-    { ...sortable('date'), cell: (r) => <DateCell row={r} marks={marks} /> },
+    { ...sortable('date'), group: (r) => r.date, cell: (r) => <DateCell row={r} marks={marks} /> },
     { ...sortable('shift'), look: 'category', cell: (r) => r.shift },
     { ...sortable('machine'), cell: (r) => <EntityChip {...r.machine} /> },
     {
       ...sortable('problem'),
+      prose: true,
       // A breakdown's problem stays a string, so the kit's long-text cell still folds it behind "Details".
       cell: (r) => (r.planned ? <ProblemCell row={r} marks={marks} /> : r.problem),
     },

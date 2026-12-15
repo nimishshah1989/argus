@@ -24,12 +24,15 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
         {question}
       </p>
       {section.tabs.length < 2 ? null : (
-        <Segmented
-          label={t('ashell.tabs', { section: question })}
-          options={section.tabs.map((each) => ({ key: each.to, label: t(each.label) }))}
-          value={tab.to}
-          onChange={(to) => navigate(to)}
-        />
+        // The tab row stays in view under the header while the page scrolls (elevate.css `.v2-page-tabs`).
+        <div className="v2-page-tabs">
+          <Segmented
+            label={t('ashell.tabs', { section: question })}
+            options={section.tabs.map((each) => ({ key: each.to, label: t(each.label) }))}
+            value={tab.to}
+            onChange={(to) => navigate(to)}
+          />
+        </div>
       )}
     </>
   );
