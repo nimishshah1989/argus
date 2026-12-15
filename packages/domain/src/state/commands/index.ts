@@ -16,5 +16,6 @@ export { restore } from './restore.js';
 export { resume } from './resume.js';
 export { start } from './start.js';
 export { transfer } from './transfer.js';
+export { assign } from './assign.js';
 export { update } from './update.js';
 export { upgradeKind } from './upgrade-kind.js';

@@ -127,3 +127,18 @@ export function mentionPool(
     ...plant.filter((p) => !seen.has(p.id)).map((p) => ({ personId: p.id, name: p.name })),
   ];
 }
+
+/**
+ * Who a supervisor or above may ask, in one tap, to take the ticket (ADR 0162): the people a message names, except
+ * the reader, those already on it and the one already asked. Only while the ticket is not over.
+ */
+export function assignable(
+  ticket: ThreadSummary['ticket'],
+  m: Pick<Message, 'kind' | 'mentions' | 'deleted'>,
+  me: string | null,
+  mayAssign: boolean,
+): string[] {
+  if (!ticket || !mayAssign || m.kind !== 'text' || m.deleted) return [];
+  if (!['open', 'working', 'waiting'].includes(ticket.status)) return [];
+  return m.mentions.filter((p) => p !== me && !ticket.onIt.includes(p) && p !== ticket.assignedTo);
+}
