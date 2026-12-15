@@ -18,6 +18,7 @@ export const AUDIT_AREAS = [
   'glossary_term',
   'asset_register',
   'roster_entry',
+  'pm_occurrence',
   'escalation_rule',
   'analytics_profile',
   'forecast',

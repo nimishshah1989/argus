@@ -146,12 +146,14 @@ describe('a logo is kept in the file row, and nothing else may carry content', (
       [A, kind, `db:test/${kind}-${bytes}-${Math.random()}`, bytes, Buffer.alloc(bytes)],
     );
 
-  it('accepts a logo up to 256 KB, refuses a bigger one and content on any other kind', async () => {
+  // Since 0060 (ADR 0125) a photo or document shared in a conversation keeps its bytes too, so `photo` left the
+  // refused list and the CHECK is `file_content_kinds`; the logo limit and every other kind are as before.
+  it('accepts a logo up to 256 KB, refuses a bigger one and content on any kind that is not shared in a conversation', async () => {
     await insert('logo', 10);
     await insert('logo', 256 * 1024);
-    await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_logo_only/);
-    for (const kind of ['pdf', 'photo', 'voice', 'signature', 'import']) {
-      await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_logo_only/);
+    await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
+    for (const kind of ['pdf', 'voice', 'signature', 'import']) {
+      await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_kinds/);
     }
   });
 

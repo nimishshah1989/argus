@@ -210,7 +210,49 @@ APP_ENV=staging DATABASE_URL="$APP_URL" pnpm import:bhavin ~/Desktop/tickets-exp
 - An earlier pull's batch (ids in HANDOFF.md, "Staging data") can stay: its unchanged tickets are skipped as held, its
   changed ones are listed. Undo it first only if his current version should replace it.
 
+### After any load: store the glossary readings (`pnpm glossary:backfill`)
+
+An import writes the workers' words and no reading of them (ADR 0106). The nightly job `glossary.reread` fills the gap
+at 03:10 UTC; to have it at once, with the tunnel and `APP_URL` from part 2:
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm glossary:backfill --tenant cosmos
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm glossary:backfill --tenant cosmos --apply
+```
+
+The first is the dry run: rows per field and, per glossary term, how many texts name it and under which spellings
+(a line like `leakage: N texts (leakge n, lekage n)`). It prints glossary words and counts only, never a sentence. Read it,
+then run the second. It changes no word a worker wrote, needs no snapshot, and a second `--apply` ends with
+`Every reading is up to date; nothing to write.`
+
 PM Plan and PM Reports belong to the PM importer; AMC, legal, why-why, settings and the analytics tabs are not loaded.
+
+## 5. Clean rows that are provably not real (`pnpm cleanup:test-rows`)
+
+No raw SQL on this database. The command is a dry run unless `--apply`, deletes nothing, and writes every change to
+the audit trail with the operator's name.
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cleanup:test-rows --tenant cosmos --operator nimish
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm cleanup:test-rows --tenant cosmos --operator nimish --apply
+```
+
+What it does, and nothing else:
+
+- **Coded placeholder people** (`Person 11`, made by an import from the coded fixture) that no row points at are
+  switched off (`active = false`). One that anything points at is listed and left alone. People are never deleted:
+  the app login cannot delete a person, by design (migration 0009).
+- **Import batches stuck "running"** for more than 6 hours (`--stuck-after-hours`) that made no ticket are closed
+  as `failed`, and only while no import is in flight (a live import's rows are invisible until it commits; the
+  command says so and judges no batch). One that made tickets is listed and left alone. Batches already `failed` or `undone` are already in
+  their true final state and are not touched.
+
+What it deliberately does not do:
+
+- **Cancel a test ticket.** An admin cancels it on the Desk with a reason; that is already audited under their own
+  login, which is better evidence than a script.
+- **Retire the old PM plans and the work requests they raised.** That belongs to the PM importer that replaces
+  them, in the same step, so the plant is never without a PM plan.
 
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
 
@@ -289,3 +331,20 @@ migrations use), through the tunnel of part 2. Without `--confirm` it only count
 MIGRATION_DATABASE_URL="$OWNER_URL" pnpm audit:purge --operator nimish
 MIGRATION_DATABASE_URL="$OWNER_URL" pnpm audit:purge --operator nimish --confirm
 ```
+
+## Spare names from the old reports (`pnpm spares:collect`)
+
+The breakdown reports loaded in parts 3 and 4 carry spare names as typed text. This command puts every spelling that
+no spare carries yet into the storekeeper's queue (server side for now: `GET /api/v1/spares/queue`; the Spares screen that shows it comes in the next PR), where a person says which
+spare each one is. It reads the database only, so it needs no file. It writes names, never a quantity or a line, and a
+second run adds nothing. It prints counts only.
+
+With the tunnel and `APP_URL` from part 2:
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm spares:collect --tenant cosmos
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm spares:collect --tenant cosmos --apply
+```
+
+The first line is the dry run. Run it after the stock file has been loaded if there is one: a spelling that is already
+a spare's name is then recognised and not queued.
