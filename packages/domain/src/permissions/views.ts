@@ -50,20 +50,14 @@ export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role' | 'grants'>): boo
 
 // Spares (ADR 0090) -----------------------------------------------------------------------------------------------
 
-const spareRole = (ctx: Pick<ActorContext, 'role'>, ...roles: ActorContext['role'][]): boolean =>
-  roles.includes(ctx.role);
-
 /** Who reads the spare list and the picker: everyone who works a job or runs maintenance. */
-export const canSeeSpares = (ctx: Pick<ActorContext, 'role'>): boolean =>
-  spareRole(ctx, 'technician', 'supervisor', 'head', 'plant_head', 'admin');
+export const canSeeSpares = (ctx: Grantee): boolean => has(ctx, 'spares.view');
 
 /** Who writes a spare line on a job. The plant head starts and closes no ticket (DOMAIN §3), so writes none. */
-export const canIssueSpares = (ctx: Pick<ActorContext, 'role'>): boolean =>
-  spareRole(ctx, 'technician', 'supervisor', 'head', 'admin');
+export const canIssueSpares = (ctx: Grantee): boolean => has(ctx, 'spares.issue');
 
 /**
  * Who runs the stock file, the consumption file, the storekeeper's queue and the critical list (ADR 0090). There is no
  * stores role yet: the stores person signs in as a supervisor.
  */
-export const canManageSpares = (ctx: Pick<ActorContext, 'role'>): boolean =>
-  spareRole(ctx, 'supervisor', 'head', 'admin');
+export const canManageSpares = (ctx: Grantee): boolean => has(ctx, 'spares.manage');
