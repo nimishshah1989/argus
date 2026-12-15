@@ -4,3 +4,4 @@
 - Fix: section `pm`. New guard test `rail-marks-own-section.test.ts`: every live page names the section its route sits under (red before the fix, green after).
 - Not done (needs a plan + ADR): the PM calendar reads active `pm_plan` rows and open PM tickets (one next-due per plan), not the 435 `pm_occurrence` dates loaded by `pm:dates`, so it shows 13 jobs and 0 % compliance. Reading occurrences crosses the tickets→pm module boundary and the reschedule write path.
 - Unverified: not clicked on the new build yet; staging check after deploy.
+- Then (Nimish picked "Open on PM dates", 15 Dec): the PM entry opens on `/analytics/pm-dates`; Planned work (the calendar) is the second tab. Test changes live on seed `plan/pm-entry-dates-seed` (ed6c5bf), approved by Nimish on a card. Web vitest: 2,634 pass.

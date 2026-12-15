@@ -1,1 +1,1 @@
-The PM entry in the menu now lights up PM on the PM calendar; it lit Team, so clicking PM looked like it did nothing.
+The PM entry in the menu now lights up PM (it lit Team, so clicking PM looked like it did nothing), and PM opens on PM dates, the planned dates loaded from the workbook; the PM calendar is its second tab.

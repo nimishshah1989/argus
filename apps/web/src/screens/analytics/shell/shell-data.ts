@@ -123,9 +123,10 @@ export const SECTIONS: readonly ShellSection[] = [
     label: 'ashell.section.pm',
     question: 'ashell.question.planned',
     tabs: [
-      { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
-      // The planned PM dates (ADR 0095): production agrees, maintenance locks and staffs them.
+      // The planned PM dates (ADR 0095) come first, so the PM entry opens on them (Nimish, 15 Dec 2026): production
+      // agrees, maintenance locks and staffs them. The calendar is the second tab until it reads those dates too.
       { to: '/analytics/pm-dates', label: 'ashell.tab.pmDates', needs: 'pm.view' },
+      { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
     ],
   },
   // Spares has its entry and its question; its pages arrive with the spares module and it is not drawn until then.
