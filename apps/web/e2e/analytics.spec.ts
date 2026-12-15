@@ -258,7 +258,7 @@ const firstHeld = (reply: FiguresReply) =>
   reply.figures.find((figure) => figure.screen === 'dashboard' && figure.status !== 'ready');
 
 /**
- * The v2 shell's rail: the five questions are links (ADR 0072 decision 5) and What needs me now is the page you are on.
+ * The v2 shell's rail: the floor-word entries are links (ADR 0086) and Today is the page you are on.
  * The Guide and the data checklist are not rail entries: they sit in the header, the Guide as "?", the checklist as its
  * records-to-fix pill. On a phone the rail is behind the Menu button.
  */
@@ -272,16 +272,10 @@ async function expectShellMenu(page: Page, wide: boolean) {
   await expect(header.locator('a[href="/analytics/today/checklist"]')).toBeVisible();
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const rail = page.locator('nav.v2-rail');
-  for (const name of [
-    'What needs me now',
-    'Why machines stop',
-    'Which machines hurt',
-    'Is the team coping',
-    'How the month went',
-  ])
+  for (const name of ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'])
     await expect(rail.getByRole('link', { name, exact: true })).toBeVisible();
   await expect(rail.getByRole('link', { name: 'Guide', exact: true })).toHaveCount(0);
-  await expect(rail.getByRole('link', { name: 'What needs me now', exact: true })).toHaveAttribute(
+  await expect(rail.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -538,7 +532,7 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
   // The rows open in the drawer: the machine the figure counted, by its code.
   await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.breakdown-free/);
   const rows = page.locator('aside.v2-drawer');
-  await expect(rows.getByRole('button', { name: 'M-1', exact: true })).toBeVisible();
+  await expect(rows.getByRole('link', { name: 'M-1', exact: true })).toBeVisible();
   await expect(rows.getByText('1 machines counted', { exact: true })).toBeVisible();
   await expect(rows.getByText(/Cell 4/).first()).toBeVisible();
 });

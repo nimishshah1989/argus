@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
@@ -18,20 +19,17 @@ async function open(page: Page, theme = 'light') {
   ).toBeVisible();
 }
 
-/** A chip in a table opens its thing in the drawer, which lives in the URL; Back closes it. */
-async function chipOpensDrawer(page: Page, region: string, chip: string, url: RegExp) {
-  await page
+/** A machine's name in a table is a link to the machine's page, never a drawer (ADR 0085); Back returns to the table. */
+async function machineChipGoesToPage(page: Page, region: string, code: string) {
+  const link = page
     .getByRole('region', { name: region, exact: true })
-    .getByRole('button', { name: chip, exact: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(url);
-  await expect(drawer(page)).not.toHaveAttribute('inert', '');
-  await page.goBack();
+    .getByRole('link', { name: code, exact: true })
+    .first();
+  await machineLinkGoesToPage(page, link, code);
   await expect(drawer(page)).toHaveAttribute('inert', '');
 }
 
-test('Category and cell: eight charts, the summary tables and one table of 125 machines; a machine chip opens the drawer', async ({
+test('Category and cell: eight charts, the summary tables and one table of 125 machines; a machine chip is a link to its page', async ({
   page,
 }) => {
   await open(page);
@@ -41,7 +39,7 @@ test('Category and cell: eight charts, the summary tables and one table of 125 m
   const machines = page.getByRole('region', { name: 'Machine-Level Detail', exact: true });
   await expect(machines.locator('tbody tr')).toHaveCount(10);
   await expect(machines.getByText('1–10 of 125')).toBeVisible();
-  await chipOpensDrawer(page, 'Machine-Level Detail', 'TC-5', /[?&]drawer=machine:TC-5$/);
+  await machineChipGoesToPage(page, 'Machine-Level Detail', 'TC-5');
 });
 
 test('Category and cell: a category chip narrows the machines to it', async ({ page }) => {
