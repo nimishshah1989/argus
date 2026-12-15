@@ -261,6 +261,13 @@ export const DEMO_SHIFTS: SeedResult['shifts'] = [
   { code: '2', name: 'Shift 2', startsAt: '18:29', endsAt: '05:00', crossesMidnight: true },
 ];
 
+/** What a CNC machine's PM measures, in millimetres: the backlash of two axes and the spindle run-out. */
+const CNC_READINGS: MappedPmPlan['checklist'] = [
+  { id: '5.bx', kind: 'reading', point: 5, metric: 'bx', label: 'Backlash X', unit: 'mm' },
+  { id: '6.bz', kind: 'reading', point: 6, metric: 'bz', label: 'Backlash Z', unit: 'mm' },
+  { id: '9.sr', kind: 'reading', point: 9, metric: 'sr', label: 'Spindle run out', unit: 'mm' },
+];
+
 /** One PM plan per machine. The last visit is spread so that a few plans are due and a few are late on any day. */
 export function demoPmPlans(asOf: string): MappedPmPlan[] {
   const roll = dice(SEED + 1);
@@ -273,11 +280,14 @@ export function demoPmPlans(asOf: string): MappedPmPlan[] {
         intervalDays: fleet.pmDays,
         lastDoneOn,
         anchorOn: lastDoneOn,
-        checklist: Array.from({ length: 12 }, (_unused, point) => ({
-          id: String(point + 1),
-          kind: 'tick' as const,
-          point: point + 1,
-        })),
+        checklist: [
+          ...Array.from({ length: 12 }, (_unused, point) => ({
+            id: String(point + 1),
+            kind: 'tick' as const,
+            point: point + 1,
+          })),
+          ...(fleet.segment === 'CNC' ? CNC_READINGS : []),
+        ],
       };
     }),
   );
