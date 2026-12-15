@@ -94,6 +94,14 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0080_voice_content.sql': `SELECT EXISTS (
+    SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds'
+  ) AS installed`,
+  '0042_spoken_words.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'breakdown_report'
+         AND column_name = 'corrective_action_lang')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_spoken') AS installed`,
   '0041_normalised_text.sql': `SELECT (SELECT count(*) FROM information_schema.columns
          WHERE table_schema = 'public' AND table_name IN ('ticket', 'breakdown_report')
            AND column_name ~ '^(problem|action|cause)_(norm|terms)$') = 8
@@ -198,12 +206,18 @@ async function ledger(pool: Pool): Promise<string[]> {
 }
 
 /**
+ * Reverting 0009 on a fully migrated database needs 0041, 0017, 0014 and 0013 reverted first, newest first: the triggers of
+ * 0041, 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
  * Reverting 0009 on a fully migrated database needs 0035, 0017, 0014 and 0013 reverted first, newest first: the triggers of
  * 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
  * six-argument version while 0009's revert drops the four-argument one. All three are forgotten by the ledger so the
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  // 0042's trigger watches `person.erasure_hash` too, so it goes first.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0042_spoken_words.down.sql', import.meta.url), 'utf8'),
+  );
   // 0060 changed `thread` (made by 0017) and added one more trigger on `person.erasure_hash`: it goes first.
   await pool.query(
     readFileSync(
