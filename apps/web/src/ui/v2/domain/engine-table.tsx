@@ -176,7 +176,7 @@ export function withRunning<R extends { id: string; cells: { sort: number | stri
         <span className="v2-running-cell">
           {target.cell(r)}
           {value === undefined ? null : (
-            <span className="v2-running" title={label}>
+            <span className="v2-running" title={label} aria-hidden="true">
               {Math.round(value * 100)}%
             </span>
           )}
