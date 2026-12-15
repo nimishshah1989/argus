@@ -325,14 +325,17 @@ export async function peopleWithRole(
   tx: Db,
   tenantId: string,
   roles: readonly string[],
+  /** Only logins of this cell, and logins with no cell (they cover every cell). Left out: every login. */
+  cell?: string | null,
 ): Promise<string[]> {
   const rows = (
     await tx.query(
       `SELECT DISTINCT p.id FROM login l JOIN person p ON p.tenant_id = l.tenant_id AND p.id = l.person_id
        WHERE l.tenant_id = $1 AND l.role = ANY($2::text[]) AND NOT l.shared
          AND l.disabled_at IS NULL AND p.active
+         AND ($3::boolean IS NOT TRUE OR l.cell IS NULL OR l.cell = $4::text)
        ORDER BY p.id`,
-      [tenantId, roles],
+      [tenantId, roles, cell !== undefined, cell ?? null],
     )
   ).rows;
   return rows.map((r) => r.id as string);
