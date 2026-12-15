@@ -5,8 +5,11 @@ import { RankedBars } from '../ranked-bars.js';
 /** The five steps of a heat tint, light to strong. */
 export type HeatLevel = 1 | 2 | 3 | 4 | 5;
 
-/** One cell: what the engine printed, its step (none for a dash, a month with nothing in it) and what it is called. */
-export type HeatCell = { text: string; level: HeatLevel | null; name: string };
+/**
+ * One cell: what the engine printed, its step (none for a dash, a month with nothing in it) and what it is called.
+ * `corner` is a small label in the cell's corner (a calendar's day number), so `text` stays the one bold figure.
+ */
+export type HeatCell = { text: string; level: HeatLevel | null; name: string; corner?: string };
 
 export type HeatRow = {
   head: string;
@@ -82,6 +85,25 @@ function withoutEmptyMonths(
   };
 }
 
+/** One tinted cell: its figure, and a calendar's day small in its corner. */
+function HeatTd({ cell }: { cell: HeatCell }) {
+  return (
+    <td
+      data-level={cell.level ?? undefined}
+      title={cell.name}
+      aria-label={cell.name}
+      data-corner={cell.corner === undefined ? undefined : ''}
+    >
+      {cell.corner === undefined ? null : (
+        <span className="v2-heat-corner" aria-hidden="true">
+          {cell.corner}
+        </span>
+      )}
+      {cell.text}
+    </td>
+  );
+}
+
 /**
  * The engine's matrix with its cells tinted by weight: every cell prints its figure, a month with nothing is a dash
  * and stays untinted, a cell is named by its row and column for a screen reader and a hover, and a legend says which
@@ -116,14 +138,7 @@ export function HeatMatrix({ matrix, words }: { matrix: HeatMatrixData; words: H
               <tr key={`${row.head}-${at}`}>
                 <th scope="row">{row.chip ? <EntityChip {...row.chip} /> : row.head}</th>
                 {row.cells.map((cell, i) => (
-                  <td
-                    key={i}
-                    data-level={cell.level ?? undefined}
-                    title={cell.name}
-                    aria-label={cell.name}
-                  >
-                    {cell.text}
-                  </td>
+                  <HeatTd key={i} cell={cell} />
                 ))}
                 {row.plain.map((text, i) => (
                   <td key={`p${i}`} data-total="">

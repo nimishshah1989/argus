@@ -129,7 +129,12 @@ const text = (value: string): RowCell => ({ text: value });
 const orNone = (ctx: Ctx, value: string | null | undefined): RowCell =>
   text(value === null || value === undefined || value === '' ? ctx.words.none : value);
 
-const machineChip = (code: string): EntityChipProps => ({ kind: 'machine', id: code, label: code });
+const machineChip = (code: string, category?: string | null): EntityChipProps => ({
+  kind: 'machine',
+  id: code,
+  label: code,
+  ...(category ? { category } : {}),
+});
 
 /** A machine a row names by id: its chip, or a dash when the plant has no such machine (an id is never printed). */
 function machineCell(ctx: Ctx, id: string): RowCell {
@@ -201,9 +206,9 @@ function machines(rows: MachineRow[], ctx: Ctx): Built {
     rows: rows.map((r) => ({
       key: r.code,
       tags: [`segment:${r.segment ?? ''}`, `status:${r.status}`],
-      open: { chip: machineChip(r.code) },
+      open: { chip: machineChip(r.code, r.category) },
       cells: {
-        machine: { text: r.code, chip: machineChip(r.code) },
+        machine: { text: r.code, chip: machineChip(r.code, r.category) },
         cell: cellCell(ctx, r.cell),
         ...(load ? loadCells(r, ctx, load) : {}),
         type: orNone(ctx, r.category),

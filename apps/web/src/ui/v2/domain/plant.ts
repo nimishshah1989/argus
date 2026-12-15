@@ -55,6 +55,7 @@ export const machineChip = (m: MachineData): EntityChipProps => ({
   id: m.code,
   label: m.code,
   cat: m.cat,
+  category: m.typeLabel,
 });
 /** A cell as a chip; a machine knows its cell by name, and a cell is asked for by its name. */
 export const cellChip = (name: string): EntityChipProps => ({

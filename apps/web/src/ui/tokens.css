@@ -294,12 +294,40 @@
   --color-v2-neutral-tint: var(--color-v2-track);
   /* Machine segments (ADR 0036 a): one fixed colour each on every screen (tile edge, chart series, chip), 3:1 on the
      panel. Separate from status: a segment colour never means good or bad. */
-  --color-v2-seg-cnc: #2563eb;
-  --color-v2-seg-conv: #7c3aed;
-  --color-v2-seg-process: #047857;
-  --color-v2-seg-robot: #be185d;
-  --color-v2-seg-util: #0e7490;
-  --color-v2-seg-dg: #b45309;
+  --color-v2-seg-cnc: #0b67a9;
+  --color-v2-seg-conv: #7d5a2c;
+  --color-v2-seg-process: #627d12;
+  --color-v2-seg-robot: #a3426b;
+  --color-v2-seg-util: #4d6a80;
+  --color-v2-seg-dg: #7a5d75;
+  /* Machine kinds (ADR 0150): the icon says the kind, this colour backs it up on the chip's icon tile, a table's edge
+     and a chart series. Hues kept apart from loss, gain, risk, planned and decision; each reads 4.5:1 on the panel and
+     3:1 on its own tint. A segment takes its family's colour, so a CNC chart and a VMC chip agree. */
+  --color-v2-kind-turning: #1d8277;
+  --color-v2-kind-turning-tint: #defbf6;
+  --color-v2-kind-vmc: #0b67a9;
+  --color-v2-kind-vmc-tint: #ecf5fd;
+  --color-v2-kind-hmc: #8059bb;
+  --color-v2-kind-hmc-tint: #f5f1fc;
+  --color-v2-kind-grinding: #822d79;
+  --color-v2-kind-grinding-tint: #feeefb;
+  --color-v2-kind-conventional: #7d5a2c;
+  --color-v2-kind-conventional-tint: #fef1e2;
+  --color-v2-kind-process: #627d12;
+  --color-v2-kind-process-tint: #eff7e1;
+  --color-v2-kind-utility: #4d6a80;
+  --color-v2-kind-utility-tint: #ebf5fd;
+  --color-v2-kind-dg: #7a5d75;
+  --color-v2-kind-dg-tint: #f8f0f6;
+  --color-v2-kind-robot: #a3426b;
+  --color-v2-kind-robot-tint: #fdeff4;
+  --color-v2-kind-other: #5d6b80;
+  --color-v2-kind-other-tint: #f1f2f5;
+  /* Actions (ADR 0150): the key action of a section (rows behind, see the machines, a download) is a tinted button in
+     the action ink; the quiet third tier is the same ink with no box. */
+  --color-v2-action: #25394a;
+  --color-v2-action-tint: #e4edf7;
+  --color-v2-action-line: #a9bccf;
   /* Machine types: one fixed colour each, the same on every screen (a dot or an edge, 3:1 on the panel). */
   --color-v2-cat-1: #4f5bd5;
   --color-v2-cat-2: #0e7c7b;
@@ -506,12 +534,35 @@
   --color-v2-decide-tint: #2a2140;
   --color-v2-decide-fill: #a87ff0;
   --color-v2-idle-fill: #6e6e73;
-  --color-v2-seg-cnc: #60a5fa;
-  --color-v2-seg-conv: #a78bfa;
-  --color-v2-seg-process: #34d399;
-  --color-v2-seg-robot: #f472b6;
-  --color-v2-seg-util: #22d3ee;
-  --color-v2-seg-dg: #fbbf24;
+  --color-v2-seg-cnc: #79befd;
+  --color-v2-seg-conv: #d7b080;
+  --color-v2-seg-process: #a6c564;
+  --color-v2-seg-robot: #f993b9;
+  --color-v2-seg-util: #9dbcd4;
+  --color-v2-seg-dg: #ccacc6;
+  --color-v2-kind-turning: #6fcabe;
+  --color-v2-kind-turning-tint: #09332e;
+  --color-v2-kind-vmc: #79befd;
+  --color-v2-kind-vmc-tint: #182d41;
+  --color-v2-kind-hmc: #c4a4fe;
+  --color-v2-kind-hmc-tint: #2f263e;
+  --color-v2-kind-grinding: #e897dc;
+  --color-v2-kind-grinding-tint: #392335;
+  --color-v2-kind-conventional: #d7b080;
+  --color-v2-kind-conventional-tint: #392710;
+  --color-v2-kind-process: #a6c564;
+  --color-v2-kind-process-tint: #272f15;
+  --color-v2-kind-utility: #9dbcd4;
+  --color-v2-kind-utility-tint: #152e40;
+  --color-v2-kind-dg: #ccacc6;
+  --color-v2-kind-dg-tint: #33262f;
+  --color-v2-kind-robot: #f993b9;
+  --color-v2-kind-robot-tint: #3d222c;
+  --color-v2-kind-other: #94a3b8;
+  --color-v2-kind-other-tint: #23252a;
+  --color-v2-action: #dbe4ee;
+  --color-v2-action-tint: #1f2a36;
+  --color-v2-action-line: #3a4a5c;
   --color-v2-cat-1: #8b95f5;
   --color-v2-cat-2: #3cc5c3;
   --color-v2-cat-3: #e39a52;
