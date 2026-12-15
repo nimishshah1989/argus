@@ -1,0 +1,181 @@
+/* eslint-disable i18next/no-literal-string -- class names, keys and command names only; every visible word goes through t() */
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import type { ActorContext } from '@uptimo/domain';
+import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
+import type { PmOccurrenceCommand, PmOccurrenceListReply } from '@uptimo/shared';
+import { Button } from '../../../ui/v2/button.js';
+import { FactList } from '../../../ui/v2/domain/fact-list.js';
+import { ErrorNotice } from '../../../ui/v2/notice.js';
+import { Panel } from '../../../ui/v2/panel.js';
+import { detailKey, getPmDate, LIST_KEY, movePmDate } from './api.js';
+import { Checklist, History, PeoplePicker } from './detail-parts.js';
+import { DayPicker } from './DayPicker.js';
+import { movesFor, type Move, type PmDate } from './model.js';
+import { StagePill, useDayWords } from './Table.js';
+
+/** The moves that need no more than a press (and an optional reason). */
+const PLAIN: readonly PmOccurrenceCommand[] = ['confirm', 'lock', 'unlock', 'start'];
+
+/** The sentence under the facts: what happens next to this date, and whose turn it is. */
+function NextStep({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  return <p className="v2-pmd-next">{t(`pmdates.next.${item.stage}`)}</p>;
+}
+
+function Facts({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  const day = useDayWords();
+  const facts = [
+    { id: 'day', label: t('pmdates.col.day'), value: day(item.plannedOn) },
+    { id: 'plan', label: t('pmdates.col.plan'), value: item.planTitle },
+    { id: 'cell', label: t('pmdates.cell'), value: item.cell ?? t('pmdates.noCell') },
+    {
+      id: 'window',
+      label: t('pmdates.window'),
+      value: t('pmdates.windowDays', { n: item.toleranceDays }),
+    },
+    {
+      id: 'people',
+      label: t('pmdates.col.people'),
+      value: item.assignments.length
+        ? item.assignments.map((a) => `${a.name} (${t(`pmdates.role.${a.role}`)})`).join(', ')
+        : t('pmdates.nobody'),
+    },
+    ...(item.ticket
+      ? [
+          {
+            id: 'job',
+            label: t('pmdates.col.job'),
+            value: `${item.ticket.ref} · ${item.ticket.status}`,
+          },
+        ]
+      : []),
+    ...(item.doneOn ? [{ id: 'done', label: t('pmdates.doneOn'), value: day(item.doneOn) }] : []),
+  ];
+  return <FactList facts={facts} />;
+}
+
+type Open = 'propose-date' | 'move' | 'people' | 'cancel' | null;
+type Run = (m: { command: PmOccurrenceCommand; plannedOn?: string; reason?: string }) => void;
+
+/** The form a move opens under the buttons: another day, a reason to cancel, or the people. */
+function MoveForm({
+  open,
+  item,
+  reply,
+  busy,
+  run,
+  close,
+}: {
+  open: Open;
+  item: PmDate;
+  reply: PmOccurrenceListReply;
+  busy: boolean;
+  run: Run;
+  close: () => void;
+}) {
+  const { t } = useTranslation();
+  const [reason, setReason] = useState('');
+  if (open === 'propose-date' || open === 'move')
+    return (
+      <DayPicker
+        item={item}
+        items={reply.items}
+        today={reply.today}
+        command={open}
+        busy={busy}
+        onSubmit={(plannedOn, why) => run({ command: open, plannedOn, reason: why })}
+      />
+    );
+  if (open === 'people') return <PeoplePicker item={item} onDone={close} />;
+  if (open !== 'cancel') return null;
+  return (
+    <Panel title={t('pmdates.cancel.title')}>
+      <label className="v2-crud-field">
+        {t('pmdates.reason')}
+        <input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+      </label>
+      <div className="v2-crud-actions">
+        <Button
+          primary
+          disabled={busy || reason.trim() === ''}
+          onClick={() => run({ command: 'cancel', reason })}
+        >
+          {t('pmdates.move.cancel')}
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+function Moves({ moves, busy, press }: { moves: Move[]; busy: boolean; press: (m: Move) => void }) {
+  const { t } = useTranslation();
+  if (moves.length === 0) return null;
+  return (
+    <div className="v2-crud-actions" role="group" aria-label={t('pmdates.moves')}>
+      {moves.map((move) => (
+        <Button
+          key={move}
+          primary={move === 'confirm' || move === 'lock' || move === 'start'}
+          disabled={busy}
+          onClick={() => press(move)}
+        >
+          {t(`pmdates.move.${move}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+/** One planned PM date in the drawer: where it stands, the moves this login may make, its checklist and history. */
+export function PmDateDetail({
+  item,
+  reply,
+  actor,
+}: {
+  item: PmDate;
+  reply: PmOccurrenceListReply;
+  actor: ActorContext;
+}) {
+  const client = useQueryClient();
+  const [open, setOpen] = useState<Open>(null);
+  const detail = useQuery({ queryKey: detailKey(item.id), queryFn: () => getPmDate(item.id) });
+  const run = useMutation({
+    mutationFn: (m: { command: PmOccurrenceCommand; plannedOn?: string; reason?: string }) =>
+      movePmDate(item.id, m.command, {
+        plannedOn: m.plannedOn,
+        reason: m.reason?.trim() || undefined,
+      }),
+    onSuccess: async () => {
+      setOpen(null);
+      await client.invalidateQueries({ queryKey: LIST_KEY });
+    },
+  });
+  const press = (move: Move) =>
+    (PLAIN as readonly Move[]).includes(move)
+      ? run.mutate({ command: move as PmOccurrenceCommand })
+      : setOpen((now) => (now === move ? null : (move as Open)));
+  return (
+    <div className="v2-pmd-detail">
+      <div className="v2-pmd-pills">
+        <StagePill stage={item.stage} />
+      </div>
+      <NextStep item={item} />
+      <Facts item={item} />
+      <Moves moves={movesFor(item, actor, reply.today)} busy={run.isPending} press={press} />
+      <ErrorNotice error={run.error instanceof Error ? run.error.message : ''} />
+      <MoveForm
+        open={open}
+        item={item}
+        reply={reply}
+        busy={run.isPending}
+        run={run.mutate}
+        close={() => setOpen(null)}
+      />
+      {canPlanPm(actor) ? <Checklist planId={item.planId} /> : null}
+      <History detail={detail.data} loading={detail.isLoading} />
+    </div>
+  );
+}

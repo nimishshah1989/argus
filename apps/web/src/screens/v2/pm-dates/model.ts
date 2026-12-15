@@ -1,0 +1,223 @@
+import { addDays, type PmOccurrenceCommand, type PmOccurrenceReply } from '@uptimo/shared';
+import type { ActorContext } from '@uptimo/domain';
+import { canAnswerPm, canPlanPm, canStartPm, pmWorkingDay } from '@uptimo/domain/pm-lifecycle';
+
+/**
+ * The PM dates screen as pure rules (ADR 0095 on screen): which list a date sits in, what the signed-in login may do
+ * with it, what needs that login now, and the next-best days to offer when a date has to move. Nothing here reads a
+ * clock: the server's `today` comes in.
+ */
+
+export type PmDate = PmOccurrenceReply;
+
+/** The lists, in the order a date walks through them. `mine` is what this login has to act on now. */
+export const VIEWS = ['mine', 'waiting', 'agreed', 'locked', 'running', 'closed'] as const;
+export type View = (typeof VIEWS)[number];
+
+const DAY = 86_400_000;
+/** Whole days from `a` to `b` (negative when `b` is earlier). */
+export const daysBetween = (a: string, b: string): number =>
+  Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
+
+/** Which list a date sits in, from the stage the server derived. */
+export function listOf(item: PmDate): Exclude<View, 'mine'> {
+  switch (item.stage) {
+    case 'proposed':
+    case 'notified':
+      return 'waiting';
+    case 'confirmed':
+      return 'agreed';
+    case 'locked':
+    case 'assigned':
+      return 'locked';
+    case 'in_progress':
+      return 'running';
+    default:
+      return 'closed';
+  }
+}
+
+/** What a login may press on one date. The server checks again under its row lock; this only hides dead buttons. */
+export type Move = PmOccurrenceCommand | 'people';
+
+/** Who reads the list, and the server's day and notice window. */
+export interface Scope {
+  actor: ActorContext;
+  today: string;
+  noticeDays: number;
+}
+
+const beforeLock = (item: PmDate): boolean =>
+  item.state === 'proposed' || item.state === 'notified' || item.state === 'confirmed';
+
+/** Production's answer: agree the day, or name another (ADR 0095 point 2). */
+function productionMoves(item: PmDate, actor: ActorContext): Move[] {
+  if (!canAnswerPm(actor, item.cell) || !beforeLock(item)) return [];
+  return item.state === 'confirmed' ? ['propose-date'] : ['confirm', 'propose-date'];
+}
+
+/** Maintenance planning: lock, people, move, unlock. */
+function planMoves(item: PmDate, actor: ActorContext): Move[] {
+  if (!canPlanPm(actor)) return [];
+  const moves: Move[] = [];
+  if (item.state === 'confirmed') moves.push('lock');
+  if (item.state === 'confirmed' || item.state === 'locked') moves.push('people');
+  if (beforeLock(item)) moves.push('move');
+  if (item.state === 'locked' && !item.ticket) moves.push('unlock');
+  return moves;
+}
+
+/** A start by hand: a confirmed or locked date with no job, from its day less the plan's tolerance. */
+function canStartNow(item: PmDate, actor: ActorContext, today: string): boolean {
+  return (
+    canStartPm(actor) &&
+    (item.state === 'confirmed' || item.state === 'locked') &&
+    !item.ticket &&
+    today >= addDays(item.plannedOn, -item.toleranceDays)
+  );
+}
+
+export function movesFor(item: PmDate, actor: ActorContext, today: string): Move[] {
+  const list = listOf(item);
+  if (list === 'closed' || list === 'running') return [];
+  return [
+    ...productionMoves(item, actor),
+    ...planMoves(item, actor),
+    ...(canStartNow(item, actor, today) ? (['start'] as const) : []),
+    ...(canPlanPm(actor) && !item.ticket ? (['cancel'] as const) : []),
+  ];
+}
+
+/**
+ * True when this login has to act on the date now: production on a date it has been asked about, maintenance on a
+ * date production agreed (lock it, put people on it) or one nobody answered that is close, anyone who starts on a
+ * date whose day has come.
+ */
+export function needsMe(item: PmDate, scope: Scope): boolean {
+  const moves = movesFor(item, scope.actor, scope.today);
+  const ahead = daysBetween(scope.today, item.plannedOn);
+  if (moves.includes('confirm') && (item.state === 'notified' || ahead <= scope.noticeDays))
+    return true;
+  if (moves.includes('lock')) return true;
+  if (moves.includes('people') && item.assignments.length === 0) return true;
+  if (moves.includes('move') && item.state !== 'confirmed' && ahead <= 2) return true;
+  return moves.includes('start') && item.plannedOn <= scope.today;
+}
+
+/** The rows of one list, soonest first; the closed list newest first. */
+export function rowsOf(items: readonly PmDate[], view: View, scope: Scope): PmDate[] {
+  const rows = items.filter((item) =>
+    view === 'mine' ? needsMe(item, scope) : listOf(item) === view,
+  );
+  const order = view === 'closed' ? -1 : 1;
+  return rows.sort(
+    (a, b) =>
+      order * a.plannedOn.localeCompare(b.plannedOn) || a.machineCode.localeCompare(b.machineCode),
+  );
+}
+
+export function countsOf(items: readonly PmDate[], scope: Scope): Record<View, number> {
+  const counts = Object.fromEntries(VIEWS.map((v) => [v, 0])) as Record<View, number>;
+  for (const item of items) {
+    counts[listOf(item)] += 1;
+    if (needsMe(item, scope)) counts.mine += 1;
+  }
+  return counts;
+}
+
+/** The opening view: what needs this login when anything does, else what waits for production. */
+export const firstView = (counts: Record<View, number>): View =>
+  counts.mine > 0 ? 'mine' : counts.waiting > 0 ? 'waiting' : 'locked';
+
+/** The headline numbers: issues first (Nimish, 13 Dec: show where the issues lie, then the detail). */
+export interface Headline {
+  /** Open dates in the notice window. */
+  soon: number;
+  /** Of those, not yet agreed by production. */
+  unanswered: number;
+  /** Agreed but nobody put on them. */
+  noPeople: number;
+  /** Missed in the last 30 days. */
+  missed: number;
+}
+
+export function headlineOf(items: readonly PmDate[], today: string, noticeDays: number): Headline {
+  const soonItems = items.filter((i) => {
+    const d = daysBetween(today, i.plannedOn);
+    return d >= 0 && d <= noticeDays && listOf(i) !== 'closed';
+  });
+  return {
+    soon: soonItems.length,
+    unanswered: soonItems.filter((i) => listOf(i) === 'waiting').length,
+    noPeople: soonItems
+      .filter((i) => i.state === 'locked' || i.state === 'confirmed')
+      .filter((i) => i.assignments.length === 0 && !i.ticket).length,
+    missed: items.filter((i) => i.state === 'missed' && daysBetween(i.plannedOn, today) <= 30)
+      .length,
+  };
+}
+
+/** How far away a date is, for the Day column: 0 today, positive ahead, negative behind. */
+export const dueIn = (item: PmDate, today: string): number => daysBetween(today, item.plannedOn);
+
+export interface Suggestion {
+  day: string;
+  /** Other open PM dates already on that day. */
+  load: number;
+}
+
+/**
+ * The next-best days for a date that has to move: working days (Monday to Saturday) after today, from a week before
+ * its day to two weeks after, where this machine has no other open date. Fewest other PMs that day first, then the
+ * day nearest the one it had. Production may name an earlier day too (ADR 0095 point 2). Plant holidays are not
+ * known to the server, so a holiday can still be offered.
+ */
+export function nextBestDays(
+  item: PmDate,
+  items: readonly PmDate[],
+  today: string,
+  count = 3,
+): Suggestion[] {
+  const open = items.filter((i) => i.id !== item.id && listOf(i) !== 'closed');
+  const load = new Map<string, number>();
+  const taken = new Set<string>();
+  for (const other of open) {
+    load.set(other.plannedOn, (load.get(other.plannedOn) ?? 0) + 1);
+    if (other.machineId === item.machineId) taken.add(other.plannedOn);
+  }
+  const start =
+    addDays(today, 1) > addDays(item.plannedOn, -7)
+      ? addDays(today, 1)
+      : addDays(item.plannedOn, -7);
+  const end = addDays(item.plannedOn > today ? item.plannedOn : today, 14);
+  const days: Suggestion[] = [];
+  for (let day = start; day <= end; day = addDays(day, 1)) {
+    if (day === item.plannedOn || !pmWorkingDay(day) || taken.has(day)) continue;
+    days.push({ day, load: load.get(day) ?? 0 });
+  }
+  const distance = (day: string) => Math.abs(daysBetween(item.plannedOn, day));
+  return days
+    .sort(
+      (a, b) => a.load - b.load || distance(a.day) - distance(b.day) || a.day.localeCompare(b.day),
+    )
+    .slice(0, count);
+}
+
+/** The signed-in login as the PM rules read it. */
+export function actorOf(me: {
+  id: string;
+  role: string;
+  shared: boolean;
+  actingPersonId: string;
+  cell?: string | null;
+  grants?: readonly string[];
+}): ActorContext {
+  return {
+    role: me.role as ActorContext['role'],
+    loginId: me.id,
+    personId: me.actingPersonId || null,
+    shared: me.shared,
+    cell: me.cell ?? null,
+    grants: me.grants ?? null,
+  };
+}
