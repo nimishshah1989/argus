@@ -9,9 +9,10 @@ terraform {
       version = ">= 3.0"
     }
   }
-  # State bucket created by the setup session. Rename to uptimo-* post-launch.
+  # The bucket comes from backend.hcl (not committed; copy backend.hcl.example), so the same code runs in any account:
+  # `terraform init -reconfigure -backend-config=backend.hcl`. The first (pre-Uptimo) account's bucket is
+  # argus-tfstate-118167167649.
   backend "s3" {
-    bucket       = "argus-tfstate-118167167649"
     key          = "terraform.tfstate"
     region       = "ap-south-1"
     encrypt      = true
@@ -115,6 +116,20 @@ variable "backup_copy_region" {
   default = ""
 }
 
+# The first label picks the tenant (tenantSlugFromHost), so it must stay `cosmos`. Production sets "cosmos"
+# (address cosmos.<domain>); the default keeps the first account's staging address. Used only when domain is set.
+variable "site_label" {
+  type    = string
+  default = "cosmos.staging"
+}
+
+# Builds the database from this snapshot instead of empty (moving to a new account: infra/NEW-ACCOUNT.md). A snapshot
+# shared from another account must first be copied into this one. Ignored after the database exists.
+variable "db_snapshot_identifier" {
+  type    = string
+  default = ""
+}
+
 variable "cidr" {
   type    = string
   default = "10.0.0.0/16"
@@ -129,7 +144,7 @@ locals {
   az_a = "${var.region}a"
   az_b = "${var.region}b"
   # The cosmos. label picks the tenant (tenantSlugFromHost); sslip.io resolves the Elastic IP until a domain exists.
-  site_host    = var.domain != "" ? "cosmos.staging.${var.domain}" : "cosmos.${replace(aws_eip.server.public_ip, ".", "-")}.sslip.io"
+  site_host    = var.domain != "" ? "${var.site_label}.${var.domain}" : "cosmos.${replace(aws_eip.server.public_ip, ".", "-")}.sslip.io"
   site_address = var.enable_https ? local.site_host : ":80"
 }
 
@@ -237,31 +252,36 @@ resource "aws_db_subnet_group" "main" {
 }
 
 resource "aws_db_instance" "postgres" {
-  identifier              = "${var.app}-postgres"
-  engine                  = "postgres"
-  engine_version          = "16"
-  instance_class          = "db.t4g.micro"
-  allocated_storage       = 20
-  storage_encrypted       = true
-  db_name                 = var.db_name
-  username                = var.db_username
-  password                = random_password.db.result
-  db_subnet_group_name    = aws_db_subnet_group.main.name
-  vpc_security_group_ids  = [aws_security_group.rds.id]
-  publicly_accessible     = false
+  identifier        = "${var.app}-postgres"
+  engine            = "postgres"
+  engine_version    = "16"
+  instance_class    = "db.t4g.micro"
+  allocated_storage = 20
+  storage_encrypted = true
+  # A restore takes the database name and owner login from the snapshot; RDS refuses them alongside it.
+  snapshot_identifier    = var.db_snapshot_identifier != "" ? var.db_snapshot_identifier : null
+  db_name                = var.db_snapshot_identifier != "" ? null : var.db_name
+  username               = var.db_snapshot_identifier != "" ? null : var.db_username
+  password               = random_password.db.result
+  db_subnet_group_name   = aws_db_subnet_group.main.name
+  vpc_security_group_ids = [aws_security_group.rds.id]
+  publicly_accessible    = false
   # A standby copy in the other zone: if the primary's host or zone fails, RDS
   # switches to the standby by itself (infra/RESILIENCE.md), same address, typically one to two minutes. Converting an existing single-zone
   # server takes no outage (RDS copies a snapshot to the standby) and happens in the next maintenance window, because
   # apply_immediately is not set. About double the database line of the bill (verify in the AWS pricing calculator).
-  multi_az                = var.db_multi_az
+  multi_az = var.db_multi_az
   # Point-in-time restore to any second inside this window (ticket 14). Was 7; 14 days covers a fortnight's
   # unnoticed mistake for a few cents. Not applied immediately: RDS makes the change in the next maintenance window
   # (no restart), so until then the window stays 7 days (infra/STAGING.md step 3 shows both numbers).
   backup_retention_period = 14
   skip_final_snapshot     = false
   # A `terraform destroy` or a stray replace must not delete the plant's records: AWS refuses until this is set false.
-  deletion_protection     = true
-  tags                    = { Name = "${var.app}-postgres" }
+  deletion_protection = true
+  tags                = { Name = "${var.app}-postgres" }
+  lifecycle {
+    ignore_changes = [snapshot_identifier, db_name, username]
+  }
 }
 
 resource "aws_s3_bucket" "files" {
@@ -355,11 +375,11 @@ resource "aws_iam_instance_profile" "server" {
 }
 
 resource "aws_instance" "server" {
-  ami                         = data.aws_ami.amazon_linux_2023.id
-  instance_type               = var.instance_type
-  subnet_id                   = aws_subnet.public.id
-  vpc_security_group_ids      = [aws_security_group.ec2.id]
-  iam_instance_profile        = aws_iam_instance_profile.server.name
+  ami                    = data.aws_ami.amazon_linux_2023.id
+  instance_type          = var.instance_type
+  subnet_id              = aws_subnet.public.id
+  vpc_security_group_ids = [aws_security_group.ec2.id]
+  iam_instance_profile   = aws_iam_instance_profile.server.name
   # Two releases of the server image (Chromium included) plus Docker's layers outgrew the 8 GB default.
   root_block_device {
     volume_size = 30
