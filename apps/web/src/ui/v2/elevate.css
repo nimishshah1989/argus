@@ -142,3 +142,16 @@
   --v2-heat: var(--v2-heat-5);
   font-weight: 600;
 }
+
+/* The rows behind a figure, in the drawer: a table wider than the drawer scrolls inside its card, never cut off at the edge. */
+.v2-rows-behind .v2-table-scroll {
+  overflow-x: auto;
+}
+.v2-rows-behind .v2-table-scroll th {
+  top: 0;
+}
+
+/* The Machines register's plant-wide insight cards: the heading shows only when a card came back. */
+.v2-register-plant:has(> :only-child) {
+  display: none;
+}

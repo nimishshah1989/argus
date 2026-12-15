@@ -244,6 +244,44 @@ are capacities, not load`,
   ];
 }
 
+/** One listed machine's breakdowns on record: how many, and the downtime hours they cost. */
+export interface RegisterHurt {
+  code: string;
+  breakdowns: number;
+  hours: number;
+}
+
+/**
+ * The breakdowns on record of every machine the registers list, by the bubble chart's rule (counted log, PM visits
+ * left out, effective hours) but for every register and not only CNC production machines, so each register page can
+ * say which of its own machines hurt. Only machines with at least one breakdown, most hours first.
+ */
+export function hurtOf(data: EngineData, listed: readonly MachineRow[]): RegisterHurt[] {
+  const totals = new Map(listed.map((machine) => [machine.id, { breakdowns: 0, hours: 0 }]));
+  const logged = countedIds(data);
+  for (const row of sourcedReports(data)) {
+    if (!logged.has(row.report.id) || isPm(row)) continue;
+    const total = totals.get(row.report.machineId);
+    if (!total) continue;
+    total.breakdowns += 1;
+    total.hours += effectiveHours(row.report);
+  }
+  return listed
+    .flatMap((machine) => {
+      const total = totals.get(machine.id)!;
+      return total.breakdowns === 0
+        ? []
+        : [
+            {
+              code: machine.code,
+              breakdowns: total.breakdowns,
+              hours: Math.round(total.hours * 100) / 100,
+            },
+          ];
+    })
+    .sort((a, b) => b.hours - a.hours || a.code.localeCompare(b.code));
+}
+
 /** Every register page, drilling to every machine the pages list. */
 export const registers: Computer = ({ data, asOf }) => {
   const shown = pages(data, asOf);
@@ -256,7 +294,7 @@ export const registers: Computer = ({ data, asOf }) => {
   ];
   if (lists.length === 0) return { value: null, drillIds: [] };
   return {
-    value: { pages: shown } as unknown as FigureValue,
+    value: { pages: shown, hurt: hurtOf(data, lists) } as unknown as FigureValue,
     drillIds: [...new Set(lists.map((machine) => machine.id))],
   };
 };
