@@ -56,6 +56,8 @@ export const CAPABILITIES = {
   'pm.start': { module: 'pm', level: 'edit' },
   // The owner's side of an assigned Action Center item (ADR 0111)
   'actions.mine': { module: 'actions', level: 'edit' },
+  // Speaking a report in the worker's own language (ADR 0105)
+  'voice.use': { module: 'voice', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -93,6 +95,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'ai',
   'pm',
   'actions',
+  'voice',
   'search',
   'spares',
   'planner',
@@ -158,6 +161,7 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'pm.plan': ['head', 'admin'],
   'pm.start': ['technician', 'head', 'admin'],
   'actions.mine': ALL_ROLES,
+  'voice.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],

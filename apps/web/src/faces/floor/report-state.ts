@@ -10,6 +10,7 @@ import {
   type Ticket,
 } from '../../api.js';
 import { useCommand } from '../../data/index.js';
+import type { SpokenText } from '../../ui/v2/speak-field.js';
 import { machineByCode } from './machines.js';
 import { rememberRecent, type FloorData } from './use-floor.js';
 
@@ -21,12 +22,41 @@ async function openTicketOn(machineId: string): Promise<Ticket | undefined> {
   return items.find((ticket) => isBreakdownChannel(ticket.raisedChannel));
 }
 
+/** After a raise: the live state and the ticket lists are read again. */
+function useRefresh(): () => Promise<void> {
+  const queryClient = useQueryClient();
+  return async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['state'] }),
+      queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+    ]);
+  };
+}
+
+/** The problem box and, beside it, the person's own words when some of it was spoken in another language. */
+function useProblemText() {
+  const [spoken, setSpoken] = useState({ problem: '', problemLang: '' });
+  return {
+    spoken,
+    problem: spoken.problem,
+    /** Typing keeps the spoken words (the person is correcting the text); a blank box drops them. */
+    setProblem: (text: string) =>
+      setSpoken((old) => ({
+        problem: text,
+        problemLang: text.trim() === '' ? '' : old.problemLang,
+      })),
+    /** A quick chip replaces the whole problem, so nothing spoken belongs to it any more. */
+    pickChip: (label: string) => setSpoken({ problem: label, problemLang: '' }),
+    addSpoken: (said: SpokenText) => setSpoken((old) => addSpokenText(old, said)),
+  };
+}
+
 /**
  * The report in progress. A stopped report on a machine whose open ticket is `support` upgrades that
  * ticket; a send answered "already open" (409, also the race loser) opens the existing ticket.
  */
 export function useReport(data: FloorData, deepLink: string | null) {
-  const queryClient = useQueryClient();
+  const refresh = useRefresh();
   const command = useCommand();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group | null>(null);
@@ -34,7 +64,7 @@ export function useReport(data: FloorData, deepLink: string | null) {
     () => (deepLink ? machineByCode(data.config.machines, deepLink) : undefined) ?? null,
   );
   const [kind, setKind] = useState<'stopped' | 'support'>('stopped');
-  const [problem, setProblem] = useState('');
+  const { spoken, problem, setProblem, pickChip, addSpoken } = useProblemText();
   const [startNow, setStartNow] = useState(false);
   const [sheet, setSheet] = useState<Ticket | null>(null);
   const [sent, setSent] = useState<Ticket | null>(null);
@@ -51,13 +81,6 @@ export function useReport(data: FloorData, deepLink: string | null) {
     next();
   }
 
-  async function refresh(): Promise<void> {
-    await Promise.all([
-      queryClient.invalidateQueries({ queryKey: ['state'] }),
-      queryClient.invalidateQueries({ queryKey: ['tickets'] }),
-    ]);
-  }
-
   async function upgradeSupport(ticket: Ticket): Promise<void> {
     const ok = await command.run(ticket.id, 'upgrade-kind', {});
     if (!ok) throw new Error(command.error ?? 'upgrade-kind failed');
@@ -68,7 +91,13 @@ export function useReport(data: FloorData, deepLink: string | null) {
     if (!machine) return false;
     if (upgrade && supportTicket) return upgradeSupport(supportTicket);
     try {
-      const body = raiseBody({ kind, machineId: machine.id, problem }, data.maintenance, startNow);
+      const fields = {
+        kind,
+        machineId: machine.id,
+        problem,
+        ...problemLangField(spoken.problemLang),
+      };
+      const body = raiseBody(fields, data.maintenance, startNow);
       const { ticket } = await raiseTicket(body);
       rememberRecent(machine.id);
       setSent(ticket);
@@ -84,7 +113,7 @@ export function useReport(data: FloorData, deepLink: string | null) {
 
   return {
     ...{ query, setQuery, group, setGroup, machine, setMachine, kind, setKind },
-    ...{ problem, setProblem, startNow, setStartNow, sheet, setSheet, sent },
+    ...{ problem, setProblem, pickChip, addSpoken, startNow, setStartNow, sheet, setSheet, sent },
     ...{ existing, supportTicket, upgrade, pick, send },
   };
 }
@@ -102,4 +131,27 @@ export function raiseBody<T extends { problem: string }>(
   checked: boolean,
 ) {
   return { ...fields, problem: fields.problem.trim(), startNow: startsNow(maintenance, checked) };
+}
+
+/** What "Use this" adds: the checked text after what is already in the box, and the person's own words beside it. */
+export function addSpokenText(
+  old: { problem: string; problemLang: string },
+  said: SpokenText,
+): { problem: string; problemLang: string } {
+  const join = (a: string, b: string | null) =>
+    [a.trim(), (b ?? '').trim()].filter(Boolean).join(' ');
+  return {
+    problem: join(old.problem, said.text),
+    // The floor card shows these words, so what was typed before the first spoken phrase stays in front of it.
+    problemLang:
+      said.original === null
+        ? old.problemLang && join(old.problemLang, said.text)
+        : join(old.problemLang || old.problem, said.original),
+  };
+}
+
+/** The raise body's `problemLang`: the person's own words, only when something was spoken in another language. */
+export function problemLangField(problemLang: string): { problemLang?: string } {
+  const words = problemLang.trim();
+  return words === '' ? {} : { problemLang: words };
 }

@@ -261,3 +261,77 @@ describe('who may chat at all', () => {
     expect(people.map((p) => p.id)).not.toContain(WHO.tech);
   });
 });
+
+describe('photos and documents', () => {
+  const PNG = Buffer.concat([
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    Buffer.alloc(64, 1),
+  ]);
+  const upload = (who: Who, thread: string, bytes: Buffer, file: { key: string; name?: string }) =>
+    app.inject({
+      method: 'POST',
+      url: `${P}/threads/${thread}/files?clientKey=${file.key}`,
+      headers: {
+        host: 'cosmos.localhost',
+        authorization: `Bearer ${tokens[who]}`,
+        'content-type': 'application/octet-stream',
+        'x-file-name': encodeURIComponent(file.name ?? 'pump.png'),
+      },
+      payload: bytes,
+    });
+  const fetchFile = (who: Who, thread: string, fileId: string) =>
+    call('GET', `${P}/threads/${thread}/files/${fileId}`, who);
+
+  it('sends a photo once, shows it to members, and serves its bytes only to them', async () => {
+    const sent = await upload('tech', room.id, PNG, { key: 'f-1' });
+    expect(sent.statusCode, sent.body).toBe(200);
+    const again = await upload('tech', room.id, PNG, { key: 'f-1' });
+    expect(again.json().id).toBe(sent.json().id);
+    const message = sent.json() as Message;
+    expect(message).toMatchObject({
+      body: null,
+      files: [{ kind: 'photo', mime: 'image/png', name: 'pump.png', size: PNG.length }],
+    });
+    const fileId = message.files[0]?.id as string;
+    const got = await fetchFile('op', room.id, fileId);
+    expect(got.statusCode).toBe(200);
+    expect(got.headers['content-type']).toBe('image/png');
+    expect(got.headers['x-content-type-options']).toBe('nosniff');
+    expect(got.rawPayload.equals(PNG)).toBe(true);
+    expect((await fetchFile('sup', room.id, fileId)).statusCode).toBe(404);
+    expect((await read('op', room.id)).messages.at(-1)?.files).toHaveLength(1);
+  });
+
+  it('judges a file by its bytes: refuses a renamed program, a macro file and an empty body', async () => {
+    const exe = await upload('tech', room.id, Buffer.from('MZ\x90\x00 not a photo'), {
+      key: 'f-2',
+      name: 'photo.jpg',
+    });
+    expect(exe.statusCode).toBe(422);
+    const macro = Buffer.concat([
+      Buffer.from([0x50, 0x4b, 0x03, 0x04]),
+      Buffer.from('[Content_Types].xml word/ vbaProject.bin'),
+    ]);
+    expect(
+      (await upload('tech', room.id, macro, { key: 'f-3', name: 'notes.docm' })).statusCode,
+    ).toBe(422);
+    expect((await upload('tech', room.id, Buffer.alloc(0), { key: 'f-4' })).statusCode).toBe(422);
+    const pdf = await upload('tech', room.id, Buffer.from('%PDF-1.7 manual'), {
+      key: 'f-5',
+      name: 'manual.pdf',
+    });
+    expect(pdf.json().files[0]).toMatchObject({ kind: 'document', mime: 'application/pdf' });
+    const doc = await fetchFile('op', room.id, pdf.json().files[0].id as string);
+    expect(doc.headers['content-disposition']).toContain('attachment');
+  });
+
+  it('withdrawing takes the file with it', async () => {
+    const sent = (await upload('tech', room.id, PNG, { key: 'f-6' })).json() as Message;
+    await call('DELETE', `${P}/threads/${room.id}/messages/${sent.id}`, 'tech');
+    expect((await fetchFile('op', room.id, sent.files[0]?.id as string)).statusCode).toBe(404);
+    const row = await db.admin.query('SELECT content, name FROM file WHERE message_id = $1', [
+      sent.id,
+    ]);
+    expect(row.rows[0]).toEqual({ content: null, name: null });
+  });
+});

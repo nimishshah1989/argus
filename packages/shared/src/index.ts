@@ -10,6 +10,7 @@ export * from './tasks.js';
 export * from './share.js';
 export * from './sla.js';
 export * from './ai.js';
+export * from './speech.js';
 export * from './audit.js';
 export * from './dashboards.js';
 export * from './conversation.js';

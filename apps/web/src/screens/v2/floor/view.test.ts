@@ -24,6 +24,7 @@ const none = () => undefined;
 const on: ReportActions = {
   ...{ onQuery: none, onGroup: none, onPick: none, onOther: none, onStopped: none },
   ...{ onRunning: none, onProblem: none, onStartNow: none, onCloseSheet: none },
+  ...{ onChip: none, onSpoken: none },
   ...{ onAnother: none, onMine: none, onSend: () => Promise.resolve() },
 };
 

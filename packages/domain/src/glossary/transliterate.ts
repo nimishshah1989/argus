@@ -134,7 +134,7 @@ function wordToLatin(word: string): string {
 export function transliterate(text: string): string {
   return text
     .normalize('NFC')
-    .split(/(\s+)/)
+    .split(/([^\p{L}\p{M}\p{N}\u200c\u200d]+)/u)
     .map((part) => (hasIndicScript(part) ? wordToLatin(part) : part))
     .join('');
 }
