@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { LOGIN_ROLES } from './people.js';
 
 /**
- * The words and the stored shapes of migration 0017 (ADR 0082): spares, the PM workflow, the manpower planner,
+ * The words and the stored shapes of migration 0017 (ADR 0082) and of the migrations that add to it (0025, spares,
+ * ADR 0090): spares, the PM workflow, the manpower planner,
  * conversation and dashboards. Every list here is the CHECK of its column, word for word
  * (`tools/work-model-contract.test.ts` reads the migration and fails when they differ), and every object schema is
  * what one JSON column holds. The request and reply contracts of each module live in that module's own file; this
@@ -18,6 +19,15 @@ export const spareAliasSchema = z
   .string()
   .transform((v) => v.trim().toLowerCase())
   .pipe(z.string().min(1).max(120));
+
+/** `spare_issue.override_reason` (migration 0025, ADR 0090): why a line was allowed to take the stock below zero. */
+export const SPARE_OVERRIDE_REASONS = [
+  'stock_file_old',
+  'received_not_posted',
+  'count_wrong',
+  'borrowed',
+] as const;
+export type SpareOverrideReason = (typeof SPARE_OVERRIDE_REASONS)[number];
 
 // PM workflow --------------------------------------------------------------------------------------------------------
 
@@ -58,6 +68,14 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 /** `position.kind`: a machine somebody runs, or a support post with no machine. */
 export const POSITION_KINDS = ['machine', 'support'] as const;
 export type PositionKind = (typeof POSITION_KINDS)[number];
+
+/** `position.category` (migration 0035): coverage counts `operator` posts; `staff` posts lead a cell. */
+export const POSITION_CATEGORIES = ['staff', 'setter', 'operator', 'finishing', 'support'] as const;
+export type PositionCategory = (typeof POSITION_CATEGORIES)[number];
+
+/** `position.team` (migration 0035): maintenance crews are planned on the same board as production. */
+export const ROSTER_TEAMS = ['production', 'maintenance'] as const;
+export type RosterTeam = (typeof ROSTER_TEAMS)[number];
 
 /** A roster shift code, as `placement.shift_code` and `person.fixed_shift` accept it. */
 export const ROSTER_SHIFT_CODE = /^[A-Za-z0-9_-]{1,8}$/;
@@ -111,6 +129,49 @@ export const snapshotPlacementSchema = z
 export const snapshotPlacementsSchema = z.array(snapshotPlacementSchema).max(5000);
 export type SnapshotPlacement = z.infer<typeof snapshotPlacementSchema>;
 
+/** The `setting` key that holds the planner's rules. */
+export const ROSTER_RULES_SETTING = 'roster_rules';
+
+const overtimeLimit = z.number().int().min(0).max(84).nullable();
+
+/**
+ * The planner's rules, as the `roster_rules` setting holds them (ADR 0100): the days worked in a week, the most
+ * planned overtime hours a person of each team may have in a week (null is "no limit agreed"), and the roster roles
+ * that lead a cell instead of standing at a position, highest first.
+ */
+export const rosterRulesSchema = z
+  .object({
+    daysPerWeek: z.number().int().min(1).max(7),
+    weeklyOvertimeLimit: z
+      .object({ production: overtimeLimit, maintenance: overtimeLimit })
+      .strict(),
+    staffRoles: z.array(z.string().trim().min(1).max(60)).max(20),
+  })
+  .strict();
+export type RosterRules = z.infer<typeof rosterRulesSchema>;
+
+/** What a plant starts with: six days, no limit agreed, no staff roles named. */
+export const ROSTER_RULES_DEFAULT: RosterRules = {
+  daysPerWeek: 6,
+  weeklyOvertimeLimit: { production: null, maintenance: null },
+  staffRoles: [],
+};
+
+const hoursTotal = z.number().min(0).max(1_000_000);
+
+/** `plan_snapshot.summary`: the planner's own totals when the plan was saved, so a list of plans needs no recount. */
+export const planSummarySchema = z
+  .object({
+    need: hoursTotal,
+    planned: hoursTotal,
+    vacant: hoursTotal,
+    coveredPercent: z.number().int().min(0).max(100),
+    people: z.number().int().min(0),
+    placedByShift: z.record(rosterShiftCodeSchema, z.number().int().min(0)),
+  })
+  .strict();
+export type PlanSummary = z.infer<typeof planSummarySchema>;
+
 // Conversation -------------------------------------------------------------------------------------------------------
 
 /** `thread.kind`: on a ticket, on a planned PM, on a machine, or a room an admin made. */
@@ -144,6 +205,9 @@ export type FileKind = (typeof FILE_KINDS)[number];
 
 /** Who can own a role dashboard: every sign-in role; `board` is the TV. */
 export const DASHBOARD_OWNER_ROLES = LOGIN_ROLES;
+
+/** The roles a person's dashboard can be shared with, read-only (`dashboard.shared_with`, migration 0055, ADR 0121). */
+export const DASHBOARD_SHARE_ROLES = LOGIN_ROLES;
 
 /** The most cards the database lets one dashboard hold (the screen warns well before). */
 export const DASHBOARD_MAX_ITEMS = 24;

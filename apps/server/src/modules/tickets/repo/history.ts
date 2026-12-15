@@ -1,5 +1,6 @@
 import type { PoolClient, QueryResult } from 'pg';
 import { personMinutes, type WorkSegment } from '@uptimo/domain';
+import { tenantInfo } from '../../identity/index.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -182,7 +183,7 @@ export async function machineHistory(
 
 const SEEN_ELSEWHERE_SQL = `SELECT n.note FROM (
   SELECT lower(regexp_replace(btrim(COALESCE(NULLIF(btrim(r.corrective_action), ''), t.close_note)), '\\s+', ' ', 'g')) AS note,
-         t.machine_id, (t.reported_at AT TIME ZONE 'UTC')::date AS day
+         t.machine_id, (t.reported_at AT TIME ZONE $4)::date AS day
     FROM ticket t
     LEFT JOIN LATERAL (
       SELECT corrective_action FROM breakdown_report br
@@ -195,15 +196,16 @@ const SEEN_ELSEWHERE_SQL = `SELECT n.note FROM (
  GROUP BY n.note, n.day
 HAVING count(DISTINCT n.machine_id) >= 3`;
 
-/** Which of the (normalised) notes are stock phrases: the closing note of closed tickets on 3+ machines outside the family on one UTC day. */
+/** Which of the (normalised) notes are stock phrases: the closing note of closed tickets on 3+ machines outside the family on one plant day (the tenant's time zone, not UTC: a night's stops belong to one day). */
 export async function notesSeenElsewhere(
   tx: Db,
   tenantId: string,
   query: { notes: readonly string[]; outsideMachineIds: readonly string[] },
 ): Promise<Set<string>> {
   if (query.notes.length === 0) return new Set();
+  const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
   const rows = (
-    await tx.query(SEEN_ELSEWHERE_SQL, [tenantId, query.outsideMachineIds, query.notes])
+    await tx.query(SEEN_ELSEWHERE_SQL, [tenantId, query.outsideMachineIds, query.notes, timeZone])
   ).rows;
   return new Set(rows.map((r: { note: string }) => r.note));
 }

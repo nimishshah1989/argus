@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { myActionBodySchema, type MyAction, type MyActionBody } from '@uptimo/shared';
-import type { NudgeAck } from '@uptimo/domain';
+import { has, type NudgeAck } from '@uptimo/domain';
 import { refuse, fieldProblem, withTenant, type Refusal } from '../../kernel/index.js';
 import { nameCodes, personCode, personNames, requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
-import { plantToday, saveNudgeAck, selectNudgeAck } from '../plant/index.js';
+import { actorOf, forbidden, plantToday, saveNudgeAck, selectNudgeAck } from '../plant/index.js';
 import { readNudgeAcks, type NudgeBoardOf } from './nudges.js';
 
 /**
@@ -117,12 +117,14 @@ export function registerMyActionRoutes(
   app.get('/api/v1/my/actions', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
+    if (!has(actorOf(ctx), 'actions.mine')) return forbidden(reply);
     const actions = await withTenant(pool, ctx.tenantId, (tx) => listMine(tx, ctx, boardOf));
     reply.send({ actions });
   });
   app.put('/api/v1/my/actions/:key', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
+    if (!has(actorOf(ctx), 'actions.mine')) return forbidden(reply);
     const parsed = myActionBodySchema.safeParse(request.body);
     if (!parsed.success) {
       const { status, body } = fieldProblem(parsed.error);

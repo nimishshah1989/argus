@@ -164,6 +164,22 @@ export async function pmPlanById(
   return row ? pmPlanRow(row as Record<string, unknown>) : null;
 }
 
+/** The plans with these ids, switched off or not, by id: what a planned PM date reads its title and interval from. */
+export async function pmPlansByIds(
+  tx: Db,
+  tenantId: string,
+  ids: readonly string[],
+): Promise<Map<string, PmPlan>> {
+  if (ids.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT ${PM_PLAN_COLUMNS} FROM pm_plan WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+      [tenantId, ids],
+    )
+  ).rows;
+  return new Map(rows.map((row) => [row.id as string, pmPlanRow(row as Record<string, unknown>)]));
+}
+
 /** The machine's one active machine plan (R3): the settings screen refuses a second one with a 409. */
 export async function activePlanForMachine(
   tx: Db,

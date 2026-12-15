@@ -5,6 +5,7 @@ import { jobTenantIds, purgeDeadSessions } from './modules/identity/index.js';
 import { dropUnloadedSetupBatches, stripOldImportPayloads } from './modules/imports/index.js';
 import { purgeRoster } from './modules/accountability/index.js';
 import { purgeNotifications } from './modules/notifications/index.js';
+import { dropStaleStockUploads } from './modules/spares/index.js';
 import { figureDrift, purgeIdempotencyKeys, type DriftLine } from './modules/tickets/index.js';
 
 /**
@@ -45,10 +46,12 @@ const JOBS = {
   'import.purge': {
     cron: '30 2 * * *',
     // A setup upload nobody loaded within a week is closed and emptied (ADR 0135): it may hold people's details.
+    // A spares stock file left unloaded goes the same way (ADR 0090).
     run: async (c, t, now) =>
       count(
         (await stripOldImportPayloads(c, t, before(now, 365))) +
-          (await dropUnloadedSetupBatches(c, t, { before: before(now, 7) })),
+          (await dropUnloadedSetupBatches(c, t, { before: before(now, 7) })) +
+          (await dropStaleStockUploads(c, t, before(now, 7))),
       ),
   },
   'notification.purge': {
