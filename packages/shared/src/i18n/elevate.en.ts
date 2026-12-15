@@ -13,4 +13,11 @@ export const elevateEn = {
     "Bars are each band's breakdown hours; the line is the average per machine, on the right axis.",
   'elevate.age.aria':
     'Bars of breakdown hours for each age band, with a line of the average hours per machine.',
+  'elevate.expansion.title': 'Fleet added by year',
+  'elevate.expansion.sub':
+    'Machines added each year by segment; the line is the fleet so far, on the right axis.',
+  'elevate.expansion.aria':
+    'Stacked bars of machines added each year by segment, with a line of the fleet so far.',
+  'elevate.expansion.year': 'Year',
+  'elevate.expansion.total': 'Fleet so far',
 };
