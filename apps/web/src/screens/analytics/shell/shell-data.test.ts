@@ -52,7 +52,7 @@ describe('which sections a login sees', () => {
       '/analytics/planner',
       '/analytics/work-flow',
     ]);
-    expect(tabsOf('supervisor', 'pm')).toEqual(['/analytics/pm']);
+    expect(tabsOf('supervisor', 'pm')).toEqual(['/analytics/pm', '/analytics/pm-dates']);
     expect(tabsOf('supervisor', 'reports')).not.toContain('/analytics/cost');
     expect(tabsOf('head', 'reports')).toContain('/analytics/cost');
   });

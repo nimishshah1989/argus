@@ -51,7 +51,11 @@ describe('the one tab row of a question page', () => {
       label: 'Screens in Is the team coping',
       tabs: ['[Manpower]', 'Manpower planner', 'Work flow'],
     });
-    expect(entry('pm', 'pm-calendar')).toEqual({ label: null, tabs: [] });
+    // PM dates (ADR 0095 on screen) joins the PM calendar, so the PM entry gets its row.
+    expect(entry('pm', 'pm-calendar')).toEqual({
+      label: 'Screens in Is planned work on time',
+      tabs: ['[Planned work]', 'PM dates'],
+    });
   });
 
   it('gives Bottleneck the machines’ tabs, with Risk next pressed', () => {
