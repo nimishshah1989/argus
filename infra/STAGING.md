@@ -316,3 +316,20 @@ migrations use), through the tunnel of part 2. Without `--confirm` it only count
 MIGRATION_DATABASE_URL="$OWNER_URL" pnpm audit:purge --operator nimish
 MIGRATION_DATABASE_URL="$OWNER_URL" pnpm audit:purge --operator nimish --confirm
 ```
+
+## Spare names from the old reports (`pnpm spares:collect`)
+
+The breakdown reports loaded in parts 3 and 4 carry spare names as typed text. This command puts every spelling that
+no spare carries yet into the storekeeper's queue (server side for now: `GET /api/v1/spares/queue`; the Spares screen that shows it comes in the next PR), where a person says which
+spare each one is. It reads the database only, so it needs no file. It writes names, never a quantity or a line, and a
+second run adds nothing. It prints counts only.
+
+With the tunnel and `APP_URL` from part 2:
+
+```bash
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm spares:collect --tenant cosmos
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm spares:collect --tenant cosmos --apply
+```
+
+The first line is the dry run. Run it after the stock file has been loaded if there is one: a spelling that is already
+a spare's name is then recognised and not queued.

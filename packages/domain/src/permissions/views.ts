@@ -47,3 +47,17 @@ export function seesAllNeedReport(ctx: Pick<ActorContext, 'role' | 'grants'>): b
 export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
   return has(ctx, 'tickets.diagnosis');
 }
+
+// Spares (ADR 0090) -----------------------------------------------------------------------------------------------
+
+/** Who reads the spare list and the picker: everyone who works a job or runs maintenance. */
+export const canSeeSpares = (ctx: Grantee): boolean => has(ctx, 'spares.view');
+
+/** Who writes a spare line on a job. The plant head starts and closes no ticket (DOMAIN §3), so writes none. */
+export const canIssueSpares = (ctx: Grantee): boolean => has(ctx, 'spares.issue');
+
+/**
+ * Who runs the stock file, the consumption file, the storekeeper's queue and the critical list (ADR 0090). There is no
+ * stores role yet: the stores person signs in as a supervisor.
+ */
+export const canManageSpares = (ctx: Grantee): boolean => has(ctx, 'spares.manage');
