@@ -113,6 +113,40 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
   }));
 }
 
+/** A header that names a total that adds up (hours, breakdowns, cost), not a rate, an average or a share. */
+const ADDS_UP = /\bhours?\b|\bhrs\b|downtime|breakdowns|\bbd\b|cost|₹|entries|times/i;
+const NOT_ADDS = /mttr|mtbf|avg|average|%|\bper\b|rate|share/i;
+
+/**
+ * The column whose top rows make half of a loss: the table's own additive measure, else the first loss column whose
+ * header names a total. -1 when the table has none (nothing to add up, or only rates).
+ */
+export function additiveColumn(table: {
+  header: { label: string; numeric: boolean; look?: ColumnLook }[];
+  meaning?: { worse: 'high' | 'low'; additive?: boolean; column: number };
+}): number {
+  const { meaning } = table;
+  if (meaning) return meaning.additive && meaning.worse === 'high' ? meaning.column : -1;
+  return table.header.findIndex(
+    (h) => h.look === 'loss' && h.numeric && ADDS_UP.test(h.label) && !NOT_ADDS.test(h.label),
+  );
+}
+
+/** The rows that together make half of the table's additive loss, or undefined when it has none. */
+export function cutOf(
+  table: Parameters<typeof additiveColumn>[0],
+  rows: { id: string; cells: { sort: number | string }[] }[],
+): ReadonlySet<string> | undefined {
+  const at = additiveColumn(table);
+  return at < 0
+    ? undefined
+    : cumulativeCut(
+        rows,
+        (r) => r.id,
+        (r) => Number(r.cells[at]?.sort),
+      );
+}
+
 /**
  * The engine's own table in the kit's table: search over every cell, a chip for each common value of one column, sort
  * on every column, ten rows a page. A cell that names a machine or a cell is a chip, and its row opens that thing.
@@ -134,15 +168,7 @@ export function EngineTable({
   const { t } = useTranslation();
   const rows: Row[] = table.rows.map((cells, i) => ({ id: String(i), cells }));
   const named = rows.some((row) => firstChip(row));
-  const { meaning } = table;
-  const cut =
-    meaning?.additive && meaning.worse === 'high'
-      ? cumulativeCut(
-          rows,
-          (r) => r.id,
-          (r) => Number(r.cells[meaning.column]?.sort),
-        )
-      : undefined;
+  const cut = cutOf(table, rows);
   const filters: FilterChip<Row>[] = [
     { key: 'all', label: table.words.all },
     ...table.chips.map((c) => ({

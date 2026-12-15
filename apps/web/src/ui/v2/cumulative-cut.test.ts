@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { cumulativeCut } from './cumulative-cut.js';
+import { additiveColumn } from './domain/engine-table.js';
 
 const rows = (values: number[]) => values.map((v, i) => ({ id: `r${i}`, v }));
 const cut = (values: number[], share?: number) =>
@@ -32,5 +33,36 @@ describe('the rows that make half of a loss', () => {
 
   it('ignores dashes and non-numbers', () => {
     expect(cut([60, Number.NaN, 20, 10, 10])).toEqual(['r0']);
+  });
+});
+
+describe('which column a table adds up', () => {
+  const head = (label: string, look: 'loss' | 'plain' | 'gain' = 'loss', numeric = true) => ({
+    label,
+    numeric,
+    look,
+  });
+
+  it('picks the first loss column whose header names a total', () => {
+    expect(additiveColumn({ header: [head('Machine', 'plain', false), head('BD hours')] })).toBe(1);
+    expect(additiveColumn({ header: [head('MTTR (hrs)'), head('Breakdowns')] })).toBe(1);
+  });
+
+  it('skips rates, averages and shares, and columns with no loss look', () => {
+    expect(additiveColumn({ header: [head('% of hours'), head('Avg hours')] })).toBe(-1);
+    expect(additiveColumn({ header: [head('Availability', 'gain'), head('Cell', 'plain')] })).toBe(
+      -1,
+    );
+  });
+
+  it("follows the table's own measure when it has one", () => {
+    const header = [head('Hours'), head('Cost')];
+    expect(additiveColumn({ header, meaning: { worse: 'high', additive: true, column: 1 } })).toBe(
+      1,
+    );
+    expect(additiveColumn({ header, meaning: { worse: 'high', column: 1 } })).toBe(-1);
+    expect(additiveColumn({ header, meaning: { worse: 'low', additive: true, column: 1 } })).toBe(
+      -1,
+    );
   });
 });
