@@ -4,6 +4,9 @@ import { catalogue, liveCodes, liveDrill, liveReply } from '../figures/live.js';
 import { machineDrill } from './machine.js';
 import { rowsModel } from './model.js';
 import { energyLoad, parseTile, tileMachines } from './tile.js';
+import { pagesOf } from '../figures/read.js';
+import { listedCodes } from '../machines-register/glance.js';
+import { parseRegister } from './register-scope.js';
 
 const oneDecimal = (n: number) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -28,6 +31,8 @@ async function rowsOf(
  */
 export async function liveRows(figure: string, { client }: ProviderContext) {
   const reply = await liveReply(client);
+  const register = parseRegister(figure);
+  if (register !== null) return registerRows(figure, register, reply, client);
   const tile = parseTile(figure);
   const counted = countedBy(figure, tile, reply);
   if (counted === null) return null;
@@ -82,4 +87,35 @@ function tileName(tile: NonNullable<ReturnType<typeof parseTile>>, found: { valu
   ) as { totalKva?: number } | undefined;
   const kva = typeof bucket?.totalKva === 'number' ? oneDecimal(bucket.totalKva) : '';
   return { label, value: kva === '' ? '' : `${kva} ${catalogue('analytics.energy.unit')}` };
+}
+
+/**
+ * The machines one register page lists, as the drawer's rows: the registers figure's own ids, kept only where the
+ * plant's code for the id is on that page's list. Named after the page ("Conventional Machines") with its count.
+ */
+async function registerRows(
+  address: string,
+  register: string,
+  reply: Awaited<ReturnType<typeof liveReply>>,
+  client: ProviderContext['client'],
+) {
+  const figure = reply.figures.find((candidate) => candidate.key === 'registers');
+  const page = pagesOf(reply, 'registers')?.find((candidate) => candidate.id === register);
+  if (figure?.status !== 'ready' || !page) return null;
+  const codes = listedCodes(page);
+  const code = await liveCodes(client);
+  const ids = figure.drill.ids.filter((id) => codes.has(code(id) ?? ''));
+  if (ids.length === 0) return null;
+  const drill = await rowsOf(figure.drill.type, ids, (type, part) => liveDrill(client, type, part));
+  return rowsModel(
+    {
+      key: address,
+      value: figure.value,
+      reply: drill,
+      asOf: reply.asOf,
+      machineCode: (id) => code(id) ?? undefined,
+      named: { label: page.title, value: String(ids.length) },
+    },
+    catalogue,
+  );
 }

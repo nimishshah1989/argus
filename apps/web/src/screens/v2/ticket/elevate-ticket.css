@@ -1,0 +1,55 @@
+/* The Ticket elevated (ADR 0147): the Minutes figures read number first, and the time since reported shows as one
+   stacked bar (hands on, waiting, the rest) with its key. Tokens only. */
+.v2-app .elw-split {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: var(--space-v2-inner);
+}
+.v2-app .elw-split > .v2-sub {
+  margin: 0;
+}
+.v2-app .elw-split-bar {
+  display: flex;
+  overflow: hidden;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-v2-track);
+}
+.v2-app .elw-split-bar > span {
+  height: 100%;
+}
+.v2-app [data-part='hands'] {
+  --elw-part: var(--color-v2-gain-fill);
+}
+.v2-app [data-part='waiting'] {
+  --elw-part: var(--color-v2-risk-fill);
+}
+.v2-app [data-part='rest'] {
+  --elw-part: var(--color-v2-ink-3);
+}
+.v2-app .elw-split-bar > span {
+  background: var(--elw-part);
+}
+.v2-app .elw-split-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-label);
+  list-style: none;
+}
+.v2-app .elw-split-key > li::before {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 2px;
+  background: var(--elw-part);
+  content: '';
+}
+.v2-app .elw-minutes .v2-fact-value.v2-num {
+  font-size: var(--text-v2-title);
+}

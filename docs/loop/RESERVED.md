@@ -22,6 +22,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Setup  | Build company setup with templates        | 0070–0074  | 0135–0139 |
 | Load   | Load real Cosmos data onto staging        | 0075–0079  | 0140–0144 |
 | Audit  | Audit pack (ISO / IATF registers)         | none       | 0145      |
+| Elev   | Elevate Today, Desk and Ticket            | none       | 0147      |
 
 The next free numbers after these blocks are migration `0080` and ADR `0146`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

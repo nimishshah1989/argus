@@ -1,0 +1,57 @@
+/* S72 Spares (ADR 0090). Tokens only; cards, tables, pills and buttons are the kit's own. */
+.v2-spare-lines,
+.v2-spare-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-spare-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  padding-block: var(--space-v2-inner);
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-spare-line:last-child {
+  border-bottom: 0;
+}
+.v2-spare-result {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  text-align: start;
+}
+/* The page: every card the full width, the tab row and the period only as wide as they are. */
+.v2-spares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+  min-width: 0;
+}
+.v2-spares > :is(.v2-segmented, .v2-crud-actions, .v2-crud-hint) {
+  align-self: flex-start;
+}
+/* The picker's search and quantity: the search takes the room, the quantity stays narrow, nothing wider than a phone. */
+.v2-spare-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+  min-width: 0;
+}
+.v2-spare-add > .v2-crud-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.v2-spare-add > .v2-crud-field:last-child {
+  flex: 0 1 6rem;
+}
+.v2-spare-add input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
