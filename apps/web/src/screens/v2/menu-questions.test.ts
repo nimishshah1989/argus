@@ -42,6 +42,7 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Spares',
       'Team',
       'Reports',
+      'Chat',
       'Desk',
     ]);
     expect(
@@ -141,6 +142,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/spares',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
+      '/chat',
       '/desk',
     ]);
   });
