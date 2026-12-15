@@ -6,6 +6,8 @@ import {
   companyTimeZoneSchema,
   featuresSchema,
   i18nOverridesSchema,
+  PM_NOTICE_DAYS_SETTING,
+  pmNoticeDaysSchema,
   severityMatrixSchema,
 } from '@uptimo/shared';
 import { canSettingsAi, canSettingsLists, canSettingsSla, type ActorContext } from '@uptimo/domain';
@@ -29,6 +31,8 @@ const WRITABLE: Record<string, WritableSetting> = {
   'i18n.overrides': { schema: i18nOverridesSchema, allow: canSettingsLists },
   severity_matrix: { schema: severityMatrixSchema, allow: canSettingsSla },
   'ai.monthlyCapUsd': { schema: aiMonthlyCapUsdSchema, allow: canSettingsAi },
+  // How many days ahead production is asked to confirm a planned PM (ADR 0095): head and admin.
+  [PM_NOTICE_DAYS_SETTING]: { schema: pmNoticeDaysSchema, allow: canSettingsLists },
   'company.name': { schema: companyNameSchema, allow: canSettingsLists, profile: 'name' },
   'company.language': {
     schema: companyLanguageSchema,
