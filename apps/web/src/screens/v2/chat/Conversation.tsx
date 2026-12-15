@@ -63,6 +63,8 @@ type Acts = {
   mayWithdrawAll: boolean;
   /** On a ticket chat: what the message asks of the reader it names (ADR 0161). */
   named?: (m: Message) => ReactNode;
+  /** The name of anyone the chat can name (its members, and the plant on a work chat). */
+  nameOf: (personId: string) => string;
 };
 
 function Meta({
@@ -245,6 +247,7 @@ function useActs(at: {
   isAdmin: boolean;
   work: Work;
   onEdit: (m: Message) => void;
+  nameOf: (personId: string) => string;
 }): Acts {
   const client = useQueryClient();
   const withdraw = useMutation({
@@ -256,8 +259,9 @@ function useActs(at: {
     onEdit: at.onEdit,
     onWithdraw: (m) => withdraw.mutate(m),
     mayWithdrawAll: at.isAdmin,
+    nameOf: at.nameOf,
     named: work
-      ? (m) => <NamedAsk ticketId={work.id} ticket={work.ticket} m={m} me={me} />
+      ? (m) => <NamedAsk ticketId={work.id} ticket={work.ticket} m={m} me={me} nameOf={at.nameOf} />
       : undefined,
   };
 }
@@ -284,7 +288,9 @@ function Thread({
   const { t } = useTranslation();
   const end = useRef<HTMLLIElement>(null);
   const [editing, setEditing] = useState<Message | null>(null);
-  const acts = useActs({ id, me, isAdmin, work, onEdit: setEditing });
+  const known = new Map(people.map((p) => [p.personId, p.name]));
+  const nameOf = (personId: string) => known.get(personId) ?? t('common.teamMember');
+  const acts = useActs({ id, me, isAdmin, work, onEdit: setEditing, nameOf });
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'end' });
   }, [messages.length]);
@@ -293,7 +299,7 @@ function Thread({
       <ol className="v2-chat-msgs" aria-live="polite">
         {messages.map((m) =>
           m.kind === 'system' ? (
-            <EventLine key={m.id} m={m} />
+            <EventLine key={m.id} m={m} nameOf={nameOf} />
           ) : (
             <Bubble key={m.id} id={id} m={m} me={me} names={names} acts={acts} />
           ),

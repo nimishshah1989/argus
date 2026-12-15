@@ -72,6 +72,11 @@ const BUILDERS: Record<CommandAction, Builder> = {
     };
   },
   'upgrade-kind': (_body, personId) => ({ type: 'upgradeKind', personId }),
+  assign: (body, personId) => ({
+    type: 'assign',
+    personId,
+    toPersonId: body.toPersonId as string,
+  }),
   acknowledge: (_body, personId, { onRoster }) => ({ type: 'acknowledge', personId, onRoster }),
   'acknowledge-escalation': (_body, personId, { pendingLevels }) => ({
     type: 'acknowledgeEscalation',

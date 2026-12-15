@@ -19,6 +19,8 @@ export const KINDS = {
   'pm.unconfirmed': 'A PM planned for today is not confirmed by production',
   // Chat (ADR 0155): never the text, the sender or the chat's name, which a lock screen would show to anyone.
   'chat.message': 'New chat message',
+  // ADR 0162: a supervisor asked this person to take a ticket; a tap opens the ticket.
+  'ticket.assigned': 'You were asked to take a ticket',
   'push.test': 'Push works',
 } as const;
 

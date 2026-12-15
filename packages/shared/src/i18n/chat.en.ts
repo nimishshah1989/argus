@@ -15,6 +15,7 @@ export const chatEn = {
   'chat.ask.take': 'Take the ticket',
   'chat.ask.join': 'Join the ticket',
   'chat.ask.open': 'Open the ticket',
+  'chat.ask.assign': 'Assign to {{name}}',
   'chat.work.ticket': 'Team chat',
   'chat.work.machine': 'Talk about this machine',
   'chat.work.open': 'Open the chat',

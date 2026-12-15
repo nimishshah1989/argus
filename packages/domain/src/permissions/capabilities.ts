@@ -18,6 +18,7 @@ export const CAPABILITIES = {
   'tickets.close_any': { module: 'tickets', level: 'edit' },
   'tickets.late_report': { module: 'tickets', level: 'edit' },
   'tickets.acknowledge': { module: 'tickets', level: 'edit' },
+  'tickets.assign': { module: 'tickets', level: 'edit' },
   'tickets.acknowledge_escalation': { module: 'tickets', level: 'edit' },
   'tickets.handback_own': { module: 'tickets', level: 'edit' },
   'tickets.handback_any': { module: 'tickets', level: 'edit' },
@@ -131,6 +132,8 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'tickets.close_any': ['supervisor', 'head', 'admin'],
   'tickets.late_report': ['technician', 'supervisor', 'head', 'admin'],
   'tickets.acknowledge': ['technician', 'supervisor', 'head', 'plant_head'],
+  // ADR 0162: name who should take a ticket, from its chat; supervisors and above (Nimish, 15 Dec)
+  'tickets.assign': ['supervisor', 'head', 'admin'],
   // the level a role answers up to stays with its base (escalation.ts); this is whether it answers at all
   'tickets.acknowledge_escalation': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'tickets.handback_own': ['operator'],
