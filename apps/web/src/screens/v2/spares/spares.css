@@ -36,3 +36,22 @@
 .v2-spares > :is(.v2-segmented, .v2-crud-actions, .v2-crud-hint) {
   align-self: flex-start;
 }
+/* The picker's search and quantity: the search takes the room, the quantity stays narrow, nothing wider than a phone. */
+.v2-spare-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+  min-width: 0;
+}
+.v2-spare-add > .v2-crud-field {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.v2-spare-add > .v2-crud-field:last-child {
+  flex: 0 1 6rem;
+}
+.v2-spare-add input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
