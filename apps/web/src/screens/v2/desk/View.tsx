@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through the model's words */
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { CommandAction, Ticket } from '../../../api.js';
 import { Icon, type IconName } from '../../../ui/v2/icons.js';
@@ -16,7 +17,9 @@ import type {
   Segment,
   TaskCard,
 } from './model.js';
+import { timeLine } from '../../desk/openLists.js';
 import { ListCard, PlainRow, TicketRow } from './parts.js';
+import './elevate-desk.css';
 
 export type OpenViewProps = {
   model: OpenModel;
@@ -44,6 +47,8 @@ const TILE_TONE: Record<CountTile['tone'], string> = {
 
 /** The four counts (Down, Waiting, Support, Running OK) as kit tiles; each filters the lists, a second press shows all. */
 function CountTiles({ model, onFilter }: Pick<OpenViewProps, 'model' | 'onFilter'>) {
+  const { t } = useTranslation();
+  const share = (n: number) => (model.fleet > 0 ? Math.min(1, n / model.fleet) : 0);
   return (
     <div role="group" aria-label={model.words.chips} className="v2-desk-counts">
       {model.counts.map((c) => (
@@ -54,14 +59,32 @@ function CountTiles({ model, onFilter }: Pick<OpenViewProps, 'model' | 'onFilter
           className="v2-card v2-desk-count"
           data-tone={TILE_TONE[c.tone]}
           onClick={() => onFilter(c.pressed ? '' : c.id)}
+          title={
+            model.fleet > 0 ? t('elw.desk.share', { n: c.value, total: model.fleet }) : undefined
+          }
         >
           <Icon name={TILE_ICON[c.id]} size={16} />
           <span className="v2-kpi-value">{c.value}</span>
           <span className="v2-sub">{c.label}</span>
+          {model.fleet > 0 ? (
+            <span className="elw-share" aria-hidden="true">
+              <span style={{ width: `${(share(c.value) * 100).toFixed(1)}%` }} />
+            </span>
+          ) : null}
         </button>
       ))}
     </div>
   );
+}
+
+/** The longest clock on the open lists: every row's clock bar is drawn against it (ADR 0147). */
+function clockMax(model: OpenModel): number {
+  const cards = [
+    ...model.breakdowns.cards,
+    ...(model.breakdowns.paused?.cards ?? []),
+    ...model.work.cards,
+  ];
+  return Math.max(0, ...cards.map((c) => timeLine(c.ticket, model.now).minutes));
 }
 
 const takeaway = (line: TakeawayData | null | undefined) =>
@@ -90,6 +113,7 @@ function OpenRow({
       pending={pending}
       onQuick={onQuick}
       longest={c.longest ? model.words.longest : undefined}
+      clockMax={clockMax(model)}
     />
   );
 }
