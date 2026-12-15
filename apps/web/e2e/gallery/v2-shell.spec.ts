@@ -18,9 +18,9 @@ async function open(page: Page, width = 1440, theme = 'light') {
 test('the rail has the menu words and, last, the way out to the desk', async ({ page }) => {
   await open(page);
   const links = rail(page).getByRole('link');
-  // ADR 0086: Today, Machines, Breakdowns, PM, Team, Reports (Spares waits for a page), then the desk; the Guide and
+  // ADR 0086: Today, Machines, Breakdowns, PM, Spares, Team, Reports, then the desk; the Guide and
   // the Data checklist are in the header.
-  await expect(links).toHaveCount(7);
+  await expect(links).toHaveCount(8);
   await expect(links.last()).toHaveText('Desk');
   await expect(links.last()).toHaveAttribute('href', '/desk');
   await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
