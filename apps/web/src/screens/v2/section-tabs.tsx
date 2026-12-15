@@ -13,8 +13,8 @@ import { place, sectionsFor } from '../analytics/shell/shell-data.js';
 export function QuestionTabs({ pathname, search = '' }: { pathname: string; search?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
-  const { section, tab } = place(sectionsFor(role), pathname, search);
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const { section, tab } = place(sectionsFor(me?.role, me?.grants), pathname, search);
   if (!tab || section.tabs.length < 2) return null;
   return (
     <Segmented

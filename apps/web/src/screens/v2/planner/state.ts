@@ -25,7 +25,9 @@ export interface PlannerState {
   dismiss: () => void;
 }
 
-type Took = (reply: PlannerChangesReply, record?: boolean) => void;
+type Took = (reply: PlannerChangesReply, record?: boolean) => Promise<unknown> | void;
+/** What became of a change: the server took it, the server refused it, or the request never got an answer. */
+type Sent = 'applied' | 'refused' | 'failed';
 
 /** Sends one change and tells `took` what came back; a request that failed is a sentence for the page, not a throw. */
 function useSend(
@@ -33,18 +35,27 @@ function useSend(
   setBusy: (busy: boolean) => void,
   setFailed: (m: string | null) => void,
 ) {
+  const inFlight = useRef(false);
   return useCallback(
-    async (changes: PlannerChange[], reason: ChangeReason, expect: string | undefined) => {
+    async (
+      changes: PlannerChange[],
+      reason: ChangeReason,
+      expect: string | undefined,
+    ): Promise<Sent> => {
+      // One change at a time: the next one starts from the board this one left, never from a stale fingerprint.
+      if (inFlight.current) return 'failed';
+      inFlight.current = true;
       setBusy(true);
       setFailed(null);
       try {
         const reply = await postChanges({ changes, reason, ...(expect ? { expect } : {}) });
-        took(reply, reason !== 'undo');
-        return reply.applied;
+        await took(reply, reason !== 'undo');
+        return reply.applied ? 'applied' : 'refused';
       } catch (error) {
         setFailed(error instanceof Error ? error.message : String(error));
-        return false;
+        return 'failed';
       } finally {
+        inFlight.current = false;
         setBusy(false);
       }
     },
@@ -68,13 +79,15 @@ export function usePlanner(): PlannerState {
 
   const took = useCallback(
     (reply: PlannerChangesReply, record = true) => {
+      if (reply.applied) setFailed(null);
       setRefusals(reply.applied ? null : reply.refusals);
       setLeftOut(reply.applied ? reply.leftOut : 0);
       if (reply.applied && record)
         stack.current = [...stack.current, reply.undo].slice(-UNDO_DEPTH);
       setUndoable(stack.current.length);
-      void client.invalidateQueries({ queryKey: BOARD_KEY });
       void client.invalidateQueries({ queryKey: PLANS_KEY });
+      // The board is read again before the next change may start.
+      return client.invalidateQueries({ queryKey: BOARD_KEY });
     },
     [client],
   );
@@ -82,17 +95,23 @@ export function usePlanner(): PlannerState {
   const send = useSend(took, setBusy, setFailed);
 
   const change = useCallback(
-    (changes: PlannerChange[], reason: ChangeReason = 'edit') =>
-      send(changes, reason, board.data?.fingerprint),
-    [send, board.data?.fingerprint],
+    async (changes: PlannerChange[], reason: ChangeReason = 'edit') =>
+      (await send(
+        changes,
+        reason,
+        client.getQueryData<{ fingerprint: string }>(BOARD_KEY)?.fingerprint,
+      )) === 'applied',
+    [send, client],
   );
 
   const undo = useCallback(async () => {
     const last = stack.current.at(-1);
     if (!last) return;
-    const ok = await send(last.changes, 'undo', last.expect);
-    // An undo that can no longer land (somebody changed the board since) is dropped with everything before it.
-    stack.current = ok ? stack.current.slice(0, -1) : [];
+    const sent = await send(last.changes, 'undo', last.expect);
+    // An undo the server refuses (somebody changed the board since) is dropped with everything before it; one that
+    // never got an answer stays, so it can be tried again.
+    if (sent === 'applied') stack.current = stack.current.slice(0, -1);
+    else if (sent === 'refused') stack.current = [];
     setUndoable(stack.current.length);
   }, [send]);
 
@@ -110,7 +129,7 @@ export function usePlanner(): PlannerState {
     undoable,
     leftOut,
     change,
-    took: (reply) => took(reply),
+    took: (reply) => void took(reply),
     undo,
     dismiss,
   };

@@ -180,7 +180,16 @@ export async function loadPlan(
   const row = await planById(tx, actor.tenantId, id);
   if (!row) return unknownPlan();
   const loaded = await loadBoard(tx, actor.tenantId);
-  const wanted = placementsOf(row.placements);
+  // A saved plan that cannot be read is refused, never loaded as an empty plan that clears the board.
+  const stored = snapshotPlacementsSchema.safeParse(row.placements);
+  if (!stored.success)
+    return refuse(
+      422,
+      'validation',
+      'This saved plan cannot be read, so the board was left as it is',
+      'id',
+    );
+  const wanted = stored.data;
   const placements = stillPlaceable(loaded.board, wanted);
   const body = await changeBoard(
     tx,
