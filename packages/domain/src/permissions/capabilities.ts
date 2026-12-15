@@ -62,6 +62,11 @@ export const CAPABILITIES = {
   'spares.view': { module: 'spares', level: 'view' },
   'spares.issue': { module: 'spares', level: 'edit' },
   'spares.manage': { module: 'spares', level: 'edit' },
+  // Manpower planner (ADR 0100)
+  'planner.view': { module: 'planner', level: 'view' },
+  'planner.edit': { module: 'planner', level: 'edit' },
+  'planner.approve': { module: 'planner', level: 'edit' },
+  'planner.setup': { module: 'planner', level: 'edit' },
   // Audit trail
   'audit.read': { module: 'audit', level: 'view' },
   'audit.export': { module: 'audit', level: 'edit' },
@@ -87,6 +92,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'actions',
   'search',
   'spares',
+  'planner',
   'dashboards',
   'audit',
 ];
@@ -152,6 +158,10 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
   'spares.manage': ['supervisor', 'head', 'admin'],
+  'planner.view': ['supervisor', 'head', 'plant_head', 'admin'],
+  'planner.edit': ['supervisor', 'head', 'admin'],
+  'planner.approve': ['head', 'plant_head', 'admin'],
+  'planner.setup': ['head', 'admin'],
   'audit.read': ['head', 'admin'],
   'audit.export': ['admin'],
 };

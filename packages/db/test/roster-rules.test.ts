@@ -259,6 +259,20 @@ describe('a locked plan', () => {
     await expect(q('DELETE FROM plan_snapshot WHERE id = $1', [id])).rejects.toThrow(
       /locked plan cannot be removed/,
     );
+    // Migration 0036: locked whole. Not its totals, not its approval, and not "unlock and change" in one statement.
+    await expect(
+      q(`UPDATE plan_snapshot SET summary = '{"coveredPercent": 100}' WHERE id = $1`, [id]),
+    ).rejects.toThrow(/locked plan cannot be changed/);
+    await expect(
+      q('UPDATE plan_snapshot SET approved_at = now() WHERE id = $1', [id]),
+    ).rejects.toThrow(/locked plan cannot be changed/);
+    await expect(
+      q(
+        `UPDATE plan_snapshot SET locked_by_person_id = NULL, locked_at = NULL, name = 'Slipped through'
+         WHERE id = $1`,
+        [id],
+      ),
+    ).rejects.toThrow(/locked plan cannot be changed/);
     await unlock(id);
     await q("UPDATE plan_snapshot SET name = 'Week 2, reopened' WHERE id = $1", [id]);
     await q('DELETE FROM plan_snapshot WHERE id = $1', [id]);

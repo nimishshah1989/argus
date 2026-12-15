@@ -61,6 +61,7 @@ export {
   type InterventionInput,
 } from './repo/interventions.js';
 export { settingRowStore } from './repo/setting-row.js';
+export { rosterMachines } from './repo/roster-machines.js';
 export {
   assetRegistersForEngine,
   dueRegisterItems,

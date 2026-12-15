@@ -1,3 +1,4 @@
+import { PLANNER_REPLY_SCHEMAS } from './planner.js';
 import { z } from 'zod';
 import {
   setupApplySchema,
@@ -265,6 +266,7 @@ const ok = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, okReply
 
 /** `METHOD /fastify/url` → schema of a non-error reply; `null` = binary success body. */
 export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
+  ...PLANNER_REPLY_SCHEMAS,
   [`GET ${P}/health`]: healthReplySchema,
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,

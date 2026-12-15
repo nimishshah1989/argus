@@ -110,6 +110,8 @@ export const SECTIONS: readonly ShellSection[] = [
     tabs: [
       screenTab(BREAKDOWNS, 'a4-manpower'),
       { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
+      // The manpower planner (ADR 0100): who stands where in each shift, production and maintenance.
+      { to: '/analytics/planner', label: 'ashell.tab.planner' },
     ],
   },
   {

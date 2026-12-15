@@ -125,6 +125,8 @@ const ARTIFACTS: Record<string, string> = {
     AND to_regprocedure('login_check_access_role()') IS NOT NULL
     AND to_regprocedure('access_role_check_base()') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'login_access_role_check') AS installed`,
+  '0036_plan_lock_whole.sql': `SELECT prosrc LIKE '%to_jsonb(NEW)%' AS installed
+                               FROM pg_proc WHERE proname = 'plan_snapshot_lock_guard'`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
@@ -210,6 +212,14 @@ async function revertBatch1(pool: Pool): Promise<void> {
     ),
   );
   // 0035 (ADR 0100) hangs a trigger on `person.erasure_hash` and columns on 0017's tables, so it goes first.
+  // 0035 (ADR 0100) hangs a trigger on `person.erasure_hash` and columns on 0017's tables, so it goes first, after
+  // 0036, which replaced one of its functions.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0036_plan_lock_whole.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(new URL('../migrations/down/0035_roster_rules.down.sql', import.meta.url), 'utf8'),
   );
