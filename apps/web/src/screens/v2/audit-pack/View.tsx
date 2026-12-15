@@ -25,6 +25,8 @@ import {
 
 const settings = defineResource<unknown>({ key: 'settings', path: '/api/v1/settings' });
 
+const PDF = 'pdf' as const;
+const XLSX = 'xlsx' as const;
 const DONE = 'check' as const;
 const FIRST: Preset = 'lastMonth';
 const FIELDS = ['formNo', 'revision', 'revisionDate', 'preparedBy', 'approvedBy'] as const;
@@ -39,13 +41,13 @@ function Hero({ s, from, to }: { s: AuditPackSummary; from: string; to: string }
   const [failed, setFailed] = useState(false);
   const todo = fixes(s);
   const forms = formsNotSet(s.registers);
-  async function make(): Promise<void> {
+  async function make(kind: typeof PDF | typeof XLSX): Promise<void> {
     setBusy(true);
     setFailed(false);
     try {
       await downloadFile(
-        `/api/v1/reports/audit-pack.pdf?${query(from, to)}`,
-        `audit-pack-${from}-to-${to}.pdf`,
+        `/api/v1/reports/audit-pack.${kind}?${query(from, to)}`,
+        `audit-pack-${from}-to-${to}.${kind}`,
       );
     } catch {
       setFailed(true);
@@ -71,8 +73,11 @@ function Hero({ s, from, to }: { s: AuditPackSummary; from: string; to: string }
         <strong>{t('auditpack.next')}:</strong> {t(`auditpack.next.${next}`)}
       </p>
       <div className="v2-crud-actions">
-        <Button disabled={busy} onClick={() => void make()}>
+        <Button primary disabled={busy} onClick={() => void make(PDF)}>
           {busy ? t('auditpack.making') : t('auditpack.make')}
+        </Button>
+        <Button disabled={busy} onClick={() => void make(XLSX)}>
+          {t('auditpack.makeXlsx')}
         </Button>
       </div>
       {failed ? (
