@@ -72,6 +72,8 @@ import { crudEn } from './crud.en.js';
 import { crudGu } from './crud.gu.js';
 import { auditEn } from './audit.en.js';
 import { auditGu } from './audit.gu.js';
+import { auditPackEn } from './audit-pack.en.js';
+import { auditPackGu } from './audit-pack.gu.js';
 import { setupEn } from './setup.en.js';
 import { setupGu } from './setup.gu.js';
 import { plannerEn } from './planner.en.js';
@@ -168,6 +170,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   people: peopleEn,
   crud: crudEn,
   audit: auditEn,
+  auditPack: auditPackEn,
   setup: setupEn,
   planner: plannerEn,
   plannerMore: plannerMoreEn,
@@ -237,6 +240,7 @@ export const en = {
   ...peopleEn,
   ...crudEn,
   ...auditEn,
+  ...auditPackEn,
   ...setupEn,
   ...plannerEn,
   ...plannerMoreEn,
@@ -309,6 +313,7 @@ export const gu = {
   ...peopleGu,
   ...crudGu,
   ...auditGu,
+  ...auditPackGu,
   ...setupGu,
   ...plannerGu,
   ...plannerMoreGu,
