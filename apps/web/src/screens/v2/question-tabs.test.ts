@@ -49,9 +49,13 @@ describe('the one tab row of a question page', () => {
   it('gives Manpower the team’s tabs, not the breakdowns’ (the way back stays)', () => {
     expect(entry('breakdowns', 'a4-manpower')).toEqual({
       label: 'Screens in Is the team coping',
-      tabs: ['[Manpower]', 'Planned work'],
+      tabs: ['[Manpower]', 'Planned work', 'Manpower planner'],
     });
-    expect(entry('pm', 'pm-calendar').tabs).toEqual(['Manpower', '[Planned work]']);
+    expect(entry('pm', 'pm-calendar').tabs).toEqual([
+      'Manpower',
+      '[Planned work]',
+      'Manpower planner',
+    ]);
   });
 
   it('gives Bottleneck the machines’ tabs, with Risk next pressed', () => {

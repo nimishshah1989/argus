@@ -46,6 +46,7 @@ describe('which sections a login sees', () => {
     expect(tabsOf('supervisor', 'people')).toEqual([
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/pm',
+      '/analytics/planner',
     ]);
     expect(tabsOf('supervisor', 'reports')).not.toContain('/analytics/cost');
     expect(tabsOf('head', 'reports')).toContain('/analytics/cost');

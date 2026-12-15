@@ -5,6 +5,7 @@ import { SetupView } from '../setup/View.js';
 import { TranslationsView } from './TranslationsView.js';
 import { JobsView } from './JobsView.js';
 import { AuditView } from '../settings-audit/View.js';
+import { AuditPackView } from '../audit-pack/View.js';
 import { GlossaryView, ListsView, ProfileView } from '../settings-lists/View.js';
 import { LoginsView, PeopleView } from '../settings-people/View.js';
 import { GroupsView, MachinesView, ShiftsView } from '../settings-plant/View.js';
@@ -33,6 +34,7 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   logins: LoginsView,
   // S26-5
   audit: AuditView,
+  'audit-pack': AuditPackView,
   // S26-6
   lists: ListsView,
   glossary: GlossaryView,

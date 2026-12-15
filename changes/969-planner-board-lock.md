@@ -1,0 +1,1 @@
+Manpower planner: deleting, approving, locking a saved plan and adding a position, and reading the board, now wait for each other, so two planners acting at once can no longer hit an internal error or read a half-changed board.

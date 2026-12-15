@@ -1,6 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- icon names, a "?" mark and typed unions only; every visible word comes in as a prop or t() */
 import type { MouseEvent, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FreshStamp } from './sync-status.js';
 import { Icon } from './icons.js';
 
 /**
@@ -75,6 +76,16 @@ function LinkOut({ link, onGo }: { link: HeaderLink; onGo: (href: string) => voi
   );
 }
 
+/** The plant's name, then how fresh the page's figures are. */
+function PlantLine({ plant }: { plant?: string }) {
+  return (
+    <>
+      {plant ? <p className="v2-plant">{plant}</p> : null}
+      <FreshStamp />
+    </>
+  );
+}
+
 /** The sticky glass header: on a phone the menu, then the page title, the plant, the search, the links and the alerts. */
 export function Header({
   title,
@@ -115,7 +126,7 @@ export function Header({
         <Icon name={menu ? 'close' : 'menu'} size={18} />
       </button>
       <h1 className="v2-title">{title}</h1>
-      {plant ? <p className="v2-plant">{plant}</p> : null}
+      <PlantLine plant={plant} />
       {onSearch ? <SearchButton onOpen={onSearch} buttonRef={searchRef} /> : null}
       {links.map((link) => (
         <LinkOut key={link.id} link={link} onGo={onGo} />

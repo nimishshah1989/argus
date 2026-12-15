@@ -1,0 +1,131 @@
+import type { PortTx } from '@uptimo/shared';
+import type { PoolClient } from 'pg';
+import { freeIn, shiftsOfPeople, whoIsOn, type RosterBoard } from '@uptimo/domain/roster';
+import { loadBoard } from './board.js';
+import { placementsOf, stillPlaceable } from './plans.js';
+import { lockedPlansBetween } from './repo/plans.js';
+
+type Db = Pick<PoolClient, 'query'>;
+
+/**
+ * What other modules may ask the planner (ADR 0100): who stands on a machine, who is free in a shift, and whether a
+ * person is planned to work on a day. The answer for a day comes from the locked plan that covers it; a day no locked
+ * plan covers is answered from the board as it stands, which is the plant's standing plan.
+ */
+
+/** The longest period one question may span. */
+export const ROSTER_READ_MAX_DAYS = 92;
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function daysBetween(from: string, to: string): string[] {
+  if (!DAY.test(from) || !DAY.test(to) || from > to) return [];
+  const out: string[] = [];
+  const at = new Date(`${from}T00:00:00Z`);
+  while (out.length < ROSTER_READ_MAX_DAYS) {
+    const day = at.toISOString().slice(0, 10);
+    if (day > to) break;
+    out.push(day);
+    at.setUTCDate(at.getUTCDate() + 1);
+  }
+  return out;
+}
+
+/** The board of each day of a period: the standing board, or the locked plan's placements on it. */
+async function boardsOf(
+  tx: Db,
+  tenantId: string,
+  from: string,
+  to: string,
+): Promise<{ day: string; board: RosterBoard; locked: boolean }[]> {
+  const days = daysBetween(from, to);
+  if (days.length === 0) return [];
+  const standing = (await loadBoard(tx, tenantId)).board;
+  const plans = (await lockedPlansBetween(tx, tenantId, from, days.at(-1)!)).map((p) => ({
+    ...p,
+    board: { ...standing, placements: stillPlaceable(standing, placementsOf(p.placements)) },
+  }));
+  return days.map((day) => {
+    const plan = plans.find((p) => p.validFrom <= day && p.validTo >= day);
+    return { day, board: plan?.board ?? standing, locked: plan !== undefined };
+  });
+}
+
+export interface OnMachine {
+  personId: string;
+  positionId: string;
+  shiftCode: string;
+  /** Planned hours when the shift is stretched; null is the standard shift. */
+  hours: number | null;
+}
+
+/** The people planned on a machine on a day, in one roster shift or in all of them. */
+export async function whoIsOnMachine(
+  tx: Db,
+  tenantId: string,
+  q: { machineId: string; day: string; shiftCode?: string },
+): Promise<OnMachine[]> {
+  const [at] = await boardsOf(tx, tenantId, q.day, q.day);
+  if (!at) return [];
+  return whoIsOn(at.board, q.machineId, q.shiftCode).map((p) => ({
+    personId: p.personId,
+    positionId: p.positionId,
+    shiftCode: p.shiftCode,
+    hours: p.hours,
+  }));
+}
+
+/** The planned people who stand nowhere in a roster shift on a day, optionally of one team. */
+export async function whoIsFree(
+  tx: Db,
+  tenantId: string,
+  q: { day: string; shiftCode: string; team?: 'production' | 'maintenance' },
+): Promise<string[]> {
+  const [at] = await boardsOf(tx, tenantId, q.day, q.day);
+  if (!at) return [];
+  const free = new Set(freeIn(at.board, q.shiftCode));
+  return at.board.people
+    .filter((p) => free.has(p.id) && (q.team === undefined || p.team === q.team))
+    .map((p) => p.id);
+}
+
+export interface RosterAvailability {
+  personId: string;
+  day: string;
+  available: boolean;
+  /** The person's first roster shift of the day. */
+  shiftCode: string | null;
+  /** The planner knows one reason only: the person stands nowhere on that day's plan. Leave is not kept here. */
+  reason: 'off' | 'leave' | 'not_rostered' | null;
+}
+
+/**
+ * Whether each person is planned to work on each day of a period: the shape the PM workflow asks for when it picks
+ * people for a planned date. Without `personIds`, every active planned person is answered.
+ */
+export async function rosterAvailability(
+  port: PortTx,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+): Promise<RosterAvailability[]> {
+  const tx = port as Db;
+  const wanted = q.personIds ? new Set(q.personIds) : null;
+  const out: RosterAvailability[] = [];
+  for (const { day, board } of await boardsOf(tx, tenantId, q.from, q.to)) {
+    // A day nobody is planned on is a day the planner is not used for: nobody is known to be away.
+    if (board.placements.length === 0) continue;
+    const shifts = shiftsOfPeople(board);
+    for (const person of board.people) {
+      if (!person.active || (wanted && !wanted.has(person.id))) continue;
+      const code = shifts.get(person.id)?.[0] ?? null;
+      out.push({
+        personId: person.id,
+        day,
+        available: code !== null,
+        shiftCode: code,
+        reason: code === null ? 'not_rostered' : null,
+      });
+    }
+  }
+  return out;
+}

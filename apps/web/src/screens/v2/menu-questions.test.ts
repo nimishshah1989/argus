@@ -95,6 +95,8 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     expect(tabs('head', 'people')).toEqual([
       [en['analytics.screen.a4-manpower'], '/analytics/breakdowns?screen=a4-manpower'],
       ['Planned work', '/analytics/pm'],
+      // ADR 0100: the manpower planner sits with the team.
+      ['Manpower planner', '/analytics/planner'],
     ]);
     expect(tabs('head', 'people')?.map(([, to]) => to)).not.toContain('/analytics/today');
   });
