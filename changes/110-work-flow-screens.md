@@ -1,0 +1,1 @@
+Work flow page (`/analytics/work-flow`): what needs a look now, who is on what, the month in figures, people by day with each day hour by hour, where downtime goes, when complaints come, who fixes what, longest to start and why work was paused, with an Excel copy. On the Desk, Mine now lists the actions a supervisor assigned you from the Action Center, with Done and Not done yet.
