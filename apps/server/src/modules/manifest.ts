@@ -53,7 +53,7 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'import_undo',
   ],
   imports: ['import_batch', 'import_row'],
-  ai: ['ai_suggestion'],
+  ai: ['ai_suggestion', 'document', 'document_chunk', 'document_question'],
   analytics: [],
   search: [],
   // Migration 0017 (ADR 0082): the tables of the five modules the 14 Dec build adds. Each is listed here before its

@@ -183,3 +183,13 @@ INSERT INTO dashboard (id, tenant_id, name, owner_role, items, is_default) VALUE
 INSERT INTO access_role (id, tenant_id, key, name, base, system, capabilities) VALUES
   ('10000000-0000-0000-0000-000000000028', '10000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}'),
   ('20000000-0000-0000-0000-000000000028', '20000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}');
+
+INSERT INTO document (id, tenant_id, file_id, title, make, model, status, pages, text_pages) VALUES
+  ('10000000-0000-0000-0000-000000000050', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000013', 'Operator manual', 'Maker', 'VMC 850', 'ready', 1, 1),
+  ('20000000-0000-0000-0000-000000000050', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000013', 'Operator manual', 'Maker', 'VMC 850', 'ready', 1, 1);
+INSERT INTO document_chunk (id, tenant_id, document_id, page, seq, section, body) VALUES
+  ('10000000-0000-0000-0000-000000000051', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000050', 1, 0, 'Lubrication', 'Check the oil level every shift.'),
+  ('20000000-0000-0000-0000-000000000051', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000050', 1, 0, 'Lubrication', 'Check the oil level every shift.');
+INSERT INTO document_question (id, tenant_id, machine_id, question, asked_by_login_id) VALUES
+  ('10000000-0000-0000-0000-000000000052', '10000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000008', 'How often is the oil checked?', '10000000-0000-0000-0000-000000000003'),
+  ('20000000-0000-0000-0000-000000000052', '20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000008', 'How often is the oil checked?', '20000000-0000-0000-0000-000000000003');
