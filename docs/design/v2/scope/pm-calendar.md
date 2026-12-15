@@ -87,3 +87,14 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | ------------- | -------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | "Show the rows behind" (from under the figures) and Download Excel (from above the jobs table) moved; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                                                  |
+
+## ADR 0148: the calendar reads the planned PM dates (15 Dec 2026)
+
+| Item                                                        | Source                       | v2      | Where in v2                                                                                                |
+| ----------------------------------------------------------- | ---------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
+| Every planned PM date of the six weeks, not one per machine | ADR 0148 point 1             | built   | grid chips and the jobs table, keyed by the date                                                           |
+| The date's stage in words                                   | ADR 0095 stages              | built   | status column and the chip's screen-reader words: Proposed, Asked production, Agreed, Locked, Done, Missed |
+| Done and missed dates show where PM slipped                 | Nimish 13 Dec (issues first) | built   | done chip: tick in the gain colour; missed chip: cross in the loss colour; neither is draggable            |
+| A drag moves the date itself (production is asked again)    | ADR 0148 point 3             | built   | drag and "Move date" send the date's own move; a machine with no date gets a proposed date                 |
+| PM and schedule compliance from the dates                   | ADR 0148 point 5             | built   | the two compliance tiles and the judged panel                                                              |
+| A planned chip's icon                                       | ADR 0148                     | changed | wrench (was a tick), so a tick means done only                                                             |

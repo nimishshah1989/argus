@@ -45,6 +45,8 @@ describe('pmCalendar projections (R2)', () => {
       cap: PM_CAP,
       items: [
         {
+          occurrenceId: null,
+          stage: null,
           planId: 'p1',
           machineId: 'm1',
           machineCode: 'VC-1',

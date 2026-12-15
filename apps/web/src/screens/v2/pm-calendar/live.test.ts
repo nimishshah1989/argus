@@ -114,6 +114,7 @@ describe('the PM calendar on a plant whose ids are UUIDs, as the server sends', 
     for (const job of model.jobs) {
       const item = items.find((one) => one.machineCode === job.machine.label)!;
       expect(job.handle).toEqual({
+        occurrenceId: item.occurrenceId,
         machineId: item.machineId,
         planId: item.planId,
         ticketId: item.ticketId,
