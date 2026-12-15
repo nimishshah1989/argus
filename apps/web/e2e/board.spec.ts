@@ -162,8 +162,12 @@ test('a stop row opens its ticket beside the board; the machine chip opens the m
   await expect(page).toHaveURL(new RegExp(`/desk/${ticket.id}$`));
   await page.goto('/desk/board');
 
-  await tile.getByRole('button', { name: machine.code }).click();
-  await expect(page).toHaveURL(/\/desk\/board\?drawer=machine/);
+  await tile.getByRole('link', { name: machine.code, exact: true }).click();
+  // the board names the machine by its id; the page answers to the id and the code alike
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${machine.id}$`));
+  await expect(
+    page.getByRole('heading', { level: 1, name: machine.code, exact: true }),
+  ).toBeVisible();
 });
 
 const TODAY = {

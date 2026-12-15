@@ -90,3 +90,24 @@ export const liveMachineTickets = async (client: Client, machineId: string) =>
       queryFn: () => listTickets({ machineId, status: ['open', 'working', 'waiting'], limit: 200 }),
     })
   ).items;
+
+/**
+ * One machine's tickets of every status, the most recently touched first: the first page of 200, and whether the plant holds more. The
+ * Machine page reads its breakdown history and the people who worked on it from this one page.
+ */
+export const liveMachineLog = async (client: Client, machineId: string) => {
+  const page = await read(client, {
+    queryKey: ['v2-machine-log', machineId],
+    queryFn: () => listTickets({ machineId, limit: 200 }),
+  });
+  return { items: page.items, more: page.nextCursor !== null };
+};
+
+/** The plant's own day right now, as `YYYY-MM-DD` in its time zone. */
+export const plantToday = (timeZone: string): string =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
