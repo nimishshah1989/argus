@@ -1,6 +1,6 @@
 import { createContext, useContext, type MouseEvent } from 'react';
 import { Icon, type IconName } from './icons.js';
-import type { SegmentKey } from './segment.js';
+import { machineKind, type MachineKind, type SegmentKey } from './segment.js';
 
 /** The four things a screen names: a machine, a cell, a person, a decision. */
 export type EntityKind = 'machine' | 'cell' | 'person' | 'decision';
@@ -15,6 +15,10 @@ export type EntityChipProps = EntityRef & {
    * set the chip carries no `data-cat` (seg wins over cat).
    */
   seg?: SegmentKey;
+  /** A machine's register category (Turning Center, VMC, Air Compressor...): names its kind, icon and colour. */
+  category?: string;
+  /** The kind when the screen already knows it; else it is read from `category`, `seg` and the code. */
+  mkind?: MachineKind;
 };
 
 const ICON: Record<EntityKind, IconName> = {
@@ -52,24 +56,33 @@ const isPlain = (e: MouseEvent) =>
 
 /**
  * Every machine, cell, person or decision a screen names, in text, rows and tables alike: its icon and its name. A
- * machine is its code in Geist Mono wearing its type's colour, and a link to its page. The rest are buttons that open
+ * machine is its code in Geist Mono behind its kind's icon tile (ADR 0150: own glyph, own colour), and a link to its page. The rest are buttons that open
  * the drawer. Either works inside a clickable row: the click opens the chip's thing and goes no further.
  */
-export function EntityChip({ kind, id, label, cat, seg }: EntityChipProps) {
+export function EntityChip({ kind, id, label, cat, seg, category, mkind }: EntityChipProps) {
   const open = useContext(EntityOpenContext);
   const href = useContext(EntityHrefContext)({ kind, id });
+  const machine =
+    kind === 'machine' ? (mkind ?? machineKind({ category, seg, code: label })) : null;
+  const glyph: IconName =
+    machine === null ? ICON[kind] : machine === 'other' ? ICON.machine : machine;
   const common = {
     className: kind === 'machine' ? 'v2-entity v2-code' : 'v2-entity',
     'data-kind': kind,
     'data-cat': seg ? undefined : cat,
     'data-seg': seg,
+    'data-mkind': machine ?? undefined,
   };
   const body = (
     <>
       {kind === 'person' ? (
         <span className="v2-avatar" data-initials={initialsOf(label)} aria-hidden="true" />
+      ) : machine !== null ? (
+        <span className="v2-mkind" aria-hidden="true">
+          <Icon name={glyph} size={14} />
+        </span>
       ) : (
-        <Icon name={ICON[kind]} size={12} />
+        <Icon name={glyph} size={12} />
       )}
       <span className="v2-entity-label">{label}</span>
     </>

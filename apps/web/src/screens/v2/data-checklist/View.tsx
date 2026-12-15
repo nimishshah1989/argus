@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- typed keys and entity kinds only; every visible word comes from the model */
 import { useContext, type ReactNode } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { CheckRow } from '../../../ui/v2/domain/check-row.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -116,8 +117,12 @@ function Body({
   const open = useContext(EntityOpenContext);
   return (
     <>
+      {model.drill ? (
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
+      ) : null}
       <Verdict verdict={model.verdict} whyLabel={words.why} />
-      {model.drill ? <DrillAction drill={model.drill} /> : null}
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
       {/* The data-health insight block (ADR 0077): under the key figures, above the failing checks. */}
       {insights}

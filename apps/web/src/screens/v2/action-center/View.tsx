@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- typed keys and entity kinds only; every visible word comes from the model */
 import { useContext } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { EntityOpenContext, type EntityRef } from '../../../ui/v2/entity-chip.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
@@ -38,6 +39,9 @@ function Body({ model, acts }: { model: ActionCenterModel; acts: ActionCenterAct
   const { words } = model;
   return (
     <>
+      <PageActions>
+        <DownloadExcel file="action-center" sheets={actionCenterSheets(model)} />
+      </PageActions>
       <Verdict verdict={model.verdict} whyLabel={words.why} />
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
       {acts.failedKey && current?.kind !== 'decision' ? (
@@ -46,9 +50,6 @@ function Body({ model, acts }: { model: ActionCenterModel; acts: ActionCenterAct
         </p>
       ) : null}
       {model.takeaways?.nudges ? <Takeaway data={model.takeaways.nudges} /> : null}
-      <div>
-        <DownloadExcel file="action-center" sheets={actionCenterSheets(model)} />
-      </div>
       <NudgeTable
         model={model}
         selected={current?.kind === 'decision' ? current.id : undefined}

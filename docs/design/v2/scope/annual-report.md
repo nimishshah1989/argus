@@ -44,3 +44,10 @@ Nothing is MISSING or DROPPED. The wireframe's own coverage panel agrees: "Nothi
 | Cells, categories and age bands compared by hours a machine against the plant (peer comparison) | tables 4, 6, 7                         | yes                         |
 | Busiest team member; PM peak month; longest breakdown against the average                       | tables 8, 9, 10                        | yes                         |
 | Machines added: how many in the year and which category added most (never the Total row)        | table 11                               | yes                         |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                                                    |
+| ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | Download PDF, Export Excel and the rows behind moved from links beside the period line; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                                    |

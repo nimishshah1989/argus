@@ -79,3 +79,10 @@ The page becomes the Breakdown explorer (wireframe S09, approved 13-Dec-2026): v
 | ----------------------------------------------------------- | ---------------------------------------------- | --------------------------------------- | ----- |
 | A cell, category, age band or shift worse than 2× the plant | By Cell, By Category, By Age Band, shift split | `fixFirstBreaches` over printed figures | built |
 | A member's latest month worse than each of the 3 before     | month-on-month matrices                        | `fixFirstBreaches` (trend)              | built |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                            |
+| ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict (explorer); now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                            |

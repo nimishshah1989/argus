@@ -44,12 +44,12 @@ export function catOf(category: string): number {
   return (hash % 5) + 1;
 }
 
-/** A machine as a chip: its code in its type's colour. */
+/** A machine as a chip: its code behind its kind's icon and colour (ADR 0150), the kind read from its category. */
 export const machineChip = (code: string, category?: string): EntityChipProps => ({
   kind: 'machine',
   id: code,
   label: code,
-  ...(category ? { cat: catOf(category) } : {}),
+  ...(category ? { cat: catOf(category), category } : {}),
 });
 
 /** The server's own money rule on what this login holds (head, plant head and admin unless the plant changed it), so the screen and the engine never disagree. */

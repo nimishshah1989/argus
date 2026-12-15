@@ -45,6 +45,42 @@ const PATHS = {
   person: ['M12 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M5 20c0-3.5 3-6 7-6s7 2.5 7 6'],
   decision: ['M5 21V4', 'M5 4h12l-2.5 4L17 12H5'],
   tv: ['M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M8 21h8M12 17v4'],
+  /* Actions (ADR 0150): a download, a printed page, a sheet. */
+  download: ['M12 4v11', 'm7 10 5 5 5-5', 'M5 20h14'],
+  sheet: ['M4 4h16v16H4z', 'M4 10h16M4 15h16M10 4v16'],
+  /* Machine kinds (ADR 0150): each kind its own outline, so the kind reads without its colour. */
+  turning: [
+    'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
+    'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    'M12 4v4M5.1 16l3.4-2M18.9 16l-3.4-2',
+  ],
+  vmc: ['M8 3h8v6H8z', 'M12 9v4', 'm10.5 13 1.5 3 1.5-3z', 'M3 19h18', 'M6 19v2M18 19v2'],
+  hmc: ['M3 7h6v10H3z', 'M9 12h5', 'm14 9.5 3.5 2.5-3.5 2.5z', 'M21 4v16'],
+  grinding: [
+    'M10 4a6 6 0 1 0 0 12 6 6 0 0 0 0-12z',
+    'M10 9v2M9 10h2',
+    'M3 20h18',
+    'M17 14l3-1.5M16.5 16.5l3.5.5',
+  ],
+  conventional: [
+    'M12 5a7 7 0 1 0 0 14 7 7 0 0 0 0-14z',
+    'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+    'M12 5v5M12 14v5M5 12h5M14 12h5',
+    'M17 7l2.5-2.5',
+  ],
+  process: ['M3 9h7v6H3z', 'M10 12h2', 'm15 8 4-2M15 12h5M15 16l4 2', 'M13.5 10v4'],
+  utility: [
+    'M8 6h8a4 4 0 0 1 4 4v4a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-4a4 4 0 0 1 4-4z',
+    'M12 3v3M10 3h4',
+    'M8 18v3M16 18v3',
+  ],
+  dg: ['M13 2 5 14h6l-1 8 8-12h-6z'],
+  robot: [
+    'M4 21h10M9 21v-4',
+    'M9 17 6 10l8-4',
+    'M6 8.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z',
+    'M14 6l3-2.5M14 6l3.5 1',
+  ],
 } as const;
 
 export type IconName = keyof typeof PATHS;

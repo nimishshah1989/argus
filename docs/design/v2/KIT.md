@@ -312,7 +312,7 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 - **For:** the name of a machine, cell, person or decision anywhere on a page, as a chip with its icon (and a machine's type or segment colour). Pressing it opens that thing in the drawer.
 - **Pick it when:** every time a screen names one of those four things.
-- **Key props:** `kind` (`machine`, `cell`, `person`, `decision`), `id`, `label`, `cat` (type colour 1–5), `seg` (segment; wins over `cat`).
+- **Key props:** `kind` (`machine`, `cell`, `person`, `decision`), `id`, `label`, `category` (a machine's register category: names its kind), `mkind` (the kind when known), `cat` (type colour 1–5), `seg` (segment; wins over `cat`). A machine wears its kind's icon and colour (ADR 0150: turning, VMC, HMC, grinding, conventional, process, utility, DG, robot, other); `machineKind()` in `segment.ts` reads it from category, segment, then code.
 - **Used by:** action-center, board, breakdown-log, dashboard, data-checklist, desk-settings, entity, fix-finder, machine, pm-calendar, settings-people, team-focus, why-why; most domain parts and `points.tsx`.
 
 ### `ReasonChips` — `reason-chip.tsx`
@@ -342,9 +342,9 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 ### `Button`, `LinkButton` — `button.tsx`
 
-- **For:** the kit's button, 44 px tall, presses down slightly. `primary` is the one accent action of its card; the rest are quiet. `LinkButton` is the same look for a link.
-- **Pick it when:** any action. Something that ends or removes on the floor is `DangerButton` (floor-kit).
-- **Key props:** `primary`, `disabled`, `onClick`; `LinkButton`: `href`.
+- **For:** the kit's button, 44 px tall (36 `small`), presses down slightly, in one of the tiers of ADR 0150: `primary` (the one thing a card is for, filled), `secondary` (a key action: the rows behind, See the machines, a download; action tint with its icon), `tertiary` (a quiet helper, no box), `ghost` (Cancel, Back). `LinkButton` is the same look for a link or a file. `PageActions` is the page's action slot: context left; the rows behind, then the downloads, right. `downloadIcon(href)` picks the PDF or sheet icon.
+- **Pick it when:** any action. Page-wide actions go in `PageActions` at the top of the page, never mid-page. Underlined text is only for a link inside a sentence. Something that ends or removes on the floor is `DangerButton` (floor-kit).
+- **Key props:** `primary`, `tier`, `icon`, `small`, `disabled`, `onClick`; `LinkButton`: `href`, `tier`, `icon`; `PageActions`: `context`.
 - **Used by:** action-center, cell-change-log, compare, dashboard, desk, floor, machine, password, pm-calendar, settings, sign-in, team-focus, ticket, who; many kit parts.
 
 ### `Segmented` — `segmented.tsx`
@@ -440,7 +440,7 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 
 ### `DrillAction`, `Section` — `drill-action.tsx`
 
-- **For:** `DrillAction` is a page-level "rows behind" control, for pages whose cards each count something narrower than the rows the engine named. `Section` is a titled part of a screen that is not itself a card: title, quiet line, an action on the right, then content.
+- **For:** `DrillAction` is a page-level "rows behind" control, for pages whose cards each count something narrower than the rows the engine named. A secondary-tier button (ADR 0150); `bare` gives the button alone for the page's `PageActions` slot. `Section` is a titled part of a screen that is not itself a card: title, quiet line, an action on the right, then content.
 - **Pick it when:** `DrillAction` when the rows belong to the page, not one card. `Section` for a titled stretch of page; a card is a `Panel`.
 - **Key props:** `DrillAction`: `drill`; `Section`: `title`, `sub`, `action`, `children`.
 - **Used by:** age, annual-report, data-checklist, energy, machines-register, money-matters, monthly-report, pm-calendar, printed-page, shift-kpis, team-focus, why-why.

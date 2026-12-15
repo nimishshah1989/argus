@@ -79,7 +79,7 @@ describe('the v2 Dashboard on its fixture', () => {
     const chips = [...out.matchAll(/<(?:button type="button"|a) class="v2-entity[^"]*"[^>]*>/g)];
     expect(chips.length).toBeGreaterThan(30);
     expect(out).toMatch(
-      /<a class="v2-entity v2-code" data-kind="machine" data-cat="1" href="\/analytics\/machines\/[^"]+"><svg/, // ui-allow: entity-code the test reads the chip's own markup
+      /<a class="v2-entity v2-code" data-kind="machine" data-cat="1" data-mkind="[a-z]+" href="\/analytics\/machines\/[^"]+"><span class="v2-mkind" aria-hidden="true"><svg/, // ui-allow: entity-code the test reads the chip's own markup
     );
     expect(out).not.toMatch(/<button[^>]*data-kind="machine"/);
     expect(out).toMatch(/data-kind="person"/);
