@@ -10,7 +10,7 @@ import {
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
 import type { Meaning } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
-import { cutOf } from './engine-table.js';
+import { cutOf, withRunning } from './engine-table.js';
 
 /** One cell of an engine table: what to print, what orders it, and the chips it holds (a machine, the people who did it). */
 export type PrintedCell = { text: string; sort: number | string; chips: EntityChipProps[] };
@@ -86,7 +86,7 @@ export function PrintedDataTable({
     <DataTable
       rows={rows}
       rowKey={(r) => r.id}
-      columns={columns}
+      columns={withRunning(columns, table, rows, t('elevate.running'))}
       filters={filters}
       text={(r) => r.cells.map((c) => c.text).join(' ')}
       words={{
