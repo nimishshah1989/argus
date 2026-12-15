@@ -1,0 +1,1 @@
+Spares are live at /spares: stock with what is short first, names typed on jobs to match, what jobs used, the critical list, and the SAP stock and consumption files. On the job close-out, spares are picked from the list with the stock shown instead of typed.
