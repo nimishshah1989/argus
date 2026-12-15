@@ -6,7 +6,7 @@ import {
   dashboardUpdateSchema,
   roleDashboardSchema,
 } from '@uptimo/shared';
-import type { Role } from '@uptimo/domain';
+import { has, type Role } from '@uptimo/domain';
 import { maySetRoleDashboards } from '@uptimo/domain/widgets';
 import {
   fieldProblem,
@@ -67,6 +67,11 @@ const withinPlant =
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return undefined;
     const reader = readerOf(ctx);
+    if (!admin && !has({ role: reader.role, grants: ctx.grants }, 'dashboards.use')) {
+      const { status, body } = refuse(403, 'forbidden', 'Your role has no dashboards');
+      reply.code(status).send(body);
+      return undefined;
+    }
     if (admin && !maySetRoleDashboards(reader.role)) {
       const { status, body } = refuse(403, 'forbidden', 'Only an admin sets a role’s dashboard');
       reply.code(status).send(body);
