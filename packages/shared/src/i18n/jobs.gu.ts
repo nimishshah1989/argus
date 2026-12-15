@@ -35,6 +35,7 @@ export const jobsGu = gujarati(jobsEn, {
   'jobs.kind.notify.send': 'એલર્ટ મોકલવું',
   'jobs.kind.notify.sweep': 'એલર્ટ તપાસ',
   'jobs.kind.pm.generate': 'આયોજિત જાળવણી ટિકિટ',
+  'jobs.kind.pm.advance': 'આયોજિત જાળવણીની તારીખો',
   'jobs.kind.engine.run': 'એનાલિટિક્સ રન',
   'jobs.kind.engine.freeze': 'એનાલિટિક્સ માસ બંધ',
   'jobs.noAccess.body':
