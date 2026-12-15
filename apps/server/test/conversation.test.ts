@@ -591,7 +591,7 @@ describe('ticket and machine chats (ADR 0156)', () => {
 
 describe('ticket events in the ticket chat (ADR 0160)', () => {
   // One open breakdown per machine, so each raise takes its own machine.
-  const MACHINES = [uuid(1, 910), uuid(1, 911), uuid(1, 912)];
+  const MACHINES = [uuid(1, 910), uuid(1, 911), uuid(1, 912), uuid(1, 913)];
   beforeAll(async () => {
     for (const [n, id] of MACHINES.entries())
       await db.admin.query(
@@ -626,7 +626,12 @@ describe('ticket events in the ticket chat (ADR 0160)', () => {
     const ticket = await raise();
     const chat = await call('PUT', `${P}/work/ticket/${ticket}`, 'tech', {});
     expect(chat.statusCode, chat.body).toBe(200);
-    expect(chat.json().ticket).toEqual({ kind: 'stopped', status: 'open', running: false });
+    expect(chat.json().ticket).toEqual({
+      kind: 'stopped',
+      status: 'open',
+      running: false,
+      onIt: [],
+    });
     const first = lines(await read('tech', chat.json().id));
     expect(first.map((m) => m.event)).toEqual(['down']);
     expect(first[0]).toMatchObject({ authorName: 'Person Operator', body: 'Oil leak' });
@@ -639,6 +644,19 @@ describe('ticket events in the ticket chat (ADR 0160)', () => {
     const after = await read('tech', chat.json().id);
     expect(lines(after).map((m) => m.event)).toEqual(['down', 'start']);
     expect(after.thread.ticket?.status).toBe('working');
+  });
+
+  it('names someone not yet in the chat, who joins it and then shows as on the ticket once they take it (ADR 0161)', async () => {
+    const ticket = await raise();
+    const chat = (
+      await call('PUT', `${P}/work/ticket/${ticket}`, 'op', {})
+    ).json() as ThreadSummary;
+    await say('op', chat.id, '@Person Tech can you look', { key: 'ev-at', mentions: [WHO.tech] });
+    const listed = (await chats('tech')).threads.find((t) => t.id === chat.id);
+    expect(listed?.ticket).toMatchObject({ status: 'open', onIt: [] });
+    await command('tech', `/api/v1/tickets/${ticket}/start`, { personId: WHO.tech });
+    const after = (await read('tech', chat.id)).thread.ticket;
+    expect(after).toMatchObject({ status: 'working', onIt: [WHO.tech] });
   });
 
   it('never counts an event as unread or as the last message, and writes nothing for an unopened ticket', async () => {

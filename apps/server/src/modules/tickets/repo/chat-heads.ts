@@ -8,6 +8,8 @@ export interface TicketChatHead {
   kind: 'stopped' | 'support' | 'general';
   status: 'open' | 'working' | 'waiting' | 'closed' | 'cancelled';
   running: boolean;
+  /** Its lead and the crew still on it (ADR 0161): who a mention's "Join" is no longer for. */
+  onIt: string[];
 }
 
 export async function ticketChatHeads(
@@ -17,14 +19,23 @@ export async function ticketChatHeads(
 ): Promise<Map<string, TicketChatHead>> {
   if (ids.length === 0) return new Map();
   const result = await tx.query(
-    `SELECT id, ref, kind, status, (machine_running_at IS NOT NULL) AS running
-       FROM ticket WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+    `SELECT t.id, t.ref, t.kind, t.status, (t.machine_running_at IS NOT NULL) AS running,
+            array_remove(array_append(
+              ARRAY(SELECT c.person_id FROM crew_member c WHERE c.ticket_id = t.id AND c.left_at IS NULL),
+              t.lead_person_id), NULL) AS "onIt"
+       FROM ticket t WHERE t.tenant_id = $1 AND t.id = ANY($2::uuid[])`,
     [tenantId, ids],
   );
   return new Map(
     result.rows.map((r) => [
       r.id as string,
-      { ref: r.ref, kind: r.kind, status: r.status, running: r.running } as TicketChatHead,
+      {
+        ref: r.ref,
+        kind: r.kind,
+        status: r.status,
+        running: r.running,
+        onIt: r.onIt,
+      } as TicketChatHead,
     ]),
   );
 }
