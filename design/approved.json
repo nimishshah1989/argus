@@ -140,10 +140,25 @@
       "date": "2026-12-13",
       "hash": "4e1b2b038e9c3047"
     },
+    "S65-access-map": {
+      "by": "Nimish, in chat 15 Dec 2026 06:20Z: 'you have my approvals for all screen and voice as well.. and bhaving style charts and all - get them all live'",
+      "date": "2026-12-15",
+      "hash": "8335a3c894ea6384"
+    },
     "S70-my-dashboard": {
       "by": "Nimish, in chat 15 Dec 2026 06:20Z: 'you have my approvals for all screen and voice as well.. and bhaving style charts and all - get them all live'",
       "date": "2026-12-15",
       "hash": "a5db72005fb5132b"
+    },
+    "S71-chat": {
+      "by": "Nimish, decision card in project thread 15 Dec 2026 06:48 UTC: 'Approve as drawn' (Chat wireframe v3, drawn as an Argus page)",
+      "date": "2026-12-15",
+      "hash": "c295929a5535fee5"
+    },
+    "S72-spares": {
+      "by": "Nimish, decision card in project thread 15 Dec 2026 07:27 UTC: 'Yes, record it' (Spares page and close-out picker, rebuilt), under his 06:20Z 'you have my approvals for all screen'",
+      "date": "2026-12-15",
+      "hash": "f00d9be6f910d37c"
     }
   }
 }

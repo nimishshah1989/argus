@@ -254,7 +254,7 @@ export function AuditView() {
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
   const role = me.data?.user.role;
-  const admin = role === 'admin';
+  const admin = mayExport(role);
   const [filters, setFilters] = useState<Filters>(EMPTY);
   const choices = useQuery({
     queryKey: ['people', 'audit-filter'],

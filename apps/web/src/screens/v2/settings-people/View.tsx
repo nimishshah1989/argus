@@ -9,6 +9,7 @@ import { CrudPage } from '../../../ui/v2/crud-page.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { loginsTakeaway, peopleTakeaway } from './model.js';
 import { loginsSpec, peopleSpec } from './people-specs.js';
+import { holds } from '../../../data/index.js';
 
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
 function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
@@ -30,7 +31,7 @@ function NoAccess() {
 function AdminOnly({ children }: { children: React.ReactNode }) {
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const role = me.data?.user.role;
-  return role && role !== 'admin' ? <NoAccess /> : children;
+  return role && !holds(role, 'people.manage') ? <NoAccess /> : children;
 }
 
 function Page<Row extends CrudRow>({
