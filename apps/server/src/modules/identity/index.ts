@@ -35,7 +35,20 @@ export {
   refuseErased,
 } from './repo/erasure.js';
 export { nameCodes, personNames } from './repo/names.js';
-export { actingTeams, listActingChoices, type ActingChoice } from './repo/acting.js';
+export {
+  accessRoleByKey,
+  customRoleById,
+  lockAccessWrites,
+  loginCapabilities,
+} from './repo/access.js';
+export { viewAs } from './access-view.js';
+export { grantsOf } from './service.js';
+export {
+  actingTeams,
+  listActingChoices,
+  peopleOnSharedPhones,
+  type ActingChoice,
+} from './repo/acting.js';
 export { setTenantLogo, tenantLogoId, updateTenantProfile } from './repo/profile.js';
 export {
   clearActingPerson,
@@ -81,3 +94,4 @@ export {
 
 export const identityModule = defineModule({ name: 'identity', register: registerIdentityRoutes });
 export { createRedactor, type AiJson, type Redactor } from './redact.js';
+export { codedPlaceholders, deactivatePlaceholder, type Placeholder } from './repo/placeholders.js';

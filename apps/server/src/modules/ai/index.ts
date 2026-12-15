@@ -22,7 +22,16 @@ export {
 } from './provider.js';
 
 export { AI_SUGGEST_QUEUE, startAiJobs, type AiJobDeps } from './jobs.js';
-export type { AiFeature } from './suggest.js';
+export { diagnosisFeature } from './diagnosis.js';
+export { ensureAiQueue } from './queue.js';
+export { latestSuggestion, type StoredSuggestion } from './repo.js';
+export {
+  gateRealCalls,
+  type AiFeature,
+  type AiFeatures,
+  type AiGrounded,
+  type AiLoaded,
+} from './suggest.js';
 
 export const aiModule = defineModule({
   name: 'ai',

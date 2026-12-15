@@ -17,7 +17,9 @@ const D17_TABLES = [
     ' ',
   ),
 ];
-const DATED_TABLES: Record<string, string> = {};
+const DATED_TABLES: Record<string, string> = {
+  access_role: 'ADR 0130, 14 Dec 2026: the access map (Nimish, project chat 14 Dec)',
+};
 
 const ROUTER_TABLES =
   'person login session push_subscription ticket ticket_event work_segment crew_member breakdown_report breakdown_report_person file import_batch import_row audit_log command_idempotency sla_policy ai_suggestion setting message thread'.split(

@@ -29,7 +29,7 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
   failing answers 503; the daily limit used up answers 429. Either way the phone uses its own recogniser. A slot is
   taken before the service is called, so a failed or empty call counts too. No fake transcription outside tests.
 - Storage without a new table: the pair is an `ai_suggestion` row (feature `transcription`), a kept recording is a
-  `file` row of kind `voice` (migration 0040), emptied after 90 days by the nightly `speech.purge`.
+  `file` row of kind `voice` (migration 0080), emptied after 90 days by the nightly `speech.purge`.
 - Learning loop, part built: `corrections()` in the domain glossary counts the words workers change; they are sent to
   Sarvam as key terms with the plant's glossary words, and listed by `GET /speech/learned` with the share of notes
   approved unchanged.
@@ -59,7 +59,7 @@ Spec: Bhavin's phone app, "Speak in Gujarati" on the problem step (`docs/discove
 
 - `SpokenBox` in `apps/web/src/screens/v2/ticket/close/ReportSections.tsx`: "Speak in Gujarati" under Problem
   Description and Corrective Action, as in Bhavin's maintenance form. Approved English is added after typed text.
-- Migration 0041: `breakdown_report.problem_lang` and `corrective_action_lang` hold the words as spoken. The report
+- Migration 0042: `breakdown_report.problem_lang` and `corrective_action_lang` hold the words as spoken. The report
   body takes `problemLang` and `correctiveActionLang`; an unchanged problem carries `ticket.problem_lang` over. No
   reply or screen shows them yet.
 - Erasure: trigger `person_erased_scrubs_spoken` replaces a leaver's name in those two columns, in

@@ -94,14 +94,45 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
-  '0040_voice_content.sql': `SELECT EXISTS (
+  '0080_voice_content.sql': `SELECT EXISTS (
     SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds'
   ) AS installed`,
-  '0041_spoken_words.sql': `SELECT EXISTS (
+  '0042_spoken_words.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'breakdown_report'
          AND column_name = 'corrective_action_lang')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_spoken') AS installed`,
+  '0041_normalised_text.sql': `SELECT (SELECT count(*) FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name IN ('ticket', 'breakdown_report')
+           AND column_name ~ '^(problem|action|cause)_(norm|terms)$') = 8
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'ticket_reading_follows_words')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'report_reading_follows_words') AS installed`,
+  '0060_conversation_files_direct.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'name')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'thread' AND column_name = 'direct_key')
+    AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'file_content_kinds')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_file_names') AS installed`,
+  '0035_roster_rules.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'position' AND column_name = 'category')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'plan_snapshot' AND column_name = 'locked_at')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'placement_no_double_booking') AS installed`,
+  '0055_dashboard_shared_with.sql': `SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'dashboard' AND column_name = 'shared_with'
+  ) AS installed`,
+  '0025_spares_bridge.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'spare' AND column_name = 'pending')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'spare_issue' AND column_name = 'override_reason')
+    AS installed`,
+  '0065_access_role.sql': `SELECT to_regclass('public.access_role') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'login' AND column_name = 'access_role_id')
+    AND to_regprocedure('login_check_access_role()') IS NOT NULL
+    AND to_regprocedure('access_role_check_base()') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'login_access_role_check') AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
@@ -175,13 +206,26 @@ async function ledger(pool: Pool): Promise<string[]> {
 /**
  * Reverting 0009 on a fully migrated database needs 0041, 0017, 0014 and 0013 reverted first, newest first: the triggers of
  * 0041, 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
+ * Reverting 0009 on a fully migrated database needs 0035, 0017, 0014 and 0013 reverted first, newest first: the triggers of
+ * 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
  * six-argument version while 0009's revert drops the four-argument one. All three are forgotten by the ledger so the
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
-  // 0041's trigger watches `person.erasure_hash` too, so it goes first.
+  // 0042's trigger watches `person.erasure_hash` too, so it goes first.
   await pool.query(
-    readFileSync(new URL('../migrations/down/0041_spoken_words.down.sql', import.meta.url), 'utf8'),
+    readFileSync(new URL('../migrations/down/0042_spoken_words.down.sql', import.meta.url), 'utf8'),
+  );
+  // 0060 changed `thread` (made by 0017) and added one more trigger on `person.erasure_hash`: it goes first.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0060_conversation_files_direct.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
+  // 0035 (ADR 0100) hangs a trigger on `person.erasure_hash` and columns on 0017's tables, so it goes first.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0035_roster_rules.down.sql', import.meta.url), 'utf8'),
   );
   await pool.query(
     readFileSync(

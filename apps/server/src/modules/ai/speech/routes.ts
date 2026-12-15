@@ -1,6 +1,6 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
-import { canSettingsLists } from '@uptimo/domain';
+import { canSettingsLists, canSpeak } from '@uptimo/domain';
 import { corrections } from '@uptimo/domain/glossary';
 import {
   SPEECH_AUDIO_MAX_BYTES,
@@ -78,6 +78,7 @@ function registerStatus(app: FastifyInstance, deps: SpeechDeps): void {
   app.get('/api/v1/speech', async (request, reply) => {
     const ctx = await requireAuth(deps.pool, request, reply);
     if (!ctx) return;
+    if (!canSpeak(actorOf(ctx))) return forbidden(reply);
     const consent =
       deps.provider &&
       (await withTenant(deps.pool, ctx.tenantId, (tx) => consentOf(tx, ctx.tenantId)));
@@ -102,6 +103,7 @@ function registerNotes(app: FastifyInstance, deps: SpeechDeps): void {
     async (request, reply) => {
       const ctx = await requireAuth(deps.pool, request, reply);
       if (!ctx) return;
+      if (!canSpeak(actorOf(ctx))) return forbidden(reply);
       const query = speechQuerySchema.safeParse(request.query);
       const bytes = Buffer.isBuffer(request.body) ? request.body : null;
       const mime = bytes && audioType(bytes);
@@ -197,6 +199,7 @@ function registerApproved(app: FastifyInstance, deps: SpeechDeps): void {
   app.post('/api/v1/speech/approved', async (request, reply) => {
     const ctx = await requireAuth(deps.pool, request, reply);
     if (!ctx) return;
+    if (!canSpeak(actorOf(ctx))) return forbidden(reply);
     const body = speechApprovedSchema.safeParse(request.body);
     if (!body.success)
       return reply

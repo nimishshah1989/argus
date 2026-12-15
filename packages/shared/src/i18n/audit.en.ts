@@ -41,6 +41,7 @@ export const auditEn = {
   'audit.area.glossary_term': 'Glossary',
   'audit.area.asset_register': 'Asset register',
   'audit.area.roster_entry': 'Duty roster',
+  'audit.area.pm_occurrence': 'Planned PM dates',
   'audit.area.escalation_rule': 'Escalation rules',
   'audit.area.analytics_profile': 'Analytics settings',
   'audit.area.forecast': 'Forecast',

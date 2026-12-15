@@ -70,7 +70,7 @@ export function createClaudeProvider(options: ClaudeOptions): AiProvider {
       const schema = request.outputSchema;
       const body = {
         model: options.model,
-        max_tokens: options.maxOutputTokens,
+        max_tokens: request.maxOutputTokens ?? options.maxOutputTokens,
         system: request.task,
         messages: [{ role: 'user', content: JSON.stringify(request.input) }],
         output_config: { format: { type: 'json_schema', schema: schema.jsonSchema } },
@@ -85,7 +85,7 @@ export function createClaudeProvider(options: ClaudeOptions): AiProvider {
             'content-type': 'application/json',
           },
           body: JSON.stringify(body),
-          signal: AbortSignal.timeout(options.timeoutMs),
+          signal: AbortSignal.timeout(request.timeoutMs ?? options.timeoutMs),
         });
       } catch {
         throw new AiProviderError('provider_error', undefined, null, 'request failed');

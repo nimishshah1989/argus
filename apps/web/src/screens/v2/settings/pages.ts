@@ -41,6 +41,8 @@ export interface PlantPageSpec {
   key: Key;
   /** Listed only for who may see failed jobs: the admin and the head on a personal login (the API's own rule). */
   needsJobsAccess?: boolean;
+  /** Listed only for the admin on a personal login: the rule of the People cell (`canSettingsPeople`), which the API applies. */
+  needsPeopleAccess?: boolean;
 }
 
 /**
@@ -48,7 +50,7 @@ export interface PlantPageSpec {
  * to `/settings/<page>`, the menu and the phone list read the same entries, and `registry.ts` draws each page.
  */
 export const PLANT_PAGES: readonly PlantPageSpec[] = [
-  { page: 'setup', key: 'setup.menu' },
+  { page: 'setup', key: 'setup.menu', needsPeopleAccess: true },
   { page: 'machines', key: 'plant.menu.machines' },
   { page: 'groups', key: 'plant.menu.groups' },
   { page: 'shifts', key: 'plant.menu.shifts' },

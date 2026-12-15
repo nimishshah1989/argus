@@ -9,6 +9,7 @@ const row = (n: number, state: SetupRow['state']): SetupRow => ({
   problem: state === 'error' ? 'Not set up yet' : null,
   cells: {},
   changed: [],
+  page: null,
 });
 
 const preview = (rows: SetupRow[]): SetupPreview => ({

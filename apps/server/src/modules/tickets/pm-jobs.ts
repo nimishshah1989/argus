@@ -2,13 +2,15 @@ import type { Pool } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { pmGeneratePayloadSchema } from '@uptimo/shared';
 import { logFailures, type JobRole } from '../../kernel/index.js';
-import { runPmGenerate } from './pm-generate.js';
+import { runPmGenerate, type PmScheduledElsewhere } from './pm-generate.js';
 
 export const PM_GENERATE_QUEUE = 'pm.generate';
 
 export interface PmJobDeps {
   pool: Pool;
   now?: () => Date;
+  /** The PM module's answer to "which machines do planned PM dates schedule" (ADR 0095). */
+  scheduledElsewhere?: PmScheduledElsewhere;
 }
 
 /**
@@ -35,6 +37,7 @@ export async function startPmJobs(boss: PgBoss, deps: PmJobDeps, role: JobRole):
       const summary = await runPmGenerate(deps.pool, {
         now: now(),
         horizonDays: payload.horizonDays,
+        scheduledElsewhere: deps.scheduledElsewhere,
       });
       console.log(JSON.stringify({ job: PM_GENERATE_QUEUE, ...summary }));
       return summary;

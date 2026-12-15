@@ -103,6 +103,11 @@ const username = z
 const temporaryPassword = z.string().min(1).max(200);
 const role = z.enum(LOGIN_ROLES);
 const personId = z.preprocess(blank, z.string().uuid().nullable());
+/**
+ * A plant-made role (ADR 0130), by its id; empty or null means none, and the login is on the built-in `role`. The
+ * role's base must be the `role` sent with it; sent alone on an edit, the login takes that base.
+ */
+const accessRoleId = z.preprocess(blank, z.string().uuid().nullable());
 
 export const loginCreateSchema = dropBlanks(
   z
@@ -112,6 +117,7 @@ export const loginCreateSchema = dropBlanks(
       shared: flag,
       personId: personId.optional(),
       cell: optionalText(60).optional(),
+      accessRoleId: accessRoleId.optional(),
       temporaryPassword,
     })
     .strict()
@@ -132,6 +138,7 @@ export type LoginCreate = z.infer<typeof loginCreateSchema>;
 export const loginPatchSchema = z
   .object({
     role,
+    accessRoleId,
     cell: optionalText(60),
     active: flag,
     temporaryPassword: z.preprocess(
@@ -152,6 +159,8 @@ export const loginAdminSchema = z
     id: z.string(),
     username: z.string(),
     role,
+    /** The plant-made role this login holds (ADR 0130); null or left out on a built-in one. */
+    accessRoleId: z.string().nullable().optional(),
     shared: z.boolean(),
     personId: z.string().nullable(),
     cell: z.string().nullable(),
