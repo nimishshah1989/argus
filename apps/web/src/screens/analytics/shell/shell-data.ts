@@ -136,7 +136,7 @@ export const SECTIONS: readonly ShellSection[] = [
       // The manpower planner (ADR 0100): who stands where in each shift, production and maintenance.
       { to: '/analytics/planner', label: 'ashell.tab.planner', needs: 'planner.view' },
       // The Work flow page and a person's day (ADR 0110): supervisors and above, as the server's canAnalytics.
-      { to: '/analytics/work-flow', label: 'wflow.tab', aka: 'wflow.title' },
+      { to: '/analytics/work-flow', label: 'wflow.tab' },
     ],
   },
   {
