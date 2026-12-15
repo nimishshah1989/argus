@@ -1,0 +1,1 @@
+`pnpm demo:create` and `pnpm demo:reset` build an invented company for showing Argus to a prospect: 36 machines, 19 logins, about 700 breakdowns over twelve months and a PM plan per machine, the same every time. The command refuses any database that holds a real plant. Steps in `infra/DEMO.md`.

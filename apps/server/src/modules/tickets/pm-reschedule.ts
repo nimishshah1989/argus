@@ -12,7 +12,7 @@ import { refuse } from '../../kernel/index.js';
 import type { Outcome } from './mapper.js';
 import { raisePlannedTicket } from './planned.js';
 import { loadTicketRow } from './repo/ticket.js';
-import { openPmMachineIds, setPmScheduledOn } from './repo/pm.js';
+import { lockPmSchedule, openPmMachineIds, setPmScheduledOn } from './repo/pm.js';
 import { pmCalendarFor } from './pm-calendar.js';
 
 /**
@@ -252,7 +252,7 @@ async function applyMove(
 
 export async function reschedulePm(client: PoolClient, input: PmRescheduleInput): Promise<Outcome> {
   // Two planners must not read the same free day and both write it; this serialises reschedules per plant.
-  await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [input.tenantId]);
+  await lockPmSchedule(client, input.tenantId);
   const prepared = await prepareMove(client, input);
   if ('refusal' in prepared) return prepared.refusal;
   return applyMove(client, input, prepared.value);

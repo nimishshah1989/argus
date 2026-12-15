@@ -4,6 +4,13 @@ import { registerTickets } from './routes.js';
 
 export { figuresFromRow } from './mapper.js';
 export { figureDrift, type DriftLine } from './drift.js';
+export {
+  rereadFloorText,
+  rereadLines,
+  type RereadField,
+  type RereadResult,
+  type RereadTerm,
+} from './reread.js';
 export { purgeIdempotencyKeys } from './repo/idempotency.js';
 export { loadEvents, lockRefCounter, reviveCorrection } from './repo/ticket.js';
 export { loadReport, type StoredReport } from './repo/report.js';
@@ -13,9 +20,21 @@ export {
   type PlannedTicketInput,
   type PlannedTicketResult,
 } from './planned.js';
-export { runPmGenerate, type PmGenerateOptions, type PmGenerateResult } from './pm-generate.js';
-export { pmReportsForExport, type PmExportReportRow } from './repo/pm.js';
-export { startPmJobs } from './pm-jobs.js';
+export {
+  runPmGenerate,
+  type PmGenerateOptions,
+  type PmGenerateResult,
+  type PmScheduledElsewhere,
+} from './pm-generate.js';
+export {
+  lockPmSchedule,
+  openPmTicketIds,
+  pmReportsForExport,
+  pmTicketFacts,
+  type PmExportReportRow,
+  type PmTicketFacts,
+} from './repo/pm.js';
+export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
 export { ticketAlertFacts, type AlertFacts } from './repo/alerts.js';
 export {
@@ -32,6 +51,12 @@ export {
   ticketFactsByIds,
   ticketsForInsights,
 } from './repo/insights.js';
+export {
+  eventsForWorkFlow,
+  liveBreakdownMonths,
+  stretchesForWorkFlow,
+  ticketsForWorkFlow,
+} from './repo/workflow.js';
 export { loadSeverityMatrix, refreshMachineSeverity } from './severity.js';
 export {
   loadWhyWhy,
@@ -97,6 +122,7 @@ export {
   ticketRefsLike,
   ticketStatusByRef,
 } from './repo/imported.js';
+export { machineTicketCounts, searchTickets, type TicketSearchRow } from './repo/search.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';
 export {

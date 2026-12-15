@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import type { AiFeatureName, AiRowOutcome } from '@uptimo/shared';
+import type { AiFeatureName, AiRowOutcome, AiSubjectType } from '@uptimo/shared';
 import type { AiUsage } from './provider.js';
 import type { AiJson } from '../identity/index.js';
 
@@ -8,7 +8,7 @@ type Db = Pick<PoolClient, 'query'>;
 export interface NewSuggestion {
   tenantId: string;
   feature: AiFeatureName;
-  subjectType: 'ticket';
+  subjectType: AiSubjectType;
   subjectId: string;
   ticketId: string | null;
   promptVersion: string;
@@ -113,13 +113,40 @@ export async function monthCostMicroUsd(tx: Db, tenantId: string, since: Date): 
   return Number(result.rows[0].total);
 }
 
-export interface StoredDiagnosis {
+export interface StoredSuggestion {
   status: 'running' | 'retry_wait' | 'ready' | 'failed';
   mode: 'shadow' | 'live';
+  outcome: AiRowOutcome | null;
   modelRef: string;
   output: unknown;
   createdAt: Date;
   updatedAt: Date;
+}
+export type StoredDiagnosis = Omit<StoredSuggestion, 'outcome'>;
+
+/** The newest row of a feature for one subject, any prompt version. Null: none was ever claimed. */
+export async function latestSuggestion(
+  tx: Db,
+  tenantId: string,
+  subject: { feature: AiFeatureName; type: AiSubjectType; id: string },
+): Promise<StoredSuggestion | null> {
+  const result = await tx.query(
+    `SELECT status, mode, outcome, model_ref, output, created_at, updated_at FROM ai_suggestion
+     WHERE tenant_id = $1 AND subject_type = $2 AND subject_id = $3 AND feature = $4
+     ORDER BY created_at DESC, id DESC LIMIT 1`,
+    [tenantId, subject.type, subject.id, subject.feature],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    status: row.status,
+    mode: row.mode,
+    outcome: row.outcome,
+    modelRef: row.model_ref,
+    output: row.output,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
 }
 
 /** The newest diagnosis row for a ticket, any prompt version (slice 72c). Null: none was ever queued. */
@@ -128,20 +155,12 @@ export async function latestDiagnosis(
   tenantId: string,
   ticketId: string,
 ): Promise<StoredDiagnosis | null> {
-  const result = await tx.query(
-    `SELECT status, mode, model_ref, output, created_at, updated_at FROM ai_suggestion
-     WHERE tenant_id = $1 AND subject_type = 'ticket' AND subject_id = $2 AND feature = 'diagnosis'
-     ORDER BY created_at DESC, id DESC LIMIT 1`,
-    [tenantId, ticketId],
-  );
-  const row = result.rows[0];
-  if (!row) return null;
-  return {
-    status: row.status,
-    mode: row.mode,
-    modelRef: row.model_ref,
-    output: row.output,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
+  const found = await latestSuggestion(tx, tenantId, {
+    feature: 'diagnosis',
+    type: 'ticket',
+    id: ticketId,
+  });
+  if (!found) return null;
+  const { outcome: _outcome, ...diagnosis } = found;
+  return diagnosis;
 }

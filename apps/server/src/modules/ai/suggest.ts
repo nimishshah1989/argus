@@ -41,6 +41,8 @@ export interface AiFeature<T> {
   name: AiSuggestPayload['feature'];
   promptVersion: string;
   outputSchema: AiOutputSchema<T>;
+  /** Room and time for one call, when the configured defaults (1,024 tokens, 30 s) are too small for the answer. */
+  limits?: { maxOutputTokens: number; timeoutMs: number };
   /** Reads through published functions under the job's tenant; 'stale' when the subject is closed or gone. */
   load(
     tx: Pick<PoolClient, 'query'>,
@@ -84,7 +86,13 @@ export interface AiRuntime {
   log: (line: AiLogLine) => void;
 }
 
-type Prepared = { task: string; redacted: AiJson; redactor: Redactor; loaded: AiLoaded };
+type Prepared = {
+  task: string;
+  redacted: AiJson;
+  redactor: Redactor;
+  loaded: AiLoaded;
+  maxOutputTokens?: number;
+};
 type Db = Pick<PoolClient, 'query'>;
 type Claimed = { id: string; attempts: number };
 /** What the log line learns on the way; the rest is fixed by the payload. */
@@ -124,7 +132,8 @@ async function capReached(
   const capUsd = set.success ? set.data : rt.config.defaultMonthlyCapUsd;
   const spent = await monthCostMicroUsd(tx, tenantId, monthStartUtc(rt.now()));
   const bytes = Buffer.byteLength(prepared.task + JSON.stringify(prepared.redacted));
-  return spent + maxCallCostMicroUsd(bytes, rt.config) > capUsd * 1_000_000;
+  const worst = maxCallCostMicroUsd(bytes, rt.config, prepared.maxOutputTokens);
+  return spent + worst > capUsd * 1_000_000;
 }
 
 /** Transaction 1: gates, load, redact, cap. Reads only; the tenant comes only from the payload. */
@@ -141,7 +150,13 @@ async function prepare(
     if (loaded === 'stale') return 'stale';
     const redactor = createRedactor(await redactionTerms(tx, tenantId));
     const redacted = redactor.redact(loaded.input);
-    const prepared = { task: loaded.task, redacted, redactor, loaded };
+    const prepared = {
+      task: loaded.task,
+      redacted,
+      redactor,
+      loaded,
+      maxOutputTokens: feature.limits?.maxOutputTokens,
+    };
     return (await capReached(tx, tenantId, prepared, rt)) ? 'cap_reached' : prepared;
   });
 }
@@ -178,7 +193,7 @@ async function claim(
       feature: payload.feature,
       subjectType: payload.subjectType,
       subjectId: payload.subjectId,
-      ticketId: payload.subjectId,
+      ticketId: payload.subjectType === 'ticket' ? payload.subjectId : null,
       promptVersion: payload.promptVersion,
       modelRef: provider.modelRef,
       now: rt.now(),
@@ -281,6 +296,7 @@ async function call(
       task: prepared.task,
       input: prepared.redacted,
       outputSchema: feature.outputSchema,
+      ...feature.limits,
     });
   } catch (error) {
     if (!(error instanceof AiProviderError)) throw error;

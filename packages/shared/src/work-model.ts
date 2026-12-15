@@ -69,6 +69,14 @@ export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 export const POSITION_KINDS = ['machine', 'support'] as const;
 export type PositionKind = (typeof POSITION_KINDS)[number];
 
+/** `position.category` (migration 0035): coverage counts `operator` posts; `staff` posts lead a cell. */
+export const POSITION_CATEGORIES = ['staff', 'setter', 'operator', 'finishing', 'support'] as const;
+export type PositionCategory = (typeof POSITION_CATEGORIES)[number];
+
+/** `position.team` (migration 0035): maintenance crews are planned on the same board as production. */
+export const ROSTER_TEAMS = ['production', 'maintenance'] as const;
+export type RosterTeam = (typeof ROSTER_TEAMS)[number];
+
 /** A roster shift code, as `placement.shift_code` and `person.fixed_shift` accept it. */
 export const ROSTER_SHIFT_CODE = /^[A-Za-z0-9_-]{1,8}$/;
 export const rosterShiftCodeSchema = z.string().regex(ROSTER_SHIFT_CODE);
@@ -121,10 +129,53 @@ export const snapshotPlacementSchema = z
 export const snapshotPlacementsSchema = z.array(snapshotPlacementSchema).max(5000);
 export type SnapshotPlacement = z.infer<typeof snapshotPlacementSchema>;
 
+/** The `setting` key that holds the planner's rules. */
+export const ROSTER_RULES_SETTING = 'roster_rules';
+
+const overtimeLimit = z.number().int().min(0).max(84).nullable();
+
+/**
+ * The planner's rules, as the `roster_rules` setting holds them (ADR 0100): the days worked in a week, the most
+ * planned overtime hours a person of each team may have in a week (null is "no limit agreed"), and the roster roles
+ * that lead a cell instead of standing at a position, highest first.
+ */
+export const rosterRulesSchema = z
+  .object({
+    daysPerWeek: z.number().int().min(1).max(7),
+    weeklyOvertimeLimit: z
+      .object({ production: overtimeLimit, maintenance: overtimeLimit })
+      .strict(),
+    staffRoles: z.array(z.string().trim().min(1).max(60)).max(20),
+  })
+  .strict();
+export type RosterRules = z.infer<typeof rosterRulesSchema>;
+
+/** What a plant starts with: six days, no limit agreed, no staff roles named. */
+export const ROSTER_RULES_DEFAULT: RosterRules = {
+  daysPerWeek: 6,
+  weeklyOvertimeLimit: { production: null, maintenance: null },
+  staffRoles: [],
+};
+
+const hoursTotal = z.number().min(0).max(1_000_000);
+
+/** `plan_snapshot.summary`: the planner's own totals when the plan was saved, so a list of plans needs no recount. */
+export const planSummarySchema = z
+  .object({
+    need: hoursTotal,
+    planned: hoursTotal,
+    vacant: hoursTotal,
+    coveredPercent: z.number().int().min(0).max(100),
+    people: z.number().int().min(0),
+    placedByShift: z.record(rosterShiftCodeSchema, z.number().int().min(0)),
+  })
+  .strict();
+export type PlanSummary = z.infer<typeof planSummarySchema>;
+
 // Conversation -------------------------------------------------------------------------------------------------------
 
-/** `thread.kind`: on a ticket, on a planned PM, on a machine, or a room an admin made. */
-export const THREAD_KINDS = ['ticket', 'pm', 'machine', 'room'] as const;
+/** `thread.kind`: on a ticket, on a planned PM, on a machine, a room an admin made, or two people (0060). */
+export const THREAD_KINDS = ['ticket', 'pm', 'machine', 'room', 'direct'] as const;
 export type ThreadKind = (typeof THREAD_KINDS)[number];
 
 /** `message.kind`: written by a person, or posted by the app when the work changed. */
@@ -137,6 +188,42 @@ export type ThreadMemberRole = (typeof THREAD_MEMBER_ROLES)[number];
 
 /** The longest message body the database takes. */
 export const MESSAGE_BODY_MAX = 4000;
+
+/** The most bytes a shared photo or document may keep in its `file` row (0060). */
+export const ATTACHMENT_MAX_BYTES = 10_485_760;
+/** The longest `file.name`. */
+export const FILE_NAME_MAX = 120;
+
+/** `thread.direct_key`: the two person ids of a direct conversation, the smaller first. */
+export const directKey = (a: string, b: string): string =>
+  [a.toLowerCase(), b.toLowerCase()].sort().join(':');
+
+/** The ticket events that become a system line in the ticket's thread (ADR 0125). */
+export const SYSTEM_EVENTS = [
+  'raised',
+  'started',
+  'paused',
+  'resumed',
+  'closed',
+  'cancelled',
+  'reopened',
+] as const;
+export type SystemEvent = (typeof SYSTEM_EVENTS)[number];
+
+/**
+ * `message.payload` (ADR 0125): ids and codes only, never a name. A text message may carry `mentions`; a system line
+ * carries the ticket event it mirrors.
+ */
+export const messagePayloadSchema = z
+  .object({
+    mentions: z.array(id).max(20).optional(),
+    event: z.enum(SYSTEM_EVENTS).optional(),
+    eventSeq: z.number().int().min(1).optional(),
+    actorPersonId: id.nullable().optional(),
+    reason: z.string().max(60).nullable().optional(),
+  })
+  .strict();
+export type MessagePayload = z.infer<typeof messagePayloadSchema>;
 
 /** `file.kind`; `document` is an office file or PDF shared in a conversation. */
 export const FILE_KINDS = [

@@ -54,7 +54,8 @@ export interface SeedReport {
 const SEGMENT_CODES = ['CNC', 'Conventional', 'Process', 'Utility', 'DG', 'Robot'];
 const COSMOS_TIME_ZONE = 'Asia/Kolkata';
 
-function settingsFor(teamShifts: Record<string, string>): Array<[string, unknown]> {
+/** The plant settings a new customer starts with; the demo company reuses them. */
+export function settingsFor(teamShifts: Record<string, string>): Array<[string, unknown]> {
   return [
     ['features', { general: true, pause: true, floorLive: false }],
     ['language', 'gu'],

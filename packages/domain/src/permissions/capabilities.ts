@@ -49,6 +49,15 @@ export const CAPABILITIES = {
   'ai.settings': { module: 'ai', level: 'edit' },
   // Dashboards (ADR 0121): a person's own, and the ones shared with their role
   'dashboards.use': { module: 'dashboards', level: 'edit' },
+  // Planned PM (ADR 0095)
+  'pm.view': { module: 'pm', level: 'view' },
+  'pm.answer': { module: 'pm', level: 'edit' },
+  'pm.plan': { module: 'pm', level: 'edit' },
+  'pm.start': { module: 'pm', level: 'edit' },
+  // The owner's side of an assigned Action Center item (ADR 0111)
+  'actions.mine': { module: 'actions', level: 'edit' },
+  // The header search
+  'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
   'spares.view': { module: 'spares', level: 'view' },
   'spares.issue': { module: 'spares', level: 'edit' },
@@ -74,6 +83,9 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'settings',
   'people',
   'ai',
+  'pm',
+  'actions',
+  'search',
   'spares',
   'dashboards',
   'audit',
@@ -131,6 +143,12 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'people.access_map': ['admin'],
   'ai.settings': ['admin'],
   'dashboards.use': ALL_ROLES,
+  'pm.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'pm.answer': ['supervisor', 'plant_head', 'admin'],
+  'pm.plan': ['head', 'admin'],
+  'pm.start': ['technician', 'head', 'admin'],
+  'actions.mine': ALL_ROLES,
+  'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
   'spares.manage': ['supervisor', 'head', 'admin'],
