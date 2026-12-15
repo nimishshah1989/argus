@@ -7,7 +7,7 @@ import { pmCalendarModel } from './adapter.js';
 /**
  * ADR 0148 on the calendar screen: a planned PM date is keyed by its own id (a machine can hold two in six weeks),
  * says its stage in words, and an ended one carries its own icon state and cannot be dragged. The write goes to the
- * date's own move, a machine with no date gets a proposed date, and only a job no date holds uses the old move.
+ * date's own move; a plan's projection and a job no date holds keep the old move with its rules.
  */
 
 const t = ((key: string, values: Record<string, unknown> = {}) =>
@@ -107,17 +107,16 @@ describe('the calendar’s write, by what the chip is', () => {
 
   const load = async () => {
     const movePmDate = vi.fn(async () => ({ plannedOn: '2026-12-23' }));
-    const createPmDate = vi.fn(async () => ({ plannedOn: '2026-12-24' }));
     const schedulePm = vi.fn(async () => ({
       ticketId: ID(7),
       ref: 'PM-1',
       scheduledOn: '2026-12-25',
       created: false,
     }));
-    vi.doMock('../pm-dates/api.js', () => ({ movePmDate, createPmDate }));
+    vi.doMock('../pm-dates/api.js', () => ({ movePmDate }));
     vi.doMock('../../../api.js', () => ({ schedulePm }));
     const { sendPmMove } = await import('./send.js');
-    return { sendPmMove, movePmDate, createPmDate, schedulePm };
+    return { sendPmMove, movePmDate, schedulePm };
   };
   const body = { machineId: ID(90), planId: ID(50), ticketId: null, scheduledOn: '2026-12-23' };
 
@@ -127,15 +126,17 @@ describe('the calendar’s write, by what the chip is', () => {
       scheduledOn: '2026-12-23',
     });
     expect(m.movePmDate).toHaveBeenCalledWith(ID(1), 'move', { plannedOn: '2026-12-23' });
-    expect(m.createPmDate).not.toHaveBeenCalled();
     expect(m.schedulePm).not.toHaveBeenCalled();
   });
 
-  it('gives a machine with no date a proposed date on the day it was dropped on', async () => {
+  it('moves a plan’s projection by the old move, so its Monday–Saturday and tolerance rules hold', async () => {
     const m = await load();
-    await m.sendPmMove({ ...body, occurrenceId: null, scheduledOn: '2026-12-24' }, 'k');
-    expect(m.createPmDate).toHaveBeenCalledWith({ machineId: ID(90), plannedOn: '2026-12-24' });
-    expect(m.schedulePm).not.toHaveBeenCalled();
+    await m.sendPmMove({ ...body, occurrenceId: null, scheduledOn: '2026-12-24' }, 'key-0');
+    expect(m.schedulePm).toHaveBeenCalledWith(
+      { machineId: ID(90), planId: ID(50), ticketId: null, scheduledOn: '2026-12-24' },
+      'key-0',
+    );
+    expect(m.movePmDate).not.toHaveBeenCalled();
   });
 
   it('moves a job no date holds by the old move, under the attempt’s key and without the date id', async () => {
