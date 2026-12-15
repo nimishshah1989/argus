@@ -1,11 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
-import { searchScope, type SearchScope } from '@uptimo/domain';
+import { has, searchScope, type SearchScope } from '@uptimo/domain';
 import { searchQuerySchema, type SearchReply } from '@uptimo/shared';
 import { fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth, searchPeople } from '../identity/index.js';
 import {
   actorOf,
+  forbidden,
   machineCodes,
   searchMachines,
   searchTerms,
@@ -81,6 +82,7 @@ async function find(pool: Pool, ask: Ask, q: string, scopes: SearchScope): Promi
 async function search(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
+  if (!has(actorOf(ctx), 'search.use')) return forbidden(reply);
   const parsed = searchQuerySchema.safeParse(request.query ?? {});
   if (!parsed.success) {
     const { status, body } = fieldProblem(parsed.error);

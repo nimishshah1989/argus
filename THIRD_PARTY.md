@@ -44,6 +44,7 @@ Every dependency is listed here with its licence. CI checks the allowlist; an ad
 | web-push                                                                                        | push                | MPL-2.0          |
 | qrcode (node-qrcode)                                                                            | QR generation       | MIT              |
 | read-excel-file                                                                                 | reading setup files | MIT              |
+| unpdf                                                                                           | reading PDF text    | MIT              |
 | zxing-wasm + barcode-detector                                                                   | QR scanning         | MIT              |
 | Vitest                                                                                          | tests               | MIT              |
 | Testcontainers                                                                                  | database tests      | MIT              |
@@ -56,6 +57,8 @@ FullCalendar 7.1.5 is the `@fullcalendar/react` entry; it brings `@fullcalendar/
 `@full-ui/headless-calendar` 7.1.5 (both MIT), and `temporal-polyfill` 1.0.8 is its MIT peer.
 
 `read-excel-file` 9.3.28 brings `fflate` 0.8.4, `saxen` 12.1.0, `unzipper-esm` 0.13.3 and `worker-f` 0.1.26 (all MIT).
+
+`unpdf` 3.1.0 has no dependencies; it carries its own build of Mozilla's PDF.js (Apache-2.0).
 
 ## Tools and infrastructure (not shipped as code)
 

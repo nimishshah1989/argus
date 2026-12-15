@@ -30,6 +30,8 @@ import { actorOf, forbidden, plantToday, registerResource } from '../plant/index
 import { registerCompareRoute } from './compare-route.js';
 import { registerFocusNoteRoutes } from './focus-notes.js';
 import { registerInsightRoutes } from './insights-route.js';
+import { registerMyActionRoutes } from './my-actions.js';
+import { registerWorkFlowRoutes } from './work-flow-route.js';
 import { loadEngineData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource, readProfile } from './profile.js';
@@ -200,6 +202,18 @@ function drillProblem(error: ZodError) {
   return apiError('validation', `Ask for 1 to ${MAX_DRILL_IDS} ids like ?ids=<id>,<id>`, 'ids');
 }
 
+/** The Action Center's routes and the owner's side of an assigned item (ADR 0111): both read the same board. */
+function registerActionRoutes(app: FastifyInstance, pool: Pool): void {
+  registerNudgeRoutes(app, pool, boardOf);
+  registerMyActionRoutes(app, pool, boardOf);
+}
+
+/** The reads over what only the live app records: the insights and the Work Flow page (ADR 0110). */
+function registerLiveReads(app: FastifyInstance, pool: Pool): void {
+  registerInsightRoutes(app, pool);
+  registerWorkFlowRoutes(app, pool);
+}
+
 /**
  * `GET /analytics/figures?asOf=YYYY-MM-DD` (default: the plant's today): the registry's figures as of one date,
  * with the profile used. Supervisor, heads and admin read it (DOMAIN §3). Money is for heads and admin: for
@@ -214,10 +228,10 @@ function drillProblem(error: ZodError) {
  */
 export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
   registerResource(app, pool, profileResource);
-  registerNudgeRoutes(app, pool, boardOf);
+  registerActionRoutes(app, pool);
   registerFocusNoteRoutes(app, pool);
   registerCompareRoute(app, pool);
-  registerInsightRoutes(app, pool);
+  registerLiveReads(app, pool);
   app.get('/api/v1/analytics/figures', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;

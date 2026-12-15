@@ -20,6 +20,9 @@ export interface AiCompleteRequest<T> {
   task: string;
   input: AiJson;
   outputSchema: AiOutputSchema<T>;
+  /** A feature whose answer is long (a document's rows) asks for more room and time than the configured default. */
+  maxOutputTokens?: number;
+  timeoutMs?: number;
 }
 export interface AiUsage {
   inputTokens: number;

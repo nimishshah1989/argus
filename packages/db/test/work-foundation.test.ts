@@ -19,6 +19,12 @@ const DOWN = readFileSync(
   'utf8',
 );
 
+// Reverts run newest first: 0060 changed `thread`, so it is reverted before 0017 can be.
+const DOWN_0060 = readFileSync(
+  new URL('../migrations/down/0060_conversation_files_direct.down.sql', import.meta.url),
+  'utf8',
+);
+
 const TABLES = [
   'spare',
   'spare_issue',
@@ -355,9 +361,22 @@ describe('manpower board', () => {
       /placement_shift_code_check/,
     );
     const second = await db.query("SELECT id FROM position WHERE label = 'VC-1 (2)'");
+    // Migration 0035 (ADR 0100): a second position in one shift only for a person who agreed to two machines, and on
+    // a long shift only when they agreed to that too.
+    await expect(q(place, [second.rows[0].id, '1', id('1', '02'), 12])).rejects.toThrow(
+      /placement_no_double_booking|already stands on another position/,
+    );
+    await db.query(
+      'UPDATE person SET two_machines = true, two_machines_long = true WHERE id = $1',
+      [id('1', '02')],
+    );
     await q(place, [second.rows[0].id, '1', id('1', '02'), 12]);
     expect(await count('placement')).toBe(2);
     await db.query('DELETE FROM placement WHERE position_id = $1', [second.rows[0].id]);
+    await db.query(
+      'UPDATE person SET two_machines = NULL, two_machines_long = NULL WHERE id = $1',
+      [id('1', '02')],
+    );
   });
 
   it('holds the planner columns on person, one employee code per plant', async () => {
@@ -612,6 +631,7 @@ describe('erasing a person', () => {
 describe('the revert', () => {
   it('refuses while a shared document or a Hindi term exists, then drops everything and the runner re-applies it', async () => {
     await db.query('RESET ROLE');
+    await db.query(DOWN_0060);
     await expect(db.query(DOWN)).rejects.toThrow(
       /Revert stopped: .*Hindi.*Restore the snapshot instead/,
     );
