@@ -122,7 +122,11 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'pm',
     label: 'ashell.section.pm',
     question: 'ashell.question.planned',
-    tabs: [{ to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' }],
+    tabs: [
+      { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
+      // The planned PM dates (ADR 0095): production agrees, maintenance locks and staffs them.
+      { to: '/analytics/pm-dates', label: 'ashell.tab.pmDates', needs: 'pm.view' },
+    ],
   },
   // Spares has its entry and its question; its pages arrive with the spares module and it is not drawn until then.
   { id: 'spares', label: 'ashell.section.spares', question: 'ashell.question.spares', tabs: [] },

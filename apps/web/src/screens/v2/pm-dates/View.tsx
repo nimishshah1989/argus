@@ -122,7 +122,7 @@ export function PmDatesRoute() {
   const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
   const list = useQuery({ queryKey: LIST_KEY, queryFn: listPmDates, refetchInterval: 60_000 });
   const [openId, setOpenId] = useState<string | null>(null);
-  const nav = useNav('people', me?.role);
+  const nav = useNav('pm', me?.role);
   const actor = useMemo(() => (me ? actorOf(me) : null), [me]);
   const reply = list.data;
   const drawer = useDateDrawer(openId, () => setOpenId(null), reply, actor);
@@ -139,7 +139,7 @@ export function PmDatesRoute() {
     );
   return (
     <WhoContext.Provider
-      value={{ role: me?.role, company: brand || t('analytics.title'), section: 'people' }}
+      value={{ role: me?.role, company: brand || t('analytics.title'), section: 'pm' }}
     >
       <ChromeContext.Provider value={<QuestionTabs pathname={PM_DATES_PATH} />}>
         <EntityShell nav={nav} title={t('pmdates.title')} drawer={drawer}>
