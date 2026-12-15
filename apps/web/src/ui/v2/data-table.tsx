@@ -27,6 +27,7 @@ import type { Status } from './status.js';
 import { applyFilters, optionsOf, type TableSelect } from './table-filters.js';
 import { SelectField } from './select-field.js';
 import type { ColumnLook, DurationUnit } from './table-look.js';
+import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 
 export type Column<R> = {
   key: string;
@@ -50,6 +51,10 @@ export type Column<R> = {
   unit?: DurationUnit;
   /** What the cell's figure means (ADR 0036): the cell's `<td>` wears it as `data-status`; absent → no attribute. */
   status?: (row: R) => Status;
+  /** Rows with the same value here share a band, and the band flips when it changes (a log's day). See table-rhythm. */
+  group?: (row: R) => string;
+  /** Free text: the one kind of column whose cells wrap. Absent: worked out from the sort values. See table-rhythm. */
+  prose?: boolean;
 };
 export type FilterChip<R> = { key: string; label: string; test?: (row: R) => boolean };
 export type TableWords = {
@@ -253,6 +258,15 @@ function RowActions<R>({
   );
 }
 
+/** What a row wears for the sheets: selected, worst, in the half-the-loss cut, opens something, and its band. */
+const rowMarks = <R,>(t: TableProps<R>, row: R, worst: boolean, band: number) => ({
+  'data-selected': t.rowKey(row) === t.selected,
+  'data-worst': worst || undefined,
+  'data-cut': t.cut?.has(t.rowKey(row)) || undefined,
+  'data-opens': t.onOpen ? '' : undefined,
+  'data-band': band,
+});
+
 /** One row, and under it its detail when the reader has opened it. */
 function DataRow<R>({
   t,
@@ -263,10 +277,12 @@ function DataRow<R>({
   pill,
   worst,
   looks,
+  rhythm,
 }: {
   t: TableProps<R>;
   row: R;
   i: number;
+  rhythm: Rhythm;
   reflow: boolean;
   largest: number;
   pill?: TakeawayData;
@@ -279,10 +295,7 @@ function DataRow<R>({
       <tr
         className={reflow ? MOTION.reflow : undefined}
         style={{ ['--v2-i' as string]: i }}
-        data-selected={t.rowKey(row) === t.selected}
-        data-worst={worst || undefined}
-        data-cut={t.cut?.has(t.rowKey(row)) || undefined}
-        data-opens={t.onOpen ? '' : undefined}
+        {...rowMarks(t, row, worst, rhythm.bands[i] ?? 0)}
         onClick={t.onOpen && (() => t.onOpen?.(row))}
       >
         {t.columns.map((c) => (
@@ -290,6 +303,7 @@ function DataRow<R>({
             key={c.key}
             className={c.numeric ? 'v2-num-cell' : undefined}
             data-status={c.status?.(row)}
+            {...cellMarks(rhythm, c.key)}
           >
             {c.meaning ? (
               <MeasureCell
@@ -338,14 +352,17 @@ function TableRows<R>({
   const looks = looksOf(t.columns, t.rows, sorted);
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
   const pill = t.takeaway?.tone === 'loss' || t.takeaway?.tone === 'risk' ? t.takeaway : undefined;
+  const shown = fold ? rows.slice(0, fold.at) : rows;
+  const rhythm = rhythmOf(t.columns, t.rows, shown);
   return (
     <tbody key={changes}>
-      {(fold ? rows.slice(0, fold.at) : rows).map((row, i) => (
+      {shown.map((row, i) => (
         <DataRow
           key={t.rowKey(row)}
           t={t}
           row={row}
           i={i}
+          rhythm={rhythm}
           reflow={changes > 0}
           largest={largest}
           pill={pill}

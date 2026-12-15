@@ -62,4 +62,7 @@ export const elevateEn = {
   'elevate.register.plantWide': 'Across the whole plant',
   'elevate.register.plantWideSub':
     'These cards read every machine and every record, not only this register.',
+  'elevate.wf.quiet':
+    'Not shown yet: {{names}}. They fill in once the floor uses Start and Stop on its jobs.',
+  'elevate.wf.idle': '{{n}} more people logged no work this month.',
 };

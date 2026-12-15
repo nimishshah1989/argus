@@ -5,6 +5,7 @@ import { Button } from '../../../ui/v2/button.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { clock, daySpans, hours, peopleGrid, raisedAt, type shiftBands } from './model.js';
+import { engaged } from './quiet.js';
 
 const at = (from: number, len: number): CSSProperties =>
   ({ '--from': from, '--len': len }) as CSSProperties;
@@ -20,7 +21,7 @@ export function PeopleDays({
   onDay: (date: string | null) => void;
 }) {
   const { t } = useTranslation();
-  const grid = peopleGrid(flow);
+  const { shown: grid, idle } = engaged(peopleGrid(flow));
   if (grid.length === 0)
     return (
       <Panel title={t('wflow.people')}>
@@ -57,6 +58,7 @@ export function PeopleDays({
           </tbody>
         </table>
       </div>
+      {idle > 0 ? <p className="v2-sub">{t('elevate.wf.idle', { n: idle })}</p> : null}
     </Panel>
   );
 }

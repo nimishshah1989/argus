@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
 import { Fragment, useState, type ReactNode } from 'react';
+import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
 import { Takeaway, type TakeawayData } from './takeaway.js';
@@ -10,6 +11,7 @@ import {
   LookCell,
   MeasureCell,
   looksOf,
+  type Looks,
   TableBar,
   TableHead,
   TablePager,
@@ -83,6 +85,31 @@ type Props<R> = {
 const SIZE = 10;
 const indian = new Intl.NumberFormat('en-IN');
 
+/** One cell: the column's measure bar or its look, wearing the table's rhythm marks. */
+function PagedCell<R>({
+  c,
+  row,
+  cell,
+}: {
+  c: Column<R>;
+  row: R;
+  cell: { largest: number; looks: Looks<R>; rhythm: Rhythm };
+}) {
+  return (
+    <td
+      className={c.numeric ? 'v2-num-cell' : undefined}
+      data-status={c.status?.(row)}
+      {...cellMarks(cell.rhythm, c.key)}
+    >
+      {c.meaning ? (
+        <MeasureCell column={c} row={row} largest={cell.largest} />
+      ) : (
+        <LookCell column={c} row={row} looks={cell.looks} />
+      )}
+    </td>
+  );
+}
+
 /** The page's rows; each opens the drawer, by a click anywhere on it or by its action button. */
 function PageRows<R>({ t }: { t: Props<R> }) {
   const [opened, setOpened] = useState<string[]>([]);
@@ -90,27 +117,23 @@ function PageRows<R>({ t }: { t: Props<R> }) {
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
   // The server pages the rows: bars scale to the page, and no row is marked top, since the page is not the whole list.
   const looks = { ...looksOf(t.columns, t.rows, t.sort?.key), top: new Set<R>() };
+  const rhythm = rhythmOf(t.columns, t.rows);
   const toggle = (key: string) =>
     setOpened((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   return (
     <tbody>
-      {t.rows.map((row) => {
+      {t.rows.map((row, i) => {
         const key = t.rowKey(row);
         return (
           <Fragment key={key}>
-            <tr data-selected={key === t.selected} onClick={() => t.onOpen(row)}>
+            <tr
+              data-selected={key === t.selected}
+              data-band={rhythm.bands[i] ?? 0}
+              data-opens=""
+              onClick={() => t.onOpen(row)}
+            >
               {t.columns.map((c) => (
-                <td
-                  key={c.key}
-                  className={c.numeric ? 'v2-num-cell' : undefined}
-                  data-status={c.status?.(row)}
-                >
-                  {c.meaning ? (
-                    <MeasureCell column={c} row={row} largest={largest} />
-                  ) : (
-                    <LookCell column={c} row={row} looks={looks} />
-                  )}
-                </td>
+                <PagedCell key={c.key} c={c} row={row} cell={{ largest, looks, rhythm }} />
               ))}
               <td className="v2-row-action">
                 {t.expand ? (

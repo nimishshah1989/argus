@@ -124,10 +124,10 @@ function columns(model: LogModel): Column<LogRow>[] {
   return [
     { ...sortable('srNo'), numeric: true, look: 'plain', cell: (r) => r.srNo },
     { ...sortable('ticket'), cell: (r) => <TicketLink row={r} label={model.words.openTicket} /> },
-    { ...sortable('date'), cell: (r) => r.date },
+    { ...sortable('date'), group: (r) => r.date, cell: (r) => r.date },
     { ...sortable('shift'), look: 'category', cell: (r) => r.shift },
     { ...sortable('machine'), cell: (r) => <EntityChip {...r.machine} /> },
-    { ...sortable('problem'), cell: (r) => r.problem },
+    { ...sortable('problem'), prose: true, cell: (r) => r.problem },
     { ...sortable('doneBy'), cell: (r) => <DoneBy row={r} words={model.words} /> },
     {
       ...sortable('hours'),
