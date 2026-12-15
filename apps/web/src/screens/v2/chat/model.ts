@@ -1,0 +1,82 @@
+import { MESSAGE_EDIT_MINUTES, type Message, type ThreadSummary } from '@uptimo/shared';
+
+/** The list's filter chips. */
+export type ChatFilter = 'all' | 'unread' | 'room' | 'direct';
+export const FILTERS: readonly ChatFilter[] = ['all', 'unread', 'room', 'direct'];
+
+/** The chats the filter and the search leave, in the server's order (newest activity first). */
+export function visibleThreads(
+  threads: readonly ThreadSummary[],
+  filter: ChatFilter,
+  query: string,
+): ThreadSummary[] {
+  const q = query.trim().toLowerCase();
+  return threads.filter((t) => {
+    if (filter === 'unread' && t.unread === 0) return false;
+    if ((filter === 'room' || filter === 'direct') && t.kind !== filter) return false;
+    return (
+      q === '' || t.title.toLowerCase().includes(q) || (t.lastBody ?? '').toLowerCase().includes(q)
+    );
+  });
+}
+
+export const unreadTotal = (threads: readonly ThreadSummary[]): number =>
+  threads.reduce((sum, t) => sum + t.unread, 0);
+export const unreadChats = (threads: readonly ThreadSummary[]): number =>
+  threads.filter((t) => t.unread > 0).length;
+
+/** The ticks of your own message: sent (none has read it), some, or all of the others. */
+export type Tick = 'sent' | 'some' | 'all';
+export function tickOf(m: Pick<Message, 'readBy' | 'recipients'>): Tick {
+  if (m.recipients > 0 && m.readBy >= m.recipients) return 'all';
+  return m.readBy > 0 ? 'some' : 'sent';
+}
+
+/** Whether the author may still edit or withdraw (the server decides again on every write). */
+export function stillYours(m: Message, me: string | null, now: Date): boolean {
+  if (m.kind !== 'text' || m.deleted || m.authorPersonId !== me) return false;
+  return now.getTime() - Date.parse(m.createdAt) <= MESSAGE_EDIT_MINUTES * 60_000;
+}
+
+/** The people a message mentions: every member whose "@Name" appears in it, the reader left out. */
+export function mentionsIn(
+  body: string,
+  members: readonly { personId: string; name: string }[],
+  me: string | null,
+): string[] {
+  const text = body.toLowerCase();
+  return members
+    .filter((m) => m.personId !== me && text.includes(`@${m.name.toLowerCase()}`))
+    .map((m) => m.personId)
+    .slice(0, 20);
+}
+
+/** Splits a message into plain text and the "@Name" parts of the people it mentions, for highlighting. */
+export function withMentions(
+  body: string,
+  names: readonly string[],
+): { text: string; at: boolean }[] {
+  const wanted = [...names].filter((n) => n.length > 0).sort((a, b) => b.length - a.length);
+  if (wanted.length === 0) return [{ text: body, at: false }];
+  const escaped = wanted.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const pattern = new RegExp(`(@(?:${escaped.join('|')}))`, 'gi');
+  // split with one capture group: the even parts are plain text, the odd parts the mentions
+  return body
+    .split(pattern)
+    .map((text, i) => ({ text, at: i % 2 === 1 }))
+    .filter((part) => part.text !== '');
+}
+
+/** A time for the list and the messages: the clock today, else the short date. */
+export function whenLabel(iso: string | null, now: Date, locale = 'en-IN'): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const sameDay = d.toDateString() === now.toDateString();
+  return sameDay
+    ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
+    : d.toLocaleDateString(locale, { day: '2-digit', month: 'short' });
+}
+
+/** A key made on the phone, so a message sent twice from a weak signal is stored once. */
+export const clientKey = (): string =>
+  `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
