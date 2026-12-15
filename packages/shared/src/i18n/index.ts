@@ -121,11 +121,13 @@ import { analyticsV2TodayGu } from './analytics-v2-today.gu.js';
 import { analyticsV2TeamFocusEn } from './analytics-v2-team-focus.en.js';
 import { analyticsV2TeamFocusGu } from './analytics-v2-team-focus.gu.js';
 import { analyticsV2MoneyEn } from './analytics-v2-money.en.js';
+import { freshEn } from './fresh.en.js';
 import { analyticsV2TeamMachinesEn } from './analytics-v2-team-machines.en.js';
 import { analyticsV2TeamMachinesGu } from './analytics-v2-team-machines.gu.js';
 import { dashboardsEn } from './dashboards.en.js';
 import { dashboardsGu } from './dashboards.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
+import { freshGu } from './fresh.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
@@ -191,6 +193,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   insight: insightEn,
   'analytics-v2-team-focus': analyticsV2TeamFocusEn,
   'analytics-v2-money': analyticsV2MoneyEn,
+  fresh: freshEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
 };
@@ -259,6 +262,7 @@ export const en = {
   ...insightEn,
   ...analyticsV2TeamFocusEn,
   ...analyticsV2MoneyEn,
+  ...freshEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
 };
@@ -329,6 +333,7 @@ export const gu = {
   ...insightGu,
   ...analyticsV2TeamFocusGu,
   ...analyticsV2MoneyGu,
+  ...freshGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
 };
