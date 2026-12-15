@@ -1,0 +1,3 @@
+- Today leads with breakdown-free machines: the count large, its change against 30 days earlier, and the last 30 days as an area with the 30-day average and the year's record drawn across it, plus how far today is from the record.
+- The Desk's counts are shorter, each with a bar of its share of the plant's machines, and every ticket's clock has a bar against the longest clock on the list (red while the machine is down).
+- A ticket's Minutes card shows its numbers larger and one bar of where the time since reporting went: hands on, waiting, and not started or between people.

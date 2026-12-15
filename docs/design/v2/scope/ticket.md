@@ -127,3 +127,12 @@ Adds one read-only card; every row above is unchanged.
 | Item                                                                                                                                                       | Source                             | v2  | Where in v2                                                                                                                                       |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Likely causes: lockout line, safety box, up to three causes with evidence refs, first check, expected fix, coverage line; working / failed / sample states | `GET /tickets/:id/diagnosis` (new) | new | ticket page under Lockout, Machine stopped tickets, supervisors/heads/plant head/admin; Machine page under open tickets while a breakdown is open |
+
+## Elevation (ADR 0147, 15 Dec 2026)
+
+Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
+
+| Item                                                            | Source                                                             | v2     | Where in v2                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------------------------------------------------------ |
+| Downtime, work time and waiting minutes                         | `ticket.figures`                                                   | better | Minutes card, numbers at title size                    |
+| Where the time since reported went: hands on, waiting, the rest | `ticket.figures` `activeMin`, `waitMin`, reported to now or closed | new    | one stacked bar with its key under the Minutes figures |

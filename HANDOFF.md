@@ -13,7 +13,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Screens going live (15 Dec)
 
 - Nimish approved all screens in chat 15 Dec 06:20Z; S70 recorded in `design/approved.json` with his words.
-- My dashboard (S70, ADR 0122) rebased onto main in this PR. Access screen S65 follows in the next PR (bundle `/mnt/project-files/access-map/`).
+- My dashboard (S70, ADR 0122) merged in PR 972. Access screen S65 in the next PR (seed `plan/access-screen-seed-2`), with access words for the new parts (pm, spares, planner, conversation...) and the elevation kit's initials disc on logins.
 - Spares screens: no code survives (local branch lost); only screenshots in `/mnt/project-files/spares/`. Must be rebuilt from ADR 0090 + the server API.
 
 ## Cutover importer (14 Dec)

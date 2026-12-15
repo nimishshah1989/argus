@@ -6,11 +6,12 @@ import { liveReply, liveRole, read } from '../figures/live.js';
 import { figureOf } from '../printed-page/printed.js';
 import { pmCalendarModel } from './adapter.js';
 import type { PmCalendarModel, PmCalendarQuery } from './model.js';
+import { holds } from '../../../data/index.js';
 
 const FIGURE = 'pm-compliance';
 
 /** Only a head or an admin may move a job; the server refuses everyone else whatever the screen shows. */
-export const mayMovePm = (role: string | undefined): boolean => role === 'head' || role === 'admin';
+export const mayMovePm = (role: string | undefined): boolean => holds(role, 'settings.lists');
 
 /**
  * The PM calendar for the days asked, from the routes v1 read: `GET /pm/calendar` for the grid's six weeks (under v1's
