@@ -1,6 +1,6 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cumulativeCut } from '../cumulative-cut.js';
+import { cumulativeCut, runningShare } from '../cumulative-cut.js';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
@@ -150,6 +150,44 @@ export function cutOf(
 }
 
 /**
+ * The additive loss column of a table, with each row's running share of the total under its number ("52%", largest
+ * first), so the reader sees where the half is reached. The column and its order are the engine's own; only the cell
+ * grows a quiet second line. Total rows get none, and a column the kit draws as the measure (a bar) is left alone.
+ */
+export function withRunning<R extends { id: string; cells: { sort: number | string }[] }>(
+  columns: Column<R>[],
+  table: Parameters<typeof additiveColumn>[0],
+  rows: R[],
+  label: string,
+): Column<R>[] {
+  const at = additiveColumn(table);
+  const target = columns[at];
+  if (at < 0 || !target || target.meaning) return columns;
+  const share = runningShare(
+    rows.filter((r) => !TOTAL_ROW.test(String(r.cells[0]?.sort ?? ''))),
+    (r) => r.id,
+    (r) => Number(r.cells[at]?.sort),
+  );
+  const wrapped: Column<R> = {
+    ...target,
+    cell: (r) => {
+      const value = share.get(r.id);
+      return (
+        <span className="v2-running-cell">
+          {target.cell(r)}
+          {value === undefined ? null : (
+            <span className="v2-running" title={label}>
+              {Math.round(value * 100)}%
+            </span>
+          )}
+        </span>
+      );
+    },
+  };
+  return columns.map((c, i) => (i === at ? wrapped : c));
+}
+
+/**
  * The engine's own table in the kit's table: search over every cell, a chip for each common value of one column, sort
  * on every column, ten rows a page. A cell that names a machine or a cell is a chip, and its row opens that thing.
  */
@@ -184,7 +222,7 @@ export function EngineTable({
       rows={rows}
       rowKey={(row) => row.id}
       rowLabel={(row) => firstChip(row)?.id ?? row.id}
-      columns={columnsOf(table, onAction)}
+      columns={withRunning(columnsOf(table, onAction), table, rows, t('elevate.running'))}
       filters={filters}
       text={(row) => row.cells.map((c) => c.text).join(' ')}
       words={table.words}
