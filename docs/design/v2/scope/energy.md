@@ -67,3 +67,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable | not one of Bhavin's exports (ADR 0041)                                                                                                                 |
 | R11 readable / rupees / exact | done           | the page's own KVA text through `kvaText` (a lakh-scale tile reads "2.50 lakh"); under 1 lakh unchanged ("20.0", "1,234.6"); chart values stay numbers |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                                                                                                 |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                 |
+| ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the figures; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |

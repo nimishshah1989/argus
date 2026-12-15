@@ -1,7 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- the file name is an id, not a visible word; every visible word comes from the model */
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '../../../ui/v2/button.js';
+import { Button, PageActions } from '../../../ui/v2/button.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
 import { DecisionList } from '../../../ui/v2/domain/decision-list.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -84,6 +84,10 @@ function Body({
   const machine = opener('machine');
   return (
     <>
+      <PageActions>
+        {model.drill ? <DrillAction drill={model.drill} bare /> : null}
+        <DownloadExcel file="team-focus" sheets={teamFocusSheets(model)} />
+      </PageActions>
       <Verdict verdict={model.verdict} whyLabel={words.why} />
       <Kpis kpis={model.kpis} />
       {assignFailed ? <AssignFailed /> : null}
@@ -103,7 +107,6 @@ function Body({
         </Panel>
       )}
       <Line data={model.takeaways?.people} />
-      <DownloadExcel file="team-focus" sheets={teamFocusSheets(model)} />
       {model.rebalance ? (
         <Row wide>
           <PeopleTable people={model.people} words={words.people} {...person} />
@@ -114,11 +117,6 @@ function Body({
       )}
       <Line data={model.takeaways?.actions} />
       <ActionTable actions={model.actions} words={words.actions} {...machine} />
-      {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
-      ) : null}
       <SourceLine text={model.source} />
     </>
   );

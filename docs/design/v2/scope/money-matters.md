@@ -35,3 +35,10 @@ Goes live at `/analytics/cost` in the ticket that deletes v1's `MoneyPage.tsx`.
 | Levers: the biggest lever, its share of the combined total, the hours the four overlap by | `tables[0]`                       | yes                      |
 | Chart: the biggest problem against the average of the other bars                          | `charts[0]` / `tables[1]`         | yes                      |
 | Lost table: how few problems make up half the money                                       | `tables[1]`                       | yes                      |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                 |
+| ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |

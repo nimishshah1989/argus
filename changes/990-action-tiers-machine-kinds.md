@@ -1,0 +1,1 @@
+Every v2 page puts the rows behind it and its downloads in one place, top right, as coloured action buttons with icons; every machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot); the Monthly report's day-by-day calendar prints the hours bold with the day small in the corner.

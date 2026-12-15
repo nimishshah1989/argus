@@ -42,3 +42,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | done           | one Download Excel below the tables (file `forecast-lab`), each table as shown; no doc reference |
 | R11 readable / rupees / exact | not applicable | the page formats no lakh-scale number or money itself (ADR 0041)                                 |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                                           |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                         |
+| ------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | Download Excel moved from under the figures; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                         |

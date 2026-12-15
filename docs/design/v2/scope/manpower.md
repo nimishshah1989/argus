@@ -70,3 +70,10 @@ The page becomes four layers: verdict, Fix first, one chart with switches, "All 
 | People who handled ≥2× the average breakdowns a person (1279 ÷ 14)   | Manpower table `# BD (Done By)`, KPI cards | same                                             |
 | People whose support hours are ≥2× the average a person              | Manpower table `Hours (Supported)`         | same                                             |
 | Trend breaches (worse than own last three months)                    | month-on-month tables                      | not used: the current month is partial (later)   |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                 |
+| ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |

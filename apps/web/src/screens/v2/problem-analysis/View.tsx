@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- the download's file name and switch keys are not visible words */
 import { useState } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
 import { CHECKLIST_PATH } from '../../analytics/groups.js';
@@ -190,9 +191,6 @@ function AllNumbers({ model }: { model: ProblemAnalysisModel }) {
       ) : null}
       {model.costliest ? <Costliest costliest={model.costliest} /> : null}
       {scatter ? <ChartPiece chart={scatter} model={model} /> : null}
-      <div>
-        <DownloadExcel file="problem-analysis" sheets={problemSheets(model)} />
-      </div>
       <Tables model={model} />
     </ShowDetail>
   );
@@ -232,6 +230,9 @@ export function ProblemAnalysisView({
   const { fix } = model.words;
   return (
     <EntityShell nav={nav} title={title}>
+      <PageActions>
+        <DownloadExcel file="problem-analysis" sheets={problemSheets(model)} />
+      </PageActions>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <FixFirst title={fix.title} sub={fix.sub} cards={model.fixFirst} allNormal={fix.allNormal} />
       <Explore model={model} />

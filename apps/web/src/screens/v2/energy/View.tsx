@@ -1,4 +1,5 @@
 import { ChartCard } from '../../../ui/v2/chart-card.js';
+import { PageActions } from '../../../ui/v2/button.js';
 import { useWhy, WhyButton } from '../../../ui/v2/why-toggle.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { HeatTiles } from '../../../ui/v2/domain/heat-tiles.js';
@@ -50,6 +51,11 @@ export function EnergyView({
 }) {
   return (
     <EntityShell nav={nav} title={title}>
+      {model.drill ? (
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
+      ) : null}
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <Row cols={model.figures.length >= 4 ? 4 : 3}>
         {model.figures.slice(0, 4).map((figure) => (
@@ -64,11 +70,6 @@ export function EnergyView({
             ))}
           </Row>
         </ShowDetail>
-      ) : null}
-      {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
       ) : null}
       {model.grids.map((grid) => (
         <Section key={grid.id} title={grid.title} sub={grid.sub}>

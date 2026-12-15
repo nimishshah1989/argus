@@ -51,11 +51,7 @@ export function BottleneckView({
           </ShowDetail>
         ) : undefined
       }
-      after={
-        <div>
-          <DownloadExcel file="bottleneck-forecast" sheets={bottleneckSheets(model)} />
-        </div>
-      }
+      actions={<DownloadExcel file="bottleneck-forecast" sheets={bottleneckSheets(model)} />}
     />
   );
 }

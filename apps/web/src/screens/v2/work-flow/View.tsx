@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- class names, keys and routes only; every visible word goes through t() */
 import { useQuery } from '@tanstack/react-query';
+import { PageActions } from '../../../ui/v2/button.js';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import type { FlowMonth } from '@uptimo/domain/workflow';
@@ -167,24 +168,29 @@ function Toolbar({ flow, onMonth }: { flow: WorkFlowReply; onMonth: (m: string) 
     ],
   });
   return (
-    <div className="v2-wf-toolbar">
-      <label className="v2-select-field">
-        {t('wflow.month')}
-        <select
-          aria-label={t('wflow.month')}
-          value={flow.month}
-          onChange={(e) => onMonth(e.target.value)}
-        >
-          {[...flow.months].reverse().map((m) => (
-            <option key={m} value={m}>
-              {m}
-            </option>
-          ))}
-        </select>
-      </label>
+    <PageActions
+      context={
+        <div className="v2-wf-toolbar">
+          <label className="v2-select-field">
+            {t('wflow.month')}
+            <select
+              aria-label={t('wflow.month')}
+              value={flow.month}
+              onChange={(e) => onMonth(e.target.value)}
+            >
+              {[...flow.months].reverse().map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span className="v2-sub">{t('wflow.read', { time: formatDateTime(flow.readAt) })}</span>
+        </div>
+      }
+    >
       <DownloadExcel file={`work-flow-${flow.month}`} sheets={sheets} />
-      <span className="v2-sub">{t('wflow.read', { time: formatDateTime(flow.readAt) })}</span>
-    </div>
+    </PageActions>
   );
 }
 
