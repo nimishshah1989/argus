@@ -94,6 +94,11 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0041_normalised_text.sql': `SELECT (SELECT count(*) FROM information_schema.columns
+         WHERE table_schema = 'public' AND table_name IN ('ticket', 'breakdown_report')
+           AND column_name ~ '^(problem|action|cause)_(norm|terms)$') = 8
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'ticket_reading_follows_words')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'report_reading_follows_words') AS installed`,
   '0060_conversation_files_direct.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'name')
     AND EXISTS (SELECT 1 FROM information_schema.columns

@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { SlaInputError } from '@uptimo/domain';
 import { lockActivePerson } from '../../identity/index.js';
-import { listItem } from '../../plant/index.js';
+import { listItem, plantGlossary } from '../../plant/index.js';
 import {
   nextRef,
   type CrewMember,
@@ -20,6 +20,7 @@ import {
 } from '../mapper.js';
 import { endReasonFor, persistSegments } from './segments.js';
 import { overridesFrom } from './overrides.js';
+import { readingValues } from './reading.js';
 
 export const TICKET_COLUMNS = `id, ref, kind, status, machine_id, machine_snapshot, location,
   work_type, urgent, problem, problem_lang, reported_at, reported_by_person_id, reported_by_role,
@@ -49,9 +50,9 @@ const INSERT_TICKET_SQL = `INSERT INTO ticket (id, tenant_id, ref, kind, status,
   reported_by_person_id, reported_by_role, raised_login_id, self_started, started_at,
   lead_person_id, segment_started_at, severity, criticality_snapshot, last_event_seq,
   response_min, active_min, wait_min, vendor_min, handover_wait_min, down_acc_min,
-  downtime_min, follow_min, repair_min, raised_channel)
+  downtime_min, follow_min, repair_min, raised_channel, problem_norm, problem_terms)
   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,
-    $25,$26,$27,$28,$29,$30,$31,$32,$33) RETURNING id`;
+    $25,$26,$27,$28,$29,$30,$31,$32,$33,$34,$35) RETURNING id`;
 
 function ticketValues(ticket: Ticket): unknown[] {
   const f = ticket.figures as Figures;
@@ -200,6 +201,8 @@ export async function insertTicket(
     f.followMin,
     f.repairMin,
     extras.raisedChannel,
+    // The glossary's reading of the problem, beside the worker's own words (ADR 0106).
+    ...readingValues(ticket.problem, await plantGlossary(client, tenantId)),
   ]);
   return result.rows[0].id as string;
 }
