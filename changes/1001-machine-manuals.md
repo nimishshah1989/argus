@@ -1,0 +1,1 @@
+Machine manuals: a head or admin uploads a machine's manual as a PDF, and the server reads it page by page; a technician can ask the manual a question and a new breakdown gets bullets from it, every point quoted from a page of the manual. Calls can go to Claude on Bedrock in Mumbai (ADR 0165). No screen yet.
