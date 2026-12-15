@@ -1,12 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import type { Message, ThreadSummary } from '@uptimo/shared';
+import { Link } from 'react-router-dom';
+import { runCommand } from '../../../data/command.js';
 import { Button } from '../../../ui/v2/button.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { EVENT_LABEL_KEYS, EVENT_TONES } from '../ticket/adapter-history.js';
 import { PILL_TONE } from '../ticket/parts/StatusTag.js';
 import * as api from './api.js';
-import { ticketChip, whenLabel } from './model.js';
+import { namedAsk, ticketChip, whenLabel } from './model.js';
 
 const TICKET_GROUP = 'ticket' as const;
 
@@ -62,5 +65,48 @@ export function Head({
         {muted ? t('chat.unmute') : t('chat.mute')}
       </Button>
     </div>
+  );
+}
+
+/**
+ * Under a message that names you in a ticket's chat (ADR 0161): one tap to take the ticket or join its crew, through
+ * the ticket's own Start and Join. A mention never puts anyone on a ticket by itself. When the ticket refuses (a
+ * lockout to confirm, a role that may not work), the ticket page is one tap away.
+ */
+export function NamedAsk({
+  ticketId,
+  ticket,
+  m,
+  me,
+}: {
+  ticketId: string;
+  ticket: ThreadSummary['ticket'];
+  m: Message;
+  me: string | null;
+}) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const [failed, setFailed] = useState(false);
+  const ask = namedAsk(ticket, m, me);
+  const act = useMutation({
+    mutationFn: () =>
+      ask === 'take'
+        ? runCommand(ticketId, 'start', {})
+        : runCommand(ticketId, 'join', { role: 'support' }),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat'] }),
+    onError: () => setFailed(true),
+  });
+  if (!ask) return null;
+  return (
+    <span className="v2-chat-ask">
+      <Button primary disabled={act.isPending} onClick={() => act.mutate()}>
+        {ask === 'take' ? t('chat.ask.take') : t('chat.ask.join')}
+      </Button>
+      {failed ? (
+        <Link className="v2-chat-act" to={`/desk/${ticketId}`}>
+          {t('chat.ask.open')}
+        </Link>
+      ) : null}
+    </span>
   );
 }
