@@ -1,10 +1,11 @@
 import type { MachineSeed } from './cosmos-data.js';
 import type { LogRow } from './cutover-sheets.js';
+import shape from './demo-shape.json' with { type: 'json' };
 import { SEED, crewOn, dayPlus, demoMachines, dice, pad, type Dice } from './demo-data.js';
 
 /** The demo company's twelve months of breakdowns: log rows in the shape of the cutover workbook's phone rows. */
 
-interface Fault {
+export interface Fault {
   code: string;
   kind: 'E' | 'M';
   problem: string;
@@ -14,7 +15,7 @@ interface Fault {
   down: number;
 }
 
-const FAULTS: readonly Fault[] = [
+export const FAULTS: readonly Fault[] = [
   {
     code: 'E',
     kind: 'E',
@@ -137,38 +138,93 @@ const FAULTS: readonly Fault[] = [
   },
 ];
 
-/** Machines that break down more than the rest, so the worst-machine views have a story. */
-function weightedCodes(machines: readonly MachineSeed[]): string[] {
-  return machines.flatMap((machine, i) => {
-    const weight = i % 9 === 2 ? 7 : i % 5 === 0 ? 3 : 1;
-    return Array.from<string>({ length: weight }).fill(machine.code);
-  });
+/**
+ * The statistical shape comes from a real plant's history (demo-shape.json: shares and quantiles only, see
+ * tools/demo-shape-extract.mjs); every name, machine code and text below is invented, and the numbers are derived from those aggregates.
+ */
+
+/** A value at probability `u` (0..1) of an empirical distribution given as 21 evenly spaced quantiles. */
+function fromQuantiles(quantiles: readonly number[], u: number): number {
+  const at = u * (quantiles.length - 1);
+  const low = Math.floor(at);
+  const a = quantiles[low] as number;
+  const b = (quantiles[Math.min(low + 1, quantiles.length - 1)] as number) ?? a;
+  return a + (b - a) * (at - low);
+}
+/** The one stray 10-day stop in the source history would make every demo chart's top bar absurd: cut at the 95th. */
+const DOWN = shape.downMinQuantiles.slice(0, 20);
+const RESPONSE = shape.responseMinQuantiles.slice(0, 20);
+const MEDIAN_DOWN = fromQuantiles(DOWN, 0.5);
+
+/** How likely each fault is: its code's share of real breakdowns, split among the demo faults with that code. */
+const FAULT_WEIGHT = FAULTS.map((fault) => {
+  const share = (shape.codeShare as Record<string, number>)[fault.code] ?? 0.005;
+  return share / FAULTS.filter((other) => other.code === fault.code).length;
+});
+
+function pickFault(roll: Dice): Fault {
+  let at = roll.next() * FAULT_WEIGHT.reduce((a, b) => a + b, 0);
+  for (const [i, weight] of FAULT_WEIGHT.entries()) {
+    at -= weight;
+    if (at <= 0) return FAULTS[i] as Fault;
+  }
+  return FAULTS[0] as Fault;
 }
 
-function breakdownRow(roll: Dice, codes: readonly string[], n: number, isoDay: string): LogRow {
-  const fault = roll.pick(FAULTS);
-  const shift = roll.next() < 0.62 ? '1' : '2';
+/**
+ * Machines that break down more than the rest, with the real plant's concentration (about 28% of breakdowns on the
+ * worst tenth of the machines, 47% on the worst fifth): weight falls with a machine's place in a fixed shuffled order.
+ */
+function machineWeights(machines: readonly MachineSeed[]): {
+  codes: string[];
+  cumulative: number[];
+} {
+  const roll = dice(SEED + 3);
+  const order = machines.map((m) => m.code).sort(() => roll.next() - 0.5);
+  const weights = order.map((_, rank) => (rank + 1) ** -0.62);
+  let sum = 0;
+  return { codes: order, cumulative: weights.map((w) => (sum += w)) };
+}
+
+function pickMachine(roll: Dice, table: ReturnType<typeof machineWeights>): string {
+  const at = roll.next() * (table.cumulative.at(-1) as number);
+  return table.codes[table.cumulative.findIndex((c) => c >= at)] as string;
+}
+
+function breakdownRow(
+  roll: Dice,
+  table: ReturnType<typeof machineWeights>,
+  n: number,
+  isoDay: string,
+): LogRow {
+  const fault = pickFault(roll);
+  const shift = roll.next() < shape.shiftOneShare ? '1' : '2';
   const crew = crewOn(shift);
   const doneBy = roll.pick(crew);
   const helper = roll.next() < 0.3 ? roll.pick(crew.filter((name) => name !== doneBy)) : '';
-  const downMin = Math.max(10, Math.round(fault.down * (0.5 + roll.next() * 1.4)));
-  const responseMin = Math.min(downMin - 5, roll.whole(3, 35));
+  // Real durations (long right tail), leaning towards what this kind of fault takes.
+  const typical = fromQuantiles(DOWN, roll.next()) * (fault.down / MEDIAN_DOWN) ** 0.5;
+  const downMin = Math.max(10, Math.round(typical));
+  const responseMin = Math.max(
+    1,
+    Math.min(downMin - 5, Math.round(fromQuantiles(RESPONSE, roll.next()))),
+  );
   const [year, month, day] = isoDay.split('-');
   return {
     recordId: `demo_bd_${pad(n, 4)}`,
     srNo: n,
-    machineId: roll.pick(codes),
+    machineId: pickMachine(roll, table),
     date: `${day}-${month}-${year}`,
     shift,
     problem: fault.problem,
-    observedBy: roll.pick(['Operator', 'Operator', 'Setter', 'Supervisor']),
+    observedBy: roll.pick(['Operator', 'Operator', 'Operator', 'Setter', 'Supervisor']),
     correctiveAction: fault.action,
     doneBy,
     supportedBy: helper,
     downMin,
     maintCode: fault.code,
     electMech: fault.kind,
-    spares: fault.spare ? [fault.spare] : [],
+    spares: fault.spare && roll.next() < 0.7 ? [fault.spare] : [],
     source: 'Demo',
     ticketNo: `BD-${pad(n, 4)}`,
     ticketId: `demo_${pad(n, 4)}`,
@@ -178,21 +234,40 @@ function breakdownRow(roll: Dice, codes: readonly string[], n: number, isoDay: s
   };
 }
 
+/** About 1.3 breakdowns per machine each month: the real plant's rate for its CNC machines, rounded up for a livelier demo. */
+const PER_MACHINE_PER_DAY = 0.043;
+
 /**
- * Twelve months of breakdowns ending the day before `asOf`. Fewer on Sundays, and fewer in the later months than the
- * early ones, the way a plant that started doing its PMs would look.
+ * Twelve months of breakdowns ending the day before `asOf`: a weekday rhythm and a rainy-season rise taken from the
+ * real plant, and a plant that starts doing its PMs, so the later months are a little calmer.
  */
 export function demoBreakdowns(asOf: string): LogRow[] {
   const roll = dice(SEED + 2);
-  const codes = weightedCodes(demoMachines());
+  const machines = demoMachines();
+  const table = machineWeights(machines);
+  const weekday = shape.weekdayWeight as Record<string, number>;
   const rows: LogRow[] = [];
   for (let back = 365; back >= 1; back -= 1) {
     const isoDay = dayPlus(asOf, -back);
-    const sunday = new Date(`${isoDay}T00:00:00Z`).getUTCDay() === 0;
-    const perDay = (sunday ? 0.5 : 2.2) * (0.75 + back / 730);
-    const count = Math.floor(perDay) + (roll.next() < perDay % 1 ? 1 : 0);
+    const date = new Date(`${isoDay}T00:00:00Z`);
+    // Months the source history never saw (or half-saw) stay at an average month: no gaps in a demo.
+    const season = Math.min(
+      1.5,
+      Math.max(0.8, (shape.monthWeight as Record<string, number>)[date.getUTCMonth()] ?? 1),
+    );
+    const perDay =
+      PER_MACHINE_PER_DAY *
+      machines.length *
+      (weekday[date.getUTCDay()] ?? 1) *
+      season *
+      (0.8 + back / 1500);
+    // The last days always have one, so "yesterday" is never an empty page on demo day.
+    const count = Math.max(
+      back <= 3 ? 1 : 0,
+      Math.floor(perDay) + (roll.next() < perDay % 1 ? 1 : 0),
+    );
     for (let i = 0; i < count; i += 1)
-      rows.push(breakdownRow(roll, codes, rows.length + 1, isoDay));
+      rows.push(breakdownRow(roll, table, rows.length + 1, isoDay));
   }
   return rows;
 }

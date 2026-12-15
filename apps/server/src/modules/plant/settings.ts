@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import {
   aiMonthlyCapUsdSchema,
+  auditFormsSchema,
   companyLanguageSchema,
   companyNameSchema,
   companyTimeZoneSchema,
@@ -31,6 +32,8 @@ const WRITABLE: Record<string, WritableSetting> = {
   features: { schema: featuresSchema, allow: canSettingsLists },
   // The plant's own Gujarati, laid over the bundled catalogue at load (D7, D17): admin and head only.
   'i18n.overrides': { schema: i18nOverridesSchema, allow: canSettingsLists },
+  // The controlled-form headers the Audit pack prints (ADR 0145): form number, revision, who prepared and approved.
+  'audit.forms': { schema: auditFormsSchema, allow: canSettingsLists },
   severity_matrix: { schema: severityMatrixSchema, allow: canSettingsSla },
   'ai.monthlyCapUsd': { schema: aiMonthlyCapUsdSchema, allow: canSettingsAi },
   // How many days ahead production is asked to confirm a planned PM (ADR 0095): head and admin.

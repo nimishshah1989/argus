@@ -1,5 +1,7 @@
 import { ENGINE_DATA } from '../../../../../packages/domain/test/answer-key/fixture.js';
 import { frozenActionCenter } from './action-center/frozen.js';
+import { auditPackFixture } from './audit-pack/sample.js';
+import { figureCards } from './audit-pack/model.js';
 import { ageModel } from './age/adapter.js';
 import { bdPmFromReply } from './bd-pm/live.js';
 import { bottleneckFromReply } from './bottleneck/live.js';
@@ -51,6 +53,7 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
       ),
     'action-center': () => frozenActionCenter(),
     age: () => ageModel(reply, t),
+    'audit-pack': () => figureCards(auditPackFixture, t, 30),
     'bd-pm': () => bdPmFromReply(reply),
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
     'category-cell': () => categoryCellFromReply(reply),

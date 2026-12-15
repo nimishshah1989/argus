@@ -1,0 +1,109 @@
+/* Elevation (Nimish, 15 Dec): the shared table, card and chip components read as alive, not dry, with no new colour,
+   size or weight outside the language. Denser rows, numbers that hold their column and read first, a row that shows it
+   opens, a person that has a face, a figure that pulses when it changes. Colours, fonts and sizes come from the tokens. Loaded with the kit's other
+   sheets; `.v2-app` raises each rule above the base sheets it refines, so nothing here depends on load order. */
+
+/* Rows: tighter, so a page shows more of what is wrong before the reader scrolls. */
+.v2-app .v2-table td {
+  padding-block: 7px;
+}
+.v2-app .v2-table th {
+  padding-block: 7px;
+}
+
+/* Number columns shrink to their number and sit against the row's end; the words column takes the slack. A figure
+   such as 3.2 h no longer floats alone in a wide column. */
+.v2-app .v2-table th.v2-num-head,
+.v2-app .v2-table td.v2-num-cell {
+  width: 1%;
+  padding-inline: 18px;
+  white-space: nowrap;
+}
+.v2-app .v2-table td.v2-num-cell {
+  font-weight: 600;
+}
+.v2-app .v2-table tfoot td.v2-num-cell {
+  font-weight: 600;
+}
+
+/* A bar under a number draws the shape before the digits are read: slightly taller and narrower to the number. */
+.v2-app .v2-cellbar {
+  min-width: 72px;
+}
+.v2-app .v2-cellbar-track {
+  height: 5px;
+}
+
+/* A row that opens something shows it: an accent edge on hover or focus, and its open button comes up to full. */
+.v2-app .v2-table tbody tr[data-opens]:hover > td:first-child,
+.v2-app .v2-table tbody tr[data-opens]:focus-within > td:first-child {
+  background-image: linear-gradient(var(--color-v2-accent), var(--color-v2-accent));
+  background-repeat: no-repeat;
+  background-size: 3px 100%;
+}
+.v2-app .v2-table tbody tr[data-opens]:focus-within td.v2-row-action .v2-icon-btn {
+  opacity: 1;
+}
+
+/* A person has a face: their initials in a round, quiet disc where the generic icon was. */
+.v2-avatar {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--color-v2-segment);
+  color: var(--color-v2-ink-2);
+  font-family: var(--font-v2-text);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  line-height: 1;
+}
+.v2-avatar::before {
+  /* The letters are drawn from the attribute, so the chip's text stays the name alone (search, copy, tests). */
+  content: attr(data-initials);
+}
+.v2-app .v2-entity[data-kind='person'] .v2-avatar {
+  width: 20px;
+  height: 20px;
+}
+
+/* A KPI card names its job first: the label is quiet and the number is the loudest thing on the card. */
+.v2-app .v2-kpi-label {
+  color: var(--color-v2-ink-3);
+}
+.v2-app .v2-kpi-value {
+  color: var(--color-v2-ink);
+}
+
+/* An empty table or state: a little more room and a clear edge, so the page does not look unfinished. */
+.v2-app .v2-no-results {
+  margin: var(--space-v2-inner);
+  padding: 28px var(--space-v2-pad);
+  border: 1px dashed var(--color-v2-control-line);
+  border-radius: 12px;
+}
+
+/* "Updated 2 min ago" in the header: one quiet line, hidden when the header is tight. */
+.v2-fresh {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .v2-fresh {
+    display: none;
+  }
+}
+
+/* The rows that together make half of the loss are shaded, and a quiet line under the table says so. */
+.v2-app .v2-table tbody tr[data-cut],
+.v2-app .v2-table tbody tr[data-cut] > td,
+.v2-app .v2-table tbody tr[data-cut]:hover {
+  background: var(--color-v2-risk-tint);
+}
+.v2-cut-note {
+  margin: 0;
+  padding: 8px 14px;
+}

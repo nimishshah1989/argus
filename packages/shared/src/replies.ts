@@ -1,3 +1,4 @@
+import { PLANNER_REPLY_SCHEMAS } from './planner.js';
 import { z } from 'zod';
 import {
   setupApplySchema,
@@ -8,6 +9,7 @@ import {
 } from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
 import { speechHeardSchema, speechLearnedSchema, speechStatusSchema } from './speech.js';
+import { auditPackSummarySchema } from './audit-pack.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import {
   actionCenterBoardSchema,
@@ -265,6 +267,7 @@ const ok = (...keys: string[]) => Object.fromEntries(keys.map((k) => [k, okReply
 
 /** `METHOD /fastify/url` → schema of a non-error reply; `null` = binary success body. */
 export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
+  ...PLANNER_REPLY_SCHEMAS,
   [`GET ${P}/health`]: healthReplySchema,
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,
@@ -362,6 +365,8 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/reports/monthly.pdf`]: null,
   [`GET ${P}/reports/annual.pdf`]: null,
   [`GET ${P}/reports/workbook.xlsx`]: null,
+  [`GET ${P}/reports/audit-pack.pdf`]: null,
+  [`GET ${P}/reports/audit-pack/summary`]: auditPackSummarySchema,
   [`GET ${P}/setup`]: setupProgressSchema,
   [`GET ${P}/setup/templates/:step`]: null,
   [`POST ${P}/setup/:step/preview`]: setupPreviewSchema,

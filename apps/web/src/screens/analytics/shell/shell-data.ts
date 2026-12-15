@@ -26,6 +26,8 @@ export interface ShellTab {
   label: MessageKey;
   /** Money screens: hidden from a login the engine withholds money from (the server's own rule). */
   money?: boolean;
+  /** A capability the login must hold to see the tab (the plant's access map, ADR 0130); no grants known shows it. */
+  needs?: string;
   /** The group whose own screens the search lists (a group page lists its screens here; a tab per screen needs none). */
   group?: GroupId;
   /** Other screens of the tab's route that are this tab too: the Breakdown explorer is one tab for four routes. */
@@ -110,6 +112,8 @@ export const SECTIONS: readonly ShellSection[] = [
     tabs: [
       screenTab(BREAKDOWNS, 'a4-manpower'),
       { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
+      // The manpower planner (ADR 0100): who stands where in each shift, production and maintenance.
+      { to: '/analytics/planner', label: 'ashell.tab.planner', needs: 'planner.view' },
     ],
   },
   {
@@ -149,13 +153,18 @@ export const SECTIONS: readonly ShellSection[] = [
  * the figures; only the last three read money. Any other login (the floor, the board) gets the Guide alone.
  * While the role is still loading everything shows, and the server refuses what it must.
  */
-export function sectionsFor(role: string | undefined): ShellSection[] {
+export function sectionsFor(
+  role: string | undefined,
+  grants?: readonly string[] | null,
+): ShellSection[] {
   if (role !== undefined && !readsAnalytics(role))
     return SECTIONS.filter((section) => section.id === 'guide').map((section) => ({ ...section }));
   const money = role === undefined || mayReadMoney(role);
   return SECTIONS.map((section) => ({
     ...section,
-    tabs: section.tabs.filter((tab) => money || !tab.money),
+    tabs: section.tabs.filter(
+      (tab) => (money || !tab.money) && (!tab.needs || !grants || grants.includes(tab.needs)),
+    ),
   }));
 }
 

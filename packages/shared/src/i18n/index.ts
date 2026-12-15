@@ -74,8 +74,14 @@ import { crudEn } from './crud.en.js';
 import { crudGu } from './crud.gu.js';
 import { auditEn } from './audit.en.js';
 import { auditGu } from './audit.gu.js';
+import { auditPackEn } from './audit-pack.en.js';
+import { auditPackGu } from './audit-pack.gu.js';
 import { setupEn } from './setup.en.js';
 import { setupGu } from './setup.gu.js';
+import { plannerEn } from './planner.en.js';
+import { plannerGu } from './planner.gu.js';
+import { plannerMoreEn } from './planner-more.en.js';
+import { plannerMoreGu } from './planner-more.gu.js';
 import { jobsEn } from './jobs.en.js';
 import { jobsGu } from './jobs.gu.js';
 import { analyticsEn } from './analytics.en.js';
@@ -123,11 +129,15 @@ import { analyticsV2TodayGu } from './analytics-v2-today.gu.js';
 import { analyticsV2TeamFocusEn } from './analytics-v2-team-focus.en.js';
 import { analyticsV2TeamFocusGu } from './analytics-v2-team-focus.gu.js';
 import { analyticsV2MoneyEn } from './analytics-v2-money.en.js';
+import { freshEn } from './fresh.en.js';
+import { elevateEn } from './elevate.en.js';
 import { analyticsV2TeamMachinesEn } from './analytics-v2-team-machines.en.js';
 import { analyticsV2TeamMachinesGu } from './analytics-v2-team-machines.gu.js';
 import { dashboardsEn } from './dashboards.en.js';
 import { dashboardsGu } from './dashboards.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
+import { freshGu } from './fresh.gu.js';
+import { elevateGu } from './elevate.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
@@ -167,7 +177,10 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   people: peopleEn,
   crud: crudEn,
   audit: auditEn,
+  auditPack: auditPackEn,
   setup: setupEn,
+  planner: plannerEn,
+  plannerMore: plannerMoreEn,
   jobs: jobsEn,
   lists: listsEn,
   company: companyEn,
@@ -194,6 +207,8 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   insight: insightEn,
   'analytics-v2-team-focus': analyticsV2TeamFocusEn,
   'analytics-v2-money': analyticsV2MoneyEn,
+  fresh: freshEn,
+  elevate: elevateEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
 };
@@ -235,7 +250,10 @@ export const en = {
   ...peopleEn,
   ...crudEn,
   ...auditEn,
+  ...auditPackEn,
   ...setupEn,
+  ...plannerEn,
+  ...plannerMoreEn,
   ...jobsEn,
   ...deskSettingsEn,
   ...listsEn,
@@ -263,6 +281,8 @@ export const en = {
   ...insightEn,
   ...analyticsV2TeamFocusEn,
   ...analyticsV2MoneyEn,
+  ...freshEn,
+  ...elevateEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
 };
@@ -306,7 +326,10 @@ export const gu = {
   ...peopleGu,
   ...crudGu,
   ...auditGu,
+  ...auditPackGu,
   ...setupGu,
+  ...plannerGu,
+  ...plannerMoreGu,
   ...jobsGu,
   ...deskSettingsGu,
   ...listsGu,
@@ -334,6 +357,8 @@ export const gu = {
   ...insightGu,
   ...analyticsV2TeamFocusGu,
   ...analyticsV2MoneyGu,
+  ...freshGu,
+  ...elevateGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
 };

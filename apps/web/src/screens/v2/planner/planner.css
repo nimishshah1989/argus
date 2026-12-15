@@ -1,0 +1,184 @@
+/* The manpower planner (ADR 0100). Tokens only. */
+.v2-planner-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-v2-inner);
+}
+.v2-planner-tiles {
+  align-self: stretch;
+}
+/* A position's row: the name stays in view while the shifts scroll sideways on a narrow screen. */
+.v2-planner-table th[scope='row'] {
+  display: flex;
+  flex-direction: column;
+  text-align: start;
+}
+.v2-planner-table td {
+  vertical-align: top;
+}
+.v2-planner-people,
+.v2-planner-checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-planner-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-planner-double {
+  color: var(--color-v2-loss);
+}
+.v2-planner-off {
+  opacity: var(--opacity-v2-muted, 0.6);
+}
+/* Every card takes the page's width and no more: a wide table scrolls inside its card, a long row of choices wraps. */
+.v2-planner > * {
+  align-self: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+.v2-planner .v2-flush {
+  overflow-x: auto;
+}
+.v2-planner .v2-table {
+  width: 100%;
+}
+.v2-planner .v2-segmented {
+  flex-wrap: wrap;
+  align-self: flex-start;
+  max-width: 100%;
+}
+.v2-planner .v2-row-action {
+  white-space: nowrap;
+}
+
+/* The day's line (his board): a ruler of shift bands over an hour scale, then one track per position. */
+.v2-tl {
+  --tl-label: 14rem;
+  --tl-line: 2.25rem;
+  display: flex;
+  flex-direction: column;
+  min-width: 48rem;
+}
+.v2-tl-ruler,
+.v2-tl-row {
+  display: grid;
+  grid-template-columns: var(--tl-label) 1fr;
+  border-block-end: 1px solid var(--color-v2-line-soft);
+}
+.v2-tl-ruler > *,
+.v2-tl-track {
+  grid-column: 2;
+  position: relative;
+}
+.v2-tl-bands,
+.v2-tl-ticks {
+  position: relative;
+  height: var(--tl-line);
+}
+.v2-tl-band,
+.v2-tl-tick,
+.v2-tl-wash,
+.v2-tl-bar {
+  position: absolute;
+  inset-inline-start: calc(var(--from) * 1%);
+}
+.v2-tl-band,
+.v2-tl-wash,
+.v2-tl-bar {
+  width: calc(var(--len) * 1%);
+}
+.v2-tl-band {
+  top: 0;
+  bottom: 0;
+  padding-inline: var(--space-v2-inner);
+  border-inline-start: 2px solid var(--v2-tone);
+  background: var(--v2-tone-fill);
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.v2-tl-tick {
+  font-size: var(--text-v2-label);
+  color: var(--color-v2-ink-3);
+  transform: translateX(-50%);
+}
+.v2-tl [data-tone='watch'] {
+  --v2-tone: var(--color-v2-watch);
+  --v2-tone-fill: var(--color-v2-watch-tint);
+}
+.v2-tl [data-tone='plan'] {
+  --v2-tone: var(--color-v2-plan);
+  --v2-tone-fill: var(--color-v2-plan-tint);
+}
+.v2-tl [data-tone='decide'] {
+  --v2-tone: var(--color-v2-decide);
+  --v2-tone-fill: var(--color-v2-decide-tint);
+}
+.v2-tl-label {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-v2-inner);
+  min-width: 0;
+}
+.v2-tl-track {
+  min-height: calc(var(--lines) * var(--tl-line));
+}
+.v2-tl-wash {
+  top: 0;
+  bottom: 0;
+  background: var(--v2-tone-fill);
+  opacity: 0.4;
+}
+.v2-tl-bar {
+  top: calc(var(--line) * var(--tl-line));
+  height: var(--tl-line);
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+  padding-inline: var(--space-v2-inner);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.v2-tl-pill {
+  background: var(--v2-tone-fill);
+  border-inline-start: 3px solid var(--v2-tone);
+  border-radius: 0.25rem;
+}
+.v2-tl-pill[data-over] .v2-tl-badge {
+  background: var(--color-v2-risk-fill);
+  color: var(--color-v2-on-risk);
+}
+.v2-tl-badge {
+  padding-inline: var(--space-v2-inner);
+  border-radius: 0.25rem;
+  background: var(--color-v2-ink-2);
+  color: var(--color-v2-on-ink);
+  font-size: var(--text-v2-label);
+}
+.v2-tl-vacant {
+  border: 1px dashed var(--color-v2-loss);
+  background: var(--color-v2-loss-tint);
+  color: var(--color-v2-loss);
+  font: inherit;
+  font-size: var(--text-v2-label);
+  cursor: default;
+}
+button.v2-tl-vacant {
+  cursor: pointer;
+}
+.v2-tl-picker {
+  grid-column: 2;
+}
+@media print {
+  .v2-tl {
+    min-width: 0;
+  }
+}

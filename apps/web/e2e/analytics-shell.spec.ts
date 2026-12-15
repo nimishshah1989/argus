@@ -45,11 +45,15 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
     'true',
   );
 
-  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work (ADR 0078).
+  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work and the Manpower planner (ADR 0078).
   await menu.getByRole('link', { name: 'Is the team coping', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a4-manpower$/);
   const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
-  await expect(tabs.getByRole('button')).toHaveText(['Manpower', 'Planned work']);
+  await expect(tabs.getByRole('button')).toHaveText([
+    'Manpower',
+    'Planned work',
+    'Manpower planner',
+  ]);
   await expect(tabs.getByRole('button', { name: 'Manpower', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
