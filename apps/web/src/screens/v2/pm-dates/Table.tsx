@@ -1,0 +1,152 @@
+/* eslint-disable i18next/no-literal-string -- entity kinds and tone keys only; every visible word goes through t() */
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import type { PmOccurrenceStage } from '@uptimo/shared';
+import { EntityChip } from '../../../ui/v2/entity-chip.js';
+import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
+import { dueIn, type PmDate } from './model.js';
+
+/** A stage's pill: colour only for meaning, and always with its word. */
+export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
+  proposed: 'neutral',
+  notified: 'risk',
+  confirmed: 'plan',
+  locked: 'decide',
+  assigned: 'gain',
+  in_progress: 'plan',
+  done: 'gain',
+  missed: 'loss',
+  cancelled: 'neutral',
+};
+
+export function StagePill({ stage }: { stage: PmOccurrenceStage }) {
+  const { t } = useTranslation();
+  return <KeyPill text={t(`pmdates.stage.${stage}`)} tone={STAGE_TONE[stage]} />;
+}
+
+/** "Tue 22 Dec" in the reader's language; the day string is a plant day, so it is read in UTC. */
+export function useDayWords() {
+  const { i18n } = useTranslation();
+  const format = new Intl.DateTimeFormat(i18n.language, {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  return (day: string) => format.format(new Date(`${day}T00:00:00Z`));
+}
+
+function When({ item, today }: { item: PmDate; today: string }) {
+  const { t } = useTranslation();
+  const day = useDayWords();
+  const n = dueIn(item, today);
+  const late = n < 0 && item.state !== 'done' && item.state !== 'cancelled';
+  return (
+    <span className="v2-pmd-stack">
+      <span>{day(item.plannedOn)}</span>
+      <span className={late ? 'v2-sub v2-pmd-late' : 'v2-sub'}>
+        {n === 0
+          ? t('pmdates.today')
+          : n > 0
+            ? t('pmdates.inDays', { n })
+            : t('pmdates.daysAgo', { n: -n })}
+      </span>
+    </span>
+  );
+}
+
+function Row({
+  item,
+  today,
+  open,
+  onOpen,
+}: {
+  item: PmDate;
+  today: string;
+  open: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <tr data-opens="" aria-current={open ? 'true' : undefined}>
+      <td>
+        <When item={item} today={today} />
+      </td>
+      <th scope="row">
+        <span className="v2-pmd-stack">
+          <EntityChip kind="machine" id={item.machineId} label={item.machineCode} />
+          {item.cell ? <span className="v2-sub">{item.cell}</span> : null}
+        </span>
+      </th>
+      <td>{item.planTitle}</td>
+      <td>
+        <StagePill stage={item.stage} />
+      </td>
+      <td>
+        {item.assignments.length === 0 ? (
+          <span className="v2-sub">{t('pmdates.nobody')}</span>
+        ) : (
+          <span className="v2-pmd-pills">
+            {item.assignments.map((a) => (
+              <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
+            ))}
+          </span>
+        )}
+      </td>
+      <td>{item.ticket ? <Link to={`/desk/${item.ticket.id}`}>{item.ticket.ref}</Link> : null}</td>
+      <td>
+        <button type="button" className="v2-row-action" onClick={() => onOpen(item.id)}>
+          {t('pmdates.open')}
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+/** The dates of one list. Every row opens the date in the drawer, where its moves are. */
+export function DatesTable({
+  rows,
+  today,
+  openId,
+  onOpen,
+}: {
+  rows: PmDate[];
+  today: string;
+  openId: string | null;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  if (rows.length === 0) return <p className="v2-no-results">{t('pmdates.empty')}</p>;
+  return (
+    <div className="v2-card v2-flush">
+      <div className="v2-table-scroll">
+        <table className="v2-table v2-pmd-table">
+          <thead>
+            <tr>
+              <th scope="col">{t('pmdates.col.day')}</th>
+              <th scope="col">{t('pmdates.col.machine')}</th>
+              <th scope="col">{t('pmdates.col.plan')}</th>
+              <th scope="col">{t('pmdates.col.stage')}</th>
+              <th scope="col">{t('pmdates.col.people')}</th>
+              <th scope="col">{t('pmdates.col.job')}</th>
+              <th scope="col">
+                <span className="v2-sr">{t('pmdates.open')}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => (
+              <Row
+                key={item.id}
+                item={item}
+                today={today}
+                open={item.id === openId}
+                onOpen={onOpen}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

@@ -47,7 +47,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
     page
       .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
       .getByRole('button'),
-  ).toHaveText(['Manpower', 'Manpower planner']);
+  ).toHaveText(['Manpower', 'Manpower planner', 'Work flow']);
   // PM opens the PM calendar the same way, and Breakdowns opens the log, first in its row. A phone's menu closes on
   // each move, so it opens again first.
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();

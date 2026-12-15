@@ -76,6 +76,10 @@ import { auditPackEn } from './audit-pack.en.js';
 import { auditPackGu } from './audit-pack.gu.js';
 import { sparesEn } from './spares.en.js';
 import { sparesGu } from './spares.gu.js';
+import { workFlowEn } from './work-flow.en.js';
+import { workFlowGu } from './work-flow.gu.js';
+import { pmDatesEn } from './pm-dates.en.js';
+import { pmDatesGu } from './pm-dates.gu.js';
 import { setupEn } from './setup.en.js';
 import { setupGu } from './setup.gu.js';
 import { plannerEn } from './planner.en.js';
@@ -180,6 +184,8 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   audit: auditEn,
   auditPack: auditPackEn,
   spares: sparesEn,
+  workFlow: workFlowEn,
+  pmDates: pmDatesEn,
   setup: setupEn,
   planner: plannerEn,
   plannerMore: plannerMoreEn,
@@ -254,6 +260,8 @@ export const en = {
   ...auditEn,
   ...auditPackEn,
   ...sparesEn,
+  ...workFlowEn,
+  ...pmDatesEn,
   ...setupEn,
   ...plannerEn,
   ...plannerMoreEn,
@@ -331,6 +339,8 @@ export const gu = {
   ...auditGu,
   ...auditPackGu,
   ...sparesGu,
+  ...workFlowGu,
+  ...pmDatesGu,
   ...setupGu,
   ...plannerGu,
   ...plannerMoreGu,
