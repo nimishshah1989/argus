@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import type { FlowMonth } from '@uptimo/domain/workflow';
-import { getBrand, getMe } from '../../../api.js';
+import { getBrand, getConfig, getMe } from '../../../api.js';
 import { formatDateTime } from '../../../components/format.js';
 import { http } from '../../../data/index.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
@@ -13,17 +13,20 @@ import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { ChromeContext, EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
-import { WORK_FLOW_PATH, workbook, type WorkFlowReply } from './model.js';
+import { cumulativeCut, runningShare } from '../../../ui/v2/cumulative-cut.js';
+import { DayByDay } from './daily.js';
+import { shiftBands, WORK_FLOW_PATH, workbook, type WorkFlowReply } from './model.js';
 import {
   Anatomy,
   Attention,
   ByHour,
   Figures,
+  NumBar,
   PlainTable,
   RaisedGroups,
   RightNow,
 } from './panels.js';
-import { DayView, PeopleDays } from './people.js';
+import { DayView, PeopleDays, type Band } from './people.js';
 import './workflow.css';
 
 const MONTH = /^2\d{3}-(0[1-9]|1[0-2])$/;
@@ -56,7 +59,19 @@ function Fixes({ flow }: { flow: FlowMonth }) {
 
 function SlowStarts({ flow }: { flow: FlowMonth }) {
   const { t } = useTranslation();
-  if (flow.slowStarts.length === 0) return null;
+  const rows = flow.slowStarts;
+  if (rows.length === 0) return null;
+  const top = cumulativeCut(
+    rows,
+    (s) => s.ticketId,
+    (s) => s.waitedMin,
+  );
+  const run = runningShare(
+    rows,
+    (s) => s.ticketId,
+    (s) => s.waitedMin,
+  );
+  const max = Math.max(...rows.map((s) => s.waitedMin));
   return (
     <Panel title={t('wflow.slow')} sub={t('wflow.slow.sub')} flush>
       <PlainTable
@@ -66,24 +81,46 @@ function SlowStarts({ flow }: { flow: FlowMonth }) {
           t('wflow.slow.raised'),
           t('wflow.slow.waited'),
         ]}
-        rows={flow.slowStarts.map((s) => [
+        cut={rows.map((s) => top.has(s.ticketId))}
+        rows={rows.map((s) => [
           <a key="r" href={`/desk/${s.ticketId}`}>
             {s.ref}
           </a>,
           s.place,
           formatDateTime(s.raisedAt),
-          s.started
-            ? formatMinutes(s.waitedMin)
-            : `${formatMinutes(s.waitedMin)}, ${t('wflow.slow.notYet')}`,
+          <NumBar
+            key="w"
+            text={
+              s.started
+                ? formatMinutes(s.waitedMin)
+                : `${formatMinutes(s.waitedMin)}, ${t('wflow.slow.notYet')}`
+            }
+            value={s.waitedMin}
+            max={max}
+            share={run.get(s.ticketId)}
+          />,
         ])}
       />
+      <p className="v2-sub v2-cut-note">{t('wflow.cutNote')}</p>
     </Panel>
   );
 }
 
 function Pauses({ flow }: { flow: FlowMonth }) {
   const { t } = useTranslation();
-  if (flow.pauses.reasons.length === 0) return null;
+  const rows = flow.pauses.reasons;
+  if (rows.length === 0) return null;
+  const top = cumulativeCut(
+    rows,
+    (r) => r.code,
+    (r) => r.pauses,
+  );
+  const run = runningShare(
+    rows,
+    (r) => r.code,
+    (r) => r.pauses,
+  );
+  const max = Math.max(...rows.map((r) => r.pauses));
   return (
     <Panel
       title={t('wflow.pauses')}
@@ -95,7 +132,18 @@ function Pauses({ flow }: { flow: FlowMonth }) {
     >
       <PlainTable
         head={[t('wflow.pauses.reason'), t('wflow.pauses.count'), t('wflow.pauses.jobs')]}
-        rows={flow.pauses.reasons.map((r) => [r.label, r.pauses, r.jobs])}
+        cut={rows.map((r) => top.has(r.code))}
+        rows={rows.map((r) => [
+          r.label,
+          <NumBar
+            key="p"
+            text={String(r.pauses)}
+            value={r.pauses}
+            max={max}
+            share={run.get(r.code)}
+          />,
+          r.jobs,
+        ])}
       />
     </Panel>
   );
@@ -143,10 +191,12 @@ function Toolbar({ flow, onMonth }: { flow: WorkFlowReply; onMonth: (m: string) 
 /** The page itself: trouble now first, then the month's figures, people by day and the panels behind them. */
 export function WorkFlowView({
   flow,
+  bands = [],
   onMonth,
   onDay,
 }: {
   flow: WorkFlowReply;
+  bands?: Band[];
   onMonth: (month: string) => void;
   onDay: (day: string | null) => void;
 }) {
@@ -159,7 +209,8 @@ export function WorkFlowView({
       <RightNow flow={flow} />
       <Figures flow={flow} />
       <PeopleDays flow={flow} open={flow.day?.date ?? null} onDay={onDay} />
-      {flow.day ? <DayView day={flow.day} onClose={() => onDay(null)} /> : null}
+      {flow.day ? <DayView day={flow.day} bands={bands} onClose={() => onDay(null)} /> : null}
+      <DayByDay flow={flow} onDay={onDay} />
       <div className="v2-wf-two">
         <Anatomy flow={flow} />
         <RaisedGroups flow={flow} />
@@ -176,6 +227,7 @@ function WorkFlowBody() {
   const [params, setParams] = useSearchParams();
   const month = MONTH.test(params.get('month') ?? '') ? params.get('month') : null;
   const day = DAY.test(params.get('day') ?? '') ? params.get('day') : null;
+  const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
   const read = useQuery({
     queryKey: ['work-flow', month, day],
     queryFn: () => http<WorkFlowReply>(workFlowUrl(month, day)),
@@ -190,7 +242,14 @@ function WorkFlowBody() {
     if (d) next.set('day', d);
     setParams(next, { replace: true });
   };
-  return <WorkFlowView flow={flow} onMonth={(m) => go(m, null)} onDay={(d) => go(flow.month, d)} />;
+  return (
+    <WorkFlowView
+      flow={flow}
+      bands={shiftBands(config.data?.shifts ?? [])}
+      onMonth={(m) => go(m, null)}
+      onDay={(d) => go(flow.month, d)}
+    />
+  );
 }
 
 /** `/analytics/work-flow` (ADR 0110): supervisors and above; the server refuses everyone else. */
