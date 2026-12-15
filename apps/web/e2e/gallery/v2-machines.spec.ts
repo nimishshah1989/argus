@@ -1,15 +1,30 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
 
-/** The four Machines screens of batch 2 still in the gallery (the cell change log is live): the gallery view, its heading and a line the answer key makes true. */
+/**
+ * The four Machines screens of batch 2 still in the gallery (the cell change log is live): the gallery view, its
+ * heading and a line the answer key makes true. A machine has no drawer (ADR 0085), so `cell` is the cell the view
+ * names whose drawer the axe scan opens; null where the view names no cell, person or decision and so has no drawer.
+ */
 const SCREENS = [
-  { view: 'v2-machines-register', heading: 'Machines register', lede: 'CNC Machines: 126' },
-  { view: 'v2-oem', heading: 'OEM', lede: '24 machines under 300 days old' },
-  { view: 'v2-age', heading: 'Age', lede: 'Machines aged 20+ yrs lose the most' },
-  { view: 'v2-footprint', heading: 'Footprint', lede: 'The fleet needs a floor of 2,970 m²' },
+  {
+    view: 'v2-machines-register',
+    heading: 'Machines register',
+    lede: 'CNC Machines: 126',
+    cell: 'Cell 2',
+  },
+  { view: 'v2-oem', heading: 'OEM', lede: '24 machines under 300 days old', cell: null },
+  { view: 'v2-age', heading: 'Age', lede: 'Machines aged 20+ yrs lose the most', cell: null },
+  {
+    view: 'v2-footprint',
+    heading: 'Footprint',
+    lede: 'The fleet needs a floor of 2,970 m²',
+    cell: 'Cell 1',
+  },
 ] as const;
 
 async function open(
@@ -26,9 +41,9 @@ async function open(
   await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
 }
 
-for (const { view, heading, lede } of SCREENS) {
+for (const { view, heading, lede, cell } of SCREENS) {
   for (const width of [1440, 390]) {
-    test(`${view} at ${width} px: it answers first, a machine opens in the drawer, Back closes it, nothing scrolls sideways`, async ({
+    test(`${view} at ${width} px: it answers first, a machine is a link to its page, Back returns, nothing scrolls sideways`, async ({
       page,
     }) => {
       await open(page, view, heading, { width });
@@ -38,14 +53,10 @@ for (const { view, heading, lede } of SCREENS) {
         await page.getByRole('button', { name: 'Average per machine' }).click();
         await expect(page.getByRole('row').nth(1)).toContainText('20+ yrs');
       } else {
-        await page
-          .getByRole('button', { name: /^[A-Z]{1,4}-\d+$/ })
-          .first()
-          .click();
-        await expect(page).toHaveURL(/[?&]drawer=machine:/);
-        await expect(drawer(page)).not.toHaveAttribute('inert', '');
-        await page.goBack();
+        const machine = page.getByRole('link', { name: /^[A-Z]{1,4}-\d+$/ }).first();
+        await machineLinkGoesToPage(page, machine, await machine.innerText());
         await expect(drawer(page)).toHaveAttribute('inert', '');
+        await expect(page.locator('.v2-lede')).toContainText(lede);
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
@@ -54,13 +65,16 @@ for (const { view, heading, lede } of SCREENS) {
   }
 
   for (const theme of ['light', 'dark']) {
-    test(`${view}: axe finds nothing in ${theme}, with a drawer open`, async ({ page }) => {
-      await open(page, view, heading, { query: `&theme=${theme}` });
-      if (view !== 'v2-age')
-        await page
-          .getByRole('button', { name: /^[A-Z]{1,4}-\d+$/ })
-          .first()
-          .click();
+    const withDrawer = cell ? 'with a cell drawer open' : 'on the page, which has no drawer';
+    test(`${view}: axe finds nothing in ${theme}, ${withDrawer}`, async ({ page }) => {
+      // The link a cell chip writes; the gallery's cells are keyed by name, so the scan is of a filled drawer.
+      const query = `&theme=${theme}${cell ? `&drawer=cell:${encodeURIComponent(cell)}` : ''}`;
+      await open(page, view, heading, { query });
+      if (cell) {
+        await expect(page.getByRole('button', { name: cell, exact: true }).first()).toBeVisible();
+        await expect(drawer(page)).toHaveAttribute('aria-label', cell);
+        await expect(drawer(page).getByText('Machines that cost the most hours')).toBeVisible();
+      } else await expect(drawer(page)).toHaveAttribute('inert', '');
       const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual(
         [],

@@ -162,11 +162,10 @@ test('a sorted log keeps each ticket link right, puts dashes last and keeps its 
   await log(page).getByRole('button', { name: 'Next', exact: true }).click();
   await expect(log(page).getByText('11–20 of 1,343', { exact: true })).toBeVisible();
   const srNo = Number(await rows.first().getByRole('cell').first().innerText());
-  await expect(rows.first().getByRole('link')).toHaveAttribute(
-    'href',
-    `/desk/fake-${TOTAL - srNo}`,
-  );
-  await expect(rows.first().getByRole('link')).toHaveAttribute(
+  // the row also names its machine, which is a link to the machine page; the ticket link is the one that says "Open the ticket"
+  const ticketLink = rows.first().getByRole('link', { name: /Open the ticket/ });
+  await expect(ticketLink).toHaveAttribute('href', `/desk/fake-${TOTAL - srNo}`);
+  await expect(ticketLink).toHaveAttribute(
     'aria-label',
     `BD-${String(srNo).padStart(4, '0')}: Open the ticket for Sr No ${srNo}`,
   );

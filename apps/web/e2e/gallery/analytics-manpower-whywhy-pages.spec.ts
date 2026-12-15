@@ -119,12 +119,8 @@ test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart 
 }) => {
   await stub(page);
   await open(page, A4);
-  await expect(
-    page
-      // Manpower is a tab of "Is the team coping" (ADR 0078), beside Planned work.
-      .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
-      .getByRole('button', { name: 'Manpower', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  // Manpower is Team's one page (ADR 0086): its question is the line above it.
+  await expect(page.getByTestId('page-question')).toHaveText('Is the team coping');
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
   await expect(page.locator('.v2-lede')).toHaveText(
     '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.',
