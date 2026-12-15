@@ -141,7 +141,8 @@ Adds two buttons; every row above is unchanged.
 
 Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 
-| Item                                                            | Source                                                             | v2     | Where in v2                                            |
-| --------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------------------------------------------------------ |
-| Downtime, work time and waiting minutes                         | `ticket.figures`                                                   | better | Minutes card, numbers at title size                    |
-| Where the time since reported went: hands on, waiting, the rest | `ticket.figures` `activeMin`, `waitMin`, reported to now or closed | new    | one stacked bar with its key under the Minutes figures |
+| Item                                                                     | Source                                                             | v2     | Where in v2                                                                                                                                                     |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Downtime, work time and waiting minutes                                  | `ticket.figures`                                                   | better | Minutes card, numbers at title size                                                                                                                             |
+| Where the time since reported went: hands on, waiting, the rest          | `ticket.figures` `activeMin`, `waitMin`, reported to now or closed | new    | one stacked bar with its key under the Minutes figures                                                                                                          |
+| Chat about this ticket: messages, photos, files, mentions, ticks, typing | `PUT /conversation/work/ticket/:id` (ADR 0156)                     | new    | "Team chat" card under the history (the word "ticket" would make a second "Ticket" region on the desk); "Open the chat" joins it; the page alone writes nothing |

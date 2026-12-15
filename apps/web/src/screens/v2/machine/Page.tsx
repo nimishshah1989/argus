@@ -9,6 +9,9 @@ import { useKept } from '../kept.js';
 import { useRefreshOnFigures } from '../refresh.js';
 import { recordsChanges } from './RecordChange.js';
 import { MachineView } from './View.js';
+import { WorkChat } from '../chat/WorkChat.js';
+
+const MACHINE_CHAT = 'machine' as const;
 
 /**
  * The live Machine page for the route's machine: its engine figures, its open tickets and the plant's list. It loads
@@ -28,6 +31,7 @@ export function MachinePage({ id, nav }: { id: string; nav: NavItem[] }) {
         nav={nav}
         title={model.machine.code}
         canRecordChange={recordsChanges(me.data?.user)}
+        chat={<WorkChat kind={MACHINE_CHAT} workId={model.machine.id} />}
       />
     );
   return (

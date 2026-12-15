@@ -1,0 +1,1 @@
+Ticket and machine pages now carry their own chat ("Team chat" on a ticket, "Talk about this machine"); "Open the chat" joins it, and those chats sit under "Work" in Chat. Direct chats now show "Online" and who is typing.

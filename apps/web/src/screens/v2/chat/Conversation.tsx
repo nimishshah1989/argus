@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import type { Message, MessagesReply } from '@uptimo/shared';
+import type { Message, MessagesReply, ThreadSummary } from '@uptimo/shared';
 import { Button } from '../../../ui/v2/button.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -134,6 +134,7 @@ export function Conversation({
   typing,
   online,
   onBack,
+  title,
 }: {
   id: string;
   me: string | null;
@@ -143,7 +144,10 @@ export function Conversation({
   /** Who is typing in this chat now, and who has Chat open (ADR 0129). */
   typing: readonly string[];
   online: readonly string[];
-  onBack: () => void;
+  /** Chat's own page has a way back to the list below a laptop; a chat inside a ticket or machine page does not. */
+  onBack?: () => void;
+  /** In place of the chat's own name: a ticket or machine page names what it is about (ADR 0156). */
+  title?: string;
 }) {
   const { t } = useTranslation();
   const q = useQuery({
@@ -163,7 +167,7 @@ export function Conversation({
   const names = people.map((p) => p.name);
   return (
     <Panel
-      title={thread.title}
+      title={title ?? thread.title}
       sub={subOf(t, { kind: thread.kind, people, me, typing, online })}
       aside={<Head id={id} muted={thread.muted} onBack={onBack} />}
       flush
@@ -185,7 +189,7 @@ export function Conversation({
 function subOf(
   t: TFunction,
   at: {
-    kind: 'room' | 'direct';
+    kind: ThreadSummary['kind'];
     people: { personId: string; name: string }[];
     me: string | null;
     typing: readonly string[];
@@ -195,11 +199,11 @@ function subOf(
   const others = at.people.filter((p) => p.personId !== at.me);
   const typers = others.filter((p) => at.typing.includes(p.personId)).map((p) => p.name);
   if (typers.length > 0) return t('chat.typing', { name: typers.join(', ') });
-  if (at.kind === 'room') return t('chat.people', { count: at.people.length });
+  if (at.kind !== 'direct') return t('chat.people', { count: at.people.length });
   return others.some((p) => at.online.includes(p.personId)) ? t('chat.online') : undefined;
 }
 
-function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack: () => void }) {
+function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack?: () => void }) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const mute = useMutation({
@@ -208,9 +212,11 @@ function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack: () =>
   });
   return (
     <div className="v2-chat-head-acts">
-      <span className="v2-chat-back">
-        <Button onClick={onBack}>{t('chat.back')}</Button>
-      </span>
+      {onBack ? (
+        <span className="v2-chat-back">
+          <Button onClick={onBack}>{t('chat.back')}</Button>
+        </span>
+      ) : null}
       <Button disabled={mute.isPending} onClick={() => mute.mutate()}>
         {muted ? t('chat.unmute') : t('chat.mute')}
       </Button>

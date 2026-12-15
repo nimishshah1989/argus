@@ -18,6 +18,7 @@ const thread = (over: Partial<ThreadSummary>): ThreadSummary => ({
   unread: 0,
   muted: false,
   announce: false,
+  workId: null,
   lastBody: null,
   lastAt: null,
   ...over,
@@ -44,10 +45,13 @@ describe('the chat list', () => {
   const threads = [
     thread({ id: '1', title: 'Press shop', unread: 2, lastBody: 'pump noisy' }),
     thread({ id: '2', kind: 'direct', title: 'Test Fitter' }),
+    thread({ id: '3', kind: 'machine', title: 'CNC-01', workId: ME }),
   ];
   it('filters by unread, rooms and people, and searches title and last line', () => {
     expect(visibleThreads(threads, 'unread', '').map((t) => t.id)).toEqual(['1']);
     expect(visibleThreads(threads, 'direct', '').map((t) => t.id)).toEqual(['2']);
+    // ADR 0156: ticket and machine chats under "Work".
+    expect(visibleThreads(threads, 'work', '').map((t) => t.id)).toEqual(['3']);
     expect(visibleThreads(threads, 'all', 'PUMP').map((t) => t.id)).toEqual(['1']);
     expect(unreadTotal(threads)).toBe(2);
   });

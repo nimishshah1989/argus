@@ -36,7 +36,7 @@ async function membersOf(tx: PoolClient, reader: Reader, id: string): Promise<Me
   };
 }
 
-/** A room's member list is for its own members; changing it is for an admin or the room's own admins. */
+/** Changing a room's members is for an admin or the room's own admins. */
 async function managed(
   tx: PoolClient,
   reader: Reader,
@@ -52,7 +52,9 @@ export async function listMembers(
   reader: Reader,
   id: string,
 ): Promise<Outcome<MembersReply>> {
-  return (await managed(tx, reader, id)) ? { ok: await membersOf(tx, reader, id) } : notFound();
+  // Any chat's members are for its own members to see: a direct chat needs them for "Online" and "typing"
+  // (ADR 0129), a ticket or machine chat to show who is in it (ADR 0156). Changing them is for rooms only.
+  return (await open(tx, reader, id)) ? { ok: await membersOf(tx, reader, id) } : notFound();
 }
 
 export async function changeMember(

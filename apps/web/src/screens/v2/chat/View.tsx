@@ -67,16 +67,18 @@ export function ChatView() {
 }
 
 /** The open chat, with who is typing in it and who is online (ADR 0129); a hint when none is open. */
-function Talk({
+export function Talk({
   openId,
   live,
   typing,
   onBack,
+  title,
 }: {
   openId: string | null;
   live: boolean;
   typing: Typing;
-  onBack: () => void;
+  onBack?: () => void;
+  title?: string;
 }) {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
@@ -96,6 +98,7 @@ function Talk({
       typing={typingIn(typing, openId)}
       online={live ? (online.data?.people ?? []) : []}
       onBack={onBack}
+      title={title}
     />
   );
 }
