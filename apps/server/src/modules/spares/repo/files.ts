@@ -15,9 +15,13 @@ export async function markLinesSent(tx: Db, tenantId: string): Promise<Date | nu
     `${tenantId}/spares:consumption`,
   ]);
   const result = await tx.query(
-    `UPDATE spare_issue SET exported_at = t.at, updated_at = now()
-       FROM (SELECT greatest(date_trunc('milliseconds', clock_timestamp()),
-                             (SELECT max(exported_at) FROM spare_issue) + interval '1 millisecond') AS at) t
+    // MATERIALIZED: clock_timestamp() is volatile, so without it the planner may read the clock once per row and a
+    // file's lines could straddle a millisecond and split into two files.
+    `WITH t AS MATERIALIZED (
+       SELECT greatest(date_trunc('milliseconds', clock_timestamp()),
+                       (SELECT max(exported_at) FROM spare_issue) + interval '1 millisecond') AS at)
+     UPDATE spare_issue SET exported_at = t.at, updated_at = now()
+       FROM t
       WHERE exported_at IS NULL AND voided_at IS NULL RETURNING exported_at`,
   );
   return result.rows[0] ? new Date(result.rows[0].exported_at as string) : null;
