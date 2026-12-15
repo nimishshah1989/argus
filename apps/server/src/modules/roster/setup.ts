@@ -62,6 +62,7 @@ export async function createPosition(
   actor: Actor,
   fields: PositionFields,
 ): Promise<Outcome<PlannerPosition>> {
+  await lockBoard(tx, actor.tenantId);
   const problem = await positionProblem(tx, actor.tenantId, fields);
   if (problem) return problem;
   const made = await insertPosition(tx, actor.tenantId, fields);
@@ -165,14 +166,23 @@ async function shiftProblem(
   shifts: RosterShifts,
 ): Promise<Refusal | null> {
   const codes = new Set(shifts.map((s) => s.code));
-  const used = (await selectPlacements(tx, tenantId)).find((p) => !codes.has(p.shiftCode));
-  if (used)
-    return refuse(
-      409,
-      'conflict',
-      `Shift ${used.shiftCode} still has people placed. Take them off first.`,
-      'shifts',
-    );
+  const { shifts: now, positions, people, placements } = await loadBoard(tx, tenantId);
+  // Only a code the plant has today can be taken away: the first save of shifts removes nothing.
+  const had = new Set(now.map((s) => s.code));
+  const gone = (code: string) => had.has(code) && !codes.has(code);
+  const placed = placements.find((p) => gone(p.shiftCode));
+  const required = positions.find((p) =>
+    Object.entries(p.required).some(([c, n]) => n > 0 && gone(c)),
+  );
+  const fixed = people.find((p) => p.fixedShift !== null && gone(p.fixedShift));
+  const why = placed
+    ? `Shift ${placed.shiftCode} still has people placed. Take them off first.`
+    : required
+      ? `A position still needs people in a shift that would go (${required.label}). Change its requirement first.`
+      : fixed
+        ? `A person is fixed to a shift that would go (${fixed.name}). Change that first.`
+        : null;
+  if (why) return refuse(409, 'conflict', why, 'shifts');
   return null;
 }
 

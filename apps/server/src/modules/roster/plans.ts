@@ -139,6 +139,7 @@ export async function savePlan(
 }
 
 export async function removePlan(tx: Db, actor: Actor, id: string): Promise<Outcome<{ ok: true }>> {
+  await lockBoard(tx, actor.tenantId);
   const row = await planById(tx, actor.tenantId, id);
   if (!row) return unknownPlan();
   if (row.lockedAt) return refuse(409, 'conflict', 'This plan is locked. Unlock it first.');
@@ -210,6 +211,7 @@ export async function approveSavedPlan(
   actor: Actor & { personId: string | null },
   id: string,
 ): Promise<Outcome<PlannerPlan>> {
+  await lockBoard(tx, actor.tenantId);
   const row = await planById(tx, actor.tenantId, id);
   if (!row) return unknownPlan();
   if (!actor.personId)
@@ -257,6 +259,7 @@ export async function lockPlan(
   id: string,
   lock: boolean,
 ): Promise<Outcome<PlannerPlan>> {
+  await lockBoard(tx, actor.tenantId);
   const row = await planById(tx, actor.tenantId, id);
   if (!row) return unknownPlan();
   if (lock === (row.lockedAt !== null))
