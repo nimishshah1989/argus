@@ -49,7 +49,7 @@ describe('the one tab row of a question page', () => {
   it('gives Manpower the team’s tabs and the PM calendar no row (ADR 0086, ADR 0100)', () => {
     expect(entry('breakdowns', 'a4-manpower')).toEqual({
       label: 'Screens in Is the team coping',
-      tabs: ['[Manpower]', 'Manpower planner'],
+      tabs: ['[Manpower]', 'Manpower planner', 'Work flow'],
     });
     expect(entry('pm', 'pm-calendar')).toEqual({ label: null, tabs: [] });
   });
