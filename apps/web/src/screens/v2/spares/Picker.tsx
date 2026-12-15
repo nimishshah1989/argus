@@ -189,7 +189,7 @@ function AddLine({ job }: { job: JobLines }) {
     );
   return (
     <>
-      <div className="v2-crud-actions">
+      <div className="v2-spare-add">
         <label className="v2-crud-field">
           {t('spares.picker.search')}
           <input
