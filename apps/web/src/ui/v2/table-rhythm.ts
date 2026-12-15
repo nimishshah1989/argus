@@ -1,7 +1,6 @@
 /**
  * Two reading aids every kit table shares (page elevation, 15 Dec 2026), worked out from the rows alone:
- * - which columns may wrap: only free text (a sort value that is a string longer than `LONG` characters, or a text
- *   column with no sort value); ids, dates, codes, chips and numbers stay on one line, so rows stay one line tall;
+ * - which columns stay on one line: numbers, the grouping day, and short codes, dates and names (`tightColumns`);
  * - each row's band: rows of one day share a band and the band flips when the day changes (a log reads as days); a
  *   table with no date column alternates row by row.
  */
@@ -14,25 +13,32 @@ type Col<R> = {
   prose?: boolean;
 };
 
-/** A sort value longer than this is prose, and its column may wrap. */
-const LONG = 28;
+/** A sort value this long or shorter is a code, a date or a name: its column stays on one line. */
+const SHORT = 16;
 /** A column whose heading names a day or date groups the rows into bands. */
 const DATE_HEAD = /\b(date|day|opened|closed|raised|due)\b/i;
 
-export function wrapColumns<R>(columns: readonly Col<R>[], rows: readonly R[]): Set<string> {
-  const wrap = new Set<string>();
+const placeholder = <R>(sortBy: (row: R) => number | string, rows: readonly R[]) =>
+  rows.every((r) => sortBy(r) === 0);
+
+/**
+ * Columns kept on one line: numbers, a column that groups the rows (its day), and columns whose every sort value is
+ * short. Everything else may wrap as before, so a table never grows wider than its card (only kit tables of nine
+ * columns or more scroll inside the card).
+ */
+export function tightColumns<R>(columns: readonly Col<R>[], rows: readonly R[]): Set<string> {
+  const tight = new Set<string>();
   for (const c of columns) {
-    if (c.prose) wrap.add(c.key);
-    if (c.prose !== undefined || c.numeric) continue;
-    if (!c.sortBy) {
-      wrap.add(c.key);
-      continue;
-    }
+    if (c.prose) continue;
     const sortBy = c.sortBy;
-    if (rows.some((r) => typeof sortBy(r) === 'string' && String(sortBy(r)).length > LONG))
-      wrap.add(c.key);
+    const short =
+      sortBy !== undefined &&
+      rows.length > 0 &&
+      !placeholder(sortBy, rows) &&
+      rows.every((r) => String(sortBy(r)).length <= SHORT);
+    if (c.numeric || c.group || short) tight.add(c.key);
   }
-  return wrap;
+  return tight;
 }
 
 /** The day a date column's sort value names: an ISO date's first 10 characters, or a timestamp's UTC day. */
@@ -84,17 +90,17 @@ export function quietColumns<R>(columns: readonly Col<R>[], rows: readonly R[]):
 }
 
 /** The three aids for one table's rows, worked out once per render. */
-export type Rhythm = { bands: number[]; wrap: Set<string>; quiet: Set<string> };
+export type Rhythm = { bands: number[]; tight: Set<string>; quiet: Set<string> };
 export function rhythmOf<R>(columns: readonly Col<R>[], rows: readonly R[], shown = rows): Rhythm {
   return {
     bands: rowBands(columns, shown),
-    wrap: wrapColumns(columns, rows),
+    tight: tightColumns(columns, rows),
     quiet: quietColumns(columns, rows),
   };
 }
 
 /** The attributes a cell of column `key` wears (`elevate.css` reads them). */
 export const cellMarks = (rhythm: Rhythm, key: string) => ({
-  'data-wrap': rhythm.wrap.has(key) || undefined,
+  'data-tight': rhythm.tight.has(key) || undefined,
   'data-quiet': rhythm.quiet.has(key) || undefined,
 });
