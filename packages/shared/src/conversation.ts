@@ -84,6 +84,14 @@ export const threadSummarySchema = z
     title: z.string(),
     /** The ticket or machine a work chat is about (ADR 0156), for a link to its page; null otherwise. */
     workId: id.nullable(),
+    /** A ticket chat's ticket as it stands now, for its status colour (ADR 0160); null for every other chat. */
+    ticket: z
+      .object({
+        kind: z.enum(['stopped', 'support', 'general']),
+        status: z.enum(['open', 'working', 'waiting', 'closed', 'cancelled']),
+        running: z.boolean(),
+      })
+      .nullable(),
     unread: z.number().int().min(0),
     muted: z.boolean(),
     announce: z.boolean(),
@@ -134,6 +142,8 @@ export const messageSchema = z
     deliveredTo: z.number().int().min(0),
     recipients: z.number().int().min(0),
     files: z.array(attachmentSchema),
+    /** A system line in a ticket's chat: the ticket event it tells (`start`, `close`, ...), ADR 0160; else null. */
+    event: z.string().nullable(),
   })
   .strict();
 export type Message = z.infer<typeof messageSchema>;

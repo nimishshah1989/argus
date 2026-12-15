@@ -2,7 +2,8 @@ import type { PoolClient } from 'pg';
 import type { ThreadSummary } from '@uptimo/shared';
 import * as repo from './repo.js';
 import { notFound, summaryOf, type Outcome, type Reader } from './service.js';
-import { workTitles } from './work.js';
+import { syncTicketLines } from './ticket-lines.js';
+import { workHeads } from './work.js';
 
 /**
  * Ticket and machine chats (ADR 0156): one per ticket or machine, made the first time anyone opens it. Anyone who
@@ -14,13 +15,19 @@ export async function openWork(
   reader: Reader,
   target: { kind: repo.WorkKind; workId: string },
 ): Promise<Outcome<ThreadSummary>> {
-  const titled = await workTitles(tx, reader.tenantId, [target]);
+  const titled = await workHeads(tx, reader.tenantId, [target]);
   if (!titled.has(target.workId)) return notFound();
   const thread = await repo.ensureWorkThread(tx, {
     tenantId: reader.tenantId,
     ...target,
     by: reader.personId,
   });
+  if (target.kind === 'ticket')
+    await syncTicketLines(tx, {
+      tenantId: reader.tenantId,
+      threadId: thread.id,
+      ticketId: target.workId,
+    });
   await repo.insertMember(tx, {
     tenantId: reader.tenantId,
     threadId: thread.id,

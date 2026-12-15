@@ -588,3 +588,79 @@ describe('ticket and machine chats (ADR 0156)', () => {
     expect((await work('board', 'machine', MACHINE)).statusCode).toBe(403);
   });
 });
+
+describe('ticket events in the ticket chat (ADR 0160)', () => {
+  // One open breakdown per machine, so each raise takes its own machine.
+  const MACHINES = [uuid(1, 910), uuid(1, 911), uuid(1, 912)];
+  beforeAll(async () => {
+    for (const [n, id] of MACHINES.entries())
+      await db.admin.query(
+        "INSERT INTO machine (id, tenant_id, code, criticality) VALUES ($1, $2, $3, 'A')",
+        [id, PLANT, `VMC-1${n}`],
+      );
+  });
+  const raise = async () => {
+    const res = await command('op', '/api/v1/tickets', {
+      machineId: MACHINES.shift(),
+      problem: 'Oil leak',
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    return res.json().ticket.id as string;
+  };
+  let key = 0;
+  const command = (who: Who, url: string, payload: object) =>
+    app.inject({
+      method: 'POST',
+      url,
+      headers: {
+        host: 'cosmos.localhost',
+        authorization: `Bearer ${tokens[who]}`,
+        'content-type': 'application/json',
+        'idempotency-key': `chat-ev-${++key}`,
+      },
+      payload,
+    });
+  const lines = (m: MessagesReply) => m.messages.filter((x) => x.kind === 'system');
+
+  it('writes the events so far when the chat is first opened, then each new one, once', async () => {
+    const ticket = await raise();
+    const chat = await call('PUT', `${P}/work/ticket/${ticket}`, 'tech', {});
+    expect(chat.statusCode, chat.body).toBe(200);
+    expect(chat.json().ticket).toEqual({ kind: 'stopped', status: 'open', running: false });
+    const first = lines(await read('tech', chat.json().id));
+    expect(first.map((m) => m.event)).toEqual(['down']);
+    expect(first[0]).toMatchObject({ authorName: 'Person Operator', body: 'Oil leak' });
+
+    const started = await command('tech', `/api/v1/tickets/${ticket}/start`, {
+      personId: WHO.tech,
+    });
+    expect(started.statusCode, started.body).toBe(200);
+    await call('PUT', `${P}/work/ticket/${ticket}`, 'tech', {});
+    const after = await read('tech', chat.json().id);
+    expect(lines(after).map((m) => m.event)).toEqual(['down', 'start']);
+    expect(after.thread.ticket?.status).toBe('working');
+  });
+
+  it('never counts an event as unread or as the last message, and writes nothing for an unopened ticket', async () => {
+    const ticket = await raise();
+    const chat = (
+      await call('PUT', `${P}/work/ticket/${ticket}`, 'op', {})
+    ).json() as ThreadSummary;
+    await call('PUT', `${P}/work/ticket/${ticket}`, 'tech', {});
+    await say('op', chat.id, 'Leak is near the pump', { key: 'ev-1' });
+    await command('tech', `/api/v1/tickets/${ticket}/start`, { personId: WHO.tech });
+    const row = (await chats('sup')).threads.find((t) => t.id === chat.id);
+    expect(row).toBeUndefined();
+    const mine = (await chats('tech')).threads.find((t) => t.id === chat.id);
+    expect(mine).toMatchObject({ unread: 1, lastBody: 'Leak is near the pump' });
+    // The start came through the ticket listener: nobody opened the chat again.
+    expect(lines(await read('tech', chat.id)).map((m) => m.event)).toEqual(['down', 'start']);
+
+    const quiet = await raise();
+    const none = await db.admin.query(
+      'SELECT count(*)::int AS n FROM message m JOIN thread t ON t.id = m.thread_id WHERE t.ticket_id = $1',
+      [quiet],
+    );
+    expect(none.rows[0].n).toBe(0);
+  });
+});

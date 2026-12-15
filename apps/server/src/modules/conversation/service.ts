@@ -15,7 +15,7 @@ import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import type { LiveKind, Outbox } from './live.js';
 import { pushNewMessage } from './push.js';
-import { mayMention, workTitles } from './work.js';
+import { mayMention, workHeads, type WorkHead } from './work.js';
 import * as repo from './repo.js';
 import { mayEdit, mayManageMembers, mayWithdraw, preview, type Standing } from './rules.js';
 
@@ -53,11 +53,12 @@ export const invalid = (text: string, field: string): Outcome<never> => ({
 
 const LIMIT = 100;
 
-async function titles(
+/** Each chat's title (a room's own, the other person's name, a ticket's reference or a machine's code). */
+async function heads(
   tx: PoolClient,
   rows: repo.ThreadRow[],
   reader: Reader,
-): Promise<Map<string, string>> {
+): Promise<Map<string, WorkHead>> {
   const others = new Set<string>();
   for (const row of rows) {
     if (row.directKey)
@@ -66,22 +67,24 @@ async function titles(
   const names = new Map(
     (await peopleByIds(tx, reader.tenantId, [...others])).map((p) => [p.id, p.name]),
   );
-  const work = await workTitles(tx, reader.tenantId, rows);
+  const work = await workHeads(tx, reader.tenantId, rows);
   return new Map(
     rows.map((row) => {
       const other = row.directKey?.split(':').find((id) => id !== reader.personId);
-      const named = row.workId ? work.get(row.workId) : other ? names.get(other) : undefined;
-      return [row.id, row.title ?? named ?? 'Chat'];
+      const head = row.workId ? work.get(row.workId) : undefined;
+      const named = head?.title ?? (other ? names.get(other) : undefined);
+      return [row.id, { title: row.title ?? named ?? 'Chat', ticket: head?.ticket ?? null }];
     }),
   );
 }
 
-function summary(row: repo.ListedThread, title: string): ThreadSummary {
+function summary(row: repo.ListedThread, head: WorkHead): ThreadSummary {
   return {
     id: row.id,
     kind: row.kind,
-    title,
+    title: head.title,
     workId: row.workId,
+    ticket: head.ticket,
     unread: row.unread,
     muted: row.muted,
     announce: row.announce,
@@ -92,8 +95,8 @@ function summary(row: repo.ListedThread, title: string): ThreadSummary {
 
 async function summaries(tx: PoolClient, reader: Reader): Promise<ThreadSummary[]> {
   const rows = await repo.selectThreads(tx, reader.personId);
-  const named = await titles(tx, rows, reader);
-  return rows.map((row) => summary(row, named.get(row.id) ?? 'Chat'));
+  const named = await heads(tx, rows, reader);
+  return rows.map((row) => summary(row, named.get(row.id) ?? { title: 'Chat', ticket: null }));
 }
 
 export const summaryOf = async (
@@ -218,6 +221,7 @@ async function shape(tx: PoolClient, rows: repo.MessageRow[], reader: Reader): P
     deliveredTo: r.deliveredTo,
     recipients: r.recipients,
     files: r.deletedAt ? [] : (files.get(r.id) ?? []),
+    event: r.kind === 'system' ? (r.payload.ticketEvent ?? null) : null,
   }));
 }
 

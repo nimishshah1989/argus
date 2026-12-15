@@ -85,3 +85,16 @@ export function whenLabel(iso: string | null, now: Date, locale = 'en-IN'): stri
 /** A key made on the phone, so a message sent twice from a weak signal is stored once. */
 export const clientKey = (): string =>
   `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+/** The ticket's status chip on a ticket chat (ADR 0160): the same chips as the Desk, plus closed and cancelled. */
+export type TicketChip =
+  'stopped' | 'running' | 'support' | 'in_progress' | 'waiting' | 'closed' | 'cancelled';
+export function ticketChip(ticket: ThreadSummary['ticket']): TicketChip | null {
+  if (!ticket) return null;
+  if (ticket.status === 'closed' || ticket.status === 'cancelled') return ticket.status;
+  if (ticket.status === 'waiting') return 'waiting';
+  if (ticket.status === 'working') return 'in_progress';
+  if (ticket.kind === 'support') return 'support';
+  if (ticket.kind === 'stopped') return ticket.running ? 'running' : 'stopped';
+  return null;
+}
