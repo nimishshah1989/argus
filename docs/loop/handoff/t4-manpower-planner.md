@@ -74,6 +74,7 @@
 ## Landing note (15 Dec)
 
 Main was merged in after PRs 945, 956 and 959 landed; only the pinned lists (migration artifacts) needed a union. Plan-base moved to that merge commit with Nimish's yes.
+
 - The Gujarati wording.
 - The planner at his real size (219 positions, 363 people) in a browser: the rules are tested at that size, the
   page was run with a small plant only.
