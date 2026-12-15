@@ -79,7 +79,7 @@ technician with the stated times.
 
 On a demo server of its own, **never staging** (staging becomes production). Terraform in `infra/demo/`, its own state
 file (`demo/terraform.tfstate`), its own network and its own database (a container on the machine; no RDS). One
-`t4g.small` in ap-south-1, account 118167167649. It pulls the same release images as staging from the registry and
+`t4g.small` in ap-south-1, in the new Uptimo AWS account (Nimish, 15 Dec: not the current account). It pulls the same release images as staging from the registry and
 runs the one release named in `image_tag`.
 
 - **Address:** `https://demo.<elastic ip with dashes>.sslip.io` (the `demo.` label picks the demo company). Printed by
@@ -97,3 +97,23 @@ runs the one release named in `image_tag`.
   sandbox). The first `terraform plan` and the first boot are the real test.
 - **Not set:** voice entry (Sarvam key), AI features (Anthropic key) and push notifications have no keys on the demo.
   Add them to `reset.sh`'s `app.env` block if the demo needs them.
+
+### First time in a new account
+
+Nothing in `infra/demo/` depends on staging: no shared state bucket, network or secret. A fresh account needs four
+one-time steps, run with an admin profile for that account (`export AWS_PROFILE=<new account profile>`):
+
+1. **State bucket** (once per account, shared with the staging stack later):
+   `aws s3api create-bucket --bucket uptimo-tfstate-<account id> --region ap-south-1 --create-bucket-configuration LocationConstraint=ap-south-1`,
+   then turn on versioning and block public access on it (`put-bucket-versioning`, `put-public-access-block`).
+2. **Images in the account's registry.** The demo pulls `uptimo-server:<tag>` and `uptimo-web:<tag>` from this
+   account's ECR. If staging's stack is not in this account yet, create the two repositories
+   (`aws ecr create-repository --repository-name uptimo-server --image-tag-mutability IMMUTABLE`, same for
+   `uptimo-web`) and push one release built from `infra/server.Dockerfile` and `infra/web.Dockerfile` for `linux/arm64`.
+   When staging's terraform later moves here, import these two repositories into it rather than creating them again.
+3. **Files:** `cp backend.hcl.example backend.hcl` and `cp terraform.tfvars.example terraform.tfvars`, fill both in.
+4. **Apply:** `terraform init -backend-config=backend.hcl && terraform plan && terraform apply`. Terraform makes the
+   network, the machine, its role and the three `/argus-demo/*` passwords in Parameter Store; there is nothing to
+   create by hand in SSM. The first build of the company runs two minutes after boot.
+
+Then read the address with `terraform output demo_url` and the login password with `terraform output password_command`.
