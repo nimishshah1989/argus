@@ -19,6 +19,20 @@
 .v2-pmd-table th[scope='row'] {
   vertical-align: top;
 }
+/* The card clips (v2-flush), so it is the sticky box: the kit's 60px offset left an empty band above the head and
+   the head over the first row. Pin the head to the card's own top. */
+.v2-pmd-table thead th {
+  top: 0;
+}
+/* The machine is the row's header for screen readers, not a column head: it scrolls with its row, in the row's look. */
+.v2-pmd-table th[scope='row'] {
+  position: static;
+  background: none;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-secondary);
+  font-weight: 400;
+  white-space: nowrap;
+}
 .v2-pmd-stack {
   display: flex;
   flex-direction: column;
@@ -54,4 +68,9 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-v2-inner);
+}
+/* The cards take the page's width (v2-crud keeps children at their own width): the heat grid and the list are not cut
+   at the width of their widest cell. */
+.v2-pmd > .v2-card {
+  align-self: stretch;
 }
