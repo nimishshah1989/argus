@@ -11,6 +11,7 @@ export type PlantPage =
   | 'people'
   | 'logins'
   | 'audit'
+  | 'audit-pack'
   | 'jobs'
   | 'lists'
   | 'glossary'
@@ -29,6 +30,7 @@ type Key =
   | 'people.menu.people'
   | 'people.menu.logins'
   | 'audit.menu'
+  | 'auditpack.menu'
   | 'jobs.menu'
   | 'lists.menu.lists'
   | 'lists.menu.glossary'
@@ -61,6 +63,7 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   { page: 'people', key: 'people.menu.people' },
   { page: 'logins', key: 'people.menu.logins' },
   { page: 'audit', key: 'audit.menu' },
+  { page: 'audit-pack', key: 'auditpack.menu' },
   { page: 'jobs', key: 'jobs.menu', needsJobsAccess: true },
   { page: 'lists', key: 'lists.menu.lists' },
   { page: 'glossary', key: 'lists.menu.glossary' },

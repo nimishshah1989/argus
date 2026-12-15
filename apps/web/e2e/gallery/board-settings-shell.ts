@@ -31,6 +31,7 @@ export const MENU = [
   'a: People',
   'a: Logins',
   'a: Audit trail',
+  'a: Audit pack',
   'a: Background j',
   'a: Lists',
   'a: Glossary',
