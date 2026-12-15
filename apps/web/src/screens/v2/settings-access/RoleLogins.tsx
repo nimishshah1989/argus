@@ -6,6 +6,7 @@ import type { LoginAdmin } from '@uptimo/shared/people';
 import { ApiError } from '../../../data/index.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { useLogins, useMoveLogin } from './data.js';
+import { initialsOf } from '../../../ui/v2/entity-chip.js';
 import { candidates, loginsOn } from './model.js';
 
 /** The logins on the role, each with the button that takes it off. */
@@ -21,6 +22,11 @@ function On(props: {
     <ul className="v2-stack v2-gap-6">
       {props.logins.map((login) => (
         <li key={login.id} className="v2-row v2-gap-6">
+          <span
+            className="v2-avatar"
+            data-initials={initialsOf(login.username)}
+            aria-hidden="true"
+          />
           <span>{login.username}</span>
           <button
             type="button"
