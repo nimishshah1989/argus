@@ -1,0 +1,1 @@
+PM: the calendar and the two compliance figures read the plant's planned PM dates (ADR 0148). Every date shows as itself with its stage, done and missed dates show in colour, and a drag moves the date through production's agreement. PM dates gains How often and Last done.

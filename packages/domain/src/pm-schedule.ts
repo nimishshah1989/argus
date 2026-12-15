@@ -1,7 +1,7 @@
-import { pmNextDue, pmToleranceDays, pmWithinWindow } from '@uptimo/shared';
-// The PM calendar's pure shape (ticket 50a, R2/R5): one occurrence per machine — its effective plan's next due
-// or the open PM ticket that replaces it. An over-cap day is crowded and gets the nearest free working day
-// inside its tolerance, never before today. A drag writes the ticket, never the plan.
+import { pmNextDue, pmToleranceDays, pmWithinWindow, type PmOccurrenceStage } from '@uptimo/shared';
+// The PM calendar's pure shape (ticket 50a, R2/R5; ADR 0148): the plant's planned PM dates are the truth. A machine
+// with no live date falls back to its effective plan's next due, and an open PM job no date holds shows as itself.
+// An over-cap day is crowded and gets the nearest free working day inside its tolerance, never before today.
 export interface PmCalendarPlan {
   planId: string;
   machineId: string;
@@ -21,6 +21,18 @@ export interface PmCalendarTicket {
   /** `status !== 'open'` or `started_at` set: the server refuses to move it (R3). */
   started: boolean;
 }
+/** One planned PM date (`pm_occurrence`, ADR 0095) as the calendar reads it. */
+export interface PmCalendarDate {
+  occurrenceId: string;
+  planId: string;
+  machineId: string;
+  machineCode: string;
+  title: string;
+  plannedOn: string;
+  toleranceDays: number;
+  stage: PmOccurrenceStage;
+  ticketId: string | null;
+}
 export interface PmCalendarOptions {
   from: string;
   to: string;
@@ -32,6 +44,8 @@ export interface PmCalendarOptions {
   workingDays?: readonly number[];
 }
 export interface PmOccurrence {
+  occurrenceId: string | null;
+  stage: PmOccurrenceStage | null;
   planId: string | null;
   machineId: string;
   machineCode: string;
@@ -85,6 +99,8 @@ function planOccurrence(
   const dueOn = pmNextDue(plan, timeZone);
   if (!dueOn) return null;
   return {
+    occurrenceId: null,
+    stage: null,
     planId: plan.planId,
     machineId: plan.machineId,
     machineCode: plan.machineCode,
@@ -106,6 +122,8 @@ function ticketOccurrence(
 ): PmOccurrence {
   const dueOn = plan ? (pmNextDue(plan, timeZone) ?? ticket.scheduledOn) : ticket.scheduledOn;
   return {
+    occurrenceId: null,
+    stage: null,
     planId: plan?.planId ?? null,
     machineId: ticket.machineId,
     machineCode: ticket.machineCode,
@@ -121,21 +139,59 @@ function ticketOccurrence(
   };
 }
 
+/** The stages a date can still be moved from: the lifecycle's `move` (ADR 0095); a locked date is unlocked first. */
+const MOVABLE_STAGES: ReadonlySet<PmOccurrenceStage> = new Set([
+  'proposed',
+  'notified',
+  'confirmed',
+]);
+/** The stages that have ended: they print, but they hold no slot on their day and no machine's next PM. */
+const ENDED_STAGES: ReadonlySet<PmOccurrenceStage> = new Set(['done', 'missed', 'cancelled']);
+
+function dateOccurrence(date: PmCalendarDate): PmOccurrence {
+  return {
+    occurrenceId: date.occurrenceId,
+    stage: date.stage,
+    planId: date.planId,
+    machineId: date.machineId,
+    machineCode: date.machineCode,
+    title: date.title,
+    dueOn: date.plannedOn,
+    scheduledOn: date.plannedOn,
+    toleranceDays: date.toleranceDays,
+    ticketId: date.ticketId,
+    status: date.stage === 'in_progress' ? 'open' : 'planned',
+    movable: MOVABLE_STAGES.has(date.stage),
+    crowded: false,
+    suggestedOn: null,
+  };
+}
+
 function occurrencesOf(
   plans: readonly PmCalendarPlan[],
   tickets: readonly PmCalendarTicket[],
+  dates: readonly PmCalendarDate[],
   timeZone: string,
 ): PmOccurrence[] {
+  const shown = dates.filter((date) => date.stage !== 'cancelled');
+  // A machine with a live date is planned by its dates; its plan's projection would be a second, invented PM.
+  const dated = new Set(
+    shown.filter((date) => !ENDED_STAGES.has(date.stage)).map((date) => date.machineId),
+  );
+  // A job a date holds prints once, as its date.
+  const held = new Set(dates.flatMap((date) => (date.ticketId ? [date.ticketId] : [])));
   const planByMachine = new Map<string, PmCalendarPlan>();
   for (const plan of plans)
     if (!planByMachine.has(plan.machineId)) planByMachine.set(plan.machineId, plan);
   const ticketByMachine = new Map<string, PmCalendarTicket>();
   for (const ticket of tickets)
-    if (!ticketByMachine.has(ticket.machineId)) ticketByMachine.set(ticket.machineId, ticket);
+    if (!held.has(ticket.ticketId) && !ticketByMachine.has(ticket.machineId))
+      ticketByMachine.set(ticket.machineId, ticket);
 
-  const handled = new Set<string>();
-  const occurrences: PmOccurrence[] = [];
+  const handled = new Set<string>(dated);
+  const occurrences: PmOccurrence[] = shown.map(dateOccurrence);
   for (const plan of planByMachine.values()) {
+    if (handled.has(plan.machineId)) continue;
     const occurrence = planOccurrence(plan, ticketByMachine.get(plan.machineId), timeZone);
     if (!occurrence) continue;
     handled.add(plan.machineId);
@@ -146,6 +202,9 @@ function occurrencesOf(
       occurrences.push(ticketOccurrence(planByMachine.get(ticket.machineId), ticket, timeZone));
   return occurrences;
 }
+/** A PM that still needs its day: an ended date prints, but frees its day for another machine. */
+const live = (item: PmOccurrence): boolean => item.stage === null || !ENDED_STAGES.has(item.stage);
+
 function markLoad(
   occurrences: readonly PmOccurrence[],
   options: PmCalendarOptions,
@@ -153,12 +212,13 @@ function markLoad(
   workingDays: readonly number[],
 ): void {
   const load = new Map<string, number>();
-  for (const item of occurrences) load.set(item.scheduledOn, (load.get(item.scheduledOn) ?? 0) + 1);
+  for (const item of occurrences.filter(live))
+    load.set(item.scheduledOn, (load.get(item.scheduledOn) ?? 0) + 1);
   const occupied = new Set(
     [...load.entries()].filter(([, count]) => count >= cap).map(([day]) => day),
   );
   for (const item of occurrences) {
-    item.crowded = (load.get(item.scheduledOn) ?? 0) > cap;
+    item.crowded = live(item) && (load.get(item.scheduledOn) ?? 0) > cap;
     item.suggestedOn =
       item.crowded && item.movable
         ? pmSuggestDate({
@@ -173,15 +233,17 @@ function markLoad(
   }
 }
 
-// Every occurrence counts towards the load; only the asked range is returned, and `crowded` follows the item's day.
+// Every live PM counts towards the load; only the asked range is returned, and `crowded` follows the item's day.
+// `dates` are the plant's planned PM dates around the range (ADR 0148); a plant with none is planned by its plans.
 export function pmCalendar(
   plans: readonly PmCalendarPlan[],
   tickets: readonly PmCalendarTicket[],
   options: PmCalendarOptions,
+  dates: readonly PmCalendarDate[] = [],
 ): { items: PmOccurrence[]; cap: number } {
   const cap = options.cap ?? PM_CAP;
   const workingDays = options.workingDays ?? PM_WORKING_DAYS;
-  const occurrences = occurrencesOf(plans, tickets, options.timeZone);
+  const occurrences = occurrencesOf(plans, tickets, dates, options.timeZone);
   markLoad(occurrences, options, cap, workingDays);
   const items = occurrences
     .filter((item) => item.scheduledOn >= options.from && item.scheduledOn <= options.to)
@@ -189,7 +251,8 @@ export function pmCalendar(
       (a, b) =>
         a.scheduledOn.localeCompare(b.scheduledOn) ||
         a.machineCode.localeCompare(b.machineCode) ||
-        (a.planId ?? '').localeCompare(b.planId ?? ''),
+        (a.planId ?? '').localeCompare(b.planId ?? '') ||
+        (a.occurrenceId ?? '').localeCompare(b.occurrenceId ?? ''),
     );
   return { items, cap };
 }

@@ -12,12 +12,24 @@ import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../pl
 import { pmTicketFacts } from '../tickets/index.js';
 import { PM_ENTITY, toleranceOf } from './core.js';
 import { assignmentsOf } from './repo/assignments.js';
-import type { OccurrenceRow } from './repo/occurrences.js';
+import { lastDoneByMachine, type OccurrenceRow } from './repo/occurrences.js';
 
 const unique = (ids: readonly (string | null)[]): string[] => [
   ...new Set(ids.filter((id): id is string => id !== null)),
 ];
 const iso = (at: Date | null): string | null => (at ? at.toISOString() : null);
+/** The later of two plant days (they sort as text); null only when both are. */
+const latest = (a: string | null, b: string | null): string | null =>
+  a === null ? b : b === null || a >= b ? a : b;
+
+/** How often the plan comes round, and the machine's last PM: its newest done date or the plan's record, if newer. */
+const rhythmOf = (
+  plan: PmPlan | undefined,
+  lastDone: string | undefined,
+): Pick<PmOccurrenceReply, 'intervalDays' | 'lastDoneOn'> => ({
+  intervalDays: plan?.intervalDays ?? null,
+  lastDoneOn: latest(lastDone ?? null, plan?.lastDoneOn ?? null),
+});
 
 /** What the dates of one reply are dates of: their machines and plans, each read once. */
 export interface PmContext {
@@ -56,6 +68,7 @@ export async function occurrenceReplies(
   const people = await peopleByIds(client, tenantId, unique(assignments.map((a) => a.personId)));
   const names = new Map(people.map((person) => [person.id, person.name]));
   const tickets = await pmTicketFacts(client, tenantId, unique(rows.map((r) => r.ticketId)));
+  const doneOn = await lastDoneByMachine(client, tenantId, [...machines.keys()]);
   const byDate = new Map<string, typeof assignments>();
   for (const one of assignments) {
     const list = byDate.get(one.occurrenceId);
@@ -74,6 +87,7 @@ export async function occurrenceReplies(
       cell: machine?.cell ?? null,
       planId: row.planId,
       planTitle: plan?.title ?? '',
+      ...rhythmOf(plan, doneOn.get(row.machineId)),
       plannedOn: row.plannedOn,
       toleranceDays: toleranceOf(plan),
       source: row.source,

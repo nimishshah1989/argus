@@ -15,6 +15,8 @@ const t = ((key: string, values: Record<string, unknown> = {}) =>
   )) as unknown as TFunction;
 
 const job = (code: string, over: Partial<PmCalendarItem> = {}): PmCalendarItem => ({
+  occurrenceId: null,
+  stage: null,
   planId: `10000000-0000-4000-8000-${code.replace(/\D/g, '').padStart(12, '1')}`,
   machineId: `20000000-0000-4000-8000-${code.replace(/\D/g, '').padStart(12, '0')}`,
   machineCode: code,

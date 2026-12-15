@@ -10,8 +10,10 @@ export type CalendarEvent = {
   code: string;
   /** The plant day, `YYYY-MM-DD`. */
   day: string;
-  /** An open job (a clock) rather than a planned one (a tick). */
+  /** An open job (a clock) rather than a planned one (a wrench). */
   open: boolean;
+  /** A PM date already over: done (a tick, in the gain colour) or missed (a cross, in the loss colour). It is not moved. */
+  ended?: 'done' | 'missed';
   /** Another job shares its day: marked by an icon, a dotted underline and the words in `aria`. */
   crowded: boolean;
   /** A started job is not draggable: the server would refuse it and the chip would snap back. */

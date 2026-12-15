@@ -11,15 +11,17 @@ import { notificationsModule } from './notifications/index.js';
 import { opsModule } from './ops/index.js';
 import { peopleModule } from './people/index.js';
 import { plantModule } from './plant/index.js';
-import { pmModule, setRosterAvailability } from './pm/index.js';
+import { pmCalendarFor, pmModule, setRosterAvailability } from './pm/index.js';
 import { reportsModule } from './reports/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule } from './roster/index.js';
-import { ticketsModule } from './tickets/index.js';
+import { setPmCalendar, ticketsModule } from './tickets/index.js';
 
 // PM assignment asks the planner who is rostered (ADR 0095); this is the one place the two modules meet.
 setRosterAvailability(rosterAvailability);
+// The move of an open PM job asks the pm module's calendar whether its day is full (ADR 0148).
+setPmCalendar(pmCalendarFor);
 
 export const modules: readonly ModuleDefinition[] = [
   opsModule,

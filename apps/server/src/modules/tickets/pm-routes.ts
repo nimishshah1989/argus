@@ -1,13 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
-import { canAnalytics, canSettingsLists } from '@uptimo/domain';
-import { apiError, pmCalendarQuerySchema, pmRescheduleSchema } from '@uptimo/shared';
-import { fieldProblem, withTenant } from '../../kernel/index.js';
+import { canSettingsLists } from '@uptimo/domain';
+import { apiError, pmRescheduleSchema } from '@uptimo/shared';
+import { fieldProblem } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { actorOf } from '../plant/index.js';
 import * as idem from './repo/idempotency.js';
 import { runOutcome } from './outcome.js';
-import { pmCalendarFor } from './pm-calendar.js';
 import { reschedulePm } from './pm-reschedule.js';
 
 type Ctx = NonNullable<Awaited<ReturnType<typeof requireAuth>>>;
@@ -18,30 +17,6 @@ function gate(ctx: Ctx, reply: FastifyReply, allowed: boolean): boolean {
   if (allowed) return true;
   reply.code(403).send(apiError('forbidden', REFUSAL));
   return false;
-}
-
-/**
- * `GET /api/v1/pm/calendar?from&to` (R10): the supervisors, heads, plant heads and admins who can read analytics.
- * The range is the grid's six weeks, both ends inclusive; the reply is one occurrence per machine.
- */
-async function sendCalendar(
-  pool: Pool,
-  request: FastifyRequest,
-  reply: FastifyReply,
-): Promise<void> {
-  const ctx = await requireAuth(pool, request, reply);
-  if (!ctx) return;
-  if (!gate(ctx, reply, canAnalytics(actorOf(ctx)))) return;
-  const parsed = pmCalendarQuerySchema.safeParse(request.query);
-  if (!parsed.success) {
-    const refusal = fieldProblem(parsed.error);
-    reply.code(refusal.status).send(refusal.body);
-    return;
-  }
-  const body = await withTenant(pool, ctx.tenantId, (client) =>
-    pmCalendarFor(client, ctx.tenantId, parsed.data),
-  );
-  reply.send(body);
 }
 
 /**
@@ -95,8 +70,10 @@ async function sendReschedule(
   reply.code(outcome.status).send(outcome.body);
 }
 
-/** The PM calendar's two routes; registered by `registerTickets` (R11: no new module). */
+/**
+ * The move of an open PM job that no planned date holds (history from before ADR 0095). The calendar read and the
+ * move of a planned date are the pm module's (ADR 0148).
+ */
 export function registerPmRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/pm/calendar', (request, reply) => sendCalendar(pool, request, reply));
   app.post('/api/v1/pm/reschedule', (request, reply) => sendReschedule(pool, request, reply));
 }
