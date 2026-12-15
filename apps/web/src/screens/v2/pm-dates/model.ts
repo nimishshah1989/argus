@@ -1,6 +1,9 @@
 import { addDays, type PmOccurrenceCommand, type PmOccurrenceReply } from '@uptimo/shared';
 import type { ActorContext } from '@uptimo/domain';
 import { canAnswerPm, canPlanPm, canStartPm, pmWorkingDay } from '@uptimo/domain/pm-lifecycle';
+import type { FigureData } from '../../../ui/v2/figure-tile.js';
+import { levelOf, type HeatMatrixData } from '../../../ui/v2/domain/heat-matrix.js';
+import type { Translate } from '../figures/read.js';
 
 /**
  * The PM dates screen as pure rules (ADR 0095 on screen): which list a date sits in, what the signed-in login may do
@@ -219,5 +222,88 @@ export function actorOf(me: {
     shared: me.shared,
     cell: me.cell ?? null,
     grants: me.grants ?? null,
+  };
+}
+
+/** The lead figures as tiles, number first; each opens its own list on this page. */
+export function figuresOf(
+  reply: { items: readonly PmDate[]; today: string; noticeDays: number },
+  t: Translate,
+): FigureData[] {
+  const h = headlineOf(reply.items, reply.today, reply.noticeDays);
+  const tile = (
+    id: string,
+    value: number,
+    view: View,
+    status: FigureData['status'],
+  ): FigureData => ({
+    id: `pm-dates.${id}`,
+    label: t(`pmdates.fig.${id}`),
+    value: String(value),
+    sub: t(`pmdates.fig.${id}.sub`, { days: reply.noticeDays }),
+    status,
+    link: { href: `${PM_DATES_HREF}?view=${view}`, label: t(`pmdates.view.${view}`) },
+  });
+  return [
+    tile('soon', h.soon, 'locked', 'neutral'),
+    tile('unanswered', h.unanswered, 'waiting', h.unanswered > 0 ? 'watch' : 'good'),
+    tile('noPeople', h.noPeople, 'agreed', h.noPeople > 0 ? 'watch' : 'good'),
+    tile('missed', h.missed, 'closed', h.missed > 0 ? 'bad' : 'good'),
+  ];
+}
+
+export const PM_DATES_HREF = '/analytics/pm-dates';
+const WEEKS = 6;
+const WEEKDAYS = 6;
+
+/** Monday of the week a day falls in. */
+export const mondayOf = (day: string): string =>
+  addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+/**
+ * Where the PM load piles up: the next six weeks as rows, Monday to Saturday as columns, each cell the open PM dates
+ * that day, tinted by weight. The plain columns are the week's total and how many production has not agreed.
+ */
+export function loadMatrix(
+  items: readonly PmDate[],
+  today: string,
+  t: Translate,
+  dayWords: (day: string) => string,
+): HeatMatrixData {
+  const first = mondayOf(today);
+  const open = items.filter((i) => listOf(i) !== 'closed');
+  const on = (day: string) => open.filter((i) => i.plannedOn === day);
+  const counts = Array.from(
+    { length: WEEKS * WEEKDAYS },
+    (_, n) => on(addDays(first, Math.floor(n / WEEKDAYS) * 7 + (n % WEEKDAYS))).length,
+  );
+  const max = Math.max(0, ...counts);
+  const rows = Array.from({ length: WEEKS }, (_, w) => {
+    const monday = addDays(first, w * 7);
+    const days = Array.from({ length: WEEKDAYS }, (_, d) => addDays(monday, d));
+    const week = days.flatMap(on);
+    return {
+      head: t('pmdates.load.week', { day: dayWords(monday) }),
+      cells: days.map((day) => {
+        const here = on(day);
+        const waiting = here.filter((i) => listOf(i) === 'waiting').length;
+        return {
+          text: here.length ? String(here.length) : '–',
+          level: here.length ? levelOf(here.length, 0, max) : null,
+          name: t('pmdates.load.cell', { day: dayWords(day), n: here.length, waiting }),
+        };
+      }),
+      plain: [String(week.length), String(week.filter((i) => listOf(i) === 'waiting').length)],
+    };
+  });
+  return {
+    id: 'pm-dates.load',
+    title: t('pmdates.load.title'),
+    header: {
+      first: t('pmdates.load.weekOf'),
+      cells: Array.from({ length: WEEKDAYS }, (_, d) => t(`pmdates.load.wd${d}`)),
+      plain: [t('pmdates.load.total'), t('pmdates.load.waiting')],
+    },
+    rows,
   };
 }
