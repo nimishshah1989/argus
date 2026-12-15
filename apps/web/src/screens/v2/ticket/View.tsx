@@ -20,6 +20,7 @@ import { PILL_TONE, LockoutTag, StatusTag } from './parts/StatusTag.js';
 import { SignoffCard, signoffWaiting } from './parts/SignoffCard.js';
 import { TaskCard } from './parts/TaskCard.js';
 import { SlaTimers } from './SlaTimers.js';
+import { mayIssueSpares, SparesPicker } from '../spares/Picker.js';
 
 export type TicketViewProps = {
   model: TicketModel;
@@ -236,6 +237,9 @@ export function TicketView(props: TicketViewProps): ReactNode {
             <History model={model} />
             {signoffFirst ? null : <SignoffCard ticket={ticket} config={config} />}
             <Report model={model} detail={detail} names={names} />
+            {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
+              <SparesPicker ticketId={ticket.id} />
+            ) : null}
             <TaskCard detail={detail} config={config} />
             <AdminCard ticket={ticket} config={config} me={me} />
           </div>

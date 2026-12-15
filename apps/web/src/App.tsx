@@ -24,6 +24,7 @@ import {
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
 import { PlannerRoute } from './screens/v2/planner/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
+import { SparesRoute } from './screens/v2/spares/View.js';
 import { UpdateBanner } from './ui/v2/update-banner.js';
 
 // Decided at build time: in a production build without VITE_GALLERY=on this is `false`, so the
@@ -62,6 +63,7 @@ export function App() {
         <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
         <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
         <Route path="/analytics/planner" element={<PlannerRoute />} />
+        <Route path="/spares" element={<SparesRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
         <Route
