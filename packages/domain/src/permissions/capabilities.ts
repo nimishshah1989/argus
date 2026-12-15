@@ -144,7 +144,7 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'pm.answer': ['supervisor', 'plant_head', 'admin'],
   'pm.plan': ['head', 'admin'],
   'pm.start': ['technician', 'head', 'admin'],
-  'actions.mine': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'actions.mine': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
   'spares.manage': ['supervisor', 'head', 'admin'],
