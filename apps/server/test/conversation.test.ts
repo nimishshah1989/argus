@@ -335,3 +335,38 @@ describe('photos and documents', () => {
     expect(row.rows[0]).toEqual({ content: null, name: null });
   });
 });
+
+describe('announcement rooms (ADR 0127)', () => {
+  it('lets only the room admins post, and an admin switch it either way', async () => {
+    const made = await call('POST', `${P}/rooms`, 'admin', {
+      title: 'Notices',
+      memberIds: [WHO.tech],
+      announce: true,
+    });
+    expect(made.json()).toMatchObject({ announce: true });
+    const notices = made.json() as ThreadSummary;
+    expect((await say('admin', notices.id, 'Shutdown on Sunday', { key: 'a-1' })).statusCode).toBe(
+      200,
+    );
+    expect((await say('tech', notices.id, 'Noted', { key: 'a-2' })).statusCode).toBe(403);
+    expect((await read('tech', notices.id)).thread.canPost).toBe(false);
+    expect((await read('admin', notices.id)).thread.canPost).toBe(true);
+    const refused = await call('PUT', `${P}/threads/${notices.id}/announce`, 'tech', {
+      announce: false,
+    });
+    expect(refused.statusCode).toBe(403);
+    const opened = await call('PUT', `${P}/threads/${notices.id}/announce`, 'admin', {
+      announce: false,
+    });
+    expect(opened.json()).toMatchObject({ announce: false });
+    expect((await say('tech', notices.id, 'Noted', { key: 'a-3' })).statusCode).toBe(200);
+  });
+
+  it('cannot make a direct chat one', async () => {
+    const direct = (await call('PUT', `${P}/direct/${WHO.op}`, 'admin')).json() as ThreadSummary;
+    const res = await call('PUT', `${P}/threads/${direct.id}/announce`, 'admin', {
+      announce: true,
+    });
+    expect(res.statusCode).toBe(404);
+  });
+});

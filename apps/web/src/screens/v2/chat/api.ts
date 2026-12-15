@@ -30,8 +30,11 @@ export const getMembers = (id: string): Promise<MembersReply> => http(`${P}/thre
 
 export const openDirect = (personId: string): Promise<ThreadSummary> =>
   http(`${P}/direct/${personId}`, json('PUT'));
-export const createRoom = (body: { title: string; memberIds: string[] }): Promise<ThreadSummary> =>
-  http(`${P}/rooms`, json('POST', body));
+export const createRoom = (body: {
+  title: string;
+  memberIds: string[];
+  announce: boolean;
+}): Promise<ThreadSummary> => http(`${P}/rooms`, json('POST', body));
 export const send = (
   id: string,
   body: { body: string; clientKey: string; mentions: string[] },
@@ -44,6 +47,8 @@ export const markRead = (id: string, seq: number): Promise<ThreadSummary> =>
   http(`${P}/threads/${id}/read`, json('PUT', { seq }));
 export const setMute = (id: string, muted: boolean): Promise<ThreadSummary> =>
   http(`${P}/threads/${id}/mute`, json('PUT', { muted }));
+export const setAnnounce = (id: string, announce: boolean): Promise<ThreadSummary> =>
+  http(`${P}/threads/${id}/announce`, json('PUT', { announce }));
 export const addMember = (id: string, personId: string): Promise<MembersReply> =>
   http(`${P}/threads/${id}/members`, json('POST', { personId }));
 export const removeMember = (id: string, personId: string): Promise<MembersReply> =>

@@ -32,6 +32,7 @@ function Row({ t: thread, open, onOpen }: { t: ThreadSummary; open: boolean; onO
           <span className="v2-chat-row-line">
             <span className="v2-chat-last">
               {thread.muted ? `${t('chat.muted')} · ` : ''}
+              {thread.announce ? `${t('chat.announce')} · ` : ''}
               {last}
             </span>
             {thread.unread > 0 ? <span className="v2-chat-count">{thread.unread}</span> : null}

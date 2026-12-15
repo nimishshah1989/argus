@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { ZodType } from 'zod';
 import {
+  announceSchema,
   memberAddSchema,
   messageEditSchema,
   messageSendSchema,
@@ -141,6 +142,15 @@ function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
       (tx, r, at, b) =>
         members.changeMember(tx, r, { thread: at.id as string, person: b.personId, add: true }),
       memberAddSchema,
+    ),
+  );
+  app.put(
+    `${T}/announce`,
+    handler(
+      pool,
+      (tx, r, at, b) =>
+        members.setAnnounce(tx, r, { thread: at.id as string, announce: b.announce }),
+      announceSchema,
     ),
   );
   app.delete(

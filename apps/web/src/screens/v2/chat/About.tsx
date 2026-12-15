@@ -13,10 +13,20 @@ export function About({ id, me }: { id: string; me: string | null }) {
   const head = useQuery({ queryKey: api.messagesKey(id), queryFn: () => api.getMessages(id) }).data
     ?.thread;
   if (!head || head.kind !== 'room') return null;
-  return <Room id={id} me={me} canManage={head.canManage} />;
+  return <Room id={id} me={me} canManage={head.canManage} announce={head.announce} />;
 }
 
-function Room({ id, me, canManage }: { id: string; me: string | null; canManage: boolean }) {
+function Room({
+  id,
+  me,
+  canManage,
+  announce,
+}: {
+  id: string;
+  me: string | null;
+  canManage: boolean;
+  announce: boolean;
+}) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const members = useQuery({ queryKey: api.membersKey(id), queryFn: () => api.getMembers(id) });
@@ -28,6 +38,10 @@ function Room({ id, me, canManage }: { id: string; me: string | null; canManage:
   });
   const remove = useMutation({
     mutationFn: (personId: string) => api.removeMember(id, personId),
+    onSuccess: refresh,
+  });
+  const switchAnnounce = useMutation({
+    mutationFn: () => api.setAnnounce(id, !announce),
     onSuccess: refresh,
   });
   const list = members.data?.members ?? [];
@@ -44,6 +58,19 @@ function Room({ id, me, canManage }: { id: string; me: string | null; canManage:
           options={others.map((p) => ({ key: p.id, label: p.name }))}
           onChange={(personId) => personId && add.mutate(personId)}
         />
+      ) : null}
+      {canManage ? (
+        <label>
+          <input
+            type="checkbox"
+            checked={announce}
+            disabled={switchAnnounce.isPending}
+            onChange={() => switchAnnounce.mutate()}
+          />{' '}
+          {t('chat.announce')}
+        </label>
+      ) : announce ? (
+        <p className="v2-sub">{t('chat.announce.readOnly')}</p>
       ) : null}
       <p className="v2-sub">{t('chat.rule')}</p>
     </Panel>

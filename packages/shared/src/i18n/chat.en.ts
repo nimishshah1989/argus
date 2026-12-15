@@ -50,6 +50,9 @@ export const chatEn = {
   'chat.roomPeople': 'People in the room',
   'chat.create': 'Make room',
   'chat.back': 'All chats',
+  'chat.announce': 'Announcements only',
+  'chat.announce.hint': "Only the room's admins post; everyone else reads.",
+  'chat.announce.readOnly': "Announcements only: only the room's admins post here.",
   'chat.attach': 'Photo or file',
   'chat.attach.hint':
     'Photos, PDF, Word, Excel and PowerPoint. Photo up to 5 MB, file up to 10 MB.',
