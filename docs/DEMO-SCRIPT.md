@@ -18,7 +18,7 @@ Same path every time. Reset first (`infra/DEMO.md`): the company is then exactly
 ## The path
 
 1. **The plant head's morning** (`saanvi`). Open the dashboard: availability, MTTR, MTBF, worst machines, the year
-   trend. Say: twelve months of breakdowns on 36 machines, nothing typed by hand this week. Click the worst machine and
+   trend. Say: twelve months of breakdowns on 36 machines, an invented demo company, rebuilt every night. Click the worst machine and
    follow it down to its tickets.
 2. **A breakdown on the floor** (`aarush`, on a phone). Raise a breakdown on a machine from the worst-machine list. If
    voice entry is set up, speak it in Gujarati; if not, use the quick problem buttons. Say the machine, what it did.

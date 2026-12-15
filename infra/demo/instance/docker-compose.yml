@@ -1,7 +1,7 @@
 # The demo's three containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     restart: unless-stopped
     logging: *logging
     env_file: db.env

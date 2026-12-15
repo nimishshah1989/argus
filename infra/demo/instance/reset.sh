@@ -24,7 +24,7 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
   echo "APP_ENV=demo"
 } > migrate.env
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
-docker compose up -d db
+docker compose up -d --wait db
 # Rotating /argus-demo/owner-password needs `docker volume rm demo_pgdata` first: Postgres reads it only on first start.
 docker compose stop server
 # Whatever fails below, put the server back so the demo is not left offline.

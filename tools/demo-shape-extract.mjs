@@ -49,8 +49,6 @@ const shape = {
   /** Breakdowns in each calendar month (0 = January) relative to the average month, where the history has it. */
   monthWeight: Object.fromEntries([...months].map(([m, n]) => [m, round(n / monthAvg, 2)])),
   topMachineShare: { '10%': round(top(0.1) / rows.length), '20%': round(top(0.2) / rows.length) },
-  spareUsedShare: round(rows.filter((r) => r.spare1 && r.spare1 !== 'No').length / rows.length),
-  observedBy: share(count(rows.map((r) => r.observedBy).filter(Boolean)), rows.length),
 };
 writeFileSync('apps/server/src/seed/demo-shape.json', `${JSON.stringify(shape, null, 2)}\n`);
 new Console(process.stdout).log(JSON.stringify(shape).slice(0, 400));
