@@ -43,3 +43,6 @@ Migration 0035 and ADR 0100, the `roster` server module, the published reads, th
 ## Unverified
 
 - His real HR data has not been seen; every figure is from his dummy data.
+
+## Landing note (15 Dec)
+Main was merged in after PRs 945, 956 and 959 landed; only the pinned lists (migration artifacts) needed a union. Plan-base moved to that merge commit with Nimish's yes.
