@@ -27,3 +27,30 @@ export function cumulativeCut<R>(
   }
   return cut.size < ranked.length ? cut : new Set();
 }
+
+/**
+ * Each row's running share of the total, largest first: the first row's own share, then that plus the next, up to 1.
+ * Only rows with something to add are in it. Rows of one size read the same running share, so a tie never looks ranked.
+ */
+export function runningShare<R>(
+  rows: readonly R[],
+  keyOf: (row: R) => string,
+  valueOf: (row: R) => number,
+): ReadonlyMap<string, number> {
+  const ranked = rows
+    .map((row) => ({ key: keyOf(row), v: valueOf(row) }))
+    .filter((r) => Number.isFinite(r.v) && r.v > 0)
+    .sort((a, b) => b.v - a.v);
+  const total = ranked.reduce((s, r) => s + r.v, 0);
+  const share = new Map<string, number>();
+  let running = 0;
+  let at = 0;
+  while (at < ranked.length) {
+    const size = ranked[at]!.v;
+    const tied = ranked.filter((r) => r.v === size);
+    running += size * tied.length;
+    for (const r of tied) share.set(r.key, running / total);
+    at += tied.length;
+  }
+  return share;
+}
