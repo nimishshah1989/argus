@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 import { getMe } from '../../../api.js';
+import { holds } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import { Icon } from '../../../ui/v2/icons.js';
 import { canSetUpCompany } from '../../settings/jobs-access.js';
@@ -74,12 +75,20 @@ function Menu({
   );
 }
 
-/** Jobs is listed only for who may see failed jobs, Company setup only for who may load it. */
+/** Each page is listed for who holds its right (ADR 0130); Jobs also keeps its own rule (never support staff). */
 const visiblePages = (user: Parameters<typeof canSeeJobs>[0]) =>
   PLANT_PAGES.filter(
     (p) =>
-      (!p.needsJobsAccess || canSeeJobs(user)) && (!p.needsPeopleAccess || canSetUpCompany(user)),
+      holds(user?.role, p.needs) &&
+      (!p.needsJobsAccess || canSeeJobs(user)) &&
+      (!p.needsPeopleAccess || canSetUpCompany(user)),
   );
+
+/** Where wide Settings opens: Machines when this login may see it, else the first page it may. */
+function firstPage(user: Parameters<typeof canSeeJobs>[0]): string {
+  const mine = visiblePages(user);
+  return (mine.find((p) => p.page === 'machines') ?? mine[0])?.page ?? 'machines';
+}
 
 function BackToDesk() {
   const { t } = useTranslation();
@@ -129,7 +138,9 @@ export function SettingsView({ page }: { page: PlantPage }) {
   const access = settingsAccess(user?.role);
   const failed = useFailedCount(user);
   const nav = useNav('today', user?.role).map((item) => ({ ...item, current: item.id === 'desk' }));
-  if (wide && page === 'home') return <Navigate to="/settings/machines" replace />;
+  // The wide layout has no home list: it opens the first page this login may see.
+  if (wide && page === 'home' && user)
+    return <Navigate to={`/settings/${firstPage(user)}`} replace />;
   return (
     <EntityShell nav={nav} title={t('plant.title')}>
       {access === 'waiting' ? <p>{t('common.loading')}</p> : null}

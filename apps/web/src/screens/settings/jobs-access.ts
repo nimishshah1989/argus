@@ -14,6 +14,7 @@ export const canSeeJobs = (user: User | undefined): boolean =>
     loginId: user.id,
     personId: user.actingPersonId || null,
     shared: user.shared,
+    grants: user.grants ?? null,
   });
 
 /** Who may set the company up from files: the domain rule the setup API uses (`canSettingsPeople`). */
