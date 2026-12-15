@@ -32,7 +32,7 @@ describe('a person chip', () => {
     const chip = (kind: 'person' | 'machine') =>
       renderToStaticMarkup(createElement(EntityChip, { kind, id: 'x', label: 'Zoya Q' }));
     expect(chip('person')).toContain('v2-avatar');
-    expect(chip('person')).toContain('ZQ');
+    expect(chip('person')).toContain('data-initials="ZQ"');
     expect(chip('machine')).not.toContain('v2-avatar');
   });
 });

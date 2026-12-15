@@ -61,9 +61,7 @@ export function EntityChip({ kind, id, label, cat, seg }: EntityChipProps) {
       }}
     >
       {kind === 'person' ? (
-        <span className="v2-avatar" aria-hidden="true">
-          {initialsOf(label)}
-        </span>
+        <span className="v2-avatar" data-initials={initialsOf(label)} aria-hidden="true" />
       ) : (
         <Icon name={ICON[kind]} size={12} />
       )}

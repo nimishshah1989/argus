@@ -60,6 +60,10 @@
   font-weight: 600;
   line-height: 1;
 }
+.v2-avatar::before {
+  /* The letters are drawn from the attribute, so the chip's text stays the name alone (search, copy, tests). */
+  content: attr(data-initials);
+}
 .v2-app .v2-entity[data-kind='person'] .v2-avatar {
   width: 20px;
   height: 20px;
