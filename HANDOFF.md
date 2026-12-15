@@ -2,7 +2,13 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-14 · **By:** project thread "Prepare cutover and demo company" · **Branch:** claude/project-thread-w8qrub
+**Updated:** 2026-12-15 · **By:** project thread "Fix staging not showing merged work" · **Branch:** claude/project-thread-fcsuft (PR 973, seed plan/t1-menu-machine-page-seed d2e670a)
+
+## Staging showed the old menu (15 Dec)
+
+- Not a deploy fault: staging served the newest main (health `commit` matched, migrations 24/24). PR 940 was the search server only; the T1 web work (seven-entry menu, one-click machine page, header search list) lived only in project file `t1/t1-web.bundle`. PR 973 lands it on main (ADR 0085, 0086), with the manpower planner kept as Team's second tab.
+- Today inbox rows looked "stuck loading": an empty 90-day event strip plus `.v2-strip` styles from action-strip.css. Fixed in PR 973 (action-strip.css scoped under `.v2-strips`; domain.css hides a label-less strip).
+- Staging data (read-only check 15 Dec): 196 machines, 5,886 breakdown tickets to BD-0626 (14 Dec export); PM plan is still the old 125-plan seed with 0 PM visits (435 dates not loaded, 22 old WR tickets open); spares 0. Phone tickets after 14 Dec are not synced.
 
 ## Cutover importer (14 Dec)
 
