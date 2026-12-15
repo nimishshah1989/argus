@@ -1,0 +1,1 @@
+Every detail now opens as a full page instead of a half-width side panel: a person, a cell, a decision, a Desk or board ticket, and the list behind a number (for example "See the 129 machines"). ✕, Esc or the browser's Back returns to the same page, scroll and filters.
