@@ -161,14 +161,11 @@
 }
 
 /* Table rhythm (Nimish, 15 Dec: "very bland tables"). Every kit table, no page code.
-   1. One line per row: ids, dates, codes, chips and numbers never wrap; only prose columns (`data-wrap`, worked out in
-      table-rhythm.ts) wrap, with room to read. Rows were two or three lines tall only because "14-Dec-2026" broke. */
-.v2-app .v2-table td {
+   1. Short cells stay on one line (`data-tight`, worked out in table-rhythm.ts: numbers, the day, codes and short
+      names), so "14-Dec-2026" no longer breaks a row into three lines. Free text still wraps, so a table never gets
+      wider than its card. */
+.v2-app .v2-table td[data-tight] {
   white-space: nowrap;
-}
-.v2-app .v2-table td[data-wrap] {
-  min-width: 16rem;
-  white-space: normal;
 }
 
 /* 2. Bands: the rows of one day share a band and it flips when the day changes, so a log reads as days; a table with

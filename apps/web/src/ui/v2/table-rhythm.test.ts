@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { quietColumns, rowBands, wrapColumns } from './table-rhythm.js';
+import { quietColumns, rowBands, tightColumns } from './table-rhythm.js';
 
 type R = { day: string; text: string; n: number; state: string };
 const rows: R[] = [
@@ -37,9 +37,9 @@ describe('table rhythm', () => {
     expect(rowBands(grouped, rows)).toEqual([0, 1, 0, 1]);
   });
 
-  it('lets only prose wrap', () => {
-    expect([...wrapColumns(cols, rows)]).toEqual(['problem']);
-    expect([...wrapColumns([{ ...cols[0]!, prose: true }], rows)]).toEqual(['date']);
+  it('keeps numbers, dates and short codes on one line, never prose or a server placeholder', () => {
+    expect([...tightColumns(cols, rows)]).toEqual(['date', 'n', 'state']);
+    expect([...tightColumns([{ ...cols[0]!, prose: true }], rows)]).toEqual([]);
   });
 
   it('quiets a column that says the same on every row, never a server placeholder', () => {
