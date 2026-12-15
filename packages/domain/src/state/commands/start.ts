@@ -18,6 +18,7 @@ export function start(
       loginId: input.ctx.loginId,
       personId: input.ctx.personId,
       shared: input.ctx.shared,
+      grants: input.ctx.grants,
     })
   ) {
     throw new TransitionError('Not allowed');

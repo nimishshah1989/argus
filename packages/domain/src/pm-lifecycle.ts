@@ -4,6 +4,7 @@ import {
   type PmOccurrenceStage,
   type PmOccurrenceState,
 } from '@uptimo/shared';
+import { has } from './permissions/capabilities.js';
 import type { ActorContext } from './types.js';
 
 /**
@@ -256,16 +257,9 @@ export function pmStage(
 
 // Who may make each move (ADR 0095). They live beside the rule so the access map can replace them in one place.
 
-const includes = (roles: readonly string[], ctx: ActorContext): boolean => roles.includes(ctx.role);
-
-const PRODUCTION = ['supervisor', 'plant_head', 'admin'] as const;
-const PLANNERS = ['head', 'admin'] as const;
-const STARTERS = ['technician', 'head', 'admin'] as const;
-const READERS = ['technician', 'supervisor', 'head', 'plant_head', 'admin'] as const;
-
 /** Who sees the planned PM dates: everyone who plans, agrees to or does a PM. */
 export function canReadPmOccurrences(ctx: ActorContext): boolean {
-  return includes(READERS, ctx);
+  return has(ctx, 'pm.view');
 }
 
 /**
@@ -273,17 +267,17 @@ export function canReadPmOccurrences(ctx: ActorContext): boolean {
  * admin. A supervisor whose login has a cell answers only for machines of that cell; `machineCell` is the machine's.
  */
 export function canAnswerPm(ctx: ActorContext, machineCell: string | null): boolean {
-  if (!includes(PRODUCTION, ctx)) return false;
+  if (!has(ctx, 'pm.answer')) return false;
   if (ctx.role !== 'supervisor' || !ctx.cell) return true;
   return ctx.cell === machineCell;
 }
 
 /** Maintenance's planning moves (add, move, lock, unlock, cancel, assign people): the head and the admin. */
 export function canPlanPm(ctx: ActorContext): boolean {
-  return includes(PLANNERS, ctx);
+  return has(ctx, 'pm.plan');
 }
 
 /** Starting the job of a planned PM by hand: the technician, the head and the admin. */
 export function canStartPm(ctx: ActorContext): boolean {
-  return includes(STARTERS, ctx);
+  return has(ctx, 'pm.start');
 }

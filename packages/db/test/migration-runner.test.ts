@@ -94,6 +94,26 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0035_roster_rules.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'position' AND column_name = 'category')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'plan_snapshot' AND column_name = 'locked_at')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'placement_no_double_booking') AS installed`,
+  '0055_dashboard_shared_with.sql': `SELECT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'public' AND table_name = 'dashboard' AND column_name = 'shared_with'
+  ) AS installed`,
+  '0025_spares_bridge.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'spare' AND column_name = 'pending')
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'spare_issue' AND column_name = 'override_reason')
+    AS installed`,
+  '0065_access_role.sql': `SELECT to_regclass('public.access_role') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'login' AND column_name = 'access_role_id')
+    AND to_regprocedure('login_check_access_role()') IS NOT NULL
+    AND to_regprocedure('access_role_check_base()') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'login_access_role_check') AS installed`,
 };
 
 const UPTIMO_MASTER_PASSWORD = 'master-test-password';
@@ -165,12 +185,16 @@ async function ledger(pool: Pool): Promise<string[]> {
 }
 
 /**
- * Reverting 0009 on a fully migrated database needs 0017, 0014 and 0013 reverted first, newest first: the triggers of
+ * Reverting 0009 on a fully migrated database needs 0035, 0017, 0014 and 0013 reverted first, newest first: the triggers of
  * 0017 and 0014 watch `person.erasure_hash`, which 0013's revert drops, and 0013 replaced `erase_person` with a
  * six-argument version while 0009's revert drops the four-argument one. All three are forgotten by the ledger so the
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  // 0035 (ADR 0100) hangs a trigger on `person.erasure_hash` and columns on 0017's tables, so it goes first.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0035_roster_rules.down.sql', import.meta.url), 'utf8'),
+  );
   await pool.query(
     readFileSync(
       new URL('../migrations/down/0017_work_foundation.down.sql', import.meta.url),
