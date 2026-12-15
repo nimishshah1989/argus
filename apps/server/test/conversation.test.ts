@@ -2,6 +2,7 @@ import { hash } from '@node-rs/argon2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Message, MessagesReply, ThreadSummary, ThreadsReply } from '@uptimo/shared';
 import { buildApp } from '../src/app.js';
+import { openStreams } from '../src/modules/conversation/live.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 /**
@@ -368,5 +369,41 @@ describe('announcement rooms (ADR 0127)', () => {
       announce: true,
     });
     expect(res.statusCode).toBe(404);
+  });
+});
+
+describe('live stream and delivered ticks (ADR 0128)', () => {
+  it('tells an open stream which chat changed, never its text, and forgets it when closed', async () => {
+    const url = await app.listen({ port: 0, host: '127.0.0.1' });
+    const stop = new AbortController();
+    const res = await fetch(`${url}${P}/stream`, {
+      headers: { host: 'cosmos.localhost', authorization: `Bearer ${tokens.op}` },
+      signal: stop.signal,
+    });
+    expect(res.headers.get('content-type')).toContain('text/event-stream');
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+    let seen = '';
+    await say('tech', room.id, 'Secret words stay off the stream', { key: 's-1' });
+    while (!seen.includes('"kind":"message"')) seen += decoder.decode((await reader.read()).value);
+    expect(seen).toContain(`"threadId":"${room.id}"`);
+    expect(seen).not.toContain('Secret words');
+    expect(openStreams()).toBeGreaterThan(0);
+    stop.abort();
+    await expect.poll(() => openStreams()).toBe(0);
+  });
+
+  it('moves a message to delivered when the other phones have received it', async () => {
+    const sent = (await say('admin', room.id, 'Delivered check', { key: 'd-1' })).json() as Message;
+    expect(sent.deliveredTo).toBe(0);
+    const moved = await call('PUT', `${P}/delivered`, 'tech', {});
+    expect(moved.json().chats).toBeGreaterThan(0);
+    await call('PUT', `${P}/delivered`, 'op', {});
+    const after = (await read('admin', room.id)).messages.find((m) => m.id === sent.id);
+    expect(after).toMatchObject({ deliveredTo: 2, readBy: 0, recipients: 2 });
+  });
+
+  it('refuses the stream to the TV board', async () => {
+    expect((await call('GET', `${P}/stream`, 'board')).statusCode).toBe(403);
   });
 });
