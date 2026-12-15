@@ -48,6 +48,26 @@ export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role' | 'grants'>): boo
   return has(ctx, 'tickets.diagnosis');
 }
 
+/** What a login's header search looks through. */
+export interface SearchScope {
+  machines: boolean;
+  tickets: boolean;
+  people: boolean;
+}
+
+/**
+ * Who may search for what (DOMAIN §3). Machines and tickets are what everyone on the floor and at the desk already
+ * reads (the floor's machine picker, the ticket list), so every signed-in person finds them. People are found only by
+ * those who read the figures, because a person's page is an analysis page. The TV board signs in to show, not to look
+ * things up, so it searches nothing.
+ */
+export function searchScope(ctx: Pick<ActorContext, 'role' | 'grants'>): SearchScope {
+  if (ctx.role === 'board' || !has(ctx, 'search.use')) {
+    return { machines: false, tickets: false, people: false };
+  }
+  return { machines: true, tickets: true, people: has(ctx, 'analytics.view') };
+}
+
 // Spares (ADR 0090) -----------------------------------------------------------------------------------------------
 
 /** Who reads the spare list and the picker: everyone who works a job or runs maintenance. */

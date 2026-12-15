@@ -122,6 +122,7 @@ export {
   ticketRefsLike,
   ticketStatusByRef,
 } from './repo/imported.js';
+export { machineTicketCounts, searchTickets, type TicketSearchRow } from './repo/search.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';
 export {
