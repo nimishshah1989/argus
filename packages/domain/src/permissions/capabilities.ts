@@ -47,6 +47,10 @@ export const CAPABILITIES = {
   'people.access_map': { module: 'people', level: 'edit' },
   // AI
   'ai.settings': { module: 'ai', level: 'edit' },
+  // Spares (ADR 0090)
+  'spares.view': { module: 'spares', level: 'view' },
+  'spares.issue': { module: 'spares', level: 'edit' },
+  'spares.manage': { module: 'spares', level: 'edit' },
   // Audit trail
   'audit.read': { module: 'audit', level: 'view' },
   'audit.export': { module: 'audit', level: 'edit' },
@@ -68,6 +72,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'settings',
   'people',
   'ai',
+  'spares',
   'audit',
 ];
 
@@ -122,6 +127,9 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'people.support_access': ['admin'],
   'people.access_map': ['admin'],
   'ai.settings': ['admin'],
+  'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
+  'spares.manage': ['supervisor', 'head', 'admin'],
   'audit.read': ['head', 'admin'],
   'audit.export': ['admin'],
 };
