@@ -153,4 +153,8 @@ export const accessEn = {
   'access.cap.planner.edit': 'Change the manpower plan',
   'access.cap.planner.approve': 'Approve and lock the manpower plan',
   'access.cap.planner.setup': 'Set up positions and skills for the planner',
+  'access.module.conversation': 'Conversation',
+  'access.module.conversation.sub': 'Rooms, one-to-one chats and talk on tickets and machines',
+  'access.cap.conversation.use': 'Talk in rooms and one-to-one',
+  'access.cap.conversation.manage': 'Make rooms and decide who is in them',
 } as const;
