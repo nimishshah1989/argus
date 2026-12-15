@@ -4,6 +4,8 @@ import type { ActionSpec } from '../../../components/actionSpecs.js';
 import { DESK_ROLES } from '../../../roles.js';
 import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { ChipFilter } from '../../desk/openLists.js';
+import { holdsAny } from '../../../data/index.js';
+import { SETTINGS_RIGHTS } from '../settings/pages.js';
 
 /** The three desk lists. */
 export type DeskView = 'open' | 'mine' | 'team';
@@ -30,7 +32,7 @@ export function plantToday(timeZone: string, now: Date): string {
 
 /** "Plant settings" and "Settings" links: admin and head only (not plant head). */
 export function showsSettings(role: string | undefined): boolean {
-  return role === 'admin' || role === 'head';
+  return holdsAny(role, SETTINGS_RIGHTS);
 }
 
 /** What the Open adapter reads: the `/state`, `/config` and `/auth/me` replies plus the screen's own choices. */
@@ -80,6 +82,8 @@ export type OpenModel = {
   /** Breakdown count for the Open tab's badge. */
   badge: number;
   counts: CountTile[];
+  /** The plant's machines: each count's bar is its share of them (ADR 0147). */
+  fleet: number;
   /** "Showing machines down. Tap to show all." while a Down/Waiting/Support tile is pressed, else null. */
   showing: string | null;
   /** "Team now: nobody on a job" / "Team now: 1 on a job" / "Team now: n on jobs". */

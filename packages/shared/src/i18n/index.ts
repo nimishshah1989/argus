@@ -74,6 +74,8 @@ import { auditEn } from './audit.en.js';
 import { auditGu } from './audit.gu.js';
 import { auditPackEn } from './audit-pack.en.js';
 import { auditPackGu } from './audit-pack.gu.js';
+import { accessEn } from './access.en.js';
+import { accessGu } from './access.gu.js';
 import { sparesEn } from './spares.en.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowEn } from './work-flow.en.js';
@@ -146,6 +148,8 @@ import { freshGu } from './fresh.gu.js';
 import { elevateGu } from './elevate.gu.js';
 import { chatEn } from './chat.en.js';
 import { chatGu } from './chat.gu.js';
+import { elevateWorkEn } from './elevate-work.en.js';
+import { elevateWorkGu } from './elevate-work.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
@@ -185,6 +189,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   crud: crudEn,
   audit: auditEn,
   auditPack: auditPackEn,
+  access: accessEn,
   spares: sparesEn,
   workFlow: workFlowEn,
   pmDates: pmDatesEn,
@@ -219,6 +224,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'analytics-v2-money': analyticsV2MoneyEn,
   fresh: freshEn,
   elevate: elevateEn,
+  'elevate-work': elevateWorkEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
   chat: chatEn,
@@ -262,6 +268,7 @@ export const en = {
   ...crudEn,
   ...auditEn,
   ...auditPackEn,
+  ...accessEn,
   ...sparesEn,
   ...workFlowEn,
   ...pmDatesEn,
@@ -297,6 +304,7 @@ export const en = {
   ...analyticsV2MoneyEn,
   ...freshEn,
   ...elevateEn,
+  ...elevateWorkEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
   ...chatEn,
@@ -342,6 +350,7 @@ export const gu = {
   ...crudGu,
   ...auditGu,
   ...auditPackGu,
+  ...accessGu,
   ...sparesGu,
   ...workFlowGu,
   ...pmDatesGu,
@@ -377,6 +386,7 @@ export const gu = {
   ...analyticsV2MoneyGu,
   ...freshGu,
   ...elevateGu,
+  ...elevateWorkGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
   ...chatGu,

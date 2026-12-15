@@ -121,8 +121,28 @@ function minutesCardOf(c: Ctx, ticket: Ticket): TicketModel['minutes'] {
     minutes: number,
     hint?: string,
   ): MinuteFigure => ({ id, label, value: formatMinutes(minutes), hint, yardstick, minutes });
+  const hands = Math.min(elapsed, figures.activeMin);
+  const waiting = Math.min(elapsed - hands, figures.waitMin);
+  const rest = elapsed - hands - waiting;
+  const part = (id: 'hands' | 'waiting' | 'rest', minutes: number, key: string) => ({
+    id,
+    minutes,
+    text: t(key, { t: formatMinutes(minutes) }),
+  });
+  const split =
+    elapsed > 0
+      ? {
+          label: t('elw.ticket.split'),
+          parts: [
+            part('hands', hands, 'elw.ticket.hands'),
+            part('waiting', waiting, 'elw.ticket.waiting'),
+            part('rest', rest, 'elw.ticket.rest'),
+          ],
+        }
+      : undefined;
   return {
     heading: t('detail.minutes'),
+    ...(split ? { split } : {}),
     figures: [
       ...(down === null
         ? []
