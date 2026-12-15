@@ -28,6 +28,7 @@
 }
 .v2-quad-dot {
   fill: var(--color-v2-track);
+  fill-opacity: 0.85;
   stroke: var(--color-v2-mark);
   stroke-width: 1.5;
 }
@@ -43,4 +44,13 @@
 .v2-quad-leader {
   stroke: var(--color-v2-control-line);
   stroke-width: 1;
+}
+
+/* Names and labels sit above the sized dots, with a halo of the card's own colour so a dot behind never blurs them. */
+.v2-quad-name,
+.v2-quad-label {
+  paint-order: stroke;
+  stroke: var(--color-v2-panel);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }

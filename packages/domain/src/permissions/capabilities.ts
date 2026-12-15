@@ -67,6 +67,9 @@ export const CAPABILITIES = {
   'planner.edit': { module: 'planner', level: 'edit' },
   'planner.approve': { module: 'planner', level: 'edit' },
   'planner.setup': { module: 'planner', level: 'edit' },
+  // Conversation (ADR 0125): talk in rooms and one-to-one; make rooms and manage who is in them
+  'conversation.use': { module: 'conversation', level: 'edit' },
+  'conversation.manage': { module: 'conversation', level: 'edit' },
   // Audit trail
   'audit.read': { module: 'audit', level: 'view' },
   'audit.export': { module: 'audit', level: 'edit' },
@@ -94,6 +97,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'spares',
   'planner',
   'dashboards',
+  'conversation',
   'audit',
 ];
 
@@ -162,6 +166,8 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'planner.edit': ['supervisor', 'head', 'admin'],
   'planner.approve': ['head', 'plant_head', 'admin'],
   'planner.setup': ['head', 'admin'],
+  'conversation.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'conversation.manage': ['admin'],
   'audit.read': ['head', 'admin'],
   'audit.export': ['admin'],
 };
