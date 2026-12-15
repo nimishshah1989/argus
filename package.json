@@ -47,6 +47,7 @@
     "import:legacy": "tsx tools/import-legacy.ts",
     "cleanup:test-rows": "tsx tools/cleanup-test-rows.ts",
     "cutover:import": "tsx tools/cutover-import.ts",
+    "pm:dates": "tsx tools/pm-dates.ts",
     "demo:create": "tsx tools/demo-company.ts create",
     "demo:reset": "tsx tools/demo-company.ts reset",
     "glossary:backfill": "tsx tools/glossary-backfill.ts",

@@ -188,6 +188,26 @@ Four things it does not do, each printed in the report:
 - **A ticket that is open on Cosmos but closed in the workbook is listed, not edited.** Close it on the Desk, or wait for
   the full ticket file from his `/api/export` (part 2 loads it).
 
+### The PM dates of the workbook (`pnpm pm:dates`)
+
+The "PM Plan" tab (form CE-MTN-F-02) holds every planned PM date per machine. `pm:dates` loads them as dated PM visits
+(ADR 0095): one plan per machine titled "Preventive maintenance (CE-MTN-F-02)", carrying the old plan's checklist and
+the machine's median gap between dates as its interval. A date marked done loads done; a past date not marked done
+loads missed (Nimish, 15 Dec: `--past all`, the default; `--past done` leaves those out); a date from `--today` on loads
+proposed, so the daily run sends production its notice inside the notice window. Every other active plan is switched
+off, so the old generator stops raising jobs from the 125 seeded plans. A second run adds nothing. With the tunnel and
+`APP_URL` from part 2:
+
+```bash
+aws rds create-db-snapshot --db-instance-identifier uptimo-postgres --db-snapshot-identifier uptimo-before-pm-dates
+aws rds wait db-snapshot-available --db-snapshot-identifier uptimo-before-pm-dates
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm pm:dates ~/Desktop/cosmos-export.xlsx --tenant cosmos --today 2026-12-15
+APP_ENV=staging DATABASE_URL="$APP_URL" pnpm pm:dates ~/Desktop/cosmos-export.xlsx --tenant cosmos --today 2026-12-15 --apply
+```
+
+On the 14 December export the dry run reads: 129 machines, 435 visits (16 done, 187 missed). The way back is the
+snapshot. It does not cancel the old open WR tickets: an admin cancels them on the Desk.
+
 ### After the workbook: the full phone tickets from his app (`import:bhavin --keep-held`)
 
 The workbook gives a phone ticket one flat row. His app's `/api/export` file gives the whole ticket: every report, the
