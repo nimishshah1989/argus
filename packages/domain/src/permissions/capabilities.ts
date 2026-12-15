@@ -58,6 +58,9 @@ export const CAPABILITIES = {
   'actions.mine': { module: 'actions', level: 'edit' },
   // Speaking a report in the worker's own language (ADR 0105)
   'voice.use': { module: 'voice', level: 'edit' },
+  // Machine manuals (ADR 0165): asking a question of them, and uploading or replacing them
+  'manuals.ask': { module: 'manuals', level: 'edit' },
+  'manuals.manage': { module: 'manuals', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -96,6 +99,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'pm',
   'actions',
   'voice',
+  'manuals',
   'search',
   'spares',
   'planner',
@@ -162,6 +166,8 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'pm.start': ['technician', 'head', 'admin'],
   'actions.mine': ALL_ROLES,
   'voice.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'manuals.ask': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'manuals.manage': ['head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
