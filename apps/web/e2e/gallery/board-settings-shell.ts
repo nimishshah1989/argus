@@ -8,7 +8,7 @@ export const SHELL = [
   'a: Desk',
   'button: Menu',
   'h1: Settings',
-  'button: SearchCtrl K',
+  'button: Search machi',
   'a: Data checkli',
   'a: Guide',
   'button: Alerts',

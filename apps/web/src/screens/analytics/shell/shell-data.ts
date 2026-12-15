@@ -13,12 +13,15 @@ import { mayReadMoney } from '../../v2/figures/read.js';
 const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
 
 /**
- * The five question pages (ADR 0078) laid on the real analytics routes. A section is one menu entry, named as the
- * question it answers; its tabs are real routes, never a third level, and every page under it shows that row and no
- * other. Every route of `groups.ts` sits under exactly one section (`shell-data.test.ts` fails when one does not), and
+ * The seven menu entries (ADR 0086, which replaces the five-question rail of ADR 0078) laid on the real analytics
+ * routes. A section is one menu entry, named in the floor's own word (Today, Machines, Breakdowns, PM, Spares, Team,
+ * Reports); the question it answers is the line above its pages. Its tabs are real routes, never a third level, and
+ * every page under it shows that row and no other. An entry with no page yet (Spares, until its screens land) is not
+ * drawn. Every route of `groups.ts` sits under exactly one section (`shell-data.test.ts` fails when one does not), and
  * no route is renamed (decision 5).
  */
-export type SectionId = 'today' | 'problems' | 'machines' | 'people' | 'reports' | 'guide';
+export type SectionId =
+  'today' | 'machines' | 'problems' | 'pm' | 'spares' | 'people' | 'reports' | 'guide';
 
 export interface ShellTab {
   /** The real route, with the query that picks the screen when the group page has several. */
@@ -38,7 +41,10 @@ export interface ShellTab {
 
 export interface ShellSection {
   id: SectionId;
+  /** The menu word. */
   label: MessageKey;
+  /** The question the entry's pages answer: the line above them, and the name of their tab row. */
+  question?: MessageKey;
   tabs: ShellTab[];
   /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0072 decision 5). */
   header?: boolean;
@@ -53,11 +59,12 @@ const screenTab = (path: string, screen: string, label?: MessageKey): ShellTab =
   ...(label ? { aka: SCREEN_LABELS[screen]! } : {}),
 });
 
-/** ADR 0078 decision 2, in its order and with its tab names. */
+/** ADR 0086: the seven entries in the floor's order; the tab names are ADR 0078's. */
 export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'today',
-    label: 'ashell.question.now',
+    label: 'ashell.section.today',
+    question: 'ashell.question.now',
     tabs: [
       { to: '/analytics/today', label: 'ashell.tab.inbox', aka: 'analytics.screen.dashboard' },
       { to: ACTION_CENTER_PATH, label: 'ashell.tab.nudges', aka: 'analytics.screen.action-center' },
@@ -65,24 +72,9 @@ export const SECTIONS: readonly ShellSection[] = [
     ],
   },
   {
-    id: 'problems',
-    label: 'ashell.question.stop',
-    tabs: [
-      // The Breakdown explorer opens where MTTR and MTBF is (wireframe S09); its other three routes mark it too.
-      {
-        to: `${BREAKDOWNS}?screen=a3-mttr-mtbf`,
-        label: 'ashell.tab.explorer',
-        also: ['a1-bd-pm', 'a2-category-cell', 'shift-kpis'],
-      },
-      screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
-      screenTab(BREAKDOWNS, 'a6-why-why'),
-      screenTab(BREAKDOWNS, 'fix-finder'),
-      { to: BREAKDOWNS, label: 'analytics.screen.breakdown-log', group: 'breakdowns' },
-    ],
-  },
-  {
     id: 'machines',
-    label: 'ashell.question.hurt',
+    label: 'ashell.section.machines',
+    question: 'ashell.question.hurt',
     tabs: [
       // The register; one machine's page (`/analytics/machines/:id`) opens from it and marks it.
       {
@@ -93,7 +85,7 @@ export const SECTIONS: readonly ShellSection[] = [
       },
       screenTab(MACHINES, 'a8-age', 'ashell.tab.age'),
       screenTab(MACHINES, 'oem-analytics', 'ashell.tab.oem'),
-      // Bottleneck and forecast, under machines (decision 3).
+      // Bottleneck and forecast, under machines (ADR 0078 decision 3).
       {
         to: FORECAST,
         label: 'ashell.tab.riskNext',
@@ -106,19 +98,46 @@ export const SECTIONS: readonly ShellSection[] = [
     ],
   },
   {
+    id: 'problems',
+    label: 'ashell.section.breakdowns',
+    question: 'ashell.question.stop',
+    tabs: [
+      // The log first: the entry opens on the plant's own breakdown list, as its old tool did.
+      { to: BREAKDOWNS, label: 'analytics.screen.breakdown-log', group: 'breakdowns' },
+      // The Breakdown explorer opens where MTTR and MTBF is (wireframe S09); its other three routes mark it too.
+      {
+        to: `${BREAKDOWNS}?screen=a3-mttr-mtbf`,
+        label: 'ashell.tab.explorer',
+        also: ['a1-bd-pm', 'a2-category-cell', 'shift-kpis'],
+      },
+      screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
+      screenTab(BREAKDOWNS, 'a6-why-why'),
+      screenTab(BREAKDOWNS, 'fix-finder'),
+    ],
+  },
+  {
+    id: 'pm',
+    label: 'ashell.section.pm',
+    question: 'ashell.question.planned',
+    tabs: [{ to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' }],
+  },
+  // Spares has its entry and its question; its pages arrive with the spares module and it is not drawn until then.
+  { id: 'spares', label: 'ashell.section.spares', question: 'ashell.question.spares', tabs: [] },
+  {
     id: 'people',
-    label: 'ashell.question.team',
-    // The PM calendar goes under the team (decision 3); Team load stays a side card on Today (decision 4).
+    label: 'ashell.section.team',
+    question: 'ashell.question.team',
+    // Team load stays a side card on Today (ADR 0078 decision 4).
     tabs: [
       screenTab(BREAKDOWNS, 'a4-manpower'),
-      { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
       // The manpower planner (ADR 0100): who stands where in each shift, production and maintenance.
       { to: '/analytics/planner', label: 'ashell.tab.planner', needs: 'planner.view' },
     ],
   },
   {
     id: 'reports',
-    label: 'ashell.question.month',
+    label: 'ashell.section.reports',
+    question: 'ashell.question.month',
     tabs: [
       {
         to: '/analytics/reports',
@@ -130,7 +149,7 @@ export const SECTIONS: readonly ShellSection[] = [
         label: 'ashell.tab.annual',
         aka: 'analytics.screen.annual-report',
       },
-      // Money Matters under the month (decision 3), for money roles only.
+      // Money Matters under the month (ADR 0078 decision 3), for money roles only.
       {
         to: '/analytics/cost',
         label: 'ashell.tab.money',
@@ -165,7 +184,7 @@ export function sectionsFor(
     tabs: section.tabs.filter(
       (tab) => (money || !tab.money) && (!tab.needs || !grants || grants.includes(tab.needs)),
     ),
-  }));
+  })).filter((section) => section.tabs.length > 0);
 }
 
 /** Where a section's menu entry goes: its first tab that is a page of its own (none points elsewhere today), else its first tab. */
@@ -247,14 +266,17 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
   return out;
 }
 
-/** A section, then (when it has a row) each tab under its name and under the page's own name. */
+/**
+ * A section, then each tab under its name and under the page's own name. An entry with one page lists that page by
+ * its own name only (its tab name is the entry itself), so "PM calendar" is still found under PM.
+ */
 function sectionEntries(section: ShellSection): SearchEntry[] {
   const head: SearchEntry = { to: entryOf(section), name: section.label, section: null };
-  if (section.tabs.length < 2) return [head];
+  const row = section.tabs.length > 1;
   return [
     head,
     ...section.tabs.flatMap((tab) =>
-      [tab.label, ...(tab.aka ? [tab.aka] : [])].map((name) => ({
+      [...(row ? [tab.label] : []), ...(tab.aka ? [tab.aka] : [])].map((name) => ({
         to: tab.to,
         name,
         section: section.label,
