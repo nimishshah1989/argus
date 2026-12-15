@@ -32,7 +32,7 @@ interface SwPushEvent extends SwEvent {
 
 interface SwNotification {
   close(): void;
-  data?: { ticketId?: string };
+  data?: { ticketId?: string; kind?: string };
 }
 
 interface SwNotificationEvent extends SwEvent {
@@ -109,6 +109,7 @@ interface PushPayload {
   title?: string;
   body?: string;
   ticketId?: string;
+  kind?: string;
 }
 
 function text(value: unknown): string | undefined {
@@ -125,6 +126,7 @@ function parsePush(data: SwPushEvent['data']): PushPayload {
       title: text(payload.title),
       body: text(payload.body),
       ticketId: text(payload.ticketId),
+      kind: text(payload.kind),
     };
   } catch {
     return {};
@@ -138,13 +140,19 @@ worker.addEventListener('push', (event) => {
       body: payload.body ?? 'A ticket changed.',
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      data: { ticketId: payload.ticketId },
+      data: { ticketId: payload.ticketId, kind: payload.kind },
     }),
   );
 });
 
-function ticketUrl(ticketId: string | undefined): string {
-  return new URL(ticketId ? `/desk/${ticketId}` : '/desk', self.location.origin).href;
+/** Where a tap goes: a chat push opens Chat (ADR 0155), a ticket push its ticket, anything else the desk. */
+function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string {
+  const path = data?.kind?.startsWith('chat.')
+    ? '/chat'
+    : data?.ticketId
+      ? `/desk/${data.ticketId}`
+      : '/desk';
+  return new URL(path, self.location.origin).href;
 }
 
 async function openTicket(url: string): Promise<void> {
@@ -160,7 +168,7 @@ async function openTicket(url: string): Promise<void> {
 
 worker.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(openTicket(ticketUrl(event.notification.data?.ticketId)));
+  event.waitUntil(openTicket(tapUrl(event.notification.data)));
 });
 
 export {};

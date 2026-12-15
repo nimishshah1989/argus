@@ -142,6 +142,18 @@ export async function selectMembers(
   return result.rows;
 }
 
+/** Each member and whether they muted the chat: who a new message's phone push may go to (ADR 0155). */
+export async function selectMuted(
+  tx: Db,
+  threadId: string,
+): Promise<{ personId: string; muted: boolean }[]> {
+  const result = await tx.query(
+    `SELECT person_id AS "personId", muted FROM thread_member WHERE thread_id = $1 ORDER BY person_id`,
+    [threadId],
+  );
+  return result.rows;
+}
+
 const MESSAGE = `m.id, m.seq, m.kind, m.author_person_id AS "authorPersonId", m.body, m.payload,
   m.edited_at AS "editedAt", m.deleted_at AS "deletedAt", m.created_at AS "createdAt",
   (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
