@@ -41,7 +41,7 @@ describe('the rail', () => {
   });
 
   it('marks the section you are on, and names the entries in the floor’s words, then the desk', () => {
-    // ADR 0086: seven floor words (Spares waits for its pages); the Guide is not on the rail.
+    // ADR 0086: seven floor words; the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
@@ -49,6 +49,7 @@ describe('the rail', () => {
       'Machines',
       'Breakdowns',
       'PM',
+      'Spares',
       'Team',
       'Reports',
       'Desk',
