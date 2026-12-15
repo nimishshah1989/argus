@@ -93,3 +93,15 @@
     display: none;
   }
 }
+
+/* The rows that together make half of the loss are shaded, and a quiet line under the table says so. */
+.v2-app .v2-table tbody tr[data-cut] {
+  background: var(--color-v2-risk-tint);
+}
+.v2-app .v2-table tbody tr[data-cut]:hover {
+  background: var(--color-v2-risk-tint);
+}
+.v2-cut-note {
+  margin: 0;
+  padding: 8px 14px;
+}

@@ -1,5 +1,6 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cumulativeCut } from '../cumulative-cut.js';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
@@ -133,6 +134,15 @@ export function EngineTable({
   const { t } = useTranslation();
   const rows: Row[] = table.rows.map((cells, i) => ({ id: String(i), cells }));
   const named = rows.some((row) => firstChip(row));
+  const { meaning } = table;
+  const cut =
+    meaning?.additive && meaning.worse === 'high'
+      ? cumulativeCut(
+          rows,
+          (r) => r.id,
+          (r) => Number(r.cells[meaning.column]?.sort),
+        )
+      : undefined;
   const filters: FilterChip<Row>[] = [
     { key: 'all', label: table.words.all },
     ...table.chips.map((c) => ({
@@ -152,6 +162,8 @@ export function EngineTable({
       words={table.words}
       aside={aside}
       headed={headed}
+      cut={cut}
+      cutNote={t('elevate.cutNote')}
       takeaway={printedTakeaway(table, t) ?? undefined}
       onOpen={
         named

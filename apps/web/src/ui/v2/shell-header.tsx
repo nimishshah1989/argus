@@ -1,7 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- icon names, a "?" mark and typed unions only; every visible word comes in as a prop or t() */
 import type { MouseEvent, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FreshStamp } from './fresh-stamp.js';
+import { FreshStamp } from './sync-status.js';
 import { Icon } from './icons.js';
 
 /**

@@ -2,7 +2,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ageOf, FreshStamp } from './fresh-stamp.js';
+import { ageOf, FreshStamp } from './sync-status.js';
 import { EntityChip, initialsOf } from './entity-chip.js';
 
 describe('the freshness stamp', () => {
@@ -22,17 +22,17 @@ describe('the freshness stamp', () => {
 
 describe('a person chip', () => {
   it('takes the first letters of up to two words, upper case', () => {
-    expect(initialsOf('Bipin')).toBe('B');
-    expect(initialsOf('  bipin  patel  ')).toBe('BP');
-    expect(initialsOf('Sagar T Shah')).toBe('ST');
+    expect(initialsOf('Asha')).toBe('A');
+    expect(initialsOf('  asha  rao  ')).toBe('AR');
+    expect(initialsOf('Dev K Mehra')).toBe('DK');
     expect(initialsOf('')).toBe('');
   });
 
   it('wears the initials where a machine or cell keeps its icon', () => {
     const chip = (kind: 'person' | 'machine') =>
-      renderToStaticMarkup(createElement(EntityChip, { kind, id: 'x', label: 'Mohit K' }));
+      renderToStaticMarkup(createElement(EntityChip, { kind, id: 'x', label: 'Zoya Q' }));
     expect(chip('person')).toContain('v2-avatar');
-    expect(chip('person')).toContain('MK');
+    expect(chip('person')).toContain('ZQ');
     expect(chip('machine')).not.toContain('v2-avatar');
   });
 });
