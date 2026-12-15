@@ -1,5 +1,5 @@
-/* The v2 app frame (shell.tsx, drawer.tsx), `.v2-frame` and never the base `.v2-app` a full-page screen also wears: rail, glass header, full-width page, the drawer that reflows it
-   from 1440 px and floats over it below (ADR 0081). */
+/* The v2 app frame (shell.tsx, drawer.tsx), `.v2-frame` and never the base `.v2-app` a full-page screen also wears: rail, glass header, full-width page, and the
+   detail, which opens as a full page over the page under the header and leaves it as it was for Back (ADR 0170). */
 
 .v2-frame {
   display: grid;
@@ -7,9 +7,6 @@
   min-height: 100vh;
   min-height: 100dvh;
   transition: grid-template-columns var(--motion-v2-ui) var(--ease-v2);
-}
-.v2-frame[data-drawer='true'] {
-  grid-template-columns: var(--size-v2-rail) minmax(0, 1fr) var(--size-v2-drawer);
 }
 
 /* The rail: 60 px of icons that opens over the page to 212 px with the section names. */
@@ -266,16 +263,16 @@
   background: var(--color-v2-panel);
 }
 /* A wide screen (ADR 0075): the rail stays open with the five questions named, so the way to another question is always
-   in sight. With the drawer open it goes back to icons, which open on hover, to leave the page its width. */
+   in sight, a detail open or not. */
 @media (min-width: 1280px) {
-  .v2-frame[data-drawer='false'] {
+  .v2-frame {
     grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
   }
-  .v2-frame[data-drawer='false'] .v2-rail {
+  .v2-frame .v2-rail {
     width: var(--size-v2-rail-open);
     box-shadow: none;
   }
-  .v2-frame[data-drawer='false'] .v2-rail-label {
+  .v2-frame .v2-rail-label {
     opacity: 1;
   }
 }
@@ -300,26 +297,32 @@
   display: block;
 }
 
-/* The drawer: an overlay-level surface that floats, so glass; its content slides in from the right. */
+/* The detail (ADR 0170): a machine, ticket, person, cell, decision or the rows behind a figure opens as a full page,
+   never a side panel. It covers the page from the rail to the right edge under the header, which stays for the search;
+   the page under it stays mounted and scrolled where it was, so Back (or ✕) returns to the same place and filters. */
 .v2-drawer {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100dvh;
   overflow: hidden;
-  border-left: 1px solid var(--color-v2-line);
-  background: var(--color-v2-glass);
-  box-shadow: var(--shadow-v2-overlay);
-  backdrop-filter: blur(20px);
 }
 .v2-frame[data-drawer='false'] > .v2-drawer {
-  border: 0;
-  box-shadow: none;
+  display: none;
+}
+.v2-frame[data-drawer='true'] > .v2-drawer {
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: 0;
+  left: var(--size-v2-rail);
+  z-index: 1;
+  background: var(--color-v2-page);
+}
+@media (min-width: 1280px) {
+  .v2-frame[data-drawer='true'] > .v2-drawer {
+    left: var(--size-v2-rail-open);
+  }
 }
 .v2-drawer-body {
   display: flex;
   flex-direction: column;
-  width: var(--size-v2-drawer);
   height: 100%;
   animation: v2-slide-in var(--motion-v2-ui) var(--ease-v2);
 }
@@ -328,53 +331,24 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  padding: 20px;
+  padding: 20px 28px 40px;
   overflow: hidden auto;
+  overscroll-behavior: contain;
 }
 .v2-drawer-foot {
-  padding: 12px 20px;
+  padding: 12px 28px;
   border-top: 1px solid var(--color-v2-line);
+  background: var(--color-v2-panel);
 }
 .v2-drawer-close {
   position: absolute;
   top: 12px;
-  right: 12px;
-}
-
-/* A laptop, 761 to 1439 px (ADR 0081): the open drawer floats over the page's right edge instead of taking a column,
-   so the page keeps its full width and the rail stays as it was. From 1440 px the drawer reflows the page as before.
-   The Desk and the board keep their ticket beside the list (ADR 0056), so they reflow at every width. */
-@media (min-width: 761px) and (max-width: 1439px) {
-  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) {
-    grid-template-columns: var(--size-v2-rail) minmax(0, 1fr) 0;
-  }
-  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) > .v2-drawer {
-    position: fixed;
-    top: 0;
-    right: 0;
-    z-index: 4;
-    width: var(--size-v2-drawer);
-    /* Solid over the page: glass would show the page's text through the detail. */
-    background: var(--color-v2-panel);
-  }
-}
-@media (min-width: 1280px) and (max-width: 1439px) {
-  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) {
-    grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
-  }
-  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) .v2-rail {
-    width: var(--size-v2-rail-open);
-    box-shadow: none;
-  }
-  .v2-frame[data-drawer='true']:not(:has(.v2-desk, .board-hero)) .v2-rail-label {
-    opacity: 1;
-  }
+  right: 20px;
 }
 
 /* A phone: the rail is a menu, the drawer covers the page, the header keeps a 16 px gutter. */
 @media (max-width: 760px) {
-  .v2-frame,
-  .v2-frame[data-drawer='true'] {
+  .v2-frame {
     grid-template-columns: 0 minmax(0, 1fr) 0;
   }
   .v2-rail-col {
@@ -440,12 +414,11 @@
     padding: 16px 16px 40px;
   }
   .v2-frame[data-drawer='true'] > .v2-drawer {
-    position: fixed;
     inset: 0;
     z-index: 4;
   }
-  .v2-drawer-body {
-    width: auto;
+  .v2-drawer-scroll {
+    padding: 16px 16px 40px;
   }
 }
 

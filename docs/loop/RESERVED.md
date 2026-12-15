@@ -26,6 +26,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Elev    | Elevate Today, Desk and Ticket            | none       | 0147                            |
 | PMcal   | PM calendar reads the planned PM dates    | none       | 0148                            |
 | Actions | Standard action buttons and machine kinds | none       | 0150                            |
+| Detail  | Every detail opens as a full page         | none       | 0170–0174                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
