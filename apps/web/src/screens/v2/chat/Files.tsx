@@ -67,7 +67,8 @@ export function AttachButton({ id }: { id: string }) {
       {send.isPending ? <p className="v2-sub">{t('chat.attach.sending', { name })}</p> : null}
       {send.isError ? (
         <p className="v2-sub" role="alert">
-          {t('chat.attach.failed', { name, reason: (send.error as Error).message })}
+          {t('chat.attach.failed', { name, reason: (send.error as Error).message })}{' '}
+          {t('chat.attach.hint')}
         </p>
       ) : null}
     </>
