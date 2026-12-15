@@ -34,6 +34,7 @@ export {
   type MachineRow,
 } from './repo/reads.js';
 export { ensureLockoutSteps } from './lockout.js';
+export { plantGlossary } from './repo/glossary-read.js';
 export { ensureLegacyListEntries } from './legacy-lists.js';
 export { ensureFailureCodes, failureCodeIndexOf } from './failure-codes.js';
 export {
@@ -72,6 +73,7 @@ export {
   insertPmPlan,
   pmPlanById,
   pmPlanForMachine,
+  pmPlansByIds,
   pmPlansForScheduling,
   recordPmCompletion,
   type AssetKind,
