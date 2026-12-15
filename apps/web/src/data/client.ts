@@ -229,6 +229,20 @@ export async function headerOf(path: string, header: string): Promise<string | n
   }
 }
 
+/** One binary reply kept in the page (a chat photo): the saved session, a refusal surfaced as usual. */
+export async function blobOf(path: string): Promise<Blob> {
+  const token = getToken();
+  const res = await fetch(path, {
+    headers: token ? { authorization: `Bearer ${token}` } : undefined,
+  });
+  if (res.status === 401) {
+    leaveForSignIn(token !== null);
+    throw new ApiError('unauthenticated', 'unauthorized', undefined, 401);
+  }
+  if (!res.ok) throw await refusal(res);
+  return res.blob();
+}
+
 /** One binary reply (a CSV export): the saved session, a refusal surfaced as usual, then a download. */
 export async function downloadFile(path: string, filename: string): Promise<void> {
   const token = getToken();

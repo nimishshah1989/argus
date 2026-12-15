@@ -6,7 +6,7 @@ import type {
   ThreadSummary,
   ThreadsReply,
 } from '@uptimo/shared';
-import { http } from '../../../data/index.js';
+import { blobOf, downloadFile, http } from '../../../data/index.js';
 
 /** The conversation routes (ADR 0126). */
 const P = '/api/v1/conversation';
@@ -48,3 +48,29 @@ export const addMember = (id: string, personId: string): Promise<MembersReply> =
   http(`${P}/threads/${id}/members`, json('POST', { personId }));
 export const removeMember = (id: string, personId: string): Promise<MembersReply> =>
   http(`${P}/threads/${id}/members/${personId}`, json('DELETE'));
+
+/** A photo or document goes up as raw bytes; the server decides what it is from its first bytes. */
+export const upload = (
+  id: string,
+  file: Blob,
+  meta: { name: string; key: string },
+): Promise<Message> =>
+  http(`${P}/threads/${id}/files?clientKey=${encodeURIComponent(meta.key)}`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/octet-stream',
+      'x-file-name': encodeURIComponent(meta.name),
+    },
+    body: file,
+  });
+
+const fileUrl = (id: string, fileId: string) => `${P}/threads/${id}/files/${fileId}`;
+export const fileKey = (fileId: string) => ['chat', 'file', fileId] as const;
+
+/** A photo's bytes as a page-local address for an <img>; the caller lets it go when done. */
+export async function photoUrl(id: string, fileId: string): Promise<string> {
+  return URL.createObjectURL(await blobOf(fileUrl(id, fileId)));
+}
+
+export const saveFile = (id: string, fileId: string, name: string): Promise<void> =>
+  downloadFile(fileUrl(id, fileId), name);

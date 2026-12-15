@@ -191,7 +191,7 @@ export async function insertMessage(
     threadId: string;
     authorId: string;
     loginId: string;
-    body: string;
+    body: string | null;
     mentions: string[];
     key: string;
   },

@@ -69,6 +69,21 @@ export const threadsReplySchema = z
   .strict();
 export type ThreadsReply = z.infer<typeof threadsReplySchema>;
 
+/** A photo or document on a message (ADR 0125): its bytes are read through `GET .../files/:fileId`. */
+export const attachmentSchema = z
+  .object({
+    id,
+    kind: z.enum(['photo', 'document']),
+    name: z.string(),
+    mime: z.string(),
+    size: z.number().int().min(0),
+  })
+  .strict();
+export type Attachment = z.infer<typeof attachmentSchema>;
+
+/** The most bytes one upload may carry (a document; a photo is held to 5 MB by the files module). */
+export const UPLOAD_MAX_BYTES = 10_485_760;
+
 /**
  * One message. A withdrawn message has `body` null and `deleted` true. `readBy` of `recipients` is how many of the other
  * members have read it: one tick when none, two when some, blue when all (the screen draws it).
@@ -87,6 +102,7 @@ export const messageSchema = z
     createdAt: iso,
     readBy: z.number().int().min(0),
     recipients: z.number().int().min(0),
+    files: z.array(attachmentSchema),
   })
   .strict();
 export type Message = z.infer<typeof messageSchema>;
@@ -132,4 +148,6 @@ export const CONVERSATION_REPLIES = {
   [`GET ${P}/threads/:id/members`]: membersReplySchema,
   [`POST ${P}/threads/:id/members`]: membersReplySchema,
   [`DELETE ${P}/threads/:id/members/:personId`]: membersReplySchema,
+  [`POST ${P}/threads/:id/files`]: messageSchema,
+  [`GET ${P}/threads/:id/files/:fileId`]: null,
 } as const;

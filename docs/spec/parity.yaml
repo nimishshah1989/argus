@@ -240,11 +240,14 @@ rows:
     milestone: M3
     milestones:
       - M3
-    status: external
-    external_reason:
-      Sarvam transcription provider, its keys and a consented Gujarati voice corpus are
-      external inputs (NEEDS.md); M3 scope.
-    evidence: []
+    status: in-progress
+    note: Sarvam transcription provider, its keys and a consented Gujarati voice corpus are
+      external inputs (NEEDS.md); M3 scope. Since ADR 0105 the floor form has the browser
+      recogniser path with the worker approving their own-language text; the Sarvam path
+      still needs the key.
+    evidence:
+      - apps/web/e2e/gallery/floor-speak.spec.ts
+      - apps/web/src/ui/v2/speech.test.ts
     source: PARITY.md §v3 / Reporting (floor and desk)
   - id: v3.actions.01
     feature: Start work, back-dated in 5-minute steps to the report or transfer time, with response preview

@@ -125,6 +125,11 @@ export async function upsertSetting(
   );
 }
 
+/** Removes one setting row (a person's own choice handed back to the plant's); no row is not an error. */
+export async function deleteSetting(tx: Db, tenantId: string, key: string): Promise<void> {
+  await tx.query('DELETE FROM setting WHERE tenant_id = $1 AND key = $2', [tenantId, key]);
+}
+
 export async function selectListItems(tx: Db, list: string): Promise<Rows> {
   return (
     await tx.query(

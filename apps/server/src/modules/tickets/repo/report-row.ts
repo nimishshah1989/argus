@@ -9,6 +9,9 @@ export interface ReportValues {
   problem: string;
   observedBy: string | null;
   correctiveAction: string | null;
+  /** The words as spoken, beside the English above (migration 0042). Stored; no reply carries them yet. */
+  problemLang: string | null;
+  correctiveActionLang: string | null;
   downtimeMin: number;
   responseMin: number | null;
   repairMin: number | null;
@@ -30,9 +33,15 @@ const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
    downtime_min, response_min, repair_min, breakdown_category, maint_code, spare_used, root_cause,
    handover_name, handover_person_id, submitted_by_person_id,
    failure_component, failure_mode, failure_cause, failure_action, pm_report,
-   problem_norm, problem_terms, action_norm, action_terms, cause_norm, cause_terms)
+   problem_norm, problem_terms, action_norm, action_terms, cause_norm, cause_terms,
+   problem_lang, corrective_action_lang)
   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
-    $24,$25,$26,$27,$28,$29)
+    $24,$25,$26,$27,$28,$29,
+    -- what the technician spoke on the report, else the words the floor worker approved on the ticket when the
+    -- report keeps the ticket's problem as it is
+    COALESCE($30::text, (SELECT t.problem_lang FROM ticket t
+                          WHERE t.tenant_id = $1 AND t.id = $2 AND t.problem = $6)),
+    $31)
   RETURNING id, submitted_at`;
 
 export interface ReportRowOwner {
@@ -79,6 +88,8 @@ export async function insertReportRow(
       ...readingValues(values.problem, glossary),
       ...readingValues(values.correctiveAction, glossary),
       ...readingValues(values.rootCause, glossary),
+      values.problemLang,
+      values.correctiveActionLang,
     ]);
   } catch (error) {
     // The list is the database's (`breakdown_report_check_failure_codes`): map its refusal, never re-check it here.

@@ -76,6 +76,12 @@ test('a room: made by an admin, read by its members only, with ticks', async ({ 
   await expect(tech.getByText('Coolant pump noisy on line 2.', { exact: false })).toBeVisible();
   await tech.getByLabel('Message · type @ to mention', { exact: true }).fill('On my way');
   await tech.getByRole('button', { name: 'Send', exact: true }).click();
+  await tech.getByLabel('Photo or file', { exact: true }).setInputFiles({
+    name: 'manual.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7 pump manual'),
+  });
+  await expect(tech.getByRole('button', { name: 'Open manual.pdf', exact: true })).toBeVisible();
 
   await expect(admin.getByText('Read by all', { exact: false }).first()).toBeVisible({
     timeout: 15_000,
@@ -83,6 +89,9 @@ test('a room: made by an admin, read by its members only, with ticks', async ({ 
   await expect(admin.locator('.v2-chat-msgs').getByText('On my way', { exact: true })).toBeVisible({
     timeout: 15_000,
   });
+  const saved = admin.waitForEvent('download');
+  await admin.getByRole('button', { name: 'Open manual.pdf', exact: true }).click();
+  expect((await saved).suggestedFilename()).toBe('manual.pdf');
 
   const sup = await signIn(browser, url, 'chat-sup');
   await expect(

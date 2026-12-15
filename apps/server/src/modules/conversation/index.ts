@@ -1,8 +1,12 @@
 import { defineModule } from '../../kernel/index.js';
+import { registerFileRoutes } from './file-routes.js';
 import { registerConversationRoutes } from './routes.js';
 
-/** Rooms and direct chats (ADR 0125); chat on tickets and machines arrives with the next step of the module. */
+/** Rooms and direct chats (ADR 0125/0126), with photos and documents; chat on tickets and machines comes next. */
 export const conversationModule = defineModule({
   name: 'conversation',
-  register: (app, config) => registerConversationRoutes(app, config.pool),
+  register: (app, config) => {
+    registerConversationRoutes(app, config.pool);
+    registerFileRoutes(app, config.pool);
+  },
 });

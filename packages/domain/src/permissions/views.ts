@@ -81,3 +81,6 @@ export const canIssueSpares = (ctx: Grantee): boolean => has(ctx, 'spares.issue'
  * stores role yet: the stores person signs in as a supervisor.
  */
 export const canManageSpares = (ctx: Grantee): boolean => has(ctx, 'spares.manage');
+
+/** Who may speak a report or a breakdown into the mic: the floor and everyone who writes reports (ADR 0105). */
+export const canSpeak = (ctx: Grantee): boolean => has(ctx, 'voice.use');
