@@ -16,6 +16,7 @@ import {
   PM_OCCURRENCE_STATES,
   POSITION_KINDS,
   ROSTER_SHIFT_CODE,
+  SPARE_OVERRIDE_REASONS,
   THREAD_KINDS,
   THREAD_MEMBER_ROLES,
   dashboardItemsSchema,
@@ -162,5 +163,13 @@ describe('work-model shapes', () => {
     );
     expect(dashboardItemsSchema.safeParse([{ ...card, formula: 'sum(x)' }]).success).toBe(false);
     expect(dashboardItemsSchema.safeParse([{ ...card, w: 0 }]).success).toBe(false);
+  });
+});
+
+describe('work-model contract and migration 0025', () => {
+  it('lists the same override reasons as the CHECK', () => {
+    const sql = readFileSync('packages/db/migrations/0025_spares_bridge.sql', 'utf8');
+    const list = /override_reason IN \(([^)]*)\)/.exec(sql)?.[1] ?? '';
+    expect([...list.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual([...SPARE_OVERRIDE_REASONS]);
   });
 });

@@ -25,6 +25,7 @@ function closeWorking(input: TransitionInput, command: CloseCommand): Transition
         loginId: input.ctx.loginId,
         personId: input.ctx.personId,
         shared: input.ctx.shared,
+        grants: input.ctx.grants,
       },
       {
         raisedLoginId: input.ticket.raisedLoginId,

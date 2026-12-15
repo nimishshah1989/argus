@@ -8,7 +8,10 @@
     "./insights": "./src/insights/index.ts",
     "./glossary": "./src/glossary/index.ts",
     "./fix-first": "./src/analytics/fix-first.ts",
-    "./widgets": "./src/widgets/index.ts"
+    "./roster": "./src/roster/index.ts",
+    "./widgets": "./src/widgets/index.ts",
+    "./pm-lifecycle": "./src/pm-lifecycle.ts",
+    "./workflow": "./src/workflow/index.ts"
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"

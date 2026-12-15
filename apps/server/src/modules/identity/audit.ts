@@ -39,6 +39,7 @@ const actorOf = (ctx: AuthContext): ActorContext => ({
   loginId: ctx.loginId,
   personId: ctx.personId,
   shared: ctx.shared,
+  grants: ctx.grants,
 });
 
 const forbidden = (reply: FastifyReply): void =>
