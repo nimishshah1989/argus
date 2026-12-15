@@ -16,6 +16,11 @@ export const chatEn = {
   'chat.ask.join': 'Join the ticket',
   'chat.ask.open': 'Open the ticket',
   'chat.ask.assign': 'Assign to {{name}}',
+  'chat.raise': 'Raise ticket',
+  'chat.newMachine': 'About a machine',
+  'chat.chooseMachine': 'Choose a machine',
+  'chat.raise.failed':
+    'Could not raise it. The machine may be reported already: open it from the floor.',
   'chat.work.ticket': 'Team chat',
   'chat.work.machine': 'Talk about this machine',
   'chat.work.open': 'Open the chat',
