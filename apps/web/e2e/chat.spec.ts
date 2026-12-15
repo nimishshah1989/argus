@@ -79,6 +79,10 @@ test('a room: made by an admin, read by its members only, with ticks', async ({ 
   await chatRow(tech, 'Press shop').click();
   await expect(tech.getByText('Coolant pump noisy on line 2.', { exact: false })).toBeVisible();
   await tech.getByLabel('Message · type @ to mention', { exact: true }).fill('On my way');
+  // ADR 0129: the fitter typing shows under the room's name on the admin's screen, carried by the live stream.
+  await expect(admin.getByText('Test Fitter is typing…', { exact: true })).toBeVisible({
+    timeout: 5_000,
+  });
   await tech.getByRole('button', { name: 'Send', exact: true }).click();
   await tech.getByLabel('Photo or file', { exact: true }).setInputFiles({
     name: 'manual.pdf',

@@ -10,6 +10,7 @@ import * as api from './api.js';
 import { Conversation } from './Conversation.js';
 import { ChatList } from './List.js';
 import { useChatStream } from './live.js';
+import { typingIn, type Typing } from './presence.js';
 import { unreadChats, unreadTotal } from './model.js';
 import { Start } from './Start.js';
 import './chat.css';
@@ -22,7 +23,7 @@ const LIST_LIVE_MS = 60_000;
 export function ChatView() {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
-  const live = useChatStream();
+  const { live, typing } = useChatStream();
   const list = useQuery({
     queryKey: api.THREADS_KEY,
     queryFn: api.getThreads,
@@ -49,28 +50,53 @@ export function ChatView() {
           <ChatList
             threads={threads}
             openId={openId}
+            typing={new Set(Object.keys(typing))}
             onOpen={setOpenId}
             aside={<Start canCreateRoom={canCreateRoom} onOpen={setOpenId} />}
           />
         </div>
         <div className="v2-chat-col-talk">
-          {openId ? (
-            <Conversation
-              id={openId}
-              me={personId}
-              isAdmin={me?.role === 'admin'}
-              live={live}
-              onBack={() => setOpenId(null)}
-            />
-          ) : (
-            <p className="v2-sub v2-chat-pad">{t('chat.pick')}</p>
-          )}
+          <Talk openId={openId} live={live} typing={typing} onBack={() => setOpenId(null)} />
         </div>
         <div className="v2-chat-col-about">
           {openId ? <About id={openId} me={personId} /> : null}
         </div>
       </div>
     </div>
+  );
+}
+
+/** The open chat, with who is typing in it and who is online (ADR 0129); a hint when none is open. */
+function Talk({
+  openId,
+  live,
+  typing,
+  onBack,
+}: {
+  openId: string | null;
+  live: boolean;
+  typing: Typing;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation();
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const online = useQuery({
+    queryKey: api.ONLINE_KEY,
+    queryFn: api.getOnline,
+    enabled: live,
+    refetchInterval: LIST_LIVE_MS,
+  });
+  if (!openId) return <p className="v2-sub v2-chat-pad">{t('chat.pick')}</p>;
+  return (
+    <Conversation
+      id={openId}
+      me={me?.actingPersonId || null}
+      isAdmin={me?.role === 'admin'}
+      live={live}
+      typing={typingIn(typing, openId)}
+      online={live ? (online.data?.people ?? []) : []}
+      onBack={onBack}
+    />
   );
 }
 
