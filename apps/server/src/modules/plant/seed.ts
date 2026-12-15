@@ -18,3 +18,9 @@ export {
   type RegisterMove,
   type RegisterState,
 } from './repo/cutover.js';
+export {
+  datedPmPlan,
+  machineIdsByCode,
+  PM_DATES_TITLE,
+  retirePmPlansExcept,
+} from './repo/pm-dates.js';
