@@ -18,7 +18,7 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { shortDate } from '../printed-page/printed.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
-import { LogPulseBand } from './Pulse.js';
+import { LogPulseBand } from './PulseBand.js';
 import { hoursText } from './pulse-cards.js';
 import type { LogPulse } from './pulse.js';
 import {
