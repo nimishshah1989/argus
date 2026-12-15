@@ -1,6 +1,6 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cumulativeCut } from '../cumulative-cut.js';
+import { cumulativeCut, runningShare } from '../cumulative-cut.js';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
@@ -150,6 +150,81 @@ export function cutOf(
 }
 
 /**
+ * The additive loss column of a table, with each row's running share of the total under its number ("52%", largest
+ * first), so the reader sees where the half is reached. The column and its order are the engine's own; only the cell
+ * grows a quiet second line. Total rows get none, and a column the kit draws as the measure (a bar) is left alone.
+ */
+export function withRunning<R extends { id: string; cells: { sort: number | string }[] }>(
+  columns: Column<R>[],
+  table: Parameters<typeof additiveColumn>[0],
+  rows: R[],
+  label: string,
+): Column<R>[] {
+  const at = additiveColumn(table);
+  const target = columns[at];
+  if (at < 0 || !target || target.meaning) return columns;
+  const share = runningShare(
+    rows.filter((r) => !TOTAL_ROW.test(String(r.cells[0]?.sort ?? ''))),
+    (r) => r.id,
+    (r) => Number(r.cells[at]?.sort),
+  );
+  const wrapped: Column<R> = {
+    ...target,
+    cell: (r) => {
+      const value = share.get(r.id);
+      return (
+        <span
+          className="v2-running-cell"
+          data-running={value === undefined ? undefined : `${Math.round(value * 100)}%`}
+          title={value === undefined ? undefined : label}
+        >
+          {target.cell(r)}
+        </span>
+      );
+    },
+  };
+  return columns.map((c, i) => (i === at ? wrapped : c));
+}
+
+/** A month column as the engine heads it: "Jan", or "Jan 26" across years. */
+const MONTH = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)( \d\d)?$/i;
+
+/**
+ * A people-by-month (or machine-by-month) table, read as a heat matrix the way Bhavin draws his month grids: when at
+ * least three columns are months, each month cell gets a tint of the kit's neutral heat in five steps by its share of
+ * the largest month cell (`data-heat` 1 to 5 on a wrapper; `elevate.css` tints the cell). A 0, a dash and the total
+ * row stay plain, and the cell's text is the engine's own.
+ */
+export function withHeat<R extends { id: string; cells: { sort: number | string }[] }>(
+  columns: Column<R>[],
+  table: { header: readonly { label: string }[] },
+  rows: R[],
+): Column<R>[] {
+  const months = table.header.flatMap((h, i) => (MONTH.test(h.label.trim()) ? [i] : []));
+  if (months.length < 3) return columns;
+  const body = rows.filter((r) => !TOTAL_ROW.test(String(r.cells[0]?.sort ?? '')));
+  const inBody = new Set(body.map((r) => r.id));
+  const value = (r: R, at: number) => Number(r.cells[at]?.sort);
+  const top = Math.max(
+    0,
+    ...body.flatMap((r) => months.map((at) => value(r, at))).filter(Number.isFinite),
+  );
+  if (top <= 0) return columns;
+  return columns.map((c, at) => {
+    if (!months.includes(at)) return c;
+    return {
+      ...c,
+      cell: (r: R) => {
+        const v = value(r, at);
+        const level =
+          inBody.has(r.id) && Number.isFinite(v) && v > 0 ? Math.ceil((5 * v) / top) : 0;
+        return level > 0 ? <span data-heat={level}>{c.cell(r)}</span> : c.cell(r);
+      },
+    };
+  });
+}
+
+/**
  * The engine's own table in the kit's table: search over every cell, a chip for each common value of one column, sort
  * on every column, ten rows a page. A cell that names a machine or a cell is a chip, and its row opens that thing.
  */
@@ -184,7 +259,11 @@ export function EngineTable({
       rows={rows}
       rowKey={(row) => row.id}
       rowLabel={(row) => firstChip(row)?.id ?? row.id}
-      columns={columnsOf(table, onAction)}
+      columns={withHeat(
+        withRunning(columnsOf(table, onAction), table, rows, t('elevate.running')),
+        table,
+        rows,
+      )}
       filters={filters}
       text={(row) => row.cells.map((c) => c.text).join(' ')}
       words={table.words}

@@ -280,6 +280,13 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Key props:** `title`, `sub`, `cards` (`FixCardView[]`), `allNormal`.
 - **Used by:** none yet (tickets 4 to 7 of #886).
 
+### `DashGrid`, `DashCard`, `DashNumber`, `DashChart`, `DashQuiet` — `dash-grid.tsx`
+
+- **For:** the dashboard a person builds (ADR 0120, ADR 0122): a grid of twelve columns and equal rows on which each card sits by its cell, and the frame every card shares (name, the question it answers, its body, the door to the page that explains it). While `editing`, a card has a move handle (drag, or arrow keys; Shift with an arrow resizes) and a resize handle. The grid only reports where the reader wants a card; the screen decides where it lands, so cards never overlap. On a tablet and a phone the cards stack in the order given and the handles are not drawn.
+- **Pick it when:** drawing a dashboard of catalogue cards. Not for a page's own layout: a question page uses the four-layer order (ADR 0072).
+- **Key props:** `DashGrid`: `cells`, `columns`, `editing`, `words`, `onMove`, `onResize`, `onGesture`, `children(cell)`. `DashCard`: `title`, `sub`, `door`, `tools`, `kind`. `DashNumber`: `value`, `label`, `sub`. `DashChart`: `spec`, `aria`.
+- **Used by:** dashboards.
+
 ### `Takeaway`, `ExpandRow` — `takeaway.tsx`
 
 - **For:** `Takeaway` is the one-line insight at the top of a table, chart or section: a tone pill (icon and word) then the sentence; it can name the outlier row to mark. `ExpandRow` is a row that opens in place to show its breakdown.

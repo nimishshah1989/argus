@@ -15,7 +15,7 @@ import { Drawer, useDrawerFrame, type DrawerSpec } from './drawer.js';
 import { Icon, type IconName } from './icons.js';
 import { Palette } from './palette.js';
 import { fixedZone, jumpTo, useSections, type PageSection } from './on-this-page.js';
-import type { PaletteEntry } from './palette-match.js';
+import type { PaletteEntry, PaletteFind } from './palette-match.js';
 import { Header, type HeaderLink } from './shell-header.js';
 
 export type { HeaderLink } from './shell-header.js';
@@ -183,6 +183,8 @@ export type ShellProps = {
   plant?: string;
   /** The pages the search can open; with none the header has no search. */
   search?: readonly PaletteEntry[];
+  /** Asks the plant for the machines, tickets and people that match what is typed; without it the search lists pages only. */
+  find?: PaletteFind;
   /** The address now showing (path and query): a change closes the menu and the search, and the link to it replaces the entry. */
   at?: string;
   alerts?: number;
@@ -204,6 +206,7 @@ export function Shell({
   title,
   plant,
   search,
+  find,
   at,
   alerts = 0,
   onAlerts,
@@ -248,7 +251,7 @@ export function Shell({
         <Body index={index}>{children}</Body>
       </div>
       <Drawer drawer={drawer} />
-      <Search ui={ui} entries={index.entries} />
+      <Search ui={ui} entries={index.entries} find={find} />
     </div>
   );
 }
@@ -257,12 +260,14 @@ export function Shell({
 function Search({
   ui,
   entries,
+  find,
 }: {
   ui: ReturnType<typeof useOverlays>;
   entries?: readonly PaletteEntry[];
+  find?: PaletteFind;
 }) {
   return ui.search && entries ? (
-    <Palette entries={entries} onClose={() => ui.setSearch(false)} onPick={ui.pick} />
+    <Palette entries={entries} find={find} onClose={() => ui.setSearch(false)} onPick={ui.pick} />
   ) : null;
 }
 

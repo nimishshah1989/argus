@@ -40,16 +40,17 @@ describe('the rail', () => {
       ]);
   });
 
-  it('marks the section you are on, and asks the five questions in the ADR’s order, then the desk', () => {
-    // ADR 0072 decision 5: the menu of five questions; the Guide is not on the rail.
+  it('marks the section you are on, and names the entries in the floor’s words, then the desk', () => {
+    // ADR 0086: seven floor words (Spares waits for its pages); the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
-      'What needs me now',
-      'Why machines stop',
-      'Which machines hurt',
-      'Is the team coping',
-      'How the month went',
+      'Today',
+      'Machines',
+      'Breakdowns',
+      'PM',
+      'Team',
+      'Reports',
       'Desk',
     ]);
   });
@@ -61,8 +62,8 @@ describe('the search over the pages', () => {
     const rows = paletteEntries(searchEntries(sectionsFor('head')), english);
     const row = filterEntries(rows, 'mttr')[0];
     expect(row?.text).toBe('MTTR and MTBF');
-    expect(row?.hint).toBe('Screen in Why machines stop');
-    expect(rows.find((entry) => entry.text === 'Why machines stop')?.hint).toBe('Section');
+    expect(row?.hint).toBe('Screen in Breakdowns');
+    expect(rows.find((entry) => entry.text === 'Breakdowns')?.hint).toBe('Section');
   });
 
   it('lists money only to a login that may read it', () => {

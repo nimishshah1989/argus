@@ -1,0 +1,263 @@
+import { hash } from '@node-rs/argon2';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { Message, MessagesReply, ThreadSummary, ThreadsReply } from '@uptimo/shared';
+import { buildApp } from '../src/app.js';
+import { startTestDb, type TestDb } from './harness.js';
+
+/**
+ * Rooms and direct chats end to end (ADR 0125), against a real database: who can read what, send-once on retry,
+ * read ticks, unread counts, edit and withdraw, mentions, members, mute, and the plant wall.
+ */
+type App = Awaited<ReturnType<typeof buildApp>>;
+
+const PASSWORD = 'correct-horse-battery';
+const uuid = (tenant: number, n: number) =>
+  `${tenant}0000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
+const PLANT = uuid(1, 1);
+const PLANT_B = uuid(2, 1);
+const P = '/api/v1/conversation';
+const WHO = {
+  admin: uuid(1, 20),
+  tech: uuid(1, 21),
+  op: uuid(1, 22),
+  sup: uuid(1, 23),
+  head: uuid(1, 24),
+  board: uuid(1, 25),
+} as const;
+type Who = keyof typeof WHO | 'bob';
+
+let db: TestDb;
+let app: App;
+const tokens: Partial<Record<Who, string>> = {};
+
+function call(method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, who: Who, payload?: object) {
+  return app.inject({
+    method,
+    url,
+    headers: {
+      host: `${who === 'bob' ? 'plant-two' : 'cosmos'}.localhost`,
+      authorization: `Bearer ${tokens[who]}`,
+      ...(payload ? { 'content-type': 'application/json' } : {}),
+    },
+    ...(payload ? { payload } : {}),
+  });
+}
+
+async function seed(): Promise<void> {
+  const passwordHash = await hash(PASSWORD, {
+    algorithm: 2,
+    memoryCost: 19456,
+    timeCost: 2,
+    parallelism: 1,
+  });
+  await db.admin.query(
+    "INSERT INTO tenant (id, slug, name, time_zone) VALUES ($1, 'cosmos', 'Cosmos', 'Asia/Kolkata'), ($2, 'plant-two', 'Plant Two', 'Asia/Kolkata')",
+    [PLANT, PLANT_B],
+  );
+  const people: [string, string, string, string, string][] = [
+    [WHO.admin, PLANT, 'Person Admin', 'admin', 'admin'],
+    [WHO.tech, PLANT, 'Person Tech', 'tech', 'technician'],
+    [WHO.op, PLANT, 'Person Operator', 'op', 'operator'],
+    [WHO.sup, PLANT, 'Person Supervisor', 'sup', 'supervisor'],
+    [WHO.head, PLANT, 'Person Head', 'head', 'head'],
+    [WHO.board, PLANT, 'Board Screen', 'board', 'board'],
+    [uuid(2, 20), PLANT_B, 'Bob', 'bob', 'admin'],
+  ];
+  for (const [id, tenantId, name, username, role] of people) {
+    await db.admin.query(
+      "INSERT INTO person (id, tenant_id, name, team) VALUES ($1, $2, $3, 'maintenance')",
+      [id, tenantId, name],
+    );
+    await db.admin.query(
+      'INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared) VALUES ($1, $2, $3, $4, $5, false)',
+      [tenantId, id, username, passwordHash, role],
+    );
+  }
+  app = await buildApp({ pool: db.app, logger: false, rateLimitMax: 100000 });
+  for (const [, , , username] of people) {
+    const host = `${username === 'bob' ? 'plant-two' : 'cosmos'}.localhost`;
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      headers: { host, 'content-type': 'application/json' },
+      payload: { username, password: PASSWORD },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    tokens[username as Who] = res.json().token as string;
+  }
+}
+
+beforeAll(async () => {
+  db = await startTestDb();
+  await seed();
+}, 240_000);
+
+afterAll(async () => {
+  await app?.close();
+  await db?.stop();
+});
+
+let room: ThreadSummary;
+const say = async (
+  who: Who,
+  thread: string,
+  body: string,
+  more: { key: string; mentions?: string[] },
+) =>
+  call('POST', `${P}/threads/${thread}/messages`, who, {
+    body,
+    clientKey: more.key,
+    ...(more.mentions ? { mentions: more.mentions } : {}),
+  });
+const read = async (who: Who, thread: string) => {
+  const res = await call('GET', `${P}/threads/${thread}/messages`, who);
+  expect(res.statusCode, res.body).toBe(200);
+  return res.json() as MessagesReply;
+};
+const chats = async (who: Who) => (await call('GET', `${P}/threads`, who)).json() as ThreadsReply;
+
+describe('rooms', () => {
+  it('only an admin makes one; a technician cannot', async () => {
+    const refused = await call('POST', `${P}/rooms`, 'tech', {
+      title: 'Night shift',
+      memberIds: [],
+    });
+    expect(refused.statusCode).toBe(403);
+    const made = await call('POST', `${P}/rooms`, 'admin', {
+      title: 'Press shop',
+      memberIds: [WHO.tech, WHO.op],
+    });
+    expect(made.statusCode, made.body).toBe(200);
+    room = made.json();
+    expect(room).toMatchObject({ kind: 'room', title: 'Press shop', unread: 0 });
+    expect((await chats('admin')).canCreateRoom).toBe(true);
+    expect((await chats('tech')).canCreateRoom).toBe(false);
+  });
+
+  it('stores a retried message once, counts it unread for the others, and ticks when read', async () => {
+    const first = await say('tech', room.id, 'Coolant pump noisy on line 2', { key: 'k-1' });
+    expect(first.statusCode, first.body).toBe(200);
+    const again = await say('tech', room.id, 'Coolant pump noisy on line 2', { key: 'k-1' });
+    expect(again.json().id).toBe(first.json().id);
+    expect((await read('tech', room.id)).messages).toHaveLength(1);
+    expect(first.json()).toMatchObject({ readBy: 0, recipients: 2, authorName: 'Person Tech' });
+
+    const opList = await chats('op');
+    expect(opList.threads.find((t) => t.id === room.id)).toMatchObject({
+      unread: 1,
+      lastBody: 'Coolant pump noisy on line 2',
+    });
+    expect((await chats('tech')).threads.find((t) => t.id === room.id)?.unread).toBe(0);
+
+    const seen = await call('PUT', `${P}/threads/${room.id}/read`, 'op', { seq: 1 });
+    expect(seen.json().unread).toBe(0);
+    expect((await read('tech', room.id)).messages[0]).toMatchObject({ readBy: 1, recipients: 2 });
+  });
+
+  it('is invisible to someone not in it, and to another plant', async () => {
+    expect((await call('GET', `${P}/threads/${room.id}/messages`, 'sup')).statusCode).toBe(404);
+    expect((await say('sup', room.id, 'hello', { key: 'k-sup' })).statusCode).toBe(404);
+    expect((await call('GET', `${P}/threads/${room.id}/messages`, 'bob')).statusCode).toBe(404);
+    expect((await chats('sup')).threads.map((t) => t.id)).not.toContain(room.id);
+  });
+
+  it('lets only an admin change who is in it, and a newcomer sees only what came after', async () => {
+    expect(
+      (await call('POST', `${P}/threads/${room.id}/members`, 'tech', { personId: WHO.sup }))
+        .statusCode,
+    ).toBe(403);
+    const added = await call('POST', `${P}/threads/${room.id}/members`, 'admin', {
+      personId: WHO.sup,
+    });
+    expect(added.statusCode, added.body).toBe(200);
+    expect(added.json().members.map((m: { personId: string }) => m.personId)).toContain(WHO.sup);
+    expect((await read('sup', room.id)).messages).toHaveLength(0);
+    await say('op', room.id, 'Fitter on the way', { key: 'k-2' });
+    expect((await read('sup', room.id)).messages.map((m) => m.body)).toEqual(['Fitter on the way']);
+
+    const removed = await call('DELETE', `${P}/threads/${room.id}/members/${WHO.sup}`, 'admin');
+    expect(removed.statusCode).toBe(200);
+    expect((await call('GET', `${P}/threads/${room.id}/messages`, 'sup')).statusCode).toBe(404);
+  });
+
+  it('takes mentions only of people in the chat', async () => {
+    expect(
+      (await say('tech', room.id, '@Head see this', { key: 'k-3', mentions: [WHO.head] }))
+        .statusCode,
+    ).toBe(422);
+    const ok = await say('tech', room.id, '@Operator see this', { key: 'k-4', mentions: [WHO.op] });
+    expect(ok.json().mentions).toEqual([WHO.op]);
+  });
+
+  it('mutes per person', async () => {
+    const muted = await call('PUT', `${P}/threads/${room.id}/mute`, 'op', { muted: true });
+    expect(muted.json().muted).toBe(true);
+    expect((await chats('tech')).threads.find((t) => t.id === room.id)?.muted).toBe(false);
+  });
+});
+
+describe('edit and withdraw', () => {
+  let message: Message;
+  it('lets the author edit, marked edited; nobody else', async () => {
+    message = (await say('tech', room.id, 'Pump 3', { key: 'k-5' })).json();
+    expect(
+      (await call('PUT', `${P}/threads/${room.id}/messages/${message.id}`, 'op', { body: 'x' }))
+        .statusCode,
+    ).toBe(403);
+    const edited = await call('PUT', `${P}/threads/${room.id}/messages/${message.id}`, 'tech', {
+      body: 'Pump 4',
+    });
+    expect(edited.json()).toMatchObject({ body: 'Pump 4', edited: true });
+  });
+
+  it('withdraws: the row stays, the text goes; an admin can withdraw anyone', async () => {
+    expect(
+      (await call('DELETE', `${P}/threads/${room.id}/messages/${message.id}`, 'op')).statusCode,
+    ).toBe(403);
+    const gone = await call('DELETE', `${P}/threads/${room.id}/messages/${message.id}`, 'tech');
+    expect(gone.json()).toMatchObject({ body: null, deleted: true, mentions: [] });
+    const other = (await say('op', room.id, 'oops', { key: 'k-6' })).json() as Message;
+    const byAdmin = await call('DELETE', `${P}/threads/${room.id}/messages/${other.id}`, 'admin');
+    expect(byAdmin.json().deleted).toBe(true);
+    const audit = await db.admin.query(
+      "SELECT after FROM audit_log WHERE action = 'conversation.withdraw' AND entity_id = $1",
+      [room.id],
+    );
+    expect(audit.rows).toHaveLength(2);
+    expect(JSON.stringify(audit.rows)).not.toContain('oops');
+  });
+});
+
+describe('direct chats', () => {
+  it('are one per pair, titled with the other person, private to the two', async () => {
+    const a = await call('PUT', `${P}/direct/${WHO.sup}`, 'tech');
+    expect(a.statusCode, a.body).toBe(200);
+    expect(a.json()).toMatchObject({ kind: 'direct', title: 'Person Supervisor' });
+    const b = await call('PUT', `${P}/direct/${WHO.tech}`, 'sup');
+    expect(b.json()).toMatchObject({ id: a.json().id, title: 'Person Tech' });
+    await say('tech', a.json().id, 'Can you sign off 4411?', { key: 'd-1' });
+    expect((await chats('sup')).threads.find((t) => t.id === a.json().id)?.unread).toBe(1);
+    expect((await call('GET', `${P}/threads/${a.json().id}/messages`, 'head')).statusCode).toBe(
+      404,
+    );
+    expect((await call('GET', `${P}/threads/${a.json().id}/members`, 'tech')).statusCode).toBe(404);
+  });
+
+  it('cannot be with yourself or with someone of another plant', async () => {
+    expect((await call('PUT', `${P}/direct/${WHO.tech}`, 'tech')).statusCode).toBe(422);
+    expect((await call('PUT', `${P}/direct/${uuid(2, 20)}`, 'tech')).statusCode).toBe(404);
+  });
+});
+
+describe('who may chat at all', () => {
+  it('refuses the TV board login and a bad id', async () => {
+    expect((await call('GET', `${P}/threads`, 'board')).statusCode).toBe(403);
+    expect((await call('GET', `${P}/threads/not-a-uuid/messages`, 'tech')).statusCode).toBe(404);
+  });
+
+  it('lists people to start a chat with, never yourself', async () => {
+    const people = (await call('GET', `${P}/people`, 'tech')).json().people as { id: string }[];
+    expect(people.map((p) => p.id)).toContain(WHO.sup);
+    expect(people.map((p) => p.id)).not.toContain(WHO.tech);
+  });
+});

@@ -38,24 +38,24 @@ const entry = (group: LiveEntry['group'], screen: string) => {
 };
 
 describe('the one tab row of a question page', () => {
-  it('marks the Breakdown explorer on each of its four routes, in Why machines stop’s row', () => {
+  it('marks the Breakdown explorer on each of its four routes, in Why machines stop’s row (the log first)', () => {
     for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
       expect(entry('breakdowns', screen), screen).toEqual({
         label: 'Screens in Why machines stop',
-        tabs: ['[Breakdown explorer]', 'Problems', 'Why-Why', 'Fix Finder', 'Breakdown log'],
+        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Fix Finder'],
       });
   });
 
-  it('gives Manpower the team’s tabs, not the breakdowns’ (the way back stays)', () => {
+  it('gives Manpower the team’s tabs and the PM calendar no row (ADR 0086, ADR 0100)', () => {
     expect(entry('breakdowns', 'a4-manpower')).toEqual({
       label: 'Screens in Is the team coping',
-      tabs: ['[Manpower]', 'Planned work', 'Manpower planner'],
+      tabs: ['[Manpower]', 'Manpower planner'],
     });
-    expect(entry('pm', 'pm-calendar').tabs).toEqual([
-      'Manpower',
-      '[Planned work]',
-      'Manpower planner',
-    ]);
+    // PM dates (ADR 0095 on screen) joins the PM calendar, so the PM entry gets its row.
+    expect(entry('pm', 'pm-calendar')).toEqual({
+      label: 'Screens in Is planned work on time',
+      tabs: ['[Planned work]', 'PM dates'],
+    });
   });
 
   it('gives Bottleneck the machines’ tabs, with Risk next pressed', () => {
@@ -75,9 +75,25 @@ describe('the one tab row of a question page', () => {
   });
 
   it('gives the Action Center, Team Focus and the inbox What needs me now’s row', () => {
-    expect(row(ACTION_CENTER_PATH).tabs).toEqual(['Inbox', '[Nudges]', 'Owners']);
-    expect(entry('today', 'team-focus').tabs).toEqual(['Inbox', 'Nudges', '[Owners]']);
-    expect(entry('today', 'dashboard').tabs).toEqual(['[Inbox]', 'Nudges', 'Owners']);
+    expect(row(ACTION_CENTER_PATH).tabs).toEqual(['Inbox', '[Nudges]', 'Owners', 'My dashboard']);
+    expect(entry('today', 'team-focus').tabs).toEqual([
+      'Inbox',
+      'Nudges',
+      '[Owners]',
+      'My dashboard',
+    ]);
+    expect(entry('today', 'dashboard').tabs).toEqual([
+      '[Inbox]',
+      'Nudges',
+      'Owners',
+      'My dashboard',
+    ]);
+    expect(row('/analytics/today/dashboards').tabs).toEqual([
+      'Inbox',
+      'Nudges',
+      'Owners',
+      '[My dashboard]',
+    ]);
   });
 
   it('puts Money Matters under the month for a money role, and draws no row for a login it is withheld from', () => {

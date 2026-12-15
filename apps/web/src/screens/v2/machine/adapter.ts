@@ -1,5 +1,5 @@
 import type { FiguresReply } from '@uptimo/shared/analytics';
-import type { Machine } from '@uptimo/shared/config';
+import type { Machine, Person } from '@uptimo/shared/config';
 import type { Ticket } from '@uptimo/shared/replies';
 import { machineIdOf, machineRecord, type MachineRecord } from '../../analytics/machine-record.js';
 import { reliabilityOf } from '../../analytics/reliability-values.js';
@@ -16,9 +16,10 @@ import {
   tasksBlock,
 } from './blocks.js';
 import { drillOf, number } from './format.js';
+import { historyBlock, peopleBlock, statusOf, type MachineLog } from './history.js';
 import { kpisOf } from './kpis.js';
 import { reliabilityBlock, sparesBlock } from './reliability.js';
-import type { MachinePageModel } from './model.js';
+import type { MachinePageModel, MachineWorkModel } from './model.js';
 
 /** What the plant holds beside the engine's reply: its machine list, this machine's open tickets, its time zone. */
 export type MachineFacts = {
@@ -27,14 +28,21 @@ export type MachineFacts = {
   machines: readonly Pick<Machine, 'id' | 'code' | 'category' | 'cell'>[];
   /** Null when the tickets could not be read. */
   tickets: readonly Ticket[] | null;
+  /** The machine's tickets of every status, the most recently touched first; null (or left out) when they could not be read. */
+  log?: MachineLog | null;
+  /** The plant's people, for the names on the breakdowns. */
+  people?: readonly Pick<Person, 'id' | 'name'>[];
   timeZone: string;
 };
 
 /** Who the machine is: its code, its type and its cell, from the engine's record and then the plant's list. */
-function whoOf(record: MachineRecord, listed: Pick<Machine, 'category' | 'cell'> | undefined) {
-  const code = record.machine.code;
-  const type = record.machine.category ?? listed?.category ?? '';
-  const cell = record.machine.cell ?? listed?.cell ?? null;
+function whoOf(
+  known: Pick<Machine, 'code'> & Partial<Pick<Machine, 'category' | 'cell'>>,
+  listed: Pick<Machine, 'category' | 'cell'> | undefined,
+) {
+  const code = known.code;
+  const type = known.category ?? listed?.category ?? '';
+  const cell = known.cell ?? listed?.cell ?? null;
   return {
     type,
     cell,
@@ -116,6 +124,55 @@ function verdictOf(
 }
 
 /**
+ * The work on one machine from the plant's own tickets and lists, with no engine figure in it: what a login that does
+ * not read analytics sees, and the first half of the full page. `today` is the plant's day the lists are read on.
+ */
+function workOf(
+  who: { id: string; machine: Omit<MachineWorkModel['machine'], 'id'> },
+  facts: MachineFacts,
+  at: { today: string; figures: boolean },
+  t: Translate,
+): MachineWorkModel {
+  const { today } = at;
+  const words = commonWords(t);
+  const names = (id: string | null) => facts.people?.find((p) => p.id === id)?.name ?? null;
+  const log = facts.log ?? null;
+  const tasks = tasksBlock(facts.tickets, { asOf: today, timeZone: facts.timeZone }, t);
+  const breakdown = openBreakdown(facts.tickets);
+  return {
+    machine: { id: who.id, ...who.machine },
+    status: statusOf(facts.tickets, breakdown, t),
+    timeZone: facts.timeZone,
+    tasks,
+    breakdown,
+    history: historyBlock(log, { names, timeZone: facts.timeZone }, t),
+    people: peopleBlock(log, names, t),
+    takeaways: takeawaysOf(null, tasks, t),
+    source: at.figures ? sourceLine(words.source, today) : null,
+    words: { why: words.why, seeRows: t('analytics.machine.seeRows') },
+  };
+}
+
+/**
+ * The work alone, for a login that does not read analytics (ADR 0085): the machine as the plant lists it and its
+ * tickets. Null when the plant lists no such machine.
+ */
+export function machineWorkModel(
+  facts: MachineFacts,
+  today: string,
+  t: Translate,
+): MachineWorkModel | null {
+  const machine = facts.machines.find((m) => m.id === facts.param || m.code === facts.param);
+  if (!machine) return null;
+  return workOf(
+    { id: machine.id, machine: whoOf(machine, machine).machine },
+    facts,
+    { today, figures: false },
+    t,
+  );
+}
+
+/**
  * One machine's page from the engine's reply and what the plant holds. Null when the engine has no page for the machine
  * (the figure is not computed, or holds no record for it): the screen then says so instead of inventing one.
  */
@@ -132,24 +189,25 @@ export function machinePageModel(
   if (record === null) return null;
   const { view, note } = reliabilityFor(reply, machineId, t);
   const nameplate = t('analytics.machine.nameplate');
-  const words = commonWords(t);
-  const who = whoOf(record, machine);
+  const who = whoOf(record.machine, machine);
   const listed = sparesBlock(view, note, machineId, t);
   const spares = {
     ...listed,
     table: listed.table && { ...listed.table, meaning: SPARES_MEANING },
   };
-  const tasks = tasksBlock(facts.tickets, { asOf: reply.asOf, timeZone: facts.timeZone }, t);
+  const work = workOf(
+    { id: machineId, machine: who.machine },
+    facts,
+    { today: reply.asOf, figures: true },
+    t,
+  );
   return {
-    machine: { id: machineId, ...who.machine },
+    ...work,
     verdict: verdictOf(record, contextOf(reply.asOf, who, t), t),
-    timeZone: facts.timeZone,
     kpis: kpisOf(record, { page: page?.value, asOf: reply.asOf }, machineId, t),
     breakdowns: breakdownsBlock(record, machineId, t),
     reliability: reliabilityBlock(view, note, machineId, t),
     spares,
-    tasks,
-    breakdown: openBreakdown(facts.tickets),
     moves: movesBlock(record, machineId, t),
     nameplate: {
       title: nameplate,
@@ -158,8 +216,6 @@ export function machinePageModel(
       drill: drillOf({ machineId, part: 'machine', ids: [machineId] }, nameplate, t),
     },
     ...recordBlocks(record, machineId, t),
-    takeaways: takeawaysOf(spares, tasks, t),
-    source: sourceLine(words.source, reply.asOf),
-    words: { why: words.why, seeRows: t('analytics.machine.seeRows') },
+    takeaways: takeawaysOf(spares, work.tasks, t),
   };
 }

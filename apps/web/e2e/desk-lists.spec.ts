@@ -108,7 +108,8 @@ for (const [login, path] of [
     await expect(
       page.getByText('Your login does not include this screen. If you need it, ask your admin.'),
     ).toBeVisible();
-    await expect(page.getByRole('link', { name: /Breakdowns/ })).toHaveCount(0);
+    // The refusal offers no desk list; the analytics menu's own "Breakdowns" entry (ADR 0086) is not on the page itself.
+    await expect(page.getByRole('main').getByRole('link', { name: /Breakdowns/ })).toHaveCount(0);
     if (login !== 'op') return;
     // An operator is offered Report a problem instead.
     await page.getByRole('link', { name: 'Report a problem' }).click();
