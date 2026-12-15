@@ -186,6 +186,44 @@ export function withRunning<R extends { id: string; cells: { sort: number | stri
   return columns.map((c, i) => (i === at ? wrapped : c));
 }
 
+/** A month column as the engine heads it: "Jan", or "Jan 26" across years. */
+const MONTH = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)( \d\d)?$/i;
+
+/**
+ * A people-by-month (or machine-by-month) table, read as a heat matrix the way Bhavin draws his month grids: when at
+ * least three columns are months, each month cell gets a tint of the kit's neutral heat in five steps by its share of
+ * the largest month cell (`data-heat` 1 to 5 on a wrapper; `elevate.css` tints the cell). A 0, a dash and the total
+ * row stay plain, and the cell's text is the engine's own.
+ */
+export function withHeat<R extends { id: string; cells: { sort: number | string }[] }>(
+  columns: Column<R>[],
+  table: { header: readonly { label: string }[] },
+  rows: R[],
+): Column<R>[] {
+  const months = table.header.flatMap((h, i) => (MONTH.test(h.label.trim()) ? [i] : []));
+  if (months.length < 3) return columns;
+  const body = rows.filter((r) => !TOTAL_ROW.test(String(r.cells[0]?.sort ?? '')));
+  const inBody = new Set(body.map((r) => r.id));
+  const value = (r: R, at: number) => Number(r.cells[at]?.sort);
+  const top = Math.max(
+    0,
+    ...body.flatMap((r) => months.map((at) => value(r, at))).filter(Number.isFinite),
+  );
+  if (top <= 0) return columns;
+  return columns.map((c, at) => {
+    if (!months.includes(at)) return c;
+    return {
+      ...c,
+      cell: (r: R) => {
+        const v = value(r, at);
+        const level =
+          inBody.has(r.id) && Number.isFinite(v) && v > 0 ? Math.ceil((5 * v) / top) : 0;
+        return level > 0 ? <span data-heat={level}>{c.cell(r)}</span> : c.cell(r);
+      },
+    };
+  });
+}
+
 /**
  * The engine's own table in the kit's table: search over every cell, a chip for each common value of one column, sort
  * on every column, ten rows a page. A cell that names a machine or a cell is a chip, and its row opens that thing.
@@ -221,7 +259,11 @@ export function EngineTable({
       rows={rows}
       rowKey={(row) => row.id}
       rowLabel={(row) => firstChip(row)?.id ?? row.id}
-      columns={withRunning(columnsOf(table, onAction), table, rows, t('elevate.running'))}
+      columns={withHeat(
+        withRunning(columnsOf(table, onAction), table, rows, t('elevate.running')),
+        table,
+        rows,
+      )}
       filters={filters}
       text={(row) => row.cells.map((c) => c.text).join(' ')}
       words={table.words}

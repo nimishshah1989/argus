@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 import { openShowDetail } from '../show-detail.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -23,7 +24,7 @@ async function open(page: Page, theme = 'light') {
   await expect(page.getByText('Axis motor costs the most: 15.85% of all hours.')).toBeVisible();
 }
 
-test('Problem Analysis: eight figures, two charts and the tables are up; a machine chip opens the drawer', async ({
+test('Problem Analysis: eight figures, two charts and the tables are up; a machine chip is a link to its page', async ({
   page,
 }) => {
   await open(page);
@@ -36,10 +37,11 @@ test('Problem Analysis: eight figures, two charts and the tables are up; a machi
   await expect(page.locator('svg.v2-quad')).toBeVisible();
   const repeats = page.getByRole('region', { name: 'Repeat offenders' });
   await expect(repeats.locator('tbody tr')).toHaveCount(10);
-  await repeats.getByRole('button', { name: 'TC-5', exact: true }).first().click();
-  await expect(page).toHaveURL(/[?&]drawer=machine:TC-5$/);
-  await expect(drawer(page)).not.toHaveAttribute('inert', '');
-  await page.goBack();
+  await machineLinkGoesToPage(
+    page,
+    repeats.getByRole('link', { name: 'TC-5', exact: true }).first(),
+    'TC-5',
+  );
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 

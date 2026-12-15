@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage, onMachinePage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const FIRST = 'HMC-2 has broken down 12 times in 30 days';
@@ -95,17 +96,17 @@ test('the form of an open nudge is in the drawer; a stored one offers Reopen', a
   await expect(drawer(page).getByRole('button', { name: 'Snooze 7 days' })).toHaveCount(0);
 });
 
-test('a machine in the risk table opens its drawer', async ({ page }) => {
+test('a machine in the risk table is a link to its page, not a drawer', async ({ page }) => {
   await open(page, 1440);
   const risk = page.getByRole('region', { name: 'Machines needing attention' });
   await expect(risk.getByRole('row')).toHaveCount(9);
-  const chip = risk.getByRole('button', { name: 'HMC-2', exact: true }).first();
+  const chip = risk.getByRole('link', { name: 'HMC-2', exact: true }).first();
   await chip.scrollIntoViewIfNeeded();
-  await chip.click({ timeout: 15_000 });
-  await expect(page).toHaveURL(/drawer=machine:HMC-2/);
+  await machineLinkGoesToPage(page, chip, 'HMC-2');
+  await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
-test('a machine chosen inside an open nudge replaces it, and one Esc closes the drawer', async ({
+test('a machine chosen inside an open nudge goes to its page, Back returns to the nudge, and one Esc closes the drawer', async ({
   page,
 }) => {
   await open(page, 1440);
@@ -113,10 +114,15 @@ test('a machine chosen inside an open nudge replaces it, and one Esc closes the 
     .getByRole('button', { name: `Open ${FIRST}` })
     .click();
   await expect(drawer(page)).toHaveAttribute('aria-label', FIRST);
-  await drawer(page).getByRole('button', { name: 'HMC-2', exact: true }).first().click();
-  await expect(page).toHaveURL(/drawer=machine:HMC-2/);
-  await expect(drawer(page)).not.toHaveAttribute('aria-label', FIRST);
   const listed = page.url();
+  expect(listed).toMatch(/drawer=decision:/);
+  const machine = drawer(page).getByRole('link', { name: 'HMC-2', exact: true }).first();
+  await expect(machine).toHaveAttribute('href', '/analytics/machines/HMC-2');
+  await machine.click();
+  await onMachinePage(page, 'HMC-2');
+  await page.goBack();
+  await expect(page).toHaveURL(listed);
+  await expect(drawer(page)).toHaveAttribute('aria-label', FIRST);
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/drawer=/);
   await expect(drawer(page)).toHaveAttribute('inert', '');
