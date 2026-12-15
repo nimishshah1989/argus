@@ -1,0 +1,1 @@
+Chat: a ticket's chat now tells the ticket's events (reported, started, waiting, closed and the rest) as lines, by who did them, and ticket chats wear the ticket's status chip in the list and the head (ADR 0160).

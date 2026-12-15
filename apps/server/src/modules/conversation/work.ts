@@ -1,26 +1,36 @@
 import type { PoolClient } from 'pg';
 import { machinesByIds } from '../plant/index.js';
-import { refsByIds } from '../tickets/index.js';
+import { ticketChatHeads, type TicketChatHead } from '../tickets/index.js';
 import * as repo from './repo.js';
 import type { Reader } from './service.js';
 import { listPeople } from '../identity/index.js';
 
+/** What a work chat shows of what it is about: its title, and for a ticket the ticket's state (ADR 0160). */
+export interface WorkHead {
+  title: string;
+  ticket: {
+    kind: TicketChatHead['kind'];
+    status: TicketChatHead['status'];
+    running: boolean;
+  } | null;
+}
+
 /** A ticket chat is titled with the ticket's reference, a machine chat with the machine's code. */
-export async function workTitles(
+export async function workHeads(
   tx: PoolClient,
   tenantId: string,
   targets: readonly { kind: repo.ThreadKind; workId: string | null }[],
-): Promise<Map<string, string>> {
+): Promise<Map<string, WorkHead>> {
   const ids = (kind: repo.WorkKind) =>
     targets.filter((t) => t.kind === kind && t.workId).map((t) => t.workId as string);
-  const tickets = ids('ticket');
   const machines = ids('machine');
-  const titles = new Map<string, string>();
-  if (tickets.length > 0)
-    for (const [id, ref] of await refsByIds(tx, tenantId, tickets)) titles.set(id, ref);
+  const heads = new Map<string, WorkHead>();
+  for (const [id, { ref, ...ticket }] of await ticketChatHeads(tx, tenantId, ids('ticket')))
+    heads.set(id, { title: ref, ticket });
   if (machines.length > 0)
-    for (const row of await machinesByIds(tx, tenantId, machines)) titles.set(row.id, row.code);
-  return titles;
+    for (const row of await machinesByIds(tx, tenantId, machines))
+      heads.set(row.id, { title: row.code, ticket: null });
+  return heads;
 }
 
 /**

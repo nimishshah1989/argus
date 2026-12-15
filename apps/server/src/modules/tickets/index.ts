@@ -125,6 +125,7 @@ export {
   ticketStatusByRef,
 } from './repo/imported.js';
 export { machineTicketCounts, searchTickets, type TicketSearchRow } from './repo/search.js';
+export { ticketChatHeads, type TicketChatHead } from './repo/chat-heads.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';
 export {

@@ -8,7 +8,7 @@ import { ROLE_LABEL_KEYS, type Ctx } from './adapter-facts.js';
 /** The ticket page's People and History rows, for `ticketModel`. */
 
 /** The dot colour of each kind of event (the word beside it says the same thing). */
-const TONES: Record<string, Tone> = {
+export const EVENT_TONES: Record<string, Tone> = {
   down: 'danger',
   stopped: 'danger',
   upgrade_kind: 'danger',
@@ -28,7 +28,7 @@ const TONES: Record<string, Tone> = {
   report: 'ok',
 };
 
-const LABEL_KEYS: Record<string, string> = {
+export const EVENT_LABEL_KEYS: Record<string, string> = {
   down: 'timeline.down',
   escalate: 'timeline.escalate',
   escalation_ack: 'timeline.escalationAck',
@@ -133,8 +133,8 @@ export function historyOf(c: Ctx, events: TicketEvent[], canSetLadder: boolean):
     const link = links.get(event.seq);
     return {
       key: event.seq,
-      tone: TONES[event.type] ?? 'muted',
-      title: c.t(LABEL_KEYS[event.type] ?? event.type),
+      tone: EVENT_TONES[event.type] ?? 'muted',
+      title: c.t(EVENT_LABEL_KEYS[event.type] ?? event.type),
       at: event.at,
       when: formatTime(event.at, c.config?.timeZone),
       detail: eventDetail(c, event, escalation.get(event.seq), reasonLabels),

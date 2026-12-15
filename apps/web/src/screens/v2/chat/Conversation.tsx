@@ -9,6 +9,7 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import * as api from './api.js';
 import { AttachButton, Attachments } from './Files.js';
+import { EventLine, Head } from './Lines.js';
 import { useTypingSignal } from './presence.js';
 import { clientKey, mentionsIn, stillYours, tickOf, whenLabel, withMentions } from './model.js';
 
@@ -169,7 +170,7 @@ export function Conversation({
     <Panel
       title={title ?? thread.title}
       sub={subOf(t, { kind: thread.kind, people, me, typing, online })}
-      aside={<Head id={id} muted={thread.muted} onBack={onBack} />}
+      aside={<Head id={id} muted={thread.muted} ticket={thread.ticket} onBack={onBack} />}
       flush
     >
       <Thread
@@ -201,27 +202,6 @@ function subOf(
   if (typers.length > 0) return t('chat.typing', { name: typers.join(', ') });
   if (at.kind !== 'direct') return t('chat.people', { count: at.people.length });
   return others.some((p) => at.online.includes(p.personId)) ? t('chat.online') : undefined;
-}
-
-function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack?: () => void }) {
-  const { t } = useTranslation();
-  const client = useQueryClient();
-  const mute = useMutation({
-    mutationFn: () => api.setMute(id, !muted),
-    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat'] }),
-  });
-  return (
-    <div className="v2-chat-head-acts">
-      {onBack ? (
-        <span className="v2-chat-back">
-          <Button onClick={onBack}>{t('chat.back')}</Button>
-        </span>
-      ) : null}
-      <Button disabled={mute.isPending} onClick={() => mute.mutate()}>
-        {muted ? t('chat.unmute') : t('chat.mute')}
-      </Button>
-    </div>
-  );
 }
 
 /** Marks the newest message read once it is on screen, so ticks and unread counts move for everyone. */
@@ -274,9 +254,13 @@ function Thread({
   return (
     <>
       <ol className="v2-chat-msgs" aria-live="polite">
-        {messages.map((m) => (
-          <Bubble key={m.id} id={id} m={m} me={me} names={names} acts={acts} />
-        ))}
+        {messages.map((m) =>
+          m.kind === 'system' ? (
+            <EventLine key={m.id} m={m} />
+          ) : (
+            <Bubble key={m.id} id={id} m={m} me={me} names={names} acts={acts} />
+          ),
+        )}
         <li ref={end} aria-hidden="true" />
       </ol>
       {canPost ? (

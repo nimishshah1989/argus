@@ -319,3 +319,45 @@
   min-height: 120px;
   max-height: 360px;
 }
+/* A ticket event in the ticket's chat (ADR 0160): a centred line with the History dot, not a bubble. */
+.v2-chat-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-self: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 90%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-v2-well);
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-chat-event::before {
+  content: '';
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-v2-idle-fill);
+}
+.v2-chat-event[data-tone='loss']::before {
+  background: var(--color-v2-loss-fill);
+}
+.v2-chat-event[data-tone='risk']::before {
+  background: var(--color-v2-risk-fill);
+}
+.v2-chat-event[data-tone='plan']::before {
+  background: var(--color-v2-plan-fill);
+}
+.v2-chat-event[data-tone='decide']::before {
+  background: var(--color-v2-decide-fill);
+}
+.v2-chat-event[data-tone='gain']::before {
+  background: var(--color-v2-gain-fill);
+}
+.v2-chat-event-what {
+  color: var(--color-v2-ink);
+  font-weight: 600;
+}

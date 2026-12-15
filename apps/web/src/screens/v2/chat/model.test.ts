@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Message, ThreadSummary } from '@uptimo/shared';
 import {
   mentionsIn,
+  ticketChip,
   stillYours,
   tickOf,
   unreadTotal,
@@ -19,6 +20,7 @@ const thread = (over: Partial<ThreadSummary>): ThreadSummary => ({
   muted: false,
   announce: false,
   workId: null,
+  ticket: null,
   lastBody: null,
   lastAt: null,
   ...over,
@@ -38,6 +40,7 @@ const message = (over: Partial<Message>): Message => ({
   deliveredTo: 0,
   recipients: 2,
   files: [],
+  event: null,
   ...over,
 });
 
@@ -94,5 +97,24 @@ describe('mentions', () => {
       { text: ', look', at: false },
     ]);
     expect(withMentions('plain', [])).toEqual([{ text: 'plain', at: false }]);
+  });
+});
+
+describe('ticketChip (ADR 0160)', () => {
+  const head = (over: Partial<NonNullable<ThreadSummary['ticket']>>) => ({
+    kind: 'stopped' as const,
+    status: 'open' as const,
+    running: false,
+    ...over,
+  });
+  it('gives a ticket chat the Desk chip, and closed or cancelled once over', () => {
+    expect(ticketChip(null)).toBeNull();
+    expect(ticketChip(head({}))).toBe('stopped');
+    expect(ticketChip(head({ running: true }))).toBe('running');
+    expect(ticketChip(head({ kind: 'support' }))).toBe('support');
+    expect(ticketChip(head({ status: 'working' }))).toBe('in_progress');
+    expect(ticketChip(head({ status: 'waiting' }))).toBe('waiting');
+    expect(ticketChip(head({ status: 'closed' }))).toBe('closed');
+    expect(ticketChip(head({ kind: 'general' }))).toBeNull();
   });
 });
