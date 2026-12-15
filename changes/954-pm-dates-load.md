@@ -1,0 +1,1 @@
+PM dates: `pnpm pm:dates <export.xlsx> --tenant <slug> --today <day>` loads the workbook's planned PM dates as dated PM visits (done, missed or proposed), one plan per machine, and switches off the old seeded plans (infra/STAGING.md part 4).
