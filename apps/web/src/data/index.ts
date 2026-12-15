@@ -1,6 +1,7 @@
 export {
   ApiError,
   askWhoIsActing,
+  blobOf,
   clearToken,
   describeFailure,
   downloadFile,

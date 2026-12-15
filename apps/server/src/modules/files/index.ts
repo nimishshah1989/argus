@@ -1,7 +1,17 @@
 import { defineModule } from '../../kernel/index.js';
 import { registerFiles } from './routes.js';
 
-export { insertFileRow, purgeVoiceContent } from './repo.js';
+export {
+  attachmentContent,
+  attachmentsOf,
+  blankAttachments,
+  insertAttachment,
+  insertFileRow,
+  purgeVoiceContent,
+  type AttachmentRow,
+} from './repo.js';
+export { cleanName, sniff, DOCUMENT_MAX_BYTES, PHOTO_MAX_BYTES } from './attachment.js';
+export { sha256 } from './store.js';
 export { createLocalFileStore, type ObjectStore } from './store.js';
 
 export const filesModule = defineModule({ name: 'files', register: registerFiles });

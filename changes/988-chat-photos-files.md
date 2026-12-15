@@ -1,0 +1,1 @@
+Chat takes photos and documents: "Photo or file" in the message box sends a photo (shrunk on the phone) or a PDF, Word, Excel or PowerPoint file. Argus checks what each file really is from its first bytes and refuses anything else, including files with macros.

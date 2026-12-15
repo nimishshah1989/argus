@@ -30,7 +30,7 @@ type Params = { id?: string; messageId?: string; personId?: string };
 type Work<B> = (tx: PoolClient, reader: Reader, at: Params, body: B) => Promise<Outcome<unknown>>;
 
 /** Why this login may not chat, or null: it needs `conversation.use`, a named person, and no support grant. */
-function refusalOf(ctx: AuthContext) {
+export function refusalOf(ctx: AuthContext) {
   const acting = actingRefusal(ctx, undefined, 'person');
   if (acting) return acting;
   const held = { role: ctx.role as Role, grants: ctx.grants };
@@ -39,7 +39,7 @@ function refusalOf(ctx: AuthContext) {
     : null;
 }
 
-const readerOf = (ctx: AuthContext): Reader => ({
+export const readerOf = (ctx: AuthContext): Reader => ({
   tenantId: ctx.tenantId,
   loginId: ctx.loginId,
   personId: ctx.personId as string,
