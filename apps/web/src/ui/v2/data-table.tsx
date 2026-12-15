@@ -103,6 +103,12 @@ type TableProps<R> = {
    * shown only when something is chosen. Rows go through `applyFilters` before search and sort.
    */
   selects?: TableSelect<R>[];
+  /**
+   * The row keys that together make up half of the table's additive loss (`cumulativeCut`): their rows are shaded
+   * (`data-cut`) and `cutNote` says why under the table.
+   */
+  cut?: ReadonlySet<string>;
+  cutNote?: string;
   /** Drawn under the pager only while the reader is on the last page (or the only one): e.g. a "load older" button. */
   more?: ReactNode;
 };
@@ -275,6 +281,8 @@ function DataRow<R>({
         style={{ ['--v2-i' as string]: i }}
         data-selected={t.rowKey(row) === t.selected}
         data-worst={worst || undefined}
+        data-cut={t.cut?.has(t.rowKey(row)) || undefined}
+        data-opens={t.onOpen ? '' : undefined}
         onClick={t.onOpen && (() => t.onOpen?.(row))}
       >
         {t.columns.map((c) => (
@@ -396,6 +404,11 @@ function useRowOpen<R>(given: TableProps<R>): TableProps<R> {
   };
 }
 
+/** The quiet line that says why some rows are shaded; nothing when no row is. */
+function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
+  return cut?.size && note ? <p className="v2-sub v2-cut-note">{note}</p> : null;
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
   const { words, columns, filters } = props;
@@ -438,6 +451,7 @@ export function DataTable<R>(given: TableProps<R>) {
           />
           {props.total ? <TotalFoot columns={columns} cells={props.total} /> : null}
         </table>
+        <CutNote cut={props.cut} note={props.cutNote} />
         <div role="status">
           {view.total === 0 ? <p className="v2-no-results">{words.noResults}</p> : null}
         </div>

@@ -24,6 +24,17 @@ const ICON: Record<EntityKind, IconName> = {
   decision: 'decision',
 };
 
+/** The letters a person's avatar wears: the first letter of up to two words of the name, upper case. */
+export function initialsOf(name: string): string {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => [...w][0] ?? '')
+    .join('')
+    .toUpperCase();
+}
+
 /**
  * What a chip does when pressed. The screen's shell provides it (it opens that thing in the drawer); with no shell
  * around, as in a test, a chip does nothing.
@@ -49,7 +60,11 @@ export function EntityChip({ kind, id, label, cat, seg }: EntityChipProps) {
         open({ kind, id });
       }}
     >
-      <Icon name={ICON[kind]} size={12} />
+      {kind === 'person' ? (
+        <span className="v2-avatar" data-initials={initialsOf(label)} aria-hidden="true" />
+      ) : (
+        <Icon name={ICON[kind]} size={12} />
+      )}
       <span className="v2-entity-label">{label}</span>
     </button>
   );
