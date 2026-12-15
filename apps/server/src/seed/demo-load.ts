@@ -25,6 +25,7 @@ import { breakdownLogExport } from './breakdown-log-export.js';
 import { demoBreakdowns } from './demo-breakdowns.js';
 import { settingsFor } from './cosmos.js';
 import { phoneExport } from './cutover-phone.js';
+import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
 import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js';
 
 /**
@@ -42,6 +43,11 @@ export interface DemoOptions {
   password: string;
   /** Rebuild a demo company that already exists. */
   reset: boolean;
+  /**
+   * Add the live state on top of the history: open tickets, spares stock, PM visits and dates, a shared dashboard.
+   * Off by default; `pnpm demo:create` and `demo:reset` turn it on. Needs `pools.buildApp`.
+   */
+  live?: boolean;
 }
 
 export interface DemoReport {
@@ -50,6 +56,8 @@ export interface DemoReport {
   pmPlans: number;
   tickets: number;
   batchStatus: string;
+  /** What the live step added; absent when it was not asked for. */
+  live?: LiveReport;
 }
 
 /** A day that exists: 2026-02-30 parses, as 2 March, so the day is read back and compared. */
@@ -127,13 +135,18 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
 
 /** `owner` creates the company (the migration login); `app` loads its tickets the way a real import does. */
 export async function createDemo(
-  pools: { owner: Pool; app: Pool },
+  pools: { owner: Pool; app: Pool; buildApp?: AppBuilder },
   options: DemoOptions,
 ): Promise<DemoReport> {
   const plant = demoPlant(options.asOf);
   const tenantId = await writePlant(pools.owner, options);
   try {
-    return await loadHistory(pools.app, tenantId, options, plant);
+    const report = await loadHistory(pools.app, tenantId, options, plant);
+    if (options.live && report.batchStatus === 'done') {
+      if (!pools.buildApp) throw new Error('demo: the live state needs the app to call (buildApp)');
+      report.live = await demoLive({ build: pools.buildApp, pool: pools.app, tenantId }, options);
+    }
+    return report;
   } catch (error) {
     // The company is committed before its history loads (two logins): a half-built one is taken away again.
     await deleteTenantBySlug(pools.owner, DEMO_SLUG);
@@ -167,11 +180,20 @@ async function loadHistory(
 }
 
 export function demoLines(report: DemoReport): string[] {
+  const { live } = report;
   return [
     `company: ${DEMO_NAME} (${DEMO_SLUG})`,
     `machines: ${report.machines}`,
     `people with a login: ${report.people}`,
     `PM plans: ${report.pmPlans}`,
     `breakdowns over twelve months: ${report.tickets} (batch ${report.batchStatus})`,
+    ...(live
+      ? [
+          `open tickets: ${live.openTickets}`,
+          `spares with stock and price: ${live.spares}`,
+          `PM visits done in six months: ${live.pmVisits}; PM dates planned: ${live.pmPlanned}`,
+          `shared dashboards: ${live.dashboards}`,
+        ]
+      : []),
   ];
 }

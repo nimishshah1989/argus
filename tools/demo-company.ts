@@ -1,4 +1,5 @@
 import { pathToFileURL } from 'node:url';
+import { buildApp } from '../apps/server/src/app.js';
 import { createPool } from '../apps/server/src/kernel/index.js';
 import { assertAppApiRole } from '../apps/server/src/modules/imports/index.js';
 import { assertLocalUrl } from '../apps/server/src/seed/legacy-load.js';
@@ -45,7 +46,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     DEMO_PASSWORD: password,
   } = process.env;
   if (!ownerUrl || !appUrl || !password) throw new Error(USAGE);
-  const options: DemoOptions = { asOf: args.asOf ?? plantToday(), password, reset: args.reset };
+  const options: DemoOptions = {
+    asOf: args.asOf ?? plantToday(),
+    password,
+    reset: args.reset,
+    live: true,
+  };
   assertDemoAllowed(process.env, options);
   for (const [name, url] of [
     ['MIGRATION_DATABASE_URL', ownerUrl],
@@ -62,7 +68,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const app = createPool(appUrl);
   try {
     await assertAppApiRole(app);
-    const report = await createDemo({ owner, app }, options);
+    const report = await createDemo({ owner, app, buildApp }, options);
     for (const line of demoLines(report)) console.log(line);
     if (report.batchStatus !== 'done') process.exitCode = 1;
   } finally {
