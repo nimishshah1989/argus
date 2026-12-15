@@ -56,8 +56,10 @@ function Glance({ glance }: { glance: RegisterGlance }) {
   ].filter((part) => part !== null);
   return (
     <div className="v2-stack v2-gap-12 v2-register-glance">
-      <TileSet items={glance.tiles.map((kpi) => ({ kpi, n: tileNumber(kpi) }))} max={5} />
-      {glance.quiet ? <p className="v2-lede">{glance.quiet}</p> : null}
+      {glance.tiles.length > 0 ? (
+        <TileSet items={glance.tiles.map((kpi) => ({ kpi, n: tileNumber(kpi) }))} />
+      ) : null}
+      {glance.quiet ? <p className="v2-register-quiet">{glance.quiet}</p> : null}
       {glance.ranked ? (
         <ChartCard
           spec={glance.ranked.spec}
@@ -202,8 +204,8 @@ export function RegistersView({
             onChange={choose}
           />
           <Verdict verdict={page.verdict} whyLabel={model.words.why} />
-          {page.glance ? <Glance key={page.id} glance={page.glance} /> : null}
           <SeeMachines drill={page.drill ?? model.drill} />
+          {page.glance ? <Glance key={page.id} glance={page.glance} /> : null}
           {page.fix ? (
             <>
               <FixFirst

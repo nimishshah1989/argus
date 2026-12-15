@@ -79,7 +79,7 @@ export function listedOf(page: RegisterPage): Listed[] {
 
 /** What the top of a register page shows before any table: the numbers, the answer and the pictures. */
 export type RegisterGlance = {
-  /** Machines, how many broke down, breakdowns, hours lost and the average repair: number first, in bold. */
+  /** How many broke down, breakdowns, hours lost and the average repair, number first; none when nothing broke down. */
   tiles: KpiData[];
   /** The verdict's second sentence: how many broke down, the hours, and the worst machine's share. */
   verdict: Point;
@@ -184,7 +184,7 @@ function rankedSpec(hits: Hit[], t: Translate): RegisterGlance['ranked'] {
         {
           name: t('elevate.register.ranked.hours'),
           meaning: 'loss',
-          values: shown.map((h) => h.hours),
+          values: shown.map((h) => Math.round(h.hours * 10) / 10),
         },
       ],
       cumulativeLabel: t('elevate.running'),
@@ -272,10 +272,9 @@ function totalsOf(listed: Listed[], hits: Hit[]) {
 type Totals = ReturnType<typeof totalsOf>;
 
 /** Each tile's yardstick: the register's share of the plant's figure, the plant's rate, or the plant's average. */
-function yardsticksOf(n: number, totals: Totals, plant: PlantTotals, t: Translate) {
+function yardsticksOf(totals: Totals, plant: PlantTotals, t: Translate) {
   const none = t('v2m.none');
   return {
-    machines: shareOf(n, plant.machines, whole(plant.machines), t),
     broke:
       plant.machines > 0
         ? fill(t('elevate.register.yard.broke'), {
@@ -297,17 +296,9 @@ function tilesOf(listed: Listed[], hits: Hit[], plant: PlantTotals, t: Translate
   const totals = totalsOf(listed, hits);
   const { values, breakdowns, hours } = totals;
   const say = (key: string) => fill(t(`elevate.register.${key}`), values);
-  const yard = yardsticksOf(listed.length, totals, plant, t);
+  const yard = yardsticksOf(totals, plant, t);
   const lost = (n: number) => (n > 0 ? ('loss' as const) : undefined);
   return [
-    tile({
-      id: 'glance-machines',
-      icon: 'machines',
-      label: say('tile.machines'),
-      value: values.n,
-      meaning: say('tile.machinesSub'),
-      yardstick: yard.machines,
-    }),
     tile({
       id: 'glance-broke',
       icon: 'alert',
@@ -373,7 +364,7 @@ export function registerGlance(
     })
     .sort((a, b) => b.hours - a.hours || a.code.localeCompare(b.code));
   return {
-    tiles: tilesOf(listed, hits, plant, t),
+    tiles: hits.length === 0 ? [] : tilesOf(listed, hits, plant, t),
     verdict: verdictLine(listed, hits, t),
     ranked: rankedSpec(hits, t),
     bubble: bubbleFor(hits, t),

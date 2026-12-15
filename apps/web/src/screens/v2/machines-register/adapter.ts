@@ -110,6 +110,19 @@ type Ctx = {
   plant: PlantTotals;
 };
 
+/**
+ * Every machine of a register that has at least one breakdown on record is measured: the registers figure's hours, or
+ * 0 for one it leaves out. Machines the CNC figures measured keep their hours.
+ */
+function fillMeasured(hours: Map<string, number>, pages: RegisterPage[], hurt: Map<string, Hurt>) {
+  const broke = (codes: Set<string>) => [...codes].some((code) => hurt.has(code));
+  const codes = pages
+    .map(listedCodes)
+    .filter(broke)
+    .flatMap((set) => [...set]);
+  for (const code of codes) if (!hours.has(code)) hours.set(code, hurt.get(code)?.hours ?? 0);
+}
+
 /** "See the N machines" on a page that lists its machines: that register's own rows, never every register's. */
 function pageDrill(
   page: RegisterPage,
@@ -312,9 +325,8 @@ export function registersModel(
   // CNC figures did not measure, so every register ranks its own machines. An older reply measures only what it did.
   const plant = plantTotals(found, hurt ?? new Map());
   const hours = hoursByMachine(reply);
-  if (hurt)
-    for (const code of found.flatMap((page) => [...listedCodes(page)]))
-      if (!hours.has(code)) hours.set(code, hurt.get(code)?.hours ?? 0);
+  // A register where nothing broke down gets no Fix-first layer of zeros: its glance says so in one line.
+  if (hurt) fillMeasured(hours, found, hurt);
   return {
     pages: found.map((page) => {
       const model = pageModel(page, label(page.id), { c, t, source, hours, hurt, plant });
