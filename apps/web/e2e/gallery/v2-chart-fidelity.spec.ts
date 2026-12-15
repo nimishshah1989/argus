@@ -161,10 +161,12 @@ for (const theme of ['light', 'dark']) {
     const scrolls = () => box.evaluate((el) => el.scrollWidth > el.clientWidth);
     await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
     await expect.poll(scrolls).toBe(false);
+    // A machine has a page and no drawer (ADR 0085); a cell named on the view still opens one.
     await page
-      .getByRole('button', { name: /^[A-Z]{1,4}-\d+$/ })
+      .getByRole('button', { name: /^Cell \d+$/ })
       .first()
       .click();
+    await expect(page).toHaveURL(/[?&]drawer=cell:/);
     await expect(page.locator('aside.v2-drawer')).not.toHaveAttribute('inert', '');
     await expect.poll(scrolls).toBe(false);
   });

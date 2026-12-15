@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
@@ -15,7 +16,7 @@ async function open(page: Page, theme = 'light') {
   await expect(page.getByText('1,343 rows · Records to 11-Nov-2026')).toBeVisible();
 }
 
-test('Breakdown Log: ten of 1,343 entries are on the page, the next ten follow, and a chip opens the drawer', async ({
+test('Breakdown Log: ten of 1,343 entries are on the page, the next ten follow, a machine is a link to its page and a person chip opens the drawer', async ({
   page,
 }) => {
   await open(page);
@@ -27,11 +28,15 @@ test('Breakdown Log: ten of 1,343 entries are on the page, the next ten follow, 
   await expect(log(page).getByText('11–20 of 1,343')).toBeVisible();
   await expect(rows).toHaveCount(10);
   await expect(rows.first().getByRole('cell').first()).toHaveText('1347');
+  const machine = log(page)
+    .getByRole('link', { name: /^VC-\d+$/ })
+    .first();
+  await machineLinkGoesToPage(page, machine, await machine.innerText());
   await log(page)
-    .getByRole('button', { name: /^VC-\d+$/ })
+    .getByRole('button', { name: /^Person \d+$/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/[?&]drawer=machine:VC-/);
+  await expect(page).toHaveURL(/[?&]drawer=person:person-\d+$/);
   await expect(drawer(page)).not.toHaveAttribute('inert', '');
   await page.goBack();
   await expect(drawer(page)).toHaveAttribute('inert', '');

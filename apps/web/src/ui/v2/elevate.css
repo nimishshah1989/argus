@@ -107,3 +107,38 @@
   margin: 0;
   padding: 8px 14px;
 }
+
+/* The running share under an additive number: a small quiet line, so the number stays the loudest thing in its cell. */
+.v2-running-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.v2-running-cell[data-running]::after {
+  /* Drawn, not written: the share is a reading aid, so the cell's text and its name stay the engine's own number. */
+  content: attr(data-running) / '';
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  font-weight: 400;
+}
+
+/* A month grid read as heat (withHeat): the whole cell takes the kit's neutral heat step, as HeatMatrix cells do. */
+.v2-app .v2-table td:has(> [data-heat]) {
+  background: color-mix(in srgb, var(--color-v2-ink-3) var(--v2-heat), var(--color-v2-panel));
+}
+.v2-app .v2-table td:has(> [data-heat='1']) {
+  --v2-heat: var(--v2-heat-1);
+}
+.v2-app .v2-table td:has(> [data-heat='2']) {
+  --v2-heat: var(--v2-heat-2);
+}
+.v2-app .v2-table td:has(> [data-heat='3']) {
+  --v2-heat: var(--v2-heat-3);
+}
+.v2-app .v2-table td:has(> [data-heat='4']) {
+  --v2-heat: var(--v2-heat-4);
+}
+.v2-app .v2-table td:has(> [data-heat='5']) {
+  --v2-heat: var(--v2-heat-5);
+  font-weight: 600;
+}

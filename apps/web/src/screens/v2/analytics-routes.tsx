@@ -1,6 +1,7 @@
 import { Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ACTION_CENTER_PATH, groupFor } from '../analytics/groups.js';
 import { ActionCenterPage } from './action-center/Page.js';
+import { DashboardsPage } from './dashboards/Page.js';
 import { MachinePage } from './machine/Page.js';
 import { LiveFrame } from './live-frame.js';
 import { liveScreen } from './live.js';
@@ -13,6 +14,11 @@ export function DataChecklistPage() {
 /** The Action Center's own route: the v2 screen, with its own frame. */
 export function ActionCenterRoute() {
   return <ActionCenterPage />;
+}
+
+/** My dashboard's own route (ADR 0122): the v2 screen, with its own frame. */
+export function DashboardsRoute() {
+  return <DashboardsPage />;
 }
 
 /** One machine's page (`/analytics/machines/:id`, an id or a code): the v2 screen, in the v2 shell. */

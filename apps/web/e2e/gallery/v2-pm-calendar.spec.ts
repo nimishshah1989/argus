@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { pressGoesToMachinePage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
@@ -52,7 +53,7 @@ async function drag(page: Page, code: string, fromDay: string, day: string) {
   await page.mouse.up();
 }
 
-test('PM calendar: the answer and four figures are up, a chip on the grid opens the machine, Back closes it', async ({
+test('PM calendar: the answer and four figures are up, a chip on the grid goes to the machine page, Back returns', async ({
   page,
 }) => {
   await open(page);
@@ -69,10 +70,16 @@ test('PM calendar: the answer and four figures are up, a chip on the grid opens 
       .getByText('2 of 8 PM jobs on time'),
   ).toBeVisible();
   await expect(page.getByText('Late 2', { exact: true })).toBeVisible();
-  await cell(page, '2026-11-13').getByText('VC-13', { exact: true }).click();
-  await expect(page).toHaveURL(/[?&]drawer=machine:VC-13$/);
-  await expect(drawer(page)).not.toHaveAttribute('inert', '');
-  await page.goBack();
+  // The grid's chip is the calendar library's own button, not a link; the same machine in the table below is one.
+  await expect(
+    jobs(page).getByRole('link', { name: 'VC-13', exact: true }).first(),
+  ).toHaveAttribute('href', '/analytics/machines/VC-13');
+  await pressGoesToMachinePage(
+    page,
+    cell(page, '2026-11-13').getByText('VC-13', { exact: true }),
+    'VC-13',
+  );
+  await expect(cell(page, '2026-11-13').getByText('VC-13', { exact: true })).toBeVisible();
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
@@ -195,12 +202,12 @@ test('PM calendar: a second Move to date form opens on its own job, with that jo
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`PM calendar: axe finds nothing in ${theme}, with the machine drawer open`, async ({
+  // The view names only machines, which have a page and no drawer (ADR 0085): there is no drawer to open here.
+  test(`PM calendar: axe finds nothing in ${theme}, on the page, which has no drawer`, async ({
     page,
   }) => {
     await open(page, '', theme);
-    await cell(page, '2026-11-13').getByText('VC-13', { exact: true }).click();
-    await expect(drawer(page)).not.toHaveAttribute('inert', '');
+    await expect(drawer(page)).toHaveAttribute('inert', '');
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
   });

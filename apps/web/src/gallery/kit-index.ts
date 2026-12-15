@@ -60,6 +60,7 @@ display | Verdict | verdict.tsx | The page's answer: context, headline, status c
 display | Points | points.tsx | Sentences with meaning-coloured words and entity chips
 display | Takeaway | takeaway.tsx | One-line insight over a table or chart; ExpandRow opens a row in place
 display | FixFirst | fix-first.tsx | Layer 2 of an issues-first page: up to 3 worst-first cards with one action each, or one green all-normal line (ADR 0072)
+display | DashGrid, DashCard, DashNumber, DashChart, DashQuiet | dash-grid.tsx | The dashboard grid: twelve columns, cards moved and resized by pointer or keyboard, and the card frame with its door (ADR 0120)
 display | KeyPill | key-pill.tsx | A small pill with a word, a meaning tone and an optional icon
 display | StatusPill | status-pill.tsx | A stored ticket or machine status as an icon-and-word pill
 display | EntityChip | entity-chip.tsx | A machine, cell, person or decision named anywhere; opens its drawer

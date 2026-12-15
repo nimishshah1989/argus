@@ -1,0 +1,57 @@
+/* The planned PM dates (ADR 0095 on screen). Tokens only; type size, weight and colour come from kit classes. */
+.v2-pmd-head,
+.v2-pmd-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-pmd-pills,
+.v2-pmd-best {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-pmd-lead {
+  margin: 0;
+}
+.v2-pmd-table td,
+.v2-pmd-table th[scope='row'] {
+  vertical-align: top;
+}
+.v2-pmd-stack {
+  display: flex;
+  flex-direction: column;
+}
+.v2-pmd-late {
+  color: var(--color-v2-loss);
+}
+.v2-pmd-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.v2-pmd-chip[aria-pressed='true'] {
+  outline: 2px solid var(--color-v2-focus);
+}
+.v2-pmd-people,
+.v2-pmd-history,
+.v2-pmd-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding-inline-start: var(--space-v2-pad);
+}
+.v2-pmd-people {
+  padding: 0;
+  list-style: none;
+}
+.v2-pmd-person,
+.v2-pmd-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}

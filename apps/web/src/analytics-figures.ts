@@ -28,6 +28,9 @@ const figuresFor = (years: string | null) => ({
       : (analyticsFigures.list({ years }) as unknown as Promise<FiguresReply>),
 });
 
+/** The figures over years a caller names itself (a dashboard card with its own years), in the same cache. */
+export const analyticsFiguresForQuery = figuresFor;
+
 /**
  * `GET /analytics/figures`: every figure the menu shows, as of the plant's today (or an earlier date, for a change),
  * over the years the page's address asks for. The query is shared so code outside a component (the v2 screens' live

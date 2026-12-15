@@ -1,0 +1,286 @@
+/* The dashboard grid and its cards (ADR 0120). Tokens only. Twelve columns of equal rows; a phone stacks the cards. */
+.v2-dash {
+  --dash-row: 116px;
+  display: grid;
+  grid-template-columns: repeat(var(--dash-columns, 12), minmax(0, 1fr));
+  grid-auto-rows: var(--dash-row);
+  gap: var(--space-v2-gap);
+}
+.v2-dash-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+.v2-dash-cell > .v2-dash-card {
+  height: 100%;
+}
+.v2-dash[data-editing] .v2-dash-cell {
+  transition: transform var(--motion-v2-fast) var(--ease-v2);
+}
+.v2-dash[data-editing] .v2-dash-card {
+  border-style: dashed;
+  border-color: var(--color-v2-control-line);
+}
+.v2-dash-cell[data-held] > .v2-dash-card {
+  border-color: var(--color-v2-accent);
+  box-shadow: var(--shadow-v2-raised);
+}
+
+/* The card: name and question, the body takes the rest, the door at the foot. */
+.v2-dash-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding: 14px var(--space-v2-pad);
+  overflow: hidden;
+}
+.v2-dash-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
+.v2-dash-names {
+  min-width: 0;
+}
+.v2-dash-names > .v2-h2,
+.v2-dash-names > .v2-sub {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-dash-tools {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.v2-dash-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.v2-dash-door {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-label);
+  text-decoration: underline;
+}
+.v2-dash-door:hover {
+  color: var(--color-v2-ink);
+}
+.v2-dash-tools {
+  position: relative;
+  z-index: 1;
+}
+/* A one-row number card has room for the number and its name only: the whole card is the door. */
+.v2-dash-card[data-kind='number'] > .v2-dash-door {
+  position: absolute;
+  inset: 0;
+  color: transparent;
+}
+.v2-dash-card[data-kind='number'] > .v2-dash-door > svg {
+  display: none;
+}
+.v2-dash-card[data-kind='number'] > .v2-dash-door:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+.v2-dash-card[data-kind='number']:hover {
+  box-shadow: var(--shadow-v2-raised);
+}
+.v2-dash[data-editing] .v2-dash-door {
+  pointer-events: none;
+}
+.v2-dash-card[data-kind='number'] .v2-dash-names > .v2-sub {
+  display: none;
+}
+
+.v2-dash-number {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v2-dash-value {
+  font-size: var(--text-v2-kpi);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.v2-dash-quiet {
+  margin: 0;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+}
+.v2-dash-finding {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+.v2-dash-finding > strong {
+  font-weight: 600;
+}
+.v2-dash-chart {
+  width: 100%;
+  height: 100%;
+  min-height: 160px;
+}
+/* A table inside a card keeps the card's edge: no second frame. */
+.v2-dash-body > .v2-card {
+  border: 0;
+  box-shadow: none;
+}
+
+/* The handles, only while the dashboard is being changed. */
+.v2-dash-handle {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-v2-control-line);
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink-2);
+  touch-action: none;
+}
+.v2-dash-move {
+  top: -10px;
+  left: -10px;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  box-shadow: var(--shadow-v2-rest);
+  cursor: grab;
+}
+.v2-dash-move::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.v2-dash-move:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-dash-cell[data-held] > .v2-dash-move {
+  cursor: grabbing;
+}
+.v2-dash-size {
+  right: -6px;
+  bottom: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  cursor: nwse-resize;
+}
+.v2-dash-size::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+
+/* The bar above the grid: which dashboard, and what can be done to it. */
+.v2-dash-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
+.v2-dash-bar > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-dash-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-dash-field > input,
+.v2-dash-field > select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-body);
+}
+.v2-dash-field > input:focus-visible,
+.v2-dash-field > select:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-dash-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-pad);
+}
+.v2-dash-form > section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+
+/* The catalogue: every card that can be added, with its question and what it needs. */
+.v2-dash-catalogue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-dash-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-v2-inner) 0;
+  border-bottom: 1px solid var(--color-v2-line-soft);
+}
+.v2-dash-entry > p {
+  margin: 0;
+}
+.v2-dash-entry > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 1023px) {
+  .v2-dash {
+    --dash-columns: 6 !important;
+  }
+  .v2-dash-cell {
+    grid-column: span 6 !important;
+    grid-row: auto / span var(--dash-span, 3) !important;
+  }
+  .v2-dash-handle {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .v2-dash {
+    grid-auto-rows: auto;
+  }
+  .v2-dash-cell {
+    grid-row: auto !important;
+  }
+  .v2-dash-body {
+    max-height: 60vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .v2-dash[data-editing] .v2-dash-cell {
+    transition: none;
+  }
+}

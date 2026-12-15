@@ -10,8 +10,10 @@ const tabsOf = (role: string, id: string) =>
     ?.tabs.map((tab) => tab.to);
 
 describe('the shell menu', () => {
-  it('has at most six sections and the Guide', () => {
-    expect(SECTIONS.filter((section) => section.id !== 'guide').length).toBeLessThanOrEqual(6);
+  it('has the seven entries of ADR 0086 and the Guide', () => {
+    expect(
+      SECTIONS.filter((section) => section.id !== 'guide').map((section) => section.id),
+    ).toEqual(['today', 'machines', 'problems', 'pm', 'spares', 'people', 'reports']);
     expect(SECTIONS.at(-1)?.id).toBe('guide');
   });
 
@@ -34,20 +36,22 @@ describe('the shell menu', () => {
   });
 });
 
+/** Every entry that has a page: Spares has none until its screens land, so it is not drawn (ADR 0086). */
+const DRAWN = SECTIONS.filter((section) => section.tabs.length > 0).map((section) => section.id);
+
 describe('which sections a login sees', () => {
   it('shows a head, a plant head and an admin all of them', () => {
-    for (const role of ['head', 'plant_head', 'admin'])
-      expect(names(role), role).toEqual(SECTIONS.map((section) => section.id));
+    for (const role of ['head', 'plant_head', 'admin']) expect(names(role), role).toEqual(DRAWN);
   });
 
-  it('keeps money from a supervisor but not the rest of How the month went, and gives the team Manpower and the PM calendar', () => {
-    // ADR 0078 decisions 2 to 4: Money sits under the month, money roles only; Team load stays on Today.
+  it('keeps money from a supervisor but not the rest of Reports, and gives Team Manpower and PM the PM calendar', () => {
+    // ADR 0078 decisions 2 to 4, as ADR 0086 re-homes them: Money under Reports, money roles only; Team load stays on Today.
     expect(names('supervisor')).toContain('people');
     expect(tabsOf('supervisor', 'people')).toEqual([
       '/analytics/breakdowns?screen=a4-manpower',
-      '/analytics/pm',
       '/analytics/planner',
     ]);
+    expect(tabsOf('supervisor', 'pm')).toEqual(['/analytics/pm', '/analytics/pm-dates']);
     expect(tabsOf('supervisor', 'reports')).not.toContain('/analytics/cost');
     expect(tabsOf('head', 'reports')).toContain('/analytics/cost');
   });
@@ -58,7 +62,7 @@ describe('which sections a login sees', () => {
   });
 
   it('shows everything while the role is still loading', () => {
-    expect(names(undefined)).toEqual(SECTIONS.map((section) => section.id));
+    expect(names(undefined)).toEqual(DRAWN);
   });
 });
 

@@ -1,0 +1,137 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { PM_MEASUREMENT_LABELS, type PmOccurrenceDetailReply } from '@uptimo/shared';
+import { Button } from '../../../ui/v2/button.js';
+import { ErrorNotice } from '../../../ui/v2/notice.js';
+import { Panel } from '../../../ui/v2/panel.js';
+import { BOARD_KEY, getBoard } from '../planner/api.js';
+import { LIST_KEY, listPmPlans, PLANS_KEY, putPmPeople } from './api.js';
+import type { PmDate } from './model.js';
+import { useDayWords } from './Table.js';
+
+/**
+ * Who does the PM: the maintenance team from the planner's people. The first one ticked leads; the rest support. A
+ * person already on another confirmed or locked PM that day is refused by the server, in its own words.
+ */
+export function PeoplePicker({ item, onDone }: { item: PmDate; onDone: () => void }) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const board = useQuery({ queryKey: BOARD_KEY, queryFn: getBoard });
+  const [chosen, setChosen] = useState<string[]>(() => [
+    ...item.assignments.filter((a) => a.role === 'primary').map((a) => a.personId),
+    ...item.assignments.filter((a) => a.role !== 'primary').map((a) => a.personId),
+  ]);
+  const save = useMutation({
+    mutationFn: () =>
+      putPmPeople(
+        item.id,
+        chosen.map((personId, i) => ({ personId, role: i === 0 ? 'primary' : 'support' })),
+      ),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: LIST_KEY });
+      onDone();
+    },
+  });
+  const people = (board.data?.people ?? []).filter((p) => p.active && p.team === 'maintenance');
+  const toggle = (id: string) =>
+    setChosen((now) => (now.includes(id) ? now.filter((x) => x !== id) : [...now, id]));
+  return (
+    <Panel title={t('pmdates.people.title')} sub={t('pmdates.people.sub')}>
+      {board.isError ? <ErrorNotice error={t('pmdates.people.unreadable')} /> : null}
+      {board.data && people.length === 0 ? (
+        <p className="v2-sub">{t('pmdates.people.none')}</p>
+      ) : null}
+      <ul className="v2-pmd-people">
+        {people.map((p) => {
+          const at = chosen.indexOf(p.id);
+          return (
+            <li key={p.id}>
+              <label className="v2-pmd-person">
+                <input type="checkbox" checked={at >= 0} onChange={() => toggle(p.id)} />
+                {p.name}
+                {at >= 0 ? (
+                  <span className="v2-sub">
+                    {t(`pmdates.role.${at === 0 ? 'primary' : 'support'}`)}
+                  </span>
+                ) : null}
+              </label>
+            </li>
+          );
+        })}
+      </ul>
+      <ErrorNotice error={save.error instanceof Error ? save.error.message : ''} />
+      <div className="v2-crud-actions">
+        <Button primary disabled={save.isPending} onClick={() => save.mutate()}>
+          {t('pmdates.people.save', { n: chosen.length })}
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+/** The plan's checklist, as the technician's phone will show it on the job. */
+export function Checklist({ planId }: { planId: string }) {
+  const { t } = useTranslation();
+  const plans = useQuery({ queryKey: PLANS_KEY, queryFn: listPmPlans, retry: false });
+  const plan = plans.data?.items.find((p) => p.id === planId);
+  if (!plan) return null;
+  return (
+    <Panel
+      title={t('pmdates.checklist.title')}
+      sub={t('pmdates.checklist.sub', { n: plan.checklist.length })}
+    >
+      {plan.checklist.length === 0 ? (
+        <p className="v2-sub">{t('pmdates.checklist.none')}</p>
+      ) : (
+        <ol className="v2-pmd-checklist">
+          {plan.checklist.map((c) => (
+            <li key={c.id}>
+              {c.kind === 'tick'
+                ? t('pmdates.checklist.point', { n: c.point })
+                : t('pmdates.checklist.reading', {
+                    n: c.point,
+                    what: PM_MEASUREMENT_LABELS[c.metric] ?? c.label,
+                  })}
+            </li>
+          ))}
+        </ol>
+      )}
+    </Panel>
+  );
+}
+
+/** Every move of the date, newest first, from the audit trail: what changed, to which day, and why. */
+export function History({
+  detail,
+  loading,
+}: {
+  detail: PmOccurrenceDetailReply | undefined;
+  loading: boolean;
+}) {
+  const { t, i18n } = useTranslation();
+  const day = useDayWords();
+  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const lines = [...(detail?.history ?? [])].reverse();
+  return (
+    <Panel title={t('pmdates.history.title')}>
+      {loading ? <p className="v2-sub">{t('common.loading')}</p> : null}
+      {!loading && lines.length === 0 ? (
+        <p className="v2-sub">{t('pmdates.history.none')}</p>
+      ) : null}
+      <ol className="v2-pmd-history">
+        {lines.map((h, i) => (
+          <li key={`${h.at}-${i}`}>
+            <span className="v2-sub">{when.format(new Date(h.at))}</span>
+            <span>
+              {t(`pmdates.action.${h.action}`, { defaultValue: h.action })}
+              {h.toDate && h.toDate !== h.fromDate ? ` · ${day(h.toDate)}` : ''}
+              {h.loginId === null ? ` · ${t('pmdates.history.system')}` : ''}
+            </span>
+            {h.reason ? <span className="v2-sub">{h.reason}</span> : null}
+          </li>
+        ))}
+      </ol>
+    </Panel>
+  );
+}
