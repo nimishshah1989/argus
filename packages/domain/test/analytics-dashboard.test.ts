@@ -432,7 +432,10 @@ describe('the two cards packet 38.2 registers', () => {
     const free = figure(result, 'dashboard.breakdown-free');
     expect(free.status).toBe('ready');
     expect(free.drill.type).toBe('machine');
-    expect(free.value).toEqual({ runningClean: Number(match[1]), inService: Number(match[2]) });
+    expect(free.value).toMatchObject({
+      runningClean: Number(match[1]),
+      inService: Number(match[2]),
+    });
     expect(free.drill.ids.length).toBe(Number(match[1]));
     for (const id of free.drill.ids) expect(machineIds.has(id), id).toBe(true);
   });

@@ -177,3 +177,12 @@ S01 (Today, `screens/v2/dashboard`) gets the one action inbox, with the "Down ri
 | S17    | Every action of the month (table), status, owner and note saves                                          | `team-focus/tables.tsx`, `detail.tsx`                                    | same    | Team Focus only                                                                                                                                                                                                   |
 | S17    | People load table, rebalance, cards, verdict, rows behind                                                | `team-focus/View.tsx`                                                    | same    | Team Focus; also the "Team load" side card on Today (ADR 0072 decision 3): each owner's open actions and hours, the open actions nobody owns, the people takeaway, and the way to Team Focus                      |
 | S01    | Down right now: machines stopped on an open breakdown, longest down first, with cell and hours down      | desk open tickets (`GET /state`), `components/liveDowntime.ts` `downNow` | better  | "Down right now" side card beside the inbox (wireframe S01); each machine opens its ticket on the desk                                                                                                            |
+
+## Elevation (ADR 0147, 15 Dec 2026)
+
+Nimish, 15 Dec: every existing page is elevated to Bhavin's catalogue. Moves one tile into a hero band; nothing is dropped.
+
+| Item                                                                                      | Source                                                         | v2     | Where in v2                                                                |
+| ----------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
+| Breakdown-free machines: count of in service, change against 30 days earlier, rows behind | `dashboard.breakdown-free`                                     | better | hero band above the headline tiles (was the fifth tile, under Show detail) |
+| Breakdown-free over the last 30 days, 30-day average, 365-day record and the gap to it    | `dashboard.breakdown-free` `days`, `record`, `recordDay` (new) | new    | the hero band's area, its key and its gap line                             |
