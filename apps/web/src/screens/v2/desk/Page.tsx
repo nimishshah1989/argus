@@ -32,6 +32,7 @@ import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
 import { MineView } from './MineView.js';
+import { MyActions } from './my-actions.js';
 import { mayOpen, type DeskView, type Segment } from './model.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
@@ -184,6 +185,7 @@ function MineBody({ now }: { now: string }): ReactNode {
   return (
     <>
       {error ? <Notice tone="loss" title={error} /> : null}
+      <MyActions />
       <MineView
         model={model}
         pending={pending}
