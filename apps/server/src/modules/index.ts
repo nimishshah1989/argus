@@ -14,6 +14,7 @@ import { pmModule } from './pm/index.js';
 import { reportsModule } from './reports/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
+import { rosterModule } from './roster/index.js';
 import { ticketsModule } from './tickets/index.js';
 
 export const modules: readonly ModuleDefinition[] = [
@@ -33,4 +34,5 @@ export const modules: readonly ModuleDefinition[] = [
   searchModule,
   dashboardsModule,
   sparesModule,
+  rosterModule,
 ];
