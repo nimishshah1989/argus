@@ -1,6 +1,6 @@
 /**
  * Two reading aids every kit table shares (page elevation, 15 Dec 2026), worked out from the rows alone:
- * - which columns stay on one line: numbers, the grouping day, and short codes, dates and names (`tightColumns`);
+ * - which columns stay on one line: numbers, the grouping day and short dates (`tightColumns`);
  * - each row's band: rows of one day share a band and the band flips when the day changes (a log reads as days); a
  *   table with no date column alternates row by row.
  */
@@ -13,7 +13,7 @@ type Col<R> = {
   prose?: boolean;
 };
 
-/** A sort value this long or shorter is a code, a date or a name: its column stays on one line. */
+/** A date column whose sort values are this long or shorter stays on one line. */
 const SHORT = 16;
 /** A column whose heading names a day or date groups the rows into bands. */
 const DATE_HEAD = /\b(date|day|opened|closed|raised|due)\b/i;
@@ -22,9 +22,9 @@ const placeholder = <R>(sortBy: (row: R) => number | string, rows: readonly R[])
   rows.every((r) => sortBy(r) === 0);
 
 /**
- * Columns kept on one line: numbers, a column that groups the rows (its day), and columns whose every sort value is
- * short. Everything else may wrap as before, so a table never grows wider than its card (only kit tables of nine
- * columns or more scroll inside the card).
+ * Columns kept on one line: numbers, a column that groups the rows (its day), and a date column whose every sort value
+ * is short. Everything else may wrap as before, so a table never grows wider than its card (only kit tables of nine
+ * columns or more scroll inside the card; a reflowed drawer leaves the page narrower still).
  */
 export function tightColumns<R>(columns: readonly Col<R>[], rows: readonly R[]): Set<string> {
   const tight = new Set<string>();
@@ -36,7 +36,7 @@ export function tightColumns<R>(columns: readonly Col<R>[], rows: readonly R[]):
       rows.length > 0 &&
       !placeholder(sortBy, rows) &&
       rows.every((r) => String(sortBy(r)).length <= SHORT);
-    if (c.numeric || c.group || short) tight.add(c.key);
+    if (c.numeric || c.group || (short && DATE_HEAD.test(c.label))) tight.add(c.key);
   }
   return tight;
 }

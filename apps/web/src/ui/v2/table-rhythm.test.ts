@@ -37,8 +37,8 @@ describe('table rhythm', () => {
     expect(rowBands(grouped, rows)).toEqual([0, 1, 0, 1]);
   });
 
-  it('keeps numbers, dates and short codes on one line, never prose or a server placeholder', () => {
-    expect([...tightColumns(cols, rows)]).toEqual(['date', 'n', 'state']);
+  it('keeps numbers and dates on one line, never prose, codes or a server placeholder', () => {
+    expect([...tightColumns(cols, rows)]).toEqual(['date', 'n']);
     expect([...tightColumns([{ ...cols[0]!, prose: true }], rows)]).toEqual([]);
   });
 
