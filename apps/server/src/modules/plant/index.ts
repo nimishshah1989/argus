@@ -33,7 +33,15 @@ export {
   type ShiftNow,
   type MachineRow,
 } from './repo/reads.js';
+export {
+  machineCodes,
+  searchMachines,
+  searchTerms,
+  type MachineSearchRow,
+  type SearchTerms,
+} from './repo/search.js';
 export { ensureLockoutSteps } from './lockout.js';
+export { plantGlossary } from './repo/glossary-read.js';
 export { ensureLegacyListEntries } from './legacy-lists.js';
 export { ensureFailureCodes, failureCodeIndexOf } from './failure-codes.js';
 export {

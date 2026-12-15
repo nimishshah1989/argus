@@ -4,6 +4,13 @@ import { registerTickets } from './routes.js';
 
 export { figuresFromRow } from './mapper.js';
 export { figureDrift, type DriftLine } from './drift.js';
+export {
+  rereadFloorText,
+  rereadLines,
+  type RereadField,
+  type RereadResult,
+  type RereadTerm,
+} from './reread.js';
 export { purgeIdempotencyKeys } from './repo/idempotency.js';
 export { loadEvents, lockRefCounter, reviveCorrection } from './repo/ticket.js';
 export { loadReport, type StoredReport } from './repo/report.js';
@@ -115,6 +122,7 @@ export {
   ticketRefsLike,
   ticketStatusByRef,
 } from './repo/imported.js';
+export { machineTicketCounts, searchTickets, type TicketSearchRow } from './repo/search.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';
 export {

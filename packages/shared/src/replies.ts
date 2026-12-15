@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { setupApplySchema, setupPreviewSchema, setupProgressSchema } from './setup.js';
+import {
+  setupApplySchema,
+  setupDocumentResultSchema,
+  setupDocumentSchema,
+  setupPreviewSchema,
+  setupProgressSchema,
+} from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import {
@@ -64,6 +70,7 @@ import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
+import { searchReplySchema } from './search.js';
 import { DASHBOARD_REPLIES } from './dashboards.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
@@ -269,6 +276,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/auth/sessions`]: devicesReplySchema,
   [`GET ${P}/auth/acting`]: actingChoicesReplySchema,
   [`GET ${P}/jobs/failed`]: failedJobsReplySchema,
+  [`GET ${P}/search`]: searchReplySchema,
   ...ok(
     `POST ${P}/auth/logout`,
     `POST ${P}/auth/password`,
@@ -352,6 +360,8 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/setup/templates/:step`]: null,
   [`POST ${P}/setup/:step/preview`]: setupPreviewSchema,
   [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
+  [`POST ${P}/setup/:step/document`]: setupDocumentSchema,
+  [`GET ${P}/setup/documents/:id`]: setupDocumentResultSchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,

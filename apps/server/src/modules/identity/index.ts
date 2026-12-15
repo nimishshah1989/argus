@@ -35,6 +35,7 @@ export {
   normalisePhone,
   refuseErased,
 } from './repo/erasure.js';
+export { searchPeople, type PersonSearchRow } from './repo/search.js';
 export { nameCodes, personNames } from './repo/names.js';
 export {
   accessRoleByKey,

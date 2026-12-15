@@ -6,10 +6,15 @@ import { dropUnloadedSetupBatches, stripOldImportPayloads } from './modules/impo
 import { purgeRoster } from './modules/accountability/index.js';
 import { purgeNotifications } from './modules/notifications/index.js';
 import { dropStaleStockUploads } from './modules/spares/index.js';
-import { figureDrift, purgeIdempotencyKeys, type DriftLine } from './modules/tickets/index.js';
+import {
+  figureDrift,
+  purgeIdempotencyKeys,
+  rereadFloorText,
+  type DriftLine,
+} from './modules/tickets/index.js';
 
 /**
- * The nightly retention jobs and `figures.drift` (ticket 14). Each runs one customer at a time under that
+ * The nightly retention jobs, `figures.drift` (ticket 14) and `glossary.reread` (ADR 0106). Each runs one customer at a time under that
  * customer's row security, takes the clock as an argument, and is a no-op on a second run. `audit.purge` is not
  * here: it is router-only (D24), so it is an operator command (`pnpm audit:purge`).
  */
@@ -68,6 +73,11 @@ const JOBS = {
       const report = await figureDrift(c, t);
       return { affected: report.length, report };
     },
+  },
+  // Not a purge: it keeps the stored glossary readings of floor text up to date (ADR 0106). It deletes nothing.
+  'glossary.reread': {
+    cron: '10 3 * * *',
+    run: async (c, t) => count((await rereadFloorText(c, t, { apply: true })).written),
   },
 } satisfies Record<string, JobSpec>;
 
