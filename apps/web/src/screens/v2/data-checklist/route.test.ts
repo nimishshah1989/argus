@@ -97,17 +97,23 @@ const render = (model: DataChecklistModel) =>
 describe('the Data Checklist view with a drill (DC-2)', () => {
   const drill = { figure: KEY, label: 'Show the rows behind Data checklist' };
 
-  it('draws the page control under the verdict, before the key figures, only when the model has one', () => {
+  it('draws the page control in the page action slot, above the verdict, only when the model has one (ADR 0150)', () => {
     const drawn = render({ ...dataChecklistFixture, drill });
-    expect(drawn).toContain('class="v2-drill-action"');
+    expect(drawn).toContain('data-slot="page-actions"');
     expect(drawn).toContain(drill.label);
-    expect(drawn.indexOf('v2-drill-action')).toBeLessThan(drawn.indexOf('class="v2-card v2-kpi"'));
-    expect(render(dataChecklistFixture)).not.toContain('v2-drill-action');
+    expect(drawn.indexOf('data-slot="page-actions"')).toBeLessThan(
+      drawn.indexOf('class="v2-verdict"'),
+    );
+    expect(drawn.indexOf(drill.label)).toBeLessThan(drawn.indexOf('class="v2-card v2-kpi"'));
+    expect(render(dataChecklistFixture)).not.toContain('page-actions');
   });
 
   it('changes nothing else on the approved screen', () => {
     const drawn = render({ ...dataChecklistFixture, drill });
-    const without = drawn.replace(/<p class="v2-drill-action">.*?<\/p>/, '');
+    const without = drawn.replace(
+      /<div class="v2-page-actions" data-slot="page-actions">.*?<\/button><\/div><\/div>/,
+      '',
+    );
     expect(without).toBe(render(dataChecklistFixture));
   });
 });

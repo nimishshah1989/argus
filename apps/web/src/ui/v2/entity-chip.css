@@ -36,10 +36,17 @@
   font-family: var(--font-v2-mono);
   font-weight: 400;
 }
-.v2-code[data-cat],
-.v2-code[data-seg] {
-  border-left: 3px solid var(--v2-cat);
+/* A machine wears its kind (ADR 0150): the kind's own glyph in the kind's colour, on the kind's tint. The code stays in
+   ink, so it reads at full contrast whatever the kind. */
+.v2-code[data-mkind] {
+  background: var(--v2-kind-tint);
 }
+.v2-mkind {
+  display: inline-grid;
+  place-items: center;
+  color: var(--v2-kind);
+}
+
 .v2-entity:hover {
   background: var(--color-v2-selected);
 }
@@ -54,4 +61,46 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The kind's two colours, read by the chip, a table row's edge and a legend swatch. */
+[data-mkind='turning'] {
+  --v2-kind: var(--color-v2-kind-turning);
+  --v2-kind-tint: var(--color-v2-kind-turning-tint);
+}
+[data-mkind='vmc'] {
+  --v2-kind: var(--color-v2-kind-vmc);
+  --v2-kind-tint: var(--color-v2-kind-vmc-tint);
+}
+[data-mkind='hmc'] {
+  --v2-kind: var(--color-v2-kind-hmc);
+  --v2-kind-tint: var(--color-v2-kind-hmc-tint);
+}
+[data-mkind='grinding'] {
+  --v2-kind: var(--color-v2-kind-grinding);
+  --v2-kind-tint: var(--color-v2-kind-grinding-tint);
+}
+[data-mkind='conventional'] {
+  --v2-kind: var(--color-v2-kind-conventional);
+  --v2-kind-tint: var(--color-v2-kind-conventional-tint);
+}
+[data-mkind='process'] {
+  --v2-kind: var(--color-v2-kind-process);
+  --v2-kind-tint: var(--color-v2-kind-process-tint);
+}
+[data-mkind='utility'] {
+  --v2-kind: var(--color-v2-kind-utility);
+  --v2-kind-tint: var(--color-v2-kind-utility-tint);
+}
+[data-mkind='dg'] {
+  --v2-kind: var(--color-v2-kind-dg);
+  --v2-kind-tint: var(--color-v2-kind-dg-tint);
+}
+[data-mkind='robot'] {
+  --v2-kind: var(--color-v2-kind-robot);
+  --v2-kind-tint: var(--color-v2-kind-robot-tint);
+}
+[data-mkind='other'] {
+  --v2-kind: var(--color-v2-kind-other);
+  --v2-kind-tint: var(--color-v2-kind-other-tint);
 }

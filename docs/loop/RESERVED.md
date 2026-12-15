@@ -6,23 +6,24 @@ them can pick the same file name. Take the lowest free number of your own block,
 Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backup_reader.sql` and the last ADR is
 `0081`.
 
-| Thread | Work                                      | Migrations | ADRs      |
-| ------ | ----------------------------------------- | ---------- | --------- |
-| T0     | Data model foundation                     | 0017–0019  | 0082–0084 |
-| T1     | Machine page, search, menu                | 0020–0024  | 0085–0089 |
-| T2     | Spares and the SAP file bridge            | 0025–0029  | 0090–0094 |
-| T3     | PM workflow                               | 0030–0034  | 0095–0099 |
-| T4     | Manpower planner                          | 0035–0039  | 0100–0104 |
-| T5     | Voice entry and glossary                  | 0040–0044  | 0105–0109 |
-| T6     | Day view and work flow                    | 0045–0049  | 0110–0114 |
-| T7     | Cutover importer and demo company         | 0050–0054  | 0115–0119 |
-| T8     | Widget catalogue and boards               | 0055–0059  | 0120–0124 |
-| T9     | Conversation threads on work              | 0060–0064  | 0125–0129 |
-| Access | Let admins set who sees what (access map) | 0065–0069  | 0130–0134 |
-| Setup  | Build company setup with templates        | 0070–0074  | 0135–0139 |
-| Load   | Load real Cosmos data onto staging        | 0075–0079  | 0140–0144 |
-| Audit  | Audit pack (ISO / IATF registers)         | none       | 0145      |
-| Elev   | Elevate Today, Desk and Ticket            | none       | 0147      |
+| Thread  | Work                                      | Migrations | ADRs      |
+| ------- | ----------------------------------------- | ---------- | --------- |
+| T0      | Data model foundation                     | 0017–0019  | 0082–0084 |
+| T1      | Machine page, search, menu                | 0020–0024  | 0085–0089 |
+| T2      | Spares and the SAP file bridge            | 0025–0029  | 0090–0094 |
+| T3      | PM workflow                               | 0030–0034  | 0095–0099 |
+| T4      | Manpower planner                          | 0035–0039  | 0100–0104 |
+| T5      | Voice entry and glossary                  | 0040–0044  | 0105–0109 |
+| T6      | Day view and work flow                    | 0045–0049  | 0110–0114 |
+| T7      | Cutover importer and demo company         | 0050–0054  | 0115–0119 |
+| T8      | Widget catalogue and boards               | 0055–0059  | 0120–0124 |
+| T9      | Conversation threads on work              | 0060–0064  | 0125–0129 |
+| Access  | Let admins set who sees what (access map) | 0065–0069  | 0130–0134 |
+| Setup   | Build company setup with templates        | 0070–0074  | 0135–0139 |
+| Load    | Load real Cosmos data onto staging        | 0075–0079  | 0140–0144 |
+| Audit   | Audit pack (ISO / IATF registers)         | none       | 0145      |
+| Elev    | Elevate Today, Desk and Ticket            | none       | 0147      |
+| Actions | Standard action buttons and machine kinds | none       | 0150      |
 
 The next free numbers after these blocks are migration `0080` and ADR `0146`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

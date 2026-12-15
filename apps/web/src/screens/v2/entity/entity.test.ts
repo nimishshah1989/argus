@@ -74,7 +74,7 @@ describe('the chip', () => {
       createElement(EntityChip, { kind: 'machine', id: 'TC-4', label: 'TC-4', cat: 1 }),
     );
     expect(machine).toMatch(
-      /^<button type="button" class="v2-entity[^"]*" data-kind="machine" data-cat="1">/,
+      /^<button type="button" class="v2-entity[^"]*" data-kind="machine" data-cat="1" data-mkind="turning">/,
     );
     expect(machine).toMatch(/<span class="v2-entity-label">TC-4<\/span><\/button>$/);
     const person = html(

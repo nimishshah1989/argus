@@ -129,6 +129,8 @@ export default tseslint.config(
               'size',
               'tone',
               'weight',
+              // The kit's Button tier (ADR 0150): a typed union, never copy.
+              'tier',
             ],
           },
           words: {
