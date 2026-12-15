@@ -1,7 +1,9 @@
 # The demo company
 
-An invented plant, "Demo Precision Works" (tenant `demo`), for showing Argus to a prospect. Nothing in it comes from
-a customer. Code: `apps/server/src/seed/demo-{data,breakdowns,load}.ts`, command `tools/demo-company.ts`.
+An invented plant, "Demo Precision Works" (tenant `demo`), for showing Argus to a prospect. No row, name or text in it is
+copied from a customer. Its statistical shape (fault mix, how long repairs take, weekday and season rhythm, how much a few machines
+dominate) is taken from a real plant's aggregates in `apps/server/src/seed/demo-shape.json`: shares and quantiles only,
+no row, name or free text (the plant's short maintenance category codes, such as E and M, are shared industry labels). Re-derive with `node tools/demo-shape-extract.mjs`. Code: `apps/server/src/seed/demo-{data,breakdowns,load}.ts`, command `tools/demo-company.ts`.
 
 ## The one rule
 
@@ -30,7 +32,7 @@ MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<12+
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Machines   | 36: 26 CNC, 4 conventional, 2 washing, 3 compressors, 1 generator, in four cells and a utility yard                          |
 | People     | 19 logins: maintenance head, 2 supervisors, 7 technicians, 6 operators, plant head, admin, live board                        |
-| Breakdowns | about 700 closed tickets over twelve months, each with problem, action, response and repair time; a spare where one was used |
+| Breakdowns | about 530 closed tickets over twelve months, each with problem, action, response and repair time; a spare where one was used |
 | PM plans   | 36, one per machine; a few are due and a few are late on any day                                                             |
 | Roster     | two shifts, each maintenance person on one                                                                                   |
 
@@ -49,6 +51,23 @@ year, so the worst-machine and trend screens have something to say.
 
 ## Where it runs
 
-Not decided. There is no second environment today. For a demo this week the smallest safe choice is a laptop: a local
-Postgres, `pnpm migrate`, `pnpm demo:create`, and the app run locally. A hosted demo needs a second database and
-server, which is a cost and a decision for Nimish.
+On a demo server of its own, **never staging** (staging becomes production). Terraform in `infra/demo/`, its own state
+file (`demo/terraform.tfstate`), its own network and its own database (a container on the machine; no RDS). One
+`t4g.small` in ap-south-1, account 118167167649. It pulls the same release images as staging from the registry and
+runs the one release named in `image_tag`.
+
+- **Address:** `https://demo.<elastic ip with dashes>.sslip.io` (the `demo.` label picks the demo company). Printed by
+  `terraform output demo_url`.
+- **Nightly reset:** a systemd timer rebuilds the company at 21:00 UTC (02:30 India) and two minutes after every boot.
+  Whatever was typed during a demo is gone by morning, and the twelve months end yesterday again.
+- **Reset now (before a demo):** through SSM Session Manager on the instance, `sudo /opt/demo/reset.sh` (about 2 minutes).
+- **Move to a newer release:** `sudo /opt/demo/update.sh <commit sha>`. Pinned on purpose: a broken build on main must
+  not break tomorrow's demo.
+- **Logins:** `aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text`
+  (AWS_PROFILE=argus). One password for every login; names in `docs/DEMO-SCRIPT.md`.
+- **Cost:** roughly 20 US dollars a month (approximate, check the AWS calculator): instance about 13 to 15, 20 GB disk
+  about 2, public IPv4 address about 4. Stop the instance between campaigns to pay only for disk and address.
+- **Not verified yet:** `infra/demo/` has been formatted but not planned or applied (no AWS access from the build
+  sandbox). The first `terraform plan` and the first boot are the real test.
+- **Not set:** voice entry (Sarvam key), AI features (Anthropic key) and push notifications have no keys on the demo.
+  Add them to `reset.sh`'s `app.env` block if the demo needs them.

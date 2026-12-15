@@ -1,0 +1,246 @@
+# The demo server: one small machine with its own network and its own database, for showing Argus to a prospect.
+# It shares NOTHING with staging (which becomes production): own state file, own VPC, own database (a container on the
+# machine), own address. It only pulls the same release images from the account's registry.
+# Nimish, 15 Dec 2026: approved. Same AWS account (118167167649), ap-south-1. It moves with the Uptimo account move.
+#
+#   cd infra/demo && terraform init && terraform plan && terraform apply     (AWS_PROFILE=argus)
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = ">= 5.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = ">= 3.0"
+    }
+  }
+  # Same bucket as staging, a different key: `terraform destroy` here cannot touch staging.
+  backend "s3" {
+    bucket       = "argus-tfstate-118167167649"
+    key          = "demo/terraform.tfstate"
+    region       = "ap-south-1"
+    encrypt      = true
+    use_lockfile = true
+  }
+}
+
+variable "region" {
+  type    = string
+  default = "ap-south-1"
+}
+variable "instance_type" {
+  type        = string
+  default     = "t4g.small"
+  description = "2 vCPU, 2 GB. The server image holds Chromium for report PDFs; t4g.micro (1 GB) is too small for it."
+}
+variable "az_suffix" {
+  type    = string
+  default = "b"
+}
+variable "image_tag" {
+  type        = string
+  description = "The release (a commit SHA already in the registry) the demo runs. Only the first boot reads it; afterwards the tag lives in /opt/demo/.env and moves with infra/demo/instance/update.sh."
+}
+variable "billing_email" {
+  type        = string
+  description = "Caddy's certificate email."
+}
+variable "reset_hour_utc" {
+  type        = number
+  default     = 21
+  description = "Hour (UTC) of the nightly reset. 21:00 UTC is 02:30 in India."
+}
+
+provider "aws" {
+  region = var.region
+}
+
+data "aws_caller_identity" "me" {}
+data "aws_ecr_repository" "server" {
+  name = "uptimo-server"
+}
+data "aws_ecr_repository" "web" {
+  name = "uptimo-web"
+}
+data "aws_ami" "al2023" {
+  most_recent = true
+  owners      = ["amazon"]
+  filter {
+    name   = "name"
+    values = ["al2023-ami-2023.*-arm64"]
+  }
+}
+
+locals {
+  registry = split("/", data.aws_ecr_repository.server.repository_url)[0]
+  host     = "demo.${replace(aws_eip.demo.public_ip, ".", "-")}.sslip.io"
+}
+
+resource "aws_vpc" "demo" {
+  cidr_block           = "10.50.0.0/24"
+  enable_dns_support   = true
+  enable_dns_hostnames = true
+  tags                 = { Name = "argus-demo-vpc" }
+}
+resource "aws_internet_gateway" "demo" {
+  vpc_id = aws_vpc.demo.id
+  tags   = { Name = "argus-demo-igw" }
+}
+resource "aws_subnet" "demo" {
+  vpc_id                  = aws_vpc.demo.id
+  cidr_block              = "10.50.0.0/26"
+  availability_zone       = "${var.region}${var.az_suffix}"
+  map_public_ip_on_launch = true
+  tags                    = { Name = "argus-demo-public" }
+}
+resource "aws_route_table" "demo" {
+  vpc_id = aws_vpc.demo.id
+  route {
+    cidr_block = "0.0.0.0/0"
+    gateway_id = aws_internet_gateway.demo.id
+  }
+}
+resource "aws_route_table_association" "demo" {
+  subnet_id      = aws_subnet.demo.id
+  route_table_id = aws_route_table.demo.id
+}
+
+# Web and API only. No SSH: the machine is reached through SSM Session Manager.
+resource "aws_security_group" "demo" {
+  name        = "argus-demo"
+  description = "Public web for the demo"
+  vpc_id      = aws_vpc.demo.id
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+# Secrets are made here and read by the machine from Parameter Store; none is in the repo or in user data.
+resource "random_password" "owner" {
+  length  = 32
+  special = false
+}
+resource "random_password" "api" {
+  length  = 32
+  special = false
+}
+resource "random_password" "logins" {
+  length  = 16
+  special = false
+}
+resource "aws_ssm_parameter" "secrets" {
+  for_each = toset(["owner-password", "api-password", "demo-password"])
+  name     = "/argus-demo/${each.key}"
+  type     = "SecureString"
+  value = {
+    "owner-password" = random_password.owner.result
+    "api-password"   = random_password.api.result
+    "demo-password"  = random_password.logins.result
+  }[each.key]
+}
+
+resource "aws_iam_role" "demo" {
+  name = "argus-demo"
+  assume_role_policy = jsonencode({
+    Version   = "2012-10-17"
+    Statement = [{ Effect = "Allow", Principal = { Service = "ec2.amazonaws.com" }, Action = "sts:AssumeRole" }]
+  })
+}
+resource "aws_iam_role_policy_attachment" "ssm" {
+  role       = aws_iam_role.demo.name
+  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+}
+resource "aws_iam_role_policy" "demo" {
+  role = aws_iam_role.demo.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      { Effect = "Allow", Action = "ecr:GetAuthorizationToken", Resource = "*" },
+      {
+        Effect   = "Allow"
+        Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability", "ecr:DescribeImages"]
+        Resource = [data.aws_ecr_repository.server.arn, data.aws_ecr_repository.web.arn]
+      },
+      {
+        Effect   = "Allow"
+        Action   = "ssm:GetParameter"
+        Resource = "arn:aws:ssm:${var.region}:${data.aws_caller_identity.me.account_id}:parameter/argus-demo/*"
+      },
+    ]
+  })
+}
+resource "aws_iam_instance_profile" "demo" {
+  name = "argus-demo"
+  role = aws_iam_role.demo.name
+}
+
+resource "aws_eip" "demo" {
+  domain = "vpc"
+  tags   = { Name = "argus-demo-eip" }
+}
+
+resource "aws_instance" "demo" {
+  ami                    = data.aws_ami.al2023.id
+  instance_type          = var.instance_type
+  subnet_id              = aws_subnet.demo.id
+  vpc_security_group_ids = [aws_security_group.demo.id]
+  iam_instance_profile   = aws_iam_instance_profile.demo.name
+  root_block_device {
+    volume_size = 20
+    volume_type = "gp3"
+    encrypted   = true
+  }
+  metadata_options {
+    http_tokens                 = "required"
+    http_put_response_hop_limit = 1 # containers cannot reach the instance role
+  }
+  # First boot only: install Docker, drop the files, start the demo. The files come from this repo, so a change to them
+  # replaces the machine (the demo holds nothing that a reset does not rebuild).
+  # A change to user data replaces the machine, which comes back on `image_tag`: keep it equal to the running release.
+  user_data_replace_on_change = true
+  user_data = templatefile("${path.module}/user-data.sh.tftpl", {
+    registry       = local.registry
+    host           = local.host
+    email          = var.billing_email
+    region         = var.region
+    image_tag      = var.image_tag
+    reset_hour_utc = var.reset_hour_utc
+    compose        = base64encode(file("${path.module}/instance/docker-compose.yml"))
+    reset          = base64encode(file("${path.module}/instance/reset.sh"))
+    update         = base64encode(file("${path.module}/instance/update.sh"))
+  })
+  lifecycle {
+    ignore_changes = [ami]
+  }
+  tags = { Name = "argus-demo" }
+}
+resource "aws_eip_association" "demo" {
+  instance_id   = aws_instance.demo.id
+  allocation_id = aws_eip.demo.id
+}
+
+output "demo_url" {
+  value = "https://${local.host}"
+}
+output "password_command" {
+  value = "aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text"
+}
+output "instance_id" {
+  value = aws_instance.demo.id
+}
