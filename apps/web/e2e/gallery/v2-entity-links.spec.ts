@@ -70,7 +70,7 @@ test('a person chip opens that person; Back closes it and the page is as before;
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
 });
 
-for (const how of ['the ✕', 'Esc', 'the same chip']) {
+for (const how of ['the ✕', 'Esc', 'Back']) {
   test(`${how} closes the drawer in one history step, with no dead Back entry`, async ({
     page,
   }) => {
@@ -79,7 +79,7 @@ for (const how of ['the ✕', 'Esc', 'the same chip']) {
     await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
     if (how === 'the ✕') await drawer(page).getByRole('button', { name: 'Close' }).click();
     else if (how === 'Esc') await page.keyboard.press('Escape');
-    else await chip(decision(page), 'Arjun V').click();
+    else await page.goBack();
     await closed(page);
     if (how === 'Esc') await expect(chip(decision(page), 'Arjun V')).toBeFocused();
     await page.goBack();
@@ -131,9 +131,6 @@ test('a machine named inside an open drawer goes to its page, and Back returns t
 
 test('a chip in a clickable row opens its own thing, not the row’s item', async ({ page }) => {
   await open(page);
-  await chip(decision(page), 'Arjun V').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
-  await expect(drawer(page).getByText('Senior technician')).toBeVisible();
   const table = page.getByRole('region', { name: 'Machines' });
   await chip(table.locator('tbody tr').first(), 'Cell 4').click();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 4');
@@ -147,17 +144,8 @@ test('a decision opens with its Decide button and has its full page; a row goes 
   await page.getByRole('button', { name: AXIS }).click();
   await expect(page).toHaveURL(/drawer=decision:axis$/);
   await expect(drawer(page).getByRole('button', { name: 'Assign a root-cause fix' })).toBeVisible();
-  await expect(drawer(page).getByRole('link', { name: 'Open full page' })).toHaveAttribute(
-    'href',
-    '/analytics/today/action-center?drawer=decision:axis',
-  );
-  await expect(drawer(page).getByRole('link', { name: 'Open full page' })).toBeInViewport();
-  const withDecision = page.url();
-  await page.getByRole('button', { name: 'Open TC-56' }).click();
-  await onMachinePage(page, 'TC-56');
-  await page.goBack();
-  await expect(page).toHaveURL(withDecision);
-  await expect(drawer(page).getByRole('button', { name: 'Assign a root-cause fix' })).toBeVisible();
+  // The decision is the full page (ADR 0170): no link that opens the same decision again somewhere else.
+  await expect(drawer(page).getByRole('link', { name: 'Open full page' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await closed(page);
   await pressGoesToMachinePage(page, page.getByRole('button', { name: 'Open TC-56' }), 'TC-56');
@@ -174,9 +162,7 @@ test('a thing that is not there says so inside the drawer, and an unknown kind o
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
-test('on a phone the drawer covers the page and its full-page link stays in reach', async ({
-  page,
-}) => {
+test('on a phone the detail covers the page and its ✕ stays in reach', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page);
   await chip(decision(page), 'Arjun V').click();
@@ -184,12 +170,7 @@ test('on a phone the drawer covers the page and its full-page link stays in reac
   const box = await drawer(page).boundingBox();
   expect(box?.x).toBe(0);
   expect(box?.width).toBe(390);
-  const full = drawer(page).getByRole('link', { name: 'Open full page' });
-  await expect(full).toHaveAttribute(
-    'href',
-    '/analytics/today?screen=team-focus&drawer=person:arjun-v',
-  );
-  await expect(full).toBeInViewport();
+  await expect(drawer(page).getByRole('button', { name: 'Close' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 
@@ -210,3 +191,25 @@ for (const theme of ['light', 'dark']) {
     }
   });
 }
+
+test('a detail fills the page beside the rail at every desktop width, and Back returns to the same scroll (ADR 0170)', async ({
+  page,
+}) => {
+  for (const width of [1024, 1280, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    const person = chip(decision(page), 'Arjun V');
+    await person.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
+    await person.click();
+    await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
+    const box = await drawer(page).boundingBox();
+    const rail = await page.locator('.v2-rail').boundingBox();
+    expect(box?.x).toBe(rail?.width);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(width);
+    await expect(page.locator('main.v2-content')).toHaveAttribute('inert', '');
+    await page.goBack();
+    await closed(page);
+    expect(await page.evaluate(() => scrollY)).toBe(before);
+  }
+});
