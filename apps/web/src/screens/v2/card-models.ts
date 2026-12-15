@@ -1,6 +1,8 @@
 import { ENGINE_DATA } from '../../../../../packages/domain/test/answer-key/fixture.js';
 import { frozenActionCenter } from './action-center/frozen.js';
 import { auditPackFixture } from './audit-pack/sample.js';
+import { sparesSample } from './spares/sample.js';
+import { sparesTiles } from './spares/model.js';
 import { figureCards } from './audit-pack/model.js';
 import { ageModel } from './age/adapter.js';
 import { bdPmFromReply } from './bd-pm/live.js';
@@ -84,6 +86,10 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     oem: () => oemModel(reply, t, { mayDecide: false }),
     'pm-calendar': () => pmCalendarFromStandIn({ range: null }),
     'problem-analysis': () => problemAnalysisFromReply(reply, moved),
+    spares: () =>
+      sparesTiles({ list: sparesSample, names: 1, waiting: 2 }, (k, v) =>
+        t(k as never, (v ?? {}) as Record<string, string | number>),
+      ),
     'shift-kpis': () => shiftKpisFromReply(reply),
     'team-focus': () => teamFocusFixture,
   };
