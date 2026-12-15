@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import type { MembersReply } from '@uptimo/shared';
+import type { MembersReply, ThreadSummary } from '@uptimo/shared';
 import { peopleByIds } from '../identity/index.js';
 import * as repo from './repo.js';
 import { mayManageMembers, type Standing } from './rules.js';
@@ -10,6 +10,7 @@ import {
   notFound,
   open,
   record,
+  summaryOf,
   type Outcome,
   type Reader,
 } from './service.js';
@@ -81,4 +82,22 @@ export async function changeMember(
     after: { personId: input.person },
   });
   return { ok: await membersOf(tx, reader, input.thread) };
+}
+
+/** `PUT .../announce`: a room's manager makes it announcements-only, or ordinary again (ADR 0127); audited. */
+export async function setAnnounce(
+  tx: PoolClient,
+  reader: Reader,
+  input: { thread: string; announce: boolean },
+): Promise<Outcome<ThreadSummary>> {
+  const room = await managed(tx, reader, input.thread);
+  if (!room) return notFound();
+  if (!room.can) return forbidden('Only an admin of this room changes who posts in it');
+  await repo.setAnnounce(tx, input.thread, input.announce);
+  await record(tx, reader, {
+    action: 'conversation.announce',
+    threadId: input.thread,
+    after: { announce: input.announce },
+  });
+  return { ok: await summaryOf(tx, reader, input.thread) };
 }

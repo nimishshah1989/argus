@@ -156,7 +156,15 @@ export function Conversation({
       aside={<Head id={id} muted={thread.muted} onBack={onBack} />}
       flush
     >
-      <Thread id={id} messages={messages} me={me} names={names} isAdmin={isAdmin} people={people} />
+      <Thread
+        id={id}
+        messages={messages}
+        me={me}
+        names={names}
+        isAdmin={isAdmin}
+        people={people}
+        canPost={thread.canPost}
+      />
     </Panel>
   );
 }
@@ -200,6 +208,7 @@ function Thread({
   names,
   isAdmin,
   people,
+  canPost,
 }: {
   id: string;
   messages: Message[];
@@ -207,7 +216,9 @@ function Thread({
   names: string[];
   isAdmin: boolean;
   people: { personId: string; name: string }[];
+  canPost: boolean;
 }) {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const end = useRef<HTMLLIElement>(null);
   const [editing, setEditing] = useState<Message | null>(null);
@@ -232,7 +243,17 @@ function Thread({
         ))}
         <li ref={end} aria-hidden="true" />
       </ol>
-      <Composer id={id} me={me} people={people} editing={editing} onDone={() => setEditing(null)} />
+      {canPost ? (
+        <Composer
+          id={id}
+          me={me}
+          people={people}
+          editing={editing}
+          onDone={() => setEditing(null)}
+        />
+      ) : (
+        <p className="v2-sub v2-chat-readonly">{t('chat.announce.readOnly')}</p>
+      )}
     </>
   );
 }
