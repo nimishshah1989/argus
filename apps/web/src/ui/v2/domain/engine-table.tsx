@@ -115,7 +115,9 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
 
 /** A header that names a total that adds up (hours, breakdowns, cost), not a rate, an average or a share. */
 const ADDS_UP = /\bhours?\b|\bhrs\b|downtime|breakdowns|\bbd\b|cost|₹|entries|times/i;
-const NOT_ADDS = /mttr|mtbf|avg|average|%|\bper\b|rate|share/i;
+const NOT_ADDS = /mttr|mtbf|avg|average|%|\/|\bper\b|rate|share/i;
+/** A total or sub-total row the engine prints at the foot: it is the sum of the rows, not one of them. */
+const TOTAL_ROW = /^(plant )?total\b/i;
 
 /**
  * The column whose top rows make half of a loss: the table's own additive measure, else the first loss column whose
@@ -141,7 +143,7 @@ export function cutOf(
   return at < 0
     ? undefined
     : cumulativeCut(
-        rows,
+        rows.filter((r) => !TOTAL_ROW.test(String(r.cells[0]?.sort ?? ''))),
         (r) => r.id,
         (r) => Number(r.cells[at]?.sort),
       );

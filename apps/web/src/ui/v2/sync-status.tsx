@@ -56,6 +56,8 @@ export function FreshStamp() {
         ...client
           .getQueryCache()
           .getAll()
+          // Only what a mounted screen is reading: a page left behind does not make this one look fresh.
+          .filter((q) => q.getObserversCount() > 0)
           .map((q) => q.state.dataUpdatedAt),
       )
     : 0;

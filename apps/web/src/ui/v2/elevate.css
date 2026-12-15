@@ -1,6 +1,6 @@
 /* Elevation (Nimish, 15 Dec): the shared table, card and chip components read as alive, not dry, with no new colour,
    size or weight outside the language. Denser rows, numbers that hold their column and read first, a row that shows it
-   opens, a person that has a face, a figure that pulses when it changes. Tokens only. Loaded with the kit's other
+   opens, a person that has a face, a figure that pulses when it changes. Colours, fonts and sizes come from the tokens. Loaded with the kit's other
    sheets; `.v2-app` raises each rule above the base sheets it refines, so nothing here depends on load order. */
 
 /* Rows: tighter, so a page shows more of what is wrong before the reader scrolls. */
@@ -20,7 +20,6 @@
   white-space: nowrap;
 }
 .v2-app .v2-table td.v2-num-cell {
-  color: var(--color-v2-ink);
   font-weight: 600;
 }
 .v2-app .v2-table tfoot td.v2-num-cell {
@@ -36,13 +35,13 @@
 }
 
 /* A row that opens something shows it: an accent edge on hover or focus, and its open button comes up to full. */
-.v2-app .v2-table tbody tr:hover > td:first-child,
-.v2-app .v2-table tbody tr:focus-within > td:first-child {
+.v2-app .v2-table tbody tr[data-opens]:hover > td:first-child,
+.v2-app .v2-table tbody tr[data-opens]:focus-within > td:first-child {
   background-image: linear-gradient(var(--color-v2-accent), var(--color-v2-accent));
   background-repeat: no-repeat;
   background-size: 3px 100%;
 }
-.v2-app .v2-table tbody tr:focus-within td.v2-row-action .v2-icon-btn {
+.v2-app .v2-table tbody tr[data-opens]:focus-within td.v2-row-action .v2-icon-btn {
   opacity: 1;
 }
 
@@ -95,9 +94,8 @@
 }
 
 /* The rows that together make half of the loss are shaded, and a quiet line under the table says so. */
-.v2-app .v2-table tbody tr[data-cut] {
-  background: var(--color-v2-risk-tint);
-}
+.v2-app .v2-table tbody tr[data-cut],
+.v2-app .v2-table tbody tr[data-cut] > td,
 .v2-app .v2-table tbody tr[data-cut]:hover {
   background: var(--color-v2-risk-tint);
 }

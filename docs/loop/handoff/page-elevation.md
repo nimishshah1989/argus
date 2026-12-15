@@ -4,9 +4,9 @@ Goal: pages feel alive without leaving the design language (Nimish, 15 Dec 2026)
 
 ## Done
 
-- `apps/web/src/ui/v2/elevate.css` (new sheet, tokens only): denser rows, content-sized number columns in weight 600, taller cell bars, row accent edge, avatar disc, dashed empty edge, freshness text style.
+- `apps/web/src/ui/v2/elevate.css` (new sheet; colours, fonts and sizes come from the tokens): denser rows, content-sized number columns in weight 600, taller cell bars, row accent edge, avatar disc, dashed empty edge, freshness text style.
 - `entity-chip.tsx`: a person chip wears initials (`initialsOf`).
-- `fresh-stamp.tsx` + `fresh.en.ts/fresh.gu.ts`: "Updated N min ago" in the header, from the newest query answer; draws nothing without a query client.
+- `sync-status.tsx` + `packages/shared/src/i18n/fresh.en.ts`/`fresh.gu.ts`: "Updated N min ago" in the header, from the newest answer of a query a mounted screen is reading; draws nothing without a query client.
 - `cumulative-cut.ts`, `DataTable` `cut`/`cutNote`, `cutOf` in engine-table and printed-table: rows that together make half of an additive loss column (hours, breakdowns, cost) are shaded, with a line under the table saying so. Seen on the machines register (2 rows). Words in new namespace `elevate`.
 - The freshness stamp lives in `sync-status.tsx` (a new .tsx would need KIT.md, which is protected).
 - Tests: `fresh-stamp.test.ts`, `cumulative-cut.test.ts`. Existing tests untouched; typecheck, lint, ui + shared + tools suites pass.

@@ -1,6 +1,6 @@
 /**
  * The rows that together make up half of an additive loss (Bhavin's "top 50% of downtime hours", kept by the kit): the
- * largest first, until their running share reaches `share`; the row that crosses it is in. A table where nothing
+ * largest first, until their running share reaches `share`; the row that crosses it is in, with any row of the same size. A table where nothing
  * would be left out (everything is in the half) or where there is nothing to add up has no cut.
  */
 export function cumulativeCut<R>(
@@ -15,12 +15,15 @@ export function cumulativeCut<R>(
     .sort((a, b) => b.v - a.v);
   const total = ranked.reduce((s, r) => s + r.v, 0);
   const cut = new Set<string>();
-  if (total <= 0 || ranked.length < 3) return cut;
+  if (total <= 0 || ranked.length < 2) return cut;
   let running = 0;
+  let last = 0;
   for (const r of ranked) {
+    // Rows of one size are in together or out together: a tie is no reason to shade one and not the other.
+    if (running / total >= share && r.v !== last) break;
     cut.add(r.key);
     running += r.v;
-    if (running / total >= share) break;
+    last = r.v;
   }
   return cut.size < ranked.length ? cut : new Set();
 }

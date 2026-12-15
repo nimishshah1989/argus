@@ -282,6 +282,7 @@ function DataRow<R>({
         data-selected={t.rowKey(row) === t.selected}
         data-worst={worst || undefined}
         data-cut={t.cut?.has(t.rowKey(row)) || undefined}
+        data-opens={t.onOpen ? '' : undefined}
         onClick={t.onOpen && (() => t.onOpen?.(row))}
       >
         {t.columns.map((c) => (

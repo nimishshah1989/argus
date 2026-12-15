@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { cumulativeCut } from './cumulative-cut.js';
-import { additiveColumn } from './domain/engine-table.js';
+import { additiveColumn, cutOf } from './domain/engine-table.js';
 
 const rows = (values: number[]) => values.map((v, i) => ({ id: `r${i}`, v }));
 const cut = (values: number[], share?: number) =>
@@ -29,6 +29,15 @@ describe('the rows that make half of a loss', () => {
     expect(cut([0, 0, 0])).toEqual([]);
     expect(cut([5, 5])).toEqual([]);
     expect(cut([10, 10, 10, 10], 1)).toEqual([]);
+  });
+
+  it('cuts a skewed pair, and shades neither of two equal rows', () => {
+    expect(cut([90, 10])).toEqual(['r0']);
+    expect(cut([5, 5])).toEqual([]);
+  });
+
+  it('puts rows of one size in together, or out together', () => {
+    expect(cut([30, 30, 30, 10])).toEqual(['r0', 'r1', 'r2']);
   });
 
   it('ignores dashes and non-numbers', () => {
@@ -64,5 +73,24 @@ describe('which column a table adds up', () => {
     expect(additiveColumn({ header, meaning: { worse: 'low', additive: true, column: 1 } })).toBe(
       -1,
     );
+  });
+});
+
+describe('the cut of a printed table', () => {
+  it('leaves a total row out of the sum and never shades it', () => {
+    const header = [
+      { label: 'Cell', numeric: false },
+      { label: 'BD hours', numeric: true, look: 'loss' as const },
+    ];
+    const rows = [
+      ['Cell 1', 60],
+      ['Cell 2', 20],
+      ['Cell 3', 20],
+      ['PLANT TOTAL', 100],
+    ].map(([text, sort], i) => ({
+      id: `r${i}`,
+      cells: [{ sort: String(text) }, { sort: Number(sort) }],
+    }));
+    expect([...(cutOf({ header }, rows) ?? [])]).toEqual(['r0']);
   });
 });
