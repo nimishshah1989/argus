@@ -149,6 +149,8 @@ import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
 import { freshGu } from './fresh.gu.js';
 import { elevateGu } from './elevate.gu.js';
 import { chatEn } from './chat.en.js';
+import { logPulseEn } from './log-pulse.en.js';
+import { logPulseGu } from './log-pulse.gu.js';
 import { chatGu } from './chat.gu.js';
 import { elevateWorkEn } from './elevate-work.en.js';
 import { elevateWorkGu } from './elevate-work.gu.js';
@@ -228,6 +230,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   fresh: freshEn,
   elevate: elevateEn,
   'elevate-work': elevateWorkEn,
+  'log-pulse': logPulseEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
   chat: chatEn,
@@ -309,6 +312,7 @@ export const en = {
   ...freshEn,
   ...elevateEn,
   ...elevateWorkEn,
+  ...logPulseEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
   ...chatEn,
@@ -392,6 +396,7 @@ export const gu = {
   ...freshGu,
   ...elevateGu,
   ...elevateWorkGu,
+  ...logPulseGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
   ...chatGu,

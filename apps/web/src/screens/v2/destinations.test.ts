@@ -18,6 +18,7 @@ const SCOPE: Record<string, string> = {
   'audit-pack': 'audit-pack',
   'pm-dates': 'pm-dates',
   'bd-pm': 'a1-bd-pm',
+  'breakdown-log': 'breakdown-log',
   bottleneck: 'a9-bottleneck-forecast',
   'category-cell': 'a2-category-cell',
   'cell-change-log': 'cell-change-log',
