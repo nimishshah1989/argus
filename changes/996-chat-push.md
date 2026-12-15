@@ -1,0 +1,1 @@
+Chat now sends a phone push ("New chat message") when someone writes to you while your Chat is closed: no text or sender on the lock screen, muted chats only when you are mentioned, at most one per chat per minute.

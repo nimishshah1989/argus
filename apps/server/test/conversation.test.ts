@@ -2,7 +2,9 @@ import { hash } from '@node-rs/argon2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Message, MessagesReply, ThreadSummary, ThreadsReply } from '@uptimo/shared';
 import { buildApp } from '../src/app.js';
-import { openStreams } from '../src/modules/conversation/live.js';
+import { withTenant } from '../src/kernel/index.js';
+import { openStreams, Outbox } from '../src/modules/conversation/live.js';
+import { pushNewMessage, PUSH_WINDOW_MS } from '../src/modules/conversation/push.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 /**
@@ -458,5 +460,77 @@ describe('typing and online (ADR 0129)', () => {
   it('refuses typing and the online list to the TV board', async () => {
     expect((await call('GET', `${P}/online`, 'board')).statusCode).toBe(403);
     expect((await call('PUT', `${P}/threads/${room.id}/typing`, 'board', {})).statusCode).toBe(403);
+  });
+});
+
+describe('phone push for new messages (ADR 0155)', () => {
+  let pushRoom: ThreadSummary;
+  const pushedTo = async (threadId: string) =>
+    (
+      await db.admin.query<{ person_id: string }>(
+        "SELECT person_id FROM notification WHERE kind = 'chat.message' AND dedupe_key LIKE $1 ORDER BY person_id",
+        [`chat:${threadId}:%`],
+      )
+    ).rows.map((r) => r.person_id);
+  const pushAt = (now: Date) =>
+    withTenant(db.app, PLANT, (tx) =>
+      pushNewMessage(
+        tx,
+        {
+          tenantId: PLANT,
+          loginId: WHO.admin,
+          personId: WHO.admin,
+          isAdmin: true,
+          canManage: true,
+          outbox: new Outbox(PLANT),
+        },
+        pushRoom.id,
+        { now },
+      ),
+    );
+
+  it('tells the other members, never the sender, and skips who muted the chat unless mentioned', async () => {
+    const made = await call('POST', `${P}/rooms`, 'admin', {
+      title: 'Push check',
+      memberIds: [WHO.tech, WHO.op],
+    });
+    pushRoom = made.json();
+    await call('PUT', `${P}/threads/${pushRoom.id}/mute`, 'op', { muted: true });
+    await say('admin', pushRoom.id, 'First words', { key: 'p-1' });
+    expect(await pushedTo(pushRoom.id)).toEqual([WHO.tech]);
+    await say('admin', pushRoom.id, 'Second, for the operator', {
+      key: 'p-2',
+      mentions: [WHO.op],
+    });
+    expect(await pushedTo(pushRoom.id)).toContain(WHO.op);
+    const words = await db.admin.query(
+      "SELECT count(*)::int AS n FROM notification WHERE kind = 'chat.message' AND dedupe_key LIKE '%words%'",
+    );
+    expect(words.rows[0].n).toBe(0);
+  });
+
+  it('sends one push per chat per person in a window, however many messages arrive', async () => {
+    const start = new Date(Math.ceil(Date.now() / PUSH_WINDOW_MS + 10) * PUSH_WINDOW_MS);
+    expect(await pushAt(start)).toBe(1);
+    expect(await pushAt(new Date(start.getTime() + 1_000))).toBe(0);
+    expect(await pushAt(new Date(start.getTime() + PUSH_WINDOW_MS))).toBe(1);
+  });
+
+  it('does not push to someone whose Chat is open: the live stream tells them', async () => {
+    const url = await (async () => {
+      const at = app.server.address();
+      if (at && typeof at === 'object') return `http://127.0.0.1:${at.port}`;
+      return app.listen({ port: 0, host: '127.0.0.1' });
+    })();
+    const stop = new AbortController();
+    const res = await fetch(`${url}${P}/stream`, {
+      headers: { host: 'cosmos.localhost', authorization: `Bearer ${tokens.tech}` },
+      signal: stop.signal,
+    });
+    expect(res.status).toBe(200);
+    const later = new Date(Math.ceil(Date.now() / PUSH_WINDOW_MS + 100) * PUSH_WINDOW_MS);
+    expect(await pushAt(later)).toBe(0);
+    stop.abort();
+    await expect.poll(() => openStreams()).toBe(0);
   });
 });
