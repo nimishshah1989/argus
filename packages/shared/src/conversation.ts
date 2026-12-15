@@ -80,8 +80,10 @@ export const memberAddSchema = z.object({ personId: id }).strict();
 export const threadSummarySchema = z
   .object({
     id,
-    kind: z.enum(['room', 'direct']),
+    kind: z.enum(['room', 'direct', 'ticket', 'machine']),
     title: z.string(),
+    /** The ticket or machine a work chat is about (ADR 0156), for a link to its page; null otherwise. */
+    workId: id.nullable(),
     unread: z.number().int().min(0),
     muted: z.boolean(),
     announce: z.boolean(),
@@ -168,6 +170,8 @@ export const CONVERSATION_REPLIES = {
   [`GET ${P}/people`]: chatPeopleReplySchema,
   [`POST ${P}/rooms`]: threadSummarySchema,
   [`PUT ${P}/direct/:personId`]: threadSummarySchema,
+  [`PUT ${P}/work/ticket/:workId`]: threadSummarySchema,
+  [`PUT ${P}/work/machine/:workId`]: threadSummarySchema,
   [`GET ${P}/threads/:id/messages`]: messagesReplySchema,
   [`POST ${P}/threads/:id/messages`]: messageSchema,
   [`PUT ${P}/threads/:id/messages/:messageId`]: messageSchema,

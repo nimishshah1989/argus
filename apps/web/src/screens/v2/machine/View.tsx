@@ -108,6 +108,16 @@ function TaskList({ title, empty, rows }: { title: string; empty: string; rows: 
   );
 }
 
+type MachineViewProps = {
+  model: MachineModel;
+  nav: NavItem[];
+  title: string;
+  /** The maintenance head or admin is signed in: "Record a change" shows (wireframe S31). */
+  canRecordChange?: boolean;
+  /** The machine's chat (ADR 0156), between its open work and its history. */
+  chat?: React.ReactNode;
+};
+
 /**
  * One machine's page, in the order the plant's old tool taught the floor (ADR 0085): who it is and how it is right now,
  * what is open on it, every breakdown it has had, its PM, the parts it uses, who has worked on it, and then the analysis.
@@ -118,13 +128,8 @@ export function MachineView({
   nav,
   title,
   canRecordChange = false,
-}: {
-  model: MachineModel;
-  nav: NavItem[];
-  title: string;
-  /** The maintenance head or admin is signed in: "Record a change" shows (wireframe S31). */
-  canRecordChange?: boolean;
-}) {
+  chat,
+}: MachineViewProps) {
   const [drawer, setDrawer] = useState<DrawerSpec | null>(null);
   const full = hasFigures(model) ? model : null;
   return (
@@ -159,6 +164,7 @@ export function MachineView({
         </>
       ) : null}
       <OpenWork model={model} />
+      {chat}
       <History model={model} />
       {full ? <Upkeep model={full} /> : null}
       <Panel title={model.people.title}>

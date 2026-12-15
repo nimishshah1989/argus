@@ -23,11 +23,13 @@ import { requireAuth } from '../identity/index.js';
 import { onlinePeople, Outbox } from './live.js';
 import * as members from './members.js';
 import * as chat from './service.js';
+import { typing } from './signals.js';
+import { openWork } from './open-work.js';
 import type { Outcome, Reader } from './service.js';
 
 const P = '/api/v1/conversation';
 
-type Params = { id?: string; messageId?: string; personId?: string };
+type Params = { id?: string; messageId?: string; personId?: string; workId?: string };
 /** The work of one route: the plant's transaction, the reader, the path's ids and the parsed body. */
 type Work<B> = (tx: PoolClient, reader: Reader, at: Params, body: B) => Promise<Outcome<unknown>>;
 
@@ -62,7 +64,7 @@ function handler<B>(pool: Pool, work: Work<B>, schema?: ZodType<B>) {
     if (refusal) return reply.code(refusal.status).send(refusal.body);
     const at = request.params as Params;
     if (
-      ![at.id, at.messageId, at.personId].every(
+      ![at.id, at.messageId, at.personId, at.workId].every(
         (v) => v === undefined || idOrNotFound(reply, v, 'id'),
       )
     )
@@ -95,9 +97,14 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
     `${P}/people`,
     handler(pool, (tx, r) => ok(chat.chatPeople(tx, r))),
   );
+  for (const kind of ['ticket', 'machine'] as const)
+    app.put(
+      `${P}/work/${kind}/:workId`,
+      handler(pool, (tx, r, at) => openWork(tx, r, { kind, workId: at.workId as string })),
+    );
   app.put(
     `${P}/threads/:id/typing`,
-    handler(pool, (tx, r, at) => chat.typing(tx, r, at.id as string)),
+    handler(pool, (tx, r, at) => typing(tx, r, at.id as string)),
   );
   app.get(
     `${P}/online`,

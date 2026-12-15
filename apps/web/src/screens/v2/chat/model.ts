@@ -1,8 +1,11 @@
 import { MESSAGE_EDIT_MINUTES, type Message, type ThreadSummary } from '@uptimo/shared';
 
 /** The list's filter chips. */
-export type ChatFilter = 'all' | 'unread' | 'room' | 'direct';
-export const FILTERS: readonly ChatFilter[] = ['all', 'unread', 'room', 'direct'];
+export type ChatFilter = 'all' | 'unread' | 'room' | 'direct' | 'work';
+export const FILTERS: readonly ChatFilter[] = ['all', 'unread', 'room', 'direct', 'work'];
+/** Ticket and machine chats (ADR 0156). */
+export const isWork = (t: Pick<ThreadSummary, 'kind'>): boolean =>
+  t.kind === 'ticket' || t.kind === 'machine';
 
 /** The chats the filter and the search leave, in the server's order (newest activity first). */
 export function visibleThreads(
@@ -14,6 +17,7 @@ export function visibleThreads(
   return threads.filter((t) => {
     if (filter === 'unread' && t.unread === 0) return false;
     if ((filter === 'room' || filter === 'direct') && t.kind !== filter) return false;
+    if (filter === 'work' && !isWork(t)) return false;
     return (
       q === '' || t.title.toLowerCase().includes(q) || (t.lastBody ?? '').toLowerCase().includes(q)
     );

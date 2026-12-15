@@ -3,11 +3,16 @@ import type { Standing } from './rules.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
+export type ThreadKind = 'room' | 'direct' | 'ticket' | 'machine';
+export type WorkKind = 'ticket' | 'machine';
+
 export interface ThreadRow {
   id: string;
-  kind: 'room' | 'direct';
+  kind: ThreadKind;
   title: string | null;
   directKey: string | null;
+  /** The ticket or machine a work chat is about (ADR 0156); null for rooms and direct chats. */
+  workId: string | null;
   lastSeq: number;
   announce: boolean;
 }
@@ -35,7 +40,16 @@ export interface MessageRow {
   recipients: number;
 }
 
-const THREAD = `t.id, t.kind, t.title, t.direct_key AS "directKey", t.last_seq AS "lastSeq", t.announce`;
+const THREAD = `t.id, t.kind, t.title, t.direct_key AS "directKey", COALESCE(t.ticket_id, t.machine_id) AS "workId",
+  t.last_seq AS "lastSeq", t.announce`;
+/** The kinds Chat shows. PM chats (0017) have no screen yet. */
+const KINDS = `('room', 'direct', 'ticket', 'machine')`;
+/**
+ * From when a member sees messages: a room or direct chat from the moment they joined (ADR 0126); a ticket or
+ * machine chat from its start, because joining it is just opening the page (ADR 0156).
+ */
+const SINCE = (member: string) =>
+  `CASE WHEN t.kind IN ('ticket', 'machine') THEN 'epoch'::timestamptz ELSE ${member}.created_at END`;
 
 /** Rooms and direct chats the person is in, newest activity first, with what they have not read. */
 export async function selectThreads(tx: Db, personId: string): Promise<ListedThread[]> {
@@ -43,15 +57,15 @@ export async function selectThreads(tx: Db, personId: string): Promise<ListedThr
     `SELECT ${THREAD}, m.muted, t.last_message_at AS "lastAt",
        (SELECT count(*)::int FROM message x
          WHERE x.thread_id = t.id AND x.seq > m.last_read_seq AND x.kind = 'text'
-           AND x.deleted_at IS NULL AND x.created_at >= m.created_at
+           AND x.deleted_at IS NULL AND x.created_at >= ${SINCE('m')}
            AND x.author_person_id IS DISTINCT FROM $1) AS unread,
        lm.body AS "lastBody", (lm.deleted_at IS NOT NULL) AS "lastDeleted"
        FROM thread_member m
        JOIN thread t ON t.id = m.thread_id AND t.tenant_id = m.tenant_id
        LEFT JOIN LATERAL (SELECT body, deleted_at FROM message x
-                           WHERE x.thread_id = t.id AND x.created_at >= m.created_at
+                           WHERE x.thread_id = t.id AND x.created_at >= ${SINCE('m')}
                            ORDER BY x.seq DESC LIMIT 1) lm ON true
-      WHERE m.person_id = $1 AND t.kind IN ('room', 'direct') AND t.archived_at IS NULL
+      WHERE m.person_id = $1 AND t.kind IN ${KINDS} AND t.archived_at IS NULL
       ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC`,
     [personId],
   );
@@ -65,7 +79,7 @@ export async function selectThread(
 ): Promise<ThreadRow | null> {
   const result = await tx.query(
     `SELECT ${THREAD} FROM thread t
-      WHERE t.id = $1 AND t.kind IN ('room', 'direct') AND t.archived_at IS NULL ${lock ? 'FOR UPDATE' : ''}`,
+      WHERE t.id = $1 AND t.kind IN ${KINDS} AND t.archived_at IS NULL ${lock ? 'FOR UPDATE OF t' : ''}`,
     [id],
   );
   return (result.rows[0] as ThreadRow | undefined) ?? null;
@@ -77,8 +91,9 @@ export async function selectStanding(
   personId: string,
 ): Promise<Standing | null> {
   const result = await tx.query(
-    `SELECT role, last_read_seq AS "lastReadSeq", muted, created_at AS "joinedAt"
-       FROM thread_member WHERE thread_id = $1 AND person_id = $2`,
+    `SELECT m.role, m.last_read_seq AS "lastReadSeq", m.muted, ${SINCE('m')} AS "joinedAt"
+       FROM thread_member m JOIN thread t ON t.id = m.thread_id
+      WHERE m.thread_id = $1 AND m.person_id = $2`,
     [threadId, personId],
   );
   return (result.rows[0] as Standing | undefined) ?? null;
@@ -103,6 +118,24 @@ export async function insertThread(
     [input.tenantId, input.kind, input.title, input.directKey, input.by, input.announce ?? false],
   );
   return (result.rows[0] as ThreadRow | undefined) ?? null;
+}
+
+/** The chat of a ticket or a machine, made the first time anyone opens it (ADR 0156). */
+export async function ensureWorkThread(
+  tx: Db,
+  input: { tenantId: string; kind: WorkKind; workId: string; by: string },
+): Promise<ThreadRow> {
+  const column = input.kind === 'ticket' ? 'ticket_id' : 'machine_id';
+  await tx.query(
+    `INSERT INTO thread (tenant_id, kind, ${column}, created_by_person_id) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (tenant_id, ${column}) WHERE ${column} IS NOT NULL DO NOTHING`,
+    [input.tenantId, input.kind, input.workId, input.by],
+  );
+  const result = await tx.query(
+    `SELECT ${THREAD} FROM thread t WHERE t.tenant_id = $1 AND t.${column} = $2`,
+    [input.tenantId, input.workId],
+  );
+  return result.rows[0] as ThreadRow;
 }
 
 export async function selectDirect(tx: Db, directKey: string): Promise<ThreadRow | null> {
@@ -289,7 +322,7 @@ export async function markDelivered(tx: Db, personId: string): Promise<string[]>
   const result = await tx.query(
     `UPDATE thread_member tm SET last_delivered_seq = t.last_seq, updated_at = now()
        FROM thread t
-      WHERE t.id = tm.thread_id AND tm.person_id = $1 AND t.kind IN ('room', 'direct')
+      WHERE t.id = tm.thread_id AND tm.person_id = $1 AND t.kind IN ${KINDS}
         AND tm.last_delivered_seq < t.last_seq
       RETURNING tm.thread_id AS "threadId"`,
     [personId],

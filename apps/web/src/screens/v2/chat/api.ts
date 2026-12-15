@@ -89,3 +89,9 @@ export const ONLINE_KEY = ['chat', 'online'] as const;
 export const sendTyping = (id: string): Promise<{ told: number }> =>
   http(`${P}/threads/${id}/typing`, json('PUT'));
 export const getOnline = (): Promise<{ people: string[] }> => http(`${P}/online`);
+
+/** The chat of a ticket or machine (ADR 0156), made on first use; opening it makes the reader a member. */
+export const workKey = (kind: 'ticket' | 'machine', workId: string) =>
+  ['chat', 'work', kind, workId] as const;
+export const openWork = (kind: 'ticket' | 'machine', workId: string): Promise<ThreadSummary> =>
+  http(`${P}/work/${kind}/${workId}`, json('PUT'));
