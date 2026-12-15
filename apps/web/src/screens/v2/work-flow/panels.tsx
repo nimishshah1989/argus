@@ -8,15 +8,21 @@ import { formatMinutes } from '../../../ui/v2/format.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { anatomyShares, attention, hourLevels, hours, median, nameMap } from './model.js';
+import { quietFacts } from './quiet.js';
 
 type Fact = { id: string; label: string; value: string; basis: string };
 
-/** The month's figures, each saying how many rows it was read from. A list, not cards: nothing here opens rows. */
-export function Figures({ flow }: { flow: FlowMonth }) {
+/** One line naming the figures left out because nobody logged work yet. */
+function QuietNote({ labels }: { labels: string[] }) {
   const { t } = useTranslation();
-  const m = flow.metrics;
+  if (labels.length === 0) return null;
+  const names = labels.map((l) => l.toLowerCase()).join(', ');
+  return <p className="v2-sub v2-wf-quiet">{t('elevate.wf.quiet', { names })}</p>;
+}
+
+const factsOf = (t: TFunction, m: FlowMonth['metrics']): Fact[] => {
   const cover = (c: { rows: number; of: number }) => t('wflow.k.coverage', c);
-  const facts: Fact[] = [
+  return [
     {
       id: 'raised',
       label: t('wflow.k.raised'),
@@ -54,19 +60,30 @@ export function Figures({ flow }: { flow: FlowMonth }) {
       basis: t('wflow.k.shared.basis'),
     },
   ];
+};
+
+/** The month's figures, each saying how many rows it was read from. A list, not cards: nothing here opens rows. */
+export function Figures({ flow }: { flow: FlowMonth }) {
+  const { t } = useTranslation();
+  const m = flow.metrics;
+  const facts = factsOf(t, m);
+  const quiet = quietFacts(m) as Set<string>;
   return (
     <section className="v2-card v2-pad" aria-label={t('wflow.title')}>
       <dl className="v2-wf-facts">
-        {facts.map((f) => (
-          <div key={f.id} data-fact={f.id}>
-            <dt className="v2-sub">{f.label}</dt>
-            <dd>
-              <strong className="v2-wf-value">{f.value}</strong>
-              <span className="v2-sub">{f.basis}</span>
-            </dd>
-          </div>
-        ))}
+        {facts
+          .filter((f) => !quiet.has(f.id))
+          .map((f) => (
+            <div key={f.id} data-fact={f.id}>
+              <dt className="v2-sub">{f.label}</dt>
+              <dd>
+                <strong className="v2-wf-value">{f.value}</strong>
+                <span className="v2-sub">{f.basis}</span>
+              </dd>
+            </div>
+          ))}
       </dl>
+      <QuietNote labels={facts.filter((f) => quiet.has(f.id)).map((f) => f.label)} />
     </section>
   );
 }
@@ -107,6 +124,7 @@ export function Attention({ flow }: { flow: FlowMonth }) {
       ) : (
         <p className="v2-sub">{t('wflow.attention.none')}</p>
       )}
+      <NowLists flow={flow} />
     </section>
   );
 }
@@ -114,24 +132,20 @@ export function Attention({ flow }: { flow: FlowMonth }) {
 type NowRow = { ticketId: string; ref: string; place: string; line: string };
 
 function NowList({ title, rows }: { title: string; rows: NowRow[] }) {
-  const { t } = useTranslation();
+  if (rows.length === 0) return null;
   return (
     <div className="v2-wf-now-col">
       <h3 className="v2-h3">
         {title} <span className="v2-sub">({rows.length})</span>
       </h3>
-      {rows.length === 0 ? (
-        <p className="v2-sub">{t('wflow.now.none')}</p>
-      ) : (
-        <ul className="v2-wf-list">
-          {rows.map((r) => (
-            <li key={r.ticketId}>
-              <a href={`/desk/${r.ticketId}`}>{r.ref}</a> <span>{r.place}</span>
-              <span className="v2-sub"> {r.line}</span>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ul className="v2-wf-list">
+        {rows.map((r) => (
+          <li key={r.ticketId}>
+            <a href={`/desk/${r.ticketId}`}>{r.ref}</a> <span>{r.place}</span>
+            <span className="v2-sub"> {r.line}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -139,14 +153,16 @@ function NowList({ title, rows }: { title: string; rows: NowRow[] }) {
 const since = (t: TFunction, at: string | null): string =>
   at ? t('wflow.now.since', { time: formatDateTime(at) }) : '';
 
-/** What is happening at the moment the page was read. */
-export function RightNow({ flow }: { flow: FlowMonth }) {
+/** What is happening at the moment the page was read, under the pills: only the lists that hold a job. */
+function NowLists({ flow }: { flow: FlowMonth }) {
   const { t } = useTranslation();
   const names = nameMap(flow);
   const who = (id: string | null) => (id ? (names.get(id) ?? '') : '');
   const n = flow.now;
+  const any = n.notStarted.length + n.paused.length + n.working.length + n.handback.length > 0;
+  if (!any) return null;
   return (
-    <Panel title={t('wflow.now')}>
+    <div className="v2-wf-now-in">
       <div className="v2-wf-now">
         <NowList
           title={t('wflow.now.notStarted')}
@@ -178,7 +194,7 @@ export function RightNow({ flow }: { flow: FlowMonth }) {
           rows={n.handback.map((r) => ({ ...r, line: since(t, r.since) }))}
         />
       </div>
-    </Panel>
+    </div>
   );
 }
 

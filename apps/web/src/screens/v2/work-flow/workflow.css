@@ -283,3 +283,13 @@
   gap: 4px;
   min-width: 6rem;
 }
+
+/* The live lists sit under the pills in one "Needs a look now" card (page uplift, 15 Dec). */
+.v2-wf-now-in {
+  margin-block-start: var(--space-v2-gap);
+  padding-block-start: var(--space-v2-inner);
+  border-block-start: 1px solid var(--color-v2-line);
+}
+.v2-wf-quiet {
+  margin: var(--space-v2-inner) 0 0;
+}

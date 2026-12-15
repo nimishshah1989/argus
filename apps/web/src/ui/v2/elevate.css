@@ -159,3 +159,54 @@
   margin: 0;
   color: var(--color-v2-ink-2);
 }
+
+/* Table rhythm (Nimish, 15 Dec: "very bland tables"). Every kit table, no page code.
+   1. Short cells stay on one line (`data-tight`, worked out in table-rhythm.ts: numbers, the day, codes and short
+      names), so "14-Dec-2026" no longer breaks a row into three lines. Free text still wraps, so a table never gets
+      wider than its card. */
+.v2-app .v2-table td[data-tight] {
+  white-space: nowrap;
+}
+
+/* 2. Bands: the rows of one day share a band and it flips when the day changes, so a log reads as days; a table with
+      no date column alternates. On the row, so hover, the selected row, the worst row and the half-the-loss cut win. */
+.v2-table tr[data-band='1'] {
+  background: color-mix(in srgb, var(--color-v2-track) 75%, var(--color-v2-panel));
+}
+
+/* 3. Headings that read as headings: darker words on the subtle band, with a firmer rule under them. */
+.v2-app .v2-table th {
+  border-bottom: 1px solid var(--color-v2-control-line);
+  color: var(--color-v2-ink-2);
+}
+
+/* 4. The bar under a number is a shape, not a sliver: taller, and the number above it holds the cell. */
+.v2-app .v2-cellbar-track {
+  height: 6px;
+}
+.v2-app .v2-cellbar[data-tone] .v2-cellbar-track > span {
+  background: color-mix(in srgb, var(--v2-tone-fill) 80%, var(--color-v2-track));
+}
+
+/* 5. A column that says the same thing on every row steps back (table-rhythm quietColumns), so what differs leads. */
+.v2-app .v2-table td[data-quiet] {
+  color: var(--color-v2-ink-3);
+  font-weight: 400;
+}
+
+/* The page's tab row (QuestionTabs) never slides half under the header: it sticks just below it on the page colour,
+   and the sticky table headings below move down by the row's height so the two never overlap. */
+.v2-app .v2-page-tabs {
+  position: sticky;
+  top: 60px;
+  z-index: 2;
+  padding-block: 8px;
+  background: var(--color-v2-page);
+}
+/* The page's table head sits under the tabs, only where it sticks to the page: a card that scrolls sideways (nine
+   columns or more, or any table on a phone) holds its head at its own top edge, and moving it down there covers rows. */
+@media (min-width: 761px) {
+  .v2-app:has(.v2-page-tabs) .v2-table-scroll:not(:has(th:nth-child(9))) .v2-table th {
+    top: 116px;
+  }
+}
