@@ -1,6 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- action ids only; every visible word comes from the model */
 import { useState, type FormEvent } from 'react';
 import type { OemCause } from '@uptimo/shared/oem-cause';
+import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { EngineTable, type TableModel } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { Field } from '../../../ui/v2/form-sheet.js';
@@ -10,6 +11,7 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
 import type { OemDecideWords, OemModel } from './model.js';
+import { causeBars } from './cause-bars.js';
 
 /** What the screen asks of whoever holds the server: save one breakdown's cause; a refusal throws the server's words. */
 export type OemActions = { onDecide?: (ticketId: string, cause: OemCause) => Promise<void> };
@@ -86,6 +88,21 @@ function CauseForm(p: {
   );
 }
 
+const SavedNote = ({ text }: { text: string }) => (
+  <p role="status" className="v2-sub v2-seg-gain">
+    {text}
+  </p>
+);
+
+/** Hours by make and model, stacked by whose side each cause is on; a cause saved here moves its hours at once. */
+function CauseBars({ model, saved }: { model: OemModel; saved: Saved }) {
+  const bars = model.causeBars;
+  const spec = bars ? causeBars(bars.facts, saved, bars.words) : null;
+  return spec && bars ? (
+    <ChartCard spec={spec} sub={bars.words.sub} aria={bars.words.aria} numbers />
+  ) : null;
+}
+
 /**
  * OEM analytics: the answer first (how many hours on young machines are the maker's or commissioning), the six
  * figures, then the young machines against their older peers, by make and model, the faults that repeat, and every
@@ -136,11 +153,8 @@ export function OemView({
     <EntityShell nav={nav} title={title} drawer={drawer}>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
-      {note && decide ? (
-        <p role="status" className="v2-sub v2-seg-gain">
-          {decide.words.saved}
-        </p>
-      ) : null}
+      {note && decide ? <SavedNote text={decide.words.saved} /> : null}
+      <CauseBars model={model} saved={saved} />
       {model.tables.map((table) => (
         <EngineTable
           key={table.id}
