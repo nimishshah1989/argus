@@ -38,13 +38,20 @@ export type MonthCalendarProps = {
   onOpen: (code: string) => void;
 };
 
+/** A chip's state as an icon, so colour never carries it alone. */
+const ICON = { planned: 'wrench', open: 'clock', done: 'check', missed: 'close' } as const;
+
 /** One chip: the code in view, an icon for its state, and its date and status for a screen reader. */
 function Chip({ info }: { info: EventDisplayInfo }) {
   const event = info.event.extendedProps as CalendarEvent;
   const name = <span className="v2-cal-code">{event.code}</span>; // ui-allow: entity-code a drag chip cannot hold a button
   return (
-    <span className="v2-cal-event" data-crowded={event.crowded ? 'true' : undefined}>
-      <Icon name={event.open ? 'clock' : 'check'} size={12} />
+    <span
+      className="v2-cal-event"
+      data-crowded={event.crowded ? 'true' : undefined}
+      data-ended={event.ended}
+    >
+      <Icon name={ICON[event.ended ?? (event.open ? 'open' : 'planned')]} size={12} />
       {event.crowded ? <Icon name="alert" size={12} /> : null}
       {name}
       <span className="v2-sr">{` — ${event.aria}`}</span>

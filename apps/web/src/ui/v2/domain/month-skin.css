@@ -49,3 +49,12 @@
   text-decoration: underline dotted;
   text-underline-offset: 2px;
 }
+
+/* A PM date that is over: done reads in the gain colour, missed in the loss colour; the icon says it as well. */
+.v2-cal-event[data-ended='done'] {
+  color: var(--color-v2-gain);
+}
+
+.v2-cal-event[data-ended='missed'] {
+  color: var(--color-v2-loss);
+}

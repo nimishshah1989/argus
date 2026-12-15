@@ -86,6 +86,8 @@ describe('the calendar and reschedule contracts', () => {
       cap: 1,
       items: [
         {
+          occurrenceId: null,
+          stage: null,
           planId: null,
           machineId: '10000000-0000-0000-0000-000000000001',
           machineCode: 'VC-1',
