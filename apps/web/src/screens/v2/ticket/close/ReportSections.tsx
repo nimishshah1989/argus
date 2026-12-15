@@ -3,7 +3,10 @@ import { useCallback, useRef, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getRecentCodes, type Config } from '../../../../api.js';
+import { useSpeechService } from '../../../../data/index.js';
 import { ChoiceField, CodePicker, Field, type CodeOption } from '../../../../ui/v2/close-kit.js';
+import { SpeakToFill } from '../../../../ui/v2/speak-field.js';
+import type { SpeakService } from '../../../../ui/v2/voice-note.js';
 import {
   DONE_SLOTS,
   activePeople,
@@ -12,6 +15,7 @@ import {
   shiftOptions,
   type ReportValues,
 } from '../../../../components/reportFields.js';
+import { afterSpeaking, afterTyping, type SpokenBoxText } from './spoken.js';
 import { SparesPicker } from '../../spares/Picker.js';
 
 export interface SectionProps {
@@ -41,6 +45,46 @@ function formatDay(date: string): string {
   }).format(parsed);
 }
 
+/**
+ * A long text box of the report with "Speak in Gujarati" under it, where Bhavin's maintenance form has it. What the
+ * technician approves in the sheet is added to the box in English; the box is typed in as before.
+ */
+function SpokenBox(p: {
+  id: string;
+  label: string;
+  max: number;
+  value: string;
+  /** The words as spoken so far for this box; empty when it was only typed. */
+  lang: string;
+  placeholder?: string;
+  speech: SpeakService;
+  /** The keyboard-microphone line is said once on the form, under the first box. */
+  hint?: boolean;
+  onChange: (value: string, lang: string) => void;
+}) {
+  const set = (next: SpokenBoxText) => p.onChange(next.value, next.lang);
+  return (
+    <Field id={p.id} label={p.label}>
+      <textarea
+        id={p.id}
+        maxLength={p.max}
+        placeholder={p.placeholder}
+        value={p.value}
+        onChange={(event) => set(afterTyping(p.lang, event.target.value))}
+      />
+      <SpeakToFill
+        fieldName={p.label}
+        service={p.speech}
+        hint={p.hint}
+        onUse={(spoken) => set(afterSpeaking(p, spoken, p.max))}
+      />
+    </Field>
+  );
+}
+
+const nameOptions = (config: Config) =>
+  activePeople(config.people).map((person) => ({ value: person.name, label: person.name }));
+
 /** Machine, date, shift, the problem and what was done (the top of v3's form). */
 export function WhatHappened({
   values,
@@ -49,10 +93,8 @@ export function WhatHappened({
   machineCode,
 }: SectionProps & { machineCode: string }) {
   const { t } = useTranslation();
-  const names = activePeople(config.people).map((person) => ({
-    value: person.name,
-    label: person.name,
-  }));
+  const speech = { problem: useSpeechService('problem'), action: useSpeechService('action') };
+  const names = nameOptions(config);
   return (
     <div className="flex flex-col gap-3">
       <Field id="report-machine" label={t('closes.form.machine')}>
@@ -70,14 +112,15 @@ export function WhatHappened({
           onChange={(shift) => update({ shiftCode: shift })}
         />
       </div>
-      <Field id="report-problem" label={t('closes.form.problem')}>
-        <textarea
-          id="report-problem"
-          maxLength={2000}
-          value={values.problem}
-          onChange={(event) => update({ problem: event.target.value })}
-        />
-      </Field>
+      <SpokenBox
+        id="report-problem"
+        label={t('closes.form.problem')}
+        max={2000}
+        value={values.problem}
+        lang={values.problemLang ?? ''}
+        speech={speech.problem}
+        onChange={(problem, problemLang) => update({ problem, problemLang })}
+      />
       <Choice
         id="report-observed"
         label={t('closes.form.observedBy')}
@@ -85,15 +128,19 @@ export function WhatHappened({
         options={names}
         onChange={(observedBy) => update({ observedBy })}
       />
-      <Field id="report-corrective" label={t('closes.form.correctiveAction')}>
-        <textarea
-          id="report-corrective"
-          maxLength={4000}
-          placeholder={t('closes.form.correctivePlaceholder')}
-          value={values.correctiveAction}
-          onChange={(event) => update({ correctiveAction: event.target.value })}
-        />
-      </Field>
+      <SpokenBox
+        id="report-corrective"
+        label={t('closes.form.correctiveAction')}
+        max={4000}
+        placeholder={t('closes.form.correctivePlaceholder')}
+        value={values.correctiveAction}
+        lang={values.correctiveActionLang ?? ''}
+        speech={speech.action}
+        hint={false}
+        onChange={(correctiveAction, correctiveActionLang) =>
+          update({ correctiveAction, correctiveActionLang })
+        }
+      />
     </div>
   );
 }

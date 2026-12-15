@@ -65,9 +65,14 @@ export interface Normalised {
 }
 
 /** Letters and digits of any script, with a hyphen or apostrophe allowed inside ("VC-6", "x-axis"). */
-const WORD = /[\p{L}\p{M}\p{N}]+(?:[-'][\p{L}\p{M}\p{N}]+)*/gu;
+const WORD = /[\p{L}\p{M}\p{N}\u200c\u200d]+(?:[-'][\p{L}\p{M}\p{N}\u200c\u200d]+)*/gu;
 /** Joiners a keyboard or recogniser may leave inside a script word; they carry no sound. */
 const INVISIBLE = /[‌‍]/g;
+
+/** The words of a line as written, without the punctuation around them. */
+export function splitWords(text: string): string[] {
+  return text.match(WORD) ?? [];
+}
 
 /** A written word as the glossary keys it: script read into English letters, lower case. */
 export function wordKey(written: string): string {

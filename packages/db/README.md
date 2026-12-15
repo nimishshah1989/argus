@@ -18,7 +18,7 @@ Schema v1 and migrations. Plain SQL, not an ORM migration dialect: RLS policies 
 
 | Role         | Login | Bypass RLS | Purpose                                                           |
 | ------------ | ----- | ---------- | ----------------------------------------------------------------- |
-| `app_api`    | yes*  | no         | the server and API runtime (least privilege, RLS enforced)        |
+| `app_api`    | yes\* | no         | the server and API runtime (least privilege, RLS enforced)        |
 | `app_user`   | no    | no         | the shared table/function grants that `app_api` inherits          |
 | `app_router` | no    | no (D24)   | owns the SECURITY DEFINER functions; one policy per table it uses |
 | owner        | yes   | yes        | migrations only                                                   |

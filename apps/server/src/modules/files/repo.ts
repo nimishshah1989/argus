@@ -8,9 +8,9 @@ export interface NewFile {
   mime: string;
   bytes: Buffer;
   /** Defaults to a rendered PDF; a logo upload says `logo` and who sent it. */
-  kind?: 'pdf' | 'logo';
+  kind?: 'pdf' | 'logo' | 'voice';
   uploadedBy?: string | null;
-  /** A logo's bytes are kept in the row itself (at most 256 KB, enforced by the database). */
+  /** A logo's bytes (at most 256 KB) or a voice note's (at most 512 KB) are kept in the row itself; the database enforces both. */
   content?: Buffer;
 }
 
@@ -54,4 +54,18 @@ export async function selectFile(
   return (
     row && { id: row.id, kind: row.kind, mime: row.mime, sha256: row.sha256, content: row.content }
   );
+}
+
+/** Nightly: empties voice recordings older than the cutoff (ADR 0105). The row stays; it holds no voice. */
+export async function purgeVoiceContent(
+  client: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  cutoff: Date,
+): Promise<number> {
+  const result = await client.query(
+    `UPDATE file SET content = NULL, updated_at = now()
+      WHERE tenant_id = $1 AND kind = 'voice' AND content IS NOT NULL AND created_at < $2`,
+    [tenantId, cutoff],
+  );
+  return result.rowCount ?? 0;
 }

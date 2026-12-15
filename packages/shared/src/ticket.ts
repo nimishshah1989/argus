@@ -156,6 +156,12 @@ export const breakdownReportSchema = z.object({
   problem: z.string().min(1).max(2000).optional(),
   observedBy: z.string().max(200).optional(),
   correctiveAction: z.string().max(4000).optional(),
+  /**
+   * The words as spoken in Gujarati or Hindi, when a box was filled by voice (ADR 0105 item 10). The English stays
+   * in `problem` and `correctiveAction`; left out when the box was typed.
+   */
+  problemLang: z.string().max(2000).optional(),
+  correctiveActionLang: z.string().max(4000).optional(),
   doneByPersonIds: z.array(z.string().uuid()).optional(),
   supportedByPersonIds: z.array(z.string().uuid()).optional(),
   downtimeMin: z.number().int().min(0).optional(),
