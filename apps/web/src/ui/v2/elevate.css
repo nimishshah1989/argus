@@ -114,7 +114,9 @@
   flex-direction: column;
   align-items: flex-end;
 }
-.v2-running {
+.v2-running-cell[data-running]::after {
+  /* Drawn, not written: the share is a reading aid, so the cell's text and its name stay the engine's own number. */
+  content: attr(data-running) / '';
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
   font-weight: 400;

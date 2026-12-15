@@ -173,13 +173,12 @@ export function withRunning<R extends { id: string; cells: { sort: number | stri
     cell: (r) => {
       const value = share.get(r.id);
       return (
-        <span className="v2-running-cell">
+        <span
+          className="v2-running-cell"
+          data-running={value === undefined ? undefined : `${Math.round(value * 100)}%`}
+          title={value === undefined ? undefined : label}
+        >
           {target.cell(r)}
-          {value === undefined ? null : (
-            <span className="v2-running" title={label} aria-hidden="true">
-              {Math.round(value * 100)}%
-            </span>
-          )}
         </span>
       );
     },

@@ -57,13 +57,13 @@ describe('the running share in the additive column', () => {
     const cols = withRunning(base, { header }, data, 'Running share');
     expect(cols.map((c) => c.label)).toEqual(['Cell', 'BD hours']);
     expect(html(cols, data[0]!, 1)).toContain('75');
-    expect(html(cols, data[0]!, 1)).toContain('75%');
-    expect(html(cols, data[1]!, 1)).toContain('100%');
+    expect(html(cols, data[0]!, 1)).toContain('data-running="75%"');
+    expect(html(cols, data[1]!, 1)).toContain('data-running="100%"');
   });
 
   it('gives a total row no share, and leaves other columns and plain tables alone', () => {
     const cols = withRunning(base, { header }, data, 'Running share');
-    expect(html(cols, data[2]!, 1)).not.toContain('%');
+    expect(html(cols, data[2]!, 1)).not.toContain('data-running');
     expect(cols[0]).toBe(base[0]);
     const plain = [{ label: 'Cell', numeric: false }];
     expect(withRunning(base, { header: plain }, data, 'x')).toBe(base);
