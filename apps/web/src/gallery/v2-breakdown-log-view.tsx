@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import i18n from 'i18next';
 import { BreakdownLogView } from '../screens/v2/breakdown-log/View.js';
-import { everyMatchOf } from '../screens/v2/breakdown-log/live.js';
+import { everyMatchOf, printedLog } from '../screens/v2/breakdown-log/live.js';
+import { pulseOf } from '../screens/v2/breakdown-log/pulse.js';
 import { EMPTY_QUERY, type LogModel, type LogQuery } from '../screens/v2/breakdown-log/model.js';
 import { workbookLog } from '../screens/v2/breakdown-log/source.js';
 import { logSheets } from '../screens/v2/breakdown-log/sweep.js';
@@ -28,6 +29,7 @@ export default function V2BreakdownLogView() {
   const nav = useNav('problems');
   const { t } = useTranslation();
   const title = t('analytics.screen.breakdown-log');
+  const pulse = useMemo(() => pulseOf(printedLog(workbookLog, i18n.t.bind(i18n))), []);
   if (!model)
     return (
       <EntityShell nav={nav} title={title}>
@@ -42,6 +44,7 @@ export default function V2BreakdownLogView() {
       title={title}
       onQuery={setQuery}
       sheets={logSheets(everyMatchOf(workbookLog, query, i18n.t.bind(i18n)), model.words)}
+      pulse={pulse}
     />
   );
 }

@@ -11,7 +11,8 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
-import { everyMatchOf } from './live.js';
+import { everyMatchOf, printedLog } from './live.js';
+import { pulseOf, type LogPulse } from './pulse.js';
 import { EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
 import { logSheets } from './sweep.js';
 import { BreakdownLogView } from './View.js';
@@ -39,7 +40,20 @@ export function BreakdownLogPage() {
       reply && model ? logSheets(everyMatchOf(reply, query, i18n.t.bind(i18n)), model.words) : [],
     [reply, query, model],
   );
-  return <BreakdownLogFrame loaded={loaded} model={model} onQuery={setQuery} sheets={sheets} />;
+  // The pulse is the whole log's, so it is read once per figures reply, not once per page asked.
+  const pulse = useMemo(
+    () => (reply ? pulseOf(printedLog(reply, i18n.t.bind(i18n))) : null),
+    [reply],
+  );
+  return (
+    <BreakdownLogFrame
+      loaded={loaded}
+      model={model}
+      onQuery={setQuery}
+      sheets={sheets}
+      pulse={pulse}
+    />
+  );
 }
 
 /** What the page draws for where its load stands: the log, or the state in the shell under the screen's title. */
@@ -48,11 +62,13 @@ export function BreakdownLogFrame({
   model,
   onQuery,
   sheets,
+  pulse,
 }: {
   loaded: Loaded<LogModel>;
   model: LogModel | undefined;
   onQuery: (query: LogQuery) => void;
   sheets: Sheet[];
+  pulse?: LogPulse | null;
 }) {
   const { t } = useTranslation();
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
@@ -72,6 +88,7 @@ export function BreakdownLogFrame({
             title={title}
             onQuery={onQuery}
             sheets={sheets}
+            pulse={pulse}
           />
         ) : (
           <EntityShell nav={nav} title={title}>
