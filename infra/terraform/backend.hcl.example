@@ -1,0 +1,7 @@
+# Copy to backend.hcl (not committed). Bucket: uptimo-tfstate-<account id> in a new account (infra/NEW-ACCOUNT.md step 3);
+# argus-tfstate-118167167649 for the first account.
+bucket       = "uptimo-tfstate-<account id>"
+key          = "terraform.tfstate"
+region       = "ap-south-1"
+encrypt      = true
+use_lockfile = true
