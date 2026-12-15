@@ -58,9 +58,33 @@
   background: var(--color-v2-selected);
 }
 .v2-pal-hint {
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A found machine, ticket or person: its code or number never gives way to the line that describes it. */
+.v2-pal-text {
+  flex: none;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-pal-list > li[data-group='found'] > .v2-pal-text {
+  font-weight: 600;
+}
+.v2-pal-list > li.v2-pal-group {
+  min-height: 28px;
+  padding-top: 6px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: default;
 }
 .v2-pal-none {
   margin: 0;

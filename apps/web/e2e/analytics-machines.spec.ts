@@ -235,9 +235,11 @@ async function drillRegister(page: Page, code: string): Promise<void> {
   await expect(page).toHaveURL(/[?&]drawer=figure:registers$/);
   const rows = page.locator('aside.v2-drawer');
   await expect(rows.locator('tbody tr')).toHaveCount(2);
-  await expect(rows.getByRole('button', { name: code, exact: true })).toBeVisible();
-  await rows.getByRole('button', { name: code, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${code}$`));
+  // a machine in the rows is the way to its page (ADR 0085), and Back returns to the rows
+  await expect(rows.getByRole('link', { name: code, exact: true })).toBeVisible();
+  await rows.getByRole('link', { name: code, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${code}$`));
+  await expect(page.getByRole('heading', { level: 1, name: code, exact: true })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/[?&]drawer=figure:registers$/);
   await page.goBack();
@@ -248,7 +250,7 @@ async function drillRegister(page: Page, code: string): Promise<void> {
  * missing cell or location as a dash, a location that stayed as "No change", and the correction on every row for a head. */
 async function expectWhatV1Printed(page: Page, second: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
-  await expect(page.getByRole('button', { name: second, exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: second, exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '— → Cell 2', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '— → Bay B', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'No change', exact: true })).toBeVisible();
@@ -361,29 +363,40 @@ test('the cell change log is live on the real server: a head sees the page at it
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
   await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
-  await expect(
-    page.getByRole('link', { name: 'Which machines hurt', exact: true }),
-  ).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('[data-state="loading"]')).toHaveCount(0);
 });
 
-test('a machine chip in the cell change log opens the plant’s own machine, and Back closes it', async ({
+test('a machine name in the cell change log opens the plant’s own machine page with no drawer, and Back returns', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await stubFigures(page);
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
-  await page.getByRole('button', { name: FULL.code, exact: true }).first().click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${FULL.code}`));
+  await page.getByRole('link', { name: FULL.code, exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${FULL.code}$`));
   const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer).not.toHaveAttribute('inert', '');
-  await expect(drawer.getByRole('heading', { level: 2, name: 'Cosmos CVM-800' })).toBeVisible();
-  await expect(drawer.getByText('We could not find this one', { exact: false })).toHaveCount(0);
-  await page.goBack();
   await expect(drawer).toHaveAttribute('inert', '');
+  await expect(page.getByRole('heading', { level: 1, name: FULL.code, exact: true })).toBeVisible();
+  await expect(page.getByText('We could not find this one', { exact: false })).toHaveCount(0);
+  await page.goBack();
+  await expect(page).toHaveURL(/screen=cell-change-log/);
   await expect(page).not.toHaveURL(/drawer=/);
+});
+
+test('an old link that asks for a machine in the drawer lands on the machine page', async ({
+  page,
+}) => {
+  await stubFigures(page);
+  await signIn(page, 'head');
+  await page.goto(`/analytics/machines?screen=cell-change-log&drawer=machine:${FULL.code}`);
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${FULL.code}$`));
+  await expect(page.getByRole('heading', { level: 1, name: FULL.code, exact: true })).toBeVisible();
 });
 
 /** The frozen answer key of one figure: the screen is pinned to the engine's own page. */
@@ -410,7 +423,7 @@ for (const [screen, heading, control] of [
     await page.getByRole('button', { name: control }).first().click();
     await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${screen}$`));
     await expect(
-      page.locator('aside.v2-drawer').getByRole('button', { name: FULL.code, exact: true }),
+      page.locator('aside.v2-drawer').getByRole('link', { name: FULL.code, exact: true }),
     ).toBeVisible();
     await page.goBack();
     await expect(page).not.toHaveURL(/drawer=/);
@@ -431,7 +444,7 @@ test('Age: pressing a band card anywhere opens the rows behind the age figure', 
   await band.click();
   await expect(page).toHaveURL(/[?&]drawer=figure:a8-age$/);
   await expect(
-    page.locator('aside.v2-drawer').getByRole('button', { name: FULL.code, exact: true }),
+    page.locator('aside.v2-drawer').getByRole('link', { name: FULL.code, exact: true }),
   ).toBeVisible();
 });
 
@@ -447,7 +460,7 @@ test('an old v1 link keeps its rows: ?drill= opens them in the panel, an unknown
   await expect(page).not.toHaveURL(/drill=/);
   const rows = page.locator('aside.v2-drawer');
   await expect(rows.locator('tbody tr')).toHaveCount(2);
-  await expect(rows.getByRole('button', { name: FULL.code, exact: true })).toBeVisible();
+  await expect(rows.getByRole('link', { name: FULL.code, exact: true })).toBeVisible();
 
   await page.goto('/analytics/machines?screen=bogus');
   await expect(page).toHaveURL(/screen=registers/);
@@ -471,17 +484,12 @@ test('a figure the engine has not computed says "Not computed yet", not "nothing
   await expect(page.getByText('Nothing to show here yet')).toHaveCount(0);
 });
 
-test('“Open full page” from a machine drawer opens that machine’s record, not an empty page', async ({
-  page,
-}) => {
+test('a machine name opens that machine’s record, not an empty page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await stubFigures(page);
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
-  await page.getByRole('button', { name: FULL.code, exact: true }).first().click();
-  const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer.getByRole('heading', { level: 2, name: 'Cosmos CVM-800' })).toBeVisible();
-  await drawer.getByRole('link', { name: 'Open full page', exact: true }).click();
+  await page.getByRole('link', { name: FULL.code, exact: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`/analytics/machines/${FULL.code}$`));
   await expect(page.getByRole('heading', { name: FULL.code, exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByText('Cosmos', { exact: true })).toBeVisible();

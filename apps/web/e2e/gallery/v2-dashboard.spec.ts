@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { pressGoesToMachinePage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const AXIS = 'Stop axis motor and encoder failures';
@@ -65,7 +66,7 @@ test('the plant map filter disables the machines it leaves out', async ({ page }
   await expect(tile(page, 'TC-1, Cell 1: Running')).toBeDisabled();
 });
 
-test('the plant map is one tab stop; arrows move inside it, skip filtered machines, and resume after the drawer', async ({
+test('the plant map is one tab stop; arrows move inside it, skip filtered machines, and a square goes to its machine’s page', async ({
   page,
 }) => {
   await open(page, 1440);
@@ -76,10 +77,11 @@ test('the plant map is one tab stop; arrows move inside it, skip filtered machin
   await expect(tile(page, 'TC-2, Cell 1: Running')).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await expect(tile(page, 'VC-17, Cell 2: In PM')).toBeFocused();
-  await tile(page, 'VC-24, Cell 2: At risk').click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'Vertical machining centre 24');
-  await page.keyboard.press('Escape');
-  await expect(tile(page, 'VC-24, Cell 2: At risk')).toBeFocused();
+  // A square is a machine: a press goes to its page, never the drawer (ADR 0085). Back is the map, one tab stop still.
+  await pressGoesToMachinePage(page, tile(page, 'VC-24, Cell 2: At risk'), 'VC-24');
+  await expect(drawer(page)).toHaveAttribute('inert', '');
+  await expect(map.locator('[tabindex="0"]')).toHaveCount(1);
+  await tile(page, 'VC-24, Cell 2: At risk').focus();
   await page.keyboard.press('ArrowRight');
   await expect(tile(page, 'VC-25, Cell 2: Running')).toBeFocused();
   await page

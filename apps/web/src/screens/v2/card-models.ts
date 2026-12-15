@@ -1,7 +1,11 @@
 import { ENGINE_DATA } from '../../../../../packages/domain/test/answer-key/fixture.js';
 import { frozenActionCenter } from './action-center/frozen.js';
 import { auditPackFixture } from './audit-pack/sample.js';
+import { sparesSample } from './spares/sample.js';
+import { sparesTiles } from './spares/model.js';
 import { figureCards } from './audit-pack/model.js';
+import { figuresOf as pmDateFigures } from './pm-dates/model.js';
+import { SAMPLE as PM_DATES_SAMPLE } from './pm-dates/sample.js';
 import { ageModel } from './age/adapter.js';
 import { bdPmFromReply } from './bd-pm/live.js';
 import { bottleneckFromReply } from './bottleneck/live.js';
@@ -54,6 +58,7 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     'action-center': () => frozenActionCenter(),
     age: () => ageModel(reply, t),
     'audit-pack': () => figureCards(auditPackFixture, t, 30),
+    'pm-dates': () => pmDateFigures(PM_DATES_SAMPLE, t),
     'bd-pm': () => bdPmFromReply(reply),
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
     'category-cell': () => categoryCellFromReply(reply),
@@ -84,6 +89,10 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     oem: () => oemModel(reply, t, { mayDecide: false }),
     'pm-calendar': () => pmCalendarFromStandIn({ range: null }),
     'problem-analysis': () => problemAnalysisFromReply(reply, moved),
+    spares: () =>
+      sparesTiles({ list: sparesSample, names: 1, waiting: 2 }, (k, v) =>
+        t(k as never, (v ?? {}) as Record<string, string | number>),
+      ),
     'shift-kpis': () => shiftKpisFromReply(reply),
     'team-focus': () => teamFocusFixture,
   };

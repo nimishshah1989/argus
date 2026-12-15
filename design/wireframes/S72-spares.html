@@ -1,0 +1,114 @@
+<!-- Wireframe for Nimish's approval: Spares (ADR 0090), the page at /spares and the spares picker on the job close-out.
+Rebuilt on 15 Dec 2026 from the screenshots of the first build (its code was lost) and the spares server on main
+(PR 956). Hand-drawn boxes; the built screen uses the v2 kit (Panel, DataTable, Takeaway, TileSet, RankedBars) and the
+elevation sheet, so it reads like every other Argus page. Issues first: tiles, then the one line that matters, then rows. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spares (wireframe)</title>
+    <style>
+      body { margin: 24px; font: 14px/1.4 system-ui, sans-serif; max-width: 1100px; }
+      h1 { font-size: 20px; margin: 32px 0 8px; }
+      .tabs span, .btn, .chip, .pill { display: inline-block; padding: 6px 10px; border: 1px solid; border-radius: 9px; margin-right: 6px; }
+      .chip { border-style: dashed; border-radius: 16px; }
+      .pill { border-radius: 12px; padding: 2px 8px; font-size: 12px; }
+      .on { font-weight: 600; border-width: 2px !important; }
+      .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 12px 0; }
+      .tile, .card { border: 1px solid; border-radius: 14px; padding: 12px; }
+      .card { margin: 12px 0; }
+      .num { font-size: 24px; font-weight: 600; display: block; }
+      small { display: block; opacity: 0.7; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      td, th { border-bottom: 1px solid; padding: 6px 8px; text-align: left; }
+      td.n, th.n { text-align: right; }
+      .bar { display: inline-block; height: 5px; border: 1px solid; vertical-align: middle; margin-left: 6px; }
+      .cut td { font-style: italic; }
+      .line { margin: 8px 0; }
+    </style>
+  </head>
+  <body>
+    <h1>1. Stock (first tab). Header: "Spares" · Updated N min ago</h1>
+    <p>Do we have the part?</p>
+    <div class="tiles">
+      <div class="tile"><b>Spares in the list</b><span class="num">5</span><small>by the stock file of 14 Dec, 19:34</small></div>
+      <div class="tile"><b>At or below minimum</b><span class="num">2</span><small>1 below zero</small></div>
+      <div class="tile"><b>Names to match</b><span class="num">1</span><small>typed on jobs, wait for the stores</small></div>
+      <div class="tile"><b>Lines for the stores</b><span class="num">2</span><small>not yet in a consumption file</small></div>
+    </div>
+    <div class="tabs"><span class="on">Stock</span><span>Names to match (1)</span><span>Used</span><span>Critical list</span><span>SAP files</span></div>
+    <p class="line"><span class="pill">⚠ Low</span> <b>2 of 5 spares are at or below their minimum.</b> Stock is by the file of 14 Dec, 19:34, less what jobs used since.</p>
+    <div class="card">
+      <b>Spare list</b> <span class="chip on">All 5</span><span class="chip">Low 2</span><span class="chip">Critical 0</span><span class="chip">Names waiting 1</span>
+      <table>
+        <tr><th>Code</th><th>Spare</th><th class="n">Stock now</th><th class="n">Minimum</th><th>State</th><th></th></tr>
+        <tr><td>BRG-6205</td><td>Bearing 6205 ZZ</td><td class="n">-1 nos <span class="bar" style="width: 4px"></span></td><td class="n">4 nos</td><td><span class="pill">⚠ Below zero</span></td><td>⌄</td></tr>
+        <tr><td>CNT-9A</td><td>Contactor 9 A</td><td class="n">0 nos <span class="bar" style="width: 4px"></span></td><td class="n">1 nos</td><td><span class="pill">⚠ Low</span></td><td>⌄</td></tr>
+        <tr><td>HO-68</td><td>Hydraulic oil 68</td><td class="n">140 ltr <span class="bar" style="width: 60px"></span></td><td class="n">60 ltr</td><td></td><td>⌄</td></tr>
+        <tr><td colspan="6"><small>Opened row: file figure 9 nos on 14 Dec · used since 10 nos · other spellings: brg 6205 · Critical: yes/no</small></td></tr>
+      </table>
+    </div>
+    <p><b>Empty (staging today):</b></p>
+    <div class="card"><b>No spare stock yet</b><small>Stock arrives from SAP: export the stock list to Excel and load it under SAP files. The first time, say which column is the code, the name and the stock. No figures are made up until then.</small><span class="btn on">Load the SAP stock file</span></div>
+
+    <h1>2. Names to match</h1>
+    <p class="line"><span class="pill">⚠ To match</span> <b>1 name was typed on jobs and is not matched to a spare yet.</b> A person confirms every match.</p>
+    <span class="btn">Collect names from old reports</span>
+    <div class="card">
+      <b>Coupling spider L100</b><small>On 1 job line and 0 old reports</small>
+      <p>Closest in the list: <span class="btn">It is CPL-L100 · Coupling L100 (0.82)</span></p>
+      <p>Another spare: [Search the spare list] · Spare code [ ] <span class="btn">Accept as a new spare</span></p>
+    </div>
+
+    <h1>3. Used</h1>
+    <p>From [16 Sep 2026] To [14 Dec 2026]</p>
+    <div class="tiles">
+      <div class="tile"><b>Jobs with spares</b><span class="num">1</span></div>
+      <div class="tile"><b>Spare lines</b><span class="num">2</span></div>
+      <div class="tile"><b>Spend</b><span class="num">₹ 4,200</span><small>only when the stock file has a price column</small></div>
+      <div class="tile"><b>Jobs that waited for a spare</b><span class="num">0</span><small>0 min</small></div>
+    </div>
+    <p class="line"><span class="pill">Used</span> <b>Bearing 6205 ZZ is on most jobs: 1 of 1.</b></p>
+    <div class="card"><b>By spare</b> (bar in each count, rows making half of the jobs shaded)
+      <table>
+        <tr><th>Spare</th><th class="n">Quantity</th><th class="n">Jobs</th><th class="n">Lines</th><th class="n">Spend</th></tr>
+        <tr class="cut"><td>BRG-6205 · Bearing 6205 ZZ</td><td class="n">2 nos</td><td class="n">1 <span class="bar" style="width: 60px"></span></td><td class="n">1</td><td class="n">—</td></tr>
+        <tr><td>Coupling spider L100</td><td class="n">1 nos</td><td class="n">1 <span class="bar" style="width: 60px"></span></td><td class="n">1</td><td class="n">—</td></tr>
+      </table>
+    </div>
+    <div class="card"><b>By machine</b> ranked bars · <b>By problem</b> ranked bars · <b>Waited for a spare</b> by machine, minutes</div>
+
+    <h1>4. Critical list</h1>
+    <div class="card"><b>Candidates</b><small>Used on 3 or more jobs in 90 days, or a job waited for it</small>
+      <table><tr><th>Spare</th><th class="n">Jobs</th><th class="n">Waits</th><th></th></tr>
+      <tr><td>Bearing 6205 ZZ</td><td class="n">4</td><td class="n">1</td><td><span class="btn">Mark critical</span><span class="btn">Not critical</span></td></tr></table>
+    </div>
+    <div class="card"><b>Critical spares</b> the same table as Stock, only critical rows, with "Remove from list"</div>
+
+    <h1>5. SAP files</h1>
+    <div class="card"><b>Stock file from SAP</b><small>Post the last consumption file in SAP first, then export stock. Last stock file: 14 Dec, 19:34.</small>
+      <p>1) Choose file · 2) Which column is which: Code [▾] Name [▾] Stock [▾] Unit [▾] Minimum [▾] Price [▾] · Taken from SAP at [date time]</p>
+      <p>3) What this file will do: <span class="chip on">All 4</span><span class="chip">Cannot load 1</span><span class="chip">New 1</span><span class="chip">Changed 1</span><span class="chip">Unchanged 1</span></p>
+      <table><tr><th class="n">Row</th><th>Code</th><th>Spare</th><th>State</th><th class="n">Was</th><th class="n">File says</th><th>Why</th></tr>
+      <tr><td class="n">4</td><td>GR-EP2</td><td>Grease EP2</td><td><span class="pill">Cannot load</span></td><td class="n">—</td><td class="n">—</td><td>The stock quantity "ten" is not a number</td></tr>
+      <tr><td class="n">2</td><td>BRG-6205</td><td>Bearing 6205 ZZ</td><td><span class="pill">Changed</span></td><td class="n">1</td><td class="n">9</td><td></td></tr></table>
+      <span class="btn on">Load 3 rows</span><span class="btn">Choose another file</span>
+    </div>
+    <div class="card"><b>Consumption file for the stores</b><small>What jobs used since the last file. The stores post it in SAP. Each line goes out once.</small>
+      <p>2 lines wait to go to the stores. <span class="btn on">Download consumption file</span></p>
+      <table><tr><th>Made</th><th class="n">Lines</th><th></th></tr><tr><td>14 Dec, 18:02</td><td class="n">7</td><td><span class="btn">Download again</span></td></tr></table>
+    </div>
+
+    <h1>6. Job close-out (S29 report step): the spare text box becomes the picker</h1>
+    <div class="card"><b>Spares used</b>
+      <p>Bearing 6205 ZZ · 2 nos <span class="btn">Remove</span></p>
+      <p>Coupling spider L100 · 1 nos <span class="pill">Name to be matched</span> <span class="btn">Remove</span></p>
+      <p>Search spare by name or code [be______] Quantity [1] </p>
+      <p>Bearing 6205 ZZ / BRG-6205 ............ Stock 1 nos</p>
+      <p>Not in the list? <span class="btn">Use "be…" as typed</span> (the stores match it later; the job is never held up)</p>
+      <p><small>Short of stock: "Only 1 nos in stock by the last stock file." Reason [Stock file is old / Received, not posted / Count is wrong / Borrowed ▾] <span class="btn">Use anyway</span></small></p>
+    </div>
+    <p><small>The report's spare text is written from these lines. Without the spares right (or offline), the plain text box stays. A closed job shows the same card, so a forgotten spare can still be added.</small></p>
+  </body>
+</html>

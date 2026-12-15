@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { pressGoesToMachinePage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
@@ -13,7 +14,7 @@ async function open(page: Page, width: number, theme = 'light') {
 }
 
 for (const width of [1440, 390]) {
-  test(`${width} px: a record opens its machine, Back closes it, a fix is sent and taken back, nothing scrolls sideways`, async ({
+  test(`${width} px: a record goes to its machine's page, Back returns, a fix is sent and taken back, nothing scrolls sideways`, async ({
     page,
   }) => {
     await open(page, width);
@@ -21,13 +22,17 @@ for (const width of [1440, 390]) {
     await expect(table.getByText('1–10 of 22')).toBeVisible();
     await table.getByRole('button', { name: 'Breakdown log' }).click();
     await expect(table.getByText('1–10 of 15')).toBeVisible();
-    await table
-      .getByRole('button', { name: /^Open [a-z]\d-/ })
-      .first()
-      .click();
-    await expect(page).toHaveURL(/drawer=machine:/);
-    await expect(drawer(page)).not.toHaveAttribute('inert', '');
-    await page.goBack();
+    // The row's own control is a button, not a link; its machine is the code in its name ("Open b2-TC-4-0").
+    const record = table.getByRole('button', { name: /^Open [a-z]\d-/ }).first();
+    const code = /^Open [a-z]\d-(.+)-\d+$/.exec(
+      (await record.getAttribute('aria-label')) ?? '',
+    )?.[1];
+    expect(code).toMatch(/^[A-Z]{1,4}-\d+$/);
+    await expect(table.getByRole('link', { name: code!, exact: true }).first()).toHaveAttribute(
+      'href',
+      `/analytics/machines/${code}`,
+    );
+    await pressGoesToMachinePage(page, record, code!);
     await expect(drawer(page)).toHaveAttribute('inert', '');
     const fix = page.getByRole('button', { name: 'Code them now' });
     await expect(fix).toHaveAttribute('aria-pressed', 'false');
@@ -46,11 +51,10 @@ for (const theme of ['light', 'dark']) {
   test(`axe finds nothing in ${theme}, with the Whys and a drawer open`, async ({ page }) => {
     await open(page, 1440, theme);
     for (const why of await page.getByRole('button', { name: /^Why/ }).all()) await why.click();
-    await page
-      .getByRole('button', { name: /^Open [a-z]\d-/ })
-      .first()
-      .click();
-    await expect(drawer(page)).not.toHaveAttribute('inert', '');
+    // A record's machine has no drawer (ADR 0085); the owner of a fix still does.
+    await page.getByRole('button', { name: 'Meera K', exact: true }).first().click();
+    await expect(drawer(page)).toHaveAttribute('aria-label', 'Meera K');
+    await expect(drawer(page).getByText('Shift supervisor')).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
   });

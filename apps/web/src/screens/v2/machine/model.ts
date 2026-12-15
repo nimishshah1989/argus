@@ -31,12 +31,18 @@ export type TaskRow = {
   href: string;
 };
 
+/** How the machine is right now: a word, its tone and, when it is stopped, the way to the ticket. */
+export type StatusModel = {
+  text: string;
+  tone: 'loss' | 'risk' | 'gain';
+  ticket: { ref: string; href: string } | null;
+};
+
 /**
- * Everything the Machine page prints for one machine, from the engine's `machine-page` and `reliability` figures, the
- * plant's list and the machine's open tickets. A fact the plant never recorded is left out or says so; it is never a
- * zero and never a guess.
+ * The work on one machine, from the plant's own tickets and lists: who it is, how it is right now, what is open on it,
+ * every breakdown it has had and who worked on them. Anyone who works at the desk reads this much (ADR 0085).
  */
-export type MachinePageModel = {
+export type MachineWorkModel = {
   machine: {
     id: string;
     code: string;
@@ -44,9 +50,41 @@ export type MachinePageModel = {
     type: string;
     cell: EntityChipProps | null;
   };
-  verdict: VerdictData;
+  /** Null when the open tickets could not be read. */
+  status: StatusModel | null;
   /** The plant's time zone: "Record a change" defaults to the plant's today in it. */
   timeZone: string;
+  tasks: Block & {
+    asOf: string;
+    /** Why the lists cannot be read, or null when they can. */
+    unavailable: string | null;
+    open: { title: string; empty: string; rows: TaskRow[] };
+    pm: { title: string; empty: string; rows: TaskRow[] };
+  };
+  /** The machine's open breakdown, whose AI diagnosis the page shows (wireframe S29 note); null when none is open. */
+  breakdown: { ticketId: string; ref: string } | null;
+  history: Block & {
+    none: string;
+    /** Why the breakdowns cannot be read, or null when they can. */
+    unavailable: string | null;
+    table: TableModel | null;
+    /** "The newest 200 tickets are read"; null when the plant holds no more than the page. */
+    capped: string | null;
+  };
+  people: Block & { none: string; table: TableModel | null };
+  /** `machine.tasks`, and for the full page `machine.spares` (ADR 0031 §5). */
+  takeaways: Takeaways;
+  /** Where the figures come from; null for the work alone, which carries no engine figure. */
+  source: string | null;
+  words: { why: string; seeRows: string };
+};
+
+/**
+ * Everything the Machine page prints for one machine: its work, and on top of it the engine's `machine-page` and
+ * `reliability` figures. A fact the plant never recorded is left out or says so; it is never a zero and never a guess.
+ */
+export type MachinePageModel = MachineWorkModel & {
+  verdict: VerdictData;
   /** Age, floor area, the two loads, breakdowns, breakdown hours, MTTR and PM hours. */
   kpis: KpiData[];
   breakdowns: Block & { facts: Fact[] };
@@ -58,21 +96,14 @@ export type MachinePageModel = {
     /** "15 parts, 5 shown"; null when every part is shown. */
     topLine: string | null;
   };
-  tasks: Block & {
-    asOf: string;
-    /** Why the lists cannot be read, or null when they can. */
-    unavailable: string | null;
-    open: { title: string; empty: string; rows: TaskRow[] };
-    pm: { title: string; empty: string; rows: TaskRow[] };
-  };
-  /** The machine's open breakdown, whose AI diagnosis the page shows (wireframe S29 note); null when none is open. */
-  breakdown: { ticketId: string; ref: string } | null;
   moves: Block & { table: TableModel | null; none: string };
   nameplate: Block & { facts: Fact[]; none: string };
   pm: Block & { facts: Fact[] };
   completeness: Block & { fact: Fact };
-  /** One line each for `machine.spares` and `machine.tasks` (ADR 0031 §5). */
-  takeaways: Takeaways;
-  source: string;
-  words: { why: string; seeRows: string };
 };
+
+/** What the page holds for a login: the full page, or the work alone for a login that does not read analytics. */
+export type MachineModel = MachinePageModel | MachineWorkModel;
+
+/** The full page carries the engine's figures; the work alone does not. */
+export const hasFigures = (model: MachineModel): model is MachinePageModel => 'kpis' in model;

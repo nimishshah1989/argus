@@ -1,5 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -19,8 +21,57 @@ import { PlantWide } from '../dashboard/Parts.js';
 import { cardsAt } from '../fix-signals.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { registerSheets } from './sweep.js';
+import { expansionSpec } from './expansion.js';
+import { Bubble } from '../dashboard/BubbleChart.js';
+import { SectionHead } from '../../../ui/v2/section-head.js';
+import { tileNumber, type RegisterGlance } from './glance.js';
 
 const REGISTER_PARAM = 'register';
+
+/**
+ * The register at a glance, before any table: its numbers in bold, then which of its own machines lose the most hours
+ * (with the running share), breakdowns against hours sized by repair time, and the age profile. A register with no
+ * breakdown on record says so in one line instead of drawing empty charts.
+ */
+function Glance({ glance }: { glance: RegisterGlance }) {
+  const pictures = [
+    glance.bubble ? (
+      <Bubble
+        key="bubble"
+        title={glance.bubble.title}
+        sub={glance.bubble.sub}
+        aria={glance.bubble.aria}
+        bubble={glance.bubble.model}
+      />
+    ) : null,
+    glance.age ? (
+      <ChartCard
+        key="age"
+        spec={glance.age.spec}
+        sub={glance.age.sub}
+        aria={glance.age.aria}
+        numbers
+      />
+    ) : null,
+  ].filter((part) => part !== null);
+  return (
+    <div className="v2-stack v2-gap-12 v2-register-glance">
+      {glance.tiles.length > 0 ? (
+        <TileSet items={glance.tiles.map((kpi) => ({ kpi, n: tileNumber(kpi) }))} />
+      ) : null}
+      {glance.quiet ? <p className="v2-register-quiet">{glance.quiet}</p> : null}
+      {glance.ranked ? (
+        <ChartCard
+          spec={glance.ranked.spec}
+          sub={glance.ranked.sub}
+          aria={glance.ranked.aria}
+          numbers
+        />
+      ) : null}
+      {pictures.length > 0 ? <div className="v2-grid v2-grid-2">{pictures}</div> : null}
+    </div>
+  );
+}
 
 /**
  * Layer 4 of one register: its cards, its splits and lists with their lines, and the Excel download, closed; then the
@@ -53,6 +104,24 @@ function RegisterNumbers({ page, model }: { page: RegisterPageModel; model: Regi
 }
 
 /** Layer 3: the measured machines worst first, the first five as the wireframe draws them, then every one on asking. */
+/** The fleet added year by year, stacked by segment, with the fleet so far (Bhavin's expansion timeline). */
+function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
+  const { t } = useTranslation();
+  const spec = expansionSpec(tables, {
+    title: t('elevate.expansion.title'),
+    category: t('elevate.expansion.year'),
+    total: t('elevate.expansion.total'),
+  });
+  return spec ? (
+    <ChartCard
+      spec={spec}
+      sub={t('elevate.expansion.sub')}
+      aria={t('elevate.expansion.aria')}
+      numbers
+    />
+  ) : null;
+}
+
 function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
   const [all, setAll] = useState(false);
   const { worst } = fix;
@@ -69,6 +138,26 @@ function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
       ) : null}
     </div>
   );
+}
+
+/** "See the N machines": the register in view, or every register when the page lists no machines of its own. */
+const SeeMachines = ({ drill }: { drill: RegistersModel['drill'] }) =>
+  drill ? <DrillAction drill={drill} /> : null;
+
+/** The insight cards, which read the whole plant: headed so, never read as this register's own. */
+function PlantInsights({
+  words,
+  children,
+}: {
+  words: RegistersModel['words'];
+  children: ReactNode;
+}) {
+  return children ? (
+    <section className="v2-stack v2-gap-12 v2-register-plant" aria-label={words.plantWide}>
+      <SectionHead title={words.plantWide} sub={words.plantWideSub} />
+      {children}
+    </section>
+  ) : null;
 }
 
 /**
@@ -115,7 +204,8 @@ export function RegistersView({
             onChange={choose}
           />
           <Verdict verdict={page.verdict} whyLabel={model.words.why} />
-          {model.drill ? <DrillAction drill={model.drill} /> : null}
+          <SeeMachines drill={page.drill ?? model.drill} />
+          {page.glance ? <Glance key={page.id} glance={page.glance} /> : null}
           {page.fix ? (
             <>
               <FixFirst
@@ -127,7 +217,8 @@ export function RegistersView({
               <WorstFirst key={page.id} fix={page.fix} />
             </>
           ) : null}
-          {insights}
+          <Expansion tables={page.tables} />
+          <PlantInsights words={model.words}>{insights}</PlantInsights>
           <RegisterNumbers key={page.id} page={page} model={model} />
           <SourceLine text={model.source} />
         </>

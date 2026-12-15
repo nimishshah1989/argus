@@ -1,0 +1,1 @@
+Chat screen at /chat: a list of chats with unread counts, the conversation with read ticks, @mentions, edit, withdraw and mute, and a room's people. Chat is on the rail for every login but the TV board.

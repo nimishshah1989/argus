@@ -12,9 +12,11 @@ import { headerLinks, navItems, paletteEntries, recordsToFix } from './nav.js';
 import type { FiguresPart } from './printed-page/printed.js';
 
 /**
- * The menu of five questions (ADR 0072 decision 5, ADR 0078, UX-RULES 8a/8b, wireframe S01): the rail names five
- * questions, each section's tabs are the pages ADR 0078 places under it, the Guide and the Data checklist sit in the
- * header, and the explorer's four routes share one tab but stay reachable.
+ * The menu of seven floor words (ADR 0086, which replaces the five-question rail of ADR 0072 decision 5 and ADR 0078):
+ * the rail names Today, Machines, Breakdowns, PM, Spares, Team and Reports, each entry keeps its question as the line
+ * above its pages, its tabs are the pages ADR 0078 lists (the PM calendar now under PM, the log first under
+ * Breakdowns), the Guide and the Data checklist sit in the header, and the explorer's four routes share one tab but
+ * stay reachable. Spares opens its own page, /spares (S72).
  */
 const catalogue = en as Record<string, string>;
 const english = (key: string, values?: Record<string, string | number>) => {
@@ -30,15 +32,35 @@ const tabs = (role: string, id: string) =>
     .find((section) => section.id === id)
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
-describe('the rail asks five questions', () => {
+describe('the rail names seven entries in the floor’s words', () => {
   it('names them in the ADR’s words and order, then the desk', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
+      'Today',
+      'Machines',
+      'Breakdowns',
+      'PM',
+      'Spares',
+      'Team',
+      'Reports',
+      'Chat',
+      'Desk',
+    ]);
+    expect(
+      SECTIONS.filter((section) => !section.header).map((section) => english(section.label)),
+    ).toEqual(['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports']);
+  });
+
+  it('keeps each entry’s question, as the line above its pages', () => {
+    expect(
+      SECTIONS.filter((section) => !section.header).map((section) => english(section.question!)),
+    ).toEqual([
       'What needs me now',
-      'Why machines stop',
       'Which machines hurt',
+      'Why machines stop',
+      'Is planned work on time',
+      'Do we have the parts',
       'Is the team coping',
       'How the month went',
-      'Desk',
     ]);
   });
 
@@ -52,7 +74,11 @@ describe('the rail asks five questions', () => {
 
   it('gives each question both an English and a Gujarati label', () => {
     for (const section of SECTIONS)
-      for (const key of [section.label, ...section.tabs.map((tab) => tab.label)]) {
+      for (const key of [
+        section.label,
+        ...(section.question ? [section.question] : []),
+        ...section.tabs.map((tab) => tab.label),
+      ]) {
         expect(en[key], key).toBeTruthy();
         expect(gu[key], key).toBeTruthy();
       }
@@ -69,13 +95,13 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Why machines stop: the explorer, Problems, Why-Why, Fix Finder and the log', () => {
+  it('Breakdowns: the log first, then the explorer, Problems, Why-Why and Fix Finder', () => {
     expect(tabs('head', 'problems')).toEqual([
+      ['Breakdown log', '/analytics/breakdowns'],
       ['Breakdown explorer', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
       ['Problems', '/analytics/breakdowns?screen=a10-problems'],
       [en['analytics.screen.a6-why-why'], '/analytics/breakdowns?screen=a6-why-why'],
       [en['analytics.screen.fix-finder'], '/analytics/breakdowns?screen=fix-finder'],
-      ['Breakdown log', '/analytics/breakdowns'],
     ]);
   });
 
@@ -92,23 +118,31 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Is the team coping: Manpower and Planned work (the PM calendar), with no tab pointing into Today', () => {
+  it('Team holds Manpower and PM holds Planned work (the PM calendar), with no tab pointing into Today', () => {
     expect(tabs('head', 'people')).toEqual([
       [en['analytics.screen.a4-manpower'], '/analytics/breakdowns?screen=a4-manpower'],
-      ['Planned work', '/analytics/pm'],
       // ADR 0100: the manpower planner sits with the team.
       ['Manpower planner', '/analytics/planner'],
+      // ADR 0110: the Work flow page and its day view sit with the team.
+      ['Work flow', '/analytics/work-flow'],
+    ]);
+    expect(tabs('head', 'pm')).toEqual([
+      ['Planned work', '/analytics/pm'],
+      ['PM dates', '/analytics/pm-dates'],
     ]);
     expect(tabs('head', 'people')?.map(([, to]) => to)).not.toContain('/analytics/today');
   });
 
-  it('opens each question on its first page: Is the team coping opens Manpower', () => {
+  it('opens each entry on its first page: Breakdowns opens the log, Team opens Manpower', () => {
     expect(rail('head').map((item) => item.href)).toEqual([
       '/analytics/today',
-      '/analytics/breakdowns?screen=a3-mttr-mtbf',
       '/analytics/machines',
+      '/analytics/breakdowns',
+      '/analytics/pm',
+      '/spares',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
+      '/chat',
       '/desk',
     ]);
   });
@@ -131,7 +165,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       }
     expect(locate('/analytics/breakdowns', 'screen=a4-manpower')?.section.id).toBe('people');
     expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('machines');
-    expect(locate('/analytics/pm', '')?.section.id).toBe('people');
+    expect(locate('/analytics/pm', '')?.section.id).toBe('pm');
     expect(locate('/analytics/cost', '')?.section.id).toBe('reports');
   });
 });
@@ -152,26 +186,26 @@ describe('the explorer is one tab for its four routes, and each stays reachable'
     }
   });
 
-  it('is still found by the search, under the question it answers', () => {
+  it('is still found by the search, under the entry it sits in', () => {
     const pages = paletteEntries(searchEntries(sectionsFor('head')), english);
     const find = (query: string) => filterEntries(pages, query).map((row) => row.to);
     expect(find('pm')).toContain('/analytics/breakdowns?screen=a1-bd-pm');
     expect(find('category')).toContain('/analytics/breakdowns?screen=a2-category-cell');
     expect(find('shift')).toContain('/analytics/breakdowns?screen=shift-kpis');
-    expect(pages.find((p) => p.to.endsWith('a1-bd-pm'))?.hint).toBe('Screen in Why machines stop');
+    expect(pages.find((p) => p.to.endsWith('a1-bd-pm'))?.hint).toBe('Screen in Breakdowns');
   });
 
-  it('keeps every page findable by its own old name, hinted with its new question', () => {
+  it('keeps every page findable by its own old name, hinted with its menu entry', () => {
     const pages = paletteEntries(searchEntries(sectionsFor('head')), english);
     const hint = (text: string) => pages.find((p) => p.text === text)?.hint;
-    expect(hint('Action Center')).toBe('Screen in What needs me now');
-    expect(hint('Team Focus')).toBe('Screen in What needs me now');
-    expect(hint('Bottleneck and forecast')).toBe('Screen in Which machines hurt');
-    expect(hint('PM calendar')).toBe('Screen in Is the team coping');
-    expect(hint('Money Matters')).toBe('Screen in How the month went');
-    expect(hint('Forecast Lab')).toBe('Screen in How the month went');
-    expect(hint('Monthly report')).toBe('Screen in How the month went');
-    expect(hint('Annual report')).toBe('Screen in How the month went');
+    expect(hint('Action Center')).toBe('Screen in Today');
+    expect(hint('Team Focus')).toBe('Screen in Today');
+    expect(hint('Bottleneck and forecast')).toBe('Screen in Machines');
+    expect(hint('PM calendar')).toBe('Screen in PM');
+    expect(hint('Money Matters')).toBe('Screen in Reports');
+    expect(hint('Forecast Lab')).toBe('Screen in Reports');
+    expect(hint('Monthly report')).toBe('Screen in Reports');
+    expect(hint('Annual report')).toBe('Screen in Reports');
   });
 
   it('lists a page once even when it is both a tab and a screen of a group', () => {
@@ -182,7 +216,7 @@ describe('the explorer is one tab for its four routes, and each stays reachable'
       {
         to: '/analytics/breakdowns?screen=a4-manpower',
         name: 'analytics.screen.a4-manpower',
-        section: 'ashell.question.team',
+        section: 'ashell.section.team',
       },
     ]);
   });

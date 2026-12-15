@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, type MouseEvent } from 'react';
 import { Icon, type IconName } from './icons.js';
 import type { SegmentKey } from './segment.js';
 
@@ -36,36 +36,70 @@ export function initialsOf(name: string): string {
 }
 
 /**
- * What a chip does when pressed. The screen's shell provides it (it opens that thing in the drawer); with no shell
- * around, as in a test, a chip does nothing.
+ * What a chip does when pressed. The screen's shell provides it (a machine goes to its page, anything else opens in
+ * the drawer); with no shell around, as in a test, a chip does nothing.
  */
 export const EntityOpenContext = createContext<(ref: EntityRef) => void>(() => {});
 
 /**
+ * Where a thing's own page is, for the things that have one (a machine). The shell provides it; a chip with a page is
+ * a real link, so it opens in a new tab and shows its address like any other. Null: the thing opens in the drawer.
+ */
+export const EntityHrefContext = createContext<(ref: EntityRef) => string | null>(() => null);
+
+const isPlain = (e: MouseEvent) =>
+  e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+
+/**
  * Every machine, cell, person or decision a screen names, in text, rows and tables alike: its icon and its name. A
- * machine is its code in Geist Mono wearing its type's colour. It is a button, so it works inside a clickable row:
- * the click opens the chip's thing and goes no further.
+ * machine is its code in Geist Mono wearing its type's colour, and a link to its page. The rest are buttons that open
+ * the drawer. Either works inside a clickable row: the click opens the chip's thing and goes no further.
  */
 export function EntityChip({ kind, id, label, cat, seg }: EntityChipProps) {
   const open = useContext(EntityOpenContext);
-  return (
-    <button
-      type="button"
-      className={kind === 'machine' ? 'v2-entity v2-code' : 'v2-entity'}
-      data-kind={kind}
-      data-cat={seg ? undefined : cat}
-      data-seg={seg}
-      onClick={(e) => {
-        e.stopPropagation();
-        open({ kind, id });
-      }}
-    >
+  const href = useContext(EntityHrefContext)({ kind, id });
+  const common = {
+    className: kind === 'machine' ? 'v2-entity v2-code' : 'v2-entity',
+    'data-kind': kind,
+    'data-cat': seg ? undefined : cat,
+    'data-seg': seg,
+  };
+  const body = (
+    <>
       {kind === 'person' ? (
         <span className="v2-avatar" data-initials={initialsOf(label)} aria-hidden="true" />
       ) : (
         <Icon name={ICON[kind]} size={12} />
       )}
       <span className="v2-entity-label">{label}</span>
+    </>
+  );
+  if (href !== null)
+    return (
+      <a
+        {...common}
+        href={href}
+        onClick={(e) => {
+          e.stopPropagation();
+          // A plain click goes through the app's router (no reload); any other is the browser's own (a new tab).
+          if (!isPlain(e)) return;
+          e.preventDefault();
+          open({ kind, id });
+        }}
+      >
+        {body}
+      </a>
+    );
+  return (
+    <button
+      type="button"
+      {...common}
+      onClick={(e) => {
+        e.stopPropagation();
+        open({ kind, id });
+      }}
+    >
+      {body}
     </button>
   );
 }
