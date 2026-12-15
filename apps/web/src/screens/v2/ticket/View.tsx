@@ -20,6 +20,8 @@ import { PILL_TONE, LockoutTag, StatusTag } from './parts/StatusTag.js';
 import { SignoffCard, signoffWaiting } from './parts/SignoffCard.js';
 import { TaskCard } from './parts/TaskCard.js';
 import { SlaTimers } from './SlaTimers.js';
+import { mayIssueSpares, SparesPicker } from '../spares/Picker.js';
+import './elevate-ticket.css';
 
 export type TicketViewProps = {
   model: TicketModel;
@@ -98,7 +100,7 @@ function Minutes({ model }: { model: TicketModel }) {
   if (!minutes) return null;
   return (
     <Panel title={minutes.heading}>
-      <dl className="v2-facts">
+      <dl className="v2-facts elw-minutes">
         {minutes.figures.map((figure) => (
           <div key={figure.id}>
             <dt className="v2-sub">{figure.label}</dt>
@@ -108,7 +110,36 @@ function Minutes({ model }: { model: TicketModel }) {
           </div>
         ))}
       </dl>
+      {minutes.split ? <Split split={minutes.split} /> : null}
     </Panel>
+  );
+}
+
+/** Where the time since reported went, as one stacked bar with its key (ADR 0147); the bar is decoration beside the words. */
+function Split({ split }: { split: NonNullable<NonNullable<TicketModel['minutes']>['split']> }) {
+  const total = split.parts.reduce((sum, p) => sum + p.minutes, 0) || 1;
+  return (
+    <div className="elw-split">
+      <p className="v2-sub">{split.label}</p>
+      <div className="elw-split-bar" aria-hidden="true">
+        {split.parts.map((p) =>
+          p.minutes > 0 ? (
+            <span
+              key={p.id}
+              data-part={p.id}
+              style={{ width: `${((p.minutes / total) * 100).toFixed(1)}%` }}
+            />
+          ) : null,
+        )}
+      </div>
+      <ul className="elw-split-key">
+        {split.parts.map((p) => (
+          <li key={p.id} data-part={p.id}>
+            {p.text}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -236,6 +267,9 @@ export function TicketView(props: TicketViewProps): ReactNode {
             <History model={model} />
             {signoffFirst ? null : <SignoffCard ticket={ticket} config={config} />}
             <Report model={model} detail={detail} names={names} />
+            {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
+              <SparesPicker ticketId={ticket.id} />
+            ) : null}
             <TaskCard detail={detail} config={config} />
             <AdminCard ticket={ticket} config={config} me={me} />
           </div>

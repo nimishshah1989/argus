@@ -1,0 +1,83 @@
+/* Today's breakdown-free hero (ADR 0147, catalogue item 1): the card's number on the left, its 30-day shape on the
+   right. Tokens only; the kit's own card is reused and only loses its frame inside the band. */
+.v2-app .elw-hero {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 2fr;
+  align-items: stretch;
+  gap: var(--space-v2-inner);
+  padding: 0;
+  overflow: hidden;
+}
+.v2-app .elw-hero > .v2-kpi {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.v2-app .elw-hero-shape {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 14px var(--space-v2-pad);
+}
+.v2-app .elw-hero-gap {
+  margin: 0;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+.v2-app .elw-area {
+  display: block;
+  width: 100%;
+  height: 96px;
+}
+.v2-app .elw-area-fill {
+  fill: var(--color-v2-gain-tint);
+}
+.v2-app .elw-area-line {
+  fill: none;
+  stroke: var(--color-v2-gain-fill);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.v2-app .elw-area-avg {
+  stroke: var(--color-v2-ink-3);
+  stroke-dasharray: 4 4;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.v2-app .elw-area-rec {
+  stroke: var(--color-v2-ink-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.v2-app .elw-hero-axis,
+.v2-app .elw-hero-key {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-app .elw-hero-key {
+  justify-content: flex-start;
+}
+.v2-app .elw-key-avg::before,
+.v2-app .elw-key-rec::before {
+  display: inline-block;
+  width: 14px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 1px dashed var(--color-v2-ink-3);
+  content: '';
+}
+.v2-app .elw-key-rec::before {
+  border-top-style: solid;
+  border-top-color: var(--color-v2-ink-2);
+}
+@media (max-width: 760px) {
+  .v2-app .elw-hero {
+    grid-template-columns: 1fr;
+  }
+}

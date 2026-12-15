@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
+import type { ChartSpec } from '../../../ui/chart/chart-spec.js';
 import { ChartNumbers } from '../../../ui/v2/chart-numbers.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import {
@@ -12,7 +13,6 @@ import {
 } from '../../../ui/v2/domain/heat-matrix.js';
 import { PrintedDataTable, type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
-import { RankedBars } from '../../../ui/v2/ranked-bars.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
@@ -62,23 +62,23 @@ function calendarOf(chart: PageChart, weekdays: string[]): HeatMatrixData | null
   };
 }
 
-/** The months, worst first as ranked bars: hours as the bar, breakdowns beside it. */
-function MonthBars({ chart }: { chart: PageChart }) {
-  const hours = valuesOf(chart, 1);
-  const counts = valuesOf(chart, 0);
-  const labels = 'categories' in chart.spec ? chart.spec.categories : [];
-  const rows = labels.map((label, at) => ({
-    key: label,
-    label,
-    value: hours[at] ?? 0,
-    valueText: String(hours[at] ?? 0),
-    countText: String(counts[at] ?? 0),
-  }));
-  return (
-    <section className="v2-card" aria-label={chart.spec.title}>
-      <RankedBars rows={rows} label={chart.spec.title} />
-    </section>
-  );
+/**
+ * The months as Bhavin's combo, in calendar order: breakdowns as bars, hours as a line on the right axis, so volume and
+ * severity read together. A chart without two series stays as the engine drew it.
+ */
+export function monthCombo(chart: PageChart): ChartSpec {
+  const spec = chart.spec;
+  if (!('series' in spec) || spec.series.length < 2 || spec.kind === 'heatmap') return spec;
+  const [count, hours] = [spec.series[0]!, spec.series[1]!];
+  return {
+    kind: 'mixed',
+    title: spec.title,
+    categoryLabel: spec.categoryLabel,
+    categories: spec.categories,
+    bars: [{ name: count.name, values: count.values }],
+    line: { name: hours.name, values: hours.values },
+    legend: true,
+  };
 }
 
 /** One engine table: five columns and five rows to start with, and the whole table opening under it when there is more. */
@@ -175,9 +175,7 @@ export function MonthlyReportView({
       {rest.map((chart) => (
         <Fragment key={chart.id}>
           {model.takeaways.months ? <Takeaway data={model.takeaways.months} /> : null}
-          <SectionHead title={chart.spec.title} sub={chart.sub} />
-          <MonthBars chart={chart} />
-          <ChartNumbers spec={chart.spec} />
+          <ChartCard spec={monthCombo(chart)} sub={chart.sub} aria={chart.aria} numbers />
         </Fragment>
       ))}
       {model.tables.map((table, at) => (

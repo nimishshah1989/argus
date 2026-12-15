@@ -1,4 +1,4 @@
-import { canAnalytics, type Role } from '@uptimo/domain';
+import { holds } from './data/index.js';
 
 /**
  * Who may work at the desk (DOMAIN §3, B4): the technician and above. The floor is everyone's;
@@ -33,6 +33,5 @@ export function landingPath(role: string): LandingPath {
   return HOME[role] ?? (mayOpenDesk(role) ? '/desk' : '/floor');
 }
 
-/** The server's own check (`canAnalytics`) on the role the browser knows: the desk menu and the analytics shell share it. */
-export const readsAnalytics = (role: string): boolean =>
-  canAnalytics({ role: role as Role, loginId: '', personId: null, shared: false, cell: null });
+/** The server's own rule on what this login holds (ADR 0130): the desk menu and the analytics shell share it. */
+export const readsAnalytics = (role: string): boolean => holds(role, 'analytics.view');

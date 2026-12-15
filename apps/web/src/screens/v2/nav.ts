@@ -55,9 +55,21 @@ export function navItems(
     href: '/desk',
     end: true,
   };
-  if (role === undefined || mayOpenDesk(role)) return [...sections, desk];
-  return sections.length > 0 ? sections : floorRail(t);
+  const chat = chatItem(role, t);
+  if (role === undefined || mayOpenDesk(role)) return [...sections, ...chat, desk];
+  if (sections.length > 0) return [...sections, ...chat];
+  const [floor, ...rest] = floorRail(t);
+  return [floor as NavItem, ...chat, ...rest];
 }
+
+/** The way to the chats (ADR 0126), for every login but the TV board, which reads none. */
+function chatItem(role: string | undefined, t: (key: MessageKey) => string): NavItem[] {
+  if (role === 'board') return [];
+  return [{ id: 'chat', label: t('chat.title'), icon: 'inbox', href: CHAT_PATH }];
+}
+
+/** Where the Chat screen (S71) lives. */
+export const CHAT_PATH = '/chat';
 
 /** The rail on a desk-side page (the desk, the live board): Desk is the page you are on, or Live board for a floor login. */
 export function onDeskSide(items: NavItem[]): NavItem[] {

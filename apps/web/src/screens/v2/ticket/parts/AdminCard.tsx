@@ -8,6 +8,7 @@ import { Button } from '../../../../ui/v2/button.js';
 import { ChoiceField, Field } from '../../../../ui/v2/close-kit.js';
 import { Notice } from '../../../../ui/v2/notice.js';
 import { Panel } from '../../../../ui/v2/panel.js';
+import { holdsAny } from '../../../../data/index.js';
 
 const FIELD = {
   reason: 'reason',
@@ -188,7 +189,7 @@ function CorrectForm({
 export function AdminCard({ ticket, config, me }: { ticket: Ticket; config?: Config; me?: Me }) {
   const { t } = useTranslation();
   const [mode, setMode] = useState<'restore' | 'correct' | null>(null);
-  if (!config || !me || me.role !== 'admin') return null;
+  if (!config || !me || !holdsAny(me.role, ['tickets.restore', 'tickets.correct'])) return null;
   return (
     <Panel title={t('admin.title')}>
       {mode === null ? (
