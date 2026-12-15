@@ -1,0 +1,54 @@
+/* The Desk elevated (ADR 0147): the counts read number first in a short tile with their share of the plant's
+   machines as a bar, and each row's clock carries a bar against the longest clock on the list. Tokens only. */
+.v2-app .v2-desk-count {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'icon icon'
+    'value label'
+    'bar bar';
+  align-items: baseline;
+  column-gap: 10px;
+  row-gap: 4px;
+  padding: 10px 14px;
+}
+.v2-app .v2-desk-count > svg {
+  grid-area: icon;
+}
+.v2-app .v2-desk-count > .v2-kpi-value {
+  grid-area: value;
+  margin: 0;
+}
+.v2-app .v2-desk-count > .v2-sub {
+  grid-area: label;
+}
+.v2-app .elw-share,
+.v2-app .elw-clock {
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-v2-track);
+}
+.v2-app .elw-share {
+  grid-area: bar;
+  width: 100%;
+}
+.v2-app .elw-share > span,
+.v2-app .elw-clock > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+}
+.v2-app .elw-clock {
+  width: 100%;
+  max-width: 9rem;
+  color: var(--color-v2-ink-3);
+}
+.v2-app .elw-clock[data-late] {
+  color: var(--color-v2-loss);
+}
+.v2-app .v2-desk-time > .v2-num {
+  font-weight: 600;
+}

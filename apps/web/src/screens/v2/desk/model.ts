@@ -82,6 +82,8 @@ export type OpenModel = {
   /** Breakdown count for the Open tab's badge. */
   badge: number;
   counts: CountTile[];
+  /** The plant's machines: each count's bar is its share of them (ADR 0147). */
+  fleet: number;
   /** "Showing machines down. Tap to show all." while a Down/Waiting/Support tile is pressed, else null. */
   showing: string | null;
   /** "Team now: nobody on a job" / "Team now: 1 on a job" / "Team now: n on jobs". */
