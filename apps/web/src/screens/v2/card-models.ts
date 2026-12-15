@@ -8,6 +8,10 @@ import { figuresOf as pmDateFigures } from './pm-dates/model.js';
 import { SAMPLE as PM_DATES_SAMPLE } from './pm-dates/sample.js';
 import { ageModel } from './age/adapter.js';
 import { bdPmFromReply } from './bd-pm/live.js';
+import { printedLog } from './breakdown-log/live.js';
+import { pulseOf } from './breakdown-log/pulse.js';
+import { pulseCards } from './breakdown-log/pulse-cards.js';
+import { workbookLog } from './breakdown-log/source.js';
 import { bottleneckFromReply } from './bottleneck/live.js';
 import { categoryCellFromReply } from './category-cell/live.js';
 import { cellLogModel } from './cell-change-log/adapter.js';
@@ -60,6 +64,11 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     'audit-pack': () => figureCards(auditPackFixture, t, 30),
     'pm-dates': () => pmDateFigures(PM_DATES_SAMPLE, t),
     'bd-pm': () => bdPmFromReply(reply),
+    // The log's pulse above its table (15 Dec): four tiles and the 30-day combo, from the workbook's log.
+    'breakdown-log': () => {
+      const pulse = pulseOf(printedLog(workbookLog, t));
+      return pulse ? pulseCards(pulse, t) : null;
+    },
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
     'category-cell': () => categoryCellFromReply(reply),
     'cell-change-log': () =>

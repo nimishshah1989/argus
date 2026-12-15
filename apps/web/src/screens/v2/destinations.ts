@@ -57,6 +57,8 @@ export const CARDS: Readonly<Record<string, Readonly<Record<string, Way>>>> = {
   'action-center': { '*': { rows: 'action-center' } },
   'a8-age': { '*': { rows: 'a8-age' } },
   'a1-bd-pm': { '*': { rows: 'a1-bd-pm' } },
+  // The log's pulse: its tiles and combo open the tickets behind the log (Nimish, 26 Nov: every card goes somewhere).
+  'breakdown-log': { '*': { rows: 'breakdown-log' } },
   'a9-bottleneck-forecast': {
     '*': { rows: 'a9-bottleneck-forecast' },
     'kpi-3': { home: 'a1-bd-pm' },
