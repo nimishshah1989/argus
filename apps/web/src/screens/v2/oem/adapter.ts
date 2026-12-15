@@ -12,6 +12,7 @@ import {
 import { NOT_A_FIGURE, engineTable, type Cell, type TableModel } from '../figures/table.js';
 import { commonWords, tableWords, type CommonWords } from '../figures/words.js';
 import type { OemDecideWords, OemModel } from './model.js';
+import { causeFacts, type CauseBarWords } from './cause-bars.js';
 
 /** The column of the breakdown table that holds each breakdown's decided cause (ADR 0051). */
 const CAUSE = 'Cause';
@@ -121,6 +122,22 @@ function decideWords(t: Translate): OemDecideWords {
   };
 }
 
+function barWords(t: Translate): CauseBarWords {
+  return {
+    title: t('elevate.oemCause.title'),
+    sub: t('elevate.oemCause.sub'),
+    aria: t('elevate.oemCause.aria'),
+    category: t('elevate.oemCause.category'),
+    value: t('elevate.oemCause.value'),
+    causes: {
+      oem: t(CAUSE_KEY.oem),
+      install: t(CAUSE_KEY.install),
+      ours: t(CAUSE_KEY.ours),
+      undecided: t(CAUSE_KEY.undecided),
+    },
+  };
+}
+
 /** The OEM screen from the engine's `oem-analytics` figure; null while the engine has not computed it. The figure carries no rupee (ADR 0051); a reader who `mayDecide` gets a button per breakdown that opens the cause picker. */
 export function oemModel(
   reply: FiguresReply,
@@ -140,6 +157,7 @@ export function oemModel(
   const decide: Decide = { mayDecide: reader.mayDecide, t, causes: {} };
   const tables = page.tables.map((table) => tableOf(table, c, decide));
   const undecided = undecidedLine(page.tables, t);
+  const facts = causeFacts(page.tables);
   return {
     verdict: verdictOf(headline, breakdowns?.sub ?? young?.sub ?? '', [
       t('v2m.oem.why'),
@@ -149,6 +167,7 @@ export function oemModel(
     tables,
     source,
     words: { why: c.why },
+    ...(facts.length > 0 ? { causeBars: { facts, words: barWords(t) } } : {}),
     ...(reader.mayDecide ? { decide: { causes: decide.causes, words: decideWords(t) } } : {}),
   };
 }

@@ -17,6 +17,7 @@ import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
 import {
   ActionCenterRoute,
   AnalyticsFace,
+  DashboardsRoute,
   DataChecklistPage,
   MachinePageRoute,
 } from './screens/v2/analytics-routes.js';
@@ -58,6 +59,7 @@ export function App() {
         <Route path="/analytics" element={<Navigate to="/analytics/today" replace />} />
         <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
         <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
+        <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
         <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
         <Route path="/analytics/planner" element={<PlannerRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />

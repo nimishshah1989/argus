@@ -1,3 +1,4 @@
+import type { MixedSpec } from '../../../ui/chart/chart-spec.js';
 import type { TableModel } from '../../../ui/v2/domain/engine-table.js';
 import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import type { Drill } from '../../../ui/v2/drill.js';
@@ -12,6 +13,8 @@ export type AgeModel = {
   bands: TableModel;
   /** "See the machines": every machine the bands were worked out from (no band card counts all of them). */
   drill?: Drill;
+  /** Bhavin's age combo: each band's hours as bars, the average per machine as a line on its own axis. */
+  chart?: { spec: MixedSpec; sub: string; aria: string };
   source: string;
   words: { why: string };
 };
