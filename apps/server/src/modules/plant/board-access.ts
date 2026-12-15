@@ -12,6 +12,7 @@ export async function mayViewBoard(
     loginId: string;
     personId: string | null;
     shared: boolean;
+    grants: readonly string[] | null;
   },
 ): Promise<boolean> {
   const features = (await setting(client, ctx.tenantId, 'features')) as

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { withTenant } from '@uptimo/db';
 
 const NOT_VENDOR = ['maintenance', 'production'] as const;
@@ -39,4 +39,34 @@ export async function listActingChoices(
     ),
   );
   return result.rows;
+}
+
+/**
+ * The people using a shared phone of this role right now, one entry each: the person chosen on a live sign-in of an
+ * enabled shared login, who is on and of a team the role serves (the rule `authenticate` applies to every call).
+ * `cell` keeps the phones of that cell and the phones with no cell, which cover every cell; left out, every phone.
+ * A message goes to a person, and a shared phone is registered for the person using it, so this is how an alert
+ * reaches a cell's shared login. A phone with nobody chosen is not a person and is never named.
+ */
+export async function peopleOnSharedPhones(
+  tx: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  role: string,
+  cell?: string | null,
+): Promise<string[]> {
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT p.id
+         FROM session s
+         JOIN login l ON l.tenant_id = s.tenant_id AND l.id = s.login_id
+         JOIN person p ON p.tenant_id = s.tenant_id AND p.id = s.acting_person_id
+        WHERE s.tenant_id = $1 AND s.revoked_at IS NULL AND s.expires_at > now()
+          AND l.shared AND l.disabled_at IS NULL AND l.role = $2
+          AND p.active AND p.team = ANY($3::text[])
+          AND ($4::boolean IS NOT TRUE OR l.cell IS NULL OR l.cell = $5::text)
+        ORDER BY p.id`,
+      [tenantId, role, actingTeams(role), cell !== undefined, cell ?? null],
+    )
+  ).rows;
+  return rows.map((row) => row.id as string);
 }
