@@ -1,0 +1,126 @@
+<!-- Wireframe for S71 Chat (/chat). Invented data only. Version 3 (15 Dec): drawn as an Argus v2 page, not as a
+separate app. Same shell (left rail, page header with search, Data checklist, help and bell), white cards on the
+light page, 13-14 px type, the elevation kit of PR 962 (initials chips "P4 Person 41", denser rows, count badges).
+Colour only where it means something, as on other pages: unread count, a mention (info tint), read ticks (info), a
+work event (status chip). No header bar, no chat-app styling. The built screen uses var(--…) and the kit only. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Chat (wireframe v3)</title>
+    <style>
+      :root { --n50:#fafafa; --n100:#f5f5f7; --n200:#e8e8ed; --n300:#d2d2d7; --n500:#8e8e93; --n600:#6e6e73; --n900:#1d1d1f;
+        --accent:#0f766e; --accent-tint:#e3f2f0; --info:#2563eb; --info-tint:#e8effd; --hold-ink:#9a3412; --hold-tint:#fdeee4;
+        --ok-ink:#166534; --ok-tint:#e6f4ea; --rest: 0 1px 2px rgb(16 24 40 / .04), 0 1px 3px rgb(16 24 40 / .06); }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 14px/1.45 Inter, system-ui, sans-serif; color: var(--n900); background: #fff; }
+      .shell { display: grid; grid-template-columns: 200px 1fr; height: 900px; }
+      .rail { background: var(--n50); border-right: 1px solid var(--n200); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--n600); }
+      .rail a { display: flex; gap: 10px; align-items: center; padding: 9px 10px; border-radius: 10px; }
+      .rail a.on { background: #fff; color: var(--n900); font-weight: 600; box-shadow: var(--rest); }
+      .rail .ic { width: 16px; text-align: center; } .rail .grow { flex: 1; }
+      .count { background: var(--accent); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 600; padding: 0 7px; line-height: 18px; }
+      main { display: flex; flex-direction: column; min-width: 0; }
+      .top { display: flex; align-items: center; gap: 14px; padding: 12px 24px; border-bottom: 1px solid var(--n200); }
+      .top h1 { font-size: 20px; margin: 0; flex: 1; font-weight: 600; }
+      .search { width: 280px; border: 1px solid var(--n200); border-radius: 10px; padding: 6px 10px; color: var(--n500); font-size: 13px; display: flex; justify-content: space-between; }
+      .kbd { font-size: 11px; border: 1px solid var(--n200); border-radius: 4px; padding: 0 4px; }
+      .pill { background: var(--n100); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 500; }
+      .round { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--n200); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+      .sub { padding: 14px 24px 10px; } .sub b { font-weight: 600; } .note { color: var(--n600); font-size: 13px; }
+      .btn { border: 1px solid var(--n300); border-radius: 10px; padding: 6px 12px; background: #fff; font-weight: 500; font-size: 13px; }
+      .grid { display: grid; grid-template-columns: 320px 1fr 260px; gap: 16px; padding: 0 24px 24px; flex: 1; min-height: 0; }
+      .card { border: 1px solid var(--n200); border-radius: 16px; background: #fff; box-shadow: var(--rest); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+      .card-head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--n200); }
+      .card-head .t { font-weight: 600; flex: 1; }
+      .field { flex: 1; border: 1px solid var(--n200); border-radius: 10px; padding: 5px 10px; color: var(--n500); font-size: 13px; }
+      .seg { display: flex; gap: 6px; padding: 10px 14px 6px; }
+      .seg span { border-radius: 99px; padding: 3px 10px; font-size: 12px; background: var(--n100); color: var(--n600); }
+      .seg span.on { background: var(--n900); color: #fff; }
+      .row { display: flex; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--n100); align-items: flex-start; }
+      .row.on { background: var(--n50); box-shadow: inset 3px 0 0 var(--accent); }
+      .row .body { flex: 1; min-width: 0; } .row .l1 { display: flex; justify-content: space-between; gap: 8px; }
+      .row .name { font-weight: 600; font-size: 13px; } .row .time { color: var(--n500); font-size: 12px; }
+      .row .last { color: var(--n600); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .row.unread .last { color: var(--n900); }
+      .ini { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--n100); border: 1px solid var(--n200); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--n600); }
+      .ini.room { border-radius: 8px; }
+      .chip { display: inline-flex; gap: 5px; align-items: center; background: var(--n100); border-radius: 99px; padding: 1px 8px 1px 3px; font-size: 12px; }
+      .chip i { font-style: normal; font-size: 10px; font-weight: 600; background: #fff; border-radius: 99px; padding: 0 4px; color: var(--n600); }
+      .mention { background: var(--info-tint); color: var(--info); border-radius: 4px; padding: 0 4px; font-weight: 500; }
+      .badge { background: var(--accent); color: #fff; border-radius: 99px; font-size: 11px; font-weight: 600; padding: 0 7px; line-height: 18px; }
+      .badge.at { background: var(--info-tint); color: var(--info); }
+      .muted { color: var(--n500); font-size: 12px; }
+      .msgs { flex: 1; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; overflow: auto; background: var(--n50); }
+      .day { align-self: center; font-size: 12px; color: var(--n600); }
+      .msg { display: flex; gap: 10px; max-width: 78%; }
+      .msg .box { background: #fff; border: 1px solid var(--n200); border-radius: 12px; padding: 7px 11px; }
+      .msg.me { align-self: flex-end; } .msg.me .box { background: var(--n100); border-color: var(--n100); }
+      .meta { font-size: 11px; color: var(--n500); margin-top: 2px; display: flex; gap: 6px; justify-content: flex-end; }
+      .read { color: var(--info); font-weight: 600; }
+      .status { align-self: center; font-size: 12px; font-weight: 500; border-radius: 99px; padding: 2px 10px; }
+      .status.hold { background: var(--hold-tint); color: var(--hold-ink); } .status.ok { background: var(--ok-tint); color: var(--ok-ink); }
+      .gone { color: var(--n500); font-style: italic; }
+      .compose { display: flex; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--n200); }
+      .compose .field { padding: 8px 10px; }
+      .primary { background: var(--n900); color: #fff; border-color: var(--n900); }
+      .info { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+      .kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 13px; } .kv span:nth-child(odd) { color: var(--n600); }
+      .tag { font-size: 11px; font-weight: 600; color: var(--accent); background: var(--accent-tint); border-radius: 99px; padding: 0 7px; margin-left: auto; }
+      .mem { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="rail">
+        <a><span class="ic">⌂</span>What needs me now</a>
+        <a><span class="ic">⚠</span>Why machines stop</a>
+        <a><span class="ic">✲</span>Which machines hurt</a>
+        <a><span class="ic">☺</span>Is the team coping</a>
+        <a><span class="ic">▤</span>How the month went</a>
+        <a class="on"><span class="ic">✉</span><span class="grow">Chat</span><span class="count">3</span></a>
+        <span style="flex:1"></span><a><span class="ic">≡</span>Desk</a>
+      </nav>
+      <main>
+        <div class="top"><h1>Chat</h1><span class="search">Search <span class="kbd">Ctrl K</span></span><span class="pill">Data checklist</span><span class="round">?</span><span class="round">🔔</span></div>
+        <div class="sub"><b>3 unread in 2 chats</b> · <span class="note">Rooms are made by an admin. Anyone can message anyone.</span></div>
+        <div class="grid">
+          <section class="card">
+            <div class="card-head"><span class="field">Search chats and people</span><span class="btn">New chat</span></div>
+            <div class="seg"><span class="on">All</span><span>Unread 3</span><span>Rooms</span><span>People</span></div>
+            <div class="row on unread"><span class="ini room">PS</span><div class="body"><div class="l1"><span class="name">Press shop</span><span class="time">10:42</span></div><div class="l1"><span class="last">Person 41: Fitter on the way</span><span><span class="badge at">@</span> <span class="badge">2</span></span></div></div></div>
+            <div class="row unread"><span class="ini">P7</span><div class="body"><div class="l1"><span class="name">Person 79</span><span class="time">08:02</span></div><div class="l1"><span class="last">Spare bearing arrived at stores</span><span class="badge">1</span></div></div></div>
+            <div class="row"><span class="ini">P4</span><div class="body"><div class="l1"><span class="name">Person 46</span><span class="time">09:15</span></div><span class="last"><span class="read">✓✓</span> You: Can you sign off BD-0151?</span></div></div>
+            <div class="row"><span class="ini room">NS</span><div class="body"><div class="l1"><span class="name">Night shift</span><span class="time">Mon</span></div><span class="last"><span class="muted">Muted ·</span> Handover sheet done</span></div></div>
+            <div class="row"><span class="ini room">MA</span><div class="body"><div class="l1"><span class="name">Maintenance all</span><span class="time">Sun</span></div><span class="last muted">No messages yet</span></div></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><span class="ini room">PS</span><span class="t">Press shop <span class="note">· 4 people</span></span><span class="btn">Mute</span></div>
+            <div class="msgs">
+              <span class="day">Today</span>
+              <span class="status ok">Person 88 joined · reads from here</span>
+              <div class="msg"><span class="chip"><i>P4</i>Person 41</span><div class="box">Coolant pump noisy on VC-15<div class="meta">10:31</div></div></div>
+              <div class="msg me"><div class="box">Checking now. <span class="mention">@Person 41</span> is the spare in the crib?<div class="meta">10:33 · edited · <span class="read">✓✓ read by all</span></div></div></div>
+              <div class="msg"><span class="chip"><i>P7</i>Person 79</span><div class="box gone">Message withdrawn</div></div>
+              <div class="msg"><span class="chip"><i>P4</i>Person 41</span><div class="box">Fitter on the way<div class="meta">10:42</div></div></div>
+              <div class="msg me"><div class="box">Thanks<div class="meta">10:43 · ✓ read by 1 of 3</div></div></div>
+            </div>
+            <div class="compose"><span class="field">Message · type @ to mention</span><span class="btn primary">Send</span></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><span class="t">About this room</span></div>
+            <div class="info">
+              <div class="kv"><span>Kind</span><span>Room</span><span>Made by</span><span>An admin</span><span>People</span><span>4</span></div>
+              <div class="mem"><span class="chip"><i>P1</i>Person 11</span><span class="tag">Admin</span></div>
+              <div class="mem"><span class="chip"><i>P4</i>Person 41</span></div>
+              <div class="mem"><span class="chip"><i>P7</i>Person 79</span></div>
+              <div class="mem"><span class="chip"><i>P8</i>Person 88</span></div>
+              <span class="btn">Add person</span>
+              <p class="note">Edit or withdraw your own message for 15 minutes. An admin can withdraw any message.</p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </body>
+</html>
