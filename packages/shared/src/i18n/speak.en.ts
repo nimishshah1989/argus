@@ -1,9 +1,13 @@
 /** Voice entry on the floor (ADR 0105): the "speak to fill" button and its sheet (`ui/v2/speak-field.tsx`). */
 export const speakEn = {
-  'speak.open': 'Speak in {{language}}',
+  'speak.open': 'Speak',
   'speak.keyboardHint':
     'Mic not working? Tap the box above, then tap the small mic on your keyboard and speak.',
-  'speak.title': 'Speak in {{language}}: {{field}}',
+  'speak.title': 'Speak: {{field}}',
+  'speak.change': 'Listening in {{language}}. Change',
+  'speak.usePlant': "Use the plant's language",
+  'speak.plantLanguage.help':
+    'The language the microphone listens in on the floor. A person can choose their own.',
   'speak.lead':
     'Tap Start speaking and speak, or type. Check what it heard, correct it, then tap Looks right.',
   'speak.language': 'Language',

@@ -24,8 +24,29 @@ export const speechConsentSchema = z.object({
   keepAudio: z.boolean(),
 });
 
-/** `GET /speech`: whether this plant's voice notes are read on the server; if not, the phone's own recogniser is used. */
-export const speechStatusSchema = z.object({ server: z.boolean() }).strict();
+/** The language a plant speaks in when nobody has set one: Gujarati (the first plant is in Gujarat). */
+export const SPEECH_DEFAULT_LANG: SpeechLang = 'gu-IN';
+/** setting key: the plant's spoken language, written by an admin or head through `PUT /settings/:key` (ADR 0146). */
+export const SPEECH_PLANT_SETTING = 'speech.language';
+export const speechLanguageSchema = z.enum(SPEECH_LANGS);
+/** setting key of one person's own choice, which wins over the plant's; `null` removes it. */
+export const speechPersonSetting = (personId: string): string =>
+  `speech.language.person.${personId}`;
+
+/**
+ * `GET /speech`: whether this plant's voice notes are read on the server (if not, the phone's own recogniser is
+ * used), and the language the mic listens in: the person's own choice, else the plant's, else Gujarati.
+ */
+export const speechStatusSchema = z
+  .object({
+    server: z.boolean(),
+    lang: speechLanguageSchema,
+    plantLang: speechLanguageSchema,
+    personLang: speechLanguageSchema.nullable(),
+  })
+  .strict();
+/** `PUT /speech/language`: the signed-in person's own spoken language; `null` goes back to the plant's. */
+export const speechLanguagePutSchema = z.object({ lang: speechLanguageSchema.nullable() }).strict();
 export type SpeechStatus = z.infer<typeof speechStatusSchema>;
 
 /** `POST /speech/notes`: what the service heard, in the worker's language, and its English when it gave one. */

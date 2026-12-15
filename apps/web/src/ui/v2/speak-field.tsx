@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- ids, class names and i18n keys only; every visible word goes through t() */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BottomSheet } from './bottom-sheet.js';
 import { Button } from './button.js';
@@ -30,7 +30,57 @@ function rememberLang(lang: SpeechLang): void {
   }
 }
 
+/**
+ * The language the mic listens in: the person's own or the plant's (ADR 0146), so a plain mic needs no picking.
+ * Without a service (the gallery, a test) the phone's last pick stands.
+ */
+function useSpeakLang(service: SpeakService | undefined, open: boolean) {
+  const [local, setLocal] = useState<SpeechLang>(rememberedLang);
+  const [changing, setChanging] = useState(false);
+  useEffect(() => {
+    if (!open) setChanging(false);
+  }, [open]);
+  const pickLang = (next: SpeechLang | null) => {
+    if (service?.setLang) service.setLang(next);
+    else if (next !== null) {
+      rememberLang(next);
+      setLocal(next);
+    }
+    setChanging(false);
+  };
+  return { lang: service?.lang ?? local, pickLang, changing, setChanging };
+}
+
 type Speak = ReturnType<typeof useSpeak>;
+
+/** "Listening in Gujarati. Change": the one line that opens the picker, and "use the plant's" once it is open. */
+function LanguageLine(p: {
+  lang: SpeechLang;
+  changing: boolean;
+  canReset: boolean;
+  onChange: () => void;
+  onPick: (lang: SpeechLang | null) => void;
+}) {
+  const { t } = useTranslation();
+  if (!p.changing)
+    return (
+      <p className="v2-sub">
+        <button type="button" className="v2-link" onClick={p.onChange}>
+          {t('speak.change', { language: t(`speak.lang.${p.lang}`) })}
+        </button>
+      </p>
+    );
+  return (
+    <>
+      <LanguagePicker lang={p.lang} onPick={p.onPick} />
+      {p.canReset ? (
+        <button type="button" className="v2-link" onClick={() => p.onPick(null)}>
+          {t('speak.usePlant')}
+        </button>
+      ) : null}
+    </>
+  );
+}
 
 function LanguagePicker(p: { lang: SpeechLang; onPick: (lang: SpeechLang) => void }) {
   const { t } = useTranslation();
@@ -130,14 +180,9 @@ export function SpeakToFill(p: {
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const [lang, setLang] = useState<SpeechLang>(rememberedLang);
-  const pickLang = (next: SpeechLang) => {
-    rememberLang(next);
-    setLang(next);
-  };
+  const { lang, pickLang, changing, setChanging } = useSpeakLang(p.service, open);
   const speak = useSpeak({ lang, convert: p.convert ?? rulesToEnglish, open, service: p.service });
   const language = t(`speak.lang.${lang}`);
-  const plain = lang === 'en-IN';
   const use = async () => {
     const spoken = await speak.spoken();
     if (spoken === null) return;
@@ -156,19 +201,25 @@ export function SpeakToFill(p: {
     <div className="v2-speak">
       <button type="button" className="v2-btn v2-speak-open" onClick={() => setOpen(true)}>
         <Icon name="mic" size={22} />
-        {t('speak.open', { language })}
+        {t('speak.open')}
       </button>
       {p.hint === false ? null : <p className="v2-sub">{t('speak.keyboardHint')}</p>}
       <BottomSheet
         open={open}
         onOpenChange={setOpen}
-        title={t('speak.title', { language, field: p.fieldName })}
+        title={t('speak.title', { field: p.fieldName })}
       >
         <div className="v2-speak-sheet">
           <p className="v2-sub">{t('speak.lead')}</p>
-          <LanguagePicker lang={lang} onPick={pickLang} />
+          <LanguageLine
+            lang={lang}
+            changing={changing}
+            onChange={() => setChanging(true)}
+            onPick={pickLang}
+            canReset={Boolean(p.service?.setLang)}
+          />
           <SaidBox lang={lang} language={language} speak={speak} />
-          {plain || speak.state.english === null ? null : <EnglishBox speak={speak} />}
+          {lang === 'en-IN' || speak.state.english === null ? null : <EnglishBox speak={speak} />}
           <div className="v2-floor-actions">
             <Button primary disabled={speak.state.listening} onClick={() => void use()}>
               {t('speak.use')}
