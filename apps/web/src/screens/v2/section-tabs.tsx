@@ -6,22 +6,31 @@ import { Segmented } from '../../ui/v2/segmented.js';
 import { place, sectionsFor } from '../analytics/shell/shell-data.js';
 
 /**
- * The one tab row above a page (ADR 0078 decision 1): the tabs of the question the page sits under, and only those, with
- * the page's own tab pressed. `pathname` and `search` name the page; the tabs are the ones this login's role may open.
- * A page the map does not place, or whose question has fewer than two tabs, draws no row.
+ * What sits above a page (ADR 0086): the question its menu entry answers, as one quiet line, and under it the one tab
+ * row (ADR 0078 decision 1): the tabs of that entry, and only those, with the page's own tab pressed. `pathname` and
+ * `search` name the page; the tabs are the ones this login's role may open. A page the map does not place draws
+ * nothing; an entry with one page draws the question and no row.
  */
 export function QuestionTabs({ pathname, search = '' }: { pathname: string; search?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const { section, tab } = place(sectionsFor(me?.role, me?.grants), pathname, search);
-  if (!tab || section.tabs.length < 2) return null;
+  if (!tab) return null;
+  const question = t(section.question ?? section.label);
   return (
-    <Segmented
-      label={t('ashell.tabs', { section: t(section.label) })}
-      options={section.tabs.map((each) => ({ key: each.to, label: t(each.label) }))}
-      value={tab.to}
-      onChange={(to) => navigate(to)}
-    />
+    <>
+      <p className="v2-sub" data-testid="page-question">
+        {question}
+      </p>
+      {section.tabs.length < 2 ? null : (
+        <Segmented
+          label={t('ashell.tabs', { section: question })}
+          options={section.tabs.map((each) => ({ key: each.to, label: t(each.label) }))}
+          value={tab.to}
+          onChange={(to) => navigate(to)}
+        />
+      )}
+    </>
   );
 }

@@ -24,6 +24,10 @@
   gap: 6px;
   overflow-x: auto;
 }
+/* A strip with no label carries no events (the Today inbox passes none): draw nothing, not a row of empty bars. */
+.v2-strip-box:has(> .v2-strip[aria-label='']) {
+  display: none;
+}
 .v2-strip {
   display: flex;
   align-items: flex-end;
