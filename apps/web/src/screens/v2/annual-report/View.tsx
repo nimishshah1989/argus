@@ -163,7 +163,7 @@ export function AnnualReportView({
   return (
     <ModelContext.Provider value={{ model }}>
       <EntityShell nav={nav} title={title}>
-        <PageActions context={model.period}>
+        <PageActions context={<p className="v2-sub">{model.period}</p>}>
           {model.drill ? <DrillAction drill={model.drill} bare /> : null}
           {model.links.map((link) => (
             <LinkButton

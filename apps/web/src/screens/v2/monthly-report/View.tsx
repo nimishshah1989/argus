@@ -149,7 +149,7 @@ export function MonthlyReportView({
   const calendar = daily ? calendarOf(daily, weekdaysIn(i18n.language)) : null;
   return (
     <EntityShell nav={nav} title={title}>
-      <PageActions context={model.period}>
+      <PageActions context={<p className="v2-sub">{model.period}</p>}>
         {model.drill ? <DrillAction drill={model.drill} bare /> : null}
         {model.links.map((link) => (
           <LinkButton
