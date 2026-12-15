@@ -27,6 +27,7 @@ export {
   stuckBatches,
   type StuckBatch,
 } from './repo.js';
+export { setupReadFeature } from './setup/document.js';
 export {
   dropStaleUploadBatches,
   finishUploadBatch,

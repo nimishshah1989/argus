@@ -18,6 +18,8 @@ export interface TableRow {
   values: Record<string, string>;
   /** A cell that could not be read as its column's kind; the row is not loaded. */
   problem: string | null;
+  /** The page of the document the row was read from (ADR 0136); absent for a spreadsheet's row. */
+  page?: number;
 }
 
 export interface Table {

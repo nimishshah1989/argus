@@ -7,7 +7,6 @@ import {
   apiError,
   isSetupTemplateStep,
   setupTemplateFile,
-  type SetupPreview,
   type SetupRow,
   type SetupTemplateStep,
 } from '@uptimo/shared';
@@ -22,16 +21,18 @@ import {
 import { ErasureKeyMissing, requireAuth } from '../../identity/index.js';
 import { audit } from '../../ops/index.js';
 import { actorOf, forbidden } from '../../plant/index.js';
-import { finishSetupBatch, insertSetupBatch, lastSetupLoads, pendingSetupBatch } from '../repo.js';
+import { finishSetupBatch, lastSetupLoads, pendingSetupBatch } from '../repo.js';
 import { STEP_NAMES, readGrid, readTable, type TableRow } from './file.js';
 import { countStates, runRows } from './run.js';
+import { documentReading, registerDocumentRoutes } from './document-routes.js';
+import { storePreview } from './preview.js';
 import { STEP_RUNNERS } from './steps.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
 
 /** Setting a company up creates people, so it is the admin's alone (DOMAIN §3, the people cell). */
-async function adminOnly(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
+export async function adminOnly(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return null;
   if (canSettingsPeople(actorOf(ctx))) return ctx;
@@ -76,30 +77,6 @@ export function templateBytes(step: SetupTemplateStep): Uint8Array {
 
 const REPLACED = 'This upload was already loaded or replaced. Upload the file again.';
 
-class Preview extends Error {
-  constructor(readonly rows: SetupRow[]) {
-    super('setup preview');
-  }
-}
-
-/** Runs the file for real, reads what happened, and rolls all of it back: the preview is the apply, undone. */
-async function dryRun(
-  pool: Pool,
-  ctx: AuthContext,
-  step: SetupTemplateStep,
-  rows: readonly TableRow[],
-): Promise<SetupRow[]> {
-  try {
-    await withTenant(pool, ctx.tenantId, async (tx) => {
-      throw new Preview(await runRows(tx, ctx, step, rows));
-    });
-  } catch (error) {
-    if (error instanceof Preview) return error.rows;
-    throw error;
-  }
-  throw new Error('setup preview ended without a result');
-}
-
 const fileNameOf = (request: FastifyRequest): string | null => {
   const raw = request.headers['x-file-name'];
   if (typeof raw !== 'string' || raw === '') return null;
@@ -121,20 +98,7 @@ async function preview(pool: Pool, request: FastifyRequest, reply: FastifyReply)
     reply.code(422).send(apiError('validation', table.problem, 'file'));
     return;
   }
-  const rows = await dryRun(pool, ctx, step, table.rows);
-  const fileName = fileNameOf(request);
-  const counts = countStates(rows);
-  const stored = rows.map((row, i) => ({ ...row, values: table.rows[i]!.values }));
-  const batchId = await withTenant(pool, ctx.tenantId, (tx) =>
-    insertSetupBatch(tx, {
-      tenantId: ctx.tenantId,
-      step,
-      stats: JSON.stringify({ fileName, headers: table.headers, preview: counts }),
-      rows: stored,
-    }),
-  );
-  const body: SetupPreview = { batchId, step, fileName, headers: table.headers, counts, rows };
-  reply.send(body);
+  reply.send(await storePreview(pool, ctx, { step, table, fileName: fileNameOf(request) }));
 }
 
 /** The rows a preview stored, as the run reads them. A row the preview refused stays refused. */
@@ -146,6 +110,7 @@ const storedRows = (rows: { payload: unknown }[]): TableRow[] =>
       cells: row.cells ?? {},
       values: row.values ?? {},
       problem: row.state === 'error' ? (row.problem ?? 'This row could not be loaded') : null,
+      ...(row.page ? { page: row.page } : {}),
     };
   });
 
@@ -187,7 +152,7 @@ async function progress(pool: Pool, ctx: AuthContext) {
       const count = isSetupTemplateStep(step) ? await STEP_RUNNERS[step].count(tx) : null;
       steps.push({ step, count, lastLoadedAt: loaded.get(step) ?? null });
     }
-    return { steps };
+    return { steps, documents: await documentReading(tx, ctx.tenantId) };
   });
 }
 
@@ -231,6 +196,7 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     );
     done();
   });
+  registerDocumentRoutes(app, config, adminOnly);
   app.post('/api/v1/setup/batches/:id/apply', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (!ctx) return;
