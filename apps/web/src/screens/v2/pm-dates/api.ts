@@ -31,12 +31,6 @@ export const movePmDate = (
   body: { plannedOn?: string; reason?: string },
 ): Promise<PmOccurrenceReply> => http(`${P}/${id}/${command}`, json('POST', body));
 
-/** Maintenance adds one date by hand on the machine's plan; it starts as proposed. */
-export const createPmDate = (body: {
-  machineId: string;
-  plannedOn: string;
-}): Promise<PmOccurrenceReply> => http(P, json('POST', body));
-
 export const putPmPeople = (
   id: string,
   assignments: PmAssignmentInput[],
