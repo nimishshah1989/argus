@@ -1,0 +1,1 @@
+Analytics menu: seven floor words (Today, Machines, Breakdowns, PM, Spares, Team, Reports), each with its question as a quiet line above its pages (ADR 0086). A machine name opens its own page in one click for desk roles, in Bhavin's order, and the header search lists machines, tickets and people above the pages (ADR 0085).

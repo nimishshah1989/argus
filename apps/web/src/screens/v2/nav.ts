@@ -20,15 +20,17 @@ import {
 /** Each section's icon; the sections, their names and their first pages are the product's own (the analytics shell). */
 const ICON: Record<SectionId, IconName> = {
   today: 'today',
-  problems: 'problems',
   machines: 'machines',
+  problems: 'problems',
+  pm: 'wrench',
+  spares: 'list',
   people: 'people',
   reports: 'reports',
   guide: 'guide',
 };
 
 /**
- * The rail for a v2 screen, with `current` marked as the page you are on: the five questions (ADR 0072 decision 5). A
+ * The rail for a v2 screen, with `current` marked as the page you are on: the seven floor-word entries (ADR 0086). A
  * known `role` gets the sections it may open (as v1's menu does), then the way out to the desk if it may work there (as
  * the account menu does); none gets all of them. A login with neither gets the floor and the live board. The Guide is not on the rail: it is the header's "?" (`headerLinks`).
  */
