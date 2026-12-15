@@ -4,6 +4,8 @@ import type { ActionSpec } from '../../../components/actionSpecs.js';
 import { DESK_ROLES } from '../../../roles.js';
 import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { ChipFilter } from '../../desk/openLists.js';
+import { holdsAny } from '../../../data/index.js';
+import { SETTINGS_RIGHTS } from '../settings/pages.js';
 
 /** The three desk lists. */
 export type DeskView = 'open' | 'mine' | 'team';
@@ -30,7 +32,7 @@ export function plantToday(timeZone: string, now: Date): string {
 
 /** "Plant settings" and "Settings" links: admin and head only (not plant head). */
 export function showsSettings(role: string | undefined): boolean {
-  return role === 'admin' || role === 'head';
+  return holdsAny(role, SETTINGS_RIGHTS);
 }
 
 /** What the Open adapter reads: the `/state`, `/config` and `/auth/me` replies plus the screen's own choices. */

@@ -16,7 +16,7 @@ import type { FiguresPart } from './printed-page/printed.js';
  * the rail names Today, Machines, Breakdowns, PM, Spares, Team and Reports, each entry keeps its question as the line
  * above its pages, its tabs are the pages ADR 0078 lists (the PM calendar now under PM, the log first under
  * Breakdowns), the Guide and the Data checklist sit in the header, and the explorer's four routes share one tab but
- * stay reachable. Spares has no page yet, so it is not drawn.
+ * stay reachable. Spares opens its own page, /spares (S72).
  */
 const catalogue = en as Record<string, string>;
 const english = (key: string, values?: Record<string, string | number>) => {
@@ -33,14 +33,16 @@ const tabs = (role: string, id: string) =>
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
 describe('the rail names seven entries in the floor’s words', () => {
-  it('names them in the ADR’s words and order, then the desk; Spares waits for its pages', () => {
+  it('names them in the ADR’s words and order, then the desk', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
       'Today',
       'Machines',
       'Breakdowns',
       'PM',
+      'Spares',
       'Team',
       'Reports',
+      'Chat',
       'Desk',
     ]);
     expect(
@@ -138,8 +140,10 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/machines',
       '/analytics/breakdowns',
       '/analytics/pm-dates',
+      '/spares',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
+      '/chat',
       '/desk',
     ]);
   });

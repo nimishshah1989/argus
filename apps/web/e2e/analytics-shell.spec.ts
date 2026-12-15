@@ -8,7 +8,7 @@ import { signIn } from './fixtures.js';
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
 /** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'];
+const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'];
 
 test('a head sees the menu in the floor’s words, the Guide in the header, and tabs inside a section', async ({
   page,
@@ -20,7 +20,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Desk']);
+  await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Desk']);
   await expect(menu.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
@@ -145,5 +145,5 @@ test('a login the engine refuses has the Guide in the header\'s "?" and the way 
   // The Guide left the rail (ADR 0072 decision 5). A floor login's rail holds the floor and the live board, and the
   // Guide page still adds the way out to the desk, as v1 did.
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText(['Floor', 'Live board', 'Desk']);
+  await expect(menu.getByRole('link')).toHaveText(['Floor', 'Chat', 'Live board', 'Desk']);
 });
