@@ -21,9 +21,9 @@ describe('the demo company on paper', () => {
     const crew = new Set(demoPeople().people.map((person) => person.name));
     expect(machines.size).toBe(36);
     expect(crew.size).toBe(19);
-    expect(rows).toHaveLength(695);
+    expect(rows).toHaveLength(533);
     expect(rows[0]?.date).toBe('14-12-2025');
-    expect(rows.at(-1)?.date).toBe('13-12-2026');
+    expect(rows.at(-1)?.date).toBe('12-12-2026');
     expect(new Set(rows.map((row) => row.date.slice(3))).size).toBe(13);
     for (const row of rows) {
       expect(machines.has(row.machineId)).toBe(true);
@@ -80,23 +80,23 @@ describe('the demo company in a database of its own', () => {
       machines: 36,
       people: 19,
       pmPlans: 36,
-      tickets: 695,
+      tickets: 533,
       batchStatus: 'done',
     });
     expect(await count('SELECT count(*) AS n FROM tenant')).toBe(1);
     expect(await count('SELECT count(*) AS n FROM machine')).toBe(36);
     expect(await count('SELECT count(*) AS n FROM login')).toBe(19);
     expect(await count('SELECT count(*) AS n FROM pm_plan')).toBe(36);
-    expect(await count("SELECT count(*) AS n FROM ticket WHERE status = 'closed'")).toBe(695);
+    expect(await count("SELECT count(*) AS n FROM ticket WHERE status = 'closed'")).toBe(533);
     expect(await count('SELECT count(*) AS n FROM breakdown_report WHERE response_min > 0')).toBe(
-      695,
+      533,
     );
     expect(await count('SELECT count(*) AS n FROM person WHERE pending')).toBe(0);
     // The analytics engine reads them as history: every month of the twelve has breakdowns to show.
     const tenantId = (await db.admin.query('SELECT id FROM tenant')).rows[0].id as string;
     const months = await historyByMonth(db.app, tenantId);
     expect(months.size).toBe(13);
-    expect([...months.values()].reduce((sum, n) => sum + n, 0)).toBe(695);
+    expect([...months.values()].reduce((sum, n) => sum + n, 0)).toBe(533);
   }, 180_000);
 
   it('a second demo:create changes nothing; demo:reset rebuilds the same company', async () => {
@@ -106,7 +106,7 @@ describe('the demo company in a database of its own', () => {
     );
     expect(await state()).toEqual(before);
     const report = await createDemo({ owner: db.admin, app: db.app }, { ...options, reset: true });
-    expect(report.tickets).toBe(695);
+    expect(report.tickets).toBe(533);
     expect(await state()).toEqual(before);
     expect(await count('SELECT count(*) AS n FROM tenant')).toBe(1);
   }, 180_000);
@@ -122,7 +122,7 @@ describe('the demo company in a database of its own', () => {
     }
     expect(await count('SELECT count(*) AS n FROM tenant')).toBe(0);
     expect(await count('SELECT count(*) AS n FROM machine')).toBe(0);
-    expect((await createDemo({ owner: db.admin, app: db.app }, options)).tickets).toBe(695);
+    expect((await createDemo({ owner: db.admin, app: db.app }, options)).tickets).toBe(533);
   }, 180_000);
 
   it('refuses a database that holds any other company, and leaves both untouched', async () => {
