@@ -94,6 +94,16 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.
+  '0080_voice_content.sql': `SELECT EXISTS (
+    SELECT 1 FROM pg_constraint
+     WHERE conname = 'file_content_kinds' AND pg_get_constraintdef(oid) LIKE '%voice%'
+  ) AS installed`,
+  '0042_spoken_words.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'breakdown_report'
+         AND column_name = 'corrective_action_lang')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_spoken') AS installed`,
   '0041_normalised_text.sql': `SELECT (SELECT count(*) FROM information_schema.columns
          WHERE table_schema = 'public' AND table_name IN ('ticket', 'breakdown_report')
            AND column_name ~ '^(problem|action|cause)_(norm|terms)$') = 8
@@ -204,6 +214,10 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  // 0042's trigger watches `person.erasure_hash` too, so it goes first.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0042_spoken_words.down.sql', import.meta.url), 'utf8'),
+  );
   // 0060 changed `thread` (made by 0017) and added one more trigger on `person.erasure_hash`: it goes first.
   await pool.query(
     readFileSync(

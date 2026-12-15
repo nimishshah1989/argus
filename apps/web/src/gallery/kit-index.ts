@@ -96,6 +96,7 @@ feedback | SyncStatus | sync-status.tsx | Pill for online, sending queued work, 
 feedback | AlertsCard | alerts-card.tsx | Phone alerts on, off, blocked or unavailable, inside the account sheet
 feedback | ActionStrips | action-strip.tsx | Up to three "N things need attention" strips, worst first
 domain | FloorPanel | floor-kit.tsx | The floor's phone page parts: panel, states, tabs, rows, cards, controls
+domain | SpeakToFill | speak-field.tsx | The microphone button under a text box and its speak, check and approve sheet
 domain | EngineTable | domain/engine-table.tsx | An engine table in the kit table, with machine and cell chips
 domain | PrintedDataTable | domain/printed-table.tsx | A report table the engine printed, sortable and searchable
 domain | RowsBehind | domain/rows-behind.tsx | Drawer view of a figure: its value, its rows and their source

@@ -10,6 +10,8 @@ import {
   PM_NOTICE_DAYS_SETTING,
   pmNoticeDaysSchema,
   severityMatrixSchema,
+  SPEECH_PLANT_SETTING,
+  speechLanguageSchema,
 } from '@uptimo/shared';
 import { canSettingsAi, canSettingsLists, canSettingsSla, type ActorContext } from '@uptimo/domain';
 
@@ -36,6 +38,8 @@ const WRITABLE: Record<string, WritableSetting> = {
   'ai.monthlyCapUsd': { schema: aiMonthlyCapUsdSchema, allow: canSettingsAi },
   // How many days ahead production is asked to confirm a planned PM (ADR 0095): head and admin.
   [PM_NOTICE_DAYS_SETTING]: { schema: pmNoticeDaysSchema, allow: canSettingsLists },
+  // The language the floor mic listens in (ADR 0146): head and admin.
+  [SPEECH_PLANT_SETTING]: { schema: speechLanguageSchema, allow: canSettingsLists },
   'company.name': { schema: companyNameSchema, allow: canSettingsLists, profile: 'name' },
   'company.language': {
     schema: companyLanguageSchema,

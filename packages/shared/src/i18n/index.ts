@@ -65,6 +65,8 @@ import { companyGu } from './company.gu.js';
 import { lockoutGu } from './lockout.gu.js';
 import { accountEn } from './account.en.js';
 import { accountGu } from './account.gu.js';
+import { speakEn } from './speak.en.js';
+import { speakGu } from './speak.gu.js';
 import { tasksGu } from './tasks.gu.js';
 import { peopleEn } from './people.en.js';
 import { peopleGu } from './people.gu.js';
@@ -184,6 +186,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   pm: pmEn,
   lockout: lockoutEn,
   account: accountEn,
+  speak: speakEn,
   tasks: tasksEn,
   people: peopleEn,
   crud: crudEn,
@@ -263,6 +266,7 @@ export const en = {
   ...pmEn,
   ...lockoutEn,
   ...accountEn,
+  ...speakEn,
   ...tasksEn,
   ...peopleEn,
   ...crudEn,
@@ -345,6 +349,7 @@ export const gu = {
   ...pmGu,
   ...lockoutGu,
   ...accountGu,
+  ...speakGu,
   ...tasksGu,
   ...peopleGu,
   ...crudGu,

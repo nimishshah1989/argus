@@ -11,3 +11,4 @@ export {
   type NormalisedWord,
 } from './normalise.js';
 export { editDistance, nearestTerm, suggestSpellings, type SpellingSuggestion } from './suggest.js';
+export { corrections, type Correction, type HeardPair } from './learn.js';
