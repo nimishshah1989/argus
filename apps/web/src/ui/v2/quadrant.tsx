@@ -101,6 +101,21 @@ function Name({
   );
 }
 
+/** The four quadrant names, each in a free corner of its own quadrant. */
+function Names({
+  names,
+  cross,
+  taken,
+}: {
+  names: Record<QuadKey, string>;
+  cross: { x: number; y: number };
+  taken: readonly LabelBox[];
+}) {
+  return (Object.keys(names) as QuadKey[]).map((q) => (
+    <Name key={q} q={q} text={names[q]} cross={cross} taken={taken} />
+  ));
+}
+
 type Scale = (v: number) => number;
 
 /** The smallest and largest dot, in pixels: a dot's area grows with its x × y (for Problem Analysis, the hours lost). */
@@ -219,15 +234,7 @@ export function Quadrant({
       {drawn.map((p) => (
         <Label key={p.key} p={p} label={placed.get(p.key)} />
       ))}
-      {(Object.keys(names) as QuadKey[]).map((q) => (
-        <Name
-          key={q}
-          q={q}
-          text={names[q]}
-          cross={{ x: sx(split.x), y: sy(split.y) }}
-          taken={taken}
-        />
-      ))}
+      <Names names={names} cross={{ x: sx(split.x), y: sy(split.y) }} taken={taken} />
     </svg>
   );
 }
