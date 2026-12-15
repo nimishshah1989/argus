@@ -7,6 +7,7 @@ export {
   blankAttachments,
   insertAttachment,
   insertFileRow,
+  manualContent,
   purgeVoiceContent,
   type AttachmentRow,
 } from './repo.js';

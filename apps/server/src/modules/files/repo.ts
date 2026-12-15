@@ -8,7 +8,7 @@ export interface NewFile {
   mime: string;
   bytes: Buffer;
   /** Defaults to a rendered PDF; a logo upload says `logo` and who sent it. */
-  kind?: 'pdf' | 'logo' | 'voice';
+  kind?: 'pdf' | 'logo' | 'voice' | 'manual';
   uploadedBy?: string | null;
   /** A logo's bytes (at most 256 KB) or a voice note's (at most 512 KB) are kept in the row itself; the database enforces both. */
   content?: Buffer;
@@ -32,6 +32,21 @@ export async function insertFileRow(client: PoolClient, file: NewFile): Promise<
     ],
   );
   return result.rows[0].id as string;
+}
+
+/** A machine manual's PDF (ADR 0165), or null when the id is not a manual of this plant. */
+export async function manualContent(
+  client: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  id: string,
+): Promise<Buffer | null> {
+  const row = (
+    await client.query(
+      "SELECT content FROM file WHERE tenant_id = $1 AND id = $2 AND kind = 'manual'",
+      [tenantId, id],
+    )
+  ).rows[0];
+  return (row?.content as Buffer | null | undefined) ?? null;
 }
 
 export interface StoredFile {
