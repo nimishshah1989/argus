@@ -16,16 +16,7 @@ import { QuestionTabs } from '../section-tabs.js';
 import { cumulativeCut, runningShare } from '../../../ui/v2/cumulative-cut.js';
 import { DayByDay } from './daily.js';
 import { shiftBands, WORK_FLOW_PATH, workbook, type WorkFlowReply } from './model.js';
-import {
-  Anatomy,
-  Attention,
-  ByHour,
-  Figures,
-  NumBar,
-  PlainTable,
-  RaisedGroups,
-  RightNow,
-} from './panels.js';
+import { Anatomy, Attention, ByHour, Figures, NumBar, PlainTable, RaisedGroups } from './panels.js';
 import { DayView, PeopleDays, type Band } from './people.js';
 import './workflow.css';
 
@@ -206,7 +197,6 @@ export function WorkFlowView({
       <p className="v2-lede">{t('wflow.intro')}</p>
       <Toolbar flow={flow} onMonth={onMonth} />
       <Attention flow={flow} />
-      <RightNow flow={flow} />
       <Figures flow={flow} />
       <PeopleDays flow={flow} open={flow.day?.date ?? null} onDay={onDay} />
       {flow.day ? <DayView day={flow.day} bands={bands} onClose={() => onDay(null)} /> : null}
