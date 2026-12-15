@@ -302,7 +302,59 @@ export type CardSection = {
   sub: string;
   hero: boolean;
   kpis: KpiData[];
+  /** The breakdown-free hero band over the tiles (ADR 0147); absent when the engine sent no daily counts. */
+  band?: HeroBand;
 };
+
+/** Today's breakdown-free hero: its card, the last 30 daily counts and the lines drawn across them. */
+export type HeroBand = {
+  kpi: KpiData;
+  days: number[];
+  /** The machines in service: the area's top. */
+  total: number;
+  average: number;
+  record: number;
+  words: { aria: string; average: string; record: string; gap: string; from: string; to: string };
+};
+
+const BAND = 'breakdown-free';
+
+type Trend = { inService?: number; days?: number[]; record?: number; recordDay?: string };
+
+/** The hero band for the breakdown-free card, from the figure's daily counts; null when it has fewer than two. */
+export function heroBand(
+  kpi: KpiData,
+  figure: Figure,
+  asOf: string,
+  t: Translate,
+): HeroBand | null {
+  if (figure.status !== 'ready') return null;
+  const trend = (figure.value ?? {}) as Trend;
+  const days = (trend.days ?? []).filter((n) => Number.isFinite(n));
+  if (days.length < 2) return null;
+  const total = trend.inService ?? Math.max(...days);
+  const average = Math.round((days.reduce((a, b) => a + b, 0) / days.length) * 10) / 10;
+  const record = trend.record ?? Math.max(...days);
+  const today = days.at(-1) ?? 0;
+  const gap = record - today;
+  const first = new Date(Date.parse(`${asOf}T00:00:00Z`) - (days.length - 1) * 86_400_000);
+  const from = Number.isNaN(first.getTime()) ? '' : dayText(first.toISOString().slice(0, 10));
+  return {
+    kpi,
+    days,
+    total,
+    average,
+    record,
+    words: {
+      aria: t('elw.hero.aria', { total }),
+      average: t('elw.hero.average', { n: average }),
+      record: t('elw.hero.record', { n: record, date: dayText(trend.recordDay ?? '') }),
+      gap: gap > 0 ? t('elw.hero.below', { n: gap }) : t('elw.hero.at'),
+      from,
+      to: dayText(asOf),
+    },
+  };
+}
 
 /** What a group of cards is built from: the engine's reply, and the same reply 30 days earlier for each change. */
 export type CardFacts = { reply: FiguresReply; prior?: FiguresReply | undefined };
@@ -327,5 +379,15 @@ export function cardSection(
     return figure ? [kpiOf(figure, before, ctx, t)] : [];
   });
   if (kpis.length === 0) return null;
-  return { id: group.id, title: t(group.title), sub: t(group.sub), hero: group.hero, kpis };
+  const section = {
+    id: group.id,
+    title: t(group.title),
+    sub: t(group.sub),
+    hero: group.hero,
+    kpis,
+  };
+  const free = group.hero ? facts.reply.figures.find((f) => f.key === dash(BAND)) : undefined;
+  const lead = kpis.find((k) => k.id === dash(BAND));
+  const band = free && lead ? heroBand(lead, free, facts.reply.asOf, t) : null;
+  return band ? { ...section, band } : section;
 }

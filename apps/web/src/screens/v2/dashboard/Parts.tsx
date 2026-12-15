@@ -12,6 +12,7 @@ import { TileSet } from '../../../ui/v2/tile-set.js';
 import { WhyToggle } from '../../../ui/v2/why-toggle.js';
 import { numberIn } from '../figures/read.js';
 import { Bubble } from './BubbleChart.js';
+import { HeroBand } from './HeroBand.js';
 import type { CardSection } from './cards.js';
 import type { ChartModel, CostliestModel, PlantWideModel, WarningModel } from './model.js';
 import { costliestRows } from './sweep.js';
@@ -70,7 +71,12 @@ export function Cards({ section }: { section: CardSection }) {
   return (
     <section className="v2-stack v2-gap-12" aria-label={section.title}>
       <SectionHead title={section.title} sub={section.sub} />
-      <TileSet items={section.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
+      {section.band ? <HeroBand band={section.band} /> : null}
+      <TileSet
+        items={section.kpis
+          .filter((kpi) => kpi !== section.band?.kpi)
+          .map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))}
+      />
     </section>
   );
 }
