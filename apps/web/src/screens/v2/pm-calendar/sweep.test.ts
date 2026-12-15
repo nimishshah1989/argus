@@ -22,12 +22,13 @@ const job = (over: Partial<PmJob> & { code: string }): PmJob => ({
   due: day('2027-02-05', '05-Feb-2027', 5),
   tolerance: { shown: '±3 days', value: 3 },
   status: 'planned',
+  stage: null,
   statusWord: 'Planned',
   crowded: false,
   movable: true,
   suggested: null,
   moveAria: '',
-  handle: { machineId: over.code, planId: null, ticketId: null },
+  handle: { occurrenceId: null, machineId: over.code, planId: null, ticketId: null },
   ...over,
 });
 

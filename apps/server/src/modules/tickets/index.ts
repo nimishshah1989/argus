@@ -31,10 +31,12 @@ export {
   openPmTicketIds,
   pmReportsForExport,
   pmTicketFacts,
+  pmTicketsForCalendar,
   type PmExportReportRow,
   type PmTicketFacts,
 } from './repo/pm.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
+export { setPmCalendar, type PmCalendarPort } from './ports.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
 export { ticketAlertFacts, type AlertFacts } from './repo/alerts.js';
 export {

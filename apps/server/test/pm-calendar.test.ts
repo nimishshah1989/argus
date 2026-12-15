@@ -29,6 +29,8 @@ const working = (day: string, n: number): string => {
 type App = Awaited<ReturnType<typeof buildApp>>;
 type Res = Awaited<ReturnType<App['inject']>>;
 interface Item {
+  occurrenceId: string | null;
+  stage: string | null;
   planId: string | null;
   machineId: string;
   machineCode: string;
@@ -366,6 +368,8 @@ describe('GET /api/v1/pm/calendar (R2)', () => {
     const items = await calendar();
     expect(one(items, 'VC-1')).toEqual([
       {
+        occurrenceId: null,
+        stage: null,
         planId: planIds.plan1,
         machineId: M(10),
         machineCode: 'VC-1',
@@ -389,6 +393,8 @@ describe('GET /api/v1/pm/calendar (R2)', () => {
     const items = await calendar();
     expect(one(items, 'VC-7')).toEqual([
       {
+        occurrenceId: null,
+        stage: null,
         planId: planIds.plan7,
         machineId: M(16),
         machineCode: 'VC-7',
@@ -549,6 +555,8 @@ describe('POST /api/v1/pm/reschedule materialises a job (R3/R12)', () => {
     const items = await calendar();
     expect(one(items, 'VC-MOVE')).toEqual([
       {
+        occurrenceId: null,
+        stage: null,
         planId: planIds.planMove,
         machineId: M(21),
         machineCode: 'VC-MOVE',

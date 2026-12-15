@@ -44,6 +44,7 @@ export const REPLY_FIELDS = {
     shown: [
       'machineCode',
       'title',
+      'stage',
       'dueOn',
       'scheduledOn',
       'toleranceDays',
@@ -52,14 +53,28 @@ export const REPLY_FIELDS = {
       'crowded',
       'suggestedOn',
     ],
-    handle: ['planId', 'machineId', 'ticketId'],
+    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId'],
   },
 } as const;
 
 const dayOf = (iso: string): Day => ({ shown: shortDate(iso), iso, value: dayValue(iso) });
 const count = (n: number): string => n.toLocaleString('en-IN');
-/** The plant has one PM occurrence per machine, so the machine's code is a job's own key: no id is ever printed or keyed on. */
-const idOf = (item: PmCalendarItem): string => item.machineCode;
+/**
+ * A job's own key, never printed: the planned date's id, else the job's, else the machine's code (a machine has at
+ * most one projected next due). A machine can hold several dates in six weeks, so its code alone is not a key.
+ */
+const idOf = (item: PmCalendarItem): string =>
+  item.occurrenceId ?? item.ticketId ?? item.machineCode;
+
+/** The word for a job's state: the planned date's stage, else planned or open. */
+const statusWordOf = (item: PmCalendarItem, t: TFunction): string =>
+  item.stage !== null
+    ? t(`pmdates.stage.${item.stage}`)
+    : t(item.status === 'open' ? 'pm.calendar.legend.open' : 'pm.calendar.legend.planned');
+
+/** A date that is over: it prints, with its own icon and colour, and is never dragged. */
+const endedOf = (item: PmCalendarItem): CalendarEvent['ended'] =>
+  item.stage === 'done' || item.stage === 'missed' ? item.stage : undefined;
 
 function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string }): PmJob {
   const suggested = item.suggestedOn === null ? null : dayOf(item.suggestedOn);
@@ -74,9 +89,8 @@ function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string })
       value: item.toleranceDays,
     },
     status: item.status,
-    statusWord: t(
-      item.status === 'open' ? 'pm.calendar.legend.open' : 'pm.calendar.legend.planned',
-    ),
+    stage: item.stage,
+    statusWord: statusWordOf(item, t),
     crowded: item.crowded,
     movable: item.movable,
     suggested:
@@ -88,21 +102,31 @@ function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string })
             text: t('pm.calendar.suggested', { date: suggested.shown }),
           },
     moveAria: t('pm.calendar.moveDateFor', { machine: item.machineCode }),
-    handle: { machineId: item.machineId, planId: item.planId, ticketId: item.ticketId },
+    handle: {
+      occurrenceId: item.occurrenceId,
+      machineId: item.machineId,
+      planId: item.planId,
+      ticketId: item.ticketId,
+    },
   };
 }
 
 /** A chip's day and state, as a screen reader hears them after the code (colour never carries it alone). */
 function eventOf(item: PmCalendarItem, job: PmJob, t: TFunction): CalendarEvent {
+  const ended = endedOf(item);
   const key = `pm.calendar.aria.${item.status}${item.crowded ? 'Crowded' : ''}`;
   return {
     id: job.id,
     code: item.machineCode,
     day: item.scheduledOn,
     open: item.status === 'open',
+    ...(ended ? { ended } : {}),
     crowded: item.crowded,
     movable: item.movable,
-    aria: t('pm.calendar.eventAria', { date: job.planned.shown, status: t(key) }),
+    aria: t('pm.calendar.eventAria', {
+      date: job.planned.shown,
+      status: ended ? job.statusWord : t(key),
+    }),
   };
 }
 

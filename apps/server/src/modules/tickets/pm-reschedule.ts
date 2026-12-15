@@ -13,7 +13,7 @@ import type { Outcome } from './mapper.js';
 import { raisePlannedTicket } from './planned.js';
 import { loadTicketRow } from './repo/ticket.js';
 import { lockPmSchedule, openPmMachineIds, setPmScheduledOn } from './repo/pm.js';
-import { pmCalendarFor } from './pm-calendar.js';
+import { pmCalendarOf } from './ports.js';
 
 /**
  * A move (50a, R3/R4/R5): materialise the projected plan as a PM ticket at the target, or move an open PM
@@ -213,11 +213,14 @@ async function applyMove(
     });
 
   // The target must not already hold another PM occurrence (R5); this job's own plan is suppressed by it.
-  const day = await pmCalendarFor(client, input.tenantId, { from: target, to: target }, input.now);
+  const day = await pmCalendarOf(client, input.tenantId, { from: target, to: target }, input.now);
+  // A date already done or missed on that day no longer holds it.
   const others = day.items.filter((item) =>
-    state.ticket
-      ? item.ticketId !== state.ticket.id
-      : !(item.planId === state.effective!.id && item.machineId === state.machine.id),
+    item.stage === 'done' || item.stage === 'missed'
+      ? false
+      : state.ticket
+        ? item.ticketId !== state.ticket.id
+        : !(item.planId === state.effective!.id && item.machineId === state.machine.id),
   );
   if (others.length >= day.cap) return DAY_FULL;
 

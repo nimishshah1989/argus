@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import type { PmDateRow } from '@uptimo/domain';
 import type { PmOccurrenceFacts } from '@uptimo/domain/pm-lifecycle';
 import {
   PM_OCCURRENCE_OPEN_STATES,
@@ -146,6 +147,46 @@ export async function machinesWithOpenOccurrence(
     )
   ).rows;
   return new Set(rows.map((row) => row.machine_id as string));
+}
+
+/**
+ * Every planned PM date of the plant, oldest first, as the figures engine judges them (ADR 0148). Read inside the
+ * tenant's transaction, so row security keeps it to the one plant.
+ */
+export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
+  const rows = (
+    await tx.query(
+      `SELECT id, pm_plan_id, machine_id, planned_on::text AS planned_on, state, done_on::text AS done_on, ticket_id
+         FROM pm_occurrence ORDER BY planned_on, id`,
+    )
+  ).rows;
+  return rows.map((row) => ({
+    id: row.id as string,
+    planId: row.pm_plan_id as string,
+    machineId: row.machine_id as string,
+    plannedOn: row.planned_on as string,
+    state: row.state as PmOccurrenceState,
+    doneOn: (row.done_on as string | null) ?? null,
+    ticketId: (row.ticket_id as string | null) ?? null,
+  }));
+}
+
+/** Each machine's newest done PM date among `machineIds`; a machine with none is absent. */
+export async function lastDoneByMachine(
+  tx: Db,
+  tenantId: string,
+  machineIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (machineIds.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT machine_id, max(done_on)::text AS done_on FROM pm_occurrence
+        WHERE tenant_id = $1 AND state = 'done' AND done_on IS NOT NULL AND machine_id = ANY($2::uuid[])
+        GROUP BY machine_id`,
+      [tenantId, machineIds],
+    )
+  ).rows;
+  return new Map(rows.map((row) => [row.machine_id as string, row.done_on as string]));
 }
 
 /** The jobs among `ticketIds` that a planned PM date already holds, whatever the date's state. */

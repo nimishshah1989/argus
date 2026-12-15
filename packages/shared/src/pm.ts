@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { blank, dropBlanks, flag, num } from './form.js';
 import { calendarDay } from './plant-settings.js';
+import { PM_OCCURRENCE_STAGES } from './pm-occurrence.js';
 
 /**
  * The PM plan contracts (ticket 49, D17): one recurring plan per machine or category, with the checklist as a
@@ -166,9 +167,16 @@ export const pmCalendarQuerySchema = z
   });
 export type PmCalendarQuery = z.infer<typeof pmCalendarQuerySchema>;
 
-/** One machine's PM: its effective plan's next due, or the open PM ticket that replaces it (R2). */
+/**
+ * One PM on the calendar (ADR 0148). A planned PM date (`pm_occurrence`) is the truth: it carries its `occurrenceId`
+ * and its `stage`, and a move is the date's own move. Only a machine with no live date falls back to its effective
+ * plan's next due, and an open PM job no date holds (history from before ADR 0095) still shows as itself; both have a
+ * null `occurrenceId` and `stage`. `status` is `open` while a job is raised and not ended, else `planned`.
+ */
 export const pmCalendarItemSchema = z
   .object({
+    occurrenceId: z.string().uuid().nullable(),
+    stage: z.enum(PM_OCCURRENCE_STAGES).nullable(),
     planId: z.string().uuid().nullable(),
     machineId: z.string().uuid(),
     machineCode: z.string().min(1).max(40),

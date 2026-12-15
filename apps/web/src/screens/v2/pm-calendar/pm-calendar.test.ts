@@ -61,6 +61,7 @@ describe('every field of the calendar reply is shown, or kept for the write', ()
       ]);
       expect(job.suggested?.iso ?? null).toBe(item.suggestedOn);
       expect(job.handle).toEqual({
+        occurrenceId: item.occurrenceId,
         machineId: item.machineId,
         planId: item.planId,
         ticketId: item.ticketId,
@@ -190,6 +191,7 @@ describe('the move, as the drag and the keyboard both send it', () => {
     const line = await createMover(send, words)(request);
     expect(sent).toEqual([
       {
+        occurrenceId: job.handle.occurrenceId,
         machineId: job.handle.machineId,
         planId: job.handle.planId,
         ticketId: job.handle.ticketId,

@@ -23,9 +23,10 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Load    | Load real Cosmos data onto staging        | 0075–0079  | 0140–0144 |
 | Audit   | Audit pack (ISO / IATF registers)         | none       | 0145      |
 | Elev    | Elevate Today, Desk and Ticket            | none       | 0147      |
+| PMcal   | PM calendar reads the planned PM dates    | none       | 0148      |
 | Actions | Standard action buttons and machine kinds | none       | 0150      |
 
-The next free numbers after these blocks are migration `0080` and ADR `0146`. A thread that is not in the table
+The next free numbers after these blocks are migration `0081` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
 
 ## Rules

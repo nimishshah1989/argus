@@ -2,7 +2,6 @@
 import { useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { schedulePm } from '../../../api.js';
 import type { CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { useScreenModel } from '../data.js';
@@ -12,6 +11,7 @@ import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
 import { refreshCalendar } from './live.js';
 import { createMover } from './move.js';
+import { sendPmMove } from './send.js';
 import type { PmCalendarModel, PmMoveRequest } from './model.js';
 import { PmCalendarView } from './View.js';
 
@@ -26,8 +26,8 @@ const same = (a: CalendarRange | null, b: CalendarRange): boolean =>
 
 /**
  * The PM calendar at `/analytics/pm`, on the routes v1 read. The grid's six weeks are the query, the month on screen
- * stays while the next one comes, and a move is v1's own write (`POST /pm/reschedule`, one idempotency key per attempt,
- * the server's refusal in its own words). A landed move reads the calendar, the tickets and the figures again, as v1
+ * stays while the next one comes, and a move is the planned PM date's own move (ADR 0148; `sendPmMove`, one key per
+ * attempt, the server's refusal in its own words). A landed move reads the calendar, the tickets and the figures again, as v1
  * did, and the figures' 30-second refresh reads the calendar again too.
  */
 export function PmCalendarPage() {
@@ -41,7 +41,7 @@ export function PmCalendarPage() {
   const move = model?.words.move;
   // One mover holds one idempotency key per attempt; it is rebuilt only when its words change, never on a refresh.
   const mover = useMemo(
-    () => (move ? createMover(schedulePm, move) : undefined),
+    () => (move ? createMover(sendPmMove, move) : undefined),
     [move?.moved, move?.refused, move?.offline],
   );
   return (
@@ -55,6 +55,7 @@ export function PmCalendarPage() {
           const line = await mover(request);
           await Promise.all([
             client.invalidateQueries({ queryKey: ['pm-calendar'] }),
+            client.invalidateQueries({ queryKey: ['pm-dates'] }),
             client.invalidateQueries({ queryKey: ['tickets'] }),
             client.invalidateQueries({ queryKey: ['analytics-figures'] }),
           ]);

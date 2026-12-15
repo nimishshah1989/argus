@@ -1,8 +1,12 @@
-import { pmWithinWindow, type PmCalendarReply, type PmRescheduleReply } from '@uptimo/shared';
+import {
+  pmWithinWindow,
+  type PmCalendarReply,
+  type PmRescheduleBody,
+  type PmRescheduleReply,
+} from '@uptimo/shared';
 import { pmCalendar } from '@uptimo/domain';
 import { ApiError } from '../../../data/index.js';
 import plans from './plans.json' with { type: 'json' };
-import type { SendMove } from './move.js';
 
 /**
  * The gallery's PM calendar, until a screen reads the live routes. It is not made up: the plans are the 11 November
@@ -88,8 +92,11 @@ const refuse = (status: number, message: string): never => {
   throw new ApiError(status === 409 ? 'conflict' : 'validation', message, 'scheduledOn', status);
 };
 
-/** The gallery's write: lands a move in memory, or refuses it in the server's words. */
-export const standInSend: SendMove = async (body) => {
+/** The gallery's write: lands a move in memory, or refuses it in the server's words. The key is the server's concern. */
+export const standInSend = async (
+  body: PmRescheduleBody,
+  _key?: string,
+): Promise<PmRescheduleReply> => {
   const wide = calendarFor({ from: '2026-01-01', to: '2027-12-31' });
   const item = wide.items.find((i) => i.machineId === body.machineId);
   if (!item) throw new ApiError('not_found', 'Unknown machine', 'machineId', 404);
