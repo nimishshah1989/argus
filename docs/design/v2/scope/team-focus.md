@@ -49,3 +49,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | ------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | The four key figures (ADR 0036 R1)                | changed | the four figures go through TileSet (all four shown)                                                                                            |
 | Download Excel of the people tables (ADR 0036 R6) | better  | Download Excel in the people section, above the people table (file `team-focus`), one sheet per table as shown, exact numbers; no doc reference |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                                                 |
+| ------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" (from the page end) and Download Excel (from mid-page) moved; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                                 |

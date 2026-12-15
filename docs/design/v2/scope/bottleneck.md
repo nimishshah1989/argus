@@ -47,3 +47,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel                    | done           | Download Excel on the page's tables                                               |
 | R21 Quadrant                         | not applicable | the lane scatter stays ECharts                                                    |
 | R20 RankedBars, R11, R2, R4, R5, R17 | not applicable | ADR 0041                                                                          |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                        |
+| ------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page actions  | ADR 0150 | same   | Download Excel moved from under the tables; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                        |

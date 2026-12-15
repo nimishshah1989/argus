@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- sort keys, entity kinds and typed unions only; every visible word comes from the model */
 import { useContext } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { WhyForm } from '../../../ui/v2/domain/why-form.js';
@@ -130,6 +131,11 @@ export function WhyWhyView({
   ];
   return (
     <EntityShell nav={nav} title={title}>
+      {model.drill ? (
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
+      ) : null}
       <Verdict verdict={model.verdict} whyLabel={words.why} />
       {actions ? <Writes words={words} actions={actions} /> : null}
       <DataTable
@@ -142,11 +148,6 @@ export function WhyWhyView({
         selected={current?.kind === 'machine' ? current.id : undefined}
         onOpen={(r) => open(r.machine)}
       />
-      {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
-      ) : null}
       <SourceLine text={model.source} />
     </EntityShell>
   );

@@ -166,3 +166,20 @@ button.v2-heat-tile:active {
     transition: none;
   }
 }
+/* A calendar cell (ADR 0150): the day small in the top-left corner, the figure big and bold at the bottom right, so a
+   cell reads as "137.3 hours" and never as "23 · 137.3". The corner keeps the cell's ink, so it reads on every step. */
+.v2-heat td[data-corner] {
+  position: relative;
+  height: 52px;
+  padding-top: 18px;
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.v2-heat-corner {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: var(--text-v2-label);
+  font-weight: 400;
+}

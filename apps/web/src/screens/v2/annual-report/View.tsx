@@ -4,6 +4,7 @@ import { fill } from '../../../i18n/fill.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { PrintedDataTable, type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
+import { downloadIcon, LinkButton, PageActions } from '../../../ui/v2/button.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
@@ -162,16 +163,20 @@ export function AnnualReportView({
   return (
     <ModelContext.Provider value={{ model }}>
       <EntityShell nav={nav} title={title}>
-        <Verdict verdict={model.verdict} whyLabel={model.words.why} />
-        <div className="v2-row v2-gap-6">
-          <p className="v2-sub">{model.period}</p>
+        <PageActions context={<p className="v2-sub">{model.period}</p>}>
+          {model.drill ? <DrillAction drill={model.drill} bare /> : null}
           {model.links.map((link) => (
-            <a key={link.href} className="v2-link" href={link.href}>
+            <LinkButton
+              key={link.href}
+              href={link.href}
+              tier="secondary"
+              icon={downloadIcon(link.href)}
+            >
               {link.label}
-            </a>
+            </LinkButton>
           ))}
-          {model.drill ? <DrillAction drill={model.drill} /> : null}
-        </div>
+        </PageActions>
+        <Verdict verdict={model.verdict} whyLabel={model.words.why} />
         {months ? <MonthsChart chart={months} /> : null}
         {machines ? <MachinesChart chart={machines} /> : null}
         {model.tables.map((table, at) => (

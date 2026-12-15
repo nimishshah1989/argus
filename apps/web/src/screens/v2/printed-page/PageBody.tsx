@@ -3,6 +3,7 @@ import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { PrintedDataTable, type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
+import { PageActions } from '../../../ui/v2/button.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Row } from '../../../ui/v2/row.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
@@ -26,11 +27,14 @@ export function PageBody({
   after,
   around,
   fold,
+  actions,
 }: {
   model: PrintedPageModel;
   nav: NavItem[];
   title: string;
   after?: ReactNode;
+  /** The page's own downloads, drawn in its action slot after the rows behind it (ADR 0150). */
+  actions?: ReactNode;
   /** Drawn right under the figure tiles (a Show detail for the figures that do not fit above the fold). */
   fold?: ReactNode;
   /** A screen's own frame for one table (Manpower's Specialization toggle); it is handed the table as drawn. */
@@ -40,12 +44,13 @@ export function PageBody({
   const selected = current?.kind === 'machine' ? current.id : undefined;
   return (
     <EntityShell nav={nav} title={title}>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
-      {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
+      {model.drill || actions ? (
+        <PageActions>
+          {model.drill ? <DrillAction drill={model.drill} bare /> : null}
+          {actions}
+        </PageActions>
       ) : null}
+      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {model.figures.length > 0 ? (
         <Row cols={columnsFor(model.figures.length)}>
           {model.figures.map((figure) => (

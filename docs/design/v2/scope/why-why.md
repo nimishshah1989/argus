@@ -54,3 +54,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R17 ReasonChips               | not applicable | only the Action Center risk table carries reasons; other repeat columns are engine-printed counts (ADR 0041)         |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                                                               |
 | R21 Quadrant                  | not applicable | no bubble chart on this page (ADR 0041)                                                                              |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                               |
+| ------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the table; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                               |

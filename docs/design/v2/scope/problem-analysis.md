@@ -75,3 +75,10 @@ tables (unplaced entries, unrecognised words, keyword list), which moved to the 
 | Tables All problem groups, Families, Repeat offenders             | moved | inside "All the numbers", searchable, sortable, family chips kept                                                                                                                   |
 | Tables Entries not placed, Words not recognised, the keyword list | moved | on the Data checklist under "Problem groups to tidy" (ADR 0072 decision 7); a note with their counts links to the checklist                                                         |
 | The rows behind the figure ("See the rows")                       | same  | the "Breakdowns studied" tile, inside "All the numbers"                                                                                                                             |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                      |
+| ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | Download Excel moved out of the closed "All the numbers"; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                      |

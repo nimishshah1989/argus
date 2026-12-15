@@ -36,3 +36,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R1 TileSet + ShowDetail       | changed                                                                                                                       | the five band cards go through `TileSet`: four shown, 20+ yrs folds under Show detail; no figure dropped |
 | R6 Download Excel             | not applicable: not one of Bhavin's exports (ADR 0041)                                                                        | none                                                                                                     |
 | R11 readable / rupees / exact | not applicable: the page formats no lakh-scale number or money itself; engine-printed strings are never re-rounded (ADR 0041) | none                                                                                                     |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                 |
+| ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |

@@ -72,3 +72,10 @@ above is unchanged; the new section sits after "Records to fix" and before "Alre
 | Problem-group keyword list, read-only (Order, Keywords, Remove)         | moved | same section, in a panel with the same read-only note                                                              |
 | The section when Problem Analysis is not computed                       | new   | left out; the checklist itself is unaffected                                                                       |
 | Gallery                                                                 | new   | `/gallery?view=v2-data-checklist` adds the tables from the frozen 11-Nov answer; the approved fixture is untouched |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                 |
+| ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |

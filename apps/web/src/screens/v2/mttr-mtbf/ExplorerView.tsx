@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -55,12 +56,12 @@ export function ExplorerView({
     );
   return (
     <EntityShell nav={nav} title={title}>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
       ) : null}
+      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <FixFirst
         title={t('v2r.ex.fix.title')}
         sub={fill(t('v2r.ex.fix.head'), { n: model.fixFirst.length })}

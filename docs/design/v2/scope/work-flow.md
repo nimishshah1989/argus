@@ -24,3 +24,10 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | Sort people by hours logged                                 | his page               | not built | ADR 0110 §4: nothing ranks people                                    |
 | Assigned actions, the owner's side                          | ADR 0111               | new       | Desk, Mine: "Assigned to you", Done / Not done yet with a note       |
 | Menu entry under Team                                       | ADR 0086 menu          | built     | Third tab under Team, after Manpower planner                         |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                                                        |
+| ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | Download Excel moved from the middle of the month toolbar to its right end; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                        |

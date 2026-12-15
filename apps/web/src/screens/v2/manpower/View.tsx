@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- the two forms of the card are typed ids, not copy; every visible word comes from the model */
 import { Fragment, useState, type ReactElement, type ReactNode } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { useLocation } from 'react-router-dom';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -141,12 +142,12 @@ export function ManpowerView({
   const { issues } = model;
   return (
     <EntityShell nav={nav} title={title}>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
       ) : null}
+      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {issues.people < 2 ? (
         <section className="v2-fix-first">
           <h2 className="v2-h2">{issues.title}</h2>
