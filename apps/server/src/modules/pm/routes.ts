@@ -1,0 +1,173 @@
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { z } from 'zod';
+import type { ActorContext } from '@uptimo/domain';
+import { canPlanPm, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
+import {
+  PM_OCCURRENCE_COMMANDS,
+  pmAssignmentsPutSchema,
+  pmOccurrenceActionSchema,
+  pmOccurrenceCreateSchema,
+  pmOccurrenceDateSchema,
+  pmOccurrenceQuerySchema,
+  type PmOccurrenceCommand,
+} from '@uptimo/shared';
+import {
+  fieldProblem,
+  idOrNotFound,
+  withTenant,
+  type AppConfig,
+  type AuthContext,
+  type Refusal,
+} from '../../kernel/index.js';
+import type { PoolClient } from 'pg';
+import { requireAuth } from '../identity/index.js';
+import { actorOf } from '../plant/index.js';
+import { setAssignments } from './assignments.js';
+import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
+import { isRefusal, pmEnv, type PmEnv } from './core.js';
+import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
+import { occurrenceHistory, occurrenceReplies } from './view.js';
+
+const BASE = '/api/v1/pm/occurrences';
+
+/** The signed-in login as the PM permissions read it: the role, and the login's cell for a supervisor. */
+const pmActor = (ctx: AuthContext): ActorContext => ({ ...actorOf(ctx), cell: ctx.cell });
+
+const send = (reply: FastifyReply, refusal: Refusal): void => {
+  reply.code(refusal.status).send(refusal.body);
+};
+
+function parsed<S extends z.ZodTypeAny>(
+  schema: S,
+  value: unknown,
+  reply: FastifyReply,
+): z.infer<S> | null {
+  const result = schema.safeParse(value ?? {});
+  if (result.success) return result.data as z.infer<S>;
+  send(reply, fieldProblem(result.error));
+  return null;
+}
+
+/** One write in the plant's transaction; the reply is the date as it now is, or the refusal. */
+async function write(
+  config: AppConfig,
+  ctx: AuthContext,
+  reply: FastifyReply,
+  run: (client: PoolClient, env: PmEnv) => Promise<OccurrenceRow | Refusal>,
+): Promise<void> {
+  const result = await withTenant(config.pool, ctx.tenantId, async (client) => {
+    const env = await pmEnv(client, {
+      tenantId: ctx.tenantId,
+      now: new Date(),
+      boss: config.jobBoss ?? null,
+      actor: { loginId: ctx.loginId, personId: ctx.personId, supportGrantId: ctx.supportGrantId },
+    });
+    const row = await run(client, env);
+    return isRefusal(row) ? row : (await occurrenceReplies(client, ctx.tenantId, [row]))[0]!;
+  });
+  if (isRefusal(result)) send(reply, result);
+  else reply.send(result);
+}
+
+async function list(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const query = parsed(pmOccurrenceQuerySchema, request.query, reply);
+  if (!query) return;
+  const body = await withTenant(config.pool, ctx.tenantId, async (client) => {
+    const env = await pmEnv(client, {
+      tenantId: ctx.tenantId,
+      now: new Date(),
+      boss: null,
+      actor: { loginId: ctx.loginId, personId: ctx.personId },
+    });
+    const rows = await listOccurrences(client, ctx.tenantId, query);
+    return {
+      today: env.today,
+      noticeDays: env.noticeDays,
+      items: await occurrenceReplies(client, ctx.tenantId, rows),
+    };
+  });
+  reply.send(body);
+}
+
+async function detail(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const { id } = request.params as { id: string };
+  if (!idOrNotFound(reply, id, 'PM date')) return;
+  const body = await withTenant(config.pool, ctx.tenantId, async (client) => {
+    const row = await occurrenceById(client, ctx.tenantId, id);
+    if (!row) return null;
+    const [occurrence] = await occurrenceReplies(client, ctx.tenantId, [row]);
+    return { ...occurrence!, history: await occurrenceHistory(client, ctx.tenantId, id) };
+  });
+  if (body) reply.send(body);
+  else send(reply, UNKNOWN);
+}
+
+async function create(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canPlanPm(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const body = parsed(pmOccurrenceCreateSchema, request.body, reply);
+  if (!body) return;
+  await write(config, ctx, reply, (client, env) => createPmOccurrence(client, env, body));
+}
+
+/** The role is checked inside the transaction, against the machine's cell; an unknown id is a 404 for anyone. */
+async function command(
+  config: AppConfig,
+  name: PmOccurrenceCommand,
+  request: FastifyRequest,
+  reply: FastifyReply,
+) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const { id } = request.params as { id: string };
+  if (!idOrNotFound(reply, id, 'PM date')) return;
+  const dated = name === 'propose-date' || name === 'move';
+  const body = parsed(
+    dated ? pmOccurrenceDateSchema : pmOccurrenceActionSchema,
+    request.body,
+    reply,
+  ) as { plannedOn?: string; reason?: string } | null;
+  if (!body) return;
+  await write(config, ctx, reply, (client, env) =>
+    runPmCommand(client, env, {
+      id,
+      command: name,
+      actor: pmActor(ctx),
+      plannedOn: body.plannedOn,
+      reason: body.reason,
+    }),
+  );
+}
+
+async function putAssignments(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canPlanPm(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const { id } = request.params as { id: string };
+  if (!idOrNotFound(reply, id, 'PM date')) return;
+  const body = parsed(pmAssignmentsPutSchema, request.body, reply);
+  if (!body) return;
+  await write(config, ctx, reply, async (client, env) => {
+    const occ = await occurrenceById(client, ctx.tenantId, id, 'update');
+    if (!occ) return UNKNOWN;
+    return (await setAssignments(env, occ, body.assignments, body.reason)) ?? occ;
+  });
+}
+
+/** The planned PM dates (ADR 0095): list, one with its history, a manual date, one POST per move, and the people. */
+export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
+  app.get(BASE, (request, reply) => list(config, request, reply));
+  app.get(`${BASE}/:id`, (request, reply) => detail(config, request, reply));
+  app.post(BASE, (request, reply) => create(config, request, reply));
+  for (const name of PM_OCCURRENCE_COMMANDS)
+    app.post(`${BASE}/:id/${name}`, (request, reply) => command(config, name, request, reply));
+  app.put(`${BASE}/:id/assignments`, (request, reply) => putAssignments(config, request, reply));
+}

@@ -5,10 +5,16 @@ import { jobTenantIds, purgeDeadSessions } from './modules/identity/index.js';
 import { dropUnloadedSetupBatches, stripOldImportPayloads } from './modules/imports/index.js';
 import { purgeRoster } from './modules/accountability/index.js';
 import { purgeNotifications } from './modules/notifications/index.js';
-import { figureDrift, purgeIdempotencyKeys, type DriftLine } from './modules/tickets/index.js';
+import { dropStaleStockUploads } from './modules/spares/index.js';
+import {
+  figureDrift,
+  purgeIdempotencyKeys,
+  rereadFloorText,
+  type DriftLine,
+} from './modules/tickets/index.js';
 
 /**
- * The nightly retention jobs and `figures.drift` (ticket 14). Each runs one customer at a time under that
+ * The nightly retention jobs, `figures.drift` (ticket 14) and `glossary.reread` (ADR 0106). Each runs one customer at a time under that
  * customer's row security, takes the clock as an argument, and is a no-op on a second run. `audit.purge` is not
  * here: it is router-only (D24), so it is an operator command (`pnpm audit:purge`).
  */
@@ -45,10 +51,12 @@ const JOBS = {
   'import.purge': {
     cron: '30 2 * * *',
     // A setup upload nobody loaded within a week is closed and emptied (ADR 0135): it may hold people's details.
+    // A spares stock file left unloaded goes the same way (ADR 0090).
     run: async (c, t, now) =>
       count(
         (await stripOldImportPayloads(c, t, before(now, 365))) +
-          (await dropUnloadedSetupBatches(c, t, { before: before(now, 7) })),
+          (await dropUnloadedSetupBatches(c, t, { before: before(now, 7) })) +
+          (await dropStaleStockUploads(c, t, before(now, 7))),
       ),
   },
   'notification.purge': {
@@ -65,6 +73,11 @@ const JOBS = {
       const report = await figureDrift(c, t);
       return { affected: report.length, report };
     },
+  },
+  // Not a purge: it keeps the stored glossary readings of floor text up to date (ADR 0106). It deletes nothing.
+  'glossary.reread': {
+    cron: '10 3 * * *',
+    run: async (c, t) => count((await rereadFloorText(c, t, { apply: true })).written),
   },
 } satisfies Record<string, JobSpec>;
 

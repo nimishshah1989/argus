@@ -34,6 +34,7 @@ export const jobsEn = {
   'jobs.kind.notify.send': 'Sending an alert',
   'jobs.kind.notify.sweep': 'Alert sweep',
   'jobs.kind.pm.generate': 'Planned maintenance tickets',
+  'jobs.kind.pm.advance': 'Planned maintenance dates',
   'jobs.kind.engine.run': 'Analytics run',
   'jobs.kind.engine.freeze': 'Analytics month close',
 } as const;
