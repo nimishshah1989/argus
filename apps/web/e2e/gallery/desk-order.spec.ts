@@ -7,11 +7,12 @@ import { controlOrder, mockDesk, TICKETS } from './desk-mock.js';
  * reorders, adds or drops a control, a tab or a heading fails here. No database: the API is answered in the browser.
  */
 const RAIL = [
-  'a: What needs m',
-  'a: Why machines',
-  'a: Which machin',
-  'a: Is the team ',
-  'a: How the mont',
+  'a: Today',
+  'a: Machines',
+  'a: Breakdowns',
+  'a: PM',
+  'a: Team',
+  'a: Reports',
   'a: Desk',
   'button: Menu',
 ];
