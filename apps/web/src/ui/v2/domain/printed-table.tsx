@@ -10,6 +10,7 @@ import {
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
 import type { Meaning } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
+import { cutOf } from './engine-table.js';
 
 /** One cell of an engine table: what to print, what orders it, and the chips it holds (a machine, the people who did it). */
 export type PrintedCell = { text: string; sort: number | string; chips: EntityChipProps[] };
@@ -75,6 +76,7 @@ export function PrintedDataTable({
       : {}),
     cell: (r) => (r.cells[at] ? content(r.cells[at]) : null),
   }));
+  const cut = cutOf(table, rows);
   const filters: FilterChip<Row>[] = table.chips.map((c) => ({
     key: c.key,
     label: c.label,
@@ -93,6 +95,8 @@ export function PrintedDataTable({
         ...(table.note ? { sub: table.note } : {}),
       }}
       selected={selected}
+      cut={cut}
+      cutNote={t('elevate.cutNote')}
       takeaway={printedTakeaway(table, t) ?? undefined}
       onOpen={(r) => {
         const first = r.cells.flatMap((c) => c.chips)[0];
