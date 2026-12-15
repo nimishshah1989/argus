@@ -39,7 +39,6 @@ describe('each register says which of its own machines hurt', () => {
   it('adds up the CNC register’s own machines: how many broke down, breakdowns and hours', () => {
     const codes = listedOf(enginePage('machines')).map((m) => m.code);
     const hits = codes.flatMap((code) => (hurt.has(code) ? [hurt.get(code)!] : []));
-    expect(tile('machines', 'glance-machines').value).toBe(String(codes.length));
     expect(tile('machines', 'glance-broke').value).toBe(String(hits.length));
     expect(tile('machines', 'glance-breakdowns').value).toBe(
       hits.reduce((s, h) => s + h.breakdowns, 0).toLocaleString('en-IN'),
@@ -75,8 +74,10 @@ describe('each register says which of its own machines hurt', () => {
   it('says so in one line, and draws no ranking, when nothing on a register broke down', () => {
     for (const id of ['conv', 'proc', 'util', 'dg']) {
       const glance = page(id).glance;
-      if (!glance || glance.tiles[1]!.value !== '0') continue;
+      if (!glance || glance.quiet === null) continue;
       expect(glance.quiet, id).toContain('No breakdown is on record');
+      expect(glance.tiles, id).toEqual([]);
+      expect(page(id).fix, id).toBeUndefined();
       expect(glance.ranked, id).toBeNull();
       expect(glance.bubble, id).toBeNull();
       expect(words(id), id).toContain('None of them has a breakdown on record');
@@ -120,7 +121,7 @@ describe('"See the machines" opens the register in view, not every register', ()
       ),
     );
     expect(html).toContain(`See the ${n} machines`);
-    expect(html).toContain('Average repair');
+    expect(html).toContain('No breakdown is on record for any of these');
     expect(html).toContain('Across the whole plant');
   });
 });
