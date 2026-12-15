@@ -89,7 +89,12 @@ export async function runRows(
   const seen = new Map<string, number>();
   const out: SetupRow[] = [];
   for (const row of rows) {
-    const base = { row: row.row, cells: row.cells, changed: [] as string[] };
+    const base = {
+      row: row.row,
+      cells: row.cells,
+      changed: [] as string[],
+      page: row.page ?? null,
+    };
     const resolved = row.problem ?? resolve(row.values);
     if (typeof resolved === 'string') {
       out.push({ ...base, state: 'error', label: '', problem: resolved });

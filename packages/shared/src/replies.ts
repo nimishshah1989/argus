@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { setupApplySchema, setupPreviewSchema, setupProgressSchema } from './setup.js';
+import {
+  setupApplySchema,
+  setupDocumentResultSchema,
+  setupDocumentSchema,
+  setupPreviewSchema,
+  setupProgressSchema,
+} from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import {
@@ -352,6 +358,8 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/setup/templates/:step`]: null,
   [`POST ${P}/setup/:step/preview`]: setupPreviewSchema,
   [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
+  [`POST ${P}/setup/:step/document`]: setupDocumentSchema,
+  [`GET ${P}/setup/documents/:id`]: setupDocumentResultSchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,
