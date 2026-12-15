@@ -32,6 +32,7 @@ import {
   wirePlan,
 } from './plans.js';
 import { approvalWithMark, lockedPlanOn, planById } from './repo/plans.js';
+import { lockBoard } from './repo.js';
 import { changePerson, changePosition, createPosition, saveSettings } from './setup.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -117,12 +118,21 @@ async function boardReply(tx: Db, ctx: Ctx): Promise<PlannerBoardReply> {
   };
 }
 
+/**
+ * The board as one consistent read: it waits for any change in flight, which holds the planner lock until it commits,
+ * so settings, people, positions and placements all come from the same moment.
+ */
+async function readBoard(tx: Db, ctx: Ctx) {
+  await lockBoard(tx, ctx.tenantId);
+  return boardReply(tx, ctx);
+}
+
 /** The board and the one command that changes it. */
 function registerBoard(app: FastifyInstance, pool: Pool): void {
   app.get(`${P}/board`, async (request, reply) => {
     const ctx = await allowed(pool, request, reply, canViewPlanner);
     if (!ctx) return;
-    reply.send(await withTenant(pool, ctx.tenantId, (tx) => boardReply(tx, ctx)));
+    reply.send(await withTenant(pool, ctx.tenantId, (tx) => readBoard(tx, ctx)));
   });
 
   app.post(`${P}/changes`, async (request, reply) => {

@@ -62,6 +62,7 @@ export async function createPosition(
   actor: Actor,
   fields: PositionFields,
 ): Promise<Outcome<PlannerPosition>> {
+  await lockBoard(tx, actor.tenantId);
   const problem = await positionProblem(tx, actor.tenantId, fields);
   if (problem) return problem;
   const made = await insertPosition(tx, actor.tenantId, fields);
