@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Button } from '../../../ui/v2/button.js';
+import { SelectField } from '../../../ui/v2/select-field.js';
+import * as api from './api.js';
+
+/** "New chat" with one person, and for an admin "New room": both open the chat they made. */
+export function Start({
+  canCreateRoom,
+  onOpen,
+}: {
+  canCreateRoom: boolean;
+  onOpen: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [making, setMaking] = useState(false);
+  const people = useQuery({ queryKey: api.PEOPLE_KEY, queryFn: api.getPeople }).data?.people ?? [];
+  const client = useQueryClient();
+  const opened = (thread: { id: string }) => {
+    void client.invalidateQueries({ queryKey: api.THREADS_KEY });
+    setMaking(false);
+    onOpen(thread.id);
+  };
+  const direct = useMutation({ mutationFn: api.openDirect, onSuccess: opened });
+  return (
+    <div className="v2-chat-start">
+      <SelectField
+        label={t('chat.new')}
+        all={t('chat.choosePerson')}
+        value=""
+        options={people.map((p) => ({ key: p.id, label: p.name }))}
+        onChange={(id) => id && direct.mutate(id)}
+      />
+      {canCreateRoom ? (
+        <Button onClick={() => setMaking(!making)}>{t('chat.newRoom')}</Button>
+      ) : null}
+      {making ? <NewRoom people={people} onMade={opened} /> : null}
+    </div>
+  );
+}
+
+function NewRoom({
+  people,
+  onMade,
+}: {
+  people: { id: string; name: string }[];
+  onMade: (thread: { id: string }) => void;
+}) {
+  const { t } = useTranslation();
+  const [title, setTitle] = useState('');
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const make = useMutation({ mutationFn: api.createRoom, onSuccess: onMade });
+  const toggle = (id: string) =>
+    setChosen((now) => {
+      const next = new Set(now);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  return (
+    <div className="v2-chat-newroom">
+      <label className="v2-crud-field">
+        {t('chat.roomName')}
+        <input value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+      </label>
+      <fieldset className="v2-chat-pick">
+        <legend>{t('chat.roomPeople')}</legend>
+        {people.map((p) => (
+          <label key={p.id}>
+            <input type="checkbox" checked={chosen.has(p.id)} onChange={() => toggle(p.id)} />{' '}
+            {p.name}
+          </label>
+        ))}
+      </fieldset>
+      <Button
+        primary
+        disabled={title.trim() === '' || make.isPending}
+        onClick={() => make.mutate({ title: title.trim(), memberIds: [...chosen] })}
+      >
+        {t('chat.create')}
+      </Button>
+    </div>
+  );
+}

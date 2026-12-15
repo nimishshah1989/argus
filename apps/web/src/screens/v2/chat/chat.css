@@ -1,0 +1,258 @@
+/* S71 Chat (ADR 0126). Tokens only; the cards, chips, pills and buttons are the kit's own. */
+.v2-chat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+}
+.v2-chat-summary {
+  margin: 0;
+  color: var(--color-v2-ink);
+}
+.v2-chat-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr) minmax(220px, 260px);
+  gap: var(--space-v2-gap);
+  align-items: start;
+}
+.v2-chat-pad {
+  padding: var(--space-v2-pad);
+}
+.v2-chat-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding: 0 var(--space-v2-pad) var(--space-v2-inner);
+}
+.v2-chat-field {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  resize: vertical;
+}
+.v2-chat-field:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-chat-rows,
+.v2-chat-msgs,
+.v2-chat-members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-chat-rows {
+  max-height: 560px;
+  overflow-y: auto;
+}
+.v2-chat-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 9px var(--space-v2-pad);
+  border: 0;
+  border-top: 1px solid var(--color-v2-line-soft);
+  background: none;
+  color: var(--color-v2-ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.v2-chat-row:hover {
+  background: var(--color-v2-hover);
+}
+.v2-chat-row[data-open] {
+  background: var(--color-v2-selected);
+  box-shadow: inset 3px 0 0 var(--color-v2-accent);
+}
+.v2-chat-row:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: -2px;
+}
+/* A face for a chat: the kit's initials disc; a room's is square-cornered so rooms and people read apart. */
+.v2-chat-face {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+.v2-chat-face[data-kind='room'] {
+  border-radius: 8px;
+}
+.v2-chat-row-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.v2-chat-row-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.v2-chat-name {
+  font-weight: 600;
+}
+.v2-chat-time,
+.v2-chat-meta {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-chat-last {
+  overflow: hidden;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-chat-row[data-unread] .v2-chat-last {
+  color: var(--color-v2-ink);
+}
+.v2-chat-row[data-unread] .v2-chat-time {
+  color: var(--color-v2-accent);
+  font-weight: 600;
+}
+.v2-chat-count {
+  flex: none;
+  min-width: 20px;
+  padding: 0 7px;
+  border-radius: 9999px;
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-fill);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
+.v2-chat-msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 520px;
+  min-height: 320px;
+  overflow-y: auto;
+  padding: var(--space-v2-pad);
+  border-block: 1px solid var(--color-v2-line-soft);
+  background: var(--color-v2-page);
+}
+.v2-chat-msg {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 80%;
+}
+.v2-chat-msg[data-mine] {
+  align-self: flex-end;
+}
+.v2-chat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 11px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 12px;
+  background: var(--color-v2-panel);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.v2-chat-msg[data-mine] .v2-chat-box {
+  border-color: var(--color-v2-well);
+  background: var(--color-v2-well);
+}
+.v2-chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.v2-chat-tick[data-tick='all'] {
+  color: var(--color-v2-plan);
+  font-weight: 600;
+}
+.v2-chat-at {
+  padding: 0 3px;
+  border-radius: 4px;
+  background: var(--color-v2-plan-tint);
+  color: var(--color-v2-plan);
+  font-weight: 600;
+}
+.v2-chat-text {
+  display: block;
+}
+.v2-chat-gone {
+  color: var(--color-v2-ink-3);
+  font-style: italic;
+}
+.v2-chat-act {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-v2-ink-2);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.v2-chat-compose {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-v2-inner) var(--space-v2-pad) var(--space-v2-pad);
+}
+.v2-chat-compose-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.v2-chat-head-acts,
+.v2-chat-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.v2-chat-back {
+  display: none;
+}
+.v2-chat-newroom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  width: 100%;
+}
+.v2-chat-pick {
+  display: grid;
+  max-height: 200px;
+  overflow-y: auto;
+  margin: 0;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 9px;
+}
+.v2-chat-members {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: var(--space-v2-inner);
+}
+.v2-chat-members li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Below a laptop: one pane at a time, as on the phone. The list until a chat opens, then the chat and its people. */
+@media (max-width: 1100px) {
+  .v2-chat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v2-chat[data-open] .v2-chat-col-list,
+  .v2-chat:not([data-open]) .v2-chat-col-talk,
+  .v2-chat:not([data-open]) .v2-chat-col-about {
+    display: none;
+  }
+  .v2-chat-back {
+    display: inline-flex;
+  }
+}
