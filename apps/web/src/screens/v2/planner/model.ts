@@ -40,6 +40,9 @@ export const overtimeRules = (reply: Reply) => ({
   weeklyLimit: reply.rules.weeklyOvertimeLimit,
 });
 
+/** The hours a placement may be planned for: any whole hour the server takes. */
+export const HOUR_CHOICES = Array.from({ length: 16 }, (_, i) => i + 1);
+
 export const QUICK = ['all', 'vacancy', 'lastVacant', 'contract', 'double'] as const;
 export type Quick = (typeof QUICK)[number];
 
@@ -182,7 +185,9 @@ export function boardModel(reply: Reply, filter: BoardFilter = NO_FILTER): Board
   const placed = reply.people.filter((p) => placedIds.has(p.id));
   const rows = positions.map((p) => rowOf(ix, reply, p)).filter((r) => passes(r, filter.quick));
   const cells = [...new Set(reply.positions.map((p) => p.cell))].sort(natural);
-  const first = Number((reply.shifts[0]?.startsAt ?? '00:00').slice(0, 2)) * 60;
+  const first = (reply.shifts[0]?.startsAt ?? '00:00')
+    .split(':')
+    .reduce((total, part) => total * 60 + Number(part), 0);
   const clock = (min: number) => {
     const m = (first + min) % 1440;
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

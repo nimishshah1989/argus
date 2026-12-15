@@ -156,7 +156,7 @@ export const rosterRulesSchema = z
       .object({ production: overtimeLimit, maintenance: overtimeLimit })
       .strict(),
     staffRoles: namesOnce(20),
-    staffedSegments: namesOnce(40),
+    staffedSegments: namesOnce(40).default([]),
   })
   .strict();
 export type RosterRules = z.infer<typeof rosterRulesSchema>;

@@ -236,7 +236,9 @@ export function PeopleTab({ reply, canEdit }: { reply: Reply; canEdit: boolean }
         </label>
       }
     >
-      {person ? <PersonForm reply={reply} person={person} onDone={() => setEditing(null)} /> : null}
+      {person ? (
+        <PersonForm key={person.id} reply={reply} person={person} onDone={() => setEditing(null)} />
+      ) : null}
       <table className="v2-table">
         <thead>
           <tr>

@@ -110,7 +110,7 @@ export const plannerMoreEn = {
   'planner.rotation.preview':
     '{{moved}} people move. Staying: {{fixed}} with a fixed shift, {{staff}} staff, {{notRequired}} whose next shift is not needed.',
   'planner.rotation.apply': 'Rotate the board',
-  'planner.settings.denied': 'Only a head or an admin changes the settings.',
+  'planner.settings.denied': 'You do not have permission to change the settings.',
   'planner.settings.shifts': 'Shifts',
   'planner.settings.shifts.sub': 'The production shifts. They may overlap for the handover.',
   'planner.settings.shift.code': 'Code',

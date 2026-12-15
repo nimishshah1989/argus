@@ -5,6 +5,7 @@ import type { PlannerChange } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import {
   candidates,
+  HOUR_CHOICES,
   type BoardModel,
   type PositionRow,
   type Reply,
@@ -13,7 +14,6 @@ import {
 } from './model.js';
 
 type Send = (changes: PlannerChange[]) => void;
-const LONG = [8, 10, 12] as const;
 /** The shift bands take these tones in turn: first, second, third (his orange, blue and purple). */
 const TONES = ['watch', 'plan', 'decide'] as const;
 
@@ -85,7 +85,7 @@ function Pill({ bar, props }: { bar: TimelineBar; props: Props }) {
               send([{ op: 'hours', ...where, hours: hours === 8 ? null : hours }]);
             }}
           >
-            {LONG.map((h) => (
+            {HOUR_CHOICES.map((h) => (
               <option key={h} value={h}>
                 {t('planner.hours', { h })}
               </option>
@@ -189,6 +189,7 @@ export function TimelineRow(props: Props) {
         {row.machineCode === row.position.label ? null : <strong>{row.position.label}</strong>}
         <span className="v2-sub">
           {[
+            row.position.section,
             t(`planner.category.${row.position.category}`),
             row.position.team === 'maintenance' ? t('planner.team.maintenance') : null,
             row.position.active ? null : t('planner.position.off'),

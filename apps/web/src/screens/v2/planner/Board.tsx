@@ -10,6 +10,7 @@ import { Segmented } from '../../../ui/v2/segmented.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
 import {
   NO_FILTER,
+  HOUR_CHOICES,
   QUICK,
   boardModel,
   candidates,
@@ -22,7 +23,6 @@ import {
 import { Timeline } from './Timeline.js';
 
 type Send = (changes: PlannerChange[]) => void;
-const LONG = [8, 10, 12] as const;
 
 /** His three shift tiles, the people placed and the machine hours of the day, for what the filters show. */
 function Tiles({ model }: { model: BoardModel }) {
@@ -119,7 +119,7 @@ function Person({ slot, person }: { slot: Slot; person: Placed }) {
               slot.send!([{ op: 'hours', ...where, hours: hours === 8 ? null : hours }]);
             }}
           >
-            {LONG.map((h) => (
+            {HOUR_CHOICES.map((h) => (
               <option key={h} value={h}>
                 {t('planner.hours', { h })}
               </option>

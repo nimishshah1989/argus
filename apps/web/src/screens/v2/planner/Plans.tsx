@@ -58,7 +58,7 @@ function SaveForm({ reply }: { reply: Reply }) {
       await savePlan({ name, approve, validFrom: from || null, validTo: to || null });
       setName('');
     });
-  const ready = name.trim() !== '' && (from === '') === (to === '');
+  const ready = name.trim() !== '' && (from === '') === (to === '') && (from === '' || from <= to);
   return (
     <Panel title={t('planner.plans.save.title')} sub={t('planner.plans.save.sub')}>
       <div className="v2-crud-form">

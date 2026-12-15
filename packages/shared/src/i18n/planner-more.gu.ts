@@ -104,7 +104,7 @@ export const plannerMoreGu = {
   'planner.rotation.preview':
     '{{moved}} માણસો ખસે છે. રહે છે: {{fixed}} નક્કી પાળીવાળા, {{staff}} સ્ટાફ, {{notRequired}} જેમની આગલી પાળીની જરૂર નથી.',
   'planner.rotation.apply': 'બોર્ડ ફેરવો',
-  'planner.settings.denied': 'સેટિંગ્સ ફક્ત વડા કે એડમિન બદલે છે.',
+  'planner.settings.denied': 'સેટિંગ્સ બદલવાની તમને પરવાનગી નથી.',
   'planner.settings.shifts': 'પાળીઓ',
   'planner.settings.shifts.sub': 'ઉત્પાદનની પાળીઓ. સોંપણી માટે તે એકબીજા પર આવી શકે.',
   'planner.settings.shift.code': 'કોડ',
