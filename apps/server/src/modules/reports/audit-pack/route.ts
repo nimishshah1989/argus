@@ -13,16 +13,20 @@ import { audit } from '../../ops/index.js';
 import { actorOf, plantToday, setting } from '../../plant/index.js';
 import { loadEngineData, readProfile } from '../../analytics/index.js';
 import { pmReportsForExport } from '../../tickets/index.js';
+import { criticalSpares } from '../../spares/index.js';
 import { renderOrBusy, sendBytes, type PdfDeps } from '../pdf-send.js';
 import { renderPdf } from '../pdf.js';
 import { exportDataFor } from '../export-data.js';
 import { previousPeriod, summarize } from './summary.js';
 import { buildAuditPack, type AuditPack, type ChangeEntry } from './build.js';
 import { renderAuditPackHtml } from './html.js';
+import { auditPackSheets } from './workbook.js';
+import { writeXlsx } from '../xlsx.js';
 
 /** One pack never holds more than this many change lines: past it, the register says it was cut. */
 const CHANGE_CAP = 5000;
 const PAGE = 500;
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 function stamp(at: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -128,7 +132,9 @@ async function loadInputs(tx: Db, ctx: Who) {
     pmReports: await pmReportsForExport(tx, ctx.tenantId),
   });
   const names = await loginNames(tx, [ctx.loginId]);
+  const spares = await criticalSpares(tx);
   return {
+    spares,
     tenant,
     data,
     profile,
@@ -156,6 +162,7 @@ function packFor(
     profile: inputs.profile,
     forms: inputs.forms,
     pmReports: inputs.pmReports,
+    spares: inputs.spares,
     changes,
   });
 }
@@ -201,6 +208,25 @@ async function sendPack(
   });
 }
 
+/** `GET /api/v1/reports/audit-pack.xlsx?from=&to=`: the same registers as sheets, for the plant that edits or sorts them. */
+async function sendWorkbook(
+  deps: PdfDeps,
+  request: FastifyRequest,
+  reply: import('fastify').FastifyReply,
+): Promise<void> {
+  const asked = await gate(deps, request, reply);
+  if (!asked) return;
+  const { ctx, from, to } = asked;
+  const pack = await withTenant(deps.pool, ctx.tenantId, (tx) => loadPack(tx, ctx, { from, to }));
+  const slug = tenantSlugFromHost(request.headers.host ?? '') ?? 'plant';
+  sendBytes(
+    reply,
+    writeXlsx(auditPackSheets(pack)),
+    `${slug.replace(/[^A-Za-z0-9-]+/g, '-')}-audit-pack-${from}-to-${to}.xlsx`,
+    { type: XLSX_MIME, disposition: 'attachment' },
+  );
+}
+
 /** `GET /api/v1/reports/audit-pack/summary?from=&to=`: the screen's readiness view, made when asked for, never stored. */
 async function sendSummary(
   deps: PdfDeps,
@@ -226,6 +252,9 @@ async function sendSummary(
 export function registerAuditPackRoute(app: FastifyInstance, deps: PdfDeps): void {
   app.get('/api/v1/reports/audit-pack/summary', (request, reply) =>
     sendSummary(deps, request, reply),
+  );
+  app.get('/api/v1/reports/audit-pack.xlsx', (request, reply) =>
+    sendWorkbook(deps, request, reply),
   );
   app.get('/api/v1/reports/audit-pack.pdf', (request, reply) => sendPack(deps, request, reply));
 }

@@ -13,6 +13,7 @@ export const AUDIT_REGISTERS = [
   'kpis',
   'trend',
   'calibration',
+  'spares',
   'changes',
 ] as const;
 export type AuditRegisterId = (typeof AUDIT_REGISTERS)[number];
@@ -39,6 +40,7 @@ export const auditFormsSchema = z
     kpis: auditFormSchema.optional(),
     trend: auditFormSchema.optional(),
     calibration: auditFormSchema.optional(),
+    spares: auditFormSchema.optional(),
     changes: auditFormSchema.optional(),
   })
   .strict();

@@ -17,8 +17,9 @@ export const auditPackEn = {
   'auditpack.fix.none': 'Nothing is missing in the plant records for this period.',
   'auditpack.formsNotSet': 'The form header is not set on {{n}} registers',
   'auditpack.make': 'Make audit pack (PDF)',
+  'auditpack.makeXlsx': 'Make Excel copy (XLSX)',
   'auditpack.making': 'Making the PDF',
-  'auditpack.makeFailed': 'The PDF could not be made. Try again in a moment.',
+  'auditpack.makeFailed': 'The file could not be made. Try again in a moment.',
   'auditpack.next': 'Next best step',
   'auditpack.next.forms': 'Set the form number, revision and approver in the table below.',
   'auditpack.next.gaps': 'Open the records named above and fill the gaps, then print again.',
@@ -54,7 +55,7 @@ export const auditPackEn = {
   'auditpack.notSet': 'not set',
   'auditpack.complete': 'complete',
   'auditpack.notIncluded':
-    'Not in this version: spare parts for critical machines, and targets for MTTR, MTBF and PM compliance. The clause references are a guide: check them against the standards you are audited to.',
+    'Not in this version: targets for MTTR, MTBF and PM compliance. The clause references are a guide: check them against the standards you are audited to.',
   'auditpack.forms': 'Form headers',
   'auditpack.forms.sub':
     'Printed at the top of every page of the register. Changes are recorded in the audit trail.',
