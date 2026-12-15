@@ -3,9 +3,11 @@ import {
   anatomyShares,
   attention,
   clock,
+  dailyCombo,
   daySpans,
   hourLevels,
   peopleGrid,
+  shiftBands,
   workbook,
 } from './model.js';
 import { workFlowSample } from './sample.js';
@@ -63,5 +65,21 @@ describe('Work Flow model', () => {
     });
     expect(people!.rows[1]!.slice(0, 3)).toEqual(['Technician A', 90, 1]);
     expect(raised!.rows).toHaveLength(1 + flow.raised.length);
+  });
+
+  it('lays shifts on the day, a night shift as two bands', () => {
+    const bands = shiftBands([
+      { code: 'A', name: 'First', starts_at: '07:00', ends_at: '15:00' },
+      { code: 'C', name: 'Third', starts_at: '23:00', ends_at: '07:00' },
+    ]);
+    expect(bands.map((b) => b.key)).toEqual(['A', 'C-late', 'C-early']);
+    expect(bands[0]!.from).toBeCloseTo((420 / 1440) * 100);
+    expect(bands[2]!.len).toBeCloseTo((420 / 1440) * 100);
+  });
+
+  it('counts breakdowns and hours per day for the day-by-day chart', () => {
+    const third = dailyCombo(flow).find((d) => d.date === '2026-11-03')!;
+    expect(third.raised).toBe(2);
+    expect(third.loggedMin).toBe(460);
   });
 });

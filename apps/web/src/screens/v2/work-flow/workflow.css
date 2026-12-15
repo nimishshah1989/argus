@@ -218,3 +218,68 @@
   color: var(--color-v2-ink);
   font-size: var(--text-v2-kpi);
 }
+
+/* Day by day: bars for breakdowns raised, a line for hours logged. */
+.v2-wf-combo {
+  display: block;
+  width: 100%;
+  height: 10rem;
+}
+.v2-wf-bar,
+.v2-wf [data-series='raised'] {
+  fill: var(--color-v2-loss);
+  background: var(--color-v2-loss);
+}
+.v2-wf-line {
+  fill: none;
+  stroke: var(--color-v2-plan);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.v2-wf [data-series='logged'] {
+  height: 2px;
+  background: var(--color-v2-plan);
+}
+.v2-wf-axis {
+  stroke: var(--color-v2-line);
+  vector-effect: non-scaling-stroke;
+}
+.v2-wf-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.v2-wf-col:hover .v2-wf-hit {
+  fill: var(--color-v2-hover);
+}
+
+/* Shift bands behind the day's lines (catalogue pattern 7). */
+.v2-wf-bands {
+  position: relative;
+  height: 1.25rem;
+}
+.v2-wf-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(var(--from) * 1%);
+  width: calc(var(--len) * 1%);
+  overflow: hidden;
+  padding-inline: 4px;
+  border-inline-start: 1px solid var(--color-v2-line);
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-wf-band:nth-child(odd) {
+  background: var(--color-v2-plan-tint);
+}
+
+/* A number with a small bar under it, and the running share beside it (catalogue: ranked tables, top-50%). */
+.v2-wf-num {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 6rem;
+}

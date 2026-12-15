@@ -4,7 +4,7 @@ import type { DayBlock, FlowDayView, FlowMonth } from '@uptimo/domain/workflow';
 import { Button } from '../../../ui/v2/button.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { Panel } from '../../../ui/v2/panel.js';
-import { clock, daySpans, hours, peopleGrid, raisedAt } from './model.js';
+import { clock, daySpans, hours, peopleGrid, raisedAt, type shiftBands } from './model.js';
 
 const at = (from: number, len: number): CSSProperties =>
   ({ '--from': from, '--len': len }) as CSSProperties;
@@ -124,7 +124,17 @@ const KINDS: readonly DayBlock['kind'][] = ['work', 'long', 'paused', 'ahead'];
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 
 /** The day hour by hour: one line per person from midnight to midnight, a red dashed line per breakdown raised. */
-export function DayView({ day, onClose }: { day: FlowDayView; onClose: () => void }) {
+export type Band = ReturnType<typeof shiftBands>[number];
+
+export function DayView({
+  day,
+  bands,
+  onClose,
+}: {
+  day: FlowDayView;
+  bands: Band[];
+  onClose: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <Panel
@@ -147,13 +157,45 @@ export function DayView({ day, onClose }: { day: FlowDayView; onClose: () => voi
       {day.people.length === 0 ? (
         <p className="v2-sub">{t('wflow.day.none')}</p>
       ) : (
-        <DayLines day={day} />
+        <DayLines day={day} bands={bands} />
       )}
     </Panel>
   );
 }
 
-function DayLines({ day }: { day: FlowDayView }) {
+function Bands({ bands }: { bands: Band[] }) {
+  const { t } = useTranslation();
+  if (bands.length === 0) return null;
+  return (
+    <div className="v2-wf-row">
+      <span className="v2-sub">{t('wflow.day.shifts')}</span>
+      <div className="v2-wf-bands">
+        {bands.map((b) => (
+          <span key={b.key} className="v2-wf-band" style={at(b.from, b.len)} title={b.name}>
+            {b.name}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Ruler() {
+  return (
+    <div className="v2-wf-row v2-wf-ruler" aria-hidden="true">
+      <span />
+      <div className="v2-wf-track">
+        {TICKS.map((h) => (
+          <span key={h} className="v2-wf-tick" style={at((h / 24) * 100, 0)}>
+            {String(h).padStart(2, '0')}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DayLines({ day, bands }: { day: FlowDayView; bands: Band[] }) {
   const { t } = useTranslation();
   const raised = day.raised.map((r) => ({
     key: r.ticketId,
@@ -162,16 +204,8 @@ function DayLines({ day }: { day: FlowDayView }) {
   }));
   return (
     <div className="v2-wf-day" data-testid="day-view">
-      <div className="v2-wf-row v2-wf-ruler" aria-hidden="true">
-        <span />
-        <div className="v2-wf-track">
-          {TICKS.map((h) => (
-            <span key={h} className="v2-wf-tick" style={at((h / 24) * 100, 0)}>
-              {String(h).padStart(2, '0')}
-            </span>
-          ))}
-        </div>
-      </div>
+      <Bands bands={bands} />
+      <Ruler />
       {day.people.map((p) => (
         <div key={p.personId} className="v2-wf-row">
           <div className="v2-wf-label">

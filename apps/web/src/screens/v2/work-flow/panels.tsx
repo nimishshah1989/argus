@@ -291,7 +291,16 @@ export function ByHour({ flow }: { flow: FlowMonth }) {
 }
 
 /** A plain table in the kit's look. */
-export function PlainTable({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
+export function PlainTable({
+  head,
+  rows,
+  cut = [],
+}: {
+  head: string[];
+  rows: ReactNode[][];
+  /** Rows that together make the first half of the table's loss: shaded (catalogue, top-50%). */
+  cut?: boolean[];
+}) {
   return (
     <div className="v2-table-scroll">
       <table className="v2-table">
@@ -306,7 +315,7 @@ export function PlainTable({ head, rows }: { head: string[]; rows: ReactNode[][]
         </thead>
         <tbody>
           {rows.map((cells, r) => (
-            <tr key={r}>
+            <tr key={r} data-cut={cut[r] ? '' : undefined}>
               {cells.map((c, i) => (
                 <td key={i}>{c}</td>
               ))}
@@ -315,5 +324,30 @@ export function PlainTable({ head, rows }: { head: string[]; rows: ReactNode[][]
         </tbody>
       </table>
     </div>
+  );
+}
+
+/** A number with a bar as long as its share of the largest, and its running share of the whole (catalogue recipe). */
+export function NumBar({
+  text,
+  value,
+  max,
+  share,
+}: {
+  text: string;
+  value: number;
+  max: number;
+  share?: number;
+}) {
+  return (
+    <span className="v2-wf-num">
+      <span>
+        {text}
+        {share === undefined ? null : <span className="v2-sub"> {Math.round(share * 100)}%</span>}
+      </span>
+      <span className="v2-cellbar-track" aria-hidden="true">
+        <span style={{ width: `${max > 0 ? ((value / max) * 100).toFixed(1) : 0}%` }} />
+      </span>
+    </span>
   );
 }

@@ -183,3 +183,37 @@ export function workbook(flow: FlowMonth, heads: SheetWords): Sheet[] {
   };
   return [people, raised];
 }
+
+/** A shift as bands on the day's 0-100 track; a shift that crosses midnight is two bands, evening and morning. */
+export function shiftBands(
+  shifts: readonly { code: string; name: string; starts_at: string; ends_at: string }[],
+): { key: string; name: string; from: number; len: number }[] {
+  const minute = (hhmm: string) => {
+    const [h = '0', m = '0'] = hhmm.split(':');
+    return Number(h) * 60 + Number(m);
+  };
+  const pct = (min: number) => (min / 1440) * 100;
+  return shifts.flatMap((s) => {
+    const a = minute(s.starts_at);
+    const b = minute(s.ends_at);
+    if (b > a) return [{ key: s.code, name: s.name, from: pct(a), len: pct(b - a) }];
+    return [
+      { key: `${s.code}-late`, name: s.name, from: pct(a), len: pct(1440 - a) },
+      { key: `${s.code}-early`, name: s.name, from: 0, len: pct(b) },
+    ].filter((band) => band.len > 0);
+  });
+}
+
+/** Day by day: breakdowns raised (bars) against hours logged (line), one point per plant date. */
+export function dailyCombo(flow: FlowMonth): { date: string; raised: number; loggedMin: number }[] {
+  const raised = new Map<string, number>();
+  for (const r of flow.raised) raised.set(r.date, (raised.get(r.date) ?? 0) + 1);
+  const logged = new Map<string, number>();
+  for (const p of flow.people)
+    for (const d of p.days) logged.set(d.date, (logged.get(d.date) ?? 0) + d.workedMin);
+  return flow.dates.map((date) => ({
+    date,
+    raised: raised.get(date) ?? 0,
+    loggedMin: logged.get(date) ?? 0,
+  }));
+}

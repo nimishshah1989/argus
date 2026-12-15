@@ -46,6 +46,11 @@ describe('Work Flow screen', () => {
     expect(html).toContain('BD-0101 raised at 09:30');
   });
 
+  it('draws the day-by-day combo and shades the first half of the waiting', () => {
+    expect(html).toContain('Day by day');
+    expect(html).toContain('data-cut=""');
+  });
+
   it('shows no day until one is chosen', () => {
     expect(render(null)).not.toContain('data-testid="day-view"');
   });
