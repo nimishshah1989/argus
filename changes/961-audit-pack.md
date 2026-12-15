@@ -1,0 +1,1 @@
+Audit pack (server side, no screen yet): one PDF of seven maintenance registers, for the ISO 9001 / IATF 16949 records an auditor usually asks for. Each register takes the plant's form number, revision and approver from settings; unset fields print NOT SET. Gaps in the records are printed, not hidden.
