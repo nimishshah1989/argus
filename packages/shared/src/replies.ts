@@ -1,8 +1,19 @@
 import { z } from 'zod';
-import { setupApplySchema, setupPreviewSchema, setupProgressSchema } from './setup.js';
+import {
+  setupApplySchema,
+  setupDocumentResultSchema,
+  setupDocumentSchema,
+  setupPreviewSchema,
+  setupProgressSchema,
+} from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
-import { actionCenterBoardSchema, nudgeTicketReplySchema } from './action-center.js';
+import {
+  actionCenterBoardSchema,
+  myActionsReplySchema,
+  nudgeTicketReplySchema,
+} from './action-center.js';
+import { workFlowReplySchema } from './work-flow-reply.js';
 import {
   drillReplySchema,
   figuresReplySchema,
@@ -51,14 +62,32 @@ import {
   pmPlanReplySchema,
   pmRescheduleReplySchema,
 } from './pm.js';
+import { PM_OCCURRENCE_REPLIES } from './pm-occurrence.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { lockoutSchema } from './lockout.js';
 import { handbackSchema, slaPolicySchema, slaProjectionSchema } from './sla.js';
 import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
+import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
+import { searchReplySchema } from './search.js';
+import { DASHBOARD_REPLIES } from './dashboards.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
+import {
+  consumptionFileReplySchema,
+  consumptionReplySchema,
+  criticalReplySchema,
+  spareLineReplySchema,
+  spareListReplySchema,
+  spareQueueReplySchema,
+  spareReplySchema,
+  sparesAnalysisReplySchema,
+  stockApplyReplySchema,
+  stockPreviewReplySchema,
+  stockUploadReplySchema,
+  ticketSparesReplySchema,
+} from './spares.js';
 import { oemCausePayloadSchema } from './oem-cause.js';
 import {
   escalationStateSchema,
@@ -239,11 +268,15 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/brand`]: brandReplySchema,
   [`GET ${P}/analytics/insights`]: insightsReplySchema,
   [`POST ${P}/analytics/interventions`]: interventionReplySchema,
+  [`GET ${P}/analytics/work-flow`]: workFlowReplySchema,
+  [`GET ${P}/my/actions`]: myActionsReplySchema,
+  [`PUT ${P}/my/actions/:key`]: myActionsReplySchema,
   [`POST ${P}/auth/login`]: loginReplySchema,
   [`GET ${P}/auth/me`]: meReplySchema,
   [`GET ${P}/auth/sessions`]: devicesReplySchema,
   [`GET ${P}/auth/acting`]: actingChoicesReplySchema,
   [`GET ${P}/jobs/failed`]: failedJobsReplySchema,
+  [`GET ${P}/search`]: searchReplySchema,
   ...ok(
     `POST ${P}/auth/logout`,
     `POST ${P}/auth/password`,
@@ -267,7 +300,10 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/push/test`]: pushSentReplySchema,
   ...PEOPLE_REPLIES,
   ...SUPPORT_ACCESS_REPLIES,
+  ...ACCESS_REPLIES,
   ...AUDIT_REPLIES,
+  ...DASHBOARD_REPLIES,
+  ...ok(`DELETE ${P}/dashboards/:id`),
   ...settingsResource('machines', machineReplySchema),
   ...settingsResource('segments', segmentReplySchema),
   ...settingsResource('groups', groupReplySchema),
@@ -280,6 +316,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...settingsResource('settings/pm-plans', pmPlanReplySchema),
   [`GET ${P}/pm/calendar`]: pmCalendarReplySchema,
   [`POST ${P}/pm/reschedule`]: pmRescheduleReplySchema,
+  ...PM_OCCURRENCE_REPLIES,
   ...settingsResource('settings/registers', assetRegisterReplySchema),
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,
@@ -323,7 +360,30 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/setup/templates/:step`]: null,
   [`POST ${P}/setup/:step/preview`]: setupPreviewSchema,
   [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
+  [`POST ${P}/setup/:step/document`]: setupDocumentSchema,
+  [`GET ${P}/setup/documents/:id`]: setupDocumentResultSchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,
+  [`GET ${P}/spares`]: spareListReplySchema,
+  [`POST ${P}/spares`]: spareReplySchema,
+  [`PATCH ${P}/spares/:id`]: spareReplySchema,
+  [`GET ${P}/tickets/:id/spares`]: ticketSparesReplySchema,
+  [`POST ${P}/tickets/:id/spares`]: spareLineReplySchema,
+  [`POST ${P}/spare-lines/:id/void`]: spareLineReplySchema,
+  [`POST ${P}/spares/stock/upload`]: stockUploadReplySchema,
+  [`POST ${P}/spares/stock/batches/:id/check`]: stockPreviewReplySchema,
+  [`POST ${P}/spares/stock/batches/:id/load`]: stockApplyReplySchema,
+  [`GET ${P}/spares/consumption`]: consumptionReplySchema,
+  [`POST ${P}/spares/consumption/file`]: consumptionFileReplySchema,
+  [`GET ${P}/spares/consumption/file`]: null,
+  [`GET ${P}/spares/queue`]: spareQueueReplySchema,
+  [`POST ${P}/spares/queue/collect`]: z
+    .object({ spellings: z.number(), known: z.number(), added: z.number() })
+    .strict(),
+  [`POST ${P}/spares/:id/merge`]: spareReplySchema,
+  [`POST ${P}/spares/:id/accept`]: spareReplySchema,
+  [`GET ${P}/spares/critical`]: criticalReplySchema,
+  [`POST ${P}/spares/:id/critical`]: spareReplySchema,
+  [`GET ${P}/spares/analysis`]: sparesAnalysisReplySchema,
 };

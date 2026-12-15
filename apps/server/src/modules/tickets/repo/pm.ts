@@ -24,6 +24,66 @@ export async function openPmMachineIds(
 }
 
 /**
+ * One writer at a time on a plant's PM schedule, to the end of the transaction: a reschedule, the `pm.generate` run
+ * and the start of a planned PM date (ADR 0095). Each reads what is open and then raises, so two of them at once
+ * could both see nothing and both raise a job for one machine.
+ */
+export async function lockPmSchedule(tx: Db, tenantId: string): Promise<void> {
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [tenantId]);
+}
+
+/** The PM jobs open on one machine (open, being worked or waiting), oldest first. */
+export async function openPmTicketIds(
+  tx: Db,
+  tenantId: string,
+  machineId: string,
+): Promise<string[]> {
+  const rows = (
+    await tx.query(
+      `SELECT id FROM ticket
+        WHERE tenant_id = $1 AND raised_channel = 'pm'
+          AND status IN ('open', 'working', 'waiting') AND machine_id = $2
+        ORDER BY reported_at, id`,
+      [tenantId, machineId],
+    )
+  ).rows;
+  return rows.map((row) => row.id as string);
+}
+
+/** What a planned PM date needs to know about its job: the reference, where it stands and when it closed. */
+export interface PmTicketFacts {
+  ref: string;
+  status: string;
+  closedAt: Date | null;
+}
+
+/** The PM jobs with these ids, by id (ADR 0095). A ticket of another channel is not a PM job and is left out. */
+export async function pmTicketFacts(
+  tx: Db,
+  tenantId: string,
+  ticketIds: readonly string[],
+): Promise<Map<string, PmTicketFacts>> {
+  if (ticketIds.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT id, ref, status, closed_at FROM ticket
+        WHERE tenant_id = $1 AND raised_channel = 'pm' AND id = ANY($2::uuid[])`,
+      [tenantId, ticketIds],
+    )
+  ).rows;
+  return new Map(
+    rows.map((row) => [
+      row.id as string,
+      {
+        ref: row.ref as string,
+        status: row.status as string,
+        closedAt: row.closed_at === null ? null : new Date(row.closed_at as string | number | Date),
+      },
+    ]),
+  );
+}
+
+/**
  * The meter reading of each machine's most recent closed PM job: the baseline R6 measures the plan's
  * `last_meter_reading` against. The most recent report always wins; it carries no numeric `readings.meter`
  * (a non-meter plan, or a report written by hand), the plan has no baseline and the meter rule stays inert.

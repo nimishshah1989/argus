@@ -46,10 +46,13 @@ export function costMicroUsd(usage: AiUsage, config: AiConfig): number {
 }
 
 /** A token is at least one byte, so the byte length bounds the input tokens from above. */
-export function maxCallCostMicroUsd(promptBytes: number, config: AiConfig): number {
+export function maxCallCostMicroUsd(
+  promptBytes: number,
+  config: AiConfig,
+  maxOutputTokens = config.maxOutputTokens,
+): number {
   return Math.ceil(
-    promptBytes * config.priceInputUsdPerMtok +
-      config.maxOutputTokens * config.priceOutputUsdPerMtok,
+    promptBytes * config.priceInputUsdPerMtok + maxOutputTokens * config.priceOutputUsdPerMtok,
   );
 }
 

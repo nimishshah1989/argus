@@ -35,8 +35,22 @@ export {
   normalisePhone,
   refuseErased,
 } from './repo/erasure.js';
+export { searchPeople, type PersonSearchRow } from './repo/search.js';
 export { nameCodes, personNames } from './repo/names.js';
-export { actingTeams, listActingChoices, type ActingChoice } from './repo/acting.js';
+export {
+  accessRoleByKey,
+  customRoleById,
+  lockAccessWrites,
+  loginCapabilities,
+} from './repo/access.js';
+export { viewAs } from './access-view.js';
+export { grantsOf } from './service.js';
+export {
+  actingTeams,
+  listActingChoices,
+  peopleOnSharedPhones,
+  type ActingChoice,
+} from './repo/acting.js';
 export { setTenantLogo, tenantLogoId, updateTenantProfile } from './repo/profile.js';
 export {
   clearActingPerson,

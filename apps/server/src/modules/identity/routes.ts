@@ -27,9 +27,12 @@ import { registerAuditRoutes } from './audit.js';
 import { registerDeviceRoutes } from './devices.js';
 import { createLoginGuard } from './login-guard.js';
 import { registerSupportRoutes } from './support.js';
+import { registerAccessRoutes } from './access.js';
 import { actingTeams, listActingChoices } from './repo/acting.js';
 import { tenantLogoId } from './repo/profile.js';
 import {
+  accessRoleOf,
+  grantsOf,
   hashToken,
   newToken,
   passwordMessage,
@@ -62,6 +65,9 @@ function userFrom(ctx: Omit<AuthContext, 'token' | 'tenantId'>) {
       : null,
     mustChangePassword: ctx.mustChangePassword,
     cell: ctx.cell,
+    grants: [...ctx.grants],
+    accessRole: ctx.accessRole,
+    ...(ctx.viewingAs ? { viewingAs: ctx.viewingAs } : {}),
     ...(ctx.supportGrantId ? { supportGrantId: ctx.supportGrantId } : {}),
   };
 }
@@ -107,6 +113,9 @@ interface NewSession {
     must_change_password: boolean;
     password_hash: string;
     cell: string | null;
+    capabilities?: string[] | null;
+    access_role_id?: string | null;
+    access_role_name?: string | null;
   };
   username: string;
   device: string | undefined;
@@ -141,6 +150,8 @@ async function startSession(pool: Pool, reply: FastifyReply, n: NewSession) {
       personTitle: n.person?.title ?? null,
       mustChangePassword: n.loginRow.must_change_password,
       cell: n.loginRow.cell,
+      grants: grantsOf(n.loginRow),
+      accessRole: accessRoleOf(n.loginRow),
     }),
   });
 }
@@ -314,4 +325,5 @@ export function registerIdentityRoutes(app: FastifyInstance, config: AppConfig):
   registerAuditRoutes(app, pool);
   registerDeviceRoutes(app, pool);
   registerSupportRoutes(app, pool);
+  registerAccessRoutes(app, pool);
 }

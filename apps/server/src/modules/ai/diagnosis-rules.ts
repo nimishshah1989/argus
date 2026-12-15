@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { plantDay } from '@uptimo/domain';
 import type { DiagnosisCoverage, DiagnosisOutputV1 } from '@uptimo/shared';
 import type { HistoryRow } from '../tickets/index.js';
 
@@ -67,6 +68,7 @@ export interface EvidenceInput {
   siblings: readonly HistoryRow[]; // same-model machines, newest first
   siblingCodes: ReadonlyMap<string, string>; // machine id -> code
   seenElsewhere: ReadonlySet<string>; // from tickets.notesSeenElsewhere
+  timeZone?: string; // the plant's zone, so each ticket carries the plant's day; UTC only when a caller has none
 }
 export interface Evidence {
   thisMachine: HistoryItem[];
@@ -138,7 +140,7 @@ export function buildEvidence(input: EvidenceInput): Evidence {
     };
     return {
       key,
-      date: r.reportedAt.toISOString().slice(0, 10),
+      date: plantDay(r.reportedAt, input.timeZone ?? 'UTC'),
       problem: clip(r.problem) ?? '',
       ...Object.fromEntries(Object.entries(optional).filter(([, v]) => v !== undefined)),
     };

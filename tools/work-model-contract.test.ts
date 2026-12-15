@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  ATTACHMENT_MAX_BYTES,
   DASHBOARD_MAX_ITEMS,
   DASHBOARD_OWNER_ROLES,
   EMPLOYMENT_TYPES,
   FILE_KINDS,
+  FILE_NAME_MAX,
   GLOSSARY_DIRECTIONS,
   MESSAGE_BODY_MAX,
   MESSAGE_KINDS,
@@ -14,9 +16,12 @@ import {
   PM_OCCURRENCE_STATES,
   POSITION_KINDS,
   ROSTER_SHIFT_CODE,
+  SPARE_OVERRIDE_REASONS,
   THREAD_KINDS,
   THREAD_MEMBER_ROLES,
   dashboardItemsSchema,
+  directKey,
+  messagePayloadSchema,
   positionRequiredSchema,
   rosterShiftsSchema,
   snapshotPlacementSchema,
@@ -28,6 +33,8 @@ import {
  * and fails when the two differ, so a module can trust the contract without a database.
  */
 const SQL = readFileSync('packages/db/migrations/0017_work_foundation.sql', 'utf8');
+/** Migration 0060 (ADR 0125) widened the thread kinds and added the attachment limits. */
+const SQL_0060 = readFileSync('packages/db/migrations/0060_conversation_files_direct.sql', 'utf8');
 
 /** The body of `CREATE TABLE <table> ( ... );` */
 function table(name: string): string {
@@ -52,7 +59,7 @@ describe('work-model contract and migration 0017', () => {
       [PM_ASSIGNMENT_ROLES, listAfter(table('pm_assignment'), 'role text')],
       [EMPLOYMENT_TYPES, listAfter(SQL, 'ADD COLUMN employment_type')],
       [POSITION_KINDS, listAfter(table('position'), 'kind text')],
-      [THREAD_KINDS, listAfter(table('thread'), 'kind text')],
+      [THREAD_KINDS, listAfter(SQL_0060, 'ADD CONSTRAINT thread_kind_check')],
       [MESSAGE_KINDS, listAfter(table('message'), 'kind text')],
       [THREAD_MEMBER_ROLES, listAfter(table('thread_member'), 'role text')],
       [FILE_KINDS, listAfter(SQL, 'ADD CONSTRAINT file_kind_check')],
@@ -65,6 +72,10 @@ describe('work-model contract and migration 0017', () => {
   it('uses the same limits', () => {
     expect(SQL).toContain(`jsonb_array_length(items) <= ${DASHBOARD_MAX_ITEMS}`);
     expect(table('message')).toContain(`char_length(body) <= ${MESSAGE_BODY_MAX}`);
+    expect(SQL_0060).toContain(
+      `kind IN ('photo', 'document') AND octet_length(content) <= ${ATTACHMENT_MAX_BYTES}`,
+    );
+    expect(SQL_0060).toContain(`char_length(name) <= ${FILE_NAME_MAX}`);
     const pattern = ROSTER_SHIFT_CODE.source;
     expect(table('placement')).toContain(`shift_code ~ '${pattern}'`);
     expect(SQL).toContain(`fixed_shift ~ '${pattern}'`);
@@ -78,6 +89,26 @@ describe('work-model contract and migration 0017', () => {
 });
 
 describe('work-model shapes', () => {
+  it('writes a direct key the same way whoever starts the conversation, in the form 0060 checks', () => {
+    const a = '10000000-0000-0000-0000-00000000000A';
+    const b = '10000000-0000-0000-0000-000000000002';
+    expect(directKey(a, b)).toBe(directKey(b, a));
+    expect(directKey(a, b)).toBe(`${b}:${a.toLowerCase()}`);
+    const pattern = /direct_key ~ '([^']+)'/.exec(SQL_0060)?.[1];
+    expect(pattern).toBeDefined();
+    expect(new RegExp(pattern as string).test(directKey(a, b))).toBe(true);
+  });
+
+  it('keeps names out of a message payload', () => {
+    const person = '10000000-0000-0000-0000-000000000002';
+    expect(messagePayloadSchema.safeParse({ mentions: [person] }).success).toBe(true);
+    expect(
+      messagePayloadSchema.safeParse({ event: 'paused', eventSeq: 4, reason: 'spare' }).success,
+    ).toBe(true);
+    expect(messagePayloadSchema.safeParse({ mentions: ['not an id'] }).success).toBe(false);
+    expect(messagePayloadSchema.safeParse({ actorName: 'x' }).success).toBe(false);
+  });
+
   it('normalises a spare alias and refuses an empty one', () => {
     expect(spareAliasSchema.parse('  Coolent PIPE ')).toBe('coolent pipe');
     expect(spareAliasSchema.safeParse('   ').success).toBe(false);
@@ -132,5 +163,13 @@ describe('work-model shapes', () => {
     );
     expect(dashboardItemsSchema.safeParse([{ ...card, formula: 'sum(x)' }]).success).toBe(false);
     expect(dashboardItemsSchema.safeParse([{ ...card, w: 0 }]).success).toBe(false);
+  });
+});
+
+describe('work-model contract and migration 0025', () => {
+  it('lists the same override reasons as the CHECK', () => {
+    const sql = readFileSync('packages/db/migrations/0025_spares_bridge.sql', 'utf8');
+    const list = /override_reason IN \(([^)]*)\)/.exec(sql)?.[1] ?? '';
+    expect([...list.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual([...SPARE_OVERRIDE_REASONS]);
   });
 });

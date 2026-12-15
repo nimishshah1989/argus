@@ -27,3 +27,11 @@ export {
   stuckBatches,
   type StuckBatch,
 } from './repo.js';
+export { setupReadFeature } from './setup/document.js';
+export {
+  dropStaleUploadBatches,
+  finishUploadBatch,
+  insertUploadBatch,
+  pendingUploadBatch,
+} from './repo/uploads.js';
+export { readGrid } from './setup/file.js';
