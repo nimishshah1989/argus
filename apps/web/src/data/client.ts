@@ -1,3 +1,5 @@
+import { viewAsHeader } from './view-as.js';
+import { forgetViewer, rememberViewer } from './viewer.js';
 import { forgetPushBinding, forgetWho } from './who.js';
 /** The token the login screen stores; every request attaches it. */
 const TOKEN_KEY = 'uptimo_token';
@@ -171,6 +173,7 @@ async function refusal(res: Response): Promise<ApiError> {
  */
 function leaveForSignIn(hadSession: boolean): void {
   clearToken();
+  forgetViewer();
   // Several calls are usually refused together. The first starts the move; later ones find the token
   // already gone and must not start another that would replace it and lose "You were signed out".
   if (leaving || window.location.pathname === '/login') return;
@@ -180,20 +183,32 @@ function leaveForSignIn(hadSession: boolean): void {
 
 let leaving = false;
 
-async function send<T>(path: string, init: RequestInit | undefined, session: Session): Promise<T> {
-  const token = session === 'none' ? null : getToken();
+/** What every request carries: JSON unless the caller names a type, the session, and the role being looked as. */
+function headersFor(path: string, init: RequestInit | undefined, token: string | null): Headers {
   const headers = new Headers(init?.headers);
   // A body is JSON unless the caller names its own type (the company logo is raw image bytes).
   if (init?.body !== undefined && !headers.has('Content-Type'))
     headers.set('Content-Type', 'application/json');
-  if (token) headers.set('Authorization', `Bearer ${token}`);
+  if (!token) return headers;
+  headers.set('Authorization', `Bearer ${token}`);
+  // Looking at the app as a role (ADR 0130): the server answers as that role. Signing out stays this login's own.
+  if (!path.startsWith('/api/v1/auth/logout'))
+    for (const [name, value] of Object.entries(viewAsHeader())) headers.set(name, value);
+  return headers;
+}
+
+async function send<T>(path: string, init: RequestInit | undefined, session: Session): Promise<T> {
+  const token = session === 'none' ? null : getToken();
+  const headers = headersFor(path, init, token);
   const res = await fetch(path, { ...init, headers });
   if (res.status === 401 && session === 'ends') {
     leaveForSignIn(token !== null);
     throw new ApiError('unauthenticated', 'unauthorized', undefined, 401);
   }
   if (!res.ok) throw await refusal(res);
-  return res.json() as Promise<T>;
+  const body = (await res.json()) as T;
+  if (path === '/api/v1/auth/me') rememberViewer(body);
+  return body;
 }
 
 /**

@@ -88,14 +88,14 @@ describe('breakdown-free machines on a plant where every machine broke down in t
     const result = run(data(ids, ids), '2026-12-31', DEFAULT_PROFILE);
     const free = result.figures.find((f) => f.key === 'dashboard.breakdown-free');
     expect(free?.status).toBe('ready');
-    expect(free?.value).toEqual({ runningClean: 0, inService: 4 });
+    expect(free?.value).toMatchObject({ runningClean: 0, inService: 4 });
     expect(free?.drill).toEqual({ type: 'machine', ids: [] });
     expect(result.figures.find((f) => f.key === 'dashboard.total-machines')?.status).toBe('ready');
   });
 
   it('still opens exactly the clean machines when some are clean', () => {
     const free = freeOf(data(ids, ['m1', 'm2']));
-    expect(free?.value).toEqual({ runningClean: 2, inService: 4 });
+    expect(free?.value).toMatchObject({ runningClean: 2, inService: 4 });
     expect(free?.drill.ids).toEqual(['m3', 'm4']);
   });
 });

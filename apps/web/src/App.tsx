@@ -21,6 +21,7 @@ import {
   DataChecklistPage,
   MachinePageRoute,
 } from './screens/v2/analytics-routes.js';
+import { ViewAsBar } from './screens/v2/settings-access/ViewAsBar.js';
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
 import { PlannerRoute } from './screens/v2/planner/View.js';
 import { WorkFlowRoute } from './screens/v2/work-flow/View.js';
@@ -44,6 +45,7 @@ export function App() {
   return (
     <>
       <UpdateBanner auto={kiosk} />
+      <ViewAsBar />
       <Routes>
         <Route path="/login" element={<SignInView />} />
         <Route path="/who" element={<WhoView />} />
