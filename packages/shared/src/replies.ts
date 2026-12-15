@@ -366,6 +366,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/reports/annual.pdf`]: null,
   [`GET ${P}/reports/workbook.xlsx`]: null,
   [`GET ${P}/reports/audit-pack.pdf`]: null,
+  [`GET ${P}/reports/audit-pack.xlsx`]: null,
   [`GET ${P}/reports/audit-pack/summary`]: auditPackSummarySchema,
   [`GET ${P}/setup`]: setupProgressSchema,
   [`GET ${P}/setup/templates/:step`]: null,
