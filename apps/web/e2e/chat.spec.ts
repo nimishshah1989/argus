@@ -68,10 +68,14 @@ test('a room: made by an admin, read by its members only, with ticks', async ({ 
   await box.fill('Coolant pump noisy on line 2. @Test Fitter can you look?');
   await admin.getByRole('button', { name: 'Send', exact: true }).click();
   await expect(admin.getByText('Sent', { exact: false }).first()).toBeVisible();
+  // ADR 0128: the fitter's phone opening Chat marks the message received; the live stream moves the tick at once.
   await expect(admin.locator('.v2-chat-at', { hasText: '@Test Fitter' })).toBeVisible();
 
   const tech = await signIn(browser, url, 'chat-tech');
   await expect(chatRow(tech, 'Press shop').locator('.v2-chat-count')).toHaveText('1');
+  await expect(admin.getByText('Delivered', { exact: false }).first()).toBeVisible({
+    timeout: 5_000,
+  });
   await chatRow(tech, 'Press shop').click();
   await expect(tech.getByText('Coolant pump noisy on line 2.', { exact: false })).toBeVisible();
   await tech.getByLabel('Message · type @ to mention', { exact: true }).fill('On my way');

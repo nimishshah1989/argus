@@ -26,8 +26,10 @@ function guarded<T>(
     if (refusal) return reply.code(refusal.status).send(refusal.body);
     const at = request.params as Params;
     if (![at.id, at.fileId].every((v) => v === undefined || idOrNotFound(reply, v, 'id'))) return;
-    const outcome = await withTenant(pool, ctx.tenantId, (tx) => work(tx, readerOf(ctx), request));
+    const reader = readerOf(ctx);
+    const outcome = await withTenant(pool, ctx.tenantId, (tx) => work(tx, reader, request));
     if ('refusal' in outcome) return reply.code(outcome.refusal.status).send(outcome.refusal.body);
+    reader.outbox.flush();
     return sent(reply, outcome.ok);
   };
 }

@@ -25,11 +25,12 @@ export const unreadTotal = (threads: readonly ThreadSummary[]): number =>
 export const unreadChats = (threads: readonly ThreadSummary[]): number =>
   threads.filter((t) => t.unread > 0).length;
 
-/** The ticks of your own message: sent (none has read it), some, or all of the others. */
-export type Tick = 'sent' | 'some' | 'all';
-export function tickOf(m: Pick<Message, 'readBy' | 'recipients'>): Tick {
+/** The ticks of your own message: sent, delivered to every other phone, read by some, or read by all (ADR 0128). */
+export type Tick = 'sent' | 'delivered' | 'some' | 'all';
+export function tickOf(m: Pick<Message, 'readBy' | 'deliveredTo' | 'recipients'>): Tick {
   if (m.recipients > 0 && m.readBy >= m.recipients) return 'all';
-  return m.readBy > 0 ? 'some' : 'sent';
+  if (m.readBy > 0) return 'some';
+  return m.recipients > 0 && m.deliveredTo >= m.recipients ? 'delivered' : 'sent';
 }
 
 /** Whether the author may still edit or withdraw (the server decides again on every write). */

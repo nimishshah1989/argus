@@ -1,6 +1,7 @@
 import { defineModule } from '../../kernel/index.js';
 import { registerFileRoutes } from './file-routes.js';
 import { registerConversationRoutes } from './routes.js';
+import { registerStreamRoutes } from './stream-routes.js';
 
 /** Rooms and direct chats (ADR 0125/0126), with photos and documents; chat on tickets and machines comes next. */
 export const conversationModule = defineModule({
@@ -8,5 +9,6 @@ export const conversationModule = defineModule({
   register: (app, config) => {
     registerConversationRoutes(app, config.pool);
     registerFileRoutes(app, config.pool);
+    registerStreamRoutes(app, config.pool);
   },
 });

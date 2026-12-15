@@ -34,6 +34,7 @@ const message = (over: Partial<Message>): Message => ({
   mentions: [],
   createdAt: '2026-12-15T06:00:00Z',
   readBy: 0,
+  deliveredTo: 0,
   recipients: 2,
   files: [],
   ...over,
@@ -53,11 +54,13 @@ describe('the chat list', () => {
 });
 
 describe('ticks', () => {
-  it('are sent, some or all of the other members', () => {
-    expect(tickOf({ readBy: 0, recipients: 2 })).toBe('sent');
-    expect(tickOf({ readBy: 1, recipients: 2 })).toBe('some');
-    expect(tickOf({ readBy: 2, recipients: 2 })).toBe('all');
-    expect(tickOf({ readBy: 0, recipients: 0 })).toBe('sent');
+  it('are sent, delivered to all, read by some or read by all of the other members', () => {
+    expect(tickOf({ readBy: 0, deliveredTo: 0, recipients: 2 })).toBe('sent');
+    expect(tickOf({ readBy: 0, deliveredTo: 1, recipients: 2 })).toBe('sent');
+    expect(tickOf({ readBy: 0, deliveredTo: 2, recipients: 2 })).toBe('delivered');
+    expect(tickOf({ readBy: 1, deliveredTo: 2, recipients: 2 })).toBe('some');
+    expect(tickOf({ readBy: 2, deliveredTo: 2, recipients: 2 })).toBe('all');
+    expect(tickOf({ readBy: 0, deliveredTo: 0, recipients: 0 })).toBe('sent');
   });
 });
 

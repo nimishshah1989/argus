@@ -11,6 +11,7 @@ import {
   open,
   record,
   summaryOf,
+  tell,
   type Outcome,
   type Reader,
 } from './service.js';
@@ -81,6 +82,8 @@ export async function changeMember(
     threadId: input.thread,
     after: { personId: input.person },
   });
+  await tell(tx, reader, input.thread, 'thread');
+  reader.outbox.add([input.person], { kind: 'thread', threadId: input.thread });
   return { ok: await membersOf(tx, reader, input.thread) };
 }
 
@@ -99,5 +102,6 @@ export async function setAnnounce(
     threadId: input.thread,
     after: { announce: input.announce },
   });
+  await tell(tx, reader, input.thread, 'thread');
   return { ok: await summaryOf(tx, reader, input.thread) };
 }

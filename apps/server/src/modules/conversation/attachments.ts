@@ -15,6 +15,7 @@ import {
   notPoster,
   oneMessage,
   open,
+  tell,
   type Outcome,
   type Reader,
 } from './service.js';
@@ -68,6 +69,7 @@ export async function attach(
   });
   const seq = (await repo.selectMessage(tx, id, messageId))?.seq ?? 0;
   await repo.markRead(tx, id, reader.personId, seq);
+  await tell(tx, reader, id, 'message');
   return { ok: await oneMessage(tx, reader, id, messageId) };
 }
 
