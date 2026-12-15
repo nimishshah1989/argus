@@ -71,10 +71,12 @@ export async function segmentRowsFor(tx: Db, tenantId: string, ticketIds: string
 export async function needReportRows(
   tx: Db,
   tenantId: string,
-  actingPersonId: string | null,
-  role: string,
+  actor: { personId: string | null; role: string; grants?: readonly string[] | null },
 ): Promise<Rows> {
-  const seesAll = seesAllNeedReport({ role: role as Role });
+  const actingPersonId = actor.personId;
+  const seesAll = seesAllNeedReport({ role: actor.role as Role, grants: actor.grants });
+  // no person to scope to and no right to see them all: nothing, never everyone's
+  if (!seesAll && !actingPersonId) return [];
   const params: unknown[] = [tenantId];
   let where =
     "tenant_id = $1 AND status = 'closed' AND close_kind = 'no_report' AND closed_at > now() - interval '7 days'";

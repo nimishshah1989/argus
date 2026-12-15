@@ -1,5 +1,6 @@
 import { refuseErased } from './repo/erasure.js';
 import { actingTeams } from './repo/acting.js';
+import { ROLE_JOIN } from './repo/access.js';
 import type { Pool, PoolClient } from 'pg';
 import { withTenant } from '../../kernel/index.js';
 
@@ -49,6 +50,10 @@ export interface AuthRows {
   person_title: string | null;
   person_active: boolean | null;
   person_team: string | null;
+  /** The plant's own capabilities for this login's role, null when it has changed nothing. */
+  capabilities: string[] | null;
+  access_role_id: string | null;
+  access_role_name: string | null;
   /** The customer the request's host names, or null when it names none. */
   host_tenant_id: string | null;
   /** Last seen more than five minutes ago: time to slide the session forward. */
@@ -73,10 +78,11 @@ export async function readAuthRows(
   const result = await withTenant(pool, args.tenantId, (client) =>
     client.query(
       `SELECT l.id AS login_id, l.username, l.role, l.shared, l.must_change_password, l.cell AS login_cell,
+              ar.capabilities, l.access_role_id, CASE WHEN ar.system THEN NULL ELSE ar.name END AS access_role_name,
               p.id AS person_id, p.name AS person_name, p.title AS person_title, p.active AS person_active, p.team AS person_team,
               (SELECT t.id FROM tenant_by_slug($4) t) AS host_tenant_id,
               COALESCE((SELECT s.last_seen_at < now() - ${TOUCH_AFTER} FROM session s WHERE s.token_hash = $2), false) AS stale
-       FROM login l LEFT JOIN person p ON p.id = $3
+       FROM login l ${ROLE_JOIN} LEFT JOIN person p ON p.id = $3
        WHERE l.id = $1`,
       [args.loginId, args.tokenHash, args.actingPersonId, args.slug],
     ),
@@ -113,7 +119,9 @@ export async function findLogin(pool: Pool, tenantId: string, username: string) 
   return (
     await withTenant(pool, tenantId, (client) =>
       client.query(
-        'SELECT id, tenant_id, person_id, password_hash, role, shared, disabled_at, must_change_password, cell FROM login WHERE username = $1',
+        `SELECT l.id, l.tenant_id, l.person_id, l.password_hash, l.role, l.shared, l.disabled_at, l.must_change_password, l.cell,
+                ar.capabilities, l.access_role_id, CASE WHEN ar.system THEN NULL ELSE ar.name END AS access_role_name
+         FROM login l ${ROLE_JOIN} WHERE l.username = $1`,
         [username],
       ),
     )

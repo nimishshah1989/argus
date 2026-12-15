@@ -52,13 +52,9 @@ async function validateMachine(
  * themselves. Refused before anything is looked up, so a refusal says nothing about who exists.
  */
 function raiseRefusal(tx: RaiseTx): Outcome | null {
-  const { role, loginId, personId, shared: sharedLogin } = tx.auth;
-  const maintenance = domain.canWork({
-    role: role as domain.Role,
-    loginId,
-    personId,
-    shared: sharedLogin,
-  });
+  const { role, loginId, personId, shared: sharedLogin, grants } = tx.auth;
+  const actor = { role: role as domain.Role, loginId, personId, shared: sharedLogin, grants };
+  const maintenance = domain.canWork(actor);
   if (tx.body.startNow || tx.body.startByPersonId !== undefined) {
     const named = tx.body.startByPersonId as string | undefined;
     const refused = actingRefusal(tx.auth, named, 'startByPersonId');
@@ -168,6 +164,14 @@ export async function raise(
 ): Promise<void> {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
+  // DOMAIN §3 "Raise machine ticket or work request": not the board, and not a role the plant took it from.
+  // Asked before the request is read, so a login that may not raise learns nothing from its answer.
+  if (!domain.has({ role: ctx.role as domain.Role, grants: ctx.grants }, 'tickets.raise')) {
+    reply
+      .code(403)
+      .send(shared.apiError('forbidden', 'You do not have permission for this action'));
+    return;
+  }
   const key = idem.idempotencyKey(request.headers);
   if (!key) {
     reply.code(422).send(shared.apiError('validation', idem.KEY_REQUIRED, 'idempotencyKey'));

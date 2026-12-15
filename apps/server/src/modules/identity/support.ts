@@ -24,9 +24,9 @@ const WHAT = 'support access';
 async function manager(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx || refuseSupport(ctx, reply)) return null;
-  const { loginId, personId, shared } = ctx;
+  const { loginId, personId, shared, grants } = ctx;
   const role = ctx.role as ActorContext['role'];
-  if (canManageSupportAccess({ role, loginId, personId, shared })) return ctx;
+  if (canManageSupportAccess({ role, loginId, personId, shared, grants })) return ctx;
   reply.code(403).send(apiError('forbidden', 'You do not have permission for this action'));
   return null;
 }
