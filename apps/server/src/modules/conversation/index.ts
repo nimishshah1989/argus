@@ -1,5 +1,6 @@
 import { defineModule } from '../../kernel/index.js';
 import { registerFileRoutes } from './file-routes.js';
+import { setChatBoss } from './push.js';
 import { registerConversationRoutes } from './routes.js';
 import { registerStreamRoutes } from './stream-routes.js';
 
@@ -7,6 +8,7 @@ import { registerStreamRoutes } from './stream-routes.js';
 export const conversationModule = defineModule({
   name: 'conversation',
   register: (app, config) => {
+    setChatBoss(() => config.jobBoss ?? null);
     registerConversationRoutes(app, config.pool);
     registerFileRoutes(app, config.pool);
     registerStreamRoutes(app, config.pool);

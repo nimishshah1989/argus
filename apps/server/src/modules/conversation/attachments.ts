@@ -7,6 +7,7 @@ import {
   sniff,
   type AttachmentRow,
 } from '../files/index.js';
+import { pushNewMessage } from './push.js';
 import * as repo from './repo.js';
 import {
   invalid,
@@ -70,6 +71,7 @@ export async function attach(
   const seq = (await repo.selectMessage(tx, id, messageId))?.seq ?? 0;
   await repo.markRead(tx, id, reader.personId, seq);
   await tell(tx, reader, id, 'message');
+  await pushNewMessage(tx, reader, id);
   return { ok: await oneMessage(tx, reader, id, messageId) };
 }
 

@@ -14,6 +14,7 @@ import { attachmentsOf, blankAttachments } from '../files/index.js';
 import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import type { LiveKind, Outbox } from './live.js';
+import { pushNewMessage } from './push.js';
 import * as repo from './repo.js';
 import { mayEdit, mayManageMembers, mayWithdraw, preview, type Standing } from './rules.js';
 
@@ -282,6 +283,7 @@ export async function sendMessage(
   const seq = (await repo.selectMessage(tx, id, messageId))?.seq ?? 0;
   await repo.markRead(tx, id, reader.personId, seq);
   await tell(tx, reader, id, 'message');
+  await pushNewMessage(tx, reader, id, { mentions });
   return { ok: await oneMessage(tx, reader, id, messageId) };
 }
 
