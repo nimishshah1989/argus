@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest';
+import type { Message, ThreadSummary } from '@uptimo/shared';
+import {
+  mentionsIn,
+  stillYours,
+  tickOf,
+  unreadTotal,
+  visibleThreads,
+  withMentions,
+} from './model.js';
+
+const ME = 'a0000000-0000-0000-0000-000000000001';
+const YOU = 'a0000000-0000-0000-0000-000000000002';
+const thread = (over: Partial<ThreadSummary>): ThreadSummary => ({
+  id: YOU,
+  kind: 'room',
+  title: 'Press shop',
+  unread: 0,
+  muted: false,
+  lastBody: null,
+  lastAt: null,
+  ...over,
+});
+const message = (over: Partial<Message>): Message => ({
+  id: YOU,
+  seq: 1,
+  kind: 'text',
+  authorPersonId: ME,
+  authorName: 'Test Admin',
+  body: 'hello',
+  edited: false,
+  deleted: false,
+  mentions: [],
+  createdAt: '2026-12-15T06:00:00Z',
+  readBy: 0,
+  recipients: 2,
+  ...over,
+});
+
+describe('the chat list', () => {
+  const threads = [
+    thread({ id: '1', title: 'Press shop', unread: 2, lastBody: 'pump noisy' }),
+    thread({ id: '2', kind: 'direct', title: 'Test Fitter' }),
+  ];
+  it('filters by unread, rooms and people, and searches title and last line', () => {
+    expect(visibleThreads(threads, 'unread', '').map((t) => t.id)).toEqual(['1']);
+    expect(visibleThreads(threads, 'direct', '').map((t) => t.id)).toEqual(['2']);
+    expect(visibleThreads(threads, 'all', 'PUMP').map((t) => t.id)).toEqual(['1']);
+    expect(unreadTotal(threads)).toBe(2);
+  });
+});
+
+describe('ticks', () => {
+  it('are sent, some or all of the other members', () => {
+    expect(tickOf({ readBy: 0, recipients: 2 })).toBe('sent');
+    expect(tickOf({ readBy: 1, recipients: 2 })).toBe('some');
+    expect(tickOf({ readBy: 2, recipients: 2 })).toBe('all');
+    expect(tickOf({ readBy: 0, recipients: 0 })).toBe('sent');
+  });
+});
+
+describe('own messages', () => {
+  it('stay editable for 15 minutes, never someone else’s or a withdrawn one', () => {
+    const m = message({});
+    expect(stillYours(m, ME, new Date('2026-12-15T06:15:00Z'))).toBe(true);
+    expect(stillYours(m, ME, new Date('2026-12-15T06:15:01Z'))).toBe(false);
+    expect(stillYours(m, YOU, new Date('2026-12-15T06:01:00Z'))).toBe(false);
+    expect(stillYours({ ...m, deleted: true }, ME, new Date('2026-12-15T06:01:00Z'))).toBe(false);
+  });
+});
+
+describe('mentions', () => {
+  const members = [
+    { personId: ME, name: 'Test Admin' },
+    { personId: YOU, name: 'Test Fitter' },
+  ];
+  it('names the members written as @Name, never the writer', () => {
+    expect(mentionsIn('@test fitter and @Test Admin look', members, ME)).toEqual([YOU]);
+    expect(mentionsIn('no one', members, ME)).toEqual([]);
+  });
+  it('splits a body so the @Name parts can be marked', () => {
+    expect(withMentions('hi @Test Fitter, look', ['Test Fitter'])).toEqual([
+      { text: 'hi ', at: false },
+      { text: '@Test Fitter', at: true },
+      { text: ', look', at: false },
+    ]);
+    expect(withMentions('plain', [])).toEqual([{ text: 'plain', at: false }]);
+  });
+});

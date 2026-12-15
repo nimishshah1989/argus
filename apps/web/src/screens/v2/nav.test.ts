@@ -30,18 +30,21 @@ describe('the rail', () => {
 
   it('never leaves the floor logins with an empty rail: the floor and the live board', () => {
     // Moving the Guide to the header (ADR 0072) left operator and board with nothing on the rail.
-    for (const role of ['operator', 'board'])
-      expect(
-        rail(role).map(({ label, href }) => ({ label, href })),
-        role,
-      ).toEqual([
-        { label: 'Floor', href: '/floor' },
-        { label: 'Live board', href: '/desk/board' },
-      ]);
+    // Chat (ADR 0126) sits after the floor for an operator; the TV board reads no chats.
+    const floorRail = (role: string) => rail(role).map(({ label, href }) => ({ label, href }));
+    expect(floorRail('operator')).toEqual([
+      { label: 'Floor', href: '/floor' },
+      { label: 'Chat', href: '/chat' },
+      { label: 'Live board', href: '/desk/board' },
+    ]);
+    expect(floorRail('board')).toEqual([
+      { label: 'Floor', href: '/floor' },
+      { label: 'Live board', href: '/desk/board' },
+    ]);
   });
 
   it('marks the section you are on, and names the entries in the floor’s words, then the desk', () => {
-    // ADR 0086: seven floor words (Spares waits for its pages); the Guide is not on the rail.
+    // ADR 0086: seven floor words; the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
@@ -49,8 +52,10 @@ describe('the rail', () => {
       'Machines',
       'Breakdowns',
       'PM',
+      'Spares',
       'Team',
       'Reports',
+      'Chat',
       'Desk',
     ]);
   });

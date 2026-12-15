@@ -62,6 +62,34 @@ function SeverityPill({ severity }: { severity: string | null | undefined }) {
   return <span className={`v2-pill ${SEVERITY[severity] ?? 'v2-pill-neutral'}`}>{severity}</span>;
 }
 
+/** A row's clock as a bar against the longest clock on its list (ADR 0147); decoration beside the printed time. */
+function ClockBar({ minutes, max, late }: { minutes: number; max: number; late: boolean }) {
+  return (
+    <span className="elw-clock" data-late={late || undefined} aria-hidden="true">
+      <span style={{ width: `${Math.min(100, (minutes / max) * 100).toFixed(1)}%` }} />
+    </span>
+  );
+}
+
+/** How long the row has been down or open, its clock bar against the list's longest, and the "Longest" tag. */
+function TimeCell(p: { ticket: Ticket; now: string; longest?: string; clockMax?: number }) {
+  const { t } = useTranslation();
+  const time = timeLine(p.ticket, p.now);
+  const late = TIME_LATE.has(time.key);
+  return (
+    <span className="v2-desk-time">
+      <span className="v2-num" data-late={late || undefined}>
+        {t(time.key, {
+          time: formatMinutes(time.minutes),
+          since: time.since ? formatTime(time.since) : '',
+        })}
+      </span>
+      {p.clockMax ? <ClockBar minutes={time.minutes} max={p.clockMax} late={late} /> : null}
+      {p.longest ? <span className="v2-pill v2-pill-loss">{p.longest}</span> : null}
+    </span>
+  );
+}
+
 /** The cells of a ticket row, inside its link. */
 function TicketCells({
   ticket,
@@ -69,16 +97,17 @@ function TicketCells({
   machine,
   names,
   longest,
+  clockMax,
 }: {
   ticket: Ticket;
   now: string;
   machine: string;
   names: Record<string, string>;
   longest?: string;
+  clockMax?: number;
 }) {
   const { t } = useTranslation();
   const kind = typeLine(ticket);
-  const time = timeLine(ticket, now);
   const chip = chipFor(ticket);
   const who = ticket.reportedByPersonId ? names[ticket.reportedByPersonId] : undefined;
   const at = formatTime(ticket.reportedAt);
@@ -100,15 +129,12 @@ function TicketCells({
           {who ? t('deskLists.reportedBy', { at, who }) : t('deskLists.reported', { at })}
         </span>
       </span>
-      <span className="v2-desk-time">
-        <span className="v2-num" data-late={TIME_LATE.has(time.key) || undefined}>
-          {t(time.key, {
-            time: formatMinutes(time.minutes),
-            since: time.since ? formatTime(time.since) : '',
-          })}
-        </span>
-        {longest ? <span className="v2-pill v2-pill-loss">{longest}</span> : null}
-      </span>
+      <TimeCell
+        ticket={ticket}
+        now={now}
+        {...(longest ? { longest } : {})}
+        {...(clockMax ? { clockMax } : {})}
+      />
       <span className="v2-desk-clocks">
         <SlaTimers ticket={ticket} />
         {escalation ? (
@@ -135,6 +161,7 @@ export function TicketRow({
   pending,
   onQuick,
   longest,
+  clockMax,
 }: {
   ticket: Ticket;
   now: string;
@@ -145,13 +172,22 @@ export function TicketRow({
   onQuick: (ticket: Ticket, action: CommandAction) => void;
   /** The "Longest" tag (the worst row, marked). */
   longest?: string;
+  /** The longest clock on the list: the row's clock gets a bar against it (ADR 0147); none, no bar. */
+  clockMax?: number;
 }) {
   const { t } = useTranslation();
   const from = useFrom();
   return (
     <li className="v2-desk-row">
       <NavLink to={`/desk/${ticket.id}`} state={from} className="v2-desk-link">
-        <TicketCells ticket={ticket} now={now} machine={machine} names={names} longest={longest} />
+        <TicketCells
+          ticket={ticket}
+          now={now}
+          machine={machine}
+          names={names}
+          longest={longest}
+          {...(clockMax ? { clockMax } : {})}
+        />
       </NavLink>
       <span className="v2-desk-quick">
         {quick ? (

@@ -28,7 +28,7 @@ const PAGE: Record<SetupStep, string> = {
   machines: '/settings/machines',
   shifts: '/settings/shifts',
   people: '/settings/people',
-  access: '/settings/logins',
+  access: '/settings/access',
   'pm-plans': '/settings/pm-plans',
   glossary: '/settings/glossary',
 };

@@ -272,7 +272,7 @@ async function expectShellMenu(page: Page, wide: boolean) {
   await expect(header.locator('a[href="/analytics/today/checklist"]')).toBeVisible();
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const rail = page.locator('nav.v2-rail');
-  for (const name of ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'])
+  for (const name of ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'])
     await expect(rail.getByRole('link', { name, exact: true })).toBeVisible();
   await expect(rail.getByRole('link', { name: 'Guide', exact: true })).toHaveCount(0);
   await expect(rail.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(

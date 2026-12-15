@@ -1,0 +1,319 @@
+import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import type { Message, MessagesReply } from '@uptimo/shared';
+import { Button } from '../../../ui/v2/button.js';
+import { EntityChip } from '../../../ui/v2/entity-chip.js';
+import { Panel } from '../../../ui/v2/panel.js';
+import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
+import * as api from './api.js';
+import { clientKey, mentionsIn, stillYours, tickOf, whenLabel, withMentions } from './model.js';
+
+/** While a chat is open it is read again every 5 seconds (ADR 0126: live delivery comes with the stream). */
+const OPEN_MS = 5_000;
+const PERSON = 'person' as const;
+const ONE_TICK = '✓';
+const TWO_TICKS = '✓✓';
+
+function Ticks({ m }: { m: Message }) {
+  const { t } = useTranslation();
+  const tick = tickOf(m);
+  const text =
+    tick === 'all'
+      ? t('chat.tick.all')
+      : tick === 'some'
+        ? t('chat.tick.some', { read: m.readBy, of: m.recipients })
+        : t('chat.tick.sent');
+  return (
+    <span className="v2-chat-tick" data-tick={tick}>
+      {tick === 'sent' ? ONE_TICK : TWO_TICKS} {text}
+    </span>
+  );
+}
+
+function Body({ m, names }: { m: Message; names: string[] }) {
+  const { t } = useTranslation();
+  if (m.deleted || m.body === null)
+    return <span className="v2-chat-gone">{t('chat.withdrawn')}</span>;
+  return (
+    <span className="v2-chat-text">
+      {withMentions(m.body, names).map((part, i) =>
+        part.at ? (
+          <mark key={i} className="v2-chat-at">
+            {part.text}
+          </mark>
+        ) : (
+          <span key={i}>{part.text}</span>
+        ),
+      )}
+    </span>
+  );
+}
+
+type Acts = {
+  onEdit: (m: Message) => void;
+  onWithdraw: (m: Message) => void;
+  mayWithdrawAll: boolean;
+};
+
+function Meta({
+  m,
+  mine,
+  own,
+  canWithdraw,
+  acts,
+}: {
+  m: Message;
+  mine: boolean;
+  own: boolean;
+  canWithdraw: boolean;
+  acts: Acts;
+}) {
+  const { t } = useTranslation();
+  return (
+    <span className="v2-chat-meta">
+      {whenLabel(m.createdAt, new Date())}
+      {m.edited && !m.deleted ? ` · ${t('chat.edited')}` : ''}
+      {mine && !m.deleted ? <Ticks m={m} /> : null}
+      {own ? (
+        <button type="button" className="v2-chat-act" onClick={() => acts.onEdit(m)}>
+          {t('chat.edit')}
+        </button>
+      ) : null}
+      {canWithdraw ? (
+        <button type="button" className="v2-chat-act" onClick={() => acts.onWithdraw(m)}>
+          {t('chat.withdraw')}
+        </button>
+      ) : null}
+    </span>
+  );
+}
+
+function Bubble({
+  m,
+  me,
+  names,
+  acts,
+}: {
+  m: Message;
+  me: string | null;
+  names: string[];
+  acts: Acts;
+}) {
+  const mine = m.authorPersonId === me;
+  const own = stillYours(m, me, new Date());
+  const canWithdraw = !m.deleted && (own || acts.mayWithdrawAll);
+  return (
+    <li className="v2-chat-msg" data-mine={mine || undefined}>
+      {!mine && m.authorPersonId ? (
+        <EntityChip kind={PERSON} id={m.authorPersonId} label={m.authorName ?? ''} />
+      ) : null}
+      <div className="v2-chat-box">
+        <Body m={m} names={names} />
+        <Meta m={m} mine={mine} own={own} canWithdraw={canWithdraw} acts={acts} />
+      </div>
+    </li>
+  );
+}
+
+/** One chat: its messages (newest at the foot), the reader's ticks, and the box to write in. */
+export function Conversation({
+  id,
+  me,
+  isAdmin,
+  onBack,
+}: {
+  id: string;
+  me: string | null;
+  isAdmin: boolean;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation();
+  const q = useQuery({
+    queryKey: api.messagesKey(id),
+    queryFn: () => api.getMessages(id),
+    refetchInterval: OPEN_MS,
+  });
+  const members = useQuery({
+    queryKey: api.membersKey(id),
+    queryFn: () => api.getMembers(id),
+    enabled: q.data?.thread.kind === 'room',
+  });
+  useReadMarker(id, q.data);
+  if (q.isPending) return <Skeleton blocks={3} />;
+  if (q.isError) return <ErrorState onRetry={() => void q.refetch()} />;
+  const { thread, messages } = q.data;
+  const people = members.data?.members ?? [];
+  const names = people.map((p) => p.name);
+  return (
+    <Panel
+      title={thread.title}
+      sub={thread.kind === 'room' ? t('chat.people', { count: people.length }) : undefined}
+      aside={<Head id={id} muted={thread.muted} onBack={onBack} />}
+      flush
+    >
+      <Thread id={id} messages={messages} me={me} names={names} isAdmin={isAdmin} people={people} />
+    </Panel>
+  );
+}
+
+function Head({ id, muted, onBack }: { id: string; muted: boolean; onBack: () => void }) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const mute = useMutation({
+    mutationFn: () => api.setMute(id, !muted),
+    onSuccess: () => void client.invalidateQueries({ queryKey: ['chat'] }),
+  });
+  return (
+    <div className="v2-chat-head-acts">
+      <span className="v2-chat-back">
+        <Button onClick={onBack}>{t('chat.back')}</Button>
+      </span>
+      <Button disabled={mute.isPending} onClick={() => mute.mutate()}>
+        {muted ? t('chat.unmute') : t('chat.mute')}
+      </Button>
+    </div>
+  );
+}
+
+/** Marks the newest message read once it is on screen, so ticks and unread counts move for everyone. */
+function useReadMarker(id: string, data: MessagesReply | undefined): void {
+  const client = useQueryClient();
+  const newest = data?.messages.at(-1)?.seq ?? 0;
+  const marked = data?.thread.lastReadSeq ?? 0;
+  useEffect(() => {
+    if (newest > marked)
+      void api
+        .markRead(id, newest)
+        .then(() => client.invalidateQueries({ queryKey: api.THREADS_KEY }));
+  }, [id, newest, marked, client]);
+}
+
+function Thread({
+  id,
+  messages,
+  me,
+  names,
+  isAdmin,
+  people,
+}: {
+  id: string;
+  messages: Message[];
+  me: string | null;
+  names: string[];
+  isAdmin: boolean;
+  people: { personId: string; name: string }[];
+}) {
+  const client = useQueryClient();
+  const end = useRef<HTMLLIElement>(null);
+  const [editing, setEditing] = useState<Message | null>(null);
+  const refresh = () => void client.invalidateQueries({ queryKey: ['chat'] });
+  const withdraw = useMutation({
+    mutationFn: (m: Message) => api.withdraw(id, m.id),
+    onSuccess: refresh,
+  });
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: 'end' });
+  }, [messages.length]);
+  const acts: Acts = {
+    onEdit: setEditing,
+    onWithdraw: (m) => withdraw.mutate(m),
+    mayWithdrawAll: isAdmin,
+  };
+  return (
+    <>
+      <ol className="v2-chat-msgs" aria-live="polite">
+        {messages.map((m) => (
+          <Bubble key={m.id} m={m} me={me} names={names} acts={acts} />
+        ))}
+        <li ref={end} aria-hidden="true" />
+      </ol>
+      <Composer id={id} me={me} people={people} editing={editing} onDone={() => setEditing(null)} />
+    </>
+  );
+}
+
+function Composer({
+  id,
+  me,
+  people,
+  editing,
+  onDone,
+}: {
+  id: string;
+  me: string | null;
+  people: { personId: string; name: string }[];
+  editing: Message | null;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const [text, setText] = useState('');
+  useEffect(() => {
+    setText(editing?.body ?? '');
+  }, [editing]);
+  const save = useMutation({
+    mutationFn: (body: string) =>
+      editing
+        ? api.edit(id, editing.id, body)
+        : api.send(id, { body, clientKey: clientKey(), mentions: mentionsIn(body, people, me) }),
+    onSuccess: () => {
+      setText('');
+      onDone();
+      void client.invalidateQueries({ queryKey: ['chat'] });
+    },
+  });
+  const body = text.trim();
+  return (
+    <form
+      className="v2-chat-compose"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (body) save.mutate(body);
+      }}
+    >
+      {editing ? <p className="v2-sub">{t('chat.editing')}</p> : null}
+      {save.isError ? (
+        <p className="v2-sub" role="alert">
+          {t('chat.failed')}
+        </p>
+      ) : null}
+      <div className="v2-chat-compose-row">
+        <Field text={text} onText={setText} onSend={() => body && save.mutate(body)} />
+        {editing ? <Button onClick={onDone}>{t('chat.cancel')}</Button> : null}
+        <Button primary disabled={!body || save.isPending} onClick={() => save.mutate(body)}>
+          {editing ? t('chat.save') : t('chat.send')}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Field({
+  text,
+  onText,
+  onSend,
+}: {
+  text: string;
+  onText: (v: string) => void;
+  onSend: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <textarea
+      className="v2-chat-field"
+      rows={1}
+      value={text}
+      placeholder={t('chat.compose')}
+      aria-label={t('chat.compose')}
+      maxLength={4000}
+      onChange={(e) => onText(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          onSend();
+        }
+      }}
+    />
+  );
+}

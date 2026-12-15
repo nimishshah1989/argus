@@ -52,6 +52,15 @@ export type MinuteFigure = {
   minutes: number;
 };
 
+/**
+ * The time since the ticket was reported, split (ADR 0147): hands on, waiting, and the rest (not started yet or
+ * between people), each with its words; drawn as one stacked bar under the Minutes figures.
+ */
+export type TimeSplit = {
+  label: string;
+  parts: { id: 'hands' | 'waiting' | 'rest'; minutes: number; text: string }[];
+};
+
 /** One "Who worked on it" row: lead first, then the crew. */
 export type PersonLine = {
   key: string;
@@ -100,7 +109,7 @@ export type TicketModel = {
   /** "Send on WhatsApp" with its wa.me link. */
   share: { label: string; href: string };
   /** The "Minutes" card; null when the ticket has no figures yet. */
-  minutes: { heading: string; figures: MinuteFigure[] } | null;
+  minutes: { heading: string; figures: MinuteFigure[]; split?: TimeSplit } | null;
   people: { heading: string; rows: PersonLine[]; empty: string };
   history: { heading: string; rows: HistoryLine[]; empty: string };
   /** Section takeaways (ADR 0023): `ticket.minutes` and `ticket.people`; null when there is nothing to say. */
