@@ -88,7 +88,7 @@ export function SparesRoute() {
   const t = useWords();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
-  const nav = useNav('today', me?.role);
+  const nav = useNav('spares', me?.role);
   const who = me ? { role: me.role as Role, grants: me.grants } : null;
   return (
     <WhoContext.Provider
