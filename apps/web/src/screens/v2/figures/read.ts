@@ -1,8 +1,8 @@
 import type { FiguresReply } from '@uptimo/shared/analytics';
-import { canMoney, type Role } from '@uptimo/domain';
 import { registerPages, type RegisterPage } from '../../analytics/machine-values.js';
 import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
 import { fill } from '../../../i18n/fill.js';
+import { holds } from '../../../data/index.js';
 
 export type { RegisterPage, RegisterKpi, RegisterTable } from '../../analytics/machine-values.js';
 export type Figure = FiguresReply['figures'][number];
@@ -52,12 +52,9 @@ export const machineChip = (code: string, category?: string): EntityChipProps =>
   ...(category ? { cat: catOf(category) } : {}),
 });
 
-/** The server's own money rule (head, plant head, admin), so the screen and the engine never disagree. */
+/** The server's own money rule on what this login holds (head, plant head and admin unless the plant changed it), so the screen and the engine never disagree. */
 export function mayReadMoney(role: string | undefined): boolean {
-  return (
-    role !== undefined &&
-    canMoney({ role: role as Role, loginId: '', personId: null, shared: false, cell: null })
-  );
+  return holds(role, 'money.view');
 }
 
 /** A printed line without its rupee clauses ("56% of the hours; ₹ 59,994 to claim" keeps "56% of the hours"); null when nothing is left. */

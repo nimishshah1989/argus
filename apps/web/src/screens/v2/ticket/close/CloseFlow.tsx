@@ -188,7 +188,7 @@ function ReportStep(
       ) : null}
       <WhatHappened {...fields} machineCode={machineCode} />
       <WhoDidIt {...fields} />
-      <Classification {...fields} />
+      <Classification {...fields} ticketId={props.detail.ticket.id} />
       {late ? null : (
         <TaskLeaveCard config={props.config} draft={props.task} onChange={props.setTask} />
       )}

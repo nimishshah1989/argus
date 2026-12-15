@@ -1,0 +1,88 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { getBrand, getMe } from '../../../api.js';
+import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
+import { EntityShell, WhoContext } from '../entity/EntityShell.js';
+import { useNav } from '../nav.js';
+import { About } from './About.js';
+import * as api from './api.js';
+import { Conversation } from './Conversation.js';
+import { ChatList } from './List.js';
+import { unreadChats, unreadTotal } from './model.js';
+import { Start } from './Start.js';
+import './chat.css';
+
+/** The chat list is read again every 15 seconds, so unread counts move without a reload. */
+const LIST_MS = 15_000;
+
+/** S71 Chat (ADR 0126): the chats, the open conversation and, for a room, who is in it. */
+export function ChatView() {
+  const { t } = useTranslation();
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const list = useQuery({
+    queryKey: api.THREADS_KEY,
+    queryFn: api.getThreads,
+    refetchInterval: LIST_MS,
+  });
+  const [openId, setOpenId] = useState<string | null>(null);
+  if (list.isPending) return <Skeleton blocks={3} />;
+  if (list.isError) return <ErrorState onRetry={() => void list.refetch()} />;
+  const { threads, canCreateRoom } = list.data;
+  const total = unreadTotal(threads);
+  const personId = me?.actingPersonId || null;
+  return (
+    <div className="v2-chat" data-open={openId ? true : undefined}>
+      <p className="v2-chat-summary">
+        <strong>
+          {total > 0
+            ? t('chat.summary', { count: total, chats: unreadChats(threads) })
+            : t('chat.summary.none')}
+        </strong>{' '}
+        · <span className="v2-sub">{t('chat.summary.sub')}</span>
+      </p>
+      <div className="v2-chat-grid">
+        <div className="v2-chat-col-list">
+          <ChatList
+            threads={threads}
+            openId={openId}
+            onOpen={setOpenId}
+            aside={<Start canCreateRoom={canCreateRoom} onOpen={setOpenId} />}
+          />
+        </div>
+        <div className="v2-chat-col-talk">
+          {openId ? (
+            <Conversation
+              id={openId}
+              me={personId}
+              isAdmin={me?.role === 'admin'}
+              onBack={() => setOpenId(null)}
+            />
+          ) : (
+            <p className="v2-sub v2-chat-pad">{t('chat.pick')}</p>
+          )}
+        </div>
+        <div className="v2-chat-col-about">
+          {openId ? <About id={openId} me={personId} /> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** `/chat`: the page in the v2 shell, Chat marked on the rail. */
+export function ChatRoute() {
+  const { t } = useTranslation();
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
+  const nav = useNav('today', role).map((item) => ({ ...item, current: item.id === 'chat' }));
+  return (
+    <WhoContext.Provider
+      value={{ role, company: brand || t('analytics.title'), section: undefined }}
+    >
+      <EntityShell nav={nav} title={t('chat.title')}>
+        <ChatView />
+      </EntityShell>
+    </WhoContext.Provider>
+  );
+}
