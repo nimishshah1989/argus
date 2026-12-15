@@ -1,6 +1,6 @@
 # Moving Argus into the Uptimo AWS account
 
-Nimish, 15 Dec 2026: Cosmos production and the demo run in a new Uptimo-owned AWS account, not the first account
+Nimish, 15 Dec 2026: the product is Uptimo at `uptimo.parallaxindia.com` (Cosmos is one client). Cosmos production and the demo run in a new Uptimo-owned AWS account, not the first account
 (`118167167649`, profile `argus`). Region stays Mumbai (`ap-south-1`) for everything (README ground rule 7).
 
 **Layout.** The account Nimish created is the **management** account: billing, the Organization and sign-in only, no
@@ -42,20 +42,22 @@ export PROD=<that account id>
 Work from a second checkout so the first account's Terraform files are never touched:
 `git clone https://github.com/nimishshah1989/argus ~/argus-uptimo && cd ~/argus-uptimo`.
 
-## 3. DNS for argus.parallaxindia.com
+## 3. DNS for uptimo.parallaxindia.com
 
-The app reads the first label of the address as the plant: Cosmos is `cosmos.argus.parallaxindia.com`. The bare
-`argus.parallaxindia.com` would ask for a plant called "argus".
+The app reads the first label of the address as the plant: Cosmos is `cosmos.uptimo.parallaxindia.com`. The bare
+`uptimo.parallaxindia.com` would ask for a plant called "uptimo": it needs a landing page or a redirect (not built yet).
+Each new client is `<client>.uptimo.parallaxindia.com`; today the server serves only the one name in `site_label`, so a
+second client needs a Caddy and DNS addition (or a wildcard certificate) first.
 
 Do this a day before the cutover: name-server changes can take hours to spread.
 
 1. Do section 5 up to `terraform init`, then create only the zone:
    `terraform apply -target=aws_route53_zone.main -var db_snapshot_identifier=` (answers `yes`). Then:
-   `aws route53 list-hosted-zones-by-name --dns-name argus.parallaxindia.com --profile uptimo-prod`, then
+   `aws route53 list-hosted-zones-by-name --dns-name uptimo.parallaxindia.com --profile uptimo-prod`, then
    `aws route53 get-hosted-zone --id <zone id> --profile uptimo-prod` lists four name servers.
-2. Where `parallaxindia.com` is managed, add an **NS** record for `argus` with those four values. Until it resolves, the
+2. Where `parallaxindia.com` is managed, add an **NS** record for `uptimo` with those four values. Until it resolves, the
    server cannot get its HTTPS certificate (Caddy keeps retrying; it fixes itself once DNS is live).
-3. Check: `dig +short NS argus.parallaxindia.com` shows the four AWS names.
+3. Check: `dig +short NS uptimo.parallaxindia.com` shows the four AWS names.
 
 ## 4. Copy the database snapshot across (no outage yet, about 30-60 minutes of waiting)
 
@@ -102,7 +104,7 @@ aws s3api put-bucket-versioning --bucket uptimo-tfstate-$PROD --versioning-confi
 aws s3api put-public-access-block --bucket uptimo-tfstate-$PROD --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
 cp backend.hcl.example backend.hcl                    # set bucket = "uptimo-tfstate-<PROD>"
 cp ~/argus/infra/terraform/terraform.tfvars .         # the first account's settings, then edit:
-#   domain                 = "argus.parallaxindia.com"
+#   domain                 = "uptimo.parallaxindia.com"
 #   site_label             = "cosmos"
 #   db_snapshot_identifier = "uptimo-from-staging"
 #   keep billing_email and github_sub_prefix as they are
@@ -118,7 +120,7 @@ Then the secrets the first account added by hand (AI, voice, push, erasure key, 
 OLDS=$(aws secretsmanager get-secret-value --profile argus --secret-id uptimo/staging --query SecretString --output text)
 NEWS=$(aws secretsmanager get-secret-value --profile uptimo-prod --secret-id uptimo/staging --query SecretString --output text)
 jq -n --argjson o "$OLDS" --argjson n "$NEWS" \
-  '($o | del(.DATABASE_URL, .MIGRATION_DATABASE_URL, .APP_API_PASSWORD)) + $n + {PUBLIC_BASE_DOMAIN:"argus.parallaxindia.com"}' \
+  '($o | del(.DATABASE_URL, .MIGRATION_DATABASE_URL, .APP_API_PASSWORD)) + $n + {PUBLIC_BASE_DOMAIN:"uptimo.parallaxindia.com"}' \
   > /tmp/s.json
 aws secretsmanager put-secret-value --profile uptimo-prod --secret-id uptimo/staging --secret-string file:///tmp/s.json
 rm /tmp/s.json
@@ -141,7 +143,7 @@ Before the day: sections 1-3 done, section 4 rehearsed, the state bucket made. N
 3. Section 5 from `terraform plan` on, then the secrets block and the files copy.
 4. GitHub → repository Settings → Secrets → Actions → `AWS_ROLE_ARN` = `terraform output -raw deploy_role_arn` (production).
    From now on every merge to `main` deploys to production. Run it once: `gh workflow run deploy.yml`.
-5. Check: `https://cosmos.argus.parallaxindia.com/api/v1/health` answers; sign in; ticket count equals the first
+5. Check: `https://cosmos.uptimo.parallaxindia.com/api/v1/health` answers; sign in; ticket count equals the first
    account's (`infra/RESTORE.md` Drill A step 4 prints the counts on both). Phones must open the new address and allow
    notifications again (push is tied to the address).
 6. Leave the first account's server stopped and its database untouched for two weeks as the way back. Delete only with
@@ -167,7 +169,7 @@ done
 
 Then `infra/DEMO.md` "First time in a new account" steps 3 and 4 (its steps 1 and 2 are done above and in section 5),
 with `image_tag = $TAG`. The address is printed by `terraform output demo_url` (an sslip.io name); a
-`demo.argus.parallaxindia.com` record can be added to the zone later, since the `demo.` label already picks the demo
+`demo.uptimo.parallaxindia.com` record can be added to the zone later, since the `demo.` label already picks the demo
 company. Reset it on the morning of the demo: `sudo /opt/demo/reset.sh` through Session Manager.
 
 ## How releases reach each place
