@@ -10,9 +10,10 @@ export {
 } from './advance.js';
 export { PM_ADVANCE_CRON, startPmAdvanceJobs, type PmAdvanceJobDeps } from './jobs.js';
 export { setRosterAvailability } from './ports.js';
+export { pmCalendarFor } from './calendar.js';
 export { pmBlocks } from './repo/assignments.js';
 export { pmThreadFacts, type PmThreadFacts } from './thread-facts.js';
-export { machinesWithOpenOccurrence } from './repo/occurrences.js';
+export { machinesWithOpenOccurrence, pmDatesForEngine } from './repo/occurrences.js';
 
 /**
  * The PM workflow (ADR 0095): a planned PM date walks from proposed to done with production's agreement. The module

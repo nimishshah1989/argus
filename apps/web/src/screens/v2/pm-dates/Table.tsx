@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
-import { dueIn, type PmDate } from './model.js';
+import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 
 /** A stage's pill: colour only for meaning, and always with its word. */
 export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
@@ -55,6 +55,35 @@ function When({ item, today }: { item: PmDate; today: string }) {
   );
 }
 
+/** How often the plan comes round: its rhythm's name, with the exact interval under a named one. */
+function Often({ intervalDays }: { intervalDays: number | null }) {
+  const { t } = useTranslation();
+  const often = oftenOf(intervalDays);
+  const named = often.n !== null && often.key !== 'pmdates.often.days';
+  return (
+    <span className="v2-pmd-stack">
+      <span>{t(often.key, { n: often.n })}</span>
+      {named ? <span className="v2-sub">{t('pmdates.often.exact', { n: often.n })}</span> : null}
+    </span>
+  );
+}
+
+/** The machine's last PM done, and how long ago from the plant's today. */
+function LastDone({ day, today }: { day: string | null; today: string }) {
+  const { t } = useTranslation();
+  const words = useDayWords();
+  if (day === null) return <span className="v2-sub">{t('pmdates.neverDone')}</span>;
+  const ago = daysBetween(day, today);
+  return (
+    <span className="v2-pmd-stack">
+      <span>{words(day)}</span>
+      <span className="v2-sub">
+        {ago <= 0 ? t('pmdates.today') : t('pmdates.daysAgo', { n: ago })}
+      </span>
+    </span>
+  );
+}
+
 function Row({
   item,
   today,
@@ -84,6 +113,12 @@ function Row({
         </span>
       </th>
       {showPlan ? <td>{item.planTitle}</td> : null}
+      <td>
+        <Often intervalDays={item.intervalDays} />
+      </td>
+      <td>
+        <LastDone day={item.lastDoneOn} today={today} />
+      </td>
       <td>
         <StagePill stage={item.stage} />
       </td>
@@ -136,6 +171,8 @@ export function DatesTable({
                 <th scope="col">{t('pmdates.col.day')}</th>
                 <th scope="col">{t('pmdates.col.machine')}</th>
                 {showPlan ? <th scope="col">{t('pmdates.col.plan')}</th> : null}
+                <th scope="col">{t('pmdates.col.often')}</th>
+                <th scope="col">{t('pmdates.col.lastDone')}</th>
                 <th scope="col">{t('pmdates.col.stage')}</th>
                 <th scope="col">{t('pmdates.col.people')}</th>
                 <th scope="col">{t('pmdates.col.job')}</th>

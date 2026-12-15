@@ -2,7 +2,14 @@ import { MAX_DRILL_IDS, addDays, isPlannedChannel, pmToleranceDays } from '@upti
 import { effectivePmPlan } from '../pm-schedule.js';
 import { yearToDate } from './availability.js';
 import { plantDay } from './plant-day.js';
-import type { Computer, EngineData, FigureValue, PmPlanRow, TicketRow } from './types.js';
+import type {
+  Computer,
+  EngineData,
+  FigureValue,
+  PmDateRow,
+  PmPlanRow,
+  TicketRow,
+} from './types.js';
 
 /**
  * The two compliance definitions of ticket 50 (R6/R7/R8), computed once for the whole product.
@@ -15,6 +22,12 @@ import type { Computer, EngineData, FigureValue, PmPlanRow, TicketRow } from './
  * measured PM compliance against the close's week, or schedule compliance against the tolerance, would pass one row
  * of the fixture and miss the point: B1 is a PM early miss and a schedule hit, A1 the reverse, G1 PM-pending while
  * its week has already ended. Percentages are one-decimal numbers or `null` with no denominator; counts are exact.
+ *
+ * ADR 0148: a plant's planned PM dates (`pm_occurrence`) are now the schedule. Each date is judged by its own planned
+ * day and the day it was done: a done date by that day, a missed date as overdue, a date still open as pending until
+ * its tolerance has passed. A cancelled date is a change of plan, not a visit, so it is not judged. A PM job a date
+ * holds is judged through its date, never twice; a PM job no date holds (history from before ADR 0095) keeps the
+ * ticket rule above.
  */
 
 /** One PM work order's outcome (R6). Only the first five are judged; `pending` is still inside its tolerance. */
@@ -61,7 +74,7 @@ export interface PmComplianceOptions {
 
 export interface PmComplianceResult {
   value: PmComplianceValue;
-  /** The planned work orders of the window, in scheduled order, deduplicated and capped at 200. */
+  /** The work orders behind the window's visits, in scheduled order, capped at 200. */
   drillIds: string[];
 }
 
@@ -69,12 +82,18 @@ const PM_CHANNEL = 'pm';
 /** The platform's own move window, and the window of a ticket whose plan is gone (R4/R6). */
 const DEFAULT_TOLERANCE = 15;
 
-/** One planned work order of the window with both of its outcomes, before they are summed. */
-interface JudgedRow {
-  ticket: TicketRow;
+/** One planned visit of the window (a PM date, or a work order no date holds) with both outcomes, before they are summed. */
+export interface JudgedRow {
+  machineId: string | null;
+  /** The work order behind the visit, when there is one: what the drill opens. */
+  ticketId: string | null;
   scheduledOn: string;
+  /** The plant day the visit was done, when it was done by `asOf`. */
+  doneOn: string | null;
   pm: PmOutcome | null;
   schedule: ScheduleOutcome;
+  /** Orders visits of one day: the work order's ref, else the date's id. */
+  sortKey: string;
 }
 
 /** The scheduled date of a work order: its `task_expected_on`, else the plant day it was reported (R6). */
@@ -135,33 +154,89 @@ function toleranceByMachine(data: EngineData): Map<string, number> {
   return tolerances;
 }
 
-/** The work orders the two definitions read: a PM job or another planned channel, scheduled inside the window. */
-export function judgedInWindow(data: EngineData, options: PmComplianceOptions): JudgedRow[] {
+/** The tolerance of each plan, by id (R4): what a planned PM date is judged against. */
+function toleranceByPlan(data: EngineData): Map<string, number> {
+  return new Map((data.pmPlans ?? []).map((plan) => [plan.id, pmToleranceDays(plan.intervalDays)]));
+}
+
+/** A planned PM date's outcome (ADR 0148): done by its day; missed is overdue; still open is pending, then overdue. */
+function judgeDate(date: PmDateRow, toleranceDays: number, asOf: string): JudgedRow | null {
+  if (date.state === 'cancelled') return null;
+  const doneOn =
+    date.state === 'done' && date.doneOn !== null && date.doneOn <= asOf ? date.doneOn : null;
+  const pm =
+    date.state === 'missed'
+      ? 'overdue'
+      : pmOutcomeOf({
+          status: doneOn === null ? 'open' : 'closed',
+          scheduledOn: date.plannedOn,
+          closeDay: doneOn,
+          toleranceDays,
+          asOf,
+        });
+  return {
+    machineId: date.machineId,
+    ticketId: date.ticketId,
+    scheduledOn: date.plannedOn,
+    doneOn,
+    pm,
+    schedule: scheduleOutcomeOf({ scheduledOn: date.plannedOn, closeDay: doneOn, asOf }),
+    sortKey: date.id,
+  };
+}
+
+/** A planned work order no date holds (ticket 50 R6/R7), when it is scheduled inside the window. */
+function judgeTicket(
+  ticket: TicketRow,
+  timeZone: string,
+  tolerances: ReadonlyMap<string, number>,
+  options: PmComplianceOptions,
+): JudgedRow | null {
   const { from, to, asOf } = options;
-  const tolerances = toleranceByMachine(data);
-  const judged: JudgedRow[] = [];
-  for (const ticket of data.tickets) {
-    if (!isPlannedChannel(ticket.raisedChannel)) continue;
-    const scheduledOn = scheduledOnOf(ticket, data.timeZone);
-    if (scheduledOn < from || scheduledOn > to) continue;
-    const closeDay = closedByOf(ticket, data.timeZone, asOf);
-    const isPm = ticket.raisedChannel === PM_CHANNEL;
-    const toleranceDays =
-      (ticket.machineId === null ? undefined : tolerances.get(ticket.machineId)) ??
-      DEFAULT_TOLERANCE;
-    judged.push({
-      ticket,
-      scheduledOn,
-      pm: isPm
+  const scheduledOn = scheduledOnOf(ticket, timeZone);
+  if (scheduledOn < from || scheduledOn > to) return null;
+  const closeDay = closedByOf(ticket, timeZone, asOf);
+  const toleranceDays =
+    (ticket.machineId === null ? undefined : tolerances.get(ticket.machineId)) ?? DEFAULT_TOLERANCE;
+  return {
+    machineId: ticket.machineId,
+    ticketId: ticket.id,
+    scheduledOn,
+    doneOn: closeDay,
+    pm:
+      ticket.raisedChannel === PM_CHANNEL
         ? pmOutcomeOf({ status: ticket.status, scheduledOn, closeDay, toleranceDays, asOf })
         : null,
-      schedule: scheduleOutcomeOf({ scheduledOn, closeDay, asOf }),
-    });
+    schedule: scheduleOutcomeOf({ scheduledOn, closeDay, asOf }),
+    sortKey: ticket.ref,
+  };
+}
+
+/**
+ * The visits the two definitions read: the plant's planned PM dates, and every planned-channel work order (PM or
+ * inspection) no date holds, scheduled inside the window.
+ */
+export function judgedInWindow(data: EngineData, options: PmComplianceOptions): JudgedRow[] {
+  const { from, to, asOf } = options;
+  const dates = data.pmDates ?? [];
+  const planTolerance = toleranceByPlan(data);
+  const held = new Set(dates.flatMap((date) => (date.ticketId ? [date.ticketId] : [])));
+  const judged: JudgedRow[] = [];
+  for (const date of dates) {
+    if (date.plannedOn < from || date.plannedOn > to) continue;
+    const row = judgeDate(date, planTolerance.get(date.planId) ?? DEFAULT_TOLERANCE, asOf);
+    if (row) judged.push(row);
+  }
+  const tolerances = toleranceByMachine(data);
+  for (const ticket of data.tickets) {
+    if (!isPlannedChannel(ticket.raisedChannel) || held.has(ticket.id)) continue;
+    const row = judgeTicket(ticket, data.timeZone, tolerances, options);
+    if (row) judged.push(row);
   }
   return judged.sort(
     (left, right) =>
       left.scheduledOn.localeCompare(right.scheduledOn) ||
-      left.ticket.ref.localeCompare(right.ticket.ref),
+      left.sortKey.localeCompare(right.sortKey),
   );
 }
 
@@ -205,7 +280,10 @@ export function computePmCompliance(
   schedule.pct = pctOf(schedule.done, schedule.eligible);
   return {
     value: { from: options.from, to: options.to, pm, schedule },
-    drillIds: judged.slice(0, MAX_DRILL_IDS).map((row) => row.ticket.id),
+    // Only a visit with a work order has a row to open; a date never started has none (the figure is `mixed`).
+    drillIds: judged
+      .flatMap((row) => (row.ticketId === null ? [] : [row.ticketId]))
+      .slice(0, MAX_DRILL_IDS),
   };
 }
 

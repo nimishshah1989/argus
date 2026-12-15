@@ -1,3 +1,4 @@
+import type { PmOccurrenceStage } from '@uptimo/shared';
 import type { CalendarEvent, CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
 import type { TableWords } from '../../../ui/v2/data-table.js';
 import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
@@ -5,8 +6,12 @@ import type { Drill } from '../../../ui/v2/drill.js';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
 
-/** What a move names: the ids the server's write takes. They are handles, never printed. */
+/**
+ * What a move names: the ids the server's write takes. They are handles, never printed. A planned PM date moves
+ * itself (ADR 0148); an open job no date holds moves its job; a plan's projected next due becomes a proposed date.
+ */
 export type JobHandle = {
+  occurrenceId: string | null;
   machineId: string;
   planId: string | null;
   ticketId: string | null;
@@ -24,8 +29,10 @@ export type PmJob = {
   planned: Day;
   due: Day;
   tolerance: { shown: string; value: number };
-  /** `planned`: the plan's next due; `open`: a PM job already raised for it. */
+  /** `planned`: still to be done; `open`: a PM job already raised for it. */
   status: 'planned' | 'open';
+  /** The planned PM date's stage (ADR 0095), or null for a plan's projection or a job no date holds. */
+  stage: PmOccurrenceStage | null;
   statusWord: string;
   crowded: boolean;
   /** A started job is not movable, and nobody but a head or an admin may move one. */

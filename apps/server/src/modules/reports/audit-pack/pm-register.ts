@@ -1,14 +1,14 @@
 import { effectivePmPlan } from '@uptimo/domain';
 import { computePmCompliance, judgedInWindow } from '@uptimo/domain/pm-compliance';
 import { isProduction } from '@uptimo/domain/machine-facts';
-import { plantDayOf, pmNextDue } from '@uptimo/shared';
+import { pmNextDue } from '@uptimo/shared';
 import { begin, countText, type AuditRegister, type Cell, type PackInput } from './common.js';
 
 /**
- * PM plan against done, from the plant's PM work orders (the same rows and the same rule as the PM compliance figure
- * on the analytics pages, ticket 50 R6): a close inside the scheduled day's tolerance is on time, before it early,
- * after it late. A work order closed with no checklist report is still a done visit; the column says the checklist
- * is not on file.
+ * PM plan against done, from the plant's planned PM dates and the PM work orders no date holds (the same rows and the
+ * same rule as the PM compliance figure on the analytics pages, ticket 50 R6 and ADR 0148): done inside the planned
+ * day's tolerance is on time, before it early, after it late. A visit done with no checklist report is still a done
+ * visit; the column says the checklist is not on file.
  */
 
 const LABELS = {
@@ -32,19 +32,22 @@ export function pmRegister(input: PackInput): AuditRegister {
     .map((j) => {
       // Done on prints only for a close the outcome counts (by the period's end): the row and the counts then agree.
       const counted = j.pm === 'onTime' || j.pm === 'early' || j.pm === 'late';
-      const closed =
-        counted && j.ticket.closedAt !== null ? plantDayOf(j.ticket.closedAt, data.timeZone) : null;
+      const closed = counted ? j.doneOn : null;
       const days =
         closed === null
           ? null
           : Math.round((Date.parse(closed) - Date.parse(j.scheduledOn)) / 86_400_000);
       return [
-        j.ticket.machineId === null ? '-' : (code.get(j.ticket.machineId) ?? '-'),
+        j.machineId === null ? '-' : (code.get(j.machineId) ?? '-'),
         j.scheduledOn,
         closed,
         days,
         LABELS[j.pm!],
-        closed === null ? null : withChecklist.has(j.ticket.id) ? 'On file' : 'Not on file',
+        closed === null
+          ? null
+          : j.ticketId !== null && withChecklist.has(j.ticketId)
+            ? 'On file'
+            : 'Not on file',
       ];
     });
   reg.columns = ['Machine', 'Scheduled', 'Done on', 'Days from schedule', 'Result', 'Checklist'];

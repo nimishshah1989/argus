@@ -22,6 +22,27 @@ const DAY = 86_400_000;
 export const daysBetween = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
+/** The names a plan's rhythm goes by, each with the day intervals it covers (the loaded plans use median gaps). */
+const RHYTHMS: readonly { key: string; from: number; to: number }[] = [
+  { key: 'week', from: 6, to: 8 },
+  { key: 'fortnight', from: 13, to: 16 },
+  { key: 'month', from: 28, to: 31 },
+  { key: 'twoMonths', from: 56, to: 62 },
+  { key: 'quarter', from: 84, to: 95 },
+  { key: 'half', from: 175, to: 190 },
+  { key: 'year', from: 360, to: 370 },
+];
+
+/**
+ * How often a plan comes round, as words: a named rhythm (`pmdates.often.quarter`) when the interval is one, else
+ * "every n d"; `none` when the plan has no day interval. `n` is the interval itself, for the line under it.
+ */
+export function oftenOf(intervalDays: number | null): { key: string; n: number | null } {
+  if (intervalDays === null) return { key: 'pmdates.often.none', n: null };
+  const named = RHYTHMS.find((r) => intervalDays >= r.from && intervalDays <= r.to);
+  return { key: `pmdates.often.${named?.key ?? 'days'}`, n: intervalDays };
+}
+
 /** Which list a date sits in, from the stage the server derived. */
 export function listOf(item: PmDate): Exclude<View, 'mine'> {
   switch (item.stage) {

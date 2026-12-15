@@ -65,6 +65,7 @@ export type {
   MoveRow,
   NudgeAck,
   PersonRow,
+  PmDateRow,
   PmPlanRow,
   ReportRow,
   ShiftRow,

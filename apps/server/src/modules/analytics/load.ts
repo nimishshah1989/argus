@@ -13,6 +13,7 @@ import type {
   TicketRow,
   WhyWhyRow,
 } from '@uptimo/domain';
+import { pmDatesForEngine } from '../pm/index.js';
 import {
   isBreakdownChannel,
   resolveFailureCode,
@@ -318,7 +319,6 @@ export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineDa
   const savedOemCauses = await oemCauseEventRows(tx);
   const plantLines = await plantEventLines(tx);
   const registers = await assetRegistersForEngine(tx, tenantId);
-  const pmPlans = await pmPlansForEngine(tx);
   const plantLists = listsOf(lists);
   return {
     timeZone,
@@ -347,7 +347,8 @@ export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineDa
       .map((row) => registerLegal(row, clean)),
     lists: plantLists,
     // Ticket 50b: every plan, so the engine resolves each machine's own or its category's and reads the tolerance.
-    pmPlans: pmPlans.map(pmPlan),
+    pmPlans: (await pmPlansForEngine(tx)).map(pmPlan),
+    pmDates: await pmDatesForEngine(tx),
     whyWhy: savedWhyWhy.flatMap((row) => {
       const record = whyWhyRow(row);
       return record ? [record] : [];
