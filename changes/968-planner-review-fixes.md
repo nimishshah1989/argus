@@ -1,0 +1,1 @@
+Manpower planner: Undo survives a network failure, edits go one at a time, the planner tab hides for a login without planner.view, and an unreadable saved plan is refused instead of clearing the board.
