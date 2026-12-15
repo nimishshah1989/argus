@@ -56,6 +56,8 @@ export const pmDatesEn = {
   'pmdates.col.job': 'Job',
   'pmdates.cell': 'Cell',
   'pmdates.noCell': 'No cell',
+  'pmdates.inCell': 'Cell {{cell}}',
+  'pmdates.onePlan': 'Every date in this list is {{plan}}.',
   'pmdates.window': 'Can still be done',
   'pmdates.windowDays': 'Up to {{n}} d after the day',
   'pmdates.doneOn': 'Done on',
