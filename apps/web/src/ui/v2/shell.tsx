@@ -198,7 +198,7 @@ export type ShellProps = {
 /**
  * The v2 app frame: an icon rail that opens on hover with the section names (every link goes through the app's router,
  * so no click reloads the page), a sticky glass header (title, plant, search, the header links, alerts), the page at full width, and the
- * drawer, which reflows the page and has the charts measure again. With `search`, the header's search opens the
+ * detail (the `drawer` spec), which opens as a full page over the page under the header (ADR 0170). With `search`, the header's search opens the
  * palette over those entries.
  */
 export function Shell({
@@ -248,7 +248,9 @@ export function Shell({
           onAlerts={onAlerts}
           onGo={(to) => go(to, { replace: to === at })}
         />
-        <Body index={index}>{children}</Body>
+        <Body index={index} covered={drawer !== null}>
+          {children}
+        </Body>
       </div>
       <Drawer drawer={drawer} />
       <Search ui={ui} entries={index.entries} find={find} />
@@ -289,14 +291,17 @@ function usePageIndex(search: readonly PaletteEntry[] | undefined) {
  */
 function Body({
   index,
+  covered,
   children,
 }: {
   index: ReturnType<typeof usePageIndex>;
+  /** A detail is open over the page (ADR 0170): the page stays mounted and scrolled, out of reach until it closes. */
+  covered: boolean;
   children: ReactNode;
 }) {
   return (
     <div className="v2-body">
-      <main className="v2-content" ref={index.content}>
+      <main className="v2-content" ref={index.content} inert={covered}>
         {children}
       </main>
     </div>
