@@ -5,6 +5,7 @@ import { Link, Navigate } from 'react-router-dom';
 import { getMe } from '../../../api.js';
 import { useWide } from '../../../patterns/wide.js';
 import { Icon } from '../../../ui/v2/icons.js';
+import { canSetUpCompany } from '../../settings/jobs-access.js';
 import { canSeeJobs, countLabel, useFailedCount } from './jobs.js';
 import { PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
 import { EntityShell } from '../entity/EntityShell.js';
@@ -73,9 +74,12 @@ function Menu({
   );
 }
 
-/** Jobs is listed only for who may see failed jobs. */
+/** Jobs is listed only for who may see failed jobs, Company setup only for who may load it. */
 const visiblePages = (user: Parameters<typeof canSeeJobs>[0]) =>
-  PLANT_PAGES.filter((p) => !p.needsJobsAccess || canSeeJobs(user));
+  PLANT_PAGES.filter(
+    (p) =>
+      (!p.needsJobsAccess || canSeeJobs(user)) && (!p.needsPeopleAccess || canSetUpCompany(user)),
+  );
 
 function BackToDesk() {
   const { t } = useTranslation();

@@ -3,7 +3,7 @@ import type { SetupPreview, SetupRow } from '@uptimo/shared/setup';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
-import { loadable, previewRows } from './model.js';
+import { fromDocument, loadable, previewRows } from './model.js';
 
 const TONE: Record<SetupRow['state'], PillTone> = {
   new: 'gain',
@@ -24,8 +24,16 @@ function Why({ row }: { row: SetupRow }) {
 
 function Rows({ preview }: { preview: SetupPreview }) {
   const { t } = useTranslation();
+  const pageColumn: Column<SetupRow> = {
+    key: 'page',
+    label: t('setup.col.page'),
+    numeric: true,
+    look: 'plain',
+    cell: (r) => r.page ?? '',
+  };
   const columns: Column<SetupRow>[] = [
     { key: 'row', label: t('setup.col.row'), numeric: true, look: 'plain', cell: (r) => r.row },
+    ...(fromDocument(preview) ? [pageColumn] : []),
     {
       key: 'name',
       label: t('setup.col.name'),
@@ -67,6 +75,8 @@ function Rows({ preview }: { preview: SetupPreview }) {
 /** A checked file: what each row would do, then Load. Nothing is saved until Load is pressed. */
 export function PreviewPanel(p: {
   preview: SetupPreview;
+  /** Values a document's reader gave that were not on the page it named. */
+  dropped?: number;
   busy: boolean;
   onLoad: () => void;
   onCancel: () => void;
@@ -79,6 +89,10 @@ export function PreviewPanel(p: {
       <p role="status">
         {t('setup.preview.title', { file: preview.fileName ?? t('setup.preview.file') })}
       </p>
+      {fromDocument(preview) ? <p className="v2-crud-hint">{t('setup.read.check')}</p> : null}
+      {p.dropped ? (
+        <p className="v2-crud-hint">{t('setup.read.dropped', { count: p.dropped })}</p>
+      ) : null}
       <Rows preview={preview} />
       {preview.counts.error > 0 ? (
         <p className="v2-crud-hint">
