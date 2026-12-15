@@ -2,6 +2,8 @@
 // (shares and quantiles) to apps/server/src/seed/demo-shape.json. No row, name, machine code or text is copied.
 // Run: node tools/demo-shape-extract.mjs [path to fixtures/answer-key/input.json]
 import { readFileSync, writeFileSync } from 'node:fs';
+import process from 'node:process';
+import { Console } from 'node:console';
 
 const input = process.argv[2] ?? 'fixtures/answer-key/input.json';
 const data = JSON.parse(readFileSync(input, 'utf8'));
@@ -52,4 +54,4 @@ const shape = {
   observedBy: share(count(rows.map((r) => r.observedBy).filter(Boolean)), rows.length),
 };
 writeFileSync('apps/server/src/seed/demo-shape.json', `${JSON.stringify(shape, null, 2)}\n`);
-console.log(JSON.stringify(shape).slice(0, 400));
+new Console(process.stdout).log(JSON.stringify(shape).slice(0, 400));
