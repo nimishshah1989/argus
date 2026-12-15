@@ -3,6 +3,7 @@ import { levelCovers, type EscalationLevel } from '@uptimo/domain';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import type { TicketEvent } from '../api.js';
 import { formatMinutes } from './format.js';
+import { holds } from '../data/index.js';
 
 /** A step's payload as the reply carries it (the shared schema behind the ticket event). */
 type EscalationStep = NonNullable<TicketEvent['escalation']>;
@@ -72,7 +73,7 @@ export interface EscalationLink {
 
 /** A head or an admin may change settings; nobody else is offered the ladder (design lock, slice 8). */
 export function maySetLadder(role: string | undefined): boolean {
-  return role === 'head' || role === 'admin';
+  return holds(role, 'settings.sla');
 }
 
 /**

@@ -1,0 +1,285 @@
+/* The Work Flow page and a person's day (ADR 0110). Tokens only. */
+.v2-wf-toolbar,
+.v2-wf-pills,
+.v2-wf-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-v2-inner);
+}
+.v2-wf-key {
+  align-items: center;
+  margin: 0 0 var(--space-v2-inner);
+  padding: 0;
+  list-style: none;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-wf-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.v2-wf-attention .v2-h3 {
+  margin: 0 0 var(--space-v2-inner);
+}
+.v2-wf-now {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-v2-gap);
+}
+.v2-wf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-v2-secondary);
+}
+.v2-wf-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-v2-gap);
+}
+
+/* Where the downtime goes: one bar, its parts side by side. */
+.v2-wf-stack {
+  display: flex;
+  height: 1.5rem;
+  margin-block-end: var(--space-v2-inner);
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--color-v2-track);
+}
+.v2-wf-part {
+  width: calc(var(--len) * 1%);
+}
+.v2-wf-swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 3px;
+  background: var(--color-v2-track);
+}
+.v2-wf [data-part='waitingToStart'] {
+  background: var(--color-v2-loss);
+}
+.v2-wf [data-part='handsOn'] {
+  background: var(--color-v2-plan);
+}
+.v2-wf [data-part='waiting'] {
+  background: var(--color-v2-risk);
+}
+.v2-wf [data-part='handover'] {
+  background: var(--color-v2-decide);
+}
+.v2-wf [data-part='other'] {
+  background: var(--color-v2-line);
+}
+
+/* People by day: a cell is a button that opens the day. */
+.v2-wf-days td,
+.v2-wf-hours td {
+  min-width: 2.5rem;
+  padding: 0;
+  text-align: center;
+}
+.v2-wf-days td[data-total] {
+  padding: 6px 10px;
+  text-align: right;
+}
+.v2-wf-days td[data-open],
+.v2-wf-days th[aria-current] {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: -2px;
+}
+.v2-wf-days td[data-long] {
+  background-image: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    var(--color-v2-line-soft) 4px 6px
+  );
+}
+.v2-wf-hours td {
+  padding: 4px 2px;
+}
+.v2-wf-daybtn {
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.v2-wf-daybtn:hover {
+  background: var(--color-v2-hover);
+}
+.v2-wf-flag {
+  margin-inline-start: 2px;
+  color: var(--color-v2-loss);
+}
+
+/* The day: one line per person, midnight to midnight. */
+.v2-wf-day {
+  --wf-label: 12rem;
+  display: flex;
+  flex-direction: column;
+}
+.v2-wf-row {
+  display: grid;
+  grid-template-columns: var(--wf-label) 1fr;
+  align-items: center;
+  min-height: 2.25rem;
+  border-block-end: 1px solid var(--color-v2-line-soft);
+}
+.v2-wf-label {
+  display: flex;
+  flex-direction: column;
+  padding-inline-end: var(--space-v2-inner);
+}
+.v2-wf-track {
+  position: relative;
+  height: 1.25rem;
+  border-radius: 4px;
+  background: var(--color-v2-well);
+}
+.v2-wf-ruler .v2-wf-track {
+  background: none;
+}
+.v2-wf-tick,
+.v2-wf-block,
+.v2-wf-raised {
+  position: absolute;
+  inset-inline-start: calc(var(--from) * 1%);
+}
+.v2-wf-tick {
+  transform: translateX(-50%);
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-wf-block {
+  top: 0;
+  bottom: 0;
+  width: calc(var(--len) * 1%);
+  min-width: 2px;
+  border-radius: 3px;
+}
+.v2-wf-raised {
+  top: -0.25rem;
+  bottom: -0.25rem;
+  border-inline-start: 2px dashed var(--color-v2-loss);
+}
+.v2-wf [data-kind='work'] {
+  background: var(--color-v2-plan);
+}
+.v2-wf [data-kind='long'] {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--color-v2-plan-tint) 0 4px,
+    var(--color-v2-plan) 4px 6px
+  );
+}
+.v2-wf [data-kind='paused'] {
+  background: var(--color-v2-risk);
+}
+.v2-wf [data-kind='ahead'] {
+  background: var(--color-v2-line-soft);
+}
+.v2-wf [data-kind='nothing'] {
+  background: var(--color-v2-well);
+  box-shadow: inset 0 0 0 1px var(--color-v2-line);
+}
+.v2-wf-swatch[data-kind='raised'] {
+  width: 0;
+  background: none;
+  border-inline-start: 2px dashed var(--color-v2-loss);
+}
+@media (max-width: 760px) {
+  .v2-wf-day {
+    --wf-label: 7rem;
+  }
+}
+
+/* The month's figures: a quiet grid of label, value and what it was read from. */
+.v2-wf-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-v2-gap);
+  margin: 0;
+}
+.v2-wf-facts dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.v2-wf-value {
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-kpi);
+}
+
+/* Day by day: bars for breakdowns raised, a line for hours logged. */
+.v2-wf-combo {
+  display: block;
+  width: 100%;
+  height: 10rem;
+}
+.v2-wf-bar,
+.v2-wf [data-series='raised'] {
+  fill: var(--color-v2-loss);
+  background: var(--color-v2-loss);
+}
+.v2-wf-line {
+  fill: none;
+  stroke: var(--color-v2-plan);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.v2-wf [data-series='logged'] {
+  height: 2px;
+  background: var(--color-v2-plan);
+}
+.v2-wf-axis {
+  stroke: var(--color-v2-line);
+  vector-effect: non-scaling-stroke;
+}
+.v2-wf-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.v2-wf-col:hover .v2-wf-hit {
+  fill: var(--color-v2-hover);
+}
+
+/* Shift bands behind the day's lines (catalogue pattern 7). */
+.v2-wf-bands {
+  position: relative;
+  height: 1.25rem;
+}
+.v2-wf-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  inset-inline-start: calc(var(--from) * 1%);
+  width: calc(var(--len) * 1%);
+  overflow: hidden;
+  padding-inline: 4px;
+  border-inline-start: 1px solid var(--color-v2-line);
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-wf-band:nth-child(odd) {
+  background: var(--color-v2-plan-tint);
+}
+
+/* A number with a small bar under it, and the running share beside it (catalogue: ranked tables, top-50%). */
+.v2-wf-num {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 6rem;
+}

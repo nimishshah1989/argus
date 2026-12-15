@@ -1,4 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- prop values only; every visible string goes through t() */
+import { useCallback, useRef, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getRecentCodes, type Config } from '../../../../api.js';
@@ -15,6 +16,7 @@ import {
   type ReportValues,
 } from '../../../../components/reportFields.js';
 import { afterSpeaking, afterTyping, type SpokenBoxText } from './spoken.js';
+import { SparesPicker } from '../../spares/Picker.js';
 
 export interface SectionProps {
   values: ReportValues;
@@ -205,8 +207,37 @@ function Coded(props: {
   );
 }
 
-/** The down time (read only), the classification, the spare and the handover. */
-export function Classification({ values, update, config }: SectionProps) {
+/** The spare: the spares picker when the job is known (its lines write the report's text), else the text box. */
+function SpareField({
+  ticketId,
+  update,
+  field,
+}: {
+  ticketId?: string;
+  update: SectionProps['update'];
+  field: ReactNode;
+}) {
+  const latest = useRef(update);
+  latest.current = update;
+  const setText = useCallback((spareUsed: string) => latest.current({ spareUsed }), []);
+  return ticketId ? (
+    <SparesPicker ticketId={ticketId} onText={setText} fallback={field} />
+  ) : (
+    <>{field}</>
+  );
+}
+
+/**
+ * The down time (read only), the classification, the spares and the handover. With the job's id the spares are picked
+ * from the list (ADR 0090) and the report's spare text is written from the lines; without it, or without the spares
+ * right, the spare stays a text box.
+ */
+export function Classification({
+  values,
+  update,
+  config,
+  ticketId,
+}: SectionProps & { ticketId?: string }) {
   const { t } = useTranslation();
   // An extra: offline or refused, the lists still work, just without the recent codes on top.
   const recent = useQuery({ queryKey: ['recent-codes'], queryFn: getRecentCodes, retry: false });
@@ -243,12 +274,16 @@ export function Classification({ values, update, config }: SectionProps) {
         recent={recent.data?.failureComponent}
         onChange={(failureComponent) => update({ failureComponent })}
       />
-      {field(
-        'report-spare',
-        t('closes.form.spare'),
-        'spareUsed',
-        t('closes.form.sparePlaceholder'),
-      )}
+      <SpareField
+        ticketId={ticketId}
+        update={update}
+        field={field(
+          'report-spare',
+          t('closes.form.spare'),
+          'spareUsed',
+          t('closes.form.sparePlaceholder'),
+        )}
+      />
       {field(
         'report-handover',
         t('closes.form.handover'),

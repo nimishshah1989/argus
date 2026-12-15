@@ -124,3 +124,12 @@ Keep each name exactly; specs need no edit. `controlOrder` (`e2e/gallery/desk-mo
 | `link` "Open tickets" (the S29 back link) returns to `/desk`                                                                                                                    | desk:76; desk-two-pane:62-63; sla-timers:242                                                                                                 |
 | text "Not sent: queued by Asha" (Drafts)                                                                                                                                        | who-is-acting:178                                                                                                                            |
 | full control order of Open, Mine, Team (phone and wide), light and dark                                                                                                         | gallery/desk-order:9-61,91-99,108-139                                                                                                        |
+
+## Elevation (ADR 0147, 15 Dec 2026)
+
+Nimish, 15 Dec: every existing page is elevated. No control is added, dropped or moved (desk-order spec).
+
+| Item                                                               | Source       | v2     | Where in v2                                                                                  |
+| ------------------------------------------------------------------ | ------------ | ------ | -------------------------------------------------------------------------------------------- |
+| Down / Waiting / Support / Running OK counts that filter the lists | `openCounts` | better | shorter tiles, number beside its word, with a bar of its share of the plant's machines       |
+| How long each ticket has been down or open                         | `timeLine`   | better | the same words, bold, with a bar against the longest clock on the open lists (red when down) |

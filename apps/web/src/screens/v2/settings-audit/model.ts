@@ -1,4 +1,5 @@
 import type { AuditRow } from '@uptimo/shared/audit';
+import { holds } from '../../../data/index.js';
 
 /** The last 7 days of changes: how many, the area (`entity`) with most of them, and who made most in that area. */
 export type AuditTakeaway = { count: number; area: string; areaCount: number; by: string | null };
@@ -53,5 +54,5 @@ export function searchText(
 
 /** Only the admin exports the CSV; the head reads. */
 export function mayExport(role: string | undefined): boolean {
-  return role === 'admin';
+  return holds(role, 'audit.export');
 }

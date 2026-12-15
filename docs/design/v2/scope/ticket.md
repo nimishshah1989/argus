@@ -136,3 +136,12 @@ Adds two buttons; every row above is unchanged.
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --- | -------------------------------------------------------------------------------- |
 | "Speak" (mic) under Problem Description and under Corrective Action; opens the same speak sheet as the floor; the approved English is added after anything typed                                                                                                           | Bhavin's maintenance form (`docs/discovery/bhavin-v3/maint.html`, the two `mic-btn` buttons) | new | `close/ReportSections.tsx` `SpokenBox`, kit `SpeakToFill`                        |
 | The technician's own words are stored beside the English in `breakdown_report.problem_lang` and `corrective_action_lang` (migration 0041), as `ticket.problem_lang` is for the floor; an unchanged problem carries the floor worker's words over. No screen shows them yet | ADR 0105 item 10                                                                             | new | `close/spoken.ts`, `components/reportFields.ts`, server `tickets/repo/report.ts` |
+
+## Elevation (ADR 0147, 15 Dec 2026)
+
+Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
+
+| Item                                                            | Source                                                             | v2     | Where in v2                                            |
+| --------------------------------------------------------------- | ------------------------------------------------------------------ | ------ | ------------------------------------------------------ |
+| Downtime, work time and waiting minutes                         | `ticket.figures`                                                   | better | Minutes card, numbers at title size                    |
+| Where the time since reported went: hands on, waiting, the rest | `ticket.figures` `activeMin`, `waitMin`, reported to now or closed | new    | one stacked bar with its key under the Minutes figures |
