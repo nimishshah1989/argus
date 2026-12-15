@@ -40,15 +40,18 @@ function useSpeakLang(service: SpeakService | undefined, open: boolean) {
   useEffect(() => {
     if (!open) setChanging(false);
   }, [open]);
+  // A pick shows at once and is kept on this phone; the server keeps it for the person when it can.
+  const [picked, setPicked] = useState<SpeechLang | null>(null);
   const pickLang = (next: SpeechLang | null) => {
-    if (service?.setLang) service.setLang(next);
-    else if (next !== null) {
+    service?.setLang?.(next);
+    if (next !== null) {
       rememberLang(next);
       setLocal(next);
     }
+    setPicked(next);
     setChanging(false);
   };
-  return { lang: service?.lang ?? local, pickLang, changing, setChanging };
+  return { lang: picked ?? service?.lang ?? local, pickLang, changing, setChanging };
 }
 
 type Speak = ReturnType<typeof useSpeak>;
