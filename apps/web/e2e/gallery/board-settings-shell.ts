@@ -1,10 +1,11 @@
 /** The v2 kit shell and wide Settings menu every listed screen starts with (see board-settings-order-data.ts). */
 export const SHELL = [
-  'a: What needs m',
-  'a: Why machines',
-  'a: Which machin',
-  'a: Is the team ',
-  'a: How the mont',
+  'a: Today',
+  'a: Machines',
+  'a: Breakdowns',
+  'a: PM',
+  'a: Team',
+  'a: Reports',
   'a: Desk',
   'button: Menu',
   'h1: Settings',
