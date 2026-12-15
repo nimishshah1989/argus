@@ -249,6 +249,7 @@ export function openModel(input: OpenInput, t: TFunction): OpenModel {
   return {
     badge: breakdownTotal,
     counts: countTiles(counts, filter, t),
+    fleet: machines.length,
     showing: showingText(filter, t),
     teamNow: teamNowText(open, t),
     segment,
