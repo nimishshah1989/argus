@@ -31,7 +31,7 @@ async function looksAs(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { name: 'No settings access' })).toBeVisible();
   await page.goto('/analytics/today');
   await expect(page.getByText(`You are seeing the app as ${name}`)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'What needs me now' }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Today', exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await page.waitForURL(/\/settings\/access$/);
   await expect(page.getByText(`You are seeing the app as ${name}`)).toHaveCount(0);
