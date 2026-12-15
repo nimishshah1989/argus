@@ -122,7 +122,11 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'pm',
     label: 'ashell.section.pm',
     question: 'ashell.question.planned',
-    tabs: [{ to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' }],
+    tabs: [
+      { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
+      // The planned PM dates (ADR 0095): production agrees, maintenance locks and staffs them.
+      { to: '/analytics/pm-dates', label: 'ashell.tab.pmDates', needs: 'pm.view' },
+    ],
   },
   // Spares (S72, ADR 0090): one page with its own tabs (stock, names, used, critical, SAP files), for `spares.view`.
   {
@@ -140,6 +144,8 @@ export const SECTIONS: readonly ShellSection[] = [
       screenTab(BREAKDOWNS, 'a4-manpower'),
       // The manpower planner (ADR 0100): who stands where in each shift, production and maintenance.
       { to: '/analytics/planner', label: 'ashell.tab.planner', needs: 'planner.view' },
+      // The Work flow page and a person's day (ADR 0110): supervisors and above, as the server's canAnalytics.
+      { to: '/analytics/work-flow', label: 'wflow.tab' },
     ],
   },
   {
