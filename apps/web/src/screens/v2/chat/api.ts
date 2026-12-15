@@ -83,3 +83,9 @@ export const saveFile = (id: string, fileId: string, name: string): Promise<void
 /** The live stream (ADR 0128) and the "this phone has them" mark that turns ticks to Delivered. */
 export const STREAM_PATH = `${P}/stream`;
 export const markDelivered = (): Promise<{ chats: number }> => http(`${P}/delivered`, json('PUT'));
+
+/** Typing and online (ADR 0129): nothing stored, carried on the live stream. */
+export const ONLINE_KEY = ['chat', 'online'] as const;
+export const sendTyping = (id: string): Promise<{ told: number }> =>
+  http(`${P}/threads/${id}/typing`, json('PUT'));
+export const getOnline = (): Promise<{ people: string[] }> => http(`${P}/online`);

@@ -20,7 +20,7 @@ import {
   type AuthContext,
 } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
-import { Outbox } from './live.js';
+import { onlinePeople, Outbox } from './live.js';
 import * as members from './members.js';
 import * as chat from './service.js';
 import type { Outcome, Reader } from './service.js';
@@ -85,7 +85,7 @@ function handler<B>(pool: Pool, work: Work<B>, schema?: ZodType<B>) {
 const ok = async <T>(value: Promise<T>): Promise<Outcome<T>> => ({ ok: await value });
 const ids = (at: Params) => ({ thread: at.id as string, message: at.messageId as string });
 
-/** Rooms and direct chats (ADR 0125): thirteen routes under `/api/v1/conversation`. */
+/** Rooms and direct chats (ADR 0125): the conversation routes under `/api/v1/conversation`. */
 export function registerConversationRoutes(app: FastifyInstance, pool: Pool): void {
   app.get(
     `${P}/threads`,
@@ -94,6 +94,14 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
   app.get(
     `${P}/people`,
     handler(pool, (tx, r) => ok(chat.chatPeople(tx, r))),
+  );
+  app.put(
+    `${P}/threads/:id/typing`,
+    handler(pool, (tx, r, at) => chat.typing(tx, r, at.id as string)),
+  );
+  app.get(
+    `${P}/online`,
+    handler(pool, (_tx, r) => ok(Promise.resolve({ people: onlinePeople(r.tenantId) }))),
   );
   app.post(
     `${P}/rooms`,

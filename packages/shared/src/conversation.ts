@@ -53,11 +53,23 @@ export const muteSchema = z.object({ muted: z.boolean() }).strict();
 /** `PUT /conversation/delivered`: how many chats' received marks moved. */
 export const deliveredReplySchema = z.object({ chats: z.number().int().min(0) }).strict();
 
-/** One event on `GET /conversation/stream` (ADR 0128): which chat to read again, never its text. */
-export const liveEventSchema = z
-  .object({ kind: z.enum(['message', 'read', 'thread']), threadId: id })
-  .strict();
+/**
+ * One event on `GET /conversation/stream` (ADR 0128, 0129): which chat to read again, who is typing in a chat, or
+ * that someone's Chat screen opened or closed. Never a message text.
+ */
+export const liveEventSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.enum(['message', 'read', 'thread']), threadId: id }).strict(),
+  z.object({ kind: z.literal('typing'), threadId: id, personId: id }).strict(),
+  z.object({ kind: z.literal('online'), personId: id }).strict(),
+]);
 export type LiveEvent = z.infer<typeof liveEventSchema>;
+
+/** `PUT /conversation/threads/:id/typing` (ADR 0129): how many other members were told. */
+export const typingReplySchema = z.object({ told: z.number().int().min(0) }).strict();
+
+/** `GET /conversation/online`: the people of the plant with Chat open now (ADR 0129). */
+export const onlineReplySchema = z.object({ people: z.array(id) }).strict();
+export type OnlineReply = z.infer<typeof onlineReplySchema>;
 
 /** `PUT /conversation/threads/:id/announce`: a room's manager makes it announcements-only, or ordinary again. */
 export const announceSchema = z.object({ announce: z.boolean() }).strict();
@@ -165,6 +177,8 @@ export const CONVERSATION_REPLIES = {
   [`PUT ${P}/threads/:id/announce`]: threadSummarySchema,
   [`PUT ${P}/delivered`]: deliveredReplySchema,
   [`GET ${P}/stream`]: null,
+  [`PUT ${P}/threads/:id/typing`]: typingReplySchema,
+  [`GET ${P}/online`]: onlineReplySchema,
   [`GET ${P}/threads/:id/members`]: membersReplySchema,
   [`POST ${P}/threads/:id/members`]: membersReplySchema,
   [`DELETE ${P}/threads/:id/members/:personId`]: membersReplySchema,

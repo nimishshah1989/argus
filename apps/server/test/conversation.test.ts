@@ -407,3 +407,56 @@ describe('live stream and delivered ticks (ADR 0128)', () => {
     expect((await call('GET', `${P}/stream`, 'board')).statusCode).toBe(403);
   });
 });
+
+describe('typing and online (ADR 0129)', () => {
+  /** The stream needs a real socket; the earlier stream test may have opened one already. */
+  async function base(): Promise<string> {
+    const at = app.server.address();
+    if (at && typeof at === 'object') return `http://127.0.0.1:${at.port}`;
+    return app.listen({ port: 0, host: '127.0.0.1' });
+  }
+  async function openStream(who: Who, stop: AbortController) {
+    const res = await fetch(`${await base()}${P}/stream`, {
+      headers: { host: 'cosmos.localhost', authorization: `Bearer ${tokens[who]}` },
+      signal: stop.signal,
+    });
+    const reader = (res.body as ReadableStream<Uint8Array>).getReader();
+    const decoder = new TextDecoder();
+    let seen = '';
+    return async (until: string) => {
+      while (!seen.includes(until)) seen += decoder.decode((await reader.read()).value);
+      return seen;
+    };
+  }
+  const online = async (who: Who) =>
+    ((await call('GET', `${P}/online`, who)).json() as { people: string[] }).people;
+
+  it('tells the other members who is typing, stores nothing, and refuses a stranger', async () => {
+    const stop = new AbortController();
+    const until = await openStream('op', stop);
+    const typed = await call('PUT', `${P}/threads/${room.id}/typing`, 'tech', {});
+    expect(typed.statusCode).toBe(200);
+    expect(typed.json()).toEqual({ told: 2 });
+    const seen = await until('"kind":"typing"');
+    expect(seen).toContain(`"personId":"${WHO.tech}"`);
+    expect(seen).toContain(`"threadId":"${room.id}"`);
+    const stranger = await call('PUT', `${P}/threads/${room.id}/typing`, 'sup', {});
+    expect(stranger.statusCode).toBe(404);
+    stop.abort();
+    await expect.poll(() => openStreams()).toBe(0);
+  });
+
+  it('shows a person online while their Chat is open, and not after', async () => {
+    expect(await online('tech')).not.toContain(WHO.op);
+    const stop = new AbortController();
+    await openStream('op', stop);
+    await expect.poll(() => online('tech')).toContain(WHO.op);
+    stop.abort();
+    await expect.poll(() => online('tech')).not.toContain(WHO.op);
+  });
+
+  it('refuses typing and the online list to the TV board', async () => {
+    expect((await call('GET', `${P}/online`, 'board')).statusCode).toBe(403);
+    expect((await call('PUT', `${P}/threads/${room.id}/typing`, 'board', {})).statusCode).toBe(403);
+  });
+});
