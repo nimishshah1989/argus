@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 import { openShowDetail } from '../show-detail.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -31,23 +32,17 @@ async function partOf(page: Page) {
   return page.getByRole('region', { name: 'MTTR and MTBF', exact: true });
 }
 
-/** A chip in a table opens its thing in the drawer, which lives in the URL; Back closes it. */
-async function chipOpensDrawer(page: Page, region: string, chip: string, url: RegExp) {
-  await (
-    await partOf(page)
-  )
+/** A machine's name in a table is a link to the machine's page, never a drawer (ADR 0085); Back returns to the table. */
+async function machineChipGoesToPage(page: Page, region: string, code: string) {
+  const link = (await partOf(page))
     .getByRole('region', { name: region, exact: true })
-    .getByRole('button', { name: chip, exact: true })
-    .first()
-    .click();
-  await expect(page).toHaveURL(url);
-  // The folded old page is long (seven charts, eight tables): the drawer can take longer than the default to commit.
-  await expect(drawer(page)).not.toHaveAttribute('inert', '', { timeout: 15_000 });
-  await page.goBack();
+    .getByRole('link', { name: code, exact: true })
+    .first();
+  await machineLinkGoesToPage(page, link, code);
   await expect(drawer(page)).toHaveAttribute('inert', '');
 }
 
-test('MTTR and MTBF: seven charts, eight tables and the 125 machines; a machine chip opens the drawer', async ({
+test('MTTR and MTBF: seven charts, eight tables and the 125 machines; a machine chip is a link to its page', async ({
   page,
 }) => {
   await open(page);
@@ -63,7 +58,7 @@ test('MTTR and MTBF: seven charts, eight tables and the 125 machines; a machine 
       exact: true,
     }),
   ).toBeVisible();
-  await chipOpensDrawer(page, 'By Individual Machine', 'TMC-2', /[?&]drawer=machine:TMC-2$/);
+  await machineChipGoesToPage(page, 'By Individual Machine', 'TMC-2');
 });
 
 test('MTTR and MTBF: the machine table sorts by MTTR', async ({ page }) => {

@@ -74,6 +74,7 @@ import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
 import { searchReplySchema } from './search.js';
+import { CONVERSATION_REPLIES } from './conversation.js';
 import { DASHBOARD_REPLIES } from './dashboards.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
@@ -307,6 +308,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...ACCESS_REPLIES,
   ...AUDIT_REPLIES,
   ...DASHBOARD_REPLIES,
+  ...CONVERSATION_REPLIES,
   ...ok(`DELETE ${P}/dashboards/:id`),
   ...settingsResource('machines', machineReplySchema),
   ...settingsResource('segments', segmentReplySchema),

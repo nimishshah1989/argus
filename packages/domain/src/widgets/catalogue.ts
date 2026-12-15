@@ -88,9 +88,11 @@ const FIGURE_SHAPES: Readonly<Record<string, readonly WidgetShape[]>> = {
   'machine-page': [shape('table', { rows: 8 }), shape('ranked', { rows: 8 })],
   'oem-analytics': [number(0), table(0), ranked(1, 2)],
   'breakdown-log': [table(0)],
-  'a1-bd-pm': [number(5), table(0), ranked(0, 3), chart(0, 3), byMonth(2)],
+  // Its month table of breakdown hours prints the share inside each cell; the PM hours one prints one number a cell.
+  'a1-bd-pm': [number(5), table(0), ranked(0, 3), chart(0, 3), byMonth(3)],
   'a2-category-cell': [ranked(0, 3), table(0), chart(1, 3)],
-  'a3-mttr-mtbf': [ranked(0, 4), table(0), chart(1, 4), byMonth(2)],
+  // No trend: its month table pairs an MTTR row with an unlabelled MTBF row. MTTR by month is the annual report's.
+  'a3-mttr-mtbf': [ranked(0, 4), table(0), chart(1, 4)],
   'a4-manpower': [number(2), ranked(0, 3), table(0), byMonth(3)],
   'a5-energy': [shape('ranked', { rows: 8 }), shape('table', { rows: 8 })],
   'a6-why-why': [table(0)],

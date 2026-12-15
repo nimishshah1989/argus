@@ -1,0 +1,1 @@
+The PM dates screen is live at /analytics/pm-dates: production agrees a PM day or names another, maintenance locks it, puts people on it and starts it, with next-best days, the plan's checklist and every move's history.
