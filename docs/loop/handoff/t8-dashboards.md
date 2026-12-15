@@ -8,9 +8,12 @@
 
 - **PR 2, the server.** `apps/server/src/modules/dashboards/` and `packages/shared/src/dashboards.ts`: `GET /dashboards` (mine, my role's default, shared with my role), `POST`, `PUT /:id`, `DELETE /:id`, `POST /:id/reset`, and for the admin `GET /dashboards/roles`, `PUT` and `DELETE /dashboards/roles/:role`. Migration 0055 adds `dashboard.shared_with` (ADR 0121). Tests: `apps/server/test/dashboards.test.ts`.
 
+- **PR 3, the screen.** "My dashboard", the fourth tab of "What needs me now" (`/analytics/today/dashboards`, ADR 0122, wireframe S70). `apps/web/src/screens/v2/dashboards/` and the kit grid `apps/web/src/ui/v2/dash-grid.tsx`. Add from the catalogue, move, resize, set up a card, save, copy, share with a role, set a role's standard. Tests: `every-card.test.ts` draws every card from the engine's real reply; `apps/web/e2e/dashboards.spec.ts` is the journey in a browser.
+
 ## Next
 
-- PR 3: the dashboard screen (one renderer per kind, add from the catalogue, move, resize, per-card filter, save, reset, share).
+- Nimish approves wireframe S70 (`loop approve`); the screen PR stays unmerged until then.
+- His calls, not built: the dashboard as the landing page of Today; a menu entry for the technician and the wall screen (their dashboards open by address only).
 
 ## For whoever touches this next
 
@@ -24,5 +27,7 @@
 
 ## Unverified
 
+- Drag and resize by touch on a real tablet; the Gujarati tab name.
+- No gallery picture of the screen (it is skipped in `table-look.test.ts`).
 - Gujarati names and questions are blank (English shows) until the next translation sweep.
 - The default dashboards were chosen by reading the plan and Bhavin's pages, not by watching anyone use them.
