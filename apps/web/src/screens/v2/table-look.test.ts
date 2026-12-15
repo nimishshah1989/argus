@@ -23,6 +23,7 @@ const SKIP = new Set([
   'breakdown-log',
   'cell-change-log',
   'dashboard',
+  'dashboards',
   'energy',
   'footprint',
   'forecast-lab',

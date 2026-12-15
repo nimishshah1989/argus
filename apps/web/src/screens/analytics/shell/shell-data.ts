@@ -3,6 +3,7 @@ import type { MessageKey } from '@uptimo/shared/i18n';
 import {
   ACTION_CENTER_PATH,
   CHECKLIST_PATH,
+  DASHBOARDS_PATH,
   SCREEN_LABELS,
   groupFor,
   type GroupId,
@@ -62,6 +63,8 @@ export const SECTIONS: readonly ShellSection[] = [
       { to: '/analytics/today', label: 'ashell.tab.inbox', aka: 'analytics.screen.dashboard' },
       { to: ACTION_CENTER_PATH, label: 'ashell.tab.nudges', aka: 'analytics.screen.action-center' },
       { to: TEAM_FOCUS_PATH, label: 'ashell.tab.owners', aka: 'analytics.screen.team-focus' },
+      // The cards a person chose to watch (ADR 0122): last, so the three pages that say what to do stay first.
+      { to: DASHBOARDS_PATH, label: 'dsh.tab' },
     ],
   },
   {
