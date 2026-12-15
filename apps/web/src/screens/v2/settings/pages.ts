@@ -1,3 +1,5 @@
+import type { Capability } from '@uptimo/domain';
+
 export type PlantPage =
   | 'home'
   | 'setup'
@@ -10,6 +12,7 @@ export type PlantPage =
   | 'ladder'
   | 'people'
   | 'logins'
+  | 'access'
   | 'audit'
   | 'audit-pack'
   | 'jobs'
@@ -29,6 +32,7 @@ type Key =
   | 'plant.menu.ladder'
   | 'people.menu.people'
   | 'people.menu.logins'
+  | 'access.menu'
   | 'audit.menu'
   | 'auditpack.menu'
   | 'jobs.menu'
@@ -45,6 +49,8 @@ export interface PlantPageSpec {
   needsJobsAccess?: boolean;
   /** Listed only for the admin on a personal login: the rule of the People cell (`canSettingsPeople`), which the API applies. */
   needsPeopleAccess?: boolean;
+  /** The right the page's own routes ask for (ADR 0130): listed only for a login that holds it. */
+  needs: Capability;
 }
 
 /**
@@ -52,22 +58,26 @@ export interface PlantPageSpec {
  * to `/settings/<page>`, the menu and the phone list read the same entries, and `registry.ts` draws each page.
  */
 export const PLANT_PAGES: readonly PlantPageSpec[] = [
-  { page: 'setup', key: 'setup.menu', needsPeopleAccess: true },
-  { page: 'machines', key: 'plant.menu.machines' },
-  { page: 'groups', key: 'plant.menu.groups' },
-  { page: 'shifts', key: 'plant.menu.shifts' },
-  { page: 'pm-plans', key: 'pm.menu.plans' },
-  { page: 'registers', key: 'plant.menu.registers' },
-  { page: 'roster', key: 'plant.menu.roster' },
-  { page: 'ladder', key: 'plant.menu.ladder' },
-  { page: 'people', key: 'people.menu.people' },
-  { page: 'logins', key: 'people.menu.logins' },
-  { page: 'audit', key: 'audit.menu' },
-  { page: 'audit-pack', key: 'auditpack.menu' },
-  { page: 'jobs', key: 'jobs.menu', needsJobsAccess: true },
-  { page: 'lists', key: 'lists.menu.lists' },
-  { page: 'glossary', key: 'lists.menu.glossary' },
-  { page: 'company', key: 'company.menu.company' },
-  { page: 'analytics-profile', key: 'analytics.profile.menu' },
-  { page: 'translations', key: 'plant.menu.translations' },
+  { page: 'setup', key: 'setup.menu', needsPeopleAccess: true, needs: 'people.manage' },
+  { page: 'machines', key: 'plant.menu.machines', needs: 'settings.lists' },
+  { page: 'groups', key: 'plant.menu.groups', needs: 'settings.lists' },
+  { page: 'shifts', key: 'plant.menu.shifts', needs: 'settings.lists' },
+  { page: 'pm-plans', key: 'pm.menu.plans', needs: 'settings.lists' },
+  { page: 'registers', key: 'plant.menu.registers', needs: 'settings.lists' },
+  { page: 'roster', key: 'plant.menu.roster', needs: 'settings.sla' },
+  { page: 'ladder', key: 'plant.menu.ladder', needs: 'settings.sla' },
+  { page: 'people', key: 'people.menu.people', needs: 'people.manage' },
+  { page: 'logins', key: 'people.menu.logins', needs: 'people.manage' },
+  { page: 'access', key: 'access.menu', needs: 'people.access_map' },
+  { page: 'audit', key: 'audit.menu', needs: 'audit.read' },
+  { page: 'audit-pack', key: 'auditpack.menu', needs: 'audit.read' },
+  { page: 'jobs', key: 'jobs.menu', needsJobsAccess: true, needs: 'settings.failed_jobs' },
+  { page: 'lists', key: 'lists.menu.lists', needs: 'settings.lists' },
+  { page: 'glossary', key: 'lists.menu.glossary', needs: 'settings.lists' },
+  { page: 'company', key: 'company.menu.company', needs: 'settings.lists' },
+  { page: 'analytics-profile', key: 'analytics.profile.menu', needs: 'settings.lists' },
+  { page: 'translations', key: 'plant.menu.translations', needs: 'settings.lists' },
 ];
+
+/** Every right that opens a Settings page: holding one of them opens Settings, on the pages it covers. */
+export const SETTINGS_RIGHTS: readonly Capability[] = [...new Set(PLANT_PAGES.map((p) => p.needs))];
