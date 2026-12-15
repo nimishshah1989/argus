@@ -189,10 +189,10 @@ async function openFixFinder(page: Page): Promise<void> {
   const down = table.getByRole('columnheader', { name: /^Down/ });
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'descending');
-  await expect(table.getByRole('row').nth(1).getByRole('button').first()).toHaveText('TC-13');
+  await expect(table.getByRole('row').nth(1).getByRole('link').first()).toHaveText('TC-13');
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'ascending');
-  await expect(table.getByRole('row').nth(1).getByRole('button').first()).toHaveText('TMC-6');
+  await expect(table.getByRole('row').nth(1).getByRole('link').first()).toHaveText('TMC-6');
   await page.getByRole('button', { name: /Show the rows behind Fix Finder/ }).click();
   await expect(page).toHaveURL(/[?&]drawer=figure:fix-finder$/);
   await expect(page.getByRole('link', { name: ticket.ref, exact: true })).toBeVisible();

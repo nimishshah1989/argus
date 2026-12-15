@@ -16,6 +16,7 @@ const SCOPE: Record<string, string> = {
   'action-center': 'action-center',
   age: 'a8-age',
   'audit-pack': 'audit-pack',
+  'pm-dates': 'pm-dates',
   'bd-pm': 'a1-bd-pm',
   bottleneck: 'a9-bottleneck-forecast',
   'category-cell': 'a2-category-cell',
@@ -36,6 +37,7 @@ const SCOPE: Record<string, string> = {
   'pm-calendar': 'pm-calendar',
   'problem-analysis': 'a10-problems',
   'shift-kpis': 'shift-kpis',
+  spares: 'spares',
   'team-focus': 'team-focus',
 };
 

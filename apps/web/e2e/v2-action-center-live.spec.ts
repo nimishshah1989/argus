@@ -33,7 +33,7 @@ const BOARD: ActionCenterBoardReply = {
   risk: [],
 };
 
-test('the Action Center opens at its v1 address on the real server; a machine opens in the drawer and Back closes it', async ({
+test('the Action Center opens at its v1 address on the real server; a machine name opens its page and Back returns', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -71,14 +71,14 @@ test('the Action Center opens at its v1 address on the real server; a machine op
   const nudge = list
     .getByRole('row')
     .filter({ hasText: 'VC-1 has broken down 12 times in 30 days' });
-  await nudge.getByRole('button', { name: MACHINE.code, exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${MACHINE.code}`));
-  const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer).not.toHaveAttribute('inert', '');
-  await expect(drawer.getByText('We could not find this one', { exact: false })).toHaveCount(0);
+  await nudge.getByRole('link', { name: MACHINE.code, exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${MACHINE.code}$`));
+  await expect(
+    page.getByRole('heading', { level: 1, name: MACHINE.code, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('aside.v2-drawer')).toHaveAttribute('inert', '');
   await page.goBack();
-  await expect(drawer).toHaveAttribute('inert', '');
-  await expect(page).not.toHaveURL(/drawer=/);
+  await expect(page).toHaveURL(/\/analytics\/today\/action-center/);
 });
 
 test('an operator is refused the Action Center', async ({ page }) => {

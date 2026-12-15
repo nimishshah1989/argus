@@ -5,6 +5,7 @@ import type { Takeaways } from '../../../ui/v2/takeaway.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
 import type { PlantWideModel } from '../dashboard/model.js';
 import type { FixSignal } from '../fix-signals.js';
+import type { RegisterGlance } from './glance.js';
 
 /** One register: the engine's own count, load and age cards, its splits and its lists, with the answer first. */
 export type RegisterPageModel = {
@@ -13,6 +14,10 @@ export type RegisterPageModel = {
   label: string;
   verdict: VerdictData;
   kpis: KpiData[];
+  /** "See the N machines": this register's own machines in the drawer; absent when the page lists none (the page-wide drill stands). */
+  drill?: Drill;
+  /** The register at a glance: bold numbers, machines worst first, breakdowns against hours, the age profile. */
+  glance?: RegisterGlance;
   /** The controller and make splits, the by-category table and the machine list, in the platform's order. */
   tables: TableModel[];
   /**
@@ -38,6 +43,9 @@ export type RegistersWords = {
   why: string;
   /** The closed "All the numbers" that holds every card and table the register printed before. */
   allNumbers: string;
+  /** The heading over the insight cards, which read the whole plant and not one register. */
+  plantWide: string;
+  plantWideSub: string;
 };
 
 /** Everything the Machines register prints. The registers that came back, in order; the URL picks one. */

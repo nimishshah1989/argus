@@ -75,10 +75,13 @@ describe('the v2 Dashboard on its fixture', () => {
       expect(render(`/gallery?${bad}`)).toMatch(/<aside[^>]*inert=""/);
   });
 
-  it('prints every machine, cell and person it names as a chip that opens it', () => {
-    const chips = [...out.matchAll(/<button type="button" class="v2-entity[^"]*"[^>]*>/g)];
+  it('prints every machine, cell and person it names as a chip that opens it, a machine as a link to its page', () => {
+    const chips = [...out.matchAll(/<(?:button type="button"|a) class="v2-entity[^"]*"[^>]*>/g)];
     expect(chips.length).toBeGreaterThan(30);
-    expect(out).toMatch(/data-kind="machine" data-cat="1"><svg/);
+    expect(out).toMatch(
+      /<a class="v2-entity v2-code" data-kind="machine" data-cat="1" href="\/analytics\/machines\/[^"]+"><svg/, // ui-allow: entity-code the test reads the chip's own markup
+    );
+    expect(out).not.toMatch(/<button[^>]*data-kind="machine"/);
     expect(out).toMatch(/data-kind="person"/);
     expect(out).toMatch(/data-kind="cell"/);
   });

@@ -30,26 +30,32 @@ describe('the rail', () => {
 
   it('never leaves the floor logins with an empty rail: the floor and the live board', () => {
     // Moving the Guide to the header (ADR 0072) left operator and board with nothing on the rail.
-    for (const role of ['operator', 'board'])
-      expect(
-        rail(role).map(({ label, href }) => ({ label, href })),
-        role,
-      ).toEqual([
-        { label: 'Floor', href: '/floor' },
-        { label: 'Live board', href: '/desk/board' },
-      ]);
+    // Chat (ADR 0126) sits after the floor for an operator; the TV board reads no chats.
+    const floorRail = (role: string) => rail(role).map(({ label, href }) => ({ label, href }));
+    expect(floorRail('operator')).toEqual([
+      { label: 'Floor', href: '/floor' },
+      { label: 'Chat', href: '/chat' },
+      { label: 'Live board', href: '/desk/board' },
+    ]);
+    expect(floorRail('board')).toEqual([
+      { label: 'Floor', href: '/floor' },
+      { label: 'Live board', href: '/desk/board' },
+    ]);
   });
 
-  it('marks the section you are on, and asks the five questions in the ADR’s order, then the desk', () => {
-    // ADR 0072 decision 5: the menu of five questions; the Guide is not on the rail.
+  it('marks the section you are on, and names the entries in the floor’s words, then the desk', () => {
+    // ADR 0086: seven floor words; the Guide is not on the rail.
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
-      'What needs me now',
-      'Why machines stop',
-      'Which machines hurt',
-      'Is the team coping',
-      'How the month went',
+      'Today',
+      'Machines',
+      'Breakdowns',
+      'PM',
+      'Spares',
+      'Team',
+      'Reports',
+      'Chat',
       'Desk',
     ]);
   });
@@ -61,8 +67,8 @@ describe('the search over the pages', () => {
     const rows = paletteEntries(searchEntries(sectionsFor('head')), english);
     const row = filterEntries(rows, 'mttr')[0];
     expect(row?.text).toBe('MTTR and MTBF');
-    expect(row?.hint).toBe('Screen in Why machines stop');
-    expect(rows.find((entry) => entry.text === 'Why machines stop')?.hint).toBe('Section');
+    expect(row?.hint).toBe('Screen in Breakdowns');
+    expect(rows.find((entry) => entry.text === 'Breakdowns')?.hint).toBe('Section');
   });
 
   it('lists money only to a login that may read it', () => {
