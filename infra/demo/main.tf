@@ -1,9 +1,11 @@
 # The demo server: one small machine with its own network and its own database, for showing Argus to a prospect.
 # It shares NOTHING with staging (which becomes production): own state file, own VPC, own database (a container on the
 # machine), own address. It only pulls the same release images from the account's registry.
-# Nimish, 15 Dec 2026: approved. Same AWS account (118167167649), ap-south-1. It moves with the Uptimo account move.
+# Nimish, 15 Dec 2026: it is created in the new Uptimo AWS account (ap-south-1), not the current one. Nothing here
+# names an account: the state bucket comes from backend.hcl and the images from the account's own registry.
 #
-#   cd infra/demo && terraform init && terraform plan && terraform apply     (AWS_PROFILE=argus)
+#   cd infra/demo && terraform init -backend-config=backend.hcl && terraform plan && terraform apply
+#   One-time steps for a fresh account: infra/DEMO.md, "First time in a new account".
 terraform {
   required_providers {
     aws = {
@@ -16,13 +18,8 @@ terraform {
     }
   }
   # Same bucket as staging, a different key: `terraform destroy` here cannot touch staging.
-  backend "s3" {
-    bucket       = "argus-tfstate-118167167649"
-    key          = "demo/terraform.tfstate"
-    region       = "ap-south-1"
-    encrypt      = true
-    use_lockfile = true
-  }
+  # Partial configuration: bucket, key and region come from backend.hcl (copy backend.hcl.example).
+  backend "s3" {}
 }
 
 variable "region" {
@@ -46,6 +43,16 @@ variable "billing_email" {
   type        = string
   description = "Caddy's certificate email."
 }
+variable "server_repository" {
+  type        = string
+  default     = "uptimo-server"
+  description = "ECR repository (in this account) holding the server image."
+}
+variable "web_repository" {
+  type        = string
+  default     = "uptimo-web"
+  description = "ECR repository (in this account) holding the web image."
+}
 variable "reset_hour_utc" {
   type        = number
   default     = 21
@@ -58,10 +65,10 @@ provider "aws" {
 
 data "aws_caller_identity" "me" {}
 data "aws_ecr_repository" "server" {
-  name = "uptimo-server"
+  name = var.server_repository
 }
 data "aws_ecr_repository" "web" {
-  name = "uptimo-web"
+  name = var.web_repository
 }
 data "aws_ami" "al2023" {
   most_recent = true

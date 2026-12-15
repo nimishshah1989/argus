@@ -84,11 +84,12 @@ describe('the rail names seven entries in the floor’s words', () => {
 });
 
 describe('each question holds the pages ADR 0078 lists, in its order and with its tab names', () => {
-  it('What needs me now: the inbox, the nudges (Action Center) and the owners (Team Focus)', () => {
+  it('What needs me now: the inbox, the nudges (Action Center), the owners (Team Focus), then My dashboard (ADR 0122)', () => {
     expect(tabs('head', 'today')).toEqual([
       ['Inbox', '/analytics/today'],
       ['Nudges', '/analytics/today/action-center'],
       ['Owners', '/analytics/today?screen=team-focus'],
+      ['My dashboard', '/analytics/today/dashboards'],
     ]);
   });
 
