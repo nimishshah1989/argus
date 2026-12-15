@@ -31,5 +31,6 @@ Nothing in code. Real use needs: a Bedrock API key in Mumbai with Sonnet 5 enabl
   Settings upload. Then a route that serves the PDF page for the viewer.
 - Unverified: the Bedrock call against a real account (shape from AWS docs only), Bedrock India prices, answer
   quality on real manuals and real questions.
+- The ADR index line for 0165 (docs/adr/README.md) was left out after merging main (loop-guard); add it in the next PR's seed commit.
 - Not built: OCR for scanned pages (Textract Mumbai), search for questions written in Gujarati or Hindi script
   (they find no passage yet), a cache for ticket hints.
