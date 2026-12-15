@@ -114,6 +114,11 @@ export interface ActorContext {
   shared: boolean;
   /** A shared floor login's cell (its login row); only the breakdown PDF rule reads it. */
   cell?: string | null;
+  /**
+   * The capabilities this login's role holds at its plant (ADR 0130). Left out, the built-in ones for `role` apply,
+   * so a caller that knows only the role still gets DOMAIN §3.
+   */
+  grants?: readonly string[] | null;
 }
 
 export interface CrewMember {

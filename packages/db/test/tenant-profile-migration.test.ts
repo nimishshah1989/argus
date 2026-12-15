@@ -146,13 +146,15 @@ describe('a logo or a voice note is kept in the file row, and nothing else may c
       [A, kind, `db:test/${kind}-${bytes}-${Math.random()}`, bytes, Buffer.alloc(bytes)],
     );
 
-  it('accepts a logo up to 256 KB and a voice note up to 512 KB (0040), refuses bigger ones and content on any other kind', async () => {
+  // Since 0060 (ADR 0125) a photo or document shared in a conversation keeps its bytes too, so `photo` left the
+  // refused list and the CHECK is `file_content_kinds`; a voice note keeps up to 512 KB since 0080.
+  it('accepts a logo up to 256 KB and a voice note up to 512 KB, refuses bigger ones and content on any kind that is not shared in a conversation', async () => {
     await insert('logo', 10);
     await insert('logo', 256 * 1024);
     await expect(insert('logo', 256 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
     await insert('voice', 512 * 1024);
     await expect(insert('voice', 512 * 1024 + 1)).rejects.toThrow(/file_content_kinds/);
-    for (const kind of ['pdf', 'photo', 'signature', 'import']) {
+    for (const kind of ['pdf', 'signature', 'import']) {
       await expect(insert(kind, 10), kind).rejects.toThrow(/file_content_kinds/);
     }
   });

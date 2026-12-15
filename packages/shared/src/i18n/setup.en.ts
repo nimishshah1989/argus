@@ -64,4 +64,22 @@ export const setupEn = {
   'setup.state.same': 'Already there',
   'setup.state.error': 'Cannot load',
   'setup.changed': 'Changes {{columns}}',
+  'setup.col.page': 'Page',
+  'setup.read': 'Read a PDF',
+  'setup.read.for': 'Read a PDF into {{step}}',
+  'setup.read.reading': 'Reading the document. This can take a minute or two.',
+  'setup.read.failed':
+    'The document could not be read. Try again, or type the list into the template.',
+  'setup.read.late': 'The reader has not answered. Try again in a few minutes.',
+  'setup.read.check':
+    'These rows were read from a document by AI. Check each one against its page before you load.',
+  'setup.read.dropped_one':
+    '1 value was left out: the reader gave it, but it is not on the page it named.',
+  'setup.read.dropped_other':
+    '{{count}} values were left out: the reader gave them, but they are not on the page it named.',
+  'setup.read.title': 'Read from documents',
+  'setup.read.sub':
+    'A PDF that holds a list (machines, shifts, PM plans, floor words) can be read into its template. The PDF stays on this server; only its text is sent to be read, with names and phone numbers of your people removed first. A scanned PDF cannot be read. People are never read from a document.',
+  'setup.read.on': 'On',
+  'setup.read.off': 'Off',
 } as const;

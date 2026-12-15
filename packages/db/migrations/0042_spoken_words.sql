@@ -1,4 +1,4 @@
--- 0041: the technician's own words on the breakdown report (ADR 0105 item 10).
+-- 0042: the technician's own words on the breakdown report (ADR 0105 item 10).
 -- The floor keeps a worker's approved words in `ticket.problem_lang` (0001) beside the English `problem`. The breakdown
 -- report gets the same for its two long boxes, so what a technician said in Gujarati or Hindi stays on the report and
 -- the English never overwrites it. Both are NULL when the box was typed, or spoken in English.
@@ -10,7 +10,7 @@
 --   The UPDATE statements below are the body of the erasure trigger: they run when a person is erased, never when
 --   this file is applied. The REVOKE takes every right on the new function from PUBLIC, as 0014 and 0017 do.
 -- backup: none needed for the up: it adds two empty columns, one grant, one function and one trigger, and reads or
---   changes no row. No table is added (D17). Revert: packages/db/migrations/down/0041_spoken_words.down.sql (it drops
+--   changes no row. No table is added (D17). Revert: packages/db/migrations/down/0042_spoken_words.down.sql (it drops
 --   the two columns with the words in them, so snapshot first).
 BEGIN;
 ALTER TABLE breakdown_report

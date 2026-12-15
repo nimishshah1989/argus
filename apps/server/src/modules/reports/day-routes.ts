@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { canDayReport, canTeamDayReport, type ActorContext } from '@uptimo/domain';
+import { canDayReport, canTeamDayReport, dayReportReach, type ActorContext } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { requireAuth } from '../identity/index.js';
@@ -51,7 +51,13 @@ const refuse = (message: string, field?: string): DayAsk => ({
 
 /** Role gate + own-only rule + team rule for the day report (DOMAIN §3). */
 function resolveDayAsk(
-  auth: { role: string; loginId: string; personId: string | null; shared: boolean },
+  auth: {
+    role: string;
+    loginId: string;
+    personId: string | null;
+    shared: boolean;
+    grants?: readonly string[] | null;
+  },
   query: { team?: '1'; personId?: string },
 ): DayAsk {
   const actor: ActorContext = {
@@ -59,11 +65,13 @@ function resolveDayAsk(
     loginId: auth.loginId,
     personId: auth.personId,
     shared: auth.shared,
+    grants: auth.grants,
   };
   if (!canDayReport(actor)) return refuse('Day reports are unavailable for your role');
   const requested = query.personId;
   const wantsOther = Boolean(requested && requested !== 'me' && requested !== auth.personId);
-  if (auth.role === 'plant_head') {
+  const reach = dayReportReach(actor);
+  if (reach === 'team_only') {
     // The plant head's view is the team (DOMAIN §3): it is the default, and one person's day is not theirs to ask for.
     return wantsOther
       ? refuse('The plant head sees the team day report', 'personId')
@@ -74,16 +82,16 @@ function resolveDayAsk(
       ? { ok: true, team: true }
       : refuse('You can only see your own day report', 'team');
   }
-  return resolvePerson(auth, requested, wantsOther);
+  return resolvePerson(auth, requested, wantsOther && reach === 'own_only');
 }
 
 /** One person's day: a technician only their own; anyone else allowed a day report may pick a person. */
 function resolvePerson(
-  auth: { role: string; personId: string | null },
+  auth: { personId: string | null },
   requested: string | undefined,
-  wantsOther: boolean,
+  refusedOther: boolean,
 ): DayAsk {
-  if (auth.role === 'technician' && wantsOther) {
+  if (refusedOther) {
     return refuse('You can only see your own day report', 'personId');
   }
   const personId = !requested || requested === 'me' ? auth.personId : requested;
@@ -164,6 +172,11 @@ async function sendDayPdf(
 ): Promise<void> {
   const auth = await requireAuth(deps.pool, request, reply);
   if (!auth) return;
+  // asked before the query is read: a login with no day report at all gets the same answer whatever it sends
+  if (dayReportReach({ role: auth.role as ActorContext['role'], grants: auth.grants }) === null) {
+    reply.code(403).send(apiError('forbidden', 'Day reports are unavailable for your role'));
+    return;
+  }
   const parsed = dayReportQuerySchema.safeParse(request.query ?? {});
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path.join('.');

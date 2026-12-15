@@ -195,6 +195,43 @@ export async function legacyYearByTicket(tx: Db, tenantId: string): Promise<Map<
   return new Map(rows.rows.map((row) => [row.ticket_id as string, Number(row.year)]));
 }
 
+export interface StuckBatch {
+  id: string;
+  startedAt: string;
+  /** Rows of this batch that made a ticket. A batch with any is listed, never closed here. */
+  imported: number;
+}
+
+/** Batches still marked running although they started before `cutoff`. Whether one is truly dead is the caller's check. */
+export async function stuckBatches(tx: Db, tenantId: string, cutoff: Date): Promise<StuckBatch[]> {
+  const result = await tx.query(
+    `SELECT b.id, coalesce(b.started_at, b.created_at) AS "startedAt",
+            (SELECT count(*)::int FROM import_row r
+              WHERE r.batch_id = b.id AND r.tenant_id = b.tenant_id AND r.status = 'imported') AS imported
+       FROM import_batch b
+      WHERE b.tenant_id = $1 AND b.source = 'bhavin' AND b.status = 'running'
+        AND coalesce(b.started_at, b.created_at) < $2
+      ORDER BY b.created_at`,
+    [tenantId, cutoff],
+  );
+  return result.rows.map((row) => ({
+    id: row.id as string,
+    startedAt: new Date(row.startedAt as string).toISOString(),
+    imported: row.imported as number,
+  }));
+}
+
+/**
+ * True when no import of this customer is in flight. An import holds this lock for its whole transaction, and its
+ * rows and tickets are invisible until it commits, so a "running" batch must not be judged while the lock is taken.
+ */
+export async function noImportInFlight(tx: Db, tenantId: string): Promise<boolean> {
+  const result = await tx.query('SELECT pg_try_advisory_xact_lock(hashtext($1)) AS free', [
+    `bhavin-import:${tenantId}`,
+  ]);
+  return result.rows[0].free === true;
+}
+
 /**
  * An upload nobody loaded is closed: its rows drop what they said (a file of people is personal data) and say why they
  * were never loaded. Used when a newer upload of the step replaces it, and by retention for one left behind.
@@ -261,7 +298,8 @@ export async function pendingSetupBatch(
   batchId: string,
 ): Promise<{ step: string; rows: Rows } | undefined> {
   const batch = await tx.query(
-    `SELECT source FROM import_batch WHERE id = $1 AND source LIKE 'setup:%' AND status = 'pending' FOR UPDATE`,
+    `SELECT source FROM import_batch
+      WHERE id = $1 AND source LIKE 'setup:%' AND source NOT LIKE 'setup:doc:%' AND status = 'pending' FOR UPDATE`,
     [batchId],
   );
   if (!batch.rows[0]) return undefined;
@@ -291,11 +329,81 @@ export async function finishSetupBatch(
   );
 }
 
+/** A document handed over for reading (ADR 0136): one batch, `source` = `setup:doc:<step>`, one row per page. */
+export async function insertSetupDocument(
+  tx: Db,
+  input: { tenantId: string; step: string; fileName: string | null; pages: readonly string[] },
+): Promise<string> {
+  const source = `setup:doc:${input.step}`;
+  // One document of a step at a time, as for a file (`insertSetupBatch`).
+  await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
+    `${input.tenantId}/${source}`,
+  ]);
+  await dropUnloadedSetupBatches(tx, input.tenantId, { source });
+  const batch = await tx.query(
+    `INSERT INTO import_batch (tenant_id, source, status, started_at, stats)
+     VALUES ($1, $2, 'pending', clock_timestamp(), $3) RETURNING id`,
+    [input.tenantId, source, JSON.stringify({ fileName: input.fileName })],
+  );
+  const batchId = batch.rows[0].id as string;
+  await tx.query(
+    `INSERT INTO import_row (tenant_id, batch_id, row_number, status, payload)
+     SELECT $1, $2, page, 'pending', jsonb_build_object('text', text)
+       FROM unnest($3::text[]) WITH ORDINALITY AS t(text, page)`,
+    [input.tenantId, batchId, input.pages],
+  );
+  return batchId;
+}
+
+export interface SetupDocumentPages {
+  step: string;
+  fileName: string | null;
+  startedAt: Date;
+  pages: { page: number; text: string }[];
+}
+
+/** The pages of a document not yet read into a preview, in order; undefined once it is read, replaced or closed. */
+export async function setupDocumentPages(
+  tx: Db,
+  batchId: string,
+  lock = false,
+): Promise<SetupDocumentPages | undefined> {
+  const batch = await tx.query(
+    `SELECT source, stats, started_at FROM import_batch
+      WHERE id = $1 AND source LIKE 'setup:doc:%' AND status = 'pending' ${lock ? 'FOR UPDATE' : ''}`,
+    [batchId],
+  );
+  const found = batch.rows[0];
+  if (!found) return undefined;
+  const rows = await tx.query(
+    `SELECT row_number, payload ->> 'text' AS text FROM import_row WHERE batch_id = $1 ORDER BY row_number`,
+    [batchId],
+  );
+  return {
+    step: (found.source as string).slice('setup:doc:'.length),
+    fileName: (found.stats?.fileName as string | undefined) ?? null,
+    startedAt: found.started_at as Date,
+    pages: rows.rows.map((row) => ({ page: Number(row.row_number), text: row.text as string })),
+  };
+}
+
+/** A document that was read (or could not be) keeps no page text: its rows are in the preview, or nowhere. */
+export async function closeSetupDocument(tx: Db, batchId: string, read: boolean): Promise<void> {
+  await tx.query(
+    `UPDATE import_row SET payload = '{}', status = $2, updated_at = now() WHERE batch_id = $1`,
+    [batchId, read ? 'imported' : 'skipped'],
+  );
+  await tx.query(
+    `UPDATE import_batch SET status = $2, finished_at = clock_timestamp(), updated_at = now() WHERE id = $1`,
+    [batchId, read ? 'done' : 'failed'],
+  );
+}
+
 /** When a file of each step was last applied, by step. */
 export async function lastSetupLoads(tx: Db): Promise<Map<string, string>> {
   const result = await tx.query(
     `SELECT source, max(finished_at) AS at FROM import_batch
-      WHERE source LIKE 'setup:%' AND status = 'done' GROUP BY source`,
+      WHERE source LIKE 'setup:%' AND source NOT LIKE 'setup:doc:%' AND status = 'done' GROUP BY source`,
   );
   return new Map(
     result.rows.map((row) => [
