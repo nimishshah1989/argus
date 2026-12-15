@@ -30,7 +30,7 @@ const top = (f) => perMachine.slice(0, Math.ceil(perMachine.length * f)).reduce(
 const newest = new Date(Math.max(...rows.map((r) => day(r).getTime())));
 const months = count(
   rows
-    .filter((r) => day(r).getUTCMonth() !== newest.getUTCMonth())
+    .filter((r) => day(r).getTime() < Date.UTC(newest.getUTCFullYear(), newest.getUTCMonth(), 1))
     .map((r) => `${day(r).getUTCMonth()}`),
 );
 const monthAvg = [...months.values()].reduce((a, b) => a + b, 0) / months.size;
@@ -40,7 +40,6 @@ const shape = {
   note: 'Aggregates only, derived by tools/demo-shape-extract.mjs. Nothing here identifies a plant, person or machine.',
   rows: rows.length,
   codeShare: share(count(rows.map((r) => r.maintCode).filter(Boolean)), rows.length),
-  electricalShare: round(rows.filter((r) => r.electMech === 'E').length / rows.length),
   downMinQuantiles: quantiles(withTime.map((r) => r.downMin)),
   responseMinQuantiles: quantiles(withResp.map((r) => r.respMin)),
   shiftOneShare: round(rows.filter((r) => String(r.shift).startsWith('1')).length / rows.length),

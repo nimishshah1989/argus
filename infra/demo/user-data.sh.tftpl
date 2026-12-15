@@ -30,6 +30,8 @@ After=docker.service network-online.target
 Type=oneshot
 ExecStart=/opt/demo/reset.sh
 TimeoutStartSec=1800
+Restart=on-failure
+RestartSec=300
 UNIT
 cat > /etc/systemd/system/demo-reset.timer <<'UNIT'
 [Unit]

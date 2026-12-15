@@ -1,7 +1,7 @@
 # The demo company
 
-An invented plant, "Demo Precision Works" (tenant `demo`), for showing Argus to a prospect. Nothing in it comes from
-a customer. Its statistical shape (fault mix, how long repairs take, weekday and season rhythm, how much a few machines
+An invented plant, "Demo Precision Works" (tenant `demo`), for showing Argus to a prospect. No row, name or text in it is
+copied from a customer. Its statistical shape (fault mix, how long repairs take, weekday and season rhythm, how much a few machines
 dominate) is taken from a real plant's aggregates in `apps/server/src/seed/demo-shape.json`: shares and quantiles only,
 no row, name or text. Re-derive with `node tools/demo-shape-extract.mjs`. Code: `apps/server/src/seed/demo-{data,breakdowns,load}.ts`, command `tools/demo-company.ts`.
 

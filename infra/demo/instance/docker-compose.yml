@@ -3,6 +3,7 @@ services:
   db:
     image: postgres:17-alpine
     restart: unless-stopped
+    logging: *logging
     env_file: db.env
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -15,6 +16,7 @@ services:
   server:
     image: ${REGISTRY}/uptimo-server:${IMAGE_TAG}
     restart: unless-stopped
+    logging: *logging
     env_file: app.env
     environment:
       PORT: '3001'
@@ -28,6 +30,7 @@ services:
   caddy:
     image: ${REGISTRY}/uptimo-web:${IMAGE_TAG}
     restart: unless-stopped
+    logging: *logging
     ports: ['80:80', '443:443']
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
@@ -36,6 +39,10 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks: [demo]
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
 
 networks:
   demo: {}

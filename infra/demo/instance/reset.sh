@@ -4,6 +4,8 @@
 # Only ever touches the demo database on this machine.
 set -euo pipefail
 cd /opt/demo
+exec 9>/opt/demo/.reset.lock
+flock -n 9 || { echo "demo reset: another reset is running" >&2; exit 1; }
 set -a; . ./.env; set +a
 param() { aws ssm get-parameter --region "$AWS_REGION" --with-decryption --name "/argus-demo/$1" --query Parameter.Value --output text; }
 OWNER_PW="$(param owner-password)"; API_PW="$(param api-password)"; DEMO_PW="$(param demo-password)"
@@ -23,7 +25,10 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
 } > migrate.env
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
 docker compose up -d db
+# Rotating /argus-demo/owner-password needs `docker volume rm demo_pgdata` first: Postgres reads it only on first start.
 docker compose stop server
+# Whatever fails below, put the server back so the demo is not left offline.
+trap 'docker compose up -d server >/dev/null 2>&1 || true' ERR
 net="$(docker inspect -f '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")"
 run() { docker run --rm --network "$net" --env-file migrate.env "$REGISTRY/uptimo-server:$IMAGE_TAG" node_modules/.bin/tsx "$@"; }
 run scripts/migrate.ts

@@ -140,7 +140,7 @@ const FAULTS: readonly Fault[] = [
 
 /**
  * The statistical shape comes from a real plant's history (demo-shape.json: shares and quantiles only, see
- * tools/demo-shape-extract.mjs); every name, machine code, text and number below is invented.
+ * tools/demo-shape-extract.mjs); every name, machine code and text below is invented, and the numbers are derived from those aggregates.
  */
 
 /** A value at probability `u` (0..1) of an empirical distribution given as 21 evenly spaced quantiles. */
@@ -263,7 +263,7 @@ export function demoBreakdowns(asOf: string): LogRow[] {
       (0.8 + back / 1500);
     // The last days always have one, so "yesterday" is never an empty page on demo day.
     const count = Math.max(
-      back <= 3 && weekday[date.getUTCDay()] !== undefined && date.getUTCDay() !== 0 ? 1 : 0,
+      back <= 3 ? 1 : 0,
       Math.floor(perDay) + (roll.next() < perDay % 1 ? 1 : 0),
     );
     for (let i = 0; i < count; i += 1)

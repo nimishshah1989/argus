@@ -40,7 +40,7 @@ variable "az_suffix" {
 }
 variable "image_tag" {
   type        = string
-  description = "The release (a commit SHA already in the registry) the demo runs. Moved on purpose with infra/demo/instance/update.sh."
+  description = "The release (a commit SHA already in the registry) the demo runs. Only the first boot reads it; afterwards the tag lives in /opt/demo/.env and moves with infra/demo/instance/update.sh."
 }
 variable "billing_email" {
   type        = string
@@ -145,14 +145,14 @@ resource "random_password" "logins" {
   special = false
 }
 resource "aws_ssm_parameter" "secrets" {
-  for_each = {
+  for_each = toset(["owner-password", "api-password", "demo-password"])
+  name     = "/argus-demo/${each.key}"
+  type     = "SecureString"
+  value = {
     "owner-password" = random_password.owner.result
     "api-password"   = random_password.api.result
     "demo-password"  = random_password.logins.result
-  }
-  name  = "/argus-demo/${each.key}"
-  type  = "SecureString"
-  value = each.value
+  }[each.key]
 }
 
 resource "aws_iam_role" "demo" {
@@ -208,10 +208,11 @@ resource "aws_instance" "demo" {
   }
   metadata_options {
     http_tokens                 = "required"
-    http_put_response_hop_limit = 2 # containers reach the instance role through it
+    http_put_response_hop_limit = 1 # containers cannot reach the instance role
   }
   # First boot only: install Docker, drop the files, start the demo. The files come from this repo, so a change to them
   # replaces the machine (the demo holds nothing that a reset does not rebuild).
+  # A change to user data replaces the machine, which comes back on `image_tag`: keep it equal to the running release.
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/user-data.sh.tftpl", {
     registry       = local.registry

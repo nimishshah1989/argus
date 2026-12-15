@@ -26,10 +26,10 @@ Same path every time. Reset first (`infra/DEMO.md`): the company is then exactly
    its clock running. This is the moment the prospect sees "it appeared without anyone phoning anyone".
 4. **Assign and respond** (`tarak`, then `ojas`). Assign to `ojas`; as `ojas` accept it and start work. The response time
    is now a figure, not a feeling.
-5. **Close with a spare** (`ojas`). Close the ticket with the action taken and one spare used. The spare stock falls.
+5. **Close with a spare** (`ojas`). Close the ticket with the action taken and one spare used. The spare is recorded on the ticket (stock levels are not in the demo yet).
 6. **Figures move** (`saanvi`). Reload the dashboard: today's downtime, the machine's MTTR and the response figure now
    include this ticket. This is the loop: floor to figure in one minute.
-7. **Preventive maintenance** (`navya`). Open PM: a few plans are due and a few late. Show one visit, one checklist.
+7. **Preventive maintenance** (`navya`). Open PM: a few plans are due and a few late. Show the due and late plans (visit history is not in the demo yet).
 8. **Proof for an auditor** (`tarak`). Generate the audit pack for the month and open the PDF.
 9. **Who can see what** (`admin`). The access map: view as an operator, then as the plant head.
 
