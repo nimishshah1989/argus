@@ -1,0 +1,148 @@
+import { withTenant } from '@uptimo/db';
+import { runPmAdvance } from '../modules/pm/index.js';
+import { raisePlannedTicket } from '../modules/tickets/index.js';
+import { SEED, dayPlus, demoPmPlans, dice, type Dice } from './demo-data.js';
+import type { LiveClient, LiveContext } from './demo-live-client.js';
+
+/**
+ * The demo's preventive maintenance: the last six months of visits done and reported (tick list, readings, who did
+ * them), and the next 45 days planned in every state of the workflow (proposed, notified, confirmed, locked). Both go
+ * through the routes and services the plant uses; only the visit history needs a service call, because a phone
+ * cannot raise a job in the past.
+ */
+
+const BASE = '/api/v1/pm/occurrences';
+const HOUR = 3_600_000;
+const HISTORY_DAYS = 183;
+const TECHS = ['ojas', 'zubin', 'ivaan', 'kairav', 'lakshit', 'reyansh', 'shaurya'];
+/** Days from tomorrow for each planned date, in the order of the plans' due dates. */
+const OFFSETS = [2, 3, 5, 7, 9, 11, 13, 16, 21, 27, 34, 43];
+
+/** The plant day after `day`, skipping Sundays (the plant does not plan a PM on its day off). */
+const workday = (day: string): string =>
+  new Date(`${day}T00:00:00Z`).getUTCDay() === 0 ? dayPlus(day, 1) : day;
+
+interface Visit {
+  code: string;
+  on: string;
+  title: string;
+  cnc: boolean;
+}
+
+/** Every visit of the last six months, oldest first, so each plan ends on its real last visit. */
+function visitsOf(asOf: string): Visit[] {
+  const since = dayPlus(asOf, -HISTORY_DAYS);
+  return demoPmPlans(asOf)
+    .flatMap((plan) => {
+      const found: Visit[] = [];
+      for (let on = plan.lastDoneOn; on && on >= since; on = dayPlus(on, -plan.intervalDays))
+        found.push({
+          code: plan.machineId,
+          on,
+          title: plan.title,
+          cnc: plan.checklist.some((item) => item.kind === 'reading'),
+        });
+      return found;
+    })
+    .sort((a, b) => a.on.localeCompare(b.on) || a.code.localeCompare(b.code));
+}
+
+/** One visit: raised on its day, started by a technician, closed with the tick list and readings. */
+export async function pmHistory(ctx: LiveContext): Promise<number> {
+  const { pool, tenantId, client, now } = ctx;
+  const roll = dice(SEED + 5);
+  let done = 0;
+  for (const visit of visitsOf(ctx.asOf)) {
+    const machineId = ctx.machines.get(visit.code);
+    if (!machineId) throw new Error(`demo live: no machine ${visit.code}`);
+    const tech = roll.pick(TECHS);
+    // 09:30 on the plant clock (India), work from 10:00 for two to four hours.
+    const raisedAt = new Date(`${visit.on}T04:00:00Z`);
+    const startedAt = new Date(raisedAt.getTime() + 0.5 * HOUR);
+    const closedAt = new Date(startedAt.getTime() + roll.whole(4, 8) * 0.5 * HOUR);
+    const missed = roll.next() < 0.12;
+    const readings = visitReadings(roll, visit.cnc);
+    const skipped = roll.whole(1, 12);
+    // A visit that would end in the future (a demo built for a day ahead of the clock) is not made up.
+    if (closedAt > now) continue;
+    const { id } = await withTenant(pool, tenantId, async (tx) =>
+      raisePlannedTicket(tx, {
+        tenantId,
+        machineId,
+        channel: 'pm',
+        problem: visit.title,
+        reportedByPersonId: await client.personId(tech),
+        at: raisedAt,
+        scheduledOn: visit.on,
+      }),
+    );
+    const url = `/api/v1/tickets/${id}`;
+    await client.call(tech, 'POST', `${url}/start`, { at: startedAt.toISOString() });
+    await client.call(tech, 'POST', `${url}/close`, {
+      kind: 'report',
+      at: closedAt.toISOString(),
+      report: {
+        pmReport: {
+          total: 12,
+          undone: missed ? [String(skipped)] : [],
+          readings,
+          comments: missed ? 'One point left for the next visit: part not in stores.' : null,
+        },
+      },
+    });
+    done += 1;
+  }
+  return done;
+}
+
+/** A CNC machine's visit measures backlash on two axes and spindle run-out, in millimetres. */
+function visitReadings(roll: Dice, cnc: boolean): Record<string, number> {
+  if (!cnc) return {};
+  const at = (low: number, spread: number): number =>
+    Number((low + roll.next() * spread).toFixed(3));
+  return { '5.bx': at(0.004, 0.012), '6.bz': at(0.005, 0.014), '9.sr': at(0.003, 0.008) };
+}
+
+/** The next 45 days: twelve dates on the machines whose PM falls due first, walked to different states. */
+export async function pmPlanned(ctx: LiveContext): Promise<number> {
+  const { pool, tenantId, client, asOf, today, now } = ctx;
+  const due = demoPmPlans(asOf)
+    .map((plan) => ({
+      code: plan.machineId,
+      next: dayPlus(plan.lastDoneOn ?? asOf, plan.intervalDays),
+    }))
+    .sort((a, b) => a.next.localeCompare(b.next) || a.code.localeCompare(b.code))
+    .slice(0, OFFSETS.length);
+  const dates: Array<{ id: string; offset: number }> = [];
+  for (const [i, plan] of due.entries()) {
+    const machineId = ctx.machines.get(plan.code);
+    if (!machineId) throw new Error(`demo live: no machine ${plan.code}`);
+    const offset = OFFSETS[i] as number;
+    const made = await client.call<{ id: string }>('tarak', 'POST', BASE, {
+      machineId,
+      plannedOn: workday(dayPlus(today, offset)),
+    });
+    dates.push({ id: made.id, offset });
+  }
+  // The daily run tells production about every date inside the notice window (15 days).
+  await runPmAdvance(pool, { now, boss: null, tenantId });
+  for (const { id } of dates.filter((d) => d.offset <= 9))
+    await client.call('saanvi', 'POST', `${BASE}/${id}/confirm`, {});
+  for (const [i, { id }] of dates.filter((d) => d.offset <= 5).entries()) {
+    await client.call('tarak', 'POST', `${BASE}/${id}/lock`, {});
+    await crewFor(client, id, i);
+  }
+  return dates.length;
+}
+
+/** A locked date gets a lead and a helper from the crew. */
+async function crewFor(client: LiveClient, id: string, i: number): Promise<void> {
+  const lead = TECHS[i % TECHS.length] as string;
+  const helper = TECHS[(i + 3) % TECHS.length] as string;
+  await client.call('tarak', 'PUT', `${BASE}/${id}/assignments`, {
+    assignments: [
+      { personId: await client.personId(lead), role: 'primary' },
+      { personId: await client.personId(helper), role: 'support' },
+    ],
+  });
+}

@@ -5,7 +5,7 @@ import { SEED, crewOn, dayPlus, demoMachines, dice, pad, type Dice } from './dem
 
 /** The demo company's twelve months of breakdowns: log rows in the shape of the cutover workbook's phone rows. */
 
-interface Fault {
+export interface Fault {
   code: string;
   kind: 'E' | 'M';
   problem: string;
@@ -15,7 +15,7 @@ interface Fault {
   down: number;
 }
 
-const FAULTS: readonly Fault[] = [
+export const FAULTS: readonly Fault[] = [
   {
     code: 'E',
     kind: 'E',
