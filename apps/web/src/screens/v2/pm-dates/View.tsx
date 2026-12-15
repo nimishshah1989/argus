@@ -2,9 +2,11 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getBrand, getMe } from '../../../api.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
-import { KeyPill } from '../../../ui/v2/key-pill.js';
+import { HeatMatrix } from '../../../ui/v2/domain/heat-matrix.js';
+import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
@@ -13,41 +15,41 @@ import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
 import { PmDateDetail } from './Detail.js';
-import { DatesTable } from './Table.js';
-import { actorOf, countsOf, firstView, headlineOf, rowsOf, VIEWS, type View } from './model.js';
+import { DatesTable, useDayWords } from './Table.js';
+import type { Translate } from '../figures/read.js';
+import {
+  actorOf,
+  countsOf,
+  figuresOf,
+  firstView,
+  loadMatrix,
+  rowsOf,
+  VIEWS,
+  type View,
+} from './model.js';
 import type { ActorContext } from '@uptimo/domain';
 import type { PmOccurrenceListReply } from '@uptimo/shared';
 import './pm-dates.css';
 
 export const PM_DATES_PATH = '/analytics/pm-dates';
 
-/** The numbers first: what is close, what production has not answered, what has nobody on it, what was missed. */
+/** The numbers first (four tiles that open their list), then where the load piles up over six weeks. */
 function Headline({ reply }: { reply: PmOccurrenceListReply }) {
   const { t } = useTranslation();
-  const h = headlineOf(reply.items, reply.today, reply.noticeDays);
+  const day = useDayWords();
+  const tr = t as unknown as Translate;
   return (
-    <div className="v2-pmd-head">
-      <p className="v2-h3 v2-pmd-lead">
-        {t('pmdates.lead', { n: h.soon, days: reply.noticeDays })}
-      </p>
-      <div className="v2-pmd-pills">
-        <KeyPill
-          text={t('pmdates.head.unanswered', { n: h.unanswered })}
-          tone={h.unanswered > 0 ? 'risk' : 'gain'}
-          icon={h.unanswered > 0 ? 'alert' : 'check'}
-        />
-        <KeyPill
-          text={t('pmdates.head.noPeople', { n: h.noPeople })}
-          tone={h.noPeople > 0 ? 'decide' : 'gain'}
-          icon="person"
-        />
-        <KeyPill
-          text={t('pmdates.head.missed', { n: h.missed })}
-          tone={h.missed > 0 ? 'loss' : 'gain'}
-          icon="clock"
-        />
+    <>
+      <div className="v2-tile-set">
+        {figuresOf(reply, tr).map((figure) => (
+          <FigureTile key={figure.id} figure={figure} />
+        ))}
       </div>
-    </div>
+      <HeatMatrix
+        matrix={loadMatrix(reply.items, reply.today, tr, day)}
+        words={{ low: t('pmdates.load.low'), high: t('pmdates.load.high') }}
+      />
+    </>
   );
 }
 
@@ -69,8 +71,12 @@ export function PmDatesView({
     [reply, actor],
   );
   const counts = useMemo(() => countsOf(reply.items, scope), [reply, scope]);
-  const [chosen, setView] = useState<View | null>(null);
-  const view = chosen ?? firstView(counts);
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('view');
+  const view = (VIEWS as readonly string[]).includes(asked ?? '')
+    ? (asked as View)
+    : firstView(counts);
+  const setView = (next: View) => setParams({ view: next }, { replace: true });
   const rows = rowsOf(reply.items, view, scope);
   return (
     <div className="v2-crud v2-pmd">

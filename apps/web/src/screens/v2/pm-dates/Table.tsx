@@ -86,7 +86,11 @@ function Row({
         {item.assignments.length === 0 ? (
           <span className="v2-sub">{t('pmdates.nobody')}</span>
         ) : (
-          item.assignments.map((a) => a.name).join(', ')
+          <span className="v2-pmd-pills">
+            {item.assignments.map((a) => (
+              <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
+            ))}
+          </span>
         )}
       </td>
       <td>{item.ticket ? <Link to={`/desk/${item.ticket.id}`}>{item.ticket.ref}</Link> : null}</td>
