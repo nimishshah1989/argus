@@ -44,6 +44,12 @@ export {
   ticketFactsByIds,
   ticketsForInsights,
 } from './repo/insights.js';
+export {
+  eventsForWorkFlow,
+  liveBreakdownMonths,
+  stretchesForWorkFlow,
+  ticketsForWorkFlow,
+} from './repo/workflow.js';
 export { loadSeverityMatrix, refreshMachineSeverity } from './severity.js';
 export {
   loadWhyWhy,

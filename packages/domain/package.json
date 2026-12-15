@@ -10,7 +10,8 @@
     "./fix-first": "./src/analytics/fix-first.ts",
     "./roster": "./src/roster/index.ts",
     "./widgets": "./src/widgets/index.ts",
-    "./pm-lifecycle": "./src/pm-lifecycle.ts"
+    "./pm-lifecycle": "./src/pm-lifecycle.ts",
+    "./workflow": "./src/workflow/index.ts"
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"
