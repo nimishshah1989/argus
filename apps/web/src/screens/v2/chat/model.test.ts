@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Message, ThreadSummary } from '@uptimo/shared';
 import {
+  assignable,
   mentionsIn,
   mentionPool,
   namedAsk,
@@ -43,6 +44,7 @@ const message = (over: Partial<Message>): Message => ({
   recipients: 2,
   files: [],
   event: null,
+  eventPersonId: null,
   ...over,
 });
 
@@ -108,6 +110,7 @@ describe('ticketChip (ADR 0160)', () => {
     status: 'open' as const,
     running: false,
     onIt: [] as string[],
+    assignedTo: null,
     ...over,
   });
   it('gives a ticket chat the Desk chip, and closed or cancelled once over', () => {
@@ -123,7 +126,13 @@ describe('ticketChip (ADR 0160)', () => {
 });
 
 describe('@name on a ticket chat (ADR 0161)', () => {
-  const live = { kind: 'stopped' as const, status: 'working' as const, running: false, onIt: [] };
+  const live = {
+    kind: 'stopped' as const,
+    status: 'working' as const,
+    running: false,
+    onIt: [] as string[],
+    assignedTo: null as string | null,
+  };
   const named = message({ authorPersonId: YOU, mentions: [ME] });
   it('offers the named person Take on an open ticket and Join on a live one', () => {
     expect(namedAsk({ ...live, status: 'open' }, named, ME)).toBe('take');
@@ -147,5 +156,28 @@ describe('@name on a ticket chat (ADR 0161)', () => {
       ],
     );
     expect(pool.map((p) => p.personId)).toEqual([ME, YOU]);
+  });
+});
+
+describe('a supervisor asks someone to take the ticket (ADR 0162)', () => {
+  const OTHER = 'a0000000-0000-0000-0000-000000000003';
+  const open = {
+    kind: 'stopped' as const,
+    status: 'open' as const,
+    running: false,
+    onIt: [] as string[],
+    assignedTo: null as string | null,
+  };
+  const named = message({ authorPersonId: ME, mentions: [YOU, OTHER] });
+  it('offers each person named, but not the reader, those on it, or the one already asked', () => {
+    expect(assignable(open, named, ME, true)).toEqual([YOU, OTHER]);
+    expect(assignable({ ...open, onIt: [YOU] }, named, ME, true)).toEqual([OTHER]);
+    expect(assignable({ ...open, assignedTo: OTHER }, named, ME, true)).toEqual([YOU]);
+    expect(assignable(open, message({ mentions: [ME] }), ME, true)).toEqual([]);
+  });
+  it('offers nothing to someone who may not assign, or once the ticket is over', () => {
+    expect(assignable(open, named, ME, false)).toEqual([]);
+    expect(assignable({ ...open, status: 'closed' }, named, ME, true)).toEqual([]);
+    expect(assignable(null, named, ME, true)).toEqual([]);
   });
 });
