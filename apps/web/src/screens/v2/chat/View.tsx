@@ -9,21 +9,24 @@ import { About } from './About.js';
 import * as api from './api.js';
 import { Conversation } from './Conversation.js';
 import { ChatList } from './List.js';
+import { useChatStream } from './live.js';
 import { unreadChats, unreadTotal } from './model.js';
 import { Start } from './Start.js';
 import './chat.css';
 
-/** The chat list is read again every 15 seconds, so unread counts move without a reload. */
+/** The chat list is read again every 15 seconds without the live stream, every 60 with it (ADR 0128). */
 const LIST_MS = 15_000;
+const LIST_LIVE_MS = 60_000;
 
 /** S71 Chat (ADR 0126): the chats, the open conversation and, for a room, who is in it. */
 export function ChatView() {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const live = useChatStream();
   const list = useQuery({
     queryKey: api.THREADS_KEY,
     queryFn: api.getThreads,
-    refetchInterval: LIST_MS,
+    refetchInterval: live ? LIST_LIVE_MS : LIST_MS,
   });
   const [openId, setOpenId] = useState<string | null>(null);
   if (list.isPending) return <Skeleton blocks={3} />;
@@ -56,6 +59,7 @@ export function ChatView() {
               id={openId}
               me={personId}
               isAdmin={me?.role === 'admin'}
+              live={live}
               onBack={() => setOpenId(null)}
             />
           ) : (
