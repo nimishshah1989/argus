@@ -1,0 +1,45 @@
+# The demo's three containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    env_file: db.env
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U demo_owner -d demo']
+      interval: 5s
+      retries: 20
+    networks: [demo]
+
+  server:
+    image: ${REGISTRY}/uptimo-server:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      PORT: '3001'
+      NODE_ENV: production
+      GIT_COMMIT: ${IMAGE_TAG}
+    depends_on:
+      db: { condition: service_healthy }
+    expose: ['3001']
+    networks: [demo]
+
+  caddy:
+    image: ${REGISTRY}/uptimo-web:${IMAGE_TAG}
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [demo]
+
+networks:
+  demo: {}
+volumes:
+  pgdata: {}
+  caddy_data: {}
+  caddy_config: {}

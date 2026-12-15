@@ -1,0 +1,45 @@
+#!/bin/bash
+set -euo pipefail
+dnf install -y docker jq
+systemctl enable --now docker
+mkdir -p /usr/local/lib/docker/cli-plugins
+# Same pinned Compose release as staging (infra/terraform/main.tf).
+compose_url=https://github.com/docker/compose/releases/download/v5.7.1/docker-compose-linux-aarch64
+curl -fsSL -o /usr/local/lib/docker/cli-plugins/docker-compose "$compose_url"
+echo "$(curl -fsSL "$compose_url.sha256" | cut -d' ' -f1)  /usr/local/lib/docker/cli-plugins/docker-compose" | sha256sum -c -
+chmod 755 /usr/local/lib/docker/cli-plugins/docker-compose
+mkdir -p /opt/demo
+cd /opt/demo
+echo '${compose}' | base64 -d > docker-compose.yml
+echo '${reset}' | base64 -d > reset.sh
+echo '${update}' | base64 -d > update.sh
+chmod 755 reset.sh update.sh
+cat > .env <<'ENV'
+REGISTRY=${registry}
+IMAGE_TAG=${image_tag}
+SITE_ADDRESS=${host}
+ACME_EMAIL=${email}
+AWS_REGION=${region}
+ENV
+# Nightly reset, and one a few minutes after every boot (the first build of the company).
+cat > /etc/systemd/system/demo-reset.service <<'UNIT'
+[Unit]
+Description=Rebuild the demo company
+After=docker.service network-online.target
+[Service]
+Type=oneshot
+ExecStart=/opt/demo/reset.sh
+TimeoutStartSec=1800
+UNIT
+cat > /etc/systemd/system/demo-reset.timer <<'UNIT'
+[Unit]
+Description=Nightly demo reset
+[Timer]
+OnCalendar=*-*-* ${format("%02d", reset_hour_utc)}:00:00 UTC
+OnBootSec=2min
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now demo-reset.timer
