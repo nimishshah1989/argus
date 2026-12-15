@@ -53,7 +53,7 @@ export const COMPANY_FIELDS: readonly CompanyField[] = [
     id: 'speech.language',
     key: 'speech.language',
     kind: 'choice',
-    labelKey: 'speak.language',
+    labelKey: 'speak.plantLanguage',
     helpKey: 'speak.plantLanguage.help',
     choices: [
       { value: 'gu-IN', labelKey: 'speak.lang.gu-IN' },
