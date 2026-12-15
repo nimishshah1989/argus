@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
+import { DEFAULT_GRANTS } from '@uptimo/domain';
 import { LIST_NAMES, isUuid } from '@uptimo/shared';
 import {
   refuse,
@@ -137,6 +138,9 @@ async function judge(tx: PoolClient, attempt: Attempt): Promise<AuthContext | Re
     mustChangePassword: false,
     // Our own staff belong to no plant cell.
     cell: null,
+    // Support reads with the built-in admin capabilities, whatever the plant made of its own admin role.
+    grants: DEFAULT_GRANTS.admin,
+    accessRole: null,
     supportGrantId: grant.id,
   };
 }
