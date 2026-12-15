@@ -1,0 +1,1 @@
+Page elevation, Bhavin-style charts (2): the Monthly report draws its months as a combo (breakdowns as bars, hours as a line on the right axis, calendar order) instead of ranked bars, and the Machines register shows the fleet added by year, stacked by segment, with the fleet so far as a line.
