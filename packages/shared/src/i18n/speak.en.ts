@@ -6,6 +6,7 @@ export const speakEn = {
   'speak.title': 'Speak: {{field}}',
   'speak.change': 'Listening in {{language}}. Change',
   'speak.usePlant': "Use the plant's language",
+  'speak.plantLanguage': 'Microphone language',
   'speak.plantLanguage.help':
     'The language the microphone listens in on the floor. A person can choose their own.',
   'speak.lead':

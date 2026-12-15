@@ -8,6 +8,7 @@ export const speakGu = gujarati(speakEn, {
   'speak.title': 'બોલો: {{field}}',
   'speak.change': '{{language}}માં સાંભળે છે. બદલો',
   'speak.usePlant': 'પ્લાન્ટની ભાષા વાપરો',
+  'speak.plantLanguage': 'માઇક્રોફોનની ભાષા',
   'speak.plantLanguage.help':
     'ફ્લોર પર માઇક્રોફોન જે ભાષામાં સાંભળે છે. દરેક વ્યક્તિ પોતાની ભાષા પસંદ કરી શકે છે.',
   'speak.lead':
