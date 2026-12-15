@@ -66,6 +66,7 @@ Adds one read-only card; every row above is unchanged.
 
 Adds one button and its drawer form; every row above is unchanged.
 
-| Item                                                                                                    | Source                                   | v2  | Where in v2                                                                               |
-| ------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --- | ----------------------------------------------------------------------------------------- |
-| Record a change: day changed (plant's today by default, never later), what changed (300), recorded note | `POST /analytics/interventions` (exists) | new | Machine page under the verdict, maintenance head and admin only; form in the right drawer |
+| Item                                                                                                    | Source                                          | v2  | Where in v2                                                                                             |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --- | ------------------------------------------------------------------------------------------------------- |
+| Record a change: day changed (plant's today by default, never later), what changed (300), recorded note | `POST /analytics/interventions` (exists)        | new | Machine page under the verdict, maintenance head and admin only; form in the right drawer               |
+| Chat about this machine: messages, photos, files, mentions, ticks, typing                               | `PUT /conversation/work/machine/:id` (ADR 0156) | new | "Talk about this machine" card after open work; "Open the chat" joins it; the page alone writes nothing |
