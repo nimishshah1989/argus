@@ -1,5 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -19,6 +21,7 @@ import { PlantWide } from '../dashboard/Parts.js';
 import { cardsAt } from '../fix-signals.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { registerSheets } from './sweep.js';
+import { expansionSpec } from './expansion.js';
 
 const REGISTER_PARAM = 'register';
 
@@ -53,6 +56,24 @@ function RegisterNumbers({ page, model }: { page: RegisterPageModel; model: Regi
 }
 
 /** Layer 3: the measured machines worst first, the first five as the wireframe draws them, then every one on asking. */
+/** The fleet added year by year, stacked by segment, with the fleet so far (Bhavin's expansion timeline). */
+function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
+  const { t } = useTranslation();
+  const spec = expansionSpec(tables, {
+    title: t('elevate.expansion.title'),
+    category: t('elevate.expansion.year'),
+    total: t('elevate.expansion.total'),
+  });
+  return spec ? (
+    <ChartCard
+      spec={spec}
+      sub={t('elevate.expansion.sub')}
+      aria={t('elevate.expansion.aria')}
+      numbers
+    />
+  ) : null;
+}
+
 function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
   const [all, setAll] = useState(false);
   const { worst } = fix;
@@ -127,6 +148,7 @@ export function RegistersView({
               <WorstFirst key={page.id} fix={page.fix} />
             </>
           ) : null}
+          <Expansion tables={page.tables} />
           {insights}
           <RegisterNumbers key={page.id} page={page} model={model} />
           <SourceLine text={model.source} />
