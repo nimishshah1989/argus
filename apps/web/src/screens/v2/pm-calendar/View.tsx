@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- entity kinds, role names and typed unions only; every visible word comes from the model */
 import { lazy, Suspense, useContext, useState } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
@@ -205,9 +206,12 @@ export function PmCalendarView({
   };
   return (
     <EntityShell nav={nav} title={title}>
+      <PageActions>
+        {model.drill ? <DrillAction drill={model.drill} bare /> : null}
+        <DownloadExcel file="pm-calendar" sheets={pmSheets(model)} docRef={DOC_REF.pm} />
+      </PageActions>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <Figures figures={model.figures} />
-      {model.drill ? <DrillAction drill={model.drill} /> : null}
       <Notes note={ownRefusal(note, chosen) ? null : note} />
       <CalendarPanel model={model} loading={loading} busy={busy} onRange={onRange} onDrop={drop} />
       <JudgedPanel model={model} />
@@ -226,9 +230,6 @@ export function PmCalendarView({
           onClose={() => setChosen(null)}
         />
       ) : null}
-      <div>
-        <DownloadExcel file="pm-calendar" sheets={pmSheets(model)} docRef={DOC_REF.pm} />
-      </div>
       <JobsTable model={model} onChoose={choose} />
       <SourceLine text={model.source} />
     </EntityShell>

@@ -24,6 +24,8 @@ export function ForecastLabView({
       model={{ ...model, figures: model.figures.slice(0, 4) }}
       nav={nav}
       title={title}
+      // eslint-disable-next-line i18next/no-literal-string -- a file name, not copy
+      actions={<DownloadExcel file="forecast-lab" sheets={labSheets(model)} />}
       after={
         <>
           {model.figures.length > 4 ? (
@@ -35,10 +37,6 @@ export function ForecastLabView({
               </Row>
             </ShowDetail>
           ) : null}
-          <div>
-            {/* eslint-disable-next-line i18next/no-literal-string -- a file name, not copy */}
-            <DownloadExcel file="forecast-lab" sheets={labSheets(model)} />
-          </div>
         </>
       }
       around={(table, drawn) => {

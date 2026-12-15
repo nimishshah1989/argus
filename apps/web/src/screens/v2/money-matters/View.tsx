@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { PageActions } from '../../../ui/v2/button.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
@@ -47,12 +48,12 @@ export function MoneyMattersView({
   const { takeaways } = model;
   return (
     <EntityShell nav={nav} title={title}>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {model.drill ? (
-        <div>
-          <DrillAction drill={model.drill} />
-        </div>
+        <PageActions>
+          <DrillAction drill={model.drill} bare />
+        </PageActions>
       ) : null}
+      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {model.groups.map((group) => (
         <section key={group.id}>
           <SectionHead title={group.title} />

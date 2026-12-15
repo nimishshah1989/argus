@@ -79,3 +79,10 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | The four count tiles (ADR 0036 R1)              | changed | the four counts go through TileSet (all four shown); when all are zero, the kit prints one line saying so                                     |
 | Download Excel of the nudge table (ADR 0036 R6) | better  | Download Excel above the nudge table (file `action-center`), one sheet per table as shown, exact numbers; no doc reference (not in `DOC_REF`) |
 | The reason a machine is at risk (ADR 0036 R17)  | better  | the risk table's why column is a row of reason chips; the sort still runs on the engine's text                                                |
+
+## ADR 0150: page action slot, button tiers, machine kinds (15-Dec-2026)
+
+| Item          | Source   | v2     | Where in v2                                                                                                                                                             |
+| ------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page actions  | ADR 0150 | same   | Download Excel moved from above the nudge table; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
+| Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                             |
