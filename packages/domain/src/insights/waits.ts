@@ -43,14 +43,21 @@ export interface WaitsInsight {
 
 const NEEDED = 5;
 const NOT_A_PART = new Set(['', '-', 'na', 'n/a', 'nil', 'no', 'none', 'yes']);
-const SPARE = /spare|part|material|store/i;
+/**
+ * The plant names its own wait reasons; these whole words in the code or label mean "for a spare". Whole words, so
+ * "Department meeting" and "Restore data" are not spare waits. The spares module reads the same rule.
+ */
+export const SPARE_WAIT = /\b(?:spares?|parts?|materials?|stores?)\b/i;
 const UNNAMED_VENDOR = 'Vendor not named';
 
 /**
  * The waits of one ticket, in order. A pause still open at the close ends at the close. Time the ticket spent
  * cancelled before a restore is not waiting (Nimish, 14 Nov 2026, as `figures.ts` counts it).
  */
-export function waitsOf(ticket: InsightTicket, events: readonly InsightEvent[]): Wait[] {
+export function waitsOf(
+  ticket: Pick<InsightTicket, 'id'>,
+  events: readonly InsightEvent[],
+): Wait[] {
   const waits: Wait[] = [];
   let open: InsightEvent | null = null;
   let cancelledAt: string | null = null;
@@ -145,7 +152,7 @@ function groupWaits(
     if (isVendor) {
       const vendor = vendorOn(input.cover, context.machineId, plantDay(wait.at, input.timeZone));
       groups.vendor.add(vendor.toLowerCase(), vendor, wait);
-    } else if (SPARE.test(`${wait.reason} ${reason?.label ?? ''}`)) {
+    } else if (SPARE_WAIT.test(`${wait.reason} ${reason?.label ?? ''}`)) {
       addPart(groups.part, context.spareUsed, wait);
     }
   }

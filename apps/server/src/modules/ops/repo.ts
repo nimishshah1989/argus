@@ -15,10 +15,14 @@ export interface AuditEntry {
   supportGrantId?: string | null;
 }
 
+/**
+ * `at` is the transaction's time, so two entries of one transaction share it. `created_at` is the moment of the
+ * write itself, which is what keeps them in the order they were written when a trail is read (`entityTrail`).
+ */
 export async function recordAudit(tx: Pick<PoolClient, 'query'>, entry: AuditEntry): Promise<void> {
   const grant = entry.supportGrantId ?? null;
   await tx.query(
-    'INSERT INTO audit_log (tenant_id, login_id, platform_access_id, action, entity, entity_id, before, after) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+    'INSERT INTO audit_log (tenant_id, login_id, platform_access_id, action, entity, entity_id, before, after, created_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, clock_timestamp())',
     [
       entry.tenantId,
       grant ? null : entry.loginId,
@@ -198,5 +202,37 @@ export async function auditPage(
     before: row.before,
     after: row.after,
     ip: row.ip,
+  }));
+}
+
+/** One line of one entity's own trail: what was done to it, by which login, oldest first. */
+export interface EntityTrailRow {
+  at: Date;
+  action: string;
+  loginId: string | null;
+  before: unknown;
+  after: unknown;
+}
+
+/**
+ * Everything the trail holds about one row of one entity, oldest first: the history a planned PM date shows
+ * (ADR 0095). `entity` is the word the writer used; the reader decides what the stored values mean.
+ */
+export async function entityTrail(
+  tx: Pick<PoolClient, 'query'>,
+  filter: { tenantId: string; entity: string; entityId: string },
+): Promise<EntityTrailRow[]> {
+  const result = await tx.query(
+    `SELECT at, action, login_id, before, after FROM audit_log
+      WHERE tenant_id = $1 AND entity = $2 AND entity_id = $3
+      ORDER BY at, created_at, id`,
+    [filter.tenantId, filter.entity, filter.entityId],
+  );
+  return result.rows.map((row) => ({
+    at: row.at,
+    action: row.action,
+    loginId: row.login_id,
+    before: row.before,
+    after: row.after,
   }));
 }

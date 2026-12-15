@@ -3,7 +3,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { apiError } from '@uptimo/shared';
 import { AUTH_MESSAGES, refuse, type AuthContext } from '../../kernel/index.js';
-import type { PasswordProblem } from '@uptimo/domain';
+import { DEFAULT_GRANTS, cleanGrants, type PasswordProblem, type Role } from '@uptimo/domain';
 import { actingTeams } from './repo/acting.js';
 import { lookupSession, readAuthRows, touchSession, type AuthRows } from './repo.js';
 
@@ -78,6 +78,25 @@ export async function authenticate(
   return contextOf(token, found.tenant_id, kept);
 }
 
+/**
+ * What a login may do (ADR 0130): its plant's own list for the role when there is one, the built-in list otherwise.
+ * A key the product no longer knows is dropped, so a stale row can never grant something unnamed.
+ */
+export function grantsOf(row: { role: string; capabilities?: string[] | null }): readonly string[] {
+  return row.capabilities
+    ? cleanGrants(row.capabilities)
+    : (DEFAULT_GRANTS[row.role as Role] ?? []);
+}
+
+export function accessRoleOf(row: {
+  access_role_id?: string | null;
+  access_role_name?: string | null;
+}): { id: string; name: string } | null {
+  return row.access_role_id && row.access_role_name
+    ? { id: row.access_role_id, name: row.access_role_name }
+    : null;
+}
+
 function contextOf(token: string, tenantId: string, rows: AuthRows): AuthContext {
   return {
     token,
@@ -91,6 +110,8 @@ function contextOf(token: string, tenantId: string, rows: AuthRows): AuthContext
     personTitle: rows.person_title,
     mustChangePassword: rows.must_change_password,
     cell: rows.login_cell,
+    grants: grantsOf(rows),
+    accessRole: accessRoleOf(rows),
   };
 }
 

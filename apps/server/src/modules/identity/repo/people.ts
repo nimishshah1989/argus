@@ -45,7 +45,7 @@ function toPerson(r: Record<string, unknown>): PersonAdmin {
 
 /** The columns of a login reply: the password and its hash are never among them. */
 const LOGIN_COLUMNS =
-  'id, username, role, shared, person_id, cell, must_change_password, disabled_at';
+  'id, username, role, access_role_id, shared, person_id, cell, must_change_password, disabled_at';
 
 /** The newest session start of this login; null when it has never signed in. */
 const LOGIN_LAST_SIGN_IN =
@@ -58,6 +58,7 @@ function toLogin(r: Record<string, unknown>): LoginAdmin {
     id: r.id,
     username: r.username,
     role: r.role,
+    accessRoleId: r.access_role_id ?? null,
     shared: r.shared,
     personId: r.person_id,
     cell: r.cell,
@@ -162,14 +163,20 @@ export async function loginNames(tx: Db, ids: readonly string[]): Promise<Map<st
 export async function insertLogin(
   tx: Db,
   tenantId: string,
-  l: { username: string; role: string; personId: string | null; cell: string | null },
+  l: {
+    username: string;
+    role: string;
+    personId: string | null;
+    cell: string | null;
+    accessRoleId?: string | null;
+  },
   passwordHash: string,
 ): Promise<LoginAdmin> {
   const row = (
     await tx.query(
-      `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, cell, must_change_password)
-       VALUES ($1, $2, $3, $4, $5, $2::uuid IS NULL, $6, true) RETURNING id`,
-      [tenantId, l.personId, l.username, passwordHash, l.role, l.cell],
+      `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, cell, must_change_password, access_role_id)
+       VALUES ($1, $2, $3, $4, $5, $2::uuid IS NULL, $6, true, $7) RETURNING id`,
+      [tenantId, l.personId, l.username, passwordHash, l.role, l.cell, l.accessRoleId ?? null],
     )
   ).rows[0];
   return (await loginAdminById(tx, row.id)) as LoginAdmin;
@@ -177,6 +184,8 @@ export async function insertLogin(
 
 export interface LoginChange {
   role?: string;
+  /** A plant-made role's id, or null for none; left out, it stays. Set together with the `role` it works like. */
+  accessRoleId?: string | null;
   cell?: string | null;
   /** A new hash from the admin's temporary password; sets "must change password". */
   passwordHash?: string;
@@ -189,6 +198,7 @@ export async function updateLogin(tx: Db, id: string, c: LoginChange): Promise<L
     await tx.query(
       `UPDATE login SET
          role = COALESCE($2, role),
+         access_role_id = CASE WHEN $7::boolean THEN $8::uuid ELSE access_role_id END,
          cell = CASE WHEN $3::boolean THEN $4 ELSE cell END,
          password_hash = COALESCE($5, password_hash),
          must_change_password = must_change_password OR $5::text IS NOT NULL,
@@ -203,6 +213,8 @@ export async function updateLogin(tx: Db, id: string, c: LoginChange): Promise<L
         c.cell ?? null,
         c.passwordHash ?? null,
         c.disabled ?? null,
+        c.accessRoleId !== undefined,
+        c.accessRoleId ?? null,
       ],
     )
   ).rows[0];
@@ -288,12 +300,16 @@ export async function lockActivePerson(
   ).rows[0];
 }
 
-/** Enabled personal admin logins other than `excluding`, whose person is on: who could still manage people. */
+/**
+ * Enabled personal logins on the built-in admin role other than `excluding`, whose person is on: who could still
+ * manage people. A plant-made role that works like admin does not count, since its capabilities are the plant's to
+ * cut (ADR 0130); the built-in admin role always keeps the logins and the access map.
+ */
 export async function otherAdminCount(tx: Db, excluding: readonly string[]): Promise<number> {
   const row = (
     await tx.query(
       `SELECT count(*)::int AS n FROM login l JOIN person p ON p.id = l.person_id
-       WHERE l.role = 'admin' AND NOT l.shared AND l.disabled_at IS NULL AND p.active
+       WHERE l.role = 'admin' AND l.access_role_id IS NULL AND NOT l.shared AND l.disabled_at IS NULL AND p.active
          AND l.id <> ALL($1::uuid[])`,
       [excluding],
     )
@@ -309,14 +325,17 @@ export async function peopleWithRole(
   tx: Db,
   tenantId: string,
   roles: readonly string[],
+  /** Only logins of this cell, and logins with no cell (they cover every cell). Left out: every login. */
+  cell?: string | null,
 ): Promise<string[]> {
   const rows = (
     await tx.query(
       `SELECT DISTINCT p.id FROM login l JOIN person p ON p.tenant_id = l.tenant_id AND p.id = l.person_id
        WHERE l.tenant_id = $1 AND l.role = ANY($2::text[]) AND NOT l.shared
          AND l.disabled_at IS NULL AND p.active
+         AND ($3::boolean IS NOT TRUE OR l.cell IS NULL OR l.cell = $4::text)
        ORDER BY p.id`,
-      [tenantId, roles],
+      [tenantId, roles, cell !== undefined, cell ?? null],
     )
   ).rows;
   return rows.map((r) => r.id as string);

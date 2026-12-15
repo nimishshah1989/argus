@@ -218,6 +218,8 @@ export const loginsSpec: CrudSpec<LoginAdmin> = {
   hidden: {
     mustChangePassword:
       'Set by a temporary password and cleared when the person changes it; this screen never edits it.',
+    accessRoleId:
+      'A plant-made role (ADR 0130) is given to a login on the Access screen, which ships with its own wireframe; until then this form sets the built-in role only.',
   },
   readOnly: { lastSignInAt: 'Shown in the list; the form never edits it.' },
   note: (_values, _row, c) => c.t('people.login.note'),

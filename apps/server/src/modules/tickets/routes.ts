@@ -158,6 +158,12 @@ async function runCommand(
   const { pool } = config;
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
+  if (!tm.mayEverRun(action, ctx)) {
+    reply
+      .code(403)
+      .send(shared.apiError('forbidden', 'You do not have permission for this action'));
+    return;
+  }
   const key = idem.idempotencyKey(request.headers);
   if (!key) {
     reply.code(422).send(shared.apiError('validation', idem.KEY_REQUIRED, 'idempotencyKey'));

@@ -72,6 +72,7 @@ export {
   insertPmPlan,
   pmPlanById,
   pmPlanForMachine,
+  pmPlansByIds,
   pmPlansForScheduling,
   recordPmCompletion,
   type AssetKind,
