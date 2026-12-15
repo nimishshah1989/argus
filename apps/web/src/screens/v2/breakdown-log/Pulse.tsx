@@ -57,7 +57,7 @@ export function LogPulseBand({
   onMachine: (machine: string) => void;
 }) {
   const { t } = useTranslation();
-  const cards = pulseCards(pulse, t);
+  const cards = pulseCards(pulse, (key, values) => t(key, { ...values }));
   return (
     <div className="v2-log-pulse">
       <TileSet items={cards.tiles.map((kpi) => ({ kpi, n: Number.NaN }))} />

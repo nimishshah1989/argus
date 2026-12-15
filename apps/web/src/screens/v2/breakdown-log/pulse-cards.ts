@@ -1,4 +1,4 @@
-import type { TFunction } from 'i18next';
+import type { Translate } from '../figures/read.js';
 import type { MixedSpec } from '../../../ui/chart/chart-spec.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import type { KpiData } from '../../../ui/v2/kpi-card.js';
@@ -37,7 +37,7 @@ function tile({ id, label, value, delta, meaning, trend }: TileSpec): KpiData {
 }
 
 /** The four tiles: the last day and the last week, each against the plant's own normal. */
-export function pulseTiles(p: LogPulse, t: TFunction): KpiData[] {
+export function pulseTiles(p: LogPulse, t: Translate): KpiData[] {
   const day = dayLabel(p.last.day);
   const recent = p.days.slice(-14);
   const vsAvg = (now: number, avg: number, shown: string) =>
@@ -93,7 +93,7 @@ export function pulseTiles(p: LogPulse, t: TFunction): KpiData[] {
 }
 
 /** Bhavin's daily combo (catalogue 9, 22): breakdowns a day as bars, the hours lost as a line on the right axis. */
-export function pulseCombo(days: readonly PulseDay[], t: TFunction): MixedSpec {
+export function pulseCombo(days: readonly PulseDay[], t: Translate): MixedSpec {
   return {
     kind: 'mixed',
     title: t('logPulse.combo.title'),
@@ -109,7 +109,7 @@ export function pulseCombo(days: readonly PulseDay[], t: TFunction): MixedSpec {
 }
 
 /** The pulse's cards as the page draws them: four tiles and the combo, with its line and its sentence aloud. */
-export function pulseCards(p: LogPulse, t: TFunction) {
+export function pulseCards(p: LogPulse, t: Translate) {
   return {
     tiles: pulseTiles(p, t),
     chart: {
