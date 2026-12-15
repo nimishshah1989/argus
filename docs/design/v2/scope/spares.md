@@ -20,4 +20,4 @@ survive (`/mnt/project-files/spares/`). v2: `screens/v2/spares/`, live at `/spar
 | Below-zero needs a reason from the fixed list                   | ADR §4            | same   | Picker: the refusal shows the reason list and "Use anyway"                           |
 | Remove a line (not once sent to the stores)                     | ADR §7            | same   | Picker: Remove on each unsent line                                                   |
 | Spares on a closed job (a forgotten spare)                      | ADR §9; shot      | same   | Ticket page: the same card under the breakdown report                                |
-| Spares on the menu                                              | first build       | later  | Added once the new menu (PR 973) is on main                                          |
+| Spares on the menu                                              | first build       | same   | Rail entry Spares, between PM and Team, opens `/spares`                              |
