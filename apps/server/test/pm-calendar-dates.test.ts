@@ -130,7 +130,7 @@ describe('GET /api/v1/pm/calendar reads the planned PM dates', () => {
     expect(items.find((i) => i.occurrenceId === ids.next)!.scheduledOn).toBe(target);
   });
 
-  it('gives a machine with no date a proposed date where the drag dropped it, and its projection goes', async () => {
+  it('shows a date added on PM dates in place of the machine’s projection', async () => {
     const target = working(addDays(today, 6));
     const res = await f.call('POST', '/api/v1/pm/occurrences', f.tokens.head!, {
       machineId: undated,
