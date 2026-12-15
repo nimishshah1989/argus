@@ -1,5 +1,7 @@
 # 0081 — Below 1440 px the drawer floats over the page instead of squeezing it
 
+Status: superseded by ADR 0170 (15 Dec 2026): every detail now opens as a full page.
+
 Date: 14 Dec 2026 · Decided by: Nimish (staging feedback, 14 Dec: "page is half", on the Machines register with the Registers and splits drawer open on a laptop).
 
 ## Context

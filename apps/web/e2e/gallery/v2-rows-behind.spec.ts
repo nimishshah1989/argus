@@ -88,16 +88,16 @@ test('rows come ten a page, search narrows them, and each meaningful column sort
   await expect(rows(page)).toHaveCount(0);
 });
 
-test('a Pareto bar and a bullet bar open their own rows, and another figure swaps the panel in one Back', async ({
+test('a Pareto bar and a bullet bar open their own rows as a full page, and Back returns to the page (ADR 0170)', async ({
   page,
 }) => {
   await open(page);
-  await kpi(page).click();
-  await expect(drawer(page)).toHaveAttribute('aria-label', 'PM hours');
   await page.getByRole('button', { name: 'Show the rows behind Process machines' }).click();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Process machines');
   await expect(drawer(page).getByText('17 machines counted')).toBeVisible();
   await expect(rows(page)).toHaveCount(10);
+  await page.goBack();
+  await closed(page);
   await page
     .getByRole('button', { name: 'Show the rows behind Machines with no breakdown' })
     .click();
