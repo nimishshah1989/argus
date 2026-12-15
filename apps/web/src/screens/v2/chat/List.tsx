@@ -4,7 +4,10 @@ import type { ThreadSummary } from '@uptimo/shared';
 import { initialsOf } from '../../../ui/v2/entity-chip.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
-import { FILTERS, visibleThreads, whenLabel, type ChatFilter } from './model.js';
+import { StatusPill } from '../../../ui/v2/status-pill.js';
+import { FILTERS, ticketChip, visibleThreads, whenLabel, type ChatFilter } from './model.js';
+
+const TICKET_GROUP = 'ticket' as const;
 
 function Row({
   t: thread,
@@ -20,6 +23,7 @@ function Row({
   const { t } = useTranslation();
   const open = thread.id === openId;
   const typing = typingIn.has(thread.id);
+  const chip = ticketChip(thread.ticket);
   const last = typing ? t('chat.typing.short') : (thread.lastBody ?? t('chat.empty'));
   return (
     <li>
@@ -39,6 +43,7 @@ function Row({
         <span className="v2-chat-row-body">
           <span className="v2-chat-row-line">
             <span className="v2-chat-name">{thread.title}</span>
+            {chip ? <StatusPill group={TICKET_GROUP} id={chip} /> : null}
             <span className="v2-chat-time">{whenLabel(thread.lastAt, new Date())}</span>
           </span>
           <span className="v2-chat-row-line">

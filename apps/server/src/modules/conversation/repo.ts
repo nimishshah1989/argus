@@ -31,7 +31,7 @@ export interface MessageRow {
   kind: 'text' | 'system';
   authorPersonId: string | null;
   body: string | null;
-  payload: { mentions?: string[] };
+  payload: { mentions?: string[]; ticketEvent?: string; eventSeq?: number };
   editedAt: Date | null;
   deletedAt: Date | null;
   createdAt: Date;
@@ -63,7 +63,7 @@ export async function selectThreads(tx: Db, personId: string): Promise<ListedThr
        FROM thread_member m
        JOIN thread t ON t.id = m.thread_id AND t.tenant_id = m.tenant_id
        LEFT JOIN LATERAL (SELECT body, deleted_at FROM message x
-                           WHERE x.thread_id = t.id AND x.created_at >= ${SINCE('m')}
+                           WHERE x.thread_id = t.id AND x.kind = 'text' AND x.created_at >= ${SINCE('m')}
                            ORDER BY x.seq DESC LIMIT 1) lm ON true
       WHERE m.person_id = $1 AND t.kind IN ${KINDS} AND t.archived_at IS NULL
       ORDER BY t.last_message_at DESC NULLS LAST, t.created_at DESC`,
@@ -136,6 +136,65 @@ export async function ensureWorkThread(
     [input.tenantId, input.workId],
   );
   return result.rows[0] as ThreadRow;
+}
+
+/** The chat of a ticket, if anyone has opened it yet. */
+export async function ticketThreadId(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+): Promise<string | null> {
+  const result = await tx.query('SELECT id FROM thread WHERE tenant_id = $1 AND ticket_id = $2', [
+    tenantId,
+    ticketId,
+  ]);
+  return (result.rows[0]?.id as string | undefined) ?? null;
+}
+
+/** The newest ticket event a ticket's chat already tells (ADR 0160); -1 when none (events count from 0). */
+export async function lastEventSeq(tx: Db, threadId: string): Promise<number> {
+  const result = await tx.query(
+    `SELECT COALESCE(max((payload->>'eventSeq')::int), -1) AS seq FROM message
+      WHERE thread_id = $1 AND kind = 'system'`,
+    [threadId],
+  );
+  return result.rows[0].seq as number;
+}
+
+/** One system line telling a ticket event, at the event's own time, by the person who did it. */
+export async function insertEventLine(
+  tx: Db,
+  input: {
+    tenantId: string;
+    threadId: string;
+    at: Date;
+    by: string | null;
+    event: string;
+    eventSeq: number;
+    text: string | null;
+  },
+): Promise<void> {
+  const next = await tx.query(
+    `UPDATE thread SET last_seq = last_seq + 1, updated_at = now(),
+            last_message_at = GREATEST(COALESCE(last_message_at, $2), $2)
+      WHERE id = $1 RETURNING last_seq`,
+    [input.threadId, input.at],
+  );
+  await tx.query(
+    `INSERT INTO message (tenant_id, thread_id, seq, kind, author_person_id, body, payload, client_key, created_at)
+     VALUES ($1, $2, $3, 'system', $4, $5, $6, $7, $8)
+     ON CONFLICT (tenant_id, thread_id, client_key) DO NOTHING`,
+    [
+      input.tenantId,
+      input.threadId,
+      next.rows[0].last_seq,
+      input.by,
+      input.text,
+      JSON.stringify({ ticketEvent: input.event, eventSeq: input.eventSeq }),
+      `ticket-event:${input.eventSeq}`,
+      input.at,
+    ],
+  );
 }
 
 export async function selectDirect(tx: Db, directKey: string): Promise<ThreadRow | null> {

@@ -11,6 +11,7 @@ export const chatEn = {
   'chat.filter.rooms': 'Rooms',
   'chat.filter.people': 'People',
   'chat.filter.work': 'Work',
+  'chat.event': 'Ticket update',
   'chat.work.ticket': 'Team chat',
   'chat.work.machine': 'Talk about this machine',
   'chat.work.open': 'Open the chat',
