@@ -71,6 +71,7 @@ import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
+import { searchReplySchema } from './search.js';
 import { DASHBOARD_REPLIES } from './dashboards.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
@@ -276,6 +277,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/auth/sessions`]: devicesReplySchema,
   [`GET ${P}/auth/acting`]: actingChoicesReplySchema,
   [`GET ${P}/jobs/failed`]: failedJobsReplySchema,
+  [`GET ${P}/search`]: searchReplySchema,
   ...ok(
     `POST ${P}/auth/logout`,
     `POST ${P}/auth/password`,
