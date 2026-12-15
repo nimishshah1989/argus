@@ -174,7 +174,7 @@ resource "aws_iam_role_policy" "demo" {
       { Effect = "Allow", Action = "ecr:GetAuthorizationToken", Resource = "*" },
       {
         Effect   = "Allow"
-        Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability"]
+        Action   = ["ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer", "ecr:BatchCheckLayerAvailability", "ecr:DescribeImages"]
         Resource = [data.aws_ecr_repository.server.arn, data.aws_ecr_repository.web.arn]
       },
       {

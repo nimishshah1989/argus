@@ -1,4 +1,8 @@
 # The demo's three containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
+
 services:
   db:
     image: postgres:16-alpine
@@ -39,10 +43,6 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     networks: [demo]
-
-x-logging: &logging
-  driver: json-file
-  options: { max-size: '10m', max-file: '3' }
 
 networks:
   demo: {}

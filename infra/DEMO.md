@@ -3,7 +3,7 @@
 An invented plant, "Demo Precision Works" (tenant `demo`), for showing Argus to a prospect. No row, name or text in it is
 copied from a customer. Its statistical shape (fault mix, how long repairs take, weekday and season rhythm, how much a few machines
 dominate) is taken from a real plant's aggregates in `apps/server/src/seed/demo-shape.json`: shares and quantiles only,
-no row, name or text. Re-derive with `node tools/demo-shape-extract.mjs`. Code: `apps/server/src/seed/demo-{data,breakdowns,load}.ts`, command `tools/demo-company.ts`.
+no row, name or free text (the plant's short maintenance category codes, such as E and M, are shared industry labels). Re-derive with `node tools/demo-shape-extract.mjs`. Code: `apps/server/src/seed/demo-{data,breakdowns,load}.ts`, command `tools/demo-company.ts`.
 
 ## The one rule
 
@@ -32,7 +32,7 @@ MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<12+
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Machines   | 36: 26 CNC, 4 conventional, 2 washing, 3 compressors, 1 generator, in four cells and a utility yard                          |
 | People     | 19 logins: maintenance head, 2 supervisors, 7 technicians, 6 operators, plant head, admin, live board                        |
-| Breakdowns | about 700 closed tickets over twelve months, each with problem, action, response and repair time; a spare where one was used |
+| Breakdowns | about 530 closed tickets over twelve months, each with problem, action, response and repair time; a spare where one was used |
 | PM plans   | 36, one per machine; a few are due and a few are late on any day                                                             |
 | Roster     | two shifts, each maintenance person on one                                                                                   |
 
