@@ -24,9 +24,9 @@ describe('PM dates screen', () => {
     createElement(PmDatesView, { reply: SAMPLE, actor, openId: null, onOpen: () => undefined }),
   );
   it('leads with the issues, then opens on what needs the login', () => {
-    expect(html).toContain('PMs due in the next 15 days: 3');
-    expect(html).toContain('Not agreed by production: 1');
-    expect(html).toContain('Missed in the last 30 days: 1');
+    expect(html).toContain('Open PM dates in the next 15 days');
+    expect(html).toContain('Not agreed');
+    expect(html).toContain('Where the PM load piles up');
     expect(html).toContain('Needs you (1)');
     expect(html).toContain('VMC-01');
     expect(html).not.toContain('TC-07');

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ActorContext } from '@uptimo/domain';
 import {
   countsOf,
+  figuresOf,
+  loadMatrix,
   firstView,
   headlineOf,
   movesFor,
@@ -95,5 +97,30 @@ describe('next-best days', () => {
     expect(days).not.toContain(TODAY);
     expect(days).not.toContain('2026-12-16');
     expect(days).not.toContain('2026-12-17');
+  });
+});
+
+describe('the figures and the load grid', () => {
+  const t = (key: string, v?: Record<string, string | number>) =>
+    `${key}${v ? JSON.stringify(v) : ''}`;
+  it('gives four tiles, number first, each opening its list', () => {
+    const tiles = figuresOf(SAMPLE, t);
+    expect(tiles.map((f) => f.value)).toEqual(['3', '1', '1', '1']);
+    expect(tiles.map((f) => f.link?.href)).toEqual([
+      '/analytics/pm-dates?view=locked',
+      '/analytics/pm-dates?view=waiting',
+      '/analytics/pm-dates?view=agreed',
+      '/analytics/pm-dates?view=closed',
+    ]);
+    expect(tiles[3]?.status).toBe('bad');
+  });
+  it('lays six weeks from this Monday, Monday to Saturday, open dates only', () => {
+    const m = loadMatrix(SAMPLE.items, TODAY, t, (d) => d);
+    expect(m.rows).toHaveLength(6);
+    expect(m.rows[0]?.head).toContain('2026-12-14');
+    // Tue 15 (job open), Fri 18 (agreed); the missed date on 1 Dec is closed and outside the grid.
+    expect(m.rows[0]?.cells.map((c) => c.text)).toEqual(['–', '1', '–', '–', '1', '–']);
+    expect(m.rows[1]?.cells[1]?.text).toBe('1');
+    expect(m.rows[1]?.plain).toEqual(['1', '1']);
   });
 });
