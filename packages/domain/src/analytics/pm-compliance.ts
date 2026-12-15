@@ -136,7 +136,7 @@ function toleranceByMachine(data: EngineData): Map<string, number> {
 }
 
 /** The work orders the two definitions read: a PM job or another planned channel, scheduled inside the window. */
-function judgedInWindow(data: EngineData, options: PmComplianceOptions): JudgedRow[] {
+export function judgedInWindow(data: EngineData, options: PmComplianceOptions): JudgedRow[] {
   const { from, to, asOf } = options;
   const tolerances = toleranceByMachine(data);
   const judged: JudgedRow[] = [];
