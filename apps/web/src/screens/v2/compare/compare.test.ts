@@ -129,7 +129,7 @@ describe('the Compare screen', () => {
     expect(
       out.match(/<(?:button type="button"|a) class="v2-entity[^"]*"/g)!.length,
     ).toBeGreaterThan(8);
-    expect(out).toMatch(/<a class="v2-entity v2-code"[^>]*href="\/analytics\/machines\/[^"]+"/);
+    expect(out).toMatch(/<a class="v2-entity v2-code"[^>]*href="\/analytics\/machines\/[^"]+"/); // ui-allow: entity-code the test reads the chip's own markup
     // The page redirects to the machine's own page, so nothing of Compare (and no drawer) is drawn.
     expect(render('/gallery?view=v2-compare&drawer=machine:VC-18')).not.toContain('v2-drawer');
   });
