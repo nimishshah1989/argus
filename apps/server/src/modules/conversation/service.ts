@@ -13,6 +13,7 @@ import { refuse, type Refusal } from '../../kernel/index.js';
 import { attachmentsOf, blankAttachments } from '../files/index.js';
 import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
+import type { LiveKind, Outbox } from './live.js';
 import * as repo from './repo.js';
 import { mayEdit, mayManageMembers, mayWithdraw, preview, type Standing } from './rules.js';
 
@@ -24,6 +25,17 @@ export interface Reader {
   isAdmin: boolean;
   canManage: boolean;
   supportGrantId?: string | null;
+  /** Live events this request raised; the route sends them once the transaction has committed (ADR 0128). */
+  outbox: Outbox;
+}
+
+/** Queues a live event for everyone in the chat. */
+export async function tell(tx: PoolClient, reader: Reader, threadId: string, kind: LiveKind) {
+  const members = await repo.selectMembers(tx, threadId);
+  reader.outbox.add(
+    members.map((m) => m.personId),
+    { kind, threadId },
+  );
 }
 
 export type Outcome<T> = { ok: T } | { refusal: Refusal };
@@ -134,6 +146,7 @@ export async function createRoom(
     threadId: thread.id,
     after: { members: wanted.length + 1 },
   });
+  await tell(tx, reader, thread.id, 'thread');
   return { ok: await summaryOf(tx, reader, thread.id) };
 }
 
@@ -197,6 +210,7 @@ async function shape(tx: PoolClient, rows: repo.MessageRow[], reader: Reader): P
     mentions: r.deletedAt ? [] : (r.payload.mentions ?? []),
     createdAt: r.createdAt.toISOString(),
     readBy: r.readBy,
+    deliveredTo: r.deliveredTo,
     recipients: r.recipients,
     files: r.deletedAt ? [] : (files.get(r.id) ?? []),
   }));
@@ -267,6 +281,7 @@ export async function sendMessage(
   });
   const seq = (await repo.selectMessage(tx, id, messageId))?.seq ?? 0;
   await repo.markRead(tx, id, reader.personId, seq);
+  await tell(tx, reader, id, 'message');
   return { ok: await oneMessage(tx, reader, id, messageId) };
 }
 
@@ -296,6 +311,7 @@ export async function editMessage(
   if (!mayEdit(authored(own.row), reader.personId, new Date()))
     return forbidden('This message can no longer be edited');
   await repo.updateBody(tx, ids.message, body);
+  await tell(tx, reader, ids.thread, 'message');
   return { ok: await oneMessage(tx, reader, ids.thread, ids.message) };
 }
 
@@ -315,6 +331,7 @@ export async function withdrawMessage(
   if (!allowed) return forbidden('This message can no longer be withdrawn');
   await repo.blankMessage(tx, ids.message);
   await blankAttachments(tx, ids.message);
+  await tell(tx, reader, ids.thread, 'message');
   await record(tx, reader, {
     action: 'conversation.withdraw',
     threadId: ids.thread,
@@ -332,6 +349,7 @@ export async function readUpTo(
 ): Promise<Outcome<ThreadSummary>> {
   if (!(await open(tx, reader, id))) return notFound();
   await repo.markRead(tx, id, reader.personId, seq);
+  await tell(tx, reader, id, 'read');
   return { ok: await summaryOf(tx, reader, id) };
 }
 
@@ -363,4 +381,14 @@ export async function record(
     before: null,
     after,
   });
+}
+
+/** `PUT /conversation/delivered`: the phone has every chat up to now; senders' ticks move to "Delivered" (ADR 0128). */
+export async function delivered(
+  tx: PoolClient,
+  reader: Reader,
+): Promise<Outcome<{ chats: number }>> {
+  const moved = await repo.markDelivered(tx, reader.personId);
+  for (const threadId of moved) await tell(tx, reader, threadId, 'read');
+  return { ok: { chats: moved.length } };
 }

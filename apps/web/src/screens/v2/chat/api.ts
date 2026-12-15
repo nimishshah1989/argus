@@ -79,3 +79,7 @@ export async function photoUrl(id: string, fileId: string): Promise<string> {
 
 export const saveFile = (id: string, fileId: string, name: string): Promise<void> =>
   downloadFile(fileUrl(id, fileId), name);
+
+/** The live stream (ADR 0128) and the "this phone has them" mark that turns ticks to Delivered. */
+export const STREAM_PATH = `${P}/stream`;
+export const markDelivered = (): Promise<{ chats: number }> => http(`${P}/delivered`, json('PUT'));

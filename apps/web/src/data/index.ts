@@ -17,6 +17,7 @@ export {
   worthRetrying,
 } from './client.js';
 export { defineResource } from './resource.js';
+export { openStream } from './stream.js';
 export { putLogo } from './logo.js';
 export {
   forgetEveryone,

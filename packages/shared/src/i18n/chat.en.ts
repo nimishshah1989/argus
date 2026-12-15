@@ -25,6 +25,7 @@ export const chatEn = {
   'chat.withdrawn': 'Message withdrawn',
   'chat.edited': 'edited',
   'chat.tick.sent': 'Sent',
+  'chat.tick.delivered': 'Delivered',
   'chat.tick.some': 'Read by {{read}} of {{of}}',
   'chat.tick.all': 'Read by all',
   'chat.compose': 'Message · type @ to mention',

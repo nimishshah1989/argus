@@ -20,6 +20,7 @@ import {
   type AuthContext,
 } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
+import { Outbox } from './live.js';
 import * as members from './members.js';
 import * as chat from './service.js';
 import type { Outcome, Reader } from './service.js';
@@ -46,6 +47,7 @@ export const readerOf = (ctx: AuthContext): Reader => ({
   personId: ctx.personId as string,
   isAdmin: ctx.role === 'admin',
   canManage: has({ role: ctx.role as Role, grants: ctx.grants }, 'conversation.manage'),
+  outbox: new Outbox(ctx.tenantId),
 });
 
 /**
@@ -70,10 +72,12 @@ function handler<B>(pool: Pool, work: Work<B>, schema?: ZodType<B>) {
       const problem = fieldProblem(parsed.error);
       return reply.code(problem.status).send(problem.body);
     }
+    const reader = readerOf(ctx);
     const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
-      work(tx, readerOf(ctx), at, parsed?.data as B),
+      work(tx, reader, at, parsed?.data as B),
     );
     if ('refusal' in outcome) return reply.code(outcome.refusal.status).send(outcome.refusal.body);
+    reader.outbox.flush();
     return reply.send(outcome.ok);
   };
 }

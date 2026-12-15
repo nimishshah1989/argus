@@ -10,8 +10,9 @@ import * as api from './api.js';
 import { AttachButton, Attachments } from './Files.js';
 import { clientKey, mentionsIn, stillYours, tickOf, whenLabel, withMentions } from './model.js';
 
-/** While a chat is open it is read again every 5 seconds (ADR 0126: live delivery comes with the stream). */
+/** An open chat is read again every 5 seconds when the live stream is down, every 30 when it is up (ADR 0128). */
 const OPEN_MS = 5_000;
+const OPEN_LIVE_MS = 30_000;
 const PERSON = 'person' as const;
 const ONE_TICK = '✓';
 const TWO_TICKS = '✓✓';
@@ -24,7 +25,9 @@ function Ticks({ m }: { m: Message }) {
       ? t('chat.tick.all')
       : tick === 'some'
         ? t('chat.tick.some', { read: m.readBy, of: m.recipients })
-        : t('chat.tick.sent');
+        : tick === 'delivered'
+          ? t('chat.tick.delivered')
+          : t('chat.tick.sent');
   return (
     <span className="v2-chat-tick" data-tick={tick}>
       {tick === 'sent' ? ONE_TICK : TWO_TICKS} {text}
@@ -125,18 +128,21 @@ export function Conversation({
   id,
   me,
   isAdmin,
+  live,
   onBack,
 }: {
   id: string;
   me: string | null;
   isAdmin: boolean;
+  /** Whether the live stream is open: then the chat is polled only as a safety net. */
+  live: boolean;
   onBack: () => void;
 }) {
   const { t } = useTranslation();
   const q = useQuery({
     queryKey: api.messagesKey(id),
     queryFn: () => api.getMessages(id),
-    refetchInterval: OPEN_MS,
+    refetchInterval: live ? OPEN_LIVE_MS : OPEN_MS,
   });
   const members = useQuery({
     queryKey: api.membersKey(id),

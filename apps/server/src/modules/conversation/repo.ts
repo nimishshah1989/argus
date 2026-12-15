@@ -31,6 +31,7 @@ export interface MessageRow {
   deletedAt: Date | null;
   createdAt: Date;
   readBy: number;
+  deliveredTo: number;
   recipients: number;
 }
 
@@ -145,6 +146,9 @@ const MESSAGE = `m.id, m.seq, m.kind, m.author_person_id AS "authorPersonId", m.
   m.edited_at AS "editedAt", m.deleted_at AS "deletedAt", m.created_at AS "createdAt",
   (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
      AND tm.person_id IS DISTINCT FROM m.author_person_id AND tm.last_read_seq >= m.seq) AS "readBy",
+  (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
+     AND tm.person_id IS DISTINCT FROM m.author_person_id
+     AND GREATEST(tm.last_delivered_seq, tm.last_read_seq) >= m.seq) AS "deliveredTo",
   (SELECT count(*)::int FROM thread_member tm WHERE tm.thread_id = m.thread_id
      AND tm.person_id IS DISTINCT FROM m.author_person_id) AS recipients`;
 
@@ -266,4 +270,17 @@ export async function setAnnounce(tx: Db, threadId: string, announce: boolean): 
     threadId,
     announce,
   ]);
+}
+
+/** Every chat of this person marked as received up to its newest message; returns the chats whose mark moved. */
+export async function markDelivered(tx: Db, personId: string): Promise<string[]> {
+  const result = await tx.query(
+    `UPDATE thread_member tm SET last_delivered_seq = t.last_seq, updated_at = now()
+       FROM thread t
+      WHERE t.id = tm.thread_id AND tm.person_id = $1 AND t.kind IN ('room', 'direct')
+        AND tm.last_delivered_seq < t.last_seq
+      RETURNING tm.thread_id AS "threadId"`,
+    [personId],
+  );
+  return result.rows.map((r: { threadId: string }) => r.threadId);
 }

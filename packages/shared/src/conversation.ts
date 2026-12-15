@@ -50,6 +50,15 @@ export const readMarkSchema = z.object({ seq: z.number().int().min(0) }).strict(
 /** `PUT /conversation/threads/:id/mute`. */
 export const muteSchema = z.object({ muted: z.boolean() }).strict();
 
+/** `PUT /conversation/delivered`: how many chats' received marks moved. */
+export const deliveredReplySchema = z.object({ chats: z.number().int().min(0) }).strict();
+
+/** One event on `GET /conversation/stream` (ADR 0128): which chat to read again, never its text. */
+export const liveEventSchema = z
+  .object({ kind: z.enum(['message', 'read', 'thread']), threadId: id })
+  .strict();
+export type LiveEvent = z.infer<typeof liveEventSchema>;
+
 /** `PUT /conversation/threads/:id/announce`: a room's manager makes it announcements-only, or ordinary again. */
 export const announceSchema = z.object({ announce: z.boolean() }).strict();
 
@@ -107,6 +116,8 @@ export const messageSchema = z
     mentions: z.array(id),
     createdAt: iso,
     readBy: z.number().int().min(0),
+    /** How many of the other members' phones have received it (ADR 0128); at least `readBy`. */
+    deliveredTo: z.number().int().min(0),
     recipients: z.number().int().min(0),
     files: z.array(attachmentSchema),
   })
@@ -152,6 +163,8 @@ export const CONVERSATION_REPLIES = {
   [`PUT ${P}/threads/:id/read`]: threadSummarySchema,
   [`PUT ${P}/threads/:id/mute`]: threadSummarySchema,
   [`PUT ${P}/threads/:id/announce`]: threadSummarySchema,
+  [`PUT ${P}/delivered`]: deliveredReplySchema,
+  [`GET ${P}/stream`]: null,
   [`GET ${P}/threads/:id/members`]: membersReplySchema,
   [`POST ${P}/threads/:id/members`]: membersReplySchema,
   [`DELETE ${P}/threads/:id/members/:personId`]: membersReplySchema,
