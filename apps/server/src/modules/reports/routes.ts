@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { Figures } from '@uptimo/domain';
-import { canBreakdownPdf, type ActorContext } from '@uptimo/domain';
+import { breakdownPdfNeedsCell, canBreakdownPdf, type ActorContext } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { loginAdminById, peopleByIds, requireAuth, tenantInfo } from '../identity/index.js';
@@ -168,15 +168,17 @@ async function mayPrint(
     loginId: string;
     personId: string | null;
     shared: boolean;
+    grants?: readonly string[] | null;
   },
   ticket: PdfTicket,
 ): Promise<boolean> {
+  const role = auth.role as ActorContext['role'];
   const cell =
-    auth.role === 'operator' && auth.shared
+    breakdownPdfNeedsCell({ role, grants: auth.grants }) && auth.shared
       ? ((await withTenant(pool, auth.tenantId, (client) => loginAdminById(client, auth.loginId)))
           ?.cell ?? null)
       : null;
-  const actor = { ...auth, role: auth.role as ActorContext['role'], cell };
+  const actor = { ...auth, role, cell };
   return canBreakdownPdf(actor, {
     raisedLoginId: ticket.raisedLoginId,
     cell: ticket.machine.cellAtReport,
