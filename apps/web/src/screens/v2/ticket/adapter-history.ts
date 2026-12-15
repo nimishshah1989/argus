@@ -23,6 +23,7 @@ export const EVENT_TONES: Record<string, Tone> = {
   restore: 'info',
   pause: 'hold',
   transfer: 'moved',
+  assign: 'moved',
   running: 'ok',
   close: 'ok',
   report: 'ok',
@@ -38,6 +39,7 @@ export const EVENT_LABEL_KEYS: Record<string, string> = {
   pause: 'timeline.pause',
   resume: 'timeline.resume',
   transfer: 'timeline.transfer',
+  assign: 'detail.timeline.assign',
   join: 'timeline.join',
   leave: 'timeline.leave',
   lead: 'timeline.lead',
@@ -121,7 +123,13 @@ function eventDetail(
       : undefined;
   // The report event's text is the problem, which the header already shows.
   const text = event.type === 'down' ? undefined : event.text;
-  return [actor, text, escalation, confirmedSteps, reason].filter(Boolean).join(' · ') || undefined;
+  // ADR 0162: who a supervisor asked to take the ticket.
+  const to = event.toPersonId
+    ? c.t('detail.timeline.assignTo', { name: c.names[event.toPersonId] ?? '' })
+    : undefined;
+  return (
+    [actor, to, text, escalation, confirmedSteps, reason].filter(Boolean).join(' · ') || undefined
+  );
 }
 
 export function historyOf(c: Ctx, events: TicketEvent[], canSetLadder: boolean): HistoryLine[] {

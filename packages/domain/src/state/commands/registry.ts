@@ -13,6 +13,7 @@ export const handlers: {
   pause: commands.pause,
   resume: commands.resume,
   transfer: commands.transfer,
+  assign: commands.assign,
   update: commands.update,
   machineRunning: commands.machineRunning,
   machineStopped: commands.machineStopped,

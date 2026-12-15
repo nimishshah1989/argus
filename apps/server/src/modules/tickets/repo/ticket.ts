@@ -284,6 +284,7 @@ export async function persistCrew(
 function payloadFor(tx: Tx, loaded: LoadedCtx): (() => Record<string, unknown>) | undefined {
   if (tx.action === 'cancel') return () => ({ previousStatus: loaded.ticket.status });
   if (tx.action === 'lockout-confirm') return () => ({ stepCodes: tx.body.stepCodes });
+  if (tx.action === 'assign') return () => ({ toPersonId: tx.body.toPersonId });
   return undefined;
 }
 

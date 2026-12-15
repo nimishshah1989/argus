@@ -31,7 +31,7 @@ export interface MessageRow {
   kind: 'text' | 'system';
   authorPersonId: string | null;
   body: string | null;
-  payload: { mentions?: string[]; ticketEvent?: string; eventSeq?: number };
+  payload: { mentions?: string[]; ticketEvent?: string; eventSeq?: number; eventPersonId?: string };
   editedAt: Date | null;
   deletedAt: Date | null;
   createdAt: Date;
@@ -172,6 +172,8 @@ export async function insertEventLine(
     event: string;
     eventSeq: number;
     text: string | null;
+    /** Who an `assign` names (ADR 0162). */
+    personId?: string | null;
   },
 ): Promise<void> {
   const next = await tx.query(
@@ -190,7 +192,11 @@ export async function insertEventLine(
       next.rows[0].last_seq,
       input.by,
       input.text,
-      JSON.stringify({ ticketEvent: input.event, eventSeq: input.eventSeq }),
+      JSON.stringify({
+        ticketEvent: input.event,
+        eventSeq: input.eventSeq,
+        ...(input.personId ? { eventPersonId: input.personId } : {}),
+      }),
       `ticket-event:${input.eventSeq}`,
       input.at,
     ],

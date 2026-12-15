@@ -92,6 +92,8 @@ export const threadSummarySchema = z
         running: z.boolean(),
         /** The lead and the crew still on it (ADR 0161). */
         onIt: z.array(id),
+        /** Who a supervisor asked to take it (ADR 0162). */
+        assignedTo: id.nullable(),
       })
       .nullable(),
     unread: z.number().int().min(0),
@@ -146,6 +148,8 @@ export const messageSchema = z
     files: z.array(attachmentSchema),
     /** A system line in a ticket's chat: the ticket event it tells (`start`, `close`, ...), ADR 0160; else null. */
     event: z.string().nullable(),
+    /** On an `assign` line: who was asked to take the ticket (ADR 0162); else null. */
+    eventPersonId: id.nullable(),
   })
   .strict();
 export type Message = z.infer<typeof messageSchema>;

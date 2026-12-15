@@ -102,6 +102,7 @@ export const accessEn = {
   'access.cap.tickets.close_any': 'Close any ticket',
   'access.cap.tickets.late_report': 'File a breakdown report late',
   'access.cap.tickets.acknowledge': 'Acknowledge a new ticket',
+  'access.cap.tickets.assign': 'Name who should take a ticket',
   'access.cap.tickets.acknowledge_escalation': 'Answer an escalation',
   'access.cap.tickets.handback_own': 'Confirm or dispute a handback of their ticket',
   'access.cap.tickets.handback_any': 'Confirm or dispute any handback',

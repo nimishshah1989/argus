@@ -2,6 +2,8 @@ import { gujarati } from './blank.js';
 import { detailEn } from './detail.en.js';
 
 export const detailGu = gujarati(detailEn, {
+  'detail.timeline.assign': 'સોંપ્યું',
+  'detail.timeline.assignTo': '{{name}} ને',
   'detail.back': 'ખુલ્લી ટિકિટ',
   'detail.minutes': 'મિનિટ',
   'detail.people': 'કોણે કામ કર્યું',
