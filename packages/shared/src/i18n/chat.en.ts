@@ -50,4 +50,12 @@ export const chatEn = {
   'chat.roomPeople': 'People in the room',
   'chat.create': 'Make room',
   'chat.back': 'All chats',
+  'chat.attach': 'Photo or file',
+  'chat.attach.hint':
+    'Photos, PDF, Word, Excel and PowerPoint. Photo up to 5 MB, file up to 10 MB.',
+  'chat.attach.sending': 'Sending {{name}}…',
+  'chat.attach.failed': 'Could not send {{name}}: {{reason}}',
+  'chat.attach.open': 'Open {{name}}',
+  'chat.attach.photo': 'Photo',
+  'chat.attach.size': '{{size}} KB',
 };

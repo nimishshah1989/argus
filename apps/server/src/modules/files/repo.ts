@@ -69,3 +69,85 @@ export async function purgeVoiceContent(
   );
   return result.rowCount ?? 0;
 }
+
+/** A photo or document shared in a conversation: its bytes kept in the row (ADR 0125, migration 0060). */
+export interface NewAttachment {
+  tenantId: string;
+  threadId: string;
+  messageId: string;
+  kind: 'photo' | 'document';
+  mime: string;
+  name: string;
+  bytes: Buffer;
+  uploadedBy: string;
+}
+
+export async function insertAttachment(
+  client: Pick<PoolClient, 'query'>,
+  a: NewAttachment,
+): Promise<string> {
+  const result = await client.query(
+    `INSERT INTO file (tenant_id, kind, s3_key, mime, bytes, sha256, uploaded_by, content, name, message_id)
+     VALUES ($1, $2, 'db:thread/' || $3 || '/' || gen_random_uuid(), $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
+    [
+      a.tenantId,
+      a.kind,
+      a.threadId,
+      a.mime,
+      a.bytes.length,
+      sha256(a.bytes),
+      a.uploadedBy,
+      a.bytes,
+      a.name,
+      a.messageId,
+    ],
+  );
+  return result.rows[0].id as string;
+}
+
+export interface AttachmentRow {
+  id: string;
+  messageId: string;
+  kind: 'photo' | 'document';
+  mime: string;
+  name: string;
+  size: number;
+}
+
+/** What each message carries, without the bytes. */
+export async function attachmentsOf(
+  client: Pick<PoolClient, 'query'>,
+  messageIds: readonly string[],
+): Promise<AttachmentRow[]> {
+  if (messageIds.length === 0) return [];
+  const result = await client.query(
+    `SELECT id, message_id AS "messageId", kind, mime, coalesce(name, 'file') AS name, bytes::int AS size
+       FROM file WHERE message_id = ANY($1::uuid[]) AND content IS NOT NULL ORDER BY created_at, id`,
+    [messageIds],
+  );
+  return result.rows as AttachmentRow[];
+}
+
+/** One attachment's bytes and the message it belongs to; the conversation module decides who may see it. */
+export async function attachmentContent(
+  client: Pick<PoolClient, 'query'>,
+  fileId: string,
+): Promise<(AttachmentRow & { content: Buffer }) | null> {
+  const result = await client.query(
+    `SELECT id, message_id AS "messageId", kind, mime, coalesce(name, 'file') AS name, bytes::int AS size, content
+       FROM file WHERE id = $1 AND message_id IS NOT NULL AND content IS NOT NULL`,
+    [fileId],
+  );
+  return (result.rows[0] as (AttachmentRow & { content: Buffer }) | undefined) ?? null;
+}
+
+/** Withdrawing a message takes its attachments' bytes and names with it; the rows stay. */
+export async function blankAttachments(
+  client: Pick<PoolClient, 'query'>,
+  messageId: string,
+): Promise<void> {
+  await client.query(
+    `UPDATE file SET content = NULL, name = NULL, updated_at = now() WHERE message_id = $1`,
+    [messageId],
+  );
+}
