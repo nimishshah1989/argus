@@ -121,3 +121,24 @@
   font-size: var(--text-v2-label);
   font-weight: 400;
 }
+
+/* A month grid read as heat (withHeat): the whole cell takes the kit's neutral heat step, as HeatMatrix cells do. */
+.v2-app .v2-table td:has(> [data-heat]) {
+  background: color-mix(in srgb, var(--color-v2-ink-3) var(--v2-heat), var(--color-v2-panel));
+}
+.v2-app .v2-table td:has(> [data-heat='1']) {
+  --v2-heat: var(--v2-heat-1);
+}
+.v2-app .v2-table td:has(> [data-heat='2']) {
+  --v2-heat: var(--v2-heat-2);
+}
+.v2-app .v2-table td:has(> [data-heat='3']) {
+  --v2-heat: var(--v2-heat-3);
+}
+.v2-app .v2-table td:has(> [data-heat='4']) {
+  --v2-heat: var(--v2-heat-4);
+}
+.v2-app .v2-table td:has(> [data-heat='5']) {
+  --v2-heat: var(--v2-heat-5);
+  font-weight: 600;
+}

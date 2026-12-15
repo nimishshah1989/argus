@@ -80,7 +80,7 @@ export const DEFAULT_DASHBOARDS: Readonly<Partial<Record<Role, readonly Dashboar
     ['figure.dashboard.total-downtime-hours', 'number'],
     ['figure.dashboard.breakdown-free', 'number'],
     ['figure.dashboard.costliest-problems', 'ranked', HALF],
-    ['figure.a3-mttr-mtbf', 'trend', HALF],
+    ['figure.annual-report', 'trend', HALF, { table: 0, column: 4 }],
     ['figure.a9-bottleneck-forecast', 'table', WIDE],
     ['insight.downtime-split', 'finding'],
     ['insight.pm-effect', 'finding'],

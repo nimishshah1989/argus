@@ -133,6 +133,8 @@ import { freshEn } from './fresh.en.js';
 import { elevateEn } from './elevate.en.js';
 import { analyticsV2TeamMachinesEn } from './analytics-v2-team-machines.en.js';
 import { analyticsV2TeamMachinesGu } from './analytics-v2-team-machines.gu.js';
+import { dashboardScreenEn } from './dashboard-screen.en.js';
+import { dashboardScreenGu } from './dashboard-screen.gu.js';
 import { dashboardsEn } from './dashboards.en.js';
 import { dashboardsGu } from './dashboards.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
@@ -211,6 +213,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   elevate: elevateEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
+  'dashboard-screen': dashboardScreenEn,
 };
 
 /** One flat catalogue; no type annotation, so `MessageKey` keeps every key as a literal. */
@@ -285,6 +288,7 @@ export const en = {
   ...elevateEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
+  ...dashboardScreenEn,
 };
 
 export type MessageKey = keyof typeof en;
@@ -361,6 +365,7 @@ export const gu = {
   ...elevateGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
+  ...dashboardScreenGu,
 };
 
 export * from './overrides.js';
