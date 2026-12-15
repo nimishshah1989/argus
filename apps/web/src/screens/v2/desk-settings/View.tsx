@@ -29,6 +29,7 @@ import {
   MATRIX_CELLS,
   type MatrixCell,
 } from './model.js';
+import { holds } from '../../../data/index.js';
 
 const SEVERITIES: Severity[] = ['S1', 'S2', 'S3', 'S4'];
 const CRITICALITIES: Criticality[] = ['A', 'B', 'C'];
@@ -359,7 +360,7 @@ export function DeskSettingsView() {
         loading={config.isLoading || (online && me.isLoading)}
         unavailable={!draft.matrix || (online && !me.data)}
         hasMe={me.data !== undefined}
-        allowed={role === 'admin' || role === 'head'}
+        allowed={holds(role, 'settings.sla')}
         machines={machines}
         online={online}
         draft={draft}

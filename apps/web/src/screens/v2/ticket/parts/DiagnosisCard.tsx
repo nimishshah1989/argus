@@ -4,10 +4,10 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { canSeeDiagnosis } from '@uptimo/domain';
 import { getDiagnosis, type DiagnosisReply, type Me } from '../../../../api.js';
 import { Notice } from '../../../../ui/v2/notice.js';
 import { Panel } from '../../../../ui/v2/panel.js';
+import { holds } from '../../../../data/index.js';
 
 type Ready = NonNullable<DiagnosisReply['diagnosis']>;
 
@@ -24,10 +24,7 @@ export function plain(text: string, t: TFunction): string {
 
 /** Who sees the card: supervisors, heads, the plant head and admin (the route says 403 to anyone else). */
 export function seesDiagnosis(me: Pick<Me, 'role'> | undefined): boolean {
-  return (
-    me !== undefined &&
-    canSeeDiagnosis({ role: me.role as Parameters<typeof canSeeDiagnosis>[0]['role'] })
-  );
+  return holds(me?.role, 'tickets.diagnosis');
 }
 
 function Evidence({ evidence, isGuess }: Ready['candidates'][number]): ReactNode {
