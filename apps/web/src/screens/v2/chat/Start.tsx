@@ -50,6 +50,7 @@ function NewRoom({
   const { t } = useTranslation();
   const [title, setTitle] = useState('');
   const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [announce, setAnnounce] = useState(false);
   const make = useMutation({ mutationFn: api.createRoom, onSuccess: onMade });
   const toggle = (id: string) =>
     setChosen((now) => {
@@ -73,10 +74,15 @@ function NewRoom({
           </label>
         ))}
       </fieldset>
+      <label>
+        <input type="checkbox" checked={announce} onChange={() => setAnnounce(!announce)} />{' '}
+        {t('chat.announce')}
+        <span className="v2-sub"> · {t('chat.announce.hint')}</span>
+      </label>
       <Button
         primary
         disabled={title.trim() === '' || make.isPending}
-        onClick={() => make.mutate({ title: title.trim(), memberIds: [...chosen] })}
+        onClick={() => make.mutate({ title: title.trim(), memberIds: [...chosen], announce })}
       >
         {t('chat.create')}
       </Button>

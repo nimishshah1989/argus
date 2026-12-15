@@ -8,7 +8,16 @@ import {
   type AttachmentRow,
 } from '../files/index.js';
 import * as repo from './repo.js';
-import { invalid, notFound, oneMessage, open, type Outcome, type Reader } from './service.js';
+import {
+  invalid,
+  mayPost,
+  notFound,
+  notPoster,
+  oneMessage,
+  open,
+  type Outcome,
+  type Reader,
+} from './service.js';
 
 /** One upload: the bytes, the sender's file name and the key that makes a resend harmless. */
 export interface Upload {
@@ -31,6 +40,7 @@ export async function attach(
 ): Promise<Outcome<Message>> {
   const found = await open(tx, reader, id, true);
   if (!found) return notFound();
+  if (!mayPost(found, reader)) return notPoster();
   if (!upload.clientKey || !KEY.test(upload.clientKey))
     return invalid('A client key is required', 'clientKey');
   const again = await repo.selectByKey(tx, id, upload.clientKey);

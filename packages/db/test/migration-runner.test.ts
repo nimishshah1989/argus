@@ -129,6 +129,9 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'spare_issue' AND column_name = 'override_reason')
     AS installed`,
+  '0061_thread_announce.sql': `SELECT EXISTS (SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'public' AND table_name = 'thread' AND column_name = 'announce')
+    AS installed`,
   '0065_access_role.sql': `SELECT to_regclass('public.access_role') IS NOT NULL
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'login' AND column_name = 'access_role_id')

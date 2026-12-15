@@ -302,3 +302,8 @@
     display: inline-flex;
   }
 }
+.v2-chat-readonly {
+  margin: 0;
+  padding: 12px 14px;
+  border-top: 1px solid var(--color-v2-line);
+}

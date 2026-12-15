@@ -14,7 +14,7 @@ import { attachmentsOf, blankAttachments } from '../files/index.js';
 import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import * as repo from './repo.js';
-import { mayEdit, mayManageMembers, mayWithdraw, preview } from './rules.js';
+import { mayEdit, mayManageMembers, mayWithdraw, preview, type Standing } from './rules.js';
 
 /** Who is asking: the plant, the login (for the audit line), the person acting and whether they manage rooms. */
 export interface Reader {
@@ -67,6 +67,7 @@ function summary(row: repo.ListedThread, title: string): ThreadSummary {
     title,
     unread: row.unread,
     muted: row.muted,
+    announce: row.announce,
     lastBody: preview(row.lastBody, row.lastDeleted),
     lastAt: row.lastAt ? row.lastAt.toISOString() : null,
   };
@@ -78,7 +79,11 @@ async function summaries(tx: PoolClient, reader: Reader): Promise<ThreadSummary[
   return rows.map((row) => summary(row, named.get(row.id) ?? 'Chat'));
 }
 
-const summaryOf = async (tx: PoolClient, reader: Reader, id: string): Promise<ThreadSummary> =>
+export const summaryOf = async (
+  tx: PoolClient,
+  reader: Reader,
+  id: string,
+): Promise<ThreadSummary> =>
   (await summaries(tx, reader)).find((s) => s.id === id) as ThreadSummary;
 
 /** `GET /conversation/threads`. */
@@ -118,6 +123,7 @@ export async function createRoom(
     title: input.title,
     directKey: null,
     by: reader.personId,
+    announce: input.announce ?? false,
   });
   if (!thread) return notFound();
   const base = { tenantId: reader.tenantId, threadId: thread.id };
@@ -154,6 +160,12 @@ export async function openDirect(
   await repo.insertMember(tx, { ...base, personId: otherId });
   return { ok: await summaryOf(tx, reader, thread.id) };
 }
+
+/** In an announcement room only its managers post (ADR 0127); everywhere else every member does. */
+export const mayPost = (found: { thread: repo.ThreadRow; standing: Standing }, reader: Reader) =>
+  !found.thread.announce || mayManageMembers(found.standing, reader.canManage);
+
+export const notPoster = (): Outcome<never> => forbidden("Only the room's admins post here");
 
 /** The thread and the reader's standing in it, or a 404: a thread you are not in does not exist for you. */
 export async function open(tx: PoolClient, reader: Reader, id: string, lock = false) {
@@ -209,7 +221,7 @@ export async function readMessages(
       thread: {
         ...head,
         lastReadSeq: found.standing.lastReadSeq,
-        canPost: true,
+        canPost: mayPost(found, reader),
         canManage:
           found.thread.kind === 'room' && mayManageMembers(found.standing, reader.canManage),
       },
@@ -237,6 +249,7 @@ export async function sendMessage(
 ): Promise<Outcome<Message>> {
   const found = await open(tx, reader, id, true);
   if (!found) return notFound();
+  if (!mayPost(found, reader)) return notPoster();
   const again = await repo.selectByKey(tx, id, input.clientKey);
   if (again) return { ok: await oneMessage(tx, reader, id, again.id) };
   const mentions = [...new Set(input.mentions ?? [])];

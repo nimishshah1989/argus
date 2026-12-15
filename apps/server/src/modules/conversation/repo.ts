@@ -9,6 +9,7 @@ export interface ThreadRow {
   title: string | null;
   directKey: string | null;
   lastSeq: number;
+  announce: boolean;
 }
 
 export interface ListedThread extends ThreadRow {
@@ -33,7 +34,7 @@ export interface MessageRow {
   recipients: number;
 }
 
-const THREAD = `t.id, t.kind, t.title, t.direct_key AS "directKey", t.last_seq AS "lastSeq"`;
+const THREAD = `t.id, t.kind, t.title, t.direct_key AS "directKey", t.last_seq AS "lastSeq", t.announce`;
 
 /** Rooms and direct chats the person is in, newest activity first, with what they have not read. */
 export async function selectThreads(tx: Db, personId: string): Promise<ListedThread[]> {
@@ -90,14 +91,15 @@ export async function insertThread(
     title: string | null;
     directKey: string | null;
     by: string;
+    announce?: boolean;
   },
 ): Promise<ThreadRow | null> {
   const result = await tx.query(
-    `INSERT INTO thread AS t (tenant_id, kind, title, direct_key, created_by_person_id)
-     VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO thread AS t (tenant_id, kind, title, direct_key, created_by_person_id, announce)
+     VALUES ($1, $2, $3, $4, $5, $6)
      ON CONFLICT (tenant_id, direct_key) WHERE direct_key IS NOT NULL DO NOTHING
      RETURNING ${THREAD}`,
-    [input.tenantId, input.kind, input.title, input.directKey, input.by],
+    [input.tenantId, input.kind, input.title, input.directKey, input.by, input.announce ?? false],
   );
   return (result.rows[0] as ThreadRow | undefined) ?? null;
 }
@@ -257,4 +259,11 @@ export async function setMuted(
     'UPDATE thread_member SET muted = $3, updated_at = now() WHERE thread_id = $1 AND person_id = $2',
     [threadId, personId, muted],
   );
+}
+
+export async function setAnnounce(tx: Db, threadId: string, announce: boolean): Promise<void> {
+  await tx.query('UPDATE thread SET announce = $2, updated_at = now() WHERE id = $1', [
+    threadId,
+    announce,
+  ]);
 }

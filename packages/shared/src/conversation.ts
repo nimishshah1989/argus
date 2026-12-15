@@ -25,6 +25,8 @@ export const roomCreateSchema = z
   .object({
     title: z.string().trim().min(1, 'Give the room a name').max(120, 'Use 120 characters or fewer'),
     memberIds: z.array(id).max(300),
+    /** Only the room's admins post (ADR 0127). */
+    announce: z.boolean().optional(),
   })
   .strict();
 export type RoomCreate = z.infer<typeof roomCreateSchema>;
@@ -48,6 +50,9 @@ export const readMarkSchema = z.object({ seq: z.number().int().min(0) }).strict(
 /** `PUT /conversation/threads/:id/mute`. */
 export const muteSchema = z.object({ muted: z.boolean() }).strict();
 
+/** `PUT /conversation/threads/:id/announce`: a room's manager makes it announcements-only, or ordinary again. */
+export const announceSchema = z.object({ announce: z.boolean() }).strict();
+
 /** `POST /conversation/threads/:id/members`. */
 export const memberAddSchema = z.object({ personId: id }).strict();
 
@@ -58,6 +63,7 @@ export const threadSummarySchema = z
     title: z.string(),
     unread: z.number().int().min(0),
     muted: z.boolean(),
+    announce: z.boolean(),
     lastBody: z.string().nullable(),
     lastAt: iso.nullable(),
   })
@@ -145,6 +151,7 @@ export const CONVERSATION_REPLIES = {
   [`DELETE ${P}/threads/:id/messages/:messageId`]: messageSchema,
   [`PUT ${P}/threads/:id/read`]: threadSummarySchema,
   [`PUT ${P}/threads/:id/mute`]: threadSummarySchema,
+  [`PUT ${P}/threads/:id/announce`]: threadSummarySchema,
   [`GET ${P}/threads/:id/members`]: membersReplySchema,
   [`POST ${P}/threads/:id/members`]: membersReplySchema,
   [`DELETE ${P}/threads/:id/members/:personId`]: membersReplySchema,

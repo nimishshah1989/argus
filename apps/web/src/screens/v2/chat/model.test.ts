@@ -17,6 +17,7 @@ const thread = (over: Partial<ThreadSummary>): ThreadSummary => ({
   title: 'Press shop',
   unread: 0,
   muted: false,
+  announce: false,
   lastBody: null,
   lastAt: null,
   ...over,
