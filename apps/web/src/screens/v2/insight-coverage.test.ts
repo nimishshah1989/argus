@@ -29,6 +29,7 @@ const NOT_YET = new Set([
   'cell-change-log',
   'compare',
   'dashboard',
+  'dashboards',
   'data-checklist',
   'energy',
   'fix-finder',

@@ -221,6 +221,9 @@ export const CHECKLIST_PATH = '/analytics/today/checklist';
 /** The Action Center screen's own route, under the Today group (packet 44d). */
 export const ACTION_CENTER_PATH = '/analytics/today/action-center';
 
+/** My dashboard (ADR 0122): the cards a person chose, a tab of Today. */
+export const DASHBOARDS_PATH = '/analytics/today/dashboards';
+
 /** The drill link a tile carries: the group page, with the type and the rows in the query. */
 export function drillHref(group: GroupId, type: DrillType, ids: readonly string[]): string {
   return `/analytics/${group}?drill=${encodeURIComponent(`${type}:${ids.join(',')}`)}`;

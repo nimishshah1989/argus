@@ -10,6 +10,12 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Today inbox rows looked "stuck loading": an empty 90-day event strip plus `.v2-strip` styles from action-strip.css. Fixed in PR 973 (action-strip.css scoped under `.v2-strips`; domain.css hides a label-less strip).
 - Staging data (read-only check 15 Dec): 196 machines, 5,886 breakdown tickets to BD-0626 (14 Dec export); PM plan is still the old 125-plan seed with 0 PM visits (435 dates not loaded, 22 old WR tickets open); spares 0. Phone tickets after 14 Dec are not synced.
 
+## Screens going live (15 Dec)
+
+- Nimish approved all screens in chat 15 Dec 06:20Z; S70 recorded in `design/approved.json` with his words.
+- My dashboard (S70, ADR 0122) rebased onto main in this PR. Access screen S65 follows in the next PR (bundle `/mnt/project-files/access-map/`).
+- Spares screens: no code survives (local branch lost); only screenshots in `/mnt/project-files/spares/`. Must be rebuilt from ADR 0090 + the server API.
+
 ## Cutover importer (14 Dec)
 
 - `pnpm cutover:import <export.xlsx> --tenant cosmos [--apply]` (infra/STAGING.md part 4): add-only load of Bhavin's Excel export. Dry run by default; prints a reconciliation report; typed rows and phone tickets load in two batches. Code: `apps/server/src/seed/cutover-{sheets,plan,phone,load}.ts`, `tools/cutover-import.ts`. The PM importer should read the PM tabs with `readTable(grids, 'pmPlan' | 'pmReports')` from `cutover-sheets.ts`.
