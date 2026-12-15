@@ -1,4 +1,5 @@
-/* The entity chip (entity-chip.tsx): a machine, cell, person or decision named anywhere, pressed to open its drawer.
+/* The entity chip (entity-chip.tsx): a machine, cell, person or decision named anywhere. A machine is a link to its
+   page; the rest are pressed to open their drawer.
    Tokens only; motion comes from the same two durations as every control. */
 .v2-entity {
   position: relative;
@@ -18,6 +19,7 @@
   line-height: 1.5;
   vertical-align: baseline;
   white-space: nowrap;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background var(--motion-v2-fast) var(--ease-v2),

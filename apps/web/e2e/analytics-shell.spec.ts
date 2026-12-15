@@ -7,16 +7,10 @@ import { signIn } from './fixtures.js';
  * annual report, the last page to leave the v1 frame (ticket 765): the v1 header's disabled Period picker went with it,
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
-/** The menu of five questions (ADR 0072 decision 5); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = [
-  'What needs me now',
-  'Why machines stop',
-  'Which machines hurt',
-  'Is the team coping',
-  'How the month went',
-];
+/** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
+const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Team', 'Reports'];
 
-test('a head sees the five questions, the Guide in the header, and tabs inside a section', async ({
+test('a head sees the menu in the floor’s words, the Guide in the header, and tabs inside a section', async ({
   page,
 }, testInfo) => {
   const wide = testInfo.project.name === 'chromium';
@@ -27,7 +21,7 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
 
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
   await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Desk']);
-  await expect(menu.getByRole('link', { name: 'How the month went', exact: true })).toHaveAttribute(
+  await expect(menu.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -45,19 +39,26 @@ test('a head sees the five questions, the Guide in the header, and tabs inside a
     'true',
   );
 
-  // A section's screens are tabs: Is the team coping opens Manpower, its first page, beside Planned work and the Manpower planner (ADR 0078).
-  await menu.getByRole('link', { name: 'Is the team coping', exact: true }).click();
+  // Team opens Manpower, its one page, under its question; an entry with one page draws no tab row, Team has two (ADR 0086).
+  await menu.getByRole('link', { name: 'Team', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/breakdowns\?screen=a4-manpower$/);
-  const tabs = page.getByRole('group', { name: 'Screens in Is the team coping', exact: true });
-  await expect(tabs.getByRole('button')).toHaveText([
-    'Manpower',
-    'Planned work',
-    'Manpower planner',
-  ]);
-  await expect(tabs.getByRole('button', { name: 'Manpower', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  await expect(page.getByTestId('page-question')).toHaveText('Is the team coping');
+  await expect(
+    page
+      .getByRole('group', { name: 'Screens in Is the team coping', exact: true })
+      .getByRole('button'),
+  ).toHaveText(['Manpower', 'Manpower planner']);
+  // PM opens the PM calendar the same way, and Breakdowns opens the log, first in its row.
+  await menu.getByRole('link', { name: 'PM', exact: true }).click();
+  await expect(page).toHaveURL(/\/analytics\/pm$/);
+  await expect(page.getByTestId('page-question')).toHaveText('Is planned work on time');
+  await menu.getByRole('link', { name: 'Breakdowns', exact: true }).click();
+  await expect(page).toHaveURL(/\/analytics\/breakdowns$/);
+  await expect(
+    page
+      .getByRole('group', { name: 'Screens in Why machines stop', exact: true })
+      .getByRole('button'),
+  ).toHaveText(['Breakdown log', 'Breakdown explorer', 'Problems', 'Why-Why', 'Fix Finder']);
   // Money Matters sits under the month now (ADR 0078 decision 3): its tab there opens the same route.
   await page.goto('/analytics/reports');
   await page
@@ -79,9 +80,14 @@ test('Ctrl K opens a search over the real routes and Enter goes there', async ({
   await expect(search).toBeVisible();
   if (info.project.name === 'chromium') await page.keyboard.press('Control+k');
   else await search.click();
-  const palette = page.getByRole('dialog', { name: 'Search sections and screens', exact: true });
+  const palette = page.getByRole('dialog', {
+    name: 'Search machines, tickets, people and pages',
+    exact: true,
+  });
   await expect(palette).toBeVisible();
-  await expect(page.getByRole('combobox', { name: 'Type a section or screen name' })).toBeFocused();
+  await expect(
+    page.getByRole('combobox', { name: 'Type a machine, ticket number, name or page' }),
+  ).toBeFocused();
   await page.keyboard.type('mttr');
   await expect(palette.getByRole('option')).toHaveCount(1);
   await page.keyboard.press('Enter');
@@ -93,7 +99,7 @@ test('Ctrl K opens a search over the real routes and Enter goes there', async ({
   await expect(
     page
       .getByRole('navigation', { name: 'Analytics', exact: true })
-      .getByRole('link', { name: 'Why machines stop', exact: true }),
+      .getByRole('link', { name: 'Breakdowns', exact: true }),
   ).toHaveAttribute('aria-current', 'page');
   if (info.project.name !== 'chromium') await page.keyboard.press('Escape');
 
@@ -114,12 +120,12 @@ test('on a phone the menu is a drawer that closes on a choice and on Escape', as
   await expect(menu).toBeHidden();
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
   await expect(menu).toBeVisible();
-  await expect(menu.getByRole('link', { name: 'What needs me now', exact: true })).toBeFocused();
+  await expect(menu.getByRole('link', { name: 'Today', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
 
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await menu.getByRole('link', { name: 'How the month went', exact: true }).click();
+  await menu.getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/reports$/);
   await expect(menu).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

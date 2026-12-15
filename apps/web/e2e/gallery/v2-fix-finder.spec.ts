@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { machineLinkGoesToPage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
@@ -16,7 +17,7 @@ async function open(page: Page, theme = 'light') {
   ).toBeVisible();
 }
 
-test('Fix Finder: the engine figures are up, a machine chip opens the drawer, Back closes it', async ({
+test('Fix Finder: the engine figures are up, a machine chip is a link to its page, a person chip opens the drawer, Back closes it', async ({
   page,
 }) => {
   await open(page);
@@ -24,8 +25,13 @@ test('Fix Finder: the engine figures are up, a machine chip opens the drawer, Ba
     await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
   const cases = page.getByRole('region', { name: 'Similar breakdowns across the plant' });
   await expect(cases.locator('tbody tr')).toHaveCount(10);
-  await cases.getByRole('button', { name: 'VC-38', exact: true }).first().click();
-  await expect(page).toHaveURL(/[?&]drawer=machine:VC-38$/);
+  await machineLinkGoesToPage(
+    page,
+    cases.getByRole('link', { name: 'VC-38', exact: true }).first(),
+    'VC-38',
+  );
+  await cases.getByRole('button', { name: 'Person 11', exact: true }).first().click();
+  await expect(page).toHaveURL(/[?&]drawer=person:person-11$/);
   await expect(drawer(page)).not.toHaveAttribute('inert', '');
   await page.goBack();
   await expect(drawer(page)).toHaveAttribute('inert', '');
@@ -47,13 +53,11 @@ test('Fix Finder: Down hrs sorts both ways and the filter chips narrow the list'
 
 for (const theme of ['light', 'dark']) {
   test(`Fix Finder: axe finds nothing in ${theme}, with the drawer open`, async ({ page }) => {
-    await open(page, theme);
-    await page
-      .getByRole('region', { name: 'Similar breakdowns across the plant' })
-      .getByRole('button', { name: 'VC-38', exact: true })
-      .first()
-      .click();
-    await expect(drawer(page)).not.toHaveAttribute('inert', '');
+    // A machine has no drawer (ADR 0085); the people who did the work still do. The gallery holds no record for
+    // "Person 11", so the scan is of a person it does hold, opened by the link a chip writes.
+    await open(page, `${theme}&drawer=person:arjun-v`);
+    await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
+    await expect(drawer(page).getByText('Senior technician')).toBeVisible();
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual([]);
   });

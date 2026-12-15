@@ -15,13 +15,8 @@ const RAIL = [
   'a: Desk',
   'button: Menu',
 ];
-// The search shows Ctrl K off a Mac (CI runs Linux), as board-settings-order-data.ts writes it.
-const HEADER = [
-  process.platform === 'darwin' ? 'button: Search⌘ K' : 'button: SearchCtrl K',
-  'a: Data checkli',
-  'a: Guide',
-  'button: Alerts',
-];
+// The search names what it finds ("Search machines, tickets, people"); the list keeps a control's first twelve letters.
+const HEADER = ['button: Search machi', 'a: Data checkli', 'a: Guide', 'button: Alerts'];
 const TABS = [
   'button: Open (3)',
   'button: Mine',
