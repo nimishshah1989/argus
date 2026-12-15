@@ -108,6 +108,8 @@ const WORKING = [
   'h2: Facts',
   'h2: Who worked o',
   'h2: Full history',
+  'h2: Team chat',
+  'button: Open the cha',
 ];
 const CLOSED = [
   ...RAIL,
@@ -122,6 +124,8 @@ const CLOSED = [
   'h2: Facts',
   'h2: Who worked o',
   'h2: Full history',
+  'h2: Team chat',
+  'button: Open the cha',
 ];
 /** The ticket opened from the Open list on a wide screen: the kit side panel beside the list (ADR 0056 point 4). */
 const BESIDE = [
@@ -136,6 +140,8 @@ const BESIDE = [
   'h2: Facts',
   'h2: Who worked o',
   'h2: Full history',
+  'h2: Team chat',
+  'button: Open the cha',
   'a: Open full pa',
 ];
 

@@ -313,3 +313,9 @@
   color: var(--color-v2-accent);
   font-style: italic;
 }
+
+/* A ticket's or machine's chat on its page (ADR 0156): the same card, shorter, so the page goes on below it. */
+.v2-chat-work .v2-chat-msgs {
+  min-height: 120px;
+  max-height: 360px;
+}

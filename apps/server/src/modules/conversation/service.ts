@@ -15,6 +15,7 @@ import { listPeople, peopleByIds } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import type { LiveKind, Outbox } from './live.js';
 import { pushNewMessage } from './push.js';
+import { mayMention, workTitles } from './work.js';
 import * as repo from './repo.js';
 import { mayEdit, mayManageMembers, mayWithdraw, preview, type Standing } from './rules.js';
 
@@ -65,10 +66,12 @@ async function titles(
   const names = new Map(
     (await peopleByIds(tx, reader.tenantId, [...others])).map((p) => [p.id, p.name]),
   );
+  const work = await workTitles(tx, reader.tenantId, rows);
   return new Map(
     rows.map((row) => {
       const other = row.directKey?.split(':').find((id) => id !== reader.personId);
-      return [row.id, row.title ?? (other ? names.get(other) : undefined) ?? 'Chat'];
+      const named = row.workId ? work.get(row.workId) : other ? names.get(other) : undefined;
+      return [row.id, row.title ?? named ?? 'Chat'];
     }),
   );
 }
@@ -78,6 +81,7 @@ function summary(row: repo.ListedThread, title: string): ThreadSummary {
     id: row.id,
     kind: row.kind,
     title,
+    workId: row.workId,
     unread: row.unread,
     muted: row.muted,
     announce: row.announce,
@@ -268,8 +272,7 @@ export async function sendMessage(
   const again = await repo.selectByKey(tx, id, input.clientKey);
   if (again) return { ok: await oneMessage(tx, reader, id, again.id) };
   const mentions = [...new Set(input.mentions ?? [])];
-  const members = new Set((await repo.selectMembers(tx, id)).map((m) => m.personId));
-  if (mentions.some((m) => !members.has(m)))
+  if (!(await mayMention(tx, reader, found.thread, mentions)))
     return invalid('Mention only people in this chat', 'mentions');
   const messageId = await repo.insertMessage(tx, {
     tenantId: reader.tenantId,
@@ -383,33 +386,4 @@ export async function record(
     before: null,
     after,
   });
-}
-
-/** `PUT /conversation/delivered`: the phone has every chat up to now; senders' ticks move to "Delivered" (ADR 0128). */
-export async function delivered(
-  tx: PoolClient,
-  reader: Reader,
-): Promise<Outcome<{ chats: number }>> {
-  const moved = await repo.markDelivered(tx, reader.personId);
-  for (const threadId of moved) await tell(tx, reader, threadId, 'read');
-  return { ok: { chats: moved.length } };
-}
-
-/**
- * `PUT .../typing` (ADR 0129): the phone says its person is typing, at most every few seconds. Nothing is stored; the
- * chat's other members are told at once. A chat the reader can't post in refuses it.
- */
-export async function typing(
-  tx: PoolClient,
-  reader: Reader,
-  id: string,
-): Promise<Outcome<{ told: number }>> {
-  const found = await open(tx, reader, id);
-  if (!found) return notFound();
-  if (!mayPost(found, reader)) return notPoster();
-  const others = (await repo.selectMembers(tx, id))
-    .map((m) => m.personId)
-    .filter((p) => p !== reader.personId);
-  reader.outbox.add(others, { kind: 'typing', threadId: id, personId: reader.personId });
-  return { ok: { told: others.length } };
 }

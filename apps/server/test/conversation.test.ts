@@ -243,7 +243,11 @@ describe('direct chats', () => {
     expect((await call('GET', `${P}/threads/${a.json().id}/messages`, 'head')).statusCode).toBe(
       404,
     );
-    expect((await call('GET', `${P}/threads/${a.json().id}/members`, 'tech')).statusCode).toBe(404);
+    // ADR 0156: a member sees who is in any chat (direct chats need it for "Online"); an outsider still gets 404.
+    const two = await call('GET', `${P}/threads/${a.json().id}/members`, 'tech');
+    expect(two.statusCode).toBe(200);
+    expect(two.json().members).toHaveLength(2);
+    expect((await call('GET', `${P}/threads/${a.json().id}/members`, 'head')).statusCode).toBe(404);
   });
 
   it('cannot be with yourself or with someone of another plant', async () => {
@@ -532,5 +536,55 @@ describe('phone push for new messages (ADR 0155)', () => {
     expect(await pushAt(later)).toBe(0);
     stop.abort();
     await expect.poll(() => openStreams()).toBe(0);
+  });
+});
+
+describe('ticket and machine chats (ADR 0156)', () => {
+  const MACHINE = uuid(1, 900);
+  const TICKET = uuid(1, 901);
+  beforeAll(async () => {
+    await db.admin.query(
+      "INSERT INTO machine (id, tenant_id, code, criticality) VALUES ($1, $2, 'CNC-77', 'A')",
+      [MACHINE, PLANT],
+    );
+    await db.admin.query(
+      `INSERT INTO ticket (id, tenant_id, ref, kind, status, problem, reported_at, severity)
+       VALUES ($1, $2, 'WR-777', 'stopped', 'open', 'Spindle noise', now(), 'S1')`,
+      [TICKET, PLANT],
+    );
+  });
+  const work = (who: Who, kind: 'ticket' | 'machine', id: string) =>
+    call('PUT', `${P}/work/${kind}/${id}`, who, {});
+
+  it('is one chat per machine, titled with its code, that anyone who opens it joins', async () => {
+    const a = await work('tech', 'machine', MACHINE);
+    expect(a.statusCode, a.body).toBe(200);
+    expect(a.json()).toMatchObject({ kind: 'machine', title: 'CNC-77', workId: MACHINE });
+    await say('tech', a.json().id, 'Coolant low on CNC-77', { key: 'w-1' });
+    const b = await work('op', 'machine', MACHINE);
+    expect(b.json().id).toBe(a.json().id);
+    const seen = await read('op', a.json().id);
+    expect(seen.messages.map((m) => m.body)).toContain('Coolant low on CNC-77');
+    expect((await chats('op')).threads.map((t) => t.id)).toContain(a.json().id);
+  });
+
+  it('titles a ticket chat with its reference; a mention pulls a person in', async () => {
+    const t = await work('tech', 'ticket', TICKET);
+    expect(t.json()).toMatchObject({ kind: 'ticket', title: 'WR-777', workId: TICKET });
+    expect((await call('GET', `${P}/threads/${t.json().id}/messages`, 'head')).statusCode).toBe(
+      404,
+    );
+    const sent = await say('tech', t.json().id, 'Need a hand, @Person Head', {
+      key: 'w-2',
+      mentions: [WHO.head],
+    });
+    expect(sent.statusCode, sent.body).toBe(200);
+    expect((await read('head', t.json().id)).messages.at(-1)?.body).toContain('Need a hand');
+  });
+
+  it('refuses an unknown or another plant’s ticket, and the TV board', async () => {
+    expect((await work('tech', 'ticket', uuid(1, 999))).statusCode).toBe(404);
+    expect((await work('bob', 'machine', MACHINE)).statusCode).toBe(404);
+    expect((await work('board', 'machine', MACHINE)).statusCode).toBe(403);
   });
 });

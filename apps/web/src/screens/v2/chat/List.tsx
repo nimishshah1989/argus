@@ -80,6 +80,7 @@ export function ChatList({
     unread: unread > 0 ? t('chat.filter.unread', { count: unread }) : t('chat.filter.unreadNone'),
     room: t('chat.filter.rooms'),
     direct: t('chat.filter.people'),
+    work: t('chat.filter.work'),
   };
   return (
     <Panel title={t('chat.title')} aside={aside} flush>

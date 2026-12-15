@@ -22,6 +22,9 @@ import { TaskCard } from './parts/TaskCard.js';
 import { SlaTimers } from './SlaTimers.js';
 import { mayIssueSpares, SparesPicker } from '../spares/Picker.js';
 import './elevate-ticket.css';
+import { WorkChat } from '../chat/WorkChat.js';
+
+const TICKET_CHAT = 'ticket' as const;
 
 export type TicketViewProps = {
   model: TicketModel;
@@ -265,6 +268,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
           </div>
           <div className="v2-stack v2-ticket">
             <History model={model} />
+            <WorkChat kind={TICKET_CHAT} workId={ticket.id} />
             {signoffFirst ? null : <SignoffCard ticket={ticket} config={config} />}
             <Report model={model} detail={detail} names={names} />
             {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (

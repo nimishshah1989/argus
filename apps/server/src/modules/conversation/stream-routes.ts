@@ -4,7 +4,7 @@ import { withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { listen, type LiveEvent } from './live.js';
 import { readerOf, refusalOf } from './routes.js';
-import { delivered } from './service.js';
+import { delivered } from './signals.js';
 
 const P = '/api/v1/conversation';
 /** A comment line this often keeps the proxy and the phone's network from closing a quiet stream. */
