@@ -17,11 +17,13 @@ import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
 import {
   ActionCenterRoute,
   AnalyticsFace,
+  DashboardsRoute,
   DataChecklistPage,
   MachinePageRoute,
 } from './screens/v2/analytics-routes.js';
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
 import { PlannerRoute } from './screens/v2/planner/View.js';
+import { PmDatesRoute } from './screens/v2/pm-dates/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
 import { UpdateBanner } from './ui/v2/update-banner.js';
 
@@ -58,8 +60,10 @@ export function App() {
         <Route path="/analytics" element={<Navigate to="/analytics/today" replace />} />
         <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
         <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
+        <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
         <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
         <Route path="/analytics/planner" element={<PlannerRoute />} />
+        <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
         <Route

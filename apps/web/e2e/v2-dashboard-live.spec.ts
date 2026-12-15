@@ -39,7 +39,7 @@ async function stubStrip(page: Page): Promise<void> {
   });
 }
 
-test('the Dashboard opens at its v1 address with the engine’s figures; a machine opens in the drawer and Back closes it', async ({
+test('the Dashboard opens at its v1 address with the engine’s figures; a machine name opens its page and Back returns', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -64,14 +64,14 @@ test('the Dashboard opens at its v1 address with the engine’s figures; a machi
   await expect(page.getByRole('region', { name: 'What needs you now' })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 
-  // A machine chip opens the plant's own machine; Back closes it.
+  // A machine chip opens the plant's own machine page; Back returns to the dashboard.
   const strip = page.getByRole('region', { name: 'What needs you now' });
-  await strip.getByRole('button', { name: MACHINE.code, exact: true }).first().click();
-  await expect(page).toHaveURL(new RegExp(`[?&]drawer=machine:${MACHINE.code}`));
-  const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer).not.toHaveAttribute('inert', '');
-  await expect(drawer.getByText('We could not find this one', { exact: false })).toHaveCount(0);
+  await strip.getByRole('link', { name: MACHINE.code, exact: true }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/analytics/machines/${MACHINE.code}$`));
+  await expect(
+    page.getByRole('heading', { level: 1, name: MACHINE.code, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator('aside.v2-drawer')).toHaveAttribute('inert', '');
   await page.goBack();
-  await expect(drawer).toHaveAttribute('inert', '');
-  await expect(page).not.toHaveURL(/drawer=/);
+  await expect(page).toHaveURL(/\/analytics\/today/);
 });

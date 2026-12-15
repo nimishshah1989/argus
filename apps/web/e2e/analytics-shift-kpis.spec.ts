@@ -406,7 +406,7 @@ async function readMap(page: Page, part: Locator): Promise<void> {
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
   const machines = part.getByRole('table', { name: /^By machine/ });
-  await expect(machines.getByRole('button', { name: 'TMC-2', exact: true })).toBeVisible();
+  await expect(machines.getByRole('link', { name: 'TMC-2', exact: true })).toBeVisible();
   await expect(machines.getByRole('cell', { name: '307.58', exact: true })).toBeVisible();
   const map = part.getByRole('region', { name: 'Breakdown map', exact: true });
   await expect(map.getByText('13 of 125', { exact: true })).toBeVisible();
