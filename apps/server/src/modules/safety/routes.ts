@@ -10,7 +10,13 @@ import {
   type EmergencyList,
   type EmergencySettings,
 } from '@uptimo/shared';
-import { canSetEmergencyChain, type Role } from '@uptimo/domain';
+import {
+  canCloseEmergency,
+  canRaiseEmergency,
+  canRespondEmergency,
+  canSetEmergencyChain,
+  type Role,
+} from '@uptimo/domain';
 import {
   fieldProblem,
   idOrNotFound,
@@ -26,7 +32,7 @@ import { audit } from '../ops/index.js';
 import { anyCellChain, CHAIN_KEY, loadChain } from './chain.js';
 import { emergenciesSince, emergencyById, openEmergencies } from './repo.js';
 import { close, mistake, pickKind, raise, respond, type Call, type Outcome } from './service.js';
-import { detailOf, mayRead, mayReadLog, viewsOf, type Actor } from './view.js';
+import { detailOf, grantee, mayRead, mayReadLog, viewsOf, type Actor } from './view.js';
 
 const P = '/api/v1/emergencies';
 const SETTINGS = '/api/v1/settings/emergency';
@@ -46,7 +52,17 @@ function send(reply: FastifyReply, status: number, body: unknown): void {
   reply.code(status).send(body);
 }
 
-/** One signed-in call inside the plant's own transaction. */
+/**
+ * Holds any right of the button (ADR 0130): every built-in role does; a plant-made role with none of them is refused
+ * every emergency route, before its body or its id is looked at. Its people still get the push: the rounds go by
+ * who is on site, not by role.
+ */
+const anyRight = (actor: Actor): boolean => {
+  const g = grantee(actor);
+  return canRaiseEmergency(g) || canRespondEmergency(g) || canCloseEmergency(g);
+};
+
+/** One signed-in call by a login holding a right of the button, inside the plant's own transaction. */
 async function within<T>(
   config: AppConfig,
   request: FastifyRequest,
@@ -55,7 +71,29 @@ async function within<T>(
 ): Promise<T | undefined> {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return undefined;
-  return withTenant(config.pool, ctx.tenantId, (tx) => work(tx, actorOf(ctx)));
+  const actor = actorOf(ctx);
+  if (!anyRight(actor)) {
+    const no = refuse(403, 'forbidden', 'Your role cannot use the emergency button');
+    send(reply, no.status, no.body);
+    return undefined;
+  }
+  return withTenant(config.pool, ctx.tenantId, (tx) => work(tx, actor));
+}
+
+/** The body, checked once the caller is known to hold a right, so a login with none is refused (403) first. */
+function withBody<T>(
+  schema: {
+    safeParse: (
+      raw: unknown,
+    ) => { success: true; data: T } | { success: false; error: Parameters<typeof fieldProblem>[0] };
+  },
+  raw: unknown,
+  work: (body: T) => Promise<Outcome<string>>,
+): Promise<Outcome<string>> {
+  const result = schema.safeParse(raw);
+  return result.success
+    ? work(result.data)
+    : Promise.resolve({ refusal: fieldProblem(result.error) });
 }
 
 /** A write, then the emergency as it now stands. */
@@ -157,7 +195,7 @@ function registerReads(app: FastifyInstance, config: AppConfig): void {
       if (!row || !mayRead(actor, row, await loadChain(tx, actor.tenantId))) return null;
       return detailOf(tx, actor, id);
     });
-    if (body === undefined && reply.sent) return;
+    if (body === undefined) return;
     if (!body) send(reply, 404, refuse(404, 'not_found', 'Unknown emergency', 'id').body);
     else reply.send(body);
   });
@@ -171,14 +209,16 @@ function idOf(request: FastifyRequest, reply: FastifyReply): string | null {
 
 function registerWrites(app: FastifyInstance, config: AppConfig): void {
   app.post(P, async (request, reply) => {
-    const body = parsed(reply, emergencyRaiseSchema.safeParse(request.body));
-    if (!body) return;
-    await write({ config, request, reply, status: 201 }, (c) => raise(c, body));
+    await write({ config, request, reply, status: 201 }, (c) =>
+      withBody(emergencyRaiseSchema, request.body, (body) => raise(c, body)),
+    );
   });
   app.post(`${P}/:id/kind`, async (request, reply) => {
     const id = idOf(request, reply);
-    const body = id ? parsed(reply, emergencyKindSchema.safeParse(request.body)) : undefined;
-    if (id && body) await write({ config, request, reply }, (c) => pickKind(c, id, body.kind));
+    if (id)
+      await write({ config, request, reply }, (c) =>
+        withBody(emergencyKindSchema, request.body, (body) => pickKind(c, id, body.kind)),
+      );
   });
   app.post(`${P}/:id/respond`, async (request, reply) => {
     const id = idOf(request, reply);
@@ -190,8 +230,10 @@ function registerWrites(app: FastifyInstance, config: AppConfig): void {
   });
   app.post(`${P}/:id/close`, async (request, reply) => {
     const id = idOf(request, reply);
-    const body = id ? parsed(reply, emergencyCloseSchema.safeParse(request.body)) : undefined;
-    if (id && body) await write({ config, request, reply }, (c) => close(c, id, body));
+    if (id)
+      await write({ config, request, reply }, (c) =>
+        withBody(emergencyCloseSchema, request.body, (body) => close(c, id, body)),
+      );
   });
 }
 
@@ -212,12 +254,12 @@ function registerSettings(app: FastifyInstance, config: AppConfig): void {
   });
 
   app.put(SETTINGS, async (request, reply) => {
-    const chain = parsed(reply, emergencyChainSchema.safeParse(request.body));
-    if (!chain) return;
     const ctx = await requireAuth(config.pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
     if (!canSetEmergencyChain(actor)) return send(reply, forbidden.status, forbidden.body);
+    const chain = parsed(reply, emergencyChainSchema.safeParse(request.body));
+    if (!chain) return;
     const body = await withTenant(config.pool, ctx.tenantId, async (tx) => {
       const known = new Set((await alertPeople(tx, ctx.tenantId)).map((p) => p.id));
       const stranger = [...chain.safetyOfficers, ...chain.backupPeople].find(
