@@ -34,8 +34,14 @@ describe('a fresh demo counts no PM work as a breakdown', () => {
   });
 
   it('files every PM visit under the PM code, on the day the visit was done', async () => {
-    const visits = await rows<{ date: string; raised: string; maint_code: string | null }>(
-      `SELECT r.date::text AS date, (t.reported_at AT TIME ZONE 'Asia/Kolkata')::date::text AS raised, r.maint_code
+    const visits = await rows<{
+      date: string;
+      raised: string;
+      maint_code: string | null;
+      problem: string;
+    }>(
+      `SELECT r.date::text AS date, (t.reported_at AT TIME ZONE 'Asia/Kolkata')::date::text AS raised, r.maint_code,
+              t.problem
          FROM breakdown_report r JOIN ticket t ON t.id = r.ticket_id
         WHERE t.raised_channel = 'pm'`,
     );
@@ -43,6 +49,8 @@ describe('a fresh demo counts no PM work as a breakdown', () => {
     expect(visits.length).toBeGreaterThanOrEqual(30);
     expect(visits.filter((v) => v.maint_code !== 'PM')).toEqual([]);
     expect(visits.filter((v) => v.date !== v.raised)).toEqual([]);
+    // Worded like the plant's own PM run, so the Breakdown log's Planned chip finds them.
+    expect(visits.filter((v) => !v.problem.startsWith('PM due: '))).toEqual([]);
     // Six months of visits are spread over the months, not stacked on one day.
     expect(new Set(visits.map((v) => v.date)).size).toBeGreaterThanOrEqual(20);
   });
