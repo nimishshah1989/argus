@@ -13,6 +13,7 @@ import { peopleModule } from './people/index.js';
 import { plantModule } from './plant/index.js';
 import { pmCalendarFor, pmModule, setRosterAvailability } from './pm/index.js';
 import { reportsModule } from './reports/index.js';
+import { safetyModule } from './safety/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule } from './roster/index.js';
@@ -42,4 +43,5 @@ export const modules: readonly ModuleDefinition[] = [
   conversationModule,
   sparesModule,
   rosterModule,
+  safetyModule,
 ];

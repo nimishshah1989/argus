@@ -21,6 +21,8 @@ export const KINDS = {
   'chat.message': 'New chat message',
   // ADR 0162: a supervisor asked this person to take a ticket; a tap opens the ticket.
   'ticket.assigned': 'You were asked to take a ticket',
+  // ADR 0185: an emergency was raised. The lock screen says only that; the app shows where and what on opening.
+  'emergency.raised': 'EMERGENCY. Open Uptimo now.',
   'push.test': 'Push works',
 } as const;
 
@@ -35,5 +37,6 @@ export interface PushPayload {
 
 export function pushPayload(kind: string, ticketId: string | null): PushPayload {
   const body = kind in KINDS ? KINDS[kind as NotifyKind] : 'A ticket changed.';
-  return { title: 'UPTIMO', body, kind, ...(ticketId ? { ticketId } : {}) };
+  const title = kind.startsWith('emergency.') ? 'EMERGENCY' : 'UPTIMO';
+  return { title, body, kind, ...(ticketId ? { ticketId } : {}) };
 }
