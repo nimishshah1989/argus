@@ -2,7 +2,13 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-15 · **By:** project thread "Fix staging not showing merged work" · **Branch:** claude/project-thread-fcsuft (PR 973, seed plan/t1-menu-machine-page-seed d2e670a)
+**Updated:** 2026-12-16 · **By:** project thread "Set up Uptimo DNS on GoDaddy" · **Branch:** claude/project-thread-bjogio
+
+## Uptimo addresses live (16 Dec, 14:35Z)
+
+- https://cosmos.uptimo.parallaxindia.com and https://demo.uptimo.parallaxindia.com serve over HTTPS (health 200). The old demo sslip.io address still works. The cosmos.3-108-95-203.sslip.io health URL in CLAUDE.md is dead (old account).
+- parallaxindia.com DNS is on GoDaddy (account "Parallax India"): 4 NS records for `uptimo` point at the Route 53 zone in 067506874684.
+- Done by hand, then recorded in code by this PR: Route 53 A `demo.uptimo` -> demo Elastic IP; demo `/opt/demo/.env` SITE_ADDRESS (quoted, two names; backup `.env.bak-20261216`); Caddy restarted on both servers. The next `terraform apply` in `infra/demo` replaces the demo machine (user data changed): keep `image_tag` equal to the running release.
 
 ## Staging showed the old menu (15 Dec)
 
