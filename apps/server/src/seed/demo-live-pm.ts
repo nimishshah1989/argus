@@ -14,6 +14,8 @@ import type { LiveClient, LiveContext } from './demo-live-client.js';
 const BASE = '/api/v1/pm/occurrences';
 const HOUR = 3_600_000;
 const HISTORY_DAYS = 183;
+/** The demo plant's day shift (08:00 to 18:30); every visit is worked inside it. */
+const DAY_SHIFT = '1';
 const TECHS = ['ojas', 'zubin', 'ivaan', 'kairav', 'lakshit', 'reyansh', 'shaurya'];
 /** Days from tomorrow for each planned date, in the order of the plans' due dates. */
 const OFFSETS = [2, 3, 5, 7, 9, 11, 13, 16, 21, 27, 34, 43];
@@ -70,7 +72,8 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
         tenantId,
         machineId,
         channel: 'pm',
-        problem: visit.title,
+        // The wording the plant's own PM run gives a job, so the log files it under Planned.
+        problem: `PM due: ${visit.title}`,
         reportedByPersonId: await client.personId(tech),
         at: raisedAt,
         scheduledOn: visit.on,
@@ -82,6 +85,11 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
       kind: 'report',
       at: closedAt.toISOString(),
       report: {
+        // The visit's own day and shift, and the plant's PM code: a report left to the defaults is dated the day
+        // the demo is built and has no code, so every visit would count as a breakdown today.
+        date: visit.on,
+        shiftCode: DAY_SHIFT,
+        maintCode: 'PM',
         pmReport: {
           total: 12,
           undone: missed ? [String(skipped)] : [],
