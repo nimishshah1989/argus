@@ -1,0 +1,1 @@
+- Floor phone gets a Chat tab; a machine chat message can be raised as a ticket (ADR 0163).

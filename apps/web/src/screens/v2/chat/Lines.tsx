@@ -2,15 +2,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 import type { Message, ThreadSummary } from '@uptimo/shared';
-import { Link } from 'react-router-dom';
-import { getMe, type CommandBody } from '../../../api.js';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { getMe, raiseTicket, type CommandBody } from '../../../api.js';
 import { holds, useCommand } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { EVENT_LABEL_KEYS, EVENT_TONES } from '../ticket/adapter-history.js';
 import { PILL_TONE } from '../ticket/parts/StatusTag.js';
 import * as api from './api.js';
-import { assignable, namedAsk, ticketChip, whenLabel } from './model.js';
+import { assignable, chatHref, namedAsk, raisable, ticketChip, whenLabel } from './model.js';
 
 const TICKET_GROUP = 'ticket' as const;
 
@@ -154,5 +154,65 @@ function AssignAsk({ ticketId, nameOf, personId }: Ask & { personId: string }) {
       </Button>
       {tap.failed ? <OpenTicket ticketId={ticketId} /> : null}
     </>
+  );
+}
+
+/**
+ * Under a message in a machine's chat (ADR 0163): "Raise ticket", then stopped or running with a need, and the
+ * message's words become the ticket's problem. The reader is the reporter; the new ticket's chat opens. A machine
+ * already reported gets the ticket page instead, as on the floor.
+ */
+export function RaiseAsk({ machineId, m }: { machineId: string; m: Message }) {
+  const { t } = useTranslation();
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const client = useQueryClient();
+  const [choosing, setChoosing] = useState(false);
+  const raise = useMutation({
+    mutationFn: async (kind: 'stopped' | 'support') => {
+      const { ticket } = await raiseTicket({ kind, machineId, problem: (m.body ?? '').trim() });
+      return api.openWork('ticket', ticket.id);
+    },
+    onSuccess: (chat) => {
+      void client.invalidateQueries({ queryKey: ['chat'] });
+      void client.invalidateQueries({ queryKey: ['state'] });
+      navigate(chatHref(pathname, chat.id));
+    },
+  });
+  if (!raisable('machine', m, holds(me?.role, 'tickets.raise'))) return null;
+  if (!choosing)
+    return (
+      <span className="v2-chat-ask">
+        <Button onClick={() => setChoosing(true)}>{t('chat.raise')}</Button>
+      </span>
+    );
+  return (
+    <RaiseChoice
+      busy={raise.isPending}
+      failed={raise.isError}
+      onPick={(kind) => raise.mutate(kind)}
+    />
+  );
+}
+
+function RaiseChoice(p: {
+  busy: boolean;
+  failed: boolean;
+  onPick: (kind: 'stopped' | 'support') => void;
+}) {
+  const { t } = useTranslation();
+  const stopped = () => p.onPick('stopped');
+  const support = () => p.onPick('support');
+  return (
+    <span className="v2-chat-ask">
+      <Button primary disabled={p.busy} onClick={stopped}>
+        {t('reportFloor.stopped')}
+      </Button>
+      <Button disabled={p.busy} onClick={support}>
+        {t('reportFloor.support')}
+      </Button>
+      {p.failed ? <span className="v2-sub">{t('chat.raise.failed')}</span> : null}
+    </span>
   );
 }

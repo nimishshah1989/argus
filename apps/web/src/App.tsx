@@ -12,6 +12,7 @@ import {
   FloorOtherPage,
   FloorPmPage,
   FloorReportPage,
+  FloorChatPage,
 } from './screens/v2/floor/Page.js';
 import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
 import {
@@ -54,6 +55,7 @@ export function App() {
         <Route path="/floor/other" element={<FloorOtherPage />} />
         <Route path="/floor/mine" element={<FloorMinePage />} />
         <Route path="/floor/pm" element={<FloorPmPage />} />
+        <Route path="/floor/chat" element={<FloorChatPage />} />
         <Route path="/desk/mine" element={<DeskMinePage />} />
         <Route path="/desk/team" element={<DeskTeamPage />} />
         <Route path="/desk/board" element={<BoardPage />} />

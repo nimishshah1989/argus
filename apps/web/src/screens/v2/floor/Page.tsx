@@ -1,3 +1,4 @@
+import { ChatView } from '../chat/View.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -333,6 +334,18 @@ export function FloorOtherPage(): ReactNode {
           onRetry={load.retry}
         />
       )}
+    </FloorFrame>
+  );
+}
+
+/** `/floor/chat` (ADR 0163): Chat on the floor phone, one pane at a time, inside the floor's frame. */
+export function FloorChatPage(): ReactNode {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { data } = useFloorData();
+  return (
+    <FloorFrame tabs={tabsModel(data?.maintenance, pathname, t)}>
+      <ChatView />
     </FloorFrame>
   );
 }
