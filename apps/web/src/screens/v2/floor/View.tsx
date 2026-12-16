@@ -49,6 +49,8 @@ export type ReportActions = {
   onChip: (label: string) => void;
   /** "Use this" on the speak sheet: the checked text, and the person's own words. */
   onSpoken: (said: SpokenText) => void;
+  /** "Speak your report" on Step 1: the whole report in one note, read into the card (ADR 0175). */
+  onSpokenReport?: (said: SpokenText) => void;
   /** Voice notes read on the server and the record of what was approved; absent, the phone's own recogniser. */
   speech?: SpeakService;
   onStartNow: (on: boolean) => void;

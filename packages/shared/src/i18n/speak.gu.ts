@@ -46,4 +46,9 @@ export const speakGu = gujarati(speakEn, {
   'speak.status.reading': 'તમારી વૉઇસ નોટ મોકલીને વાંચે છે.',
   'speak.status.noteFailed': 'વૉઇસ નોટ વાંચી શકાઈ નહીં. બોલવાનું શરૂ કરો દબાવો અને ફરી બોલો.',
   'speak.status.nothing': 'હજી વાપરવા જેવું કંઈ નથી. પહેલાં બોલો અથવા લખો.',
+  'speak.report': 'તમારી ફરિયાદ બોલો',
+  'speak.report.field': 'તમારી ફરિયાદ',
+  'speak.report.hint': 'મશીન કયું છે, બંધ છે કે ચાલુ, અને શું તકલીફ છે તે બોલો.',
+  'speak.report.noMachine':
+    'કયું મશીન છે તે સમજાયું નહીં. નીચેથી પસંદ કરો; તમારા શબ્દો છેલ્લા પગલા માટે રાખ્યા છે.',
 });
