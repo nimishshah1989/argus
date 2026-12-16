@@ -145,3 +145,9 @@ export function EmergencyDetailRoute() {
     </Frame>
   );
 }
+
+/** `/analytics/emergencies/:id?`: the log, or one emergency when the id is given. */
+export function EmergencyRoute() {
+  const { id } = useParams();
+  return id ? <EmergencyDetailRoute /> : <EmergencyLogRoute />;
+}

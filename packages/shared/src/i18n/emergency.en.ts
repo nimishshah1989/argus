@@ -21,6 +21,7 @@ export const emergencyEn = {
   'emergency.tri.other': 'Other · अन्य · અન્ય',
   'emergency.tri.mistake': 'Pressed by mistake · गलती से · ભૂલથી',
   'emergency.leave': 'Back',
+  'emergency.landing': 'Open emergencies show here in red until someone responds or it is closed.',
   'emergency.hold.help':
     'Keep your finger on the button until the ring is full. Let go early and nothing is sent.',
   'emergency.hold.sending': 'Sending…',

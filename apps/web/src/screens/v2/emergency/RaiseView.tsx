@@ -164,3 +164,21 @@ export function RaiseView() {
     </main>
   );
 }
+
+/**
+ * Where a tapped emergency push lands (`/emergency/alert`): the full-screen alert of the watch covers it; once
+ * answered or seen, this page leads back to work. It never offers the hold button, so a tap cannot raise a second one.
+ */
+export function AlertLanding() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  return (
+    <main className="v2-em-page">
+      <h1 className="v2-em-title">{t('emergency.tri.title')}</h1>
+      <p className="v2-em-help">{t('emergency.landing')}</p>
+      <Button primary onClick={() => navigate('/', { replace: true })}>
+        {t('emergency.leave')}
+      </Button>
+    </main>
+  );
+}

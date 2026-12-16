@@ -11,11 +11,21 @@ Spec: ADR 0185 and wireframe `design/wireframes/S73-emergency.html`. Nimish, 16 
 - Service worker: an emergency push stays on screen (`requireInteraction`), vibrates long, opens `/emergency`.
 - Tests: `apps/server/test/emergency.test.ts` (16).
 
+## Done (PR 1011, screens; draft until S73 is re-approved)
+
+- `apps/web/src/screens/v2/emergency/`: `Watch.tsx` (mounted in `App.tsx`; polls `/active` every 5 s; full-screen
+  alert + siren/vibration for an alerted person until "I'm going" or "Seen"; red board; red strip for everyone else;
+  SOS button, top left on the floor, bottom right on a machine page), `RaiseView.tsx` (`/emergency` hold 3 s;
+  `/emergency/alert` is where a push tap lands, never with a hold button), `LogView.tsx` + `DetailView.tsx`
+  (`/analytics/emergencies/:id?`, Today tab for `emergency.close`), `ChainView.tsx` (on the Emergencies page for
+  `emergency.settings`: Settings stays admin/head only per holdout settings-edges).
+- Seed commit extends the Today tab lists in `menu-questions.test.ts` and `question-tabs.test.ts`.
+
 ## Next
 
-- Screens (PR 2): SOS button on floor screens and the machine page, hold 3 s, kind picker, full-screen alert with a
-  repeating alarm tone on every open page, red wall board, log and full page per emergency, chain settings. Waits on
-  Nimish's approval of the redrawn S73 (the first approval was voided by his own change and fake sample names).
+- After Nimish re-approves S73: seed commit adding the `design/approved.json` line (sha256 first 16 of the wireframe),
+  move `Plan-base:`, mark ready, merge when green, tell the coordinator (brochure "coming soon").
+- Gujarati sweep for `emergency.*` (only the tab word and the trilingual floor words are Gujarati now).
 - Follow-up, not built: SMS plus phone call through a provider (needs an account and DLT registration in India).
 
 ## Unverified
