@@ -241,6 +241,7 @@ export async function storeBreakdownReport(
     loginId: input.loginId,
     body: input.body,
     liveBreakdown: isLiveBreakdown(input.ticket.kind, input.channel),
+    pmJob: input.channel === 'pm',
   });
   const values = await reportValues(client, input, codes);
   const result = await insertReportRow(client, input, values);
