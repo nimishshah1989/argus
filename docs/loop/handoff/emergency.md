@@ -23,8 +23,7 @@ Spec: ADR 0185 and wireframe `design/wireframes/S73-emergency.html`. Nimish, 16 
 
 ## Next
 
-- After Nimish re-approves S73: seed commit adding the `design/approved.json` line (sha256 first 16 of the wireframe),
-  move `Plan-base:`, mark ready, merge when green, tell the coordinator (brochure "coming soon").
+- S73 approved 16 Dec 06:30Z (decision card); approval line in seed commit 16b74293 (Plan-base).
 - Gujarati sweep for `emergency.*` (only the tab word and the trilingual floor words are Gujarati now).
 - Follow-up, not built: SMS plus phone call through a provider (needs an account and DLT registration in India).
 
