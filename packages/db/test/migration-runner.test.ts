@@ -94,6 +94,8 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
   // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.
   '0080_voice_content.sql': `SELECT EXISTS (
     SELECT 1 FROM pg_constraint
@@ -220,6 +222,10 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
+  // 0095 (ADR 0185) hangs a trigger on `person.erasure_hash`: it goes first of all.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0095_emergency.down.sql', import.meta.url), 'utf8'),
+  );
   // 0042's trigger watches `person.erasure_hash` too, so it goes first.
   await pool.query(
     readFileSync(new URL('../migrations/down/0042_spoken_words.down.sql', import.meta.url), 'utf8'),

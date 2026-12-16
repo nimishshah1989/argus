@@ -59,6 +59,11 @@ export const CAPABILITIES = {
   'actions.mine': { module: 'actions', level: 'edit' },
   // Speaking a report in the worker's own language (ADR 0105)
   'voice.use': { module: 'voice', level: 'edit' },
+  // The emergency button (ADR 0185): raise one, answer "I'm going", close one and see the log, set the chain
+  'emergency.raise': { module: 'emergency', level: 'edit' },
+  'emergency.respond': { module: 'emergency', level: 'edit' },
+  'emergency.close': { module: 'emergency', level: 'edit' },
+  'emergency.settings': { module: 'emergency', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -97,6 +102,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'pm',
   'actions',
   'voice',
+  'emergency',
   'search',
   'spares',
   'planner',
@@ -165,6 +171,11 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'pm.start': ['technician', 'head', 'admin'],
   'actions.mine': ALL_ROLES,
   'voice.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  // Every login may raise one, the wall board too: in an emergency the nearest screen is the right one.
+  'emergency.raise': ALL_ROLES,
+  'emergency.respond': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'emergency.close': ['supervisor', 'head', 'plant_head', 'admin'],
+  'emergency.settings': ['plant_head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],

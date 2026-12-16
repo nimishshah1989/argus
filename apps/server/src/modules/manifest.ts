@@ -63,6 +63,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   roster: ['position', 'placement', 'plan_snapshot'],
   conversation: ['thread', 'message', 'thread_member'],
   dashboards: ['dashboard'],
+  // The emergency button (ADR 0185).
+  safety: ['emergency'],
 };
 
 /** Which modules each module may call (through their index.ts). Acyclic, bottom-up. */
@@ -85,6 +87,7 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   roster: ['identity', 'plant', 'ops'],
   conversation: ['pm', 'tickets', 'identity', 'plant', 'files', 'notifications', 'ops'],
   dashboards: ['analytics', 'identity', 'ops'],
+  safety: ['accountability', 'identity', 'plant', 'notifications', 'ops'],
 };
 
 /** A call outside CALLS that stays until its ticket removes it; `file` is repo-relative. */
