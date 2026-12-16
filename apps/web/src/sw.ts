@@ -158,7 +158,7 @@ worker.addEventListener('push', (event) => {
 /** Where a tap goes: an emergency opens its alert, a chat push Chat (ADR 0155), a ticket push its ticket, anything else the desk. */
 function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string {
   const path = data?.kind?.startsWith('emergency.')
-    ? '/emergency'
+    ? '/emergency/alert'
     : data?.kind?.startsWith('chat.')
       ? '/chat'
       : data?.ticketId
