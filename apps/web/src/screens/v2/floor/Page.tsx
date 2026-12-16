@@ -1,6 +1,7 @@
 import { ChatView } from '../chat/View.js';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
+import { readNote } from '@uptimo/domain/glossary';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { raiseTicket, tickets, type Ticket } from '../../../api.js';
@@ -40,7 +41,8 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
   const { data } = p;
   const report = useReport(data, p.deepLink);
   const speech = useSpeechService('problem');
-  const model = reportModel(data, { ...report, recent: readRecent() }, t);
+  const [voice, setVoice] = useState<{ round: number; start: 0 | 1 | 2; missed: boolean }>();
+  const model = reportModel(data, { ...report, recent: readRecent(), voice }, t);
   const machineById = (id: string) => data.config.machines.find((m) => m.id === id);
   const chooseKind = (kind: 'stopped' | 'support', next: () => void) => {
     report.setKind(kind);
@@ -50,6 +52,7 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
   const onSupport = (next: () => void) => chooseKind('support', next);
   return (
     <ReportView
+      key={voice?.round ?? 0}
       model={model}
       on={{
         onQuery: report.setQuery,
@@ -70,6 +73,15 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
         onProblem: report.setProblem,
         onChip: report.pickChip,
         onSpoken: report.addSpoken,
+        onSpokenReport: (said) => {
+          const card = readNote(said.original ?? said.text, data.config.machines);
+          const machine = card.machine.id === null ? undefined : machineById(card.machine.id);
+          report.addSpoken(said);
+          if (machine) report.pick(machine, () => undefined);
+          if (machine && card.kind.kind) report.setKind(card.kind.kind);
+          const start = !machine ? 0 : card.kind.kind ? 2 : 1;
+          setVoice((v) => ({ round: (v?.round ?? 0) + 1, start, missed: !machine }));
+        },
         speech,
         onStartNow: report.setStartNow,
         onSend: report.send,
