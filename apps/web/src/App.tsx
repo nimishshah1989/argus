@@ -31,9 +31,9 @@ import { ChatRoute } from './screens/v2/chat/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
 import { SparesRoute } from './screens/v2/spares/View.js';
 import { UpdateBanner } from './ui/v2/update-banner.js';
-import { RaiseView } from './screens/v2/emergency/RaiseView.js';
+import { AlertLanding, RaiseView } from './screens/v2/emergency/RaiseView.js';
 import { EmergencyWatch } from './screens/v2/emergency/Watch.js';
-import { EmergencyDetailRoute, EmergencyLogRoute } from './screens/v2/emergency/LogView.js';
+import { EmergencyRoute } from './screens/v2/emergency/LogView.js';
 
 // Decided at build time: in a production build without VITE_GALLERY=on this is `false`, so the
 // bundler drops the gallery (D20).
@@ -79,8 +79,8 @@ export function App() {
         <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/emergency" element={<RaiseView />} />
-        <Route path="/analytics/emergencies" element={<EmergencyLogRoute />} />
-        <Route path="/analytics/emergencies/:id" element={<EmergencyDetailRoute />} />
+        <Route path="/emergency/alert" element={<AlertLanding />} />
+        <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
         <Route
