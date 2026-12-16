@@ -121,8 +121,10 @@ export type TicketSheetModel = { title: string; facts: TicketFactsModel; started
 /** The whole report flow for one render. */
 export type ReportModel = {
   title: string;
-  /** 1 when a deep link named a known machine, else 0. */
-  start: 0 | 1;
+  /** 1 when a deep link named a known machine, else 0; a spoken report may open Step 2 or 3 (ADR 0175). */
+  start: 0 | 1 | 2;
+  /** "Speak your report" on Step 1, and the note when the words named no machine. */
+  speak: { label: string; field: string; hint: string; note: string | null };
   machine: BrowseModel | GroupStepModel;
   /** Null until a machine is picked. */
   situation: SituationModel | null;

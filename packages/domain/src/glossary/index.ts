@@ -12,3 +12,8 @@ export {
 } from './normalise.js';
 export { editDistance, nearestTerm, suggestSpellings, type SpellingSuggestion } from './suggest.js';
 export { corrections, type Correction, type HeardPair } from './learn.js';
+export { numberWord, readNumber } from './numbers.js';
+export { spokenLetters } from './letters.js';
+export { spokenMachine, type SpokenMachine, type SpokenMachineOption } from './spoken-machine.js';
+export { spokenKind, type SpokenKind } from './spoken-kind.js';
+export { readNote, type NoteCard } from './note-card.js';
