@@ -124,7 +124,7 @@ jobs:
             --query StandardErrorContent --output text
           [ "$STATUS" = Success ]
 
-  # Whatever ships to Cosmos ships to the demo too (Nimish, 16 Dec 2026; ADR 0190). Same release images, after Cosmos
+  # Whatever ships to Cosmos ships to the demo too (ADR 0190). Same release images, after Cosmos
   # succeeds. The demo keeps its own machine and database: only the image tag and the demo's own scripts move, then the
   # invented demo company is rebuilt (reset.sh). No Cosmos data goes near it.
   demo:
