@@ -51,7 +51,7 @@ kit and its danger colour tokens. Labels on the floor screens are English + Hind
         <small>Alert is already out. Say what it is (optional):</small>
         <span class="btn">🔥 Fire · आग · આગ</span><span class="btn">✚ Medical · चोट · ઈજા</span><br />
         <span class="btn">☁ Gas leak · गैस · ગેસ</span><span class="btn">⚠ Other · अन्य · અન્ય</span>
-        <div class="card"><b>Help coming</b><small>Ramesh (supervisor) responded 08:41:19</small><small>7 people alerted · 2 seen</small></div>
+        <div class="card"><b>Help coming</b><small>Supervisor B (supervisor) responded 08:41:19</small><small>7 people alerted · 2 seen</small></div>
         <small>Phone offline? Shows NOT SENT in red: shout, use the fire alarm.</small>
         <span class="chip">Pressed by mistake (first 15 s)</span>
       </div>
@@ -61,27 +61,27 @@ kit and its danger colour tokens. Labels on the floor screens are English + Hind
     <div class="row">
       <div class="phone red">
         <h2>Lock screen push</h2>
-        <div class="card"><b>🔥 EMERGENCY · Fire</b><small>Cell 4 · VMC-12 · raised by Suresh · 08:41</small></div>
+        <div class="card"><b>🔥 EMERGENCY · Fire</b><small>Cell 4 · VMC-12 · raised by Worker A · 08:41</small></div>
         <small>Push stays until tapped (requireInteraction), vibrates long.</small>
       </div>
       <div class="phone red">
         <h2>App open on any page</h2>
         <p class="tick" style="font-size: 18px">🔥 FIRE · Cell 4 · VMC-12</p>
-        <small>Raised by Suresh (operator) · 08:41:07 · 34 s ago</small>
+        <small>Raised by Worker A (operator) · 08:41:07 · 34 s ago</small>
         <span class="btn big" style="border-width: 3px">I'm going · मैं आ रहा हूँ · હું આવું છું</span>
-        <div class="card"><b>Responding</b><small>Ramesh 08:41:19</small></div>
+        <div class="card"><b>Responding</b><small>Supervisor B 08:41:19</small></div>
         <span class="btn">Open log</span>
-        <small>Repeats sound/vibration until this person responds or it is closed.</small>
+        <small>Loud alarm tone + vibration repeat while the app is open, until this person taps "I'm going" or it is closed. Locked phone: the phone's own notification sound, once per round.</small>
       </div>
       <div class="wide">
         <b>Who is alerted, in what order</b>
         <table>
           <tr><th>When</th><th>Who</th></tr>
-          <tr><td>0 s, all at once</td><td>Safety officer(s) named in settings · plant head · supervisor on shift · the cell's supervisor · everyone rostered on that cell this shift · every wall board goes red</td></tr>
+          <tr><td>0 s, all at once</td><td><b>Everyone on site</b> (anyone who used the app in the last 10 hours: every phone beeps) · safety officer(s) named in settings · plant head · supervisor on shift · the cell's supervisor · everyone rostered on that cell this shift · every wall board goes red</td></tr>
           <tr><td>60 s, nobody responded</td><td>Same people again + the backup list (all supervisors, heads, admins by default)</td></tr>
           <tr><td>every 60 s after</td><td>Everyone above again, up to 10 rounds, until someone responds</td></tr>
         </table>
-        <p class="note">"Nearby" = rostered on that cell this shift. The app has no indoor location, so it cannot find who is physically closest.</p>
+        <p class="note">Everyone on site gets round 1 (Nimish, 16 Dec: every phone beeps). "Nearby" = signed in on that cell. The app has no indoor location, so it cannot find who is physically closest.</p>
         <p class="note">Wait and rounds are settings. Closing stops everything.</p>
       </div>
     </div>
@@ -90,7 +90,7 @@ kit and its danger colour tokens. Labels on the floor screens are English + Hind
     <div class="row">
       <div class="wide red" style="min-height: 160px; border-width: 3px">
         <p class="tick" style="font-size: 26px">🔥 EMERGENCY · FIRE · CELL 4 · VMC-12</p>
-        <p>Raised 08:41 by Suresh · Responding: Ramesh (08:41:19) · 2 min 10 s open</p>
+        <p>Raised 08:41 by Worker A · Responding: Supervisor B (08:41:19) · 2 min 10 s open</p>
         <small>Whole board turns red within 5 s of the press, covers the normal board, stays until closed.</small>
       </div>
     </div>
@@ -98,23 +98,23 @@ kit and its danger colour tokens. Labels on the floor screens are English + Hind
     <h1>4. Emergencies (desk menu: Safety · Emergencies; full page per emergency)</h1>
     <div class="row">
       <div class="wide">
-        <span class="pill">⚠ 1 open</span> <b>Fire in Cell 4 has been open 2 min; Ramesh is responding.</b>
+        <span class="pill">⚠ 1 open</span> <b>Fire in Cell 4 has been open 2 min; Supervisor B is responding.</b>
         <table>
           <tr><th>Raised</th><th>Type</th><th>Where</th><th>Pressed by</th><th>First response</th><th>Closed</th><th>Outcome</th></tr>
-          <tr><td>16 Dec 08:41</td><td>🔥 Fire</td><td>Cell 4 · VMC-12</td><td>Suresh</td><td>12 s · Ramesh</td><td>open</td><td></td></tr>
-          <tr><td>11 Dec 14:02</td><td>✚ Medical</td><td>Cell 2</td><td>Anil</td><td>41 s · Priya</td><td>14:30</td><td>Handled · first aid</td></tr>
-          <tr><td>9 Dec 10:15</td><td>⚠ Other</td><td>Stores</td><td>Kiran</td><td></td><td>10:15</td><td>Pressed by mistake</td></tr>
+          <tr><td>16 Dec 08:41</td><td>🔥 Fire</td><td>Cell 4 · VMC-12</td><td>Worker A</td><td>12 s · Supervisor B</td><td>open</td><td></td></tr>
+          <tr><td>11 Dec 14:02</td><td>✚ Medical</td><td>Cell 2</td><td>Worker C</td><td>41 s · Supervisor D</td><td>14:30</td><td>Handled · first aid</td></tr>
+          <tr><td>9 Dec 10:15</td><td>⚠ Other</td><td>Stores</td><td>Worker E</td><td></td><td>10:15</td><td>Pressed by mistake</td></tr>
         </table>
         <span class="btn" style="float: right">Download Excel</span>
       </div>
       <div class="wide">
         <b>One emergency (full page)</b>
         <table>
-          <tr><td>08:41:07</td><td>Suresh pressed · Cell 4 · VMC-12</td></tr>
+          <tr><td>08:41:07</td><td>Worker A pressed · Cell 4 · VMC-12</td></tr>
           <tr><td>08:41:07</td><td>Alerted 7: names… (push delivered to 5, 2 have no push on their phone)</td></tr>
           <tr><td>08:41:12</td><td>Type set: Fire</td></tr>
-          <tr><td>08:41:19</td><td>Ramesh responded</td></tr>
-          <tr><td>08:43:40</td><td>Closed by Ramesh · Handled · nobody hurt · "small fire at coolant tray, put out with CO2"</td></tr>
+          <tr><td>08:41:19</td><td>Supervisor B responded</td></tr>
+          <tr><td>08:43:40</td><td>Closed by Supervisor B · Handled · nobody hurt · "small fire at coolant tray, put out with CO2"</td></tr>
         </table>
         <div class="card"><b>Close</b> (safety officer, supervisor, head, plant head, admin)<br />
           <span class="chip">All clear</span><span class="chip">Handled</span><span class="chip">False alarm</span> · Anyone hurt? <span class="chip">No</span><span class="chip">Yes</span><br />
@@ -126,8 +126,8 @@ kit and its danger colour tokens. Labels on the floor screens are English + Hind
     <div class="row">
       <div class="wide">
         <table>
-          <tr><td><b>Safety officer(s)</b></td><td><span class="chip">Mahesh ✕</span><span class="chip">+ Add person</span></td></tr>
-          <tr><td><b>Always alert</b></td><td><span class="chip">✓ plant head</span><span class="chip">✓ supervisor on shift</span><span class="chip">✓ cell supervisor</span><span class="chip">✓ people on that cell</span></td></tr>
+          <tr><td><b>Safety officer(s)</b></td><td><span class="chip">Officer F ✕</span><span class="chip">+ Add person</span></td></tr>
+          <tr><td><b>Always alert</b></td><td><span class="chip">✓ everyone on site</span><span class="chip">✓ plant head</span><span class="chip">✓ supervisor on shift</span><span class="chip">✓ cell supervisor</span><span class="chip">✓ people on that cell</span></td></tr>
           <tr><td><b>Backup list</b> (after no response)</td><td><span class="chip">✓ all supervisors</span><span class="chip">✓ heads</span><span class="chip">✓ admins</span><span class="chip">+ Add person</span></td></tr>
           <tr><td><b>Wait before backup</b></td><td>60 s · repeat every 60 s · at most 10 rounds</td></tr>
           <tr><td><b>Readiness</b></td><td>12 of 18 people in the chain have push on. <span class="pill">⚠ 6 will not be reached by phone</span> (names)</td></tr>

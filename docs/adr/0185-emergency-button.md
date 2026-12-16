@@ -12,6 +12,10 @@ Date: 16 Dec 2026 · Thread "Build the emergency red button". Bhavin's idea, whi
    would lose seconds there, and the kind changes nobody in the chain.
 2. **Everyone in the chain at once.** There is no step-by-step ladder for the first alert: a delay costs more than a
    duplicate. Round 1 goes to:
+   - everyone on site: every person (not the board login) who used the app in the last 10 hours. Nimish, 16 Dec
+     05:23Z: "it should actually be a red button which beeps on everyone's phone in case of fire alert etc. and
+     supervisors phone and all". The kind is picked after the alert, so a medical call reaches everyone too; a plant
+     that wants only the chain switches `everyone` off;
    - the safety officer(s) named in settings;
    - the plant head;
    - the supervisor on shift (the L2 roster line for the running shift, or every supervisor who used the app in the
@@ -19,7 +23,8 @@ Date: 16 Dec 2026 · Thread "Build the emergency red button". Bhavin's idea, whi
    - the cell's own supervisor (a supervisor login of that cell);
    - the people of that cell who used the app in the last 10 hours.
 
-   Every wall board turns red within one 5-second refresh. Each part of the chain can be switched off in settings.
+   Every wall board turns red within one 5-second refresh. An open app plays a loud repeating alarm tone and
+   vibrates (where the phone allows) until the person taps "I'm going" or the emergency is closed. Each part of the chain can be switched off in settings.
 
 3. **Rounds until someone answers.** If nobody taps "I'm going" within `waitSeconds` (default 60), round 2 adds the
    backup list (by default every supervisor, head and admin, plus anyone named) and tells everyone again. Rounds repeat
