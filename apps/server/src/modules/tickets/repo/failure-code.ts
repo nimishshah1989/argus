@@ -59,18 +59,26 @@ function canonical(index: FailureCodeIndex, value: string | undefined): string |
   return resolveFailureCode(index, raw) ?? raw;
 }
 
+/** The PM code every figure reads planned work by (`isPm`), only when it is on this plant's list. */
+const PM_CODE = 'PM';
+const pmCodeOf = (index: FailureCodeIndex): string | null => resolveFailureCode(index, PM_CODE);
+
 /**
  * The close's one code, resolved through this plant's list (any case, an alias included) and mirrored into
  * `maint_code`; the other three are resolved the same way when a client sends them and stay optional.
  * A live breakdown that records a report must name one code: null throws with the field and message the
  * reply pins (Q32). An unknown value is kept as it came, so the database trigger refuses it by field.
+ * A PM job's report that names no code takes the plant's PM code: the phone's PM close sends none, and a report
+ * without it would count as a breakdown in every figure. A plant whose list has no PM code keeps NULL.
  */
 export function resolveReportCodes(
   index: FailureCodeIndex,
   body: BreakdownReportBody,
   liveBreakdown: boolean,
+  pmJob = false,
 ): ReportCodes {
-  const component = canonical(index, body.failureComponent ?? body.maintCode);
+  const component =
+    canonical(index, body.failureComponent ?? body.maintCode) ?? (pmJob ? pmCodeOf(index) : null);
   if (liveBreakdown && component === null) {
     throw new ReportValidationError('failureComponent', FAILURE_CODE_REQUIRED);
   }
@@ -94,6 +102,7 @@ export async function reportCodesFor(
     loginId: string | null;
     body: BreakdownReportBody;
     liveBreakdown: boolean;
+    pmJob?: boolean;
   },
 ): Promise<ReportCodes> {
   await ensureFailureCodes(client, {
@@ -104,5 +113,6 @@ export async function reportCodesFor(
     await failureCodeIndexOf(client, input.tenantId),
     input.body,
     input.liveBreakdown,
+    input.pmJob ?? false,
   );
 }
