@@ -21,6 +21,7 @@ export const BROWSE = [
   'button: CMPCompressors1 machine',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SEARCH = [
@@ -35,6 +36,7 @@ export const SEARCH = [
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const GROUP = [
@@ -50,6 +52,7 @@ export const GROUP = [
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SITUATION = [
@@ -63,6 +66,7 @@ export const SITUATION = [
   'button: Running, needs supportThe machine can ke',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SITUATION_SUPPORT = [
@@ -76,6 +80,7 @@ export const SITUATION_SUPPORT = [
   'button: Still running, needs supportOpens BD-A1.',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const PROBLEM = [
@@ -93,6 +98,7 @@ export const PROBLEM = [
   'button: Send: machine has stopped',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SENT = [
@@ -105,6 +111,7 @@ export const SENT = [
   'button: See my complaints and their status',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const OTHER = [
@@ -123,6 +130,7 @@ export const OTHER = [
   'button: Send work request',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const MINE = [
@@ -136,6 +144,7 @@ export const MINE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const DISPUTE = [
@@ -149,6 +158,7 @@ export const DISPUTE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
   'h2: Not fixed',
   'button: Close',
   'textarea: What is still wrong?',
@@ -167,6 +177,7 @@ export const CANCEL = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
   'h2: Cancel the ticket',
   'button: Close',
   'textarea: Why cancel?',
@@ -183,6 +194,7 @@ export const PM = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const PROBLEM_TECH = [
@@ -202,6 +214,7 @@ export const PROBLEM_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const MINE_TECH = [
@@ -213,6 +226,7 @@ export const MINE_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const OTHER_TECH = [
@@ -233,4 +247,5 @@ export const OTHER_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];

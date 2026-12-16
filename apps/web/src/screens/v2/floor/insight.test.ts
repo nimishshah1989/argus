@@ -17,9 +17,9 @@ import { EMPTY_OTHER_WORK, floorTabKeys, otherWorkReady, sendReady } from './mod
 const machine = (code: string) => FLOOR_OPERATOR.config.machines.find((m) => m.code === code)!;
 
 describe('S27 floor tabs: PM jobs is maintenance only', () => {
-  it('an operator gets Report and My complaints; maintenance also gets PM jobs', () => {
-    expect(floorTabKeys(false)).toEqual(['report', 'mine']);
-    expect(floorTabKeys(true)).toEqual(['report', 'mine', 'pm']);
+  it('an operator gets Report, My complaints and Chat; maintenance also gets PM jobs (ADR 0163)', () => {
+    expect(floorTabKeys(false)).toEqual(['report', 'mine', 'chat']);
+    expect(floorTabKeys(true)).toEqual(['report', 'mine', 'pm', 'chat']);
   });
 
   it('the tab bar is named "Floor" and Other work lights Report', () => {
@@ -30,6 +30,7 @@ describe('S27 floor tabs: PM jobs is maintenance only', () => {
       ['report', '/floor', 'Report'],
       ['mine', '/floor/mine', 'My complaints'],
       ['pm', '/floor/pm', 'PM jobs'],
+      ['chat', '/floor/chat', 'Chat'],
     ]);
   });
 });

@@ -9,7 +9,7 @@ import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import * as api from './api.js';
 import { Attachments } from './Files.js';
 import { Composer } from './Composer.js';
-import { EventLine, Head, NamedAsk } from './Lines.js';
+import { EventLine, Head, NamedAsk, RaiseAsk } from './Lines.js';
 import { isWork, mentionPool, stillYours, tickOf, whenLabel, withMentions } from './model.js';
 
 /** An open chat is read again every 5 seconds when the live stream is down, every 30 when it is up (ADR 0128). */
@@ -177,8 +177,8 @@ export function Conversation({
         people={pool}
         canPost={thread.canPost}
         work={
-          thread.kind === 'ticket' && thread.workId
-            ? { id: thread.workId, ticket: thread.ticket }
+          isWork(thread) && thread.workId
+            ? { kind: thread.kind, id: thread.workId, ticket: thread.ticket }
             : null
         }
       />
@@ -238,7 +238,7 @@ function useReadMarker(id: string, data: MessagesReply | undefined): void {
   }, [id, newest, marked, client]);
 }
 
-type Work = { id: string; ticket: ThreadSummary['ticket'] } | null;
+type Work = { kind: ThreadSummary['kind']; id: string; ticket: ThreadSummary['ticket'] } | null;
 
 /** What a message offers its reader: edit and withdraw, and on a ticket chat what it asks of the person it names. */
 function useActs(at: {
@@ -260,9 +260,13 @@ function useActs(at: {
     onWithdraw: (m) => withdraw.mutate(m),
     mayWithdrawAll: at.isAdmin,
     nameOf: at.nameOf,
-    named: work
-      ? (m) => <NamedAsk ticketId={work.id} ticket={work.ticket} m={m} me={me} nameOf={at.nameOf} />
-      : undefined,
+    named: !work
+      ? undefined
+      : work.kind === 'machine'
+        ? (m) => <RaiseAsk machineId={work.id} m={m} />
+        : (m) => (
+            <NamedAsk ticketId={work.id} ticket={work.ticket} m={m} me={me} nameOf={at.nameOf} />
+          ),
   };
 }
 

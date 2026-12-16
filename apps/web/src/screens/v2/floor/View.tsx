@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CirclePlus, List, Wrench } from '../../../ui/icon.js';
+import { CirclePlus, Inbox, List, Wrench } from '../../../ui/icon.js';
 import { useSystemTheme } from '../../../ui/system-theme.js';
 import { AccountButton, AccountSheet } from '../../../ui/v2/account-sheet.js';
 import { BottomSheet } from '../../../ui/v2/bottom-sheet.js';
@@ -59,7 +59,7 @@ export type ReportActions = {
   onMine: () => void;
 };
 
-const TAB_ICONS = { report: CirclePlus, mine: List, pm: Wrench } satisfies Record<
+const TAB_ICONS = { report: CirclePlus, mine: List, pm: Wrench, chat: Inbox } satisfies Record<
   FloorTabKey,
   unknown
 >;

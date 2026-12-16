@@ -64,6 +64,7 @@ export function tabsModel(
     report: { to: FLOOR.report, label: t('nav.report') },
     mine: { to: FLOOR.mine, label: t('floor.complaints') },
     pm: { to: FLOOR.pm, label: t('pm.jobs.tab') },
+    chat: { to: FLOOR.chat, label: t('chat.title') },
   };
   return {
     label: t('reportFloor.tabs'),
