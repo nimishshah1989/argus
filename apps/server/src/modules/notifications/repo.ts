@@ -253,3 +253,20 @@ export async function markStuckDead(
   );
   return result.rowCount ?? 0;
 }
+
+/** Which of these people have at least one phone that takes push (ADR 0185's readiness and alert log). */
+export async function peopleWithPush(
+  tx: Db,
+  tenantId: string,
+  personIds: readonly string[],
+): Promise<Set<string>> {
+  if (personIds.length === 0) return new Set();
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT acting_person_id AS id FROM push_subscription
+        WHERE tenant_id = $1 AND acting_person_id = ANY($2::uuid[])`,
+      [tenantId, personIds],
+    )
+  ).rows as { id: string }[];
+  return new Set(rows.map((r) => r.id));
+}

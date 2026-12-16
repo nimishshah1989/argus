@@ -183,3 +183,7 @@ INSERT INTO dashboard (id, tenant_id, name, owner_role, items, is_default) VALUE
 INSERT INTO access_role (id, tenant_id, key, name, base, system, capabilities) VALUES
   ('10000000-0000-0000-0000-000000000028', '10000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}'),
   ('20000000-0000-0000-0000-000000000028', '20000000-0000-0000-0000-000000000001', 'store_keeper', 'Store keeper', 'technician', false, '{tickets.diagnosis}');
+
+INSERT INTO emergency (id, tenant_id, kind, raised_by_login_id, raised_by_person_id, machine_id, cell, client_key, round, alerted) VALUES
+  ('10000000-0000-0000-0000-000000000060', '10000000-0000-0000-0000-000000000001', 'fire', '10000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000008', '1', 'seed-press-a', 1, '{10000000-0000-0000-0000-000000000002}'),
+  ('20000000-0000-0000-0000-000000000060', '20000000-0000-0000-0000-000000000001', 'unknown', '20000000-0000-0000-0000-000000000003', NULL, '20000000-0000-0000-0000-000000000008', '2', 'seed-press-b', 0, '{}');
