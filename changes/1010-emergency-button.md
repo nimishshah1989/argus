@@ -1,0 +1,1 @@
+Emergency button (server): a press alerts everyone on site at once with a push that stays on screen, repeats every 60 s with the backup list until someone answers "I'm going", and is closed with an outcome by a supervisor or a safety officer; the plant head sets the chain (ADR 0185).

@@ -133,6 +133,14 @@ function parsePush(data: SwPushEvent['data']): PushPayload {
   }
 }
 
+/** Not in every browser's NotificationOptions type yet; a browser without them ignores them. */
+const EMERGENCY_OPTIONS = {
+  requireInteraction: true,
+  renotify: true,
+  tag: 'uptimo-emergency',
+  vibrate: [800, 200, 800, 200, 800, 200, 800],
+} as NotificationOptions;
+
 worker.addEventListener('push', (event) => {
   const payload = parsePush(event.data);
   event.waitUntil(
@@ -141,17 +149,21 @@ worker.addEventListener('push', (event) => {
       icon: '/icon-192.png',
       badge: '/icon-192.png',
       data: { ticketId: payload.ticketId, kind: payload.kind },
+      // ADR 0185: an emergency stays on screen until tapped, buzzes long, and a new round buzzes again.
+      ...(payload.kind?.startsWith('emergency.') ? EMERGENCY_OPTIONS : {}),
     }),
   );
 });
 
-/** Where a tap goes: a chat push opens Chat (ADR 0155), a ticket push its ticket, anything else the desk. */
+/** Where a tap goes: an emergency opens its alert, a chat push Chat (ADR 0155), a ticket push its ticket, anything else the desk. */
 function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string {
-  const path = data?.kind?.startsWith('chat.')
-    ? '/chat'
-    : data?.ticketId
-      ? `/desk/${data.ticketId}`
-      : '/desk';
+  const path = data?.kind?.startsWith('emergency.')
+    ? '/emergency'
+    : data?.kind?.startsWith('chat.')
+      ? '/chat'
+      : data?.ticketId
+        ? `/desk/${data.ticketId}`
+        : '/desk';
   return new URL(path, self.location.origin).href;
 }
 
