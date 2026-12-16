@@ -93,7 +93,9 @@ runs the one release named in `image_tag`.
 - **Nightly reset:** a systemd timer rebuilds the company at 21:00 UTC (02:30 India) and two minutes after every boot.
   Whatever was typed during a demo is gone by morning, and the twelve months end yesterday again.
 - **Reset now (before a demo):** through SSM Session Manager on the instance, `sudo /opt/demo/reset.sh` (about 2 minutes).
-- **Move to a newer release:** `sudo /opt/demo/update.sh <commit sha>`. Pinned on purpose: a broken build on main must
+- **Releases arrive by themselves (ADR 0190):** every main deploy moves the demo to the same release right after Cosmos
+  succeeds (`deploy.yml`, job `demo`), ships these scripts, rebuilds the demo company and checks the health commit.
+  By hand: `sudo /opt/demo/update.sh <commit sha>`.
   not break tomorrow's demo.
 - **Logins:** `aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text`
   (AWS_PROFILE=argus). One password for every login; names in `docs/DEMO-SCRIPT.md`.
