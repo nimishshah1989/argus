@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { Message } from '@uptimo/shared';
+import { useSpeechService } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
+import { SpeakToFill } from '../../../ui/v2/speak-field.js';
 import * as api from './api.js';
 import { AttachButton } from './Files.js';
 import { useTypingSignal } from './presence.js';
@@ -40,26 +42,26 @@ export function Composer({
     },
   });
   const body = text.trim();
-  const go = () => body && save.mutate(body);
+  const go = () => void (body && save.mutate(body));
   return (
     <form
       className="v2-chat-compose"
       onSubmit={(e) => {
         e.preventDefault();
-        if (body) save.mutate(body);
+        go();
       }}
     >
       {editing ? <p className="v2-sub">{t('chat.editing')}</p> : null}
-      {save.isError ? (
-        <p className="v2-sub" role="alert">
-          {t('chat.failed')}
-        </p>
-      ) : null}
+      <Failed show={save.isError} />
       <div className="v2-chat-compose-row">
         {editing ? null : <AttachButton id={id} />}
         <Field text={text} typingIn={editing ? null : id} onText={setText} onSend={go} />
-        {editing ? <Button onClick={onDone}>{t('chat.cancel')}</Button> : null}
-        <Button primary disabled={!body || save.isPending} onClick={() => save.mutate(body)}>
+        {editing ? (
+          <Button onClick={onDone}>{t('chat.cancel')}</Button>
+        ) : (
+          <Speak onText={setText} />
+        )}
+        <Button primary disabled={!body || save.isPending} onClick={go}>
           {editing ? t('chat.save') : t('chat.send')}
         </Button>
       </div>
@@ -101,4 +103,33 @@ function Field({
       }}
     />
   );
+}
+
+/**
+ * The mic under the box (ADR 0164): the same "Speak to fill" sheet as the floor report, in Gujarati, Hindi or
+ * English. The person's own words go into the box, not the English, so the chat reads as it was said.
+ */
+function Speak({ onText }: { onText: (update: (v: string) => string) => void }) {
+  const { t } = useTranslation();
+  const speech = useSpeechService('problem');
+  return (
+    <SpeakToFill
+      fieldName={t('chat.compose')}
+      service={speech}
+      hint={false}
+      onUse={(spoken) => {
+        const said = (spoken.original ?? spoken.text).trim();
+        onText((v) => (v.trim() ? `${v.trimEnd()} ${said}` : said));
+      }}
+    />
+  );
+}
+
+function Failed({ show }: { show: boolean }) {
+  const { t } = useTranslation();
+  return show ? (
+    <p className="v2-sub" role="alert">
+      {t('chat.failed')}
+    </p>
+  ) : null;
 }
