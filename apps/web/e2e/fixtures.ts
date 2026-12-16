@@ -113,7 +113,7 @@ export const FLOOR_GROUP = {
   code: 'FL',
   name: 'Floor line',
 } as const;
-const FLOOR_SLOTS = 9;
+const FLOOR_SLOTS = 10;
 const PROJECTS = ['chromium', 'phone', 'gujarati'];
 
 const FLOOR_MACHINES: MachineFixture[] = Array.from({ length: FLOOR_SLOTS * 3 }, (_, i) => ({

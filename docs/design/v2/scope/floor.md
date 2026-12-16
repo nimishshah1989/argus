@@ -171,3 +171,7 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 
 - Operators and maintenance get a third/fourth tab, "Chat" (`/floor/chat`), the shared Chat screen inside the floor frame. Report, My complaints and PM keep their place and wording. No role keeps two tabs.
 - Raise ticket from a machine chat message uses the same raise command and kinds as Step 1–3; the report flow itself is unchanged.
+
+## Speak your report (ADR 0175, 16 Dec 2026)
+
+- Step 1 gets "Speak your report" above the machine list (the same speak sheet as Step 3). The approved words fill the report: the machine, stopped or running, and the problem; the report opens on the first step still unanswered (Step 3 when all are said). No machine heard: Step 1 shows "Could not tell which machine..." and the words wait in Step 3. Step 1's search, groups, recent chips and Other work are unchanged; nothing is sent without the Send tap.
