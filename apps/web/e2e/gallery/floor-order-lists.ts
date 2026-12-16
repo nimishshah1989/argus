@@ -4,9 +4,10 @@
  * and are also green on the pre-restyle code. The third of the screen is not recorded: it is not stable between
  * this machine and CI's fonts, so it is measured in 89b with both tools in one environment. One legitimate list
  * change: the mock answers My complaints by the `raisedBy` person like the real endpoint, so the maintenance login
- * lists its own one complaint.
+ * lists its own one complaint. A second: the SOS button (ADR 0185, S73 approved 16 Dec 2026) heads every floor screen.
  */
 export const BROWSE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -26,6 +27,7 @@ export const BROWSE = [
 ];
 
 export const SEARCH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -42,6 +44,7 @@ export const SEARCH = [
 ];
 
 export const GROUP = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -59,6 +62,7 @@ export const GROUP = [
 ];
 
 export const SITUATION = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -73,6 +77,7 @@ export const SITUATION = [
 ];
 
 export const SITUATION_SUPPORT = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -87,6 +92,7 @@ export const SITUATION_SUPPORT = [
 ];
 
 export const PROBLEM = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -105,6 +111,7 @@ export const PROBLEM = [
 ];
 
 export const SENT = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -118,6 +125,7 @@ export const SENT = [
 ];
 
 export const OTHER = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -137,6 +145,7 @@ export const OTHER = [
 ];
 
 export const MINE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -151,6 +160,7 @@ export const MINE = [
 ];
 
 export const DISPUTE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -170,6 +180,7 @@ export const DISPUTE = [
 ];
 
 export const CANCEL = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -188,6 +199,7 @@ export const CANCEL = [
 ];
 
 export const PM = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -201,6 +213,7 @@ export const PM = [
 ];
 
 export const PROBLEM_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -221,6 +234,7 @@ export const PROBLEM_TECH = [
 ];
 
 export const MINE_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -233,6 +247,7 @@ export const MINE_TECH = [
 ];
 
 export const OTHER_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',

@@ -160,6 +160,11 @@
       "by": "Nimish, decision card in project thread 15 Dec 2026 07:27 UTC: 'Yes, record it' (Spares page and close-out picker, rebuilt), under his 06:20Z 'you have my approvals for all screen'",
       "date": "2026-12-15",
       "hash": "f00d9be6f910d37c"
+    },
+    "S73-emergency": {
+      "by": "Nimish, decision card in project thread 16 Dec 2026 06:30 UTC: 'Approve as drawn' (redrawn emergency screens, everyone beeping)",
+      "date": "2026-12-16",
+      "hash": "6603fe13c404e756"
     }
   }
 }
