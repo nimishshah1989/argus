@@ -46,4 +46,9 @@ export const speakEn = {
   'speak.status.reading': 'Sending your voice note and reading it.',
   'speak.status.noteFailed': 'Could not read the voice note. Tap Start speaking and say it again.',
   'speak.status.nothing': 'Nothing to use yet. Speak or type first.',
+  'speak.report': 'Speak your report',
+  'speak.report.field': 'your report',
+  'speak.report.hint': 'Say the machine, whether it has stopped, and what is wrong.',
+  'speak.report.noMachine':
+    'Could not tell which machine. Pick it below; your words are kept for the last step.',
 };

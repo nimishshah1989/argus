@@ -1,0 +1,1 @@
+- Floor: speak a whole report; the voice note fills machine, stopped or running and problem (ADR 0175).
