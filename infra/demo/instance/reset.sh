@@ -26,9 +26,9 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
 docker compose up -d --wait db
 # Rotating /argus-demo/owner-password needs `docker volume rm demo_pgdata` first: Postgres reads it only on first start.
-docker compose stop server
-# Whatever fails below, put the server back so the demo is not left offline.
-trap 'docker compose up -d server >/dev/null 2>&1 || true' ERR
+docker compose stop server worker
+# Whatever fails below, put the server and its worker back so the demo is not left offline.
+trap 'docker compose up -d server worker >/dev/null 2>&1 || true' ERR
 net="$(docker inspect -f '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")"
 run() { docker run --rm --network "$net" --env-file migrate.env "$REGISTRY/uptimo-server:$IMAGE_TAG" node_modules/.bin/tsx "$@"; }
 run scripts/migrate.ts

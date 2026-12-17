@@ -23,6 +23,7 @@ import {
 import { loadInsightInput } from './insights-load.js';
 import { loadEngineData } from './load.js';
 import { readProfile } from './profile.js';
+import { byDataStamp } from './stamp-cache.js';
 
 /**
  * The insight layer's two routes (docs/plan/insights.md).
@@ -86,16 +87,25 @@ function registerInsightsRead(app: FastifyInstance, pool: Pool): void {
     const money = canMoney(actor);
     const result = await withTenant(pool, ctx.tenantId, async (tx) => {
       const asOf = parsed.data.asOf ?? (await plantToday(tx, ctx.tenantId));
-      const profile = await readProfile(tx, ctx.tenantId);
-      const input = await loadInsightInput(tx, ctx.tenantId, {
-        asOf,
-        from: parsed.data.from ?? null,
-        rupeesPerHour: money ? profile.mmThroughput : null,
+      const from = parsed.data.from ?? null;
+      // Kept while the data holds; interventions are the one table read here that the data stamp does not cover.
+      return byDataStamp(tx, ctx.tenantId, {
+        kind: 'insights',
+        key: `${asOf}|${from ?? ''}|${money ? 'money' : 'plain'}`,
+        extraTables: ['intervention'],
+        compute: async () => {
+          const profile = await readProfile(tx, ctx.tenantId);
+          const input = await loadInsightInput(tx, ctx.tenantId, {
+            asOf,
+            from,
+            rupeesPerHour: money ? profile.mmThroughput : null,
+          });
+          const data = await loadEngineData(tx, ctx.tenantId);
+          const fit = COMPUTERS.reliability!({ data, asOf, profile })
+            .value as unknown as ReliabilityValue;
+          return insights(input, { value: fit, hoursPerDay: hoursPerDayOf(profile) });
+        },
       });
-      const data = await loadEngineData(tx, ctx.tenantId);
-      const fit = COMPUTERS.reliability!({ data, asOf, profile })
-        .value as unknown as ReliabilityValue;
-      return insights(input, { value: fit, hoursPerDay: hoursPerDayOf(profile) });
     });
     return reply.send(result);
   });
