@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { createBedrockProvider } from './bedrock.js';
 import { createClaudeProvider } from './claude.js';
 import type { AiConfig } from './config.js';
 import type { AiJson } from '../identity/index.js';
@@ -85,6 +86,15 @@ export function createFakeProvider(replies: FakeReply[] = []): FakeProvider {
 
 /** No key: the fake outside production, nothing in production (decision 5). */
 export function pickProvider(config: AiConfig, fetchImpl?: typeof fetch): AiProvider | null {
+  if (config.apiKey !== null && config.provider === 'bedrock')
+    return createBedrockProvider({
+      apiKey: config.apiKey,
+      region: config.bedrockRegion ?? 'ap-south-1',
+      model: config.model,
+      maxOutputTokens: config.maxOutputTokens,
+      timeoutMs: config.timeoutMs,
+      ...(fetchImpl ? { fetchImpl } : {}),
+    });
   if (config.apiKey !== null)
     return createClaudeProvider({
       apiKey: config.apiKey,

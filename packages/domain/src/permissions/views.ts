@@ -48,6 +48,16 @@ export function canSeeDiagnosis(ctx: Pick<ActorContext, 'role' | 'grants'>): boo
   return has(ctx, 'tickets.diagnosis');
 }
 
+/** Who may ask a machine's manual a question (ADR 0165): everyone on the floor and at the desk, not the board login. */
+export function canAskManual(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'manuals.ask');
+}
+
+/** Who uploads and replaces machine manuals (ADR 0165): the maintenance head and admin. */
+export function canManageManuals(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'manuals.manage');
+}
+
 /** Who may raise an emergency (ADR 0185): every login, the wall board included. */
 export function canRaiseEmergency(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
   return has(ctx, 'emergency.raise');
