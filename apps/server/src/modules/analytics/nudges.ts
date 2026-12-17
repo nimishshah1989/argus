@@ -261,13 +261,26 @@ async function acceptNudge(
   return { status: 200, body: { ticketId: raised.id, ref: raised.ref, created: true } };
 }
 
+/** The board a read answers, without the rows it was cut from (the worker keeps a copy; default: `boardOf`'s). */
+type BoardRead = (tx: Db, tenantId: string, asOf: string) => Promise<ActionCenterBoard>;
+
+const boardReadOf =
+  (boardOf: NudgeBoardOf): BoardRead =>
+  async (tx, tenantId, asOf) =>
+    (await boardOf(tx, tenantId, asOf)).board;
+
 /**
  * The screen's reads and writes (ticket 44, packet 44c), all for the analytics audience (`canAnalytics`: a
  * supervisor acts on a nudge; an operator and the board login do not see them). The GET defaults to the plant's today;
  * the write and the reopen answer the whole fresh board so the screen never patches its own copy. The accept (52
  * packet 3) raises the nudge's inspection ticket and answers the link instead of the board.
  */
-export function registerNudgeRoutes(app: FastifyInstance, pool: Pool, boardOf: NudgeBoardOf): void {
+export function registerNudgeRoutes(
+  app: FastifyInstance,
+  pool: Pool,
+  boardOf: NudgeBoardOf,
+  boardRead: BoardRead = boardReadOf(boardOf),
+): void {
   app.get('/api/v1/analytics/action-center', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
@@ -275,10 +288,9 @@ export function registerNudgeRoutes(app: FastifyInstance, pool: Pool, boardOf: N
     const asked = (request.query as { asOf?: string }).asOf;
     const problem = asOfProblem(asked);
     if (problem) return reply.code(problem.status).send(problem.body);
-    const board = await withTenant(pool, ctx.tenantId, async (tx) => {
-      const asOf = asked ?? (await plantToday(tx, ctx.tenantId));
-      return (await boardOf(tx, ctx.tenantId, asOf)).board;
-    });
+    const board = await withTenant(pool, ctx.tenantId, async (tx) =>
+      boardRead(tx, ctx.tenantId, asked ?? (await plantToday(tx, ctx.tenantId))),
+    );
     reply.send(board);
   });
   app.put('/api/v1/analytics/action-center/nudges/:key', async (request, reply) => {
