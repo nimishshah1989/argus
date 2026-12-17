@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { getActingChoices, getBrand, getMe } from '../../../api.js';
+import { getActingChoices, getMe } from '../../../api.js';
 import { useOnline } from '../../../data/index.js';
 import { actAs } from '../../../faces/signin/act-as.js';
 import { offlineNotice } from '../../../patterns/view-state.js';
@@ -11,7 +11,7 @@ import { leaveThisPhone, SignOutPrompt } from '../../../ui/v2/account-sheet.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { ErrorState } from '../../../ui/v2/screen-states.js';
-import { SectionHead } from '../../../ui/v2/section-head.js';
+import { AuthFrame } from '../sign-in/frame.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
 import { whoChoices, whoError } from './model.js';
 
@@ -58,7 +58,6 @@ export function WhoView(): ReactElement {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const company = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company ?? '';
   const user = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const ready = Boolean(personId) && online && !busy;
   const offline = offlineNotice(online, false);
@@ -78,30 +77,26 @@ export function WhoView(): ReactElement {
   }
 
   return (
-    <main className="v2-card v2-pad">
-      <SectionHead
-        title={t('login.signIn')}
-        sub={`${company} · ${t('kit.wizard.step', { n: 2, total: 2 })}`}
-      />
-      <p>{t('signin.signedInAs')}</p>
-      <p>
-        <strong>{user?.username ?? ''}</strong>
+    <AuthFrame title={t('signin.whoTitle')} step={t('kit.wizard.step', { n: 2, total: 2 })}>
+      <p className="v2-auth-who">
+        {t('signin.signedInAs')} <strong>{user?.username ?? ''}</strong>
+        {user?.shared ? ` · ${t('signin.sharedPhone')}` : null}
       </p>
-      {user?.shared ? <p>{t('signin.sharedPhone')}</p> : null}
-      <h2>{t('signin.whoTitle')}</h2>
-      <p>{t('signin.whoLede')}</p>
+      <p className="v2-auth-lede">{t('signin.whoLede')}</p>
       <ErrorNotice error={error} />
       {offline ? (
         <p role="status" className="v2-sub">
           {t(offline)}
         </p>
       ) : null}
-      <NamePicker value={personId} set={setPersonId} />
-      <Button primary disabled={!ready} onClick={() => void send()}>
-        {t('signin.continue')}
-      </Button>
-      <Button onClick={() => setConfirming(true)}>{t('login.signIn')}</Button>
+      <div className="v2-auth-form">
+        <NamePicker value={personId} set={setPersonId} />
+        <Button primary disabled={!ready} onClick={() => void send()}>
+          {t('signin.continue')}
+        </Button>
+        <Button onClick={() => setConfirming(true)}>{t('login.signIn')}</Button>
+      </div>
       {confirming ? <SignOutAsk onCancel={() => setConfirming(false)} /> : null}
-    </main>
+    </AuthFrame>
   );
 }

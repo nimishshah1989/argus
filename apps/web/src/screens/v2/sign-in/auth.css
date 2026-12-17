@@ -1,0 +1,197 @@
+/* The three off-shell sign-in steps (S19: sign in, who is using this phone, change password) share one frame: a
+   narrow card in the middle of the white page, the company at its top, fields stacked full width, one full-width
+   primary button, and the product mark underneath. Tokens only. */
+
+.v2-auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  box-sizing: border-box;
+  min-height: 100dvh;
+  padding: 32px var(--space-v2-pad) max(24px, env(safe-area-inset-bottom));
+  background: var(--color-v2-page);
+  color: var(--color-v2-ink);
+  font-family: var(--font-v2-text);
+}
+
+.v2-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  box-sizing: border-box;
+  width: min(100%, 400px);
+  padding: 28px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 14px;
+  background: var(--color-v2-panel);
+  box-shadow: var(--shadow-v2-raised);
+}
+.v2-auth-card p {
+  margin: 0;
+}
+
+/* The company: its logo when Settings has one, else its first letter on the accent tile. */
+.v2-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-v2-line-soft);
+}
+.v2-auth-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-ink);
+  font-size: var(--text-v2-title);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.v2-auth-logo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+.v2-auth-names {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.v2-auth-company {
+  overflow-wrap: anywhere;
+  font-size: var(--text-v2-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.v2-auth-desk {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+}
+
+.v2-auth-title {
+  margin: 0;
+  font-size: var(--text-v2-kpi);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.v2-auth-lede {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-body);
+}
+
+.v2-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.v2-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v2-auth-field label,
+.v2-auth-form .v2-select-field {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+/* The kit's select puts its label beside the box; here it stacks like the other fields. */
+.v2-auth-form .v2-select-field {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.v2-auth-field input,
+.v2-auth-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 10px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-weight: 400;
+  font-size: 16px; /* 16 px stops a phone zooming into the field */
+}
+.v2-auth-field input:focus-visible,
+.v2-auth-form select:focus-visible {
+  border-color: var(--color-v2-focus);
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 0;
+}
+
+.v2-auth-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-body);
+  cursor: pointer;
+}
+.v2-auth-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--color-v2-accent);
+}
+
+/* The step's own buttons run the card's width: one thumb, one target. */
+.v2-auth-card .v2-btn {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+.v2-auth-hint {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+  line-height: 1.5;
+}
+
+.v2-auth-who {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--color-v2-subtle);
+  font-size: var(--text-v2-body);
+}
+
+/* The product, quietly, under the card. */
+.v2-auth-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+.v2-auth-foot img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+@media (width <= 480px) {
+  .v2-auth {
+    justify-content: flex-start;
+    padding-top: max(24px, env(safe-area-inset-top));
+  }
+  .v2-auth-card {
+    padding: 20px;
+    box-shadow: var(--shadow-v2-rest);
+  }
+}

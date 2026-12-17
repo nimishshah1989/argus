@@ -98,3 +98,64 @@ export function ticketChip(ticket: ThreadSummary['ticket']): TicketChip | null {
   if (ticket.kind === 'stopped') return ticket.running ? 'running' : 'stopped';
   return null;
 }
+
+/**
+ * What a ticket chat offers the person a message names (ADR 0161): take an open ticket, join a live one, or nothing
+ * (not a ticket chat, not named, their own message, already on it, or the ticket is over). The ticket's own rules
+ * still decide on the tap; this only hides a button that could not work.
+ */
+export function namedAsk(
+  ticket: ThreadSummary['ticket'],
+  m: Pick<Message, 'kind' | 'mentions' | 'authorPersonId' | 'deleted'>,
+  me: string | null,
+): 'take' | 'join' | null {
+  if (!ticket || !me || m.kind !== 'text' || m.deleted) return null;
+  if (m.authorPersonId === me || !m.mentions.includes(me) || ticket.onIt.includes(me)) return null;
+  if (ticket.status === 'open') return 'take';
+  if (ticket.status === 'working' || ticket.status === 'waiting') return 'join';
+  return null;
+}
+
+/** Who a ticket or machine chat can name: its members, then everyone else at the plant (ADR 0161). */
+export function mentionPool(
+  members: readonly { personId: string; name: string }[],
+  plant: readonly { id: string; name: string }[],
+): { personId: string; name: string }[] {
+  const seen = new Set(members.map((m) => m.personId));
+  return [
+    ...members,
+    ...plant.filter((p) => !seen.has(p.id)).map((p) => ({ personId: p.id, name: p.name })),
+  ];
+}
+
+/**
+ * Who a supervisor or above may ask, in one tap, to take the ticket (ADR 0162): the people a message names, except
+ * the reader, those already on it and the one already asked. Only while the ticket is not over.
+ */
+export function assignable(
+  ticket: ThreadSummary['ticket'],
+  m: Pick<Message, 'kind' | 'mentions' | 'deleted'>,
+  me: string | null,
+  mayAssign: boolean,
+): string[] {
+  if (!ticket || !mayAssign || m.kind !== 'text' || m.deleted) return [];
+  if (!['open', 'working', 'waiting'].includes(ticket.status)) return [];
+  return m.mentions.filter((p) => p !== me && !ticket.onIt.includes(p) && p !== ticket.assignedTo);
+}
+
+/**
+ * Whether a message in a machine's chat can become a ticket for that machine (ADR 0163): words someone wrote, not
+ * withdrawn, read by someone who may raise.
+ */
+export function raisable(
+  kind: ThreadSummary['kind'],
+  m: Pick<Message, 'kind' | 'body' | 'deleted'>,
+  mayRaise: boolean,
+): boolean {
+  return kind === 'machine' && mayRaise && m.kind === 'text' && !m.deleted && !!m.body?.trim();
+}
+
+/** Where a raised ticket's chat opens: the floor's Chat tab on the floor, else Chat. */
+export function chatHref(pathname: string, threadId: string): string {
+  return `${pathname.startsWith('/floor') ? '/floor/chat' : '/chat'}?chat=${threadId}`;
+}

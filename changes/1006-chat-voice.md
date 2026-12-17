@@ -1,0 +1,1 @@
+- Chat box gets a Speak button: Gujarati, Hindi or English, own words into the box (ADR 0164).

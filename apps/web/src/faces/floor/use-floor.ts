@@ -11,6 +11,7 @@ export const FLOOR = {
   other: '/floor/other',
   mine: '/floor/mine',
   pm: '/floor/pm',
+  chat: '/floor/chat',
   machine: 'm',
 };
 

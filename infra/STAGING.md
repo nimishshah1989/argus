@@ -278,7 +278,7 @@ What it deliberately does not do:
 
 1. `export AWS_PROFILE=argus`, then `cd infra/terraform`, then `cp terraform.tfvars.example terraform.tfvars`.
    Set `billing_email`; keep `domain = ""` and `github_repo = "argus"`.
-2. `../../.tools/bin/terraform init`, then `../../.tools/bin/terraform plan -out=staging.plan`. Send the
+2. `../../.tools/bin/terraform init -reconfigure -backend-config=backend.hcl` (copy `backend.hcl.example`; the first account's bucket is `argus-tfstate-118167167649`), then `../../.tools/bin/terraform plan -out=staging.plan`. Send the
    `Plan: N to add, ...` line to the orchestrator and wait. Then `../../.tools/bin/terraform apply staging.plan`.
 3. Confirm the two "AWS Notification - Subscription Confirmation" emails (one from ap-south-1, one from us-east-1).
 4. `gh secret set AWS_ROLE_ARN --body "$(../../.tools/bin/terraform output -raw deploy_role_arn)"`

@@ -84,10 +84,13 @@ function useEntityDrawer(
   const here = asked && local ? local(asked) : null;
   const loaded = useEntity(asked, !here);
   if (!asked) return null;
+  // The detail is a full page already (ADR 0170); only a cell has a further page of its own, its machines in the register.
   const common = {
     id: `${asked.kind}:${asked.id}`,
     onClose: close,
-    fullPage: { href: entityHref(asked), label: t('ashell.entity.fullPage') },
+    ...(asked.kind === 'cell'
+      ? { fullPage: { href: entityHref(asked), label: t('ashell.entity.fullPage') } }
+      : {}),
   };
   if (here) return { ...common, ...here };
   return {
@@ -151,7 +154,7 @@ const pageFor =
  * The v2 shell for every screen: the kit's `Shell` with the entity drawer wired to the URL (`?drawer=kind:id`). A
  * machine named anywhere inside (a chip, a row, a square) goes straight to that machine's page; a link that still asks
  * for a machine in the drawer (`?drawer=machine:TC-12`, pasted or bookmarked) lands on the page too. A cell, person
- * or decision opens in the drawer through `EntityOpenContext`; pressing the open one again closes it. The drawer's
+ * or decision opens as a full page over the page (ADR 0170) through `EntityOpenContext`; pressing the open one again closes it. The drawer's
  * content comes from the screen's own `local`, else from the `entity` port. A figure's control opens the rows behind
  * it (`?drawer=figure:<key>`) through `DrillOpenContext`. The rail's links and the search go through the router (no
  * reload), and the search lists the plant's machines, tickets and people that match, then the pages the login's role

@@ -84,6 +84,8 @@ import { workFlowEn } from './work-flow.en.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { pmDatesEn } from './pm-dates.en.js';
 import { pmDatesGu } from './pm-dates.gu.js';
+import { emergencyEn } from './emergency.en.js';
+import { emergencyGu } from './emergency.gu.js';
 import { setupEn } from './setup.en.js';
 import { setupGu } from './setup.gu.js';
 import { plannerEn } from './planner.en.js';
@@ -198,6 +200,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   spares: sparesEn,
   workFlow: workFlowEn,
   pmDates: pmDatesEn,
+  emergency: emergencyEn,
   setup: setupEn,
   planner: plannerEn,
   plannerMore: plannerMoreEn,
@@ -279,6 +282,7 @@ export const en = {
   ...sparesEn,
   ...workFlowEn,
   ...pmDatesEn,
+  ...emergencyEn,
   ...setupEn,
   ...plannerEn,
   ...plannerMoreEn,
@@ -363,6 +367,7 @@ export const gu = {
   ...sparesGu,
   ...workFlowGu,
   ...pmDatesGu,
+  ...emergencyGu,
   ...setupGu,
   ...plannerGu,
   ...plannerMoreGu,

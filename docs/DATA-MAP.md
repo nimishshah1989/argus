@@ -146,6 +146,14 @@ The three production shifts of the manpower board are the `roster_shifts` settin
 | Manuals (`document`, `document_chunk`)                               | Machine manuals the plant uploads (the PDF kept in `file`, kind `manual`), cut into passages with page numbers that answers and PM drafts cite (ADR 0165)                                                                                           | No (but may be the maker's copyright; kept to this customer only)                | While a customer  | Built   |
 | Manual questions (`document_question`)                               | A question asked of a machine's manuals: the machine, the ticket if any, who asked, and whether the answer helped; the answer is an `ai_suggestion`                                                                                                 | Sometimes: free text can hold a name; an erased person's name is replaced (0085) | While a customer  | Built   |
 
+### Safety (owner: safety)
+
+| Thing                   | What it holds                                                                                                                                                                                                                            | Personal data                                                                                                                            | Kept                               | Status |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ------ |
+| Emergency (`emergency`) | One press of the red SOS button (ADR 0185): who pressed, the cell and machine, the kind, every alert round and the people told (ids), who answered "I'm going" and when, who closed it, the outcome, whether anyone was hurt, and a note | Yes: who pressed, who was told and answered; the close note is free text and may hold a name (an erased person's name is replaced, 0095) | While a customer (a safety record) | Built  |
+
+The chain (who is alerted) is the `setting` row `emergency.chain`: person ids, switches and the waits.
+
 ### WhatsApp and voice, M3 — last (owner: whatsapp)
 
 | Thing                            | What it holds                                                                                                                                                         | Personal data         | Kept                                                                            | Status  |

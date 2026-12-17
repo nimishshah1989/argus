@@ -211,7 +211,8 @@ export function demoPeople(): { people: PersonSeed[]; teamShifts: Record<string,
   return { people, teamShifts };
 }
 
-const MAINT_CODES = ['E', 'M', 'AX', 'SP', 'ATC', 'LB', 'CON', 'HY', 'PNU', 'MIS'];
+// PM is the plant's code for preventive maintenance: a visit's report carries it, so no figure counts it as a breakdown.
+const MAINT_CODES = ['E', 'M', 'AX', 'SP', 'ATC', 'LB', 'CON', 'HY', 'PNU', 'MIS', 'PM'];
 const WAIT_REASONS = [
   'Waiting for spare',
   'Sent to vendor for repair',

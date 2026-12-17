@@ -82,12 +82,20 @@ file (`demo/terraform.tfstate`), its own network and its own database (a contain
 `t4g.small` in ap-south-1, in the new Uptimo AWS account (Nimish, 15 Dec: not the current account). It pulls the same release images as staging from the registry and
 runs the one release named in `image_tag`.
 
-- **Address:** `https://demo.<elastic ip with dashes>.sslip.io` (the `demo.` label picks the demo company). Printed by
-  `terraform output demo_url`.
+- **Address:** `https://demo.uptimo.parallaxindia.com` (the `demo.` label picks the demo company; variable `domain`),
+  also still `https://demo.<elastic ip with dashes>.sslip.io`. Printed by `terraform output demo_url`. The A record sits in
+  the `uptimo.parallaxindia.com` Route 53 zone, delegated from GoDaddy (parallaxindia.com's DNS host). After any DNS
+  change, restart Caddy (`docker compose restart caddy`): a certificate request that failed on a missing name is not
+  retried soon.
+- **Changing the address is a rebuild:** it changes user data, so `terraform apply` replaces the machine (back on
+  `image_tag`, demo company rebuilt by the first reset). For no downtime, edit `SITE_ADDRESS` in `/opt/demo/.env`
+  (keep it quoted) and run `docker compose up -d caddy`.
 - **Nightly reset:** a systemd timer rebuilds the company at 21:00 UTC (02:30 India) and two minutes after every boot.
   Whatever was typed during a demo is gone by morning, and the twelve months end yesterday again.
 - **Reset now (before a demo):** through SSM Session Manager on the instance, `sudo /opt/demo/reset.sh` (about 2 minutes).
-- **Move to a newer release:** `sudo /opt/demo/update.sh <commit sha>`. Pinned on purpose: a broken build on main must
+- **Releases arrive by themselves (ADR 0190):** every main deploy moves the demo to the same release right after Cosmos
+  succeeds (`deploy.yml`, job `demo`), ships these scripts, rebuilds the demo company and checks the health commit.
+  By hand: `sudo /opt/demo/update.sh <commit sha>`.
   not break tomorrow's demo.
 - **Logins:** `aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text`
   (AWS_PROFILE=argus). One password for every login; names in `docs/DEMO-SCRIPT.md`.
