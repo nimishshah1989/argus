@@ -62,7 +62,13 @@ export async function startEngineJobs(
       return summary;
     }),
   );
-  await boss.schedule(ENGINE_FREEZE_QUEUE, ENGINE_FREEZE_CRON, {}, { tz: 'UTC' });
+  // The schedule's data is the job's payload, so it must pass `payloadSchema`: an empty `{}` failed every night.
+  await boss.schedule(
+    ENGINE_FREEZE_QUEUE,
+    ENGINE_FREEZE_CRON,
+    { v: ENGINE_FREEZE_VERSION },
+    { tz: 'UTC' },
+  );
   await boss.work<EnginePayload>(
     ENGINE_RUN_QUEUE,
     { batchSize: 1, pollingIntervalSeconds: 30 },
@@ -76,7 +82,7 @@ export async function startEngineJobs(
       return summary;
     }),
   );
-  await boss.schedule(ENGINE_RUN_QUEUE, ENGINE_RUN_CRON, {}, { tz: 'UTC' });
+  await boss.schedule(ENGINE_RUN_QUEUE, ENGINE_RUN_CRON, { v: ENGINE_RUN_VERSION }, { tz: 'UTC' });
 }
 
 /**
@@ -138,7 +144,42 @@ async function startWarmJobs(boss: PgBoss, pool: Pool, role: JobRole): Promise<v
   await boss.work(
     FIGURES_WARM_QUEUE,
     { batchSize: 1, pollingIntervalSeconds: WARM_POLL_SECONDS },
-    logFailures(FIGURES_WARM_QUEUE, async ([job]) => warmJob(pool, job?.data ?? { v: 1 })),
+    logFailures(FIGURES_WARM_QUEUE, async ([job]) => {
+      const started = performance.now();
+      await warmJob(pool, job?.data ?? { v: 1 });
+      // One line per warm, so a slow engine run shows in the logs (none did before 17 Dec).
+      console.log(
+        JSON.stringify({
+          job: FIGURES_WARM_QUEUE,
+          data: job?.data ?? null,
+          ms: Math.round(performance.now() - started),
+        }),
+      );
+    }),
   );
   await boss.schedule(FIGURES_WARM_QUEUE, '5 0 * * *', { v: 1 }, { tz: 'Asia/Kolkata' });
+  await warmOnStart(boss);
+}
+
+/** The singleton key of the warm queued when a worker starts. */
+export const BOOT_WARM_KEY = 'boot';
+
+/**
+ * A worker that starts (a deploy, a restart) queues one warm of every plant's today. A new build moves every data
+ * stamp, and a day the daily warm missed has nothing kept at all; without this, the first reader after a release
+ * met a stale run or computed the whole engine inside the read (16.8 s on Cosmos, 17 Dec). Best effort: a failed
+ * enqueue only logs, and the next stale read or the daily warm still catches up.
+ */
+async function warmOnStart(boss: PgBoss): Promise<void> {
+  try {
+    await boss.send(FIGURES_WARM_QUEUE, { v: 1 }, { singletonKey: BOOT_WARM_KEY });
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        job: FIGURES_WARM_QUEUE,
+        msg: 'warm on start not queued',
+        error: String(error),
+      }),
+    );
+  }
 }

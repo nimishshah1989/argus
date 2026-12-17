@@ -2,18 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-16 · **By:** project thread "Keep demo in sync with Cosmos" · **Branch:** plan/demo-follows-deploy
+**Updated:** 2026-12-17 · **By:** project thread "Fix slow Uptimo on new server" · **Branch:** claude/project-thread-27ahi0
 
-## The demo follows every release (ADR 0190)
+## Why Uptimo felt slow on the new account, and the fix
 
-- Nimish, 16 Dec 21:10Z: whatever ships to Cosmos must ship to the demo, always. Until now the demo was pinned and moved by hand, so it drifted (old sign-in, no red button).
-- `deploy.yml` job `demo` (needs the Cosmos job): ships `infra/demo/instance/*` to `/opt/demo`, runs `update.sh <tag>` through SSM on the `argus-demo` instance (retries while a nightly reset holds the lock), then checks `https://demo.uptimo.parallaxindia.com/api/v1/health` reports that commit. Rollback dispatches do not touch the demo.
-- Permission: `infra/demo/main.tf` gives the deploy role (`deploy_role_name`, default `uptimo-deploy`) `ssm:SendCommand` on the demo instance only (inline policy `argus-demo-release`). It exists only after `terraform apply` in `infra/demo`; until then the demo job fails with AccessDenied.
-- `terraform apply` in `infra/demo` also replaces the demo instance (user data changed in PR 1012 and here); set `image_tag` to the running release first. The first reset rebuilds the demo company (~10 min down).
-- Demo moved by hand to release 1b983ffd on 16 Dec ~21:25Z (update.sh via SSM from Nimish's Mac): health ok, 29/29 migrations, 0 breakdowns dated today.
+- Measured 17 Dec (read-only, from Nimish's Mac, profile uptimo-tf): network ~13 ms, pages/health 0.05–0.3 s, Cosmos m6g.large CPU avg 0.7 %, RDS db.t4g.micro CPU avg 5 % (but ~100 MB free memory, 60 MB swap). Not the network, box or region.
+- Slow: `GET /analytics/figures` 16.8 s once (03:21Z) then 0.8–1.6 s, `/analytics/insights` 3.7 s, `/analytics/action-center` 1.1 s (polled each minute). The figures engine (seconds of sync CPU) ran in the API process (`ROLE` unset = all), so every warm-on-write froze every request.
+- Fix (this PR): `infra/docker-compose.yml` and the demo compose run `server` with `ROLE=api` and a new `worker` service with `ROLE=worker` (same image/env). `stamp-cache.ts` keeps the Action Center board and insights per data stamp. A worker queues a `figures.warm` on start. `figures.warm` logs one line with `ms`.
+- Bug fixed: `engine.freeze` / `engine.run` were scheduled with data `{}` and failed `v: literal(1)` every night since 15 Dec (PR 966). Now `{ v: 1 }`; pg-boss updates the stored schedule on the next worker start.
+- Known side effect: a chat line written by a background job (worker) no longer pushes live to open chat streams (in-memory, API process); screens get it on their next poll.
 
 ## Still open
 
-- `docs/DEMO-SCRIPT.md` is stale (says chat is not built; audit pack is under Settings, not Reports). The presenter guide for Bhaven is the Claude Doc "Uptimo demo: guide for Bhaven".
-- Demo has no voice, AI or push keys (AI runs in sample mode).
-- The cosmos.3-108-95-203.sslip.io health URL in CLAUDE.md is dead (old account); the live one is https://cosmos.uptimo.parallaxindia.com/api/v1/health.
+- ADR for the API/worker split is drafted in project files `perf/adr-draft-api-worker-split.md` (ADRs are plan-only).
+- RDS db.t4g.micro has ~100 MB free and swaps; a db.t4g.small costs more (Nimish to decide). It sits in ap-south-1b, the Cosmos box in 1c.
+- After deploy: re-measure figures/insights/action-center from the server logs and confirm `engine.freeze` ran at 00:10 UTC.
+- The cosmos.3-108-95-203.sslip.io health URL in CLAUDE.md is dead; live: https://cosmos.uptimo.parallaxindia.com/api/v1/health.
