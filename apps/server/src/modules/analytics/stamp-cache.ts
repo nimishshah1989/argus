@@ -15,6 +15,13 @@ type Db = Pick<PoolClient, 'query'>;
 const MAX_KEPT = 16;
 const kept = new Map<string, unknown>();
 
+/**
+ * The profile of answers the worker keeps in `kpi_snapshot` (one row per plant, key and date, with its stamp), so a
+ * fresh API process or a moved stamp does not compute in the request when the worker already has. Never pruned with
+ * the figures' `served` rows; each save drops this plant's rows of the same key from earlier dates.
+ */
+export const ANSWER_PROFILE = 'served_answer';
+
 /** Row count and version sums of tables outside `dataStamp`, in the same form. */
 async function extraStamp(tx: Db, tables: readonly string[]): Promise<string> {
   if (tables.length === 0) return '';
@@ -26,7 +33,68 @@ async function extraStamp(tx: Db, tables: readonly string[]): Promise<string> {
   return tables.map((_, index) => row[`t${index}`]).join('|');
 }
 
-/** The kept answer for this plant, kind, key and data, or `compute`'s, which is then kept. */
+/** The fingerprint an answer is kept under: the plant's data stamp and the extra tables'. */
+export async function answerStamp(
+  tx: Db,
+  tenantId: string,
+  extraTables: readonly string[] = [],
+): Promise<string> {
+  return `${await dataStamp(tx, tenantId)}#${await extraStamp(tx, extraTables)}`;
+}
+
+const READ_SQL = `SELECT value FROM kpi_snapshot
+  WHERE tenant_id = $1 AND profile = '${ANSWER_PROFILE}' AND key = $2
+    AND subject_kind = 'plant' AND subject_key = '' AND as_of = $3::date`;
+
+const SAVE_SQL = `INSERT INTO kpi_snapshot
+       (tenant_id, profile, key, subject_kind, subject_key, period_start, period_end, as_of, run_id, value, computed_at)
+VALUES ($1, '${ANSWER_PROFILE}', $2, 'plant', '', $3::date, $3::date, $3::date, gen_random_uuid(), $4::jsonb, clock_timestamp())
+ON CONFLICT (tenant_id, profile, key, subject_kind, subject_key, period_start, period_end, as_of)
+DO UPDATE SET value = EXCLUDED.value, computed_at = clock_timestamp(), updated_at = now(), run_id = EXCLUDED.run_id`;
+
+const DROP_OLDER_SQL = `DELETE FROM kpi_snapshot
+  WHERE tenant_id = $1 AND profile = '${ANSWER_PROFILE}' AND key = $2 AND as_of < $3::date`;
+
+/** Where the worker's copy of an answer lives: a `kpi_snapshot` key and the plant date. */
+export interface KeptAt {
+  keptKey: string;
+  asOf: string;
+  /** Serve the kept answer even when the data moved since (the worker brings it up to date within seconds). */
+  serveStale?: boolean;
+}
+
+/** The worker's kept answer for this key and date, with the stamp it was computed at. */
+export async function readKeptAnswer<T>(
+  tx: Db,
+  tenantId: string,
+  at: KeptAt,
+): Promise<{ stamp: string; value: T } | null> {
+  const row = (await tx.query(READ_SQL, [tenantId, at.keptKey, at.asOf])).rows[0];
+  return (row?.value as { stamp: string; value: T } | undefined) ?? null;
+}
+
+/** Keeps an answer for this key and date and drops the same key's earlier dates. */
+export async function keepAnswer(
+  tx: Db,
+  tenantId: string,
+  at: KeptAt & { stamp: string; value: unknown },
+): Promise<void> {
+  const { stamp, value } = at;
+  await tx.query(SAVE_SQL, [tenantId, at.keptKey, at.asOf, JSON.stringify({ stamp, value })]);
+  await tx.query(DROP_OLDER_SQL, [tenantId, at.keptKey, at.asOf]);
+}
+
+function remember(cacheKey: string, value: unknown): void {
+  kept.delete(cacheKey);
+  kept.set(cacheKey, value);
+  while (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value as string);
+}
+
+/**
+ * The answer for this plant, kind, key and data: this process's copy, else the worker's kept copy (`kept`), else
+ * `compute`'s. With `kept.serveStale`, a kept copy from older data is served as it is rather than computed in the
+ * request: the write that moved the data has already queued the worker's warm.
+ */
 export async function byDataStamp<T>(
   tx: Db,
   tenantId: string,
@@ -34,21 +102,28 @@ export async function byDataStamp<T>(
     kind: string;
     key: string;
     extraTables?: readonly string[];
+    kept?: KeptAt;
     compute: () => Promise<T>;
   },
 ): Promise<T> {
-  const stamp = `${await dataStamp(tx, tenantId)}#${await extraStamp(tx, input.extraTables ?? [])}`;
+  const stamp = await answerStamp(tx, tenantId, input.extraTables);
   const cacheKey = `${input.kind}\u0000${tenantId}\u0000${input.key}\u0000${stamp}`;
   if (kept.has(cacheKey)) {
     const value = kept.get(cacheKey) as T;
     // Newest use last, so the oldest is the one dropped.
-    kept.delete(cacheKey);
-    kept.set(cacheKey, value);
+    remember(cacheKey, value);
     return value;
   }
+  if (input.kept) {
+    const stored = await readKeptAnswer<T>(tx, tenantId, input.kept);
+    if (stored && stored.stamp === stamp) {
+      remember(cacheKey, stored.value);
+      return stored.value;
+    }
+    if (stored && input.kept.serveStale) return stored.value;
+  }
   const value = await input.compute();
-  kept.set(cacheKey, value);
-  while (kept.size > MAX_KEPT) kept.delete(kept.keys().next().value as string);
+  remember(cacheKey, value);
   return value;
 }
 

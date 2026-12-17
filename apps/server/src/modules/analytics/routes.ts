@@ -17,7 +17,6 @@ import {
   yearsChoice,
 } from '@uptimo/shared';
 import {
-  actionCenterBoard,
   canAnalytics,
   canMoney,
   FIGURES,
@@ -34,26 +33,23 @@ import { registerMyActionRoutes } from './my-actions.js';
 import { registerWorkFlowRoutes } from './work-flow-route.js';
 import { loadEngineData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
-import { profileResource, readProfile } from './profile.js';
+import { profileResource } from './profile.js';
 import { notStored, runForTenant, type FigureStore } from './service.js';
 import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
+import { boardFor, computeBoardState } from './answers.js';
 import { byDataStamp } from './stamp-cache.js';
 
 const MONEY = new Set(FIGURES.filter((figure) => figure.money).map((figure) => figure.key));
 
 /** The screen's board, cut from one load of the plant and the profile read in the same transaction. */
 const boardOf: NudgeBoardOf = (tx, tenantId, asOf) =>
-  // Kept while the plant's data stamp holds: the profile and the nudge acks are setting rows, which it covers.
+  // Kept in this process while the plant's data stamp holds: the profile and the nudge acks are setting rows, which it covers.
   byDataStamp(tx, tenantId, {
     kind: 'action-center',
     key: asOf,
-    compute: async () => {
-      const data = await loadEngineData(tx, tenantId);
-      const profile = await readProfile(tx, tenantId);
-      return { data, profile, board: actionCenterBoard({ data, asOf, profile }) };
-    },
+    compute: () => computeBoardState(tx, tenantId, asOf),
   });
 
 /** The money numbers of the profile are null for anyone but heads and admin. */
@@ -211,7 +207,7 @@ function drillProblem(error: ZodError) {
 
 /** The Action Center's routes and the owner's side of an assigned item (ADR 0111): both read the same board. */
 function registerActionRoutes(app: FastifyInstance, pool: Pool): void {
-  registerNudgeRoutes(app, pool, boardOf);
+  registerNudgeRoutes(app, pool, boardOf, boardFor);
   registerMyActionRoutes(app, pool, boardOf);
 }
 
