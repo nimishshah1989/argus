@@ -18,6 +18,9 @@ import {
 } from './modules/accountability/index.js';
 import {
   aiConfigFromEnv,
+  manualAnswerFeature,
+  manualHintFeature,
+  startManualJobs,
   diagnosisFeature,
   startAiJobs,
   type AiFeatures,
@@ -60,10 +63,16 @@ await startAiJobs(
   {
     pool,
     config: aiConfigFromEnv(process.env),
-    features: { diagnosis: diagnosisFeature, setup_read: setupReadFeature } as AiFeatures,
+    features: {
+      diagnosis: diagnosisFeature,
+      setup_read: setupReadFeature,
+      manual_answer: manualAnswerFeature,
+      manual_hint: manualHintFeature,
+    } as AiFeatures,
   },
   role,
 );
+await startManualJobs(jobs.boss, { pool }, role);
 await startNotifyJobs(jobs.boss, { pool }, role);
 await startRegisterJobs(jobs.boss, { pool }, role);
 // A machine with an open planned PM date is raised from that date by `pm.advance`, so `pm.generate` skips it (ADR 0095).

@@ -97,6 +97,9 @@ const ARTIFACTS: Record<string, string> = {
   '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
   // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.
+  '0085_manuals.sql': `SELECT to_regclass('public.document') IS NOT NULL
+    AND to_regclass('public.document_chunk') IS NOT NULL
+    AND to_regclass('public.document_question') IS NOT NULL AS installed`,
   '0080_voice_content.sql': `SELECT EXISTS (
     SELECT 1 FROM pg_constraint
      WHERE conname = 'file_content_kinds' AND pg_get_constraintdef(oid) LIKE '%voice%'
@@ -222,9 +225,12 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
-  // 0095 (ADR 0185) hangs a trigger on `person.erasure_hash`: it goes first of all.
+  // 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`: newest first, before all else.
   await pool.query(
     readFileSync(new URL('../migrations/down/0095_emergency.down.sql', import.meta.url), 'utf8'),
+  );
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0085_manuals.down.sql', import.meta.url), 'utf8'),
   );
   // 0042's trigger watches `person.erasure_hash` too, so it goes first.
   await pool.query(

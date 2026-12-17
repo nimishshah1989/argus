@@ -36,4 +36,5 @@ export * from './compare-pair.js';
 export * from './search.js';
 export * from './work-model.js';
 export * from './setup.js';
+export * from './manuals.js';
 export * from './planner.js';
