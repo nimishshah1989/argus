@@ -1,0 +1,1 @@
+Emergency button (screens): a red SOS button on every floor screen and machine page; hold it 3 s to alert everyone on site; open phones ring with a full-screen red alert until someone taps "I'm going"; the wall board turns red; the log, one emergency's page and the alert chain live under Today, Emergencies (ADR 0185, S73).

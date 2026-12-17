@@ -52,6 +52,7 @@ const COMMAND_SCHEMAS: Record<tm.CommandAction, z.ZodTypeAny> = {
   correct: shared.correctTicketSchema,
   'upgrade-kind': shared.upgradeKindSchema,
   acknowledge: shared.acknowledgeTicketSchema,
+  assign: shared.assignTicketSchema,
   'acknowledge-escalation': shared.acknowledgeEscalationSchema,
   handback: shared.handbackTicketSchema,
   'lockout-confirm': shared.lockoutConfirmSchema,

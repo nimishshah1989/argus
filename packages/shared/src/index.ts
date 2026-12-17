@@ -13,6 +13,7 @@ export * from './ai.js';
 export * from './speech.js';
 export * from './audit.js';
 export * from './dashboards.js';
+export * from './emergency.js';
 export * from './conversation.js';
 export * from './people.js';
 export * from './access.js';

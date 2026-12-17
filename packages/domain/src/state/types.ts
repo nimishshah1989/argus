@@ -15,6 +15,7 @@ export type Command =
   | { type: 'transfer'; personId: string; toPersonId?: string; toShift?: string; note: string }
   | { type: 'update'; personId: string; text: string }
   | { type: 'acknowledge'; personId: string; onRoster: boolean }
+  | { type: 'assign'; personId: string; toPersonId: string }
   | { type: 'acknowledgeEscalation'; personId: string; pendingLevels: EscalationLevel[] }
   | { type: 'machineRunning'; personId: string; at?: Date }
   | { type: 'machineStopped'; personId: string; at?: Date }

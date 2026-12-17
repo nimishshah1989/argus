@@ -1,0 +1,138 @@
+<!-- Wireframe for Nimish's approval: Emergency button (idea from Bhavin, 16 Dec 2026). A red button on the floor phone
+and the app; hold 3 s to raise; the chain of command is alerted at once; escalation if nobody responds; the wall board
+goes red; a log of who pressed, where, who responded and when it closed. Hand-drawn boxes; the built screens use the v2
+kit and its danger colour tokens. Labels on the floor screens are English + Hindi + Gujarati. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Emergency button (wireframe)</title>
+    <style>
+      body { margin: 24px; font: 14px/1.4 system-ui, sans-serif; max-width: 1150px; }
+      h1 { font-size: 18px; margin: 28px 0 6px; }
+      .row { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+      .phone { width: 250px; min-height: 440px; border: 2px solid; border-radius: 26px; padding: 14px; position: relative; }
+      .phone h2 { font-size: 13px; margin: 0 0 8px; opacity: 0.7; }
+      .btn, .chip, .pill { display: inline-block; padding: 6px 10px; border: 1px solid; border-radius: 9px; margin: 3px 4px 3px 0; }
+      .pill { border-radius: 12px; padding: 2px 8px; font-size: 12px; }
+      .big { display: block; text-align: center; padding: 14px; font-weight: 600; margin: 8px 0; }
+      .sos { width: 150px; height: 150px; border-radius: 50%; border: 6px double; margin: 18px auto 6px; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; font-size: 15px; }
+      .ring { border-style: dashed; }
+      .red { background: repeating-linear-gradient(45deg, transparent 0 8px, rgba(0,0,0,0.08) 8px 16px); }
+      .card { border: 1px solid; border-radius: 12px; padding: 10px; margin: 8px 0; }
+      small { display: block; opacity: 0.7; }
+      table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+      td, th { border-bottom: 1px solid; padding: 5px 7px; text-align: left; vertical-align: top; }
+      .wide { flex: 1; min-width: 520px; border: 1px solid; border-radius: 14px; padding: 14px; }
+      .note { font-size: 12px; opacity: 0.75; margin: 4px 0; }
+      .tick { font-weight: 600; }
+    </style>
+  </head>
+  <body>
+    <h1>1. Floor phone: the red button (on every floor screen, top right, and on the machine page)</h1>
+    <div class="row">
+      <div class="phone">
+        <h2>Floor · Today</h2>
+        <span class="btn" style="float: right; border-width: 3px">● SOS</span>
+        <p style="clear: both">…the usual floor page…</p>
+        <small>Tap SOS opens screen 2. It is never one tap to raise.</small>
+      </div>
+      <div class="phone">
+        <h2>Emergency · आपातकाल · કટોકટી</h2>
+        <div class="sos">HOLD 3 s<br />दबाए रखें<br />દબાવી રાખો</div>
+        <small style="text-align: center">ring fills while held; let go early = nothing sent</small>
+        <div class="card"><b>Where</b><small>Cell 4 · VMC-12 (from the page you came from)</small><span class="chip">Change</span></div>
+        <span class="btn big">Cancel · रद्द · રદ</span>
+      </div>
+      <div class="phone red">
+        <h2>Sent · भेजा गया · મોકલ્યું</h2>
+        <p class="tick">ALERT SENT 08:41:07</p>
+        <small>Alert is already out. Say what it is (optional):</small>
+        <span class="btn">🔥 Fire · आग · આગ</span><span class="btn">✚ Medical · चोट · ઈજા</span><br />
+        <span class="btn">☁ Gas leak · गैस · ગેસ</span><span class="btn">⚠ Other · अन्य · અન્ય</span>
+        <div class="card"><b>Help coming</b><small>Supervisor B (supervisor) responded 08:41:19</small><small>7 people alerted · 2 seen</small></div>
+        <small>Phone offline? Shows NOT SENT in red: shout, use the fire alarm.</small>
+        <span class="chip">Pressed by mistake (first 15 s)</span>
+      </div>
+    </div>
+
+    <h1>2. Every person in the chain: full-screen alert (push + in-app, any page)</h1>
+    <div class="row">
+      <div class="phone red">
+        <h2>Lock screen push</h2>
+        <div class="card"><b>🔥 EMERGENCY · Fire</b><small>Cell 4 · VMC-12 · raised by Worker A · 08:41</small></div>
+        <small>Push stays until tapped (requireInteraction), vibrates long.</small>
+      </div>
+      <div class="phone red">
+        <h2>App open on any page</h2>
+        <p class="tick" style="font-size: 18px">🔥 FIRE · Cell 4 · VMC-12</p>
+        <small>Raised by Worker A (operator) · 08:41:07 · 34 s ago</small>
+        <span class="btn big" style="border-width: 3px">I'm going · मैं आ रहा हूँ · હું આવું છું</span>
+        <div class="card"><b>Responding</b><small>Supervisor B 08:41:19</small></div>
+        <span class="btn">Open log</span>
+        <small>Loud alarm tone + vibration repeat while the app is open, until this person taps "I'm going" or it is closed. Locked phone: the phone's own notification sound, once per round.</small>
+      </div>
+      <div class="wide">
+        <b>Who is alerted, in what order</b>
+        <table>
+          <tr><th>When</th><th>Who</th></tr>
+          <tr><td>0 s, all at once</td><td><b>Everyone on site</b> (anyone who used the app in the last 10 hours: every phone beeps) · safety officer(s) named in settings · plant head · supervisor on shift · the cell's supervisor · everyone rostered on that cell this shift · every wall board goes red</td></tr>
+          <tr><td>60 s, nobody responded</td><td>Same people again + the backup list (all supervisors, heads, admins by default)</td></tr>
+          <tr><td>every 60 s after</td><td>Everyone above again, up to 10 rounds, until someone responds</td></tr>
+        </table>
+        <p class="note">Everyone on site gets round 1 (Nimish, 16 Dec: every phone beeps). "Nearby" = signed in on that cell. The app has no indoor location, so it cannot find who is physically closest.</p>
+        <p class="note">Wait and rounds are settings. Closing stops everything.</p>
+      </div>
+    </div>
+
+    <h1>3. Wall board (live board login)</h1>
+    <div class="row">
+      <div class="wide red" style="min-height: 160px; border-width: 3px">
+        <p class="tick" style="font-size: 26px">🔥 EMERGENCY · FIRE · CELL 4 · VMC-12</p>
+        <p>Raised 08:41 by Worker A · Responding: Supervisor B (08:41:19) · 2 min 10 s open</p>
+        <small>Whole board turns red within 5 s of the press, covers the normal board, stays until closed.</small>
+      </div>
+    </div>
+
+    <h1>4. Emergencies (desk menu: Safety · Emergencies; full page per emergency)</h1>
+    <div class="row">
+      <div class="wide">
+        <span class="pill">⚠ 1 open</span> <b>Fire in Cell 4 has been open 2 min; Supervisor B is responding.</b>
+        <table>
+          <tr><th>Raised</th><th>Type</th><th>Where</th><th>Pressed by</th><th>First response</th><th>Closed</th><th>Outcome</th></tr>
+          <tr><td>16 Dec 08:41</td><td>🔥 Fire</td><td>Cell 4 · VMC-12</td><td>Worker A</td><td>12 s · Supervisor B</td><td>open</td><td></td></tr>
+          <tr><td>11 Dec 14:02</td><td>✚ Medical</td><td>Cell 2</td><td>Worker C</td><td>41 s · Supervisor D</td><td>14:30</td><td>Handled · first aid</td></tr>
+          <tr><td>9 Dec 10:15</td><td>⚠ Other</td><td>Stores</td><td>Worker E</td><td></td><td>10:15</td><td>Pressed by mistake</td></tr>
+        </table>
+        <span class="btn" style="float: right">Download Excel</span>
+      </div>
+      <div class="wide">
+        <b>One emergency (full page)</b>
+        <table>
+          <tr><td>08:41:07</td><td>Worker A pressed · Cell 4 · VMC-12</td></tr>
+          <tr><td>08:41:07</td><td>Alerted 7: names… (push delivered to 5, 2 have no push on their phone)</td></tr>
+          <tr><td>08:41:12</td><td>Type set: Fire</td></tr>
+          <tr><td>08:41:19</td><td>Supervisor B responded</td></tr>
+          <tr><td>08:43:40</td><td>Closed by Supervisor B · Handled · nobody hurt · "small fire at coolant tray, put out with CO2"</td></tr>
+        </table>
+        <div class="card"><b>Close</b> (safety officer, supervisor, head, plant head, admin)<br />
+          <span class="chip">All clear</span><span class="chip">Handled</span><span class="chip">False alarm</span> · Anyone hurt? <span class="chip">No</span><span class="chip">Yes</span><br />
+          <small>Note (required) · Close</small></div>
+      </div>
+    </div>
+
+    <h1>5. Settings · Emergency chain (admin, plant head)</h1>
+    <div class="row">
+      <div class="wide">
+        <table>
+          <tr><td><b>Safety officer(s)</b></td><td><span class="chip">Officer F ✕</span><span class="chip">+ Add person</span></td></tr>
+          <tr><td><b>Always alert</b></td><td><span class="chip">✓ everyone on site</span><span class="chip">✓ plant head</span><span class="chip">✓ supervisor on shift</span><span class="chip">✓ cell supervisor</span><span class="chip">✓ people on that cell</span></td></tr>
+          <tr><td><b>Backup list</b> (after no response)</td><td><span class="chip">✓ all supervisors</span><span class="chip">✓ heads</span><span class="chip">✓ admins</span><span class="chip">+ Add person</span></td></tr>
+          <tr><td><b>Wait before backup</b></td><td>60 s · repeat every 60 s · at most 10 rounds</td></tr>
+          <tr><td><b>Readiness</b></td><td>12 of 18 people in the chain have push on. <span class="pill">⚠ 6 will not be reached by phone</span> (names)</td></tr>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>

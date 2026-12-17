@@ -58,6 +58,7 @@ export const COMMAND_ACTIONS = [
   'acknowledge-escalation',
   'handback',
   'lockout-confirm',
+  'assign',
 ] as const;
 export type CommandAction = (typeof COMMAND_ACTIONS)[number];
 
@@ -72,6 +73,13 @@ export const startTicketSchema = z.object({
   at: iso.optional(),
 });
 export type StartTicketBody = z.infer<typeof startTicketSchema>;
+
+/** ADR 0162: a supervisor or above names who should take the ticket; nobody's work starts. */
+export const assignTicketSchema = z.object({
+  personId: actingPerson,
+  toPersonId: z.string().uuid(),
+});
+export type AssignTicketBody = z.infer<typeof assignTicketSchema>;
 
 export const acknowledgeTicketSchema = z.object({ personId: actingPerson });
 export type AcknowledgeTicketBody = z.infer<typeof acknowledgeTicketSchema>;

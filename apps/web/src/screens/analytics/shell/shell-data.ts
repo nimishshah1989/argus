@@ -72,6 +72,8 @@ export const SECTIONS: readonly ShellSection[] = [
       { to: TEAM_FOCUS_PATH, label: 'ashell.tab.owners', aka: 'analytics.screen.team-focus' },
       // The cards a person chose to watch (ADR 0122): last, so the three pages that say what to do stay first.
       { to: DASHBOARDS_PATH, label: 'dsh.tab' },
+      // Every press of the red button (ADR 0185): for whoever may close one.
+      { to: '/analytics/emergencies', label: 'ashell.tab.emergencies', needs: 'emergency.close' },
     ],
   },
   {

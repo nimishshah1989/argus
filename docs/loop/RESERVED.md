@@ -27,6 +27,9 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | PMcal   | PM calendar reads the planned PM dates    | none       | 0148                            |
 | Actions | Standard action buttons and machine kinds | none       | 0150                            |
 | Detail  | Every detail opens as a full page         | none       | 0170–0174                       |
+| Voice   | Voice note to floor report card           | none       | 0175–0179                       |
+| PMcode  | PM jobs carry the PM code                 | none       | 0180                            |
+| SOS     | The emergency button                      | 0095–0099  | 0185–0189                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

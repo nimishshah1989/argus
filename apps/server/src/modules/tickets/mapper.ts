@@ -294,6 +294,7 @@ const COMMAND_NEEDS: Record<CommandAction, readonly Capability[]> = {
   correct: ['tickets.correct'],
   'upgrade-kind': ['tickets.raise'],
   acknowledge: ['tickets.acknowledge'],
+  assign: ['tickets.assign'],
   'acknowledge-escalation': ['tickets.acknowledge_escalation'],
   handback: ['tickets.handback_own', 'tickets.handback_any'],
 };

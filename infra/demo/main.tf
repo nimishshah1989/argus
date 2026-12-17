@@ -53,6 +53,16 @@ variable "web_repository" {
   default     = "uptimo-web"
   description = "ECR repository (in this account) holding the web image."
 }
+variable "domain" {
+  type        = string
+  default     = "uptimo.parallaxindia.com"
+  description = "Product domain (Route 53 zone in this account, delegated from GoDaddy). The demo answers at demo.<domain> and at its sslip.io address. Empty: sslip.io only."
+}
+variable "deploy_role_name" {
+  type        = string
+  default     = "uptimo-deploy"
+  description = "The GitHub Actions deploy role (made by infra/terraform). It may send the release command to this machine, so every main deploy moves the demo too (ADR 0190). Empty: no grant."
+}
 variable "reset_hour_utc" {
   type        = number
   default     = 21
@@ -81,7 +91,26 @@ data "aws_ami" "al2023" {
 
 locals {
   registry = split("/", data.aws_ecr_repository.server.repository_url)[0]
-  host     = "demo.${replace(aws_eip.demo.public_ip, ".", "-")}.sslip.io"
+  sslip    = "demo.${replace(aws_eip.demo.public_ip, ".", "-")}.sslip.io"
+  host     = var.domain != "" ? "demo.${var.domain}" : local.sslip
+  # Caddy serves (and gets a certificate for) every name in this comma list; the sslip.io name keeps old links working.
+  site_address = var.domain != "" ? "${local.host}, ${local.sslip}" : local.sslip
+}
+
+# The record lives in the zone made by infra/terraform (prod state). It was first added by hand on 16 Dec 2026;
+# allow_overwrite lets the first apply take it over instead of failing on "already exists".
+data "aws_route53_zone" "product" {
+  count = var.domain != "" ? 1 : 0
+  name  = var.domain
+}
+resource "aws_route53_record" "demo" {
+  count           = var.domain != "" ? 1 : 0
+  zone_id         = data.aws_route53_zone.product[0].zone_id
+  name            = local.host
+  type            = "A"
+  ttl             = 300
+  records         = [aws_eip.demo.public_ip]
+  allow_overwrite = true
 }
 
 resource "aws_vpc" "demo" {
@@ -223,7 +252,7 @@ resource "aws_instance" "demo" {
   user_data_replace_on_change = true
   user_data = templatefile("${path.module}/user-data.sh.tftpl", {
     registry       = local.registry
-    host           = local.host
+    site_address   = local.site_address
     email          = var.billing_email
     region         = var.region
     image_tag      = var.image_tag
@@ -236,6 +265,25 @@ resource "aws_instance" "demo" {
     ignore_changes = [ami]
   }
   tags = { Name = "argus-demo" }
+}
+# Every main deploy moves the demo to the same release (deploy.yml job "demo"). The grant is this machine only:
+# the deploy role can run a command here, never read the demo's passwords or touch its database directly.
+data "aws_iam_role" "deploy" {
+  count = var.deploy_role_name != "" ? 1 : 0
+  name  = var.deploy_role_name
+}
+resource "aws_iam_role_policy" "deploy_demo" {
+  count = var.deploy_role_name != "" ? 1 : 0
+  role  = data.aws_iam_role.deploy[0].name
+  name  = "argus-demo-release"
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssm:SendCommand"]
+      Resource = ["arn:aws:ssm:${var.region}::document/AWS-RunShellScript", aws_instance.demo.arn]
+    }]
+  })
 }
 resource "aws_eip_association" "demo" {
   instance_id   = aws_instance.demo.id
