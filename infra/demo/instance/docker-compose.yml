@@ -1,4 +1,4 @@
-# The demo's three containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
+# The demo's four containers. The database is a container on this machine (no RDS: this is a demo, rebuilt every night).
 x-logging: &logging
   driver: json-file
   options: { max-size: '10m', max-file: '3' }
@@ -26,9 +26,24 @@ services:
       PORT: '3001'
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
+      ROLE: api
     depends_on:
       db: { condition: service_healthy }
     expose: ['3001']
+    networks: [demo]
+
+  # Background jobs and the figures engine in their own process, as on Cosmos (infra/docker-compose.yml).
+  worker:
+    image: ${REGISTRY}/uptimo-server:${IMAGE_TAG}
+    restart: unless-stopped
+    logging: *logging
+    env_file: app.env
+    environment:
+      NODE_ENV: production
+      GIT_COMMIT: ${IMAGE_TAG}
+      ROLE: worker
+    depends_on:
+      db: { condition: service_healthy }
     networks: [demo]
 
   caddy:

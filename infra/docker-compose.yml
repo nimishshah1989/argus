@@ -1,4 +1,7 @@
 services:
+  # The API answers requests only (ROLE=api). Every background job, the figures engine above all, runs in `worker`,
+  # its own process: one engine run is seconds of CPU and, in the same process, it held every request behind it
+  # (17 Dec: a 16.8 s figures read on Cosmos). Same image, same env; ADR 0006 made the split a flag.
   server:
     image: ${ECR_REGISTRY}/uptimo-server:${IMAGE_TAG}
     restart: unless-stopped
@@ -7,8 +10,25 @@ services:
       PORT: '3001'
       NODE_ENV: production
       GIT_COMMIT: ${IMAGE_TAG}
+      ROLE: api
     expose:
       - '3001'
+    logging:
+      driver: awslogs
+      options:
+        awslogs-region: ${AWS_REGION}
+        awslogs-group: ${LOG_GROUP}
+        tag: '{{.Name}}'
+    networks: [web]
+
+  worker:
+    image: ${ECR_REGISTRY}/uptimo-server:${IMAGE_TAG}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      NODE_ENV: production
+      GIT_COMMIT: ${IMAGE_TAG}
+      ROLE: worker
     logging:
       driver: awslogs
       options:
