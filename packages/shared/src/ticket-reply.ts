@@ -138,6 +138,8 @@ export const ticketEventSchema = z
     escalationLevel: z.string().nullable().optional(),
     /** Set on a `task` event (a follow-up task left, or done); null on every other. */
     task: taskEventSchema.nullable().optional(),
+    /** On an `assign` (ADR 0162): who was asked to take the ticket. */
+    toPersonId: z.string().nullable().optional(),
   })
   .strict();
 export type TicketEvent = z.infer<typeof ticketEventSchema>;

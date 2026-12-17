@@ -222,6 +222,7 @@ async function shape(tx: PoolClient, rows: repo.MessageRow[], reader: Reader): P
     recipients: r.recipients,
     files: r.deletedAt ? [] : (files.get(r.id) ?? []),
     event: r.kind === 'system' ? (r.payload.ticketEvent ?? null) : null,
+    eventPersonId: r.kind === 'system' ? (r.payload.eventPersonId ?? null) : null,
   }));
 }
 

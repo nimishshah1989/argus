@@ -12,6 +12,7 @@ import {
   FloorOtherPage,
   FloorPmPage,
   FloorReportPage,
+  FloorChatPage,
 } from './screens/v2/floor/Page.js';
 import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
 import {
@@ -30,6 +31,9 @@ import { ChatRoute } from './screens/v2/chat/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
 import { SparesRoute } from './screens/v2/spares/View.js';
 import { UpdateBanner } from './ui/v2/update-banner.js';
+import { AlertLanding, RaiseView } from './screens/v2/emergency/RaiseView.js';
+import { EmergencyWatch } from './screens/v2/emergency/Watch.js';
+import { EmergencyRoute } from './screens/v2/emergency/LogView.js';
 
 // Decided at build time: in a production build without VITE_GALLERY=on this is `false`, so the
 // bundler drops the gallery (D20).
@@ -46,6 +50,7 @@ export function App() {
     <>
       <UpdateBanner auto={kiosk} />
       <ViewAsBar />
+      <EmergencyWatch />
       <Routes>
         <Route path="/login" element={<SignInView />} />
         <Route path="/who" element={<WhoView />} />
@@ -54,6 +59,7 @@ export function App() {
         <Route path="/floor/other" element={<FloorOtherPage />} />
         <Route path="/floor/mine" element={<FloorMinePage />} />
         <Route path="/floor/pm" element={<FloorPmPage />} />
+        <Route path="/floor/chat" element={<FloorChatPage />} />
         <Route path="/desk/mine" element={<DeskMinePage />} />
         <Route path="/desk/team" element={<DeskTeamPage />} />
         <Route path="/desk/board" element={<BoardPage />} />
@@ -72,6 +78,9 @@ export function App() {
         <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
         <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
         <Route path="/chat" element={<ChatRoute />} />
+        <Route path="/emergency" element={<RaiseView />} />
+        <Route path="/emergency/alert" element={<AlertLanding />} />
+        <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
         <Route

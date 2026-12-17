@@ -60,14 +60,14 @@ describe('the v2 Dashboard on its fixture', () => {
     expect(text(out)).toContain(`1–10 of ${machines.length}`);
   });
 
-  it('opens a decision in the drawer from a pasted link, with its Decide button and a link to its page', () => {
+  it('opens a decision as a full page from a pasted link, with its Decide button, the page under it out of reach (ADR 0170)', () => {
     const open = render('/gallery?view=v2-dashboard&drawer=decision:axis');
     expect(open).toMatch(/<aside[^>]*aria-label="Stop axis motor and encoder failures"/);
     expect(open).not.toMatch(/<aside[^>]*inert/);
     expect(open).toMatch(/aria-expanded="true"/);
-    expect(open).toMatch(
-      /<footer[^>]*><a[^>]*href="\/analytics\/today\/action-center\?drawer=decision:axis"[^>]*>Open full page/,
-    );
+    expect(open).toMatch(/<main class="v2-content"[^>]*inert=""/);
+    // The detail is the full page: no "Open full page" footer that would open the same decision again elsewhere.
+    expect(open).not.toMatch(/<footer class="v2-drawer-foot"/);
   });
 
   it('ignores a drawer value it does not understand', () => {

@@ -4,14 +4,16 @@
  * and are also green on the pre-restyle code. The third of the screen is not recorded: it is not stable between
  * this machine and CI's fonts, so it is measured in 89b with both tools in one environment. One legitimate list
  * change: the mock answers My complaints by the `raisedBy` person like the real endpoint, so the maintenance login
- * lists its own one complaint.
+ * lists its own one complaint. A second: the SOS button (ADR 0185, S73 approved 16 Dec 2026) heads every floor screen.
  */
 export const BROWSE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
   'h2: Report a problem',
   'h3: Which machine?',
+  'button: Speak',
   'input: Find a machine',
   'button: CNC-01',
   'button: DRL-04',
@@ -21,38 +23,46 @@ export const BROWSE = [
   'button: CMPCompressors1 machine',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SEARCH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
   'h2: Report a problem',
   'h3: Which machine?',
+  'button: Speak',
   'input: Find a machine',
   'button: CNC-01CNC lathes · Cell 6Running',
   'button: CNC-02Needs support. Tap to say it has s',
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const GROUP = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
   'button: Groups',
   'h2: Report a problem',
   'h3: CNC CNC lathes',
+  'button: Speak',
   'input: Machine ID',
   'button: CNC-01CNC lathes · Cell 6Running',
   'button: CNC-02Needs support. Tap to say it has s',
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SITUATION = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -63,9 +73,11 @@ export const SITUATION = [
   'button: Running, needs supportThe machine can ke',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SITUATION_SUPPORT = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -76,9 +88,11 @@ export const SITUATION_SUPPORT = [
   'button: Still running, needs supportOpens BD-A1.',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const PROBLEM = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -93,9 +107,11 @@ export const PROBLEM = [
   'button: Send: machine has stopped',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const SENT = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -105,9 +121,11 @@ export const SENT = [
   'button: See my complaints and their status',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const OTHER = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -123,9 +141,11 @@ export const OTHER = [
   'button: Send work request',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const MINE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -136,9 +156,11 @@ export const MINE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
 ];
 
 export const DISPUTE = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -149,6 +171,7 @@ export const DISPUTE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
   'h2: Not fixed',
   'button: Close',
   'textarea: What is still wrong?',
@@ -157,6 +180,7 @@ export const DISPUTE = [
 ];
 
 export const CANCEL = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -167,6 +191,7 @@ export const CANCEL = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Chat',
   'h2: Cancel the ticket',
   'button: Close',
   'textarea: Why cancel?',
@@ -174,6 +199,7 @@ export const CANCEL = [
 ];
 
 export const PM = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -183,9 +209,11 @@ export const PM = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const PROBLEM_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -202,9 +230,11 @@ export const PROBLEM_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const MINE_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -213,9 +243,11 @@ export const MINE_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];
 
 export const OTHER_TECH = [
+  'a: Emergency: press to open the red button',
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
@@ -233,4 +265,5 @@ export const OTHER_TECH = [
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
 ];

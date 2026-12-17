@@ -37,6 +37,7 @@ tmp/
 infra/terraform/terraform.tfvars
 infra/demo/terraform.tfvars
 infra/demo/backend.hcl
+infra/terraform/backend.hcl
 infra/demo/.terraform/
 
 # Terraform local artifacts

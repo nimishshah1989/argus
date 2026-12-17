@@ -591,7 +591,7 @@ describe('ticket and machine chats (ADR 0156)', () => {
 
 describe('ticket events in the ticket chat (ADR 0160)', () => {
   // One open breakdown per machine, so each raise takes its own machine.
-  const MACHINES = [uuid(1, 910), uuid(1, 911), uuid(1, 912)];
+  const MACHINES = [uuid(1, 910), uuid(1, 911), uuid(1, 912), uuid(1, 913), uuid(1, 914)];
   beforeAll(async () => {
     for (const [n, id] of MACHINES.entries())
       await db.admin.query(
@@ -626,7 +626,13 @@ describe('ticket events in the ticket chat (ADR 0160)', () => {
     const ticket = await raise();
     const chat = await call('PUT', `${P}/work/ticket/${ticket}`, 'tech', {});
     expect(chat.statusCode, chat.body).toBe(200);
-    expect(chat.json().ticket).toEqual({ kind: 'stopped', status: 'open', running: false });
+    expect(chat.json().ticket).toEqual({
+      kind: 'stopped',
+      status: 'open',
+      running: false,
+      onIt: [],
+      assignedTo: null,
+    });
     const first = lines(await read('tech', chat.json().id));
     expect(first.map((m) => m.event)).toEqual(['down']);
     expect(first[0]).toMatchObject({ authorName: 'Person Operator', body: 'Oil leak' });
@@ -639,6 +645,59 @@ describe('ticket events in the ticket chat (ADR 0160)', () => {
     const after = await read('tech', chat.json().id);
     expect(lines(after).map((m) => m.event)).toEqual(['down', 'start']);
     expect(after.thread.ticket?.status).toBe('working');
+  });
+
+  it("lets a supervisor ask someone to take the ticket, which starts nobody's work (ADR 0162)", async () => {
+    const ticket = await raise();
+    const chat = (
+      await call('PUT', `${P}/work/ticket/${ticket}`, 'sup', {})
+    ).json() as ThreadSummary;
+    const refused = await command('tech', `/api/v1/tickets/${ticket}/assign`, {
+      toPersonId: WHO.op,
+    });
+    expect(refused.statusCode).toBe(403);
+    const unknown = await command('sup', `/api/v1/tickets/${ticket}/assign`, {
+      toPersonId: uuid(1, 777),
+    });
+    expect(unknown.statusCode).toBe(422);
+    const asked = await command('sup', `/api/v1/tickets/${ticket}/assign`, {
+      toPersonId: WHO.tech,
+    });
+    expect(asked.statusCode, asked.body).toBe(200);
+    expect(asked.json().ticket.status).toBe('open');
+    const again = await command('sup', `/api/v1/tickets/${ticket}/assign`, {
+      toPersonId: WHO.tech,
+    });
+    expect(again.statusCode).toBe(409);
+
+    // The person asked is now in the chat, sees who asked them, and is not on the ticket yet.
+    const seen = await read('tech', chat.id);
+    expect(seen.thread.ticket).toMatchObject({ assignedTo: WHO.tech, onIt: [] });
+    const line = lines(seen).find((m) => m.event === 'assign');
+    expect(line).toMatchObject({ authorName: 'Person Supervisor', eventPersonId: WHO.tech });
+    const told = await db.admin.query(
+      "SELECT person_id FROM notification WHERE ticket_id = $1 AND kind = 'ticket.assigned'",
+      [ticket],
+    );
+    expect(told.rows.map((r) => r.person_id)).toEqual([WHO.tech]);
+    const events = (await call('GET', `/api/v1/tickets/${ticket}`, 'sup')).json().events as {
+      type: string;
+      toPersonId?: string | null;
+    }[];
+    expect(events.find((e) => e.type === 'assign')?.toPersonId).toBe(WHO.tech);
+  });
+
+  it('names someone not yet in the chat, who joins it and then shows as on the ticket once they take it (ADR 0161)', async () => {
+    const ticket = await raise();
+    const chat = (
+      await call('PUT', `${P}/work/ticket/${ticket}`, 'op', {})
+    ).json() as ThreadSummary;
+    await say('op', chat.id, '@Person Tech can you look', { key: 'ev-at', mentions: [WHO.tech] });
+    const listed = (await chats('tech')).threads.find((t) => t.id === chat.id);
+    expect(listed?.ticket).toMatchObject({ status: 'open', onIt: [] });
+    await command('tech', `/api/v1/tickets/${ticket}/start`, { personId: WHO.tech });
+    const after = (await read('tech', chat.id)).thread.ticket;
+    expect(after).toMatchObject({ status: 'working', onIt: [WHO.tech] });
   });
 
   it('never counts an event as unread or as the last message, and writes nothing for an unopened ticket', async () => {

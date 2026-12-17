@@ -8,11 +8,7 @@ import { listPeople } from '../identity/index.js';
 /** What a work chat shows of what it is about: its title, and for a ticket the ticket's state (ADR 0160). */
 export interface WorkHead {
   title: string;
-  ticket: {
-    kind: TicketChatHead['kind'];
-    status: TicketChatHead['status'];
-    running: boolean;
-  } | null;
+  ticket: Omit<TicketChatHead, 'ref'> | null;
 }
 
 /** A ticket chat is titled with the ticket's reference, a machine chat with the machine's code. */

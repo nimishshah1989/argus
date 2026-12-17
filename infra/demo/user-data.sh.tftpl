@@ -17,7 +17,8 @@ chmod 755 reset.sh update.sh
 cat > .env <<'ENV'
 REGISTRY=${registry}
 IMAGE_TAG=${image_tag}
-SITE_ADDRESS=${host}
+# Quoted: reset.sh and update.sh source this file as shell, and the address list holds a space.
+SITE_ADDRESS="${site_address}"
 ACME_EMAIL=${email}
 AWS_REGION=${region}
 ENV

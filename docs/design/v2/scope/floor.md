@@ -166,3 +166,12 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | text "Could not send: this was queued for someone else" (Drafts)                                                                                                                                                                       | /floor               | who-is-acting.spec.ts:215                                                            |
 | text "Could not load. Try again."; button "Try again" exact                                                                                                                                                                            | /floor error         | signed-out.spec.ts:53-55                                                             |
 | first `h3` visible; first heading visible (gallery screens incl. `/floor?m=CNC-02`, PM as technician)                                                                                                                                  | all                  | gallery/floor-native.spec.ts:88,114                                                  |
+
+## Chat tab (ADR 0163, 15 Dec 2026)
+
+- Operators and maintenance get a third/fourth tab, "Chat" (`/floor/chat`), the shared Chat screen inside the floor frame. Report, My complaints and PM keep their place and wording. No role keeps two tabs.
+- Raise ticket from a machine chat message uses the same raise command and kinds as Step 1–3; the report flow itself is unchanged.
+
+## Speak your report (ADR 0175, 16 Dec 2026)
+
+- Step 1 gets "Speak your report" above the machine list (the same speak sheet as Step 3). The approved words fill the report: the machine, stopped or running, and the problem; the report opens on the first step still unanswered (Step 3 when all are said). No machine heard: Step 1 shows "Could not tell which machine..." and the words wait in Step 3. Step 1's search, groups, recent chips and Other work are unchanged; nothing is sent without the Send tap.

@@ -62,4 +62,6 @@ export const detailEn = {
   'detail.col.joined': 'Joined',
   'detail.col.minutes': 'Minutes',
   'detail.col.left': 'Left',
+  'detail.timeline.assign': 'Assigned',
+  'detail.timeline.assignTo': 'to {{name}}',
 };

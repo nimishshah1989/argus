@@ -28,6 +28,8 @@ export type EventType =
   | 'tag_add'
   | 'tag_remove'
   | 'acknowledge'
+  // assign: a supervisor named who should take the ticket (ADR 0162); payload.toPersonId
+  | 'assign'
   | 'handback_confirm'
   | 'handback_dispute'
   | 'escalate'

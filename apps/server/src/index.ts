@@ -28,6 +28,7 @@ import { parseSupportKeys } from './modules/identity/index.js';
 import { startNotifyJobs, startRegisterJobs } from './modules/notifications/index.js';
 import { machinesWithOpenOccurrence, startPmAdvanceJobs } from './modules/pm/index.js';
 import { startPmJobs } from './modules/tickets/index.js';
+import { startSafetyJobs } from './modules/safety/index.js';
 import { startRetentionJobs } from './retention.js';
 import type { PgBoss } from 'pg-boss';
 
@@ -71,6 +72,7 @@ await startPmAdvanceJobs(jobs.boss, { pool }, role);
 await startEngineJobs(jobs.boss, { pool }, role);
 await startRetentionJobs(jobs.boss, { pool }, role);
 await startJobWatch(jobs.boss, { pool });
+await startSafetyJobs(jobs.boss, { pool }, role);
 
 if (role === 'worker') {
   console.log('SLA worker started (no HTTP listener)');

@@ -1,0 +1,1 @@
+Sign-in, "Who is using this phone?" and "Change your password" now sit in one centred card with the company's logo or initial, stacked full-width fields and a full-width button, instead of a bare unstyled form.

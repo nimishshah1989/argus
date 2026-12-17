@@ -6,7 +6,7 @@ import { describeFailure, useOnline } from '../../../data/index.js';
 import { landingPath } from '../../../roles.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
-import { SectionHead } from '../../../ui/v2/section-head.js';
+import { AuthFrame } from '../sign-in/frame.js';
 import { signInError } from '../sign-in/model.js';
 import { passwordReady, passwordRefusal } from './model.js';
 
@@ -19,7 +19,7 @@ function Field(p: {
   autoFocus?: boolean;
 }): ReactElement {
   return (
-    <div className="v2-date-field">
+    <div className="v2-auth-field">
       <label htmlFor={p.id}>{p.label}</label>
       <input
         id={p.id}
@@ -76,13 +76,12 @@ function Fields(f: {
 function Saved({ onContinue }: { onContinue: () => void }): ReactElement {
   const { t } = useTranslation();
   return (
-    <main className="v2-card v2-pad">
-      <SectionHead title={t('signin.passwordSaved')} />
-      <p>{t('signin.passwordHint')}</p>
+    <AuthFrame title={t('signin.passwordSaved')}>
+      <p className="v2-auth-lede">{t('signin.passwordHint')}</p>
       <Button primary onClick={onContinue}>
         {t('signin.continue')}
       </Button>
-    </main>
+    </AuthFrame>
   );
 }
 
@@ -124,10 +123,10 @@ export function PasswordView(): ReactElement {
   if (landing !== null) return <Saved onContinue={() => navigate(landing)} />;
 
   return (
-    <main className="v2-card v2-pad">
-      <SectionHead title={t('signin.passwordTitle')} />
+    <AuthFrame title={t('signin.passwordTitle')}>
       <ErrorNotice error={error} />
       <form
+        className="v2-auth-form"
         onKeyDown={(e) => {
           // Enter in a field submits; on the button it already presses it.
           if (e.key === 'Enter' && e.target instanceof HTMLInputElement) void send();
@@ -146,6 +145,6 @@ export function PasswordView(): ReactElement {
           {t('signin.savePassword')}
         </Button>
       </form>
-    </main>
+    </AuthFrame>
   );
 }

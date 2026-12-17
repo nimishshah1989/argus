@@ -3,8 +3,8 @@ import { actionMachines, commandViaApi, getJson } from './fixtures-actions.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
 
 /**
- * Open and the ticket side by side (slice 4 D5, ADR 0056 point 4): from 1024 px a ticket picked on a desk list opens
- * in the Shell's side panel beside the list; on a phone, or by link, it is its own page. Tickets are raised through the
+ * A ticket picked on a desk list (slice 4 D5, ADR 0056 point 4 as changed by ADR 0170) opens as a full page over the
+ * list, which stays where it was for Back; on a phone, or by link, it is its own page. Tickets are raised through the
  * API; every name is a fake.
  */
 test.describe.configure({ mode: 'serial' });
@@ -31,7 +31,7 @@ test.afterAll(async () => {
   }
 });
 
-test('a ticket opens beside the list on a wide screen and as its own page on a phone', async ({
+test('a ticket opens as a full page over the list on a wide screen and as its own page on a phone', async ({
   page,
   isMobile,
 }) => {
@@ -56,10 +56,12 @@ test('a ticket opens beside the list on a wide screen and as its own page on a p
   await expect(page.getByText(problem).first()).toBeVisible();
   await expect(card).toBeVisible();
   await expect(card).toHaveAttribute('aria-current', 'page');
-  // The panel sits beside the list, right of it, the list still in view.
+  // The ticket covers the list (ADR 0170): no half panel beside it, and the list is out of reach until it closes.
   const list = await card.boundingBox();
-  const side = await pane.boundingBox();
-  expect(side!.x).toBeGreaterThanOrEqual(list!.x + list!.width);
+  const detail = await page.locator('aside.v2-drawer').boundingBox();
+  expect(detail!.x).toBeLessThanOrEqual(list!.x);
+  expect(detail!.x + detail!.width).toBeGreaterThanOrEqual(list!.x + list!.width);
+  await expect(page.locator('main.v2-content')).toHaveAttribute('inert', '');
 
   await pane.getByRole('link', { name: 'Open tickets' }).click();
   await expect(page).toHaveURL(/\/desk$/);
