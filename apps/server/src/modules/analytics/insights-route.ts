@@ -1,14 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import {
-  canAnalytics,
-  canMoney,
-  canSettingsLists,
-  COMPUTERS,
-  type ReliabilityValue,
-} from '@uptimo/domain';
-import { insights } from '@uptimo/domain/insights';
+import { canAnalytics, canMoney, canSettingsLists } from '@uptimo/domain';
 import { calendarDay } from '@uptimo/shared';
 import { fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
@@ -20,10 +13,7 @@ import {
   interventionTargetProblem,
   plantToday,
 } from '../plant/index.js';
-import { loadInsightInput } from './insights-load.js';
-import { loadEngineData } from './load.js';
-import { readProfile } from './profile.js';
-import { byDataStamp } from './stamp-cache.js';
+import { insightsFor } from './answers.js';
 
 /**
  * The insight layer's two routes (docs/plan/insights.md).
@@ -68,10 +58,6 @@ const REFUSALS = {
   control: 'A comparison machine is not in this plant',
 } as const;
 
-/** Production hours per calendar day: the profile's hours a day × working days a year ÷ 365. */
-const hoursPerDayOf = (profile: { prodHrsPerDay: number; workDaysPerYear: number }): number =>
-  (profile.prodHrsPerDay * profile.workDaysPerYear) / 365;
-
 function registerInsightsRead(app: FastifyInstance, pool: Pool): void {
   app.get('/api/v1/analytics/insights', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
@@ -87,25 +73,7 @@ function registerInsightsRead(app: FastifyInstance, pool: Pool): void {
     const money = canMoney(actor);
     const result = await withTenant(pool, ctx.tenantId, async (tx) => {
       const asOf = parsed.data.asOf ?? (await plantToday(tx, ctx.tenantId));
-      const from = parsed.data.from ?? null;
-      // Kept while the data holds; interventions are the one table read here that the data stamp does not cover.
-      return byDataStamp(tx, ctx.tenantId, {
-        kind: 'insights',
-        key: `${asOf}|${from ?? ''}|${money ? 'money' : 'plain'}`,
-        extraTables: ['intervention'],
-        compute: async () => {
-          const profile = await readProfile(tx, ctx.tenantId);
-          const input = await loadInsightInput(tx, ctx.tenantId, {
-            asOf,
-            from,
-            rupeesPerHour: money ? profile.mmThroughput : null,
-          });
-          const data = await loadEngineData(tx, ctx.tenantId);
-          const fit = COMPUTERS.reliability!({ data, asOf, profile })
-            .value as unknown as ReliabilityValue;
-          return insights(input, { value: fit, hoursPerDay: hoursPerDayOf(profile) });
-        },
-      });
+      return insightsFor(tx, ctx.tenantId, { asOf, from: parsed.data.from ?? null, money });
     });
     return reply.send(result);
   });

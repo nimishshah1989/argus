@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { logFailures, withTenant, type JobRole } from '../../kernel/index.js';
 import { jobTenantIds } from '../identity/index.js';
 import { plantToday } from '../plant/index.js';
+import { warmAnswers } from './answers.js';
 import { ENGINE_FREEZE_QUEUE, runEngineFreeze } from './freeze.js';
 import { ENGINE_RUN_QUEUE, runEngineRun } from './run.js';
 import { FIGURES_WARM_QUEUE, warmServedRun } from './served.js';
@@ -123,10 +124,10 @@ async function warmJob(pool: Pool, data: unknown): Promise<void> {
   const errors: unknown[] = [];
   for (const id of tenantId ? [tenantId] : await jobTenantIds(pool))
     try {
-      await warmServedRun(pool, {
-        tenantId: id,
-        asOf: await withTenant(pool, id, (tx) => plantToday(tx, id)),
-      });
+      const asOf = await withTenant(pool, id, (tx) => plantToday(tx, id));
+      // The board and the insights first: they take a second or two, the figures several.
+      await warmAnswers(pool, id, asOf);
+      await warmServedRun(pool, { tenantId: id, asOf });
     } catch (error) {
       errors.push(error);
     }
