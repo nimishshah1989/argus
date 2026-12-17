@@ -18,6 +18,7 @@ export const CAPABILITIES = {
   'tickets.close_any': { module: 'tickets', level: 'edit' },
   'tickets.late_report': { module: 'tickets', level: 'edit' },
   'tickets.acknowledge': { module: 'tickets', level: 'edit' },
+  'tickets.assign': { module: 'tickets', level: 'edit' },
   'tickets.acknowledge_escalation': { module: 'tickets', level: 'edit' },
   'tickets.handback_own': { module: 'tickets', level: 'edit' },
   'tickets.handback_any': { module: 'tickets', level: 'edit' },
@@ -61,6 +62,11 @@ export const CAPABILITIES = {
   // Machine manuals (ADR 0165): asking a question of them, and uploading or replacing them
   'manuals.ask': { module: 'manuals', level: 'edit' },
   'manuals.manage': { module: 'manuals', level: 'edit' },
+  // The emergency button (ADR 0185): raise one, answer "I'm going", close one and see the log, set the chain
+  'emergency.raise': { module: 'emergency', level: 'edit' },
+  'emergency.respond': { module: 'emergency', level: 'edit' },
+  'emergency.close': { module: 'emergency', level: 'edit' },
+  'emergency.settings': { module: 'emergency', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -100,6 +106,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'actions',
   'voice',
   'manuals',
+  'emergency',
   'search',
   'spares',
   'planner',
@@ -135,6 +142,8 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'tickets.close_any': ['supervisor', 'head', 'admin'],
   'tickets.late_report': ['technician', 'supervisor', 'head', 'admin'],
   'tickets.acknowledge': ['technician', 'supervisor', 'head', 'plant_head'],
+  // ADR 0162: name who should take a ticket, from its chat; supervisors and above (Nimish, 15 Dec)
+  'tickets.assign': ['supervisor', 'head', 'admin'],
   // the level a role answers up to stays with its base (escalation.ts); this is whether it answers at all
   'tickets.acknowledge_escalation': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'tickets.handback_own': ['operator'],
@@ -168,6 +177,11 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'voice.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'manuals.ask': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'manuals.manage': ['head', 'admin'],
+  // Every login may raise one, the wall board too: in an emergency the nearest screen is the right one.
+  'emergency.raise': ALL_ROLES,
+  'emergency.respond': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
+  'emergency.close': ['supervisor', 'head', 'plant_head', 'admin'],
+  'emergency.settings': ['plant_head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],

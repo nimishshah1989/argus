@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../ui/v2/button.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
+import { getConfig } from '../../../api.js';
 import * as api from './api.js';
 
 /** "New chat" with one person, and for an admin "New room": both open the chat they made. */
@@ -23,6 +24,12 @@ export function Start({
     onOpen(thread.id);
   };
   const direct = useMutation({ mutationFn: api.openDirect, onSuccess: opened });
+  // ADR 0163: start talking about a machine from Chat itself (the floor has no machine page).
+  const machines = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.machines ?? [];
+  const machine = useMutation({
+    mutationFn: (id: string) => api.openWork('machine', id),
+    onSuccess: opened,
+  });
   return (
     <div className="v2-chat-start">
       <SelectField
@@ -31,6 +38,13 @@ export function Start({
         value=""
         options={people.map((p) => ({ key: p.id, label: p.name }))}
         onChange={(id) => id && direct.mutate(id)}
+      />
+      <SelectField
+        label={t('chat.newMachine')}
+        all={t('chat.chooseMachine')}
+        value=""
+        options={machines.map((m) => ({ key: m.id, label: m.code }))}
+        onChange={(id) => id && machine.mutate(id)}
       />
       {canCreateRoom ? (
         <Button onClick={() => setMaking(!making)}>{t('chat.newRoom')}</Button>

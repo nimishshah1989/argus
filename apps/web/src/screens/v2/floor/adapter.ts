@@ -49,6 +49,8 @@ export type ReportInput = {
   sent: Ticket | null;
   /** `readRecent()`: machine ids, newest first. */
   recent: string[];
+  /** A spoken report: the step it opens on, and whether it named no machine (ADR 0175). */
+  voice?: { start: 0 | 1 | 2; missed: boolean };
 };
 
 /** Other work in progress. */
@@ -64,6 +66,7 @@ export function tabsModel(
     report: { to: FLOOR.report, label: t('nav.report') },
     mine: { to: FLOOR.mine, label: t('floor.complaints') },
     pm: { to: FLOOR.pm, label: t('pm.jobs.tab') },
+    chat: { to: FLOOR.chat, label: t('chat.title') },
   };
   return {
     label: t('reportFloor.tabs'),
@@ -250,6 +253,16 @@ function problemModel(
   };
 }
 
+/** "Speak your report" on Step 1 (ADR 0175), with its note when the words named no machine. */
+function speakModel(input: ReportInput, t: TFunction): ReportModel['speak'] {
+  return {
+    label: t('speak.report'),
+    field: t('speak.report.field'),
+    hint: t('speak.report.hint'),
+    note: input.voice?.missed ? t('speak.report.noMachine') : null,
+  };
+}
+
 /** The report flow: Step 1 (browse or group), Step 2, Step 3, Sent and the ticket sheet (v1 `report.tsx` + steps). */
 export function reportModel(data: FloorData, input: ReportInput, t: TFunction): ReportModel {
   const { machine } = input;
@@ -257,7 +270,8 @@ export function reportModel(data: FloorData, input: ReportInput, t: TFunction): 
   const support = existing?.kind === 'support' ? existing : undefined;
   return {
     title: t('floor.title'),
-    start: startStep(machine),
+    start: input.voice?.start ?? startStep(machine),
+    speak: speakModel(input, t),
     machine: input.group
       ? groupModel(data, input.group, input.query, t)
       : browseModel(data, input, t),

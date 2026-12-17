@@ -266,6 +266,31 @@ async function machineAverageOf(
   return domain.machineAverageDowntime(reports);
 }
 
+type LoadedEvent = Awaited<ReturnType<typeof sql.loadEvents>>[number];
+
+/** One event of a ticket's detail reply. */
+function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
+  return {
+    seq: event.seq,
+    type: event.type,
+    at: event.at,
+    text: event.text,
+    reason: event.reason ?? null,
+    isVendor: event.isVendor ?? false,
+    changes: (event as { changes?: unknown[] }).changes ?? null,
+    escalation: escalationStep(event, told),
+    escalationLevel:
+      event.type === 'escalation_ack'
+        ? ((event.payload?.level as string | undefined) ?? null)
+        : null,
+    task: (event.payload?.task as object | undefined) ?? null,
+    toPersonId:
+      event.type === 'assign' ? ((event.payload?.toPersonId as string | undefined) ?? null) : null,
+    actingPersonId: event.actingPersonId,
+    loginId: event.loginId,
+  };
+}
+
 export async function detail(
   pool: Pool,
   request: FastifyRequest,
@@ -290,23 +315,7 @@ export async function detail(
     )[0];
     return {
       ticket: { ...projected, lockout: await lockoutOf(client, ctx, ticketId) },
-      events: events.map((event) => ({
-        seq: event.seq,
-        type: event.type,
-        at: event.at,
-        text: event.text,
-        reason: event.reason ?? null,
-        isVendor: event.isVendor ?? false,
-        changes: (event as { changes?: unknown[] }).changes ?? null,
-        escalation: escalationStep(event, told),
-        escalationLevel:
-          event.type === 'escalation_ack'
-            ? ((event.payload?.level as string | undefined) ?? null)
-            : null,
-        task: (event.payload?.task as object | undefined) ?? null,
-        actingPersonId: event.actingPersonId,
-        loginId: event.loginId,
-      })),
+      events: events.map((event) => eventReply(event, told)),
       people: crew.map((member: domain.CrewMember) => ({
         personId: member.personId,
         role: member.role,

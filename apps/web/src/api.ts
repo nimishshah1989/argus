@@ -367,6 +367,7 @@ export type CommandBody =
   | { personId?: string; report: BreakdownReportBody }
   | { personId?: string; reason: string }
   | { personId?: string; role: 'primary' | 'support' }
+  | { personId?: string; toPersonId: string }
   | { personId?: string; response: 'confirmed' | 'disputed'; reason?: string }
   | { reason: string; changes: CorrectChanges };
 

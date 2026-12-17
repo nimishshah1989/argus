@@ -1,13 +1,12 @@
-import { useQuery } from '@tanstack/react-query';
 import { useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ApiError, getBrand, getConfig, setToken, signIn } from '../../../api.js';
+import { ApiError, getConfig, setToken, signIn } from '../../../api.js';
 import { describeFailure, rememberWho, useOnline } from '../../../data/index.js';
 import { lastUsername, rememberUsername } from '../../../faces/signin/last-username.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice, Notice } from '../../../ui/v2/notice.js';
-import { SectionHead } from '../../../ui/v2/section-head.js';
+import { AuthFrame } from './frame.js';
 import { nextPath, readyToSignIn, SIGNED_OUT_PARAM, signInError } from './model.js';
 
 async function mustChangePasswordFirst(): Promise<boolean> {
@@ -30,7 +29,7 @@ function Fields(f: {
   const [show, setShow] = useState(false);
   return (
     <>
-      <div className="v2-date-field">
+      <div className="v2-auth-field">
         <label htmlFor="signin-username">{t('login.username')}</label>
         <input
           id="signin-username"
@@ -40,7 +39,7 @@ function Fields(f: {
           onChange={(e) => f.setUsername(e.target.value)}
         />
       </div>
-      <div className="v2-date-field">
+      <div className="v2-auth-field">
         <label htmlFor="signin-password">{t('login.password')}</label>
         <input
           id="signin-password"
@@ -51,8 +50,8 @@ function Fields(f: {
           onChange={(e) => f.setPassword(e.target.value)}
         />
       </div>
-      <label>
-        <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />{' '}
+      <label className="v2-auth-check">
+        <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
         {t('signin.showPassword')}
       </label>
     </>
@@ -69,7 +68,6 @@ export function SignInView(): ReactElement {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const company = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company ?? '';
   const ready = readyToSignIn(username, password) && online && !busy;
 
   async function send(): Promise<void> {
@@ -97,9 +95,7 @@ export function SignInView(): ReactElement {
   }
 
   return (
-    <main className="v2-card v2-pad">
-      <SectionHead title={t('login.signIn')} sub={company} />
-      <p>{t('signin.desk')}</p>
+    <AuthFrame title={t('login.signIn')}>
       <ErrorNotice error={error} />
       {!error && params.has(SIGNED_OUT_PARAM) ? (
         <Notice tone="risk" title={t('signin.signedOut')}>
@@ -107,6 +103,7 @@ export function SignInView(): ReactElement {
         </Notice>
       ) : null}
       <form
+        className="v2-auth-form"
         onKeyDown={(e) => {
           // Enter in a field submits; on the button it already presses it.
           if (e.key === 'Enter' && e.target instanceof HTMLInputElement) void send();
@@ -122,7 +119,7 @@ export function SignInView(): ReactElement {
           {t('login.signIn')}
         </Button>
       </form>
-      <p>{t('signin.hint')}</p>
-    </main>
+      <p className="v2-auth-hint">{t('signin.hint')}</p>
+    </AuthFrame>
   );
 }

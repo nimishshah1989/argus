@@ -4,6 +4,7 @@ import { registerPush } from './routes.js';
 export {
   clearSubscriptionPerson,
   deleteSubscriptionsOf,
+  peopleWithPush,
   purgeNotifications,
   toldByEscalationStep,
 } from './repo.js';

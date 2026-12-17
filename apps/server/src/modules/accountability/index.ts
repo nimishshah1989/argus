@@ -24,6 +24,7 @@ export { LATE_AFTER_SECONDS, runJobWatch, startJobWatch } from './job-watch.js';
 export type { SlaTicketReconciler } from './consistency.js';
 export { reconcileSlaPolicies, reconcileTicket } from './sla.js';
 export { ensureEscalationDefaults, purgeRoster } from './ladder.js';
+export { onDutyAt } from './roster.js';
 
 export const accountabilityModule = defineModule({
   name: 'accountability',

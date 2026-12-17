@@ -1,5 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { TicketListener } from '../../kernel/index.js';
+import { notify } from '../notifications/index.js';
 import { loadEvents } from '../tickets/index.js';
 import { publish } from './live.js';
 import * as repo from './repo.js';
@@ -38,13 +39,18 @@ export async function syncTicketLines(
       event: e.type,
       eventSeq: e.seq,
       text: e.text ? e.text.slice(0, NOTE_MAX) : null,
+      personId: (e.payload.toPersonId as string | undefined) ?? null,
     });
   return fresh.length;
 }
 
-/** The tickets module's write listener: a ticket that has a chat gets its new events as lines. */
+/**
+ * The tickets module's write listener: a ticket that has a chat gets its new events as lines. An assign (ADR 0162)
+ * also tells the person named, by push, and puts them in the ticket's chat, chat or not.
+ */
 export const ticketLinesListener: TicketListener = async (client, write) => {
   const threadId = await repo.ticketThreadId(client, write.tenantId, write.ticketId);
+  if (write.command === 'assign') await tellAssigned(client, write, threadId);
   if (!threadId) return;
   const added = await syncTicketLines(client, {
     tenantId: write.tenantId,
@@ -58,3 +64,28 @@ export const ticketLinesListener: TicketListener = async (client, write) => {
     AFTER_COMMIT_MS,
   ).unref();
 };
+
+async function tellAssigned(
+  client: PoolClient,
+  write: Parameters<TicketListener>[1],
+  threadId: string | null,
+): Promise<void> {
+  const last = (await loadEvents(client, write.ticketId)).filter((e) => e.type === 'assign').at(-1);
+  const personId = last?.payload.toPersonId as string | undefined;
+  if (!last || !personId) return;
+  if (threadId)
+    await repo.insertMember(client, {
+      tenantId: write.tenantId,
+      threadId,
+      personId,
+      role: 'member',
+    });
+  await notify(client, write.boss ?? null, {
+    tenantId: write.tenantId,
+    to: [personId],
+    kind: 'ticket.assigned',
+    ticketId: write.ticketId,
+    dedupeKey: `assign:${write.ticketId}:${last.seq}`,
+    now: write.now,
+  });
+}

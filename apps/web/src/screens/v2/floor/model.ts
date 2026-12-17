@@ -13,7 +13,7 @@ import type { FloorData } from '../../../faces/floor/use-floor.js';
 export type FloorQuery = { maintenance?: boolean };
 
 /** The floor's tabs. PM jobs is maintenance only. */
-export type FloorTabKey = 'report' | 'mine' | 'pm';
+export type FloorTabKey = 'report' | 'mine' | 'pm' | 'chat';
 export type FloorTab = { key: FloorTabKey; to: string; label: string };
 /** The tab bar: its accessible name ("Floor"), the tabs in order, and the one the path lights. */
 export type TabsModel = { label: string; tabs: FloorTab[]; current: FloorTabKey };
@@ -121,8 +121,10 @@ export type TicketSheetModel = { title: string; facts: TicketFactsModel; started
 /** The whole report flow for one render. */
 export type ReportModel = {
   title: string;
-  /** 1 when a deep link named a known machine, else 0. */
-  start: 0 | 1;
+  /** 1 when a deep link named a known machine, else 0; a spoken report may open Step 2 or 3 (ADR 0175). */
+  start: 0 | 1 | 2;
+  /** "Speak your report" on Step 1, and the note when the words named no machine. */
+  speak: { label: string; field: string; hint: string; note: string | null };
   machine: BrowseModel | GroupStepModel;
   /** Null until a machine is picked. */
   situation: SituationModel | null;
@@ -170,12 +172,19 @@ export type FloorWaiting = 'loading' | 'error' | 'offline';
 
 /** The tabs a login gets: Report and My complaints; PM jobs only when `maintenance` is true (not while loading). */
 export function floorTabKeys(maintenance: boolean | undefined): FloorTabKey[] {
-  return maintenance === true ? ['report', 'mine', 'pm'] : ['report', 'mine'];
+  // Chat (ADR 0163) for everyone on the floor once the login is known: talk about a machine, raise from a message.
+  if (maintenance === undefined) return ['report', 'mine'];
+  return maintenance ? ['report', 'mine', 'pm', 'chat'] : ['report', 'mine', 'chat'];
 }
 
-/** The tab a path lights: `/floor/mine` → mine, `/floor/pm` → pm, anything else (Other work too) → report. */
+/** The tab a path lights: `/floor/mine` → mine, `/floor/pm` → pm, `/floor/chat` → chat, anything else → report. */
 export function currentTab(pathname: string): FloorTabKey {
-  return pathname === '/floor/mine' ? 'mine' : pathname === '/floor/pm' ? 'pm' : 'report';
+  const tabs: Record<string, FloorTabKey> = {
+    '/floor/mine': 'mine',
+    '/floor/pm': 'pm',
+    '/floor/chat': 'chat',
+  };
+  return tabs[pathname] ?? 'report';
 }
 
 /** A tap on a machine: an open breakdown (not a support ticket) opens its sheet; else Step 2. */

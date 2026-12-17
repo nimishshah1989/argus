@@ -58,6 +58,29 @@ export function canManageManuals(ctx: Pick<ActorContext, 'role' | 'grants'>): bo
   return has(ctx, 'manuals.manage');
 }
 
+/** Who may raise an emergency (ADR 0185): every login, the wall board included. */
+export function canRaiseEmergency(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'emergency.raise');
+}
+
+/** Who may answer "I'm going" to an emergency (ADR 0185): every person's login, not the wall board. */
+export function canRespondEmergency(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'emergency.respond');
+}
+
+/**
+ * Who may close an emergency and read the log (ADR 0185): supervisors and above. A safety officer named in the
+ * plant's chain may close one too, whatever their role; the server checks that, as it needs the setting.
+ */
+export function canCloseEmergency(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'emergency.close');
+}
+
+/** Who sets the emergency chain (ADR 0185): the plant head and the admin. */
+export function canSetEmergencyChain(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'emergency.settings');
+}
+
 /** What a login's header search looks through. */
 export interface SearchScope {
   machines: boolean;

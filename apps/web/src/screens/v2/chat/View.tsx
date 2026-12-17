@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getBrand, getMe } from '../../../api.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
@@ -29,7 +30,13 @@ export function ChatView() {
     queryFn: api.getThreads,
     refetchInterval: live ? LIST_LIVE_MS : LIST_MS,
   });
-  const [openId, setOpenId] = useState<string | null>(null);
+  // `?chat=<id>` opens that chat (a ticket raised from a message lands in its chat, ADR 0163).
+  const [search] = useSearchParams();
+  const asked = search.get('chat');
+  const [openId, setOpenId] = useState<string | null>(asked);
+  useEffect(() => {
+    if (asked) setOpenId(asked);
+  }, [asked]);
   if (list.isPending) return <Skeleton blocks={3} />;
   if (list.isError) return <ErrorState onRetry={() => void list.refetch()} />;
   const { threads, canCreateRoom } = list.data;

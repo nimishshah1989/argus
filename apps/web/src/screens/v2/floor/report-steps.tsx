@@ -17,7 +17,7 @@ import {
   TextArea,
   TextInput,
 } from '../../../ui/v2/floor-kit.js';
-import { SpeakToFill } from '../../../ui/v2/speak-field.js';
+import { SpeakToFill, type SpokenText } from '../../../ui/v2/speak-field.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { type WizardStep } from '../../../ui/v2/wizard.js';
 import type {
@@ -123,12 +123,42 @@ function BrowseStepBody({ machine, on, pick }: StepBodyProps<BrowseModel>) {
 }
 
 export function MachineStepBody(p: { model: ReportModel; on: ReportActions; next: () => void }) {
-  const { machine } = p.model;
+  const { machine, speak } = p.model;
   const pick = (id: string) => p.on.onPick(id, p.next);
-  return machine.kind === 'group' ? (
-    <GroupStepBody machine={machine} on={p.on} pick={pick} />
-  ) : (
-    <BrowseStepBody machine={machine} on={p.on} pick={pick} />
+  return (
+    <div className="flex flex-col gap-4">
+      {p.on.onSpokenReport ? (
+        <SpeakReport speak={speak} onUse={p.on.onSpokenReport} speech={p.on.speech} />
+      ) : null}
+      {machine.kind === 'group' ? (
+        <GroupStepBody machine={machine} on={p.on} pick={pick} />
+      ) : (
+        <BrowseStepBody machine={machine} on={p.on} pick={pick} />
+      )}
+    </div>
+  );
+}
+
+/** The whole report by voice: one note, read into machine, stopped or running, and the problem (ADR 0175). */
+function SpeakReport({
+  speak,
+  onUse,
+  speech,
+}: {
+  speak: ReportModel['speak'];
+  onUse: (said: SpokenText) => void;
+  speech: ReportActions['speech'];
+}) {
+  return (
+    <div className="flex flex-col gap-2" data-speak-report>
+      <Line quiet>{speak.hint}</Line>
+      <SpeakToFill fieldName={speak.field} service={speech} hint={false} onUse={onUse} />
+      {speak.note ? (
+        <FloorNote tone="risk" title={speak.label}>
+          {speak.note}
+        </FloorNote>
+      ) : null}
+    </div>
   );
 }
 
