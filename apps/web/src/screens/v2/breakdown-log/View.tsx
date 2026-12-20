@@ -19,6 +19,7 @@ import { shortDate } from '../printed-page/printed.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import { AddBreakdownLink } from '../breakdown-add/AddLink.js';
+import { GroupChoice } from './GroupChoice.js';
 import { LogPulseBand } from './PulseBand.js';
 import { hoursText } from './pulse-cards.js';
 import type { LogPulse } from './pulse.js';
@@ -348,6 +349,7 @@ export function BreakdownLogView({
     onQuery({ ...q, page: 1, kind: 'all', filters: { ...q.filters, machine } });
   return (
     <EntityShell nav={nav} title={title}>
+      <GroupChoice model={model} onQuery={onQuery} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {pulse ? <LogPulseBand pulse={pulse} onMachine={onMachine} /> : null}
       <div className="v2-log">

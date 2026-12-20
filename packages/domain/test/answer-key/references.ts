@@ -18,6 +18,10 @@ export const REFERENCES: readonly Reference[] = [
     why: 'the ticket behind each table row, row for row: the eye on the row opens it',
   },
   {
+    path: /^extra\.other\.rowTicketIds\[\]$/,
+    why: "the ticket behind each row of the other machines' log (ADR 0213), row for row: the row opens it",
+  },
+  {
     path: /^extra\.(byCell|byLocation)\[\]\.machineIds\[\]$/,
     why: 'the machines behind an energy tile: the panel fetches their rows by id and prints their codes',
   },

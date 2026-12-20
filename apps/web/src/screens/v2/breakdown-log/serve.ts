@@ -3,8 +3,22 @@ import type { LogFilterId, LogQuery, LogSortKey } from './model.js';
 import { isPlanned } from './pulse.js';
 
 /** What a row carries beside its printed cells: who supported the job and its type (E, M, E/M), as the engine sent them. */
-export type LogDetail = { supportedBy: string; type: string; severity: 'long' | 'watch' | '' };
-export const NO_DETAIL: LogDetail = { supportedBy: '', type: '', severity: '' };
+export type LogDetail = {
+  supportedBy: string;
+  type: string;
+  severity: 'long' | 'watch' | '';
+  /** The hours the entry recorded, a NO DT entry's too; 0 from a saved copy that predates them. */
+  recordedHours: number;
+  /** Coded NO DT: a breakdown attended outside production hours, worth no downtime. */
+  noDt: boolean;
+};
+export const NO_DETAIL: LogDetail = {
+  supportedBy: '',
+  type: '',
+  severity: '',
+  recordedHours: 0,
+  noDt: false,
+};
 
 /**
  * The engine's printed log: its header and one row per entry (the eye, Sr No, ticket, date, shift, machine, problem, done by, hours,
