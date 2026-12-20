@@ -142,7 +142,7 @@ async function openMachineDrill(page: Page, figure: string, name: RegExp): Promi
   await page.getByRole('button', { name }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${figure}$`));
   const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer.getByText(new RegExp(`of ${DRILL_IDS.length}$`))).toBeVisible();
+  await expect(drawer.getByText(new RegExp(`^Rows: ${DRILL_IDS.length}$`))).toBeVisible();
   const first = MACHINES[0]!;
   await drawer.getByRole('link', { name: first.code, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/analytics/machines/${first.code}$`));
