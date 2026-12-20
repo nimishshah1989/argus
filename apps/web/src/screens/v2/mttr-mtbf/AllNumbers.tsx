@@ -43,7 +43,11 @@ export function PrintedPart({
   const { current } = useEntityParam();
   const selected = current?.kind === 'machine' ? current.id : undefined;
   return (
-    <Section title={title} action={model.drill ? <DrillAction drill={model.drill} /> : undefined}>
+    // Drawn open on top, the page's own "See the rows" already opens these rows: no second button.
+    <Section
+      title={title}
+      action={model.drill && !open ? <DrillAction drill={model.drill} /> : undefined}
+    >
       <Points points={[model.verdict.headline, ...model.verdict.why]} />
       {model.figures.length > 0 ? (
         <Row cols={model.figures.length === 3 || model.figures.length === 6 ? 3 : 4}>

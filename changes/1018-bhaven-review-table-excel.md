@@ -1,0 +1,1 @@
+Every table the engine prints (the explorer's a1, a2, a3 parts, Age, Money Matters, OEM, Compare, Manpower, Problems and the reports) has its own Download Excel by its title: the header and every row, numbers at full precision, as the old tool let each table be exported (row 66). The old page drawn open on top no longer repeats the page's See the rows.
