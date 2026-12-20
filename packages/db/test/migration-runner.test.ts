@@ -624,7 +624,10 @@ it('fault injection before every ledger write leaves neither artifacts nor a led
       expect(recorded.rows[0].n).toBe(0);
     }
   });
-}, 120_000);
+  // One database per migration, each running every migration before it: the cost grows with the square of the
+  // migration count. At 31 migrations it ran ~120 s in CI and timed out on main (20 Dec, 1604db0); same budget as
+  // the partial-migration sweep above.
+}, 300_000);
 
 it('preserves the migration error when rollback also fails', async () => {
   const migrationError = new Error('injected-migration-failure');
