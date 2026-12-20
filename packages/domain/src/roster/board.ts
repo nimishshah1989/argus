@@ -16,7 +16,13 @@ export interface ShiftSpan {
   /** Minutes after the first shift starts. */
   start: number;
   length: number;
+  /** False for a shift outside the rotation, such as the General shift (Bhaven's review row 67). */
+  rotates: boolean;
 }
+
+/** The shifts the roster turns through, in board order: every shift but the ones marked as not rotating. */
+export const rotatingSpans = (spans: readonly ShiftSpan[]): ShiftSpan[] =>
+  spans.filter((s) => s.rotates);
 
 /** Each shift on one line that starts when the first shift starts (Cosmos: 0, 480, 960, each 510 long). */
 export function shiftSpans(board: Pick<RosterBoard, 'shifts'>): ShiftSpan[] {
@@ -25,11 +31,13 @@ export function shiftSpans(board: Pick<RosterBoard, 'shifts'>): ShiftSpan[] {
     code: s.code,
     start: (minutes(s.startsAt) - first + 1440) % 1440,
     length: (minutes(s.endsAt) - minutes(s.startsAt) + 1440) % 1440 || 1440,
+    rotates: s.rotates !== false,
   }));
 }
 
-/** How long two shifts in a row overlap: the handover (Cosmos: 30 minutes). */
-export function handoverMinutes(spans: readonly ShiftSpan[]): number {
+/** How long two rotating shifts in a row overlap: the handover (Cosmos: 30 minutes). A General shift hands over to nobody. */
+export function handoverMinutes(all: readonly ShiftSpan[]): number {
+  const spans = rotatingSpans(all);
   let least = Infinity;
   for (let i = 0; i + 1 < spans.length; i++)
     least = Math.min(least, spans[i]!.start + spans[i]!.length - spans[i + 1]!.start);
