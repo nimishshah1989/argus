@@ -118,6 +118,8 @@ export function pastBody(values: AddValues, timeZone?: string): PastRequest {
       : {}),
     runningAt: runningAt.toISOString(),
     problem: values.problem.trim(),
-    report: { ...report, problem: undefined },
+    // The past route files the report as written, so the log's Code column needs the code named as well (the close
+    // route derives it from the failure code; this one does not).
+    report: { ...report, problem: undefined, maintCode: report.failureComponent },
   };
 }

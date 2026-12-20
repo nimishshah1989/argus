@@ -29,10 +29,17 @@ describe('the gallery log is the engine log', () => {
       profile: DEFAULT_PROFILE,
     });
     const engine = (
-      result.figures.find((f) => f.key === 'breakdown-log')!.value as { extra: unknown }
+      result.figures.find((f) => f.key === 'breakdown-log')!.value as {
+        extra: { rows: unknown; codes: unknown; other?: { rows: unknown[] } };
+      }
     ).extra;
     const mine = printedLog(workbookLog, testT)!;
-    expect(engine).toEqual({ rows: mine.detail, codes: mine.codes });
+    expect({ rows: engine.rows, codes: engine.codes }).toEqual({
+      rows: mine.detail,
+      codes: mine.codes,
+    });
+    // The answer key's live breakdowns on machines outside the production log are kept beside it (ADR 0213).
+    expect(engine.other?.rows.length ?? 0).toBeGreaterThan(0);
     expect(mine.detail.some((row) => row.supportedBy !== '')).toBe(true);
   });
 });

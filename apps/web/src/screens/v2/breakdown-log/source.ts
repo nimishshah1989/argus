@@ -57,6 +57,8 @@ const extraOf = (
     supportedBy: e.row.supportedBy?.trim() ?? '',
     type: e.row.electMech?.trim() ?? '',
     severity: severityOf(e.row.downHrs ?? (e.row.downMin ?? 0) / 60, e.row.maintCode === 'NO DT'),
+    recordedHours: Math.round((e.row.downHrs ?? (e.row.downMin ?? 0) / 60) * 100) / 100,
+    noDt: e.row.maintCode === 'NO DT',
   })),
   codes: codes
     .filter((c) => c.description.trim() !== '')

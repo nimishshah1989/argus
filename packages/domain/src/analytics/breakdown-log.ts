@@ -1,12 +1,14 @@
 import { dmy } from './plant-date.js';
 import {
+  breakdownLog,
+  countedIds,
   countedLog,
   countedLogNumbers,
   effectiveHours,
   isNoDowntime,
   type SourcedReport,
 } from './rows.js';
-import type { Computer, EngineData, FigureValue } from './types.js';
+import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
 
 /**
  * The Breakdown Log (ticket 40, packet 40a): the plant's whole log (history, and the app's own breakdowns on production
@@ -55,6 +57,12 @@ function hoursText(row: SourcedReport): string {
   return isNoDowntime(row) ? DASH : String(effectiveHours(row.report));
 }
 
+/** The hours an entry recorded, NO DT or not, to two places: the old dashboard's "BD Hours but NO Downtime" sums these. */
+function recordedHoursOf(row: SourcedReport): number {
+  const hours = row.report.recordedHours ?? row.report.downtimeMin / 60;
+  return Math.round(hours * 100) / 100;
+}
+
 /**
  * Bhavin's bands for a stop's length (11 Nov platform, `renderBreakdownTable`: `dt>4 ? red : dt>1 ? amber : green`):
  * over 4 hours a long stop, over 1 hour one to watch. Strict, so exactly 4 is "watch" and exactly 1 is neither.
@@ -95,6 +103,61 @@ function rowTexts(
   ];
 }
 
+/**
+ * The group a machine's breakdowns are kept in (Bhaven's review row 57, ADR 0213): its segment (Conventional, Process,
+ * Utilities, DG...), or, for a CNC machine left out of production data (the Robot), its own category.
+ */
+function groupOf(machine: MachineRow | undefined): string {
+  if (!machine) return '';
+  if (machine.segment === 'CNC') return machine.category?.trim() || 'CNC';
+  return machine.segment?.trim() ?? '';
+}
+
+/** What a row carries beside its cells, as `extra.rows` sends it. */
+function detailOf(entry: { row: SourcedReport }, names: ReadonlyMap<string, string>) {
+  return {
+    supportedBy: peopleText(entry.row.report.supportedBy, names),
+    type: entry.row.report.category?.trim() ?? '',
+    severity: severityOf(effectiveHours(entry.row.report)),
+    // The hours the entry recorded, a NO-DT entry's too (Bhaven's review row 52: "BD hours but no downtime").
+    recordedHours: recordedHoursOf(entry.row),
+    noDt: isNoDowntime(entry.row),
+  };
+}
+
+/**
+ * The breakdowns the production log leaves out (Bhavin's "Other BD"): the app's own breakdowns on every machine that is
+ * not a production CNC machine, kept apart by group and numbered per group in date order, newest first. Nothing here
+ * enters the production log or any analysis.
+ */
+function otherLog(
+  data: EngineData,
+  names: ReadonlyMap<string, string>,
+  codes: Map<string, string>,
+) {
+  const inLog = countedIds(data);
+  const machines = new Map(data.machines.map((machine) => [machine.id, machine]));
+  const rows = breakdownLog(data)
+    .filter((row) => !inLog.has(row.report.id))
+    .map((row) => ({ row, group: groupOf(machines.get(row.report.machineId)) }))
+    .filter((entry) => entry.group !== '')
+    .sort((a, b) => a.row.report.date.localeCompare(b.row.report.date));
+  const next = new Map<string, number>();
+  const numbered = rows.map((entry) => {
+    const srNo = (next.get(entry.group) ?? 0) + 1;
+    next.set(entry.group, srNo);
+    return { ...entry, srNo };
+  });
+  numbered.reverse();
+  return {
+    groups: [...new Set(numbered.map((entry) => entry.group))].sort(),
+    rows: numbered.map((entry) => rowTexts(entry, names, codes)),
+    rowTicketIds: numbered.map((entry) => entry.row.ticket.id),
+    group: numbered.map((entry) => entry.group),
+    detail: numbered.map((entry) => detailOf(entry, names)),
+  };
+}
+
 export const breakdownLogFigure: Computer = ({ data, asOf }) => {
   const entries = logEntries(data);
   if (entries.length === 0) return { value: null, drillIds: [] };
@@ -102,6 +165,7 @@ export const breakdownLogFigure: Computer = ({ data, asOf }) => {
   const codes = new Map(data.machines.map((machine) => [machine.id, machine.code]));
   const rows = entries.map((entry) => rowTexts(entry, names, codes));
   const described = (data.lists.maint_code ?? []).filter(({ label }) => label.trim() !== '');
+  const other = otherLog(data, names, codes);
   const value = {
     screen: 'breakdown-log',
     asOf,
@@ -129,12 +193,10 @@ export const breakdownLogFigure: Computer = ({ data, asOf }) => {
     // `rows` pairs with the table's rows one for one (supporters, type, how long a stop it was), `codes` is the
     // plant's maintenance-code list with descriptions.
     extra: {
-      rows: entries.map((entry) => ({
-        supportedBy: peopleText(entry.row.report.supportedBy, names),
-        type: entry.row.report.category?.trim() ?? '',
-        severity: severityOf(effectiveHours(entry.row.report)),
-      })),
+      rows: entries.map((entry) => detailOf(entry, names)),
       codes: described.map(({ code, label }) => ({ code, label })),
+      // Only when the plant has any, so a plant with none keeps the extra it always had.
+      ...(other.rows.length > 0 ? { other } : {}),
     },
   };
   return {

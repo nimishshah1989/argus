@@ -35,7 +35,30 @@ export type LogPulse = {
   hardest: HardHit[];
   /** Every day's totals, for the date group lines in the table. */
   byDay: ReadonlyMap<number, PulseDay>;
+  /**
+   * The old dashboard's three cards (Bhaven's review row 52), over every breakdown in the log, planned work left out:
+   * the breakdowns (NO DT ones included), their downtime (NO DT at zero), and the hours NO DT entries recorded.
+   */
+  totals: LogTotals;
 };
+
+export type LogTotals = { count: number; hours: number; noDtHours: number; noDtCount: number };
+
+/** The three totals; a NO DT entry's recorded hours come from the engine's detail beside the row. */
+export function totalsOf(log: PrintedLog): LogTotals {
+  const out: LogTotals = { count: 0, hours: 0, noDtHours: 0, noDtCount: 0 };
+  log.rows.forEach((row, at) => {
+    if (isPlanned(row)) return;
+    const detail = log.detail[at];
+    const noDt = detail?.noDt ?? cell(row, COL.code) === 'NO DT';
+    out.count += 1;
+    out.hours += hoursIn(cell(row, COL.hours));
+    if (!noDt) return;
+    out.noDtCount += 1;
+    out.noDtHours += detail?.recordedHours ?? 0;
+  });
+  return out;
+}
 
 const cell = (row: readonly string[], at: number) => row[at] ?? '';
 
@@ -129,6 +152,7 @@ export function pulseOf(log: PrintedLog | null): LogPulse | null {
     days,
     hardest: hardestOf(inWeek),
     byDay,
+    totals: totalsOf(log),
   };
 }
 
