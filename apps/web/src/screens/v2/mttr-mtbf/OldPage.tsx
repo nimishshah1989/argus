@@ -15,6 +15,10 @@ import {
   type MttrView,
 } from './old-pages.js';
 
+/** The explorer items' catalogue names (`review.explorer.item.*`). */
+const ITEM_BD = 'bdPm';
+const ITEM_MTTR = 'mttr';
+
 /**
  * The old tool's page behind an explorer item (Bhaven's review rows 60–62), at the top of the explorer, open: BD %
  * and PM split (a1); Category analysis or Cell analysis (a2, split by `part`); MTTR and MTBF (a3) with its four
@@ -32,24 +36,13 @@ export function OldPage({
   // Its own name, so it never reads as the same part folded in All the numbers below.
   const titled = (item: string) =>
     t('review.explorer.oldTitle', { page: t(`review.explorer.item.${item}`) });
+  const bdTitle = titled(ITEM_BD);
+  const mttrTitle = titled(ITEM_MTTR);
   if (preset === 'bd-pm' && numbers.bd)
-    return (
-      <PrintedPart
-        title={titled('bdPm')}
-        model={numbers.bd}
-        takeaways={numbers.bd.takeaways}
-        open
-      />
-    );
+    return <PrintedPart title={bdTitle} model={numbers.bd} takeaways={numbers.bd.takeaways} open />;
   if (preset === 'category-cell' && numbers.cc) {
     const part = asCcPart(params.get(PART_PARAM));
-    return (
-      <PrintedPart
-        title={titled(part)}
-        model={ccPart(numbers.cc, part)}
-        open
-      />
-    );
+    return <PrintedPart title={titled(part)} model={ccPart(numbers.cc, part)} open />;
   }
   if (preset === 'mttr-mtbf' && numbers.mttr) {
     const view = asMttrView(params.get(VIEW_PARAM));
@@ -66,7 +59,7 @@ export function OldPage({
           value={view}
           onChange={choose}
         />
-        <PrintedPart title={titled('mttr')} model={mttrView(numbers.mttr, view)} open />
+        <PrintedPart title={mttrTitle} model={mttrView(numbers.mttr, view)} open />
       </>
     );
   }

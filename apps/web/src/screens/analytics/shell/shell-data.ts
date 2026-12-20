@@ -315,19 +315,25 @@ export function place(
 ): { section: ShellSection; tab: ShellTab | null; sub: ShellTab | null } {
   const found = locate(pathname, search);
   const section = sections.find((s) => s.id === found?.section.id);
-  const own = section?.tabs.find((t) => t.to === found?.tab.to && t.under === found?.tab.under);
+  const own = found && section ? ownTab(section, found.tab) : undefined;
+  if (!section || !own) return { section: sections[0] ?? SECTIONS[0]!, tab: null, sub: null };
   // An item of a second row marks the tab it sits under; the tab's own page is its item of the same address.
-  const tab = own?.under ? section?.tabs.find((t) => t.to === own.under && !t.under) : own;
-  // A page the tab only folds in (`also`, e.g. the shift page under the explorer) presses no item.
-  const folded = own?.also?.includes(new URLSearchParams(search).get('screen') ?? '') ?? false;
-  const sub = own?.under
-    ? own
-    : folded
-      ? null
-      : (section?.tabs.find((t) => t.under === own?.to && t.to === own?.to) ?? null);
-  return tab && section
-    ? { section, tab, sub: sub ?? null }
+  const tab = own.under ? section.tabs.find((t) => t.to === own.under && !t.under) : own;
+  return tab
+    ? { section, tab, sub: subOf(section, own, search) }
     : { section: sections[0] ?? SECTIONS[0]!, tab: null, sub: null };
+}
+
+/** The section's own copy of the tab the map found (the login's sections may drop or reorder tabs). */
+function ownTab(section: ShellSection, found: ShellTab): ShellTab | undefined {
+  return section.tabs.find((t) => t.to === found.to && t.under === found.under);
+}
+
+/** The second-row item to press: the item itself, none on a page the tab only folds in (`also`), else the tab's own. */
+function subOf(section: ShellSection, own: ShellTab, search: string): ShellTab | null {
+  if (own.under) return own;
+  if (own.also?.includes(new URLSearchParams(search).get('screen') ?? '')) return null;
+  return section.tabs.find((t) => t.under === own.to && t.to === own.to) ?? null;
 }
 
 export interface SearchEntry {

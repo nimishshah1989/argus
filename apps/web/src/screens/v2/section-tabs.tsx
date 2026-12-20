@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getMe } from '../../api.js';
 import { Segmented } from '../../ui/v2/segmented.js';
-import { place, sectionsFor } from '../analytics/shell/shell-data.js';
+import { place, sectionsFor, type ShellTab } from '../analytics/shell/shell-data.js';
 
 /**
  * What sits above a page (ADR 0086): the question its menu entry answers, as one quiet line, and under it the one tab
@@ -45,17 +45,33 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
               value={tab.to}
               onChange={(to) => navigate(to)}
             />
-            {sub && row.length > 1 ? (
-              <Segmented
-                label={t('review.explorer.row', { tab: t(tab.label) })}
-                options={row.map((each) => ({ key: each.to, label: t(each.label) }))}
-                value={sub.to}
-                onChange={(to) => navigate(to)}
-              />
-            ) : null}
+            <SubRow tab={tab} sub={sub} row={row} />
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/** The second row under a tab (Bhaven's review row 59): its items, the page's own pressed; nothing off an item. */
+function SubRow({
+  tab,
+  sub,
+  row,
+}: {
+  tab: ShellTab;
+  sub: ShellTab | null;
+  row: readonly ShellTab[];
+}) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  if (!sub || row.length < 2) return null;
+  return (
+    <Segmented
+      label={t('review.explorer.row', { tab: t(tab.label) })}
+      options={row.map((each) => ({ key: each.to, label: t(each.label) }))}
+      value={sub.to}
+      onChange={(to) => navigate(to)}
+    />
   );
 }
