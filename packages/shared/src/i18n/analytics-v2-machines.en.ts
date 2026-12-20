@@ -13,7 +13,7 @@ export const analyticsV2MachinesEn = {
   'v2m.cancel': 'Cancel',
   'v2m.none': '—',
   'v2m.search': 'Search {n} rows',
-  'v2m.showing': '{from}–{to} of {total}',
+  'v2m.showing': 'Rows: {total}',
   'v2m.noResults': 'No row matches this search and filter.',
   'v2m.open': 'Open',
   'v2m.source': 'Source: the analytics engine · figures as of {date}',

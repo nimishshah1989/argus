@@ -1,6 +1,6 @@
 import type { Meaning } from './takeaway.js';
 
-/** What a v2 table shows: search, one filter chip, one sort, one page of at most 10 rows (UX-RULES.md §4). */
+/** What a v2 table shows: search, one filter chip, one sort, and the rows (every row unless a size is asked). */
 export type SortDir = 'asc' | 'desc';
 export type TableQuery<R> = {
   query: string;
@@ -47,7 +47,8 @@ export function tablePage<R>(all: R[], q: TableQuery<R>): TablePage<R> {
   const total = rows.length;
   const pages = Math.max(1, Math.ceil(total / size));
   const page = Math.min(Math.max(1, q.page), pages);
-  const start = (page - 1) * size;
+  // An unbounded size is one page of every row (Bhaven's review row 33); 0 × Infinity would be NaN.
+  const start = Number.isFinite(size) ? (page - 1) * size : 0;
   const shown = rows.slice(start, start + size);
   return { rows: shown, total, pages, page, from: total ? start + 1 : 0, to: start + shown.length };
 }

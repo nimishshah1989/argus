@@ -4,8 +4,6 @@
  */
 export const analyticsRegisterEn = {
   'analytics.table.filter': 'Search this table',
-  'analytics.table.previous': 'Previous',
-  'analytics.table.next': 'Next',
   'analytics.table.page': 'Page {{page}} of {{pages}}',
   'analytics.table.range': '{{from}} to {{to}} of {{total}}',
   'analytics.table.empty': 'No rows to show.',

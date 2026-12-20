@@ -1,0 +1,1 @@
+Batch 4, tables: every table now scrolls inside its own box with the header row fixed on top, and there are no Next or Previous buttons any more. More rows load by themselves as you scroll near the end, with a "Show more rows" button as a fallback. Each table shows its row count as "Rows: N" (Bhaven's review row 33, ADR 0205).

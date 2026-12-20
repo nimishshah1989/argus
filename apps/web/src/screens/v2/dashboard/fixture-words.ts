@@ -55,7 +55,7 @@ export const dashboardWords: DemoWords = {
   machines: {
     title: 'Machines',
     search: 'Search 126 machines',
-    showing: '{from}–{to} of {total}',
+    showing: 'Rows: {total}',
     noResults: 'No machine matches this search and filter.',
     open: 'Open',
     columns: {

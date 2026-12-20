@@ -1,11 +1,11 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
 import { Takeaway, type TakeawayData } from './takeaway.js';
-import { Icon } from './icons.js';
 import { isSmall } from './table-rules.js';
+import { Icon } from './icons.js';
 import {
   ExpandButton,
   LookCell,
@@ -14,16 +14,17 @@ import {
   type Looks,
   TableBar,
   TableHead,
-  TablePager,
+  TableCount,
+  MoreRows,
   measureOf,
   type SortState,
 } from './table-parts.js';
 
 export type PagedWords = Omit<TableWords, 'showing'> & {
-  /** `{from}`–`{to}` of `{total}` when the server counts the list. */
+  /** `{total}` rows, when the server counts the list. */
   showing: string;
-  /** `{page}`, for a list the server pages without counting it. */
-  page: string;
+  /** The button (and scroll marker) that asks for the next rows. */
+  more: string;
   /** What the table says while the next page is coming. */
   loading: string;
 };
@@ -43,7 +44,7 @@ export type SelectFilter = {
 };
 
 type Props<R> = {
-  /** The one page the server sent: never more than 10 rows are held, so never more are drawn. */
+  /** The page the server just sent; the pages before it are held by the table. */
   rows: R[];
   rowKey: (row: R) => string;
   /** What the row's open button is called, when it is not the key (a key that holds ids is never said aloud). */
@@ -61,8 +62,8 @@ type Props<R> = {
   /** something outside the table (a select beside it) has narrowed the list */
   narrowed?: boolean;
   /**
-   * 1-based. `total` known: "1–10 of 1,343". Unknown: only whether another page follows (`hasNext`). A known `total`
-   * under 10 (`isSmall`, ADR 0036 R13) draws no pager, unless a filter narrows it (the count then stays).
+   * 1-based: the page the server just sent. The table keeps every page before it and draws them all, in one scroll.
+   * `total` known: the count line says it, and more pages follow until that many rows are held. Unknown: `hasNext`.
    */
   page: number;
   total?: number;
@@ -82,7 +83,6 @@ type Props<R> = {
   expand?: (row: R) => ReactNode;
 };
 
-const SIZE = 10;
 const indian = new Intl.NumberFormat('en-IN');
 
 /** One cell: the column's measure bar or its look, wearing the table's rhythm marks. */
@@ -111,7 +111,7 @@ function PagedCell<R>({
 }
 
 /** The page's rows; each opens the drawer, by a click anywhere on it or by its action button. */
-function PageRows<R>({ t }: { t: Props<R> }) {
+function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
   const [opened, setOpened] = useState<string[]>([]);
   const m = measureOf(t.columns)?.meaning;
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
@@ -122,7 +122,7 @@ function PageRows<R>({ t }: { t: Props<R> }) {
     setOpened((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   return (
     <tbody>
-      {t.rows.map((row, i) => {
+      {rows.map((row, i) => {
         const key = t.rowKey(row);
         return (
           <Fragment key={key}>
@@ -190,7 +190,43 @@ function Selects({ selects }: { selects: SelectFilter[] }) {
   );
 }
 
-/** A search, a chip, a select or an outside narrowing has cut the list: small is then judged on the filtered count, not kept. */
+/**
+ * Every page the reader has scrolled through so far, in order (Bhaven's review row 33: no page buttons, the rows keep
+ * going down). Page 1 starts the list again: a new search, chip, select or sort always asks for page 1.
+ */
+function useHeldPages<R>(
+  rows: R[],
+  at: { page: number; loading: boolean; rowKey: (row: R) => string },
+): R[] {
+  const { page, loading, rowKey } = at;
+  const [held, setHeld] = useState<Record<number, R[]>>({});
+  // A screen may hand the same page over as a new array on every draw: keep the state as it is unless the rows
+  // themselves changed, or every draw would set it again and draw again.
+  const keys = rows.map(rowKey).join('\u0000');
+  useEffect(() => {
+    if (loading) return;
+    setHeld((was) => {
+      if (page !== 1 && was[page]?.map(rowKey).join('\u0000') === keys) return was;
+      if (
+        page === 1 &&
+        Object.keys(was).length === 1 &&
+        was[1]?.map(rowKey).join('\u0000') === keys
+      )
+        return was;
+      return page === 1 ? { 1: rows } : { ...was, [page]: rows };
+    });
+  }, [keys, page, loading]); // `keys` stands for `rows` and `rowKey`
+  const shown: R[] = [];
+  if (page !== 1) for (let n = 1; n < page; n += 1) shown.push(...(held[n] ?? []));
+  return loading ? shown : [...shown, ...rows];
+}
+
+/** Whether another page follows: counted when the server counts the list, else as the server says. */
+function morePages<R>({ total, hasNext }: Props<R>, held: number): boolean {
+  return total === undefined ? hasNext === true : held < total;
+}
+
+/** A search, a chip, a select or an outside narrowing has cut the list. */
 function filteredOf<R>({ query, chip, selects, narrowed }: Props<R>): boolean {
   return (
     (query ?? '').trim() !== '' ||
@@ -200,36 +236,24 @@ function filteredOf<R>({ query, chip, selects, narrowed }: Props<R>): boolean {
   );
 }
 
-/** A known total under 10 draws no pager, but only while nothing filters it: unfiltered, that total is the whole list. */
-function pagerShown<R>(p: Props<R>): boolean {
-  return !(p.total !== undefined && isSmall(p.total) && !filteredOf(p));
-}
-
-/** What the pager says and how many pages it has: counted when the server counts the list, else only whether one follows. */
-function pagerOf<R>({ rows, page, total, hasNext, words }: Props<R>): {
-  pages: number;
-  showing: string;
-} {
-  if (total === undefined)
-    return { pages: hasNext ? page + 1 : page, showing: fill(words.page, { page }) };
-  const from = rows.length === 0 ? 0 : (page - 1) * SIZE + 1;
-  return {
-    pages: Math.max(1, Math.ceil(total / SIZE)),
-    showing: fill(words.showing, {
-      from: indian.format(from),
-      to: indian.format(Math.max(0, from + rows.length - 1)),
-      total: indian.format(total),
-    }),
-  };
+/**
+ * What the count line says: "1,343 rows" when the server counts the list. A known total under 10 that nothing filters
+ * says nothing (ADR 0036 R13: the whole list is in view); filtered, the count stays.
+ */
+function countOf<R>(p: Props<R>): string {
+  if (p.total === undefined || (isSmall(p.total) && !filteredOf(p))) return '';
+  return fill(p.words.showing, { total: indian.format(p.total) });
 }
 
 /**
- * A v2 table whose rows live on the server: search, filter chips and selects that ask it, sort that asks it, ten rows
- * a page. The table never holds more than the page it shows. A row opens the drawer.
+ * A v2 table whose rows live on the server: search, filter chips and selects that ask it, sort that asks it. The rows
+ * scroll inside the table and the next page is asked for as the reader nears the end (Bhaven's review row 33). A row
+ * opens the drawer.
  */
 export function PagedTable<R>(props: Props<R>) {
-  const { words, columns, rows, loading, page } = props;
-  const { pages, showing } = pagerOf(props);
+  const { words, columns, loading, page } = props;
+  const rows = useHeldPages(props.rows, { page, loading, rowKey: props.rowKey });
+  const more = morePages(props, rows.length);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title} aria-busy={loading}>
       <TableBar
@@ -248,8 +272,14 @@ export function PagedTable<R>(props: Props<R>) {
       <div className="v2-table-scroll">
         <table className="v2-table">
           <TableHead columns={columns} sort={props.sort} onSort={props.onSort ?? (() => {})} />
-          <PageRows t={props} />
+          <PageRows t={props} rows={rows} />
         </table>
+        <MoreRows
+          more={more}
+          loading={loading}
+          onNext={() => props.onPage(page + 1)}
+          label={words.more}
+        />
         <div role="status">
           {loading ? <p className="v2-no-results">{words.loading}</p> : null}
           {!loading && rows.length === 0 ? (
@@ -257,9 +287,7 @@ export function PagedTable<R>(props: Props<R>) {
           ) : null}
         </div>
       </div>
-      {pagerShown(props) ? (
-        <TablePager showing={showing} page={page} pages={pages} onPage={props.onPage} />
-      ) : null}
+      <TableCount text={countOf(props)} />
       {props.foot}
     </section>
   );

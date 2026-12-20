@@ -2,18 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
+**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## Bhaven's review, Desk rows (73–79, 86) — this PR: row 86
+## Bhaven's review (rows outside the Desk) — this PR: batch 4, row 33
 
-- `/desk/fix`: the Fix Finder in the Desk, phone first (ADR 0202). Big search box, machine list, cards (problem, what was done, spares, who, repair time); this machine first, then the same type (category), then the rest. A card opens its breakdown.
-- "Find a fix" on a ticket (beside Send on WhatsApp) while a breakdown or support call is open, worked or waiting, for `tickets.work`; fills the machine and the problem.
-- `searchFixes` (domain, `analytics/fix-finder.ts`) reuses the Fix Finder figure's index and score; `GET /api/v1/analytics/fix-search` (one plant load per request, like Compare).
-- Seed `plan/desk-fix-finder-seed`: desk-order gains "Find a fix", route count 279, registry gains `searchFixes`, ADR 0202, desk + ticket scope rows.
-- Done before: row 76 "Last time on this machine" (PR 1017, ADR 0200).
+- Tables scroll inside themselves (ADR 0205): `.v2-table-scroll` max-height min(70vh, 640px), header sticky at top 0 of the scroll box. No Next/Previous anywhere.
+- `PagedTable` keeps the pages read so far (`useHeldPages`) and asks for the next page when the "Show more rows" bar scrolls into view (`MoreRows`, IntersectionObserver rooted on the scroll box). `DataTable` sorts and filters all rows, draws 50 at a time (`useDrawn`) so the rows-behind page opens fast.
+- Count line "Rows: N" (`v2m/v2p/v2tf.showing`); `v2p.page` replaced by `v2p.more`; `analytics.table.previous/next` removed.
+- Seed `plan/review-b4-seed`: table.css, all changed unit/holdout/e2e/gallery tests, ADR 0205, UX-RULES rule 14, RESERVED row (0205–0209).
 
-## Still open (this thread)
+## Done before
 
-- Batch 1 (rows 73, 74, 75, 78, 79): Desk as the phone app. Built on local branch `desk-b1`; waits for the review thread's menu batch (nav.ts, shell-data.ts). That batch also takes Fix Finder out of the Breakdowns menu.
-- Rows 77 and 80 and the further row 86 ideas (voice search, "Use this fix", feedback, offline) wait for Bhaven.
-- Not verified: search quality on real Cosmos problem texts (check after deploy).
+- Batch 1 PR 1019 (top bar, sidebar, Park page), batch 2 PR 1021 (Today), batch 3 PR 1022 (Settings beside its menu, row 82).
+
+## Next
+
+- Row 40: Back control on the machine page, Back returns to the same table scroll/filters/sort.
+- Batches 5–10 (register, machine page, breakdown log + ticket, explorer, drill-downs, Team). Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
+- Not verified locally: real-server e2e (log paging, compare, breakdowns); CI runs them.

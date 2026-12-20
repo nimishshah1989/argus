@@ -11,7 +11,7 @@ export const dataChecklistWords = (records: number, passing: number): DataCheckl
   records: {
     title: 'Records to fix',
     search: `Search ${records} records`,
-    showing: '{from}–{to} of {total}',
+    showing: 'Rows: {total}',
     noResults: 'No record matches this search and filter.',
     open: 'Open',
     columns: { record: 'Record', area: 'Part of the data', owner: 'Owner', open: 'Open for' },

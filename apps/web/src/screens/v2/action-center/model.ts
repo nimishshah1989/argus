@@ -73,7 +73,8 @@ export type ActionCenterWords = {
   typeLabel: string;
   typeAll: string;
   priorities: Record<NudgeSeverity, string>;
-  table: TableWords;
+  /** The nudges table pages from the engine's list, so it also names its "show more rows" button. */
+  table: TableWords & { more: string };
   /** What an empty tab says, when the search and priority leave nothing: the Open tab and the others. */
   emptyOpen: string;
   emptyOther: string;

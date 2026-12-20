@@ -21,7 +21,7 @@ export const teamFocusWords = (actionCount: number, peopleCount: number): TeamFo
   people: {
     title: 'Who is carrying what',
     search: `Search ${peopleCount} people`,
-    showing: '{from}–{to} of {total}',
+    showing: 'Rows: {total}',
     noResults: 'No one matches this filter.',
     open: 'Open',
     columns: {
@@ -36,7 +36,7 @@ export const teamFocusWords = (actionCount: number, peopleCount: number): TeamFo
   actions: {
     title: 'Every action this month',
     search: `Search ${actionCount} actions`,
-    showing: '{from}–{to} of {total}',
+    showing: 'Rows: {total}',
     noResults: 'No action matches this filter.',
     open: 'Open',
     columns: { action: 'Action', owner: 'Owner', status: 'Status', hours: 'Hours a month' },
