@@ -76,10 +76,15 @@ export interface PeopleCell {
   level: HeatLevel | null;
 }
 
+/** A full day on the old page's scale: the colour is full at 8 hours logged (Bhaven's review row 69). */
+const FULL_DAY_MIN = 8 * 60;
+
+/** How deep a day's colour is: by hours logged, full at 8 hours, so one month reads like the next. */
+export const dayLevel = (workedMin: number): HeatLevel =>
+  levelOf(Math.min(workedMin, FULL_DAY_MIN), 0, FULL_DAY_MIN);
+
 /** People by day: one row per person (name order), one cell per date; a day with nothing logged has no level. */
 export function peopleGrid(flow: FlowMonth): { person: FlowPersonMonth; cells: PeopleCell[] }[] {
-  const all = flow.people.flatMap((p) => p.days.map((d) => d.workedMin));
-  const max = all.length > 0 ? Math.max(...all) : 0;
   return flow.people.map((person) => {
     const byDate = new Map(person.days.map((d) => [d.date, d]));
     return {
@@ -91,7 +96,7 @@ export function peopleGrid(flow: FlowMonth): { person: FlowPersonMonth; cells: P
           workedMin: day?.workedMin ?? 0,
           longMin: day?.longMin ?? 0,
           raisedWhileNothing: day?.raisedWhileNothing ?? 0,
-          level: day && day.workedMin > 0 ? levelOf(day.workedMin, 0, max, true) : null,
+          level: day && day.workedMin > 0 ? dayLevel(day.workedMin) : null,
         };
       }),
     };
