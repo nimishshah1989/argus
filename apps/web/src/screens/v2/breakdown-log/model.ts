@@ -14,6 +14,8 @@ export type LogQuery = {
   filters: Record<LogFilterId, string>;
   /** Breakdowns only, planned work only, or both (absent: both). */
   kind?: LogKind;
+  /** A machine category outside the production log (Bhaven's review row 57, ADR 0213); absent: the CNC log. */
+  group?: string;
 };
 
 /** The log's chips: every entry, only breakdowns, or only planned work (code PM, or a work request's ticket). */
@@ -92,6 +94,8 @@ export type LogWords = {
 
 /** One page of the log and what it needs to draw its table; never more than 10 rows. */
 export type LogModel = {
+  /** The other machine categories the plant has breakdowns in, beside CNC (ADR 0213); absent or empty: none. */
+  groups?: string[];
   verdict: VerdictData;
   rows: LogRow[];
   query: LogQuery;

@@ -4,15 +4,15 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## Bhaven's review — this PR: rows 54, 55 (ticket half), 69, 71, 58
+## Bhaven's review — this PR: rows 52 and 57 (Breakdown log)
 
-- Ticket (`screens/v2/ticket/View.tsx`, ADR 0210): one column, Bhaven's order (problem, note, status, machine; actions; Last time; Facts; Minutes; report; Full history; spares; who worked on it; then lockout, causes, chat, sign-off, task, admin). SLA timers only on `/desk/<id>?sla=1`; the review thread adds the Park for later entry.
-- Work flow (ADR 0211): old figures in the old order (`work-flow/facts.ts`), Workload table (`workload.tsx`), day colour full at 8 h (`dayLevel`). Sort by hours NOT built: ADR 0110 §4 (nothing ranks people) — Nimish to decide.
-- - Add breakdown (ADR 0212): `screens/v2/breakdown-add/` (model, Form, Page, AddLink), route `/analytics/breakdowns/new`, files `POST /api/v1/tickets/past`; needs `tickets.late_report`. New words: `breakdown-review` catalogue.
-- Seed `plan/ticket-bhaven-order-seed`: ADRs 0210–0212, RESERVED row DeskB (0210–0219), scope rows, desk-order gallery + sla-timers e2e.
+- Row 52 (ADR 0213): three cards (Total breakdowns, Total downtime, Breakdown hours with no downtime) replace the four pulse tiles (`pulse-cards.ts` `totalTiles`; `pulseTiles` kept for Park). The engine sends `extra.rows[].recordedHours` and `noDt` (`domain/analytics/breakdown-log.ts`).
+- Row 57 (ADR 0213): "Machine category" choice (`breakdown-log/GroupChoice.tsx`), CNC or one other group, never mixed. Engine `extra.other` (only when any): live breakdowns on machines outside the production log, grouped by segment (a CNC machine left out of production data by its category), numbered per group. Web `live.ts` `logOf`, `otherGroups`; `LogQuery.group`.
+- Seed `plan/log-cards-category-seed`: ADR 0213, scope rows, many-years-cut hand values, references (extra.other.rowTicketIds), engine-equal compares rows/codes.
+- Done before: PR 1028 (rows 54, 55 ticket half, 69, 71, 58), PR 1026, PR 1025.
 
 ## Still open (this thread)
 
-- Row 56 Edit form (reuse `BreakdownForm`; needs a server edit of the report — none exists, `correct` covers ticket fields only).
-- Rows 57, 51, 52, 53, 55 (log half), 83 photos. Breakdown-log/Page.tsx: keep the review thread's `useKeptState` line.
+- Row 56 Edit form: needs a server edit of the report (none exists; `breakdown_report_person` cannot be deleted, so changing Done by needs a design). Reuse `breakdown-add/Form.tsx`.
+- Rows 51 (document header, reuse the register's from row 24), 53 (table as old), 83 photos. Bhavin's "Other BD" history is not imported.
 - Desk rows 77 and 80 wait for Bhaven (proposal https://claude.ai/artifact/1CQq17BPToyxdqEawQsC2r).
