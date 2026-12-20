@@ -21,6 +21,7 @@ import { Anatomy, Attention, ByHour, Figures, NumBar, PlainTable, RaisedGroups }
 import { DayView, PeopleDays, type Band } from './people.js';
 import { focusOn, personName, personParam } from './person.js';
 import { PersonHead } from './person-head.js';
+import { Workload } from './workload.js';
 import './workflow.css';
 
 const MONTH = /^2\d{3}-(0[1-9]|1[0-2])$/;
@@ -212,6 +213,7 @@ export function WorkFlowView({
         <PeopleDays flow={mine} open={mine.day?.date ?? null} onDay={onDay} />
         {mine.day ? <DayView day={mine.day} bands={bands} onClose={() => onDay(null)} /> : null}
         <Fixes flow={mine} />
+        <Workload flow={mine} />
       </div>
     );
   }
@@ -230,6 +232,7 @@ export function WorkFlowView({
       </div>
       <ByHour flow={flow} />
       <Fixes flow={flow} />
+      <Workload flow={flow} />
       <SlowStarts flow={flow} />
       <Pauses flow={flow} />
     </div>
