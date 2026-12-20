@@ -63,7 +63,8 @@ describe('the Machines register, from the engine’s own reply', () => {
 
   it('names every machine and cell as a chip a reader can open, and never a database id', () => {
     const list = model.pages[0]!.tables.find((table) => table.id === 'list')!;
-    const first = list.rows[0]!;
+    // The list opens biggest category first (Bhaven's review row 32), so TC-3 is found by its code.
+    const first = list.rows.find((row) => row[0]?.text === 'TC-3')!;
     expect(first[0]?.chip).toMatchObject({ kind: 'machine', id: 'TC-3', label: 'TC-3' });
     const cell = first.find((c) => c.chip?.kind === 'cell');
     expect(cell?.chip).toMatchObject({ kind: 'cell', id: '7', label: 'Cell 7' });

@@ -91,7 +91,12 @@ describe('Machines register insight (ticket 655)', () => {
       { id: 'm', label: 'Machines', icon: 'machines' as const, href: '/a', current: true },
     ];
     const html = renderToStaticMarkup(
-      createElement(MemoryRouter, {}, createElement(RegistersView, { model, nav, title: 'R' })),
+      createElement(
+        MemoryRouter,
+        // The breakdown layers live on the register's parked view (Bhaven's review row 25).
+        { initialEntries: ['/analytics/machines?screen=registers&show=breakdowns'] },
+        createElement(RegistersView, { model, nav, title: 'R' }),
+      ),
     );
     for (const id of [
       'machines-controllers',

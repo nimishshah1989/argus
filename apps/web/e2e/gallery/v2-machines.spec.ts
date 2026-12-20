@@ -14,7 +14,8 @@ const SCREENS = [
   {
     view: 'v2-machines-register',
     heading: 'Machines register',
-    lede: 'CNC Machines: 126',
+    // No answer line about breakdowns any more (Bhaven's review row 25): the page opens on CNC's count and list.
+    lede: 'CNC: 126 machines',
     cell: 'Cell 2',
   },
   { view: 'v2-oem', heading: 'OEM', lede: '24 machines under 300 days old', cell: null },
@@ -47,7 +48,7 @@ for (const { view, heading, lede, cell } of SCREENS) {
       page,
     }) => {
       await open(page, view, heading, { width });
-      await expect(page.locator('.v2-lede')).toContainText(lede);
+      await expect(page.getByText(lede).first()).toBeVisible();
       if (view === 'v2-age') {
         // The bands name no machine: sorting a column re-orders the rows instead.
         await page.getByRole('button', { name: 'Average per machine' }).click();
@@ -56,7 +57,7 @@ for (const { view, heading, lede, cell } of SCREENS) {
         const machine = page.getByRole('link', { name: /^[A-Z]{1,4}-\d+$/ }).first();
         await machineLinkGoesToPage(page, machine, await machine.innerText());
         await expect(drawer(page)).toHaveAttribute('inert', '');
-        await expect(page.locator('.v2-lede')).toContainText(lede);
+        await expect(page.getByText(lede).first()).toBeVisible();
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
         false,
@@ -102,28 +103,33 @@ const ALL_NUMBERS =
   'All the numbers: every card and table of this register, with the Excel download';
 const FIX_FIRST = 'Fix first: machines, not categories';
 
-test('the register opens on CNC, switches register in the URL and says what a machine list holds', async ({
+test('the register opens on its three tiles and CNC’s list, switches register in the URL, and keeps analytics apart (row 37)', async ({
   page,
 }) => {
   await open(page, 'v2-machines-register', 'Machines register');
+  for (const tile of ['Total machines', 'Utilities', 'DG sets'])
+    await expect(page.getByText(tile, { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('group', { name: 'Registers' }).getByRole('button')).toHaveCount(6);
   await page.getByRole('button', { name: 'DG', exact: true }).click();
   await expect(page).toHaveURL(/[?&]register=dg/);
-  await expect(page.locator('.v2-lede')).toContainText('DG Sets: 3');
+  await expect(page.getByText('DG: 3 machines')).toBeVisible();
   await page.goto('/gallery?view=v2-machines-register&register=conv');
-  await expect(page.locator('.v2-lede')).toContainText('Conventional Machines: 16');
-  // A register the reply did not measure shows no Fix-first layer: nothing was compared, so nothing is claimed.
-  await expect(page.getByRole('region', { name: FIX_FIRST, exact: true })).toHaveCount(0);
+  // The list of machines is the page, open at once (rows 29, 37); nothing about breakdowns (row 25).
   const list = page.getByRole('region', { name: 'Machines on this register' });
-  await expect(list).toBeHidden();
-  await page.locator('summary', { hasText: ALL_NUMBERS }).click();
   await expect(list.getByText(/^Rows: 16$/)).toBeVisible();
+  await expect(page.getByRole('region', { name: FIX_FIRST, exact: true })).toHaveCount(0);
+  await expect(page.locator('summary', { hasText: ALL_NUMBERS })).toHaveCount(0);
+  // The register's analytics are a page of their own.
+  await page.getByRole('button', { name: 'Conventional analytics', exact: true }).click();
+  await expect(page).toHaveURL(/[?&]show=analytics/);
+  await expect(list).toHaveCount(0);
 });
 
-test('CNC leads with its breach count, Fix first and five machines worst first; Show all opens the rest', async ({
+test('the parked breakdown view: CNC leads with its breach count, Fix first and five machines worst first; Show all opens the rest', async ({
   page,
 }) => {
-  await open(page, 'v2-machines-register', 'Machines register');
+  // Kept whole behind Park for later (Bhaven's review row 25).
+  await open(page, 'v2-machines-register', 'Machines register', { query: '&show=breakdowns' });
   await expect(page.locator('.v2-lede')).toContainText(
     '21 of the 125 measured lose at least twice the fleet’s average breakdown hours.',
   );

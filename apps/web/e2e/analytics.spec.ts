@@ -116,7 +116,8 @@ type Home = 'today' | 'explorer' | 'registers' | 'problems';
 const PATH: Record<Home, string> = {
   today: '/analytics/today',
   explorer: '/analytics/breakdowns?screen=a3-mttr-mtbf',
-  registers: '/analytics/machines?screen=registers',
+  // The plant-wide figures moved with the register's breakdown view to Park for later (Bhaven's review row 25).
+  registers: '/analytics/machines?screen=registers&show=breakdowns',
   problems: '/analytics/breakdowns?screen=a10-problems',
 };
 
