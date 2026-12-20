@@ -55,7 +55,8 @@ export function navItems(
     id: 'desk',
     label: t('nav.desk'),
     icon: 'list',
-    href: '/desk',
+    // The Desk opens on Mine (Bhaven's review row 78); the plant head, who has no Mine, opens on Open.
+    href: role === 'plant_head' ? '/desk' : '/desk/mine',
     end: true,
   };
   const chat = chatItem(role, t);

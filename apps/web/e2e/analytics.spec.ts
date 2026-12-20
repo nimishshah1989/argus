@@ -300,7 +300,8 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
     page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
   ).toBeVisible();
   await page.goto('/desk');
-  if (wide) await expect(page.getByRole('link', { name: 'Analytics', exact: true })).toBeVisible();
+  // The Desk is the phone app (Bhaven's review row 73): the face is the main menu's Today, not a Desk link.
+  if (wide) await expect(page.getByRole('link', { name: 'Today', exact: true })).toBeVisible();
 
   const response = page.waitForResponse(
     (reply) => reply.url().includes('/api/v1/analytics/figures') && reply.status() === 200,
