@@ -24,7 +24,7 @@ and OEM parked by row 37); Money and Forecast sat in the Reports row (ADR 0078).
   above its own layers, named "<item>, as in the old software". a2 splits into Category and Cell by title; a3 has four
   views (By category, By cell, By age, By machine) by `table=`. A table no view claims shows in every view, so nothing is
   dropped. "All the numbers" below stays whole.
-- **Shift KPIs.** Not one of the nine. Its route still opens under the explorer (no item pressed) and Park for later
+- **Shift KPIs.** Not one of the nine. Its route still opens under the explorer tab (no second row there) and Park for later
   lists it. OEM and Risk next leave Park: they have a home again.
 - **Search.** A page whose item and old screen name read the same is listed once.
 
