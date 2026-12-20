@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string -- prop values, ids and classes only; every visible string goes through t() */
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { fixSearchReplySchema, type FixSearchCase } from '@uptimo/shared/fix-sea
 import { getConfig, getMe, type Machine } from '../../../api.js';
 import { http } from '../../../data/index.js';
 import { tierClass } from '../../../ui/v2/button.js';
+import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { EntityShell } from '../entity/EntityShell.js';
@@ -154,9 +156,9 @@ function FixCard({ item }: { item: FixSearchCase }) {
   const { t } = useTranslation();
   const said = (text: string) => (text.trim() ? text : t('fixFind.notWritten'));
   return (
-    <Link className="v2-fix-card" to={`/desk/${item.ticketId}`}>
+    <article className="v2-fix-card">
       <span className="v2-fix-card-top">
-        <b>{item.machineCode}</b>
+        <EntityChip kind="machine" id={item.machineId} label={item.machineCode} />
         <span>{fixDay(item.date)}</span>
         {item.where === 'this-machine' && item.match === 100 ? null : (
           <span className="v2-fix-match">{t('fixFind.match', { match: item.match })}</span>
@@ -173,6 +175,9 @@ function FixCard({ item }: { item: FixSearchCase }) {
         <dt>{t('fixFind.hours')}</dt>
         <dd>{formatMinutes(Math.round(item.hours * 60))}</dd>
       </dl>
-    </Link>
+      <Link className="v2-fix-open" to={`/desk/${item.ticketId}`}>
+        {t('fixFind.openCase')}
+      </Link>
+    </article>
   );
 }

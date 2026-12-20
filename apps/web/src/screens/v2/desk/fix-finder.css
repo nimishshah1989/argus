@@ -72,11 +72,13 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-v2-rest);
 }
-.v2-fix-card:hover {
-  background: var(--color-v2-hover);
-}
-.v2-fix-card:focus-visible {
-  outline: 2px solid var(--color-v2-focus);
+.v2-fix-open {
+  justify-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-v2-action);
+  font-weight: 600;
 }
 .v2-fix-card-top {
   display: flex;
@@ -85,9 +87,6 @@
   align-items: baseline;
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
-}
-.v2-fix-card-top b {
-  color: var(--color-v2-ink);
 }
 .v2-fix-match {
   margin-left: auto;

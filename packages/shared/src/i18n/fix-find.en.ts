@@ -21,5 +21,5 @@ export const fixFindEn = {
   'fixFind.hours': 'Repair time',
   'fixFind.notWritten': 'Not written',
   'fixFind.match': '{{match}}% match',
-  'fixFind.back': 'Back',
+  'fixFind.openCase': 'Open this breakdown',
 };
