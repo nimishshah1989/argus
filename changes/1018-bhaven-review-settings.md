@@ -1,0 +1,1 @@
+Batch 3, Settings: on a wide screen the Settings menu now sits in its own column on the left and the chosen page opens beside it. Before, the page opened below the whole list of 20 entries, off screen, so clicking Company setup, Segments and groups, PM plans or any other entry looked like it did nothing (Bhaven's review row 82).

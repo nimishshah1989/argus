@@ -1,0 +1,23 @@
+/* Wide Settings (Bhaven's review row 82): the menu in a column of its own beside the open page, held in view while the
+   page scrolls, so choosing a page shows it at once instead of below the whole menu. Tokens only. */
+.v2-app .v2-settings {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-v2-gap);
+}
+.v2-app .v2-settings-menu {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  padding: var(--space-v2-inner) 0;
+  border-right: 1px solid var(--color-v2-line);
+}
+.v2-app .v2-settings-menu .v2-link[aria-current='page'] {
+  color: var(--color-v2-ink);
+  font-weight: 700;
+}
+.v2-app .v2-settings-page {
+  min-width: 0;
+}
