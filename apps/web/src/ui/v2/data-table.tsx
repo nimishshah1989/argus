@@ -16,7 +16,8 @@ import {
   type Looks,
   TableBar,
   TableHead,
-  TablePager,
+  TableCount,
+  MoreRows,
   measureOf,
   type SortState,
 } from './table-parts.js';
@@ -114,15 +115,32 @@ type TableProps<R> = {
    */
   cut?: ReadonlySet<string>;
   cutNote?: string;
-  /** Drawn under the pager only while the reader is on the last page (or the only one): e.g. a "load older" button. */
+  /** Drawn under the rows: e.g. a "load older" button. */
   more?: ReactNode;
 };
+
+const INDIAN = new Intl.NumberFormat('en-IN');
+/** How many rows a table draws at first, and how many more each time its scroll nears the end. */
+const DRAWN = 50;
 
 const rankedBy = <R,>(rows: R[], measure: Column<R>['meaning']) =>
   measure ? worstFirst(rows, measure.value, measure.worse) : rows;
 
 const filtered = <R,>(t: TableProps<R>, chosen: Record<string, string>) =>
   applyFilters(t.rows, t.selects ?? [], chosen);
+
+/**
+ * Every row is in the table, drawn DRAWN at a time as the reader scrolls it (Bhaven's review row 33), so a long table
+ * opens fast. A new search, chip, select or sort (`changes`) draws from the top again.
+ */
+function useDrawn<R>(rows: R[], changes: number): { rows: R[]; drawMore: (() => void) | null } {
+  const [drawn, setDrawn] = useState({ at: 0, upTo: DRAWN });
+  const upTo = drawn.at === changes ? drawn.upTo : DRAWN;
+  return {
+    rows: rows.slice(0, upTo),
+    drawMore: rows.length > upTo ? () => setDrawn({ at: changes, upTo: upTo + DRAWN }) : null,
+  };
+}
 
 /** What the reader has asked of a table (search, chip, sort, page) and the page that answers it. */
 function useTable<R>(props: TableProps<R>) {
@@ -153,6 +171,8 @@ function useTable<R>(props: TableProps<R>) {
     sortBy: columns.find((c) => c.key === sort?.key)?.sortBy,
     dir: sort?.dir,
     page,
+    // Every row, scrolling inside the table (Bhaven's review row 33): no page buttons.
+    size: Number.POSITIVE_INFINITY,
   });
   // The untouched view folds its tail.
   const untouched = !sort && changes === 0 && page === 1 && !unfolded;
@@ -168,8 +188,10 @@ function useTable<R>(props: TableProps<R>) {
     onChosen: changed(setChosen),
     setPage,
   };
+  const { rows, drawMore } = useDrawn(view.rows, changes);
   return {
-    view,
+    view: { ...view, rows },
+    drawMore,
     changes,
     ask,
     fold,
@@ -402,7 +424,7 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
 }
 
 /**
- * A v2 table: search, filter chips, sort on the columns that matter, ten rows a page, a sticky header, numbers right
+ * A v2 table: search, filter chips, sort on the columns that matter, every row in its own scroll, a sticky header, numbers right
  * in tabular figures. A row opens the drawer (click it, or its action from the keyboard); the action shows on hover.
  * When a filter, a sort or a search changes the rows, they re-flow in.
  */
@@ -429,7 +451,7 @@ function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
   const { words, columns, filters } = props;
-  const { view, changes, ask, fold, unfold, worst } = useTable(props);
+  const { view, drawMore, changes, ask, fold, unfold, worst } = useTable(props);
   const small = isSmall(props.rows.length);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
@@ -468,20 +490,16 @@ export function DataTable<R>(given: TableProps<R>) {
           />
           {props.total ? <TotalFoot columns={columns} cells={props.total} /> : null}
         </table>
+        {drawMore ? <MoreRows more loading={false} onNext={drawMore} /> : null}
         <CutNote cut={props.cut} note={props.cutNote} />
         <div role="status">
           {view.total === 0 ? <p className="v2-no-results">{words.noResults}</p> : null}
         </div>
       </div>
       {small ? null : (
-        <TablePager
-          showing={fill(words.showing, { from: view.from, to: view.to, total: view.total })}
-          page={view.page}
-          pages={view.pages}
-          onPage={ask.setPage}
-        />
+        <TableCount text={fill(words.showing, { total: INDIAN.format(view.total) })} />
       )}
-      {small || view.page >= view.pages ? props.more : null}
+      {props.more}
     </section>
   );
 }

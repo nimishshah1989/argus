@@ -51,7 +51,7 @@ test('MTTR and MTBF: seven charts, eight tables and the 125 machines; a machine 
   for (const chart of await part.locator('[data-chart-state]').all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   const machines = part.getByRole('region', { name: 'By Individual Machine', exact: true });
-  await expect(machines.getByText('1–10 of 125')).toBeVisible();
+  await expect(machines.getByText('Rows: 125')).toBeVisible();
   await expect(
     part.getByRole('region', {
       name: 'Month-on-Month MTTR & MTBF — Cell-wise and Plant-wide · MTBF',

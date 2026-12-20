@@ -97,7 +97,15 @@ function reply(): FiguresReply {
 
 const log = (page: Page) => page.getByRole('region', { name: 'Breakdown log', exact: true });
 
-test('the Breakdown Log opens on 10 of its 1,343 rows and pages on from the newest', async ({
+/** Scrolls the log's own table to its end, as the wheel over the rows does (Bhaven's review row 33: no page buttons). */
+const scrollLog = (page: Page) =>
+  log(page)
+    .locator('.v2-table-scroll')
+    .evaluate((box) => {
+      box.scrollTop = box.scrollHeight;
+    });
+
+test('the Breakdown Log opens on its newest rows of 1,343 and brings older ones in as its table scrolls', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -114,28 +122,37 @@ test('the Breakdown Log opens on 10 of its 1,343 rows and pages on from the newe
   await page.goto('/analytics/breakdowns');
 
   const rows = log(page).locator('tbody tr');
-  await expect(rows).toHaveCount(PAGE);
+  await expect(rows.nth(PAGE - 1)).toBeVisible();
   await expect(page.getByText(/^1,343 rows · Records to 11-Nov-2026$/)).toBeVisible();
-  await expect(log(page).getByText('1–10 of 1,343', { exact: true })).toBeVisible();
+  await expect(log(page).getByText('Rows: 1,343', { exact: true })).toBeVisible();
   await expect(rows.first().getByRole('cell').first()).toHaveText('1343');
-  await expect(rows.last().getByRole('cell').first()).toHaveText('1334');
+  await expect(
+    rows
+      .nth(PAGE - 1)
+      .getByRole('cell')
+      .first(),
+  ).toHaveText('1334');
   await expect(log(page).getByRole('cell', { name: '—', exact: true }).first()).toBeVisible();
+  await expect(log(page).getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
 
-  await log(page).getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(log(page).getByText('11–20 of 1,343', { exact: true })).toBeVisible();
-  await expect(rows).toHaveCount(PAGE);
-  await expect(rows.first().getByRole('cell').first()).toHaveText('1333');
+  // The wheel over the table brings the next entries in under the ones already there; the count stays.
+  const before = await rows.count();
+  await scrollLog(page);
+  await expect.poll(() => rows.count()).toBeGreaterThan(before);
+  await expect(log(page).getByText('Rows: 1,343', { exact: true })).toBeVisible();
+  await expect(rows.first().getByRole('cell').first()).toHaveText('1343');
+  await expect(rows.nth(PAGE).getByRole('cell').first()).toHaveText('1333');
 
-  // A filter narrows the pages, and the count of the whole log stays in sight.
+  // A filter starts the list again, and the count of the whole log stays in sight.
   await log(page).getByLabel('Machine', { exact: true }).selectOption('VC-2');
   await expect(page.getByText(/^1,343 rows · Records to 11-Nov-2026$/)).toBeVisible();
   await expect(page.getByText(/The log holds 1,343 entries/)).toBeVisible();
-  await expect(log(page).getByText('1–10 of 34', { exact: true })).toBeVisible();
-  await expect(rows).toHaveCount(PAGE);
+  await expect(log(page).getByText('Rows: 34', { exact: true })).toBeVisible();
 
-  expect(await page.evaluate(() => (window as unknown as { mostRows: number }).mostRows)).toBe(
-    PAGE,
-  );
+  // The log is still asked for a page at a time: the table never held anything like the whole log.
+  expect(
+    await page.evaluate(() => (window as unknown as { mostRows: number }).mostRows),
+  ).toBeLessThan(200);
 });
 
 test('a sorted log keeps each ticket link right, puts dashes last and keeps its sort through a filter', async ({
@@ -154,29 +171,33 @@ test('a sorted log keeps each ticket link right, puts dashes last and keeps its 
   await expect(downtime).toHaveAttribute('aria-sort', 'descending');
   await sortButton.click();
   await expect(downtime).toHaveAttribute('aria-sort', 'ascending');
-  // The dash means no downtime recorded: it sorts last whichever way, so none is on the first page.
-  await expect(rows).toHaveCount(PAGE);
+  // The dash means no downtime recorded: it sorts last whichever way, so none is among the first rows.
+  await expect(rows.nth(PAGE - 1)).toBeVisible();
   await expect(rows.locator('td:nth-child(8)', { hasText: '—' })).toHaveCount(0);
 
-  // On page 2 of the sorted log each ticket link still opens the ticket of its own row (id is 1343 minus the Sr No).
-  await log(page).getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(log(page).getByText('11–20 of 1,343', { exact: true })).toBeVisible();
-  const srNo = Number(await rows.first().getByRole('cell').first().innerText());
+  // Further down the sorted log each ticket link still opens the ticket of its own row (id is 1343 minus the Sr No).
+  await scrollLog(page);
+  await expect(rows.nth(PAGE)).toBeVisible();
+  await expect(log(page).getByText('Rows: 1,343', { exact: true })).toBeVisible();
+  const srNo = Number(await rows.nth(PAGE).getByRole('cell').first().innerText());
   // the row also names its machine, which is a link to the machine page; the ticket link is the one that says "Open the ticket"
-  const ticketLink = rows.first().getByRole('link', { name: /Open the ticket/ });
+  const ticketLink = rows.nth(PAGE).getByRole('link', { name: /Open the ticket/ });
   await expect(ticketLink).toHaveAttribute('href', `/desk/fake-${TOTAL - srNo}`);
   await expect(ticketLink).toHaveAttribute(
     'aria-label',
     `BD-${String(srNo).padStart(4, '0')}: Open the ticket for Sr No ${srNo}`,
   );
 
-  // A filter keeps the sort, and the dashes of the narrowed log are on its last page.
+  // A filter keeps the sort, and the dashes of the narrowed log are at its end.
   await log(page).getByLabel('Machine', { exact: true }).selectOption('VC-2');
   await expect(downtime).toHaveAttribute('aria-sort', 'ascending');
-  await expect(log(page).getByText('1–10 of 34', { exact: true })).toBeVisible();
+  await expect(log(page).getByText('Rows: 34', { exact: true })).toBeVisible();
   await expect(rows.first().locator('td:nth-child(8)')).not.toHaveText('—');
-  for (let next = 0; next < 3; next += 1)
-    await log(page).getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(log(page).getByText('31–34 of 34', { exact: true })).toBeVisible();
+  await expect
+    .poll(async () => {
+      await scrollLog(page);
+      return rows.count();
+    })
+    .toBe(34);
   await expect(rows.last().locator('td:nth-child(8)')).toHaveText('—');
 });

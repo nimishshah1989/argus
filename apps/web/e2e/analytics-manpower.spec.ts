@@ -430,7 +430,7 @@ test('a head opens A4, sorts and toggles it, then A5 and drills every tile and a
   await expect(page).toHaveURL(/[?&]drawer=figure:a5-energy$/);
   await expect(page).not.toHaveURL(/drill=/);
   await expect(
-    page.locator('aside.v2-drawer').getByText(new RegExp(`of ${A5_MACHINE_IDS.length}$`)),
+    page.locator('aside.v2-drawer').getByText(new RegExp(`^Rows: ${A5_MACHINE_IDS.length}$`)),
   ).toBeVisible();
 
   // The page action opens every machine the figure counted.
@@ -438,7 +438,7 @@ test('a head opens A4, sorts and toggles it, then A5 and drills every tile and a
   await page.getByRole('button', { name: /Show the rows behind Energy heatmap/ }).click();
   await expect(page).toHaveURL(/[?&]drawer=figure:a5-energy$/);
   await expect(
-    page.locator('aside.v2-drawer').getByText(new RegExp(`of ${A5_MACHINE_IDS.length}$`)),
+    page.locator('aside.v2-drawer').getByText(new RegExp(`^Rows: ${A5_MACHINE_IDS.length}$`)),
   ).toBeVisible();
 });
 

@@ -130,7 +130,7 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
   // The groups table, whole, with its key header.
   const groups = page.getByRole('region', { name: GROUPS.title, exact: true });
   await expect(groups).toBeVisible();
-  await expect(groups.getByText(new RegExp(`^1–\\d+ of ${GROUPS.rows.length}$`))).toBeVisible();
+  await expect(groups.getByText(new RegExp(`^Rows: ${GROUPS.rows.length}$`))).toBeVisible();
   for (const heading of GROUPS.header)
     await expect(groups.getByRole('columnheader', { name: heading, exact: true })).toBeVisible();
 

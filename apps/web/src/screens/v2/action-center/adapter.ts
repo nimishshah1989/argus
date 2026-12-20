@@ -227,7 +227,14 @@ function verdictOf(board: ActionCenterBoardReply, names: Names, t: Translate): V
 }
 
 function tableWords(title: string, search: string, empty: string, t: Translate) {
-  return { title, search, showing: t('v2m.showing'), noResults: empty, open: t('v2m.open') };
+  return {
+    title,
+    search,
+    showing: t('v2m.showing'),
+    more: t('v2p.more'),
+    noResults: empty,
+    open: t('v2m.open'),
+  };
 }
 
 const formWords = (t: Translate): ActionCenterWords['form'] => ({

@@ -3,8 +3,6 @@ import { analyticsRegisterEn } from './analytics-register.en.js';
 
 export const analyticsRegisterGu = gujarati(analyticsRegisterEn, {
   'analytics.table.filter': 'આ કોષ્ટકમાં શોધો',
-  'analytics.table.previous': 'પાછળ',
-  'analytics.table.next': 'આગળ',
   'analytics.table.page': 'પાનું {{page}} / {{pages}}',
   'analytics.table.range': '{{total}} માંથી {{from}} થી {{to}}',
   'analytics.table.empty': 'બતાવવા માટે કોઈ હરોળ નથી.',

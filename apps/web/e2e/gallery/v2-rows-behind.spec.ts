@@ -36,8 +36,8 @@ test('a figure opens the rows behind it from the keyboard; the panel says which 
   await expect(drawer(page).getByText('759.3 hrs', { exact: true })).toBeVisible();
   await expect(drawer(page).getByText('64 tickets counted')).toBeVisible();
   await expect(drawer(page).getByText(/as of 11-Nov-2026/)).toBeVisible();
-  await expect(rows(page)).toHaveCount(10);
-  await expect(drawer(page).getByText('1–10 of 64')).toBeVisible();
+  await expect(rows(page)).toHaveCount(50);
+  await expect(drawer(page).getByText('Rows: 64')).toBeVisible();
   await page.goBack();
   await closed(page);
   expect(page.url()).toContain('view=v2-rows-behind');
@@ -50,7 +50,7 @@ test('Esc and the ✕ each close it in one history step, and a pasted link opens
 }) => {
   await open(page);
   await kpi(page).click();
-  await expect(rows(page)).toHaveCount(10);
+  await expect(rows(page)).toHaveCount(50);
   await page.keyboard.press('Escape');
   await closed(page);
   await open(page, `&drawer=figure:${PM}`);
@@ -61,15 +61,15 @@ test('Esc and the ✕ each close it in one history step, and a pasted link opens
   expect(page.url()).toBe('about:blank');
 });
 
-test('rows come ten a page, search narrows them, and each meaningful column sorts', async ({
+test('every row is in the table, search narrows them, and each meaningful column sorts', async ({
   page,
 }) => {
   await open(page);
   await kpi(page).click();
   const panel = drawer(page);
-  await panel.getByRole('button', { name: 'Next' }).click();
-  await expect(panel.getByText('11–20 of 64')).toBeVisible();
-  await panel.getByRole('button', { name: 'Previous' }).click();
+  // Every row is in the table's own scroll (Bhaven's review row 33): no page buttons.
+  await expect(panel.getByText('Rows: 64')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Next' })).toHaveCount(0);
   const downtime = panel.getByRole('columnheader', { name: 'Downtime' });
   await downtime.getByRole('button').click();
   await expect(downtime).toHaveAttribute('aria-sort', 'descending');
@@ -82,7 +82,7 @@ test('rows come ten a page, search narrows them, and each meaningful column sort
   const first = await rows(page).first().locator('td').first().innerText();
   await panel.getByRole('searchbox').fill(first);
   await expect(rows(page)).toHaveCount(1);
-  await expect(panel.getByText('1–1 of 1')).toBeVisible();
+  await expect(panel.getByText('Rows: 1')).toBeVisible();
   await panel.getByRole('searchbox').fill('no such ticket');
   await expect(panel.getByText('No rows match your search.')).toBeVisible();
   await expect(rows(page)).toHaveCount(0);
@@ -95,7 +95,7 @@ test('a Pareto bar and a bullet bar open their own rows as a full page, and Back
   await page.getByRole('button', { name: 'Show the rows behind Process machines' }).click();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Process machines');
   await expect(drawer(page).getByText('17 machines counted')).toBeVisible();
-  await expect(rows(page)).toHaveCount(10);
+  await expect(rows(page)).toHaveCount(17);
   await page.goBack();
   await closed(page);
   await page
@@ -148,7 +148,7 @@ test('on a phone the panel covers the page and nothing scrolls sideways', async 
   await open(page);
   await page.setViewportSize({ width: 390, height: 800 });
   await kpi(page).click();
-  await expect(rows(page)).toHaveCount(10);
+  await expect(rows(page)).toHaveCount(50);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 

@@ -52,8 +52,8 @@ describe('the v2 Data Checklist on its fixture', () => {
     for (const c of checks) expect(out).toContain(c.fix);
   });
 
-  it('shows ten records of all of them, and no drawer until one is chosen', () => {
-    expect(text(out)).toContain(`1–10 of ${model.records.length}`);
+  it('lists every record with the count (review row 33), and no drawer until one is chosen', () => {
+    expect(text(out)).toContain(`Rows: ${model.records.length}`);
     expect(out).toMatch(/<aside[^>]*inert=""/);
   });
 

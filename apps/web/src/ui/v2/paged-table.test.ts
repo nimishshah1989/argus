@@ -29,32 +29,32 @@ const paged = (total: number, extra: object = {}) =>
       total,
       onPage: () => {},
       loading: false,
-      words: { ...WORDS, page: 'Page {page}', loading: 'Loading' },
+      words: { ...WORDS, more: 'Show more rows', loading: 'Loading' },
       onOpen: () => {},
       ...extra,
     }),
   );
 
 describe('a filtered paged table keeps its count (ADR 0036 R13: small is judged on all rows; ticket 757)', () => {
-  it('a search that leaves 1 row still says "1–1 of 1"', () => {
-    expect(paged(1, { query: 'press' })).toContain('1–1 of 1');
+  it('a search that leaves 1 row still says "Rows: 1"', () => {
+    expect(paged(1, { query: 'press' })).toContain('Rows: 1');
   });
 
-  it('a select that leaves 3 rows still says "1–3 of 3"', () => {
-    expect(paged(3, { selects: [select('Press')] })).toContain('1–3 of 3');
+  it('a select that leaves 3 rows still says "Rows: 3"', () => {
+    expect(paged(3, { selects: [select('Press')] })).toContain('Rows: 3');
   });
 
-  it('a chip other than all that leaves 2 rows still says "1–2 of 2"', () => {
-    expect(paged(2, { chip: 'high' })).toContain('1–2 of 2');
+  it('a chip other than all that leaves 2 rows still says "Rows: 2"', () => {
+    expect(paged(2, { chip: 'high' })).toContain('Rows: 2');
   });
 
-  it('a select beside the table (narrowed) that leaves 1 row still says "1–1 of 1"', () => {
-    expect(paged(1, { narrowed: true })).toContain('1–1 of 1');
+  it('a select beside the table (narrowed) that leaves 1 row still says "Rows: 1"', () => {
+    expect(paged(1, { narrowed: true })).toContain('Rows: 1');
   });
 
   it('with nothing filtered, under 10 rows in all, there is still no pager', () => {
-    expect(paged(4)).not.toContain('1–4 of 4');
-    expect(paged(4, { query: '', selects: [select('')] })).not.toContain('1–4 of 4');
-    expect(paged(4, { narrowed: false })).not.toContain('1–4 of 4');
+    expect(paged(4)).not.toContain('Rows: 4');
+    expect(paged(4, { query: '', selects: [select('')] })).not.toContain('Rows: 4');
+    expect(paged(4, { narrowed: false })).not.toContain('Rows: 4');
   });
 });

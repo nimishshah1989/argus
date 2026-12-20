@@ -98,8 +98,8 @@ describe('the Team Focus screen', () => {
     ]);
   });
 
-  it('shows ten of the actions with a count, and prints every person and machine as a chip', () => {
-    expect(text(out)).toContain(`1–10 of ${model.actions.length}`);
+  it('lists every action with the count (review row 33), and prints every person and machine as a chip', () => {
+    expect(text(out)).toContain(`Rows: ${model.actions.length}`);
     expect(
       out.match(/<(?:button type="button"|a) class="v2-entity[^"]*"/g)!.length,
     ).toBeGreaterThan(30);

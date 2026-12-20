@@ -15,7 +15,7 @@ export function logWords(t: TFunction): LogWords {
       title: t('v2p.bl.title'),
       search: t('v2p.bl.search'),
       showing: t('v2p.showing'),
-      page: t('v2p.page'),
+      more: t('v2p.more'),
       loading: t('v2p.loading'),
       noResults: t('analytics.log.noMatches'),
       open: t('v2p.open'),

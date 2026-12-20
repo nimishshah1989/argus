@@ -277,7 +277,7 @@ describe('Team Focus live adapter (TF-2, ADR 0020)', () => {
     expect(model.words.people).toEqual({
       title: 'Who is carrying what',
       search: 'Search 2 people',
-      showing: '{from}–{to} of {total}',
+      showing: 'Rows: {total}',
       noResults: 'No one matches this filter.',
       open: 'Open',
       columns: {
@@ -292,7 +292,7 @@ describe('Team Focus live adapter (TF-2, ADR 0020)', () => {
     expect(model.words.actions).toEqual({
       title: 'Every action this month',
       search: 'Search 6 actions',
-      showing: '{from}–{to} of {total}',
+      showing: 'Rows: {total}',
       noResults: 'No action matches this filter.',
       open: 'Open',
       columns: { action: 'Action', owner: 'Owner', status: 'Status', hours: 'Hours a month' },

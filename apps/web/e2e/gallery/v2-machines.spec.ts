@@ -117,7 +117,7 @@ test('the register opens on CNC, switches register in the URL and says what a ma
   const list = page.getByRole('region', { name: 'Machines on this register' });
   await expect(list).toBeHidden();
   await page.locator('summary', { hasText: ALL_NUMBERS }).click();
-  await expect(list.getByText(/^1–10 of 16$/)).toBeVisible();
+  await expect(list.getByText(/^Rows: 16$/)).toBeVisible();
 });
 
 test('CNC leads with its breach count, Fix first and five machines worst first; Show all opens the rest', async ({
@@ -135,7 +135,7 @@ test('CNC leads with its breach count, Fix first and five machines worst first; 
   // The header row and the five worst machines, as the S03 wireframe draws them.
   await expect(worst.getByRole('row')).toHaveCount(6);
   await page.getByRole('button', { name: 'Show all 125 machines', exact: true }).click();
-  await expect(worst.getByText(/^1–10 of 125$/)).toBeVisible();
+  await expect(worst.getByText(/^Rows: 125$/)).toBeVisible();
   // The cards, splits and lists wait closed in All the numbers.
   const list = page.getByRole('region', { name: 'Machines on this register' });
   await expect(list).toBeHidden();

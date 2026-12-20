@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
-import { useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
 import type { Column } from './data-table.js';
@@ -68,42 +68,16 @@ export function TableHead({
   );
 }
 
-/** "1–10 of 125" and the two steps between pages. */
-export function TablePager({
-  showing,
-  page,
-  pages,
-  onPage,
-}: {
-  showing: string;
-  page: number;
-  pages: number;
-  onPage: (page: number) => void;
-}) {
-  const { t } = useTranslation();
-  return (
+/**
+ * How many rows the table holds, under it (Bhaven's review row 33: no page buttons; every row scrolls inside the
+ * table). Nothing when there is nothing to say.
+ */
+export function TableCount({ text }: { text: string }) {
+  return text ? (
     <div className="v2-pager">
-      <span className="v2-num">{showing}</span>
-      <div className="v2-row v2-gap-6">
-        <button
-          type="button"
-          className="v2-btn v2-btn-ghost v2-btn-small"
-          disabled={page <= 1}
-          onClick={() => onPage(page - 1)}
-        >
-          {t('analytics.table.previous')}
-        </button>
-        <button
-          type="button"
-          className="v2-btn v2-btn-ghost v2-btn-small"
-          disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
-        >
-          {t('analytics.table.next')}
-        </button>
-      </div>
+      <span className="v2-num">{text}</span>
     </div>
-  );
+  ) : null;
 }
 
 /** The table's title, with its one quiet line when it has one. */
@@ -395,5 +369,59 @@ export function FoldRow({
         </button>
       </td>
     </tr>
+  );
+}
+
+/**
+ * Brings the next rows in as the reader nears the end of the rows drawn, inside the table's own scroll (Bhaven's review
+ * row 33): a quiet marker under the rows that the browser reports once it scrolls into view. A button does the same
+ * for a keyboard. Nothing once every row is in.
+ */
+export function MoreRows({
+  more,
+  loading,
+  onNext,
+  label,
+}: {
+  more: boolean;
+  loading: boolean;
+  onNext: () => void;
+  /** The button's words; the kit's "Show more rows" when the screen names none. */
+  label?: string;
+}) {
+  const { t } = useTranslation();
+  const mark = useRef<HTMLDivElement>(null);
+  // The latest ask, read when the marker comes into view: an observer made before a new search or filter was drawn
+  // must not ask for the next page of the old list.
+  const next = useRef(onNext);
+  useLayoutEffect(() => {
+    next.current = onNext;
+  });
+  useEffect(() => {
+    const node = mark.current;
+    if (!node || !more || loading || typeof IntersectionObserver === 'undefined') return;
+    // Watched against the table's own scroll, not the window: the rows scroll inside the table, which may sit below
+    // the fold. A little early (100 px), so the next rows are there by the time the reader reaches the end.
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) next.current();
+      },
+      { root: node.closest('.v2-table-scroll'), rootMargin: '0px 0px 100px 0px' },
+    );
+    seen.observe(node);
+    return () => seen.disconnect();
+  }, [more, loading]);
+  if (!more) return null;
+  return (
+    <div ref={mark} className="v2-table-next">
+      <button
+        type="button"
+        className="v2-btn v2-btn-ghost v2-btn-small"
+        disabled={loading}
+        onClick={onNext}
+      >
+        {label ?? t('v2p.more')}
+      </button>
+    </div>
   );
 }
