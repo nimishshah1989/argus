@@ -10,12 +10,48 @@ import { PositionForm, PositionList } from './Positions.js';
 import { Outcome, useSave } from './save.js';
 import type { Reply } from './model.js';
 
-/** His three shifts with their half-hour handover: what a plant with no shifts saved is offered to start from. */
+/**
+ * The General shift (Bhaven's review row 67): a day shift nobody rotates into or out of. Its hours are a starting
+ * guess the head changes here.
+ */
+const GENERAL_SHIFT: RosterShifts[number] = {
+  code: 'G',
+  name: 'General shift',
+  startsAt: '09:00',
+  endsAt: '17:30',
+  rotates: false,
+};
+
+/** His three shifts with their half-hour handover, and the General shift: what a plant with no shifts saved starts from. */
 const STARTING_SHIFTS: RosterShifts = [
   { code: '1', name: '1st shift', startsAt: '07:00', endsAt: '15:30' },
   { code: '2', name: '2nd shift', startsAt: '15:00', endsAt: '23:30' },
   { code: '3', name: '3rd shift', startsAt: '23:00', endsAt: '07:30' },
+  GENERAL_SHIFT,
 ];
+
+const MAX_SHIFTS = 6;
+
+/** "Rotates with the others": off for the General shift, whose people stay in it until moved by hand. */
+function RotatesBox({
+  shift,
+  onChange,
+}: {
+  shift: RosterShifts[number];
+  onChange: (on: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label className="v2-switch">
+      <input
+        type="checkbox"
+        checked={shift.rotates !== false}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      {t('teamReview.shift.rotates')}
+    </label>
+  );
+}
 
 function ShiftsForm({ reply }: { reply: Reply }) {
   const { t } = useTranslation();
@@ -23,8 +59,9 @@ function ShiftsForm({ reply }: { reply: Reply }) {
   const [shifts, setShifts] = useState<RosterShifts>(
     reply.shifts.length ? reply.shifts : STARTING_SHIFTS,
   );
-  const set = (i: number, key: keyof RosterShifts[number], value: string) =>
+  const set = (i: number, key: keyof RosterShifts[number], value: string | boolean) =>
     setShifts(shifts.map((s, at) => (at === i ? { ...s, [key]: value } : s)));
+  const general = shifts.some((s) => s.rotates === false) || shifts.length >= MAX_SHIFTS;
   return (
     <Panel title={t('planner.settings.shifts')} sub={t('planner.settings.shifts.sub')}>
       <div className="v2-crud-form">
@@ -40,10 +77,16 @@ function ShiftsForm({ reply }: { reply: Reply }) {
                 />
               </label>
             ))}
+            <RotatesBox shift={s} onChange={(on) => set(i, 'rotates', on)} />
           </div>
         ))}
         <Outcome state={state} />
         <div className="v2-crud-actions">
+          {general ? null : (
+            <Button onClick={() => setShifts([...shifts, GENERAL_SHIFT])}>
+              {t('teamReview.shift.addGeneral')}
+            </Button>
+          )}
           <Button primary onClick={() => void state.run(() => saveSettings({ shifts }))}>
             {t('planner.save')}
           </Button>

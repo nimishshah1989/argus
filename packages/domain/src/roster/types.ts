@@ -16,6 +16,8 @@ export interface RosterShift {
   /** `HH:MM`, plant-local. Shifts may overlap (a handover) and the last one may end on the next day. */
   startsAt: string;
   endsAt: string;
+  /** False for a shift outside the rotation (the General shift); missing is true. */
+  rotates?: boolean;
 }
 
 export interface RosterMachine {
