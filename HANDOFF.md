@@ -8,7 +8,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - Ticket (`screens/v2/ticket/View.tsx`, ADR 0210): one column, Bhaven's order (problem, note, status, machine; actions; Last time; Facts; Minutes; report; Full history; spares; who worked on it; then lockout, causes, chat, sign-off, task, admin). SLA timers only on `/desk/<id>?sla=1`; the review thread adds the Park for later entry.
 - Work flow (ADR 0211): old figures in the old order (`work-flow/facts.ts`), Workload table (`workload.tsx`), day colour full at 8 h (`dayLevel`). Sort by hours NOT built: ADR 0110 §4 (nothing ranks people) — Nimish to decide.
-- + Add breakdown (ADR 0212): `screens/v2/breakdown-add/` (model, Form, Page, AddLink), route `/analytics/breakdowns/new`, files `POST /api/v1/tickets/past`; needs `tickets.late_report`. New words: `breakdown-review` catalogue.
+- - Add breakdown (ADR 0212): `screens/v2/breakdown-add/` (model, Form, Page, AddLink), route `/analytics/breakdowns/new`, files `POST /api/v1/tickets/past`; needs `tickets.late_report`. New words: `breakdown-review` catalogue.
 - Seed `plan/ticket-bhaven-order-seed`: ADRs 0210–0212, RESERVED row DeskB (0210–0219), scope rows, desk-order gallery + sla-timers e2e.
 
 ## Still open (this thread)

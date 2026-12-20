@@ -108,7 +108,7 @@ function MachineAndTiming({ values, update, config }: Props) {
         value={values.shiftCode}
         options={shiftOptions(config.shifts)}
         empty={t('bdReview.form.shiftAuto')}
-        onChange={(shiftCode) => update({ shiftCode })}
+        onChange={(shift) => update({ shiftCode: shift })}
       />
     </Section>
   );
