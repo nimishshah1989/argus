@@ -4,19 +4,19 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## Bhaven's review (rows outside the Desk) — this PR: batch 4, row 33
+## Bhaven's review (rows outside the Desk) — this PR: row 40, Back keeps the place
 
-- Tables scroll inside themselves (ADR 0205): `.v2-table-scroll` max-height min(70vh, 640px), header sticky at top 0 of the scroll box. No Next/Previous anywhere.
-- `PagedTable` keeps the pages read so far (`useHeldPages`) and asks for the next page when the "Show more rows" bar scrolls into view (`MoreRows`, IntersectionObserver rooted on the scroll box). `DataTable` sorts and filters all rows, draws 50 at a time (`useDrawn`) so the rows-behind page opens fast.
-- Count line "Rows: N" (`v2m/v2p/v2tf.showing`); `v2p.page` replaced by `v2p.more`; `analytics.table.previous/next` removed.
-- Seed `plan/review-b4-seed`: table.css, all changed unit/holdout/e2e/gallery tests, ADR 0205, UX-RULES rule 14, RESERVED row (0205–0209).
+- `ui/v2/kept-place.ts`: `useKeptState(initial, slot)` and `useKeptScrollTop` keep a view's state in sessionStorage under the history entry (`history.state.idx` + path). Slots are named by table title or disclosure label, never `useId` (not stable across remounts).
+- `ui/v2/place-keeper.tsx` (`PlaceKeeper`, mounted in `main.tsx`): forgets places of entries after a new push, restores the window scroll on Back (polls for up to 4 s, stops when the reader scrolls).
+- `DataTable` keeps sort, filter, search, rows drawn and its scroll; `ShowDetail` keeps open/closed; Breakdown log keeps its query; register keeps "Show all".
+- `BackButton` on the machine page (falls back to the Machines register when there is no history). Detail page ✕ becomes a worded Back button top-left, drawer z-index 2 (seed `plan/review-b4b-seed`: drawer.tsx, shell.css, KIT.md, v2.test.ts, e2e 'Close' → 'Back', ADR 0206, ADR 0205 "50 rows at a time").
 
 ## Done before
 
-- Batch 1 PR 1019 (top bar, sidebar, Park page), batch 2 PR 1021 (Today), batch 3 PR 1022 (Settings beside its menu, row 82).
+- PR 1019 (batch 1), 1021 (batch 2 Today), 1022 (batch 3 Settings), 1023 (batch 4 tables scroll, "Rows: N").
 
 ## Next
 
-- Row 40: Back control on the machine page, Back returns to the same table scroll/filters/sort.
-- Batches 5–10 (register, machine page, breakdown log + ticket, explorer, drill-downs, Team). Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
-- Real-server e2e that read "1–N of N" (breakdowns, forecast, problems, manpower) now read "Rows: N" (seed). Not run locally; CI runs them.
+- Batch 5a register layout (tiles, category row, List / analytics, old layers parked) is built in a worktree, then 5b document number/title + Excel as the old export (rows 24, 34).
+- Batches 6, 8, 9. Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
+- Not checked in a browser on Cosmos: Back on a phone (touch stops the scroll restore by design).

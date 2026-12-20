@@ -80,6 +80,8 @@ inputs | BulkBar | crud-actions.tsx | Save, switch and bulk hooks plus the bulk 
 inputs | MoreToggle | more-toggle.tsx | "and 18 more": opens the rest of a list in place
 inputs | WhyToggle | why-toggle.tsx | The Why? pill and the explanation it opens
 inputs | ShowDetail | show-detail.tsx | Closed Show detail disclosure for what sits below the fold
+inputs | BackButton | back-button.tsx | Back at the top of a detail page; same as the browser's Back
+inputs | PlaceKeeper | place-keeper.tsx | Keeps scroll and table state per history entry (drawn once in main.tsx)
 inputs | DrillButton | drill-button.tsx | Opens the rows behind a table or chart figure in the drawer
 inputs | DrillAction | drill-action.tsx | Page-level rows-behind control; also Section, a titled non-card part
 inputs | DownloadExcel | download-excel.tsx | Builds an .xlsx in the browser from exact values
