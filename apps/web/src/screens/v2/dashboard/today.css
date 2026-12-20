@@ -8,7 +8,9 @@
 }
 .v2-app .today-search {
   display: flex;
-  flex: 1 1 420px;
+  flex: 1 1 320px;
+  min-width: 0;
+  max-width: 100%;
   align-items: center;
   gap: 12px;
   min-height: 56px;
