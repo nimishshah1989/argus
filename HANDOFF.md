@@ -9,6 +9,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - `audit.forms` gets an optional `title`; `/config` carries `docHeads` (number + title per register, only when set) via `docHeadsOf` in plant/service.ts.
 - `GET /api/v1/reports/workbook.xlsx?part=machines` (`machineSheets` in workbook-route.ts): the five register sheets headed company / title / `DOC. NO.- n` / list title, as the 14 Dec old export (checked). Test `apps/server/test/machines-export.test.ts` (Docker).
 - Web `screens/v2/doc-head/`: `DocHeadBar` (pure), `DocHead` (reads config, edit form for `settings.lists`), `ServerExcel`. Register live page = `machines-register/Live.tsx`. Breakdown log can reuse it with register `breakdowns` (Desk thread, row 51).
+- Fixed a real bug: CNC Machine Master rows printed Year, Date, Power, Location, Cell under the Controller columns (domain exports/workbook.ts); test `packages/domain/test/register-sheet-columns.test.ts` reads each value by header name.
 - Seed `plan/review-b5b-seed`: ADR 0208 only.
 
 ## Done before
