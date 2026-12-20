@@ -133,3 +133,9 @@ Nimish, 15 Dec: every existing page is elevated. No control is added, dropped or
 | ------------------------------------------------------------------ | ------------ | ------ | -------------------------------------------------------------------------------------------- |
 | Down / Waiting / Support / Running OK counts that filter the lists | `openCounts` | better | shorter tiles, number beside its word, with a bar of its share of the plant's machines       |
 | How long each ticket has been down or open                         | `timeLine`   | better | the same words, bold, with a bar against the longest clock on the open lists (red when down) |
+
+Bhaven's review row 86 (20 Dec, ADR 0202): the Fix Finder comes into the Desk.
+
+| Item                                                                                                      | Source                                                        | v2  | Where in v2                                                                                    |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------- |
+| Find a fix: big search box, machine list, past fixes as cards (problem, what was done, spares, who, time) | `GET /analytics/fix-search` (`searchFixes`, Fix Finder score) | new | `/desk/fix`; this machine first, then the same type, then the rest; a card opens its breakdown |
