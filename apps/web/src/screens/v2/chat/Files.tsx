@@ -14,7 +14,7 @@ const ACCEPT = 'image/jpeg,image/png,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,
 const PHOTO = /^image\/(jpeg|png|webp)$/;
 
 /** A camera photo shrunk to a JPEG; anything else, or a photo the browser cannot draw, goes as it is. */
-async function prepare(file: File): Promise<{ blob: Blob; name: string }> {
+export async function prepare(file: File): Promise<{ blob: Blob; name: string }> {
   if (!PHOTO.test(file.type) || typeof createImageBitmap !== 'function')
     return { blob: file, name: file.name };
   try {

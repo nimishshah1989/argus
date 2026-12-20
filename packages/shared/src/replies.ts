@@ -28,6 +28,7 @@ import { boardTodayReplySchema } from './board.js';
 import { focusNotesReplySchema } from './team-focus-notes.js';
 import { compareReplySchema } from './compare-pair.js';
 import { fixSearchReplySchema } from './fix-search.js';
+import { ticketPhotoReplySchema, ticketPhotosReplySchema } from './ticket-photos.js';
 import { signoffFeedReplySchema } from './signoff.js';
 import {
   actingChoicesReplySchema,
@@ -364,6 +365,9 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`PUT ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema,
   [`PUT ${P}/tickets/:id/oem-cause`]: oemCausePayloadSchema,
   [`PUT ${P}/tickets/:id/report`]: commandReplySchema,
+  [`GET ${P}/tickets/:id/photos`]: ticketPhotosReplySchema,
+  [`POST ${P}/tickets/:id/photos`]: ticketPhotoReplySchema,
+  [`GET ${P}/tickets/:id/photos/:photoId`]: null,
   [`GET ${P}/tickets/:id/pdf`]: null,
   [`GET ${P}/tickets/:id/diagnosis`]: diagnosisReplySchema,
   [`GET ${P}/speech`]: speechStatusSchema,
