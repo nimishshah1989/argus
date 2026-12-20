@@ -76,6 +76,13 @@ export function actionCenterOf(
     : null;
 }
 
+const TODAY_GROUPS = ['running', 'averages', 'saved', 'free'] as const;
+
+/** Whether this month's Team Focus actions, with their saved notes, could be read. */
+const focusRead = (facts: DashboardFacts) =>
+  facts.reply.figures.find((f) => f.key === 'team-focus')?.status === 'ready' &&
+  facts.notes !== null;
+
 /** The inbox from the board and the Team Focus figure (with the month's notes laid over it). */
 function inboxFrom(facts: DashboardFacts, t: Translate): DashboardModel['inbox'] {
   const figure = facts.reply.figures.find((f) => f.key === 'team-focus');
@@ -98,8 +105,9 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
   const { reply, prior, open, board, machines } = facts;
   const figureOf = (key: string) => reply.figures.find((f) => f.key === key);
   const priorDay = dayText(priorDate(reply.asOf));
-  // ADR 0078: Today keeps the headline group; the other figures show on their question pages (`moved.ts`).
-  const headline = cardSection('running', { reply, prior }, t);
+  // ADR 0078 kept the headline group here; Bhaven's review rows 7 to 12 add the averages, the downtime saved and the
+  // breakdown-free band, in that order. Where the time goes and Machine data stay on their question pages (`moved.ts`).
+  const sections = TODAY_GROUPS.flatMap((id) => cardSection(id, { reply, prior }, t) ?? []);
   const inbox = inboxFrom(facts, t);
   const read =
     board !== null || (figureOf('team-focus')?.status === 'ready' && facts.notes !== null);
@@ -116,8 +124,14 @@ export function dashboardModel(facts: DashboardFacts, translate: Translate): Das
     needs: needsOf(open, machines, t),
     actionCenter: actionCenterOf(board, t),
     teamFocus: teamFocusOf(reply, t),
+    counts: {
+      actionCenter: board === null ? null : board.counts.open,
+      teamFocus: focusRead(facts)
+        ? inbox.filter((item) => item.source === 'team-focus' && item.status === 'open').length
+        : null,
+    },
     strips: dashboardStrips(facts.board, facts.reply, t),
-    sections: headline ? [headline] : [],
+    sections,
     source: sourceLine(t('v2m.source'), reply.asOf),
     words: { why: t('v2m.why') },
   };

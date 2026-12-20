@@ -26,13 +26,12 @@ function Down({ down }: { down: DownModel }) {
 }
 
 /** "Team load": who carries the month's open actions, the ones nobody owns, and the way to Team Focus. */
-function TeamLoad({ load }: { load: TeamLoadModel }) {
+export function TeamLoad({ load, home = false }: { load: TeamLoadModel; home?: boolean }) {
   const { t } = useTranslation();
+  // On Team Focus itself (Bhaven's review row 16) the way to Team Focus would lead back to the same page.
+  const aside = home ? undefined : <LinkButton href={load.link.href}>{load.link.label}</LinkButton>;
   return (
-    <Panel
-      title={load.title}
-      aside={<LinkButton href={load.link.href}>{load.link.label}</LinkButton>}
-    >
+    <Panel title={load.title} aside={aside}>
       <div className="v2-stack v2-gap-8">
         {load.takeaway ? <Takeaway data={load.takeaway} /> : null}
         {load.people.map((person) => (

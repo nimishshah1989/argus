@@ -37,6 +37,11 @@ export type DashboardModel = {
   actionCenter: BannerModel | null;
   /** This month's Team Focus actions still open, and the top one, with the way in; none when none is open. */
   teamFocus: BannerModel | null;
+  /**
+   * The counts on Today's top cards (Bhaven's review row 5): the Action Center's open nudges and this month's open Team
+   * Focus actions; null when it could not be read. The upcoming PM count is read by the page itself.
+   */
+  counts: { actionCenter: number | null; teamFocus: number | null };
   /** The page's action strips (the kit drops the empty ones). */
   strips: Strip[];
   /**

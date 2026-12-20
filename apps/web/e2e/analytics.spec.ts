@@ -128,11 +128,11 @@ const HOME: Record<string, Home> = {
   'dashboard.total-breakdowns': 'today',
   'dashboard.breakdown-free': 'today',
   'dashboard.pm-hours': 'explorer',
-  'dashboard.no-downtime-hours': 'explorer',
+  'dashboard.no-downtime-hours': 'today',
   'dashboard.plant-events': 'explorer',
-  'dashboard.avg-complaints-per-day': 'explorer',
-  'dashboard.avg-bd-hours-per-day': 'explorer',
-  'dashboard.avg-bd-hours-per-machine': 'explorer',
+  'dashboard.avg-complaints-per-day': 'today',
+  'dashboard.avg-bd-hours-per-day': 'today',
+  'dashboard.avg-bd-hours-per-machine': 'today',
   'dashboard.total-machines': 'registers',
   'dashboard.utilities': 'registers',
   'dashboard.dg-sets': 'registers',
@@ -144,13 +144,13 @@ const HOME: Record<string, Home> = {
   'dashboard.costliest-problems': 'problems',
 };
 
-/** Opens a page that holds Dashboard figures and every fold on it; Today's body is ready with its inbox, the rest with All the numbers. */
+/** Opens a page that holds Dashboard figures and every fold on it; Today's body is ready with its top cards, the rest with All the numbers. */
 async function openHome(page: Page, home: Home): Promise<void> {
   if (home !== 'today') await page.goto(PATH[home]);
   await openShowDetail(
     page,
     home === 'today'
-      ? page.getByRole('region', { name: 'What needs you now' })
+      ? page.getByRole('region', { name: 'Where to act', exact: true })
       : page.locator('details.v2-show-detail > summary', { hasText: 'All the numbers' }).first(),
   );
 }
@@ -266,7 +266,9 @@ const firstHeld = (reply: FiguresReply) =>
 async function expectShellMenu(page: Page, wide: boolean) {
   // The page swaps its loading frame for the loaded one when the figures arrive, which closes a menu opened before then:
   // open the menu only once the Dashboard has loaded.
-  await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Breakdown overview', exact: true }),
+  ).toBeVisible();
   // The header is on the page, which a phone's open menu makes inert: read it first.
   // Bhaven's review rows 21 and 26: no "?" and no records-to-fix pill in the header; the Guide is in the profile menu.
   const header = page.locator('header.v2-header');
@@ -439,8 +441,9 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   for (const figure of dashboard)
     if (HOME[figure.key] !== 'today') await expect(tile(page, figure.key)).toHaveCount(0);
 
-  // The table above the cards is built from the existing /state, with no new endpoint.
-  await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
+  // Bhaven's review rows 13 and 14: the machines down are one line under the search; the inbox is in the Action Center.
+  await expect(page.locator('.today-down')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What needs you now' })).toHaveCount(0);
 
   // One headline figure opens the rows behind it, in the drawer: the URL names it and Back closes it.
   const drilled = ready.find(
@@ -481,11 +484,11 @@ test('a head lands on Today with the live figures, a drill and the data checklis
 });
 
 /**
- * The honesty gate on the table: a head lands straight on Today, so a slow `/state` must not read as an all-clear.
- * The reply is held for a moment to catch the page before its data lands. The page waits for it whole, so it is the
- * loading state, never a quiet "Nothing needs you now".
+ * The honesty gate on the machines-down line (Bhaven's review row 14): a head lands straight on Today, so a slow
+ * `/state` must not read as an all-clear. The reply is held for a moment to catch the page before its data lands. The
+ * page waits for it whole, so it is the loading state, never a quiet "No machine is down right now."
  */
-test('the needs-now table says it is loading until /state arrives, never a false all-clear', async ({
+test('the machines-down line says it is loading until /state arrives, never a false all-clear', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -496,16 +499,11 @@ test('the needs-now table says it is loading until /state arrives, never a false
   await signIn(page, 'head');
 
   await expect(page.getByText('Loading…', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Nothing needs you now.', { exact: true })).toHaveCount(0);
-  await expect(page.getByText(/clocks breached/)).toHaveCount(0);
+  await expect(page.getByText('No machine is down right now.', { exact: true })).toHaveCount(0);
+  await expect(page.getByText(/machines? down now:/)).toHaveCount(0);
 
-  // Once /state lands, the page says what it knows: the count line, or the plain all-clear.
-  await expect(
-    page
-      .getByText(/clocks breached/)
-      .or(page.getByText('Nothing needs you now.', { exact: true }))
-      .first(),
-  ).toBeVisible({ timeout: 15_000 });
+  // Once /state lands, the page says what it knows: the machines down, or the plain all-clear.
+  await expect(page.locator('.today-down')).toBeVisible({ timeout: 15_000 });
 });
 
 test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {

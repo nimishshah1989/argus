@@ -51,16 +51,13 @@ describe('Where the time goes, on the Breakdown explorer', () => {
       createElement(ExplorerView, { model: model!, nav, title: 'MTTR and MTBF' }),
     );
 
-  it('carries the six cards, each with what it covers and the rows behind it', () => {
+  it('carries the two cards left after the averages and the downtime saved went to Today, each with what it covers', () => {
     const model = explorerModel(real, realT, moved)!;
     expect(model.time?.title).toBe('Where the time goes');
+    // Bhaven's review rows 8 and 9 moved the three averages and the no-downtime hours to Today; each shows once.
     expect(model.time?.kpis.map((k) => k.id.replace('dashboard.', ''))).toEqual([
       'pm-hours',
-      'no-downtime-hours',
       'plant-events',
-      'avg-complaints-per-day',
-      'avg-bd-hours-per-day',
-      'avg-bd-hours-per-machine',
     ]);
     expect(model.time?.kpis.every((k) => k.meaning.length > 0)).toBe(true);
   });

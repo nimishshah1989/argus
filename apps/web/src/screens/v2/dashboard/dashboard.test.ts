@@ -14,6 +14,7 @@ import type { Translate } from '../figures/read.js';
 import { dashboardModel } from './adapter.js';
 import type { DashboardFacts, DashboardModel, PlantMachine } from './model.js';
 import { movedModel, type MovedModel } from './moved.js';
+import { Tickets } from './InboxCard.js';
 import { DashboardView } from './View.js';
 
 /** The catalogue as a screen asks for it: `{n}` gaps and i18next's `{{n}}` gaps both filled. */
@@ -125,8 +126,14 @@ describe('the Dashboard from the engine’s own reply', () => {
     ];
     expect(dashboardKeys).toHaveLength(20);
     expect([...shown].sort()).toEqual([...dashboardKeys].sort());
-    // Today itself prints only the headline group, and none of what moved.
-    expect(model().sections.map((section) => section.id)).toEqual(['running']);
+    // Today prints the headline group, the averages, the downtime saved and the breakdown-free band (Bhaven's review
+    // rows 7 to 12), and none of what moved.
+    expect(model().sections.map((section) => section.id)).toEqual([
+      'running',
+      'averages',
+      'saved',
+      'free',
+    ]);
     for (const gone of ['costliest', 'warning', 'charts', 'machines'])
       expect(model()).not.toHaveProperty(gone);
   });
@@ -429,44 +436,47 @@ describe('the page', () => {
     );
   const text = (markup: string) => markup.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-  it('opens on the answer, the two banners, the headline figures, then what needs you with its side cards, and nothing else (ADR 0078)', () => {
+  it('opens on the search, the machines down and the three cards, then the figures in Bhaven’s order, and nothing else (review 19 Dec)', () => {
     const m = model({ open: { tickets: [breached()], now: NOW }, board: board(1, 0) });
     const out = render(m);
-    // The two banners became action strips, which have no heading (sweep 706; sweep.test.ts checks the strips).
-    const headings = [...out.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)]
-      .map((h) => text(h[1]!).trim())
-      .filter((h) => h !== 'Action Center' && h !== 'Team Focus');
-    // ADR 0072 decision 3, wireframe S01: beside the inbox, "Down right now" (the breached ticket's machine is stopped)
-    // and "Team load" (the Team Focus figure is ready). "PM this week" needs the PM calendar, which Today does not read.
-    expect(headings.slice(0, 4)).toEqual([
+    const headings = [...out.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((h) => text(h[1]!).trim());
+    // Rows 7 to 12: the breakdown overview, the averages, the downtime saved, the response times, the band last.
+    expect(headings).toEqual([
       'Breakdown overview',
+      'Averages',
+      'Downtime already saved',
+      'Response and repair time',
+      'Breakdown-free trend',
+    ]);
+    // Rows 4, 13, 15 and 16: no verdict, no inbox, no tickets past their clock, no side cards on Today.
+    for (const gone of [
       'What needs you now',
       'Down right now',
       'Team load',
-    ]);
-    // ADR 0078: every section that answers another question moved to its question page; Today has no fold of them.
-    for (const gone of [
-      'Where the time goes',
-      'Machine data',
-      'Problems costing the most downtime',
-      'Failing faster than before',
-      'Breakdowns against downtime',
-      'Machine expansion timeline',
-      'Machines by downtime',
+      'Open tickets past their clock',
     ])
-      expect(headings).not.toContain(gone);
+      expect(text(out)).not.toContain(gone);
+    expect(text(out)).not.toMatch(/things? needs? you\./);
     expect(out).not.toContain('<summary>All the numbers</summary>');
-    // The verdict counts the inbox's open items (here the Team Focus actions of the month), not the one ticket.
-    const open = m.inbox.filter((item) => item.status === 'open').length;
-    expect(open).toBeGreaterThan(1);
-    expect(text(out)).toContain(`${open} things need you.`);
-    expect(out).toContain('Records to 11-Nov-2026');
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
+    // Row 2: the search leads; row 14: the machine stopped on the breached ticket, in one line.
+    expect(out.indexOf('today-search')).toBeLessThan(out.indexOf('today-down'));
+    expect(text(out)).toContain('1 machine down now:');
+    // Row 5: the Action Center and Team Focus cards, each a link to its page (no PM card without the PM right here).
+    expect(out).toContain('href="/analytics/today/action-center"');
+    expect(out).toContain('href="/analytics/today?screen=team-focus"');
+    // 2 top cards, 4 headline, 3 averages, 1 downtime saved, 1 breakdown-free.
+    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(11);
   });
 
-  it('shows ten rows of a longer table with the way to the rest', () => {
+  it('shows ten rows of a longer table of tickets past their clock, now parked, with the way to the rest', () => {
     const many = Array.from({ length: 12 }, () => breached());
-    const out = render(model({ open: { tickets: many, now: NOW } }));
+    const out = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        null,
+        createElement(Tickets, { needs: model({ open: { tickets: many, now: NOW } }).needs }),
+      ),
+    );
     expect(text(out)).toContain('1–10 of 12');
   });
 });
