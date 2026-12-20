@@ -18,17 +18,18 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
   const { section, tab } = place(sectionsFor(me?.role, me?.grants), pathname, search);
   if (!tab) return null;
   const question = t(section.question ?? section.label);
+  const shown = section.tabs.filter((each) => !each.hidden);
   return (
     <>
       <p className="v2-sub" data-testid="page-question">
         {question}
       </p>
-      {section.tabs.length < 2 ? null : (
+      {shown.length < 2 || tab.hidden ? null : (
         // The tab row stays in view under the header while the page scrolls (elevate.css `.v2-page-tabs`).
         <div className="v2-page-tabs">
           <Segmented
             label={t('ashell.tabs', { section: question })}
-            options={section.tabs.map((each) => ({ key: each.to, label: t(each.label) }))}
+            options={shown.map((each) => ({ key: each.to, label: t(each.label) }))}
             value={tab.to}
             onChange={(to) => navigate(to)}
           />

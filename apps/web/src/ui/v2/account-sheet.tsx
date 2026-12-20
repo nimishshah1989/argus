@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through t() */
-import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { QueryClientContext, useQuery } from '@tanstack/react-query';
+import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { askWhoIsActing, clearToken, getBrand, getMe, signOut, type Me } from '../../api.js';
@@ -9,7 +9,9 @@ import { disablePush } from '../../push.js';
 import { mayOpenDesk } from '../../roles.js';
 import {
   ArrowRightLeft,
+  BookOpen,
   ChevronRight,
+  Cog,
   CirclePlus,
   KeyRound,
   LogOut,
@@ -115,7 +117,32 @@ function NavRow({ to, icon: RowIcon, label }: { to: string; icon: IconComponent;
   );
 }
 
-function Body({ user, onSignOut }: { user: Me; onSignOut: () => void }) {
+const NO_LINKS: readonly ProfileLink[] = [];
+
+/** The frame's rows: Settings, then the Guide. */
+function LinkRows({ links }: { links: readonly ProfileLink[] }) {
+  return links.map((link) => (
+    <NavRow
+      key={link.to}
+      to={link.to}
+      icon={link.kind === 'guide' ? BookOpen : Cog}
+      label={link.label}
+    />
+  ));
+}
+
+/** A row the frame adds to the sheet: the Guide and Settings sit here, beside the person's own settings (review row 21). */
+export type ProfileLink = { to: string; label: string; kind: 'guide' | 'settings' };
+
+function Body({
+  user,
+  onSignOut,
+  links,
+}: {
+  user: Me;
+  onSignOut: () => void;
+  links: readonly ProfileLink[];
+}) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const company = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company ?? '';
@@ -148,6 +175,7 @@ function Body({ user, onSignOut }: { user: Me; onSignOut: () => void }) {
       {!onDesk && mayOpenDesk(user.role) ? (
         <NavRow to="/desk" icon={Menu} label={t('account.desk')} />
       ) : null}
+      <LinkRows links={links} />
       {GUJARATI_ON ? <LanguageChoice /> : null}
       <AlertsCard personId={user.actingPersonId || undefined} />
       {grant ? null : <NavRow to="/password" icon={KeyRound} label={t('account.changePassword')} />}
@@ -192,9 +220,12 @@ export async function leaveThisPhone(): Promise<void> {
 export function AccountSheet({
   open,
   onOpenChange,
+  links,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Extra rows for the analytics frame's profile: the Guide and Settings. */
+  links?: readonly ProfileLink[];
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -218,8 +249,43 @@ export function AccountSheet({
       {confirming ? (
         <SignOutPrompt onCancel={() => setConfirming(false)} onConfirm={() => void signOutNow()} />
       ) : (
-        <Body user={user} onSignOut={() => setConfirming(true)} />
+        <Body user={user} onSignOut={() => setConfirming(true)} links={links ?? NO_LINKS} />
       )}
     </BottomSheet>
   );
+}
+
+/** The profile button and its sheet, once a query client is around to read who is signed in. */
+function Profile({ links }: { links: readonly ProfileLink[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const user = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  usePushBinding(user?.actingPersonId || undefined);
+  if (!user) return null;
+  return (
+    <>
+      <button
+        type="button"
+        className="v2-btn v2-btn-ghost v2-profile-btn"
+        aria-haspopup="dialog"
+        title={t('review.profile.open')}
+        onClick={() => setOpen(true)}
+      >
+        <span className="v2-profile-avatar" aria-hidden="true">
+          <UserRound size={16} />
+        </span>
+        <span className="v2-profile-name">{shownName(user)}</span>
+      </button>
+      <AccountSheet open={open} onOpenChange={setOpen} links={links} />
+    </>
+  );
+}
+
+/**
+ * The signed-in person at the header's right (Bhaven's review, row 21): their name opens the account sheet, which now
+ * also holds the Guide and Settings, so the header no longer needs its own "?". A page drawn with no query client (a
+ * render test, the gallery) knows no person, so it draws nothing.
+ */
+export function ProfileMenu({ links }: { links: readonly ProfileLink[] }) {
+  return useContext(QueryClientContext) ? <Profile links={links} /> : null;
 }

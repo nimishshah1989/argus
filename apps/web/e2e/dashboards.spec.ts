@@ -19,7 +19,8 @@ test('a head builds a dashboard, it survives a reload, and a shared copy hides a
   await expect(cards.first()).toBeVisible();
   const standard = await cards.count();
   expect(standard).toBeGreaterThan(3);
-  await expect(page.getByRole('group', { name: /What needs me now/ })).toContainText(
+  // Bhaven's review row 3: My dashboard waits on Park for later, out of Today's tab row.
+  await expect(page.getByRole('group', { name: /What was taken off/ })).toContainText(
     'My dashboard',
   );
   // The role's dashboard is not the person's to change: a copy is.

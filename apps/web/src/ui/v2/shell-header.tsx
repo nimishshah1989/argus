@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- icon names, a "?" mark and typed unions only; every visible word comes in as a prop or t() */
-import type { MouseEvent, RefObject } from 'react';
+import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FreshStamp } from './sync-status.js';
 import { Icon } from './icons.js';
@@ -76,6 +76,26 @@ function LinkOut({ link, onGo }: { link: HeaderLink; onGo: (href: string) => voi
   );
 }
 
+/** The alerts bell, with its count; drawn only when something opens on its press. */
+function AlertsBell({ alerts, onAlerts }: { alerts: number; onAlerts: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className="v2-icon-btn v2-alerts"
+      aria-label={alerts ? `${t('alerts.title')} (${alerts})` : t('alerts.title')}
+      onClick={onAlerts}
+    >
+      <Icon name="bell" size={18} />
+      {alerts ? (
+        <span className="v2-badge" aria-hidden="true">
+          {alerts}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
 /** The plant's name, then how fresh the page's figures are. */
 function PlantLine({ plant }: { plant?: string }) {
   return (
@@ -86,7 +106,11 @@ function PlantLine({ plant }: { plant?: string }) {
   );
 }
 
-/** The sticky glass header: on a phone the menu, then the page title, the plant, the search, the links and the alerts. */
+/**
+ * The sticky glass header: on a phone the menu, then the page title, the plant, the search, the links, and at the right
+ * the signed-in person's profile (`account`), which holds the Guide and Settings (Bhaven's review, row 21). The alerts
+ * bell draws only when something opens on its press (row 22: the bell opened nothing, so it is parked).
+ */
 export function Header({
   title,
   plant,
@@ -99,6 +123,7 @@ export function Header({
   onSearch,
   onAlerts,
   onGo,
+  account,
 }: {
   title: string;
   plant?: string;
@@ -111,6 +136,7 @@ export function Header({
   onSearch?: () => void;
   onAlerts?: () => void;
   onGo: (href: string) => void;
+  account?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -131,19 +157,8 @@ export function Header({
       {links.map((link) => (
         <LinkOut key={link.id} link={link} onGo={onGo} />
       ))}
-      <button
-        type="button"
-        className="v2-icon-btn v2-alerts"
-        aria-label={alerts ? `${t('alerts.title')} (${alerts})` : t('alerts.title')}
-        onClick={onAlerts}
-      >
-        <Icon name="bell" size={18} />
-        {alerts ? (
-          <span className="v2-badge" aria-hidden="true">
-            {alerts}
-          </span>
-        ) : null}
-      </button>
+      {onAlerts ? <AlertsBell alerts={alerts} onAlerts={onAlerts} /> : null}
+      {account}
     </header>
   );
 }

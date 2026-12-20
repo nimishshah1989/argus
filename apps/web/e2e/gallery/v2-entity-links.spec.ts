@@ -17,6 +17,9 @@ const machine = (scope: ReturnType<Page['locator']>, code: string) =>
 async function open(page: Page, url = PAGE) {
   await page.goto('about:blank');
   await page.goto(url);
+  // The pointer starts at the page's top left corner, over the slim rail, which then slides open over the page's edge
+  // (Bhaven's review row 23); a person reading the page has it over the page.
+  await page.mouse.move(720, 450);
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('November is')).toBeVisible();
 }
