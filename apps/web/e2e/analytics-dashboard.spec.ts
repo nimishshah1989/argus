@@ -21,7 +21,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Breakdown overview', exact: true }),
+    ).toBeVisible();
     // Any closed fold first (ADR 0041); Today keeps only the headline figures (ADR 0078).
     await openShowDetail(page);
     const availability = page.getByRole('region', { name: 'Fleet availability', exact: true });

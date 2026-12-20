@@ -186,3 +186,27 @@ Nimish, 15 Dec: every existing page is elevated to Bhavin's catalogue. Moves one
 | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------- |
 | Breakdown-free machines: count of in service, change against 30 days earlier, rows behind | `dashboard.breakdown-free`                                     | better | hero band above the headline tiles (was the fifth tile, under Show detail) |
 | Breakdown-free over the last 30 days, 30-day average, 365-day record and the gap to it    | `dashboard.breakdown-free` `days`, `record`, `recordDay` (new) | new    | the hero band's area, its key and its gap line                             |
+
+## Bhaven's review (19 Dec 2026, rows 2 to 17 and 20)
+
+Nimish, 20 Dec: work through Bhaven's review notes one by one. Today is rebuilt in Bhaven's order; what left it moved to a named page, nothing deleted.
+
+| Item                                                                        | Source                                        | v2     | Where in v2                                                                                      |
+| --------------------------------------------------------------------------- | --------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------ |
+| Search as the page's lead (row 2): machines, tickets, people, pages         | shell search (`OpenSearchContext`)            | better | a large box at the top of Today opening the same search as the header and Ctrl K                 |
+| Current date and time (row 20)                                              | browser clock                                 | new    | beside the search, to the minute                                                                 |
+| Summary line "N things need you" with Why (row 4)                           | `adapter.ts` `verdictOf`                      | moved  | removed from Today; the open count is the Action Center card                                     |
+| Action Center and Team Focus banners (row 5)                                | `actionCenterOf`, `teamFocusOf`, strips       | better | three cards in a row: Action Center (open nudges), Upcoming PM (new), Team Focus (open actions)  |
+| Upcoming preventive maintenance count (row 5)                               | `GET /pm/occurrences` (`upcomingPm`)          | new    | the middle card, for a login with `pm.view`; opens PM dates                                      |
+| Live status link (row 6)                                                    | desk Live board                               | new    | under the three cards; opens `/desk/board`                                                       |
+| Breakdown overview: availability, breakdown %, downtime, breakdowns (row 7) | `cards.ts` group `running`                    | same   | first figure row, same order, same drills                                                        |
+| Averages: complaints a day, breakdown hours a day and a machine (row 8)     | `cards.ts` group `averages`                   | moved  | own row on Today (was in Where the time goes on the Breakdown explorer)                          |
+| Breakdown hours with no downtime (row 9)                                    | `cards.ts` group `saved`                      | moved  | "Downtime already saved" on Today (was on the Breakdown explorer)                                |
+| Average response and hands-on repair time, CNC (row 10)                     | `GET /api/v1/analytics/response-repair` (new) | new    | two cards after the downtime saved; scope is the setting `analytics.response-scope`, CNC default |
+| Breakdown-free band (row 12)                                                | `cards.ts` group `free`, `heroBand`           | same   | last on the page, under the response cards                                                       |
+| What needs you now inbox, every status, server items (row 13)               | `InboxCard.tsx` `Inbox`                       | moved  | Action Center, under its tables, same filter and items                                           |
+| Down right now (row 14)                                                     | `side-cards.ts` `downOf`                      | better | one line under the search: count, first five codes (each opens its machine), "and N more"        |
+| Open tickets past their clock (row 15)                                      | `tables.ts` `needsOf`                         | moved  | Park for later, under the parked list                                                            |
+| Team load (row 16)                                                          | `side-cards.ts` `teamLoadOf`                  | moved  | Team Focus, under the people table                                                               |
+| Years of data (row 17)                                                      | `YearsChoice`                                 | moved  | on Today above the cards (was in the header row); other pages unchanged                          |
+| Where the time goes on the Breakdown explorer                               | `cards.ts` group `time`                       | same   | keeps PM hours and plant events; the four cards above show once, on Today                        |

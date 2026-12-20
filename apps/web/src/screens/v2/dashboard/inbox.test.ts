@@ -14,6 +14,7 @@ import type { Translate } from '../figures/read.js';
 import { dashboardModel } from './adapter.js';
 import { byInbox, focusItems, inboxOf, nudgeItems, rowOf, statusCounts } from './inbox.js';
 import type { PlantMachine } from './model.js';
+import { Inbox } from './InboxCard.js';
 import { DashboardView } from './View.js';
 
 const t: Translate = (key, values = {}) =>
@@ -218,15 +219,24 @@ describe('Today with the inbox', () => {
     },
     t,
   );
-  const render = (extra?: InboxItem[]) =>
+  const nav = [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }];
+  const today = () =>
     renderToStaticMarkup(
       createElement(
         MemoryRouter,
         { initialEntries: ['/analytics/today'] },
-        createElement(DashboardView, {
-          model,
-          nav: [{ id: 'today', label: 'Today', icon: 'today' as const, href: '/a', current: true }],
-          title: 'Dashboard',
+        createElement(DashboardView, { model, nav, title: 'Dashboard' }),
+      ),
+    );
+  /** The inbox where Bhaven's review row 13 moved it: under the Action Center's tables, with its own heading. */
+  const render = (extra?: InboxItem[]) =>
+    renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ['/analytics/today/action-center'] },
+        createElement(Inbox, {
+          items: model.inbox,
+          title: 'What needs you now',
           ...(extra ? { extra } : {}),
         }),
       ),
@@ -238,15 +248,17 @@ describe('Today with the inbox', () => {
     expect([...model.inbox].sort(byInbox)).toEqual(model.inbox);
   });
 
-  it('puts the inbox under the headline figures, with no fold of the figures that answer another question (ADR 0078)', () => {
-    const out = render();
-    const inbox = out.indexOf('What needs you now');
-    expect(inbox).toBeGreaterThan(out.indexOf('Breakdown overview'));
+  it('leaves Today without the inbox, and with no fold of the figures that answer another question (review row 13, ADR 0078)', () => {
+    const out = today();
+    expect(out).not.toContain('What needs you now');
     expect(out).not.toContain('<summary>All the numbers</summary>');
     // Where the time goes is on the Breakdown explorer; Machine data and Machines by downtime on the Machines register.
     for (const heading of ['Where the time goes', 'Machine data', 'Machines by downtime'])
       expect(out, heading).not.toContain(heading);
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
+    // The inbox keeps every status in the Action Center, under its own heading, with no tickets past their clock.
+    const inbox = render();
+    expect(inbox).toContain('What needs you now');
+    expect(inbox).not.toContain('Open tickets past their clock');
   });
 
   it('shows the open items first and the server’s extra items through the seam', () => {
