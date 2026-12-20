@@ -2,27 +2,31 @@
 
 Built from v1 `screens/settings/Plant.tsx` (`PlantSettings`, `Home`, `NoAccess`) and `Jobs.tsx` (`JobsScreen`), e2e `settings-plant.spec.ts` and `settings-jobs.spec.ts`, wireframe `design/wireframes/S26-settings.html` (approved). Ticket S26-1 (issue 788); Company and Translations moved to the kit for issue 794. Decisions: ADR 0044 d4, ADR 0046 d2–4, ADR 0047 item 1.
 
-| Item                                                                  | Source                               | v2      | Where in v2                                                              |
-| --------------------------------------------------------------------- | ------------------------------------ | ------- | ------------------------------------------------------------------------ |
-| Admin and head only; everyone else "no access"                        | `PlantSettings`                      | same    | `settingsAccess` gate inside the kit shell                               |
-| Desktop left menu: Desk (Open, Live board), then the plant pages      | `SideNav`                            | changed | kit `Shell` rail (Desk current) + `<nav aria-label="Settings">` of links |
-| Phone list with sub-line and chevron, "Back to desk"                  | `Home`, `TopBar`                     | same    | phone home list                                                          |
-| A page's "Settings" back link on the phone                            | `TopBar back`                        | same    | page header                                                              |
-| Wide `/settings` opens Machines                                       | `Navigate`                           | same    | `SettingsView`                                                           |
-| Background jobs entry only for who may see failed jobs                | `canSeeJobs`                         | same    | menu filter                                                              |
-| Failed-jobs count on the menu ("n failed")                            | `FailedCount`, `jobs.menu.withCount` | same    | menu link label                                                          |
-| Failed job rows: reason, attempts, failed at, Retry and its states    | `JobsScreen`                         | same    | kit rows (list items)                                                    |
-| Jobs takeaway "1 job has failed: kind, n attempts, failed ago (when)" | wireframe                            | new     | `jobsTakeaway` above the rows                                            |
-| People / Logins admin gate inside the page                            | `People.tsx`                         | same    | v1 body until S26-4                                                      |
-| Page list (menu, routes, jobs-only entry)                             | `Plant.tsx` `PLANT_PAGES`            | same    | `pages.ts` (icons dropped: the v2 menu never drew them)                  |
-| Company: name, language, time zone with help lines                    | `Company.tsx`                        | same    | `CompanyView` Details card                                               |
-| Company: feature switches (work requests, pause, live board)          | `Company.tsx`                        | same    | `CompanyView` Features card (checkboxes)                                 |
-| Company: logo (current or none, choose file, upload, saved/failed)    | `Company.tsx` `LogoSection`          | same    | `CompanyView` Logo card                                                  |
-| Company: Save changes, one PUT per changed key, saved/failed line     | `Company.tsx`, `company-spec.ts`     | same    | `CompanyView`; load failure is the kit error/offline state               |
-| Translations: search, missing keys with English, Gujarati box per key | `Translations.tsx`                   | same    | `TranslationsView` table (first 50, then "n more keys")                  |
-| Translations: Save translations, applied at once, saved/failed line   | `Translations.tsx`                   | same    | `TranslationsView`                                                       |
-| Translations takeaway "n of total keys have no Gujarati" and a bar    | wireframe                            | new     | `TranslationsView` lead                                                  |
+| Item                                                                  | Source                               | v2   | Where in v2                                                                                                             |
+| --------------------------------------------------------------------- | ------------------------------------ | ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| Admin and head only; everyone else "no access"                        | `PlantSettings`                      | same | `settingsAccess` gate inside the kit shell                                                                              |
+| Desktop left menu: Desk (Open, Live board), then the plant pages      | `SideNav`                            | same | kit `Shell` rail (Desk current) + `<nav>` of links in its own left column beside the open page (Bhaven's review row 82) |
+| Phone list with sub-line and chevron, "Back to desk"                  | `Home`, `TopBar`                     | same | phone home list                                                                                                         |
+| A page's "Settings" back link on the phone                            | `TopBar back`                        | same | page header                                                                                                             |
+| Wide `/settings` opens Machines                                       | `Navigate`                           | same | `SettingsView`                                                                                                          |
+| Background jobs entry only for who may see failed jobs                | `canSeeJobs`                         | same | menu filter                                                                                                             |
+| Failed-jobs count on the menu ("n failed")                            | `FailedCount`, `jobs.menu.withCount` | same | menu link label                                                                                                         |
+| Failed job rows: reason, attempts, failed at, Retry and its states    | `JobsScreen`                         | same | kit rows (list items)                                                                                                   |
+| Jobs takeaway "1 job has failed: kind, n attempts, failed ago (when)" | wireframe                            | new  | `jobsTakeaway` above the rows                                                                                           |
+| People / Logins admin gate inside the page                            | `People.tsx`                         | same | v1 body until S26-4                                                                                                     |
+| Page list (menu, routes, jobs-only entry)                             | `Plant.tsx` `PLANT_PAGES`            | same | `pages.ts` (icons dropped: the v2 menu never drew them)                                                                 |
+| Company: name, language, time zone with help lines                    | `Company.tsx`                        | same | `CompanyView` Details card                                                                                              |
+| Company: feature switches (work requests, pause, live board)          | `Company.tsx`                        | same | `CompanyView` Features card (checkboxes)                                                                                |
+| Company: logo (current or none, choose file, upload, saved/failed)    | `Company.tsx` `LogoSection`          | same | `CompanyView` Logo card                                                                                                 |
+| Company: Save changes, one PUT per changed key, saved/failed line     | `Company.tsx`, `company-spec.ts`     | same | `CompanyView`; load failure is the kit error/offline state                                                              |
+| Translations: search, missing keys with English, Gujarati box per key | `Translations.tsx`                   | same | `TranslationsView` table (first 50, then "n more keys")                                                                 |
+| Translations: Save translations, applied at once, saved/failed line   | `Translations.tsx`                   | same | `TranslationsView`                                                                                                      |
+| Translations takeaway "n of total keys have no Gujarati" and a bar    | wireframe                            | new  | `TranslationsView` lead                                                                                                 |
 
 Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - Q1: attention badges for other pages (overdue, gap, missing) and the menu takeaway are not built: v1 only badges Background jobs (ADR 0046 d4).
+
+## Bhaven's review row 82 (20 Dec 2026)
+
+"Clicking Company setup does nothing; same for Segments, PM plans and the others." The wide layout drew the whole menu and then the open page below it, so a click changed the page off screen. The wide menu now sits in its own left column (held in view while the page scrolls) and the page opens beside it, as v1's left menu did. The phone home list and the order of every control are unchanged.
