@@ -28,10 +28,9 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
     'aria-current',
     'page',
   );
-  await expect(rail(page).getByRole('link', { name: 'Park for later', exact: true })).toHaveAttribute(
-    'href',
-    '/analytics/park',
-  );
+  await expect(
+    rail(page).getByRole('link', { name: 'Park for later', exact: true }),
+  ).toHaveAttribute('href', '/analytics/park');
   const header = page.locator('header.v2-header');
   await expect(header.getByRole('link')).toHaveCount(0);
   await expect(header.getByRole('button', { name: 'Alerts' })).toHaveCount(0);
