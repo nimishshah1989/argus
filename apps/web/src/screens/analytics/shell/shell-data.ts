@@ -40,6 +40,11 @@ export interface ShellTab {
   aka?: MessageKey;
   /** A page of the entry that draws no tab (Bhaven's review row 3): it still marks the entry and the search finds it. */
   hidden?: boolean;
+  /**
+   * The `to` of the tab whose second row this page sits in (the Breakdown explorer's items, Bhaven's review row 59):
+   * it draws no tab in the entry's row, marks that tab, and draws in the row under it.
+   */
+  under?: string;
 }
 
 export interface ShellSection {
@@ -68,11 +73,38 @@ export const parkedUnder = (role: string | undefined): SectionId =>
 const BREAKDOWNS = '/analytics/breakdowns';
 const MACHINES = '/analytics/machines';
 const FORECAST = '/analytics/forecast-scorecard';
+const EXPLORER = `${BREAKDOWNS}?screen=a3-mttr-mtbf`;
 const screenTab = (path: string, screen: string, label?: MessageKey): ShellTab => ({
   to: `${path}?screen=${screen}`,
   label: label ?? SCREEN_LABELS[screen]!,
   ...(label ? { aka: SCREEN_LABELS[screen]! } : {}),
 });
+
+/** The Breakdown explorer's second row (Bhaven's review rows 59–65, 87): nine of the old tool's pages, in his order. */
+const item = (tab: ShellTab): ShellTab => ({ ...tab, hidden: true, under: EXPLORER });
+const EXPLORER_ITEMS: readonly ShellTab[] = [
+  item(screenTab(BREAKDOWNS, 'a1-bd-pm', 'review.explorer.item.bdPm')),
+  item(screenTab(BREAKDOWNS, 'a2-category-cell', 'review.explorer.item.category')),
+  item({
+    to: `${BREAKDOWNS}?screen=a2-category-cell&part=cell`,
+    label: 'review.explorer.item.cell',
+  }),
+  item({ to: EXPLORER, label: 'review.explorer.item.mttr', aka: 'analytics.screen.a3-mttr-mtbf' }),
+  item(screenTab(MACHINES, 'a8-age', 'review.explorer.item.age')),
+  item({
+    to: FORECAST,
+    label: 'review.explorer.item.bottleneck',
+    aka: 'analytics.screen.a9-bottleneck-forecast',
+  }),
+  item(screenTab(FORECAST, 'forecast-lab', 'review.explorer.item.forecast')),
+  item({
+    to: '/analytics/cost',
+    label: 'review.explorer.item.money',
+    money: true,
+    aka: 'analytics.screen.money-matters',
+  }),
+  item(screenTab(MACHINES, 'oem-analytics', 'review.explorer.item.oem')),
+];
 
 /** ADR 0086: the seven entries in the floor's order; the tab names are ADR 0078's. */
 export const SECTIONS: readonly ShellSection[] = [
@@ -110,21 +142,12 @@ export const SECTIONS: readonly ShellSection[] = [
         group: 'machines',
         aka: 'analytics.screen.registers',
       },
-      screenTab(MACHINES, 'a8-age', 'ashell.tab.age'),
       screenTab(MACHINES, 'a7-footprint'),
       screenTab(MACHINES, 'a5-energy', 'ashell.tab.energy'),
       screenTab(MACHINES, 'cell-change-log', 'ashell.tab.cellMoves'),
       // The factory map (Bhaven's review row 38): the register's own view of every machine by location and cell.
       { to: `${MACHINES}?show=map`, label: 'ashell.tab.factoryMap' },
-      // OEM and Risk next draw no tab for now (row 37): Park for later opens them, and they still mark Machines.
-      { ...screenTab(MACHINES, 'oem-analytics', 'ashell.tab.oem'), hidden: true },
-      // Bottleneck and forecast, under machines (ADR 0078 decision 3).
-      {
-        to: FORECAST,
-        label: 'ashell.tab.riskNext',
-        aka: 'analytics.screen.a9-bottleneck-forecast',
-        hidden: true,
-      },
+      // Age, OEM and Bottleneck (Risk next) moved into the Breakdown explorer's row (Bhaven's review rows 59, 63–65).
     ],
   },
   {
@@ -134,12 +157,10 @@ export const SECTIONS: readonly ShellSection[] = [
     tabs: [
       // The log first: the entry opens on the plant's own breakdown list, as its old tool did.
       { to: BREAKDOWNS, label: 'analytics.screen.breakdown-log', group: 'breakdowns' },
-      // The Breakdown explorer opens where MTTR and MTBF is (wireframe S09); its other three routes mark it too.
-      {
-        to: `${BREAKDOWNS}?screen=a3-mttr-mtbf`,
-        label: 'ashell.tab.explorer',
-        also: ['a1-bd-pm', 'a2-category-cell', 'shift-kpis'],
-      },
+      // The Breakdown explorer opens where MTTR and MTBF is (wireframe S09). Its second row holds the old tool's
+      // analytics pages in Bhaven's order (review rows 59–65); the shift page still marks the explorer itself.
+      { to: EXPLORER, label: 'ashell.tab.explorer', also: ['shift-kpis'] },
+      ...EXPLORER_ITEMS,
       screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
       screenTab(BREAKDOWNS, 'a6-why-why'),
       // Compare moved here from Machines, unchanged (Bhaven's review row 50); its place in the row waits for the
@@ -194,14 +215,7 @@ export const SECTIONS: readonly ShellSection[] = [
         label: 'ashell.tab.annual',
         aka: 'analytics.screen.annual-report',
       },
-      // Money Matters under the month (ADR 0078 decision 3), for money roles only.
-      {
-        to: '/analytics/cost',
-        label: 'ashell.tab.money',
-        money: true,
-        aka: 'analytics.screen.money-matters',
-      },
-      screenTab(FORECAST, 'forecast-lab', 'ashell.tab.forecast'),
+      // Money Matters and the Forecast Lab moved into the Breakdown explorer's row (Bhaven's review row 65).
     ],
   },
   // Bhaven's review: what came off the main screens, kept unchanged until each gets a new home. Nothing is deleted.
@@ -261,14 +275,18 @@ export function entryOf(section: ShellSection): string {
   return (own ?? section.tabs[0])?.to ?? '/analytics';
 }
 
-/** How well a tab fits a page: 0 no, 1 a page under the tab's route, 2 the route, 3 the route and its query (or a screen in `also`). */
+/**
+ * How well a tab fits a page: 0 no, 1 a page under the tab's route, 2 the route, 3 a screen in `also`, and 2 plus the
+ * number of query parts when the route and every part of its query match.
+ */
 function fit(tab: ShellTab, pathname: string, search: URLSearchParams): number {
   const [path = '', raw = ''] = tab.to.split('?');
   if (pathname !== path) return pathname.startsWith(`${path}/`) ? 1 : 0;
   const query = new URLSearchParams(raw);
   if (tab.also?.includes(search.get('screen') ?? '')) return 3;
   for (const [key, value] of query) if (search.get(key) !== value) return 0;
-  return query.size > 0 ? 3 : 2;
+  // Each matching query part fits closer: an explorer item's `part` wins over the tab that only names its screen.
+  return 2 + query.size;
 }
 
 /** The section and tab a page belongs to; null for a path the map does not know. */
@@ -294,11 +312,22 @@ export function place(
   sections: readonly ShellSection[],
   pathname: string,
   search: string,
-): { section: ShellSection; tab: ShellTab | null } {
+): { section: ShellSection; tab: ShellTab | null; sub: ShellTab | null } {
   const found = locate(pathname, search);
   const section = sections.find((s) => s.id === found?.section.id);
-  const tab = section?.tabs.find((t) => t.to === found?.tab.to);
-  return tab && section ? { section, tab } : { section: sections[0] ?? SECTIONS[0]!, tab: null };
+  const own = section?.tabs.find((t) => t.to === found?.tab.to && t.under === found?.tab.under);
+  // An item of a second row marks the tab it sits under; the tab's own page is its item of the same address.
+  const tab = own?.under ? section?.tabs.find((t) => t.to === own.under && !t.under) : own;
+  // A page the tab only folds in (`also`, e.g. the shift page under the explorer) presses no item.
+  const folded = own?.also?.includes(new URLSearchParams(search).get('screen') ?? '') ?? false;
+  const sub = own?.under
+    ? own
+    : folded
+      ? null
+      : (section?.tabs.find((t) => t.under === own?.to && t.to === own?.to) ?? null);
+  return tab && section
+    ? { section, tab, sub: sub ?? null }
+    : { section: sections[0] ?? SECTIONS[0]!, tab: null, sub: null };
 }
 
 export interface SearchEntry {

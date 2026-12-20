@@ -75,21 +75,14 @@ export const PARKED: readonly ParkedItem[] = [
     from: 'review.park.place.register',
     to: REGISTER_BREAKDOWNS_PATH,
   },
+  // OEM and Risk next (row 37) have a home again: the Breakdown explorer's second row (rows 59, 64, 65).
   {
-    id: 'oem',
-    row: 37,
-    name: 'review.park.item.oem',
-    sub: 'review.park.item.oem.sub',
-    from: 'review.park.place.machineTabs',
-    to: '/analytics/machines?screen=oem-analytics',
-  },
-  {
-    id: 'risk-next',
-    row: 37,
-    name: 'review.park.item.riskNext',
-    sub: 'review.park.item.riskNext.sub',
-    from: 'review.park.place.machineTabs',
-    to: '/analytics/forecast-scorecard',
+    id: 'explorer-shift',
+    row: 59,
+    name: 'review.park.item.explorerShift',
+    sub: 'review.park.item.explorerShift.sub',
+    from: 'review.park.place.explorer',
+    to: '/analytics/breakdowns?screen=shift-kpis',
   },
   {
     id: 'ticket-sla',

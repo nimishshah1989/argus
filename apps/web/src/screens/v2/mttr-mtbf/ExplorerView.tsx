@@ -11,6 +11,7 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { AllNumbers } from './AllNumbers.js';
 import { ExploreChart } from './ExploreChart.js';
+import { OldPage } from './OldPage.js';
 import type { ExplorerModel } from './explorer.js';
 import { PRESETS, type Preset } from './model.js';
 
@@ -61,6 +62,7 @@ export function ExplorerView({
           <DrillAction drill={model.drill} bare />
         </PageActions>
       ) : null}
+      <OldPage numbers={model.numbers} preset={preset} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <FixFirst
         title={t('v2r.ex.fix.title')}

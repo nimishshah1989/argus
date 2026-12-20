@@ -16,19 +16,28 @@ import type { PrintedPageModel } from '../printed-page/page-model.js';
 import { SectionView } from '../shift-kpis/View.js';
 import type { ExplorerModel } from './explorer.js';
 
+/** A fold in All the numbers; on an old page drawn open, the same content without the fold. */
+function Fold({ open, label, children }: { open: boolean; label: string; children: ReactNode }) {
+  if (open) return <div className="v2-stack v2-gap-12">{children}</div>;
+  return <ShowDetail label={label}>{children}</ShowDetail>;
+}
+
 /**
  * Layer 4 (ADR 0072): "All the numbers", closed. Each merged page is here whole, as its own adapter prints it: its
  * answer lines, figures, the rows behind it, every chart (with its numbers) and every table (search, sort, paging),
  * each table in its own closed fold so the four pages stay one short list until a reader opens one.
  */
-function PrintedPart({
+export function PrintedPart({
   title,
   model,
   takeaways,
+  open = false,
 }: {
   title: string;
   model: PrintedPageModel;
   takeaways?: Takeaways;
+  /** The old page itself (an explorer item, Bhaven's review row 59): charts and tables drawn open, not folded. */
+  open?: boolean;
 }) {
   const { t } = useTranslation();
   const { current } = useEntityParam();
@@ -44,7 +53,7 @@ function PrintedPart({
         </Row>
       ) : null}
       {model.charts.length > 0 ? (
-        <ShowDetail label={fill(t('v2r.ex.charts'), { n: model.charts.length })}>
+        <Fold open={open} label={fill(t('v2r.ex.charts'), { n: model.charts.length })}>
           <Row cols={2}>
             {model.charts.map((chart) => (
               <ChartCard
@@ -56,19 +65,20 @@ function PrintedPart({
               />
             ))}
           </Row>
-        </ShowDetail>
+        </Fold>
       ) : null}
       {model.tables.map((table, at) => {
         const id = takeaways ? sectionOf(table.title) : undefined;
         const line = id === undefined ? null : (takeaways?.[id] ?? null);
         return (
-          <ShowDetail
+          <Fold
             key={`${table.title}-${at}`}
+            open={open}
             label={fill(t('v2r.ex.rows'), { title: table.title, n: table.rows.length })}
           >
             {line ? <Takeaway data={line} /> : null}
             <PrintedDataTable table={table} words={model.words.table} selected={selected} />
-          </ShowDetail>
+          </Fold>
         );
       })}
     </Section>

@@ -18,7 +18,7 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   // The address's own query follows the page's (a view inside a page, such as the register's `show=map`, has a tab).
   const at = useLocation().search.replace(/^\?/, '');
-  const { section, tab } = place(
+  const { section, tab, sub } = place(
     sectionsFor(me?.role, me?.grants),
     pathname,
     at ? `${search}&${at}` : search,
@@ -26,6 +26,7 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
   if (!tab) return null;
   const question = t(section.question ?? section.label);
   const shown = section.tabs.filter((each) => !each.hidden);
+  const row = section.tabs.filter((each) => each.under === tab.to);
   return (
     <>
       {section.question ? (
@@ -34,14 +35,25 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
         </p>
       ) : null}
       {shown.length < 2 || tab.hidden ? null : (
-        // The tab row stays in view under the header while the page scrolls (elevate.css `.v2-page-tabs`).
+        // The tab row stays in view under the header while the page scrolls (elevate.css `.v2-page-tabs`), with the
+        // second row under it when the page is an item of one (Bhaven's review row 59: the Breakdown explorer).
         <div className="v2-page-tabs">
-          <Segmented
-            label={t('ashell.tabs', { section: question })}
-            options={shown.map((each) => ({ key: each.to, label: t(each.label) }))}
-            value={tab.to}
-            onChange={(to) => navigate(to)}
-          />
+          <div className="v2-stack v2-gap-8">
+            <Segmented
+              label={t('ashell.tabs', { section: question })}
+              options={shown.map((each) => ({ key: each.to, label: t(each.label) }))}
+              value={tab.to}
+              onChange={(to) => navigate(to)}
+            />
+            {sub && row.length > 1 ? (
+              <Segmented
+                label={t('review.explorer.row', { tab: t(tab.label) })}
+                options={row.map((each) => ({ key: each.to, label: t(each.label) }))}
+                value={sub.to}
+                onChange={(to) => navigate(to)}
+              />
+            ) : null}
+          </div>
         </div>
       )}
     </>
