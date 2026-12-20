@@ -1,0 +1,1 @@
+Ticket: a breakdown being started or worked shows "Last time on this machine": the previous breakdown, what was done, spares, repair time, who, and whether this one looks like the same problem or a new kind (ADR 0200).
