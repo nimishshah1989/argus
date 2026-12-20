@@ -189,14 +189,15 @@ describe('v2 shell and drawer', () => {
     expect(all(out, /<p class="v2-plant">(.*?)<\/p>/g)).toEqual(['Plant 7']);
     expect(out).not.toContain('role="dialog"'); // the palette is closed until asked for
   });
-  it('keeps a closed drawer out of reach, and gives an open one its name and a close button', () => {
+  it('keeps a closed drawer out of reach, and gives an open one its name and a Back button', () => {
     expect(html(createElement(Drawer, { drawer: null }))).toMatch(/<aside[^>]*inert=""/);
     const open = html(
       createElement(Drawer, { drawer: { label: 'VC-8', content: 'detail', onClose: () => {} } }),
     );
     expect(open).toMatch(/<aside[^>]*aria-label="VC-8"/);
     expect(open).not.toMatch(/inert/);
-    expect(open).toMatch(/<button[^>]*aria-label="[^"]+"/);
+    // Bhaven's review row 40: the detail's way out is a worded Back, top left, not a bare ✕.
+    expect(open).toMatch(/v2-drawer-close"><button[^>]*>.*?<\/svg>[^<]+<\/button>/);
   });
 });
 

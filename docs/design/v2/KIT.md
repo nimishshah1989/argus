@@ -431,6 +431,20 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Key props:** `label` (default "Show detail"), `children`.
 - **Used by:** annual-report, bd-pm, bottleneck, category-cell, dashboard, energy, fix-finder, forecast-lab, manpower, monthly-report, mttr-mtbf, pm-calendar, problem-analysis, shift-kpis; kit: `tile-set.tsx`.
 
+### `BackButton` — `back-button.tsx` (with `back.css`)
+
+- **For:** Back at the top of a detail page (Bhaven's review row 40, ADR 0206). It does what the browser's Back does, so the page the reader came from returns with its table's filters, sort and scroll; a page opened from a link with nothing behind it goes to `home`. The drawer's own close is the same Back button, top left.
+- **Pick it when:** a page is a detail reached from a list (the machine page). A drawer detail already has it.
+- **Key props:** `home` (the list the page belongs to).
+- **Used by:** machine page; kit: `drawer.tsx` (its look).
+
+### `PlaceKeeper`, `useKeptState`, `useKeptScrollTop` — `place-keeper.tsx` (with `kept-place.ts`)
+
+- **For:** the reader's place kept per history entry (ADR 0206): `PlaceKeeper` (drawn once in `main.tsx`, inside the router) scrolls a page back to where it was on Back or Forward, once its content is tall enough, and forgets the lost future on a new visit; `useKeptState` is `useState` that Back brings back (table search, chip, sort, rows drawn, an opened `ShowDetail`); `useKeptScrollTop` keeps a box's own scroll (a table).
+- **Pick it when:** a control's state should survive going to a detail and coming Back. `DataTable` and `ShowDetail` already use it.
+- **Key props:** `useKeptState(initial, slot?, revive?)`; `useKeptScrollTop(ref, ready)`.
+- **Used by:** breakdown-log, machines-register; kit: `data-table.tsx`, `show-detail.tsx`.
+
 ### `DrillButton` — `drill-button.tsx` (with `drill.ts`)
 
 - **For:** the small control by a table or chart that opens the rows behind its figure in the drawer. `drill.ts` defines a `Drill` (`figure` key and spoken `label`) and `DrillOpenContext`, which `EntityShell` fills; and the destinations seam (ADR 0060): `Destination` (`drill` or `link`), `DestinationContext` (filled by `LiveFrame`'s `DestinationScope` from `screens/v2/destinations.ts`), `useDestination` (a card's own drill or link wins, else the map) and `stretchOf`.
