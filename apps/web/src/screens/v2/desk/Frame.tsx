@@ -1,9 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
-import { AccountButton, AccountSheet } from '../../../ui/v2/account-sheet.js';
 import { DraftsList } from '../../../ui/v2/drafts-list.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
@@ -18,11 +17,11 @@ export function useDeskNav(role: string | undefined) {
 }
 
 /**
- * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync" and the Me button (password, language, sign
- * out: what each person sets for themselves), then the phone app's five tabs. Plant settings live in the main app.
+ * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync", then the phone app's five tabs. The person's
+ * own settings (password, language, sign out) are the header's profile menu (row 21); plant settings live in the
+ * main app.
  */
 function DeskHead({ current, updated }: { current: DeskView; updated?: string }) {
-  const [account, setAccount] = useState(false);
   return (
     <>
       <div className="v2-desk-head">
@@ -30,9 +29,7 @@ function DeskHead({ current, updated }: { current: DeskView; updated?: string })
           {updated ? <span>{updated}</span> : null}
           <SyncStatus />
         </p>
-        <AccountButton onClick={() => setAccount(true)} />
       </div>
-      <AccountSheet open={account} onOpenChange={setAccount} />
       <DeskTabBar current={current} />
     </>
   );
