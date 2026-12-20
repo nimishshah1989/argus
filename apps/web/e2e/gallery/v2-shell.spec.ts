@@ -23,7 +23,8 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
   // Park for later (rows 21, 23).
   await expect(links).toHaveCount(10);
   await expect(links.last()).toHaveText('Desk');
-  await expect(links.last()).toHaveAttribute('href', '/desk');
+  // The Desk opens on Mine (Bhaven's review row 78).
+  await expect(links.last()).toHaveAttribute('href', '/desk/mine');
   await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
     'aria-current',
     'page',

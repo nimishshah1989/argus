@@ -77,6 +77,8 @@ export type MineModel = {
     closed: string;
     none: string;
     dayReport: string;
+    /** "PDF · share on WhatsApp or save" under the button. */
+    dayReportSub: string;
     dayReportError: string;
   };
 };

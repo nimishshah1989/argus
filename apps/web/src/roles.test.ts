@@ -3,7 +3,7 @@ import { landingPath, mayOpenDesk, readsAnalytics } from './roles.js';
 
 /**
  * Row 38: each role's home opens on what needs that person now (MILESTONES row 38). The operator opens
- * My complaints, the technician Mine, the supervisor and admin the Open desk, and the maintenance head
+ * My complaints, the technician, supervisor and admin their Desk Mine, and the maintenance head
  * and plant head the analytics Today dashboard.
  */
 describe('landingPath', () => {
@@ -17,8 +17,8 @@ describe('landingPath', () => {
     expect(landingPath('technician')).toBe('/desk/mine');
   });
 
-  it('sends the supervisor and admin to the Open desk, and the board to the floor', () => {
-    for (const role of ['supervisor', 'admin']) expect(landingPath(role), role).toBe('/desk');
+  it('sends the supervisor and admin to their own Desk Mine (Bhaven row 78), and the board to the floor', () => {
+    for (const role of ['supervisor', 'admin']) expect(landingPath(role), role).toBe('/desk/mine');
     expect(landingPath('board')).toBe('/floor');
   });
 

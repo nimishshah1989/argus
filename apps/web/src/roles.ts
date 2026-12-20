@@ -13,18 +13,18 @@ export function mayOpenDesk(role: string): boolean {
 
 /**
  * Where a role's home is (MILESTONES row 38): each home opens on what needs that person now. The operator
- * opens My complaints, the technician Mine, the maintenance head and plant head the analytics Today
- * dashboard; the supervisor and admin open the desk's Open list, and the board login the floor.
+ * opens My complaints, the maintenance head and plant head the analytics Today dashboard, the board login the floor,
+ * and everyone else who works at the Desk opens Mine (Bhaven's review row 78: the Desk opens on Mine).
  */
 export type LandingPath = '/analytics/today' | '/desk' | '/desk/mine' | '/floor' | '/floor/mine';
 
 const HOME: Readonly<Record<string, LandingPath>> = {
   operator: '/floor/mine',
   technician: '/desk/mine',
-  supervisor: '/desk',
+  supervisor: '/desk/mine',
   head: '/analytics/today',
   plant_head: '/analytics/today',
-  admin: '/desk',
+  admin: '/desk/mine',
   board: '/floor',
 };
 

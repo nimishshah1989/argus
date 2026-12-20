@@ -4,16 +4,18 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## Bhaven's review, Desk rows (73–79, 86) — this PR: row 86
+## Bhaven's review, Desk rows (73–79, 86) — this PR (1024): rows 73, 74, 75, 78, 79
 
-- `/desk/fix`: the Fix Finder in the Desk, phone first (ADR 0202). Big search box, machine list, cards (problem, what was done, spares, who, repair time); this machine first, then the same type (category), then the rest. A card opens its breakdown.
-- "Find a fix" on a ticket (beside Send on WhatsApp) while a breakdown or support call is open, worked or waiting, for `tickets.work`; fills the machine and the problem.
-- `searchFixes` (domain, `analytics/fix-finder.ts`) reuses the Fix Finder figure's index and score; `GET /api/v1/analytics/fix-search` (one plant load per request, like Compare).
-- Seed `plan/desk-fix-finder-seed`: desk-order gains "Find a fix", route count 279, registry gains `searchFixes`, ADR 0202, desk + ticket scope rows.
-- Done before: row 76 "Last time on this machine" (PR 1017, ADR 0200).
+- Desk = phone app (ADR 0201): `desk/tab-bar.tsx` `DeskTabBar` (nav "Desk", links Open/Mine/Team/Report/Live, aria-current) on every Desk page and the Live board; `phone-app.css` pins it to the bottom on a phone.
+- Desk tool row gone: Analytics (main menu), Plant settings/Settings (Settings page), Account (header profile `button.v2-profile-btn`).
+- Mine is home for supervisor and admin (`roles.ts`), main menu Desk entry → `/desk/mine` (`nav.ts`); plant head keeps `/desk`.
+- Mine top: "Download my day report", "Find a fix". Team top: "Download team day report" (`reports.day_team` only); `pdf.ts` `shareOrSavePdf` uses the share sheet when the phone can share files.
+- Settings gains "Severity and SLA" (`settings.sla`), wide and phone menus (`settings/View.tsx` `DeskGroup`).
+- Fix Finder out of the Breakdowns tabs (`shell-data.ts`).
+- Seed `plan/desk-phone-app-seed`: unit, gallery and e2e tests moved to tab links, `/desk/mine`, header profile.
+- Done before: row 76 (PR 1017, ADR 0200), row 86 (PR 1020, ADR 0202).
 
 ## Still open (this thread)
 
-- Batch 1 (rows 73, 74, 75, 78, 79): Desk as the phone app. Built on local branch `desk-b1`; waits for the review thread's menu batch (nav.ts, shell-data.ts). That batch also takes Fix Finder out of the Breakdowns menu.
-- Rows 77 and 80 and the further row 86 ideas (voice search, "Use this fix", feedback, offline) wait for Bhaven.
-- Not verified: search quality on real Cosmos problem texts (check after deploy).
+- Rows 77 and 80 and the further row 86 ideas wait for Bhaven (proposal doc in the project thread).
+- Not verified: WhatsApp share sheet on a real phone; `analytics.spec.ts:416` fails locally with and without this change (CI passes it).

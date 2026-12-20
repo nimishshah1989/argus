@@ -1,0 +1,47 @@
+/* eslint-disable i18next/no-literal-string -- icon names only; every visible word goes through t() */
+import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Icon } from '../../../ui/v2/icons.js';
+import { Notice } from '../../../ui/v2/notice.js';
+import { dayReportHref, todayDate } from '../../desk/views.js';
+import { shareOrSavePdf } from './pdf.js';
+
+/** Today's day report, mine or the team's (the server's `team=1`), as `day-report-…` or `team-day-report-….pdf`. */
+export function dayReportFile(team: boolean, date: string = todayDate()) {
+  const href = dayReportHref(date);
+  return team
+    ? { href: `${href}&team=1`, file: `team-day-report-${date}.pdf` }
+    : { href, file: `day-report-${date}.pdf` };
+}
+
+/**
+ * The phone app's "Download my day report" / "Download team day report" button (Bhaven's review rows 78, 79): first
+ * on the page, the PDF opened in the phone's share sheet (WhatsApp) or saved.
+ */
+export function DayReportButton({ team }: { team: boolean }): ReactNode {
+  const { t } = useTranslation();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const label = t(team ? 'deskApp.teamReport' : 'deskApp.myReport');
+  const press = () => {
+    const { href, file } = dayReportFile(team);
+    setBusy(true);
+    setFailed(false);
+    void shareOrSavePdf(href, file).then((ok) => {
+      setBusy(false);
+      setFailed(!ok);
+    });
+  };
+  return (
+    <div className="v2-stack">
+      <button type="button" className="v2-desk-report" onClick={press} disabled={busy}>
+        <Icon name="download" size={24} />
+        <span>
+          <b>{label}</b>
+          <small>{busy ? t('deskApp.reportBusy') : t('deskApp.reportSub')}</small>
+        </span>
+      </button>
+      {failed ? <Notice tone="loss" title={t('deskApp.reportFailed')} /> : null}
+    </div>
+  );
+}

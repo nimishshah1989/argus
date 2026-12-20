@@ -1,25 +1,15 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
-import { readsAnalytics } from '../../../roles.js';
-import { AccountButton, AccountSheet } from '../../../ui/v2/account-sheet.js';
 import { DraftsList } from '../../../ui/v2/drafts-list.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
-import { Segmented } from '../../../ui/v2/segmented.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
-import { mayOpen, showsSettings, type DeskView } from './model.js';
+import type { DeskView } from './model.js';
 import { OfflineNotice, SyncStatus } from './parts.js';
-
-type Tab = DeskView | 'live';
-const ROUTE: Record<Tab, string> = {
-  open: '/desk',
-  mine: '/desk/mine',
-  team: '/desk/team',
-  live: '/desk/board',
-};
+import { DeskTabBar } from './tab-bar.js';
 
 /** The rail of a desk page: the login's sections, with the desk (its foot entry) marked as the page you are on. */
 export function useDeskNav(role: string | undefined) {
@@ -27,51 +17,21 @@ export function useDeskNav(role: string | undefined) {
 }
 
 /**
- * The desk's section tabs (ADR 0056 point 2): Open (count), Mine, Team and Live board as the kit's tabs, then
- * "Report a problem" (the floor's report flow), Plant settings and Settings for admin and head, and the account.
+ * The desk's head row (Bhaven's review rows 73, 74): "Updated · sync", then the phone app's five tabs. The person's
+ * own settings (password, language, sign out) are the header's profile menu (row 21); plant settings live in the
+ * main app.
  */
-function DeskTabs({ current, badge, role }: { current: DeskView; badge: number; role?: string }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [account, setAccount] = useState(false);
-  const tabs: { key: Tab; label: string }[] = [
-    { key: 'open', label: `${t('desk.tab.open')} (${badge})` },
-    { key: 'mine', label: t('desk.tab.mine') },
-    { key: 'team', label: t('desk.tab.team') },
-    { key: 'live', label: t('deskLists.tab.live') },
-  ];
-  const shown = tabs.filter((tab) => tab.key === 'live' || !role || mayOpen(tab.key, role));
+function DeskHead({ current, updated }: { current: DeskView; updated?: string }) {
   return (
-    <div className="v2-desk-bar">
-      <Segmented
-        label={t('deskLists.tabs')}
-        options={shown}
-        value={current}
-        onChange={(key) => navigate(ROUTE[key])}
-      />
-      <div className="v2-desk-tools">
-        <Link to="/floor" className="v2-btn v2-btn-primary">
-          {t('deskLists.reportProblem')}
-        </Link>
-        {role && readsAnalytics(role) ? (
-          <Link to="/analytics" className="v2-btn v2-btn-ghost">
-            {t('analytics.entry')}
-          </Link>
-        ) : null}
-        {showsSettings(role) ? (
-          <>
-            <Link to="/settings/machines" className="v2-btn v2-btn-ghost">
-              {t('plant.menu.link')}
-            </Link>
-            <Link to="/desk/settings" className="v2-btn v2-btn-ghost">
-              {t('settings.title')}
-            </Link>
-          </>
-        ) : null}
-        <AccountButton onClick={() => setAccount(true)} />
+    <>
+      <div className="v2-desk-head">
+        <p className="v2-sub v2-desk-sync">
+          {updated ? <span>{updated}</span> : null}
+          <SyncStatus />
+        </p>
       </div>
-      <AccountSheet open={account} onOpenChange={setAccount} />
-    </div>
+      <DeskTabBar current={current} />
+    </>
   );
 }
 
@@ -96,14 +56,12 @@ export function DeskFrame({
   title,
   updated,
   current,
-  badge,
   drawer = null,
   children,
 }: {
   title: string;
   updated?: string;
   current: DeskView;
-  badge: number;
   drawer?: DrawerSpec | null;
   children: ReactNode;
 }) {
@@ -112,12 +70,8 @@ export function DeskFrame({
   return (
     <DeskWho>
       <EntityShell nav={nav} title={title} drawer={drawer}>
-        <div className="v2-desk">
-          <DeskTabs current={current} badge={badge} role={role} />
-          <p className="v2-sub v2-desk-sync">
-            {updated ? <span>{updated}</span> : null}
-            <SyncStatus />
-          </p>
+        <div className="v2-desk v2-desk-app">
+          <DeskHead current={current} updated={updated} />
           <OfflineNotice />
           <DraftsList />
           {children}

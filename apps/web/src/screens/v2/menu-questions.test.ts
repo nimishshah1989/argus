@@ -118,13 +118,12 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Breakdowns: the log first, then the explorer, Problems, Why-Why and Fix Finder', () => {
+  it('Breakdowns: the log first, then the explorer, Problems and Why-Why; Fix Finder moved into the Desk (row 86)', () => {
     expect(tabs('head', 'problems')).toEqual([
       ['Breakdown log', '/analytics/breakdowns'],
       ['Breakdown explorer', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
       ['Problems', '/analytics/breakdowns?screen=a10-problems'],
       [en['analytics.screen.a6-why-why'], '/analytics/breakdowns?screen=a6-why-why'],
-      [en['analytics.screen.fix-finder'], '/analytics/breakdowns?screen=fix-finder'],
     ]);
   });
 
@@ -168,7 +167,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/reports',
       '/chat',
       '/analytics/park',
-      '/desk',
+      '/desk/mine',
     ]);
   });
 

@@ -24,15 +24,12 @@ const RAIL = [
 const HEADER = ['button: Search machi', 'button: Asha'];
 /** The rail's pin shows only on a wide screen (row 22). */
 const phone = (list: string[]) => list.filter((control) => control !== 'button: Keep the men');
-const TABS = [
-  'button: Open (3)',
-  'button: Mine',
-  'button: Team',
-  'button: Live',
-  'a: Report a pro',
-  'a: Analytics',
-  'button: Account',
-];
+/**
+ * Bhaven's review rows 73-79: the Desk is the phone app. Its five tabs (Open and Mine with their counts, Team, Report,
+ * Live) sit under the page head; the person's own settings are the header's profile menu, plant settings and
+ * Analytics the main menu's.
+ */
+const TABS = ['a: Open, 3', 'a: Mine, 2', 'a: Team', 'a: Report', 'a: Live'];
 const OPEN_BODY = [
   'button: 2Down',
   'button: 1Waiting',
@@ -63,6 +60,8 @@ const MINE = [
   'h1: My tickets',
   ...HEADER,
   ...TABS,
+  'a: Download my ',
+  'a: Find a fix',
   'h2: In progress',
   'a: DRL-04T-B1S2',
   'button: Machine runn',
@@ -71,13 +70,13 @@ const MINE = [
   'button: Resume work',
   'h2: Closed, last',
   'a: T-D1CNC-01CN',
-  'a: Day report',
 ];
 const TEAM = [
   ...RAIL,
   'h1: Team now',
   ...HEADER,
   ...TABS,
+  'button: Download tea',
   'h2: Working now',
   'a: T-B1DRL-04In',
   'a: T-C1GRD-07Pa',
