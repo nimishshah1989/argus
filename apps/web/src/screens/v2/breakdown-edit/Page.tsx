@@ -9,6 +9,7 @@ import { Field } from '../../../ui/v2/close-kit.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { BreakdownForm } from '../breakdown-add/Form.js';
 import { DeskWho, useDeskNav } from '../desk/Frame.js';
+import { TicketPhotos } from '../ticket-photos/Photos.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { editReport } from './api.js';
 import { editBody, editReady, editValues, unchanged, type EditValues } from './model.js';
@@ -96,7 +97,10 @@ function EditBody({ id }: { id: string }) {
   if (role === undefined || !config.data || !detail.data?.report)
     return <p className="v2-sub">{t('common.loading')}</p>;
   return (
-    <EditForm ticketId={detail.data.ticket.id} report={detail.data.report} config={config.data} />
+    <>
+      <EditForm ticketId={detail.data.ticket.id} report={detail.data.report} config={config.data} />
+      <TicketPhotos ticketId={detail.data.ticket.id} canAdd />
+    </>
   );
 }
 

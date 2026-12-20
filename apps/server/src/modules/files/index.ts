@@ -11,6 +11,13 @@ export {
   purgeVoiceContent,
   type AttachmentRow,
 } from './repo.js';
+export {
+  insertTicketPhoto,
+  ticketPhotoContent,
+  ticketPhotoCount,
+  ticketPhotos,
+  type TicketPhotoRow,
+} from './repo.js';
 export { cleanName, sniff, DOCUMENT_MAX_BYTES, PHOTO_MAX_BYTES } from './attachment.js';
 export { sha256 } from './store.js';
 export { createLocalFileStore, type ObjectStore } from './store.js';
