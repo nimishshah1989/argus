@@ -60,7 +60,7 @@ test('a close records its code, a switched-off code stays on the old ticket, and
     const form = page.getByRole('form', { name: 'Edit Mechanical', exact: true });
     await expect(form.getByLabel('Old codes', { exact: true })).toBeVisible();
     await expect(form.getByText(/Earlier spellings of this code/)).toBeVisible();
-    await page.getByRole('button', { name: 'Close', exact: true }).click();
+    await page.getByRole('button', { name: 'Back', exact: true }).click();
     await expect(form).toBeHidden();
 
     await page.getByRole('button', { name: 'Switch off Mechanical', exact: true }).click();

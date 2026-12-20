@@ -29,7 +29,7 @@ test('a head builds a dashboard, it survives a reload, and a shared copy hides a
   await page.getByRole('button', { name: 'Add a card', exact: true }).click();
   await page.getByLabel(/^Search \d+ cards$/).fill('Money lost');
   await page.getByRole('button', { name: 'Add as Number', exact: true }).first().click();
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
   await expect(cards).toHaveCount(standard + 1);
 
   // The keyboard moves a card: the first one goes one column right and still overlaps nothing.
