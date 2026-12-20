@@ -108,10 +108,44 @@ export function pulseCombo(days: readonly PulseDay[], t: Translate): MixedSpec {
   };
 }
 
-/** The pulse's cards as the page draws them: four tiles and the combo, with its line and its sentence aloud. */
+/** One of the old dashboard's totals: a plain figure with what it counts, no yardstick. */
+function total(id: string, label: string, value: string, meaning: string): KpiData {
+  const none = { text: '', up: false, good: true, flat: true };
+  return tile({ id, label, value, delta: none, meaning, trend: [] });
+}
+
+/**
+ * Bhaven's review row 52 (ADR 0213): the old platform's three cards, as its dashboard defined them. Total breakdowns
+ * (planned work out, NO DT in), total downtime (NO DT at zero), and the hours NO DT entries recorded.
+ */
+export function totalTiles(p: LogPulse, t: Translate): KpiData[] {
+  const { count, hours, noDtHours, noDtCount } = p.totals;
+  return [
+    total(
+      'total-count',
+      t('bdReview.cards.count'),
+      String(count),
+      t('bdReview.cards.countMeaning'),
+    ),
+    total(
+      'total-hours',
+      t('bdReview.cards.hours'),
+      hoursText(hours),
+      t('bdReview.cards.hoursMeaning'),
+    ),
+    total(
+      'total-nodt-hours',
+      t('bdReview.cards.noDt'),
+      hoursText(noDtHours),
+      t('bdReview.cards.noDtMeaning', { count: noDtCount }),
+    ),
+  ];
+}
+
+/** The pulse's cards as the page draws them: the three totals and the combo, with its line and its sentence aloud. */
 export function pulseCards(p: LogPulse, t: Translate) {
   return {
-    tiles: pulseTiles(p, t),
+    tiles: totalTiles(p, t),
     chart: {
       spec: pulseCombo(p.days, t),
       sub: t('logPulse.combo.sub'),
