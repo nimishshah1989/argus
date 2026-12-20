@@ -1,0 +1,1 @@
+- CI: the migration runner's fault-injection test gets a 300 s budget; at 31 migrations it outgrew 120 s and failed main.
