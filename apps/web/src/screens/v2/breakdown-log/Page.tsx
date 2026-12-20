@@ -18,6 +18,7 @@ import { pulseOf, type LogPulse } from './pulse.js';
 import { EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
 import { logSheets } from './sweep.js';
 import { BreakdownLogView } from './View.js';
+import { useLogDoc } from './doc.js';
 
 export const BREAKDOWN_LOG_ENTRY: LiveEntry = {
   group: 'breakdowns',
@@ -40,10 +41,17 @@ export function BreakdownLogPage() {
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);
   const reply = client.getQueryData<FiguresReply>(analyticsFiguresQuery.queryKey);
+  const doc = useLogDoc();
+  // The sheet is named by the document's title, as the old export's "Breakdown History" sheet (row 51).
   const sheets = useMemo(
     () =>
-      reply && model ? logSheets(everyMatchOf(reply, query, i18n.t.bind(i18n)), model.words) : [],
-    [reply, query, model],
+      reply && model
+        ? logSheets(everyMatchOf(reply, query, i18n.t.bind(i18n)), model.words).map((s) => ({
+            ...s,
+            name: doc.title,
+          }))
+        : [],
+    [reply, query, model, doc.title],
   );
   // The pulse is the whole log's, so it is read once per figures reply, not once per page asked.
   // One category's log at a time (Bhaven's review row 57): the cards and chart follow the category chosen.
@@ -59,6 +67,7 @@ export function BreakdownLogPage() {
       onQuery={setQuery}
       sheets={sheets}
       pulse={pulse}
+      doc={doc}
     />
   );
 }
@@ -70,12 +79,15 @@ export function BreakdownLogFrame({
   onQuery,
   sheets,
   pulse,
+  doc,
 }: {
   loaded: Loaded<LogModel>;
   model: LogModel | undefined;
   onQuery: (query: LogQuery) => void;
   sheets: Sheet[];
   pulse?: LogPulse | null;
+  /** The document bar and number (row 51); absent in the gallery. */
+  doc?: { bar: React.ReactNode; formNo: string };
 }) {
   const { t } = useTranslation();
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
@@ -96,9 +108,12 @@ export function BreakdownLogFrame({
             onQuery={onQuery}
             sheets={sheets}
             pulse={pulse}
+            doc={doc}
           />
         ) : (
           <EntityShell nav={nav} title={title}>
+            {/* The document head stands on an empty log too (row 51). */}
+            {doc?.bar}
             {/* An empty log is where a hand entry is most wanted (Bhaven's review row 58). */}
             {loaded.state === 'empty' ? <AddBreakdownAction /> : null}
             <ScreenStates loaded={loaded} emptyText={t('analytics.log.empty')}>
