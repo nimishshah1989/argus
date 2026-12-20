@@ -31,3 +31,9 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | Download Excel moved from the middle of the month toolbar to its right end; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                        |
+
+## Bhaven's review row 70 (20 Dec 2026, ADR 0204)
+
+| Item                                                                                        | Source       | v2  | Where in v2                                                                                         |
+| ------------------------------------------------------------------------------------------- | ------------ | --- | --------------------------------------------------------------------------------------------------- |
+| One person's work flow: their hours by day, their day timeline, their row of Who fixes what | new (row 70) | new | Work flow with `?person=`, opened from "Their work flow" on a person's page; "Whole team" goes back |
