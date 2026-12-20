@@ -1,4 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- catalogue keys, panel names and the address's own key; every visible word goes through t() */
+import { parkedUnder } from '../../analytics/shell/shell-data.js';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -104,10 +105,10 @@ function Dashboards({ nav }: { nav: NavItem[] }) {
  */
 export function DashboardsPage() {
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
-  const nav = useNav('today', role);
+  const nav = useNav(parkedUnder(role), role);
   return (
     <DestinationScope screen="dashboards">
-      <WhoContext.Provider value={{ role, section: 'today', recordsToFix: null }}>
+      <WhoContext.Provider value={{ role, section: parkedUnder(role), recordsToFix: null }}>
         <ChromeContext.Provider
           value={
             role !== undefined && readsAnalytics(role) ? (

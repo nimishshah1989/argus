@@ -2,21 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-17 (second PR) · **By:** project thread "Fix slow Uptimo on new server" · **Branch:** claude/project-thread-27ahi0
+**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc · **Issue:** 1018
 
-## Why Uptimo felt slow on the new account, and the fix
+## Bhaven's 19 Dec review (87 rows), batch 1 of 11
 
-- Measured 17 Dec (read-only, from Nimish's Mac, profile uptimo-tf): network ~13 ms, pages/health 0.05–0.3 s, Cosmos m6g.large CPU avg 0.7 %, RDS db.t4g.micro CPU avg 5 % (but ~100 MB free memory, 60 MB swap). Not the network, box or region.
-- Slow: `GET /analytics/figures` 16.8 s once (03:21Z) then 0.8–1.6 s, `/analytics/insights` 3.7 s, `/analytics/action-center` 1.1 s (polled each minute). The figures engine (seconds of sync CPU) ran in the API process (`ROLE` unset = all), so every warm-on-write froze every request.
-- Fix (this PR): `infra/docker-compose.yml` and the demo compose run `server` with `ROLE=api` and a new `worker` service with `ROLE=worker` (same image/env). `stamp-cache.ts` keeps the Action Center board and insights per data stamp. A worker queues a `figures.warm` on start. `figures.warm` logs one line with `ms`.
-- Bug fixed: `engine.freeze` / `engine.run` were scheduled with data `{}` and failed `v: literal(1)` every night since 15 Dec (PR 966). Now `{ v: 1 }`; pg-boss updates the stored schedule on the next worker start.
-- PR 1015 live 04:02Z: figures max 16.8 s → 1.0 s, action-center median 1,128 → 170 ms. Residual: first read after a release or write computed in the API (insights 3.8 s).
-- Second PR: `answers.ts` — the worker's warm (`warmJob`) keeps the board and default insights (money and plain) in `kpi_snapshot` profile `served_answer` with their stamp; reads serve it (insights even when stale, the board only on an exact stamp). A picked `from` period still computes on demand.
-- Known side effect: a chat line written by a background job (worker) no longer pushes live to open chat streams (in-memory, API process); screens get it on their next poll.
+- Source rows: project files `bhaven-review/review-rows.md`. One PR per batch; the Desk rows (73 to 80) run in a parallel thread.
+- Row 21: header right = `ProfileMenu` (ui/v2/account-sheet.tsx) with Settings (who holds a settings right) and Guide rows (`profileLinks` in screens/v2/nav.ts). No "?" link.
+- Row 22: the bell drew with no handler anywhere, so it opened nothing. The kit header now draws it only when `onAlerts` is given; nobody passes one.
+- Row 23: cause was `@media (min-width: 1280px)` fixing the rail open, so a full Chrome window never slid; Claude's narrower browser pane did. Now `.v2-frame[data-rail]` is `slim` by default (hover slides), with a pin button (localStorage `uptimo.rail.pinned`).
+- Row 26 and row 3: `shell-data.ts` has a `park` section (roles admin, head; `section.roles`): Park for later list (`/analytics/park`, screens/v2/park), My dashboard, Emergencies, Data checklist. Today keeps one visible tab; Action Center and Team Focus are `hidden` tabs (still mark Today, still searchable).
+- Nothing deleted: every parked page keeps its route.
 
-## Still open
+## Next
 
-- ADR for the API/worker split is drafted in project files `perf/adr-draft-api-worker-split.md` (ADRs are plan-only).
-- RDS db.t4g.micro has ~100 MB free and swaps; a db.t4g.small costs more (Nimish to decide). It sits in ap-south-1b, the Cosmos box in 1c.
-- After deploy: re-measure figures/insights/action-center from the server logs and confirm `engine.freeze` ran at 00:10 UTC.
-- The cosmos.3-108-95-203.sslip.io health URL in CLAUDE.md is dead; live: https://cosmos.uptimo.parallaxindia.com/api/v1/health.
+- Batch 2: Today page (rows 2 to 17, 20). Then 3 (row 82), 4 (rows 33, 40), and on per the issue.
+
+## Unverified
+
+- e2e "a head lands on Today with the live figures…" times out locally at the explorer's "All the numbers" (same as on 14 Dec on an untouched tip); CI decides.
