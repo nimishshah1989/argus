@@ -330,7 +330,7 @@ async function partOf(page: Page, title: string) {
   );
   return region(page, title);
 }
-const range = (rows: number) => new RegExp(`^1–\\d+ of ${rows}$`);
+const range = (rows: number) => new RegExp(`^Rows: ${rows.toLocaleString('en-IN')}$`);
 
 /** Every chart the page draws is up and ready: the count the key sends, each drawn by the one chart kit. */
 async function chartsReady(part: Locator, count: number): Promise<void> {

@@ -73,7 +73,7 @@ async function stubFigures(page: Page): Promise<void> {
   await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
 }
 
-const range = (rows: number) => new RegExp(`^1–\\d+ of ${rows}$`);
+const range = (rows: number) => new RegExp(`^Rows: ${rows.toLocaleString('en-IN')}$`);
 
 async function firstRiskMachine(page: Page): Promise<string> {
   const table = page.getByRole('region', { name: RISK.title, exact: true });
