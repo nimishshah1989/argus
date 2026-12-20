@@ -203,10 +203,5 @@
   padding-block: 8px;
   background: var(--color-v2-page);
 }
-/* The page's table head sits under the tabs, only where it sticks to the page: a card that scrolls sideways (nine
-   columns or more, or any table on a phone) holds its head at its own top edge, and moving it down there covers rows. */
-@media (min-width: 761px) {
-  .v2-app:has(.v2-page-tabs) .v2-table-scroll:not(:has(th:nth-child(9))) .v2-table th {
-    top: 116px;
-  }
-}
+/* No table head moves down under the tabs any more: since Bhaven's review row 33 every table scrolls inside its own card
+   and its head sticks to the card's top edge (table.css), so an offset there pushed the head over the rows. */

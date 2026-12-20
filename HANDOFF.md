@@ -19,4 +19,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - Batch 5a register layout (tiles, category row, List / analytics, old layers parked) is built in a worktree, then 5b document number/title + Excel as the old export (rows 24, 34).
 - Batches 6, 8, 9. Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
-- Not checked in a browser on Cosmos: Back on a phone (touch stops the scroll restore by design).
+- Removed elevate.css's 116px table-head offset under page tabs: since batch 4 heads stick inside each table's scroll box, the offset covered rows (live bug from PR 1023, found 20 Dec).
