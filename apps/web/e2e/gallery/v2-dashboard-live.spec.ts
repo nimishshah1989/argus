@@ -136,7 +136,8 @@ async function stub(page: Page): Promise<void> {
 async function open(page: Page, width: number): Promise<void> {
   await page.setViewportSize({ width, height: 900 });
   await stub(page);
-  await page.goto('/analytics/machines?screen=registers');
+  // The plant-wide figures moved with the register's breakdown view to Park for later (Bhaven's review row 25).
+  await page.goto('/analytics/machines?screen=registers&show=breakdowns');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Machines register', exact: true }),
   ).toBeVisible();

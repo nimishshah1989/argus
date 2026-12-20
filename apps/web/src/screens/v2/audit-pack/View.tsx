@@ -29,7 +29,7 @@ const PDF = 'pdf' as const;
 const XLSX = 'xlsx' as const;
 const DONE = 'check' as const;
 const FIRST: Preset = 'lastMonth';
-const FIELDS = ['formNo', 'revision', 'revisionDate', 'preparedBy', 'approvedBy'] as const;
+const FIELDS = ['formNo', 'title', 'revision', 'revisionDate', 'preparedBy', 'approvedBy'] as const;
 type Field = (typeof FIELDS)[number];
 
 const today = (): string => new Date().toISOString().slice(0, 10);

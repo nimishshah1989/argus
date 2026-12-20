@@ -337,7 +337,7 @@ async function toggleSpecialization(page: Page): Promise<void> {
 /** A5: both heat maps, the average map, every cell tile's drawer and every location tile with no machines behind it. */
 async function openA5(page: Page): Promise<void> {
   await page.goto('/analytics/machines?screen=a5-energy');
-  const tabs = page.getByRole('group', { name: 'Screens in Which machines hurt', exact: true });
+  const tabs = page.getByRole('group', { name: 'Screens in Machines', exact: true });
   await expect(tabs.getByRole('button', { name: 'Energy', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',

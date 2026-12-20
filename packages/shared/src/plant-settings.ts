@@ -50,6 +50,38 @@ const machineFields = {
   status: machineStatusSchema,
 };
 
+const amount = num(z.number().min(0).max(1_000_000).nullable());
+const optionalDay = z.preprocess(blank, day.nullable());
+
+/**
+ * The register's nameplate columns (Bhaven's review rows 34 and 36): what the old platform's machine form holds and
+ * its export prints. Optional in a reply, so a list made before them still reads.
+ */
+const nameplateFields = {
+  controller: text,
+  controllerModel: text,
+  controllerSerial: text,
+  purchasedOn: optionalDay,
+  powerKw: amount,
+  capacityKva: amount,
+  assetCode: text,
+};
+
+/** Kept beside the columns in the machine's `metadata` (length and width in mm, conveyor side, efficiency %); set on create. */
+const metadataFields = {
+  lengthMm: amount,
+  widthMm: amount,
+  conveyor: text,
+  efficiency: num(z.number().min(0).max(100).nullable()),
+};
+/** The `metadata` key each create field is stored under: the names the export and the machine page read. */
+export const MACHINE_METADATA_KEYS = {
+  lengthMm: 'length',
+  widthMm: 'width',
+  conveyor: 'conveyor',
+  efficiency: 'efficiency',
+} as const;
+
 /**
  * The lock's rule that criticality starts at B for every machine. A new machine gets it from the create
  * schema; a machine stored before the rule (a null) is read as B, which is the legacy default.
@@ -59,7 +91,13 @@ export const DEFAULT_MACHINE_CRITICALITY = 'B' as const;
 /** A new machine. Criticality can be set here; afterwards it changes only through its own route. */
 export const machineCreateSchema = dropBlanks(
   z
-    .object({ code, criticality: criticalitySchema.nullable(), ...machineFields })
+    .object({
+      code,
+      criticality: criticalitySchema.nullable(),
+      ...machineFields,
+      ...nameplateFields,
+      ...metadataFields,
+    })
     .partial()
     .required({ code: true })
     // Set after `.partial()`: a field-level default made optional by `.partial()` never runs, so a form
@@ -79,6 +117,7 @@ export const machinePatchSchema = z
     code,
     criticality: z.preprocess(blank, criticalitySchema.nullable()),
     ...machineFields,
+    ...nameplateFields,
     // Sent back unchanged by a form that echoes the whole row; changed only by `PUT /machines/:id/production-data`.
     excludedFromProduction: flag,
     effectiveFrom: day,
@@ -98,6 +137,13 @@ export const machineReplySchema = z
     ...machineFields,
     criticality: criticalitySchema.nullable(),
     excludedFromProduction: z.boolean(),
+    controller: z.string().nullable().optional(),
+    controllerModel: z.string().nullable().optional(),
+    controllerSerial: z.string().nullable().optional(),
+    purchasedOn: z.string().nullable().optional(),
+    powerKw: z.number().nullable().optional(),
+    capacityKva: z.number().nullable().optional(),
+    assetCode: z.string().nullable().optional(),
     ...activeField,
   })
   .strict();

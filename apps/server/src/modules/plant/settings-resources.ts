@@ -7,6 +7,7 @@ import {
   groupPatchSchema,
   machineCreateSchema,
   machinePatchSchema,
+  MACHINE_METADATA_KEYS,
   segmentCreateSchema,
   segmentPatchSchema,
   shiftCreateSchema,
@@ -111,6 +112,37 @@ const clock = (value: unknown) => String(value).slice(0, 5);
  * "criticality starts at B" rule, so it reads as B here (the legacy default) and every screen and
  * severity answer sees a machine that has a criticality.
  */
+/** A `date` column as `YYYY-MM-DD` (pg hands a Date or the text, by type parser). */
+function dayText(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (value instanceof Date) {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+  return String(value).slice(0, 10);
+}
+
+/** A `numeric` column as a number (pg hands it as text). */
+function amountOf(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * A new machine's `metadata`: the old form's length, width, conveyor and efficiency (Bhaven's review row 36). Only
+ * on create (a row with no id yet): an edit never rewrites `metadata`, which also holds the production switch.
+ */
+function machineMetadata(values: Reply): Record<string, unknown> {
+  if ('id' in values) return {};
+  const metadata: Record<string, unknown> = {};
+  for (const [key, stored] of Object.entries(MACHINE_METADATA_KEYS)) {
+    const value = values[key];
+    if (value !== null && value !== undefined && value !== '') metadata[stored] = value;
+  }
+  return Object.keys(metadata).length > 0 ? { metadata } : {};
+}
+
 function machineReply(row: Row): Reply {
   return {
     id: row.id,
@@ -128,6 +160,13 @@ function machineReply(row: Row): Reply {
     year: row.year,
     status: row.status,
     excludedFromProduction: isLeftOut(row),
+    controller: row.controller,
+    controllerModel: row.controller_model,
+    controllerSerial: row.controller_serial,
+    purchasedOn: dayText(row.purchased_on),
+    powerKw: amountOf(row.power_kw),
+    capacityKva: amountOf(row.capacity_kva),
+    assetCode: row.asset_code,
     active: row.status !== 'scrapped',
   };
 }
@@ -226,8 +265,16 @@ const machines: Resource = {
     serial: 'serial',
     year: 'year',
     status: 'status',
+    controller: 'controller',
+    controllerModel: 'controller_model',
+    controllerSerial: 'controller_serial',
+    purchasedOn: 'purchased_on',
+    powerKw: 'power_kw',
+    capacityKva: 'capacity_kva',
+    assetCode: 'asset_code',
   },
   fixed: ['criticality', 'excludedFromProduction'],
+  derive: machineMetadata,
   create: machineCreateSchema,
   patch: machinePatchSchema,
   switchTo: (active, before) => ({

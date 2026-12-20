@@ -177,6 +177,12 @@ export const severityMatrixReplySchema = z
   })
   .strict();
 
+export const docHeadSchema = z
+  .object({ formNo: z.string().optional(), title: z.string().optional() })
+  .strict();
+export const docHeadsSchema = z.record(docHeadSchema);
+export type DocHead = z.infer<typeof docHeadSchema>;
+
 export const plantConfigSchema = z
   .object({
     features: featuresSchema,
@@ -190,6 +196,11 @@ export const plantConfigSchema = z
     shifts: z.array(shiftSchema),
     severityMatrix: severityMatrixReplySchema,
     i18nOverrides: i18nOverridesSchema,
+    /**
+     * Each controlled register's document number and title from the setting `audit.forms` (Bhaven's review row 24),
+     * by register id (`machines`, `breakdowns`, ...). Absent when the plant has set none.
+     */
+    docHeads: docHeadsSchema.optional(),
   })
   .strict();
 

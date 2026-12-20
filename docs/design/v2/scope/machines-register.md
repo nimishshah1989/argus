@@ -102,3 +102,16 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Old machines (≥2× fleet average age) that also lose ≥2× the hours | `a8-age` scatter + register Age          | same                                                   |
 | "Broken down now", hours this month, breakdowns in 90 days        | not in the reply the register loads      | not used (wireframe shows them): later, with a figure  |
 | Reliability advice and PM drift cards and rows                    | PR #892 (`reliabilityAdvice`, `pmDrift`) | not on this base: they join the same signal list later |
+
+## Bhaven's review, 19 Dec (rows 25, 29, 32, 37, 50; ADR 0207)
+
+| Item                                                                       | Source             | v2      | Where in v2                                              |
+| -------------------------------------------------------------------------- | ------------------ | ------- | -------------------------------------------------------- |
+| Three tiles: total machines, utilities, DG sets                            | old tool           | new     | top of the register, each opens its register             |
+| List of machines first, open, with the Excel download                      | "All the numbers"  | moved   | `RegisterList`, the register's first view                |
+| List order: biggest category first, then machine ID                        | row 32             | changed | `byCategorySize`                                         |
+| Controller, make and category splits, each with a download; fleet added    | "All the numbers"  | moved   | `show=analytics`                                         |
+| Verdict, Fix first, worst first, glance, insight cards, plant-wide figures | ADR 0072, ADR 0078 | parked  | `show=breakdowns`, opened from Park for later            |
+| OEM and Risk next tabs                                                     | Machines tab row   | parked  | Park for later; pages unchanged                          |
+| Compare tab                                                                | Machines tab row   | moved   | Breakdowns tab row, same address                         |
+| "Which machines hurt" line                                                 | Machines entry     | removed | the entry has no question line (row 37 asks for it gone) |

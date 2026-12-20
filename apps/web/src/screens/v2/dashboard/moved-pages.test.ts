@@ -77,7 +77,8 @@ describe('Where the time goes, on the Breakdown explorer', () => {
 describe('the plant-wide figures, on the Machines register', () => {
   const model = registersModel(real, t, moved)!;
   const markup = draw(
-    '/analytics/machines?screen=registers',
+    // The register's breakdown view, opened from Park for later (Bhaven's review row 25).
+    '/analytics/machines?screen=registers&show=breakdowns',
     createElement(RegistersView, { model, nav, title: 'Machines register' }),
   );
 
