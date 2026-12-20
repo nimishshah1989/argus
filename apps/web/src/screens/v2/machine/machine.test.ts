@@ -174,8 +174,10 @@ describe('the v2 Machine page prints everything v1 showed', () => {
   });
 
   it('the page prints each block under its own heading, and no machine id or money', () => {
-    for (const heading of ['Breakdown summary', 'Reliability fit', 'Critical spares', 'Nameplate'])
+    for (const heading of ['Breakdown summary', 'Critical spares', 'Nameplate'])
       expect(markup).toContain(heading);
+    // Bhaven's review rows 43 and 46: the tasks and the reliability fit are parked, drawn only behind `?park=`.
+    for (const parked of ['Reliability fit', 'Open tasks']) expect(markup).not.toContain(parked);
     expect(markup).toContain(model.verdict.context);
     expect(strings.some((s) => UUID.test(s))).toBe(false);
     expect(JSON.stringify(model)).not.toMatch(/₹/);
