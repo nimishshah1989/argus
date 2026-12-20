@@ -7,7 +7,13 @@ import '../../i18n/index.js';
 import { Shell } from '../../ui/v2/shell.js';
 import { filterEntries } from '../../ui/v2/palette-match.js';
 import { CHECKLIST_PATH } from '../analytics/groups.js';
-import { SECTIONS, locate, searchEntries, sectionsFor } from '../analytics/shell/shell-data.js';
+import {
+  SECTIONS,
+  locate,
+  place,
+  searchEntries,
+  sectionsFor,
+} from '../analytics/shell/shell-data.js';
 import { headerLinks, navItems, paletteEntries, recordsToFix } from './nav.js';
 import type { FiguresPart } from './printed-page/printed.js';
 
@@ -26,6 +32,19 @@ const english = (key: string, values?: Record<string, string | number>) => {
     String(values?.[name] ?? ''),
   );
 };
+/** The Breakdown explorer's second row (Bhaven's review row 59), by its English words. */
+const NINE = [
+  'BD % and PM split',
+  'Category analysis',
+  'Cell analysis',
+  'MTTR and MTBF',
+  'Age analysis',
+  'Bottleneck analysis',
+  'Forecast Lab',
+  'Money Matters',
+  'OEM analytics',
+];
+
 const rail = (role: string | undefined) => navItems('today', role, (key) => english(key));
 const tabs = (role: string, id: string) =>
   sectionsFor(role)
@@ -122,7 +141,8 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
   });
 
   it('Breakdowns: the log first, then the explorer, Problems, Why-Why and Compare (row 50); Fix Finder moved into the Desk (row 86)', () => {
-    expect(tabs('head', 'problems')).toEqual([
+    // The explorer's nine items follow it (each draws in its second row, not this one: next test).
+    expect(tabs('head', 'problems')?.filter(([label]) => !NINE.includes(label ?? ''))).toEqual([
       ['Breakdown log', '/analytics/breakdowns'],
       ['Breakdown explorer', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
       ['Problems', '/analytics/breakdowns?screen=a10-problems'],
@@ -131,22 +151,36 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Machines: the register, Age, Footprint, Energy, Cell moves and the Factory map (row 38); OEM and Risk next draw no tab (row 37)', () => {
+  it("Breakdown explorer: the old tool's nine pages in Bhaven's order, in a second row (rows 59–65, 87)", () => {
+    const problems = sectionsFor('head').find((section) => section.id === 'problems');
+    const row = problems?.tabs
+      .filter((tab) => tab.under === '/analytics/breakdowns?screen=a3-mttr-mtbf')
+      .map((tab) => [english(tab.label), tab.to]);
+    expect(row).toEqual([
+      ['BD % and PM split', '/analytics/breakdowns?screen=a1-bd-pm'],
+      ['Category analysis', '/analytics/breakdowns?screen=a2-category-cell'],
+      ['Cell analysis', '/analytics/breakdowns?screen=a2-category-cell&part=cell'],
+      ['MTTR and MTBF', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
+      ['Age analysis', '/analytics/machines?screen=a8-age'],
+      ['Bottleneck analysis', '/analytics/forecast-scorecard'],
+      ['Forecast Lab', '/analytics/forecast-scorecard?screen=forecast-lab'],
+      ['Money Matters', '/analytics/cost'],
+      ['OEM analytics', '/analytics/machines?screen=oem-analytics'],
+    ]);
+    const supervisor = sectionsFor('supervisor').find((section) => section.id === 'problems');
+    expect(supervisor?.tabs.map((tab) => tab.to)).not.toContain('/analytics/cost');
+  });
+
+  it('Machines: the register, Footprint, Energy, Cell moves and the Factory map (row 38); Age, OEM and Risk next moved to the Breakdown explorer (rows 63–65)', () => {
     expect(tabs('head', 'machines')).toEqual([
       ['Machines', '/analytics/machines'],
-      ['Age', '/analytics/machines?screen=a8-age'],
       ['Footprint', '/analytics/machines?screen=a7-footprint'],
       ['Energy', '/analytics/machines?screen=a5-energy'],
       ['Cell moves', '/analytics/machines?screen=cell-change-log'],
       ['Factory map', '/analytics/machines?show=map'],
-      ['OEM', '/analytics/machines?screen=oem-analytics'],
-      ['Risk next', '/analytics/forecast-scorecard'],
     ]);
     const machines = sectionsFor('head').find((section) => section.id === 'machines');
-    expect(machines?.tabs.filter((tab) => tab.hidden).map((tab) => tab.label)).toEqual([
-      'ashell.tab.oem',
-      'ashell.tab.riskNext',
-    ]);
+    expect(machines?.tabs.filter((tab) => tab.hidden)).toEqual([]);
   });
 
   it('Team holds Manpower and PM holds Planned work (the PM calendar), with no tab pointing into Today', () => {
@@ -180,14 +214,11 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('How the month went: Monthly, Annual, Money (money roles only) and Forecast', () => {
+  it('How the month went: Monthly and Annual; Money and the Forecast Lab moved to the Breakdown explorer (row 65)', () => {
     expect(tabs('head', 'reports')).toEqual([
       ['Monthly', '/analytics/reports'],
       ['Annual', '/analytics/reports?screen=annual-report'],
-      ['Money', '/analytics/cost'],
-      ['Forecast', '/analytics/forecast-scorecard?screen=forecast-lab'],
     ]);
-    expect(tabs('supervisor', 'reports')?.map(([, to]) => to)).not.toContain('/analytics/cost');
   });
 
   it('points every entry at a route the app serves, and marks a tab on its own page', () => {
@@ -197,9 +228,9 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
         expect(locate(path, query)?.tab.to, tab.to).toBe(tab.to);
       }
     expect(locate('/analytics/breakdowns', 'screen=a4-manpower')?.section.id).toBe('people');
-    expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('machines');
+    expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('problems');
     expect(locate('/analytics/pm', '')?.section.id).toBe('pm');
-    expect(locate('/analytics/cost', '')?.section.id).toBe('reports');
+    expect(locate('/analytics/cost', '')?.section.id).toBe('problems');
   });
 });
 
@@ -210,12 +241,14 @@ describe('the explorer is one tab for its four routes, and each stays reachable'
     '/analytics/breakdowns?screen=shift-kpis',
   ];
 
-  it('is not a tab of its own, and marks the explorer tab', () => {
+  it('marks the explorer tab from each of them; the shift page is no item of its row (row 59)', () => {
     const all = SECTIONS.flatMap((section) => section.tabs.map((tab) => tab.to));
-    for (const to of folded) {
-      expect(all, to).not.toContain(to);
+    expect(all).not.toContain('/analytics/breakdowns?screen=shift-kpis');
+    for (const to of [...folded, '/analytics/breakdowns?screen=a2-category-cell&part=cell']) {
       const [path = '', query = ''] = to.split('?');
-      expect(locate(path, query)?.tab.to, to).toBe('/analytics/breakdowns?screen=a3-mttr-mtbf');
+      expect(place(sectionsFor('head'), path, query).tab?.to, to).toBe(
+        '/analytics/breakdowns?screen=a3-mttr-mtbf',
+      );
     }
   });
 
@@ -233,10 +266,10 @@ describe('the explorer is one tab for its four routes, and each stays reachable'
     const hint = (text: string) => pages.find((p) => p.text === text)?.hint;
     expect(hint('Action Center')).toBe('Screen in Today');
     expect(hint('Team Focus')).toBe('Screen in Today');
-    expect(hint('Bottleneck and forecast')).toBe('Screen in Machines');
+    expect(hint('Bottleneck and forecast')).toBe('Screen in Breakdowns');
     expect(hint('PM calendar')).toBe('Screen in PM');
-    expect(hint('Money Matters')).toBe('Screen in Reports');
-    expect(hint('Forecast Lab')).toBe('Screen in Reports');
+    expect(hint('Money Matters')).toBe('Screen in Breakdowns');
+    expect(hint('Forecast Lab')).toBe('Screen in Breakdowns');
     expect(hint('Monthly report')).toBe('Screen in Reports');
     expect(hint('Annual report')).toBe('Screen in Reports');
   });
