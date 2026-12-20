@@ -24,7 +24,7 @@ test('Fix Finder: the engine figures are up, a machine chip is a link to its pag
   for (const label of ['Similar cases', 'On this machine', 'Typical downtime', 'Last seen'])
     await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
   const cases = page.getByRole('region', { name: 'Similar breakdowns across the plant' });
-  await expect(cases.locator('tbody tr')).toHaveCount(10);
+  await expect(cases.locator('tbody tr')).toHaveCount(15);
   await machineLinkGoesToPage(
     page,
     cases.getByRole('link', { name: 'VC-38', exact: true }).first(),
@@ -48,7 +48,7 @@ test('Fix Finder: Down hrs sorts both ways and the filter chips narrow the list'
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'ascending');
   await cases.getByRole('button', { name: '100% match', exact: true }).click();
-  await expect(cases.getByText('1–6 of 6')).toBeVisible();
+  await expect(cases.getByText('Rows: 6')).toBeVisible();
 });
 
 for (const theme of ['light', 'dark']) {

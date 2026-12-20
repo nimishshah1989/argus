@@ -36,7 +36,7 @@ test('Problem Analysis: eight figures, two charts and the tables are up; a machi
   await expect(page.locator('ol.v2-ranked')).toBeVisible();
   await expect(page.locator('svg.v2-quad')).toBeVisible();
   const repeats = page.getByRole('region', { name: 'Repeat offenders' });
-  await expect(repeats.locator('tbody tr')).toHaveCount(10);
+  await expect(repeats.locator('tbody tr')).toHaveCount(15);
   await machineLinkGoesToPage(
     page,
     repeats.getByRole('link', { name: 'TC-5', exact: true }).first(),

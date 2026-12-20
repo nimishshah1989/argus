@@ -32,7 +32,7 @@ The source of truth for how a v2 screen behaves, adapted for Argus from the rule
 
 ## 4. Tables
 
-14. **[check]** No table shows more than 10 rows by default. Beyond that: pagination ("1–10 of 126"), "show more" or grouping. 1,000+ rows are paged by the server, never painted at once.
+14. **[check]** Every table scrolls inside itself, with a slim scroll bar and its header row stuck to its top; no Previous or Next page buttons (Bhaven's review row 33, ADR 0205). A count line says "Rows: 126". 1,000+ rows are asked of the server a page at a time as the reader scrolls, never painted from one reply.
 15. Every table has search, sort on each meaningful column (the order shown), and filter chips for the 2 to 4 most useful dimensions (state, cell, type). Column choice and CSV export go in an overflow menu when a screen needs them.
 16. Sticky header. Numbers right-aligned in Geist with tabular figures; text left-aligned.
 17. Each row tells its story at a glance: identity (code in its type's colour + name + cell), one or two status tags, the key number, a trend (sparkline or delta). Secondary columns go into the drawer.

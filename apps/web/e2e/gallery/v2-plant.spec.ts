@@ -26,9 +26,9 @@ for (const [width, theme] of [
     await open(page, width, theme);
     expect(await sideways(page)).toBe(false);
     const table = page.getByRole('region', { name: 'Machines' });
-    await expect(table.getByText('1–10 of 126')).toBeVisible();
+    await expect(table.getByText('Rows: 126')).toBeVisible();
     await table.getByRole('searchbox', { name: 'Search 126 machines' }).fill('grinder');
-    await expect(table.getByText('1–10 of 12')).toBeVisible();
+    await expect(table.getByText('Rows: 12')).toBeVisible();
   });
 }
 

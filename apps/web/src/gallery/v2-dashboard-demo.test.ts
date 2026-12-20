@@ -55,9 +55,9 @@ describe('the v2 Dashboard on its fixture', () => {
     expect(out).toMatch(/<button type="button" class="v2-title-btn" aria-expanded="false">/);
   });
 
-  it('starts with the drawer closed, and shows ten machines of all of them', () => {
+  it('starts with the drawer closed, and lists every machine with the count (review row 33)', () => {
     expect(out).toMatch(/<aside[^>]*inert=""/);
-    expect(text(out)).toContain(`1–10 of ${machines.length}`);
+    expect(text(out)).toContain(`Rows: ${machines.length}`);
   });
 
   it('opens a decision as a full page from a pasted link, with its Decide button, the page under it out of reach (ADR 0170)', () => {
