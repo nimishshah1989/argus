@@ -4,16 +4,15 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## Bhaven's review, Team rows — this PR (1026): rows 72 and 70
+## Bhaven's review, batch 7 — this PR: rows 54 and 55 (the ticket half)
 
-- Manpower (`screens/v2/manpower/View.tsx` `OldPage`): the old a4 page open under the verdict (region "Manpower efficiency"); Fix first and the switch chart below. No "All the numbers" fold on this page.
-- A person's work flow: `screens/v2/work-flow/person.ts` (`focusOn`, `personParam`, `personFlowHref`), `person-head.tsx`; Work flow reads `?person=<id>` and shows only that person's grid row, day and fixes row.
-- Person drawer (`ui/v2/domain/person-detail.tsx`) shows "Their work flow" when `flowHref` is set; the live entity adapter sets it from the person id.
-- Seed `plan/team-manpower-seed`: ADR 0204, scope rows (manpower, work-flow), the manpower gallery/e2e/unit tests no longer open a fold.
-- Done before: row 67 General shift (PR 1025, ADR 0203).
+- Ticket (`screens/v2/ticket/View.tsx`): one column on every screen, in Bhaven's order: problem, note, status chips, machine, acknowledged; actions; Last time on this machine; Facts; Minutes; report; Full history; spares; Who worked on it; then lockout, likely causes, chat, sign-off, task, admin.
+- SLA timers are parked: the card draws only on `/desk/<id>?sla=1`. The Desk list cards keep their timer line. The Park for later entry is the review thread's file (`park/model.ts`), asked of them.
+- Seed `plan/ticket-bhaven-order-seed`: ADR 0210, RESERVED row (ADRs 0210–0219 for this thread), ticket scope rows, desk-order gallery lists, sla-timers e2e opens `?sla=1`.
+- Done before: row 67 (PR 1025), rows 72/70 (PR 1026).
 
 ## Still open (this thread)
 
-- Specialization "By Fault Code" (needs the a4 answer key changed), PM cell hover list, row 70 per-ticket view (parked).
-- Rows 69/71: Work flow already sits under Team (PR 977); compare its sections with the old page next.
-- Then batch 7 (rows 51–58, 83). Desk rows 77 and 80 wait for Bhaven.
+- Rows 69/71 (Work flow figures, Workload panel, sort, 8 h colour scale) built on a local branch, next PR.
+- Batch 7: 56 Edit form, 58 + Add breakdown, 57 category picker, 51–53 log header/cards/table, 55 log timers, 83 photos.
+- Desk rows 77 and 80 wait for Bhaven (proposal https://claude.ai/artifact/1CQq17BPToyxdqEawQsC2r).
