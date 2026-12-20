@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BoardPage } from './screens/v2/board/Page.js';
 import { DeskMinePage, DeskRoute, DeskTeamPage } from './screens/v2/desk/Page.js';
+import { DeskFixPage } from './screens/v2/desk/FixFinder.js';
 import { PasswordView } from './screens/v2/password/View.js';
 import { SignInView } from './screens/v2/sign-in/View.js';
 import { WhoView } from './screens/v2/who/View.js';
@@ -77,6 +78,7 @@ export function App() {
         <Route path="/desk/mine" element={<DeskMinePage />} />
         <Route path="/desk/team" element={<DeskTeamPage />} />
         <Route path="/desk/board" element={<BoardPage />} />
+        <Route path="/desk/fix" element={<DeskFixPage />} />
         <Route path="/desk/settings" element={<DeskSettingsView />} />
         <Route path="/settings" element={<SettingsView page="home" />} />
         {PLANT_PAGES.map(({ page }) => (

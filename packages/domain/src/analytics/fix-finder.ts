@@ -142,19 +142,19 @@ interface FixTerm {
 }
 
 /** A scored case. */
-interface FixHit {
+export interface FixHit {
   readonly entry: FixCase;
   readonly score: number;
 }
 
 /** The plant's problem-group list when it has edited one, else the platform default (R7); an empty list is no edit. */
-function groupsOf(data: EngineData): readonly ProblemGroup[] {
+export function groupsOf(data: EngineData): readonly ProblemGroup[] {
   const edited = data.settings?.problemGroups;
   return edited !== undefined && edited.length > 0 ? edited : PROBLEM_GROUPS;
 }
 
 /** The query as a report row for the shared classifier, which reads only the id, the problem and the action. */
-const QUERY_ROW = {
+export const QUERY_ROW = {
   id: '',
   problem: FIX_FINDER_QUERY,
   correctiveAction: '',
@@ -185,7 +185,7 @@ function caseOf(
 }
 
 /** The searchable log: every production breakdown except PM, in log order, with its stem frequencies. */
-function buildIndex(data: EngineData): FixIndex {
+export function buildIndex(data: EngineData): FixIndex {
   const groups = groupsOf(data);
   const fixes = data.settings?.problemFixes ?? {};
   const production = new Set(data.machines.filter(isProduction).map((machine) => machine.id));
@@ -253,7 +253,7 @@ function termOf(stem: string, index: FixIndex): FixTerm {
 }
 
 /** The query's distinct stems, in the order the words were typed. */
-function termsOf(query: string, index: FixIndex): FixTerm[] {
+export function termsOf(query: string, index: FixIndex): FixTerm[] {
   const terms: FixTerm[] = [];
   const seen = new Set<string>();
   for (const word of tokensOf(query)) {
@@ -291,7 +291,7 @@ function relevanceOf(
 }
 
 /** Every case at 30% or more, best match first and then the most recent; a tie keeps log order. */
-function hitsOf(index: FixIndex, terms: readonly FixTerm[], group: string | null): FixHit[] {
+export function hitsOf(index: FixIndex, terms: readonly FixTerm[], group: string | null): FixHit[] {
   const live = terms.filter((term) => term.idf > 0);
   if (live.length === 0 && group === null) return [];
   const idfSum = live.reduce((total, term) => total + term.idf, 0);
@@ -304,7 +304,7 @@ function hitsOf(index: FixIndex, terms: readonly FixTerm[], group: string | null
 }
 
 /** The evidence set the page counts and drills: the best match and at least 60% of it, never above 35%. */
-function similarCases(hits: readonly FixHit[]): FixHit[] {
+export function similarCases(hits: readonly FixHit[]): FixHit[] {
   const best = hits[0]?.score ?? 0;
   const threshold = Math.max(MIN_SHARE, BEST_SHARE * best);
   return hits.filter((hit) => hit.score >= threshold).slice(0, EVIDENCE_LIMIT);

@@ -218,8 +218,15 @@ async function preparePolicyRace(ids: RaceIds): Promise<{ token: string; host: s
   return { token: await login('race-admin', host), host };
 }
 
+/**
+ * How long a barrier poll waits for a request to reach its lock. A hundred bare polls passed only when the server was
+ * warm: run alone, or early in a CI shard, the first raise needs longer than that to reach its advisory lock.
+ */
+const LOCK_WAIT_MS = 10_000;
+const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 10));
+
 async function waitForAdvisoryWait(key: string): Promise<boolean> {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  for (const until = Date.now() + LOCK_WAIT_MS; Date.now() < until;) {
     const result = await admin.query(
       `SELECT 1 FROM pg_locks
        WHERE locktype = 'advisory' AND NOT granted AND objid = hashtext($1)
@@ -227,18 +234,18 @@ async function waitForAdvisoryWait(key: string): Promise<boolean> {
       [key],
     );
     if (result.rowCount === 1) return true;
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await pause();
   }
   return false;
 }
 
 async function waitForMinimumLockWaiters(minimum: number): Promise<boolean> {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
+  for (const until = Date.now() + LOCK_WAIT_MS; Date.now() < until;) {
     const result = await admin.query(
       "SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND pid <> pg_backend_pid()",
     );
     if (result.rows[0].n >= minimum) return true;
-    await new Promise<void>((resolve) => setImmediate(resolve));
+    await pause();
   }
   return false;
 }
