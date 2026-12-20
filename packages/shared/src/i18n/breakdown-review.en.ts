@@ -35,4 +35,6 @@ export const breakdownReviewEn = {
   'bdReview.cards.noDt': 'Breakdown hours with no downtime',
   'bdReview.cards.noDtMeaning':
     'Hours recorded on {{count}} NO DT entries: attended outside production hours, so not downtime.',
+  'bdReview.group.label': 'Machine category',
+  'bdReview.group.cnc': 'CNC',
 } as const;
