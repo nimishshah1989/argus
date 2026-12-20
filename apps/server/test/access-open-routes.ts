@@ -19,6 +19,9 @@ export const OPEN_TO_ANY_SIGN_IN: Readonly<Record<string, string>> = {
   'GET /api/v1/tickets/recent-codes': 'the codes used lately, to offer on a form',
   'GET /api/v1/tickets/:id': 'one ticket',
   'GET /api/v1/files/:id': 'a photo or file attached to a ticket',
+  // Bhaven's review row 83 (ADR 0215): a breakdown's photos are part of the ticket, seen by whoever sees the ticket.
+  'GET /api/v1/tickets/:id/photos': "a ticket's photos",
+  'GET /api/v1/tickets/:id/photos/:photoId': 'one photo of a ticket',
   // Judged with the ticket in hand (own report, own cell): an unknown ticket is 404 before any role question.
   'GET /api/v1/tickets/:id/pdf':
     'the breakdown PDF: allowed per ticket, refused in access-map and report tests',
