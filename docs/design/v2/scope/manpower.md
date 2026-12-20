@@ -77,3 +77,10 @@ The page becomes four layers: verdict, Fix first, one chart with switches, "All 
 | ------------- | -------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the verdict; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |
+
+## Bhaven's review row 72 (20 Dec 2026, ADR 0204)
+
+| Item                                                                                                                                                                      | Source      | v2    | Where in v2                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----- | ----------------------------------------------------------------- |
+| The old page open, in its order: three figures, Breakdowns handled (done by), Manpower table, PM month on month, Specialization, # breakdowns and BD hours month on month | old page a4 | moved | straight under the verdict, no longer folded in "All the numbers" |
+| Fix first and the switch chart                                                                                                                                            | ADR 0072    | kept  | below the old page                                                |
