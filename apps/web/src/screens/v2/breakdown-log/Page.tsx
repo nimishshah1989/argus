@@ -12,7 +12,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
-import { everyMatchOf, printedLog } from './live.js';
+import { everyMatchOf, logOf } from './live.js';
 import { pulseOf, type LogPulse } from './pulse.js';
 import { EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
 import { logSheets } from './sweep.js';
@@ -42,9 +42,11 @@ export function BreakdownLogPage() {
     [reply, query, model],
   );
   // The pulse is the whole log's, so it is read once per figures reply, not once per page asked.
+  // One category's log at a time (Bhaven's review row 57): the cards and chart follow the category chosen.
+  const group = query.group;
   const pulse = useMemo(
-    () => (reply ? pulseOf(printedLog(reply, i18n.t.bind(i18n))) : null),
-    [reply],
+    () => (reply ? pulseOf(logOf(reply, { group }, i18n.t.bind(i18n))) : null),
+    [reply, group],
   );
   return (
     <BreakdownLogFrame

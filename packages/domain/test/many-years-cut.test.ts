@@ -188,6 +188,9 @@ describe('the cut fixes the six span figures', () => {
             type: TYPE_OF[entry[2]]!,
             // Over 1 hour is a stop to watch: the 2 h breakdowns of 2026 and the 3 h PM; 1 h and a NO DT dash are not.
             severity: entry[3] !== '—' && Number(entry[3]) > 1 ? 'watch' : '',
+            // The hours the row recorded, NO DT's 30 minutes too (Bhaven's review row 52, ADR 0213).
+            recordedHours: entry[2] === 'NO DT' ? 0.5 : Number(entry[3]),
+            noDt: entry[2] === 'NO DT',
           })),
           codes: [],
         },

@@ -113,3 +113,11 @@ Everything the page had stays where it was; the log's cells keep their exact tex
 | -------------------------------------- | ---------------------------------- | --------- | ----------------------------------------------------------------- |
 | + Add breakdown, the old form's fields | Bhaven's row 58, old platform form | new       | Top right of the log table; full page `/analytics/breakdowns/new` |
 | PM hours, three spares with costs      | old platform form                  | not built | Argus reports keep one spare line, no costs (ADR 0212)            |
+
+## Bhaven's review rows 52 and 57 (20 Dec 2026, ADR 0213)
+
+| Item                                                        | Source                      | v2     | Where in v2                                                 |
+| ----------------------------------------------------------- | --------------------------- | ------ | ----------------------------------------------------------- |
+| Total breakdowns, Total downtime, BD hours with no downtime | old dashboard cards, row 52 | new    | Top of the log, then the 30-day chart, then the table       |
+| Last day and last 7 days tiles                              | log pulse (15 Dec)          | parked | Park for later; code kept as `pulseTiles`                   |
+| Machine category: CNC or another group, never mixed         | old platform, row 57        | new    | Choice at the top of the log; cards, chart and table follow |
