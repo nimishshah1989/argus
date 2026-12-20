@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { openProfile } from './profile.js';
 
 /**
  * Ticket 86a: the approved navigation map on the real analytics screens. The shell is a frame: the screens
@@ -20,15 +21,22 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Desk']);
+  await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Park for later', 'Desk']);
   await expect(menu.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
   if (!wide) await page.keyboard.press('Escape');
+  // Bhaven's review row 21: the Guide sits in the profile menu, not as a "?" in the header.
   await expect(
     page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true }),
-  ).toHaveAttribute('href', '/analytics/guide');
+  ).toHaveCount(0);
+  const profile = await openProfile(page);
+  await expect(profile.getByRole('link', { name: 'Guide', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/guide',
+  );
+  await page.keyboard.press('Escape');
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
@@ -140,8 +148,12 @@ test('a login the engine refuses has the Guide in the header\'s "?" and the way 
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'op');
   await page.goto('/analytics/guide');
-  const guide = page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true });
-  await expect(guide).toHaveAttribute('aria-current', 'page');
+  const profile = await openProfile(page);
+  await expect(profile.getByRole('link', { name: 'Guide', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/guide',
+  );
+  await page.keyboard.press('Escape');
   // The Guide left the rail (ADR 0072 decision 5). A floor login's rail holds the floor and the live board, and the
   // Guide page still adds the way out to the desk, as v1 did.
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });

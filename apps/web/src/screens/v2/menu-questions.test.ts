@@ -33,7 +33,7 @@ const tabs = (role: string, id: string) =>
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
 describe('the rail names seven entries in the floor’s words', () => {
-  it('names them in the ADR’s words and order, then the desk', () => {
+  it('names them in the ADR’s words and order, then Chat, Park for later and the desk', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
       'Today',
       'Machines',
@@ -43,11 +43,21 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Team',
       'Reports',
       'Chat',
+      'Park for later',
       'Desk',
     ]);
     expect(
       SECTIONS.filter((section) => !section.header).map((section) => english(section.label)),
-    ).toEqual(['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports']);
+    ).toEqual([
+      'Today',
+      'Machines',
+      'Breakdowns',
+      'PM',
+      'Spares',
+      'Team',
+      'Reports',
+      'Park for later',
+    ]);
   });
 
   it('keeps each entry’s question, as the line above its pages', () => {
@@ -61,6 +71,7 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Do we have the parts',
       'Is the team coping',
       'How the month went',
+      'What was taken off the main screens, kept as it was',
     ]);
   });
 
@@ -86,13 +97,24 @@ describe('the rail names seven entries in the floor’s words', () => {
 });
 
 describe('each question holds the pages ADR 0078 lists, in its order and with its tab names', () => {
-  it('What needs me now: the inbox, the nudges (Action Center), the owners (Team Focus), My dashboard (ADR 0122), then Emergencies (ADR 0185)', () => {
+  it('What needs me now: the inbox, with the nudges (Action Center) and the owners (Team Focus) as pages that draw no tab (Bhaven’s review row 3)', () => {
     expect(tabs('head', 'today')).toEqual([
       ['Inbox', '/analytics/today'],
       ['Nudges', '/analytics/today/action-center'],
       ['Owners', '/analytics/today?screen=team-focus'],
+    ]);
+    const today = sectionsFor('head').find((section) => section.id === 'today');
+    expect(today?.tabs.filter((tab) => !tab.hidden).map((tab) => tab.to)).toEqual([
+      '/analytics/today',
+    ]);
+  });
+
+  it('Park for later: its list, then My dashboard (ADR 0122), Emergencies (ADR 0185) and the Data checklist', () => {
+    expect(tabs('head', 'park')).toEqual([
+      ['Park for later', '/analytics/park'],
       ['My dashboard', '/analytics/today/dashboards'],
       ['Emergencies', '/analytics/emergencies'],
+      ['Data checklist', CHECKLIST_PATH],
     ]);
   });
 
@@ -145,6 +167,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
       '/chat',
+      '/analytics/park',
       '/desk',
     ]);
   });
@@ -266,17 +289,19 @@ describe('the Guide and the Data checklist live in the header', () => {
     expect(recordsToFix(undefined)).toBeNull();
   });
 
-  it('lets the search open the checklist for a reader, not for a login refused the figures', () => {
+  it('lets the search open the checklist for whoever sees Park for later, not for a login refused the figures', () => {
     expect(searchEntries(sectionsFor('head')).map((e) => e.to)).toContain(CHECKLIST_PATH);
+    expect(searchEntries(sectionsFor('plant_head')).map((e) => e.to)).not.toContain(CHECKLIST_PATH);
     expect(searchEntries(sectionsFor('operator')).map((e) => e.to)).toEqual(['/analytics/guide']);
   });
 
-  it('draws the links in the header, after the title and before the alerts', () => {
+  it('draws the links in the header, after the title, and the profile last; no bell when nothing opens from it', () => {
     const markup = renderToStaticMarkup(
       createElement(Shell, {
         nav: rail('head'),
         title: 'Today',
         links: headerLinks(null, 'head', 7, english),
+        account: createElement('span', { className: 'me' }, 'Me'),
         children: null,
       }),
     );
@@ -285,7 +310,8 @@ describe('the Guide and the Data checklist live in the header', () => {
     expect(at('7 records to fix')).toBeGreaterThan(at('Today'));
     expect(at('href="/analytics/guide"')).toBeGreaterThan(at('7 records to fix'));
     expect(at('aria-label="Guide"')).toBeGreaterThan(0);
-    expect(at('v2-alerts')).toBeGreaterThan(at('href="/analytics/guide"'));
+    expect(at('class="me"')).toBeGreaterThan(at('href="/analytics/guide"'));
+    expect(at('v2-alerts')).toBe(-1);
     expect(markup.slice(markup.indexOf('<nav'), markup.indexOf('</nav>'))).not.toContain(
       'href="/analytics/guide"',
     );
