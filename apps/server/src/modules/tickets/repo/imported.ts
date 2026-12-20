@@ -207,7 +207,7 @@ export async function importedChildren(
     ? (
         await tx.query(
           `SELECT report_id, person_id, role FROM breakdown_report_person
-           WHERE tenant_id = $1 AND report_id = ANY($2::uuid[]) AND removed_at IS NULL
+           WHERE tenant_id = $1 AND report_id = ANY($2::uuid[])
            ORDER BY report_id, person_id, role`,
           [tenantId, reportIds],
         )
