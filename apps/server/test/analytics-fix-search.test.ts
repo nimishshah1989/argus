@@ -91,7 +91,11 @@ describe('GET /analytics/fix-search', () => {
     expect(JSON.stringify(res.json())).toContain('machineId');
   });
 
-  it('refuses a login that does not work tickets', async () => {
+  it('answers the plant head, who reads the figures but works no tickets', async () => {
+    expect((await get('?q=spindle', f.tokens.plant_head!)).statusCode).toBe(200);
+  });
+
+  it('refuses a login that neither works tickets nor reads the figures', async () => {
     expect((await get('?q=spindle', f.tokens.operator!)).statusCode).toBe(403);
   });
 });
