@@ -468,7 +468,7 @@ describe('the page', () => {
     expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(11);
   });
 
-  it('shows ten rows of a longer table of tickets past their clock, now parked, with the way to the rest', () => {
+  it('lists all twelve tickets past their clock, now parked, in the table’s own scroll', () => {
     const many = Array.from({ length: 12 }, () => breached());
     const out = renderToStaticMarkup(
       createElement(
@@ -477,7 +477,7 @@ describe('the page', () => {
         createElement(Tickets, { needs: model({ open: { tickets: many, now: NOW } }).needs }),
       ),
     );
-    expect(text(out)).toContain('1–10 of 12');
+    expect(text(out)).toContain('Rows: 12');
   });
 });
 

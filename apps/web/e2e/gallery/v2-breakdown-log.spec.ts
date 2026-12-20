@@ -16,18 +16,25 @@ async function open(page: Page, theme = 'light') {
   await expect(page.getByText('1,343 rows · Records to 11-Nov-2026')).toBeVisible();
 }
 
-test('Breakdown Log: ten of 1,343 entries are on the page, the next ten follow, a machine is a link to its page and a person chip opens the drawer', async ({
+test('Breakdown Log: the newest of 1,343 entries open, older ones follow as the table scrolls, a machine is a link to its page and a person chip opens the drawer', async ({
   page,
 }) => {
   await open(page);
   const rows = log(page).locator('tbody tr');
-  await expect(rows).toHaveCount(10);
-  await expect(log(page).getByText('1–10 of 1,343')).toBeVisible();
+  await expect(rows.nth(9)).toBeVisible();
+  await expect(log(page).getByText('Rows: 1,343')).toBeVisible();
   await expect(rows.first().getByRole('cell').first()).toHaveText('1357');
-  await log(page).getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(log(page).getByText('11–20 of 1,343')).toBeVisible();
-  await expect(rows).toHaveCount(10);
-  await expect(rows.first().getByRole('cell').first()).toHaveText('1347');
+  await expect(log(page).getByRole('button', { name: 'Next', exact: true })).toHaveCount(0);
+  // The wheel over the rows (Bhaven's review row 33): the next entries come in under the ones already there.
+  await log(page)
+    .locator('.v2-table-scroll')
+    .evaluate((box) => {
+      box.scrollTop = box.scrollHeight;
+    });
+  await expect(rows.nth(10)).toBeVisible();
+  await expect(log(page).getByText('Rows: 1,343')).toBeVisible();
+  await expect(rows.first().getByRole('cell').first()).toHaveText('1357');
+  await expect(rows.nth(10).getByRole('cell').first()).toHaveText('1347');
   const machine = log(page)
     .getByRole('link', { name: /^VC-\d+$/ })
     .first();
@@ -42,18 +49,20 @@ test('Breakdown Log: ten of 1,343 entries are on the page, the next ten follow, 
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
-test('Breakdown Log: a filter narrows the pages, keeps the count of the whole log and a sort puts dashes last', async ({
+test('Breakdown Log: a filter narrows the list, keeps the count of the whole log and a sort puts dashes last', async ({
   page,
 }) => {
   await open(page);
   await log(page).getByLabel('Shift', { exact: true }).selectOption('2');
-  await expect(log(page).getByText(/^1–10 of \d/)).toBeVisible();
+  await expect(log(page).getByText(/^Rows: \d/)).toBeVisible();
   await expect(log(page).getByText(/The log holds 1,343 entries/)).toBeVisible();
   const hours = log(page).getByRole('columnheader', { name: /Downtime/ });
   await hours.getByRole('button').click();
   await expect(hours).toHaveAttribute('aria-sort', 'descending');
-  await expect(log(page).locator('tbody tr')).toHaveCount(10);
-  await expect(log(page).locator('tbody tr td:nth-child(8)', { hasText: '—' })).toHaveCount(0);
+  await expect(log(page).locator('tbody tr').nth(9)).toBeVisible();
+  await expect(
+    log(page).locator('tbody tr').first().locator('td:nth-child(8)', { hasText: '—' }),
+  ).toHaveCount(0);
 });
 
 for (const theme of ['light', 'dark']) {

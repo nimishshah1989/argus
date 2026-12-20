@@ -273,7 +273,7 @@ async function filterLog(page: Page): Promise<void> {
   await log.getByLabel('Shift', { exact: true }).selectOption('2');
   await log.getByLabel('Machine', { exact: true }).selectOption('VC-15');
   await log.getByLabel('Code', { exact: true }).selectOption('ATC');
-  await expect(log.getByText('1–1 of 1', { exact: true })).toBeVisible();
+  await expect(log.getByText('Rows: 1', { exact: true })).toBeVisible();
   await expect(
     log.getByRole('cell', { name: 'ATC trouble Machine Stop', exact: true }),
   ).toBeVisible();

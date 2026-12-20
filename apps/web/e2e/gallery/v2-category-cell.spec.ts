@@ -37,8 +37,17 @@ test('Category and cell: eight charts, the summary tables and one table of 125 m
   for (const chart of await page.locator('[data-chart-state]').all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
   const machines = page.getByRole('region', { name: 'Machine-Level Detail', exact: true });
-  await expect(machines.locator('tbody tr')).toHaveCount(10);
-  await expect(machines.getByText('1–10 of 125')).toBeVisible();
+  // All 125 are in the table: the first 50 drawn, the rest as its own scroll nears the end (review row 33).
+  await expect(machines.locator('tbody tr')).toHaveCount(50);
+  await expect
+    .poll(async () => {
+      await machines.locator('.v2-table-scroll').evaluate((box) => {
+        box.scrollTop = box.scrollHeight;
+      });
+      return machines.locator('tbody tr').count();
+    })
+    .toBe(125);
+  await expect(machines.getByText('Rows: 125')).toBeVisible();
   await machineChipGoesToPage(page, 'Machine-Level Detail', 'TC-5');
 });
 
@@ -46,7 +55,7 @@ test('Category and cell: a category chip narrows the machines to it', async ({ p
   await open(page);
   const machines = page.getByRole('region', { name: 'Machine-Level Detail', exact: true });
   await machines.getByRole('button', { name: 'Turning Center', exact: true }).first().click();
-  await expect(machines.getByText('1–10 of 38')).toBeVisible();
+  await expect(machines.getByText('Rows: 38')).toBeVisible();
 });
 
 for (const theme of ['light', 'dark']) {

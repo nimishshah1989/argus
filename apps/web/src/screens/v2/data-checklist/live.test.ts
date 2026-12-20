@@ -209,7 +209,7 @@ describe('Data Checklist live adapter (DC-1)', () => {
       records: {
         title: 'Records to fix',
         search: 'Search 8 records',
-        showing: '{from}–{to} of {total}',
+        showing: 'Rows: {total}',
         noResults: 'No record matches this search and filter.',
         open: 'Open',
         columns: { record: 'Record', area: 'Part of the data', owner: 'Owner', open: 'Open for' },

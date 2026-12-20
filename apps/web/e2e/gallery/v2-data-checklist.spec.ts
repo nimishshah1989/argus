@@ -19,9 +19,9 @@ for (const width of [1440, 390]) {
   }) => {
     await open(page, width);
     const table = page.getByRole('region', { name: 'Records to fix' });
-    await expect(table.getByText('1–10 of 22')).toBeVisible();
+    await expect(table.getByText('Rows: 22')).toBeVisible();
     await table.getByRole('button', { name: 'Breakdown log' }).click();
-    await expect(table.getByText('1–10 of 15')).toBeVisible();
+    await expect(table.getByText('Rows: 15')).toBeVisible();
     // The row's own control is a button, not a link; its machine is the code in its name ("Open b2-TC-4-0").
     const record = table.getByRole('button', { name: /^Open [a-z]\d-/ }).first();
     const code = /^Open [a-z]\d-(.+)-\d+$/.exec(

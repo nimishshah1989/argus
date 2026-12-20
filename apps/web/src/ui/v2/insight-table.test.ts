@@ -143,7 +143,7 @@ describe('engine and server tables (ticket 620)', () => {
         total: 10,
         onPage: () => {},
         loading: false,
-        words: { ...WORDS, page: 'Page {page}', loading: 'Loading' },
+        words: { ...WORDS, more: 'Show more rows', loading: 'Loading' },
         onOpen: () => {},
         takeaway: loss,
       }),

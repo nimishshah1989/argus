@@ -105,9 +105,9 @@ describe('Start and View act on each row’s own ticket', () => {
     expect(whyWhyModel(reply, realT)!.rows.every((r) => r.ticketId === null)).toBe(true);
   });
 
-  it('shows Start on every waiting row of the page a role that may save opens, and no ticket id anywhere on it', () => {
+  it('shows Start on every waiting row a role that may save opens (all rows, review row 33), and no ticket id anywhere on it', () => {
     const markup = draw(ticketed, actions(true));
-    expect(markup.match(/Start Why-Why/g)).toHaveLength(10);
+    expect(markup.match(/Start Why-Why/g)).toHaveLength(24);
     expect(markup).toContain('Action');
     expect(markup).not.toMatch(UUID);
   });

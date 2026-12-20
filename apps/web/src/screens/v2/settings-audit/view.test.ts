@@ -44,8 +44,8 @@ describe('S26-5 fixes: the audit trail screen', () => {
     expect(lead(true)).toBe('');
   });
 
-  it('offers "Older changes" only on the last table page, where the loaded rows end', () => {
-    expect(render('admin', recent(25), true)).not.toContain('Older changes');
+  it('offers "Older changes" under the loaded rows whenever the server holds more, however many are loaded (review row 33)', () => {
+    expect(render('admin', recent(25), true)).toContain('Older changes');
     expect(render('admin', recent(3), true)).toContain('Older changes');
     expect(render('admin', recent(3), false)).not.toContain('Older changes');
   });

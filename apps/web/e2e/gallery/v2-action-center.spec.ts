@@ -38,9 +38,9 @@ for (const width of [1440, 390]) {
     await expect(drawer(page).getByRole('button', { name: 'Acknowledge' })).toBeVisible();
     await page.goBack();
     await expect(drawer(page)).toHaveAttribute('inert', '');
-    await expect(nudges(page).getByText('1–10 of 33')).toBeVisible();
+    await expect(nudges(page).getByText('Rows: 33')).toBeVisible();
     await nudges(page).getByRole('button', { name: 'High priority' }).click();
-    await expect(nudges(page).getByText('1–5 of 5')).toBeVisible();
+    await expect(nudges(page).getByText('Rows: 5')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
       false,
     );
@@ -52,10 +52,10 @@ test('the four status tabs, the type filter and the search narrow the list; an e
 }) => {
   await open(page, 1440);
   await page.getByLabel('Type', { exact: true }).selectOption('recur');
-  await expect(nudges(page).getByText('1–1 of 1')).toBeVisible();
+  await expect(nudges(page).getByText('Rows: 1')).toBeVisible();
   await page.getByLabel('Type', { exact: true }).selectOption('');
   await nudges(page).getByRole('searchbox').fill('vc-14');
-  await expect(nudges(page).getByText('1–1 of 1')).toBeVisible();
+  await expect(nudges(page).getByText('Rows: 1')).toBeVisible();
   await nudges(page).getByRole('searchbox').fill('');
   await tabs(page)
     .getByRole('button', { name: /^Acknowledged/ })
@@ -143,10 +143,20 @@ test('the priority chips count the rows they open, under the tab and the type', 
   for (const chip of ['All priorities 33', 'High priority 5', 'Medium 26', 'Low 2', 'Good news 0'])
     await expect(nudges(page).getByRole('button', { name: chip, exact: true })).toBeVisible();
   await nudges(page).getByRole('button', { name: 'Medium 26', exact: true }).click();
-  await expect(nudges(page).getByText('1–10 of 26')).toBeVisible();
-  await nudges(page).getByRole('button', { name: 'Next' }).click();
-  await nudges(page).getByRole('button', { name: 'Next' }).click();
-  await expect(nudges(page).getByText('21–26 of 26')).toBeVisible();
+  await expect(nudges(page).getByText('Rows: 26')).toBeVisible();
+  // No page buttons (Bhaven's review row 33): scrolling the table brings the rest in, all 26.
+  await expect(nudges(page).getByRole('button', { name: 'Next' })).toHaveCount(0);
+  await expect
+    .poll(async () => {
+      await nudges(page)
+        .locator('.v2-table-scroll')
+        .evaluate((box) => {
+          box.scrollTop = box.scrollHeight;
+        });
+      return nudges(page).locator('tbody tr').count();
+    })
+    .toBe(26);
+  await expect(nudges(page).getByText('Rows: 26')).toBeVisible();
   await page.getByLabel('Type', { exact: true }).selectOption('freq');
   await expect(nudges(page).getByRole('button', { name: /^Medium \d+$/ })).toBeVisible();
   await tabs(page)
