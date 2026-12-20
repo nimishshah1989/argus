@@ -106,3 +106,10 @@ Everything the page had stays where it was; the log's cells keep their exact tex
 | Code meaning visible, not only on hover                                        | `extra.codes`                            | better | the description under the badge (ellipsis, full text on hover)                                                                                                                                    |
 | Code colour                                                                    | the row's E/M type (`extra.rows[].type`) | new    | the badge's dot: one fixed colour for electrical, mechanical, and both; PM keeps its planned tag                                                                                                  |
 | Cleaned glossary reading under the raw problem                                 | `breakdown_report.problem_norm`          | later  | not built: the stored reading is not in any API reply, and the built-in glossary turns "homming thatu nathi axis moment" into "homing thatu not axis moment", which reads worse than the original |
+
+## Bhaven's review row 58 (20 Dec 2026, ADR 0212)
+
+| Item                                   | Source                             | v2        | Where in v2                                                       |
+| -------------------------------------- | ---------------------------------- | --------- | ----------------------------------------------------------------- |
+| + Add breakdown, the old form's fields | Bhaven's row 58, old platform form | new       | Top right of the log table; full page `/analytics/breakdowns/new` |
+| PM hours, three spares with costs      | old platform form                  | not built | Argus reports keep one spare line, no costs (ADR 0212)            |
