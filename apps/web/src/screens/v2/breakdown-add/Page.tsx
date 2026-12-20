@@ -11,6 +11,8 @@ import { LiveFrame } from '../live-frame.js';
 import { BREAKDOWN_LOG_ENTRY } from '../breakdown-log/Page.js';
 import { addPast, LOG_PATH } from './api.js';
 import { BreakdownForm } from './Form.js';
+import { PendingPhotos } from '../ticket-photos/Photos.js';
+import { uploadPhoto } from '../ticket-photos/api.js';
 import { addReady, blankAdd, pastBody, type AddValues } from './model.js';
 
 /** The server's words for a refusal (an overlap, a time in the future), or the plain "could not save". */
@@ -25,6 +27,7 @@ function AddForm({ config }: { config: Config }) {
   const [values, setValues] = useState<AddValues>(() => blankAdd(config));
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
   const update = (patch: Partial<AddValues>) => setValues((v) => ({ ...v, ...patch }));
   const ready = addReady(values);
   async function submit(event: FormEvent) {
@@ -34,6 +37,8 @@ function AddForm({ config }: { config: Config }) {
     setError(null);
     try {
       const { ticket } = await addPast(pastBody(values, config.timeZone));
+      // The breakdown is saved; a photo that fails to go up is missing from its ticket's Photos, to add again there.
+      await Promise.allSettled(photos.map((photo) => uploadPhoto(ticket.id, photo)));
       await client.invalidateQueries();
       navigate(`/desk/${encodeURIComponent(ticket.id)}`);
     } catch (failure) {
@@ -45,6 +50,7 @@ function AddForm({ config }: { config: Config }) {
     <form onSubmit={submit} aria-label={t('bdReview.add.title')} className="v2-stack v2-ticket-gap">
       <p className="v2-sub">{t('bdReview.add.sub')}</p>
       <BreakdownForm values={values} update={update} config={config} />
+      <PendingPhotos files={photos} onChange={setPhotos} />
       {error ? <Notice tone="loss" title={error} /> : null}
       {ready ? null : <p className="v2-sub">{t('bdReview.add.needs')}</p>}
       <div className="v2-ticket-buttons">
