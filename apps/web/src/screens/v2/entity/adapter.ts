@@ -9,6 +9,7 @@ import type { EntityRef } from '../../../ui/v2/entity-chip.js';
 import { machineRecord, type MachineRecord } from '../../analytics/machine-record.js';
 import { catOf, machineChip, sourceLine, type Translate } from '../figures/read.js';
 import type { EntityModel } from './model.js';
+import { personFlowHref } from '../work-flow/person.js';
 
 /** What the plant knows: its lists, the tickets open now, and the engine's reply for the machine pages. */
 export type EntityFacts = {
@@ -114,6 +115,7 @@ function personData(facts: EntityFacts, person: Person): PersonDetailData {
     }),
     jobs: '',
     hours: '',
+    flowHref: personFlowHref(person.id),
   };
 }
 
@@ -153,6 +155,7 @@ export function entityModel(ref: EntityRef, facts: EntityFacts, t: Translate): E
       month: t('v2m.entity.month'),
       jobs: t('v2m.entity.jobs'),
       hours: t('v2m.entity.hoursWorked'),
+      flow: t('teamReview.flow.open'),
     },
   };
   if (ref.kind === 'machine') {
