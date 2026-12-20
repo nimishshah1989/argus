@@ -2,7 +2,7 @@
 import { tidyCell } from '../../../ui/v2/table-look.js';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { Sheet } from '@uptimo/shared/xlsx';
@@ -237,7 +237,15 @@ function selectsOf(model: LogModel, change: (q: Partial<LogQuery>) => void): Sel
 }
 
 /** The export of the whole narrowed log, with its refusal said in place. */
-function ExportBar({ model, sheets }: { model: LogModel; sheets: Sheet[] }) {
+function ExportBar({
+  model,
+  sheets,
+  docRef,
+}: {
+  model: LogModel;
+  sheets: Sheet[];
+  docRef: string;
+}) {
   return (
     <div className="v2-table-selects">
       <AddBreakdownLink />
@@ -245,7 +253,7 @@ function ExportBar({ model, sheets }: { model: LogModel; sheets: Sheet[] }) {
         <DownloadExcel
           file={`breakdown-log-${new Date().toISOString().slice(0, 10)}`}
           sheets={sheets}
-          docRef={DOC_REF.breakdowns}
+          docRef={docRef}
         />
       )}
     </div>
@@ -276,13 +284,14 @@ function LogTable({
   model,
   loading,
   onQuery,
-  sheets,
+  actions,
   pulse,
 }: {
   model: LogModel;
   loading: boolean;
   onQuery: (query: LogQuery) => void;
-  sheets: Sheet[];
+  /** Beside the table's title: + Add breakdown and the Excel. */
+  actions: ReactNode;
   pulse?: LogPulse | null;
 }) {
   const { t } = useTranslation();
@@ -316,7 +325,7 @@ function LogTable({
       words={model.words.table}
       selected={current?.kind === 'machine' ? current.id : undefined}
       onOpen={openRow}
-      extra={<ExportBar model={model} sheets={sheets} />}
+      extra={actions}
       foot={
         model.matching === model.count && model.truncated === null ? null : (
           <>
@@ -346,6 +355,7 @@ export function BreakdownLogView({
   onQuery,
   sheets,
   pulse,
+  doc,
 }: {
   model: LogModel;
   loading?: boolean;
@@ -355,6 +365,11 @@ export function BreakdownLogView({
   sheets: Sheet[];
   /** The last day and week against normal, from the whole log (absent: the table alone, as before). */
   pulse?: LogPulse | null;
+  /**
+   * The log as a controlled document (Bhaven's review row 51, ADR 0217): its number and title bar at the top, and the
+   * number its Excel carries. Absent where nothing is read (the gallery): no bar, the default number.
+   */
+  doc?: { bar: ReactNode; formNo: string };
 }) {
   const q = model.query;
   // A machine that hurt this week is shown with all of its entries: the chip goes back to All.
@@ -362,11 +377,20 @@ export function BreakdownLogView({
     onQuery({ ...q, page: 1, kind: 'all', filters: { ...q.filters, machine } });
   return (
     <EntityShell nav={nav} title={title}>
+      {doc?.bar}
       <GroupChoice model={model} onQuery={onQuery} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {pulse ? <LogPulseBand pulse={pulse} onMachine={onMachine} /> : null}
       <div className="v2-log">
-        <LogTable model={model} loading={loading} onQuery={onQuery} sheets={sheets} pulse={pulse} />
+        <LogTable
+          model={model}
+          loading={loading}
+          onQuery={onQuery}
+          actions={
+            <ExportBar model={model} sheets={sheets} docRef={doc?.formNo ?? DOC_REF.breakdowns} />
+          }
+          pulse={pulse}
+        />
       </div>
       <SourceLine text={model.source} />
     </EntityShell>
