@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
@@ -30,6 +30,8 @@ import { expansionSpec } from './expansion.js';
 import { Bubble } from '../dashboard/BubbleChart.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { tileNumber, type RegisterGlance } from './glance.js';
+import { SplitOpen } from './split-open.js';
+import './split-drill.css';
 
 const REGISTER_PARAM = 'register';
 const VIEW_PARAM = 'show';
@@ -140,6 +142,7 @@ function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
     title: t('elevate.expansion.title'),
     category: t('elevate.expansion.year'),
     total: t('elevate.expansion.total'),
+    more: (n) => t('review.expansion.more', { n }),
   });
   return spec ? (
     <ChartCard
@@ -190,7 +193,7 @@ function PlantInsights({
 }
 
 /** One table with its line, its own Excel download beside it, and its rows (Bhaven's review row 37). */
-function TableWithDownload({
+export function TableWithDownload({
   table,
   takeaway,
   file,
@@ -201,11 +204,13 @@ function TableWithDownload({
   file: string;
   docNo: string;
 }) {
+  const open = useContext(SplitOpen);
   return (
     <div className="v2-stack v2-gap-12">
       {takeaway ? <Takeaway data={takeaway} /> : null}
       <EngineTable
         table={table}
+        onAction={open}
         aside={
           <DownloadExcel
             file={`${file}-${new Date().toISOString().slice(0, 10)}`}
@@ -265,7 +270,7 @@ function RegisterAnalytics({
   docNo: string;
 }) {
   return (
-    <div className="v2-stack">
+    <div className="v2-stack v2-split-rows">
       <SectionHead title={model.words.analytics[page.id] ?? page.label} />
       {page.analytics.map((table) => (
         <TableWithDownload
@@ -322,6 +327,7 @@ function BreakdownView({
 const LIST = 'list';
 const ANALYTICS = 'analytics';
 const BREAKDOWNS = 'breakdowns';
+const MAP = 'map';
 
 /** The register's tiles, its category row and its two views; the URL holds the register and the view, replaced in place. */
 function useRegisterPlace(model: RegistersModel) {
@@ -394,6 +400,7 @@ export function RegistersView({
   insights,
   doc,
   drawer = null,
+  map,
 }: {
   model: RegistersModel;
   nav: NavItem[];
@@ -404,6 +411,8 @@ export function RegistersView({
   doc?: { head: Required<DocHead>; bar: ReactNode };
   /** The page's own full-page form (Add machine, live only). */
   drawer?: DrawerSpec | null;
+  /** The factory map (row 38, `show=map`): live only. */
+  map?: (docNo: string) => ReactNode;
 }) {
   const { page, view, set } = useRegisterPlace(model);
   const head = doc?.head ?? machinesHead(model);
@@ -414,14 +423,17 @@ export function RegistersView({
       </EntityShell>
     );
   const body =
-    view === BREAKDOWNS ? (
+    view === MAP && map ? (
+      map(head.formNo)
+    ) : view === BREAKDOWNS ? (
       <BreakdownView page={page} model={model} insights={insights} />
     ) : (
       <RegisterPages model={model} page={page} view={view} set={set} docNo={head.formNo} />
     );
   return (
     <EntityShell nav={nav} title={title} drawer={drawer}>
-      {doc?.bar ?? <DefaultDocBar head={head} />}
+      {/* The map is every register at once: it carries its own download, not the machine list's document head. */}
+      {view === MAP && map ? null : (doc?.bar ?? <DefaultDocBar head={head} />)}
       {body}
       <SourceLine text={model.source} />
     </EntityShell>

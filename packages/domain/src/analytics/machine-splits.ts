@@ -9,9 +9,13 @@ import { normalizeLabel } from './format.js';
 export interface ControllerInfo {
   brand: string;
   series: string;
+  /** The control unit part number: the Controller Model field, upper case, "Not recorded" when blank (the old tool's). */
+  unit: string;
 }
 
-export function controllerInfo(machine: MachineRow): ControllerInfo {
+export function controllerInfo(
+  machine: Pick<MachineRow, 'controller'> & { controllerModel?: string | null },
+): ControllerInfo {
   const controller = (machine.controller ?? '').trim();
   const unit = (machine.controllerModel ?? '').trim();
   const all = `${controller} ${unit}`.toLowerCase();
@@ -22,7 +26,12 @@ export function controllerInfo(machine: MachineRow): ControllerInfo {
   else if (/siemens|sinumerik|[28]40d/.test(all)) brand = 'Siemens';
   else if (/nc studio|lambda/.test(all)) brand = 'Other (PC based)';
   else if (controller && !/^(n\/a|na|nc|-)$/i.test(controller)) brand = 'Other';
-  return { brand, series: seriesOf(brand, all) };
+  return { brand, series: seriesOf(brand, all), unit: unitOf(unit) };
+}
+
+function unitOf(raw: string): string {
+  const unit = raw.toUpperCase().replace(/\s+/g, ' ');
+  return !unit || /^(N\/A|NA|NC|-)$/.test(unit) ? 'Not recorded' : unit;
 }
 
 function seriesOf(brand: string, all: string): string {
@@ -63,7 +72,7 @@ function mitsubishiSeries(all: string): string {
 }
 
 /** The platform's make normalisation, including the plant's pseudonym pattern, with every spelling merged. */
-export function makeName(machine: MachineRow): string {
+export function makeName(machine: Pick<MachineRow, 'make'>): string {
   const raw = normalizeLabel(machine.make ?? '');
   if (raw === '') return 'Not recorded';
   const folded = raw.toLowerCase();

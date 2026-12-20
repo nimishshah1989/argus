@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getMe } from '../../api.js';
 import { Segmented } from '../../ui/v2/segmented.js';
@@ -16,7 +16,13 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
   const { t } = useTranslation();
   const navigate = useNavigate();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
-  const { section, tab } = place(sectionsFor(me?.role, me?.grants), pathname, search);
+  // The address's own query follows the page's (a view inside a page, such as the register's `show=map`, has a tab).
+  const at = useLocation().search.replace(/^\?/, '');
+  const { section, tab } = place(
+    sectionsFor(me?.role, me?.grants),
+    pathname,
+    at ? `${search}&${at}` : search,
+  );
   if (!tab) return null;
   const question = t(section.question ?? section.label);
   const shown = section.tabs.filter((each) => !each.hidden);
