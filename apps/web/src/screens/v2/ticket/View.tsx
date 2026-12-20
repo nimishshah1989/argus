@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { CommandAction, CommandBody, Config, Me, TicketDetail } from '../../../api.js';
 import { actorFrom, crewFrom } from '../../../components/actionSpecs.js';
@@ -8,7 +8,7 @@ import { holds } from '../../../data/index.js';
 import { readsAnalytics } from '../../../roles.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
-import { Row } from '../../../ui/v2/row.js';
+import { editPath } from '../breakdown-edit/api.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ReportControls } from './actions/ReportControls.js';
 import { LockoutGate } from './LockoutGate.js';
@@ -45,14 +45,15 @@ export type TicketViewProps = {
 };
 
 /**
- * The verdict block: the takeaway as the lede, the chips, the machine line and problem, and who acknowledged. A
- * `header` element: the e2e specs read the status words inside the last header on the page. The title and ref sit in
- * the Shell's header, not here.
+ * The head, in Bhaven's order (review row 54): the problem first, its note (the line that sums the minutes up), then
+ * the status chips, the machine line and who acknowledged. A `header` element: the e2e specs read the status words
+ * inside the last header on the page. The title and ref sit in the Shell's header, not here.
  */
 function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
   const lede = model.takeaways['ticket.minutes'];
   return (
     <header className="v2-stack v2-ticket-gap-sm">
+      <p className="v2-lede">{model.problem}</p>
       {lede ? <Takeaway data={lede} /> : null}
       <div className="v2-ticket-chips">
         {model.chips.map((chip) => (
@@ -61,7 +62,6 @@ function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
         {lockout ? <LockoutTag /> : null}
       </div>
       {model.machineLine ? <p className="v2-sub">{model.machineLine}</p> : null}
-      <p className="v2-lede">{model.problem}</p>
       {model.acknowledgedBy ? <p className="v2-sub">{model.acknowledgedBy}</p> : null}
     </header>
   );
@@ -74,6 +74,10 @@ const findsFix = (ticket: TicketDetail['ticket'], me: Me | undefined | null): bo
   Boolean(ticket.machineId) &&
   ['open', 'working', 'waiting'].includes(ticket.status) &&
   (holds(me?.role, 'tickets.work') || readsAnalytics(me?.role ?? ''));
+
+/** Bhaven's review row 56: the admin edits a breakdown's report in the old form (a PM job's report is not one). */
+const editsReport = (detail: TicketDetail, me: Me | undefined | null): boolean =>
+  Boolean(detail.report && !detail.report.pmReport) && holds(me?.role, 'tickets.correct');
 
 function Actions(props: TicketViewProps) {
   const { t } = useTranslation();
@@ -105,6 +109,11 @@ function Actions(props: TicketViewProps) {
           {model.share.label}
         </a>
         {detail.report ? <DownloadPdfButton ticket={ticket} /> : null}
+        {editsReport(detail, me) ? (
+          <Link className="v2-btn v2-btn-ghost" to={editPath(ticket.id)}>
+            {t('bdReview.edit.open')}
+          </Link>
+        ) : null}
         {findsFix(ticket, me) ? (
           <Link
             className="v2-btn v2-btn-ghost"
@@ -256,9 +265,11 @@ function Report({
 }
 
 /**
- * S29 Ticket body on the v2 kit (wireframe S29-ticket.html): the verdict, the action bar, the clocks and figures, then
- * two columns (facts, people, lockout, likely causes | history, sign-off, report, follow-up task, admin); one column on a phone in the
- * same order. While production's OK is awaited, the sign-off card goes first. Takeaways are text lines, never headings.
+ * S29 Ticket body on the v2 kit, in Bhaven's order (review row 54): the problem, its note and status, the actions,
+ * "Last time on this machine", then the facts, the minutes, the breakdown report, the full history, the spares used and
+ * who worked on it; then the lockout, likely causes, chat, sign-off, follow-up task and admin. One column, phone and
+ * wide alike, so the order reads the same. While production's OK is awaited, the sign-off card goes first. The SLA
+ * timers are parked (row 55): they show only on `?sla=1`, as they were.
  */
 export function TicketView(props: TicketViewProps): ReactNode {
   const { t } = useTranslation();
@@ -266,6 +277,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
   const { ticket } = detail;
   const names = peopleNames(config?.people);
   const signoffFirst = signoffWaiting(ticket);
+  const [params] = useSearchParams();
   return (
     <LockoutGate key={ticket.id} ticketId={ticket.id} {...lockoutFor(detail, me)}>
       <div className="v2-stack v2-ticket">
@@ -273,33 +285,25 @@ export function TicketView(props: TicketViewProps): ReactNode {
         <Head model={model} lockout={Boolean(ticket.lockout)} />
         <Actions {...props} />
         {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
-        <Row>
-          <SlaTimers ticket={ticket} detailed config={config} />
-          <Minutes model={model} />
-        </Row>
-        <div className="v2-grid v2-grid-2 v2-ticket-columns">
-          <div className="v2-stack v2-ticket">
-            <Panel title={t('ticket.facts')}>
-              <Facts rows={model.facts} />
-            </Panel>
-            <People model={model} />
-            <LockoutCard names={names} timeZone={config?.timeZone} />
-            {ticket.kind === 'stopped' && seesDiagnosis(me) ? (
-              <DiagnosisCard ticketId={ticket.id} />
-            ) : null}
-          </div>
-          <div className="v2-stack v2-ticket">
-            <History model={model} />
-            <WorkChat kind={TICKET_CHAT} workId={ticket.id} />
-            {signoffFirst ? null : <SignoffCard ticket={ticket} config={config} />}
-            <Report model={model} detail={detail} names={names} />
-            {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
-              <SparesPicker ticketId={ticket.id} />
-            ) : null}
-            <TaskCard detail={detail} config={config} />
-            <AdminCard ticket={ticket} config={config} me={me} />
-          </div>
-        </div>
+        {params.get('sla') === '1' ? <SlaTimers ticket={ticket} detailed config={config} /> : null}
+        <Panel title={t('ticket.facts')}>
+          <Facts rows={model.facts} />
+        </Panel>
+        <Minutes model={model} />
+        <Report model={model} detail={detail} names={names} />
+        <History model={model} />
+        {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
+          <SparesPicker ticketId={ticket.id} />
+        ) : null}
+        <People model={model} />
+        <LockoutCard names={names} timeZone={config?.timeZone} />
+        {ticket.kind === 'stopped' && seesDiagnosis(me) ? (
+          <DiagnosisCard ticketId={ticket.id} />
+        ) : null}
+        <WorkChat kind={TICKET_CHAT} workId={ticket.id} />
+        {signoffFirst ? null : <SignoffCard ticket={ticket} config={config} />}
+        <TaskCard detail={detail} config={config} />
+        <AdminCard ticket={ticket} config={config} me={me} />
       </div>
     </LockoutGate>
   );

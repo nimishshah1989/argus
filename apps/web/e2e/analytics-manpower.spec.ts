@@ -228,14 +228,14 @@ async function firstManpowerName(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').first().innerText()).trim();
 }
 
-/** A4: the page's verdict, Fix first and switch chart, then its three figures, the chart and every table of the key behind All the numbers, in the v2 look at v1's address. */
+/** A4: the page's verdict, then its three figures, the chart and every table of the key open in the old order (Bhaven row 72), then Fix first and the switch chart, at v1's address. */
 async function openA4(page: Page): Promise<void> {
   await page.goto('/analytics/breakdowns?screen=a4-manpower');
   // Manpower is Team's one page (ADR 0086): its question is the line above it.
   await expect(page.getByTestId('page-question')).toHaveText('Is the team coping');
   await expect(page.getByRole('heading', { level: 1, name: 'Manpower' })).toBeVisible();
-  // ADR 0072: the verdict, Fix first and the switch chart lead; every figure, the engine's chart and every table wait in
-  // "All the numbers", closed. The key's figures make one person at twice the team's breakdowns a person (Person 11,
+  // Bhaven's review row 72: the verdict, then the old page open (every figure, the engine's chart and every table), then
+  // Fix first and the switch chart. The key's figures make one person at twice the team's breakdowns a person (Person 11,
   // 197 of 1279) and no repair at twice the team's 3,060.1 h ÷ 1279.
   await expect(page.locator('.v2-lede')).toHaveText(
     '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%).',
@@ -250,11 +250,8 @@ async function openA4(page: Page): Promise<void> {
   await expect(
     page.getByRole('group', { name: 'Measure', exact: true }).getByRole('button'),
   ).toHaveCount(4);
-  await expect(page.locator('[data-chart-state]:visible')).toHaveCount(1);
-  await expect(page.getByRole('region', { name: 'Manpower Table', exact: true })).toBeHidden();
-  // Open "All the numbers" (and any other closed section) before reading the figures and tables.
-  for (const s of await page.locator('details.v2-show-detail:not([open]) > summary').all())
-    await s.click();
+  await expect(page.locator('[data-chart-state]:visible')).toHaveCount(2);
+  await expect(page.getByRole('region', { name: 'Manpower Table', exact: true })).toBeVisible();
   for (const kpi of A4_KPIS) {
     const tile = page.getByRole('region', { name: kpi.label, exact: true }).first();
     await expect(tile).toBeVisible();
@@ -279,7 +276,7 @@ async function openA4(page: Page): Promise<void> {
   // Every row of the key is in the table: three people, three rows under the header (under 10 rows there is no pager,
   // ADR 0036 R13).
   await expect(manpower.getByRole('row')).toHaveCount(4);
-  // The switch chart above and the engine's chart inside All the numbers.
+  // The engine's chart in the old page and the switch chart below it.
   const charts = page.locator('[data-chart-state]');
   await expect(charts).toHaveCount(2);
   for (const chart of await charts.all())

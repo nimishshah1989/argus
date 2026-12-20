@@ -5,6 +5,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { BoardPage } from './screens/v2/board/Page.js';
 import { DeskMinePage, DeskRoute, DeskTeamPage } from './screens/v2/desk/Page.js';
 import { DeskFixPage } from './screens/v2/desk/FixFinder.js';
+import { AddBreakdownPage } from './screens/v2/breakdown-add/Page.js';
+import { EditBreakdownPage } from './screens/v2/breakdown-edit/Page.js';
 import { PasswordView } from './screens/v2/password/View.js';
 import { SignInView } from './screens/v2/sign-in/View.js';
 import { WhoView } from './screens/v2/who/View.js';
@@ -93,12 +95,14 @@ export function App() {
         <Route path="/spares" element={<SparesRoute />} />
         <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
         <Route path="/analytics/park" element={<ParkRoute />} />
+        <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
         <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/emergency" element={<RaiseView />} />
         <Route path="/emergency/alert" element={<AlertLanding />} />
         <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
+        <Route path="/desk/:id/edit" element={<EditBreakdownPage />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
         <Route path="/gallery" element={<GalleryRoute />} />
         <Route path="*" element={<Navigate to="/floor" replace />} />
