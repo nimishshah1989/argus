@@ -16,6 +16,8 @@ export type MineViewProps = {
   onDayReport: () => void;
   /** The last download failed: "Could not download the day report." under the link. */
   dayReportFailed: boolean;
+  /** Drawn under the report button: the Page's "Find a fix" (Bhaven's review row 86), a router link. */
+  tools?: ReactNode;
 };
 
 function Cards({
@@ -58,6 +60,7 @@ export function MineView({
   onQuick,
   onDayReport,
   dayReportFailed,
+  tools,
 }: MineViewProps): ReactNode {
   const { words } = model;
   if (model.state === 'loading') return <Skeleton />;
@@ -83,6 +86,7 @@ export function MineView({
         </a>
         {dayReportFailed && <Notice tone="loss" title={words.dayReportError} />}
       </section>
+      {tools}
       {model.empty && <p className="v2-lede">{model.empty}</p>}
       <ListCard title={words.inProgress}>
         <Cards cards={model.inProgress} model={model} pending={pending} onQuick={onQuick} />

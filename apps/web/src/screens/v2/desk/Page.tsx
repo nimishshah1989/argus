@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through t() */
 import { useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -17,6 +17,7 @@ import { errorMessage, formatTime } from '../../../components/format.js';
 import { holds, useCommand } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
+import { tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import type { ChipFilter } from '../../desk/openLists.js';
@@ -28,6 +29,7 @@ import { openModel } from './adapter.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
+import { fixPageHref } from './fix-model.js';
 import { mayOpen, type DeskView, type Segment } from './model.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
@@ -189,6 +191,11 @@ function MineBody({ now }: { now: string }): ReactNode {
           void downloadDayReport().then((ok) => setFailed(!ok));
         }}
         dayReportFailed={failed}
+        tools={
+          <Link className={tierClass('secondary')} to={fixPageHref()}>
+            {t('fixFind.open')}
+          </Link>
+        }
       />
     </>
   );

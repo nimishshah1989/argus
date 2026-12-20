@@ -15,6 +15,29 @@ import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
 import './settings.css';
 
+/** The wide menu's Desk group (Open, Live), then the Plant heading. */
+function DeskGroup() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h3>{t('nav.desk')}</h3>
+      <ul className="v2-stack">
+        <li>
+          <Link to="/desk" className="v2-link">
+            {t('desk.tab.open')}
+          </Link>
+        </li>
+        <li>
+          <Link to="/desk/board" className="v2-link">
+            {t('deskLists.tab.live')}
+          </Link>
+        </li>
+      </ul>
+      <h3>{t('plant.menu.plant')}</h3>
+    </>
+  );
+}
+
 /** Wide: the Desk group then every page, the open one marked. Phone home: the same pages as a list with their sub lines. */
 function Menu({
   pages,
@@ -33,24 +56,7 @@ function Menu({
   const { t } = useTranslation();
   return (
     <nav aria-label={t('plant.menu')}>
-      {phone ? null : (
-        <>
-          <h3>{t('nav.desk')}</h3>
-          <ul className="v2-stack">
-            <li>
-              <Link to="/desk" className="v2-link">
-                {t('desk.tab.open')}
-              </Link>
-            </li>
-            <li>
-              <Link to="/desk/board" className="v2-link">
-                {t('deskLists.tab.live')}
-              </Link>
-            </li>
-          </ul>
-          <h3>{t('plant.menu.plant')}</h3>
-        </>
-      )}
+      {phone ? null : <DeskGroup />}
       <ul className="v2-stack">
         {pages.map(({ page: to, key }) => (
           <li key={to}>
