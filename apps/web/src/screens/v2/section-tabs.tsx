@@ -7,7 +7,8 @@ import { place, sectionsFor } from '../analytics/shell/shell-data.js';
 
 /**
  * What sits above a page (ADR 0086): the question its menu entry answers, as one quiet line, and under it the one tab
- * row (ADR 0078 decision 1): the tabs of that entry, and only those, with the page's own tab pressed. `pathname` and
+ * row (ADR 0078 decision 1): the tabs of that entry, and only those, with the page's own tab pressed. An entry with
+ * no question (Machines, Bhaven's review row 37) draws no line; its tab row is named by the entry. `pathname` and
  * `search` name the page; the tabs are the ones this login's role may open. A page the map does not place draws
  * nothing; an entry with one page draws the question and no row.
  */
@@ -21,9 +22,11 @@ export function QuestionTabs({ pathname, search = '' }: { pathname: string; sear
   const shown = section.tabs.filter((each) => !each.hidden);
   return (
     <>
-      <p className="v2-sub" data-testid="page-question">
-        {question}
-      </p>
+      {section.question ? (
+        <p className="v2-sub" data-testid="page-question">
+          {question}
+        </p>
+      ) : null}
       {shown.length < 2 || tab.hidden ? null : (
         // The tab row stays in view under the header while the page scrolls (elevate.css `.v2-page-tabs`).
         <div className="v2-page-tabs">

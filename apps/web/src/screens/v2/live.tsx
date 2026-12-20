@@ -57,7 +57,7 @@ const LIVE: readonly Live[] = [
     page: () => <BreakdownLogPage />,
   },
   { group: 'pm', section: 'pm', screen: 'pm-calendar', page: () => <PmCalendarPage /> },
-  { group: 'machines', section: 'machines', screen: 'compare', page: () => <ComparePage /> },
+  { group: 'machines', section: 'problems', screen: 'compare', page: () => <ComparePage /> },
   {
     group: 'machines',
     section: 'machines',

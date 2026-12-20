@@ -74,4 +74,22 @@ export const reviewEn = {
   'review.today.response.error': 'Response and repair times could not be read.',
   'review.today.min': 'min',
   'review.moved.inbox': 'What needs you now',
+  // Machines register as the old tool laid it out (rows 25, 29, 32, 37).
+  'review.reg.tile.machines': 'Total machines',
+  'review.reg.tile.utilities': 'Utilities',
+  'review.reg.tile.dg': 'DG sets',
+  'review.reg.tile.open': 'Open {{name}}',
+  'review.reg.views': 'What to show for this register',
+  'review.reg.list': 'List of machines',
+  'review.reg.analytics': '{{name}} analytics',
+  'review.reg.count': '{{name}}: {{n}} machines',
+  'review.park.item.registerBreakdowns': 'Breakdown view of the Machines register',
+  'review.park.item.registerBreakdowns.sub':
+    'What the register showed about breakdowns: its answer line, Fix first, the machines worst first, breakdowns against hours, the age profile by hours lost and the plant-wide figures.',
+  'review.park.item.oem': 'OEM',
+  'review.park.item.oem.sub': 'Breakdowns and repair times by machine maker.',
+  'review.park.item.riskNext': 'Risk next',
+  'review.park.item.riskNext.sub': 'Bottleneck machines and the breakdown forecast.',
+  'review.park.place.register': 'Machines register page',
+  'review.park.place.machineTabs': 'Machines, tab row',
 };
