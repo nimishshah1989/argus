@@ -2,22 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
+**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: CI health, migration-runner fault-injection test timeout
+## This PR: Bhaven's review rows 39, 41-48, 84 (machine page in his order, records, documents; ADRs 0221, 0222)
 
-- `packages/db/test/migration-runner.test.ts` "fault injection before every ledger write" builds one database per migration and runs every migration before it (quadratic). At 31 migrations it crossed its 120 s budget in CI: api (2/5) failed on PR 1033 and on main at 1604db0 (passes alone locally in ~33 s).
-- Seed `plan/migration-runner-timeout-seed` gives it 300 s, the budget of the partial-migration sweep beside it. No assertion changed.
-- Later: if migrations keep growing, the test could share one database per prefix instead of rebuilding from scratch.
+- Order (row 41): nameplate, Copy nameplate (row 42, rich table for email), key figures (row 43: age, area, loads, BD hours, MTTR, MTBF, PM hours), PM planning, AMC/warranty, legal compliance, documents, critical spares, breakdown summary last (row 48). Tasks and reliability fit moved to Park (`?park=`).
+- Rows 44, 45: PM plan table (CE-MTN-F-02) and AMC/warranty + legal tables (`machine/upkeep-records.ts`), each with Excel.
+- Row 84: documents on a machine (migration 0105 adds `file.machine_id`, `file.removed_at`; 4 routes in plant module; remove keeps the row and bytes).
+- Seed `plan/review-b6-seed`: ADRs, migration, machine-files server test, reply-contract pin 288, e2e reads.
 
-## Desk thread, Bhaven's batches 7 and 10: all merged and live
+## Bhaven's review, where it stands
 
-- Rows 67 (1025), 72/70 (1026), 54/55/69/71/58 (1028), 52/57 (1029), 56 (1030), 83/53 (1031), 51 (1033, 1604db0; Cosmos + demo health = 1604db0).
-
-## Open, for Nimish / Bhaven
-
-- Work flow "sort by hours" (clashes with ADR 0110 §4); row 72 fault-code Specialization; old log's Delete, Import from PDF, Support requests tab; rows 77 and 80 wait for Bhaven.
+- Merged: batches 1-4, register 5a/5b/5c (PR 1032), 5d/5e (PR 1034). Desk thread: batches 7, 10 merged.
+- Built locally, next PR: Breakdown explorer second row (rows 59-65, ADR 0223).
+- On hold: 11, 27, 28, 30, 49, 68, 77. Proposals owed: 19, 80, 81. Row 66 (Excel exports vs the old tool) not started.
 
 ## Next
 
-- The review thread's PRs (machine page 6a/6b/6c, explorer) go on main one at a time.
+- After this merges: the Breakdown explorer PR.

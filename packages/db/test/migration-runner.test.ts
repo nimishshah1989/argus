@@ -98,6 +98,10 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'breakdown_report_person'
          AND column_name = 'removed_at') AS installed`,
+  '0105_machine_files.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'machine_id')
+    AND to_regclass('public.file_machine_idx') IS NOT NULL AS installed`,
   '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
   // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.

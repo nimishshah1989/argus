@@ -1,0 +1,1 @@
+Batch 6c, machine page: a Documents section. Upload PDF, Word, Excel, PowerPoint or a photo for a machine; the list shows name, type, size, date and who uploaded it; tap a name to open it (Desk or phone) or Download; the maintenance head and admin can remove one, which keeps the file and records who removed it (row 84, ADR 0222, migration 0105).

@@ -17,6 +17,12 @@ export {
   ticketPhotoCount,
   ticketPhotos,
   type TicketPhotoRow,
+  insertMachineFile,
+  machineFileContent,
+  machineFileCount,
+  machineFiles,
+  removeMachineFile,
+  type MachineFileRow,
 } from './repo.js';
 export { cleanName, sniff, DOCUMENT_MAX_BYTES, PHOTO_MAX_BYTES } from './attachment.js';
 export { sha256 } from './store.js';

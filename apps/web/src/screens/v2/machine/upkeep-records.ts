@@ -1,0 +1,148 @@
+import type { AssetRegisterReply, PmOccurrenceReply } from '@uptimo/shared';
+import type { Translate } from '../figures/read.js';
+import type { Cell, TableModel } from '../figures/table.js';
+import { tableWords, type CommonWords } from '../figures/words.js';
+
+/**
+ * A machine's PM plan, AMC / extended warranty and legal compliance, as the old platform's sheets show them
+ * (Bhaven's review rows 44 and 45; DOC. NO. CE-MTN-F-02 and CE-MTN-F-01). Pure: the live block hands in the replies.
+ * The columns are the old export's own, less "Sr." and "Machine ID" (the page is one machine).
+ */
+type Ctx = { t: Translate; c: CommonWords };
+
+const DASH = '—';
+const NOT_RENEWING = ' · not renewing';
+const SEPARATOR = '·';
+const AMC_KINDS: ReadonlySet<string> = new Set(['amc', 'warranty']);
+const LEGAL_KINDS: ReadonlySet<string> = new Set(['legal', 'calibration']);
+
+const text = (value: string | null | undefined): Cell =>
+  value ? { text: value, sort: value } : { text: DASH, sort: '' };
+const num = (n: number | null): Cell =>
+  n === null ? { text: DASH, sort: -1 } : { text: String(n), sort: n };
+
+/** A plant day plus some days, as a plant day. */
+export function addDays(day: string, days: number): string {
+  const at = new Date(`${day}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
+}
+
+/** Whole months from one plant day to another; a term that ends the day before an anniversary counts that month. */
+export function monthsBetween(from: string | null, to: string | null): number | null {
+  if (!from || !to || to < from) return null;
+  const [fy, fm, fd] = from.split('-').map(Number) as [number, number, number];
+  const [ny, nm, nd] = addDays(to, 1).split('-').map(Number) as [number, number, number];
+  const whole = (ny - fy) * 12 + (nm - fm) - (nd < fd ? 1 : 0);
+  return whole > 0 ? whole : null;
+}
+
+function table(id: string, cols: readonly string[], rows: Cell[][], ctx: Ctx): TableModel {
+  const title = ctx.t(`review.upkeep.${id}.title`);
+  return {
+    id: `machine-${id}`,
+    title,
+    header: cols.map((col) => ({
+      label: ctx.t(`review.upkeep.col.${col}`),
+      numeric: col.endsWith('Months'),
+    })),
+    rows,
+    chips: [],
+    words: tableWords(ctx.c, title, rows.length),
+  };
+}
+
+const PM_COLS = [
+  'planDate',
+  'source',
+  'recordId',
+  'doneDate',
+  'targetDate',
+  'shift',
+  'routine',
+  'stage',
+];
+
+/** The PM plan: every planned date, oldest first, with the day it must be done by (plan day plus tolerance). */
+export function pmPlanTable(items: readonly PmOccurrenceReply[], ctx: Ctx): TableModel {
+  const rows = [...items]
+    .sort((a, b) => a.plannedOn.localeCompare(b.plannedOn))
+    .map((item) => [
+      text(item.plannedOn),
+      text(ctx.t(`review.upkeep.source.${item.source}`)),
+      text(item.ticket?.ref),
+      text(item.doneOn),
+      text(addDays(item.plannedOn, item.toleranceDays)),
+      // the old sheet's "Machine shift": the date came from moving the machine to another cell
+      text(item.source === 'move' ? ctx.t('review.upkeep.shifted') : null),
+      text(item.planTitle),
+      text(ctx.t(`pmdates.stage.${item.stage}`)),
+    ]);
+  return table('pm', PM_COLS, rows, ctx);
+}
+
+const mine = (rows: readonly AssetRegisterReply[], machineId: string, kinds: ReadonlySet<string>) =>
+  rows
+    .filter((row) => row.active && row.machineId === machineId && kinds.has(row.kind))
+    .sort((a, b) => (a.startsOn ?? '').localeCompare(b.startsOn ?? ''));
+
+/** The AMC type a note carries (R4: `<type>` or `<type> · not renewing`), or the kind's own word. */
+function amcType(row: AssetRegisterReply, t: Translate): { type: string; noRenew: boolean } {
+  const note = row.notes ?? '';
+  const noRenew = note.endsWith(NOT_RENEWING);
+  const type = (noRenew ? note.slice(0, -NOT_RENEWING.length) : note).trim();
+  return { type: type || t(`plant.registers.kind.${row.kind}`), noRenew };
+}
+
+const AMC_COLS = ['type', 'start', 'tenureMonths', 'end', 'vendor', 'noRenew'];
+
+/** AMC / extended warranty: one line per contract on this machine. */
+export function amcTable(
+  rows: readonly AssetRegisterReply[],
+  machineId: string,
+  ctx: Ctx,
+): TableModel {
+  const lines = mine(rows, machineId, AMC_KINDS).map((row) => {
+    const { type, noRenew } = amcType(row, ctx.t);
+    const vendor = [row.vendor, row.reference].filter(Boolean).join(' / ');
+    return [
+      text(type),
+      text(row.startsOn),
+      num(monthsBetween(row.startsOn, row.endsOn)),
+      text(row.endsOn),
+      text(vendor),
+      text(noRenew ? ctx.t('review.upkeep.yes') : null),
+    ];
+  });
+  return table('amc', AMC_COLS, lines, ctx);
+}
+
+/** A legal note's first `·` part is the test, the rest its form (R4). */
+function legalParts(note: string | null): { name: string; form: string } {
+  const value = note ?? '';
+  const at = value.indexOf(SEPARATOR);
+  if (at < 0) return { name: value.trim(), form: '' };
+  return { name: value.slice(0, at).trim(), form: value.slice(at + 1).trim() };
+}
+
+const LEGAL_COLS = ['test', 'form', 'lastTest', 'validMonths', 'nextDue', 'certificate'];
+
+/** Legal compliance (tests and calibrations): one line per test on this machine. */
+export function legalTable(
+  rows: readonly AssetRegisterReply[],
+  machineId: string,
+  ctx: Ctx,
+): TableModel {
+  const lines = mine(rows, machineId, LEGAL_KINDS).map((row) => {
+    const { name, form } = legalParts(row.notes);
+    return [
+      text(name || ctx.t(`plant.registers.kind.${row.kind}`)),
+      text(form),
+      text(row.startsOn),
+      num(monthsBetween(row.startsOn, row.dueOn)),
+      text(row.dueOn),
+      text(row.reference),
+    ];
+  });
+  return table('legal', LEGAL_COLS, lines, ctx);
+}
