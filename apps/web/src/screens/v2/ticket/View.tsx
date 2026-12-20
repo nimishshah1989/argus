@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import type { CommandAction, CommandBody, Config, Me, TicketDetail } from '../../../api.js';
 import { actorFrom, crewFrom } from '../../../components/actionSpecs.js';
 import { peopleNames } from '../../../components/format.js';
+import { holds } from '../../../data/index.js';
 import { Panel } from '../../../ui/v2/panel.js';
+import { fixPageHref } from '../desk/fix-model.js';
 import { Row } from '../../../ui/v2/row.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ReportControls } from './actions/ReportControls.js';
@@ -65,7 +67,15 @@ function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
 }
 
 /** The report form and the action bar, then Share on WhatsApp and Download PDF (outside the Actions region). */
+/** Bhaven's review row 86: a breakdown on a machine offers its past fixes to anyone who works tickets. */
+const findsFix = (ticket: TicketDetail['ticket'], me: Me | undefined | null): boolean =>
+  ticket.kind !== 'general' &&
+  Boolean(ticket.machineId) &&
+  ['open', 'working', 'waiting'].includes(ticket.status) &&
+  holds(me?.role, 'tickets.work');
+
 function Actions(props: TicketViewProps) {
+  const { t } = useTranslation();
   const { model, detail, config, me, run, pending, error, onFlow } = props;
   const { ticket, people } = detail;
   const actor = me ? actorFrom(me) : null;
@@ -94,6 +104,14 @@ function Actions(props: TicketViewProps) {
           {model.share.label}
         </a>
         {detail.report ? <DownloadPdfButton ticket={ticket} /> : null}
+        {findsFix(ticket, me) ? (
+          <Link
+            className="v2-btn v2-btn-ghost"
+            to={fixPageHref({ machineId: ticket.machineId, q: ticket.problem })}
+          >
+            {t('fixFind.open')}
+          </Link>
+        ) : null}
       </div>
     </div>
   );

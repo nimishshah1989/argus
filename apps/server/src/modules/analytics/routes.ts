@@ -27,6 +27,7 @@ import { withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday, registerResource } from '../plant/index.js';
 import { registerCompareRoute } from './compare-route.js';
+import { registerFixSearchRoute } from './fix-search-route.js';
 import { registerFocusNoteRoutes } from './focus-notes.js';
 import { registerInsightRoutes } from './insights-route.js';
 import { registerMyActionRoutes } from './my-actions.js';
@@ -217,6 +218,7 @@ function registerLiveReads(app: FastifyInstance, pool: Pool): void {
   registerInsightRoutes(app, pool);
   registerWorkFlowRoutes(app, pool);
   registerResponseRepairRoutes(app, pool);
+  registerFixSearchRoute(app, pool);
 }
 
 /**
