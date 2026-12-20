@@ -103,6 +103,15 @@ export const machinesSpec: CrudSpec<MachineReply> = {
     model: 'Nameplate detail, imported once; tickets show it and this sheet never edits it.',
     serial: 'Nameplate detail, imported once; tickets show it and this sheet never edits it.',
     year: 'Nameplate detail, imported once; tickets show it and this sheet never edits it.',
+    controller: 'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    controllerModel:
+      'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    controllerSerial:
+      'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    purchasedOn: 'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    powerKw: 'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    capacityKva: 'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
+    assetCode: 'Nameplate detail, set by Add machine on the Machines register; this sheet never edits it.',
   },
   fields: [
     { name: 'code', labelKey: 'plant.machines.code', required: true, addOnly: true },

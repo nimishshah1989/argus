@@ -99,4 +99,11 @@ export const PARKED: readonly ParkedItem[] = [
     from: 'review.park.place.deskTicket',
     to: '/desk',
   },
+  {
+    id: 'log-pulse',
+    row: 52,
+    name: 'review.park.item.logPulse',
+    sub: 'review.park.item.logPulse.sub',
+    from: 'review.park.place.breakdownLog',
+  },
 ];

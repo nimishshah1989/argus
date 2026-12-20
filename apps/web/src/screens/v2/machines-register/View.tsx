@@ -13,6 +13,7 @@ import { FixFirst } from '../../../ui/v2/fix-first.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
+import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
@@ -338,6 +339,47 @@ function useRegisterPlace(model: RegistersModel) {
   return { page, view: params.get(VIEW_PARAM) ?? LIST, set };
 }
 
+/** The default views: the three tiles, the category row, List or analytics, and the category's page. */
+function RegisterPages({
+  model,
+  page,
+  view,
+  set,
+  docNo,
+}: {
+  model: RegistersModel;
+  page: RegisterPageModel;
+  view: string;
+  set: (key: string, value: string) => void;
+  docNo: string;
+}) {
+  return (
+    <>
+      <TileSet items={model.tiles.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
+      <Segmented
+        label={model.words.tabs}
+        options={model.pages.map((p) => ({ key: p.id, label: p.label }))}
+        value={page.id}
+        onChange={(id) => set(REGISTER_PARAM, id)}
+      />
+      <Segmented
+        label={model.words.views}
+        options={[
+          { key: LIST, label: model.words.list },
+          { key: ANALYTICS, label: model.words.analytics[page.id] ?? page.label },
+        ]}
+        value={view === ANALYTICS ? ANALYTICS : LIST}
+        onChange={(key) => set(VIEW_PARAM, key)}
+      />
+      {view === ANALYTICS ? (
+        <RegisterAnalytics key={page.id} page={page} model={model} docNo={docNo} />
+      ) : (
+        <RegisterList key={page.id} page={page} model={model} docNo={docNo} />
+      )}
+    </>
+  );
+}
+
 /**
  * The Machines register (S03, ADR 0072), laid out as the plant's old tool after Bhaven's review (rows 25, 29, 32, 37):
  * the three tiles (total machines, utilities, DG sets), the category row (CNC, Conventional, Process, Utilities, DG,
@@ -351,6 +393,7 @@ export function RegistersView({
   title,
   insights,
   doc,
+  drawer = null,
 }: {
   model: RegistersModel;
   nav: NavItem[];
@@ -359,6 +402,8 @@ export function RegistersView({
   insights?: ReactNode;
   /** The plant's document number and title and the bar that edits them (live); the defaults without. */
   doc?: { head: Required<DocHead>; bar: ReactNode };
+  /** The page's own full-page form (Add machine, live only). */
+  drawer?: DrawerSpec | null;
 }) {
   const { page, view, set } = useRegisterPlace(model);
   const head = doc?.head ?? machinesHead(model);
@@ -372,34 +417,10 @@ export function RegistersView({
     view === BREAKDOWNS ? (
       <BreakdownView page={page} model={model} insights={insights} />
     ) : (
-      <>
-        <TileSet
-          items={model.tiles.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))}
-        />
-        <Segmented
-          label={model.words.tabs}
-          options={model.pages.map((p) => ({ key: p.id, label: p.label }))}
-          value={page.id}
-          onChange={(id) => set(REGISTER_PARAM, id)}
-        />
-        <Segmented
-          label={model.words.views}
-          options={[
-            { key: LIST, label: model.words.list },
-            { key: ANALYTICS, label: model.words.analytics[page.id] ?? page.label },
-          ]}
-          value={view === ANALYTICS ? ANALYTICS : LIST}
-          onChange={(key) => set(VIEW_PARAM, key)}
-        />
-        {view === ANALYTICS ? (
-          <RegisterAnalytics key={page.id} page={page} model={model} docNo={head.formNo} />
-        ) : (
-          <RegisterList key={page.id} page={page} model={model} docNo={head.formNo} />
-        )}
-      </>
+      <RegisterPages model={model} page={page} view={view} set={set} docNo={head.formNo} />
     );
   return (
-    <EntityShell nav={nav} title={title}>
+    <EntityShell nav={nav} title={title} drawer={drawer}>
       {doc?.bar ?? <DefaultDocBar head={head} />}
       {body}
       <SourceLine text={model.source} />
