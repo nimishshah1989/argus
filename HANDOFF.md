@@ -14,10 +14,10 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Done before
 
-- PR 1019, 1021, 1022, 1023, 1027 (Back keeps the place).
+- PR 1019, 1021, 1022, 1023, 1027 (Back keeps the place). Desk thread's PR 1031 (rows 83, 53) merged before this one; the seed carries main at b1dff6b.
 
 ## Next
 
-- Built, waiting their turn: 5d (row 31 drill-downs, row 35 timeline tooltip), 5e (row 38 factory map, ADR 0220), 6a (machine page order, copy nameplate, key figures, rows 39–43, 46–48).
-- Then rows 44, 45, 84 (PM planning, warranty/AMC/legal, documents on the machine page), batches 8, 9.
+- Built, waiting their turn: 5d (row 31 drill-downs, row 35 timeline tooltip), 5e (row 38 factory map, ADR 0220), 6a (machine page order, copy nameplate, key figures, rows 39–43, 46–48), 6b (PM plan, AMC/warranty, legal compliance on the machine page, rows 44, 45).
+- Then row 84 (PM planning, warranty/AMC/legal, documents on the machine page), batches 8, 9.
 - On hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
