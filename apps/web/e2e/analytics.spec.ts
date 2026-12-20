@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
+import { openProfile } from './profile.js';
 import { signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
 
@@ -267,9 +268,11 @@ async function expectShellMenu(page: Page, wide: boolean) {
   // open the menu only once the Dashboard has loaded.
   await expect(page.getByRole('heading', { name: 'What needs you now' })).toBeVisible();
   // The header is on the page, which a phone's open menu makes inert: read it first.
+  // Bhaven's review rows 21 and 26: no "?" and no records-to-fix pill in the header; the Guide is in the profile menu.
   const header = page.locator('header.v2-header');
-  await expect(header.getByRole('link', { name: 'Guide', exact: true })).toBeVisible();
-  await expect(header.locator('a[href="/analytics/today/checklist"]')).toBeVisible();
+  await expect(header.getByRole('link', { name: 'Guide', exact: true })).toHaveCount(0);
+  await expect(header.locator('a[href="/analytics/today/checklist"]')).toHaveCount(0);
+  await expect(header.locator('.v2-profile-btn')).toBeVisible();
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const rail = page.locator('nav.v2-rail');
   for (const name of ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'])
@@ -317,7 +320,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
 
   // The Guide (the header's "?") lists the screens and figures with their labels. A phone closes its menu first.
   if (!wide) await page.keyboard.press('Escape');
-  await page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true }).click();
+  await (await openProfile(page)).getByRole('link', { name: 'Guide', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Guide', exact: true })).toBeVisible();
   await expect(page.getByText('Total machines', { exact: true }).first()).toBeVisible();
 
@@ -369,10 +372,12 @@ function checklistPill(reply: FiguresReply): string {
 }
 
 async function expectChecklist(page: Page, reply: FiguresReply) {
-  await page
-    .locator('header.v2-header')
-    .getByRole('link', { name: checklistPill(reply), exact: true })
-    .click();
+  // Bhaven's review row 26: the records to fix wait on Park for later, not in the header.
+  await expect(
+    page.locator('header.v2-header').getByRole('link', { name: checklistPill(reply), exact: true }),
+  ).toHaveCount(0);
+  await page.goto('/analytics/park');
+  await page.getByRole('button', { name: 'Data checklist', exact: true }).click();
   await expect(page).toHaveURL(/\/analytics\/today\/checklist$/);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Data checklist', exact: true }),

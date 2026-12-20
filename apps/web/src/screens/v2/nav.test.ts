@@ -56,6 +56,7 @@ describe('the rail', () => {
       'Team',
       'Reports',
       'Chat',
+      'Park for later',
       'Desk',
     ]);
   });

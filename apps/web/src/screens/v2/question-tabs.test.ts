@@ -74,34 +74,23 @@ describe('the one tab row of a question page', () => {
     });
   });
 
-  it('gives the Action Center, Team Focus and the inbox What needs me now’s row', () => {
-    expect(row(ACTION_CENTER_PATH).tabs).toEqual([
-      'Inbox',
-      '[Nudges]',
-      'Owners',
-      'My dashboard',
-      'Emergencies',
-    ]);
-    expect(entry('today', 'team-focus').tabs).toEqual([
-      'Inbox',
-      'Nudges',
-      '[Owners]',
-      'My dashboard',
-      'Emergencies',
-    ]);
-    expect(entry('today', 'dashboard').tabs).toEqual([
-      '[Inbox]',
-      'Nudges',
-      'Owners',
-      'My dashboard',
-      'Emergencies',
-    ]);
+  it('draws no tab row on Today, the Action Center or Team Focus: they open from Today’s cards (Bhaven’s review row 3)', () => {
+    for (const r of [
+      row(ACTION_CENTER_PATH),
+      entry('today', 'team-focus'),
+      entry('today', 'dashboard'),
+    ]) {
+      expect(r.label).toBeNull();
+      expect(r.tabs).toEqual([]);
+    }
+  });
+
+  it('gives My dashboard Park for later’s row', () => {
     expect(row('/analytics/today/dashboards').tabs).toEqual([
-      'Inbox',
-      'Nudges',
-      'Owners',
+      'Park for later',
       '[My dashboard]',
       'Emergencies',
+      'Data checklist',
     ]);
   });
 

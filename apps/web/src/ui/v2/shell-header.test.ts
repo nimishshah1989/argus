@@ -23,13 +23,13 @@ const draw = (with_: readonly HeaderLink[] | undefined) =>
   );
 
 describe('the header links', () => {
-  it('draws the pill, then the "?", between the search and the alerts bell, and not in the rail', () => {
+  it('draws the pill, then the "?", after the search, and not in the rail; no bell when nothing opens from it (review row 22)', () => {
     const out = header(draw(links));
     const at = (needle: string) => out.indexOf(needle);
     expect(at('aria-haspopup="dialog"')).toBeGreaterThan(0);
     expect(at('7 records to fix')).toBeGreaterThan(at('aria-haspopup="dialog"'));
     expect(at('href="/guide"')).toBeGreaterThan(at('7 records to fix'));
-    expect(at('v2-alerts')).toBeGreaterThan(at('href="/guide"'));
+    expect(at('v2-alerts')).toBe(-1);
     expect(rail(draw(links))).not.toContain('href="/guide"');
     expect(rail(draw(links))).not.toContain('href="/check"');
   });
