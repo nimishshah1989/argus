@@ -42,7 +42,7 @@ describe('the one tab row of a question page', () => {
     for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
       expect(entry('breakdowns', screen), screen).toEqual({
         label: 'Screens in Why machines stop',
-        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Fix Finder'],
+        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why'],
       });
   });
 

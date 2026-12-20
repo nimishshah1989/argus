@@ -7,8 +7,14 @@ import { signIn } from './fixtures.js';
 const ACCOUNT_NAME = /^(Account|એકાઉન્ટ)$/;
 const account = (page: import('@playwright/test').Page) =>
   page.getByRole('dialog', { name: ACCOUNT_NAME });
+// A technician lands on the Desk, whose Me button is the header's profile (Bhaven's review rows 21, 73),
+// found by its class since its title is translated too; the floor keeps its own Account button.
 const openAccount = async (page: import('@playwright/test').Page) => {
-  await page.getByRole('button', { name: ACCOUNT_NAME }).click();
+  await page
+    .locator('button.v2-profile-btn')
+    .or(page.getByRole('button', { name: ACCOUNT_NAME }))
+    .first()
+    .click();
   await expect(account(page)).toBeVisible();
 };
 
@@ -213,13 +219,14 @@ test.describe('Alerts already on', () => {
   });
 });
 
-test('on a wide screen the Account button beside the desk tabs opens a side panel', async ({
+test('on a wide screen the profile button over the desk opens the account side panel', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'asha');
   await page.goto('/desk');
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  // The Desk's Me button is the header's profile (Bhaven's review rows 21, 73).
+  await page.getByTitle('Your profile', { exact: true }).click();
   await expect(account(page)).toBeVisible();
   const box = await account(page).boundingBox();
   expect(box && box.x + box.width).toBeGreaterThan(1400);

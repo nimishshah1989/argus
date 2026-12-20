@@ -80,8 +80,9 @@ function regions(html: string, attr: string): string[] {
 }
 
 describe('Mine keeps v1’s control order', () => {
-  it('In progress card and its quick button, Waiting card and its button, closed rows, Day report last', () => {
+  it('Download my day report first (Bhaven row 78), then In progress, Waiting and the closed rows', () => {
     expectOrder(mine(), [
+      /^a: Download my day report$/,
       /^h2: In progress$/,
       /^a: LT-08\s*TKT-0409/,
       /^button: Machine running/,
@@ -91,7 +92,6 @@ describe('Mine keeps v1’s control order', () => {
       /^h2: Closed, last 30 days$/,
       /^a: TKT-0381\s*DRL-04/,
       /^a: TKT-0360\s*VC-03/,
-      /^a: Day report$/,
     ]);
   });
 });
@@ -104,9 +104,9 @@ describe('Mine: the names the e2e specs find', () => {
     expect(text(region[0]!)).toContain('TKT-0409');
   });
 
-  it('"Day report" is a link to today’s PDF', () => {
+  it('"Download my day report" is a link to today’s PDF', () => {
     expect(mine()).toMatch(
-      /<a\b[^>]*href="\/api\/v1\/reports\/day\.pdf\?date=2026-11-25"[^>]*>Day report<\/a>/,
+      /<a\b[^>]*href="\/api\/v1\/reports\/day\.pdf\?date=2026-11-25"[^>]*aria-label="Download my day report"/,
     );
   });
 

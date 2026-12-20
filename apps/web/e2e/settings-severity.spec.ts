@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Locator, Page, Response } from '@playwright/test';
 import { expect, test } from './test.js';
 import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
+import { openSeverityFromSettings } from './sla-test-helpers.js';
 
 interface RaisedTicket {
   id: string;
@@ -160,8 +161,8 @@ test('offline cached Settings is read-only and makes no mutations', async ({ pag
   await expect(page.getByLabel('Criticality for VC-1', { exact: true })).toBeVisible();
   await expect(page.getByLabel('A Machine stopped severity', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Back to desk', exact: true }).click();
-  const settingsLink = page.getByRole('link', { name: 'Settings', exact: true });
-  await expect(settingsLink).toBeVisible();
+  // Bhaven's review row 74: Severity and SLA is reached from the plant's settings, not a Desk link.
+  await expect(page.getByTitle('Your profile', { exact: true })).toBeVisible();
 
   const mutations: string[] = [];
   page.on('request', (request) => {
@@ -175,7 +176,7 @@ test('offline cached Settings is read-only and makes no mutations', async ({ pag
 
   await page.context().setOffline(true);
   try {
-    await settingsLink.click();
+    await openSeverityFromSettings(page);
     const offlineMessage = 'Offline: Settings is read-only. Reconnect to make changes.';
     await expect(page.getByRole('status').filter({ hasText: offlineMessage })).toHaveText(
       offlineMessage,

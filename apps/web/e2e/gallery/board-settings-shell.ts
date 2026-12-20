@@ -44,4 +44,6 @@ export const MENU = [
   'a: Company',
   'a: Analytics pr',
   'a: Translations',
+  // Bhaven's review row 74: Severity and SLA left the Desk for the plant's settings.
+  'a: Severity and',
 ];
