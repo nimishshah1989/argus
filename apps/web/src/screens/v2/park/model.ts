@@ -91,4 +91,12 @@ export const PARKED: readonly ParkedItem[] = [
     from: 'review.park.place.machineTabs',
     to: '/analytics/forecast-scorecard',
   },
+  {
+    id: 'ticket-sla',
+    row: 55,
+    name: 'review.park.item.ticketSla',
+    sub: 'review.park.item.ticketSla.sub',
+    from: 'review.park.place.deskTicket',
+    to: '/desk',
+  },
 ];

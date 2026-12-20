@@ -92,4 +92,8 @@ export const reviewEn = {
   'review.park.item.riskNext.sub': 'Bottleneck machines and the breakdown forecast.',
   'review.park.place.register': 'Machines register page',
   'review.park.place.machineTabs': 'Machines, tab row',
+  'review.park.item.ticketSla': 'SLA timers on a ticket',
+  'review.park.item.ticketSla.sub':
+    'The response and repair clocks of one ticket. Open a ticket from the Desk and add ?sla=1 to its address.',
+  'review.park.place.deskTicket': 'Desk ticket page',
 };
