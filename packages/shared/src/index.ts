@@ -33,6 +33,7 @@ export * from './oem-cause.js';
 export * from './action-center.js';
 export * from './team-focus-notes.js';
 export * from './compare-pair.js';
+export * from './fix-search.js';
 export * from './search.js';
 export * from './work-model.js';
 export * from './setup.js';

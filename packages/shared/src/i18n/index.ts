@@ -33,6 +33,8 @@ import { statusFloorGu } from './status-floor.gu.js';
 import { statusTaskEn } from './status-task.en.js';
 import { deskWideEn } from './desk-wide.en.js';
 import { deskWideGu } from './desk-wide.gu.js';
+import { fixFindEn } from './fix-find.en.js';
+import { fixFindGu } from './fix-find.gu.js';
 import { deskSettingsEn } from './desk-settings.en.js';
 import { deskSettingsGu } from './desk-settings.gu.js';
 import { statusTaskGu } from './status-task.gu.js';
@@ -183,6 +185,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'status-floor': statusFloorEn,
   'status-task': statusTaskEn,
   'desk-wide': deskWideEn,
+  'fix-find': fixFindEn,
   'desk-settings': deskSettingsEn,
   'report-floor': reportFloorEn,
   closes: closesEn,
@@ -268,6 +271,7 @@ export const en = {
   ...statusFloorEn,
   ...statusTaskEn,
   ...deskWideEn,
+  ...fixFindEn,
   ...reportFloorEn,
   ...closesEn,
   ...signinEn,
@@ -355,6 +359,7 @@ export const gu = {
   ...statusFloorGu,
   ...statusTaskGu,
   ...deskWideGu,
+  ...fixFindGu,
   ...reportFloorGu,
   ...closesGu,
   ...signinGu,
