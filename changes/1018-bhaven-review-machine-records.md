@@ -1,0 +1,1 @@
+Batch 6b, machine page: the machine's PM plan (plan date, source, record, done date, target date, machine shift, routine, stage; CE-MTN-F-02) and its AMC / extended warranty and legal compliance records (CE-MTN-F-01) now show under the key figures, each with Download Excel and a button to where they are changed (PM dates, Settings registers) (rows 44, 45).

@@ -118,6 +118,8 @@ type MachineViewProps = {
   canRecordChange?: boolean;
   /** The machine's chat (ADR 0156), between its open work and its history. */
   chat?: React.ReactNode;
+  /** Its PM plan, AMC, warranty and legal compliance (Bhaven's review rows 44 and 45), above the parts it uses. */
+  records?: React.ReactNode;
 };
 
 /** Where Back goes when the machine page was opened from a link with no page behind it. */
@@ -139,6 +141,7 @@ export function MachineView({
   title,
   canRecordChange = false,
   chat,
+  records,
 }: MachineViewProps) {
   const [drawer, setDrawer] = useState<DrawerSpec | null>(null);
   const [params] = useSearchParams();
@@ -157,6 +160,7 @@ export function MachineView({
         />
       ) : null}
       {full ? <Nameplate model={full} /> : null}
+      {records}
       {full ? <Upkeep model={full} /> : null}
       {parked === PARK_TASKS ? <OpenTasks model={model} /> : null}
       {full && parked === PARK_RELIABILITY ? <Reliability model={full} /> : null}
