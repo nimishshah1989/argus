@@ -363,6 +363,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema.nullable(),
   [`PUT ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema,
   [`PUT ${P}/tickets/:id/oem-cause`]: oemCausePayloadSchema,
+  [`PUT ${P}/tickets/:id/report`]: commandReplySchema,
   [`GET ${P}/tickets/:id/pdf`]: null,
   [`GET ${P}/tickets/:id/diagnosis`]: diagnosisReplySchema,
   [`GET ${P}/speech`]: speechStatusSchema,
