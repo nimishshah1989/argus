@@ -1,4 +1,12 @@
-import { groupOf, hoursOf, indexBoard, shiftCounts, type BoardIndex, type Hours } from './board.js';
+import {
+  groupOf,
+  hoursOf,
+  indexBoard,
+  rotatingSpans,
+  shiftCounts,
+  type BoardIndex,
+  type Hours,
+} from './board.js';
 import {
   STANDARD_HOURS,
   agreedHours,
@@ -54,7 +62,8 @@ interface Tally {
 
 /** Counts the people standing on one post into the tally. */
 function tallyPost(ix: BoardIndex, p: RosterPosition, group: string, t: Tally): void {
-  const last = ix.spans.at(-1)?.code;
+  // The night shift: the last one the roster turns through, never a General shift listed after it.
+  const last = rotatingSpans(ix.spans).at(-1)?.code;
   for (const s of ix.spans)
     for (const x of ix.at(p.id, s.code)) {
       const person = ix.person.get(x.personId);
