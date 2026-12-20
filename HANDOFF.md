@@ -2,21 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## Bhaven's review (rows outside the Desk) — this PR: batch 4, row 33
+## Bhaven's review, Team rows — this PR (1026): rows 72 and 70
 
-- Tables scroll inside themselves (ADR 0205): `.v2-table-scroll` max-height min(70vh, 640px), header sticky at top 0 of the scroll box. No Next/Previous anywhere.
-- `PagedTable` keeps the pages read so far (`useHeldPages`) and asks for the next page when the "Show more rows" bar scrolls into view (`MoreRows`, IntersectionObserver rooted on the scroll box). `DataTable` sorts and filters all rows, draws 50 at a time (`useDrawn`) so the rows-behind page opens fast.
-- Count line "Rows: N" (`v2m/v2p/v2tf.showing`); `v2p.page` replaced by `v2p.more`; `analytics.table.previous/next` removed.
-- Seed `plan/review-b4-seed`: table.css, all changed unit/holdout/e2e/gallery tests, ADR 0205, UX-RULES rule 14, RESERVED row (0205–0209).
+- Manpower (`screens/v2/manpower/View.tsx` `OldPage`): the old a4 page open under the verdict (region "Manpower efficiency"); Fix first and the switch chart below. No "All the numbers" fold on this page.
+- A person's work flow: `screens/v2/work-flow/person.ts` (`focusOn`, `personParam`, `personFlowHref`), `person-head.tsx`; Work flow reads `?person=<id>` and shows only that person's grid row, day and fixes row.
+- Person drawer (`ui/v2/domain/person-detail.tsx`) shows "Their work flow" when `flowHref` is set; the live entity adapter sets it from the person id.
+- Seed `plan/team-manpower-seed`: ADR 0204, scope rows (manpower, work-flow), the manpower gallery/e2e/unit tests no longer open a fold.
+- Done before: row 67 General shift (PR 1025, ADR 0203).
 
-## Done before
+## Still open (this thread)
 
-- Batch 1 PR 1019 (top bar, sidebar, Park page), batch 2 PR 1021 (Today), batch 3 PR 1022 (Settings beside its menu, row 82).
-
-## Next
-
-- Row 40: Back control on the machine page, Back returns to the same table scroll/filters/sort.
-- Batches 5–10 (register, machine page, breakdown log + ticket, explorer, drill-downs, Team). Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
-- Real-server e2e that read "1–N of N" (breakdowns, forecast, problems, manpower) now read "Rows: N" (seed). Not run locally; CI runs them.
+- Specialization "By Fault Code" (needs the a4 answer key changed), PM cell hover list, row 70 per-ticket view (parked).
+- Rows 69/71: Work flow already sits under Team (PR 977); compare its sections with the old page next.
+- Then batch 7 (rows 51–58, 83). Desk rows 77 and 80 wait for Bhaven.

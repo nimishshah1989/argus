@@ -5,17 +5,14 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 test.use({ trace: 'retain-on-failure' });
 
 const drawer = (page: Page) => page.locator('aside.v2-drawer');
-/** ADR 0072 layer 4: every figure, the engine's chart and every table sit here, closed until the reader opens it. */
-const ALL_NUMBERS = 'All the numbers: every figure, chart and table from this page';
+/** Bhaven's review row 72: the old page's figures, chart and tables are open on the page, in its order. */
+const OLD_PAGE = 'Manpower efficiency';
 const HEADLINE =
   '1,279 breakdowns handled by 13 people and 1 vendor team. 1 of them did 197 (15%), and repairs by 3 of them take twice the team’s time or more.';
 
 async function openAllNumbers(page: Page) {
-  await page.locator('summary', { hasText: ALL_NUMBERS }).click();
-  await expect(page.locator('details.v2-show-detail', { hasText: ALL_NUMBERS })).toHaveAttribute(
-    'open',
-    '',
-  );
+  await expect(page.getByRole('region', { name: OLD_PAGE, exact: true })).toBeVisible();
+  await expect(page.locator('details.v2-show-detail')).toHaveCount(0);
 }
 
 async function open(page: Page, theme = 'light') {
@@ -39,7 +36,7 @@ async function chipOpensDrawer(page: Page, region: string, chip: string, url: Re
   await expect(drawer(page)).toHaveAttribute('inert', '');
 }
 
-test('Manpower: verdict, Fix first and the switch chart are up; v1’s answer is under Why', async ({
+test('Manpower: verdict, the old page open, Fix first and the switch chart; v1’s answer is under Why', async ({
   page,
 }) => {
   await open(page);
@@ -55,10 +52,10 @@ test('Manpower: verdict, Fix first and the switch chart are up; v1’s answer is
   await expect(fix.getByRole('listitem')).toHaveCount(3);
   for (const tag of ['Slow repairs', 'Too few hands', 'Hidden load'])
     await expect(fix.getByText(tag, { exact: true })).toBeVisible();
-  // One chart above the fold, its measure switched in place; the engine's chart waits closed in All the numbers.
+  // The old page's chart is open above, and the switch chart's measure changes in place.
   const measures = page.getByRole('group', { name: 'Measure', exact: true });
   await expect(measures.getByRole('button')).toHaveCount(4);
-  await expect(page.locator('[data-chart-state]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-chart-state]:visible')).toHaveCount(2);
   await expect(page.getByRole('region', { name: 'Breakdowns done', exact: true })).toBeVisible();
   await measures.getByRole('button', { name: 'Average repair time (h)', exact: true }).click();
   await expect(
@@ -67,7 +64,7 @@ test('Manpower: verdict, Fix first and the switch chart are up; v1’s answer is
   const mttr = page.getByRole('region', { name: 'Average repair time (h)', exact: true });
   await expect(mttr.locator('[data-chart-state]')).toHaveAttribute('data-chart-state', 'ready');
   for (const label of ['Total Breakdowns', 'Total BD Hours', 'Team Members Tracked'])
-    await expect(page.getByRole('region', { name: label, exact: true })).toBeHidden();
+    await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
 });
 
 test('Manpower: a Fix-first card opens its person in the drawer; Back closes it', async ({
@@ -81,14 +78,14 @@ test('Manpower: a Fix-first card opens its person in the drawer; Back closes it'
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
-test('Manpower: All the numbers holds the three figures, both charts and six tables; a person chip opens the drawer', async ({
+test('Manpower: the old page shows the three figures, both charts and six tables; a person chip opens the drawer', async ({
   page,
 }) => {
   await open(page);
   await openAllNumbers(page);
   for (const label of ['Total Breakdowns', 'Total BD Hours', 'Team Members Tracked'])
     await expect(page.getByRole('region', { name: label, exact: true })).toBeVisible();
-  // The switch chart above and the engine's chart inside All the numbers.
+  // The engine's chart in the old page and the switch chart below it.
   await expect(page.locator('[data-chart-state]')).toHaveCount(2);
   for (const chart of await page.locator('[data-chart-state]').all())
     await expect(chart).toHaveAttribute('data-chart-state', 'ready');
@@ -125,7 +122,7 @@ test('Manpower: the Specialization toggle keeps v1’s fault-code form, which sa
 });
 
 for (const theme of ['light', 'dark']) {
-  test(`Manpower: axe finds nothing in ${theme}, with All the numbers open`, async ({ page }) => {
+  test(`Manpower: axe finds nothing in ${theme}, with the old page open`, async ({ page }) => {
     await open(page, theme);
     await openAllNumbers(page);
     const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();

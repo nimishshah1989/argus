@@ -107,14 +107,14 @@ async function open(page: Page, screen: string, theme: 'light' | 'dark' = 'light
   await page.mouse.move(900, 700);
 }
 
-/** ADR 0072 layer 4 on Manpower: every figure, the engine's chart and every table, closed until opened. */
-const ALL_NUMBERS = 'All the numbers: every figure, chart and table from this page';
-const openAllNumbers = (page: Page) => page.locator('summary', { hasText: ALL_NUMBERS }).click();
+/** Bhaven's review row 72: Manpower shows the old page's figures, chart and tables open, in its order. */
+const openAllNumbers = (page: Page) =>
+  expect(page.getByRole('region', { name: 'Manpower efficiency', exact: true })).toBeVisible();
 
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart lead, All the numbers holds the figures, chart and tables, the numbers sit behind the chart, and the toggle keeps the fault-code form', async ({
+test('Manpower: its tab is pressed, the verdict leads, the old page shows the figures, chart and tables, Fix first and the switch chart follow, the numbers sit behind the chart, and the toggle keeps the fault-code form', async ({
   page,
 }) => {
   await stub(page);
@@ -134,7 +134,6 @@ test('Manpower: its tab is pressed, the verdict, Fix first and the switch chart 
     'data-chart-state',
     'ready',
   );
-  await expect(region(page, 'Manpower Table')).toBeHidden();
   await openAllNumbers(page);
   for (const label of ['Total Breakdowns', 'Total BD Hours', 'Team Members Tracked'])
     await expect(region(page, label).first()).toBeVisible();
