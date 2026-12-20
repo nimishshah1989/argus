@@ -32,10 +32,18 @@ const nameOf = (request: FastifyRequest): string | undefined => {
   }
 };
 
+const FORBIDDEN = {
+  status: 403,
+  body: apiError('forbidden', 'You do not have permission for this action'),
+};
 const NOT_FOUND = { status: 404, body: apiError('not_found', 'Unknown ticket', 'id') };
 type Sent = { status: number; body: unknown };
 
-/** Signs in, 404s a malformed id or another plant's ticket, then runs the work in the plant's transaction. */
+/**
+ * Signs in, refuses a login that may not (`may`, asked before the ticket is looked up, so a role that holds nothing is
+ * refused on every ticket), 404s a malformed id or another plant's ticket, then runs the work in the plant's
+ * transaction.
+ */
 function guarded(
   pool: Pool,
   work: (
@@ -44,10 +52,12 @@ function guarded(
     request: FastifyRequest,
     reply: FastifyReply,
   ) => Promise<Sent | null>,
+  may: (auth: Auth) => boolean = () => true,
 ) {
   return async (request: FastifyRequest, reply: FastifyReply) => {
     const auth = await requireAuth(pool, request, reply);
     if (!auth) return;
+    if (!may(auth)) return reply.code(FORBIDDEN.status).send(FORBIDDEN.body);
     const at = request.params as Params;
     if (![at.id, at.photoId].every((v) => v === undefined || idOrNotFound(reply, v, 'id'))) return;
     const sent = await withTenant(pool, auth.tenantId, async (tx) => {
@@ -60,11 +70,6 @@ function guarded(
 }
 
 async function addPhoto(tx: PoolClient, auth: Auth, request: FastifyRequest): Promise<Sent> {
-  if (!canWork(actorOf(auth)))
-    return {
-      status: 403,
-      body: apiError('forbidden', 'You do not have permission for this action'),
-    };
   const ticketId = (request.params as Params).id;
   const bytes = Buffer.isBuffer(request.body) ? request.body : Buffer.alloc(0);
   const kind = sniff(bytes);
@@ -135,7 +140,11 @@ export function registerPhotoRoutes(app: FastifyInstance, pool: Pool): void {
       { parseAs: 'buffer', bodyLimit: UPLOAD_MAX_BYTES },
       (_request, body, ready) => ready(null, body),
     );
-    scope.post(T, { bodyLimit: UPLOAD_MAX_BYTES }, guarded(pool, addPhoto));
+    scope.post(
+      T,
+      { bodyLimit: UPLOAD_MAX_BYTES },
+      guarded(pool, addPhoto, (auth) => canWork(actorOf(auth))),
+    );
     done();
   });
   app.get(
