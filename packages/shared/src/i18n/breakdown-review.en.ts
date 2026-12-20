@@ -37,4 +37,16 @@ export const breakdownReviewEn = {
     'Hours recorded on {{count}} NO DT entries: attended outside production hours, so not downtime.',
   'bdReview.group.label': 'Machine category',
   'bdReview.group.cnc': 'CNC',
+  'bdReview.edit.open': 'Edit',
+  'bdReview.edit.title': 'Edit breakdown',
+  'bdReview.edit.sub':
+    'Change what the report says. The machine and the ticket times are changed under Admin > Correct.',
+  'bdReview.edit.reason': 'Why it changed (optional)',
+  'bdReview.edit.save': 'Save changes',
+  'bdReview.edit.nothing': 'Nothing has changed yet.',
+  'bdReview.edit.needs':
+    'Date, the problem, the downtime, the maintenance code and the category are needed.',
+  'bdReview.edit.failed': 'The changes could not be saved. Try again.',
+  'bdReview.edit.notAllowed': 'Only an admin can edit a breakdown report.',
+  'bdReview.edit.noReport': 'This breakdown has no report to edit.',
 } as const;

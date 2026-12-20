@@ -8,6 +8,7 @@ import { holds } from '../../../data/index.js';
 import { readsAnalytics } from '../../../roles.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
+import { editPath } from '../breakdown-edit/api.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ReportControls } from './actions/ReportControls.js';
 import { LockoutGate } from './LockoutGate.js';
@@ -74,6 +75,10 @@ const findsFix = (ticket: TicketDetail['ticket'], me: Me | undefined | null): bo
   ['open', 'working', 'waiting'].includes(ticket.status) &&
   (holds(me?.role, 'tickets.work') || readsAnalytics(me?.role ?? ''));
 
+/** Bhaven's review row 56: the admin edits a breakdown's report in the old form (a PM job's report is not one). */
+const editsReport = (detail: TicketDetail, me: Me | undefined | null): boolean =>
+  Boolean(detail.report && !detail.report.pmReport) && holds(me?.role, 'tickets.correct');
+
 function Actions(props: TicketViewProps) {
   const { t } = useTranslation();
   const { model, detail, config, me, run, pending, error, onFlow } = props;
@@ -104,6 +109,11 @@ function Actions(props: TicketViewProps) {
           {model.share.label}
         </a>
         {detail.report ? <DownloadPdfButton ticket={ticket} /> : null}
+        {editsReport(detail, me) ? (
+          <Link className="v2-btn v2-btn-ghost" to={editPath(ticket.id)}>
+            {t('bdReview.edit.open')}
+          </Link>
+        ) : null}
         {findsFix(ticket, me) ? (
           <Link
             className="v2-btn v2-btn-ghost"
