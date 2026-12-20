@@ -179,7 +179,7 @@ async function openNudge(page: Page, title: string): Promise<void> {
  * one history step' (v2-entity-links.spec.ts) and by v2-action-center.spec.ts.
  */
 async function closeDrawer(page: Page): Promise<void> {
-  await drawer(page).getByRole('button', { name: 'Close', exact: true }).click();
+  await drawer(page).getByRole('button', { name: 'Back', exact: true }).click();
   await expect(page).not.toHaveURL(/drawer=/);
   await expect(drawer(page)).toHaveAttribute('inert', '');
 }

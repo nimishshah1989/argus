@@ -341,7 +341,8 @@
   right: 0;
   bottom: 0;
   left: var(--size-v2-rail);
-  z-index: 1;
+  /* Over the page's sticky tab strip (z 2, earlier in the page), which used to cover the detail's top. */
+  z-index: 2;
   background: var(--color-v2-page);
 }
 @media (min-width: 1280px) {
@@ -369,10 +370,9 @@
   border-top: 1px solid var(--color-v2-line);
   background: var(--color-v2-panel);
 }
+/* Back sits first on the detail page, top left, where a page's way back is read (Bhaven's review row 40). */
 .v2-drawer-close {
-  position: absolute;
-  top: 12px;
-  right: 20px;
+  margin-bottom: 12px;
 }
 
 /* A phone: the rail is a menu, the drawer covers the page, the header keeps a 16 px gutter. */

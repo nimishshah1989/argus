@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- typed keys only; every visible word comes from the model */
 import { Link } from 'react-router-dom';
+import { BackButton } from '../../../ui/v2/back-button.js';
 import { Button } from '../../../ui/v2/button.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
@@ -118,6 +119,9 @@ type MachineViewProps = {
   chat?: React.ReactNode;
 };
 
+/** Where Back goes when the machine page was opened from a link with no page behind it. */
+const REGISTER_PATH = '/analytics/machines?screen=registers';
+
 /**
  * One machine's page, in the order the plant's old tool taught the floor (ADR 0085): who it is and how it is right now,
  * what is open on it, every breakdown it has had, its PM, the parts it uses, who has worked on it, and then the analysis.
@@ -134,6 +138,7 @@ export function MachineView({
   const full = hasFigures(model) ? model : null;
   return (
     <EntityShell nav={nav} title={title} drawer={drawer}>
+      <BackButton home={REGISTER_PATH} />
       <Identity model={model} />
       {full ? <Verdict verdict={full.verdict} whyLabel={full.words.why} /> : null}
       {canRecordChange ? (

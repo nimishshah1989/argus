@@ -6,6 +6,7 @@ import { App } from './App.js';
 import { keepPeopleApart, worthRetrying } from './data/index.js';
 import { applyConfigLanguage } from './i18n/index.js';
 import { replayOutbox } from './offline/replay.js';
+import { PlaceKeeper } from './ui/v2/place-keeper.js';
 import './style.css';
 import './ui/v2/sheets.js';
 
@@ -54,6 +55,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <PlaceKeeper />
         <App />
       </BrowserRouter>
     </QueryClientProvider>

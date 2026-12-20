@@ -73,14 +73,14 @@ test('a person chip opens that person; Back closes it and the page is as before;
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
 });
 
-for (const how of ['the ✕', 'Esc', 'Back']) {
+for (const how of ['its Back button', 'Esc', 'the browser Back']) {
   test(`${how} closes the drawer in one history step, with no dead Back entry`, async ({
     page,
   }) => {
     await open(page);
     await chip(decision(page), 'Arjun V').click();
     await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
-    if (how === 'the ✕') await drawer(page).getByRole('button', { name: 'Close' }).click();
+    if (how === 'its Back button') await drawer(page).getByRole('button', { name: 'Back' }).click();
     else if (how === 'Esc') await page.keyboard.press('Escape');
     else await page.goBack();
     await closed(page);
@@ -95,7 +95,7 @@ test('a pasted link opens the drawer, and ✕ removes it without leaving the pag
 }) => {
   await open(page, `${PAGE}&drawer=cell:Cell%205`);
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Cell 5');
-  await drawer(page).getByRole('button', { name: 'Close' }).click();
+  await drawer(page).getByRole('button', { name: 'Back' }).click();
   await closed(page);
   expect(params(page).get('view')).toBe('v2-dashboard');
   await page.goBack();
@@ -159,13 +159,15 @@ test('a thing that is not there says so inside the drawer, and an unknown kind o
 }) => {
   await open(page, `${PAGE}&drawer=cell:NOPE`);
   await expect(drawer(page).getByText('We could not find this one.')).toBeVisible();
-  await drawer(page).getByRole('button', { name: 'Close' }).click();
+  await drawer(page).getByRole('button', { name: 'Back' }).click();
   await closed(page);
   await open(page, `${PAGE}&drawer=widget:1`);
   await expect(drawer(page)).toHaveAttribute('inert', '');
 });
 
-test('on a phone the detail covers the page and its ✕ stays in reach', async ({ page }) => {
+test('on a phone the detail covers the page and its Back button stays in reach', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await open(page);
   await chip(decision(page), 'Arjun V').click();
@@ -173,7 +175,7 @@ test('on a phone the detail covers the page and its ✕ stays in reach', async (
   const box = await drawer(page).boundingBox();
   expect(box?.x).toBe(0);
   expect(box?.width).toBe(390);
-  await expect(drawer(page).getByRole('button', { name: 'Close' })).toBeInViewport();
+  await expect(drawer(page).getByRole('button', { name: 'Back' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });
 
