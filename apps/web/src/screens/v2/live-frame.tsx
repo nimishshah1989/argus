@@ -71,12 +71,15 @@ export function routeOf(entry: LiveEntry): { pathname: string; search: string } 
  */
 /** Today, which draws the years above its cards itself. */
 const TODAY = 'dashboard';
+const MACHINE_PAGE = 'machine-page';
 
 function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
   if (role !== undefined && !readsAnalytics(role)) return null;
   if (entry.screen === 'data-checklist') return null;
   // Today starts with its own search, the machines down and the years (Bhaven's review rows 2, 14, 17): no tab row.
   if (entry.screen === TODAY) return null;
+  // One machine's page is a detail page: no register menu above it (Bhaven's review row 39); Back leads out.
+  if (entry.screen === MACHINE_PAGE) return null;
   return <QuestionTabs {...routeOf(entry)} />;
 }
 
