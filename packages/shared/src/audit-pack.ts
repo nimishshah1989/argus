@@ -24,6 +24,8 @@ const line = z.string().trim().max(80);
 export const auditFormSchema = z
   .object({
     formNo: line.optional(),
+    /** The document's own title, printed under the company name (Bhaven's review row 24). */
+    title: line.optional(),
     revision: line.optional(),
     revisionDate: calendarDay.optional(),
     preparedBy: line.optional(),

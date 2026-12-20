@@ -96,4 +96,13 @@ export const reviewEn = {
   'review.park.item.ticketSla.sub':
     'The response and repair clocks of one ticket. Open a ticket from the Desk and add ?sla=1 to its address.',
   'review.park.place.deskTicket': 'Desk ticket page',
+  'review.doc.number': 'Document no.',
+  'review.doc.title': 'Document title',
+  'review.doc.machinesTitle': 'List of machinery & utilities',
+  'review.doc.edit': 'Edit document details',
+  'review.doc.save': 'Save',
+  'review.doc.cancel': 'Cancel',
+  'review.doc.saved': 'Saved. Every download now carries this number and title.',
+  'review.doc.failed': 'Could not save. Check your connection and try again.',
+  'review.doc.excelFailed': 'The Excel file could not be made. Try again.',
 };

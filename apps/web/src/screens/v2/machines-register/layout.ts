@@ -85,6 +85,7 @@ export function viewWords(pages: RegisterPage[], labels: Record<string, string>,
   const name = (page: RegisterPage) => labels[page.id] ?? page.id;
   return {
     views: t('review.reg.views'),
+    docTitle: t('review.doc.machinesTitle'),
     list: t('review.reg.list'),
     analytics: Object.fromEntries(
       pages.map((page) => [page.id, t('review.reg.analytics', { name: name(page) })]),

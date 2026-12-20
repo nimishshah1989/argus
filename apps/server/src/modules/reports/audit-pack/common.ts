@@ -100,7 +100,8 @@ const TITLES: Record<AuditRegisterId, { title: string; clauses: string }> = {
   },
 };
 
-const HEADER_LABELS: Record<keyof AuditForm, string> = {
+/** The header fields an auditor expects on every register; the document title is optional (the register has its own). */
+const HEADER_LABELS: Record<Exclude<keyof AuditForm, 'title'>, string> = {
   formNo: 'Form no.',
   revision: 'Revision',
   revisionDate: 'Revision date',
@@ -146,12 +147,14 @@ export function monthsBetween(
 
 export function begin(input: PackInput, id: AuditRegisterId): AuditRegister {
   const header = input.forms[id] ?? {};
-  const headerMissing = (Object.keys(HEADER_LABELS) as (keyof AuditForm)[])
+  const headerMissing = (Object.keys(HEADER_LABELS) as (keyof typeof HEADER_LABELS)[])
     .filter((key) => !header[key])
     .map((key) => HEADER_LABELS[key]);
   return {
     id,
     ...TITLES[id],
+    // The plant's own document title, where set, heads the printed register (Bhaven's review row 24).
+    ...(header.title ? { title: header.title } : {}),
     header,
     headerMissing,
     columns: [],

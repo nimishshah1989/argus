@@ -51,6 +51,8 @@ export type RegistersWords = {
   analytics: Record<string, string>;
   /** "{n} machines on this register", over the list. */
   count: Record<string, string>;
+  /** The register's document title when the plant has set none (Bhaven's review row 24). */
+  docTitle: string;
   why: string;
   /** The closed "All the numbers" that holds every card and table the register printed before. */
   allNumbers: string;
