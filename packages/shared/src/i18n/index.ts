@@ -149,6 +149,8 @@ import { dashboardScreenEn } from './dashboard-screen.en.js';
 import { dashboardScreenGu } from './dashboard-screen.gu.js';
 import { reviewEn } from './review.en.js';
 import { reviewGu } from './review.gu.js';
+import { reviewMachineEn } from './review-machine.en.js';
+import { reviewMachineGu } from './review-machine.gu.js';
 import { dashboardsEn } from './dashboards.en.js';
 import { dashboardsGu } from './dashboards.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
@@ -256,6 +258,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   chat: chatEn,
   'dashboard-screen': dashboardScreenEn,
   review: reviewEn,
+  'review-machine': reviewMachineEn,
 };
 
 /** One flat catalogue; no type annotation, so `MessageKey` keeps every key as a literal. */
@@ -345,6 +348,7 @@ export const en = {
   ...chatEn,
   ...dashboardScreenEn,
   ...reviewEn,
+  ...reviewMachineEn,
 };
 
 export type MessageKey = keyof typeof en;
@@ -436,6 +440,7 @@ export const gu = {
   ...chatGu,
   ...dashboardScreenGu,
   ...reviewGu,
+  ...reviewMachineGu,
 };
 
 export * from './overrides.js';

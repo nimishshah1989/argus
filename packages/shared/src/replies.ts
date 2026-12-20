@@ -107,6 +107,7 @@ import {
   ticketPersonSchema,
   ticketSchema,
 } from './ticket-reply.js';
+import { machineFileReplySchema, machineFilesReplySchema } from './machine-files.js';
 
 export { errorBodySchema } from './error.js';
 
@@ -413,4 +414,8 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/spares/critical`]: criticalReplySchema,
   [`POST ${P}/spares/:id/critical`]: spareReplySchema,
   [`GET ${P}/spares/analysis`]: sparesAnalysisReplySchema,
+  [`GET ${P}/machines/:id/files`]: machineFilesReplySchema,
+  [`POST ${P}/machines/:id/files`]: machineFileReplySchema,
+  [`GET ${P}/machines/:id/files/:fileId`]: null,
+  [`POST ${P}/machines/:id/files/:fileId/remove`]: machineFileReplySchema,
 };
