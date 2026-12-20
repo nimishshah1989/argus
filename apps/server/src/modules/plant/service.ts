@@ -1,6 +1,11 @@
 import { createHash } from 'node:crypto';
 import type { Pool } from 'pg';
-import { severityMatrixSchema, type SeverityMatrix } from '@uptimo/shared';
+import {
+  auditFormsSchema,
+  severityMatrixSchema,
+  type DocHead,
+  type SeverityMatrix,
+} from '@uptimo/shared';
 import { configParts, withTenant } from '../../kernel/index.js';
 import { listPeople, tenantInfo } from '../identity/index.js';
 import { loadPlantRows } from './repo/config.js';
@@ -19,6 +24,23 @@ export interface ConfigPayload {
   severityMatrix: SeverityMatrix;
   /** The plant's Gujarati laid over the bundled catalogue (setting `i18n.overrides`). */
   i18nOverrides: Record<string, string>;
+  /** Each register's document number and title (setting `audit.forms`); absent when none is set. */
+  docHeads?: Record<string, DocHead>;
+}
+
+/** The document number and title of each register that has one, from the stored `audit.forms` value. */
+export function docHeadsOf(stored: unknown): Record<string, DocHead> | undefined {
+  const forms = auditFormsSchema.safeParse(stored ?? {});
+  if (!forms.success) return undefined;
+  const out: Record<string, DocHead> = {};
+  for (const [id, form] of Object.entries(forms.data)) {
+    const head: DocHead = {
+      ...(form?.formNo ? { formNo: form.formNo } : {}),
+      ...(form?.title ? { title: form.title } : {}),
+    };
+    if (Object.keys(head).length > 0) out[id] = head;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 /**
@@ -49,6 +71,13 @@ function listItem(row: Record<string, unknown>) {
     pausesSla: row.pauses_sla,
     tag: row.tag,
   };
+}
+
+function docHeadsPart(settings: readonly { key: string; value: unknown }[]): {
+  docHeads?: Record<string, DocHead>;
+} {
+  const docHeads = docHeadsOf(settings.find((row) => row.key === 'audit.forms')?.value);
+  return docHeads ? { docHeads } : {};
 }
 
 export async function loadConfig(
@@ -95,6 +124,7 @@ export async function loadConfig(
       severityMatrix,
       i18nOverrides: (plant.settings.find((row) => row.key === 'i18n.overrides')?.value ??
         {}) as Record<string, string>,
+      ...docHeadsPart(plant.settings),
       ...(await configParts(client, tenantId)),
     };
   });

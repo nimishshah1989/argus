@@ -62,10 +62,13 @@ describe('the rail names seven entries in the floor’s words', () => {
 
   it('keeps each entry’s question, as the line above its pages', () => {
     expect(
-      SECTIONS.filter((section) => !section.header).map((section) => english(section.question!)),
+      SECTIONS.filter((section) => !section.header).map((section) =>
+        english(section.question ?? section.label),
+      ),
     ).toEqual([
       'What needs me now',
-      'Which machines hurt',
+      // Machines has no question line any more: it spoke of breakdowns (Bhaven’s review row 37).
+      'Machines',
       'Why machines stop',
       'Is planned work on time',
       'Do we have the parts',
@@ -118,25 +121,30 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Breakdowns: the log first, then the explorer, Problems and Why-Why; Fix Finder moved into the Desk (row 86)', () => {
+  it('Breakdowns: the log first, then the explorer, Problems, Why-Why and Compare (row 50); Fix Finder moved into the Desk (row 86)', () => {
     expect(tabs('head', 'problems')).toEqual([
       ['Breakdown log', '/analytics/breakdowns'],
       ['Breakdown explorer', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
       ['Problems', '/analytics/breakdowns?screen=a10-problems'],
       [en['analytics.screen.a6-why-why'], '/analytics/breakdowns?screen=a6-why-why'],
+      ['Compare', '/analytics/machines?screen=compare'],
     ]);
   });
 
-  it('Which machines hurt: the register, Age, OEM, Risk next, Compare, Footprint, Energy and Cell moves', () => {
+  it('Machines: the register, Age, Footprint, Energy and Cell moves; OEM and Risk next draw no tab (row 37)', () => {
     expect(tabs('head', 'machines')).toEqual([
       ['Machines', '/analytics/machines'],
       ['Age', '/analytics/machines?screen=a8-age'],
-      ['OEM', '/analytics/machines?screen=oem-analytics'],
-      ['Risk next', '/analytics/forecast-scorecard'],
-      ['Compare', '/analytics/machines?screen=compare'],
       ['Footprint', '/analytics/machines?screen=a7-footprint'],
       ['Energy', '/analytics/machines?screen=a5-energy'],
       ['Cell moves', '/analytics/machines?screen=cell-change-log'],
+      ['OEM', '/analytics/machines?screen=oem-analytics'],
+      ['Risk next', '/analytics/forecast-scorecard'],
+    ]);
+    const machines = sectionsFor('head').find((section) => section.id === 'machines');
+    expect(machines?.tabs.filter((tab) => tab.hidden).map((tab) => tab.label)).toEqual([
+      'ashell.tab.oem',
+      'ashell.tab.riskNext',
     ]);
   });
 

@@ -70,14 +70,16 @@ function machineRow(
   if (kind === 'list') {
     return [...base, length, width, age, cell(metadataNumber(machine, 'efficiency'))];
   }
+  // The CNC master's own order (CNC_HEADER): the controller columns sit between Serial No and Year.
   return [
     index + 1,
     machine.code,
     text(machine.segment),
-    ...base.slice(2),
+    ...base.slice(2, 6),
     text(machine.controller),
     text(machine.controllerModel),
     text(machine.controllerSerial),
+    ...base.slice(6),
     text(machine.assetCode),
     length,
     width,

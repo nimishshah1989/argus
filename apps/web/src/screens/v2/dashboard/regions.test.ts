@@ -94,7 +94,8 @@ function pagesOf(reply: FiguresReply, machines: PlantMachine[], open: boolean) {
     ),
     registers: registers
       ? draw(
-          '/analytics/machines?screen=registers',
+          // The plant-wide figures sit on the register's breakdown view (Bhaven's review row 25).
+          '/analytics/machines?screen=registers&show=breakdowns',
           createElement(RegistersView, { model: registers, nav, title: 'Machines' }),
         )
       : '',

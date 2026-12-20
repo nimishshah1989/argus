@@ -60,6 +60,7 @@ export const auditPackEn = {
   'auditpack.forms.sub':
     'Printed at the top of every page of the register. Changes are recorded in the audit trail.',
   'auditpack.forms.formNo': 'Form no.',
+  'auditpack.forms.title': 'Document title',
   'auditpack.forms.revision': 'Revision',
   'auditpack.forms.revisionDate': 'Revision date',
   'auditpack.forms.preparedBy': 'Prepared by',

@@ -101,7 +101,7 @@ export const SECTIONS: readonly ShellSection[] = [
   {
     id: 'machines',
     label: 'ashell.section.machines',
-    question: 'ashell.question.hurt',
+    // No question line: "Which machines hurt" spoke of breakdowns, and the register no longer does (Bhaven's review row 37).
     tabs: [
       // The register; one machine's page (`/analytics/machines/:id`) opens from it and marks it.
       {
@@ -111,17 +111,18 @@ export const SECTIONS: readonly ShellSection[] = [
         aka: 'analytics.screen.registers',
       },
       screenTab(MACHINES, 'a8-age', 'ashell.tab.age'),
-      screenTab(MACHINES, 'oem-analytics', 'ashell.tab.oem'),
+      screenTab(MACHINES, 'a7-footprint'),
+      screenTab(MACHINES, 'a5-energy', 'ashell.tab.energy'),
+      screenTab(MACHINES, 'cell-change-log', 'ashell.tab.cellMoves'),
+      // OEM and Risk next draw no tab for now (row 37): Park for later opens them, and they still mark Machines.
+      { ...screenTab(MACHINES, 'oem-analytics', 'ashell.tab.oem'), hidden: true },
       // Bottleneck and forecast, under machines (ADR 0078 decision 3).
       {
         to: FORECAST,
         label: 'ashell.tab.riskNext',
         aka: 'analytics.screen.a9-bottleneck-forecast',
+        hidden: true,
       },
-      screenTab(MACHINES, 'compare', 'ashell.tab.compare'),
-      screenTab(MACHINES, 'a7-footprint'),
-      screenTab(MACHINES, 'a5-energy', 'ashell.tab.energy'),
-      screenTab(MACHINES, 'cell-change-log', 'ashell.tab.cellMoves'),
     ],
   },
   {
@@ -139,6 +140,9 @@ export const SECTIONS: readonly ShellSection[] = [
       },
       screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
       screenTab(BREAKDOWNS, 'a6-why-why'),
+      // Compare moved here from Machines, unchanged (Bhaven's review row 50); its place in the row waits for the
+      // Breakdowns review. Its address stays, so links and bookmarks still open it.
+      screenTab(MACHINES, 'compare', 'ashell.tab.compare'),
       // The Fix Finder moved into the Desk, built for a phone (Bhaven's review row 86, ADR 0202): `/desk/fix`.
     ],
   },

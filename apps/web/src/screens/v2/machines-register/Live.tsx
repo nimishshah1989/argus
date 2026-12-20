@@ -1,0 +1,39 @@
+import type { NavItem } from '../../../ui/v2/shell.js';
+import { DocHead, useDocHead } from '../doc-head/DocHead.js';
+import { LiveInsights } from '../insights/Insights.js';
+import { useAddMachine } from './AddMachine.js';
+import type { RegistersModel } from './model.js';
+import { MachinesExcel, RegistersView, machinesHead } from './View.js';
+
+const REGISTER = 'machines';
+const INSIGHTS = 'register';
+
+/** The live register: the plant's document number and title (row 24) read and edited here, the view drawn pure. */
+export function LiveRegisters({
+  model,
+  shell,
+}: {
+  model: RegistersModel;
+  shell: { nav: NavItem[]; title: string };
+}) {
+  const fallback = machinesHead(model);
+  const head = useDocHead(REGISTER, fallback);
+  const add = useAddMachine();
+  return (
+    <RegistersView
+      model={model}
+      insights={<LiveInsights page={INSIGHTS} />}
+      doc={{
+        head,
+        bar: (
+          <DocHead register={REGISTER} fallback={fallback}>
+            {add.button}
+            <MachinesExcel />
+          </DocHead>
+        ),
+      }}
+      drawer={add.drawer}
+      {...shell}
+    />
+  );
+}

@@ -1,6 +1,9 @@
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { ACTION_CENTER_PATH, CHECKLIST_PATH, DASHBOARDS_PATH } from '../../analytics/groups.js';
 
+/** The register as it was before the review, breakdowns first (Bhaven's review row 25): `show=breakdowns`. */
+export const REGISTER_BREAKDOWNS_PATH = '/analytics/machines?screen=registers&show=breakdowns';
+
 /**
  * Park for later (Bhaven's 19 Dec review): every part taken off the main screens, kept as it was, with where it came
  * from and the way to open it. Nothing parked is deleted; when a part gets a new home its entry leaves this list.
@@ -63,5 +66,44 @@ export const PARKED: readonly ParkedItem[] = [
     sub: 'review.park.item.checklist.sub',
     from: 'review.park.place.topBar',
     to: CHECKLIST_PATH,
+  },
+  {
+    id: 'register-breakdowns',
+    row: 25,
+    name: 'review.park.item.registerBreakdowns',
+    sub: 'review.park.item.registerBreakdowns.sub',
+    from: 'review.park.place.register',
+    to: REGISTER_BREAKDOWNS_PATH,
+  },
+  {
+    id: 'oem',
+    row: 37,
+    name: 'review.park.item.oem',
+    sub: 'review.park.item.oem.sub',
+    from: 'review.park.place.machineTabs',
+    to: '/analytics/machines?screen=oem-analytics',
+  },
+  {
+    id: 'risk-next',
+    row: 37,
+    name: 'review.park.item.riskNext',
+    sub: 'review.park.item.riskNext.sub',
+    from: 'review.park.place.machineTabs',
+    to: '/analytics/forecast-scorecard',
+  },
+  {
+    id: 'ticket-sla',
+    row: 55,
+    name: 'review.park.item.ticketSla',
+    sub: 'review.park.item.ticketSla.sub',
+    from: 'review.park.place.deskTicket',
+    to: '/desk',
+  },
+  {
+    id: 'log-pulse',
+    row: 52,
+    name: 'review.park.item.logPulse',
+    sub: 'review.park.item.logPulse.sub',
+    from: 'review.park.place.breakdownLog',
   },
 ];

@@ -58,7 +58,12 @@ describe('the Machines register as an issues-first page (ADR 0072, S03)', () => 
     expect(cnc.fix!.top).toBe(5);
     expect(cnc.fix!.showAll).toBe('Show all 125 machines');
     const html = renderToStaticMarkup(
-      createElement(MemoryRouter, {}, createElement(RegistersView, { model, nav: [], title: 'R' })),
+      createElement(
+        MemoryRouter,
+        // The breakdown layers live on the register's parked view (Bhaven's review row 25).
+        { initialEntries: ['/analytics/machines?screen=registers&show=breakdowns'] },
+        createElement(RegistersView, { model, nav: [], title: 'R' }),
+      ),
     );
     const list = html.slice(html.indexOf('Machines, worst first'), html.indexOf('v2-show-detail'));
     expect(list.match(/<tr[\s>]/g)).toHaveLength(1 + 5);

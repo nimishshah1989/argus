@@ -29,6 +29,7 @@ import {
   type PlantTotals,
 } from './glance.js';
 import { registerAddress } from '../rows-behind/register-scope.js';
+import { byCategorySize, tilesOf, viewWords } from './layout.js';
 
 const NOT_IN_PRODUCTION = ' NOT IN PRODUCTION DATA';
 const ICONS: IconName[] = ['machines', 'gauge', 'clock'];
@@ -91,13 +92,16 @@ function listTable(
           sort: Number(cell) || cell,
           chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: cell }) },
         };
-  return engineTable(table, {
-    id: 'list',
-    title,
-    words: tableWords(c, title, table.rows.length),
-    chip: { [idColumn]: machine, Cell: place },
-    ...(chipColumn ? { chipColumn } : {}),
-  });
+  return engineTable(
+    { ...table, rows: byCategorySize(table.rows, table.header) },
+    {
+      id: 'list',
+      title,
+      words: tableWords(c, title, table.rows.length),
+      chip: { [idColumn]: machine, Cell: place },
+      ...(chipColumn ? { chipColumn } : {}),
+    },
+  );
 }
 
 type Ctx = {
@@ -138,6 +142,14 @@ function pageDrill(
         },
       };
 }
+
+const isList = (table: TableModel) => table.id === 'list';
+
+/** The list of machines (its own view) and everything else (the analytics view): Bhaven's review row 37. */
+const viewsOf = (splits: TableModel[], printed: TableModel[]) => ({
+  list: printed.filter(isList),
+  analytics: [...splits, ...printed.filter((table) => !isList(table))],
+});
 
 function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageModel {
   const { c, t, source } = ctx;
@@ -193,6 +205,7 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
     verdict,
     kpis: summary.map((kpi, i) => kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source)),
     tables: [...splits, ...printed],
+    ...viewsOf(splits, printed),
     ...(fix.page ? { fix: fix.page } : {}),
     ...(glance ? { glance } : {}),
     ...pageDrill(page, t),
@@ -327,7 +340,9 @@ export function registersModel(
   const hours = hoursByMachine(reply);
   // A register where nothing broke down gets no Fix-first layer of zeros: its glance says so in one line.
   if (hurt) fillMeasured(hours, found, hurt);
+  const labels = Object.fromEntries(found.map((page) => [page.id, label(page.id)]));
   return {
+    tiles: tilesOf(found, t, source),
     pages: found.map((page) => {
       const model = pageModel(page, label(page.id), { c, t, source, hours, hurt, plant });
       return {
@@ -350,6 +365,7 @@ export function registersModel(
     source,
     words: {
       tabs: t('analytics.registers.tabs'),
+      ...viewWords(found, labels, t),
       why: c.why,
       allNumbers: t('v2fx.reg.allNumbers'),
       plantWide: t('elevate.register.plantWide'),
