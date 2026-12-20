@@ -8,7 +8,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 
 | Thread  | Work                                      | Migrations | ADRs                            |
 | ------- | ----------------------------------------- | ---------- | ------------------------------- |
-| DeskB   | Bhaven review: Team, BD log, ticket       | none       | 0210–0219                       |
+| DeskB   | Bhaven review: Team, BD log, ticket       | 0100–0104  | 0210–0219                       |
 | T0      | Data model foundation                     | 0017–0019  | 0082–0084                       |
 | T1      | Machine page, search, menu                | 0020–0024  | 0085–0089                       |
 | T2      | Spares and the SAP file bridge            | 0025–0029  | 0090–0094                       |

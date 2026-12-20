@@ -12,6 +12,11 @@ interface Props {
   values: AddValues;
   update: Update;
   config: Config;
+  /**
+   * Editing a breakdown's report (row 56, ADR 0214): the machine is shown, not picked, and the time it stopped is
+   * left to Admin > Correct with the ticket's other times.
+   */
+  editing?: boolean;
 }
 
 /** Who saw it, as the old form's list; the stored word is the old one, so old and new entries count together. */
@@ -69,39 +74,52 @@ function Long(p: {
 }
 
 /** Machine (its category beside it), date, the time it stopped and the shift. */
-function MachineAndTiming({ values, update, config }: Props) {
+function MachineAndTiming({ values, update, config, editing }: Props) {
   const { t } = useTranslation();
   const machines = [...config.machines].sort((a, b) => a.code.localeCompare(b.code));
   const picked = machines.find((m) => m.id === values.machineId);
+  const date = (
+    <Typed
+      id="add-date"
+      type="date"
+      label={t('bdReview.form.date')}
+      value={values.date}
+      onChange={(day) => update({ date: day })}
+    />
+  );
   return (
     <Section title={t('bdReview.form.machineTiming')}>
-      <ChoiceField
-        id="add-machine"
-        label={t('bdReview.form.machine')}
-        value={values.machineId}
-        options={machines.map((m) => ({ value: m.id, label: m.code }))}
-        empty={t('closes.form.select')}
-        onChange={(machineId) => update({ machineId })}
-      />
+      {editing ? (
+        <Field id="add-machine" label={t('bdReview.form.machine')}>
+          <input id="add-machine" readOnly value={picked?.code ?? ''} />
+        </Field>
+      ) : (
+        <ChoiceField
+          id="add-machine"
+          label={t('bdReview.form.machine')}
+          value={values.machineId}
+          options={machines.map((m) => ({ value: m.id, label: m.code }))}
+          empty={t('closes.form.select')}
+          onChange={(machineId) => update({ machineId })}
+        />
+      )}
       <Field id="add-category" label={t('bdReview.form.machineCategory')}>
         <input id="add-category" readOnly value={picked?.category ?? ''} />
       </Field>
-      <div className="grid grid-cols-2 gap-3">
-        <Typed
-          id="add-date"
-          type="date"
-          label={t('bdReview.form.date')}
-          value={values.date}
-          onChange={(date) => update({ date })}
-        />
-        <Typed
-          id="add-time"
-          type="time"
-          label={t('bdReview.form.stoppedAt')}
-          value={values.stoppedAt}
-          onChange={(stoppedAt) => update({ stoppedAt })}
-        />
-      </div>
+      {editing ? (
+        date
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          {date}
+          <Typed
+            id="add-time"
+            type="time"
+            label={t('bdReview.form.stoppedAt')}
+            value={values.stoppedAt}
+            onChange={(stoppedAt) => update({ stoppedAt })}
+          />
+        </div>
+      )}
       <ChoiceField
         id="add-shift"
         label={t('closes.form.shift')}
@@ -199,11 +217,11 @@ function DowntimeAndClass({ values, update, config }: Props) {
  * Done by and supported by, Downtime and classification, Spares. Fields marked required in the old form are the ones
  * `addReady` asks for.
  */
-export function BreakdownForm({ values, update, config }: Props) {
+export function BreakdownForm({ values, update, config, editing = false }: Props) {
   const { t } = useTranslation();
   return (
     <div className="v2-stack v2-ticket-gap">
-      <MachineAndTiming values={values} update={update} config={config} />
+      <MachineAndTiming values={values} update={update} config={config} editing={editing} />
       <ProblemAndResolution values={values} update={update} />
       <Section title={t('bdReview.form.who')}>
         <WhoDidIt values={values} update={update} config={config} />
