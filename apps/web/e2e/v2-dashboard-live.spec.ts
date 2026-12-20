@@ -61,11 +61,12 @@ test('the Dashboard opens at its v1 address with the engine’s figures; a machi
   await openShowDetail(page);
   await expect(page.getByRole('region', { name: 'Fleet availability', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Total machines', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'What needs you now' })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
 
-  // A machine chip opens the plant's own machine page; Back returns to the dashboard.
-  const strip = page.getByRole('region', { name: 'What needs you now' });
+  // Bhaven's review row 14: the stopped machine is named in the one line under the search; its code opens the plant's
+  // own machine page, and Back returns to the dashboard.
+  const strip = page.locator('.today-down');
+  await expect(strip).toContainText('down now');
   await strip.getByRole('link', { name: MACHINE.code, exact: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`/analytics/machines/${MACHINE.code}$`));
   await expect(

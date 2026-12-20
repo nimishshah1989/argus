@@ -35,12 +35,16 @@ const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
   cell: m.cell ?? null,
 }));
 const NOW = '2026-11-11T09:00:00.000Z';
-/** The headline cards that open rows: the only drills left on Today (ADR 0078). */
+/** Today's figure cards that open rows (ADR 0078, then Bhaven's review rows 7 to 12). */
 const RUNNING = [
   'fleet-availability',
   'plant-bd-pct',
   'total-downtime-hours',
   'total-breakdowns',
+  'avg-complaints-per-day',
+  'avg-bd-hours-per-day',
+  'avg-bd-hours-per-machine',
+  'no-downtime-hours',
   'breakdown-free',
 ];
 const DRILLS_ON_TODAY = real.figures.filter(
@@ -126,12 +130,17 @@ describe('the headline: one lead figure and the meaning colours', () => {
       'plant-bd-pct',
       'total-downtime-hours',
       'total-breakdowns',
-      'breakdown-free',
     ]);
     expect(headline!.kpis[0]).toMatchObject({ hero: true, value: '99.32%' });
     expect(headline!.kpis[0]!.meter).toBeCloseTo(0.9932);
+    // Bhaven's review rows 8, 9 and 12: the averages, the downtime saved, then the breakdown-free band, last.
+    expect(rest.map((s) => [s.id, s.kpis.map((k) => k.id.replace('dashboard.', ''))])).toEqual([
+      ['averages', ['avg-complaints-per-day', 'avg-bd-hours-per-day', 'avg-bd-hours-per-machine']],
+      ['saved', ['no-downtime-hours']],
+      ['free', ['breakdown-free']],
+    ]);
+    expect(rest.at(-1)!.band?.kpi.id).toBe('dashboard.breakdown-free');
     // ADR 0078: the other two groups moved to their question pages, neither with a lead figure.
-    expect(rest).toEqual([]);
     const m = moved();
     const others = [m.time!, m.fleet!];
     expect(others.every((s) => !s.hero && s.kpis.every((k) => !k.hero))).toBe(true);
@@ -150,7 +159,7 @@ describe('the headline: one lead figure and the meaning colours', () => {
     });
     // PM hours and no-downtime hours stay neutral until the plant says which way is good.
     expect(movedCard(moved(), 'pm-hours').tone).toBeUndefined();
-    expect(movedCard(moved(), 'no-downtime-hours').tone).toBeUndefined();
+    expect(card(model(), 'no-downtime-hours').tone).toBeUndefined();
   });
 
   it('draws no meter for a figure the engine has not computed', () => {
@@ -193,7 +202,7 @@ describe('every tile is a way in', () => {
   it('says how many entries sit behind the no-downtime hours, as many as the rows it opens', () => {
     const figure = real.figures.find((f) => f.key === 'dashboard.no-downtime-hours')!;
     expect(figure.drill.ids.length).toBeGreaterThan(0);
-    expect(movedCard(moved(), 'no-downtime-hours').meaning).toContain(
+    expect(card(model(), 'no-downtime-hours').meaning).toContain(
       `Entries: ${figure.drill.ids.length}`,
     );
   });
@@ -354,22 +363,21 @@ describe('the page', () => {
     expect(out.match(/v2-kpi v2-kpi-hero/g)).toHaveLength(1);
     expect(cards.match(/data-tone="gain"/g)).toHaveLength(1);
     expect(cards.match(/data-tone="loss"/g)).toHaveLength(3);
-    // ADR 0078: Today keeps the five headline cards; the register links and Problem Analysis' link moved with
-    // Machine data and the costliest problems (the Machines register and Problem Analysis tests check them there).
-    expect(out.match(/data-stretch="link"/g)).toBeNull();
+    // The two top cards (Action Center, Team Focus) are links to their pages (Bhaven's review row 5); every figure card
+    // opens its rows. The register links and Problem Analysis' link moved with Machine data and the costliest problems.
+    expect(out.match(/data-stretch="link"/g)).toHaveLength(2);
     expect(out.match(/data-stretch="drill"/g)).toHaveLength(DRILLS_ON_TODAY);
     expect(out.match(/>Open register</g)).toBeNull();
-    expect(out).toMatch(/High priority|data-severity="high"/);
     expect(out).not.toContain('View Problem Analysis');
   });
 
-  it('puts the headline figures before what needs you, so they show without scrolling', () => {
+  it('puts the three cards and the headline figures first, so they show without scrolling (review row 5)', () => {
     const out = render(model());
     const at = (label: string) => out.indexOf(`aria-label="${label}"`);
-    // The Team Focus banner or strip, by its way in (sweep 706 made the banner a strip).
     const teamFocus = out.indexOf('href="/analytics/today?screen=team-focus"');
     expect(teamFocus).toBeGreaterThan(0);
     expect(teamFocus).toBeLessThan(at('Fleet availability'));
-    expect(at('Fleet availability')).toBeLessThan(out.indexOf('>What needs you now<'));
+    expect(at('Fleet availability')).toBeLessThan(at('Averages'));
+    expect(out).not.toContain('>What needs you now<');
   });
 });
