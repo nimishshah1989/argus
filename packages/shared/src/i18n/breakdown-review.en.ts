@@ -49,4 +49,12 @@ export const breakdownReviewEn = {
   'bdReview.edit.failed': 'The changes could not be saved. Try again.',
   'bdReview.edit.notAllowed': 'Only an admin can edit a breakdown report.',
   'bdReview.edit.noReport': 'This breakdown has no report to edit.',
+  'bdReview.photos.title': 'Photos',
+  'bdReview.photos.take': 'Take photo',
+  'bdReview.photos.choose': 'Choose from gallery',
+  'bdReview.photos.enlarge': 'Open full size',
+  'bdReview.photos.none': 'No photos yet.',
+  'bdReview.photos.remove': 'Remove',
+  'bdReview.photos.sending': 'Sending the photos…',
+  'bdReview.photos.failed': 'A photo could not be sent: {{reason}}',
 } as const;

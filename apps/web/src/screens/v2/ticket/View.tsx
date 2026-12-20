@@ -9,6 +9,7 @@ import { readsAnalytics } from '../../../roles.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
 import { editPath } from '../breakdown-edit/api.js';
+import { TicketPhotos } from '../ticket-photos/Photos.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ReportControls } from './actions/ReportControls.js';
 import { LockoutGate } from './LockoutGate.js';
@@ -30,6 +31,8 @@ import './elevate-ticket.css';
 import { WorkChat } from '../chat/WorkChat.js';
 
 const TICKET_CHAT = 'ticket' as const;
+/** Whoever works tickets adds photos to one (row 83). */
+const addsPhotos = (me: Me | undefined | null): boolean => holds(me?.role, 'tickets.work');
 
 export type TicketViewProps = {
   model: TicketModel;
@@ -291,6 +294,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         </Panel>
         <Minutes model={model} />
         <Report model={model} detail={detail} names={names} />
+        <TicketPhotos ticketId={ticket.id} canAdd={addsPhotos(me)} />
         <History model={model} />
         {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (
           <SparesPicker ticketId={ticket.id} />
