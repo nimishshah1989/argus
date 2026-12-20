@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through t() */
 import { useState, type ReactNode } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -14,31 +14,29 @@ import {
   type Ticket,
 } from '../../../api.js';
 import { errorMessage, formatTime } from '../../../components/format.js';
-import { useCommand } from '../../../data/index.js';
+import { holds, useCommand } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
+import { tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
-import { breakdownCount, type ChipFilter } from '../../desk/openLists.js';
+import type { ChipFilter } from '../../desk/openLists.js';
 import { useTicketWindow } from '../../desk/useTicketWindow.js';
-import {
-  CANCELLED_WINDOW_MS,
-  CLOSED_WINDOW_MS,
-  dayReportHref,
-  todayDate,
-} from '../../desk/views.js';
+import { CANCELLED_WINDOW_MS, CLOSED_WINDOW_MS } from '../../desk/views.js';
 import { BoardPage } from '../board/Page.js';
 import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
+import { fixPageHref } from './fix-model.js';
 import { mayOpen, type DeskView, type Segment } from './model.js';
 import { SignoffCard, type FromList } from './parts.js';
 import { mineModel, teamModel } from './team-adapter.js';
 import { mineQuery, type WindowRead } from './team-model.js';
 import { TeamView } from './TeamView.js';
-import { downloadPdf } from './pdf.js';
+import { shareOrSavePdf } from './pdf.js';
+import { DayReportButton, dayReportFile } from './day-report-button.js';
 import { OpenView } from './View.js';
 
 const roleLabel = (role: string, t: (key: string) => string): string =>
@@ -112,7 +110,6 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
       title={t('desk.tab.open')}
       updated={updatedLine(state, t)}
       current="open"
-      badge={model?.badge ?? 0}
       drawer={drawer}
     >
       {error ? <Notice tone="loss" title={error} /> : null}
@@ -146,20 +143,17 @@ function ListPage({
   if (user && !mayOpen(view, user.role))
     return <NotAvailable roleLabel={roleLabel(user.role, t)} />;
   return (
-    <DeskFrame
-      title={title}
-      updated={updatedLine(state, t)}
-      current={view}
-      badge={breakdownCount(state.data?.open ?? [])}
-      drawer={drawer}
-    >
+    <DeskFrame title={title} updated={updatedLine(state, t)} current={view} drawer={drawer}>
       {children({ state })}
     </DeskFrame>
   );
 }
 
-/** The day report as v1 downloaded it: with the sign-in token, saved as `day-report-{date}.pdf`. */
-const downloadDayReport = () => downloadPdf(dayReportHref(), `day-report-${todayDate()}.pdf`);
+/** My day report with the sign-in token: the phone's share sheet (WhatsApp), or saved as `day-report-{date}.pdf`. */
+const downloadDayReport = () => {
+  const { href, file } = dayReportFile(false);
+  return shareOrSavePdf(href, file);
+};
 
 function MineBody({ now }: { now: string }): ReactNode {
   const { t } = useTranslation();
@@ -197,6 +191,11 @@ function MineBody({ now }: { now: string }): ReactNode {
           void downloadDayReport().then((ok) => setFailed(!ok));
         }}
         dayReportFailed={failed}
+        tools={
+          <Link className={tierClass('secondary')} to={fixPageHref()}>
+            {t('fixFind.open')}
+          </Link>
+        }
       />
     </>
   );
@@ -215,6 +214,7 @@ function TeamBody({ state }: { state: UseQueryResult<State> }): ReactNode {
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
   // Read again every 15 s, so a join or a leave shows without a reload.
   const crew = useQuery({ queryKey: ['crew'], queryFn: getCrew, refetchInterval: CREW_POLL_MS });
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const cancelled = useTicketWindow({ status: ['cancelled'] }, Date.now() - CANCELLED_WINDOW_MS);
   const closed = useTicketWindow({ status: ['closed'] }, Date.now() - CLOSED_WINDOW_MS);
   if (state.isLoading && !state.data) return <Skeleton blocks={2} />;
@@ -230,7 +230,12 @@ function TeamBody({ state }: { state: UseQueryResult<State> }): ReactNode {
     },
     t,
   );
-  return <TeamView model={model} />;
+  return (
+    <>
+      {holds(me.data?.user.role, 'reports.day_team') ? <DayReportButton team /> : null}
+      <TeamView model={model} />
+    </>
+  );
 }
 
 /** `/desk/mine` (the live wiring): my jobs in progress, waiting and closed, quick buttons, the day report. */

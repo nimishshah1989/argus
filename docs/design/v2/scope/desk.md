@@ -139,3 +139,16 @@ Bhaven's review row 86 (20 Dec, ADR 0202): the Fix Finder comes into the Desk.
 | Item                                                                                                      | Source                                                        | v2  | Where in v2                                                                                    |
 | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------- |
 | Find a fix: big search box, machine list, past fixes as cards (problem, what was done, spares, who, time) | `GET /analytics/fix-search` (`searchFixes`, Fix Finder score) | new | `/desk/fix`; this machine first, then the same type, then the rest; a card opens its breakdown |
+
+Bhaven's review rows 73-79 (20 Dec, ADR 0201): the Desk is the phone app. Nothing is dropped; these rows move.
+
+| Item                                                                | Source                                                | v2      | Where in v2                                                                       |
+| ------------------------------------------------------------------- | ----------------------------------------------------- | ------- | --------------------------------------------------------------------------------- |
+| Five tabs Open (count), Mine (count), Team, Report (`/floor`), Live | Bhavin's maintenance app; rows above (tab bar, badge) | better  | every Desk page; fixed bottom bar on a phone, row under the head on a wide screen |
+| "Plant settings" and "Settings" links                               | rows above                                            | moved   | Settings (header profile menu); Severity and SLA is a link on the Settings home   |
+| "Analytics" entry                                                   | row above                                             | moved   | the main menu's sections (Today first) for the same roles                         |
+| Account button                                                      | row above                                             | moved   | the header's profile menu (review row 21)                                         |
+| Home for supervisor and admin                                       | `roles.ts` landing                                    | changed | `/desk/mine` (row 78); plant head keeps `/desk`                                   |
+| Mine: Day report                                                    | row above                                             | moved   | "Download my day report" first on Mine; shares the PDF where the phone can        |
+| Team: team day report                                               | `GET /reports/day.pdf?team=1`                         | new     | "Download team day report" first on Team, `reports.day_team` holders              |
+| Fix Finder                                                          | Breakdowns menu tab                                   | moved   | `/desk/fix` (ADR 0202)                                                            |

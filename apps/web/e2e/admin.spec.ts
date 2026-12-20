@@ -70,7 +70,8 @@ test('admin restores a cancelled ticket, corrects it, then signs out', async ({ 
   await expect(page.getByText('Corrected problem text')).toBeVisible();
 
   await page.goto('/desk');
-  await page.getByRole('button', { name: 'Account', exact: true }).click();
+  // The Desk's Me button is the header's profile (Bhaven's review rows 21, 73).
+  await page.getByTitle('Your profile', { exact: true }).click();
   const sheet = page.getByRole('dialog', { name: 'Account' });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText('Meera').first()).toBeVisible();

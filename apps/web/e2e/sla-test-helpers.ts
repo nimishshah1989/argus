@@ -147,6 +147,16 @@ export async function expectPoliciesPersisted(page: Page): Promise<void> {
   }
 }
 
+/**
+ * From any page to Severity and SLA without a page load (Bhaven's review row 74: it left the Desk for the plant's
+ * settings): the header's profile menu, Settings, then the Severity and SLA link.
+ */
+export async function openSeverityFromSettings(page: Page): Promise<void> {
+  await page.getByTitle('Your profile', { exact: true }).click();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await page.getByRole('link', { name: 'Severity and SLA', exact: true }).click();
+}
+
 export async function expectOfflineSettings(page: Page): Promise<void> {
   const mutations: string[] = [];
   page.on('request', (request) => {
@@ -155,7 +165,7 @@ export async function expectOfflineSettings(page: Page): Promise<void> {
     }
   });
   await page.getByRole('link', { name: /Open tickets/ }).click();
-  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await openSeverityFromSettings(page);
   const offlineMessage = 'Offline: Settings is read-only. Reconnect to make changes.';
   await expect(page.getByRole('status').filter({ hasText: offlineMessage })).toBeVisible();
   for (const input of await page.getByRole('spinbutton').all()) {

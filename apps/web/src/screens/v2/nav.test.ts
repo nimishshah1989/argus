@@ -15,8 +15,10 @@ const find = (role: string | undefined, query: string, t = english) =>
 
 describe('the rail', () => {
   it('ends with the way out to the desk for a login that may work there', () => {
-    for (const role of ['technician', 'supervisor', 'head', 'plant_head', 'admin', undefined])
-      expect(rail(role).at(-1), String(role)).toMatchObject({ label: 'Desk', href: '/desk' });
+    // The Desk opens on Mine (Bhaven row 78); the plant head has no Mine and opens on Open.
+    for (const role of ['technician', 'supervisor', 'head', 'admin', undefined])
+      expect(rail(role).at(-1), String(role)).toMatchObject({ label: 'Desk', href: '/desk/mine' });
+    expect(rail('plant_head').at(-1)).toMatchObject({ label: 'Desk', href: '/desk' });
   });
 
   it('shows no desk link to a login that has no desk, and no Guide: the Guide is the header’s "?"', () => {
