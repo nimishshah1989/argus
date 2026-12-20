@@ -55,6 +55,12 @@ function hoursText(row: SourcedReport): string {
   return isNoDowntime(row) ? DASH : String(effectiveHours(row.report));
 }
 
+/** The hours an entry recorded, NO DT or not, to two places: the old dashboard's "BD Hours but NO Downtime" sums these. */
+function recordedHoursOf(row: SourcedReport): number {
+  const hours = row.report.recordedHours ?? row.report.downtimeMin / 60;
+  return Math.round(hours * 100) / 100;
+}
+
 /**
  * Bhavin's bands for a stop's length (11 Nov platform, `renderBreakdownTable`: `dt>4 ? red : dt>1 ? amber : green`):
  * over 4 hours a long stop, over 1 hour one to watch. Strict, so exactly 4 is "watch" and exactly 1 is neither.
@@ -133,6 +139,9 @@ export const breakdownLogFigure: Computer = ({ data, asOf }) => {
         supportedBy: peopleText(entry.row.report.supportedBy, names),
         type: entry.row.report.category?.trim() ?? '',
         severity: severityOf(effectiveHours(entry.row.report)),
+        // The hours the entry recorded, a NO-DT entry's too (Bhaven's review row 52: "BD hours but no downtime").
+        recordedHours: recordedHoursOf(entry.row),
+        noDt: isNoDowntime(entry.row),
       })),
       codes: described.map(({ code, label }) => ({ code, label })),
     },

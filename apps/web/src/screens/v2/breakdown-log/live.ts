@@ -40,6 +40,8 @@ function extraOf(figure: Figure): Pick<PrintedLog, 'detail' | 'codes'> {
             supportedBy: text(row.supportedBy),
             type: text(row.type),
             severity: severityOf(row.severity),
+            recordedHours: typeof row.recordedHours === 'number' ? row.recordedHours : 0,
+            noDt: row.noDt === true,
           }
         : NO_DETAIL,
     ),

@@ -27,4 +27,12 @@ export const breakdownReviewEn = {
   'bdReview.observer.Setter': 'Setter',
   'bdReview.observer.Supervisor': 'Supervisor',
   'bdReview.observer.Engineer': 'Engineer',
+  'bdReview.cards.count': 'Total breakdowns',
+  'bdReview.cards.countMeaning':
+    'Every breakdown in the log, NO DT entries included; planned work (PM) left out.',
+  'bdReview.cards.hours': 'Total downtime',
+  'bdReview.cards.hoursMeaning': 'The downtime of those breakdowns; a NO DT entry counts as none.',
+  'bdReview.cards.noDt': 'Breakdown hours with no downtime',
+  'bdReview.cards.noDtMeaning':
+    'Hours recorded on {{count}} NO DT entries: attended outside production hours, so not downtime.',
 } as const;
