@@ -1,4 +1,5 @@
 import type { Sheet } from '@uptimo/shared/xlsx';
+import type { TableModel } from '../../../ui/v2/domain/engine-table.js';
 import type { RegisterPageModel } from './model.js';
 
 /**
@@ -14,7 +15,12 @@ import type { RegisterPageModel } from './model.js';
  * No tables → `[]`. Never mutates the page.
  */
 export function registerSheets(page: RegisterPageModel): Sheet[] {
-  return page.tables.map((table) => {
+  return sheetsOf(page.tables);
+}
+
+/** The same sheets for any tables: one table's own download (Bhaven's review row 37, every table downloads). */
+export function sheetsOf(tables: readonly TableModel[]): Sheet[] {
+  return tables.map((table) => {
     const keep = table.header.flatMap((h, i) => (h.fixed ? [] : [i]));
     return {
       name: table.title,

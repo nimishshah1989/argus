@@ -20,6 +20,10 @@ export type RegisterPageModel = {
   glance?: RegisterGlance;
   /** The controller and make splits, the by-category table and the machine list, in the platform's order. */
   tables: TableModel[];
+  /** The register's list of machines, first on its page (Bhaven's review rows 29, 37). */
+  list: TableModel[];
+  /** Its analytics page: the controller, make and category splits, each on its own (row 37). */
+  analytics: TableModel[];
   /**
    * ADR 0072 layers 2 and 3, when the reply measured this register's machines (the age figure's breakdown hours):
    * the Fix-first signals, a plain list a new figure extends (the page keeps the three heaviest), and the measured
@@ -40,6 +44,13 @@ export type RegisterPageModel = {
 
 export type RegistersWords = {
   tabs: string;
+  /** The register's two views: its list of machines, and its analytics (Bhaven's review row 37). */
+  views: string;
+  list: string;
+  /** "{register} analytics" for each page, by page id. */
+  analytics: Record<string, string>;
+  /** "{n} machines on this register", over the list. */
+  count: Record<string, string>;
   why: string;
   /** The closed "All the numbers" that holds every card and table the register printed before. */
   allNumbers: string;
@@ -51,6 +62,11 @@ export type RegistersWords = {
 /** Everything the Machines register prints. The registers that came back, in order; the URL picks one. */
 export type RegistersModel = {
   pages: RegisterPageModel[];
+  /**
+   * The old tool's three tiles over the register (Bhaven's review row 37): total machines (every register but the
+   * utilities and the DG sets), utilities and DG sets. Each opens its register.
+   */
+  tiles: KpiData[];
   /** "See the machines": every machine the registers list, whatever page is open (no count on a page equals it). */
   drill?: Drill;
   /**
