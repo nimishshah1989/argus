@@ -38,12 +38,41 @@ const entry = (group: LiveEntry['group'], screen: string) => {
 };
 
 describe('the one tab row of a question page', () => {
-  it('marks the Breakdown explorer on each of its four routes, in Why machines stop’s row (the log first)', () => {
-    for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
+  it('marks the Breakdown explorer on each of its routes, in Why machines stop’s row (the log first)', () => {
+    const main = ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Compare'];
+    // The explorer's second row (Bhaven's review row 59): the old tool's nine pages, the page's own pressed.
+    const nine = (pressed: string) =>
+      [
+        'BD % and PM split',
+        'Category analysis',
+        'Cell analysis',
+        'MTTR and MTBF',
+        'Age analysis',
+        'Bottleneck analysis',
+        'Forecast Lab',
+        'Money Matters',
+        'OEM analytics',
+      ].map((name) => (name === pressed ? `[${name}]` : name));
+    for (const [screen, pressed] of [
+      ['a3-mttr-mtbf', 'MTTR and MTBF'],
+      ['a1-bd-pm', 'BD % and PM split'],
+      ['a2-category-cell', 'Category analysis'],
+    ] as const)
       expect(entry('breakdowns', screen), screen).toEqual({
         label: 'Screens in Why machines stop',
-        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Compare'],
+        tabs: [...main, ...nine(pressed)],
       });
+    expect(row('/analytics/breakdowns', 'screen=a2-category-cell&part=cell').tabs).toEqual([
+      ...main,
+      ...nine('Cell analysis'),
+    ]);
+    expect(entry('forecast-scorecard', 'a9-bottleneck-forecast').tabs).toEqual([
+      ...main,
+      ...nine('Bottleneck analysis'),
+    ]);
+    expect(entry('machines', 'oem-analytics').tabs).toEqual([...main, ...nine('OEM analytics')]);
+    // The shift page is no item of the row: the explorer is marked, and no second row is drawn.
+    expect(entry('breakdowns', 'shift-kpis').tabs).toEqual(main);
   });
 
   it('gives Manpower the team’s tabs and the PM calendar no row (ADR 0086, ADR 0100)', () => {
@@ -56,14 +85,6 @@ describe('the one tab row of a question page', () => {
       label: 'Screens in Is planned work on time',
       tabs: ['PM dates', '[Planned work]'],
     });
-  });
-
-  it('draws no tab row on Bottleneck, parked with OEM off the Machines tabs (Bhaven’s review row 37)', () => {
-    expect(entry('forecast-scorecard', 'a9-bottleneck-forecast')).toEqual({
-      label: null,
-      tabs: [],
-    });
-    expect(entry('machines', 'oem-analytics')).toEqual({ label: null, tabs: [] });
   });
 
   it('draws no tab row on Today, the Action Center or Team Focus: they open from Today’s cards (Bhaven’s review row 3)', () => {
@@ -86,14 +107,13 @@ describe('the one tab row of a question page', () => {
     ]);
   });
 
-  it('puts Money Matters under the month for a money role, and draws no row for a login it is withheld from', () => {
-    expect(entry('cost', 'money-matters').tabs).toEqual([
-      'Monthly',
-      'Annual',
-      '[Money]',
-      'Forecast',
-    ]);
+  it('puts Money Matters in the Breakdown explorer for a money role, and draws no row for a login it is withheld from', () => {
+    expect(entry('cost', 'money-matters').tabs).toContain('[Money Matters]');
+    expect(entry('cost', 'money-matters').tabs).toContain('[Breakdown explorer]');
     expect(row('/analytics/cost', '', 'supervisor').label).toBeNull();
+    expect(row('/analytics/breakdowns', 'screen=a1-bd-pm', 'supervisor').tabs).not.toContain(
+      'Money Matters',
+    );
   });
 
   it('marks the register on one machine’s page, and draws no row on the Guide (one tab)', () => {

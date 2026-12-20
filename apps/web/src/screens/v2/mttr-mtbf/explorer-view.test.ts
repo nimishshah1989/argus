@@ -57,9 +57,10 @@ describe('the Breakdown explorer page (ADR 0072 layers, wireframe S09)', () => {
   });
 
   it('opens on MTTR by cell, ranked; each merged route opens on its own switches', () => {
-    expect(pressed(markup)).toEqual(['MTTR', 'Cell', 'Ranking']);
+    // The old MTTR page's four views (Bhaven row 61) sit above the verdict and open on By category.
+    expect(pressed(markup)).toEqual(['By category', 'MTTR', 'Cell', 'Ranking']);
     expect(pressed(draw('bd-pm'))).toEqual(['BD %', 'Cell', 'Ranking']);
-    expect(pressed(draw('category-cell'))).toEqual(['BD hours', 'Category', 'Ranking']);
+    expect(pressed(draw('category-cell'))).toEqual(['All', 'BD hours', 'Category', 'Ranking']);
     expect(pressed(draw('shift-kpis'))).toEqual(['BD hours', 'Shift', 'Ranking']);
   });
 

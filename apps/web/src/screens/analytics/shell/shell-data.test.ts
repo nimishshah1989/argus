@@ -57,8 +57,9 @@ describe('which sections a login sees', () => {
       '/analytics/work-flow',
     ]);
     expect(tabsOf('supervisor', 'pm')).toEqual(['/analytics/pm-dates', '/analytics/pm']);
-    expect(tabsOf('supervisor', 'reports')).not.toContain('/analytics/cost');
-    expect(tabsOf('head', 'reports')).toContain('/analytics/cost');
+    // Money moved into the Breakdown explorer's row (Bhaven's review row 65), still for money roles only.
+    expect(tabsOf('supervisor', 'problems')).not.toContain('/analytics/cost');
+    expect(tabsOf('head', 'problems')).toContain('/analytics/cost');
   });
 
   it('gives a login the engine refuses the Guide alone', () => {
@@ -104,13 +105,12 @@ describe('the search entries', () => {
 });
 
 describe('the forecast tabs', () => {
-  it('puts Bottleneck under machines as Risk next and the Forecast Lab last under the month (ADR 0078 decision 3)', () => {
+  it('puts Bottleneck and the Forecast Lab in the Breakdown explorer, as Bhaven listed them (review rows 64, 65)', () => {
     expect(tabsOf('head', 'reliability')).toBeUndefined();
-    expect(tabsOf('head', 'machines')).toContain('/analytics/forecast-scorecard');
-    expect(tabsOf('head', 'reports')?.at(-1)).toBe(
-      '/analytics/forecast-scorecard?screen=forecast-lab',
-    );
-    expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('machines');
+    expect(tabsOf('head', 'problems')).toContain('/analytics/forecast-scorecard');
+    expect(tabsOf('head', 'problems')).toContain('/analytics/forecast-scorecard?screen=forecast-lab');
+    expect(tabsOf('head', 'machines')).not.toContain('/analytics/forecast-scorecard');
+    expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('problems');
     expect(locate('/analytics/forecast-scorecard', 'screen=a9-bottleneck-forecast')?.tab.to).toBe(
       '/analytics/forecast-scorecard',
     );
@@ -121,12 +121,10 @@ describe('the forecast tabs', () => {
 });
 
 describe('the reports tabs', () => {
-  it('has Monthly, Annual, Money and Forecast as tabs, so the month needs no second menu', () => {
+  it('has Monthly and Annual; Money and Forecast moved to the Breakdown explorer (review row 65)', () => {
     expect(tabsOf('head', 'reports')).toEqual([
       '/analytics/reports',
       '/analytics/reports?screen=annual-report',
-      '/analytics/cost',
-      '/analytics/forecast-scorecard?screen=forecast-lab',
     ]);
     expect(locate('/analytics/reports', '')?.tab.to).toBe('/analytics/reports');
     expect(locate('/analytics/reports', 'screen=annual-report')?.tab.to).toBe(
@@ -136,11 +134,16 @@ describe('the reports tabs', () => {
 });
 
 describe('the explorer tab', () => {
-  it('is the tab of all four explorer routes (ADR 0078 decision 2)', () => {
+  it('is the tab of all four explorer routes (ADR 0078 decision 2), each of its items marking it (row 59)', () => {
     for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
-      expect(locate('/analytics/breakdowns', `screen=${screen}`)?.tab.label, screen).toBe(
-        'ashell.tab.explorer',
-      );
+      expect(
+        place(sectionsFor('head'), '/analytics/breakdowns', `screen=${screen}`).tab?.label,
+        screen,
+      ).toBe('ashell.tab.explorer');
+    expect(
+      place(sectionsFor('head'), '/analytics/breakdowns', 'screen=a2-category-cell&part=cell').sub
+        ?.label,
+    ).toBe('review.explorer.item.cell');
     expect(locate('/analytics/breakdowns', '')?.tab.label).toBe('analytics.screen.breakdown-log');
   });
 });
@@ -150,7 +153,7 @@ describe('a page the login may not open', () => {
     const shown = place(sectionsFor('supervisor'), '/analytics/cost', '');
     expect(shown.tab).toBeNull();
     expect(shown.section.id).toBe('today');
-    expect(place(sectionsFor('head'), '/analytics/cost', '').tab?.to).toBe('/analytics/cost');
+    expect(place(sectionsFor('head'), '/analytics/cost', '').sub?.to).toBe('/analytics/cost');
     expect(place(sectionsFor('board'), '/analytics/machines', '').section.id).toBe('guide');
   });
 });

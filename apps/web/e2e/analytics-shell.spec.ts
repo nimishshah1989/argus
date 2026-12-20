@@ -41,7 +41,8 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
 
   // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
   const reports = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
-  await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual', 'Money', 'Forecast']);
+  // Money and Forecast moved into the Breakdown explorer's second row (Bhaven's review rows 59, 65).
+  await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual']);
   await expect(reports.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -70,11 +71,11 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
       .getByRole('group', { name: 'Screens in Why machines stop', exact: true })
       .getByRole('button'),
   ).toHaveText(['Breakdown log', 'Breakdown explorer', 'Problems', 'Why-Why', 'Compare']);
-  // Money Matters sits under the month now (ADR 0078 decision 3): its tab there opens the same route.
-  await page.goto('/analytics/reports');
+  // Money Matters sits in the Breakdown explorer's second row now (Bhaven's review row 65): it opens the same route.
+  await page.goto('/analytics/breakdowns?screen=a3-mttr-mtbf');
   await page
-    .getByRole('group', { name: 'Screens in How the month went', exact: true })
-    .getByRole('button', { name: 'Money', exact: true })
+    .getByRole('group', { name: 'Pages in Breakdown explorer', exact: true })
+    .getByRole('button', { name: 'Money Matters', exact: true })
     .click();
   await expect(page).toHaveURL(/\/analytics\/cost$/);
   // Money Matters is a v2 page (ticket 679): its own title, in the v2 shell.
