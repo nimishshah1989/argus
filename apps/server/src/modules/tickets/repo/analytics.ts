@@ -25,7 +25,8 @@ export async function reportsForEngine(tx: Db): Promise<Row[]> {
               r.response_min, r.repair_min, r.breakdown_category, r.maint_code, r.spare_used, r.spare_cost, r.root_cause,
               COALESCE(array_agg(p.person_id ORDER BY p.person_id) FILTER (WHERE p.role = 'done'), '{}') AS done_by,
               COALESCE(array_agg(p.person_id ORDER BY p.person_id) FILTER (WHERE p.role = 'supported'), '{}') AS supported_by
-         FROM breakdown_report r LEFT JOIN breakdown_report_person p ON p.report_id = r.id
+         FROM breakdown_report r
+         LEFT JOIN breakdown_report_person p ON p.report_id = r.id AND p.removed_at IS NULL
         GROUP BY r.id ORDER BY r.date, r.id`,
     )
   ).rows;

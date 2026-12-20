@@ -40,7 +40,8 @@ export async function reportsForInsights(tx: Db): Promise<Row[]> {
               r.failure_component, r.failure_mode, r.failure_cause, r.failure_action,
               r.pm_report->'readings' AS readings,
               COALESCE(array_agg(p.person_id ORDER BY p.person_id) FILTER (WHERE p.role = 'done'), '{}') AS done_by
-         FROM breakdown_report r LEFT JOIN breakdown_report_person p ON p.report_id = r.id
+         FROM breakdown_report r
+         LEFT JOIN breakdown_report_person p ON p.report_id = r.id AND p.removed_at IS NULL
         GROUP BY r.id ORDER BY r.date, r.id`,
     )
   ).rows;
