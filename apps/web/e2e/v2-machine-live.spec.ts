@@ -18,7 +18,8 @@ test('the Machine page opens at its v1 address on the real server; its own chip 
   await expect(
     page.getByRole('heading', { level: 1, name: MACHINE.code, exact: true }),
   ).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Breakdowns', exact: true })).toBeVisible();
+  // Key figures in Bhaven's order (review row 43): BD hours, not a breakdown count tile.
+  await expect(page.getByRole('region', { name: 'BD hours', exact: true })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Nameplate', exact: true })).toBeVisible();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('[data-state="loading"]')).toHaveCount(0);
