@@ -80,15 +80,20 @@ async function firstRiskMachine(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').nth(1).innerText()).trim();
 }
 
-/** ADR 0078: the Lab sits under How the month went (Forecast); Bottleneck (Risk next) is parked (Bhaven's review row 37). */
+/** The Lab and Bottleneck analysis sit in the Breakdown explorer's second row (Bhaven's review rows 59, 64, 65). */
 const tabs = (page: Page, question: string) =>
   page.getByRole('group', { name: `Screens in ${question}`, exact: true });
+const explorerItem = (page: Page, name: string) =>
+  page
+    .getByRole('group', { name: 'Pages in Breakdown explorer', exact: true })
+    .getByRole('button', { name, exact: true });
 
 /** A9: the page, its 14 KPIs, the risk table and both charts drawn by the one chart kit. */
 async function openA9(page: Page): Promise<void> {
   await page.goto(`/analytics/forecast-scorecard?screen=${SCREEN_A9}`);
-  // Risk next draws no tab for now (Bhaven's review row 37): Park for later opens it, and no tab row shows here.
+  // Risk next left the Machines row (row 37) and came back as Bottleneck analysis under the explorer (row 64).
   await expect(tabs(page, 'Machines')).toHaveCount(0);
+  await expect(explorerItem(page, 'Bottleneck analysis')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: A9.title })).toBeVisible();
   expect(A9.kpis).toHaveLength(14);
   await openShowDetail(
@@ -150,9 +155,7 @@ async function openMachineDrill(page: Page, figure: string, name: RegExp): Promi
 /** The Lab: its method table, its month detail and the one line chart titled with the key's y axis. */
 async function openLab(page: Page): Promise<void> {
   await page.goto(`/analytics/forecast-scorecard?screen=${SCREEN_LAB}`);
-  await expect(
-    tabs(page, 'How the month went').getByRole('button', { name: 'Forecast', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(explorerItem(page, 'Forecast Lab')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('heading', { level: 1, name: FL.title })).toBeVisible();
   const method = page.getByRole('region', { name: METHOD.title, exact: true });
   await expect(method).toBeVisible();

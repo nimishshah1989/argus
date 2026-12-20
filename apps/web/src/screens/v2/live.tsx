@@ -79,11 +79,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'machines',
-    section: 'machines',
+    section: 'problems',
     screen: 'a8-age',
     page: () => (
       <ModelPage
-        entry={screenOf('machines', 'machines', 'a8-age')}
+        entry={screenOf('machines', 'problems', 'a8-age')}
         screen="age"
         title="v2m.title.age"
         draw={(model, shell) => <AgeView model={model} {...shell} />}
@@ -92,11 +92,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'machines',
-    section: 'machines',
+    section: 'problems',
     screen: 'oem-analytics',
     page: () => (
       <ModelPage
-        entry={screenOf('machines', 'machines', 'oem-analytics')}
+        entry={screenOf('machines', 'problems', 'oem-analytics')}
         screen="oem"
         empty="v2m.oem.empty"
         title="v2m.title.oem"
@@ -279,11 +279,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'machines',
+    section: 'problems',
     screen: 'a9-bottleneck-forecast',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'machines', 'a9-bottleneck-forecast')}
+        entry={screenOf(FORECAST, 'problems', 'a9-bottleneck-forecast')}
         screen="bottleneck"
         empty="analytics.notComputed"
         title="v2b.title"
@@ -293,11 +293,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: FORECAST,
-    section: 'reports',
+    section: 'problems',
     screen: 'forecast-lab',
     page: () => (
       <ModelPage
-        entry={screenOf(FORECAST, 'reports', 'forecast-lab')}
+        entry={screenOf(FORECAST, 'problems', 'forecast-lab')}
         screen="forecast-lab"
         empty="analytics.notComputed"
         title="analytics.screen.forecast-lab"
@@ -335,11 +335,11 @@ const LIVE: readonly Live[] = [
   },
   {
     group: 'cost',
-    section: 'reports',
+    section: 'problems',
     screen: 'money-matters',
     page: () => (
       <ModelPage
-        entry={screenOf('cost', 'reports', 'money-matters')}
+        entry={screenOf('cost', 'problems', 'money-matters')}
         screen="money-matters"
         empty="analytics.notComputed"
         title="analytics.screen.money-matters"
