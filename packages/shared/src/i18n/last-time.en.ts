@@ -1,0 +1,20 @@
+/** "Last time on this machine" on a ticket being started or worked (Bhaven's review row 76). */
+export const lastTimeEn = {
+  'lastTime.title': 'Last time on this machine',
+  'lastTime.none': 'No earlier breakdown on this machine.',
+  'lastTime.loading': 'Looking up the last breakdown…',
+  'lastTime.failed': 'Could not load the last breakdown.',
+  'lastTime.repeat': 'Looks like the same problem again',
+  'lastTime.new': 'Looks like a new kind of problem',
+  'lastTime.unsure': 'Not enough words to compare the two problems',
+  'lastTime.when': 'When',
+  'lastTime.whenValue': '{{date}} ({{ago}})',
+  'lastTime.problem': 'Problem',
+  'lastTime.action': 'What was done',
+  'lastTime.spares': 'Spares used',
+  'lastTime.hours': 'Repair time',
+  'lastTime.who': 'Who did it',
+  'lastTime.support': '{{name}} (support)',
+  'lastTime.notWritten': 'Not written',
+  'lastTime.open': 'Open that breakdown',
+};
