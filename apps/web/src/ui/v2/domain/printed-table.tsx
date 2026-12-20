@@ -10,7 +10,9 @@ import {
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
 import type { Meaning } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
+import { DownloadExcel } from '../download-excel.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
+import { fileOf, printedSheet } from './printed-sheet.js';
 
 /** One cell of an engine table: what to print, what orders it, and the chips it holds (a machine, the people who did it). */
 export type PrintedCell = { text: string; sort: number | string; chips: EntityChipProps[] };
@@ -50,7 +52,7 @@ function content(cell: PrintedCell) {
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
- * machine it names, or the first person.
+ * machine it names, or the first person. Its own Download Excel sits by its title (Bhaven's review row 66).
  */
 export function PrintedDataTable({
   table,
@@ -95,6 +97,11 @@ export function PrintedDataTable({
         ...(table.note ? { sub: table.note } : {}),
       }}
       selected={selected}
+      aside={
+        table.rows.length > 0 ? (
+          <DownloadExcel file={fileOf(table.title)} sheets={[printedSheet(table)]} />
+        ) : undefined
+      }
       cut={cut}
       cutNote={t('elevate.cutNote')}
       takeaway={printedTakeaway(table, t) ?? undefined}

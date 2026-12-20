@@ -1,7 +1,9 @@
 /* eslint-disable i18next/no-literal-string -- action ids only; every visible word comes from the model */
 import { useState, type FormEvent } from 'react';
 import type { OemCause } from '@uptimo/shared/oem-cause';
+import { PageActions } from '../../../ui/v2/button.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
+import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { EngineTable, type TableModel } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { Field } from '../../../ui/v2/form-sheet.js';
@@ -12,6 +14,9 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
 import type { OemDecideWords, OemModel } from './model.js';
 import { causeBars } from './cause-bars.js';
+import { sheetsOf } from '../machines-register/sweep.js';
+
+const OEM_FILE = 'oem-analytics';
 
 /** What the screen asks of whoever holds the server: save one breakdown's cause; a refusal throws the server's words. */
 export type OemActions = { onDecide?: (ticketId: string, cause: OemCause) => Promise<void> };
@@ -151,6 +156,7 @@ export function OemView({
       : null;
   return (
     <EntityShell nav={nav} title={title} drawer={drawer}>
+      <OemExcel tables={model.tables} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
       {note && decide ? <SavedNote text={decide.words.saved} /> : null}
@@ -164,5 +170,15 @@ export function OemView({
       ))}
       <SourceLine text={model.source} />
     </EntityShell>
+  );
+}
+
+/** Every OEM table in one workbook, as the old OEM page's Export did (Bhaven's review row 66). */
+function OemExcel({ tables }: { tables: readonly TableModel[] }) {
+  if (tables.length === 0) return null;
+  return (
+    <PageActions>
+      <DownloadExcel file={OEM_FILE} sheets={sheetsOf(tables)} />
+    </PageActions>
   );
 }

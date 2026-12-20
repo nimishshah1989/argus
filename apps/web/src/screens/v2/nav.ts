@@ -160,9 +160,13 @@ export function paletteEntries(
   entries: readonly SearchEntry[],
   t: (key: MessageKey, values?: Record<string, string>) => string,
 ): PaletteEntry[] {
-  return entries.map((entry) => {
+  // A second-row item and its page's own old name can read the same (MTTR and MTBF): list that page once.
+  const seen = new Set<string>();
+  return entries.flatMap((entry) => {
     const text = t(entry.name);
     const parent = entry.section ? t(entry.section) : '';
+    if (seen.has(`${entry.to} ${text}`)) return [];
+    seen.add(`${entry.to} ${text}`);
     return {
       to: entry.to,
       text,
