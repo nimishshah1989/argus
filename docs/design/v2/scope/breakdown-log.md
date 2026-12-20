@@ -130,3 +130,10 @@ Everything the page had stays where it was; the log's cells keep their exact tex
 | Edit from the breakdown                       | old log, row 53 | new            | Ticket page Edit, admin (row 56)                                      |
 | Delete, Import from PDF, Support requests tab | old log         | needs decision | Not in v2 before; listed for Nimish in ADR 0216                       |
 | Photos on a breakdown                         | Bhaven's row 83 | new            | + Add breakdown form, Edit, ticket page (ADR 0215)                    |
+
+## Bhaven's review row 51 (20 Dec 2026, ADR 0217)
+
+| Item                                         | Source                       | v2  | Where in v2                                                          |
+| -------------------------------------------- | ---------------------------- | --- | -------------------------------------------------------------------- |
+| Document title and number at the top, edited | old export (CE-MTN-F-04), 51 | new | Top of the log, empty log too; plant head and admin edit in place    |
+| Document number and title on the Excel       | old Breakdown History sheet  | new | Row 1 `DOC. NO.` is the plant's number; the sheet is named the title |
