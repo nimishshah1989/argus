@@ -17,6 +17,11 @@ export interface ChartSeries {
   tone?: ChartTone;
   /** One tone per category (a bar coloured by band); absent keeps the series colour. */
   tones?: (ChartTone | undefined)[];
+  /**
+   * Lines the pointer tooltip lists under this series' value, one list per category (the machines added that year,
+   * Bhaven's review row 35). Read by the mixed chart's bars; the caller caps a long list itself.
+   */
+  details?: (readonly string[] | undefined)[];
 }
 /** What a point prints: the machine's code where the engine sent one, else its label. */
 export const pointName = (point: Pick<ScatterPoint, 'label' | 'code'>): string =>
