@@ -1,4 +1,9 @@
-import { MAX_DRILL_IDS, type DrillReply, type DrillType } from '@uptimo/shared/analytics';
+import {
+  MAX_DRILL_IDS,
+  type DrillReply,
+  type DrillReplyRow,
+  type DrillType,
+} from '@uptimo/shared/analytics';
 import type { ProviderContext } from '../data.js';
 import { catalogue, liveCodes, liveDrill, liveReply } from '../figures/live.js';
 import { machineDrill } from './machine.js';
@@ -7,6 +12,9 @@ import { energyLoad, parseTile, tileMachines } from './tile.js';
 import { pagesOf } from '../figures/read.js';
 import { listedCodes } from '../machines-register/glance.js';
 import { parseRegister } from './register-scope.js';
+
+/** One machine as the engine's drill read prints it. */
+export type MachineDrillRow = Extract<DrillReplyRow, { controllerModel: unknown }>;
 
 const oneDecimal = (n: number) =>
   n.toLocaleString('en-IN', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -89,12 +97,8 @@ function tileName(tile: NonNullable<ReturnType<typeof parseTile>>, found: { valu
   return { label, value: kva === '' ? '' : `${kva} ${catalogue('analytics.energy.unit')}` };
 }
 
-/**
- * The machines one register page lists, as the drawer's rows: the registers figure's own ids, kept only where the
- * plant's code for the id is on that page's list. Named after the page ("Conventional Machines") with its count.
- */
-async function registerRows(
-  address: string,
+/** The registers figure's ids that one register page lists, and their drill rows; null when there are none. */
+async function registerDrill(
   register: string,
   reply: Awaited<ReturnType<typeof liveReply>>,
   client: ProviderContext['client'],
@@ -107,6 +111,37 @@ async function registerRows(
   const ids = figure.drill.ids.filter((id) => codes.has(code(id) ?? ''));
   if (ids.length === 0) return null;
   const drill = await rowsOf(figure.drill.type, ids, (type, part) => liveDrill(client, type, part));
+  return { figure, page, ids, drill, code };
+}
+
+/**
+ * One register page's machines as the engine's drill rows (controller, model, make ...), for the register's
+ * controller, make and category drill-downs (Bhaven's review row 31). Empty when the page lists none.
+ */
+export async function registerMachines(
+  register: string,
+  client: ProviderContext['client'],
+): Promise<{ reply: Awaited<ReturnType<typeof liveReply>>; machines: MachineDrillRow[] }> {
+  const reply = await liveReply(client);
+  const read = await registerDrill(register, reply, client);
+  const machines =
+    read && read.drill.type === 'machine' ? (read.drill.rows as MachineDrillRow[]) : [];
+  return { reply, machines };
+}
+
+/**
+ * The machines one register page lists, as the drawer's rows: the registers figure's own ids, kept only where the
+ * plant's code for the id is on that page's list. Named after the page ("Conventional Machines") with its count.
+ */
+async function registerRows(
+  address: string,
+  register: string,
+  reply: Awaited<ReturnType<typeof liveReply>>,
+  client: ProviderContext['client'],
+) {
+  const read = await registerDrill(register, reply, client);
+  if (read === null) return null;
+  const { figure, page, ids, drill, code } = read;
   return rowsModel(
     {
       key: address,

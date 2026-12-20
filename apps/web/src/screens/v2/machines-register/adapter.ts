@@ -30,6 +30,7 @@ import {
 } from './glance.js';
 import { registerAddress } from '../rows-behind/register-scope.js';
 import { byCategorySize, tilesOf, viewWords } from './layout.js';
+import { splitAction, type SplitKind } from './split-drill.js';
 
 const NOT_IN_PRODUCTION = ' NOT IN PRODUCTION DATA';
 const ICONS: IconName[] = ['machines', 'gauge', 'clock'];
@@ -60,10 +61,24 @@ function splitTable(kpis: RegisterKpi[], head: SplitHead, c: CommonWords): Table
     const share = /^([\d.]+%)/.exec(sub)?.[1] ?? '';
     return [kpi.label, kpi.value, share, sub.replace(/^[\d.]+% of machines\s*(?:[·.]\s*)?/, '')];
   });
-  return engineTable(
-    { title, header, rows },
-    { id, title, words: tableWords(c, title, rows.length) },
+  return drillable(
+    engineTable({ title, header, rows }, { id, title, words: tableWords(c, title, rows.length) }),
+    id === 'controllers' ? 'controller' : 'make',
   );
+}
+
+const TOTAL = /^(plant )?total\b/i;
+
+/** Each row's name opens its drill-down page (Bhaven's review row 31); a total row names no one thing. */
+function drillable(table: TableModel, kind: SplitKind): TableModel {
+  return {
+    ...table,
+    rows: table.rows.map(([first, ...rest]) =>
+      first && !TOTAL.test(first.text) && first.text.trim() !== ''
+        ? [{ ...first, action: splitAction(kind, first.text) }, ...rest]
+        : [first!, ...rest],
+    ),
+  };
 }
 
 /** The engine's two lists name a machine by code (in its type's colour) and a cell by number. */
@@ -145,11 +160,35 @@ function pageDrill(
 
 const isList = (table: TableModel) => table.id === 'list';
 
+/** The engine's by-category table: its categories open their drill-down pages too (row 31). */
+const byCategory = (table: TableModel, first: string | undefined) =>
+  first === 'Category' ? drillable(table, 'category') : table;
+
 /** The list of machines (its own view) and everything else (the analytics view): Bhaven's review row 37. */
 const viewsOf = (splits: TableModel[], printed: TableModel[]) => ({
   list: printed.filter(isList),
   analytics: [...splits, ...printed.filter((table) => !isList(table))],
 });
+
+/** The engine's own tables of a register: its lists, and the rest (the by-category table opens its drill-downs). */
+function printedTables(page: RegisterPage, c: CommonWords, t: Translate): TableModel[] {
+  return page.tables.map((table, at) => {
+    const list = table.header.includes('Machine ID') || table.header.includes('DG ID');
+    return list
+      ? listTable(table, table.title ?? t('v2m.reg.list'), c, t)
+      : byCategory(
+          engineTable(
+            { ...table, title: table.title ?? '' },
+            {
+              id: `table-${at}`,
+              title: table.title ?? '',
+              words: tableWords(c, table.title ?? '', table.rows.length),
+            },
+          ),
+          table.header[0],
+        );
+  });
+}
 
 function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageModel {
   const { c, t, source } = ctx;
@@ -186,19 +225,7 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
         )
       : null,
   ].filter((table): table is TableModel => table !== null);
-  const printed = page.tables.map((table, at) => {
-    const list = table.header.includes('Machine ID') || table.header.includes('DG ID');
-    return list
-      ? listTable(table, table.title ?? t('v2m.reg.list'), c, t)
-      : engineTable(
-          { ...table, title: table.title ?? '' },
-          {
-            id: `table-${at}`,
-            title: table.title ?? '',
-            words: tableWords(c, table.title ?? '', table.rows.length),
-          },
-        );
-  });
+  const printed = printedTables(page, c, t);
   return {
     id: page.id,
     label,

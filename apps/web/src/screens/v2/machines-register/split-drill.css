@@ -1,0 +1,15 @@
+/* Bhaven's review row 31: a controller, make or category name in the register's analytics opens its drill-down. It
+   reads as a link in the row, not as a boxed button, so the table stays a table. */
+.v2-split-rows tbody td:first-child .v2-btn {
+  min-height: 0;
+  padding: 0;
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+  color: var(--color-v2-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.v2-split-rows tbody td:first-child .v2-btn:hover {
+  color: var(--color-v2-plan);
+}

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
@@ -30,6 +30,8 @@ import { expansionSpec } from './expansion.js';
 import { Bubble } from '../dashboard/BubbleChart.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { tileNumber, type RegisterGlance } from './glance.js';
+import { SplitOpen } from './split-open.js';
+import './split-drill.css';
 
 const REGISTER_PARAM = 'register';
 const VIEW_PARAM = 'show';
@@ -191,7 +193,7 @@ function PlantInsights({
 }
 
 /** One table with its line, its own Excel download beside it, and its rows (Bhaven's review row 37). */
-function TableWithDownload({
+export function TableWithDownload({
   table,
   takeaway,
   file,
@@ -202,11 +204,13 @@ function TableWithDownload({
   file: string;
   docNo: string;
 }) {
+  const open = useContext(SplitOpen);
   return (
     <div className="v2-stack v2-gap-12">
       {takeaway ? <Takeaway data={takeaway} /> : null}
       <EngineTable
         table={table}
+        onAction={open}
         aside={
           <DownloadExcel
             file={`${file}-${new Date().toISOString().slice(0, 10)}`}
@@ -266,7 +270,7 @@ function RegisterAnalytics({
   docNo: string;
 }) {
   return (
-    <div className="v2-stack">
+    <div className="v2-stack v2-split-rows">
       <SectionHead title={model.words.analytics[page.id] ?? page.label} />
       {page.analytics.map((table) => (
         <TableWithDownload

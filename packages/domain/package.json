@@ -11,6 +11,7 @@
     "./machine-facts": "./src/analytics/machine-facts.ts",
     "./pm-compliance": "./src/analytics/pm-compliance.ts",
     "./fix-first": "./src/analytics/fix-first.ts",
+    "./machine-splits": "./src/analytics/machine-splits.ts",
     "./roster": "./src/roster/index.ts",
     "./widgets": "./src/widgets/index.ts",
     "./pm-lifecycle": "./src/pm-lifecycle.ts",
