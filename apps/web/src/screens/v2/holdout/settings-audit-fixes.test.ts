@@ -35,7 +35,7 @@ describe('S26-5 fixes: edges (ticket 842)', () => {
     expect(searchText('Delete', 'Machines', 'System', '')).not.toMatch(/undefined|null/);
   });
 
-  it('a table one row past a page keeps `more` off page 1', () => {
+  it('a table of 11 rows draws all 11 and then `more`: no page 1 to hide it on (review row 33)', () => {
     const html = renderToStaticMarkup(
       createElement(DataTable<{ id: string }>, {
         rows: Array.from({ length: 11 }, (_, i) => ({ id: `r${i}` })),
@@ -47,6 +47,7 @@ describe('S26-5 fixes: edges (ticket 842)', () => {
         more: createElement('button', { type: 'button' }, 'LOAD-OLDER'),
       }),
     );
-    expect(html).not.toContain('LOAD-OLDER');
+    expect(html).toContain('LOAD-OLDER');
+    expect(html).toContain('>r10<');
   });
 });

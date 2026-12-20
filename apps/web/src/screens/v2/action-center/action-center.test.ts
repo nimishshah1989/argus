@@ -232,9 +232,9 @@ describe('a real plant sends database ids; none reaches the screen', () => {
 });
 
 describe('the page', () => {
-  it('lists the first 10 of the open nudges in the engine’s order, with its search, priority chips and type', () => {
+  it('lists the open nudges in the engine’s order (more load as the reader scrolls, review row 33), with its search, priority chips and type', () => {
     const page = text(render(model));
-    expect(page).toContain('1–10 of 33');
+    expect(page).toContain('Rows: 33');
     expect(page).toContain('Open 33');
     expect(page).toContain('Acknowledged 1');
     expect(page).toContain('Snoozed 1');

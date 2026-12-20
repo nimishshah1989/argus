@@ -6,7 +6,7 @@
 export const analyticsV2ProblemsEn = {
   // Shared by every table and card on these screens.
   'v2p.why': 'Why?',
-  'v2p.showing': '{from}–{to} of {total}',
+  'v2p.showing': 'Rows: {total}',
   'v2p.noResults': 'Nothing matches this filter.',
   'v2p.open': 'Open',
   'v2p.all': 'All',
@@ -74,8 +74,8 @@ export const analyticsV2ProblemsEn = {
   'v2p.pa.cleanup.sub':
     'Moved here from Problem Analysis: entries no problem group matched, words the groups do not know yet, and the keyword list.',
   // Breakdown Log.
-  'v2p.page': 'Page {page}',
-  'v2p.loading': 'Loading the next page…',
+  'v2p.more': 'Show more rows',
+  'v2p.loading': 'Loading more rows…',
   'v2p.bl.title': 'Breakdown log',
   'v2p.bl.headline': '{count} entries in the breakdown log, newest {date}.',
   'v2p.bl.whole': 'The log holds {count} entries; the filters narrow what is listed.',

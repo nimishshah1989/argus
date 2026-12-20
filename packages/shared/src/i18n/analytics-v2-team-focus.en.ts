@@ -14,7 +14,7 @@ export const analyticsV2TeamFocusEn = {
   'v2tf.last90': 'Last 90 days',
   'v2tf.stripCaption': 'Breakdowns, last 90 days',
   'v2tf.worth': 'What it wins back',
-  'v2tf.showing': '{from}–{to} of {total}',
+  'v2tf.showing': 'Rows: {total}',
   'v2tf.open': 'Open',
 
   'v2tf.people.title': 'Who is carrying what',

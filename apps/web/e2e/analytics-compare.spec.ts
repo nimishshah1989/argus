@@ -122,7 +122,7 @@ async function openTeamFocus(page: Page): Promise<void> {
     await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
   expect(TEAM.extra).toHaveLength(31);
   const table = page.getByRole('region', { name: 'Every action this month', exact: true });
-  await expect(table.getByText('1–10 of 31')).toBeVisible();
+  await expect(table.getByText('Rows: 31')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Needs an owner', exact: true })).toBeVisible();
   await expect(page.getByText('₹')).toHaveCount(0);
   // The biggest stake first; a tie keeps the engine's order.
@@ -183,7 +183,7 @@ async function openFixFinder(page: Page): Promise<void> {
     await expect(page.getByText(kpi.value, { exact: true }).first()).toBeVisible();
   }
   const table = page.getByRole('region', { name: FF.tables[0]!.title, exact: true });
-  await expect(table.getByText(`1–10 of ${FF.tables[0]!.rows.length}`)).toBeVisible();
+  await expect(table.getByText(`Rows: ${FF.tables[0]!.rows.length}`)).toBeVisible();
   const down = table.getByRole('columnheader', { name: /^Down/ });
   await down.getByRole('button').click();
   await expect(down).toHaveAttribute('aria-sort', 'descending');

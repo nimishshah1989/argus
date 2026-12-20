@@ -273,7 +273,7 @@ async function filterLog(page: Page): Promise<void> {
   await log.getByLabel('Shift', { exact: true }).selectOption('2');
   await log.getByLabel('Machine', { exact: true }).selectOption('VC-15');
   await log.getByLabel('Code', { exact: true }).selectOption('ATC');
-  await expect(log.getByText('1–1 of 1', { exact: true })).toBeVisible();
+  await expect(log.getByText('Rows: 1', { exact: true })).toBeVisible();
   await expect(
     log.getByRole('cell', { name: 'ATC trouble Machine Stop', exact: true }),
   ).toBeVisible();
@@ -330,7 +330,7 @@ async function partOf(page: Page, title: string) {
   );
   return region(page, title);
 }
-const range = (rows: number) => new RegExp(`^1–\\d+ of ${rows}$`);
+const range = (rows: number) => new RegExp(`^Rows: ${rows.toLocaleString('en-IN')}$`);
 
 /** Every chart the page draws is up and ready: the count the key sends, each drawn by the one chart kit. */
 async function chartsReady(part: Locator, count: number): Promise<void> {

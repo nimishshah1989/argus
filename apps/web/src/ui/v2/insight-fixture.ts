@@ -11,7 +11,7 @@ export const HOURS: Hours[] = [5, 40, 12, 30, 8, 3, 25, 1, 2, 4].map((hours, at)
 export const WORDS: TableWords = {
   title: 'Breakdown hours',
   search: 'Search machines',
-  showing: '{from}–{to} of {total}',
+  showing: 'Rows: {total}',
   noResults: 'No machines',
   open: 'Open',
 };

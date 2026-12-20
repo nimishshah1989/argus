@@ -29,10 +29,10 @@ describe('small tables, totals, cell status (ADR 0036 R13, R14; ticket 687)', ()
     expect(isSmall(10)).toBe(false);
   });
 
-  it('a 9-row table has no search box and no pager', () => {
+  it('a 9-row table has no search box and no count', () => {
     const html = table(HOURS.slice(0, 9));
     expect(hasSearch(html)).toBe(false);
-    expect(html).not.toContain('1–9 of 9');
+    expect(html).not.toContain('Rows: 9');
   });
 
   it('draws the total as the footer, never as a body row', () => {
@@ -55,7 +55,7 @@ describe('small tables, totals, cell status (ADR 0036 R13, R14; ticket 687)', ()
     expect(html.match(/data-status="good"/g)?.length).toBe(7);
   });
 
-  it('a paged table with fewer than 10 rows in all has no pager', () => {
+  it('a paged table with fewer than 10 rows in all has no count line', () => {
     const paged = (total: number) =>
       renderToStaticMarkup(
         h(PagedTable<Hours>, {
@@ -69,11 +69,11 @@ describe('small tables, totals, cell status (ADR 0036 R13, R14; ticket 687)', ()
           total,
           onPage: () => {},
           loading: false,
-          words: { ...WORDS, page: 'Page {page}', loading: 'Loading' },
+          words: { ...WORDS, more: 'Show more rows', loading: 'Loading' },
           onOpen: () => {},
         }),
       );
-    expect(paged(9)).not.toContain('1–9 of 9');
-    expect(paged(10)).toContain('1–10 of 10');
+    expect(paged(9)).not.toContain('Rows: 9');
+    expect(paged(10)).toContain('Rows: 10');
   });
 });

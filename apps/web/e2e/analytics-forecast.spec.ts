@@ -73,7 +73,7 @@ async function stubFigures(page: Page): Promise<void> {
   await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
 }
 
-const range = (rows: number) => new RegExp(`^1–\\d+ of ${rows}$`);
+const range = (rows: number) => new RegExp(`^Rows: ${rows.toLocaleString('en-IN')}$`);
 
 async function firstRiskMachine(page: Page): Promise<string> {
   const table = page.getByRole('region', { name: RISK.title, exact: true });
@@ -142,7 +142,7 @@ async function openMachineDrill(page: Page, figure: string, name: RegExp): Promi
   await page.getByRole('button', { name }).click();
   await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${figure}$`));
   const drawer = page.locator('aside.v2-drawer');
-  await expect(drawer.getByText(new RegExp(`of ${DRILL_IDS.length}$`))).toBeVisible();
+  await expect(drawer.getByText(new RegExp(`^Rows: ${DRILL_IDS.length}$`))).toBeVisible();
   const first = MACHINES[0]!;
   await drawer.getByRole('link', { name: first.code, exact: true }).click();
   await expect(page).toHaveURL(new RegExp(`/analytics/machines/${first.code}$`));

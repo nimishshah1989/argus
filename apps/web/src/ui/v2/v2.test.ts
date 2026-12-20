@@ -138,7 +138,7 @@ describe('v2 table', () => {
         words: {
           title: 'Machines',
           search: 'Search',
-          showing: '{from}–{to} of {total}',
+          showing: 'Rows: {total}',
           noResults: 'Nothing matches',
           open: 'Open',
         },
@@ -146,10 +146,12 @@ describe('v2 table', () => {
       }),
     );
 
-  it('never paints more than ten rows, and sorts from a header button', () => {
+  it('paints every row in its own scroll with no page buttons, and sorts from a header button (review row 33)', () => {
     const out = table([{ key: 'all', label: 'All' }]);
-    expect(out.match(/<tr /g)).toHaveLength(10);
-    expect(text(out)).toContain('1–10 of 23');
+    expect(out.match(/<tr /g)).toHaveLength(23);
+    expect(out).toContain('class="v2-table-scroll"');
+    expect(text(out)).toContain('Rows: 23');
+    expect(text(out)).not.toContain('Next');
     expect(text(out)).not.toContain('Nothing matches');
     expect(out).toMatch(/<button type="button" class="v2-sort"/);
   });
@@ -158,7 +160,7 @@ describe('v2 table', () => {
     const out = table([{ key: 'none', label: 'None', test: () => false }]);
     expect(out.match(/<tbody[^>]*>(.*?)<\/tbody>/)?.[1]).toBe('');
     expect(out).toMatch(/<div role="status"><p[^>]*>Nothing matches<\/p><\/div>/);
-    expect(text(out)).toContain('0–0 of 0');
+    expect(text(out)).toContain('Rows: 0');
   });
 });
 

@@ -45,7 +45,7 @@ export const adapterWords: RowsBehindAdapterWords = {
 export const tableWords: RowsBehindWords = {
   title: 'The rows',
   search: 'Search these rows',
-  showing: '{from}–{to} of {total}',
+  showing: 'Rows: {total}',
   noResults: 'No rows match your search.',
   open: 'Open',
   all: 'All',

@@ -166,7 +166,6 @@ export function NudgeTable({
         loading={false}
         words={{
           ...words.table,
-          page: '',
           loading: '',
           noResults: ask.status === 'open' ? words.emptyOpen : words.emptyOther,
         }}

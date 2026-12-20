@@ -1,4 +1,5 @@
-/* The v2 table (data-table.tsx, table-parts.tsx): search, chips, a sticky header, ten rows, numbers right. */
+/* The v2 table (data-table.tsx, table-parts.tsx): search, chips, a sticky header, every row in the table's own scroll
+   (Bhaven's review row 33: no page buttons), numbers right. */
 
 .v2-table-bar {
   display: flex;
@@ -148,13 +149,22 @@ td.v2-row-action .v2-icon-btn:focus-visible {
   font-size: var(--text-v2-label);
 }
 
-/* A table of nine columns or more is wider than its card: it scrolls inside the card, never the page. (A scrolling card holds the sticky header to itself, so narrower tables keep the page's.) */
-.v2-table-scroll:has(th:nth-child(9)) {
-  overflow-x: auto;
+/* Every table scrolls inside its card (Bhaven's review row 33): the wheel over the rows moves the rows, with a slim scroll
+   bar at the side, and the header row stays at the card's top edge. A short table is only as tall as its rows. A wide
+   table (nine columns or more) also scrolls sideways inside the card, never the page. */
+.v2-table-scroll {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-v2-line) transparent;
 }
-/* Inside a scrolling card "sticky" is the card's own top edge, so the header sits there and not 60px down over the rows. */
-.v2-table-scroll:has(th:nth-child(9)) th {
+.v2-table-scroll th {
   top: 0;
+}
+.v2-table-next {
+  display: flex;
+  justify-content: center;
+  padding: 10px 14px;
 }
 
 @media (max-width: 760px) {

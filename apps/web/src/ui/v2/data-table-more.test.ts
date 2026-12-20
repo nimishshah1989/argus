@@ -20,11 +20,9 @@ const table = (n: number) =>
   );
 
 describe('DataTable more', () => {
-  it('is drawn when every row fits on one page', () => {
+  it('is drawn under the rows, however many there are: every row is in the table (review row 33)', () => {
     expect(table(4)).toContain('LOAD-OLDER');
     expect(table(10)).toContain('LOAD-OLDER');
-  });
-  it('is not drawn on page 1 of several', () => {
-    expect(table(25)).not.toContain('LOAD-OLDER');
+    expect(table(25)).toContain('LOAD-OLDER');
   });
 });

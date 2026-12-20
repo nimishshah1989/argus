@@ -162,13 +162,14 @@ describe('the panel', () => {
   const panel = (loaded: Parameters<typeof RowsBehind>[0]['loaded']) =>
     html(createElement(RowsBehind, { loaded, words: tableWords }));
 
-  it('opens with the figure and its exact value, shows ten rows of 64 with search and a pager, and ends with the source', () => {
+  it('opens with the figure and its exact value, draws the first 50 of 64 rows in the table’s own scroll, the rest on scrolling, with search and the count, and ends with the source', () => {
     const out = panel(ready(model('dashboard.pm-hours')));
     expect(out).toMatch(/<h2 class="v2-drawer-title">A figure<\/h2>/);
     expect(text(out)).toContain('64 tickets counted');
     expect(text(out)).toContain('759.3 hrs');
-    expect(out.match(/<tbody[\s\S]*<\/tbody>/)?.[0].match(/<tr/g)).toHaveLength(10);
-    expect(text(out)).toContain('1–10 of 64');
+    expect(out.match(/<tbody[\s\S]*<\/tbody>/)?.[0].match(/<tr/g)).toHaveLength(50);
+    expect(text(out)).toContain('Show more rows');
+    expect(text(out)).toContain('Rows: 64');
     expect(out).toMatch(/<input type="search" aria-label="Search these rows"/);
     expect(
       out.match(/<th[^>]*scope="col"[^>]*><button[^>]*class="v2-sort"/g)?.length,

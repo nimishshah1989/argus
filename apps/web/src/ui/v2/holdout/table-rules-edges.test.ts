@@ -27,16 +27,16 @@ describe('small tables, totals, cell status: edges (ticket 687)', () => {
     // 10 rows in all, 3 on show: still a full table. 9 rows in all: small, whatever the chip.
     const ten = table(HOURS, { filters: over20 });
     expect(hasSearch(ten)).toBe(true);
-    expect(ten).toContain('1–3 of 3');
+    expect(ten).toContain('Rows: 3');
     expect(hasSearch(table(HOURS.slice(0, 9), { filters: over20 }))).toBe(false);
   });
 
-  it('exactly 10 rows is not small and shows search and pager; 0 rows is small', () => {
+  it('exactly 10 rows is not small and shows search and its count; 0 rows is small', () => {
     expect(isSmall(10)).toBe(false);
     expect(isSmall(0)).toBe(true);
     const html = table(HOURS);
     expect(hasSearch(html)).toBe(true);
-    expect(html).toContain('1–10 of 10');
+    expect(html).toContain('Rows: 10');
   });
 
   it('the total is never ranked, sorted or folded with the rows', () => {

@@ -184,9 +184,9 @@ test('Category and cell: eight charts, the two summary tables, and the machines 
     await expect(part.getByRole('heading', { name: title, exact: true })).toBeVisible();
   const machines = part.getByRole('region', { name: 'Machine-Level Detail', exact: true });
   const total = A2.tables.slice(2).reduce((sum, table) => sum + table.rows.length, 0);
-  await expect(machines.getByText(new RegExp(`^1–10 of ${total}$`))).toBeVisible();
+  await expect(machines.getByText(new RegExp(`^Rows: ${total}$`))).toBeVisible();
   await machines.getByRole('button', { name: 'Turning Center', exact: true }).click();
-  await expect(machines.getByText(/^1–10 of 38$/)).toBeVisible();
+  await expect(machines.getByText(/^Rows: 38$/)).toBeVisible();
   expect(await noSidewaysScroll(page)).toBe(true);
 });
 
@@ -223,7 +223,7 @@ test('MTTR and MTBF: seven charts, the six tables with the key’s dash, and the
   ).toBeVisible();
   const machines = A3.tables.at(-1)!.rows.length;
   await expect(
-    table('By Individual Machine').getByText(new RegExp(`^1–10 of ${machines}$`)),
+    table('By Individual Machine').getByText(new RegExp(`^Rows: ${machines}$`)),
   ).toBeVisible();
   const charts = part.locator('[data-chart-state]');
   await expect(charts).toHaveCount(7);
