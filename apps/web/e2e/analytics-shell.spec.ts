@@ -69,7 +69,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
     page
       .getByRole('group', { name: 'Screens in Why machines stop', exact: true })
       .getByRole('button'),
-  ).toHaveText(['Breakdown log', 'Breakdown explorer', 'Problems', 'Why-Why']);
+  ).toHaveText(['Breakdown log', 'Breakdown explorer', 'Problems', 'Why-Why', 'Compare']);
   // Money Matters sits under the month now (ADR 0078 decision 3): its tab there opens the same route.
   await page.goto('/analytics/reports');
   await page

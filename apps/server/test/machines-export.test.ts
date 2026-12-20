@@ -14,7 +14,13 @@ import { startFixture, type Fixture } from './plant-settings-fixture.js';
  */
 
 const AS_OF = '2026-11-11';
-const NAMES = ['CNC Machine Master', 'Conventional Machines', 'Process Machines', 'DG Sets', 'Utilities'];
+const NAMES = [
+  'CNC Machine Master',
+  'Conventional Machines',
+  'Process Machines',
+  'DG Sets',
+  'Utilities',
+];
 
 const sheet = (name: string, title: string): ExportSheet => ({
   name,
@@ -87,7 +93,11 @@ describe('the Machines register download (part=machines)', () => {
     });
     expect(put.statusCode, put.body).toBe(200);
 
-    const res = await f.call('GET', `/api/v1/reports/workbook.xlsx?part=machines&asOf=${AS_OF}`, f.tokens.head!);
+    const res = await f.call(
+      'GET',
+      `/api/v1/reports/workbook.xlsx?part=machines&asOf=${AS_OF}`,
+      f.tokens.head!,
+    );
     expect(res.statusCode, res.body).toBe(200);
     expect(res.headers['content-disposition']).toBe(
       `attachment; filename="plant-a-machines-${AS_OF}.xlsx"`,
@@ -97,7 +107,10 @@ describe('the Machines register download (part=machines)', () => {
     const sheets = readWorkbook(file);
     expect(Object.keys(sheets)).toEqual(NAMES);
     for (const name of NAMES) {
-      expect(sheets[name]!.slice(1, 3), name).toEqual([['Plant machinery'], ['DOC. NO.- QA-MC-01']]);
+      expect(sheets[name]!.slice(1, 3), name).toEqual([
+        ['Plant machinery'],
+        ['DOC. NO.- QA-MC-01'],
+      ]);
     }
 
     const config = await f.call('GET', '/api/v1/config', f.tokens.head!);

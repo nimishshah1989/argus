@@ -27,9 +27,9 @@ describe('mergedForms', () => {
   });
 
   it('drops blank fields, and the register when nothing is left', () => {
-    expect(mergedForms({ machines: { formNo: 'OLD' } }, 'machines', { formNo: '', title: ' ' })).toEqual(
-      {},
-    );
+    expect(
+      mergedForms({ machines: { formNo: 'OLD' } }, 'machines', { formNo: '', title: ' ' }),
+    ).toEqual({});
     expect(mergedForms(null, 'breakdowns', { formNo: 'CE-4', title: '' })).toEqual({
       breakdowns: { formNo: 'CE-4' },
     });
