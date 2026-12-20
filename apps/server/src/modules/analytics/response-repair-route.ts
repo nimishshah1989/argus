@@ -13,7 +13,7 @@ import {
 } from '@uptimo/shared';
 import { fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth, tenantInfo } from '../identity/index.js';
-import { actorOf, forbidden, plantToday, setting } from '../plant/index.js';
+import { actorOf, forbidden, machineCodesInSegments, plantToday, setting } from '../plant/index.js';
 import { responseRepairRows } from '../tickets/index.js';
 
 type Row = Record<string, unknown>;
@@ -126,6 +126,7 @@ export function registerResponseRepairRoutes(app: FastifyInstance, pool: Pool): 
       if (days === null) throw new Error('years were checked by the query schema');
       const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
       const segments = scopeOf(await setting(tx, ctx.tenantId, RESPONSE_SCOPE_KEY));
+      const codes = await machineCodesInSegments(tx, ctx.tenantId, segments);
       const rows = await responseRepairRows(
         tx,
         {
@@ -133,10 +134,11 @@ export function registerResponseRepairRoutes(app: FastifyInstance, pool: Pool): 
           to: new Date(dayBounds(days.to, timeZone).end),
           timeZone,
         },
-        segments,
+        [...codes.keys()],
         PLANNED_CHANNELS,
       );
-      return responseRepairReply(rows, { ...days, segments });
+      const coded = rows.map((row) => ({ ...row, code: codes.get(String(row.machine_id)) }));
+      return responseRepairReply(coded, { ...days, segments });
     });
     reply.send(body);
   });
