@@ -8,6 +8,7 @@ import { PARK_PATH } from '../../analytics/shell/shell-data.js';
 import { ChromeContext, EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
+import { ParkedTickets } from '../dashboard/MovedFromToday.js';
 import { PARKED } from './model.js';
 
 /** The list of parked parts: what each is, where it was, and the way to open it. */
@@ -46,6 +47,7 @@ export function ParkRoute() {
       <ChromeContext.Provider value={<QuestionTabs pathname={PARK_PATH} />}>
         <EntityShell nav={nav} title={t('review.park.title')}>
           <ParkBody />
+          <ParkedTickets />
         </EntityShell>
       </ChromeContext.Provider>
     </WhoContext.Provider>

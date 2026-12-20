@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { getMe, useAnalyticsFigures } from '../../../api.js';
 import { saveFocusNote } from '../../../api-team-focus.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
+import { TodayTeamLoad } from '../dashboard/MovedFromToday.js';
 import { shownName } from '../why-why/record.js';
 import { assignHandlers } from './assign.js';
 import { focusPeriod } from './live.js';
@@ -48,6 +49,7 @@ export function TeamFocusLive(props: { model: TeamFocusModel; nav: NavItem[]; ti
       onAssign={assign.onAssign}
       onUnassign={assign.onUnassign}
       assignFailed={assignFailed}
+      after={<TodayTeamLoad />}
     />
   );
 }

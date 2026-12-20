@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- typed keys and entity kinds only; every visible word comes from the model */
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { PageActions } from '../../../ui/v2/button.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { EntityOpenContext, type EntityRef } from '../../../ui/v2/entity-chip.js';
@@ -33,7 +33,15 @@ function localNudge(
 }
 
 /** The page under the header: the answer, the four priority counts, the nudges, the machines at risk. */
-function Body({ model, acts }: { model: ActionCenterModel; acts: ActionCenterActions }) {
+function Body({
+  model,
+  acts,
+  after,
+}: {
+  model: ActionCenterModel;
+  acts: ActionCenterActions;
+  after?: ReactNode;
+}) {
   const open = useContext(EntityOpenContext);
   const { current } = useEntityParam();
   const { words } = model;
@@ -57,6 +65,7 @@ function Body({ model, acts }: { model: ActionCenterModel; acts: ActionCenterAct
       />
       {model.takeaways?.risk ? <Takeaway data={model.takeaways.risk} /> : null}
       <RiskTable model={model} />
+      {after}
       <SourceLine text={model.source} />
     </>
   );
@@ -71,11 +80,18 @@ export function ActionCenterView({
   model,
   nav,
   title,
+  after,
   ...acts
-}: { model: ActionCenterModel; nav: NavItem[]; title: string } & ActionCenterActions) {
+}: {
+  model: ActionCenterModel;
+  nav: NavItem[];
+  title: string;
+  /** Drawn under the tables: Today's "What needs you now" since Bhaven's review row 13. */
+  after?: ReactNode;
+} & ActionCenterActions) {
   return (
     <EntityShell nav={nav} title={title} local={(ref) => localNudge(model, ref, acts)}>
-      <Body model={model} acts={acts} />
+      <Body model={model} acts={acts} after={after} />
     </EntityShell>
   );
 }

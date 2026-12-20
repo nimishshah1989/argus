@@ -1,0 +1,106 @@
+/* Today's top (Bhaven's review rows 2, 5, 6, 14, 17, 20): the search as the page's lead, the clock, the machines down
+   in one line, the years, three cards that open their pages and the way to the live status. Tokens only. */
+.v2-app .today-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-app .today-search {
+  display: flex;
+  flex: 1 1 420px;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink-3);
+  font: inherit;
+  font-size: var(--text-v2-title);
+  text-align: left;
+  box-shadow: var(--shadow-v2-raised);
+  cursor: pointer;
+}
+.v2-app .today-search:hover {
+  border-color: var(--color-v2-accent);
+}
+.v2-app .today-search:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-app .today-search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-app .today-search-key {
+  padding: 2px 8px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-chip);
+  color: var(--color-v2-ink-2);
+  font: inherit;
+  font-size: var(--text-v2-label);
+}
+.v2-app .today-now {
+  margin: 0;
+  white-space: nowrap;
+}
+.v2-app .today-down {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-v2-loss-tint);
+  color: var(--color-v2-ink);
+}
+.v2-app .today-down[data-state='none'] {
+  background: var(--color-v2-good-tint);
+}
+.v2-app .today-down > svg {
+  color: var(--color-v2-loss);
+}
+.v2-app .today-down[data-state='none'] > svg {
+  color: var(--color-v2-good);
+}
+.v2-app .today-years {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-app .today-years:empty {
+  display: none;
+}
+.v2-app .today-top {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-v2-gap);
+}
+.v2-app .today-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-control);
+  background: var(--color-v2-panel);
+  color: var(--color-v2-action);
+  font-weight: 600;
+  text-decoration: none;
+}
+.v2-app .today-live:hover {
+  background: var(--color-v2-hover);
+}
+.v2-app .today-live:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}

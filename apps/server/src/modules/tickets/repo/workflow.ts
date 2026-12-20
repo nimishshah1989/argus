@@ -76,3 +76,33 @@ export async function liveBreakdownMonths(
   ).rows;
   return rows.map((row) => row.month as string);
 }
+
+/**
+ * Response and hands-on repair per breakdown (Bhaven's review rows 10 and 19): breakdowns reported in the window on a
+ * machine of the named segments, with their stored clock minutes. A row loaded from the old log has no clock times
+ * and carries nulls, which the averages skip.
+ */
+export async function responseRepairRows(
+  tx: Db,
+  window: { from: Date; to: Date; timeZone: string },
+  segments: readonly string[],
+  /** Planned work (PM, inspection) is never a breakdown; history rows with clock minutes count. */
+  planned: readonly string[],
+): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT m.code, to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM') AS month,
+              t.response_min, t.active_min
+         FROM ticket t
+         JOIN machine m ON m.id = t.machine_id
+         JOIN segment s ON s.id = m.segment_id
+        WHERE t.reported_at >= $1 AND t.reported_at < $2
+          AND t.kind = 'stopped' AND t.status <> 'cancelled'
+          AND NOT (COALESCE(t.raised_channel, '') = ANY($5::text[]))
+          AND s.code = ANY($4::text[])
+          AND (t.response_min IS NOT NULL OR t.active_min IS NOT NULL)
+        ORDER BY t.reported_at`,
+      [window.from, window.to, window.timeZone, segments, planned],
+    )
+  ).rows;
+}

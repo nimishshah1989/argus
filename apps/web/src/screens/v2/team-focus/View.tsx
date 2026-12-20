@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- the file name is an id, not a visible word; every visible word comes from the model */
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, PageActions } from '../../../ui/v2/button.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
@@ -67,10 +67,12 @@ function Body({
   model,
   act,
   assignFailed,
+  after,
 }: {
   model: TeamFocusModel;
   act: Acts;
   assignFailed: boolean;
+  after?: ReactNode;
 }) {
   const { words } = model;
   const open = useContext(EntityOpenContext);
@@ -115,6 +117,7 @@ function Body({
       ) : (
         <PeopleTable people={model.people} words={words.people} {...person} />
       )}
+      {after}
       <Line data={model.takeaways?.actions} />
       <ActionTable actions={model.actions} words={words.actions} {...machine} />
       <SourceLine text={model.source} />
@@ -137,6 +140,7 @@ export function TeamFocusView({
   onSave = ignore,
   canSave = true,
   assignFailed = false,
+  after,
 }: {
   model: TeamFocusModel;
   nav: NavItem[];
@@ -145,11 +149,13 @@ export function TeamFocusView({
   canSave?: boolean;
   /** The last "I'll take it" did not save; said beside the decisions. */
   assignFailed?: boolean;
+  /** Drawn under who carries what: Today's Team load since Bhaven's review row 16. */
+  after?: ReactNode;
 } & TeamFocusActions) {
   const act: Acts = { onAssign, onUnassign, onRebalance, onSave };
   return (
     <EntityShell nav={nav} title={title} local={(ref) => localAction(model, ref, act, canSave)}>
-      <Body model={model} act={act} assignFailed={assignFailed} />
+      <Body model={model} act={act} assignFailed={assignFailed} after={after} />
     </EntityShell>
   );
 }
