@@ -162,6 +162,8 @@ import { elevateWorkEn } from './elevate-work.en.js';
 import { elevateWorkGu } from './elevate-work.gu.js';
 import { lastTimeEn } from './last-time.en.js';
 import { lastTimeGu } from './last-time.gu.js';
+import { deskAppEn } from './desk-app.en.js';
+import { deskAppGu } from './desk-app.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
@@ -241,6 +243,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   elevate: elevateEn,
   'elevate-work': elevateWorkEn,
   'last-time': lastTimeEn,
+  'desk-app': deskAppEn,
   'log-pulse': logPulseEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
@@ -327,6 +330,7 @@ export const en = {
   ...elevateEn,
   ...elevateWorkEn,
   ...lastTimeEn,
+  ...deskAppEn,
   ...logPulseEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
@@ -415,6 +419,7 @@ export const gu = {
   ...elevateGu,
   ...elevateWorkGu,
   ...lastTimeGu,
+  ...deskAppGu,
   ...logPulseGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,

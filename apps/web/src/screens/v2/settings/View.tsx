@@ -15,39 +15,48 @@ import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
 import './settings.css';
 
+/** The wide menu's Desk group (Open, Live), then the Plant heading. */
+function DeskGroup() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <h3>{t('nav.desk')}</h3>
+      <ul className="v2-stack">
+        <li>
+          <Link to="/desk" className="v2-link">
+            {t('desk.tab.open')}
+          </Link>
+        </li>
+        <li>
+          <Link to="/desk/board" className="v2-link">
+            {t('deskLists.tab.live')}
+          </Link>
+        </li>
+      </ul>
+      <h3>{t('plant.menu.plant')}</h3>
+    </>
+  );
+}
+
 /** Wide: the Desk group then every page, the open one marked. Phone home: the same pages as a list with their sub lines. */
 function Menu({
   pages,
   failed,
   page,
   phone,
+  sla,
 }: {
   pages: readonly PlantPageSpec[];
   failed: number;
   page: PlantPage;
   phone: boolean;
+  /** Severity and SLA (`/desk/settings`), moved here from the Desk (Bhaven's review row 74): who holds `settings.sla`. */
+  sla: boolean;
 }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('plant.menu')}>
-      {phone ? null : (
-        <>
-          <h3>{t('nav.desk')}</h3>
-          <ul className="v2-stack">
-            <li>
-              <Link to="/desk" className="v2-link">
-                {t('desk.tab.open')}
-              </Link>
-            </li>
-            <li>
-              <Link to="/desk/board" className="v2-link">
-                {t('deskLists.tab.live')}
-              </Link>
-            </li>
-          </ul>
-          <h3>{t('plant.menu.plant')}</h3>
-        </>
-      )}
+      {phone ? null : <DeskGroup />}
       <ul className="v2-stack">
         {pages.map(({ page: to, key }) => (
           <li key={to}>
@@ -71,6 +80,13 @@ function Menu({
             </Link>
           </li>
         ))}
+        {sla ? (
+          <li>
+            <Link to="/desk/settings" className="v2-link">
+              {t('deskApp.severitySla')}
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </nav>
   );
@@ -117,6 +133,7 @@ function Allowed(props: {
   wide: boolean;
   pages: readonly PlantPageSpec[];
   failed: number;
+  sla: boolean;
 }) {
   const { t } = useTranslation();
   const { page, wide, pages, failed } = props;
@@ -125,7 +142,7 @@ function Allowed(props: {
     return (
       <div className="v2-settings">
         <div className="v2-settings-menu">
-          <Menu pages={pages} failed={failed} page={page} phone={false} />
+          <Menu pages={pages} failed={failed} page={page} phone={false} sla={props.sla} />
         </div>
         <div className="v2-settings-page">
           <PageBody page={page} />
@@ -135,7 +152,7 @@ function Allowed(props: {
   return (
     <>
       {phoneMenu ? (
-        <Menu pages={pages} failed={failed} page={page} phone />
+        <Menu pages={pages} failed={failed} page={page} phone sla={props.sla} />
       ) : (
         <Link to="/settings" className="v2-link">
           {t('plant.title')}
@@ -167,7 +184,13 @@ export function SettingsView({ page }: { page: PlantPage }) {
         </>
       ) : null}
       {access === 'allowed' ? (
-        <Allowed page={page} wide={wide} pages={visiblePages(user)} failed={failed} />
+        <Allowed
+          page={page}
+          wide={wide}
+          pages={visiblePages(user)}
+          failed={failed}
+          sla={holds(user?.role, 'settings.sla')}
+        />
       ) : null}
     </EntityShell>
   );

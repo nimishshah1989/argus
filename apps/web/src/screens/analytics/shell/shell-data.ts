@@ -139,7 +139,7 @@ export const SECTIONS: readonly ShellSection[] = [
       },
       screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
       screenTab(BREAKDOWNS, 'a6-why-why'),
-      screenTab(BREAKDOWNS, 'fix-finder'),
+      // The Fix Finder moved into the Desk, built for a phone (Bhaven's review row 86, ADR 0202): `/desk/fix`.
     ],
   },
   {

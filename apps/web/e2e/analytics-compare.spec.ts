@@ -167,14 +167,12 @@ async function openMoney(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: ticket.ref, exact: true })).toBeVisible();
 }
 
-/** Fix Finder (the v2 screen at its v1 address): its four figures, the rows sorted both ways, then the ticket drill. */
+/**
+ * Fix Finder (the v2 screen at its v1 address): its four figures, the rows sorted both ways, then the ticket drill.
+ * Its menu tab moved into the Desk (Bhaven's review row 86, ADR 0202); the address still opens the screen.
+ */
 async function openFixFinder(page: Page): Promise<void> {
   await page.goto(`/analytics/breakdowns?screen=${SCREEN_FIX}`);
-  const tabs = page.getByRole('group', { name: 'Screens in Why machines stop', exact: true });
-  await expect(tabs.getByRole('button', { name: 'Fix Finder', exact: true })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
   await expect(page.getByRole('heading', { level: 1, name: 'Fix Finder' })).toBeVisible();
   await openShowDetail(
     page,

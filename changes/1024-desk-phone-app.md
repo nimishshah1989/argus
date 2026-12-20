@@ -1,0 +1,1 @@
+Desk: works as the phone app. Five tabs (Open, Mine, Team, Report, Live) at the bottom of a phone; the Desk opens on Mine; "Download my day report" and "Download team day report" sit at the top and share to WhatsApp where the phone allows; Severity and SLA moves to Settings (ADR 0201).
