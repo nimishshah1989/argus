@@ -12,6 +12,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Row 23: cause was `@media (min-width: 1280px)` fixing the rail open, so a full Chrome window never slid; Claude's narrower browser pane did. Now `.v2-frame[data-rail]` is `slim` by default (hover slides), with a pin button (localStorage `uptimo.rail.pinned`).
 - Row 26 and row 3: `shell-data.ts` has a `park` section (roles admin, head; `section.roles`): Park for later list (`/analytics/park`, screens/v2/park), My dashboard, Emergencies, Data checklist. Today keeps one visible tab; Action Center and Team Focus are `hidden` tabs (still mark Today, still searchable).
 - Nothing deleted: every parked page keeps its route.
+- The slim rail slides open under a resting pointer, so a gallery spec that clicks at the page's left edge moves the pointer onto the page first (`v2-entity-links.spec.ts`). Shell files are protected: they ride on `plan/review-b1-seed`.
 
 ## Next
 
