@@ -23,3 +23,9 @@ Reference: Bhavin's Manpower Planner v0.9.0, every tab (`bhavin/planner-read/*.p
 Who may do what: a supervisor, a head, the plant head and an admin see it. A supervisor, a head and an admin change the board. A head, the plant head and an admin approve and lock. A head and an admin change the settings and positions.
 
 Not verified with the plant: the Gujarati wording, the weekly overtime limits (none is set by default), six working days a week (the default).
+
+## Bhaven's review row 67 (20 Dec 2026, ADR 0203)
+
+| Item                                                        | Source                       | v2  | Where in v2                                                                                                |
+| ----------------------------------------------------------- | ---------------------------- | --- | ---------------------------------------------------------------------------------------------------------- |
+| General shift: a fourth shift nobody rotates into or out of | new (Bhaven's review row 67) | new | Planner > Settings: "Add the General shift", "Rotates with the others" per shift; rotation leaves it alone |
