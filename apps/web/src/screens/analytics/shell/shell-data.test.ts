@@ -108,7 +108,9 @@ describe('the forecast tabs', () => {
   it('puts Bottleneck and the Forecast Lab in the Breakdown explorer, as Bhaven listed them (review rows 64, 65)', () => {
     expect(tabsOf('head', 'reliability')).toBeUndefined();
     expect(tabsOf('head', 'problems')).toContain('/analytics/forecast-scorecard');
-    expect(tabsOf('head', 'problems')).toContain('/analytics/forecast-scorecard?screen=forecast-lab');
+    expect(tabsOf('head', 'problems')).toContain(
+      '/analytics/forecast-scorecard?screen=forecast-lab',
+    );
     expect(tabsOf('head', 'machines')).not.toContain('/analytics/forecast-scorecard');
     expect(locate('/analytics/forecast-scorecard', '')?.section.id).toBe('problems');
     expect(locate('/analytics/forecast-scorecard', 'screen=a9-bottleneck-forecast')?.tab.to).toBe(
