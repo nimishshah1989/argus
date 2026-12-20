@@ -1,3 +1,4 @@
+import { escapeHtml } from './chart-color.js';
 import { planOf, sidePlan, topValue, type LabelPlan } from './chart-labels.js';
 import { paintOf, seriesColor, toneColor, type Palette } from './chart-palette.js';
 import {
@@ -171,13 +172,49 @@ function secondAxisLine(
   };
 }
 
+type TipParam = {
+  seriesIndex: number;
+  dataIndex: number;
+  marker: string;
+  seriesName: string;
+  value: unknown;
+  axisValueLabel?: string;
+};
+
+/**
+ * The mixed chart's pointer tooltip: one row per series at the category, and under a bar's row the lines of its
+ * `details` (Bhaven's review row 35: the machines added that year). Without details it is the plain axis tooltip.
+ */
+function mixedTooltip(spec: MixedSpec): Option {
+  const tooltip = axisTooltip('shadow');
+  if (!spec.bars.some((bar) => bar.details)) return tooltip;
+  const row = (param: TipParam): string => {
+    const lines = spec.bars[param.seriesIndex]?.details?.[param.dataIndex] ?? [];
+    const head = `<div>${param.marker}${escapeHtml(param.seriesName)}: <b>${escapeHtml(String(param.value))}</b></div>`;
+    return (
+      head +
+      lines.map((line) => `<div style="padding-left:1.2em">${escapeHtml(line)}</div>`).join('')
+    );
+  };
+  return {
+    ...tooltip,
+    formatter: (params: unknown) => {
+      const list = (Array.isArray(params) ? params : [params]) as TipParam[];
+      const shown = list.filter((param) => param.value !== undefined && param.value !== null);
+      return [`<div>${escapeHtml(list[0]?.axisValueLabel ?? '')}</div>`, ...shown.map(row)].join(
+        '',
+      );
+    },
+  };
+}
+
 export function mixedOption(spec: MixedSpec, p: Palette): Option {
   const legend = spec.legend === true;
   const names = [...spec.bars, ...(spec.line === undefined ? [] : [spec.line])].map((s) => s.name);
   return {
     ...baseOption(p, 16, legend, names),
     ...drawOption(spec.draw),
-    tooltip: axisTooltip('shadow'),
+    tooltip: mixedTooltip(spec),
     xAxis: categoryAxis(spec.categories, p, undefined, planOf(spec, p.width)),
     yAxis: [valueAxis(p), { ...valueAxis(p), splitLine: { show: false } }],
     series: [

@@ -131,13 +131,14 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Machines: the register, Age, Footprint, Energy and Cell moves; OEM and Risk next draw no tab (row 37)', () => {
+  it('Machines: the register, Age, Footprint, Energy, Cell moves and the Factory map (row 38); OEM and Risk next draw no tab (row 37)', () => {
     expect(tabs('head', 'machines')).toEqual([
       ['Machines', '/analytics/machines'],
       ['Age', '/analytics/machines?screen=a8-age'],
       ['Footprint', '/analytics/machines?screen=a7-footprint'],
       ['Energy', '/analytics/machines?screen=a5-energy'],
       ['Cell moves', '/analytics/machines?screen=cell-change-log'],
+      ['Factory map', '/analytics/machines?show=map'],
       ['OEM', '/analytics/machines?screen=oem-analytics'],
       ['Risk next', '/analytics/forecast-scorecard'],
     ]);

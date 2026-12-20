@@ -2,24 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-20 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
+**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: Bhaven's review row 51 (Breakdown log document head, ADR 0217)
+## This PR: Bhaven's review rows 31, 35, 38 (register drill-downs, fleet timeline, factory map; ADR 0220)
 
-- `breakdown-log/doc.tsx` `useLogDoc()` wraps the review thread's `DocHead` (register `breakdowns`, defaults CE-MTN-F-04, "Breakdown History"). Shown at the top of the live log, the empty log too; plant head + admin edit in place.
-- The log's Excel: row 1 `DOC. NO.` = the plant's number; the sheet is named by the title.
-- The gallery's pure `BreakdownLogView` takes `doc` as optional and draws none (pictures unchanged).
-- New e2e `apps/web/e2e/breakdown-log-doc.spec.ts` (admin sees head + Edit, technician reads only).
-- Seed `plan/log-doc-head-seed` = ADR 0217 + scope row.
+- Row 31: controller, make and category splits on the register each open their machines (`machines-register/split-drill.ts`, `SplitDrill.tsx`).
+- Row 35: the fleet expansion timeline lists the machines added under each bar (`expansion.ts`, chart tooltip details in the seed).
+- Row 38: Machines menu gains Factory map (`?show=map`): cells as blocks with their machines (`factory-map.ts`, `FactoryMap.tsx`).
+- Seed `plan/review-b5d-seed`: chart tooltip details (protected chart kit), ADR 0220, menu test, RESERVED.md.
 
-## Batches 7 and 10 (this thread), all merged and live
+## Bhaven's review, where it stands
 
-- Rows 67 (1025), 72/70 (1026), 54/55/69/71/58 (1028), 52/57 (1029), 56 (1030), 83/53 (1031), 51 (this PR).
-
-## Open, for Nimish / Bhaven
-
-- Work flow "sort by hours" (clashes with ADR 0110 §4); row 72 fault-code Specialization; old log's Delete, Import from PDF, Support requests tab; rows 77 and 80 wait for Bhaven.
+- Merged: batches 1-4, register 5a/5b/5c (PR 1032). Desk thread: batches 7, 10 merged.
+- Built locally, next PRs one at a time: machine page 6a/6b/6c (rows 39, 41-48, 84; migration 0105, ADRs 0221/0222), then Breakdown explorer second row (rows 59-65).
+- On hold: 11, 27, 28, 30, 49, 68, 77. Proposals owed: 19, 80, 81. Row 66 (Excel exports vs the old tool) not started.
 
 ## Next
 
-- After this merges: the review thread's register 5d/5e goes next on main.
+- After this merges: machine page PR (recut onto main; reply-contract pin = main's count + 4).
