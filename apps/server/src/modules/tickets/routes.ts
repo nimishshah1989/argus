@@ -1,3 +1,4 @@
+import { registerReportEditRoutes } from './report-edit-routes.js';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
@@ -218,6 +219,7 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   }
   registerWhyWhyRoutes(app, pool);
   registerOemCauseRoutes(app, pool);
+  registerReportEditRoutes(app, config);
   registerPmRoutes(app, pool);
   registerDeskReads(app, pool);
 }

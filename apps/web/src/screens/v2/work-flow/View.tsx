@@ -19,6 +19,9 @@ import { DayByDay } from './daily.js';
 import { shiftBands, WORK_FLOW_PATH, workbook, type WorkFlowReply } from './model.js';
 import { Anatomy, Attention, ByHour, Figures, NumBar, PlainTable, RaisedGroups } from './panels.js';
 import { DayView, PeopleDays, type Band } from './people.js';
+import { focusOn, personName, personParam } from './person.js';
+import { PersonHead } from './person-head.js';
+import { Workload } from './workload.js';
 import './workflow.css';
 
 const MONTH = /^2\d{3}-(0[1-9]|1[0-2])$/;
@@ -189,15 +192,31 @@ function Toolbar({ flow, onMonth }: { flow: WorkFlowReply; onMonth: (m: string) 
 export function WorkFlowView({
   flow,
   bands = [],
+  person,
   onMonth,
   onDay,
 }: {
   flow: WorkFlowReply;
   bands?: Band[];
+  /** One person's own work flow (Bhaven's review row 70): the month narrowed to them. */
+  person?: string | null;
   onMonth: (month: string) => void;
   onDay: (day: string | null) => void;
 }) {
   const { t } = useTranslation();
+  if (person) {
+    const mine = focusOn(flow, person);
+    return (
+      <div className="v2-stack v2-wf">
+        <PersonHead name={personName(flow, person)} month={flow.month} />
+        <Toolbar flow={mine} onMonth={onMonth} />
+        <PeopleDays flow={mine} open={mine.day?.date ?? null} onDay={onDay} />
+        {mine.day ? <DayView day={mine.day} bands={bands} onClose={() => onDay(null)} /> : null}
+        <Fixes flow={mine} />
+        <Workload flow={mine} />
+      </div>
+    );
+  }
   return (
     <div className="v2-stack v2-wf">
       <p className="v2-lede">{t('wflow.intro')}</p>
@@ -213,6 +232,7 @@ export function WorkFlowView({
       </div>
       <ByHour flow={flow} />
       <Fixes flow={flow} />
+      <Workload flow={flow} />
       <SlowStarts flow={flow} />
       <Pauses flow={flow} />
     </div>
@@ -223,6 +243,7 @@ function WorkFlowBody() {
   const [params, setParams] = useSearchParams();
   const month = MONTH.test(params.get('month') ?? '') ? params.get('month') : null;
   const day = DAY.test(params.get('day') ?? '') ? params.get('day') : null;
+  const person = personParam(params.get('person'));
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
   const read = useQuery({
     queryKey: ['work-flow', month, day],
@@ -236,12 +257,14 @@ function WorkFlowBody() {
     const next = new URLSearchParams();
     next.set('month', m);
     if (d) next.set('day', d);
+    if (person) next.set('person', person);
     setParams(next, { replace: true });
   };
   return (
     <WorkFlowView
       flow={flow}
       bands={shiftBands(config.data?.shifts ?? [])}
+      person={person}
       onMonth={(m) => go(m, null)}
       onDay={(d) => go(flow.month, d)}
     />

@@ -18,6 +18,8 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { shortDate } from '../printed-page/printed.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
+import { AddBreakdownLink } from '../breakdown-add/AddLink.js';
+import { GroupChoice } from './GroupChoice.js';
 import { LogPulseBand } from './PulseBand.js';
 import { hoursText } from './pulse-cards.js';
 import type { LogPulse } from './pulse.js';
@@ -236,14 +238,16 @@ function selectsOf(model: LogModel, change: (q: Partial<LogQuery>) => void): Sel
 
 /** The export of the whole narrowed log, with its refusal said in place. */
 function ExportBar({ model, sheets }: { model: LogModel; sheets: Sheet[] }) {
-  if (model.matching === 0) return null;
   return (
     <div className="v2-table-selects">
-      <DownloadExcel
-        file={`breakdown-log-${new Date().toISOString().slice(0, 10)}`}
-        sheets={sheets}
-        docRef={DOC_REF.breakdowns}
-      />
+      <AddBreakdownLink />
+      {model.matching === 0 ? null : (
+        <DownloadExcel
+          file={`breakdown-log-${new Date().toISOString().slice(0, 10)}`}
+          sheets={sheets}
+          docRef={DOC_REF.breakdowns}
+        />
+      )}
     </div>
   );
 }
@@ -345,6 +349,7 @@ export function BreakdownLogView({
     onQuery({ ...q, page: 1, kind: 'all', filters: { ...q.filters, machine } });
   return (
     <EntityShell nav={nav} title={title}>
+      <GroupChoice model={model} onQuery={onQuery} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {pulse ? <LogPulseBand pulse={pulse} onMachine={onMachine} /> : null}
       <div className="v2-log">
