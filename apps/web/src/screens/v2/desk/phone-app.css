@@ -1,5 +1,5 @@
 /* The Desk drawn as the phone app (Bhaven's review row 73): one column, big report buttons, the five tabs. Tokens only. */
-.v2-app .v2-desk {
+.v2-app .v2-desk-app {
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
@@ -84,7 +84,7 @@
 }
 /* A phone: the tabs sit along the bottom of the screen, as in the phone app; the page keeps room above them. */
 @media (max-width: 760px) {
-  .v2-app .v2-desk {
+  .v2-app main:has(.v2-desk-tabbar) {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
   .v2-app .v2-desk-tabbar {
@@ -97,16 +97,16 @@
     border-width: 1px 0 0;
     border-radius: 0;
   }
-  .v2-app .v2-desk .v2-table {
+  .v2-app .v2-desk-app .v2-table {
     width: 100%;
     min-width: 0;
   }
 }
 /* In the one column a list row reads as the phone app's card at every width: name and tags, then what, then clocks. */
-.v2-app .v2-desk .v2-desk-link {
+.v2-app .v2-desk-app .v2-desk-link {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.v2-app .v2-desk .v2-desk-what,
-.v2-app .v2-desk .v2-desk-clocks {
+.v2-app .v2-desk-app .v2-desk-what,
+.v2-app .v2-desk-app .v2-desk-clocks {
   grid-column: 1 / -1;
 }

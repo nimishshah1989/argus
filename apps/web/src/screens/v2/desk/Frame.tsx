@@ -73,7 +73,7 @@ export function DeskFrame({
   return (
     <DeskWho>
       <EntityShell nav={nav} title={title} drawer={drawer}>
-        <div className="v2-desk">
+        <div className="v2-desk v2-desk-app">
           <DeskHead current={current} updated={updated} />
           <OfflineNotice />
           <DraftsList />
