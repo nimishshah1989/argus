@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
 // lean-allow: the v2 kit table owns search, filters, sort, paging and the row drawer in one place; splitting it is its own change.
-import { useContext, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
 import { EntityOpenContext } from './entity-chip.js';
@@ -22,6 +22,7 @@ import {
   type SortState,
 } from './table-parts.js';
 import { isSmall } from './table-rules.js';
+import { useKeptScrollTop, useKeptState } from './kept-place.js';
 import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';
 import { Takeaway, type Meaning, type TakeawayData } from './takeaway.js';
 import type { Status } from './status.js';
@@ -123,6 +124,10 @@ const INDIAN = new Intl.NumberFormat('en-IN');
 /** How many rows a table draws at first, and how many more each time its scroll nears the end. */
 const DRAWN = 50;
 
+/** A table's place is kept under its title; a table with no title keeps none. */
+const slotOf = (title: string) => (title ? `table:${title}` : null);
+const part = (slot: string | null, name: string) => (slot === null ? null : `${slot}:${name}`);
+
 const rankedBy = <R,>(rows: R[], measure: Column<R>['meaning']) =>
   measure ? worstFirst(rows, measure.value, measure.worse) : rows;
 
@@ -133,8 +138,12 @@ const filtered = <R,>(t: TableProps<R>, chosen: Record<string, string>) =>
  * Every row is in the table, drawn DRAWN at a time as the reader scrolls it (Bhaven's review row 33), so a long table
  * opens fast. A new search, chip, select or sort (`changes`) draws from the top again.
  */
-function useDrawn<R>(rows: R[], changes: number): { rows: R[]; drawMore: (() => void) | null } {
-  const [drawn, setDrawn] = useState({ at: 0, upTo: DRAWN });
+function useDrawn<R>(
+  rows: R[],
+  changes: number,
+  slot: string | null,
+): { rows: R[]; drawMore: (() => void) | null } {
+  const [drawn, setDrawn] = useKeptState({ at: 0, upTo: DRAWN }, part(slot, 'drawn'));
   const upTo = drawn.at === changes ? drawn.upTo : DRAWN;
   return {
     rows: rows.slice(0, upTo),
@@ -145,12 +154,14 @@ function useDrawn<R>(rows: R[], changes: number): { rows: R[]; drawMore: (() => 
 /** What the reader has asked of a table (search, chip, sort, page) and the page that answers it. */
 function useTable<R>(props: TableProps<R>) {
   const { columns, filters, text, initialSort } = props;
-  const [chosen, setChosen] = useState<Record<string, string>>({});
-  const [query, setQuery] = useState('');
-  const [chip, setChip] = useState(filters[0]?.key ?? '');
-  const [sort, setSort] = useState<SortState | undefined>(initialSort);
-  const [page, setPage] = useState(1);
-  const [changes, setChanges] = useState(0);
+  const slot = slotOf(props.words.title);
+  // Back to this page finds the table as the reader left it (Bhaven's review row 40).
+  const [chosen, setChosen] = useKeptState<Record<string, string>>({}, part(slot, 'chosen'));
+  const [query, setQuery] = useKeptState('', part(slot, 'query'));
+  const [chip, setChip] = useKeptState(filters[0]?.key ?? '', part(slot, 'chip'));
+  const [sort, setSort] = useKeptState<SortState | undefined>(initialSort, part(slot, 'sort'));
+  const [page, setPage] = useKeptState(1, part(slot, 'page'));
+  const [changes, setChanges] = useKeptState(0, part(slot, 'changes'));
   /** A new search, chip or sort goes back to page 1, and the rows re-flow in. */
   const changed =
     <T,>(set: (v: T) => void) =>
@@ -159,7 +170,7 @@ function useTable<R>(props: TableProps<R>) {
       setPage(1);
       setChanges((n) => n + 1);
     };
-  const [unfolded, setUnfolded] = useState(false);
+  const [unfolded, setUnfolded] = useKeptState(false, part(slot, 'unfolded'));
   const measure = measureOf(columns)?.meaning;
   // Worst first until the reader chooses a sort; a chosen sort wins.
   const kept = filtered(props, chosen);
@@ -188,7 +199,7 @@ function useTable<R>(props: TableProps<R>) {
     onChosen: changed(setChosen),
     setPage,
   };
-  const { rows, drawMore } = useDrawn(view.rows, changes);
+  const { rows, drawMore } = useDrawn(view.rows, changes, slot);
   return {
     view: { ...view, rows },
     drawMore,
@@ -453,6 +464,8 @@ export function DataTable<R>(given: TableProps<R>) {
   const { words, columns, filters } = props;
   const { view, drawMore, changes, ask, fold, unfold, worst } = useTable(props);
   const small = isSmall(props.rows.length);
+  const box = useRef<HTMLDivElement>(null);
+  useKeptScrollTop(box, slotOf(words.title), view.rows.length > 0);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
       <TableBar
@@ -476,7 +489,7 @@ export function DataTable<R>(given: TableProps<R>) {
         />
       ) : null}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
-      <div className="v2-table-scroll">
+      <div className="v2-table-scroll" ref={box}>
         <table className="v2-table">
           <TableHead columns={columns} sort={ask.sort} onSort={ask.onSort} />
           <TableRows
