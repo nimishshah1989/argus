@@ -16,6 +16,9 @@ import type { NavItem } from '../../../ui/v2/shell.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
+import type { DocHead } from '@uptimo/shared';
+import { DocHeadBar } from '../doc-head/DocHeadBar.js';
+import { ServerExcel } from '../doc-head/ServerExcel.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { numberIn } from '../figures/read.js';
 import { PlantWide } from '../dashboard/Parts.js';
@@ -29,6 +32,29 @@ import { tileNumber, type RegisterGlance } from './glance.js';
 
 const REGISTER_PARAM = 'register';
 const VIEW_PARAM = 'show';
+/** The five register sheets as the old export heads them (Bhaven's review rows 24, 34). */
+const MACHINES_XLSX = '/api/v1/reports/workbook.xlsx?part=machines';
+
+/** The register's number and title when the plant has set none. */
+export const machinesHead = (model: RegistersModel): Required<DocHead> => ({
+  formNo: DOC_REF.machines,
+  title: model.words.docTitle,
+});
+
+/** The document bar with the default number and title, where nothing is read (the gallery, the tests). */
+const DefaultDocBar = ({ head }: { head: Required<DocHead> }) => (
+  <DocHeadBar head={head}>
+    <MachinesExcel />
+  </DocHeadBar>
+);
+
+/** The machines list as the old export: the five register sheets, made by the server. */
+export const MachinesExcel = () => (
+  <ServerExcel
+    path={MACHINES_XLSX}
+    file={`machines-register-${new Date().toISOString().slice(0, 10)}`}
+  />
+);
 
 /**
  * The register at a glance, before any table: its numbers in bold, then which of its own machines lose the most hours
@@ -167,10 +193,12 @@ function TableWithDownload({
   table,
   takeaway,
   file,
+  docNo,
 }: {
   table: TableModel;
   takeaway?: TakeawayData | null;
   file: string;
+  docNo: string;
 }) {
   return (
     <div className="v2-stack v2-gap-12">
@@ -181,7 +209,7 @@ function TableWithDownload({
           <DownloadExcel
             file={`${file}-${new Date().toISOString().slice(0, 10)}`}
             sheets={sheetsOf([table])}
-            docRef={DOC_REF.machines}
+            docRef={docNo}
           />
         }
       />
@@ -193,7 +221,15 @@ function TableWithDownload({
  * A register's first view (Bhaven's review rows 29, 32, 37): how many machines it has, its own summary cards, and its
  * list of machines, biggest category first, with the Excel download. Nothing about breakdowns.
  */
-function RegisterList({ page, model }: { page: RegisterPageModel; model: RegistersModel }) {
+function RegisterList({
+  page,
+  model,
+  docNo,
+}: {
+  page: RegisterPageModel;
+  model: RegistersModel;
+  docNo: string;
+}) {
   return (
     <div className="v2-stack">
       <SectionHead title={model.words.count[page.id] ?? page.label} />
@@ -207,6 +243,7 @@ function RegisterList({ page, model }: { page: RegisterPageModel; model: Registe
           table={table}
           takeaway={model.takeaways?.[`${page.id}-${table.id}`]}
           file={`machines-register-${page.id}`}
+          docNo={docNo}
         />
       ))}
     </div>
@@ -217,7 +254,15 @@ function RegisterList({ page, model }: { page: RegisterPageModel; model: Registe
  * A register's analytics (row 37): the controller, make and category splits, each on its own with its download, and
  * the fleet added year by year.
  */
-function RegisterAnalytics({ page, model }: { page: RegisterPageModel; model: RegistersModel }) {
+function RegisterAnalytics({
+  page,
+  model,
+  docNo,
+}: {
+  page: RegisterPageModel;
+  model: RegistersModel;
+  docNo: string;
+}) {
   return (
     <div className="v2-stack">
       <SectionHead title={model.words.analytics[page.id] ?? page.label} />
@@ -227,6 +272,7 @@ function RegisterAnalytics({ page, model }: { page: RegisterPageModel; model: Re
           table={table}
           takeaway={model.takeaways?.[`${page.id}-${table.id}`]}
           file={`machines-register-${page.id}-${table.id}`}
+          docNo={docNo}
         />
       ))}
       <Expansion tables={page.tables} />
@@ -304,14 +350,18 @@ export function RegistersView({
   nav,
   title,
   insights,
+  doc,
 }: {
   model: RegistersModel;
   nav: NavItem[];
   title: string;
   /** The insight blocks (ADR 0077), on the breakdown view only. */
   insights?: ReactNode;
+  /** The plant's document number and title and the bar that edits them (live); the defaults without. */
+  doc?: { head: Required<DocHead>; bar: ReactNode };
 }) {
   const { page, view, set } = useRegisterPlace(model);
+  const head = doc?.head ?? machinesHead(model);
   if (!page)
     return (
       <EntityShell nav={nav} title={title}>
@@ -342,14 +392,15 @@ export function RegistersView({
           onChange={(key) => set(VIEW_PARAM, key)}
         />
         {view === ANALYTICS ? (
-          <RegisterAnalytics key={page.id} page={page} model={model} />
+          <RegisterAnalytics key={page.id} page={page} model={model} docNo={head.formNo} />
         ) : (
-          <RegisterList key={page.id} page={page} model={model} />
+          <RegisterList key={page.id} page={page} model={model} docNo={head.formNo} />
         )}
       </>
     );
   return (
     <EntityShell nav={nav} title={title}>
+      {doc?.bar ?? <DefaultDocBar head={head} />}
       {body}
       <SourceLine text={model.source} />
     </EntityShell>
