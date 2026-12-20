@@ -109,6 +109,7 @@ export const reviewEn = {
   'review.doc.saved': 'Saved. Every download now carries this number and title.',
   'review.doc.failed': 'Could not save. Check your connection and try again.',
   'review.doc.excelFailed': 'The Excel file could not be made. Try again.',
+  'review.expansion.more': 'and {{n}} more',
   'review.addMachine.button': 'Add machine',
   'review.addMachine.title': 'Add a machine',
   'review.addMachine.sub':
