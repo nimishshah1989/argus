@@ -8,14 +8,16 @@ export const SHELL = [
   'a: Team',
   'a: Reports',
   'a: Chat',
+  'a: Park for lat',
   'a: Desk',
+  'button: Keep the men',
   'button: Menu',
   'h1: Settings',
   'button: Search machi',
-  'a: Data checkli',
-  'a: Guide',
-  'button: Alerts',
+  'button: Asha',
 ];
+/** The rail's pin shows only on a wide screen (Bhaven's review row 22); a phone has the header menu instead. */
+export const PIN = 'button: Keep the men';
 /** The live board sits in the same shell (S30, ADR 0055/0056), under its own title. */
 export const BOARD_SHELL = SHELL.map((c) => (c === 'h1: Settings' ? 'h1: Live board' : c));
 export const MENU = [

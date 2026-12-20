@@ -264,16 +264,45 @@
 }
 /* A wide screen (ADR 0075): the rail stays open with the five questions named, so the way to another question is always
    in sight, a detail open or not. */
+/* Bhaven's review (row 23): only while the person pins it; unpinned it slides out on hover as on a narrower screen. */
 @media (min-width: 1280px) {
-  .v2-frame {
+  .v2-frame[data-rail='pinned'] {
     grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
   }
-  .v2-frame .v2-rail {
+  .v2-frame[data-rail='pinned'] .v2-rail {
     width: var(--size-v2-rail-open);
     box-shadow: none;
   }
-  .v2-frame .v2-rail-label {
+  .v2-frame[data-rail='pinned'] .v2-rail-label {
     opacity: 1;
+  }
+  .v2-frame[data-rail='pinned'] .v2-rail-pin svg {
+    transform: rotate(180deg);
+  }
+}
+/* The pin sits at the foot of the rail, on wide screens only: a narrower one has no room to keep it open. */
+.v2-rail-pin {
+  display: none;
+  align-self: flex-start;
+  place-items: center;
+  width: 44px;
+  min-height: 36px;
+  margin-top: auto;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-v2-ink-3);
+  cursor: pointer;
+}
+.v2-rail > a[data-end] ~ .v2-rail-pin {
+  margin-top: 4px;
+}
+.v2-rail-pin:hover {
+  color: var(--color-v2-ink);
+}
+@media (min-width: 1280px) {
+  .v2-rail-pin {
+    display: inline-grid;
   }
 }
 @media (max-width: 1279px) {
@@ -316,7 +345,7 @@
   background: var(--color-v2-page);
 }
 @media (min-width: 1280px) {
-  .v2-frame[data-drawer='true'] > .v2-drawer {
+  .v2-frame[data-rail='pinned'][data-drawer='true'] > .v2-drawer {
     left: var(--size-v2-rail-open);
   }
 }
@@ -484,4 +513,44 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+/* The signed-in person at the header's right (Bhaven's review, row 21): a round mark and their name; on a phone the mark alone. */
+.v2-profile-btn {
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px 0 6px;
+}
+.v2-profile-avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--color-v2-subtle);
+  color: var(--color-v2-ink-2);
+}
+.v2-profile-name {
+  max-width: 14ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .v2-profile-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+/* Park for later's list: the words, then the way to open it. */
+.v2-park-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-gap);
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-v2-line);
 }
