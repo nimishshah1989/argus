@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { CommandAction, CommandBody, Config, Me, TicketDetail } from '../../../api.js';
 import { actorFrom, crewFrom } from '../../../components/actionSpecs.js';
 import { peopleNames } from '../../../components/format.js';
-import { holdsAny } from '../../../data/index.js';
+import { holds } from '../../../data/index.js';
+import { readsAnalytics } from '../../../roles.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
 import { Row } from '../../../ui/v2/row.js';
@@ -72,7 +73,7 @@ const findsFix = (ticket: TicketDetail['ticket'], me: Me | undefined | null): bo
   ticket.kind !== 'general' &&
   Boolean(ticket.machineId) &&
   ['open', 'working', 'waiting'].includes(ticket.status) &&
-  holdsAny(me?.role, ['tickets.work', 'analytics.view']);
+  (holds(me?.role, 'tickets.work') || readsAnalytics(me?.role ?? ''));
 
 function Actions(props: TicketViewProps) {
   const { t } = useTranslation();
