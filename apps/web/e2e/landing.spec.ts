@@ -18,11 +18,11 @@ async function openAccount(page: Page): Promise<void> {
   await expect(accountSheet(page)).toBeVisible();
 }
 
-/** Packet 1: an admin needs no URL to work; they land on the desk. */
+/** Packet 1: an admin needs no URL to work; they land on their own Desk Mine (Bhaven's review row 78). */
 test('an admin signs in and lands on the desk', async ({ page }) => {
   await signIn(page, 'admin');
-  await expect(page).toHaveURL(/\/desk$/);
-  await expect(page.getByRole('heading', { name: 'Open', exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/desk\/mine$/);
+  await expect(page.getByRole('heading', { name: 'My tickets', exact: true })).toBeVisible();
 });
 
 /** Row 38: the operator still lands on My complaints, and is not offered the desk. */
@@ -34,10 +34,10 @@ test('an operator signs in, lands on My complaints and has no Desk entry', async
   await expect(accountSheet(page).getByRole('link', { name: 'Desk', exact: true })).toHaveCount(0);
 });
 
-/** Packet 2: from the floor, an admin opens the account sheet and taps Desk; the desk offers Floor back. */
+/** Packet 2: from the floor, an admin opens the account sheet and taps Desk; the desk offers the floor back. */
 test('from the floor an admin opens the account sheet and taps Desk', async ({ page }) => {
   await signIn(page, 'admin');
-  await expect(page).toHaveURL(/\/desk$/);
+  await expect(page).toHaveURL(/\/desk\/mine$/);
   await page.goto('/floor');
   await expect(page.getByRole('heading', { name: 'Report a problem' })).toBeVisible();
   await openAccount(page);
@@ -45,7 +45,10 @@ test('from the floor an admin opens the account sheet and taps Desk', async ({ p
   await expect(page).toHaveURL(/\/desk$/);
   await expect(page.getByRole('heading', { name: 'Open', exact: true })).toBeVisible();
 
-  await openAccount(page);
-  await accountSheet(page).getByRole('link', { name: 'Floor', exact: true }).click();
+  // The Desk's Report tab is the way back to the floor (Bhaven's review row 73, the phone app's tabs).
+  await page
+    .getByRole('navigation', { name: 'Desk' })
+    .getByRole('link', { name: 'Report', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/floor$/);
 });

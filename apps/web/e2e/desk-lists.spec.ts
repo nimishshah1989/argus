@@ -7,28 +7,26 @@ import { commandViaApi, getJson } from './fixtures-actions.js';
 /** Ticket 16 goal 1: Open, Mine, Team and needs-report from the desk's section tabs (S28), by role (v3.views.01–05). */
 test.describe.configure({ mode: 'serial' });
 
-const tabs = (page: Page) => page.getByRole('group', { name: 'Desk' });
+/** The Desk's phone-app tabs (Bhaven's review row 73): Open, Mine, Team, Report, Live, as links. */
+const tabs = (page: Page) => page.getByRole('navigation', { name: 'Desk' });
 
-/** Mine and Team from the section tabs, then the way to the floor and the Live board. */
+/** Mine and Team from the tabs, then the way to the floor and the Live board. */
 async function mineAndTeam(page: Page): Promise<void> {
-  // Mine and Team from the section tabs (same sign-in: the server caps sign-ins per address).
-  await tabs(page).getByRole('button', { name: 'Mine' }).click();
+  // Mine and Team from the tabs (same sign-in: the server caps sign-ins per address).
+  await tabs(page).getByRole('link', { name: /^Mine/ }).click();
   await expect(page).toHaveURL(/\/desk\/mine$/);
   await expect(page.getByRole('heading', { name: 'My tickets', level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Day report' })).toBeVisible();
-  await tabs(page).getByRole('button', { name: 'Team' }).click();
+  await expect(page.getByRole('link', { name: 'Download my day report' })).toBeVisible();
+  await tabs(page).getByRole('link', { name: 'Team' }).click();
   await expect(page).toHaveURL(/\/desk\/team$/);
   await expect(page.getByRole('heading', { name: 'Team now', level: 1 })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Closed, last 30 days' })).toBeVisible();
-  await expect(tabs(page).getByRole('button', { name: 'Team' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
+  await expect(tabs(page).getByRole('link', { name: 'Team' })).toHaveAttribute(
+    'aria-current',
+    'page',
   );
-  await expect(page.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-    'href',
-    '/floor',
-  );
-  await tabs(page).getByRole('button', { name: 'Live' }).click();
+  await expect(tabs(page).getByRole('link', { name: 'Report' })).toHaveAttribute('href', '/floor');
+  await tabs(page).getByRole('link', { name: 'Live' }).click();
   await expect(page).toHaveURL(/\/desk\/board$/);
 }
 
@@ -42,20 +40,19 @@ test('Open: counts strip, Team now, Breakdowns / Tasks / Work, a tap on a count 
 
   await signIn(page, 'asha');
   await page.goto('/desk');
-  await expect(tabs(page).getByRole('button')).toHaveText([
-    /^Open \(\d+\)$/,
-    'Mine',
-    'Team',
-    'Live',
-  ]);
-  await expect(tabs(page).getByRole('button', { name: /Open/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
+  await expect(tabs(page).getByRole('link')).toHaveCount(5);
+  const names = await tabs(page)
+    .getByRole('link')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('aria-label')));
+  expect(names).toHaveLength(5);
+  expect(names[0]).toMatch(/^Open(, \d+)?$/);
+  expect(names[1]).toMatch(/^Mine(, \d+)?$/);
+  expect(names.slice(2)).toEqual(['Team', 'Report', 'Live']);
+  await expect(tabs(page).getByRole('link', { name: /^Open/ })).toHaveAttribute(
+    'aria-current',
+    'page',
   );
-  await expect(page.getByRole('link', { name: 'Report a problem' })).toHaveAttribute(
-    'href',
-    '/floor',
-  );
+  await expect(tabs(page).getByRole('link', { name: 'Report' })).toHaveAttribute('href', '/floor');
   await expect(page.getByRole('heading', { name: 'Open', level: 1 })).toBeVisible();
   await expect(page.getByTestId('sync-status')).toHaveText(/Online/);
 
