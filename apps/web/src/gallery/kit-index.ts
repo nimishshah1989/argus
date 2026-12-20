@@ -55,7 +55,7 @@ display | Quadrant | quadrant.tsx | Four-quadrant chart on two measures with the
 display | EventStrip | event-strip.tsx | Ninety days of events as 30 small bars
 display | DataTable | data-table.tsx | The kit table for rows held in the browser: search, chips, sort, pages
 display | PagedTable | paged-table.tsx | The kit table for rows the server pages, searches and sorts
-display | TableHead, TablePager, TableBar | table-parts.tsx | Header, pager, bar and cells that both kit tables are built from
+display | TableHead, TableCount, MoreRows, TableBar | table-parts.tsx | Header, row count, "Show more rows", bar and cells that both kit tables are built from
 display | Verdict | verdict.tsx | The page's answer: context, headline, status chip and Why
 display | Points | points.tsx | Sentences with meaning-coloured words and entity chips
 display | Takeaway | takeaway.tsx | One-line insight over a table or chart; ExpandRow opens a row in place
