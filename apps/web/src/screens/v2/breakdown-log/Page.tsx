@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +10,7 @@ import { useScreenModel } from '../data.js';
 import { AddBreakdownAction } from '../breakdown-add/AddLink.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
+import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
 import { everyMatchOf, logOf } from './live.js';
@@ -29,9 +30,12 @@ export const BREAKDOWN_LOG_ENTRY: LiveEntry = {
  * and page asks the seam for one page, the page on screen stays while the next comes, and the figures are read again
  * every 30 seconds as v1's were. The export writes the whole narrowed log from the same reply.
  */
+const firstPage = (q: LogQuery): LogQuery => ({ ...q, page: 1 });
+
 export function BreakdownLogPage() {
   const client = useQueryClient();
-  const [query, setQuery] = useState<LogQuery>(EMPTY_QUERY);
+  // Back to the log finds its search, filters and sort again, from the first page (Bhaven's review row 40).
+  const [query, setQuery] = useKeptState<LogQuery>(EMPTY_QUERY, 'breakdown-log', firstPage);
   const loaded = useScreenModel('breakdown-log', query);
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);

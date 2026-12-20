@@ -1,6 +1,7 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, useSearchParams } from 'react-router-dom';
+import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
@@ -123,7 +124,7 @@ function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
 }
 
 function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useKeptState(false, `register-worst:${fix.title}`);
   const { worst } = fix;
   if (!worst) return null;
   const folds = worst.rows.length > fix.top;

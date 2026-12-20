@@ -1,0 +1,1 @@
+Row 40, Back: the machine page has a Back button at the top left, and every full-page detail has a worded Back button where the ✕ used to be. Going back (by the button or the browser) returns to the same place: the page scroll, the table's own scroll, its sort, filter and search, the rows already shown, and any section that was open (ADR 0206).

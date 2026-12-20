@@ -132,7 +132,7 @@ const CLOSED = [
 ];
 /** The ticket opened from the Open list on a wide screen: the kit side panel beside the list (ADR 0056 point 4). */
 const BESIDE = [
-  'button: Close',
+  'button: Back',
   'a: ← Open ticke',
   'h2: CNC-01 · T-A',
   'h2: Actions',

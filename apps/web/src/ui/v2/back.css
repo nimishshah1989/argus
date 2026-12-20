@@ -1,0 +1,7 @@
+/* Back at the top of a detail page (Bhaven's review row 40): its arrow is the kit's chevron, turned to point back. */
+.v2-back {
+  display: flex;
+}
+.v2-back svg {
+  transform: scaleX(-1);
+}

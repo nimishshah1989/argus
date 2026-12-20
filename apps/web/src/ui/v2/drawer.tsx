@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.js';
 import { reducedMotion } from './motion.js';
+import './back.css';
 
 /**
  * What the drawer shows: its name for a screen reader, its content, and how to close it. `fullPage` is where the
@@ -17,7 +18,10 @@ export type DrawerSpec = {
   id?: string;
 };
 
-/** The right drawer: open only while something is selected; ✕ or Esc closes it and focus goes back where it was. */
+/**
+ * The detail page over the screen (ADR 0170): open only while something is selected; Back (Bhaven's review row 40) or Esc
+ * closes it, the screen under it is as the reader left it, and focus goes back where it was.
+ */
 export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
   const { t } = useTranslation();
   const close = useRef<HTMLButtonElement>(null);
@@ -44,15 +48,17 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
       {drawer ? (
         <div className="v2-drawer-body" key={drawer.id ?? drawer.label}>
           <div className="v2-drawer-scroll">
-            <button
-              ref={close}
-              type="button"
-              className="v2-icon-btn v2-drawer-close"
-              onClick={drawer.onClose}
-              aria-label={t('action.label.close')}
-            >
-              <Icon name="close" size={18} />
-            </button>
+            <div className="v2-back v2-drawer-close">
+              <button
+                ref={close}
+                type="button"
+                className="v2-btn v2-btn-ghost v2-btn-small"
+                onClick={drawer.onClose}
+              >
+                <Icon name="chevronRight" size={16} />
+                {t('common.back')}
+              </button>
+            </div>
             {drawer.content}
           </div>
           {drawer.fullPage ? (
