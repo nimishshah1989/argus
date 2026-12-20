@@ -1,5 +1,7 @@
+/* eslint-disable i18next/no-literal-string -- icon names only; every visible word goes through t() */
 import type { ReactNode } from 'react';
 import type { CommandAction, Ticket } from '../../../api.js';
+import { Icon } from '../../../ui/v2/icons.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { ListCard, PlainRow, TicketRow } from './parts.js';
@@ -47,8 +49,8 @@ function Cards({
 }
 
 /**
- * The Mine tab (S28): In progress and Waiting (rows with their quick button), Closed last 30 days, and the Day
- * report, in v1's order. The Shell's header carries the title.
+ * The Mine tab (S28; Bhaven's review row 78, the phone app's order): Download my day report first, then In progress
+ * and Waiting (rows with their quick button) and Closed last 30 days. The Shell's header carries the title.
  */
 export function MineView({
   model,
@@ -62,6 +64,25 @@ export function MineView({
   if (model.state === 'error') return <Notice tone="loss" title={model.error ?? ''} />;
   return (
     <>
+      <section aria-label={words.dayReport} className="v2-stack">
+        <a
+          href={model.dayReport.href}
+          download
+          aria-label={words.dayReport}
+          onClick={(event) => {
+            event.preventDefault();
+            onDayReport();
+          }}
+          className="v2-desk-report"
+        >
+          <Icon name="download" size={24} />
+          <span>
+            <b>{words.dayReport}</b>
+            <small>{words.dayReportSub}</small>
+          </span>
+        </a>
+        {dayReportFailed && <Notice tone="loss" title={words.dayReportError} />}
+      </section>
       {model.empty && <p className="v2-lede">{model.empty}</p>}
       <ListCard title={words.inProgress}>
         <Cards cards={model.inProgress} model={model} pending={pending} onQuick={onQuick} />
@@ -86,20 +107,6 @@ export function MineView({
           </ul>
         )}
       </ListCard>
-      <section aria-label={words.dayReport} className="v2-stack">
-        <a
-          href={model.dayReport.href}
-          download
-          onClick={(event) => {
-            event.preventDefault();
-            onDayReport();
-          }}
-          className="v2-btn v2-btn-ghost"
-        >
-          {words.dayReport}
-        </a>
-        {dayReportFailed && <Notice tone="loss" title={words.dayReportError} />}
-      </section>
     </>
   );
 }

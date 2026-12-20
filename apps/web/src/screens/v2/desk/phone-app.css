@@ -1,0 +1,112 @@
+/* The Desk drawn as the phone app (Bhaven's review row 73): one column, big report buttons, the five tabs. Tokens only. */
+.v2-app .v2-desk {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.v2-app .v2-desk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v2-app .v2-desk-tabbar {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 14px;
+  background: var(--color-v2-panel);
+  overflow: hidden;
+}
+.v2-app .v2-desk-tabbar > a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 4px;
+  color: var(--color-v2-ink-2);
+  font-weight: 600;
+  text-decoration: none;
+}
+.v2-app .v2-desk-tabbar > a[aria-current='page'] {
+  background: var(--color-v2-selected);
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-desk-tabicon {
+  position: relative;
+  display: inline-flex;
+}
+.v2-app .v2-desk-tabbadge {
+  position: absolute;
+  top: -6px;
+  left: 16px;
+  min-width: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-v2-loss);
+  color: var(--color-v2-on-ink);
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+/* The day report: the phone app's big button, first on Mine and Team. */
+.v2-app .v2-desk-report {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-app .v2-desk-report:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.v2-app .v2-desk-report > span {
+  display: flex;
+  flex-direction: column;
+}
+.v2-app .v2-desk-report b {
+  font-size: 17px;
+}
+.v2-app .v2-desk-report small {
+  opacity: 0.85;
+}
+/* A phone: the tabs sit along the bottom of the screen, as in the phone app; the page keeps room above them. */
+@media (max-width: 760px) {
+  .v2-app .v2-desk {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .v2-app .v2-desk-tabbar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .v2-app .v2-desk .v2-table {
+    width: 100%;
+    min-width: 0;
+  }
+}
+/* In the one column a list row reads as the phone app's card at every width: name and tags, then what, then clocks. */
+.v2-app .v2-desk .v2-desk-link {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.v2-app .v2-desk .v2-desk-what,
+.v2-app .v2-desk .v2-desk-clocks {
+  grid-column: 1 / -1;
+}

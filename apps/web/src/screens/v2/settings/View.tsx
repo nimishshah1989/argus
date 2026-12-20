@@ -21,11 +21,14 @@ function Menu({
   failed,
   page,
   phone,
+  sla,
 }: {
   pages: readonly PlantPageSpec[];
   failed: number;
   page: PlantPage;
   phone: boolean;
+  /** Severity and SLA (`/desk/settings`), moved here from the Desk (Bhaven's review row 74): who holds `settings.sla`. */
+  sla: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -71,6 +74,13 @@ function Menu({
             </Link>
           </li>
         ))}
+        {sla ? (
+          <li>
+            <Link to="/desk/settings" className="v2-link">
+              {t('deskApp.severitySla')}
+            </Link>
+          </li>
+        ) : null}
       </ul>
     </nav>
   );
@@ -117,6 +127,7 @@ function Allowed(props: {
   wide: boolean;
   pages: readonly PlantPageSpec[];
   failed: number;
+  sla: boolean;
 }) {
   const { t } = useTranslation();
   const { page, wide, pages, failed } = props;
@@ -125,7 +136,7 @@ function Allowed(props: {
     return (
       <div className="v2-settings">
         <div className="v2-settings-menu">
-          <Menu pages={pages} failed={failed} page={page} phone={false} />
+          <Menu pages={pages} failed={failed} page={page} phone={false} sla={props.sla} />
         </div>
         <div className="v2-settings-page">
           <PageBody page={page} />
@@ -135,7 +146,7 @@ function Allowed(props: {
   return (
     <>
       {phoneMenu ? (
-        <Menu pages={pages} failed={failed} page={page} phone />
+        <Menu pages={pages} failed={failed} page={page} phone sla={props.sla} />
       ) : (
         <Link to="/settings" className="v2-link">
           {t('plant.title')}
@@ -167,7 +178,13 @@ export function SettingsView({ page }: { page: PlantPage }) {
         </>
       ) : null}
       {access === 'allowed' ? (
-        <Allowed page={page} wide={wide} pages={visiblePages(user)} failed={failed} />
+        <Allowed
+          page={page}
+          wide={wide}
+          pages={visiblePages(user)}
+          failed={failed}
+          sla={holds(user?.role, 'settings.sla')}
+        />
       ) : null}
     </EntityShell>
   );
