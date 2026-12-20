@@ -4,19 +4,20 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## Bhaven's review (rows outside the Desk) — this PR: batch 5c, Add machine (row 36)
+## Bhaven's review (rows outside the Desk) — this PR: batch 5, Machines register (rows 24, 25, 29, 32, 34, 36, 37)
 
-- Machine contract (`packages/shared/src/plant-settings.ts`) gains nameplate fields on create/patch/reply (reply: optional): controller, controllerModel, controllerSerial, purchasedOn, powerKw, capacityKva, assetCode. Create also takes lengthMm/widthMm/conveyor/efficiency → `metadata` (`MACHINE_METADATA_KEYS`), via the resource's `derive` on create only (an edit never rewrites metadata).
-- Register: `machines-register/AddMachine.tsx` (`useAddMachine`: primary button for `settings.lists`, full-page `Form`), fields in `add-machine.ts`. Rereads at 0, 3 and 8 s because figures recompute a few seconds after a change (checked locally).
-- Plant settings sheet declares the new keys hidden. Park adds "Breakdown log pulse tiles" (row 52, asked by the Desk thread).
-- Tests: `apps/server/test/add-machine.test.ts` (Docker), `add-machine.test.ts`. Seed `plan/review-b5c-seed`: ADR 0209.
+- 5a (ADR 0207): three tiles, category row, list first (biggest category first) and a separate analytics view per category (`show=analytics`); the breakdown view (`show=breakdowns`), OEM and Risk next parked on Park for later.
+- 5b (ADR 0208): document title and number per register in setting `audit.forms` (`title` new), exposed as `/config` `docHeads`; `screens/v2/doc-head/` (DocHead live, DocHeadBar pure) — reusable for the Breakdown log (row 51, Desk thread). `GET /reports/workbook.xlsx?part=machines` = the old machines export (5 sheets). Fixed: CNC Machine Master printed Year..Cell under the controller columns.
+- 5c (ADR 0209): Add machine (`machines-register/AddMachine.tsx`) with every register field; nameplate fields on the machine contract; length/width/conveyor/efficiency into `metadata` on create.
+- Park adds: SLA timers on a ticket (row 55), Breakdown log pulse tiles (row 52), both asked by the Desk thread.
+- Seed `plan/review-b5-seed` = all three batches' seeds with main merged in; build after it = 5c code only.
 
 ## Done before
 
-- PR 1019 (batch 1), 1021 (batch 2 Today), 1022 (batch 3 Settings), 1023 (batch 4 tables scroll), 1027 (row 40 Back keeps the place), batch 5a register layout, batch 5b document number + old export.
+- PR 1019, 1021, 1022, 1023, 1027 (Back keeps the place).
 
 ## Next
 
-- 5d: register drill-downs (31), timeline hover (35), factory map (38).
-- Batches 6, 8, 9. Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
-- Not checked in a browser on Cosmos: Back on a phone (touch stops the scroll restore by design).
+- Built, waiting their turn: 5d (row 31 drill-downs, row 35 timeline tooltip), 5e (row 38 factory map, ADR 0220), 6a (machine page order, copy nameplate, key figures, rows 39–43, 46–48).
+- Then rows 44, 45, 84 (PM planning, warranty/AMC/legal, documents on the machine page), batches 8, 9.
+- On hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
