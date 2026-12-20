@@ -37,3 +37,13 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | Item                                                                                        | Source       | v2  | Where in v2                                                                                         |
 | ------------------------------------------------------------------------------------------- | ------------ | --- | --------------------------------------------------------------------------------------------------- |
 | One person's work flow: their hours by day, their day timeline, their row of Who fixes what | new (row 70) | new | Work flow with `?person=`, opened from "Their work flow" on a person's page; "Whole team" goes back |
+
+## Bhaven's review rows 69 and 71 (20 Dec 2026, ADR 0211)
+
+| Item                                                          | Source          | v2        | Where in v2                                                      |
+| ------------------------------------------------------------- | --------------- | --------- | ---------------------------------------------------------------- |
+| The old figures in the old order (averages, jobs handed over) | his page        | built     | Figures panel                                                    |
+| Workload per person                                           | his page        | built     | Table after the fixes, and on a person's work flow               |
+| Day colour full at 8 hours                                    | his page        | built     | People grid                                                      |
+| Sort people by hours logged                                   | his page        | not built | ADR 0110 §4 still holds; Nimish to decide (ADR 0211)             |
+| Work flow analysis inside Manpower                            | Bhaven's row 71 | same      | One copy: Work flow tab under Team, a person's page opens theirs |

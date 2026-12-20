@@ -186,7 +186,7 @@ export function WhoDidIt({ values, update, config }: SectionProps) {
 }
 
 /** A coded list of the close as a searchable pick with this login's last codes on top. */
-function Coded(props: {
+export function Coded(props: {
   id: string;
   label: string;
   value: string;
