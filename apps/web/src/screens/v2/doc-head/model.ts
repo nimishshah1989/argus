@@ -1,7 +1,10 @@
 import type { AuditForm, AuditForms, DocHead } from '@uptimo/shared';
 
 /** The number and title to show: the plant's own where set (blank counts as unset), else the page's fallback. */
-export function headOf(stored: DocHead | undefined, fallback: Required<DocHead>): Required<DocHead> {
+export function headOf(
+  stored: DocHead | undefined,
+  fallback: Required<DocHead>,
+): Required<DocHead> {
   return {
     formNo: stored?.formNo?.trim() || fallback.formNo,
     title: stored?.title?.trim() || fallback.title,

@@ -27,8 +27,7 @@ const PART_PROBLEM = (): ReturnType<typeof apiError> =>
 
 type Part = 'all' | 'machines';
 type Asked =
-  | { ok: true; asOf?: string; part: Part }
-  | { ok: false; problem: ReturnType<typeof apiError> };
+  { ok: true; asOf?: string; part: Part } | { ok: false; problem: ReturnType<typeof apiError> };
 
 /** `asOf` is optional; when given it must be a real plant date. `part=machines` asks for the register sheets only. */
 function askedDate(query: unknown): Asked {
