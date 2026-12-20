@@ -8,6 +8,7 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { Segs } from '../../../ui/v2/points.js';
 import { RankedBars } from '../../../ui/v2/ranked-bars.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
+import { KpiCard, type KpiData } from '../../../ui/v2/kpi-card.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { WhyToggle } from '../../../ui/v2/why-toggle.js';
 import { numberIn } from '../figures/read.js';
@@ -66,17 +67,25 @@ export function Warning({ warning }: { warning: WarningModel }) {
   );
 }
 
+/** The cards: one card stands alone, zero or not (Today's "Downtime already saved"); more share the kit's tile set. */
+function Tiles({ kpis }: { kpis: KpiData[] }) {
+  if (kpis.length === 0) return null;
+  if (kpis.length === 1)
+    return (
+      <div className="v2-tile-set">
+        <KpiCard kpi={kpis[0]!} />
+      </div>
+    );
+  return <TileSet items={kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />;
+}
+
 /** A group of cards under its heading; the lead card of the hero group keeps its `hero` mark. */
 export function Cards({ section }: { section: CardSection }) {
   return (
     <section className="v2-stack v2-gap-12" aria-label={section.title}>
       <SectionHead title={section.title} sub={section.sub} />
       {section.band ? <HeroBand band={section.band} /> : null}
-      <TileSet
-        items={section.kpis
-          .filter((kpi) => kpi !== section.band?.kpi)
-          .map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))}
-      />
+      <Tiles kpis={section.kpis.filter((kpi) => kpi !== section.band?.kpi)} />
     </section>
   );
 }

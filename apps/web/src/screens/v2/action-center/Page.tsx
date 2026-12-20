@@ -13,6 +13,7 @@ import { DestinationScope } from '../live-frame.js';
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { useScreenModel } from '../data.js';
+import { TodayInbox } from '../dashboard/MovedFromToday.js';
 import type { ActionCenterModel } from './model.js';
 import { rereadThen, useRefresh } from './refresh.js';
 import { ActionCenterView } from './View.js';
@@ -89,7 +90,13 @@ export function ActionCenterPage() {
       <WhoContext.Provider value={{ role, section: 'today', recordsToFix: null }}>
         <ChromeContext.Provider value={chrome}>
           {model ? (
-            <ActionCenterView model={model} nav={nav} title={title} {...acts} />
+            <ActionCenterView
+              model={model}
+              nav={nav}
+              title={title}
+              after={<TodayInbox />}
+              {...acts}
+            />
           ) : (
             <EntityShell
               nav={nav}

@@ -28,7 +28,7 @@ export const analyticsV2TodayEn = {
     'The production fleet, planned maintenance left out of breakdowns. Availability and the breakdown share cover the year so far; the totals cover every record to date.',
   'v2d.section.time': 'Where the time goes',
   'v2d.section.time.sub':
-    'Planned maintenance, repairs outside production time, plant events, and the average day.',
+    'Planned maintenance and plant events. The averages and the repairs outside production time are on Today.',
   'v2d.section.fleet': 'Machine data',
   'v2d.section.fleet.sub':
     'Fleet size by segment, on the register today. Press a card to open its register.',

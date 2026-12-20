@@ -36,6 +36,7 @@ export {
 } from './repo/reads.js';
 export {
   machineCodes,
+  machineCodesInSegments,
   searchMachines,
   searchTerms,
   type MachineSearchRow,

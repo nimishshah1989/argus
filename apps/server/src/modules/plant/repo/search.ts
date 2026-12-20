@@ -76,3 +76,20 @@ export async function machineCodes(
   ).rows;
   return new Map(rows.map((row) => [row.id, row.code]));
 }
+
+/** The machines in the given segments (by segment code), id to machine code. */
+export async function machineCodesInSegments(
+  tx: Db,
+  tenantId: string,
+  segments: readonly string[],
+): Promise<Map<string, string>> {
+  if (segments.length === 0) return new Map();
+  const rows: { id: string; code: string }[] = (
+    await tx.query(
+      `SELECT m.id, m.code FROM machine m JOIN segment s ON s.id = m.segment_id
+        WHERE m.tenant_id = $1 AND s.code = ANY($2::text[])`,
+      [tenantId, segments],
+    )
+  ).rows;
+  return new Map(rows.map((row) => [row.id, row.code]));
+}

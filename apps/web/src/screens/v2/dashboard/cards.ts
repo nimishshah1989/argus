@@ -28,7 +28,7 @@ const ENGINE_DIGITS = 2;
 export const dash = (key: string) => `dashboard.${key}`;
 
 /**
- * The three groups of cards, as Bhavin's page grouped them: the headline (breakdown overview, its lead figure first),
+ * The groups of cards, as Bhavin's page grouped them: the headline (breakdown overview, its lead figure first),
  * where the time goes, and the machine data. The picture and the table are drawn apart.
  */
 export const GROUPS = [
@@ -37,27 +37,37 @@ export const GROUPS = [
     title: 'v2d.section.running',
     sub: 'v2d.section.running.sub',
     hero: true,
-    keys: [
-      'fleet-availability',
-      'plant-bd-pct',
-      'total-downtime-hours',
-      'total-breakdowns',
-      'breakdown-free',
-    ],
+    keys: ['fleet-availability', 'plant-bd-pct', 'total-downtime-hours', 'total-breakdowns'],
+  },
+  // Bhaven's review rows 8, 9 and 12: the averages, then the downtime already saved, then the breakdown-free band last.
+  {
+    id: 'averages',
+    title: 'review.today.averages',
+    sub: 'review.today.averages.sub',
+    hero: false,
+    keys: ['avg-complaints-per-day', 'avg-bd-hours-per-day', 'avg-bd-hours-per-machine'],
+  },
+  {
+    id: 'saved',
+    title: 'review.today.saved',
+    sub: 'review.today.saved.sub',
+    hero: false,
+    keys: ['no-downtime-hours'],
+  },
+  {
+    id: 'free',
+    title: 'review.today.free',
+    sub: 'review.today.free.sub',
+    hero: true,
+    keys: ['breakdown-free'],
   },
   {
     id: 'time',
     title: 'v2d.section.time',
     sub: 'v2d.section.time.sub',
     hero: false,
-    keys: [
-      'pm-hours',
-      'no-downtime-hours',
-      'plant-events',
-      'avg-complaints-per-day',
-      'avg-bd-hours-per-day',
-      'avg-bd-hours-per-machine',
-    ],
+    // The averages and the no-downtime hours moved to Today (Bhaven's review rows 8 and 9); each figure shows once.
+    keys: ['pm-hours', 'plant-events'],
   },
   {
     id: 'fleet',

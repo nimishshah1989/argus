@@ -17,6 +17,7 @@ import {
   nudgeTicketReplySchema,
 } from './action-center.js';
 import { workFlowReplySchema } from './work-flow-reply.js';
+import { responseRepairReplySchema } from './response-repair.js';
 import {
   drillReplySchema,
   figuresReplySchema,
@@ -276,6 +277,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/analytics/insights`]: insightsReplySchema,
   [`POST ${P}/analytics/interventions`]: interventionReplySchema,
   [`GET ${P}/analytics/work-flow`]: workFlowReplySchema,
+  [`GET ${P}/analytics/response-repair`]: responseRepairReplySchema,
   [`GET ${P}/my/actions`]: myActionsReplySchema,
   [`PUT ${P}/my/actions/:key`]: myActionsReplySchema,
   [`POST ${P}/auth/login`]: loginReplySchema,

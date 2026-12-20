@@ -69,9 +69,14 @@ export function routeOf(entry: LiveEntry): { pathname: string; search: string } 
  * The row above a page (ADR 0078): its question's tabs. A login that may not read the figures gets none (v1 drew no
  * menu for it), and the Data checklist, which lives in the header, draws none either.
  */
+/** Today, which draws the years above its cards itself. */
+const TODAY = 'dashboard';
+
 function chromeFor(entry: LiveEntry, role: string | undefined): ReactNode {
   if (role !== undefined && !readsAnalytics(role)) return null;
   if (entry.screen === 'data-checklist') return null;
+  // Today starts with its own search, the machines down and the years (Bhaven's review rows 2, 14, 17): no tab row.
+  if (entry.screen === TODAY) return null;
   return <QuestionTabs {...routeOf(entry)} />;
 }
 
@@ -91,7 +96,7 @@ export function yearsMeaning(screen: string): 'span' | 'asOf' | 'history' | null
  * Back, a shared link and a reload keep it, and every figures read below takes it from there. A screen the years do
  * not move says so under the picker.
  */
-function YearsChoice({ screen }: { screen: string }) {
+export function YearsChoice({ screen }: { screen: string }) {
   const { t } = useTranslation();
   const { search } = useLocation();
   const navigate = useNavigate();
@@ -153,7 +158,7 @@ export function LiveFrame({
           value={
             <>
               {chromeFor(entry, role)}
-              {role !== undefined && readsAnalytics(role) ? (
+              {role !== undefined && readsAnalytics(role) && entry.screen !== TODAY ? (
                 <YearsChoice screen={entry.screen} />
               ) : null}
               {notice}

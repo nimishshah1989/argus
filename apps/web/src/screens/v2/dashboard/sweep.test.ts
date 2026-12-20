@@ -112,14 +112,17 @@ describe('the page with the kit pieces', () => {
     ),
   );
 
-  it('draws action strips, not banners', () => {
-    expect(out).toContain('class="v2-strips"');
+  it('draws neither action strips nor banners: the three top cards replaced them (Bhaven’s review rows 4 and 5)', () => {
+    expect(out).not.toContain('class="v2-strips"');
     expect(out).not.toContain('v2-banner');
+    expect(out).toContain('class="today-top"');
   });
 
-  it('draws the headline tiles as one tile set, and no fold of the groups that moved (ADR 0078)', () => {
-    expect(out.match(/class="v2-tile-set"/g)).toHaveLength(1);
-    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(5);
+  it('draws each group of figures as one tile set, and no fold of the groups that moved (ADR 0078)', () => {
+    // The overview, the averages and the downtime saved; the breakdown-free card sits in its band.
+    expect(out.match(/class="v2-tile-set"/g)).toHaveLength(3);
+    // 2 top cards (no PM right in this render), 4 headline, 3 averages, 1 downtime saved, 1 breakdown-free.
+    expect(out.match(/class="v2-card v2-kpi[ "]/g)).toHaveLength(11);
     expect(out).not.toContain('<summary>All the numbers</summary>');
   });
 

@@ -31,6 +31,7 @@ import { registerFocusNoteRoutes } from './focus-notes.js';
 import { registerInsightRoutes } from './insights-route.js';
 import { registerMyActionRoutes } from './my-actions.js';
 import { registerWorkFlowRoutes } from './work-flow-route.js';
+import { registerResponseRepairRoutes } from './response-repair-route.js';
 import { loadEngineData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource } from './profile.js';
@@ -215,6 +216,7 @@ function registerActionRoutes(app: FastifyInstance, pool: Pool): void {
 function registerLiveReads(app: FastifyInstance, pool: Pool): void {
   registerInsightRoutes(app, pool);
   registerWorkFlowRoutes(app, pool);
+  registerResponseRepairRoutes(app, pool);
 }
 
 /**

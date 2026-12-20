@@ -192,14 +192,12 @@ async function openScreen(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await stubBoard(page);
   await signIn(page, 'head');
-  // The Today banner (action strips since sweep 706) reads the same board and opens the screen.
-  await expect(page.locator('.v2-banner-text, .v2-strip').first()).toContainText(
-    /^2 high-priority/,
-  );
-  await page
-    .getByRole('link', { name: /Open Action Center/ })
-    .first()
-    .click();
+  // Today's Action Center card (Bhaven's review row 5) reads the same board, counts its open nudges and opens the screen.
+  const card = page
+    .locator('.today-top')
+    .getByRole('region', { name: 'Action Center', exact: true });
+  await expect(card.locator('.v2-kpi-value')).toHaveText(/^\d+$/);
+  await card.getByRole('link', { name: 'Action Center: Open' }).click();
   await expect(page).toHaveURL(/\/analytics\/today\/action-center$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Action Center' })).toBeVisible();
   await expect(

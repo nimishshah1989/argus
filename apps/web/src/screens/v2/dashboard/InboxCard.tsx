@@ -12,8 +12,8 @@ import type { NeedsModel } from './model.js';
 
 type Status = InboxItem['status'];
 
-/** The desk's tickets past their clock, under the inbox: the table, or its plain line. */
-function Tickets({ needs }: { needs: NeedsModel }) {
+/** The desk's tickets past their clock: the table, or its plain line. Parked for later since Bhaven's review row 15. */
+export function Tickets({ needs, headed = true }: { needs: NeedsModel; headed?: boolean }) {
   const { t } = useTranslation();
   if (needs.state === 'unavailable') return <p role="status">{needs.text}</p>;
   if (!needs.table)
@@ -25,7 +25,7 @@ function Tickets({ needs }: { needs: NeedsModel }) {
   const title = t('v2d.inbox.tickets');
   return (
     <div className="v2-stack v2-gap-8">
-      <h3 className="v2-h3">{title}</h3>
+      {headed ? <h3 className="v2-h3">{title}</h3> : null}
       <EngineTable table={{ ...needs.table, words: { ...needs.table.words, title } }} headed />
     </div>
   );
@@ -67,10 +67,14 @@ export function Inbox({
   items,
   extra = [],
   needs,
+  title,
 }: {
   items: readonly InboxItem[];
   extra?: readonly InboxItem[];
-  needs: NeedsModel;
+  /** The tickets past their clock under the list; none in the Action Center, which leaves them parked. */
+  needs?: NeedsModel;
+  /** The heading; else the tickets' own ("What needs you now"). */
+  title?: string;
 }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -90,7 +94,7 @@ export function Inbox({
   };
   return (
     <Panel
-      title={needs.title}
+      title={title ?? needs?.title ?? ''}
       sub={t('v2d.inbox.sub')}
       aside={<StatusFilter counts={counts} value={status} onChange={setStatus} />}
     >
@@ -112,7 +116,7 @@ export function Inbox({
             onUndo={go}
           />
         ))}
-        <Tickets needs={needs} />
+        {needs ? <Tickets needs={needs} /> : null}
       </div>
     </Panel>
   );

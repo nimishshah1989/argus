@@ -39,6 +39,12 @@ export const NavigateContext = createContext<Go>((to, options) =>
   options?.replace ? window.location.replace(to) : window.location.assign(to),
 );
 
+/**
+ * Opens the header's search from inside the page (Bhaven's review row 2: Today's hero search box). Null where the shell
+ * has no search, so a page draws no box that would do nothing.
+ */
+export const OpenSearchContext = createContext<(() => void) | null>(null);
+
 /** A plain left click: the one a router should take over. Middle, Ctrl, Cmd, Shift and Alt clicks keep the browser's own (a new tab or window). */
 const isPlain = (e: MouseEvent) =>
   e.button === 0 && !e.defaultPrevented && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
@@ -310,7 +316,7 @@ export function Shell({
           onGo={(to) => go(to, { replace: to === at })}
           account={account}
         />
-        <Body index={index} covered={drawer !== null}>
+        <Body index={index} covered={drawer !== null} onSearch={search ? ui.setSearch : null}>
           {children}
         </Body>
       </div>
@@ -354,17 +360,22 @@ function usePageIndex(search: readonly PaletteEntry[] | undefined) {
 function Body({
   index,
   covered,
+  onSearch,
   children,
 }: {
   index: ReturnType<typeof usePageIndex>;
   /** A detail is open over the page (ADR 0170): the page stays mounted and scrolled, out of reach until it closes. */
   covered: boolean;
+  /** Opens the search, for a box inside the page; null where the shell has none. */
+  onSearch: ((open: boolean) => void) | null;
   children: ReactNode;
 }) {
   return (
     <div className="v2-body">
       <main className="v2-content" ref={index.content} inert={covered}>
-        {children}
+        <OpenSearchContext.Provider value={onSearch ? () => onSearch(true) : null}>
+          {children}
+        </OpenSearchContext.Provider>
       </main>
     </div>
   );
