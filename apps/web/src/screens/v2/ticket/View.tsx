@@ -15,6 +15,8 @@ import { DiagnosisCard, seesDiagnosis } from './parts/DiagnosisCard.js';
 import { DownloadPdfButton } from './parts/DownloadPdf.js';
 import { Facts } from './parts/Facts.js';
 import { LockoutCard } from './parts/LockoutCard.js';
+import { LastTimeCard } from './parts/LastTimeCard.js';
+import { wantsLastTime } from './last-time.js';
 import { PmReportCard } from './parts/PmReportCard.js';
 import { PILL_TONE, LockoutTag, StatusTag } from './parts/StatusTag.js';
 import { SignoffCard, signoffWaiting } from './parts/SignoffCard.js';
@@ -251,6 +253,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         {signoffFirst ? <SignoffCard ticket={ticket} config={config} /> : null}
         <Head model={model} lockout={Boolean(ticket.lockout)} />
         <Actions {...props} />
+        {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
         <Row>
           <SlaTimers ticket={ticket} detailed config={config} />
           <Minutes model={model} />
