@@ -3,7 +3,7 @@ import { tidyCell } from '../../../ui/v2/table-look.js';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { Sheet } from '@uptimo/shared/xlsx';
 import { fill } from '../../../i18n/fill.js';
@@ -254,6 +254,19 @@ function ExportBar({ model, sheets }: { model: LogModel; sheets: Sheet[] }) {
 
 const KINDS: LogKind[] = ['all', 'stops', 'planned'];
 
+/**
+ * Bhaven's review row 53 (ADR 0216): a row opens its breakdown, as the old log's row did; a row with no ticket behind
+ * it (an old workbook line) opens its machine.
+ */
+function useOpenRow() {
+  const open = useContext(EntityOpenContext);
+  const navigate = useNavigate();
+  return (r: LogRow) =>
+    r.ticketId === null
+      ? open({ kind: 'machine', id: r.machine.id })
+      : navigate(`/desk/${encodeURIComponent(r.ticketId)}`);
+}
+
 const narrowed = (q: LogQuery): boolean =>
   q.query.trim() !== '' ||
   (q.kind ?? 'all') === 'planned' ||
@@ -279,7 +292,7 @@ function LogTable({
     daySum: narrowed(model.query) ? () => undefined : daySumOf(pulse, t),
     plannedLabel: t('logPulse.planned'),
   };
-  const open = useContext(EntityOpenContext);
+  const openRow = useOpenRow();
   const { current } = useEntityParam();
   const q = model.query;
   const change = (next: Partial<LogQuery>) => onQuery({ ...q, page: 1, ...next });
@@ -302,7 +315,7 @@ function LogTable({
       loading={loading}
       words={model.words.table}
       selected={current?.kind === 'machine' ? current.id : undefined}
-      onOpen={(r) => open({ kind: 'machine', id: r.machine.id })}
+      onOpen={openRow}
       extra={<ExportBar model={model} sheets={sheets} />}
       foot={
         model.matching === model.count && model.truncated === null ? null : (

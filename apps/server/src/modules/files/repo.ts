@@ -166,3 +166,91 @@ export async function blankAttachments(
     [messageId],
   );
 }
+
+/** A photo on a breakdown (Bhaven's review row 83, ADR 0215), without its bytes. */
+export interface TicketPhotoRow {
+  id: string;
+  name: string;
+  size: number;
+  uploadedBy: string | null;
+  createdAt: string;
+}
+
+type Query = Pick<PoolClient, 'query'>;
+const COLUMNS = `id, coalesce(name, 'photo') AS name, bytes::int AS size, uploaded_by AS "uploadedBy",
+  to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"`;
+
+/** A breakdown's photos, oldest first. */
+export async function ticketPhotos(client: Query, ticketId: string): Promise<TicketPhotoRow[]> {
+  const result = await client.query(
+    `SELECT ${COLUMNS} FROM file
+      WHERE ticket_id = $1 AND kind = 'photo' AND content IS NOT NULL ORDER BY created_at, id`,
+    [ticketId],
+  );
+  return result.rows as TicketPhotoRow[];
+}
+
+/**
+ * Keeps a photo on a breakdown, its bytes in the row (the database allows a photo up to 10 MB there, migration 0080).
+ * The same picture sent twice to one breakdown is kept once: a resend after a dropped connection answers the first.
+ */
+export async function insertTicketPhoto(
+  client: Query,
+  photo: {
+    tenantId: string;
+    ticketId: string;
+    mime: string;
+    name: string;
+    bytes: Buffer;
+    uploadedBy: string | null;
+  },
+): Promise<{ row: TicketPhotoRow; added: boolean }> {
+  const hash = sha256(photo.bytes);
+  const again = await client.query(
+    `SELECT ${COLUMNS} FROM file
+      WHERE ticket_id = $1 AND kind = 'photo' AND sha256 = $2 AND content IS NOT NULL LIMIT 1`,
+    [photo.ticketId, hash],
+  );
+  if (again.rows[0]) return { row: again.rows[0] as TicketPhotoRow, added: false };
+  const result = await client.query(
+    `INSERT INTO file (tenant_id, kind, s3_key, mime, bytes, sha256, ticket_id, uploaded_by, content, name)
+     VALUES ($1, 'photo', 'db:ticket/' || $2::text || '/' || gen_random_uuid(), $3, $4, $5, $2::uuid, $6, $7, $8)
+     RETURNING ${COLUMNS}`,
+    [
+      photo.tenantId,
+      photo.ticketId,
+      photo.mime,
+      photo.bytes.length,
+      hash,
+      photo.uploadedBy,
+      photo.bytes,
+      photo.name,
+    ],
+  );
+  return { row: result.rows[0] as TicketPhotoRow, added: true };
+}
+
+/** One photo of one breakdown, with its bytes; null when the id is not a photo of that breakdown. */
+export async function ticketPhotoContent(
+  client: Query,
+  ticketId: string,
+  photoId: string,
+): Promise<{ mime: string; name: string; content: Buffer; sha256: string } | null> {
+  const result = await client.query(
+    `SELECT mime, coalesce(name, 'photo') AS name, content, sha256 FROM file
+      WHERE id = $1 AND ticket_id = $2 AND kind = 'photo' AND content IS NOT NULL`,
+    [photoId, ticketId],
+  );
+  return (
+    (result.rows[0] as { mime: string; name: string; content: Buffer; sha256: string }) ?? null
+  );
+}
+
+/** How many photos a breakdown has. */
+export async function ticketPhotoCount(client: Query, ticketId: string): Promise<number> {
+  const result = await client.query(
+    "SELECT count(*)::int AS n FROM file WHERE ticket_id = $1 AND kind = 'photo' AND content IS NOT NULL",
+    [ticketId],
+  );
+  return result.rows[0].n as number;
+}

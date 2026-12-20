@@ -35,6 +35,7 @@ export * from './team-focus-notes.js';
 export * from './compare-pair.js';
 export * from './fix-search.js';
 export * from './report-edit.js';
+export * from './ticket-photos.js';
 export * from './search.js';
 export * from './work-model.js';
 export * from './setup.js';
