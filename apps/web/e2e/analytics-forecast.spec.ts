@@ -80,16 +80,15 @@ async function firstRiskMachine(page: Page): Promise<string> {
   return (await table.getByRole('row').nth(1).getByRole('cell').nth(1).innerText()).trim();
 }
 
-/** ADR 0078: Bottleneck sits under Which machines hurt (Risk next), the Lab under How the month went (Forecast). */
+/** ADR 0078: the Lab sits under How the month went (Forecast); Bottleneck (Risk next) is parked (Bhaven's review row 37). */
 const tabs = (page: Page, question: string) =>
   page.getByRole('group', { name: `Screens in ${question}`, exact: true });
 
 /** A9: the page, its 14 KPIs, the risk table and both charts drawn by the one chart kit. */
 async function openA9(page: Page): Promise<void> {
   await page.goto(`/analytics/forecast-scorecard?screen=${SCREEN_A9}`);
-  await expect(
-    tabs(page, 'Which machines hurt').getByRole('button', { name: 'Risk next', exact: true }),
-  ).toHaveAttribute('aria-pressed', 'true');
+  // Risk next draws no tab for now (Bhaven's review row 37): Park for later opens it, and no tab row shows here.
+  await expect(tabs(page, 'Machines')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: A9.title })).toBeVisible();
   expect(A9.kpis).toHaveLength(14);
   await openShowDetail(

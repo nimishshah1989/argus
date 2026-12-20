@@ -111,7 +111,8 @@ describe('"See the machines" opens the register in view, not every register', ()
     const html = renderToStaticMarkup(
       createElement(
         MemoryRouter,
-        { initialEntries: ['/analytics/machines?register=conv'] },
+        // The breakdown layers live on the register's parked view (Bhaven's review row 25).
+        { initialEntries: ['/analytics/machines?register=conv&show=breakdowns'] },
         createElement(RegistersView, {
           model,
           nav,

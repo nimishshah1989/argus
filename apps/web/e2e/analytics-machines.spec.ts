@@ -257,12 +257,6 @@ async function expectWhatV1Printed(page: Page, second: string): Promise<void> {
   await expect(page.getByRole('button', { name: 'Correct date', exact: true })).toHaveCount(3);
 }
 
-/** ADR 0072: the register's cards sit in "All the numbers", closed until the reader opens it. */
-const openRegisterNumbers = (page: Page) =>
-  page
-    .locator('summary', { hasText: 'All the numbers: every card and table of this register' })
-    .click();
-
 test('a head opens a register page, the cell change log and a machine page that is honest about gaps', async ({
   page,
 }) => {
@@ -275,8 +269,8 @@ test('a head opens a register page, the cell change log and a machine page that 
   // Machines opens on its registers: one page per register, the CNC page first, in the v2 shell at the same address.
   await page.goto('/analytics/machines');
   await expect(page.getByRole('heading', { level: 1, name: 'Machines register' })).toBeVisible();
-  await expect(page.locator('.v2-lede')).toContainText('CNC Machines: 126');
-  await openRegisterNumbers(page);
+  // Bhaven's review rows 29 and 37: the register opens on CNC's count, its cards and its list, all in view.
+  await expect(page.getByText('CNC: 126 machines', { exact: true })).toBeVisible();
   await expect(page.getByText('2,812.0 KVA', { exact: true })).toBeVisible();
   const registers = page.getByRole('group', { name: 'Registers', exact: true });
   await expect(registers.getByRole('button', { name: 'CNC', exact: true })).toHaveAttribute(
@@ -288,7 +282,7 @@ test('a head opens a register page, the cell change log and a machine page that 
 
   // The cell change log has its own page and its controlled-document export.
   await page
-    .getByRole('group', { name: 'Screens in Which machines hurt', exact: true })
+    .getByRole('group', { name: 'Screens in Machines', exact: true })
     .getByRole('button', { name: 'Cell moves', exact: true })
     .click();
   await expect(page).toHaveURL(/screen=cell-change-log/);

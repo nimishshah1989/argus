@@ -42,7 +42,7 @@ describe('the one tab row of a question page', () => {
     for (const screen of ['a3-mttr-mtbf', 'a1-bd-pm', 'a2-category-cell', 'shift-kpis'])
       expect(entry('breakdowns', screen), screen).toEqual({
         label: 'Screens in Why machines stop',
-        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why'],
+        tabs: ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Compare'],
       });
   });
 
@@ -58,20 +58,12 @@ describe('the one tab row of a question page', () => {
     });
   });
 
-  it('gives Bottleneck the machines’ tabs, with Risk next pressed', () => {
+  it('draws no tab row on Bottleneck, parked with OEM off the Machines tabs (Bhaven’s review row 37)', () => {
     expect(entry('forecast-scorecard', 'a9-bottleneck-forecast')).toEqual({
-      label: 'Screens in Which machines hurt',
-      tabs: [
-        'Machines',
-        'Age',
-        'OEM',
-        '[Risk next]',
-        'Compare',
-        'Footprint',
-        'Energy',
-        'Cell moves',
-      ],
+      label: null,
+      tabs: [],
     });
+    expect(entry('machines', 'oem-analytics')).toEqual({ label: null, tabs: [] });
   });
 
   it('draws no tab row on Today, the Action Center or Team Focus: they open from Today’s cards (Bhaven’s review row 3)', () => {
