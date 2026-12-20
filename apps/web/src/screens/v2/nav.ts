@@ -5,6 +5,8 @@ import type { MessageKey } from '@uptimo/shared/i18n';
 import type { IconName } from '../../ui/v2/icons.js';
 import type { PaletteEntry } from '../../ui/v2/palette-match.js';
 import type { HeaderLink, NavItem } from '../../ui/v2/shell.js';
+import type { ProfileLink } from '../../ui/v2/account-sheet.js';
+import { settingsAccess } from './settings/model.js';
 import { CHECKLIST_PATH } from '../analytics/groups.js';
 import { itemsOf } from './data-checklist/adapter.js';
 import { KEY as CHECKLIST_KEY } from './data-checklist/live.js';
@@ -26,6 +28,7 @@ const ICON: Record<SectionId, IconName> = {
   spares: 'list',
   people: 'people',
   reports: 'reports',
+  park: 'pause',
   guide: 'guide',
 };
 
@@ -56,8 +59,11 @@ export function navItems(
     end: true,
   };
   const chat = chatItem(role, t);
-  if (role === undefined || mayOpenDesk(role)) return [...sections, ...chat, desk];
-  if (sections.length > 0) return [...sections, ...chat];
+  // Park for later sits low, after Chat, out of the way of the pages people work in (Bhaven's review).
+  const parked = sections.filter((item) => item.id === 'park');
+  const main = sections.filter((item) => item.id !== 'park');
+  if (role === undefined || mayOpenDesk(role)) return [...main, ...chat, ...parked, desk];
+  if (sections.length > 0) return [...main, ...chat, ...parked];
   const [floor, ...rest] = floorRail(t);
   return [floor as NavItem, ...chat, ...rest];
 }
@@ -118,6 +124,20 @@ export function headerLinks(
     tone: recordsToFix && recordsToFix > 0 ? 'risk' : 'neutral',
   };
   return [checklist, guide];
+}
+
+/** The profile menu's extra rows (review row 21): the Guide for everyone, Settings for whoever holds a settings right. */
+export function profileLinks(
+  role: string | undefined,
+  t: (key: MessageKey) => string,
+): ProfileLink[] {
+  const guide: ProfileLink = {
+    to: '/analytics/guide',
+    label: t('review.profile.guide'),
+    kind: 'guide',
+  };
+  if (role === undefined || settingsAccess(role) !== 'allowed') return [guide];
+  return [{ to: '/settings', label: t('review.profile.settings'), kind: 'settings' }, guide];
 }
 
 /** How many records the Data checklist asks to fix: its engine figure's open items; null when it is not computed. */

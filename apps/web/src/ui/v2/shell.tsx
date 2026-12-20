@@ -128,10 +128,15 @@ function Rail({
   inert,
   at,
   onGo,
+  pinned,
+  onPin,
 }: {
   nav: NavItem[];
   menu: boolean;
   inert: boolean;
+  /** A wide screen keeps the rail open with its names only while pinned; unpinned it slides out on hover (review row 23). */
+  pinned: boolean;
+  onPin: () => void;
   /** The address now showing: a click on the link to it replaces the history entry instead of adding one. */
   at?: string;
   onGo: () => void;
@@ -160,6 +165,8 @@ function Rail({
             onClick={(e) => {
               if (!isPlain(e)) return;
               e.preventDefault();
+              // A mouse click lets the rail slide back in; a keyboard press keeps focus where it is.
+              if (e.detail > 0) e.currentTarget.blur();
               onGo();
               navigate(item.href, { replace: item.href === at });
             }}
@@ -168,9 +175,58 @@ function Rail({
             <span className="v2-rail-label">{item.label}</span>
           </a>
         ))}
+        <PinButton pinned={pinned} onPin={onPin} />
       </nav>
     </div>
   );
+}
+
+/** The rail's foot on a wide screen: keep the menu open, or let it slide in again. */
+function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
+  const { t } = useTranslation();
+  const label = t(pinned ? 'review.rail.collapse' : 'review.rail.expand');
+  return (
+    <button
+      type="button"
+      className="v2-rail-pin"
+      aria-pressed={pinned}
+      aria-label={label}
+      title={label}
+      onClick={(e) => {
+        if (e.detail > 0) e.currentTarget.blur();
+        onPin();
+      }}
+    >
+      <Icon name="chevronRight" size={16} />
+    </button>
+  );
+}
+
+const PIN_KEY = 'uptimo.rail.pinned';
+
+/**
+ * Whether a wide screen keeps the rail open (Bhaven's review row 23). It used to stay open on any screen 1280 px or
+ * wider, so in a full Chrome window it never slid out or in, while a narrower window (Claude's browser pane) did. Now
+ * it slides on hover everywhere unless the person pins it open; the choice stays in this browser.
+ */
+function usePinned(): [boolean, () => void] {
+  const [pinned, setPinned] = useState(() => {
+    try {
+      return typeof localStorage !== 'undefined' && localStorage.getItem(PIN_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggle = () =>
+    setPinned((was) => {
+      try {
+        localStorage.setItem(PIN_KEY, was ? '0' : '1');
+      } catch {
+        // a private window keeps the choice for this page only
+      }
+      return !was;
+    });
+  return [pinned, toggle];
 }
 
 const remeasure = (e: TransitionEvent) =>
@@ -191,6 +247,8 @@ export type ShellProps = {
   onAlerts?: () => void;
   /** Pages the header links to beside the search: the Data checklist's pill and the Guide's "?" (ADR 0072 decision 5). */
   links?: readonly HeaderLink[];
+  /** The signed-in person's profile control at the header's right (review row 21); the app draws it. */
+  account?: ReactNode;
   drawer?: DrawerSpec | null;
   children: ReactNode;
 };
@@ -211,42 +269,46 @@ export function Shell({
   alerts = 0,
   onAlerts,
   links,
+  account,
   drawer = null,
   children,
 }: ShellProps) {
   const go = useContext(NavigateContext);
+  const [pinned, togglePin] = usePinned();
   const ui = useOverlays(search !== undefined, at);
-  const { menu, setMenu } = ui;
   const { covered } = useDrawerFrame(drawer !== null);
   const index = usePageIndex(search);
   return (
     <div
       className="v2-app v2-frame"
       data-drawer={drawer !== null}
-      data-menu={menu}
+      data-menu={ui.menu}
+      data-rail={pinned ? 'pinned' : 'slim'}
       onTransitionEnd={remeasure}
     >
       <Rail
         nav={nav}
-        menu={menu}
+        menu={ui.menu}
         inert={covered || ui.search}
         at={at}
-        onGo={() => setMenu(false)}
+        onGo={() => ui.setMenu(false)}
+        {...{ pinned, onPin: togglePin }}
       />
-      {menu ? <ScrimButton onClose={() => setMenu(false)} /> : null}
-      <div className="v2-main" inert={covered || ui.search || menu}>
+      {ui.menu ? <ScrimButton onClose={() => ui.setMenu(false)} /> : null}
+      <div className="v2-main" inert={covered || ui.search || ui.menu}>
         <Header
           title={title}
           plant={plant}
           alerts={alerts}
           links={links}
-          menu={menu}
+          menu={ui.menu}
           menuRef={ui.menuRef}
           searchRef={ui.searchRef}
-          onMenu={() => setMenu((m) => !m)}
+          onMenu={() => ui.setMenu((m) => !m)}
           onSearch={search ? () => ui.setSearch(true) : undefined}
           onAlerts={onAlerts}
           onGo={(to) => go(to, { replace: to === at })}
+          account={account}
         />
         <Body index={index} covered={drawer !== null}>
           {children}

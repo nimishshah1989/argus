@@ -22,7 +22,7 @@ const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
  * no route is renamed (decision 5).
  */
 export type SectionId =
-  'today' | 'machines' | 'problems' | 'pm' | 'spares' | 'people' | 'reports' | 'guide';
+  'today' | 'machines' | 'problems' | 'pm' | 'spares' | 'people' | 'reports' | 'park' | 'guide';
 
 export interface ShellTab {
   /** The real route, with the query that picks the screen when the group page has several. */
@@ -38,6 +38,8 @@ export interface ShellTab {
   also?: readonly string[];
   /** The page's own name when the tab is named otherwise: the search still finds the page by it. */
   aka?: MessageKey;
+  /** A page of the entry that draws no tab (Bhaven's review row 3): it still marks the entry and the search finds it. */
+  hidden?: boolean;
 }
 
 export interface ShellSection {
@@ -49,7 +51,19 @@ export interface ShellSection {
   tabs: ShellTab[];
   /** Lives in the header, not the rail: the Guide is the header's "?" (ADR 0072 decision 5). */
   header?: boolean;
+  /** Only these roles see the entry (Park for later: the admin and the maintenance head, never a guest's login). */
+  roles?: readonly string[];
 }
+
+/** Where Park for later opens (Bhaven's review, rows 3, 15, 22, 26 and the rest): everything taken off the main screens. */
+export const PARK_PATH = '/analytics/park';
+
+/** Who sees Park for later: the admin and the maintenance head; never a login shown to auditors or customers. */
+const PARK_ROLES: readonly string[] = ['admin', 'head'];
+
+/** The section a parked page marks: Park for later for whoever sees it, else Today, where the page came from. */
+export const parkedUnder = (role: string | undefined): SectionId =>
+  role === undefined || PARK_ROLES.includes(role) ? 'park' : 'today';
 
 const BREAKDOWNS = '/analytics/breakdowns';
 const MACHINES = '/analytics/machines';
@@ -66,14 +80,22 @@ export const SECTIONS: readonly ShellSection[] = [
     id: 'today',
     label: 'ashell.section.today',
     question: 'ashell.question.now',
+    // Bhaven's review row 3: no tab row on Today. The Action Center and Team Focus open from Today's cards (and stay
+    // under Today by their routes); My dashboard and Emergencies wait on Park for later.
     tabs: [
       { to: '/analytics/today', label: 'ashell.tab.inbox', aka: 'analytics.screen.dashboard' },
-      { to: ACTION_CENTER_PATH, label: 'ashell.tab.nudges', aka: 'analytics.screen.action-center' },
-      { to: TEAM_FOCUS_PATH, label: 'ashell.tab.owners', aka: 'analytics.screen.team-focus' },
-      // The cards a person chose to watch (ADR 0122): last, so the three pages that say what to do stay first.
-      { to: DASHBOARDS_PATH, label: 'dsh.tab' },
-      // Every press of the red button (ADR 0185): for whoever may close one.
-      { to: '/analytics/emergencies', label: 'ashell.tab.emergencies', needs: 'emergency.close' },
+      {
+        to: ACTION_CENTER_PATH,
+        label: 'ashell.tab.nudges',
+        aka: 'analytics.screen.action-center',
+        hidden: true,
+      },
+      {
+        to: TEAM_FOCUS_PATH,
+        label: 'ashell.tab.owners',
+        aka: 'analytics.screen.team-focus',
+        hidden: true,
+      },
     ],
   },
   {
@@ -176,6 +198,22 @@ export const SECTIONS: readonly ShellSection[] = [
       screenTab(FORECAST, 'forecast-lab', 'ashell.tab.forecast'),
     ],
   },
+  // Bhaven's review: what came off the main screens, kept unchanged until each gets a new home. Nothing is deleted.
+  {
+    id: 'park',
+    label: 'review.park.title',
+    question: 'review.park.question',
+    roles: PARK_ROLES,
+    tabs: [
+      { to: PARK_PATH, label: 'review.park.title' },
+      // The cards a person chose to watch (ADR 0122).
+      { to: DASHBOARDS_PATH, label: 'dsh.tab' },
+      // Every press of the red button (ADR 0185): for whoever may close one.
+      { to: '/analytics/emergencies', label: 'ashell.tab.emergencies', needs: 'emergency.close' },
+      // The records to fix (row 26): off the top bar, since auditors and customers see the main screens.
+      { to: CHECKLIST_PATH, label: 'analytics.screen.data-checklist' },
+    ],
+  },
   {
     id: 'guide',
     label: 'ashell.section.guide',
@@ -196,12 +234,16 @@ export function sectionsFor(
   if (role !== undefined && !readsAnalytics(role))
     return SECTIONS.filter((section) => section.id === 'guide').map((section) => ({ ...section }));
   const money = role === undefined || mayReadMoney(role);
-  return SECTIONS.map((section) => ({
-    ...section,
-    tabs: section.tabs.filter(
-      (tab) => (money || !tab.money) && (!tab.needs || !grants || grants.includes(tab.needs)),
-    ),
-  })).filter((section) => section.tabs.length > 0);
+  return SECTIONS.filter(
+    (section) => !section.roles || role === undefined || section.roles.includes(role),
+  )
+    .map((section) => ({
+      ...section,
+      tabs: section.tabs.filter(
+        (tab) => (money || !tab.money) && (!tab.needs || !grants || grants.includes(tab.needs)),
+      ),
+    }))
+    .filter((section) => section.tabs.length > 0);
 }
 
 /** Where a section's menu entry goes: its first tab that is a page of its own (none points elsewhere today), else its first tab. */
@@ -273,8 +315,6 @@ export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] 
     ...sections.flatMap(sectionEntries),
     ...sections.flatMap((section) => section.tabs.flatMap((tab) => screenEntries(sections, tab))),
   ];
-  if (sections.some((section) => section.id === 'today'))
-    entries.push({ to: CHECKLIST_PATH, name: 'analytics.screen.data-checklist', section: null });
   for (const entry of entries) {
     const id = `${entry.to} ${entry.name}`;
     if (!seen.has(id)) out.push(entry);

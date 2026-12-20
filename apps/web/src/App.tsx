@@ -26,6 +26,7 @@ import { ViewAsBar } from './screens/v2/settings-access/ViewAsBar.js';
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
 import { PlannerRoute } from './screens/v2/planner/View.js';
 import { WorkFlowRoute } from './screens/v2/work-flow/View.js';
+import { ParkRoute } from './screens/v2/park/View.js';
 import { PmDatesRoute } from './screens/v2/pm-dates/View.js';
 import { ChatRoute } from './screens/v2/chat/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
@@ -42,8 +43,21 @@ const Gallery =
     ? lazy(() => import('./gallery/Gallery.js'))
     : null;
 
-export function App() {
+/** The kit gallery in a dev build; a production build has none and says so. */
+function GalleryRoute() {
   const { t } = useTranslation();
+  return Gallery ? (
+    <Suspense fallback={null}>
+      <Gallery />
+    </Suspense>
+  ) : (
+    <main className="v2-card v2-pad">
+      <h1 className="v2-title">{t('kit.notFound')}</h1>
+    </main>
+  );
+}
+
+export function App() {
   const location = useLocation();
   const kiosk = location.pathname === '/desk/board' && location.search.includes('kiosk=1');
   return (
@@ -76,6 +90,7 @@ export function App() {
         <Route path="/analytics/planner" element={<PlannerRoute />} />
         <Route path="/spares" element={<SparesRoute />} />
         <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
+        <Route path="/analytics/park" element={<ParkRoute />} />
         <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
         <Route path="/chat" element={<ChatRoute />} />
         <Route path="/emergency" element={<RaiseView />} />
@@ -83,20 +98,7 @@ export function App() {
         <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
         <Route path="/analytics/:group" element={<AnalyticsFace />} />
         <Route path="/desk/:id?" element={<DeskRoute />} />
-        <Route
-          path="/gallery"
-          element={
-            Gallery ? (
-              <Suspense fallback={null}>
-                <Gallery />
-              </Suspense>
-            ) : (
-              <main className="v2-card v2-pad">
-                <h1 className="v2-title">{t('kit.notFound')}</h1>
-              </main>
-            )
-          }
-        />
+        <Route path="/gallery" element={<GalleryRoute />} />
         <Route path="*" element={<Navigate to="/floor" replace />} />
       </Routes>
     </>

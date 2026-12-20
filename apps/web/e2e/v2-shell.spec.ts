@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { openProfile } from './profile.js';
 
 /**
  * Ticket 91, the v2 shell: what v1's analytics shell had (the Desk link, the Ctrl K search over every page) and a rail
@@ -25,7 +26,12 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
   page,
 }) => {
   await openMachines(page, 'head');
-  await expect(rail(page).getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Desk']);
+  await expect(rail(page).getByRole('link')).toHaveText([
+    ...SECTIONS,
+    'Chat',
+    'Park for later',
+    'Desk',
+  ]);
   await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
@@ -34,15 +40,16 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
   await expect(page).toHaveURL(/\/desk(\/|$|\?)/);
 });
 
-const guide = (page: Page) =>
-  page.locator('header.v2-header').getByRole('link', { name: 'Guide', exact: true });
+/** The Guide, in the profile menu at the header's right (Bhaven's review row 21). */
+const guide = async (page: Page) =>
+  (await openProfile(page)).getByRole('link', { name: 'Guide', exact: true });
 
 test('a technician has the way out to the desk on the rail, the Guide in the header, and no figures sections', async ({
   page,
 }) => {
   await openMachines(page, 'asha');
   await expect(rail(page).getByRole('link')).toHaveText(['Chat', 'Desk']);
-  await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
+  await expect(await guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
 test('an operator has the Guide in the header and no desk: the rail holds the floor and the live board', async ({
@@ -50,7 +57,7 @@ test('an operator has the Guide in the header and no desk: the rail holds the fl
 }) => {
   await openMachines(page, 'op');
   await expect(rail(page).getByRole('link')).toHaveText(['Floor', 'Chat', 'Live board']);
-  await expect(guide(page)).toHaveAttribute('href', '/analytics/guide');
+  await expect(await guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
 test('Ctrl K opens a search over every page, typing narrows it, Enter goes there and Esc puts focus back', async ({

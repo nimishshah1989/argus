@@ -13,7 +13,8 @@ import { RowsBehind, type RowsBehindModel } from '../../../ui/v2/domain/rows-beh
 import { DrillOpenContext } from '../../../ui/v2/drill.js';
 import { NavigateContext, Shell } from '../../../ui/v2/shell.js';
 import { useScreenModel, type Provider } from '../data.js';
-import { headerLinks, usePaletteEntries } from '../nav.js';
+import { profileLinks, usePaletteEntries } from '../nav.js';
+import { ProfileMenu } from '../../../ui/v2/account-sheet.js';
 import { mayOpenDesk } from '../../../roles.js';
 import { usePlantFind } from '../search/find.js';
 import type { SectionId } from '../../analytics/shell/shell-data.js';
@@ -161,7 +162,7 @@ const pageFor =
  * may open.
  */
 export function EntityShell({ local, rows, drawer = null, children, ...shell }: EntityShellProps) {
-  const { role, company, recordsToFix = null, section = null } = useContext(WhoContext);
+  const { role, company } = useContext(WhoContext);
   const pageOf = useMemo(() => pageFor(role), [role]);
   const { current: asked, open, close } = useEntityParam();
   const page = asked ? pageOf(asked) : null;
@@ -173,9 +174,9 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
   const pages = usePaletteEntries(role);
   const find = usePlantFind(role);
   const { t } = useTranslation();
-  const links = headerLinks(section, role, recordsToFix, (key, values) =>
-    t(key as MessageKey, { ...values }),
-  );
+  // Bhaven's review rows 21 and 26: no "records to fix" pill and no "?" in the header; the Guide and Settings sit
+  // in the profile menu, and the Data checklist waits on the Park for later page.
+  const profile = profileLinks(role, (key) => t(key));
   const navigate = useNavigate();
   const location = useLocation();
   const press = (ref: EntityRef) => {
@@ -196,7 +197,7 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
               plant={company}
               search={pages}
               find={find}
-              links={links}
+              account={<ProfileMenu links={profile} />}
               at={location.pathname + location.search}
               drawer={rowsDrawer ?? entityDrawer ?? drawer}
             >

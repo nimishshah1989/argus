@@ -10,10 +10,10 @@ const tabsOf = (role: string, id: string) =>
     ?.tabs.map((tab) => tab.to);
 
 describe('the shell menu', () => {
-  it('has the seven entries of ADR 0086 and the Guide', () => {
+  it('has the seven entries of ADR 0086, Park for later (Bhaven’s review) and the Guide', () => {
     expect(
       SECTIONS.filter((section) => section.id !== 'guide').map((section) => section.id),
-    ).toEqual(['today', 'machines', 'problems', 'pm', 'spares', 'people', 'reports']);
+    ).toEqual(['today', 'machines', 'problems', 'pm', 'spares', 'people', 'reports', 'park']);
     expect(SECTIONS.at(-1)?.id).toBe('guide');
   });
 
@@ -22,7 +22,9 @@ describe('the shell menu', () => {
       const found = locate(`/analytics/${group.id}`, '');
       expect(found, group.id).not.toBeNull();
     }
-    expect(locate('/analytics/today/checklist', '')?.section.id).toBe('today');
+    // Bhaven's review row 26: the Data checklist left the header for Park for later.
+    expect(locate('/analytics/today/checklist', '')?.section.id).toBe('park');
+    expect(locate('/analytics/park', '')?.section.id).toBe('park');
     expect(locate('/analytics/today/action-center', '')?.section.id).toBe('today');
     expect(locate('/analytics/machines/abc', '')?.section.id).toBe('machines');
   });
@@ -40,8 +42,10 @@ describe('the shell menu', () => {
 const DRAWN = SECTIONS.filter((section) => section.tabs.length > 0).map((section) => section.id);
 
 describe('which sections a login sees', () => {
-  it('shows a head, a plant head and an admin all of them', () => {
-    for (const role of ['head', 'plant_head', 'admin']) expect(names(role), role).toEqual(DRAWN);
+  it('shows a head and an admin all of them, and a plant head all but Park for later', () => {
+    for (const role of ['head', 'admin']) expect(names(role), role).toEqual(DRAWN);
+    expect(names('plant_head')).toEqual(DRAWN.filter((id) => id !== 'park'));
+    expect(names('supervisor')).not.toContain('park');
   });
 
   it('keeps money from a supervisor but not the rest of Reports, and gives Team Manpower and PM the PM calendar', () => {

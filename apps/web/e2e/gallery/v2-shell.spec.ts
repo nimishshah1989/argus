@@ -18,24 +18,22 @@ async function open(page: Page, width = 1440, theme = 'light') {
 test('the rail has the menu words and, last, the way out to the desk', async ({ page }) => {
   await open(page);
   const links = rail(page).getByRole('link');
-  // ADR 0086: Today, Machines, Breakdowns, PM, Spares, Team, Reports, then Chat (ADR 0126), then the desk; the Guide
-  // and the Data checklist are in the header.
-  await expect(links).toHaveCount(9);
+  // ADR 0086: Today, Machines, Breakdowns, PM, Spares, Team, Reports, then Chat (ADR 0126), Park for later (Bhaven's
+  // review row 26, admin and head only), then the desk. The Guide sits in the profile menu, the Data checklist under
+  // Park for later (rows 21, 23).
+  await expect(links).toHaveCount(10);
   await expect(links.last()).toHaveText('Desk');
   await expect(links.last()).toHaveAttribute('href', '/desk');
   await expect(rail(page).getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
   );
+  await expect(
+    rail(page).getByRole('link', { name: 'Park for later', exact: true }),
+  ).toHaveAttribute('href', '/analytics/park');
   const header = page.locator('header.v2-header');
-  await expect(header.getByRole('link', { name: 'Guide', exact: true })).toHaveAttribute(
-    'href',
-    '/analytics/guide',
-  );
-  await expect(header.getByRole('link', { name: 'Data checklist', exact: true })).toHaveAttribute(
-    'href',
-    '/analytics/today/checklist',
-  );
+  await expect(header.getByRole('link')).toHaveCount(0);
+  await expect(header.getByRole('button', { name: 'Alerts' })).toHaveCount(0);
 });
 
 test('Ctrl K opens the search with the cursor in its box; typing narrows it; Esc closes it and focus goes back to the control', async ({

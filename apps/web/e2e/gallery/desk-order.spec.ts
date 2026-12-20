@@ -16,10 +16,14 @@ const RAIL = [
   'a: Reports',
   'a: Chat',
   'a: Desk',
+  'button: Keep the men',
   'button: Menu',
 ];
 // The search names what it finds ("Search machines, tickets, people"); the list keeps a control's first twelve letters.
-const HEADER = ['button: Search machi', 'a: Data checkli', 'a: Guide', 'button: Alerts'];
+// Bhaven's review row 21: the Guide and Settings sit in the profile menu, named for the person signed in; no bell.
+const HEADER = ['button: Search machi', 'button: Asha'];
+/** The rail's pin shows only on a wide screen (row 22). */
+const phone = (list: string[]) => list.filter((control) => control !== 'button: Keep the men');
 const TABS = [
   'button: Open (3)',
   'button: Mine',
@@ -157,11 +161,11 @@ for (const scheme of ['light', 'dark'] as const) {
     test('phone: Open, Mine, Team and the ticket page keep their order', async ({ page }) => {
       await mockDesk(page);
       const screens: [string, string[]][] = [
-        ['/desk', OPEN],
-        ['/desk/mine', MINE],
-        ['/desk/team', TEAM],
-        [`/desk/${TICKETS.working}`, WORKING],
-        [`/desk/${TICKETS.closed}`, CLOSED],
+        ['/desk', phone(OPEN)],
+        ['/desk/mine', phone(MINE)],
+        ['/desk/team', phone(TEAM)],
+        [`/desk/${TICKETS.working}`, phone(WORKING)],
+        [`/desk/${TICKETS.closed}`, phone(CLOSED)],
       ];
       for (const [path, expected] of screens) {
         await page.goto(path);

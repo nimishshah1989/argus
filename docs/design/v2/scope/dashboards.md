@@ -20,3 +20,9 @@ for on 14 Dec: a person chooses the cards. Wireframe `design/wireframes/S70-my-d
 | Rearranging on a tablet or phone                                     | not asked                    | no    | Cards stack under 1024 px; add, remove and settings still work                         |
 | Menu entry for technicians and the wall screen                       | not asked; locked flows      | no    | The page opens for them by address; the entry is Nimish's call (ADR 0122)              |
 | Dashboard as the landing page of Today                               | T8 brief ("the entry point") | no    | A tab instead, so the approved inbox stays first; Nimish's call (ADR 0122)             |
+
+## Bhaven's review, 19 Dec 2026 (row 3)
+
+| Item                         | Source   | v2  | Where in v2                                                      |
+| ---------------------------- | -------- | --- | ---------------------------------------------------------------- |
+| My dashboard tab under Today | ADR 0122 | yes | Moved to Park for later (`/analytics/park`), same page and route |
