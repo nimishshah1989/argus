@@ -13,6 +13,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
+import './settings.css';
 
 /** Wide: the Desk group then every page, the open one marked. Phone home: the same pages as a list with their sub lines. */
 function Menu({
@@ -106,7 +107,11 @@ function PageBody({ page }: { page: PlantPage }) {
   return <View />;
 }
 
-/** What an admin or head sees: the menu (wide, or the phone home list) or a back link, then the page or "Back to desk". */
+/**
+ * What an admin or head sees. Wide: the menu in its own column beside the open page, so a click shows the page at once
+ * (Bhaven's review row 82: the page used to open below the whole menu, off screen). Phone: the home list or a back
+ * link, then the page or "Back to desk".
+ */
 function Allowed(props: {
   page: PlantPage;
   wide: boolean;
@@ -116,10 +121,21 @@ function Allowed(props: {
   const { t } = useTranslation();
   const { page, wide, pages, failed } = props;
   const phoneMenu = !wide && page === 'home';
+  if (wide)
+    return (
+      <div className="v2-settings">
+        <div className="v2-settings-menu">
+          <Menu pages={pages} failed={failed} page={page} phone={false} />
+        </div>
+        <div className="v2-settings-page">
+          <PageBody page={page} />
+        </div>
+      </div>
+    );
   return (
     <>
-      {wide || phoneMenu ? (
-        <Menu pages={pages} failed={failed} page={page} phone={phoneMenu} />
+      {phoneMenu ? (
+        <Menu pages={pages} failed={failed} page={page} phone />
       ) : (
         <Link to="/settings" className="v2-link">
           {t('plant.title')}
