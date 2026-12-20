@@ -2,6 +2,7 @@ import type { NavItem } from '../../../ui/v2/shell.js';
 import { DocHead, useDocHead } from '../doc-head/DocHead.js';
 import { LiveInsights } from '../insights/Insights.js';
 import { useAddMachine } from './AddMachine.js';
+import { LiveFactoryMap } from './FactoryMap.js';
 import { useSplitDrill } from './SplitDrill.js';
 import { SplitOpen } from './split-open.js';
 import type { RegistersModel } from './model.js';
@@ -37,6 +38,7 @@ export function LiveRegisters({
           ),
         }}
         drawer={add.drawer ?? drill.drawer}
+        map={(docNo) => <LiveFactoryMap docNo={docNo} />}
         {...shell}
       />
     </SplitOpen.Provider>

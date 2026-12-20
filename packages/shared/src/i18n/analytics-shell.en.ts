@@ -27,6 +27,7 @@ export const analyticsShellEn = {
   'ashell.tab.compare': 'Compare',
   'ashell.tab.energy': 'Energy',
   'ashell.tab.cellMoves': 'Cell moves',
+  'ashell.tab.factoryMap': 'Factory map',
   'ashell.tab.plannedWork': 'Planned work',
   'ashell.tab.monthly': 'Monthly',
   'ashell.tab.annual': 'Annual',

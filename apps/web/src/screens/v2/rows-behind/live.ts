@@ -154,3 +154,16 @@ async function registerRows(
     catalogue,
   );
 }
+
+/** Every machine the registers figure counts, on every page, as drill rows: the factory map (Bhaven's review row 38). */
+export async function allRegisterMachines(
+  client: ProviderContext['client'],
+): Promise<MachineDrillRow[]> {
+  const reply = await liveReply(client);
+  const figure = reply.figures.find((candidate) => candidate.key === 'registers');
+  if (figure?.status !== 'ready' || figure.drill.type !== 'machine') return [];
+  const drill = await rowsOf(figure.drill.type, figure.drill.ids, (type, part) =>
+    liveDrill(client, type, part),
+  );
+  return drill.rows as MachineDrillRow[];
+}

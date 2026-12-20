@@ -20,6 +20,7 @@ export const analyticsShellGu = gujarati(analyticsShellEn, {
   'ashell.tab.compare': 'સરખામણી',
   'ashell.tab.energy': 'ઊર્જા',
   'ashell.tab.cellMoves': 'સેલ ફેરફાર',
+  'ashell.tab.factoryMap': 'ફેક્ટરી નકશો',
   'ashell.tab.plannedWork': 'આયોજિત કામ',
   'ashell.tab.monthly': 'માસિક',
   'ashell.tab.annual': 'વાર્ષિક',

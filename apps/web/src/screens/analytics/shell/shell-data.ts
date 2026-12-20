@@ -114,6 +114,8 @@ export const SECTIONS: readonly ShellSection[] = [
       screenTab(MACHINES, 'a7-footprint'),
       screenTab(MACHINES, 'a5-energy', 'ashell.tab.energy'),
       screenTab(MACHINES, 'cell-change-log', 'ashell.tab.cellMoves'),
+      // The factory map (Bhaven's review row 38): the register's own view of every machine by location and cell.
+      { to: `${MACHINES}?show=map`, label: 'ashell.tab.factoryMap' },
       // OEM and Risk next draw no tab for now (row 37): Park for later opens them, and they still mark Machines.
       { ...screenTab(MACHINES, 'oem-analytics', 'ashell.tab.oem'), hidden: true },
       // Bottleneck and forecast, under machines (ADR 0078 decision 3).

@@ -327,6 +327,7 @@ function BreakdownView({
 const LIST = 'list';
 const ANALYTICS = 'analytics';
 const BREAKDOWNS = 'breakdowns';
+const MAP = 'map';
 
 /** The register's tiles, its category row and its two views; the URL holds the register and the view, replaced in place. */
 function useRegisterPlace(model: RegistersModel) {
@@ -399,6 +400,7 @@ export function RegistersView({
   insights,
   doc,
   drawer = null,
+  map,
 }: {
   model: RegistersModel;
   nav: NavItem[];
@@ -409,6 +411,8 @@ export function RegistersView({
   doc?: { head: Required<DocHead>; bar: ReactNode };
   /** The page's own full-page form (Add machine, live only). */
   drawer?: DrawerSpec | null;
+  /** The factory map (row 38, `show=map`): live only. */
+  map?: (docNo: string) => ReactNode;
 }) {
   const { page, view, set } = useRegisterPlace(model);
   const head = doc?.head ?? machinesHead(model);
@@ -419,14 +423,17 @@ export function RegistersView({
       </EntityShell>
     );
   const body =
-    view === BREAKDOWNS ? (
+    view === MAP && map ? (
+      map(head.formNo)
+    ) : view === BREAKDOWNS ? (
       <BreakdownView page={page} model={model} insights={insights} />
     ) : (
       <RegisterPages model={model} page={page} view={view} set={set} docNo={head.formNo} />
     );
   return (
     <EntityShell nav={nav} title={title} drawer={drawer}>
-      {doc?.bar ?? <DefaultDocBar head={head} />}
+      {/* The map is every register at once: it carries its own download, not the machine list's document head. */}
+      {view === MAP && map ? null : (doc?.bar ?? <DefaultDocBar head={head} />)}
       {body}
       <SourceLine text={model.source} />
     </EntityShell>
