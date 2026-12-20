@@ -1,3 +1,4 @@
+import { LinkButton } from '../button.js';
 import { EntityChip, type EntityChipProps } from '../entity-chip.js';
 import { DetailFigure, DetailSection, SourceLine } from './detail-parts.js';
 
@@ -10,6 +11,8 @@ export type PersonDetailData = {
   /** This month: the jobs they closed and the hours they worked; both empty when the plant records neither (the part is left out). */
   jobs: string;
   hours: string;
+  /** Their own work flow (Bhaven's review row 70): the Work flow page narrowed to them. */
+  flowHref?: string;
 };
 
 export type PersonDetailWords = {
@@ -19,6 +22,8 @@ export type PersonDetailWords = {
   month: string;
   jobs: string;
   hours: string;
+  /** The link to their own work flow. */
+  flow?: string;
 };
 
 /** A person in full, in the drawer: their role, what they are on now, and this month's jobs and hours. */
@@ -51,6 +56,13 @@ export function PersonDetail({
             <DetailFigure label={words.hours} value={p.hours} />
           </div>
         </DetailSection>
+      ) : null}
+      {p.flowHref && words.flow ? (
+        <div>
+          <LinkButton href={p.flowHref} tier="secondary">
+            {words.flow}
+          </LinkButton>
+        </div>
       ) : null}
       <SourceLine text={source} />
     </div>
