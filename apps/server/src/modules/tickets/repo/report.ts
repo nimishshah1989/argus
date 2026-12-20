@@ -324,9 +324,10 @@ export async function loadReport(
     handoverName: (row.handover_name as string | null) ?? null,
   });
   const people = (
-    await client.query('SELECT person_id, role FROM breakdown_report_person WHERE report_id = $1', [
-      row.id,
-    ])
+    await client.query(
+      'SELECT person_id, role FROM breakdown_report_person WHERE report_id = $1 AND removed_at IS NULL',
+      [row.id],
+    )
   ).rows.map((p) => ({
     personId: p.person_id as string,
     role: p.role as 'done' | 'supported',

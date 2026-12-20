@@ -156,3 +156,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | ----------------------------------------------------------------------------------------------------------- | --------------- | ------ | -------------------------------------------------------------------------- |
 | Order: problem, note, status, facts, minutes, breakdown report, full history, spares used, who worked on it | Bhaven's row 54 | moved  | one column on every screen, in that order, after the actions and Last time |
 | SLA timers on the ticket                                                                                    | S29             | parked | off the page; Park for later lists them; still drawn on `?sla=1`           |
+
+## Bhaven's review row 56 (20 Dec 2026, ADR 0214)
+
+| Item                                              | Source               | v2    | Where in v2                                      |
+| ------------------------------------------------- | -------------------- | ----- | ------------------------------------------------ |
+| Edit button, the old form with every report field | old platform, row 56 | new   | Ticket page (admin), full page `/desk/<id>/edit` |
+| Edit the machine or the ticket's times            | old form             | moved | Admin > Correct on the ticket, as before         |
