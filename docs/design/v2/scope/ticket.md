@@ -163,3 +163,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | ------------------------------------------------- | -------------------- | ----- | ------------------------------------------------ |
 | Edit button, the old form with every report field | old platform, row 56 | new   | Ticket page (admin), full page `/desk/<id>/edit` |
 | Edit the machine or the ticket's times            | old form             | moved | Admin > Correct on the ticket, as before         |
+
+## Bhaven's review row 83 (20 Dec 2026, ADR 0215)
+
+| Item                                                | Source          | v2  | Where in v2                                                            |
+| --------------------------------------------------- | --------------- | --- | ---------------------------------------------------------------------- |
+| Photos: Take photo, Choose from gallery, thumbnails | Bhaven's row 83 | new | Ticket page after the breakdown report; + Add breakdown; Edit (row 56) |
+| Tap a thumbnail to see it full size                 | Bhaven's row 83 | new | opens the photo on its own                                             |

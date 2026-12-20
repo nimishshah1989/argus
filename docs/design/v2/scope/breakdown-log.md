@@ -121,3 +121,12 @@ Everything the page had stays where it was; the log's cells keep their exact tex
 | Total breakdowns, Total downtime, BD hours with no downtime | old dashboard cards, row 52 | new    | Top of the log, then the 30-day chart, then the table       |
 | Last day and last 7 days tiles                              | log pulse (15 Dec)          | parked | Park for later; code kept as `pulseTiles`                   |
 | Machine category: CNC or another group, never mixed         | old platform, row 57        | new    | Choice at the top of the log; cards, chart and table follow |
+
+## Bhaven's review row 53 (20 Dec 2026, ADR 0216)
+
+| Item                                          | Source          | v2             | Where in v2                                                           |
+| --------------------------------------------- | --------------- | -------------- | --------------------------------------------------------------------- |
+| A row opens its breakdown                     | old log, row 53 | changed        | The row opens its ticket; a workbook line with no ticket, its machine |
+| Edit from the breakdown                       | old log, row 53 | new            | Ticket page Edit, admin (row 56)                                      |
+| Delete, Import from PDF, Support requests tab | old log         | needs decision | Not in v2 before; listed for Nimish in ADR 0216                       |
+| Photos on a breakdown                         | Bhaven's row 83 | new            | + Add breakdown form, Edit, ticket page (ADR 0215)                    |
