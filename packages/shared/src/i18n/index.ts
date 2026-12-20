@@ -166,6 +166,8 @@ import { deskAppEn } from './desk-app.en.js';
 import { deskAppGu } from './desk-app.gu.js';
 import { teamReviewEn } from './team-review.en.js';
 import { teamReviewGu } from './team-review.gu.js';
+import { breakdownReviewEn } from './breakdown-review.en.js';
+import { breakdownReviewGu } from './breakdown-review.gu.js';
 
 /** The English catalogues by namespace; each key lives in exactly one. */
 export const NAMESPACES: Record<string, Record<string, string>> = {
@@ -247,6 +249,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'last-time': lastTimeEn,
   'desk-app': deskAppEn,
   'team-review': teamReviewEn,
+  'breakdown-review': breakdownReviewEn,
   'log-pulse': logPulseEn,
   'analytics-v2-team-machines': analyticsV2TeamMachinesEn,
   dashboards: dashboardsEn,
@@ -335,6 +338,7 @@ export const en = {
   ...lastTimeEn,
   ...deskAppEn,
   ...teamReviewEn,
+  ...breakdownReviewEn,
   ...logPulseEn,
   ...analyticsV2TeamMachinesEn,
   ...dashboardsEn,
@@ -425,6 +429,7 @@ export const gu = {
   ...lastTimeGu,
   ...deskAppGu,
   ...teamReviewGu,
+  ...breakdownReviewGu,
   ...logPulseGu,
   ...analyticsV2TeamMachinesGu,
   ...dashboardsGu,
