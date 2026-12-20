@@ -1,0 +1,81 @@
+/* eslint-disable i18next/no-literal-string -- routes, ids and icon names only; every visible word goes through t() */
+import type { ReactNode } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
+import { getMe, getState, listTickets, type TicketListQuery } from '../../../api.js';
+import { mayOpenDesk } from '../../../roles.js';
+import { Icon, type IconName } from '../../../ui/v2/icons.js';
+import { breakdownCount } from '../../desk/openLists.js';
+import { mayOpen } from './model.js';
+import { mineQuery } from './team-model.js';
+import './phone-app.css';
+
+/** The five places of the phone app's maintenance login, in its order (Bhaven's review row 73). */
+export type DeskTab = 'open' | 'mine' | 'team' | 'report' | 'live';
+
+const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
+  { key: 'open', to: '/desk', icon: 'list' },
+  { key: 'mine', to: '/desk/mine', icon: 'wrench' },
+  { key: 'team', to: '/desk/team', icon: 'people' },
+  { key: 'report', to: '/floor', icon: 'alert' },
+  { key: 'live', to: '/desk/board', icon: 'cell' },
+];
+
+const MINE_POLL_MS = 15_000;
+
+/** My jobs in progress or waiting, as the Mine screen lists them: the Mine tab's badge. */
+function useMineCount(enabled: boolean, me: Parameters<typeof mineQuery>[0]): number | undefined {
+  const query = { ...mineQuery(me), status: ['working', 'waiting'] } satisfies TicketListQuery;
+  return useQuery({
+    queryKey: ['desk-mine-count', query],
+    queryFn: () => listTickets({ ...query, limit: 200 }),
+    enabled,
+    staleTime: MINE_POLL_MS,
+    refetchInterval: MINE_POLL_MS,
+  }).data?.items.length;
+}
+
+/**
+ * The phone app's bottom tabs (Open with its breakdown count, Mine with my jobs, Team, Report, Live), drawn on every
+ * Desk page and the Live board. A phone pins them to the bottom of the screen; a wide screen shows them above the
+ * page. A tab the login may not open (Mine for the plant head) is left out; a login that may not open the Desk sees
+ * none (the board's own frame).
+ */
+export function DeskTabBar({ current }: { current: DeskTab }): ReactNode {
+  const { t } = useTranslation();
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const state = useQuery({ queryKey: ['state'], queryFn: getState });
+  const desk = me !== undefined && mayOpenDesk(me.role);
+  const mine = useMineCount(desk, me);
+  if (!desk || !me) return null;
+  const counts: Partial<Record<DeskTab, number | undefined>> = {
+    open: state.data ? breakdownCount(state.data.open) : undefined,
+    mine,
+  };
+  const shown = TABS.filter(
+    ({ key }) => (key !== 'open' && key !== 'mine' && key !== 'team') || mayOpen(key, me.role),
+  );
+  return (
+    <nav className="v2-desk-tabbar" aria-label={t('deskApp.tabs')}>
+      {shown.map(({ key, to, icon }) => {
+        const label = t(`deskApp.tab.${key}`);
+        const count = counts[key];
+        return (
+          <Link
+            key={key}
+            to={to}
+            aria-current={key === current ? 'page' : undefined}
+            aria-label={count ? t('deskApp.tab.count', { label, count }) : label}
+          >
+            <span className="v2-desk-tabicon">
+              <Icon name={icon} size={22} />
+              {count ? <span className="v2-desk-tabbadge">{count}</span> : null}
+            </span>
+            <span>{label}</span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

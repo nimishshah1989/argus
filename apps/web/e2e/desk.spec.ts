@@ -17,12 +17,13 @@ async function expectStatus(page: Page, label: string): Promise<void> {
   await expect(page.locator('header').getByText(label, { exact: true })).toBeVisible();
 }
 
+/** The Desk's phone-app tabs (Bhaven's review row 73): links, the current one marked as the page. */
 const deskTab = (page: Page, name: string | RegExp) =>
-  page.getByRole('group', { name: 'Desk' }).getByRole('button', { name });
+  page.getByRole('navigation', { name: 'Desk' }).getByRole('link', { name });
 
 async function expectOpenBoard(page: Page, ref: string): Promise<void> {
   await page.goto('/desk');
-  await expect(deskTab(page, /Open/)).toHaveAttribute('aria-pressed', 'true');
+  await expect(deskTab(page, /^Open/)).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: /^Breakdowns \(\d+\)$/ })).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(ref) })).toBeVisible();
 }
@@ -74,15 +75,15 @@ async function joinAndLeaveAsSupport(browser: Browser, ref: string): Promise<voi
 async function checkDeskTabs(page: Page, ref: string): Promise<void> {
   const refLink = page.getByRole('link', { name: new RegExp(ref) });
   await page.getByRole('link', { name: /Open tickets/ }).click();
-  await expect(deskTab(page, /Open/)).toHaveAttribute('aria-pressed', 'true');
+  await expect(deskTab(page, /^Open/)).toHaveAttribute('aria-current', 'page');
   // v3: a started job leaves the Breakdowns list; Team now counts its lead
   await expect(refLink).toHaveCount(0);
   await page.getByRole('link', { name: /^Team now: \d+ on/ }).click();
   await expect(page.getByRole('region', { name: 'Working now' })).toContainText(ref);
 
-  await deskTab(page, 'Mine').click();
+  await deskTab(page, /^Mine/).click();
   await expect(page.getByRole('region', { name: 'In progress' })).toContainText(ref);
-  const dayReport = page.getByRole('link', { name: 'Day report', exact: true });
+  const dayReport = page.getByRole('link', { name: 'Download my day report', exact: true });
   await expect(dayReport).toBeVisible();
   await expect(dayReport).toHaveAttribute(
     'href',

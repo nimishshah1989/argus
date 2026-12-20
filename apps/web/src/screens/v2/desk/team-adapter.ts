@@ -89,7 +89,8 @@ export function mineModel(input: MineInput, t: TFunction): MineModel {
       waiting: t('status.waiting'),
       closed: t('desk.view.closed30d'),
       none: t('desk.view.none'),
-      dayReport: t('desk.mine.dayReport'),
+      dayReport: t('deskApp.myReport'),
+      dayReportSub: t('deskApp.reportSub'),
       dayReportError: t('desk.mine.dayReportError'),
     },
   };
