@@ -28,7 +28,12 @@ and OEM parked by row 37); Money and Forecast sat in the Reports row (ADR 0078).
   lists it. OEM and Risk next leave Park: they have a home again.
 - **Search.** A page whose item and old screen name read the same is listed once.
 
+- **Excel (row 66).** The old tool let every table be exported (visible rows, plus an Info sheet) and gave OEM, Money
+  Matters, Forecast Lab, Bottleneck and Problems their own workbook. Here every engine-printed table carries its own
+  Download Excel (header and every row, numbers at full precision); Age and OEM get a page download (OEM: all its tables
+  in one workbook). Bottleneck, Forecast Lab and Problems already had theirs. Column-by-column checks against the
+  old files on the same data are still to do.
+
 ## Not decided here
 
 - Final order of the items and Forecast Lab's position (rows 59, 65 say open).
-- Whether each copied page matches the old tool's Excel export: row 66, checked separately.
