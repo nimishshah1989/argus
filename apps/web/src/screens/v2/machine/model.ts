@@ -87,6 +87,8 @@ export type MachinePageModel = MachineWorkModel & {
   verdict: VerdictData;
   /** Age, floor area, the two loads, breakdowns, breakdown hours, MTTR and PM hours. */
   kpis: KpiData[];
+  /** The row of key figures under the nameplate (Bhaven's review row 43). */
+  keyFigures: KpiData[];
   breakdowns: Block & { facts: Fact[] };
   reliability: Block & { note: string | null; fit: FitModel | null };
   spares: Block & {

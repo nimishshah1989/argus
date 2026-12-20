@@ -167,3 +167,37 @@ export function kpisOf(
   const rank = rankIn(plantOf(page, record), record, t);
   return [...identityCards(record, asOf, rank, t), ...workCards(record, machineId, rank, t)];
 }
+
+/** MTBF: the mean time between its breakdowns, ranked in the plant like the others. */
+function mtbfCard(record: MachineRecord, machineId: string, rank: Rank, t: Translate): KpiData {
+  const n = record.breakdowns?.mtbf;
+  const label = t('review.machine.mtbf');
+  return card(
+    {
+      id: 'mtbf',
+      icon: 'clock',
+      label,
+      value: shown(n, 2, t('analytics.machine.unit.hours')),
+      meaning: n == null ? t('analytics.machine.notAvailable') : '',
+      yardstick: rank((r) => r.breakdowns?.mtbf),
+    },
+    // the breakdowns it is worked out from, as MTTR opens them
+    drillOf({ machineId, part: 'breakdowns', ids: record.drills.breakdowns }, label, t),
+  );
+}
+
+/**
+ * The one row of key figures under the nameplate (Bhaven's review row 43): age, floor area, connected and running
+ * load, breakdown hours, MTTR, MTBF and PM hours. The breakdown count goes to the breakdown summary at the foot.
+ */
+export function keyFiguresOf(
+  record: MachineRecord,
+  at: { page: unknown; asOf: string },
+  machineId: string,
+  t: Translate,
+): KpiData[] {
+  const rank = rankIn(plantOf(at.page, record), record, t);
+  const cards = kpisOf(record, at, machineId, t).filter((card) => card.id !== 'breakdowns');
+  const after = cards.findIndex((card) => card.id === 'mttr') + 1;
+  return [...cards.slice(0, after), mtbfCard(record, machineId, rank, t), ...cards.slice(after)];
+}

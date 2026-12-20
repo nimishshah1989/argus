@@ -17,7 +17,7 @@ import {
 } from './blocks.js';
 import { drillOf, number } from './format.js';
 import { historyBlock, peopleBlock, statusOf, type MachineLog } from './history.js';
-import { kpisOf } from './kpis.js';
+import { keyFiguresOf, kpisOf } from './kpis.js';
 import { reliabilityBlock, sparesBlock } from './reliability.js';
 import type { MachinePageModel, MachineWorkModel } from './model.js';
 
@@ -205,6 +205,7 @@ export function machinePageModel(
     ...work,
     verdict: verdictOf(record, contextOf(reply.asOf, who, t), t),
     kpis: kpisOf(record, { page: page?.value, asOf: reply.asOf }, machineId, t),
+    keyFigures: keyFiguresOf(record, { page: page?.value, asOf: reply.asOf }, machineId, t),
     breakdowns: breakdownsBlock(record, machineId, t),
     reliability: reliabilityBlock(view, note, machineId, t),
     spares,

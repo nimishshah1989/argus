@@ -4,7 +4,8 @@ import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
 
 /**
- * 67c, on the v2 Machine page: one machine's reliability block. A head opens a machine with its own Weibull fit, reads the shape, the
+ * 67c, on the v2 Machine page: one machine's reliability block, parked since Bhaven's review row 46 and opened with
+ * `?park=reliability`. A head opens a machine with its own Weibull fit, reads the shape, the
  * scale, the mean, the sample, the Kaplan-Meier quartiles and the trend word, follows the fit's drill to the
  * breakdown rows, and reads the critical spares with their "15 parts, 5 shown" line. A machine with too little
  * history says "Not enough history" with both counts; a machine with no spare shows no link; a machine the
@@ -227,7 +228,7 @@ test('a head reads one machine’s fit, its parts, and drills from each', async 
   const asked = await stubDrill(page);
   await signIn(page, 'head');
 
-  await page.goto(`/analytics/machines/${FULL_ID}`);
+  await page.goto(`/analytics/machines/${FULL_ID}?park=reliability`);
   await expect(page.getByRole('heading', { name: FULL.code, exact: true })).toBeVisible();
 
   // The fit: its own failures, three numbers, the sample, the quartiles and the word beside the slope.
@@ -285,7 +286,7 @@ test('a machine with too little history and a machine with no spare say so', asy
   await signIn(page, 'head');
 
   // Four failures, three in its category, five needed: both counts print beside its own drill.
-  await page.goto(`/analytics/machines/${PARTIAL_ID}`);
+  await page.goto(`/analytics/machines/${PARTIAL_ID}?park=reliability`);
   const partial = region(page, 'Reliability fit');
   await expect(partial.getByText('Not enough history', { exact: true })).toBeVisible();
   await expect(
@@ -303,7 +304,7 @@ test('a machine with too little history and a machine with no spare say so', asy
   await expect(parts.getByText('15 parts, 5 shown', { exact: true })).toBeVisible();
 
   // No failure and no part: "not enough history" and the empty spares line, with no link at all.
-  await page.goto(`/analytics/machines/${SPARELESS_ID}`);
+  await page.goto(`/analytics/machines/${SPARELESS_ID}?park=reliability`);
   await expect(
     region(page, 'Reliability fit').getByText('Not enough history', { exact: true }),
   ).toBeVisible();
@@ -327,7 +328,7 @@ test('a machine outside the figure’s fleet and an uncomputed figure both say s
   await signIn(page, 'head');
 
   // The figure is ready but holds no entry for this machine: both sections are honest.
-  await page.goto(`/analytics/machines/${CONVENTIONAL}`);
+  await page.goto(`/analytics/machines/${CONVENTIONAL}?park=reliability`);
   await expect(
     region(page, 'Reliability fit').getByText('Not available', { exact: true }),
   ).toBeVisible();
@@ -344,7 +345,7 @@ test('a machine outside the figure’s fleet and an uncomputed figure both say s
   };
   await page.unroute('**/api/v1/analytics/figures');
   await stubFigures(page, uncomputed);
-  await page.goto(`/analytics/machines/${FULL_ID}`);
+  await page.goto(`/analytics/machines/${FULL_ID}?park=reliability`);
   await expect(
     region(page, 'Reliability fit').getByText('Not computed yet', { exact: true }),
   ).toBeVisible();
@@ -357,7 +358,7 @@ test('an operator is refused the machine page', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'op');
 
-  await page.goto(`/analytics/machines/${FULL_ID}`);
+  await page.goto(`/analytics/machines/${FULL_ID}?park=reliability`);
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Reliability fit', exact: true })).toHaveCount(0);
 });

@@ -293,9 +293,9 @@ async function nextMonth(page: Page): Promise<void> {
   await expect(cellOf(page, midMonth(0))).toHaveCount(0);
 }
 
-/** The machine page's live Tasks block, and the analytics blocks above it still drawn. */
+/** The machine page's live Tasks block (parked since Bhaven's review row 43: `?park=tasks` draws it). */
 async function openTasks(page: Page, machine: { id: string; code: string }): Promise<void> {
-  await page.goto(`/analytics/machines/${machine.id}`);
+  await page.goto(`/analytics/machines/${machine.id}?park=tasks`);
   await expect(page.getByRole('heading', { name: machine.code, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
   await expect(page.getByText('Open tasks', { exact: true })).toBeVisible();

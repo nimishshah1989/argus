@@ -10,6 +10,8 @@ import { useRefreshOnFigures } from '../refresh.js';
 import { recordsChanges } from './RecordChange.js';
 import { MachineView } from './View.js';
 import { WorkChat } from '../chat/WorkChat.js';
+import { MachinePmPlan, MachineRecords } from './UpkeepRecords.js';
+import { MachineDocuments } from '../machine-files/Documents.js';
 
 const MACHINE_CHAT = 'machine' as const;
 
@@ -32,6 +34,13 @@ export function MachinePage({ id, nav }: { id: string; nav: NavItem[] }) {
         title={model.machine.code}
         canRecordChange={recordsChanges(me.data?.user)}
         chat={<WorkChat kind={MACHINE_CHAT} workId={model.machine.id} />}
+        records={
+          <>
+            <MachinePmPlan machineId={model.machine.id} code={model.machine.code} />
+            <MachineRecords machineId={model.machine.id} code={model.machine.code} />
+            <MachineDocuments machineId={model.machine.id} />
+          </>
+        }
       />
     );
   return (

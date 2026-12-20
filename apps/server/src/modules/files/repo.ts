@@ -254,3 +254,108 @@ export async function ticketPhotoCount(client: Query, ticketId: string): Promise
   );
   return result.rows[0].n as number;
 }
+
+/** A document or photo on a machine (Bhaven's review row 84, ADR 0222), without its bytes. */
+export interface MachineFileRow {
+  id: string;
+  name: string;
+  type: string;
+  size: number;
+  /** The uploader's person id; the route turns it into a name. */
+  uploadedBy: string | null;
+  createdAt: string;
+}
+
+type MachineQuery = Pick<PoolClient, 'query'>;
+const MACHINE_COLUMNS = `id, coalesce(name, 'file') AS name, mime AS type, bytes::int AS size, uploaded_by AS "uploadedBy",
+  to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt"`;
+const KEPT = `machine_id = $1 AND kind IN ('document', 'photo') AND removed_at IS NULL AND content IS NOT NULL`;
+
+/** A machine's documents, newest first; a removed one is left out. */
+export async function machineFiles(
+  client: MachineQuery,
+  machineId: string,
+): Promise<MachineFileRow[]> {
+  const result = await client.query(
+    `SELECT ${MACHINE_COLUMNS} FROM file WHERE ${KEPT} ORDER BY created_at DESC, id`,
+    [machineId],
+  );
+  return result.rows as MachineFileRow[];
+}
+
+/** How many documents a machine keeps. */
+export async function machineFileCount(client: MachineQuery, machineId: string): Promise<number> {
+  const result = await client.query(`SELECT count(*)::int AS n FROM file WHERE ${KEPT}`, [
+    machineId,
+  ]);
+  return result.rows[0].n as number;
+}
+
+/**
+ * Keeps a document on a machine, its bytes in the row. The same file sent twice to one machine is kept once: a resend
+ * after a dropped connection answers the first.
+ */
+export async function insertMachineFile(
+  client: MachineQuery,
+  file: {
+    tenantId: string;
+    machineId: string;
+    kind: 'document' | 'photo';
+    mime: string;
+    name: string;
+    bytes: Buffer;
+    uploadedBy: string | null;
+  },
+): Promise<{ row: MachineFileRow; added: boolean }> {
+  const hash = sha256(file.bytes);
+  const again = await client.query(
+    `SELECT ${MACHINE_COLUMNS} FROM file WHERE ${KEPT} AND sha256 = $2 LIMIT 1`,
+    [file.machineId, hash],
+  );
+  if (again.rows[0]) return { row: again.rows[0] as MachineFileRow, added: false };
+  const result = await client.query(
+    `INSERT INTO file (tenant_id, kind, s3_key, mime, bytes, sha256, machine_id, uploaded_by, content, name)
+     VALUES ($1, $2, 'db:machine/' || $3::text || '/' || gen_random_uuid(), $4, $5, $6, $3::uuid, $7, $8, $9)
+     RETURNING ${MACHINE_COLUMNS}`,
+    [
+      file.tenantId,
+      file.kind,
+      file.machineId,
+      file.mime,
+      file.bytes.length,
+      hash,
+      file.uploadedBy,
+      file.bytes,
+      file.name,
+    ],
+  );
+  return { row: result.rows[0] as MachineFileRow, added: true };
+}
+
+/** One document of one machine, with its bytes; null when the id is not a kept document of that machine. */
+export async function machineFileContent(
+  client: MachineQuery,
+  machineId: string,
+  fileId: string,
+): Promise<{ mime: string; name: string; content: Buffer; sha256: string } | null> {
+  const result = await client.query(
+    `SELECT mime, coalesce(name, 'file') AS name, content, sha256 FROM file WHERE ${KEPT} AND id = $2`,
+    [machineId, fileId],
+  );
+  return (
+    (result.rows[0] as { mime: string; name: string; content: Buffer; sha256: string }) ?? null
+  );
+}
+
+/** Takes a document off its machine's page: the row and its bytes stay (0009), marked with when (ADR 0222). */
+export async function removeMachineFile(
+  client: MachineQuery,
+  machineId: string,
+  fileId: string,
+): Promise<MachineFileRow | null> {
+  const result = await client.query(
+    `UPDATE file SET removed_at = now(), updated_at = now() WHERE ${KEPT} AND id = $2 RETURNING ${MACHINE_COLUMNS}`,
+    [machineId, fileId],
+  );
+  return (result.rows[0] as MachineFileRow) ?? null;
+}

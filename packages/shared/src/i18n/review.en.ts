@@ -193,4 +193,16 @@ export const reviewEn = {
   'review.map.col.year': 'Year',
   'review.map.col.controller': 'Controller',
   'review.map.col.power': 'Power (KVA)',
+  'review.machine.copyNameplate': 'Copy nameplate',
+  'review.machine.copied':
+    'Copied. Paste it into the mail: it arrives as a table, and any row can be deleted.',
+  'review.machine.copyFailed': 'Could not copy. Select the nameplate and copy it by hand.',
+  'review.machine.mtbf': 'MTBF',
+  'review.park.item.machineTasks': 'Tasks on a machine page',
+  'review.park.item.machineTasks.sub':
+    "The machine's open tasks and PM jobs. Open a machine and add ?park=tasks to its address.",
+  'review.park.item.machineReliability': 'Reliability fit on a machine page',
+  'review.park.item.machineReliability.sub':
+    'How the machine is likely to fail (Weibull shape, scale, mean life). Open a machine and add ?park=reliability to its address.',
+  'review.park.place.machinePage': 'Machine page',
 };

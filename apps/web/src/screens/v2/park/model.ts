@@ -106,4 +106,20 @@ export const PARKED: readonly ParkedItem[] = [
     sub: 'review.park.item.logPulse.sub',
     from: 'review.park.place.breakdownLog',
   },
+  {
+    id: 'machine-tasks',
+    row: 43,
+    name: 'review.park.item.machineTasks',
+    sub: 'review.park.item.machineTasks.sub',
+    from: 'review.park.place.machinePage',
+    to: '/analytics/machines?screen=registers',
+  },
+  {
+    id: 'machine-reliability',
+    row: 46,
+    name: 'review.park.item.machineReliability',
+    sub: 'review.park.item.machineReliability.sub',
+    from: 'review.park.place.machinePage',
+    to: '/analytics/machines?screen=registers',
+  },
 ];
