@@ -55,7 +55,7 @@ describe('Team as an issues-first page (ADR 0072, S10)', () => {
     expect(first!.action.href).toBe('/gallery?view=v2-manpower&drawer=person:person-49');
   });
 
-  it('prints verdict, Fix first, the chart, then every table inside a closed All the numbers', () => {
+  it('prints the verdict, then the old page open in its order, then Fix first (Bhaven row 72)', () => {
     const html = renderToStaticMarkup(
       createElement(
         MemoryRouter,
@@ -64,10 +64,9 @@ describe('Team as an issues-first page (ADR 0072, S10)', () => {
       ),
     );
     const at = (text: string) => html.indexOf(text);
-    expect(at('v2-verdict')).toBeLessThan(at('v2-fix-first'));
-    expect(at('v2-fix-first')).toBeLessThan(at('v2-show-detail'));
-    expect(html).toMatch(/<details class="v2-show-detail"><summary>All the numbers/);
-    expect(html.indexOf('Manpower Table')).toBeGreaterThan(at('v2-show-detail'));
+    expect(at('v2-verdict')).toBeLessThan(at('Manpower Table'));
+    expect(at('Manpower Table')).toBeLessThan(at('v2-fix-first'));
+    expect(html).not.toContain('v2-show-detail');
   });
 
   it('with nobody past twice the team, Fix first is one green line', () => {
