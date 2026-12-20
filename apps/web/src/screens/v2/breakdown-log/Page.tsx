@@ -7,6 +7,7 @@ import type { Sheet } from '@uptimo/shared/xlsx';
 import { analyticsFiguresQuery } from '../../../api.js';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { useScreenModel } from '../data.js';
+import { AddBreakdownAction } from '../breakdown-add/AddLink.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
@@ -92,6 +93,8 @@ export function BreakdownLogFrame({
           />
         ) : (
           <EntityShell nav={nav} title={title}>
+            {/* An empty log is where a hand entry is most wanted (Bhaven's review row 58). */}
+            {loaded.state === 'empty' ? <AddBreakdownAction /> : null}
             <ScreenStates loaded={loaded} emptyText={t('analytics.log.empty')}>
               {() => null}
             </ScreenStates>

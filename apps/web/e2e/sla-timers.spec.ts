@@ -61,6 +61,8 @@ test('configures policies and future pause rules, then shows ticket timers', asy
   await expect(card).toContainText('Restore');
   await expect(card).toContainText('min left');
   await card.click();
+  // Bhaven's review row 55: the ticket's SLA timers are parked, kept as they were behind ?sla=1.
+  await page.goto(`/desk/${ticket.id}?sla=1`);
 
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   await expect(timers).toContainText('Acknowledge');
@@ -173,7 +175,7 @@ test('freezes cached Settings and ticket timers while offline', async ({ page })
   await page.goto('/desk/settings');
   await savePolicies(page);
   const ticket = await raiseWorkRequest(await apiLogin('asha'), 'Offline SLA snapshot');
-  await page.goto(`/desk/${ticket.id}`);
+  await page.goto(`/desk/${ticket.id}?sla=1`);
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   await expect(timers).toContainText('Acknowledge');
   await expect(timerRow(timers, 'Acknowledge').locator('time')).toBeVisible();
@@ -201,7 +203,7 @@ test('follows acknowledge and restore clocks through existing ticket actions', a
   if (!machine) throw new Error(`No SLA lifecycle machine for ${testInfo.project.name}`);
   const ticket = await prepareStoppedTicket(machine, admin);
   await signIn(page, 'asha');
-  await page.goto(`/desk/${ticket.id}`);
+  await page.goto(`/desk/${ticket.id}?sla=1`);
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   const acknowledge = timerRow(timers, 'Acknowledge');
   const restore = timerRow(timers, 'Restore');
@@ -253,7 +255,7 @@ test('reprojects overdue, cancelled, and restored timer states', async ({ page }
   const ticket = await raiseWorkRequest(await apiLogin('asha'), 'Correct and restore SLA timers');
   await correctToOverdue(admin, ticket.id);
   await signIn(page, 'admin');
-  await page.goto(`/desk/${ticket.id}`);
+  await page.goto(`/desk/${ticket.id}?sla=1`);
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   const acknowledge = timerRow(timers, 'Acknowledge');
   const restore = timerRow(timers, 'Restore');
@@ -287,7 +289,7 @@ test.describe('plant time zone', () => {
     const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
     try {
       await signIn(page, 'admin');
-      await page.goto(`/desk/${ticket.id}`);
+      await page.goto(`/desk/${ticket.id}?sla=1`);
       await expect(timers).toContainText('min left');
       await expect(timers.locator('time')).toHaveCount(0);
       await expect(timers).not.toContainText('Due');

@@ -7,10 +7,9 @@ import { formatDateTime } from '../../../components/format.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Panel } from '../../../ui/v2/panel.js';
-import { anatomyShares, attention, hourLevels, hours, median, nameMap } from './model.js';
+import { factsOf } from './facts.js';
+import { anatomyShares, attention, hourLevels, nameMap } from './model.js';
 import { quietFacts } from './quiet.js';
-
-type Fact = { id: string; label: string; value: string; basis: string };
 
 /** One line naming the figures left out because nobody logged work yet. */
 function QuietNote({ labels }: { labels: string[] }) {
@@ -19,48 +18,6 @@ function QuietNote({ labels }: { labels: string[] }) {
   const names = labels.map((l) => l.toLowerCase()).join(', ');
   return <p className="v2-sub v2-wf-quiet">{t('elevate.wf.quiet', { names })}</p>;
 }
-
-const factsOf = (t: TFunction, m: FlowMonth['metrics']): Fact[] => {
-  const cover = (c: { rows: number; of: number }) => t('wflow.k.coverage', c);
-  return [
-    {
-      id: 'raised',
-      label: t('wflow.k.raised'),
-      value: String(m.raised),
-      basis: t('wflow.k.raised.basis', { closed: m.closed, cancelled: m.cancelled }),
-    },
-    {
-      id: 'response',
-      label: t('wflow.k.response'),
-      value: median(m.response),
-      basis: cover(m.response.coverage),
-    },
-    {
-      id: 'handsOn',
-      label: t('wflow.k.handsOn'),
-      value: median(m.handsOn),
-      basis: cover(m.handsOn.coverage),
-    },
-    {
-      id: 'paused',
-      label: t('wflow.k.paused'),
-      value: String(m.pausedJobs),
-      basis: t('wflow.k.paused.basis', { pauses: m.pauses, handed: m.handedOver }),
-    },
-    {
-      id: 'logged',
-      label: t('wflow.k.logged'),
-      value: hours(m.loggedMin),
-      basis: t('wflow.k.logged.basis', { people: m.peopleLogging }),
-    },
-    {
-      id: 'shared',
-      label: t('wflow.k.shared'),
-      value: String(m.sharedJobs),
-      basis: t('wflow.k.shared.basis'),
-    },
-  ];
-};
 
 /** The month's figures, each saying how many rows it was read from. A list, not cards: nothing here opens rows. */
 export function Figures({ flow }: { flow: FlowMonth }) {
@@ -72,7 +29,7 @@ export function Figures({ flow }: { flow: FlowMonth }) {
     <section className="v2-card v2-pad" aria-label={t('wflow.title')}>
       <dl className="v2-wf-facts">
         {facts
-          .filter((f) => !quiet.has(f.id))
+          .filter((f) => !quiet.has(f.quietAs))
           .map((f) => (
             <div key={f.id} data-fact={f.id}>
               <dt className="v2-sub">{f.label}</dt>
@@ -83,7 +40,7 @@ export function Figures({ flow }: { flow: FlowMonth }) {
             </div>
           ))}
       </dl>
-      <QuietNote labels={facts.filter((f) => quiet.has(f.id)).map((f) => f.label)} />
+      <QuietNote labels={facts.filter((f) => quiet.has(f.quietAs)).map((f) => f.label)} />
     </section>
   );
 }
