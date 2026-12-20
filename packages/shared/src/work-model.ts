@@ -98,6 +98,11 @@ export const rosterShiftsSchema = z
         name: z.string().trim().min(1).max(40),
         startsAt: clock,
         endsAt: clock,
+        /**
+         * False for a shift nobody rotates into or out of, such as the General shift (Bhaven's review row 67): its
+         * people stay in it until someone moves them by hand. Missing is true, as every shift saved before it.
+         */
+        rotates: z.boolean().optional(),
       })
       .strict(),
   )

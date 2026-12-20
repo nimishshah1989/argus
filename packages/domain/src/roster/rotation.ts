@@ -1,4 +1,4 @@
-import { cellsOf, indexBoard, shiftCounts } from './board.js';
+import { cellsOf, indexBoard, rotatingSpans, shiftCounts } from './board.js';
 import { isStaff, placementKey, type Placement, type RosterBoard } from './types.js';
 
 export interface RotationOptions {
@@ -13,7 +13,7 @@ export interface Rotation {
   placements: Placement[];
   positions: number;
   moved: number;
-  /** Staying put: fixed-shift people, staff, and people whose next shift is not required at their position. */
+  /** Staying put: fixed-shift people, people in a shift outside the rotation, staff, and people whose next shift is not required at their position. */
   fixed: number;
   staff: number;
   notRequired: number;
@@ -25,7 +25,9 @@ export interface Rotation {
  */
 export function rotate(board: RosterBoard, options: RotationOptions): Rotation {
   const ix = indexBoard(board);
-  const codes = ix.spans.map((s) => s.code);
+  // A shift outside the rotation (the General shift) keeps its people, and nobody turns into it.
+  const codes = rotatingSpans(ix.spans).map((s) => s.code);
+  const kept = ix.spans.filter((s) => !s.rotates).map((s) => s.code);
   const out: Rotation = {
     placements: [],
     positions: 0,
@@ -37,8 +39,13 @@ export function rotate(board: RosterBoard, options: RotationOptions): Rotation {
   for (const p of board.positions) {
     const turn = p.active && (!options.cells.length || options.cells.includes(p.cell));
     if (!turn) {
-      for (const c of codes) out.placements.push(...ix.at(p.id, c));
+      for (const c of [...codes, ...kept]) out.placements.push(...ix.at(p.id, c));
       continue;
+    }
+    for (const c of kept) {
+      const staying = ix.at(p.id, c);
+      out.fixed += staying.length;
+      out.placements.push(...staying);
     }
     out.positions++;
     const next = new Map<string, Placement[]>(codes.map((c) => [c, []]));
