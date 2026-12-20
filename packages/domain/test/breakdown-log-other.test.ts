@@ -32,7 +32,9 @@ describe('the Breakdown log beside its page', () => {
     const cnc = new Set(pages[0]!.tables[0]!.rowTicketIds);
     expect(other.rowTicketIds.some((id) => cnc.has(id))).toBe(false);
     for (const group of other.groups) {
-      const numbers = other.rows.filter((_, i) => other.group[i] === group).map((r) => Number(r[1]));
+      const numbers = other.rows
+        .filter((_, i) => other.group[i] === group)
+        .map((r) => Number(r[1]));
       expect(numbers).toEqual([...numbers].sort((a, b) => b - a));
       expect(Math.min(...numbers)).toBe(1);
     }

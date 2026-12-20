@@ -130,7 +130,11 @@ function detailOf(entry: { row: SourcedReport }, names: ReadonlyMap<string, stri
  * not a production CNC machine, kept apart by group and numbered per group in date order, newest first. Nothing here
  * enters the production log or any analysis.
  */
-function otherLog(data: EngineData, names: ReadonlyMap<string, string>, codes: Map<string, string>) {
+function otherLog(
+  data: EngineData,
+  names: ReadonlyMap<string, string>,
+  codes: Map<string, string>,
+) {
   const inLog = countedIds(data);
   const machines = new Map(data.machines.map((machine) => [machine.id, machine]));
   const rows = breakdownLog(data)
