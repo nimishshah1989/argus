@@ -25,6 +25,6 @@ merging each batch once green (13:57Z). Supersedes the "10 rows by default, then
 
 ## Consequences
 
-- Very long client tables (hundreds of rows) are painted whole. Every client table today holds at most the plant's
-  machines or a figure's rows behind it, well under a thousand.
+- A client table draws its first 50 rows and "Show more rows" draws the next 50, so a long table never paints all its
+  rows at once. Every client table today holds at most the plant's machines or a figure's rows behind it.
 - Tests that counted ten rows or "1–10 of N" now count every row and "Rows: N"; a scroll replaces a Next click.

@@ -55,7 +55,7 @@ test('Esc and the ✕ each close it in one history step, and a pasted link opens
   await closed(page);
   await open(page, `&drawer=figure:${PM}`);
   await expect(drawer(page).getByRole('heading', { level: 2, name: 'PM hours' })).toBeVisible();
-  await drawer(page).getByRole('button', { name: 'Close' }).click();
+  await drawer(page).getByRole('button', { name: 'Back' }).click();
   await closed(page);
   await page.goBack();
   expect(page.url()).toBe('about:blank');
