@@ -19,4 +19,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - Row 40: Back control on the machine page, Back returns to the same table scroll/filters/sort.
 - Batches 5–10 (register, machine page, breakdown log + ticket, explorer, drill-downs, Team). Rows on hold: 11, 27, 28, 30, 49, 68, 77; proposals owed for 19, 80, 81.
-- Not verified locally: real-server e2e (log paging, compare, breakdowns); CI runs them.
+- Real-server e2e that read "1–N of N" (breakdowns, forecast, problems, manpower) now read "Rows: N" (seed). Not run locally; CI runs them.
