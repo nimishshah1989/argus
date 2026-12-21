@@ -2,13 +2,13 @@ import type { Column } from './data-table.js';
 import { BAR_COLUMNS, marks, scaled, topIndexes, type ColumnLook } from './table-look.js';
 
 /** The table's measure column, when a screen declared one (ticket 620). */
-export const measureOf = <R,>(columns: Column<R>[]) => columns.find((c) => c.meaning);
+export const measureOf = <R>(columns: Column<R>[]) => columns.find((c) => c.meaning);
 
 /** A column's look: the declared one, else the measure's (worse when high: a loss; when low: a gain). */
-export const lookOf = <R,>(c: Column<R>): ColumnLook | undefined =>
+export const lookOf = <R>(c: Column<R>): ColumnLook | undefined =>
   c.look ?? (c.meaning ? (c.meaning.worse === 'high' ? 'loss' : 'gain') : undefined);
 
-export const numberOf = <R,>(c: Column<R>, row: R): number => {
+export const numberOf = <R>(c: Column<R>, row: R): number => {
   const v = c.meaning ? c.meaning.value(row) : c.sortBy?.(row);
   return typeof v === 'number' && Number.isFinite(v) ? v : Number.NaN;
 };
