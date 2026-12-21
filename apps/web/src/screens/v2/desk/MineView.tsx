@@ -54,6 +54,30 @@ function Cards({
  * The Mine tab (S28; Bhaven's review row 78, the phone app's order): Download my day report first, then In progress
  * and Waiting (rows with their quick button) and Closed last 30 days. The Shell's header carries the title.
  */
+/** Closed in the last 30 days: plain rows, each opening its ticket. */
+function ClosedList({ model }: { model: MineViewProps['model'] }) {
+  const { words } = model;
+  return (
+    <ListCard title={words.closed}>
+      {model.closed.length === 0 ? (
+        <p className="v2-sub">{words.none}</p>
+      ) : (
+        <ul className="v2-desk-rows">
+          {model.closed.map((row) => (
+            <PlainRow
+              key={row.id}
+              id={row.id}
+              title={row.ref}
+              lines={[row.machine, row.detail]}
+              time={row.time}
+            />
+          ))}
+        </ul>
+      )}
+    </ListCard>
+  );
+}
+
 export function MineView({
   model,
   pending,
@@ -88,29 +112,15 @@ export function MineView({
       </section>
       {tools}
       {model.empty && <p className="v2-lede">{model.empty}</p>}
-      <ListCard title={words.inProgress}>
-        <Cards cards={model.inProgress} model={model} pending={pending} onQuick={onQuick} />
-      </ListCard>
-      <ListCard title={words.waiting}>
-        <Cards cards={model.waiting} model={model} pending={pending} onQuick={onQuick} />
-      </ListCard>
-      <ListCard title={words.closed}>
-        {model.closed.length === 0 ? (
-          <p className="v2-sub">{words.none}</p>
-        ) : (
-          <ul className="v2-desk-rows">
-            {model.closed.map((row) => (
-              <PlainRow
-                key={row.id}
-                id={row.id}
-                title={row.ref}
-                lines={[row.machine, row.detail]}
-                time={row.time}
-              />
-            ))}
-          </ul>
-        )}
-      </ListCard>
+      <div className="v2-desk-queues">
+        <ListCard title={words.inProgress}>
+          <Cards cards={model.inProgress} model={model} pending={pending} onQuick={onQuick} />
+        </ListCard>
+        <ListCard title={words.waiting}>
+          <Cards cards={model.waiting} model={model} pending={pending} onQuick={onQuick} />
+        </ListCard>
+        <ClosedList model={model} />
+      </div>
     </>
   );
 }
