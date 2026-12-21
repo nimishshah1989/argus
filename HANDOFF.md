@@ -2,19 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: Fix Finder and Compare read the plant once per data change (speed, part 5)
+## This PR: nightly production-readiness score (issue 1056, ADR 0240)
 
-- `engine-data-cache.ts`: `engineDataNow(tx, tenant)` keeps the whole-plant `loadEngineData` per tenant keyed by `dataStamp` (same stamp as the kept figures run), deep-frozen so a reader can't change the next request's data; up to 4 plants per process. fix-search-route.ts and compare-route.ts use it.
-- Local, 6,750 tickets: load ~120-170 ms per request -> stamp ~12 ms. Fix search compute itself (~150 ms local, buildIndex per request) is untouched.
-- Test: `apps/server/test/analytics-engine-data-cache.test.ts` (one load for repeated reads, a new one after a write).
-- Not in this PR: chart redraw on drawer open (fix in project files perf/chart-width-gate.patch; use-chart.ts is protected, waits on Nimish's yes for a plan/ branch).
-
-## Done before (same thread)
-
-- PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
+- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
+- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
+  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
+  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
+  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
+- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
+  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
+  /mnt/project-files/readiness/first-run/.
 
 ## Next
 
-- Whole-plant loads still in requests: report PDF/workbook/audit pack (~1.2 s). Phone Lighthouse: Today 72, Breakdowns 77, Floor 82 (targets Floor 90, others 80). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).
+- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
+  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
+- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.

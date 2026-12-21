@@ -37,7 +37,13 @@ FROM node:24-alpine
 
 # Chromium makes the report PDFs (CHROMIUM_PATH); the Noto fonts shape Gujarati and Devanagari, and
 # font-noto the Latin text. Package names checked against Alpine 3.22 and 3.23, aarch64 (13 Nov 2026).
-RUN apk add --no-cache chromium font-noto font-noto-gujarati font-noto-devanagari \
+# `apk upgrade` takes the base image's own packages (busybox, which the health check's wget needs) to their patched
+# versions. npm, npx, corepack and yarn ship with the node image but nothing here runs them; Trivy found 22 high CVEs
+# in npm's bundled tar alone, so they leave the image (ADR 0240).
+RUN apk upgrade --no-cache \
+  && apk add --no-cache chromium font-noto font-noto-gujarati font-noto-devanagari \
+  && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg \
   && test -x /usr/bin/chromium \
   && fc-list :lang=gu family | grep -q . \
   && fc-list :lang=hi family | grep -q .
