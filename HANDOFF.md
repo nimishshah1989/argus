@@ -2,23 +2,15 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/served-keep-today
+**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
 
-## This PR: kept figures runs no longer evict Today (speed, part 8, plan/ branch)
+## This PR: the floor on a desktop (ADR 0233) and the menu back as a foldable sidebar (ADR 0234), issue 1045
 
-- Load-test thread (PR 1065, tools/load/results-2026-12-21.md): KEEP_DATES = 8 runs per plant were shared by dates and
-  year spans, newest computed first; six cold dates evicted Today's runs and Today went cold behind them in the
-  worker queue (warm analytics p99 6-26 s at 78 users; at 200 users runs evicted each other).
-- served.ts PRUNE_SQL: a run is dropped only if it is outside the 8 newest computed AND is not its span's newest date
-  or the date COMPARE_DAYS before it. Worst case rows = 8 + 2 per span key.
-- Test change (plan/ branch; Nimish's standing yes for speed plan/ branches, 21 Dec 08:23Z): analytics-served.test.ts
-  "keeps at most eight dates" -> "keeps the eight newest runs, and never drops the newest date or the one a month
-  before it".
+- Seed `plan/floor-wide-seed` (merged with `plan/foldable-sidebar-seed`): ADRs 0233 and 0234; floor.spec reads "In progress" inside the form; menu tests list all ten links on every width; fold button "Fold the men"; the action-center rail test checks a folded sidebar stays 60 px under the pointer; shell.tsx (no PageHead, open by default, link titles) and shell.css (top-menu block gone, no hover slide-out, open/folded from 761 px, grouped pages set in, Desk filled).
+- Build: floor (`floor.css` top tabs, `Page.tsx` MineList beside the form when `useWide()`, `FloorPanel sync={false}`); `review.en.ts` fold labels; chat height `100dvh - 160px` now the title is back in the header.
+- Local: gallery suite all pass (load-only timeouts pass alone); e2e menu specs pass except analytics "a head lands on Today" (fails locally on main too).
+- Merged before: tables 1046, top menu 1047, Desk 1048, Chat 1049.
 
 ## Next
 
-- Same load report, still open: Desk team view reads every closed ticket (32 x 200 rows, again on each 30 s
-  refetch); cold reads queue one at a time in the worker (6th waits ~25 s); figures reply ~6.6 MB raw on first
-  open; machine page asks settings/registers and a head gets 403.
-- Speed PRs in flight: 1063 (Gujarati on demand), 1064 (chart width gate), next: delayed page prefetch (Floor phone).
-- Re-measure Cosmos per-page p99 22 Dec 11:30 IST (scheduled).
+All layout parts done once this merges; check the sidebar and floor live on Cosmos and the demo.
