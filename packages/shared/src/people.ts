@@ -102,12 +102,12 @@ const username = z
   );
 const temporaryPassword = z.string().min(1).max(200);
 const role = z.enum(LOGIN_ROLES);
-const personId = z.preprocess(blank, z.string().uuid().nullable());
+const personId = z.preprocess(blank, z.guid().nullable());
 /**
  * A plant-made role (ADR 0130), by its id; empty or null means none, and the login is on the built-in `role`. The
  * role's base must be the `role` sent with it; sent alone on an edit, the login takes that base.
  */
-const accessRoleId = z.preprocess(blank, z.string().uuid().nullable());
+const accessRoleId = z.preprocess(blank, z.guid().nullable());
 
 export const loginCreateSchema = dropBlanks(
   z

@@ -26,7 +26,7 @@ export type OemCauseWrite = z.infer<typeof oemCauseWriteSchema>;
 export const oemCausePayloadSchema = z
   .object({
     cause: z.enum(OEM_CAUSES),
-    decidedBy: z.string().uuid(),
+    decidedBy: z.guid(),
     decidedDate: calendarDay,
   })
   .strict();

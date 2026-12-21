@@ -18,7 +18,7 @@ export type SearchQuery = z.infer<typeof searchQuerySchema>;
  * (tickets open on it, breakdowns ever logged on it), so a result reads as a line of the register without opening it.
  */
 export const searchMachineHitSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   code: z.string(),
   make: z.string().nullable(),
   model: z.string().nullable(),
@@ -32,7 +32,7 @@ export type SearchMachineHit = z.infer<typeof searchMachineHitSchema>;
 
 /** A ticket found by its number or its problem text; `machineCode` is null for work not on a machine. */
 export const searchTicketHitSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   ref: z.string(),
   kind: z.enum(['stopped', 'support', 'general']),
   status: z.enum(['open', 'working', 'waiting', 'closed', 'cancelled']),
@@ -44,7 +44,7 @@ export type SearchTicketHit = z.infer<typeof searchTicketHitSchema>;
 
 /** A person found by name; no phone number and nobody erased or switched off. */
 export const searchPersonHitSchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   name: z.string(),
   title: z.string().nullable(),
   team: z.enum(['maintenance', 'production', 'vendor']),

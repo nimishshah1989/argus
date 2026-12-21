@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import type { ZodTypeAny } from 'zod';
+import type { ZodType } from 'zod';
 import type { ActorContext } from '@uptimo/domain';
 import {
   groupCreateSchema,
@@ -47,8 +47,8 @@ export interface Resource {
   /** Keys a form may send back unchanged but never change (the code history names, a link with its own route). */
   fixed?: readonly string[];
   /** Absent for a resource that is one row made by its first read: it has no POST. */
-  create?: ZodTypeAny;
-  patch: ZodTypeAny;
+  create?: ZodType<Reply, unknown>;
+  patch: ZodType<Reply, unknown>;
   /** The reply always carries `active`, the one switch the generated screen shows. */
   reply: (row: Row) => Reply;
   /** The key a repeated value breaks (a 409 names it); `code` unless the resource has another. */

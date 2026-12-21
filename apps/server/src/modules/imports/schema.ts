@@ -143,7 +143,7 @@ export function parseTicket(raw: unknown): BhavinTicket {
   if (Buffer.byteLength(canonicalJson(raw)) > IMPORT_LIMITS.rawTicketBytes) {
     throw new z.ZodError([
       {
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: [],
         message: `raw_ticket_bytes: raw ticket exceeds ${IMPORT_LIMITS.rawTicketBytes} canonical bytes`,
       },

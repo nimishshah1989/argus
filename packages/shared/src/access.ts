@@ -33,7 +33,7 @@ export const accessRoleSchema = z
     /** How the role is addressed: the built-in role's name, or the plant-made role's own key. */
     key: z.string(),
     /** The row id of a plant-made role (what a login points at); null on a built-in one. */
-    id: z.string().uuid().nullable(),
+    id: z.guid().nullable(),
     /** The plant's name for a role it made; null on a built-in one, whose name the app translates from `key`. */
     name: z.string().nullable(),
     base: z.enum(LOGIN_ROLES),

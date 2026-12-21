@@ -37,10 +37,7 @@ const count = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0;
 
 /** Joins the text blocks (thinking blocks are ignored), parses them as JSON and validates. */
-function answerFrom<T>(
-  content: unknown,
-  schema: z.ZodType<T>,
-): z.SafeParseReturnType<unknown, T> | null {
+function answerFrom<T>(content: unknown, schema: z.ZodType<T>): z.ZodSafeParseResult<T> | null {
   const text = Array.isArray(content)
     ? (content as { type?: unknown; text?: unknown }[])
         .filter((b) => b?.type === 'text' && typeof b.text === 'string')

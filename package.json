@@ -87,14 +87,14 @@
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.1.0",
     "yaml": "^2.9.1",
-    "zod": "^3.25.76",
-    "zod-to-json-schema": "^3.25.2"
+    "zod": "^4.6.7"
   },
   "pnpm": {
-    "auditConfig": {
-      "ignoreGhsas": [
-        "GHSA-mrhx-c7xc-m3w5"
-      ]
+    "overrides": {
+      "cross-spawn@>=7.0.0 <7.1.1": "^7.1.2",
+      "terser@>=5.0.0 <5.51.3": "^5.51.4",
+      "minimatch@>=7.0.0 <11.0.8": "^11.0.20",
+      "glob@>=9.0.0 <13.0.7": "^13.0.7"
     }
   }
 }

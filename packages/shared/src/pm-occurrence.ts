@@ -14,7 +14,7 @@ import {
  * routes under `/api/v1/pm/occurrences` take and return, the `pm_notice_days` setting and the `pm.advance` job payload.
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 
 /** The `setting` key: how many days before a planned PM production is asked to confirm it. */
 export const PM_NOTICE_DAYS_SETTING = 'pm_notice_days';

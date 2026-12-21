@@ -72,7 +72,7 @@ const realTicketSchema = z.object({
   downtimeMin: mins,
   followMin: mins,
   crew: z.array(crewSchema),
-  report: z.record(z.unknown()).nullable(),
+  report: z.record(z.string(), z.unknown()).nullable(),
   events: z.array(eventSchema),
 });
 export type RealEvent = z.infer<typeof eventSchema>;
