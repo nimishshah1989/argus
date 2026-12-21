@@ -1,0 +1,1 @@
+Speed: the first visit downloads about a quarter of the script it did (each page is its own download, the analytics engine no longer loads with every page), and open analytics screens re-read the figures only when they change.
