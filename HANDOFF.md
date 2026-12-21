@@ -2,22 +2,16 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
 
-## This PR: Bhaven's review row 18 (Today drill-downs; ADR 0225)
+## This PR: kit-wide table layout (issue 1045, part 1 of 5)
 
-- Engine keys `dashboard.drills` (rows as columns, split by cell with the cards' rules, monthly shares, days, per machine) and `dashboard.drills-free` (as-of); both out of the widget catalogue. `today-drills.test.ts` pins each total to its card.
-- Face `screens/v2/today-drill/` (model.ts picks the page; entries.ts, pages.ts, machine-pages.ts build them); route `/analytics/today/drill/:kind`; Today cards link there with `?years=` carried (`withYears`).
-- Seed `plan/review-b18-seed`: ADR 0225 and the test pins (excluded figures, many years, plant events, widget catalogue, dashboard, regions, fidelity, destinations).
-- Unverified: the Plant BD % and Fleet availability cards count downtime of every non-excluded machine but hours of production machines only; the page shows those cells with a dash. Worth checking on Cosmos.
+- `ui/v2/table-rhythm.ts` `columnWidths`: text columns whose values are all codes (<= 14 chars) get `data-short` (one line); free text (`prose`, or values averaging >= 24 chars) gets `data-wide` (32%, min 18rem). Only string sort values count, so server-sorted tables (placeholder sorts) mark only `prose` columns.
+- `ui/v2/elevate.css` "Table layout": body-size cells, column lines, number headings put the sort mark first so the word ends over the digits, short headings never wrap, refs/chips/pills never wrap, "See the rows" button keeps a gap.
+- `TableBar` takes `end`; `PagedTable` puts `extra` (Breakdown log's Add + Excel) there instead of a row on the table's top line.
+- Mockups and live before-shots: /mnt/project-files/layout-proposal/.
 
-## Bhaven's review, where it stands
+## Next (Nimish approved, card option "keep 7 menu items")
 
-- Merged: batches 1-4, register 5a-5e, machine page (1035), explorer rows 59-66 (1037), row 85 (1038), row 81 (1041). Desk thread: batches 7, 10; owns rows 69 and 72.
-- On hold: 11, 27, 28, 30, 49, 68, 77. Waiting on Bhaven: 19, 77, 80. Row 66 column check waits on the 20 Dec export.
-- Status sheet: /mnt/project-files/bhaven-review/bhaven-review-status.xlsx (built by a script in the thread; refresh once 18, 81, 85, 69, 72 are live).
-
-## Next
-
-- After row 18 is live: refresh the status sheet and report.
-- Local: gallery "each page opens the tickets behind it" (analytics-breakdown-pages.spec.ts:237) fails locally on untouched main too.
+1. Fixed top menu: Today, Breakdowns, Machines (register, map, footprint/energy/cell moves, Spares), PM, Team, Reports (+ Park), Chat; Desk button right; phone keeps a menu button. shell.tsx/shell.css are protected: needs a plan/ seed + ADR.
+2. Desk full width on desktop (queues side by side). 3. Chat two-pane. 4. Floor top tabs + side-by-side. Phone views unchanged.

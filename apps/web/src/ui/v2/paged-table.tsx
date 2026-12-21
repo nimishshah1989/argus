@@ -265,10 +265,10 @@ export function PagedTable<R>(props: Props<R>) {
         chip={props.chip}
         onChip={props.onChip}
         hideSearch={props.onQuery === undefined}
+        end={props.extra}
       />
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       {props.selects?.length ? <Selects selects={props.selects} /> : null}
-      {props.extra}
       <div className="v2-table-scroll">
         <table className="v2-table">
           <TableHead columns={columns} sort={props.sort} onSort={props.onSort ?? (() => {})} />
