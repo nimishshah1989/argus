@@ -10,7 +10,7 @@
  * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: a machine's name is a link to its page, so
  * each machine chip on the board and on /desk/settings reads `a:` where it read `button:`; no control moved.
  */
-import { BOARD_SHELL, MENU, PIN, SHELL } from './board-settings-shell.js';
+import { BOARD_SHELL, GROUPED, MENU, PIN, SHELL } from './board-settings-shell.js';
 
 export { MENU, SHELL } from './board-settings-shell.js';
 
@@ -403,8 +403,10 @@ export const PHONE: [string, string[]][] = PHONE_LISTS.map(([path, list]) => [
   list.filter((control) => control !== PIN),
 ]);
 
-/** A wide screen has no header menu button: the named rail is the menu there (ADR 0075). */
+/** A wide screen has no header menu button: the top menu is the menu there (ADR 0230), with no pin and no grouped page. */
 export const WIDE: [string, string[]][] = WIDE_LISTS.map(([path, list]) => [
   path,
-  list.filter((control) => control !== 'button: Menu'),
+  list.filter(
+    (control) => control !== 'button: Menu' && control !== PIN && !GROUPED.includes(control),
+  ),
 ]);
