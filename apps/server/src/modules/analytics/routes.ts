@@ -37,7 +37,7 @@ import { registerResponseRepairRoutes } from './response-repair-route.js';
 import { loadDrillData, type DrillData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource } from './profile.js';
-import { notStored, runForTenant, type FigureStore } from './service.js';
+import { notStored, runEngine, runForTenant, runInput, type FigureStore } from './service.js';
 import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
@@ -165,14 +165,40 @@ const FIGURES_BUSY = apiError(
   'The figures are still being prepared. Try again in a minute.',
 );
 
-/** `POST /analytics/run`: always computes and stores the day's run, then replies it like a read. */
+/** `POST /analytics/run` calls in progress, per plant and date: a second caller shares the first one's run. */
+const runsUnderWay = new Map<string, Promise<FiguresReply | null>>();
+let runsStarted = 0;
+
+/** How many `POST /analytics/run` engine runs this process has started (tests). */
+export const analyticsRunsStarted = (): number => runsStarted;
+
+/**
+ * A run asked for by `POST /analytics/run`. The plant is read in one short transaction, the engine runs outside any
+ * transaction, and the result is saved in a second short one: a run that waited behind others' CPU no longer sat
+ * idle in a transaction past the pool's 60 s limit (ADR 0074; API fuzz, 21 Dec: 40 at once ended in 500s). Calls
+ * for the same plant and date while one is under way get that run's answer instead of starting another.
+ */
 async function storedFigures(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
+  const key = `${ask.tenantId}|${ask.asked ?? ''}|${ask.years ?? ''}`;
+  const under = runsUnderWay.get(key);
+  if (under) return under;
+  runsStarted += 1;
+  const started = runAndStore(ask, store).finally(() => runsUnderWay.delete(key));
+  runsUnderWay.set(key, started);
+  return started;
+}
+
+async function runAndStore(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
   const { pool, tenantId, money } = ask;
-  return withTenant(pool, tenantId, async (tx) => {
+  const input = await withTenant(pool, tenantId, async (tx) => {
     const asOf = await runDate(tx, ask);
-    if (asOf === null) return null;
-    const run = await runForTenant(tx, { tenantId, asOf, store, years: yearsOf(ask) });
-    return shownRun(run, money, await personNames(tx, tenantId));
+    return asOf === null ? null : runInput(tx, { tenantId, asOf, years: yearsOf(ask) });
+  });
+  if (input === null) return null;
+  const result = runEngine(input);
+  return withTenant(pool, tenantId, async (tx) => {
+    await store.save(tx, tenantId, result);
+    return shownRun(result, money, await personNames(tx, tenantId));
   });
 }
 

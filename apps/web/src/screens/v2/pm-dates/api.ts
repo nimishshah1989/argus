@@ -2,9 +2,11 @@ import type {
   PmAssignmentInput,
   PmOccurrenceCommand,
   PmOccurrenceDetailReply,
+  PmNextBestReply,
   PmOccurrenceListReply,
   PmOccurrenceReply,
   PmPlanReply,
+  PmFiguresReply,
 } from '@uptimo/shared';
 import { http } from '../../../data/index.js';
 
@@ -21,6 +23,11 @@ export const detailKey = (id: string) => ['pm-dates', id] as const;
 export const PLANS_KEY = ['pm-plans', 'checklists'] as const;
 
 export const listPmDates = (): Promise<PmOccurrenceListReply> => http(P);
+
+export const nextBestKey = (id: string) => ['pm-dates', id, 'next-best'] as const;
+
+/** The days to offer when a date has to move, by the server's rule (ADR 0098): best first, at most three. */
+export const getNextBest = (id: string): Promise<PmNextBestReply> => http(`${P}/${id}/next-best`);
 
 export const getPmDate = (id: string): Promise<PmOccurrenceDetailReply> => http(`${P}/${id}`);
 
@@ -39,3 +46,10 @@ export const putPmPeople = (
 /** The plans with their checklists: maintenance planners can read them; anyone else gets a refusal and sees none. */
 export const listPmPlans = (): Promise<{ items: PmPlanReply[] }> =>
   http('/api/v1/settings/pm-plans');
+
+export const figuresKey = (period: { from: string; to: string }) =>
+  ['pm-dates', 'figures', period.from, period.to] as const;
+
+/** How PM went over a period (ADR 0098): on time, the overdue list and breakdowns after a PM. */
+export const getPmFigures = (period: { from: string; to: string }): Promise<PmFiguresReply> =>
+  http(`/api/v1/pm/figures?${new URLSearchParams(period).toString()}`);

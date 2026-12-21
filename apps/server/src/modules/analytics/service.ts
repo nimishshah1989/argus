@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { YearsChoice } from '@uptimo/shared';
 import { recordedYears, run, type EngineData, type EngineResult } from '@uptimo/domain';
-import { loadEngineData } from './load.js';
+import { engineDataNow } from './engine-data-cache.js';
 import { readProfile } from './profile.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -36,10 +36,30 @@ export async function runForTenant(
   tx: Db,
   input: { tenantId: string; asOf: string; store?: FigureStore; years?: YearsChoice },
 ): Promise<EngineResult> {
-  const { tenantId, asOf, store = notStored } = input;
-  const data = await loadEngineData(tx, tenantId);
-  const profile = await readProfile(tx, tenantId);
-  const result = run(data, asOf, profile, spanOf(data, asOf, input.years));
+  const { tenantId, store = notStored } = input;
+  const result = runEngine(await runInput(tx, input));
   await store.save(tx, tenantId, result);
   return result;
 }
+
+/** What one engine run reads: the plant's rows, its profile, the date and the span. */
+export interface RunInput {
+  data: EngineData;
+  profile: Awaited<ReturnType<typeof readProfile>>;
+  asOf: string;
+  years?: YearsChoice | undefined;
+}
+
+/** The reads of a run, in the caller's tenant transaction; `runEngine` then needs no transaction at all. */
+export async function runInput(
+  tx: Db,
+  input: { tenantId: string; asOf: string; years?: YearsChoice | undefined },
+): Promise<RunInput> {
+  const data = await engineDataNow(tx, input.tenantId);
+  const profile = await readProfile(tx, input.tenantId);
+  return { data, profile, asOf: input.asOf, years: input.years };
+}
+
+/** The pure engine over a run's reads (seconds of CPU on a big plant: keep it out of any open transaction). */
+export const runEngine = (input: RunInput): EngineResult =>
+  run(input.data, input.asOf, input.profile, spanOf(input.data, input.asOf, input.years));

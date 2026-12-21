@@ -73,7 +73,7 @@ describe('openapi', () => {
   it('describes every route of the real app, with the bodies its handlers parse', async () => {
     const doc = openApiDocument(await appRoutes()) as Doc;
     const ops = Object.values(doc.paths).flatMap((byMethod) => Object.values(byMethod));
-    expect(ops).toHaveLength(288);
+    expect(ops).toHaveLength(290);
     expect(new Set(ops.map((o) => o.operationId)).size).toBe(ops.length);
     const raise = doc.paths['/api/v1/tickets']!.post!;
     expect(raise.requestBody?.content['application/json']?.schema).toMatchObject({

@@ -272,6 +272,20 @@ export function canAnswerPm(ctx: ActorContext, machineCell: string | null): bool
   return ctx.cell === machineCell;
 }
 
+/**
+ * The next-best days for a date production refuses (ADR 0098): everyone who reads the dates, but a supervisor
+ * whose login has a cell only for machines of that cell, as for the answer itself.
+ */
+export function canSuggestPmDate(ctx: ActorContext, machineCell: string | null): boolean {
+  if (!canReadPmOccurrences(ctx)) return false;
+  return ctx.role !== 'supervisor' || canAnswerPm(ctx, machineCell);
+}
+
+/** The PM figures (on time, overdue, breakdowns after PM; ADR 0098): those who plan or agree to PMs, plant-wide. */
+export function canReadPmFigures(ctx: ActorContext): boolean {
+  return has(ctx, 'pm.answer') || has(ctx, 'pm.plan');
+}
+
 /** Maintenance's planning moves (add, move, lock, unlock, cancel, assign people): the head and the admin. */
 export function canPlanPm(ctx: ActorContext): boolean {
   return has(ctx, 'pm.plan');
