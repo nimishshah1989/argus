@@ -12,6 +12,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   false positives under their new ids. The old lines stay, so older clones still match.
 - SonarQube: `change_password` failed with exit 22. Newer SonarQube refuses a password without upper case, lower case, a
   digit and a symbol. The workflow change is on the seed.
+- Nightly fuzz (stack.sh step 4b) now uses the fuzz thread's recipe (ADR 0255, docs/TESTING.md section 11): `pnpm openapi`, then
+  fuzz:seed, fuzz:config and Schemathesis with fuzz-hooks.py, against its own NODE_ENV=test API on port 3001. It runs
+  after the data checks. `fuzz-share.ts` reads the HAR file and works out the share of operations that answered 2xx;
+  `api()` is green only at 0 failures, 0 5xx and at least 80% 2xx. This was verified by a workflow_dispatch run on
+  this branch.
 
 ## State after 21 Dec
 
