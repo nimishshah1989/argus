@@ -15,7 +15,11 @@ export const screen: ScreenEntry<'breakdown-log'> = {
       import('../figures/live.js'),
       import('./live.js'),
     ]);
-    return liveLog(await liveReply(client, ['breakdown-log']), query, i18n.t.bind(i18n));
+    return liveLog(
+      await liveReply(client, ['breakdown-log'], { light: false }),
+      query,
+      i18n.t.bind(i18n),
+    );
   },
   frozen:
     import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'

@@ -20,7 +20,7 @@ export function yearsFrom(search: string): string | null {
 /** The address bar's years, read when a query is made: the one place every figures read learns the reader's choice. */
 const yearsNow = (): string | null => yearsFrom(globalThis.location?.search ?? '');
 
-type Ask = { years?: string; asOf?: string; part?: 'light' | HeavyFigure };
+type Ask = { years?: string; asOf?: string; part?: 'light' | 'meta' | HeavyFigure };
 
 /** One read of the figures, its lists of ids put back in place: a part read sends each list once (ADR 0262). */
 const figuresRead = async (ask: Ask): Promise<FiguresReply> =>
@@ -57,6 +57,18 @@ export const analyticsFiguresQuery = {
   queryFn: ({ queryKey }: { queryKey: readonly unknown[] }) =>
     figuresFor((queryKey[2] as string | null | undefined) ?? null).queryFn(),
 };
+/**
+ * The figures' dates and the records-to-fix count, no figure (ADR 0262): what the shell around every screen shows (the
+ * header's count, the year picker) and watches for a new run, for the years the page's address asks for.
+ */
+export const analyticsFiguresMetaQuery = {
+  get queryKey() {
+    return ['analytics-figures', 'meta', yearsNow()] as const;
+  },
+  queryFn: ({ queryKey }: { queryKey: readonly unknown[] }) =>
+    figuresRead({ part: 'meta', ...withYears((queryKey[2] as string | null | undefined) ?? null) }),
+};
+
 /** One heavy page figure (ADR 0262), for the years the page's address asks for, read beside the light part. */
 export const analyticsFigurePartQuery = (figure: HeavyFigure) => {
   const years = yearsNow();

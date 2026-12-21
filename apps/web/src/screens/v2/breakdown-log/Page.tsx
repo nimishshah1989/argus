@@ -1,11 +1,11 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import type { Sheet } from '@uptimo/shared/xlsx';
-import { analyticsFiguresQuery, getConfig } from '../../../api.js';
-import { analyticsFigurePartQuery, withParts } from '../../../analytics-figures.js';
+import { getConfig } from '../../../api.js';
+import { analyticsFigurePartQuery } from '../../../analytics-figures.js';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { useScreenModel } from '../data.js';
 import { AddBreakdownAction } from '../breakdown-add/AddLink.js';
@@ -42,10 +42,10 @@ export function BreakdownLogPage() {
   const loaded = useScreenModel('breakdown-log', query);
   useRefreshOnFigures(loaded.retry);
   const kept = useKept(loaded);
-  // The light figures and the log itself, read apart and put together as the screen read them (ADR 0262).
-  const light = client.getQueryData<FiguresReply>(analyticsFiguresQuery.queryKey);
-  const log = client.getQueryData<FiguresReply>(analyticsFigurePartQuery('breakdown-log').queryKey);
-  const reply = useMemo(() => light && withParts(light, log ? [log] : []), [light, log]);
+  // The log is the screen's one figure, read on its own (ADR 0262).
+  const reply = client.getQueryData<FiguresReply>(
+    analyticsFigurePartQuery('breakdown-log').queryKey,
+  );
   // Every category of the plant is offered, with breakdowns or not, so the choice is always found (review row 57).
   const segments = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.segments;
   const groups = useMemo(
@@ -55,7 +55,8 @@ export function BreakdownLogPage() {
   const model = useMemo(() => (kept ? { ...kept, groups } : kept), [kept, groups]);
   const doc = useLogDoc();
   // The sheet is named by the document's title, as the old export's "Breakdown History" sheet (row 51).
-  const sheets = useMemo(
+  // Built when Download Excel is pressed: the whole narrowed log is thousands of rows, too much for every draw.
+  const sheets = useCallback(
     () =>
       reply && model
         ? logSheets(everyMatchOf(reply, query, i18n.t.bind(i18n)), model.words).map((s) => ({
@@ -98,7 +99,7 @@ export function BreakdownLogFrame({
   loaded: Loaded<LogModel>;
   model: LogModel | undefined;
   onQuery: (query: LogQuery) => void;
-  sheets: Sheet[];
+  sheets: Sheet[] | (() => Sheet[]);
   pulse?: LogPulse | null;
   /** The document bar and number (row 51); absent in the gallery. */
   doc?: { bar: React.ReactNode; formNo: string };

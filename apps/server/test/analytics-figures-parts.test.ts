@@ -73,6 +73,14 @@ describe('the figures read in parts', () => {
     expect((await read('?part=breakdown-log', tags[1])).statusCode).toBe(200);
   });
 
+  it('sends no figure in the meta part, only the dates and the checklist count', async () => {
+    const light = body(await read('?part=light'));
+    const meta = body(await read('?part=meta'));
+    expect(meta.figures).toEqual([]);
+    expect(meta.checklistCount).toBe(light.checklistCount);
+    expect([meta.asOf, meta.years]).toEqual([light.asOf, light.years]);
+  });
+
   it('refuses a part it does not have', async () => {
     expect((await read('?part=dashboard')).statusCode).toBe(422);
   });

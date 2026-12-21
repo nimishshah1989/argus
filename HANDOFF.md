@@ -12,7 +12,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Web reads `light` everywhere (`analytics-figures.ts`); `liveReply(client, heavy)` merges heavy parts in
   (`figures/live.ts`). Callers naming a heavy figure: problem-analysis, data-checklist (+a10 for cleanup),
   breakdown-log (register + Page), rows-behind (by address), custom dashboards (data-checklist).
-- Five-year bench: light 1.28 MB raw / 368 KB gz, from 13.2 MB / 2.8 MB.
+- `?part=meta` (no figure, dates + count) feeds the shell (header badge, year picker) and the refresh watch, so the
+  Breakdown log reads only its own figure (`liveReply(client, ['breakdown-log'], { light: false })`); its Excel sheet
+  is built on click.
+- Five-year bench: light 1.28 MB raw / 368 KB gz, from 13.2 MB / 2.8 MB. load:plant: light 2.5 MB, whole 6.5 MB;
+  all 55 figures identical to the whole reply when merged.
 - Tests: `apps/server/test/analytics-figures-parts.test.ts` (parts merge to the whole reply, tags, 422),
   `packages/shared/src/figures-parts.test.ts`. e2e stubs now match `FIGURES_READ` (`apps/web/e2e/figures-route.ts`).
 - Unverified: e2e and gallery suites (CI); phone Lighthouse on Today after this (next step in the speed thread).
