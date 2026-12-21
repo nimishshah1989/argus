@@ -60,7 +60,7 @@ const signIn = async (username: string, actingPersonId?: string) =>
 const listed = async (token: string) => {
   const res = await call('GET', '/api/v1/auth/acting', token);
   expect(res.statusCode, res.body).toBe(200);
-  return res.json().people as Array<{ id: string; name: string; team: string }>;
+  return res.json().people as Array<{ id: string; name: string; team: string; inCell: boolean }>;
 };
 
 const ids = (names: string[]) => names.map((name) => people[name]!).sort();
