@@ -16,11 +16,12 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   Test group-choice.test.ts.
 - Row 66 check (report in project files, not git): A1-A3 numbers match the old tool except 2 workbook rows whose
   Hrs cell disagrees with Min; the Robot was on no register sheet of the whole workbook, now on the CNC master. Analytics sheets write
-  numbers, not printed text (`sheetNumber`, seed plan/review-b66-seed).
+  numbers, not printed text (`sheetNumber`, seed plan/review-b66-seed). A4 table cut to the picked period; Settings team =
+  maintenance + vendors with `person.default_shift`; `pnpm team:shifts <xlsx> --tenant` loads usual shifts (dry run first).
 - Data: the 21 Dec export is loaded on Cosmos (58 phone tickets, 3 PM plans, 25 visits; snapshots
   uptimo-before-import-2026-12-21 and uptimo-before-pm-dates-2026-12-21). The workbook is not in the repo.
 
 ## Next
 
-- Row 66 left: A4 (people) and PM/AMC/Legal sheets need checking on Cosmos itself; per-page downloads vs old page files.
+- Row 66 left: PM Plan sheet next-due (PM thread); run team:shifts on Cosmos; per-page downloads vs old page files.
 - Rows waiting on Bhaven's notes: 29, 36, 38, 44, 53, 59, 67, 69; 77, 80, 81 unanswered.

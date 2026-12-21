@@ -45,6 +45,20 @@ const categoriesOf = (data: EngineData, segment?: string): string[] =>
       .map((machine) => machine.category),
   );
 
+/**
+ * The Settings team list: the plant's own team list when set, else its maintenance staff and vendors, the people A4
+ * tracks. Production staff and operators were never on the old list (Bhaven's review row 66: 110 people, not 14).
+ */
+function teamOf(data: EngineData): EngineData['people'] {
+  const codes = data.settings?.teamCodes;
+  if (codes === undefined)
+    return data.people.filter(
+      (person) => person.team === 'maintenance' || person.team === 'vendor',
+    );
+  const byCode = new Map(data.people.map((person) => [person.code, person]));
+  return codes.flatMap((code) => byCode.get(code) ?? []);
+}
+
 /** The plant's Settings lists as the workbook's Settings sheet prints them. */
 export function exportSettingsFor(data: EngineData): ExportSettings {
   const listCodes = (name: string): string[] =>
@@ -68,7 +82,7 @@ export function exportSettingsFor(data: EngineData): ExportSettings {
       listCodes('breakdown_category'),
       data.reports.map((report) => report.category),
     ),
-    team: data.people.map((person) => ({
+    team: teamOf(data).map((person) => ({
       name: person.displayName,
       type: person.team === 'vendor' ? 'Vendor' : 'Team',
     })),

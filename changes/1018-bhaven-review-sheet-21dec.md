@@ -3,3 +3,5 @@
 - Breakdown log: the machine category choice (CNC, Conventional, Process, Utility, DG, Robot...) is always shown, with a line saying when a category has no breakdown yet (row 57).
 - Whole-data Excel: the Robot is listed on the CNC Machine Master again, segment CNC and category Robot, as in the old export; before this it was on no sheet (row 66 check).
 - Whole-data Excel: the four Analytics sheets write their figures as numbers again, a share as its fraction, so Excel can add them up as it could the old export's (row 66).
+- Manpower (A4): the table and its "% of Total" cover the years picked (this year by default), as the old one-year log did; over all years the shares summed to 26% (row 66).
+- Whole-data Excel, Settings: the team list holds the maintenance staff and vendors with their usual shift, not every person; `pnpm team:shifts` loads the usual shifts from the export (row 66).

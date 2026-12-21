@@ -58,6 +58,8 @@ export interface PersonRow {
   displayName: string;
   team: 'maintenance' | 'production' | 'vendor';
   active: boolean;
+  /** The person's usual shift (`person.default_shift`), as the Settings team list prints it; absent when unknown. */
+  defaultShift?: string | null;
 }
 
 /** The report written when a breakdown is closed (a history ticket carries the same fields). */
