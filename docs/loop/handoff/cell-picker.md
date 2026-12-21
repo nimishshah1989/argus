@@ -6,3 +6,5 @@
 - Tests: `apps/server/test/acting-choices.test.ts` (seed plan/cell-picker-seed, Plan-base 2dfffbb), `who/model-cell.test.ts`.
 - Setting up on Cosmos (Bhaven, Settings > People & Access): one shared operator login per cell with its cell set, and
   each person's cell set on their page.
+- Also in this PR: `tools/people-hr.ts` read only accept/reject from the answers file, so `link` never reached the
+  planner (found on the Cosmos dry run). It now reads `link` and a new `name` override (`tools/people-hr-answers.test.ts`).
