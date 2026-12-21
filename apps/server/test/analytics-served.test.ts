@@ -334,6 +334,22 @@ describe('the stamp and the lock under concurrent writers (75a)', () => {
     );
     expect(kept).toHaveLength(10);
   });
+
+  it('keeps each year span its newest run too, whatever burst of dates comes after it', async () => {
+    // The Dashboards page reads four spans; each is its own key, so its newest run is never the one evicted.
+    const span = await f.call(
+      'GET',
+      '/api/v1/analytics/figures?asOf=2026-11-30&years=all',
+      f.tokens.head!,
+    );
+    expect(span.statusCode).toBe(200);
+    for (let n = 0; n < 10; n += 1) await figures(f.tokens.head!, `2026-09-${String(10 + n)}`);
+    const spans = await f.admin.query(
+      "SELECT as_of::text FROM kpi_snapshot WHERE profile = 'served' AND key = 'figures-run:all' AND tenant_id = $1",
+      [A],
+    );
+    expect(spans.rows.map((row: { as_of: string }) => row.as_of)).toEqual(['2026-11-30']);
+  });
 });
 
 describe('figures over a span of years (ADR 0063)', () => {
