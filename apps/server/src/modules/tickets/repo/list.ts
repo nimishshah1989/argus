@@ -15,6 +15,8 @@ export interface ListFilters {
   raisedBy?: string;
   from?: string;
   to?: string;
+  /** Tickets not yet closed or cancelled, and those closed or cancelled at or after this. */
+  since?: string;
   cursor: { updatedAt: string; id: string } | null;
   limit: number;
 }
@@ -46,6 +48,11 @@ export async function selectTicketPage(
   if (filters.raisedBy) where.push(`reported_by_person_id = ${place(filters.raisedBy)}`);
   if (filters.from) where.push(`reported_at >= ${place(filters.from)}::timestamptz`);
   if (filters.to) where.push(`reported_at < ${place(filters.to)}::timestamptz`);
+  if (filters.since) {
+    where.push(
+      `((closed_at IS NULL AND cancelled_at IS NULL) OR COALESCE(cancelled_at, closed_at) >= ${place(filters.since)}::timestamptz)`,
+    );
+  }
   if (filters.cursor) {
     where.push(
       `(updated_at, id) < (${place(filters.cursor.updatedAt)}::timestamptz, ${place(filters.cursor.id)}::uuid)`,
