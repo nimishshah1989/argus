@@ -7,7 +7,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## This PR: Bhaven's review row 85 (breakdowns-vs-hours chart on top of the Breakdown explorer)
 
 - `mttr-mtbf/ExplorerBubble.tsx` reads the `machines-register` model's bubble and draws it with the dashboard `Bubble` on the explorer landing (`preset === 'mttr-mtbf'`) above the old page. Subtitle `review.explorer.bubbleSub` says the year picker does not change it.
-- No test changes, no seed.
+- No test changes, no seed. PR body names screen `S09-mttr-mtbf` (loop-guard reads `Screens:` against design/approved.json).
 
 ## Bhaven's review, where it stands
 
