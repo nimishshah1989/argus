@@ -78,7 +78,7 @@ jobs:
       - uses: pnpm/action-setup@v4
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -139,7 +139,7 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.paths.outputs.run == 'true'
         with:
           node-version: 24
@@ -179,7 +179,7 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.paths.outputs.run == 'true'
         with:
           node-version: 24
