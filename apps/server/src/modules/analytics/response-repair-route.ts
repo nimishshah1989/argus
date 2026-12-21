@@ -8,11 +8,12 @@ import {
   PLANNED_CHANNELS,
   RESPONSE_SCOPE_KEY,
   yearsChoice,
+  type ResponseRepairEntry,
   type ResponseRepairReply,
   type ResponseRepairRow,
 } from '@uptimo/shared';
 import { fieldProblem, withTenant } from '../../kernel/index.js';
-import { requireAuth, tenantInfo } from '../identity/index.js';
+import { personCode, personNames, requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, forbidden, machineCodesInSegments, plantToday, setting } from '../plant/index.js';
 import { responseRepairRows } from '../tickets/index.js';
 
@@ -55,7 +56,32 @@ function groupBy(rows: readonly Row[], field: string): ResponseRepairRow[] {
   return [...groups].map(([key, list]) => summarise(key, list));
 }
 
-/** The reply from the breakdown rows: the averages, then by machine (most breakdowns first) and by month. Pure. */
+const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
+
+/** Most breakdowns first, then by name: the order of the machine, person and shift splits. */
+const byCount = (a: ResponseRepairRow, b: ResponseRepairRow): number =>
+  b.tickets - a.tickets || a.key.localeCompare(b.key);
+
+/** Every timed breakdown, newest first, as the drill-down lists and exports it. */
+function entriesOf(rows: readonly Row[]): ResponseRepairEntry[] {
+  return rows
+    .map((row) => ({
+      ticketId: text(row.id),
+      ref: text(row.ref),
+      date: text(row.day),
+      machine: text(row.code),
+      shift: text(row.shift),
+      person: text(row.person),
+      responseMin: minutes(row.response_min),
+      repairMin: handsOn(row.active_min),
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.ref.localeCompare(a.ref));
+}
+
+/**
+ * The reply from the breakdown rows: the averages, then by machine, by who led the work and by shift (most breakdowns
+ * first), by month, and every timed breakdown (Bhaven's review rows 10 and 19). Pure.
+ */
 export function responseRepairReply(
   rows: readonly Row[],
   window: { from: string; to: string; segments: string[] },
@@ -68,10 +94,11 @@ export function responseRepairReply(
     repairTickets: rows.filter((r) => handsOn(r.active_min) !== null).length,
     avgResponseMin: all.avgResponseMin,
     avgRepairMin: all.avgRepairMin,
-    byMachine: groupBy(rows, 'code').sort(
-      (a, b) => b.tickets - a.tickets || a.key.localeCompare(b.key),
-    ),
+    byMachine: groupBy(rows, 'code').sort(byCount),
     byMonth: groupBy(rows, 'month').sort((a, b) => a.key.localeCompare(b.key)),
+    byPerson: groupBy(rows, 'person').sort(byCount),
+    byShift: groupBy(rows, 'shift').sort((a, b) => a.key.localeCompare(b.key)),
+    entries: entriesOf(rows),
   };
 }
 
@@ -137,7 +164,12 @@ export function registerResponseRepairRoutes(app: FastifyInstance, pool: Pool): 
         [...codes.keys()],
         PLANNED_CHANNELS,
       );
-      const coded = rows.map((row) => ({ ...row, code: codes.get(String(row.machine_id)) }));
+      const names = await personNames(tx, ctx.tenantId);
+      const coded = rows.map((row) => ({
+        ...row,
+        code: codes.get(String(row.machine_id)),
+        person: row.lead_person_id ? names.get(personCode(String(row.lead_person_id))) : '',
+      }));
       return responseRepairReply(coded, { ...days, segments });
     });
     reply.send(body);

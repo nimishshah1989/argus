@@ -5,3 +5,4 @@
 - Whole-data Excel: the four Analytics sheets write their figures as numbers again, a share as its fraction, so Excel can add them up as it could the old export's (row 66).
 - Manpower (A4): the table and its "% of Total" cover the years picked (this year by default), as the old one-year log did; over all years the shares summed to 26% (row 66).
 - Whole-data Excel, Settings: the team list holds the maintenance staff and vendors with their usual shift, not every person; `pnpm team:shifts` loads the usual shifts from the export (row 66).
+- Today: the average response and hands-on repair cards each open a full page split by machine, month, who led the work and shift, with every timed breakdown and one Excel (row 19).
