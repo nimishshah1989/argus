@@ -28,4 +28,5 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next
 
 - Row 66 left: PM Plan sheet next-due (PM thread); run team:shifts on Cosmos; per-page downloads vs old page files.
+- Seeds: plan/review-b66-seed (analytics numbers test), plan/review-b80-seed (Live control order lists; Plan-base).
 - Rows waiting on Bhaven's notes: 29, 36, 38, 44, 53, 59, 67, 69. Data facts still for him: VC-38 2 Mar, VC-11 4 Apr hrs vs min.
