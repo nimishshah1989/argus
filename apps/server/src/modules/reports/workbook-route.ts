@@ -16,6 +16,8 @@ import { pmReportsForExport } from '../tickets/index.js';
 import { exportDataFor } from './export-data.js';
 import { sendBytes, type PdfDeps } from './pdf-send.js';
 import { writeXlsx } from './xlsx.js';
+import { contract } from '../../kernel/index.js';
+import { asOfQuerySchema } from './report-pdf.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -127,5 +129,7 @@ async function sendWorkbook(
 }
 
 export function registerWorkbookRoute(app: FastifyInstance, deps: PdfDeps): void {
-  app.get('/api/v1/reports/workbook.xlsx', (request, reply) => sendWorkbook(deps, request, reply));
+  app.get('/api/v1/reports/workbook.xlsx', contract({ query: asOfQuerySchema }), (request, reply) =>
+    sendWorkbook(deps, request, reply),
+  );
 }

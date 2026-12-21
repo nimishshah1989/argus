@@ -13,6 +13,7 @@ import {
   type PmOccurrenceCommand,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
   withTenant,
@@ -182,11 +183,28 @@ async function calendar(config: AppConfig, request: FastifyRequest, reply: Fasti
 
 /** The planned PM dates (ADR 0095): list, one with its history, a manual date, one POST per move, and the people. */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
-  app.get('/api/v1/pm/calendar', (request, reply) => calendar(config, request, reply));
-  app.get(BASE, (request, reply) => list(config, request, reply));
+  app.get('/api/v1/pm/calendar', contract({ query: pmCalendarQuerySchema }), (request, reply) =>
+    calendar(config, request, reply),
+  );
+  app.get(BASE, contract({ query: pmOccurrenceQuerySchema }), (request, reply) =>
+    list(config, request, reply),
+  );
   app.get(`${BASE}/:id`, (request, reply) => detail(config, request, reply));
-  app.post(BASE, (request, reply) => create(config, request, reply));
+  app.post(BASE, contract({ body: pmOccurrenceCreateSchema }), (request, reply) =>
+    create(config, request, reply),
+  );
   for (const name of PM_OCCURRENCE_COMMANDS)
-    app.post(`${BASE}/:id/${name}`, (request, reply) => command(config, name, request, reply));
-  app.put(`${BASE}/:id/assignments`, (request, reply) => putAssignments(config, request, reply));
+    app.post(
+      `${BASE}/:id/${name}`,
+      contract({
+        body:
+          name === 'propose-date' || name === 'move'
+            ? pmOccurrenceDateSchema
+            : pmOccurrenceActionSchema,
+      }),
+      (request, reply) => command(config, name, request, reply),
+    );
+  app.put(`${BASE}/:id/assignments`, contract({ body: pmAssignmentsPutSchema }), (request, reply) =>
+    putAssignments(config, request, reply),
+  );
 }

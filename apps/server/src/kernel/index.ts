@@ -29,6 +29,7 @@ export {
   type TicketWrite,
 } from './reply-parts.js';
 export { fieldProblem, idOrNotFound, refuse, type Refusal } from './contract.js';
+export { NO_BODY, contract, type RouteContract } from './route-contract.js';
 export { actingRefusal } from './acting.js';
 export {
   isOnRoster,

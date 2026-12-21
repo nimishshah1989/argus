@@ -11,7 +11,7 @@ import {
   type ResponseRepairReply,
   type ResponseRepairRow,
 } from '@uptimo/shared';
-import { fieldProblem, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, forbidden, machineCodesInSegments, plantToday, setting } from '../plant/index.js';
 import { responseRepairRows } from '../tickets/index.js';
@@ -111,35 +111,39 @@ export function daysOf(
  * that reads the figures (`canAnalytics`), else 403. The years read as the figures' `?years=` does.
  */
 export function registerResponseRepairRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/analytics/response-repair', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
-    const parsed = querySchema.safeParse(request.query);
-    if (!parsed.success) {
-      const { status, body } = fieldProblem(parsed.error);
-      return reply.code(status).send(body);
-    }
-    const body = await withTenant(pool, ctx.tenantId, async (tx) => {
-      const today = await plantToday(tx, ctx.tenantId);
-      const days = daysOf(parsed.data.years, today);
-      if (days === null) throw new Error('years were checked by the query schema');
-      const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
-      const segments = scopeOf(await setting(tx, ctx.tenantId, RESPONSE_SCOPE_KEY));
-      const codes = await machineCodesInSegments(tx, ctx.tenantId, segments);
-      const rows = await responseRepairRows(
-        tx,
-        {
-          from: new Date(dayBounds(days.from, timeZone).start),
-          to: new Date(dayBounds(days.to, timeZone).end),
-          timeZone,
-        },
-        [...codes.keys()],
-        PLANNED_CHANNELS,
-      );
-      const coded = rows.map((row) => ({ ...row, code: codes.get(String(row.machine_id)) }));
-      return responseRepairReply(coded, { ...days, segments });
-    });
-    reply.send(body);
-  });
+  app.get(
+    '/api/v1/analytics/response-repair',
+    contract({ query: querySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      const parsed = querySchema.safeParse(request.query);
+      if (!parsed.success) {
+        const { status, body } = fieldProblem(parsed.error);
+        return reply.code(status).send(body);
+      }
+      const body = await withTenant(pool, ctx.tenantId, async (tx) => {
+        const today = await plantToday(tx, ctx.tenantId);
+        const days = daysOf(parsed.data.years, today);
+        if (days === null) throw new Error('years were checked by the query schema');
+        const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
+        const segments = scopeOf(await setting(tx, ctx.tenantId, RESPONSE_SCOPE_KEY));
+        const codes = await machineCodesInSegments(tx, ctx.tenantId, segments);
+        const rows = await responseRepairRows(
+          tx,
+          {
+            from: new Date(dayBounds(days.from, timeZone).start),
+            to: new Date(dayBounds(days.to, timeZone).end),
+            timeZone,
+          },
+          [...codes.keys()],
+          PLANNED_CHANNELS,
+        );
+        const coded = rows.map((row) => ({ ...row, code: codes.get(String(row.machine_id)) }));
+        return responseRepairReply(coded, { ...days, segments });
+      });
+      reply.send(body);
+    },
+  );
 }

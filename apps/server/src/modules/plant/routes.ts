@@ -9,7 +9,7 @@ import {
   translationSchema,
 } from '@uptimo/shared';
 import { canSettingsLists, canSettingsPeople } from '@uptimo/domain';
-import { withTenant, type AppConfig } from '../../kernel/index.js';
+import { contract, withTenant, type AppConfig } from '../../kernel/index.js';
 import {
   SUPPORT_NOT_ALLOWED,
   requireAuth,
@@ -207,14 +207,20 @@ export function registerPlantRoutes(app: FastifyInstance, config: AppConfig): vo
   const { pool } = config;
   app.get('/api/v1/config', (request, reply) => handleConfig(pool, request, reply));
   app.get('/api/v1/settings', (request, reply) => listSettings(pool, request, reply));
-  app.put('/api/v1/settings/:key', (request, reply) => putSetting(pool, request, reply));
+  app.put('/api/v1/settings/:key', contract({ body: settingsPutSchema }), (request, reply) =>
+    putSetting(pool, request, reply),
+  );
   app.get('/api/v1/lists/:list', (request, reply) => listItems(pool, request, reply));
-  app.put('/api/v1/lists/:list/:code', (request, reply) => upsertListItem(pool, request, reply));
+  app.put('/api/v1/lists/:list/:code', contract({ body: listUpsertSchema }), (request, reply) =>
+    upsertListItem(pool, request, reply),
+  );
   app.delete('/api/v1/lists/:list/:id', (request, reply) => deleteListItem(pool, request, reply));
   app.get('/api/v1/translations/missing', (request, reply) =>
     missingTranslations(pool, request, reply),
   );
-  app.put('/api/v1/translations/:id', (request, reply) => putTranslation(pool, request, reply));
+  app.put('/api/v1/translations/:id', contract({ body: translationSchema }), (request, reply) =>
+    putTranslation(pool, request, reply),
+  );
   registerPlantSettingsRoutes(app, pool);
   registerMachineProductionRoute(app, pool);
   registerMachineFileRoutes(app, pool);

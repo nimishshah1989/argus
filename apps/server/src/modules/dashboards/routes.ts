@@ -9,8 +9,10 @@ import {
 import { has, type Role } from '@uptimo/domain';
 import { maySetRoleDashboards } from '@uptimo/domain/widgets';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
+  NO_BODY,
   refuse,
   withTenant,
   type AuthContext,
@@ -87,7 +89,7 @@ function registerPersonalRoutes(app: FastifyInstance, within: Within): void {
     if (found) reply.send(found);
   });
 
-  app.post(P, async (request, reply) => {
+  app.post(P, contract({ body: dashboardCreateSchema }), async (request, reply) => {
     const parsed = dashboardCreateSchema.safeParse(request.body);
     const outcome = await within(request, reply, async (tx, reader) =>
       parsed.success
@@ -97,7 +99,7 @@ function registerPersonalRoutes(app: FastifyInstance, within: Within): void {
     if (outcome) send(reply, outcome, (ok) => ok);
   });
 
-  app.put(`${P}/:id`, async (request, reply) => {
+  app.put(`${P}/:id`, contract({ body: dashboardUpdateSchema }), async (request, reply) => {
     const { id } = request.params as { id: string };
     const parsed = dashboardUpdateSchema.safeParse(request.body);
     const outcome = await within(request, reply, async (tx, reader) => {
@@ -117,7 +119,7 @@ function registerPersonalRoutes(app: FastifyInstance, within: Within): void {
     if (outcome) send(reply, outcome, () => ({ ok: true }));
   });
 
-  app.post(`${P}/:id/reset`, async (request, reply) => {
+  app.post(`${P}/:id/reset`, NO_BODY, async (request, reply) => {
     const { id } = request.params as { id: string };
     const outcome = await within(request, reply, async (tx, reader) =>
       idOrNotFound(reply, id, 'dashboard') ? resetDashboard(tx, reader, id) : null,
@@ -133,7 +135,7 @@ function registerRoleRoutes(app: FastifyInstance, within: Within): void {
     if (found) reply.send(found);
   });
 
-  app.put(`${P}/roles/:role`, async (request, reply) => {
+  app.put(`${P}/roles/:role`, contract({ body: roleDashboardSchema }), async (request, reply) => {
     const parsed = roleDashboardSchema.safeParse(request.body);
     const work = async (tx: PoolClient, reader: Reader) => {
       const role = roleOr404(reply, (request.params as { role: string }).role);

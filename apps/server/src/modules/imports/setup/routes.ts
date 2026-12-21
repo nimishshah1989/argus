@@ -13,7 +13,9 @@ import {
 import { workbookBytes } from '@uptimo/shared/xlsx';
 import { canSettingsPeople } from '@uptimo/domain';
 import {
+  contract,
   idOrNotFound,
+  NO_BODY,
   withTenant,
   type AppConfig,
   type AuthContext,
@@ -191,13 +193,15 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
       { parseAs: 'buffer', bodyLimit: SETUP_MAX_BYTES },
       (_request, body, parsed) => parsed(null, body),
     );
-    scope.post('/api/v1/setup/:step/preview', { bodyLimit: SETUP_MAX_BYTES }, (request, reply) =>
-      whenReady(reply, () => preview(pool, request, reply)),
+    scope.post(
+      '/api/v1/setup/:step/preview',
+      { bodyLimit: SETUP_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
+      (request, reply) => whenReady(reply, () => preview(pool, request, reply)),
     );
     done();
   });
   registerDocumentRoutes(app, config, adminOnly);
-  app.post('/api/v1/setup/batches/:id/apply', async (request, reply) => {
+  app.post('/api/v1/setup/batches/:id/apply', NO_BODY, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (!ctx) return;
     const { id } = request.params as { id: string };

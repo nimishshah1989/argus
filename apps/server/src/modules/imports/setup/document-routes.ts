@@ -9,6 +9,7 @@ import {
   type SetupDocumentResult,
 } from '@uptimo/shared';
 import {
+  contract,
   idOrNotFound,
   jobDb,
   withTenant,
@@ -206,7 +207,7 @@ export function registerDocumentRoutes(
     );
     scope.post(
       '/api/v1/setup/:step/document',
-      { bodyLimit: SETUP_MAX_BYTES },
+      { bodyLimit: SETUP_MAX_BYTES, ...contract({ upload: ['application/pdf'] }) },
       async (request, reply) => {
         const ctx = await adminOnly(pool, request, reply);
         if (ctx) await upload(config, ctx, request, reply);

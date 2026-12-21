@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
+import { z } from 'zod';
 import {
   focusNoteBodySchema,
   focusPeriodSchema,
@@ -9,7 +10,7 @@ import {
   type FocusNotesReply,
 } from '@uptimo/shared';
 import { canAnalytics } from '@uptimo/domain';
-import { fieldProblem, refuse, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import {
@@ -77,28 +78,38 @@ export async function writeFocusNote(
  * (`canAnalytics`: supervisor, heads, admin) reads and writes; everyone else gets 403.
  */
 export function registerFocusNoteRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/analytics/team-focus/notes', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
-    const period = focusPeriodSchema.safeParse((request.query as { period?: unknown }).period);
-    if (!period.success) {
-      const { status, body } = refuse(422, 'validation', 'Use a month like 2026-12', 'period');
-      return reply.code(status).send(body);
-    }
-    reply.send(await withTenant(pool, ctx.tenantId, (tx) => readFocusNotes(tx, period.data)));
-  });
-  app.put('/api/v1/analytics/team-focus/notes', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
-    const parsed = focusNoteBodySchema.safeParse(request.body);
-    if (!parsed.success) {
-      const { status, body } = fieldProblem(parsed.error);
-      return reply.code(status).send(body);
-    }
-    reply.send(
-      await withTenant(pool, ctx.tenantId, (tx) => writeFocusNote(tx, { ctx, body: parsed.data })),
-    );
-  });
+  app.get(
+    '/api/v1/analytics/team-focus/notes',
+    contract({ query: z.object({ period: focusPeriodSchema }) }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      const period = focusPeriodSchema.safeParse((request.query as { period?: unknown }).period);
+      if (!period.success) {
+        const { status, body } = refuse(422, 'validation', 'Use a month like 2026-12', 'period');
+        return reply.code(status).send(body);
+      }
+      reply.send(await withTenant(pool, ctx.tenantId, (tx) => readFocusNotes(tx, period.data)));
+    },
+  );
+  app.put(
+    '/api/v1/analytics/team-focus/notes',
+    contract({ body: focusNoteBodySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      const parsed = focusNoteBodySchema.safeParse(request.body);
+      if (!parsed.success) {
+        const { status, body } = fieldProblem(parsed.error);
+        return reply.code(status).send(body);
+      }
+      reply.send(
+        await withTenant(pool, ctx.tenantId, (tx) =>
+          writeFocusNote(tx, { ctx, body: parsed.data }),
+        ),
+      );
+    },
+  );
 }

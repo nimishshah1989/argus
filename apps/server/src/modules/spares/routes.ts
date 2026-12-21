@@ -10,7 +10,7 @@ import {
   type SpareFilter,
 } from '@uptimo/shared';
 import { canIssueSpares, canManageSpares, canMoney, canSeeSpares } from '@uptimo/domain';
-import type { AppConfig } from '../../kernel/index.js';
+import { contract, NO_BODY, type AppConfig } from '../../kernel/index.js';
 import { actorOf } from '../plant/index.js';
 import { registerFileRoutes } from './file-routes.js';
 import { analysis, critical, decideCritical } from './insight.js';
@@ -48,6 +48,7 @@ function registerMaster(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spares`,
+    contract({ body: spareCreateSchema }),
     guarded(pool, canManageSpares, async ({ ctx, request, reply, tx }) => {
       const body = parsed(reply, spareCreateSchema, request.body);
       if (!body) return;
@@ -57,6 +58,7 @@ function registerMaster(app: FastifyInstance, pool: Pool): void {
   );
   app.patch(
     `${P}/spares/:id`,
+    contract({ body: sparePatchSchema }),
     guarded(
       pool,
       canManageSpares,
@@ -90,6 +92,7 @@ function registerLines(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/tickets/:id/spares`,
+    contract({ body: spareLineAddSchema }),
     guarded(
       pool,
       canIssueSpares,
@@ -104,6 +107,7 @@ function registerLines(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spare-lines/:id/void`,
+    NO_BODY,
     guarded(
       pool,
       canIssueSpares,
@@ -130,6 +134,7 @@ function registerInsight(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spares/:id/critical`,
+    contract({ body: criticalDecideSchema }),
     guarded(
       pool,
       canManageSpares,
@@ -144,6 +149,7 @@ function registerInsight(app: FastifyInstance, pool: Pool): void {
   );
   app.get(
     `${P}/spares/analysis`,
+    contract({ query: sparesPeriodSchema }),
     guarded(pool, canSeeSpares, async ({ ctx, request, reply, tx }) => {
       const period = parsed(reply, sparesPeriodSchema, request.query);
       if (!period) return;

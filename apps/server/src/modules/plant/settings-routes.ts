@@ -1,8 +1,10 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
+import { z } from 'zod';
 import { apiError, calendarDay } from '@uptimo/shared';
 import { canSettingsLists } from '@uptimo/domain';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
   refuse,
@@ -304,6 +306,9 @@ async function run(
   }
 }
 
+/** The body a machine move's date change reads (the handler checks `effectiveFrom` alone, to name it in its message). */
+const moveDateSchema = z.object({ effectiveFrom: calendarDay });
+
 /** The generic list, create and edit routes for one resource (accountability registers its own through this). */
 export function registerResource(app: FastifyInstance, pool: Pool, resource: Resource): void {
   const base = `/api/v1/${resource.path}`;
@@ -323,7 +328,7 @@ export function registerResource(app: FastifyInstance, pool: Pool, resource: Res
   // A resource with no `create` is one row that exists from its first read (the analytics profile): no POST.
   const createSchema = resource.create;
   if (createSchema)
-    app.post(base, async (request, reply) => {
+    app.post(base, contract({ body: createSchema }), async (request, reply) => {
       const ctx = await gate(pool, request, reply, resource.can);
       if (!ctx) return;
       const parsed = createSchema.safeParse(request.body);
@@ -335,7 +340,7 @@ export function registerResource(app: FastifyInstance, pool: Pool, resource: Res
       await run(pool, target, (tx) => create(tx, ctx, resource, parsed.data));
     });
   // Edit, switch off and switch on are all this one PUT (`active`): the generated screen never sends DELETE.
-  app.put(`${base}/:id`, async (request, reply) => {
+  app.put(`${base}/:id`, contract({ body: resource.patch }), async (request, reply) => {
     const ctx = await gate(pool, request, reply, resource.can);
     if (!ctx) return;
     const { id } = request.params as { id: string };
@@ -368,27 +373,31 @@ export function registerPlantSettingsRoutes(app: FastifyInstance, pool: Pool): v
    * move and before the next, so the history keeps its order. A same-date correction changes nothing and is
    * not audited; a real one leaves one line naming the machine, the move and the old → new date.
    */
-  app.patch('/api/v1/machines/:id/moves/:moveId', async (request, reply) => {
-    const ctx = await gate(pool, request, reply);
-    if (!ctx) return;
-    const { id, moveId } = request.params as { id: string; moveId: string };
-    if (!idOrNotFound(reply, id, 'machine') || !idOrNotFound(reply, moveId, 'move')) return;
-    const parsed = calendarDay.safeParse(
-      (request.body as { effectiveFrom?: unknown } | undefined)?.effectiveFrom,
-    );
-    if (!parsed.success)
-      return reply
-        .code(422)
-        .send(
-          apiError(
-            'validation',
-            parsed.error.issues[0]?.message ?? 'Use a date like 2026-11-14',
-            'effectiveFrom',
-          ),
-        );
-    const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
-      correctOne(tx, ctx, { machineId: id, moveId, effectiveFrom: parsed.data }),
-    );
-    reply.code(outcome.status).send(outcome.body);
-  });
+  app.patch(
+    '/api/v1/machines/:id/moves/:moveId',
+    contract({ body: moveDateSchema }),
+    async (request, reply) => {
+      const ctx = await gate(pool, request, reply);
+      if (!ctx) return;
+      const { id, moveId } = request.params as { id: string; moveId: string };
+      if (!idOrNotFound(reply, id, 'machine') || !idOrNotFound(reply, moveId, 'move')) return;
+      const parsed = calendarDay.safeParse(
+        (request.body as { effectiveFrom?: unknown } | undefined)?.effectiveFrom,
+      );
+      if (!parsed.success)
+        return reply
+          .code(422)
+          .send(
+            apiError(
+              'validation',
+              parsed.error.issues[0]?.message ?? 'Use a date like 2026-11-14',
+              'effectiveFrom',
+            ),
+          );
+      const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
+        correctOne(tx, ctx, { machineId: id, moveId, effectiveFrom: parsed.data }),
+      );
+      reply.code(outcome.status).send(outcome.body);
+    },
+  );
 }

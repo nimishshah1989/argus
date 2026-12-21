@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 import { z } from 'zod';
 import { canAnalytics, canMoney, canSettingsLists } from '@uptimo/domain';
 import { calendarDay } from '@uptimo/shared';
-import { fieldProblem, refuse, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import {
@@ -59,65 +59,73 @@ const REFUSALS = {
 } as const;
 
 function registerInsightsRead(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/analytics/insights', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    const actor = actorOf(ctx);
-    if (!canAnalytics(actor)) return forbidden(reply);
-    const parsed = querySchema.safeParse(request.query);
-    if (!parsed.success) {
-      const field = String(parsed.error.issues[0]?.path[0] ?? 'asOf');
-      const problem = refuse(422, 'validation', 'Use a date like 2026-11-14', field);
-      return reply.code(problem.status).send(problem.body);
-    }
-    const money = canMoney(actor);
-    const result = await withTenant(pool, ctx.tenantId, async (tx) => {
-      const asOf = parsed.data.asOf ?? (await plantToday(tx, ctx.tenantId));
-      return insightsFor(tx, ctx.tenantId, { asOf, from: parsed.data.from ?? null, money });
-    });
-    return reply.send(result);
-  });
+  app.get(
+    '/api/v1/analytics/insights',
+    contract({ query: querySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      const actor = actorOf(ctx);
+      if (!canAnalytics(actor)) return forbidden(reply);
+      const parsed = querySchema.safeParse(request.query);
+      if (!parsed.success) {
+        const field = String(parsed.error.issues[0]?.path[0] ?? 'asOf');
+        const problem = refuse(422, 'validation', 'Use a date like 2026-11-14', field);
+        return reply.code(problem.status).send(problem.body);
+      }
+      const money = canMoney(actor);
+      const result = await withTenant(pool, ctx.tenantId, async (tx) => {
+        const asOf = parsed.data.asOf ?? (await plantToday(tx, ctx.tenantId));
+        return insightsFor(tx, ctx.tenantId, { asOf, from: parsed.data.from ?? null, money });
+      });
+      return reply.send(result);
+    },
+  );
 }
 
 function registerInterventionWrite(app: FastifyInstance, pool: Pool): void {
-  app.post('/api/v1/analytics/interventions', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    const actor = actorOf(ctx);
-    if (!canSettingsLists(actor)) return forbidden(reply);
-    const parsed = bodySchema.safeParse(request.body ?? {});
-    if (!parsed.success) {
-      const problem = fieldProblem(parsed.error);
-      return reply.code(problem.status).send(problem.body);
-    }
-    const body = parsed.data;
-    const row = await withTenant(pool, ctx.tenantId, async (tx) => {
-      if (body.changedOn > (await plantToday(tx, ctx.tenantId))) return 'changedOn' as const;
-      const unknown = await interventionTargetProblem(tx, body);
-      if (unknown !== null) return unknown;
-      const saved = await insertIntervention(tx, {
-        tenantId: ctx.tenantId,
-        ...body,
-        decidedByPersonId: actor.personId,
+  app.post(
+    '/api/v1/analytics/interventions',
+    contract({ body: bodySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      const actor = actorOf(ctx);
+      if (!canSettingsLists(actor)) return forbidden(reply);
+      const parsed = bodySchema.safeParse(request.body ?? {});
+      if (!parsed.success) {
+        const problem = fieldProblem(parsed.error);
+        return reply.code(problem.status).send(problem.body);
+      }
+      const body = parsed.data;
+      const row = await withTenant(pool, ctx.tenantId, async (tx) => {
+        if (body.changedOn > (await plantToday(tx, ctx.tenantId))) return 'changedOn' as const;
+        const unknown = await interventionTargetProblem(tx, body);
+        if (unknown !== null) return unknown;
+        const saved = await insertIntervention(tx, {
+          tenantId: ctx.tenantId,
+          ...body,
+          decidedByPersonId: actor.personId,
+        });
+        await audit.record(tx, {
+          tenantId: ctx.tenantId,
+          loginId: ctx.loginId,
+          supportGrantId: ctx.supportGrantId,
+          action: 'intervention.create',
+          entity: 'intervention',
+          entityId: saved.id as string,
+          before: null,
+          after: body,
+        });
+        return saved;
       });
-      await audit.record(tx, {
-        tenantId: ctx.tenantId,
-        loginId: ctx.loginId,
-        supportGrantId: ctx.supportGrantId,
-        action: 'intervention.create',
-        entity: 'intervention',
-        entityId: saved.id as string,
-        before: null,
-        after: body,
-      });
-      return saved;
-    });
-    if (typeof row === 'string') {
-      const problem = refuse(422, 'validation', REFUSALS[row], row);
-      return reply.code(problem.status).send(problem.body);
-    }
-    return reply.code(201).send(row);
-  });
+      if (typeof row === 'string') {
+        const problem = refuse(422, 'validation', REFUSALS[row], row);
+        return reply.code(problem.status).send(problem.body);
+      }
+      return reply.code(201).send(row);
+    },
+  );
 }
 
 export function registerInsightRoutes(app: FastifyInstance, pool: Pool): void {

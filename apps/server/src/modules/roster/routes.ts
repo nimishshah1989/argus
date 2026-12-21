@@ -16,7 +16,14 @@ import {
   plannerSettingsSchema,
   type PlannerBoardReply,
 } from '@uptimo/shared';
-import { fieldProblem, idOrNotFound, refuse, withTenant } from '../../kernel/index.js';
+import {
+  contract,
+  fieldProblem,
+  idOrNotFound,
+  NO_BODY,
+  refuse,
+  withTenant,
+} from '../../kernel/index.js';
 import { requireAuth, rosterNames } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
 import { loadBoard } from './board.js';
@@ -135,7 +142,7 @@ function registerBoard(app: FastifyInstance, pool: Pool): void {
     reply.send(await withTenant(pool, ctx.tenantId, (tx) => readBoard(tx, ctx)));
   });
 
-  app.post(`${P}/changes`, async (request, reply) => {
+  app.post(`${P}/changes`, contract({ body: plannerChangesSchema }), async (request, reply) => {
     const ctx = await allowed(pool, request, reply, canEditPlanner);
     if (!ctx) return;
     const body = parsed(plannerChangesSchema, request.body, reply);
@@ -148,35 +155,47 @@ function registerBoard(app: FastifyInstance, pool: Pool): void {
 
 /** Positions, a person's planner details, and the shifts and rules. */
 function registerSetup(app: FastifyInstance, pool: Pool): void {
-  app.post(`${P}/positions`, async (request, reply) => {
-    const ctx = await allowed(pool, request, reply, canSetUpPlanner);
-    if (!ctx) return;
-    const body = parsed(plannerPositionCreateSchema, request.body, reply);
-    if (!body) return;
-    send(reply, await withTenant(pool, ctx.tenantId, (tx) => createPosition(tx, ctx, body)));
-  });
+  app.post(
+    `${P}/positions`,
+    contract({ body: plannerPositionCreateSchema }),
+    async (request, reply) => {
+      const ctx = await allowed(pool, request, reply, canSetUpPlanner);
+      if (!ctx) return;
+      const body = parsed(plannerPositionCreateSchema, request.body, reply);
+      if (!body) return;
+      send(reply, await withTenant(pool, ctx.tenantId, (tx) => createPosition(tx, ctx, body)));
+    },
+  );
 
-  app.patch(`${P}/positions/:id`, async (request, reply) => {
-    const ctx = await allowed(pool, request, reply, canSetUpPlanner);
-    if (!ctx) return;
-    const { id } = request.params as { id: string };
-    if (!idOrNotFound(reply, id, 'position')) return;
-    const body = parsed(plannerPositionUpdateSchema, request.body, reply);
-    if (!body) return;
-    send(reply, await withTenant(pool, ctx.tenantId, (tx) => changePosition(tx, ctx, id, body)));
-  });
+  app.patch(
+    `${P}/positions/:id`,
+    contract({ body: plannerPositionUpdateSchema }),
+    async (request, reply) => {
+      const ctx = await allowed(pool, request, reply, canSetUpPlanner);
+      if (!ctx) return;
+      const { id } = request.params as { id: string };
+      if (!idOrNotFound(reply, id, 'position')) return;
+      const body = parsed(plannerPositionUpdateSchema, request.body, reply);
+      if (!body) return;
+      send(reply, await withTenant(pool, ctx.tenantId, (tx) => changePosition(tx, ctx, id, body)));
+    },
+  );
 
-  app.patch(`${P}/people/:id`, async (request, reply) => {
-    const ctx = await allowed(pool, request, reply, canEditPlanner);
-    if (!ctx) return;
-    const { id } = request.params as { id: string };
-    if (!idOrNotFound(reply, id, 'person')) return;
-    const body = parsed(plannerPersonUpdateSchema, request.body, reply);
-    if (!body) return;
-    send(reply, await withTenant(pool, ctx.tenantId, (tx) => changePerson(tx, ctx, id, body)));
-  });
+  app.patch(
+    `${P}/people/:id`,
+    contract({ body: plannerPersonUpdateSchema }),
+    async (request, reply) => {
+      const ctx = await allowed(pool, request, reply, canEditPlanner);
+      if (!ctx) return;
+      const { id } = request.params as { id: string };
+      if (!idOrNotFound(reply, id, 'person')) return;
+      const body = parsed(plannerPersonUpdateSchema, request.body, reply);
+      if (!body) return;
+      send(reply, await withTenant(pool, ctx.tenantId, (tx) => changePerson(tx, ctx, id, body)));
+    },
+  );
 
-  app.put(`${P}/settings`, async (request, reply) => {
+  app.put(`${P}/settings`, contract({ body: plannerSettingsSchema }), async (request, reply) => {
     const ctx = await allowed(pool, request, reply, canSetUpPlanner);
     if (!ctx) return;
     const body = parsed(plannerSettingsSchema, request.body, reply);
@@ -194,7 +213,7 @@ interface PlanStep {
 
 /** One step on a saved plan, named by the id in the path. */
 function planStep(app: FastifyInstance, pool: Pool, step: PlanStep): void {
-  app[step.method](`${P}/plans/:id${step.path}`, async (request, reply) => {
+  app[step.method](`${P}/plans/:id${step.path}`, NO_BODY, async (request, reply) => {
     const ctx = await allowed(pool, request, reply, step.may);
     if (!ctx) return;
     const { id } = request.params as { id: string };
@@ -255,7 +274,7 @@ function registerPlans(app: FastifyInstance, pool: Pool): void {
     reply.send(await withTenant(pool, ctx.tenantId, (tx) => listPlans(tx, ctx.tenantId)));
   });
 
-  app.post(`${P}/plans`, async (request, reply) => {
+  app.post(`${P}/plans`, contract({ body: plannerPlanCreateSchema }), async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
