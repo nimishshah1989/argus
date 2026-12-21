@@ -125,7 +125,7 @@ function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
     <button
       type="button"
       className="v2-rail-pin"
-      aria-pressed={pinned}
+      // The name says what a press does ("Fold the menu" / "Open the menu"), so no pressed state as well (ADR 0234).
       aria-label={label}
       title={label}
       onClick={(e) => {
