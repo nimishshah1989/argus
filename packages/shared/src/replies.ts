@@ -57,6 +57,7 @@ import {
   shiftReplySchema,
 } from './plant-settings.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
+import { pmFiguresReplySchema } from './pm-figures.js';
 import { PM_OCCURRENCE_REPLIES } from './pm-occurrence.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
@@ -177,6 +178,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/pm/calendar`]: pmCalendarReplySchema,
   [`POST ${P}/pm/reschedule`]: pmRescheduleReplySchema,
   ...PM_OCCURRENCE_REPLIES,
+  [`GET ${P}/pm/figures`]: pmFiguresReplySchema,
   ...settingsResource('settings/registers', assetRegisterReplySchema),
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,

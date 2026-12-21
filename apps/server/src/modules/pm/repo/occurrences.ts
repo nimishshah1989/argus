@@ -132,6 +132,40 @@ export async function openOccurrencesThrough(
   return rowsOf(rows);
 }
 
+/** Every date planned between two days, both inclusive, whatever its state: what the PM figures of a period read. */
+export async function occurrencesPlannedBetween(
+  tx: Db,
+  tenantId: string,
+  range: { from: string; to: string },
+): Promise<OccurrenceRow[]> {
+  const rows = (
+    await tx.query(
+      `SELECT ${COLUMNS} FROM pm_occurrence
+        WHERE tenant_id = $1 AND planned_on BETWEEN $2::date AND $3::date
+        ORDER BY planned_on, id`,
+      [tenantId, range.from, range.to],
+    )
+  ).rows;
+  return rowsOf(rows);
+}
+
+/** The open dates planned before `day`, oldest first, without a lock: the overdue list. */
+export async function openOccurrencesBefore(
+  tx: Db,
+  tenantId: string,
+  day: string,
+): Promise<OccurrenceRow[]> {
+  const rows = (
+    await tx.query(
+      `SELECT ${COLUMNS} FROM pm_occurrence
+        WHERE tenant_id = $1 AND state = ANY($2::text[]) AND planned_on < $3::date
+        ORDER BY planned_on, id`,
+      [tenantId, PM_OCCURRENCE_OPEN_STATES, day],
+    )
+  ).rows;
+  return rowsOf(rows);
+}
+
 /** The machines among `machineIds` that have an open planned PM date: `pm.generate` leaves them alone. */
 export async function machinesWithOpenOccurrence(
   tx: Db,

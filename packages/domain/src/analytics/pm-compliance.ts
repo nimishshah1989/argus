@@ -241,7 +241,7 @@ export function judgedInWindow(data: EngineData, options: PmComplianceOptions): 
 }
 
 /** One decimal, the plan's rounding (R16): 2 of 8 is 25.0, 3 of 11 is 27.3; no denominator is null, never 0. */
-function pctOf(success: number, eligible: number): number | null {
+export function pctOf(success: number, eligible: number): number | null {
   return eligible === 0 ? null : Math.round((1000 * success) / eligible) / 10;
 }
 
