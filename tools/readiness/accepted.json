@@ -418,5 +418,11 @@
     "rule": "typescript:S2871",
     "path": "packages/shared/src/work-model.ts",
     "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/settings-upkeep/pm-plans-spec.tsx",
+    "reason": "sort() with no compare function on plannedOn, an ISO date string (YYYY-MM-DD), where code-unit order is date order; checked by eye. Accepted per file. Triaged 21 Dec 2026 (readiness thread)."
   }
 ]
