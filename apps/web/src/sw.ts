@@ -24,6 +24,8 @@ interface SwFetchEvent extends SwEvent {
 
 interface SwMessageEvent extends SwEvent {
   data?: { type?: string };
+  /** The page that sent the message; only this site's own pages may steer the worker. */
+  source?: { url?: string } | null;
 }
 
 interface SwPushEvent extends SwEvent {
@@ -74,8 +76,19 @@ worker.addEventListener('install', (event) => {
 
 /** An update waits until a person (or the idle TV) asks for it, so it never lands mid-handover. */
 worker.addEventListener('message', (event) => {
-  if ((event as SwMessageEvent).data?.type === 'SKIP_WAITING') void worker.skipWaiting();
+  const message = event as SwMessageEvent;
+  if (!fromThisSite(message.source?.url)) return;
+  if (message.data?.type === 'SKIP_WAITING') void worker.skipWaiting();
 });
+
+function fromThisSite(url: string | undefined): boolean {
+  if (!url) return false;
+  try {
+    return new URL(url).origin === self.location.origin;
+  } catch {
+    return false;
+  }
+}
 
 worker.addEventListener('activate', (event) => {
   event.waitUntil(

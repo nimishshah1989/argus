@@ -46,17 +46,19 @@ export function useEntityParam(): {
   }, [search]);
   return {
     current,
-    open: (ref) =>
-      current
-        ? navigate({ search: searchWith(search, ref) }, { replace: true, state })
-        : navigate({ search: searchWith(search, ref) }, { state: OURS }),
+    open: (ref) => {
+      if (current) void navigate({ search: searchWith(search, ref) }, { replace: true, state });
+      else void navigate({ search: searchWith(search, ref) }, { state: OURS });
+    },
     // Back is sent once until the address changes: a double press must not step out of the page.
     close: () => {
-      if (!isOurs(state))
-        return navigate({ search: searchWith(search, null) }, { replace: true, state });
+      if (!isOurs(state)) {
+        void navigate({ search: searchWith(search, null) }, { replace: true, state });
+        return;
+      }
       if (back.current) return;
       back.current = true;
-      navigate(-1);
+      void navigate(-1);
     },
   };
 }
@@ -102,16 +104,19 @@ export function useFigureParam(): {
   const anyOpen = new URLSearchParams(search).has(PARAM);
   return {
     current: figureFrom(search),
-    open: (figure) =>
-      anyOpen
-        ? navigate({ search: searchWithFigure(search, figure) }, { replace: true, state })
-        : navigate({ search: searchWithFigure(search, figure) }, { state: OURS }),
+    open: (figure) => {
+      if (anyOpen)
+        void navigate({ search: searchWithFigure(search, figure) }, { replace: true, state });
+      else void navigate({ search: searchWithFigure(search, figure) }, { state: OURS });
+    },
     close: () => {
-      if (!isOurs(state))
-        return navigate({ search: searchWithFigure(search, null) }, { replace: true, state });
+      if (!isOurs(state)) {
+        void navigate({ search: searchWithFigure(search, null) }, { replace: true, state });
+        return;
+      }
       if (sent.current) return;
       sent.current = true;
-      navigate(-1);
+      void navigate(-1);
     },
   };
 }

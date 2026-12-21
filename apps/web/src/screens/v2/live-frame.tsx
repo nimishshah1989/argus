@@ -111,7 +111,7 @@ export function YearsChoice({ screen }: { screen: string }) {
     const params = new URLSearchParams(search);
     if (next === '') params.delete('years');
     else params.set('years', next);
-    navigate({ search: params.toString() });
+    void navigate({ search: params.toString() });
   };
   return (
     <>
