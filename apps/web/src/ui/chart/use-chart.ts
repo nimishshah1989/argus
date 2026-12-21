@@ -62,6 +62,20 @@ export interface Instance {
   dispose(): void;
 }
 
+/**
+ * Calls `redraw` only when the box's width is not the one last drawn at. A window resize the box did not feel (the full
+ * page rows drawer covering the page, a height-only change) redraws nothing: on a page of charts that redraw held the
+ * rows drawer about half a second (21 Dec).
+ */
+export function widthGate(box: { readonly clientWidth: number }, redraw: () => void): () => void {
+  let width = box.clientWidth;
+  return () => {
+    if (box.clientWidth === width) return;
+    width = box.clientWidth;
+    redraw();
+  };
+}
+
 /** One chart on `el`: made, drawn the first time, kept sized, and still the moment reduced motion is asked for. */
 function attach(
   echarts: Awaited<ReturnType<typeof loadEcharts>>,
@@ -77,20 +91,14 @@ function attach(
     throw error;
   }
   // A new width can need other label room (a drawer opening, a phone turning): size the box, then lay the labels out.
-  const resize = () => {
-    again(made);
-  };
-  // The card's width also changes with no window resize (the drawer sliding in, a panel opening): watch the box itself,
-  // once a frame, and only when its width changed.
+  // The card's width also changes with no window resize (a panel opening): watch the box itself, once a frame.
   const box = el.parentElement ?? el;
-  let width = box.clientWidth;
+  const resize = widthGate(box, () => again(made));
   let frame = 0;
   const watch =
     typeof ResizeObserver === 'undefined'
       ? undefined
       : new ResizeObserver(() => {
-          if (box.clientWidth === width) return;
-          width = box.clientWidth;
           cancelAnimationFrame(frame);
           frame = requestAnimationFrame(resize);
         });
