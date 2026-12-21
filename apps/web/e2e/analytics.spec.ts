@@ -418,6 +418,17 @@ async function expectChecklist(page: Page, reply: FiguresReply) {
  * Packet 38.3's journey, on the v2 Dashboard: a head signs in on Today, sees the values the live API returns, opens one
  * figure's rows, sees a held figure stay honest, and opens the v2 data checklist and the tickets behind its gaps.
  */
+/** The card itself opens its drill-down page (Bhaven's review row 18), and Back returns to Today. */
+async function expectDrillPage(page: Page, key: string): Promise<void> {
+  await tile(page, key)
+    .getByRole('link', { name: /Open the drill-down/ })
+    .click();
+  await expect(page).toHaveURL(/\/analytics\/today\/drill\/[a-z]+$/);
+  await expect(page.getByRole('link', { name: 'Back to Today', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/analytics\/today$/);
+}
+
 test('a head lands on Today with the live figures, a drill and the data checklist', async ({
   page,
 }) => {
@@ -468,14 +479,7 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   ).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
-  // The card itself opens its drill-down page (Bhaven's review row 18), and Back returns to Today.
-  await tile(page, drilled!.key)
-    .getByRole('link', { name: /Open the drill-down/ })
-    .click();
-  await expect(page).toHaveURL(/\/analytics\/today\/drill\/[a-z]+$/);
-  await expect(page.getByRole('link', { name: 'Back to Today', exact: true })).toBeVisible();
-  await page.goBack();
-  await expect(page).toHaveURL(/\/analytics\/today$/);
+  await expectDrillPage(page, drilled!.key);
   await expectChecklist(page, reply);
 
   // Then each page in turn, every figure it holds. A held figure never invents a number.
