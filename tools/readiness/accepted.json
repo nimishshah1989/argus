@@ -424,5 +424,11 @@
     "rule": "10055-6",
     "path": "",
     "reason": "CSP style-src 'unsafe-inline' (ZAP 10055-6), an accepted risk rather than a false positive (ADR 0245 item 3). Scripts are 'self' only with nothing inline, so injected markup cannot run code. The one thing that needs inline styles is the bottom sheet's scroll lock (radix Dialog through react-remove-scroll-bar), which adds a <style> element at run time; nothing else in the app or its chart libraries does. Removing it needs a per-request nonce (Caddy templates + get-nonce), offered to Nimish 21 Dec 2026."
+  },
+  {
+    "tool": "zap",
+    "rule": "40018",
+    "path": "/api/v1/settings/lists/",
+    "reason": "False positive (checked 21 Dec 2026): ZAP's 'OR 1=1' in aliases[0] changed the reply only because it was stored as an alias. The settings update (updateRow in apps/server/src/modules/plant/repo/plant-settings.ts) takes column names only from the resource's fixed columns map (columnsOf) and fixed derive keys, the table from the resource, and binds every value as $n. Scoped to this route so SQL-injection alerts elsewhere still count."
   }
 ]
