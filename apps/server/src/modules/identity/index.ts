@@ -98,4 +98,9 @@ export {
 
 export const identityModule = defineModule({ name: 'identity', register: registerIdentityRoutes });
 export { createRedactor, type AiJson, type Redactor } from './redact.js';
-export { codedPlaceholders, deactivatePlaceholder, type Placeholder } from './repo/placeholders.js';
+export {
+  codedPlaceholders,
+  deactivatePlaceholder,
+  personColumns,
+  type Placeholder,
+} from './repo/placeholders.js';
