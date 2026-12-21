@@ -9,10 +9,21 @@ import { openProfile } from './profile.js';
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
 /**
- * The menu of floor words (ADR 0086) in the top menu's order (ADR 0230): a wide screen's bar shows seven names and the
- * desk, with Spares under Machines and Park for later under Reports; the phone menu lists each right after its parent.
+ * The menu of floor words (ADR 0086) in the approved order (ADR 0230), as the sidebar lists it (ADR 0234): Spares under
+ * Machines, Park for later under Reports, then the desk.
  */
-const BAR = ['Today', 'Breakdowns', 'Machines', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
+const MENU = [
+  'Today',
+  'Breakdowns',
+  'Machines',
+  'Spares',
+  'PM',
+  'Team',
+  'Reports',
+  'Park for later',
+  'Chat',
+  'Desk',
+];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
 
@@ -29,8 +40,7 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
   page,
 }) => {
   await openMachines(page, 'head');
-  await expect(rail(page).getByRole('link')).toHaveText(BAR);
-  await rail(page).getByRole('link', { name: 'Machines', exact: true }).hover();
+  await expect(rail(page).getByRole('link')).toHaveText(MENU);
   await expect(rail(page).getByRole('link', { name: 'Spares', exact: true })).toBeVisible();
   await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
     'aria-current',
