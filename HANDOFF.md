@@ -14,10 +14,12 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Row 57 (breakdown log): `choiceGroups` lists the plant's segment codes other than CNC (config) plus the engine's
   other groups; the choice also shows on the empty log with "No breakdown recorded on <group> machines yet.".
   Test group-choice.test.ts.
+- Row 66 check (report in project files, not git): A1-A3 numbers match the old tool except 2 workbook rows whose
+  Hrs cell disagrees with Min; the Robot was on no register sheet of the whole workbook, now on the CNC master.
 - Data: the 21 Dec export is loaded on Cosmos (58 phone tickets, 3 PM plans, 25 visits; snapshots
   uptimo-before-import-2026-12-21 and uptimo-before-pm-dates-2026-12-21). The workbook is not in the repo.
 
 ## Next
 
-- Row 66: compare the analytics Excel exports with the old tool on the 21 Dec data; reports go to project files, not git.
+- Row 66 left: A4 (people) and PM/AMC/Legal sheets need checking on Cosmos itself; per-page downloads vs old page files.
 - Rows waiting on Bhaven's notes: 29, 36, 38, 44, 53, 59, 67, 69; 77, 80, 81 unanswered.
