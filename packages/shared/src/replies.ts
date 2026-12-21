@@ -36,13 +36,7 @@ import {
   loginReplySchema,
   meReplySchema,
 } from './auth.js';
-import {
-  LIST_NAMES,
-  listRowSchema,
-  missingTranslationSchema,
-  plantConfigSchema,
-  settingRowSchema,
-} from './config.js';
+import { LIST_NAMES, listRowSchema, missingTranslationSchema, settingRowSchema } from './config.js';
 import {
   rosterCopyReplySchema,
   rosterReplySchema,
@@ -62,17 +56,9 @@ import {
   settingsPage,
   shiftReplySchema,
 } from './plant-settings.js';
-import {
-  pmCalendarReplySchema,
-  pmPlanForJobSchema,
-  pmPlanReplySchema,
-  pmRescheduleReplySchema,
-} from './pm.js';
+import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { PM_OCCURRENCE_REPLIES } from './pm-occurrence.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
-import { lockoutSchema } from './lockout.js';
-import { handbackSchema, slaPolicySchema, slaProjectionSchema } from './sla.js';
-import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
 import { AUDIT_REPLIES } from './audit.js';
@@ -98,164 +84,23 @@ import {
   ticketSparesReplySchema,
 } from './spares.js';
 import { oemCausePayloadSchema } from './oem-cause.js';
-import {
-  escalationStateSchema,
-  isoDateTimeSchema,
-  storedReportSchema,
-  ticketEventSchema,
-  ticketIntervalSchema,
-  ticketPersonSchema,
-  ticketSchema,
-} from './ticket-reply.js';
 import { machineFileReplySchema, machineFilesReplySchema } from './machine-files.js';
+import {
+  commandReplySchema,
+  configReplySchema,
+  configSameSchema,
+  crewReplySchema,
+  devicesReplySchema,
+  failedJobsReplySchema,
+  healthReplySchema,
+  okReplySchema,
+  recentCodesReplySchema,
+  stateReplySchema,
+  ticketDetailSchema,
+  ticketPageSchema,
+} from './reply-schemas.js';
 
 export { errorBodySchema } from './error.js';
-
-export const okReplySchema = z.object({ ok: z.literal(true) }).strict();
-/** A failed background job as the admin's list shows it (ticket 78a). */
-export const failedJobsReplySchema = z
-  .object({
-    items: z.array(
-      z
-        .object({
-          id: z.string(),
-          queue: z.string(),
-          error: z.string(),
-          attempts: z.number().int(),
-          createdAt: isoDateTimeSchema,
-          failedAt: isoDateTimeSchema.nullable(),
-        })
-        .strict(),
-    ),
-  })
-  .strict();
-export type FailedJobsReply = z.infer<typeof failedJobsReplySchema>;
-export const devicesReplySchema = z
-  .object({
-    items: z.array(
-      z
-        .object({
-          id: z.string().uuid(),
-          device: z.string().nullable(),
-          current: z.boolean(),
-          lastSeenAt: isoDateTimeSchema,
-          createdAt: isoDateTimeSchema,
-        })
-        .strict(),
-    ),
-  })
-  .strict();
-export const healthReplySchema = z.union([
-  z
-    .object({
-      status: z.literal('ok'),
-      /** The git commit this server was built from; null when the deploy did not say. */
-      commit: z.string().nullable(),
-      /** Migration ledger rows against migration files in the image; null when unknown. */
-      migrations: z
-        .object({
-          applied: z.number().int().nullable(),
-          expected: z.number().int().nullable(),
-        })
-        .strict(),
-    })
-    .strict(),
-  z.object({ status: z.literal('down'), db: z.boolean(), queue: z.boolean() }).strict(),
-]);
-/**
- * A ticket as every reply carries it: tickets' fields, then accountability's `sla`, `handback` and `canAcknowledge`
- * parts. `canAcknowledge` is about the person using the session: true only when they may acknowledge this ticket now.
- */
-export const ticketReplySchema = ticketSchema
-  .extend({
-    sla: slaProjectionSchema.nullable(),
-    handback: handbackSchema.nullable(),
-    canAcknowledge: z.boolean(),
-    /** Optional so a client that builds a reply by hand may leave it out; the server always sends it. */
-    escalation: escalationStateSchema.optional(),
-    lockout: lockoutSchema.nullable().optional(),
-  })
-  .strict();
-export const stateReplySchema = z
-  .object({
-    open: z.array(ticketReplySchema),
-    needReport: z.array(ticketReplySchema),
-    now: isoDateTimeSchema,
-  })
-  .strict();
-export const ticketPageSchema = z
-  .object({ items: z.array(ticketReplySchema), nextCursor: z.string().nullable() })
-  .strict();
-/** `task` is set only when a close left a follow-up task: the new ticket's id and reference. */
-export const commandReplySchema = z
-  .object({
-    ticket: ticketReplySchema,
-    task: z.object({ id: z.string(), ref: z.string() }).strict().optional(),
-  })
-  .strict();
-export const ticketDetailSchema = z
-  .object({
-    ticket: ticketReplySchema,
-    events: z.array(ticketEventSchema),
-    people: z.array(ticketPersonSchema),
-    /** Follow-up tasks left from this ticket, oldest reference first; cancelled ones are not listed. */
-    tasks: z.array(taskRowSchema),
-    taskSummary: taskSummarySchema,
-    /** Set when this ticket is itself a follow-up task: the breakdown it was left from. */
-    parent: taskParentSchema.nullable(),
-    intervals: z.array(ticketIntervalSchema),
-    report: storedReportSchema.nullable(),
-    /** A PM job's effective plan and checklist (49c); null on every other ticket. */
-    pmPlan: pmPlanForJobSchema.nullable(),
-    /**
-     * A breakdown's machine's average downtime per breakdown (the engine's MTTR in minutes) over the year before it was
-     * reported; null when the ticket is not a breakdown on a machine or the machine has no breakdown to average.
-     * Optional so a client that builds a reply by hand may leave it out; the server always sends it.
-     */
-    machineAverage: z
-      .object({ downtimeMin: z.number(), breakdowns: z.number().int() })
-      .strict()
-      .nullable()
-      .optional(),
-  })
-  .strict();
-/** `/config`: plant's fields, then accountability's `slaPolicies` part, then the fingerprint. */
-export const configReplySchema = plantConfigSchema
-  .extend({ slaPolicies: z.array(slaPolicySchema.strict()), fp: z.string() })
-  .strict();
-export const configSameSchema = z.object({ same: z.literal(true), fp: z.string() }).strict();
-
-/** `/state/crew`: who is on each working or paused ticket now, in which crew role, earliest joiner first. */
-export const crewReplySchema = z
-  .object({
-    items: z.array(
-      z
-        .object({
-          ticketId: z.string(),
-          personId: z.string(),
-          role: z.enum(['primary', 'support']),
-          joinedAt: isoDateTimeSchema,
-        })
-        .strict(),
-    ),
-  })
-  .strict();
-export type Crew = z.infer<typeof crewReplySchema>;
-/** `/tickets/recent-codes`: the codes this login wrote on its latest reports, newest first, at most 5 of each. */
-export const recentCodesReplySchema = z
-  .object({
-    breakdownCategory: z.array(z.string()).max(5),
-    failureComponent: z.array(z.string()).max(5),
-  })
-  .strict();
-export type RecentCodes = z.infer<typeof recentCodesReplySchema>;
-
-export type Ticket = z.infer<typeof ticketReplySchema>;
-export type State = z.infer<typeof stateReplySchema>;
-export type TicketPage = z.infer<typeof ticketPageSchema>;
-export type CommandReply = z.infer<typeof commandReplySchema>;
-export type TicketDetail = z.infer<typeof ticketDetailSchema>;
-export type Config = z.infer<typeof configReplySchema>;
 
 const P = '/api/v1';
 const commands = Object.fromEntries(
@@ -419,3 +264,5 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/machines/:id/files/:fileId`]: null,
   [`POST ${P}/machines/:id/files/:fileId/remove`]: machineFileReplySchema,
 };
+
+export * from './reply-schemas.js';
