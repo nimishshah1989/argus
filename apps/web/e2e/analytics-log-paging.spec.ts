@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * Ticket 87 and 91: the Breakdown Log opens on one page of rows. The figures reply is stubbed with the plant's
@@ -117,7 +118,7 @@ test('the Breakdown Log opens on its newest rows of 1,343 and brings older ones 
       seen.mostRows = Math.max(seen.mostRows, document.querySelectorAll('tbody tr').length);
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply() }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply() }));
   await signIn(page, 'head');
   await page.goto('/analytics/breakdowns');
 
@@ -159,7 +160,7 @@ test('a sorted log keeps each ticket link right, puts dashes last and keeps its 
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply() }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply() }));
   await signIn(page, 'head');
   await page.goto('/analytics/breakdowns');
 

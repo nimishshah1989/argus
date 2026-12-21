@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import type { Sheet } from '@uptimo/shared/xlsx';
 import { analyticsFiguresQuery, getConfig } from '../../../api.js';
+import { analyticsFigurePartQuery, withParts } from '../../../analytics-figures.js';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { useScreenModel } from '../data.js';
 import { AddBreakdownAction } from '../breakdown-add/AddLink.js';
@@ -41,7 +42,10 @@ export function BreakdownLogPage() {
   const loaded = useScreenModel('breakdown-log', query);
   useRefreshOnFigures(loaded.retry);
   const kept = useKept(loaded);
-  const reply = client.getQueryData<FiguresReply>(analyticsFiguresQuery.queryKey);
+  // The light figures and the log itself, read apart and put together as the screen read them (ADR 0262).
+  const light = client.getQueryData<FiguresReply>(analyticsFiguresQuery.queryKey);
+  const log = client.getQueryData<FiguresReply>(analyticsFigurePartQuery('breakdown-log').queryKey);
+  const reply = useMemo(() => light && withParts(light, log ? [log] : []), [light, log]);
   // Every category of the plant is offered, with breakdowns or not, so the choice is always found (review row 57).
   const segments = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.segments;
   const groups = useMemo(

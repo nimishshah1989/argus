@@ -6,6 +6,7 @@ import { expect, test } from './test.js';
 import { getJson, commandViaApi } from './fixtures-actions.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 40e-1: the Breakdown Log, and the A1, A2 and A3 screens (A1 to A3 are v2, live at their v1 address). A head filters
@@ -224,7 +225,7 @@ async function stubFigures(page: Page, ids?: string[]): Promise<void> {
       ...[SCREEN_A1, SCREEN_A2, SCREEN_A3].map((screen) => pageFigure(screen, counted)),
     ],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The log table, as the v2 screen names its region. */

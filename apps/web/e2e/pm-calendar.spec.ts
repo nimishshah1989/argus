@@ -10,6 +10,7 @@ import {
   pmCalendarMachine,
   pmCalendarTaskMachine,
 } from './fixtures-pm-calendar.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 50c and 91: the PM calendar screen, in the v2 look at v1's address. A head opens `/analytics/pm`, reads the two
@@ -88,7 +89,7 @@ function figuresFor(machine: {
 }
 
 async function stubFigures(page: Page, reply: FiguresReply): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The plant's day as the page prints it (DD-MMM-YYYY). */

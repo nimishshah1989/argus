@@ -161,8 +161,14 @@ export function profileLinks(
   return [{ to: '/settings', label: t('review.profile.settings'), kind: 'settings' }, guide];
 }
 
-/** How many records the Data checklist asks to fix: its engine figure's open items; null when it is not computed. */
-export function recordsToFix(reply: FiguresPart | undefined): number | null {
+/**
+ * How many records the Data checklist asks to fix: the count a light read carries (ADR 0262), else its engine figure's
+ * open items; null when it is not computed.
+ */
+export function recordsToFix(
+  reply: (FiguresPart & { checklistCount?: number | null }) | undefined,
+): number | null {
+  if (reply?.checklistCount !== undefined) return reply.checklistCount;
   const figure = reply && figureOf(reply, CHECKLIST_KEY);
   return figure?.status === 'ready' ? itemsOf(figure.value).length : null;
 }

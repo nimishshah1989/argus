@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 67c, on the v2 Machine page: one machine's reliability block, parked since Bhaven's review row 46 and opened with
@@ -185,7 +186,7 @@ const FIGURES: FiguresReply = {
 };
 
 async function stubFigures(page: Page, reply: FiguresReply = FIGURES): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The drill reply is one ticket row: the table the links open, without seeding a real breakdown. */
@@ -343,7 +344,7 @@ test('a machine outside the figure’s fleet and an uncomputed figure both say s
       figure.key === 'reliability' ? { ...figure, status: 'not_computed', value: null } : figure,
     ),
   };
-  await page.unroute('**/api/v1/analytics/figures');
+  await page.unroute(FIGURES_READ);
   await stubFigures(page, uncomputed);
   await page.goto(`/analytics/machines/${FULL_ID}?park=reliability`);
   await expect(

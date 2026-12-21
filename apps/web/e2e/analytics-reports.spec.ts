@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 45e: the Reports group. A head opens `/analytics/reports`, sees the monthly report whole with its October 2026
@@ -73,7 +74,7 @@ async function stubFigures(page: Page): Promise<void> {
     rows: { machines: 125, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 0 },
     figures: [figureOf(MONTHLY), figureOf(ANNUAL)],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The PDF endpoints are 45d's; the face only needs a PDF response so the link can be followed. */

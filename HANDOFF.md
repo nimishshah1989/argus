@@ -2,19 +2,22 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/run-single-flight
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/figures-lite
 
-## This PR: `POST /analytics/run` many at once no longer ends in 500s
+## This PR: the figures read in parts (ADR 0262)
 
-- API fuzz thread (21 Dec): 40 calls at once each ran the engine inside one tenant transaction; queued behind the
-  others' CPU, a transaction sat idle past the pool's 60 s limit (ADR 0074), Postgres killed it, the save failed.
-- Now (routes.ts `storedFigures`): read the plant in a short transaction (`runInput`), run the engine outside
-  (`runEngine`), save in a second short one. Calls for the same plant, date and years while one is under way share
-  its answer. `runForTenant` keeps its one-transaction shape for the worker.
-- Built on plan/engine-faster (PR 1077); merge that first. No web screen calls this route today.
-- Test: `apps/server/test/analytics-run-shared.test.ts` (12 at once start one run; fails without the sharing).
+- `GET /analytics/figures?part=light` sends every figure but `a10-problems`, `data-checklist` and `breakdown-log`,
+  each list of ids once (`idSets` + `drill.set`) and `checklistCount`. `?part=<heavy key>` sends that one figure.
+  No part = the whole reply, as before. Server: `figures-part.ts`; cache key and tag per part (`figures-body.ts`).
+- Web reads `light` everywhere (`analytics-figures.ts`); `liveReply(client, heavy)` merges heavy parts in
+  (`figures/live.ts`). Callers naming a heavy figure: problem-analysis, data-checklist (+a10 for cleanup),
+  breakdown-log (register + Page), rows-behind (by address), custom dashboards (data-checklist).
+- Five-year bench: light 1.28 MB raw / 368 KB gz, from 13.2 MB / 2.8 MB.
+- Tests: `apps/server/test/analytics-figures-parts.test.ts` (parts merge to the whole reply, tags, 422),
+  `packages/shared/src/figures-parts.test.ts`. e2e stubs now match `FIGURES_READ` (`apps/web/e2e/figures-route.ts`).
+- Unverified: e2e and gallery suites (CI); phone Lighthouse on Today after this (next step in the speed thread).
 
 ## Next
 
-- Speed thread: figures reply ~6.6 MB raw (a10-problems 5 MB, data-checklist 3 MB, breakdown-log 2 MB of the run);
-  splitting it per screen is the next big win and needs a design pass.
+- Speed thread: re-run phone Lighthouse for Today and Breakdowns (target 80+) once this is merged; per-page p99 check on
+  Cosmos 22 Dec 11:30 IST.

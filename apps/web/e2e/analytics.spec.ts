@@ -4,6 +4,7 @@ import { expect, test } from './test.js';
 import { openProfile } from './profile.js';
 import { signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /** A fake id: the figure drills to it and the drill reply names the same machine row. */
 const MACHINE_ID = '10000000-0000-4000-8000-000000000001';
@@ -207,7 +208,7 @@ const OBJECT_VALUES: Record<string, unknown> = {
 
 /** The live figures reply with the three object payloads pinned, so rendering does not depend on the seed. */
 async function pinObjectFigures(page: Page): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', async (route) => {
+  await page.route(FIGURES_READ, async (route) => {
     const response = await route.fetch();
     const reply = (await response.json()) as FiguresReply;
     const figures = reply.figures.map((figure) => {
@@ -531,9 +532,7 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
   await signIn(page, 'head');
 
   // Stub the two engine replies: one ready dashboard figure that drills to one machine row.
-  await page.route('**/api/v1/analytics/figures', (route) =>
-    route.fulfill({ json: FIGURES_REPLY }),
-  );
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: FIGURES_REPLY }));
   await page.route('**/api/v1/analytics/drill?*', (route) =>
     route.fulfill({ json: { type: 'machine', rows: [DRILL_ROW] } }),
   );

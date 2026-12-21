@@ -23,7 +23,7 @@ export const screen: ScreenEntry<'problem-analysis'> = {
       import('../dashboard/moved.js'),
       import('../dashboard/live.js'),
     ]);
-    const reply = await liveReply(client);
+    const reply = await liveReply(client, ['a10-problems']);
     requireComputed(reply, 'a10-problems');
     // ADR 0078: the costliest problems moved here from Today, built from the same reply.
     const facts = await live.movedFacts(client, reply);

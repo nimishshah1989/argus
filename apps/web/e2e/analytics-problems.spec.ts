@@ -5,6 +5,7 @@ import { expect, test } from './test.js';
 import { openShowDetail } from './show-detail.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 41e-2: the A10 Problem Analysis screen. A head opens A10, sees the key's eight KPIs and both charts, the groups
@@ -80,7 +81,7 @@ async function stubFigures(page: Page): Promise<void> {
     rows: { machines: 12, moves: 0, tickets: 2, tasks: 0, reports: 2, people: 4 },
     figures: [a10Figure(), emptyChecklistFigure()],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The groups table's first data row, read as the screen prints it. */

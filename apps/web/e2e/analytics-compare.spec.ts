@@ -5,6 +5,7 @@ import { expect, test } from './test.js';
 import { openShowDetail } from './show-detail.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
 import { MACHINES, apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 43e: the Compare, Team Focus, Money Matters and Fix Finder screens. A head opens each screen on the real
@@ -108,7 +109,7 @@ async function stubFigures(page: Page): Promise<void> {
       figureOf(SCREEN_FIX, FIX, { type: 'ticket', ids: [ticket.id] }),
     ],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /**

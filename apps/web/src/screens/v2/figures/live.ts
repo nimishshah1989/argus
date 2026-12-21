@@ -2,6 +2,8 @@ import i18n from 'i18next';
 import type { QueryClient } from '@tanstack/react-query';
 import type { DrillReply, DrillType, FiguresReply } from '@uptimo/shared/analytics';
 import type { Config } from '@uptimo/shared/replies';
+import type { HeavyFigure } from '@uptimo/shared/figures-parts';
+import { analyticsFigurePartQuery, withParts } from '../../../analytics-figures.js';
 import {
   analyticsFiguresQuery,
   getConfig,
@@ -52,9 +54,20 @@ export function savedFigures(client: QueryClient | undefined): boolean {
 
 type Client = QueryClient | undefined;
 
-/** What the engine says today, as the v1 screens read it. */
-export const liveReply = (client: Client): Promise<FiguresReply> =>
-  read(client, analyticsFiguresQuery as unknown as Parameters<typeof read<FiguresReply>>[1]);
+/**
+ * What the engine says today, as the v1 screens read it: the light part, with the heavy page figures the screen draws
+ * read beside it and put in (ADR 0262). A screen that names none never downloads them.
+ */
+export async function liveReply(
+  client: Client,
+  heavy: readonly HeavyFigure[] = [],
+): Promise<FiguresReply> {
+  const [light, ...parts] = await Promise.all([
+    read(client, analyticsFiguresQuery as unknown as Parameters<typeof read<FiguresReply>>[1]),
+    ...heavy.map((figure) => read(client, analyticsFigurePartQuery(figure))),
+  ]);
+  return withParts(light, parts);
+}
 
 /** The signed-in role, which gates money and the correction of a move. */
 export const liveRole = async (client: Client): Promise<string | undefined> =>
