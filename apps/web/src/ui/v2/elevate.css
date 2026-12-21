@@ -205,3 +205,54 @@
 }
 /* No table head moves down under the tabs any more: since Bhaven's review row 33 every table scrolls inside its own card
    and its head sticks to the card's top edge (table.css), so an offset there pushed the head over the rows. */
+
+/* Table layout (Nimish, 21 Dec: headings off their values, no separation, small text, the wrong columns wrapping,
+   buttons on the table line). Every kit table, no page code. */
+/* 1. Text at body size, so a row reads at arm's length; labels and pills keep their own sizes. */
+.v2-app .v2-table td {
+  font-size: var(--text-v2-body);
+}
+/* 2. A light line between columns, so each column reads as its own block. */
+.v2-app .v2-table :is(th, td) + :is(th, td) {
+  border-left: 1px solid var(--color-v2-line);
+}
+.v2-app .v2-table :is(th, td).v2-row-action {
+  border-left: 0;
+}
+/* 3. A heading sits over its values: a number column's sort mark goes before the word, so the word's end lines up with
+      the digits' end; a short heading never breaks onto two lines. */
+.v2-app .v2-table th.v2-num-head .v2-sort {
+  flex-direction: row-reverse;
+}
+.v2-app .v2-table th:not([data-wrap]) {
+  white-space: nowrap;
+}
+/* 4. Widths by content (table-rhythm columnWidths): codes and words stay on one line and take only their width; free
+      text takes the spare width, so it wraps over fewer lines. */
+.v2-app .v2-table td[data-short] {
+  white-space: nowrap;
+}
+.v2-app .v2-table td[data-wide] {
+  width: 32%;
+  min-width: 18rem;
+}
+/* 5. The table's own buttons sit at the far end of its title bar, clear of the table's top line. */
+.v2-table-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.v2-table-end > .v2-table-selects {
+  padding: 0;
+}
+/* 6. A reference, a machine or a person chip, or a pill never breaks over two lines inside a cell (a ticket number such
+      as WR-51464 did), whatever the column's width. */
+.v2-app .v2-table td :is(.v2-ref, .v2-entity, .v2-pill) {
+  white-space: nowrap;
+}
+/* 7. A page-level "See the rows" button keeps a gap from the cards under it instead of resting on their edge. */
+.v2-app .v2-stack > .v2-drill-action:not(:last-child) {
+  margin-bottom: var(--space-v2-inner);
+}

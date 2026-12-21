@@ -89,13 +89,55 @@ export function quietColumns<R>(columns: readonly Col<R>[], rows: readonly R[]):
   return quiet;
 }
 
-/** The three aids for one table's rows, worked out once per render. */
-export type Rhythm = { bands: number[]; tight: Set<string>; quiet: Set<string> };
+/**
+ * Column widths by what the column holds (Nimish, 21 Dec: "columns which do not require as much space, and columns
+ * where the wrapping is happening"). Worked out from the rows' text sort values only (a number sort says nothing about
+ * what the cell shows):
+ * - short: every value is a word or a code (a ticket number, a machine, a shift, a code), so it stays on one line and
+ *   the column is only as wide as its longest value;
+ * - wide: the column is free text (declared `prose`, or its values run long on average), so it takes the spare width
+ *   and wraps over fewer lines.
+ */
+const CODE = 14;
+const LONG = 24;
+const texts = <R>(c: Col<R>, rows: readonly R[]): string[] | null => {
+  if (!c.sortBy || c.numeric || rows.length === 0) return null;
+  const values = rows.map(c.sortBy);
+  return values.every((v) => typeof v === 'string') ? (values as string[]) : null;
+};
+export function columnWidths<R>(
+  columns: readonly Col<R>[],
+  rows: readonly R[],
+): { short: Set<string>; wide: Set<string> } {
+  const short = new Set<string>();
+  const wide = new Set<string>();
+  for (const c of columns) {
+    const values = texts(c, rows);
+    if (c.prose) wide.add(c.key);
+    if (!values || c.prose) continue;
+    const filled = values.filter((v) => v.trim() !== '');
+    if (filled.length === 0) continue;
+    const mean = filled.reduce((sum, v) => sum + v.length, 0) / filled.length;
+    if (filled.every((v) => v.length <= CODE)) short.add(c.key);
+    else if (mean >= LONG) wide.add(c.key);
+  }
+  return { short, wide };
+}
+
+/** The reading aids for one table's rows, worked out once per render. */
+export type Rhythm = {
+  bands: number[];
+  tight: Set<string>;
+  quiet: Set<string>;
+  short?: Set<string>;
+  wide?: Set<string>;
+};
 export function rhythmOf<R>(columns: readonly Col<R>[], rows: readonly R[], shown = rows): Rhythm {
   return {
     bands: rowBands(columns, shown),
     tight: tightColumns(columns, rows),
     quiet: quietColumns(columns, rows),
+    ...columnWidths(columns, rows),
   };
 }
 
@@ -103,4 +145,6 @@ export function rhythmOf<R>(columns: readonly Col<R>[], rows: readonly R[], show
 export const cellMarks = (rhythm: Rhythm, key: string) => ({
   'data-tight': rhythm.tight.has(key) || undefined,
   'data-quiet': rhythm.quiet.has(key) || undefined,
+  'data-short': rhythm.short?.has(key) || undefined,
+  'data-wide': rhythm.wide?.has(key) || undefined,
 });
