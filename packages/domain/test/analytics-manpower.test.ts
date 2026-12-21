@@ -23,6 +23,20 @@ function valueOf(data: EngineData = ENGINE_DATA): FigureKey {
   return compute(data).value as unknown as FigureKey;
 }
 
+/**
+ * The key is Bhavin's page as it opened, Specialization "By Category". Its "By Fault Code" form (Bhaven's review
+ * row 72, ADR 0218) is one more table at the end of the page, so the key is compared with that table set aside and
+ * the table itself is held against the workbook below. Nimish said yes to that change of the key's page (21 Dec).
+ */
+const BY_CODE = 'Specialization — By Fault Code';
+function asKey(value: unknown): FigureKey {
+  const page = (value as FigureKey).pages[0]!;
+  return {
+    ...(value as FigureKey),
+    pages: [{ ...page, tables: page.tables.filter((candidate) => candidate.title !== BY_CODE) }],
+  };
+}
+
 function table(value: FigureKey, title: string) {
   const found = value.pages[0]?.tables.find((candidate) => candidate.title === title);
   if (!found) throw new Error(`the A4 page holds no table titled "${title}"`);
@@ -47,7 +61,49 @@ describe('the A4 manpower figure', () => {
     const computed = compute();
     // Red first: the A4 computer had not landed, so the engine answered not_computed.
     expect(computed.status).toBe('ready');
-    expect(computed.value).toEqual(A4);
+    expect(asKey(computed.value)).toEqual(A4);
+  });
+
+  it('prints Specialization by fault code as the platform does, derived from the workbook', () => {
+    const value = valueOf();
+    const byCode = table(value, BY_CODE);
+    // Columns: every code a non-PM breakdown carries, any machine's, trimmed and sorted (the platform's codesUsed).
+    const codes = [
+      ...new Set(
+        sourcedReports(ENGINE_DATA)
+          .filter((row) => !isPm(row))
+          .map((row) => (row.report.maintCode ?? '').trim())
+          .filter((code) => code !== ''),
+      ),
+    ].sort();
+    expect(codes.length).toBeGreaterThan(3);
+    const label = (code: string) => (code.length > 12 ? code.slice(0, 11) + '…' : code);
+    expect(byCode.header).toEqual(['Name', ...codes.map(label)]);
+    // Rows: the team in Settings order, as the category form; a cell counts that person's CNC breakdowns of that code.
+    const names = new Map(ENGINE_DATA.people.map((person) => [person.code, person.displayName]));
+    const team = SETTINGS.teamCodes ?? [];
+    const expected = team.map((person) => [
+      names.get(person)!,
+      ...codes.map((code) => {
+        const count = CARRIED.filter(
+          (row) =>
+            new Set(row.report.doneBy).has(person) && (row.report.maintCode ?? '').trim() === code,
+        ).length;
+        return count ? String(count) : '—';
+      }),
+    ]);
+    expect(byCode.rows).toEqual(expected);
+    // Tied to the key: a person's coded breakdowns never exceed their "# BD (Done By)" in the key's Manpower table.
+    const done = new Map(
+      table(A4, 'Manpower Table').rows.map((row) => [row[0], Number(row[2]!.replaceAll(',', ''))]),
+    );
+    for (const row of byCode.rows) {
+      const coded = row
+        .slice(1)
+        .reduce((total, cell) => total + (cell === '—' ? 0 : Number(cell)), 0);
+      expect(coded).toBeLessThanOrEqual(done.get(row[0]!) ?? 0);
+    }
+    expect(byCode.rows.some((row) => row.slice(1).some((cell) => cell !== '—'))).toBe(true);
   });
 
   it('drills the non-PM tickets of every CNC machine it read, derived from the workbook', () => {
@@ -119,7 +175,7 @@ describe('the A4 manpower figure', () => {
     expect(countAfter).toBe(countBefore + 1);
     expect(Math.abs(hoursAfter - hoursBefore - effectiveHours(report))).toBeLessThan(0.1);
     expect(after.drill.ids).toEqual([...before.drill.ids, ticketId].sort());
-    expect(before.value).toEqual(A4);
+    expect(asKey(before.value)).toEqual(A4);
   });
 
   it('takes the team order from the settings: reversing it reverses the matrices but not the sorted table', () => {
@@ -169,7 +225,7 @@ describe('the A4 manpower figure', () => {
         candidate.title === 'Specialization' ? keyed : candidate,
       ),
     };
-    expect({ ...value, pages: [rest] }).toEqual(A4);
+    expect(asKey({ ...value, pages: [rest] })).toEqual(A4);
   });
 
   it('adds nothing for a Robot-category machine in the CNC segment, and a fully excluded category keeps its column', () => {

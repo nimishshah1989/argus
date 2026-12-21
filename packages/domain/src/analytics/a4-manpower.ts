@@ -32,6 +32,8 @@ interface Member {
   supportedHours: number;
   /** The specialization counts, in the category columns' order. */
   spec: number[];
+  /** Breakdowns done, by fault (maintenance) code: the Specialization's "By Fault Code" form. */
+  codes: Map<string, number>;
   bdCounts: number[];
   bdHours: number[];
   pmCounts: number[];
@@ -43,6 +45,8 @@ interface A4Context {
   months: PeriodMonth[];
   members: Member[];
   categories: string[];
+  /** Every fault code a non-PM breakdown carries, sorted as the platform sorts them. */
+  codes: string[];
   totalBD: number;
   totalH: number;
   drillIds: string[];
@@ -101,11 +105,31 @@ function newMember(person: PersonRow, categoryCount: number, monthCount: number)
     supportedCount: 0,
     supportedHours: 0,
     spec: Array.from({ length: categoryCount }, () => 0),
+    codes: new Map(),
     bdCounts: Array.from({ length: monthCount }, () => 0),
     bdHours: Array.from({ length: monthCount }, () => 0),
     pmCounts: Array.from({ length: monthCount }, () => 0),
     pmHours: Array.from({ length: monthCount }, () => 0),
   };
+}
+
+/** One breakdown a member did: the table, the two BD month matrices, and both Specialization forms. */
+interface Done {
+  hours: number;
+  month: number | undefined;
+  column: number | undefined;
+  code: string;
+}
+
+function creditDone(member: Member, done: Done): void {
+  member.doneCount += 1;
+  member.doneHours += done.hours;
+  if (done.month !== undefined) {
+    member.bdCounts[done.month]! += 1;
+    member.bdHours[done.month]! += done.hours;
+  }
+  if (done.column !== undefined) member.spec[done.column]! += 1;
+  if (done.code !== '') member.codes.set(done.code, (member.codes.get(done.code) ?? 0) + 1);
 }
 
 /** One pass over the sourced reports: production rows count as breakdowns unless PM; PM is its own month matrix. */
@@ -129,7 +153,11 @@ function buildContext(data: EngineData, asOf: string): A4Context {
   let totalBD = 0;
   let totalH = 0;
   const drillIds: string[] = [];
+  const codes = new Set<string>();
   for (const row of sourcedReports(data)) {
+    // The platform lists every code a non-PM breakdown carries, any machine's (a code seen only off CNC is a dash column).
+    const code = (row.report.maintCode ?? '').trim();
+    if (code !== '' && !isPm(row)) codes.add(code);
     const category = machineCategory.get(row.report.machineId);
     if (category === undefined) continue;
     const hours = effectiveHours(row.report);
@@ -148,16 +176,9 @@ function buildContext(data: EngineData, asOf: string): A4Context {
     drillIds.push(row.ticket.id);
     // The two BD month matrices read the period's months, as the platform's filterBD reads its year selector; the
     // table and the specialization read the whole log (the key has one year, so both rules print the same page).
+    const column = category === null ? undefined : categoryIndex.get(category);
     for (const position of memberIndexes(row.report.doneBy, index)) {
-      const member = members[position]!;
-      member.doneCount += 1;
-      member.doneHours += hours;
-      if (month !== undefined) {
-        member.bdCounts[month]! += 1;
-        member.bdHours[month]! += hours;
-      }
-      const column = category === null ? undefined : categoryIndex.get(category);
-      if (column !== undefined) member.spec[column]! += 1;
+      creditDone(members[position]!, { hours, month, column, code });
     }
     for (const position of memberIndexes(row.report.supportedBy, index)) {
       const member = members[position]!;
@@ -165,7 +186,16 @@ function buildContext(data: EngineData, asOf: string): A4Context {
       member.supportedHours += hours;
     }
   }
-  return { period, months, members, categories, totalBD, totalH, drillIds };
+  return {
+    period,
+    months,
+    members,
+    categories,
+    codes: [...codes].sort(),
+    totalBD,
+    totalH,
+    drillIds,
+  };
 }
 
 function kpis(ctx: A4Context) {
@@ -253,18 +283,37 @@ function pmTable(ctx: A4Context, printRows: readonly Member[]) {
   };
 }
 
+const label = (text: string): string =>
+  text.length > LABEL_LIMIT ? text.slice(0, LABEL_WIDTH) + '…' : text;
+
 function specializationTable(members: readonly Member[], categories: readonly string[]) {
   return {
     title: 'Specialization',
-    header: [
-      'Name',
-      ...categories.map((category) =>
-        category.length > LABEL_LIMIT ? category.slice(0, LABEL_WIDTH) + '…' : category,
-      ),
-    ],
+    header: ['Name', ...categories.map(label)],
     rows: members.map((member) => [
       member.person.displayName,
       ...member.spec.map((count) => (count ? String(count) : DASH)),
+    ]),
+    rowCount: members.length,
+  };
+}
+
+/**
+ * The Specialization's other form (Bhaven's review row 72, ADR 0218): breakdowns each person did, by fault code, as
+ * the platform's "By Fault Code" pill (`codeMatrix`): one column per code in use, team order, a dash for none.
+ */
+const SPECIALIZATION_BY_CODE = 'Specialization — By Fault Code';
+
+function codeTable(members: readonly Member[], codes: readonly string[]) {
+  return {
+    title: SPECIALIZATION_BY_CODE,
+    header: ['Name', ...codes.map(label)],
+    rows: members.map((member) => [
+      member.person.displayName,
+      ...codes.map((code) => {
+        const count = member.codes.get(code) ?? 0;
+        return count ? String(count) : DASH;
+      }),
     ]),
     rowCount: members.length,
   };
@@ -331,6 +380,8 @@ export const a4ManpowerFigure: Computer = ({ data, asOf }) => {
           pmTable(ctx, byPm),
           specializationTable(ctx.members, ctx.categories),
           ...breakdownTables(ctx),
+          // Last, so every earlier table keeps its place (the cards read tables by index).
+          codeTable(ctx.members, ctx.codes),
         ],
         charts: [countChart(byDone)],
       },

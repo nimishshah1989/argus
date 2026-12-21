@@ -11,6 +11,8 @@ export const reviewExplorerEn = {
   'review.explorer.item.money': 'Money Matters',
   'review.explorer.item.oem': 'OEM analytics',
   'review.explorer.oldTitle': '{{page}}, as in the old software',
+  'review.explorer.bubbleSub':
+    'Each dot is a machine: higher is more breakdowns, further right is more downtime hours, bigger is a longer average repair. It is the Machines register chart, so the years picked above do not change it.',
   'review.explorer.views': 'Views of MTTR and MTBF',
   'review.explorer.view.category': 'By category',
   'review.explorer.view.cell': 'By cell',
