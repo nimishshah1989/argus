@@ -14,6 +14,7 @@ import {
   type ManualQuestion,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
   jobDb,
@@ -280,6 +281,9 @@ function registerReads(app: FastifyInstance, pool: Pool): void {
   });
 }
 
+/** What a reader says about an answer: it helped or it did not. */
+const HELPED = contract({ body: manualHelpedBodySchema });
+
 function registerQuestions(app: FastifyInstance, pool: Pool): void {
   app.get('/api/v1/machines/:id/manual-questions', async (request, reply) => {
     const ctx = await asker(pool, request, reply);
@@ -306,7 +310,7 @@ function registerQuestions(app: FastifyInstance, pool: Pool): void {
     if (!found) return reply.code(404).send(apiError('not_found', 'Unknown question', 'id'));
     return reply.send(found);
   });
-  app.put('/api/v1/manual-questions/:id/helped', async (request, reply) => {
+  app.put('/api/v1/manual-questions/:id/helped', HELPED, async (request, reply) => {
     const ctx = await asker(pool, request, reply);
     if (!ctx) return;
     const { id } = request.params as { id: string };
@@ -353,21 +357,32 @@ export function registerManualRoutes(app: FastifyInstance, config: AppConfig, ai
       { parseAs: 'buffer', bodyLimit: MANUAL_MAX_BYTES },
       (_request, body, parsed) => parsed(null, body),
     );
-    scope.post('/api/v1/manuals', { bodyLimit: MANUAL_MAX_BYTES }, async (request, reply) => {
-      const ctx = await requireAuth(pool, request, reply);
-      if (!ctx) return;
-      if (!canManageManuals(actorOf(ctx))) return forbidden(reply);
-      await upload(config, ctx, request, reply);
-    });
+    scope.post(
+      '/api/v1/manuals',
+      {
+        bodyLimit: MANUAL_MAX_BYTES,
+        ...contract({ upload: ['application/pdf'], query: manualUploadQuerySchema }),
+      },
+      async (request, reply) => {
+        const ctx = await requireAuth(pool, request, reply);
+        if (!ctx) return;
+        if (!canManageManuals(actorOf(ctx))) return forbidden(reply);
+        await upload(config, ctx, request, reply);
+      },
+    );
     done();
   });
-  app.post('/api/v1/machines/:id/manual-questions', async (request, reply) => {
-    const ctx = await asker(pool, request, reply);
-    if (!ctx) return;
-    const { id } = request.params as { id: string };
-    if (!idOrNotFound(reply, id, 'machine')) return;
-    await ask({ config, ai, ctx, machineId: id }, request, reply);
-  });
+  app.post(
+    '/api/v1/machines/:id/manual-questions',
+    contract({ body: askManualBodySchema }),
+    async (request, reply) => {
+      const ctx = await asker(pool, request, reply);
+      if (!ctx) return;
+      const { id } = request.params as { id: string };
+      if (!idOrNotFound(reply, id, 'machine')) return;
+      await ask({ config, ai, ctx, machineId: id }, request, reply);
+    },
+  );
   registerReads(app, pool);
   registerQuestions(app, pool);
 }

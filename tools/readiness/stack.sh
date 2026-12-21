@@ -9,6 +9,7 @@ set -euo pipefail
 : "${OWNER_URL:?superuser URL of an empty database}" "${OUT:?output folder}"
 mkdir -p "$OUT/lighthouse"
 OUT=$(cd "$OUT" && pwd)
+REPO=$(pwd)
 HOST=demo.localhost
 BASE="http://$HOST:8080"
 PW="readiness-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
@@ -38,11 +39,9 @@ login "$(psql "$OWNER_URL" -Atc "SELECT username FROM login WHERE role = 'head' 
 TOKEN=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/login.json','utf8')).token)")
 USERS=$(psql "$OWNER_URL" -Atc "SELECT string_agg(username, ',') FROM (SELECT username FROM login WHERE NOT shared AND role IN ('admin', 'head', 'plant_head', 'supervisor') ORDER BY username LIMIT 10) u")
 
-# 1. API: description from the route table, then fuzz paths and parameters (bodies are open objects).
-DATABASE_URL="$APP_URL" pnpm exec tsx tools/readiness/openapi.ts "$OUT/openapi.json"
-(cd "$OUT" && schemathesis run "$OUT/openapi.json" -u http://localhost:3000 -H "Authorization: Bearer $TOKEN" -H "Host: $HOST" \
-  -c not_a_server_error -n 25 -w 2 --exclude-path-regex '/auth/(logout|password|sessions)' \
-  --report junit --report-junit-path "$OUT/schemathesis.xml" --request-timeout 30 >"$OUT/schemathesis.log" 2>&1) || true
+# 1. The API description from the routes' own validators (ADR 0255). The fuzz itself runs after the data checks (4b),
+# so the rows it writes cannot touch the load, page and data results.
+pnpm openapi "$OUT/openapi.json"
 
 # 2. Load: 30 people for about 4 minutes, plus a burst of cold analytics reads.
 k6 run -q -e BASE="http://127.0.0.1:8080" -e HOSTHDR="$HOST" -e PW="$PW" -e USERS="$USERS" \
@@ -60,6 +59,28 @@ validate=$?
 set -e
 node -e "const r=JSON.parse(process.argv[1]);console.log(JSON.stringify({problems:r.rlsMissing+r.crossCompanyRows,latent:r.latent,validateExit:Number(process.argv[2])}))" \
   "$integrity" "$validate" >"$OUT/integrity.json"
+
+# 4b. API fuzz, the recipe of docs/TESTING.md section 11: a seeded plant, real ids in the config, and an API of its own
+# with the e2e rate limits so one fuzzer from one address is not throttled. Pass mark: no failing operation and at
+# least 80% of operations answering 2xx at least once (fuzz-share.ts).
+PORT=3001 ROLE=api NODE_ENV=test E2E_RATE_LIMIT_MAX=1000000 PUBLIC_BASE_DOMAIN=localhost \
+  nohup pnpm exec tsx apps/server/src/index.ts >"$OUT/server-fuzz.log" 2>&1 &
+FUZZ_API=$!
+for _ in $(seq 60); do curl -sf -H "Host: $HOST" localhost:3001/api/v1/health >/dev/null && break; sleep 2; done
+ADMIN=$(psql "$OWNER_URL" -Atc "SELECT username FROM login WHERE role = 'admin' AND NOT shared ORDER BY username LIMIT 1")
+pnpm fuzz:seed http://localhost:3001 "$HOST" "$ADMIN" "$PW" >"$OUT/fuzz-seed.log" 2>&1 || true
+MIGRATION_DATABASE_URL="$OWNER_URL" pnpm fuzz:config "$OUT/fuzz.toml" demo "$ADMIN" >"$OUT/fuzz-config.log" 2>&1
+FUZZ_TOKEN=$(curl -sf -H "Host: $HOST" -H 'content-type: application/json' localhost:3001/api/v1/auth/login \
+  -d "{\"username\":\"$ADMIN\",\"password\":\"$PW\"}" | node -e "process.stdin.on('data',d=>console.log(JSON.parse(d).token))")
+(cd "$OUT" && SCHEMATHESIS_HOOKS="$REPO/tools/fuzz-hooks.py" schemathesis --config-file "$OUT/fuzz.toml" run "$OUT/openapi.json" \
+  --url http://localhost:3001 -H "Authorization: Bearer $FUZZ_TOKEN" -H "Host: $HOST" --continue-on-failure \
+  --exclude-checks positive_data_acceptance,negative_data_rejection,unsupported_method \
+  --exclude-path-regex '/auth/(logout|password|sessions)|/people/[^/]+/sign-out|/conversation/stream' \
+  --report junit,har --report-junit-path "$OUT/schemathesis.xml" --report-har-path "$OUT/fuzz.har" \
+  --request-timeout 30 >"$OUT/schemathesis.log" 2>&1) || true
+kill "$FUZZ_API" 2>/dev/null || true
+pnpm exec tsx tools/readiness/fuzz-share.ts "$OUT/openapi.json" "$OUT/fuzz.har" >"$OUT/fuzz-share.json" || true
+rm -f "$OUT/fuzz.har" # every request and reply: large, and it holds the session token
 
 # 5. Links inside the repository's own docs (outside sites block robots too often to score).
 lychee --offline --no-progress --format json --output "$OUT/lychee-raw.json" --exclude-path node_modules \

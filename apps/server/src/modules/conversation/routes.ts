@@ -13,8 +13,10 @@ import {
 import { has, type Role } from '@uptimo/domain';
 import {
   actingRefusal,
+  contract,
   fieldProblem,
   idOrNotFound,
+  NO_BODY,
   refuse,
   withTenant,
   type AuthContext,
@@ -100,10 +102,12 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
   for (const kind of ['ticket', 'machine'] as const)
     app.put(
       `${P}/work/${kind}/:workId`,
+      NO_BODY,
       handler(pool, (tx, r, at) => openWork(tx, r, { kind, workId: at.workId as string })),
     );
   app.put(
     `${P}/threads/:id/typing`,
+    NO_BODY,
     handler(pool, (tx, r, at) => typing(tx, r, at.id as string)),
   );
   app.get(
@@ -112,13 +116,21 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
   );
   app.post(
     `${P}/rooms`,
+    contract({ body: roomCreateSchema }),
     handler(pool, (tx, r, _at, b) => chat.createRoom(tx, r, b), roomCreateSchema),
   );
   app.put(
     `${P}/direct/:personId`,
+    NO_BODY,
     handler(pool, (tx, r, at) => chat.openDirect(tx, r, at.personId as string)),
   );
 
+  registerThreadRoutes(app, pool);
+  registerMemberRoutes(app, pool);
+}
+
+/** One chat's messages, what its reader has seen, and whether it rings. */
+function registerThreadRoutes(app: FastifyInstance, pool: Pool): void {
   const T = `${P}/threads/:id`;
   app.get(
     `${T}/messages`,
@@ -126,10 +138,12 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
   );
   app.post(
     `${T}/messages`,
+    contract({ body: messageSendSchema }),
     handler(pool, (tx, r, at, b) => chat.sendMessage(tx, r, at.id as string, b), messageSendSchema),
   );
   app.put(
     `${T}/messages/:messageId`,
+    contract({ body: messageEditSchema }),
     handler(pool, (tx, r, at, b) => chat.editMessage(tx, r, ids(at), b.body), messageEditSchema),
   );
   app.delete(
@@ -138,13 +152,14 @@ export function registerConversationRoutes(app: FastifyInstance, pool: Pool): vo
   );
   app.put(
     `${T}/read`,
+    contract({ body: readMarkSchema }),
     handler(pool, (tx, r, at, b) => chat.readUpTo(tx, r, at.id as string, b.seq), readMarkSchema),
   );
   app.put(
     `${T}/mute`,
+    contract({ body: muteSchema }),
     handler(pool, (tx, r, at, b) => chat.mute(tx, r, at.id as string, b.muted), muteSchema),
   );
-  registerMemberRoutes(app, pool);
 }
 
 /** Who is in a room: for its members to see, and for an admin of the plant or the room to change. */
@@ -156,6 +171,7 @@ function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${T}/members`,
+    contract({ body: memberAddSchema }),
     handler(
       pool,
       (tx, r, at, b) =>
@@ -165,6 +181,7 @@ function registerMemberRoutes(app: FastifyInstance, pool: Pool): void {
   );
   app.put(
     `${T}/announce`,
+    contract({ body: announceSchema }),
     handler(
       pool,
       (tx, r, at, b) =>

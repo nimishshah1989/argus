@@ -56,7 +56,7 @@ function keepBest(map: Map<string, Ticket>, key: string, ticket: Ticket): void {
 }
 
 /** Join tickets to machines by id first, then by the raise-time machine code. */
-function ticketFinder(open: Ticket[]): (machine: Machine) => Ticket | undefined {
+export function ticketFinder(open: Ticket[]): (machine: Machine) => Ticket | undefined {
   const byMachine = new Map<string, Ticket>();
   const byCode = new Map<string, Ticket>();
   for (const ticket of open) {
@@ -68,7 +68,7 @@ function ticketFinder(open: Ticket[]): (machine: Machine) => Ticket | undefined 
 }
 
 /** The machines the board shows: not in a hidden group, not in a segment kept off the board (Settings). */
-function onBoard({ machines, segments, groups }: PlantConfig): Machine[] {
+export function onBoard({ machines, segments, groups }: PlantConfig): Machine[] {
   const offBoard = new Set(segments.filter((s) => !s.show_on_board).map((s) => s.id));
   const hidden = new Set(groups.filter((group) => group.hidden).map((group) => group.id));
   return machines.filter((m) => !offBoard.has(m.segment_id ?? '') && !hidden.has(m.group_id ?? ''));

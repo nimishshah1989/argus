@@ -430,5 +430,11 @@
     "rule": "40018",
     "path": "/api/v1/settings/lists/",
     "reason": "False positive (checked 21 Dec 2026): ZAP's 'OR 1=1' in aliases[0] changed the reply only because it was stored as an alias. The settings update (updateRow in apps/server/src/modules/plant/repo/plant-settings.ts) takes column names only from the resource's fixed columns map (columnsOf) and fixed derive keys, the table from the resource, and binds every value as $n. Scoped to this route so SQL-injection alerts elsewhere still count."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/settings-upkeep/pm-plans-spec.tsx",
+    "reason": "sort() with no compare function on plannedOn, an ISO date string (YYYY-MM-DD), where code-unit order is date order; checked by eye. Accepted per file. Triaged 21 Dec 2026 (readiness thread)."
   }
 ]

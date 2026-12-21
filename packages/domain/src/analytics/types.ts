@@ -58,6 +58,8 @@ export interface PersonRow {
   displayName: string;
   team: 'maintenance' | 'production' | 'vendor';
   active: boolean;
+  /** The person's usual shift (`person.default_shift`), as the Settings team list prints it; absent when unknown. */
+  defaultShift?: string | null;
 }
 
 /** The report written when a breakdown is closed (a history ticket carries the same fields). */
@@ -91,10 +93,7 @@ export interface ReportRow {
    * it when present and falls back to `downtimeMin / 60` when it is not.
    */
   recordedHours?: number | null;
-  /**
-   * The three spare costs the platform's Action Center adds up, in rupees (ticket 44); the column exists, the loader
-   * does not read it yet, so a live row reads undefined and the spares rule sees nothing.
-   */
+  /** The three spare costs the Action Center adds up, in rupees (ticket 44); a live row reads undefined for now. */
   spareCost?: number | null;
   /** The platform's three spare-cost slots in the log's order; the stored row has one sum today. */
   spareCosts?: readonly (number | null)[];

@@ -1,7 +1,8 @@
 import { z } from 'zod';
+import { calendarDay } from './plant-settings.js';
 import { REASON_MAX_LENGTH } from './ticket.js';
 
-const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const day = calendarDay;
 const minutes = z.number().int().min(0).max(100000);
 const people = z.array(z.string().uuid()).max(20);
 /** A text box: a string sets it, null or blank empties it, left out leaves it as it is. */

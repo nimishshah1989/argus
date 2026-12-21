@@ -164,10 +164,15 @@ export function valueOf(
   };
 }
 
+const SPAN_COVERS: ReadonlySet<string> = new Set(['v2d.cover.ytd', 'v2d.cover.log']);
+
 /** The line on what a card means: what it covers and counts, and for no-downtime hours how many entries that is. */
-function meaningOf(figure: Figure, name: string, t: Translate): string {
+function meaningOf(figure: Figure, name: string, t: Translate, span?: string): string {
+  const cover = COVER[name] ?? 'v2d.cover.log';
   const line = fill(t('v2d.line'), {
-    cover: t(COVER[name] ?? 'v2d.cover.log'),
+    // A picked year (Bhaven's review row 17): a year-to-date or to-date card covers that span; Last 30 days and the
+    // register counts stay as they are.
+    cover: span && SPAN_COVERS.has(cover) ? span : t(cover),
     what: t(WHAT[name] ?? ''),
   });
   return name === 'no-downtime-hours'
@@ -201,12 +206,13 @@ function lookOf(figure: Figure, name: string, held: boolean, t: Translate): Part
 export function kpiOf(
   figure: Figure,
   prior: Figure | undefined,
-  ctx: { sameYear: boolean; priorDay: string },
+  ctx: { sameYear: boolean; priorDay: string; span?: string; closed?: boolean },
   t: Translate,
 ): KpiData {
   const name = figure.key.replace(/^dashboard\./, '');
   const { value, held } = valueOf(figure, name, t);
-  const change = held ? undefined : changeOf(figure, prior, ctx.sameYear);
+  // A span that ended before today has no "30 days earlier": its figures do not move.
+  const change = held || ctx.closed ? undefined : changeOf(figure, prior, ctx.sameYear);
   const drill = held ? undefined : drillOf(figure, t);
   const page = held ? undefined : DRILL_OF_TILE[figure.key];
   return {
@@ -215,7 +221,7 @@ export function kpiOf(
     icon: ICON[name] ?? 'machines',
     value,
     ...changeOfCard(change, ctx.priorDay, t),
-    meaning: held ? t('v2d.notComputed') : meaningOf(figure, name, t),
+    meaning: held ? t('v2d.notComputed') : meaningOf(figure, name, t, ctx.span),
     more: held ? '' : t(MORE[name] ?? 'v2d.fig.count.more'),
     ...(drill ? { drill } : {}),
     ...(page ? { link: { href: drillPath(page), label: t('todayDrill.open') } } : {}),
@@ -234,9 +240,14 @@ export function withYears(section: CardSection, years: string | null): CardSecti
         }
       : kpi;
   const kpis = section.kpis.map(add);
-  return section.band
-    ? { ...section, kpis, band: { ...section.band, kpi: add(section.band.kpi) } }
-    : { ...section, kpis };
+  if (!section.band) return { ...section, kpis };
+  // The band's card is one of the section's cards: keep it the same object, or the page draws it twice.
+  const lead = section.band.kpi;
+  return {
+    ...section,
+    kpis,
+    band: { ...section.band, kpi: kpis.find((k) => k.id === lead.id) ?? add(lead) },
+  };
 }
 
 /** One group of cards as the page draws it: its heading, its line and its cards in the group's order. */
@@ -309,6 +320,24 @@ export function changeContext(asOf: string): { sameYear: boolean; priorDay: stri
   return { sameYear: prior.slice(0, 4) === asOf.slice(0, 4), priorDay: dayText(prior) };
 }
 
+/**
+ * The years picked on Today (`?years=`, ADR 0063), as the cards word them: the span, the running group's line, and
+ * whether it closed before the run date. Nothing on the default read.
+ */
+function spanOf(
+  reply: FiguresReply,
+  t: Translate,
+): { span?: string; closed?: boolean; words?: string } {
+  const period = reply.period;
+  if (!period) return {};
+  const days = { from: dayText(period.from), to: dayText(period.to) };
+  return {
+    span: t('review.today.span', days),
+    closed: period.to < reply.asOf,
+    words: t('review.today.span.sub', days),
+  };
+}
+
 /** One of the three groups as cards, each figure the engine sent; null when the engine sent none of them. */
 export function cardSection(
   id: (typeof GROUPS)[number]['id'],
@@ -316,7 +345,8 @@ export function cardSection(
   t: Translate,
 ): CardSection | null {
   const group = GROUPS.find((g) => g.id === id)!;
-  const ctx = changeContext(facts.reply.asOf);
+  const span = spanOf(facts.reply, t);
+  const ctx = { ...changeContext(facts.reply.asOf), ...span };
   const kpis = group.keys.flatMap((name) => {
     const figure = facts.reply.figures.find((f) => f.key === dash(name));
     const before = facts.prior?.figures.find((f) => f.key === dash(name));
@@ -326,7 +356,7 @@ export function cardSection(
   const section = {
     id: group.id,
     title: t(group.title),
-    sub: t(group.sub),
+    sub: span.words && group.id === 'running' ? span.words : t(group.sub),
     hero: group.hero,
     kpis,
   };

@@ -19,7 +19,7 @@ import {
   type SpeechLearned,
   type SpeechStatus,
 } from '@uptimo/shared';
-import { withTenant, type AuthContext } from '../../../kernel/index.js';
+import { contract, withTenant, type AuthContext } from '../../../kernel/index.js';
 import { requireAuth } from '../../identity/index.js';
 import {
   actorOf,
@@ -112,23 +112,27 @@ function registerStatus(app: FastifyInstance, deps: SpeechDeps): void {
     });
   });
   // The person's own language wins over the plant's; null hands the choice back to the plant.
-  app.put('/api/v1/speech/language', async (request, reply) => {
-    const ctx = await requireAuth(deps.pool, request, reply);
-    if (!ctx) return;
-    if (!canSpeak(actorOf(ctx)) || !ctx.personId) return forbidden(reply);
-    const body = speechLanguagePutSchema.safeParse(request.body);
-    if (!body.success)
-      return reply.code(422).send(apiError('validation', 'Invalid language', 'lang'));
-    const personId = ctx.personId;
-    const { lang } = body.data;
-    const key = speechPersonSetting(personId);
-    await withTenant(deps.pool, ctx.tenantId, (tx) =>
-      lang === null
-        ? deleteSetting(tx, ctx.tenantId, key)
-        : upsertSetting(tx, ctx.tenantId, key, lang),
-    );
-    return reply.send({ ok: true });
-  });
+  app.put(
+    '/api/v1/speech/language',
+    contract({ body: speechLanguagePutSchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(deps.pool, request, reply);
+      if (!ctx) return;
+      if (!canSpeak(actorOf(ctx)) || !ctx.personId) return forbidden(reply);
+      const body = speechLanguagePutSchema.safeParse(request.body);
+      if (!body.success)
+        return reply.code(422).send(apiError('validation', 'Invalid language', 'lang'));
+      const personId = ctx.personId;
+      const { lang } = body.data;
+      const key = speechPersonSetting(personId);
+      await withTenant(deps.pool, ctx.tenantId, (tx) =>
+        lang === null
+          ? deleteSetting(tx, ctx.tenantId, key)
+          : upsertSetting(tx, ctx.tenantId, key, lang),
+      );
+      return reply.send({ ok: true });
+    },
+  );
 }
 
 /**
@@ -144,7 +148,10 @@ function registerNotes(app: FastifyInstance, deps: SpeechDeps): void {
   );
   app.post(
     '/api/v1/speech/notes',
-    { bodyLimit: SPEECH_AUDIO_MAX_BYTES },
+    {
+      bodyLimit: SPEECH_AUDIO_MAX_BYTES,
+      ...contract({ upload: SPEECH_AUDIO_TYPES, query: speechQuerySchema }),
+    },
     async (request, reply) => {
       const ctx = await requireAuth(deps.pool, request, reply);
       if (!ctx) return;
@@ -241,23 +248,28 @@ async function readNote(deps: SpeechDeps, call: NoteCall, input: NoteInput) {
 
 /** `POST /speech/approved`: the text the worker approved, beside what was heard. */
 function registerApproved(app: FastifyInstance, deps: SpeechDeps): void {
-  app.post('/api/v1/speech/approved', async (request, reply) => {
-    const ctx = await requireAuth(deps.pool, request, reply);
-    if (!ctx) return;
-    if (!canSpeak(actorOf(ctx))) return forbidden(reply);
-    const body = speechApprovedSchema.safeParse(request.body);
-    if (!body.success)
-      return reply
-        .code(422)
-        .send(apiError('validation', 'Send the heard and the approved text', 'approved'));
-    const saved = await withTenant(deps.pool, ctx.tenantId, async (tx) => {
-      if (body.data.noteId) return approveNote(tx, ctx, body.data);
-      await insertBrowserPair(tx, ctx, body.data);
-      return true;
-    });
-    if (!saved) return reply.code(404).send(apiError('not_found', 'Unknown voice note', 'noteId'));
-    return reply.code(204).send();
-  });
+  app.post(
+    '/api/v1/speech/approved',
+    contract({ body: speechApprovedSchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(deps.pool, request, reply);
+      if (!ctx) return;
+      if (!canSpeak(actorOf(ctx))) return forbidden(reply);
+      const body = speechApprovedSchema.safeParse(request.body);
+      if (!body.success)
+        return reply
+          .code(422)
+          .send(apiError('validation', 'Send the heard and the approved text', 'approved'));
+      const saved = await withTenant(deps.pool, ctx.tenantId, async (tx) => {
+        if (body.data.noteId) return approveNote(tx, ctx, body.data);
+        await insertBrowserPair(tx, ctx, body.data);
+        return true;
+      });
+      if (!saved)
+        return reply.code(404).send(apiError('not_found', 'Unknown voice note', 'noteId'));
+      return reply.code(204).send();
+    },
+  );
 }
 
 /** `GET /speech/learned`: for whoever keeps the glossary (head, admin). */

@@ -45,7 +45,9 @@ export type MessageSend = z.infer<typeof messageSendSchema>;
 export const messageEditSchema = z.object({ body }).strict();
 
 /** `PUT /conversation/threads/:id/read`: the newest message the reader has seen. */
-export const readMarkSchema = z.object({ seq: z.number().int().min(0) }).strict();
+export const readMarkSchema = z
+  .object({ seq: z.number().int().min(0).max(2_147_483_647) })
+  .strict();
 
 /** `PUT /conversation/threads/:id/mute`. */
 export const muteSchema = z.object({ muted: z.boolean() }).strict();

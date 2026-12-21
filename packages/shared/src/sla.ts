@@ -8,8 +8,8 @@ const optionalLimitMinutes = z.number().int().min(1).max(MAX_POLICY_MINUTES).nul
 export const slaPolicySchema = z.object({
   id: z.string().uuid(),
   severity: severitySchema,
-  ackMinutes: z.number().int().positive(),
-  restoreMinutes: z.number().int().positive(),
+  ackMinutes: z.number().int().positive().max(MAX_POLICY_MINUTES),
+  restoreMinutes: z.number().int().positive().max(MAX_POLICY_MINUTES),
   /** Longest a ticket may stay paused; null or absent means no limit. */
   pauseMaxMinutes: optionalLimitMinutes,
   /** How long production has to confirm or dispute a fix; null or absent means no limit. */

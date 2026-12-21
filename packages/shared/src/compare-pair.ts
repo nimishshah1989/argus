@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { figureReplySchema } from './analytics.js';
-import { calendarDay } from './plant-settings.js';
+import { figuresDay } from './plant-settings.js';
 
 /**
  * Compare any two machines (ticket 585, ADR 0021): `GET /analytics/compare?a=<code>&b=<code>&asOf=YYYY-MM-DD`. No `a`
@@ -14,7 +14,7 @@ const machineCode = z.string().trim().min(1).max(40);
 
 /** The query; `a` and `b` come together or not at all (the route answers 422 naming the missing one). */
 export const compareQuerySchema = z
-  .object({ a: machineCode.optional(), b: machineCode.optional(), asOf: calendarDay.optional() })
+  .object({ a: machineCode.optional(), b: machineCode.optional(), asOf: figuresDay.optional() })
   .strict();
 export type CompareQuery = z.infer<typeof compareQuerySchema>;
 

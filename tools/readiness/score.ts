@@ -146,18 +146,37 @@ export function packages(dir: string): Area {
   };
 }
 
+type Reach = { operations: number; with2xx: number; serverErrors: number };
+
+/** Share of operations that answered 2xx at least once, in percent with one decimal. */
+export function reachPct(reach: Reach): number {
+  return reach.operations ? Math.round((1000 * reach.with2xx) / reach.operations) / 10 : 0;
+}
+
 export function api(dir: string): Area {
   if (!existsSync(join(dir, 'schemathesis.xml')))
     return missing('api', 'API correctness', 10, 'Schemathesis');
   const xml = readFileSync(join(dir, 'schemathesis.xml'), 'utf8');
   const failures =
     Number(/failures="(\d+)"/.exec(xml)?.[1] ?? 0) + Number(/errors="(\d+)"/.exec(xml)?.[1] ?? 0);
+  // Pass mark (docs/TESTING.md section 11): no failing operation, and at least 80% of operations answer 2xx once.
+  const reach = read(dir, 'fuzz-share.json') as Reach | undefined;
+  if (!reach)
+    return {
+      id: 'api',
+      name: 'API correctness',
+      weight: 10,
+      status: failures ? 'red' : 'amber',
+      detail: `${failures} operations failing; 2xx share not measured`,
+    };
+  const pct = reachPct(reach);
+  const status: Status = failures + reach.serverErrors ? 'red' : pct >= 80 ? 'green' : 'amber';
   return {
     id: 'api',
     name: 'API correctness',
     weight: 10,
-    status: failures ? 'red' : 'green',
-    detail: `${failures} operations failing`,
+    status,
+    detail: `${failures} operations failing, ${reach.serverErrors} server errors, ${reach.with2xx} of ${reach.operations} operations answered 2xx (${pct}%)`,
   };
 }
 

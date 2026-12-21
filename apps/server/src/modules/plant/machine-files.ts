@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { canAskManual, canManageManuals, canWork } from '@uptimo/domain';
 import { apiError, MACHINE_FILES_MAX, UPLOAD_MAX_BYTES } from '@uptimo/shared';
-import { idOrNotFound, withTenant } from '../../kernel/index.js';
+import { contract, idOrNotFound, NO_BODY, withTenant } from '../../kernel/index.js';
 import {
   cleanName,
   insertMachineFile,
@@ -177,7 +177,11 @@ export function registerMachineFileRoutes(app: FastifyInstance, pool: Pool): voi
       { parseAs: 'buffer', bodyLimit: UPLOAD_MAX_BYTES },
       (_request, body, ready) => ready(null, body),
     );
-    scope.post(M, { bodyLimit: UPLOAD_MAX_BYTES }, guarded(pool, mayAdd, add));
+    scope.post(
+      M,
+      { bodyLimit: UPLOAD_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
+      guarded(pool, mayAdd, add),
+    );
     done();
   });
   app.get(M, guarded(pool, mayRead, list));
@@ -185,5 +189,5 @@ export function registerMachineFileRoutes(app: FastifyInstance, pool: Pool): voi
     `${M}/:fileId`,
     guarded(pool, mayRead, (tx, _auth, request, reply) => send(tx, request, reply)),
   );
-  app.post(`${M}/:fileId/remove`, guarded(pool, mayRemove, remove));
+  app.post(`${M}/:fileId/remove`, NO_BODY, guarded(pool, mayRemove, remove));
 }

@@ -24,18 +24,30 @@ export interface ActingChoice {
   id: string;
   name: string;
   team: string;
+  /** The person's cell is the phone's cell: listed first, so a cell phone opens on its own crew. */
+  inCell: boolean;
 }
 
-/** The people a shared phone of this role may choose: active, of its teams. Names and teams only. */
+/** A cell as typed, reduced to its number or name: "Cell 03", "cell3" and "3" are one cell. */
+const CELL_KEY = (column: string) =>
+  `NULLIF(ltrim(regexp_replace(regexp_replace(lower(${column}), '^\\s*cell', ''), '[^a-z0-9]', '', 'g'), '0'), '')`;
+
+/**
+ * The people a shared phone of this role may choose: active, of its teams. Names and teams only. A phone with a cell
+ * lists the people of that cell first, then everyone else it may choose: a fitter covering another cell still signs in.
+ */
 export async function listActingChoices(
   pool: Pool,
   tenantId: string,
   role: string,
+  cell: string | null = null,
 ): Promise<ActingChoice[]> {
   const result = await withTenant(pool, tenantId, (client) =>
     client.query(
-      'SELECT id, name, team FROM person WHERE active AND team = ANY($1::text[]) ORDER BY name',
-      [actingTeams(role)],
+      `SELECT id, name, team, (${CELL_KEY('cell')} = ${CELL_KEY('$2::text')}) IS TRUE AS "inCell"
+         FROM person WHERE active AND team = ANY($1::text[])
+        ORDER BY "inCell" DESC, name`,
+      [actingTeams(role), cell],
     ),
   );
   return result.rows;

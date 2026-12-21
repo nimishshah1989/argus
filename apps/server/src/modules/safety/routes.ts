@@ -18,8 +18,10 @@ import {
   type Role,
 } from '@uptimo/domain';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
+  NO_BODY,
   refuse,
   withTenant,
   type AppConfig,
@@ -208,27 +210,27 @@ function idOf(request: FastifyRequest, reply: FastifyReply): string | null {
 }
 
 function registerWrites(app: FastifyInstance, config: AppConfig): void {
-  app.post(P, async (request, reply) => {
+  app.post(P, contract({ body: emergencyRaiseSchema }), async (request, reply) => {
     await write({ config, request, reply, status: 201 }, (c) =>
       withBody(emergencyRaiseSchema, request.body, (body) => raise(c, body)),
     );
   });
-  app.post(`${P}/:id/kind`, async (request, reply) => {
+  app.post(`${P}/:id/kind`, contract({ body: emergencyKindSchema }), async (request, reply) => {
     const id = idOf(request, reply);
     if (id)
       await write({ config, request, reply }, (c) =>
         withBody(emergencyKindSchema, request.body, (body) => pickKind(c, id, body.kind)),
       );
   });
-  app.post(`${P}/:id/respond`, async (request, reply) => {
+  app.post(`${P}/:id/respond`, NO_BODY, async (request, reply) => {
     const id = idOf(request, reply);
     if (id) await write({ config, request, reply }, (c) => respond(c, id));
   });
-  app.post(`${P}/:id/mistake`, async (request, reply) => {
+  app.post(`${P}/:id/mistake`, NO_BODY, async (request, reply) => {
     const id = idOf(request, reply);
     if (id) await write({ config, request, reply }, (c) => mistake(c, id));
   });
-  app.post(`${P}/:id/close`, async (request, reply) => {
+  app.post(`${P}/:id/close`, contract({ body: emergencyCloseSchema }), async (request, reply) => {
     const id = idOf(request, reply);
     if (id)
       await write({ config, request, reply }, (c) =>
@@ -253,7 +255,7 @@ function registerSettings(app: FastifyInstance, config: AppConfig): void {
     else reply.send(body);
   });
 
-  app.put(SETTINGS, async (request, reply) => {
+  app.put(SETTINGS, contract({ body: emergencyChainSchema }), async (request, reply) => {
     const ctx = await requireAuth(config.pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);

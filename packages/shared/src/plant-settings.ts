@@ -12,6 +12,7 @@ import { clock, code, day, id, name, nullableId, sort, text } from './plant-sett
  */
 /** The same real calendar date, for the settings contracts of other modules (the duty roster). */
 export { day as calendarDay };
+export { figuresDay } from './plant-settings-fields.js';
 
 /** What every settings list returns. Switch-off lists never page: a plant's lists are short. */
 export const settingsPage = <T extends z.ZodTypeAny>(row: T) =>

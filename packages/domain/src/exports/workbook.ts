@@ -74,7 +74,7 @@ function machineRow(
   return [
     index + 1,
     machine.code,
-    text(machine.segment),
+    text(sheetSegment(machine.segment)),
     ...base.slice(2, 6),
     text(machine.controller),
     text(machine.controllerModel),
@@ -110,6 +110,15 @@ function registerSheet(data: ExportData, spec: RegisterSpec): ExportSheet {
   };
 }
 
+/**
+ * The old export files the Robot on the CNC master, segment CNC and category Robot (Bhaven's review row 66, checked on
+ * the 21 Dec export); the plant keeps it in a Robot segment of its own, which no register sheet lists, so the export
+ * puts it back where the old one had it.
+ */
+const ON_CNC_SHEET = new Set(['CNC', 'Robot']);
+const sheetSegment = (segment: string | null): string | null =>
+  segment === 'Robot' ? 'CNC' : segment;
+
 export function workbookSheets(loaded: ExportData): ExportSheet[] {
   const data = { ...loaded, data: canonicalOrder(loaded.data) };
   const machines = data.data.machines;
@@ -118,7 +127,7 @@ export function workbookSheets(loaded: ExportData): ExportSheet[] {
       name: 'CNC Machine Master',
       title: 'LIST OF CNC MACHINES',
       header: CNC_HEADER,
-      list: machines.filter((machine) => machine.segment === 'CNC'),
+      list: machines.filter((machine) => ON_CNC_SHEET.has(machine.segment ?? '')),
       kind: 'cnc',
     }),
     registerSheet(data, {

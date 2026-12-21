@@ -1,0 +1,1 @@
+PM figures: a new read gives PM on time, the overdue list and breakdowns within 14 days after a PM, from the planned PM dates, so missed dates count too (ADR 0098). The PM dates page shows them for the last 12 months: three tiles, each opening its list (overdue, missed, breakdowns after PM) on the same page.

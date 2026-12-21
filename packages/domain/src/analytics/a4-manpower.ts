@@ -162,8 +162,10 @@ function buildContext(data: EngineData, asOf: string): A4Context {
     if (category === undefined) continue;
     const hours = effectiveHours(row.report);
     const month = monthIndex.get(row.report.date.slice(0, 7));
+    // Everything below reads the years picked (this year by default), as the old platform read its one-year log: the
+    // table's "% of Total" over a plant's whole history summed to 26% where the old file's summed to 87% (review row 66).
+    if (month === undefined) continue;
     if (isPm(row)) {
-      if (month === undefined) continue;
       for (const position of memberIndexes(row.report.doneBy, index)) {
         const member = members[position]!;
         member.pmCounts[month]! += 1;
@@ -174,8 +176,6 @@ function buildContext(data: EngineData, asOf: string): A4Context {
     totalBD += 1;
     totalH += hours;
     drillIds.push(row.ticket.id);
-    // The two BD month matrices read the period's months, as the platform's filterBD reads its year selector; the
-    // table and the specialization read the whole log (the key has one year, so both rules print the same page).
     const column = category === null ? undefined : categoryIndex.get(category);
     for (const position of memberIndexes(row.report.doneBy, index)) {
       creditDone(members[position]!, { hours, month, column, code });

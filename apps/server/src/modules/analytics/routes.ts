@@ -1,10 +1,10 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
-import type { ZodError } from 'zod';
+import { z, type ZodError } from 'zod';
 import {
   apiError,
-  calendarDay,
+  figuresDay,
   drillQuerySchema,
   MAX_DRILL_IDS,
   PROFILE_FIELDS,
@@ -24,7 +24,7 @@ import {
   type EngineData,
   type EngineResult,
 } from '@uptimo/domain';
-import { withTenant } from '../../kernel/index.js';
+import { contract, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday, registerResource } from '../plant/index.js';
 import { registerCompareRoute } from './compare-route.js';
@@ -37,7 +37,7 @@ import { registerResponseRepairRoutes } from './response-repair-route.js';
 import { loadDrillData, type DrillData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource } from './profile.js';
-import { notStored, runForTenant, type FigureStore } from './service.js';
+import { notStored, runEngine, runForTenant, runInput, type FigureStore } from './service.js';
 import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
@@ -165,14 +165,40 @@ const FIGURES_BUSY = apiError(
   'The figures are still being prepared. Try again in a minute.',
 );
 
-/** `POST /analytics/run`: always computes and stores the day's run, then replies it like a read. */
+/** `POST /analytics/run` calls in progress, per plant and date: a second caller shares the first one's run. */
+const runsUnderWay = new Map<string, Promise<FiguresReply | null>>();
+let runsStarted = 0;
+
+/** How many `POST /analytics/run` engine runs this process has started (tests). */
+export const analyticsRunsStarted = (): number => runsStarted;
+
+/**
+ * A run asked for by `POST /analytics/run`. The plant is read in one short transaction, the engine runs outside any
+ * transaction, and the result is saved in a second short one: a run that waited behind others' CPU no longer sat
+ * idle in a transaction past the pool's 60 s limit (ADR 0074; API fuzz, 21 Dec: 40 at once ended in 500s). Calls
+ * for the same plant and date while one is under way get that run's answer instead of starting another.
+ */
 async function storedFigures(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
+  const key = `${ask.tenantId}|${ask.asked ?? ''}|${ask.years ?? ''}`;
+  const under = runsUnderWay.get(key);
+  if (under) return under;
+  runsStarted += 1;
+  const started = runAndStore(ask, store).finally(() => runsUnderWay.delete(key));
+  runsUnderWay.set(key, started);
+  return started;
+}
+
+async function runAndStore(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
   const { pool, tenantId, money } = ask;
-  return withTenant(pool, tenantId, async (tx) => {
+  const input = await withTenant(pool, tenantId, async (tx) => {
     const asOf = await runDate(tx, ask);
-    if (asOf === null) return null;
-    const run = await runForTenant(tx, { tenantId, asOf, store, years: yearsOf(ask) });
-    return shownRun(run, money, await personNames(tx, tenantId));
+    return asOf === null ? null : runInput(tx, { tenantId, asOf, years: yearsOf(ask) });
+  });
+  if (input === null) return null;
+  const result = runEngine(input);
+  return withTenant(pool, tenantId, async (tx) => {
+    await store.save(tx, tenantId, result);
+    return shownRun(result, money, await personNames(tx, tenantId));
   });
 }
 
@@ -193,7 +219,7 @@ function sendFigures(request: FastifyRequest, reply: FastifyReply, body: Figures
 /** 422 on an `asOf` that is not a real plant date; null when it was left empty. */
 function dateProblem(asOf: unknown) {
   if (asOf === undefined) return null;
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return null;
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return null;
   return apiError('validation', 'Use a date like 2026-11-14', 'asOf');
 }
 
@@ -304,13 +330,20 @@ function registerLiveReads(app: FastifyInstance, pool: Pool): void {
  *
  * `GET /analytics/drill?type&ids` answers the rows behind one figure, in the order asked.
  */
+/** What the figures read and the run take: a day, and for a read the `?years=` span (checked in the handlers). */
+const FIGURES_READ = contract({
+  query: z.object({ asOf: figuresDay.optional(), years: z.string().optional() }),
+});
+const RUN = contract({ body: z.object({ asOf: figuresDay.optional() }) });
+const DRILL_READ = contract({ query: drillQuerySchema });
+
 export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
   registerResource(app, pool, profileResource);
   registerActionRoutes(app, pool);
   registerFocusNoteRoutes(app, pool);
   registerCompareRoute(app, pool);
   registerLiveReads(app, pool);
-  app.get('/api/v1/analytics/figures', async (request, reply) => {
+  app.get('/api/v1/analytics/figures', FIGURES_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
@@ -333,7 +366,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
     if (figures === 'busy') return reply.code(503).send(FIGURES_BUSY);
     sendFigures(request, reply, figures);
   });
-  app.post('/api/v1/analytics/run', async (request, reply) => {
+  app.post('/api/v1/analytics/run', RUN, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
@@ -355,7 +388,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
       ),
     );
   });
-  app.get('/api/v1/analytics/drill', async (request, reply) => {
+  app.get('/api/v1/analytics/drill', DRILL_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     if (!canAnalytics(actorOf(ctx))) return forbidden(reply);

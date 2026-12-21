@@ -1,11 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
 import { canAnalytics, type ActorContext } from '@uptimo/domain';
-import { canPlanPm, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
+import { canPlanPm, canReadPmFigures, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
 import {
   PM_OCCURRENCE_COMMANDS,
   pmAssignmentsPutSchema,
   pmCalendarQuerySchema,
+  pmFiguresQuerySchema,
   pmOccurrenceActionSchema,
   pmOccurrenceCreateSchema,
   pmOccurrenceDateSchema,
@@ -13,6 +14,7 @@ import {
   type PmOccurrenceCommand,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
   withTenant,
@@ -27,6 +29,8 @@ import { setAssignments } from './assignments.js';
 import { pmCalendarFor } from './calendar.js';
 import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
+import { pmFiguresFor } from './figures.js';
+import { pmNextBestFor } from './next-best.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { occurrenceHistory, occurrenceReplies } from './view.js';
 
@@ -110,6 +114,32 @@ async function detail(config: AppConfig, request: FastifyRequest, reply: Fastify
   else send(reply, UNKNOWN);
 }
 
+async function nextBest(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const { id } = request.params as { id: string };
+  if (!idOrNotFound(reply, id, 'PM date')) return;
+  const body = await withTenant(config.pool, ctx.tenantId, (client) =>
+    pmNextBestFor(client, { tenantId: ctx.tenantId, id, actor: pmActor(ctx), now: new Date() }),
+  );
+  if (isRefusal(body)) send(reply, body);
+  else reply.send(body);
+}
+
+async function figures(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmFigures(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const query = parsed(pmFiguresQuerySchema, request.query, reply);
+  if (!query) return;
+  reply.send(
+    await withTenant(config.pool, ctx.tenantId, (client) =>
+      pmFiguresFor(client, ctx.tenantId, query),
+    ),
+  );
+}
+
 async function create(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return;
@@ -180,13 +210,37 @@ async function calendar(config: AppConfig, request: FastifyRequest, reply: Fasti
   reply.send(body);
 }
 
-/** The planned PM dates (ADR 0095): list, one with its history, a manual date, one POST per move, and the people. */
+/**
+ * The planned PM dates (ADR 0095): list, one with its history, the next-best days for a refused one (ADR 0098), a
+ * manual date, one POST per move, and the people; and the PM figures of a period (ADR 0098).
+ */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
-  app.get('/api/v1/pm/calendar', (request, reply) => calendar(config, request, reply));
-  app.get(BASE, (request, reply) => list(config, request, reply));
+  app.get('/api/v1/pm/calendar', contract({ query: pmCalendarQuerySchema }), (request, reply) =>
+    calendar(config, request, reply),
+  );
+  app.get(BASE, contract({ query: pmOccurrenceQuerySchema }), (request, reply) =>
+    list(config, request, reply),
+  );
   app.get(`${BASE}/:id`, (request, reply) => detail(config, request, reply));
-  app.post(BASE, (request, reply) => create(config, request, reply));
+  app.get(`${BASE}/:id/next-best`, (request, reply) => nextBest(config, request, reply));
+  app.post(BASE, contract({ body: pmOccurrenceCreateSchema }), (request, reply) =>
+    create(config, request, reply),
+  );
   for (const name of PM_OCCURRENCE_COMMANDS)
-    app.post(`${BASE}/:id/${name}`, (request, reply) => command(config, name, request, reply));
-  app.put(`${BASE}/:id/assignments`, (request, reply) => putAssignments(config, request, reply));
+    app.post(
+      `${BASE}/:id/${name}`,
+      contract({
+        body:
+          name === 'propose-date' || name === 'move'
+            ? pmOccurrenceDateSchema
+            : pmOccurrenceActionSchema,
+      }),
+      (request, reply) => command(config, name, request, reply),
+    );
+  app.put(`${BASE}/:id/assignments`, contract({ body: pmAssignmentsPutSchema }), (request, reply) =>
+    putAssignments(config, request, reply),
+  );
+  app.get('/api/v1/pm/figures', contract({ query: pmFiguresQuerySchema }), (request, reply) =>
+    figures(config, request, reply),
+  );
 }
