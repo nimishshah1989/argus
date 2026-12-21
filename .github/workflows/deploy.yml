@@ -82,7 +82,7 @@ jobs:
         if: steps.gate.outputs.ready == 'true' && env.ACTION == 'deploy' && steps.exists.outputs.build == 'true'
       - uses: docker/setup-qemu-action@v3
         if: steps.gate.outputs.ready == 'true' && env.ACTION == 'deploy' && steps.exists.outputs.build == 'true'
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
         if: steps.gate.outputs.ready == 'true' && env.ACTION == 'deploy' && steps.exists.outputs.build == 'true'
       - name: Build and push the server image
         if: steps.gate.outputs.ready == 'true' && env.ACTION == 'deploy' && steps.exists.outputs.build == 'true'
