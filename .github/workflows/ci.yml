@@ -33,6 +33,7 @@ jobs:
       server: ${{ steps.areas.outputs.server }}
       web: ${{ steps.areas.outputs.web }}
       gallery: ${{ steps.areas.outputs.gallery }}
+      browser_all: ${{ steps.areas.outputs.browser_all }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,7 @@ jobs:
       - id: areas
         run: |
           fail_open() {
-            printf 'server=true\nweb=true\ngallery=true\n' >> "$GITHUB_OUTPUT"
+            printf 'server=true\nweb=true\ngallery=true\nbrowser_all=true\n' >> "$GITHUB_OUTPUT"
             echo "::warning::changed-areas: $1; running every suite"
           }
           if ! git fetch --no-tags origin main; then
@@ -183,7 +184,10 @@ jobs:
       - name: Install Chromium
         if: steps.paths.outputs.run == 'true'
         run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/5
+      # ADR 0248: a PR that changes only screens (plus docs and tools) runs the desktop project; the phone and Gujarati
+      # projects repeat the same journeys on other devices and run on main after every merge, and on any PR that
+      # touches the kit, the shell, the server, the specs or a shared package.
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/5 ${{ needs.changes.outputs.browser_all != 'true' && '--project=chromium' || '' }}
         if: steps.paths.outputs.run == 'true'
 
   gallery:

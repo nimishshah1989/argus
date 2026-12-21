@@ -20,23 +20,88 @@ const nonNegativeNumber = num(z.number().min(0).nullable());
 const reading = num(z.number().nullable());
 const nullableDay = z.preprocess(blank, calendarDay.nullable());
 
-/** A tick point carries no text: the phone renders "Point N" through i18n. */
-export const pmChecklistItemSchema = z.discriminatedUnion('kind', [
-  z
-    .object({ id: z.string().min(1), kind: z.literal('tick'), point: z.number().int().positive() })
-    .strict(),
-  z
-    .object({
-      id: z.string().min(1),
-      kind: z.literal('reading'),
-      point: z.number().int().positive(),
-      metric: z.string().min(1).max(20),
-      label: z.string().min(1).max(120),
-      unit: z.literal('mm'),
-    })
-    .strict(),
-]);
+/**
+ * The units a reading may be taken in (ADR 0097). The plant's PM report form measures geometry in millimetres
+ * only; the rest are what a machine PM reads off a gauge or a meter, so a head can add such a point in Settings.
+ */
+export const PM_READING_UNITS = [
+  'mm',
+  'um',
+  'deg',
+  'bar',
+  'kg/cm2',
+  'degC',
+  'A',
+  'V',
+  'rpm',
+  '%',
+] as const;
+export type PmReadingUnit = (typeof PM_READING_UNITS)[number];
+
+const itemId = z.string().min(1).max(200);
+const point = z.number().int().positive();
+
+/**
+ * One point of a checklist (ADR 0097). A tick without a `label` is shown as "Point N" through i18n. `mandatory`
+ * absent means no: a PM cannot be closed while a mandatory tick is undone or a mandatory reading is missing.
+ * `min` and `max` are the limits of a reading, both ends allowed; a value outside them is out of limit.
+ */
+const tickItem = z
+  .object({
+    id: itemId,
+    kind: z.literal('tick'),
+    point,
+    label: z.string().trim().min(1).max(200).optional(),
+    mandatory: z.boolean().optional(),
+  })
+  .strict();
+const readingItem = z
+  .object({
+    id: itemId,
+    kind: z.literal('reading'),
+    point,
+    metric: z.string().min(1).max(20),
+    label: z.string().min(1).max(120),
+    unit: z.enum(PM_READING_UNITS),
+    mandatory: z.boolean().optional(),
+    min: z.number().finite().optional(),
+    max: z.number().finite().optional(),
+  })
+  .strict();
+
+export const pmChecklistItemSchema = z
+  .discriminatedUnion('kind', [tickItem, readingItem])
+  .superRefine((item, ctx) => {
+    if (item.kind !== 'reading' || item.min === undefined || item.max === undefined) return;
+    if (item.min > item.max)
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'The lower limit cannot be above the upper limit',
+        path: ['min'],
+      });
+  });
 export type PmChecklistItem = z.infer<typeof pmChecklistItemSchema>;
+
+/** The reading key of the machine's meter on a PM report; it is never a checklist item's id. */
+export const PM_METER_READING = 'meter';
+export const PM_CHECKLIST_MAX = 300;
+
+/** A whole checklist as Settings writes it (ADR 0097): every id once, and none named like the meter's reading. */
+export const pmChecklistSchema = z
+  .array(pmChecklistItemSchema)
+  .max(PM_CHECKLIST_MAX)
+  .superRefine((items, ctx) => {
+    const seen = new Set<string>();
+    items.forEach((item, index) => {
+      if (item.id === PM_METER_READING || seen.has(item.id))
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Every point needs its own id',
+          path: [index, 'id'],
+        });
+      seen.add(item.id);
+    });
+  });
 
 /** The platform's measurement names are data (R5): the workbook stores the key, the phone shows the name. */
 export const PM_MEASUREMENT_LABELS: Record<string, string> = {
@@ -68,6 +133,7 @@ const planFields = {
   meterTolerance: nonNegativeNumber,
   lastMeterReading: reading,
   lastDoneOn: nullableDay,
+  checklist: pmChecklistSchema,
 };
 
 /** A plan always has an interval: the meter is an additional trigger, never the only one (R6). */

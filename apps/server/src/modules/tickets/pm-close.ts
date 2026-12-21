@@ -4,35 +4,35 @@ import {
   type BreakdownReportBody,
   type PmChecklistItem,
   type PmPlanForJob,
-  type PmReport,
 } from '@uptimo/shared';
-import { pmPlanById, pmPlanForMachine, type PmPlan } from '../plant/index.js';
+import { followUpText, hasMandatory } from '@uptimo/domain/pm-checklist';
+import { pmChecklistFor, pmPlanById, pmPlanForMachine, type PmPlan } from '../plant/index.js';
 import type { CommandAction } from '@uptimo/shared';
 import type { LoadedCtx, Outcome, Tx } from './mapper.js';
+import { invalid, storedReport } from './pm-report.js';
+import { leaveTask } from './task-raise.js';
 
 /**
  * The PM close (ticket 49c, R8). 46b's store writes `input.body.pmReport` verbatim, so the route builds the stored
  * object here **before** the store: it resolves the plan behind the job, derives `total`/`doneBy`, and validates
  * every ticked point and reading against the plan's checklist, so a client cannot lie about how many points a plan
  * has or who did the job. `afterClose` moves the accepted plan in the same transaction, active plans only.
+ *
+ * ADR 0097: the checklist is the one the plant module resolves for the job (the plan's own, else its machine
+ * type's). A mandatory point left out refuses the close, the readings outside their limits are worked out here and
+ * never taken from the client, and `followUp` leaves the words of one follow-up task on `tx.pmFollowUp`.
  */
 
 export const PM_CHANNEL = 'pm';
-/** The reserved reading key of the machine's meter (R6/R8); it is not a checklist item. */
-export const METER_READING = 'meter';
 
 const NO_PLAN = "That plan is not this job's PM plan";
-
-function invalid(message: string, field: string): Outcome {
-  return { status: 422, body: apiError('validation', message, field) };
-}
 
 function unknownPlan(): Outcome {
   return { status: 404, body: apiError('not_found', 'Unknown PM plan', 'planId') };
 }
 
-/** The plan as the job's detail carries it: the effective plan's checklist, no timestamp (R3, 49c). */
-export function pmPlanForJob(plan: PmPlan): PmPlanForJob {
+/** The plan as the job's detail carries it, no timestamp (R3, 49c), with the checklist the job uses (ADR 0097). */
+export function pmPlanForJob(plan: PmPlan, checklist: readonly unknown[]): PmPlanForJob {
   return {
     id: plan.id,
     title: plan.title,
@@ -43,7 +43,7 @@ export function pmPlanForJob(plan: PmPlan): PmPlanForJob {
     meterTolerance: plan.meterTolerance,
     lastMeterReading: plan.lastMeterReading,
     lastDoneOn: plan.lastDoneOn,
-    checklist: plan.checklist as PmChecklistItem[],
+    checklist: checklist as PmChecklistItem[],
     active: plan.active,
   };
 }
@@ -82,120 +82,59 @@ async function acceptedPlan(
   return switchedOff ? { plan: requested } : invalid(NO_PLAN, 'planId');
 }
 
-interface ChecklistIndex {
-  ticks: Set<string>;
-  readings: Set<string>;
-  tickCount: number;
-  meterNeeded: boolean;
-}
-
-/** What the plan accepts: tick ids, reading item ids and whether a meter reading belongs on the report. */
-function indexOf(plan: PmPlan | null): ChecklistIndex {
-  const index: ChecklistIndex = {
-    ticks: new Set(),
-    readings: new Set(),
-    tickCount: 0,
-    meterNeeded: plan?.meterInterval != null,
-  };
-  for (const item of (plan?.checklist ?? []) as PmChecklistItem[]) {
-    if (item.kind === 'tick') {
-      index.ticks.add(item.id);
-      index.tickCount += 1;
-    } else {
-      index.readings.add(item.id);
-    }
-  }
-  return index;
-}
-
-/** What the report says that the plan does not accept: an unticked point or a reading that is not on the list. */
-function checklistProblem(
-  undone: string[],
-  readings: Record<string, number>,
-  index: ChecklistIndex,
-): { message: string; field: string } | null {
-  if (undone.some((id) => !index.ticks.has(id)))
-    return { message: 'That point is not on this plan’s checklist', field: 'undone' };
-  const stray = Object.keys(readings).find(
-    (key) => key !== METER_READING && !index.readings.has(key),
-  );
-  if (stray) return { message: 'That reading is not on this plan’s checklist', field: 'readings' };
-  if (index.meterNeeded && typeof readings[METER_READING] !== 'number')
-    return { message: 'A meter reading is required for this plan', field: 'readings.meter' };
-  return null;
-}
-
-function commentsOf(input: PmReport | undefined): string | null {
-  return input?.comments?.trim() || null;
-}
-
-/**
- * A plan row that is gone leaves no checklist to check against: the close stores nothing it cannot verify (R8: the
- * job is never a dead end), rather than accepting ids for a plan that no longer exists.
- */
-function emptyReport(input: PmReport | undefined, doneBy: string | null): PmReport {
-  return { total: 0, undone: [], readings: {}, comments: commentsOf(input), doneBy };
-}
-
-/**
- * A job whose machine has no plan at all has nothing to derive against. Its report keeps what the caller recorded
- * (46b's contract, which clients built before 49c rely on); only the person is still taken from the session, so no
- * body can claim someone else closed the job.
- */
-function recordedReport(input: PmReport | undefined, doneBy: string | null): PmReport {
-  return {
-    total: input?.total ?? 0,
-    undone: [...new Set(input?.undone ?? [])],
-    readings: { ...(input?.readings ?? {}) },
-    comments: commentsOf(input),
-    doneBy,
-  };
-}
-
-/** The stored object of R8: the plan's totals, the person derived from the session, the plan id it moved. */
-function storedReport(
-  plan: PmPlan | null,
-  input: PmReport | undefined,
-  index: ChecklistIndex,
-  doneBy: string | null,
-): { report: PmReport } | Outcome {
-  if (!plan)
-    return {
-      report:
-        input?.planId === undefined ? recordedReport(input, doneBy) : emptyReport(input, doneBy),
-    };
-  const undone = [...new Set(input?.undone ?? [])];
-  const readings = { ...(input?.readings ?? {}) };
-  const problem = checklistProblem(undone, readings, index);
-  if (problem) return invalid(problem.message, problem.field);
-  return {
-    report: {
-      total: index.tickCount,
-      undone,
-      readings,
-      comments: commentsOf(input),
-      doneBy,
-      planId: plan.id,
-    },
-  };
-}
-
 /** A report that is not a PM job's keeps `pm_report` NULL, so a smuggled one never lands (R8). */
 function dropForeignReport(report: BreakdownReportBody | null): null {
   if (report?.pmReport) delete report.pmReport;
   return null;
 }
 
-/** Builds the stored object on the body (the store writes it verbatim); a refusal has written nothing. */
+/** Whether this command stores the report it carries: a late report always, a close only as `kind: 'report'`. */
+function storesReport(tx: Tx): boolean {
+  return tx.action === 'report' || tx.body.kind === 'report';
+}
+
+const MUST_REPORT = 'This PM has points that must be done: close it with its PM report';
+const NOTHING_OUT = 'No reading is out of limit, so there is no follow-up task to raise';
+const NEEDS_REPORT = 'A follow-up task is raised only with the PM report';
+
+/** The job's plan and the checklist it uses, as the stored object is built from them. */
+interface JobChecklist {
+  plan: PmPlan | null;
+  items: readonly PmChecklistItem[];
+}
+
+/** The machine's code as the job's own snapshot holds it. */
+function machineCodeOf(loaded: LoadedCtx): string | null {
+  return (loaded.extras.machineSnapshot as { code?: string } | null)?.code ?? null;
+}
+
+/**
+ * Builds the stored object on the body (the store writes it verbatim); a refusal has written nothing. A close that
+ * stores no PM report (mark done) is refused while the checklist has a mandatory point: otherwise the rule would
+ * have a way round it. `followUp` is the request's: its words go on `tx.pmFollowUp` and it is never stored.
+ */
 function storePmReport(
+  tx: Tx,
+  loaded: LoadedCtx,
   report: BreakdownReportBody | null,
-  plan: PmPlan | null,
-  actingPersonId: string | null,
+  job: JobChecklist,
 ): Outcome | null {
+  const input = report?.pmReport;
+  const stored = input !== undefined && storesReport(tx);
+  if (!stored && hasMandatory(job.items)) return invalid(MUST_REPORT, 'report.pmReport');
   // An API close may carry no PM data at all (a mark-done close): the plan still moves, `pm_report` stays NULL.
-  if (!report?.pmReport) return null;
-  const built = storedReport(plan, report.pmReport, indexOf(plan), actingPersonId);
+  if (!report || !input) return null;
+  const built = storedReport(job.plan, input, job.items, tx.actingPersonId);
   if ('status' in built) return built;
+  if (input.followUp === true) {
+    if (!stored) return invalid(NEEDS_REPORT, 'followUp');
+    if (built.outside.length === 0) return invalid(NOTHING_OUT, 'followUp');
+    tx.pmFollowUp = followUpText(
+      { ref: loaded.ticket.ref, machineCode: machineCodeOf(loaded) },
+      built.outside,
+      built.report.readings,
+    );
+  }
   report.pmReport = built.report;
   return null;
 }
@@ -217,5 +156,33 @@ export async function preparePmClose(
   if ('status' in accepted) return accepted;
   const plan = accepted.plan;
   if (tx.action === 'close') tx.pmPlanId = plan?.id ?? null;
-  return storePmReport(report, plan, tx.actingPersonId);
+  const items = (await pmChecklistFor(
+    client,
+    tx.tenantId,
+    loaded.ticket.machineId,
+    plan,
+  )) as PmChecklistItem[];
+  return storePmReport(tx, loaded, report, { plan, items });
+}
+
+/**
+ * Raises the follow-up task a PM report asked for (ADR 0097), in the command's own transaction and before the
+ * report is stored, so the stored report names the task. It is a follow-up task like any other: a child of the PM
+ * job, listed on its Tasks tab and written on its history.
+ */
+export async function leavePmFollowUp(
+  client: PoolClient,
+  tx: Tx,
+  loaded: LoadedCtx,
+  ticket: { lastEventSeq: number; closedAt: Date | null },
+): Promise<{ task?: { id: string; ref: string } }> {
+  const stored = reportBody(tx)?.pmReport;
+  if (!tx.pmFollowUp || !stored) return {};
+  const task = await leaveTask(client, tx, loaded, {
+    task: { text: tx.pmFollowUp, reasonCode: null },
+    ticket,
+  });
+  stored.followUpTicketId = task.id;
+  stored.followUpRef = task.ref;
+  return { task };
 }
