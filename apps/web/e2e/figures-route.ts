@@ -6,3 +6,9 @@
 export const FIGURES_READ = (url: URL): boolean =>
   url.pathname === '/api/v1/analytics/figures' &&
   [...url.searchParams.keys()].every((key) => key === 'part');
+
+/** The page's light read (`?part=light`): every figure but the heavy ones, ids packed (unpack with `unpackIds`). */
+export const LIGHT_READ = (url: string): boolean => {
+  const parsed = new URL(url);
+  return parsed.pathname === '/api/v1/analytics/figures' && parsed.searchParams.get('part') === 'light';
+};
