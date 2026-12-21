@@ -152,6 +152,7 @@ export async function listTickets(
     raisedBy: q.raisedBy,
     from: q.from,
     to: q.to,
+    since: q.since,
     cursor,
     limit: q.limit,
   };
