@@ -4,16 +4,18 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
 
-## This PR: Fix Finder and Compare read the plant once per data change (speed, part 5)
+## This PR: Gujarati catalogue out of every page start (speed, part 6)
 
-- `engine-data-cache.ts`: `engineDataNow(tx, tenant)` keeps the whole-plant `loadEngineData` per tenant keyed by `dataStamp` (same stamp as the kept figures run), deep-frozen so a reader can't change the next request's data; up to 4 plants per process. fix-search-route.ts and compare-route.ts use it.
-- Local, 6,750 tickets: load ~120-170 ms per request -> stamp ~12 ms. Fix search compute itself (~150 ms local, buildIndex per request) is untouched.
-- Test: `apps/server/test/analytics-engine-data-cache.test.ts` (one load for repeated reads, a new one after a write).
-- Not in this PR: chart redraw on drawer open (fix in project files perf/chart-width-gate.patch; use-chart.ts is protected, waits on Nimish's yes for a plan/ branch).
+- packages/shared/src/i18n split into `en.ts` and `gu.ts` (index.ts re-exports both, API unchanged); shared/config.ts imports `./i18n/en.js`.
+- apps/web/src/i18n/index.ts starts with English only; `setLanguage('gu')` fetches `@uptimo/shared/i18n/gu` first; `applyOverrides` keeps the overrides and lays them on once Gujarati arrives. With Gujarati off, `applyConfigLanguage` sets English without reading /config (that read was a second /config fetch on every start).
+- vite.config.ts: a `gu` chunk group (includeDependenciesRecursively false, or the group swallows the English); settings registry loads TranslationsView lazily (it imports the Gujarati).
+- Startup JS 456 -> 430 KB gz. Local phone Lighthouse (same machine, alternating builds): Floor 55-64 -> 73-74, Today 54-60 -> 59-67, Breakdowns 51-55 -> 60-61. Local LCP is not comparable to the demo (vite preview does not compress).
+- Tried and dropped: every plant settings view lazy (main 168 -> 141 KB gz) scored worse (Floor 63-69); not in this PR.
+- Test: `apps/web/src/i18n/gujarati-lazy.test.ts`.
 
 ## Done before (same thread)
 
-- PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
+- PR 1058 Fix Finder/Compare load once per data change; PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
 
 ## Next
 

@@ -21,6 +21,18 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rolldownOptions: {
+      output: {
+        // The Gujarati catalogue is its own chunk: fetched only when Gujarati is shown (i18n/index.ts), never at start.
+        codeSplitting: {
+          // Without this the group would also take the English modules each Gujarati one imports.
+          includeDependenciesRecursively: false,
+          groups: [{ name: 'gu', test: /packages[\\/]shared[\\/]src[\\/]i18n[\\/](gu|[\w-]+\.gu)\.ts$/ }],
+        },
+      },
+    },
+  },
   optimizeDeps: {
     include: [
       'echarts/core',
