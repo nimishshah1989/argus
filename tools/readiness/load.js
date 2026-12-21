@@ -1,6 +1,7 @@
 /* global __ENV, __VU */
-// k6 load test for the readiness run (ADR 0240). Each virtual user signs in once, then opens a page's reads every
-// 2-8 s. A burst scenario fires the slow analytics reads all at once at the start, as on 21 Dec when six cold
+// k6 load test for the readiness run (ADR 0240). Users sign in once in setup(); each virtual user then opens a page's reads every
+// 2-8 s. Users are desk roles (a floor login is refused most analytics reads, which would make a third of the load cheap
+// 403s). A burst scenario fires the slow analytics reads all at once at the start, as on 21 Dec when six cold
 // figures reads froze the API. Env: BASE, HOSTHDR (tenant host), PW, USERS (comma list), VUS (default 30).
 import http from 'k6/http';
 import { check, sleep } from 'k6';
@@ -58,20 +59,26 @@ const PAGES = {
   ],
   search: ['/api/v1/analytics/fix-search?q=spindle', '/api/v1/search?q=pump'],
 };
-let token;
-function signIn(h) {
-  const u = USERS[(__VU - 1) % USERS.length];
-  const r = http.post(
-    `${BASE}/api/v1/auth/login`,
-    JSON.stringify({ username: u, password: PW, device: `k6-${__VU}` }),
-    { ...h, tags: { name: 'login' } },
-  );
-  check(r, { 'login ok': (x) => x.status === 200 });
-  return r.json('token');
+// Sign each user in once, before the test: one login per VU trips the login rate limit (429), which is the limit
+// working, not a load result.
+export function setup() {
+  const h = {
+    headers: { Host: HOST, 'content-type': 'application/json' },
+    tags: { name: 'login' },
+  };
+  return USERS.map((u) => {
+    const r = http.post(
+      `${BASE}/api/v1/auth/login`,
+      JSON.stringify({ username: u, password: PW, device: 'k6' }),
+      h,
+    );
+    check(r, { 'login ok': (x) => x.status === 200 });
+    return r.json('token');
+  });
 }
-export function burst() {
-  const h = { headers: { Host: HOST, 'content-type': 'application/json' } };
-  const t = signIn(h);
+const tokenFor = (tokens) => tokens[(__VU - 1) % tokens.length];
+export function burst(tokens) {
+  const t = tokenFor(tokens);
   const auth = {
     headers: { Host: HOST, Authorization: `Bearer ${t}` },
     tags: { scenario: 'burst' },
@@ -85,9 +92,8 @@ export function burst() {
   );
   res.forEach((r) => check(r, { 'burst not 5xx': (x) => x.status < 500 }));
 }
-export function people() {
-  const h = { headers: { Host: HOST, 'content-type': 'application/json' } };
-  if (!token) token = signIn(h);
+export function people(tokens) {
+  const token = tokenFor(tokens);
   const names = Object.keys(PAGES);
   const page = names[Math.floor(Math.random() * names.length)];
   const reqs = PAGES[page].map((p) => [

@@ -22,6 +22,8 @@ DATABASE_URL="$APP_URL" DEMO_PASSWORD="$PW" pnpm demo:create
 pnpm build:web
 
 export DATABASE_URL="$APP_URL" NODE_ENV=production
+# Throwaway push keys, so push routes are tested as configured instead of answering 503 "not configured".
+eval "$(cd apps/server && node -e "const k=require('web-push').generateVAPIDKeys();console.log('export VAPID_PUBLIC_KEY='+k.publicKey+' VAPID_PRIVATE_KEY='+k.privateKey)")"
 PORT=3000 ROLE=api nohup pnpm exec tsx apps/server/src/index.ts >"$OUT/server-api.log" 2>&1 &
 PORT=3002 ROLE=worker nohup pnpm exec tsx apps/server/src/index.ts >"$OUT/server-worker.log" 2>&1 &
 sed 's/server:3001/server:3000/' infra/Caddyfile >"$OUT/Caddyfile"
@@ -34,7 +36,7 @@ login() { curl -sf -H "Host: $HOST" -H 'content-type: application/json' localhos
   -d "{\"username\":\"$1\",\"password\":\"$PW\"}"; }
 login "$(psql "$OWNER_URL" -Atc "SELECT username FROM login WHERE role = 'head' ORDER BY username LIMIT 1")" >"$OUT/login.json"
 TOKEN=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$OUT/login.json','utf8')).token)")
-USERS=$(psql "$OWNER_URL" -Atc "SELECT string_agg(username, ',') FROM (SELECT username FROM login WHERE NOT shared ORDER BY username LIMIT 10) u")
+USERS=$(psql "$OWNER_URL" -Atc "SELECT string_agg(username, ',') FROM (SELECT username FROM login WHERE NOT shared AND role IN ('admin', 'head', 'plant_head', 'supervisor') ORDER BY username LIMIT 10) u")
 
 # 1. API: description from the route table, then fuzz paths and parameters (bodies are open objects).
 DATABASE_URL="$APP_URL" pnpm exec tsx tools/readiness/openapi.ts "$OUT/openapi.json"
@@ -43,7 +45,7 @@ DATABASE_URL="$APP_URL" pnpm exec tsx tools/readiness/openapi.ts "$OUT/openapi.j
   --report junit --report-junit-path "$OUT/schemathesis.xml" --request-timeout 30 >"$OUT/schemathesis.log" 2>&1) || true
 
 # 2. Load: 30 people for about 4 minutes, plus a burst of cold analytics reads.
-k6 run -q -e BASE="$BASE" -e HOSTHDR="$HOST" -e PW="$PW" -e USERS="$USERS" \
+k6 run -q -e BASE="http://127.0.0.1:8080" -e HOSTHDR="$HOST" -e PW="$PW" -e USERS="$USERS" \
   --summary-export "$OUT/k6.json" tools/readiness/load.js >"$OUT/k6.log" 2>&1 || true
 
 # 3. Page crawl and Lighthouse, signed in.
