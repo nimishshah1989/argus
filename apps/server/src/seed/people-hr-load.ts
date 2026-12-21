@@ -1,8 +1,24 @@
 import type { Pool, PoolClient } from 'pg';
 import { passwordProblem } from '@uptimo/domain';
 import { withTenant } from '@uptimo/db';
-import { endSessions, hashPassword, personColumns } from '../modules/identity/index.js';
+import {
+  disableLogin,
+  disableLoginsOfPerson,
+  endSessions,
+  hashPassword,
+  insertRollLogin,
+  insertRollPerson,
+  keepRollPerson,
+  movePersonRows,
+  renamePerson,
+  restartLogin,
+  retirePeople,
+  rollPeople,
+  shareLogin,
+  switchOffPerson,
+} from '../modules/identity/index.js';
 import { audit } from '../modules/ops/index.js';
+import { cellNamed } from '../modules/plant/index.js';
 import {
   displayName,
   MAINTENANCE,
@@ -56,9 +72,11 @@ export interface LoadResult {
   moved: Record<string, number>;
 }
 
+export const FORMER_STAFF = 'Former staff';
+
 type Db = Pick<PoolClient, 'query'>;
 
-/** One run: the transaction, the plant, the hashed default password and what was done. */
+/** One run: the transaction, the plant, the hashed default password, who ran it and what was done. */
 interface Run {
   tx: Db;
   tenantId: string;
@@ -85,154 +103,79 @@ async function note(
   });
 }
 
-export const FORMER_STAFF = 'Former staff';
-
-async function readPeople(tx: Db): Promise<PlantPerson[]> {
-  const rows = (
-    await tx.query(
-      `SELECT p.id, p.name, p.team, p.pending, p.active,
-              l.id AS login_id, l.username, l.role
-         FROM person p
-         LEFT JOIN LATERAL (SELECT id, username, role FROM login
-                             WHERE person_id = p.id AND NOT shared AND disabled_at IS NULL
-                             ORDER BY created_at LIMIT 1) l ON true
-        WHERE p.erasure_hash IS NULL
-        ORDER BY p.name, p.id`,
-    )
-  ).rows as Array<{
-    id: string;
-    name: string;
-    team: string;
-    pending: boolean;
-    active: boolean;
-    login_id: string | null;
-    username: string | null;
-    role: string | null;
-  }>;
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    team: r.team,
-    pending: r.pending,
-    active: r.active,
-    login: r.login_id ? { id: r.login_id, username: r.username ?? '', role: r.role ?? '' } : null,
-  }));
-}
-
-/** Moves every row that points at `from` over to `to`. A unique clash throws: nothing is merged half-way. */
-async function moveHistory(
-  tx: Db,
-  from: string,
-  to: string,
-  moved: Record<string, number>,
-): Promise<void> {
-  for (const { table, column } of await personColumns(tx)) {
-    if (table === 'login') continue; // a duplicate's login is switched off, not handed over
-    // Identifiers come from the catalogue, never from input.
-    const n =
-      (await tx.query(`UPDATE ${table} SET "${column}" = $2 WHERE "${column}" = $1`, [from, to]))
-        .rowCount ?? 0;
-    if (n > 0) moved[`${table}.${column}`] = (moved[`${table}.${column}`] ?? 0) + n;
-  }
-}
-
 const roleFor = (designation: string): string =>
   /supervisor|manager/i.test(designation) ? 'supervisor' : 'technician';
 
 async function setLogin(run: Run, personId: string, plan: StaffPlan): Promise<string> {
-  const { tx, tenantId, passwordHash } = run;
   const own = plan.keeper?.person.login;
   if (own) {
-    await tx.query(
-      `UPDATE login SET username = $2, password_hash = $3, must_change_password = true, disabled_at = NULL,
-              updated_at = now() WHERE id = $1`,
-      [own.id, plan.username, passwordHash],
-    );
-    await endSessions(tx, [own.id]);
+    await restartLogin(run.tx, own.id, plan.username, run.passwordHash);
+    await endSessions(run.tx, [own.id]);
     return `${own.username} -> ${plan.username} (role ${own.role} kept)`;
   }
   const role = roleFor(plan.hr.designation);
-  await tx.query(
-    `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, must_change_password)
-     VALUES ($1, $2, $3, $4, $5, false, true)`,
-    [tenantId, personId, plan.username, passwordHash, role],
+  await insertRollLogin(
+    run.tx,
+    run.tenantId,
+    { personId, username: plan.username, role },
+    run.passwordHash,
   );
   return `new ${plan.username} (role ${role})`;
 }
 
-async function loadStaff(run: Run, plan: StaffPlan): Promise<void> {
-  const { tx, tenantId, out } = run;
-  const name = displayName(plan.hr.name);
-  let personId = plan.keeper?.person.id;
-  if (personId) {
-    await tx.query(
-      `UPDATE person SET name = $2, team = $3, title = $4, employee_code = $5, pending = false, active = true,
-              updated_at = now() WHERE id = $1`,
-      [personId, name, MAINTENANCE, plan.hr.designation, plan.hr.empId],
-    );
-    out.changes.push({ kind: 'renamed', text: `${plan.keeper?.person.name} -> ${name}` });
-    await note(run, 'renamed', { entity: 'person', id: personId }, { employeeCode: plan.hr.empId });
-  } else {
-    personId = (
-      await tx.query(
-        `INSERT INTO person (tenant_id, name, team, title, employee_code)
-         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-        [tenantId, name, MAINTENANCE, plan.hr.designation, plan.hr.empId],
-      )
-    ).rows[0].id as string;
-    out.changes.push({ kind: 'created', text: name });
-    await note(run, 'created', { entity: 'person', id: personId }, { employeeCode: plan.hr.empId });
-  }
-  for (const dup of plan.duplicates) {
-    if (dup.person.login) {
-      await tx.query('UPDATE login SET disabled_at = now(), updated_at = now() WHERE id = $1', [
-        dup.person.login.id,
-      ]);
-      await endSessions(tx, [dup.person.login.id]);
-    }
-    await moveHistory(tx, dup.person.id, personId, out.moved);
-    // The row stays, switched off and renamed, so anything that still names it (a stored code) reads right.
-    await tx.query(
-      `UPDATE person SET name = $2, pending = false, active = false, updated_at = now() WHERE id = $1`,
-      [dup.person.id, name],
-    );
-    out.changes.push({ kind: 'merged', text: `${dup.person.name} into ${name} (${dup.why})` });
-    await note(run, 'merged', { entity: 'person', id: dup.person.id }, { into: personId });
-  }
-  out.changes.push({ kind: 'login', text: await setLogin(run, personId, plan) });
-  await note(run, 'login', { entity: 'person', id: personId }, { username: plan.username });
+async function keepOrCreate(run: Run, plan: StaffPlan, name: string): Promise<string> {
+  const fields = {
+    name,
+    team: MAINTENANCE,
+    title: plan.hr.designation,
+    employeeCode: plan.hr.empId,
+  };
+  const kept = plan.keeper?.person;
+  if (kept) await keepRollPerson(run.tx, kept.id, fields);
+  const personId = kept?.id ?? (await insertRollPerson(run.tx, run.tenantId, fields));
+  run.out.changes.push(
+    kept ? { kind: 'renamed', text: `${kept.name} -> ${name}` } : { kind: 'created', text: name },
+  );
+  await note(
+    run,
+    kept ? 'renamed' : 'created',
+    { entity: 'person', id: personId },
+    { employeeCode: plan.hr.empId },
+  );
+  return personId;
 }
 
-/** The plant's cell named with this number ("Cell 4", "CELL-4"), from the machines; null when none or several fit. */
-async function cellNamed(tx: Db, n: number): Promise<string | null> {
-  const cells = (
-    await tx.query(`SELECT DISTINCT cell FROM machine WHERE cell ~ $1 ORDER BY cell`, [
-      `^[^0-9]*0*${n}$`,
-    ])
-  ).rows as Array<{ cell: string }>;
-  return cells.length === 1 ? (cells[0]?.cell ?? null) : null;
+async function loadStaff(run: Run, plan: StaffPlan): Promise<void> {
+  const name = displayName(plan.hr.name);
+  const personId = await keepOrCreate(run, plan, name);
+  for (const dup of plan.duplicates) {
+    if (dup.person.login) {
+      await disableLogin(run.tx, dup.person.login.id);
+      await endSessions(run.tx, [dup.person.login.id]);
+    }
+    const moved = await movePersonRows(run.tx, dup.person.id, personId);
+    for (const [k, n] of Object.entries(moved)) run.out.moved[k] = (run.out.moved[k] ?? 0) + n;
+    await retirePeople(run.tx, [dup.person.id], name);
+    run.out.changes.push({ kind: 'merged', text: `${dup.person.name} into ${name} (${dup.why})` });
+    await note(run, 'merged', { entity: 'person', id: dup.person.id }, { into: personId });
+  }
+  run.out.changes.push({ kind: 'login', text: await setLogin(run, personId, plan) });
+  await note(run, 'login', { entity: 'person', id: personId }, { username: plan.username });
 }
 
 async function nameCodes(run: Run, plan: Plan): Promise<void> {
   for (const { person, hr } of plan.namedCodes) {
-    await run.tx.query('UPDATE person SET name = $2, updated_at = now() WHERE id = $1', [
-      person.id,
-      displayName(hr.name),
-    ]);
+    await renamePerson(run.tx, person.id, displayName(hr.name));
     run.out.changes.push({ kind: 'named-code', text: `${person.name} -> ${displayName(hr.name)}` });
     await note(run, 'named_code', { entity: 'person', id: person.id }, { code: person.name });
   }
 }
 
 async function switchOff(run: Run, person: PlantPerson): Promise<void> {
-  await run.tx.query(
-    'UPDATE login SET disabled_at = now(), updated_at = now() WHERE person_id = $1 AND disabled_at IS NULL',
-    [person.id],
-  );
+  await disableLoginsOfPerson(run.tx, person.id);
   if (person.login) await endSessions(run.tx, [person.login.id]);
-  await run.tx.query('UPDATE person SET active = false, updated_at = now() WHERE id = $1', [
-    person.id,
-  ]);
+  await switchOffPerson(run.tx, person.id);
+  await note(run, 'switched_off', { entity: 'person', id: person.id }, { active: false });
 }
 
 async function unlisted(run: Run, plan: Plan, switchOffUnlisted: boolean): Promise<void> {
@@ -253,15 +196,9 @@ async function cellPhones(run: Run, plan: Plan): Promise<void> {
     const login = person.login;
     if (!login) continue;
     const cell = await cellNamed(run.tx, cellNumber);
-    await run.tx.query(
-      'UPDATE login SET person_id = NULL, shared = true, cell = $2, updated_at = now() WHERE id = $1',
-      [login.id, cell],
-    );
+    await shareLogin(run.tx, login.id, cell);
     await endSessions(run.tx, [login.id]);
-    await run.tx.query(
-      'UPDATE person SET name = $2, pending = false, active = false, updated_at = now() WHERE id = $1',
-      [person.id, `Cell ${cellNumber} floor phone`],
-    );
+    await retirePeople(run.tx, [person.id], `Cell ${cellNumber} floor phone`);
     await note(run, 'cell_phone', { entity: 'login', id: login.id }, { shared: true, cell });
     run.out.changes.push({
       kind: 'cell-phone',
@@ -272,10 +209,13 @@ async function cellPhones(run: Run, plan: Plan): Promise<void> {
 
 async function formerStaff(run: Run, plan: Plan): Promise<void> {
   if (plan.unknownCodes.length === 0) return;
-  await run.tx.query(
-    'UPDATE person SET name = $2, active = false, updated_at = now() WHERE id = ANY($1::uuid[])',
-    [plan.unknownCodes.map((p) => p.id), FORMER_STAFF],
+  await retirePeople(
+    run.tx,
+    plan.unknownCodes.map((p) => p.id),
+    FORMER_STAFF,
   );
+  for (const p of plan.unknownCodes)
+    await note(run, 'former_staff', { entity: 'person', id: p.id }, { code: p.name });
   run.out.changes.push({
     kind: 'former-staff',
     text: `${plan.unknownCodes.length} old-workbook codes`,
@@ -287,6 +227,16 @@ async function loadExtras(run: Run, plan: Plan, opts: LoadOptions): Promise<void
   await unlisted(run, plan, opts.switchOffUnlisted === true);
   if (opts.cellPhones) await cellPhones(run, plan);
   if (opts.formerStaff) await formerStaff(run, plan);
+}
+
+function waitingLine(staff: StaffPlan): Change {
+  const asks = [staff.keeper, ...staff.duplicates]
+    .filter((m) => m?.certainty === 'confirm')
+    .map((m) => m?.person.name);
+  return {
+    kind: 'waiting',
+    text: `${staff.username} ${displayName(staff.hr.name)}: confirm ${asks.join(', ') || 'shared match'}`,
+  };
 }
 
 class DryRun extends Error {}
@@ -308,19 +258,10 @@ export async function loadPeople(
   try {
     await withTenant(pool, tenantId, async (tx) => {
       const run: Run = { tx, tenantId, passwordHash, operator: opts.operator, out };
-      const plan = planPeople(roll, await readPeople(tx), opts.answers);
+      const plan = planPeople(roll, await rollPeople(tx), opts.answers);
       for (const staff of plan.staff) {
-        if (staff.waiting) {
-          const asks = [staff.keeper, ...staff.duplicates]
-            .filter((m) => m?.certainty === 'confirm')
-            .map((m) => m?.person.name);
-          out.changes.push({
-            kind: 'waiting',
-            text: `${staff.username} ${displayName(staff.hr.name)}: confirm ${asks.join(', ') || 'shared match'}`,
-          });
-          continue;
-        }
-        await loadStaff(run, staff);
+        if (staff.waiting) out.changes.push(waitingLine(staff));
+        else await loadStaff(run, staff);
       }
       await loadExtras(run, plan, opts);
       if (!opts.apply) throw new DryRun();
