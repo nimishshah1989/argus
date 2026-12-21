@@ -11,7 +11,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   `breakdown_report` has no ticket index, so each one scanned every report (EXPLAIN: 772 ms + 128 ms JIT).
 - Now `responseRepairRows` (tickets/repo/workflow.ts) joins each ticket's first report from one `DISTINCT ON` pass.
 - Local Cosmos-sized plant (`pnpm load:plant`): 2,096 ms → 20 ms; per-ticket shift identical on all 6,431 tickets.
-- No migration: the join needs no index.
+- No migration: the join needs no index. New test `response-repair-first-shift.test.ts` pins the first-report shift.
 
 ## Next
 
