@@ -2,19 +2,27 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Load test on a Cosmos-sized plant" · **Branch:** claude/project-thread-42xw2f
 
-## This PR: the API never runs the figures engine inside a read (speed, part 4)
+## This PR: an honest load test at Cosmos's size (scorecard step 13)
 
-- Cosmos 21 Dec 06:15 UTC: six cold figures reads (dates or year spans with no kept run) each ran the engine (~15-20 s CPU) inside the API; nothing else was answered for ~20 s (emergency check 22.8 s, 13 requests errored).
-- `figures-cold.ts`: with `ROLE=api` a cold read's compute throws `ColdFigures`; `figuresRead` (routes.ts) queues the warm job for that key, waits for the kept row (one indexed row every 500 ms, no open transaction, 45 s cap) and serves it; 503 "still being prepared" if it does not come. `ROLE` unset (local, tests) still computes in the read.
-- served.ts counts an in-read engine run after it ran, not before.
-- Test: `apps/server/test/analytics-figures-cold.test.ts`.
+- `pnpm load:plant` = `demo:create --machines 196 --years 2`: the demo generator at Cosmos size (195 machines, ~6,340
+  invented breakdowns; Cosmos 196 / 6,451). Demo unchanged at size 1 (pinned by the existing 534-row test).
+  History over 2,000 tickets loads in import batches of 2,000 (the importer's payload limit).
+- `tools/load/k6-plant.js` + `pages.js`: per-role page visits with each page's reads as recorded from a production
+  build in a browser, the app's 5 s / 30 s polls, browser ETags, optional cold-figures storm (`COLD=6`). Refuses
+  non-local hosts and anything containing "cosmos". How to run: `tools/load/README.md`.
+- Results: `tools/load/results-2026-12-21.md`. 3x a fully busy plant (78 users) passes on every page but Desk team
+  view (1.8 s). Six cold figures reads a minute push every analytics page to 6-26 s p99; same at 200 users.
+- Root cause found (not fixed, handed to thread "Make every page load under a second"): `served.ts` `KEEP_DATES = 8`
+  kept runs per plant across dates AND year spans; cold dates evict Today's runs, which then wait in the worker queue.
+  Also: Desk team view reads every closed ticket (32 sequential requests) on open and every 30 s.
 
-## Done before (same thread)
+## Gotchas
 
-- PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
+- Run API and worker with the same `GIT_COMMIT` (40-hex), else each process stamps runs differently and they re-warm forever.
+- k6 binary: github.com/grafana/k6 releases tarball. `demo.localhost` must resolve (add to /etc/hosts) for Playwright.
 
 ## Next
 
-- Whole-plant loads still in requests: fix search (~1.0-1.2 s on Cosmos), compare (~1.0 s), report PDF (~1.2 s). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).
+- Re-run after the speed thread's fixes: same commands, compare with results-2026-12-21.md.

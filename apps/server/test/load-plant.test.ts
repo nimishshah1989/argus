@@ -25,7 +25,7 @@ describe('the load-test plant on paper', () => {
     expect(plant.pmPlans).toHaveLength(plant.machines.length);
     expect(rows.length).toBeGreaterThan(5_500);
     expect(rows.length).toBeLessThan(7_500);
-    expect(rows[0]?.date).toBe('15-12-2024');
+    expect(rows[0]?.date).toBe('14-12-2024'); // 730 days back over a leap day
     expect(rows.at(-1)?.date).toBe('13-12-2026');
     for (const row of rows) expect(codes.has(row.machineId)).toBe(true);
     // Every ticket keeps its own record id: the importer keys on it.

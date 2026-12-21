@@ -49,6 +49,11 @@ shift** as "busy" (`USERS=26`) and three times that (`USERS=78`) as the pass mar
 
 ## Known differences from Cosmos
 
+- The Desk team view's list is read to its end on every open and every 30 s refetch. The app stops once a page is
+  all older than 30 days, which never happens on freshly imported history (ordered by last change, all changed on
+  import day). That matches this plant and, I expect, Cosmos until about mid-January; later it overstates that page.
+- Results of the first run: `results-2026-12-21.md`.
+
 - Cosmos's data also holds events, chat, glossary readings and older legacy rows the generator does not make; its
   figures engine has taken 15-20 s per cold run there (six at once, two CPUs) against 3.5-4 s here alone.
 - The API is reached directly, without Caddy: no TLS, no compression. Reply sizes are real (the figures reply is about
