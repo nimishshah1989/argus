@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { has, searchScope, type SearchScope } from '@uptimo/domain';
 import { searchQuerySchema, type SearchReply } from '@uptimo/shared';
-import { fieldProblem, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth, searchPeople } from '../identity/index.js';
 import {
   actorOf,
@@ -95,5 +95,7 @@ async function search(pool: Pool, request: FastifyRequest, reply: FastifyReply):
 }
 
 export function registerSearchRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/search', (request, reply) => search(pool, request, reply));
+  app.get('/api/v1/search', contract({ query: searchQuerySchema }), (request, reply) =>
+    search(pool, request, reply),
+  );
 }

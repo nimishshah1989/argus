@@ -7,7 +7,7 @@ import { z } from 'zod';
 import * as shared from '@uptimo/shared';
 import * as domain from '@uptimo/domain';
 import { requireAuth } from '../identity/index.js';
-import { isOnRoster, ticketPartsAfterWrite, type AppConfig } from '../../kernel/index.js';
+import { contract, isOnRoster, ticketPartsAfterWrite, type AppConfig } from '../../kernel/index.js';
 import * as tm from './mapper.js';
 import { buildCommand } from './builders.js';
 import * as sql from './repo/ticket.js';
@@ -208,15 +208,23 @@ async function state(pool: Pool, request: FastifyRequest, reply: FastifyReply): 
 
 export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
-  app.post('/api/v1/tickets', (request, reply) => raise(pool, request, reply, config.jobBoss));
+  app.post(
+    '/api/v1/tickets',
+    contract({ body: shared.raiseTicketSchema, idempotent: true }),
+    (request, reply) => raise(pool, request, reply, config.jobBoss),
+  );
   registerPast(app, config);
-  app.get('/api/v1/tickets', (request, reply) => listTickets(pool, request, reply));
+  app.get('/api/v1/tickets', contract({ query: shared.listTicketsQuerySchema }), (request, reply) =>
+    listTickets(pool, request, reply),
+  );
   app.get('/api/v1/state', (request, reply) => state(pool, request, reply));
   app.get('/api/v1/board/today', (request, reply) => boardToday(pool, request, reply));
   app.get('/api/v1/tickets/:id', (request, reply) => detail(pool, request, reply));
   for (const action of Object.keys(COMMAND_SCHEMAS) as tm.CommandAction[]) {
-    app.post(`/api/v1/tickets/:id/${action}`, (request, reply) =>
-      runCommand(config, request, reply, action),
+    app.post(
+      `/api/v1/tickets/:id/${action}`,
+      contract({ body: COMMAND_SCHEMAS[action], idempotent: true }),
+      (request, reply) => runCommand(config, request, reply, action),
     );
   }
   registerWhyWhyRoutes(app, pool);

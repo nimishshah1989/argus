@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { annualReport, canAnalytics, monthlyReport, type FigureValue } from '@uptimo/domain';
-import { apiError, calendarDay } from '@uptimo/shared';
+import { z } from 'zod';
+import { apiError, figuresDay } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { nameCodes, personNames, requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
@@ -9,6 +10,7 @@ import { esc } from './html.js';
 import { renderPdf } from './pdf.js';
 import { renderOrBusy, sendBytes, type PdfDeps } from './pdf-send.js';
 import { chartSvg, type ReportChart } from './report-chart.js';
+import { contract } from '../../kernel/index.js';
 
 /**
  * The monthly and annual reports as A4 PDFs (ticket 45, packet 45d). The template is a pure function of the
@@ -180,7 +182,7 @@ type Asked = { ok: true; asOf?: string } | { ok: false; problem: ReturnType<type
 function askedDate(query: unknown): Asked {
   const asOf = (query as { asOf?: unknown } | undefined)?.asOf;
   if (asOf === undefined) return { ok: true };
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return { ok: true, asOf };
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return { ok: true, asOf };
   return { ok: false, problem: DATE_PROBLEM() };
 }
 
@@ -238,11 +240,14 @@ async function sendReportPdf(
   if (bytes) sendBytes(reply, bytes, `${FILE_NAMES[screen]}_${loaded.asOf}.pdf`);
 }
 
+/** The one thing a report's address may say: the day it is read as of (checked by `askedDate`). */
+export const asOfQuerySchema = z.object({ asOf: figuresDay.optional() });
+
 export function registerReportPdfs(app: FastifyInstance, deps: PdfDeps): void {
-  app.get('/api/v1/reports/monthly.pdf', (request, reply) =>
+  app.get('/api/v1/reports/monthly.pdf', contract({ query: asOfQuerySchema }), (request, reply) =>
     sendReportPdf(deps, 'monthly', request, reply),
   );
-  app.get('/api/v1/reports/annual.pdf', (request, reply) =>
+  app.get('/api/v1/reports/annual.pdf', contract({ query: asOfQuerySchema }), (request, reply) =>
     sendReportPdf(deps, 'annual', request, reply),
   );
 }

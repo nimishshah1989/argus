@@ -9,7 +9,7 @@ import {
   type RosterShifts,
 } from '@uptimo/shared';
 import { refuse, type Refusal } from '../../kernel/index.js';
-import { updateRosterPerson } from '../identity/index.js';
+import { employeeCodeTaken, updateRosterPerson } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { upsertSetting } from '../plant/index.js';
 import { loadBoard, plannerSettings } from './board.js';
@@ -143,6 +143,11 @@ export async function changePerson(
       'This person stands on two positions in one shift. Take them off one first.',
       'twoMachines',
     );
+  if (
+    fields.employeeCode &&
+    (await employeeCodeTaken(tx, actor.tenantId, fields.employeeCode, personId))
+  )
+    return refuse(409, 'conflict', 'Another person already has this employee code', 'employeeCode');
   const changed = await updateRosterPerson(tx, actor.tenantId, personId, fields);
   if (!changed) return refuse(404, 'not_found', 'Unknown person', 'id');
   const keys = Object.keys(fields) as (keyof PlannerPersonUpdate)[];

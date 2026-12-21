@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
+import { z } from 'zod';
 import {
-  calendarDay,
+  figuresDay,
   nudgeAcceptSchema,
   nudgeAckBodySchema,
   type AnalyticsProfile,
@@ -17,7 +18,7 @@ import {
   type EngineData,
   type NudgeAck,
 } from '@uptimo/domain';
-import { fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import {
@@ -77,7 +78,7 @@ export async function readNudgeAcks(tx: Db): Promise<Record<string, NudgeAck>> {
 /** 422 naming `asOf` when it is not a plant date; null when it was left empty. */
 function asOfProblem(asOf: unknown): Refusal | null {
   if (asOf === undefined) return null;
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return null;
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return null;
   return refuse(422, 'validation', 'Use a date like 2026-11-14', 'asOf');
 }
 
@@ -269,6 +270,11 @@ const boardReadOf =
   async (tx, tenantId, asOf) =>
     (await boardOf(tx, tenantId, asOf)).board;
 
+/** What the action-center routes read: the board's day, a nudge's answer, a nudge turned into a ticket. */
+const BOARD_READ = contract({ query: z.object({ asOf: figuresDay.optional() }) });
+const ACK = contract({ body: nudgeAckBodySchema });
+const ACCEPT = contract({ body: nudgeAcceptSchema });
+
 /**
  * The screen's reads and writes (ticket 44, packet 44c), all for the analytics audience (`canAnalytics`: a
  * supervisor acts on a nudge; an operator and the board login do not see them). The GET defaults to the plant's today;
@@ -281,7 +287,7 @@ export function registerNudgeRoutes(
   boardOf: NudgeBoardOf,
   boardRead: BoardRead = boardReadOf(boardOf),
 ): void {
-  app.get('/api/v1/analytics/action-center', async (request, reply) => {
+  app.get('/api/v1/analytics/action-center', BOARD_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
@@ -293,7 +299,7 @@ export function registerNudgeRoutes(
     );
     reply.send(board);
   });
-  app.put('/api/v1/analytics/action-center/nudges/:key', async (request, reply) => {
+  app.put('/api/v1/analytics/action-center/nudges/:key', ACK, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
@@ -322,7 +328,7 @@ export function registerNudgeRoutes(
    * Accept a nudge into one linked inspection ticket (52 packet 3, R17): a supervisor or above may accept (and may
    * raise: `canRaise` refuses only the board login). The body names a machine only when the nudge names several.
    */
-  app.post('/api/v1/analytics/action-center/nudges/:key/ticket', async (request, reply) => {
+  app.post('/api/v1/analytics/action-center/nudges/:key/ticket', ACCEPT, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);

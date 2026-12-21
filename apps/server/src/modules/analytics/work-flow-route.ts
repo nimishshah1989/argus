@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { canAnalytics } from '@uptimo/domain';
 import { dayBounds, monthDates, workFlowMonth } from '@uptimo/domain/workflow';
 import { calendarDay } from '@uptimo/shared';
-import { fieldProblem, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, withTenant } from '../../kernel/index.js';
 import { requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
 import { loadFlowInput } from './work-flow-load.js';
@@ -34,34 +34,38 @@ const querySchema = z
   });
 
 export function registerWorkFlowRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/analytics/work-flow', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
-    const parsed = querySchema.safeParse(request.query);
-    if (!parsed.success) {
-      const { status, body } = fieldProblem(parsed.error);
-      return reply.code(status).send(body);
-    }
-    const { day } = parsed.data;
-    const body = await withTenant(pool, ctx.tenantId, async (tx) => {
-      const month =
-        parsed.data.month ?? day?.slice(0, 7) ?? (await plantToday(tx, ctx.tenantId)).slice(0, 7);
-      const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
-      const dates = monthDates(month);
-      const now = (await tx.query('SELECT now() AS at')).rows[0].at as Date;
-      const { input, months } = await loadFlowInput(tx, ctx.tenantId, {
-        from: new Date(dayBounds(dates[0]!, timeZone).start),
-        to: new Date(dayBounds(dates.at(-1)!, timeZone).end),
-        now,
+  app.get(
+    '/api/v1/analytics/work-flow',
+    contract({ query: querySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      const parsed = querySchema.safeParse(request.query);
+      if (!parsed.success) {
+        const { status, body } = fieldProblem(parsed.error);
+        return reply.code(status).send(body);
+      }
+      const { day } = parsed.data;
+      const body = await withTenant(pool, ctx.tenantId, async (tx) => {
+        const month =
+          parsed.data.month ?? day?.slice(0, 7) ?? (await plantToday(tx, ctx.tenantId)).slice(0, 7);
+        const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
+        const dates = monthDates(month);
+        const now = (await tx.query('SELECT now() AS at')).rows[0].at as Date;
+        const { input, months } = await loadFlowInput(tx, ctx.tenantId, {
+          from: new Date(dayBounds(dates[0]!, timeZone).start),
+          to: new Date(dayBounds(dates.at(-1)!, timeZone).end),
+          now,
+        });
+        const flow = workFlowMonth(input, month, day ?? null);
+        return {
+          ...flow,
+          months: [...new Set([...months, month])].sort(),
+          readAt: now.toISOString(),
+        };
       });
-      const flow = workFlowMonth(input, month, day ?? null);
-      return {
-        ...flow,
-        months: [...new Set([...months, month])].sort(),
-        readAt: now.toISOString(),
-      };
-    });
-    reply.send(body);
-  });
+      reply.send(body);
+    },
+  );
 }

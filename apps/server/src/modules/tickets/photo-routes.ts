@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { canWork } from '@uptimo/domain';
 import { apiError, TICKET_PHOTOS_MAX, UPLOAD_MAX_BYTES } from '@uptimo/shared';
-import { idOrNotFound, withTenant } from '../../kernel/index.js';
+import { contract, idOrNotFound, withTenant } from '../../kernel/index.js';
 import {
   cleanName,
   insertTicketPhoto,
@@ -142,7 +142,7 @@ export function registerPhotoRoutes(app: FastifyInstance, pool: Pool): void {
     );
     scope.post(
       T,
-      { bodyLimit: UPLOAD_MAX_BYTES },
+      { bodyLimit: UPLOAD_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
       guarded(pool, addPhoto, (auth) => canWork(actorOf(auth))),
     );
     done();

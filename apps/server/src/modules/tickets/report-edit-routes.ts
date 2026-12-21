@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg';
 import { canCorrect } from '@uptimo/domain';
 import { apiError, editReportSchema, isUuid, type EditReportBody } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   refuse,
   ticketPartsAfterWrite,
@@ -140,5 +141,7 @@ async function putReport(config: AppConfig, request: FastifyRequest, reply: Fast
  * old platform's form, in one transaction with its audit line; the figures follow.
  */
 export function registerReportEditRoutes(app: FastifyInstance, config: AppConfig): void {
-  app.put('/api/v1/tickets/:id/report', (request, reply) => putReport(config, request, reply));
+  app.put('/api/v1/tickets/:id/report', contract({ body: editReportSchema }), (request, reply) =>
+    putReport(config, request, reply),
+  );
 }

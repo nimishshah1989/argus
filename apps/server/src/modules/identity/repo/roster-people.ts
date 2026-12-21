@@ -98,6 +98,20 @@ export async function updateRosterPerson(
   return { before: toPerson(found.rows[0]), after: toPerson(updated.rows[0]) };
 }
 
+/** Whether another person of this plant already carries this employee code (it is unique per plant). */
+export async function employeeCodeTaken(
+  tx: Db,
+  tenantId: string,
+  code: string,
+  exceptId: string,
+): Promise<boolean> {
+  const rows = await tx.query(
+    'SELECT 1 FROM person WHERE tenant_id = $1 AND employee_code = $2 AND id <> $3 LIMIT 1',
+    [tenantId, code, exceptId],
+  );
+  return rows.rows.length > 0;
+}
+
 /** The names of these people, by id, for a line such as "approved by". An erased person has none. */
 export async function rosterNames(
   tx: Db,

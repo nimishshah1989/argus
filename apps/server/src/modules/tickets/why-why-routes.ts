@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { canAnalytics } from '@uptimo/domain';
 import { apiError, isUuid, whyWhyWriteSchema } from '@uptimo/shared';
-import { fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { actorOf } from '../plant/index.js';
 import {
@@ -114,5 +114,7 @@ async function putWhyWhy(pool: Pool, request: FastifyRequest, reply: FastifyRepl
 
 export function registerWhyWhyRoutes(app: FastifyInstance, pool: Pool): void {
   app.get('/api/v1/tickets/:id/why-why', (request, reply) => sendWhyWhy(pool, request, reply));
-  app.put('/api/v1/tickets/:id/why-why', (request, reply) => putWhyWhy(pool, request, reply));
+  app.put('/api/v1/tickets/:id/why-why', contract({ body: whyWhyWriteSchema }), (request, reply) =>
+    putWhyWhy(pool, request, reply),
+  );
 }

@@ -43,6 +43,9 @@
     "seed:cosmos": "tsx apps/server/src/seed/cosmos.ts",
     "seed:pm-plans": "tsx apps/server/src/seed/pm-plans-load.ts",
     "migrate": "tsx scripts/migrate.ts",
+    "openapi": "tsx tools/openapi.ts",
+    "fuzz:config": "tsx tools/fuzz-config.ts",
+    "fuzz:seed": "tsx tools/fuzz-seed.ts",
     "import:bhavin": "tsx tools/import-bhavin.ts",
     "import:legacy": "tsx tools/import-legacy.ts",
     "cleanup:test-rows": "tsx tools/cleanup-test-rows.ts",
@@ -83,7 +86,9 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "vitest": "^5.1.0",
-    "yaml": "^2.9.1"
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76",
+    "zod-to-json-schema": "^3.25.2"
   },
   "pnpm": {
     "auditConfig": {

@@ -10,6 +10,7 @@ import {
   type AuditQuery,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   refuse,
   withTenant,
@@ -199,11 +200,11 @@ async function exportCsv(
 }
 
 export function registerAuditRoutes(app: FastifyInstance, pool: Pool): void {
-  app.get(PAGE, async (request, reply) => {
+  app.get(PAGE, contract({ query: auditQuerySchema }), async (request, reply) => {
     const ctx = await caller(pool, request, reply);
     if (ctx) await readPage(pool, ctx, request, reply);
   });
-  app.get(CSV, async (request, reply) => {
+  app.get(CSV, contract({ query: auditExportQuerySchema }), async (request, reply) => {
     const ctx = await caller(pool, request, reply);
     if (ctx) await exportCsv(pool, ctx, request, reply);
   });

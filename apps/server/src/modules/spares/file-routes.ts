@@ -18,6 +18,7 @@ import {
 import { acceptName, collectReportNames, mergeName, queue } from './queue.js';
 import { P, guarded, parsed, priced, send } from './route-kit.js';
 import { checkStockFile, loadStockFile, uploadStockFile } from './stock-file.js';
+import { NO_BODY, contract } from '../../kernel/index.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
@@ -51,7 +52,7 @@ function registerStock(app: FastifyInstance, pool: Pool): void {
     );
     scope.post(
       `${P}/spares/stock/upload`,
-      { bodyLimit: SPARES_UPLOAD_MAX_BYTES },
+      { bodyLimit: SPARES_UPLOAD_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
       guarded(pool, canManageSpares, async ({ ctx, request, reply, tx }) => {
         const bytes = Buffer.isBuffer(request.body) ? request.body : null;
         const grid = bytes?.length ? await readGrid(bytes) : { problem: 'Choose a file.' };
@@ -68,6 +69,7 @@ function registerStock(app: FastifyInstance, pool: Pool): void {
   for (const step of ['check', 'load'] as const)
     app.post(
       `${P}/spares/stock/batches/:id/${step}`,
+      contract({ body: stockCheckSchema }),
       guarded(
         pool,
         canManageSpares,
@@ -96,6 +98,7 @@ function registerConsumption(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spares/consumption/file`,
+    NO_BODY,
     guarded(pool, canManageSpares, async ({ ctx, reply, tx }) => {
       const file = await tx((client) => newConsumptionFile(client, ctx));
       if (file) reply.send(file);
@@ -130,12 +133,14 @@ function registerQueue(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spares/queue/collect`,
+    NO_BODY,
     guarded(pool, canManageSpares, async ({ ctx, reply, tx }) => {
       reply.send(await tx((client) => collectReportNames(client, ctx.tenantId, true, ctx)));
     }),
   );
   app.post(
     `${P}/spares/:id/merge`,
+    contract({ body: spareMergeSchema }),
     guarded(
       pool,
       canManageSpares,
@@ -150,6 +155,7 @@ function registerQueue(app: FastifyInstance, pool: Pool): void {
   );
   app.post(
     `${P}/spares/:id/accept`,
+    contract({ body: spareAcceptSchema }),
     guarded(
       pool,
       canManageSpares,

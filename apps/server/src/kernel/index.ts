@@ -29,6 +29,7 @@ export {
   type TicketWrite,
 } from './reply-parts.js';
 export { fieldProblem, idOrNotFound, refuse, type Refusal } from './contract.js';
+export { NO_BODY, contract, type RouteContract } from './route-contract.js';
 export { actingRefusal } from './acting.js';
 export {
   isOnRoster,
@@ -39,6 +40,7 @@ export {
   type RosterLookup,
 } from './guards.js';
 export { registerReplyCheck, replyProblem } from './reply-check.js';
+export { nulAt, registerTextGuard } from './text-guard.js';
 export { registerHealth, releaseFromEnv, type Release } from './health.js';
 export { bindLog, loggerOptions } from './logging.js';
 export { createPool, type PoolErrorSink } from './db.js';

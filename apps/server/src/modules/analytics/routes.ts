@@ -1,10 +1,10 @@
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
-import type { ZodError } from 'zod';
+import { z, type ZodError } from 'zod';
 import {
   apiError,
-  calendarDay,
+  figuresDay,
   drillQuerySchema,
   MAX_DRILL_IDS,
   PROFILE_FIELDS,
@@ -24,7 +24,7 @@ import {
   type EngineData,
   type EngineResult,
 } from '@uptimo/domain';
-import { withTenant } from '../../kernel/index.js';
+import { contract, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday, registerResource } from '../plant/index.js';
 import { registerCompareRoute } from './compare-route.js';
@@ -193,7 +193,7 @@ function sendFigures(request: FastifyRequest, reply: FastifyReply, body: Figures
 /** 422 on an `asOf` that is not a real plant date; null when it was left empty. */
 function dateProblem(asOf: unknown) {
   if (asOf === undefined) return null;
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return null;
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return null;
   return apiError('validation', 'Use a date like 2026-11-14', 'asOf');
 }
 
@@ -304,13 +304,20 @@ function registerLiveReads(app: FastifyInstance, pool: Pool): void {
  *
  * `GET /analytics/drill?type&ids` answers the rows behind one figure, in the order asked.
  */
+/** What the figures read and the run take: a day, and for a read the `?years=` span (checked in the handlers). */
+const FIGURES_READ = contract({
+  query: z.object({ asOf: figuresDay.optional(), years: z.string().optional() }),
+});
+const RUN = contract({ body: z.object({ asOf: figuresDay.optional() }) });
+const DRILL_READ = contract({ query: drillQuerySchema });
+
 export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
   registerResource(app, pool, profileResource);
   registerActionRoutes(app, pool);
   registerFocusNoteRoutes(app, pool);
   registerCompareRoute(app, pool);
   registerLiveReads(app, pool);
-  app.get('/api/v1/analytics/figures', async (request, reply) => {
+  app.get('/api/v1/analytics/figures', FIGURES_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
@@ -333,7 +340,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
     if (figures === 'busy') return reply.code(503).send(FIGURES_BUSY);
     sendFigures(request, reply, figures);
   });
-  app.post('/api/v1/analytics/run', async (request, reply) => {
+  app.post('/api/v1/analytics/run', RUN, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
@@ -355,7 +362,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
       ),
     );
   });
-  app.get('/api/v1/analytics/drill', async (request, reply) => {
+  app.get('/api/v1/analytics/drill', DRILL_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     if (!canAnalytics(actorOf(ctx))) return forbidden(reply);

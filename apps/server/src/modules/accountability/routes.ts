@@ -26,6 +26,7 @@ import {
 import { ROSTER_KEEP_DAYS, shiftDay } from './ladder.js';
 import { copyRoster } from './repo/ladder.js';
 import { LADDER_RESOURCES } from './settings-resources.js';
+import { contract } from '../../kernel/index.js';
 
 /** A copied roster repeats the source day for a week (the design's "Copy to the next 7 days"). */
 const ROSTER_COPY_DAYS = 7;
@@ -197,10 +198,14 @@ async function postRosterCopy(pool: Pool, request: FastifyRequest, reply: Fastif
 
 export function registerSettings(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
-  app.put('/api/v1/settings/sla-policies', (request, reply) =>
-    putSlaPolicies(pool, request, reply, config.jobBoss),
+  app.put(
+    '/api/v1/settings/sla-policies',
+    contract({ body: slaPoliciesUpdateSchema }),
+    (request, reply) => putSlaPolicies(pool, request, reply, config.jobBoss),
   );
-  app.post('/api/v1/roster/copy', (request, reply) => postRosterCopy(pool, request, reply));
+  app.post('/api/v1/roster/copy', contract({ body: rosterCopySchema }), (request, reply) =>
+    postRosterCopy(pool, request, reply),
+  );
   for (const resource of LADDER_RESOURCES) {
     // A saved rule re-arms what it governs (the tickets already down), as saving the clocks' targets does.
     const afterSave = (tx: PoolClient, tenantId: string) =>
@@ -211,7 +216,9 @@ export function registerSettings(app: FastifyInstance, config: AppConfig): void 
       resource.table === 'escalation_rule' ? { ...resource, afterSave } : resource,
     );
   }
-  app.put('/api/v1/machines/:id/criticality', (request, reply) =>
-    putMachineCriticality(pool, request, reply, config.jobBoss),
+  app.put(
+    '/api/v1/machines/:id/criticality',
+    contract({ body: machineCriticalitySchema }),
+    (request, reply) => putMachineCriticality(pool, request, reply, config.jobBoss),
   );
 }
