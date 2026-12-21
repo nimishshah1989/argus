@@ -38,7 +38,7 @@ const annual = JSON.parse(
 ) as { pages: Array<{ charts: ReportChart[] }> };
 
 const doc = (name: string): string =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 
 /** The people the history names that the cosmos seed does not hold (the history-load harness's own list). */
 const HISTORY_PEOPLE = [

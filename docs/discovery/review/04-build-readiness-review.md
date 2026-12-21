@@ -10,7 +10,7 @@ I also ran checks against the actual files rather than trusting the prose:
 
 - The platform export really has **191 machines** (125 CNC + 16 conventional + 17 process + 30 utility + 3 DG) and **1,158 breakdown rows**; the live config really has **192 machine ids** (the extra one is **VC-57**), **14 team entries including 1 vendor**, **19 active codes**, **2 shift windows**, and a glossary of **86 English corrections + 58 Gujarati terms**.
 - The embedded data in `source/cosmos_platform.html` is the **same 1,158 rows** as the JSON export (all ids match), so the “answer key” has one source, not two.
-- The breakdown history contains **six maintenance codes that exist in neither settings list**: `MEC` (73 rows), `NI` (2), `INT` (2), `FS` (1), `PP` (1), `UTI` (1). It also has **381 blank codes**, **353 rows signed “Maint. Team”**, **7 blank sign-offs**, and comma-separated names such as `Person, Person`.
+- The breakdown history contains **six maintenance codes that exist in neither settings list**: `MEC` (73 rows), `NI` (2), `INT` (2), `FS` (1), `PP` (1), `UTI` (1). It also has **381 blank codes**, **353 rows signed “Maint. Team”**, **7 blank sign-offs**, and comma-separated names such as `Person A, Person B`.
 - Git: **no commits**, **no remote**, branch `main` unborn.
 - GitHub: `nimishshah1989/argus` exists but is **empty and PUBLIC** (created 28 Oct 2026). The pack contains real people’s names and plant data, and the spec repeatedly requires a private repository.
 - Local toolchain: Node 24.14, pnpm 10.30, PostgreSQL 18.3, Playwright and `gh` (authenticated as `nimishshah1989`) are present. Docker is installed but the daemon is **not running**. Terraform is **not installed**. The AWS CLI is installed but its current credentials are **invalid**.
@@ -141,7 +141,7 @@ The spec says one Vite SPA with **two installable manifests** (floor and desk), 
 
 I verified the counts, and the data is messier than `PARITY.md` §3 admits:
 
-- 381 of 1,158 rows have **no maintenance code** (33%); 353 are signed **“Maint. Team”** (30%); 7 have a blank sign-off; names are comma-separated in one field (`Person, Person`).
+- 381 of 1,158 rows have **no maintenance code** (33%); 353 are signed **“Maint. Team”** (30%); 7 have a blank sign-off; names are comma-separated in one field (`Person A, Person B`).
 - Six codes appear in the history but in neither settings list: `MEC` (73), `NI` (2), `INT` (2), `FS` (1), `PP` (1), `UTI` (1). `MEC` is almost certainly a duplicate of `M`, but it is a decision, not a guess.
 - The team list is **13 people + 1 vendor**, not 14 people; the 14th name in closed jobs may be a spelling variant or a departed person, and the alias file must resolve it.
 - `ref.shifts` has 3 shifts, but `shiftTimes` has only 2 windows (08:00–18:30 and 18:29–05:00), while the report form lists shifts 1, 2, 3. Day reports and M4 shift-calendar KPIs depend on which is right.

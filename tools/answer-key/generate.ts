@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 import type { Page } from '@playwright/test';
 import { pseudonymise } from '../../scripts/pseudonymise-export.js';
 import { PHONE, isGenericLabel, loadDenyList } from '../pii-sources.js';
+import { privateData } from '../private-data.js';
 import { openPlatform, readPage, type Figure } from './platform.js';
 import { SCREENS, type ScreenSpec } from './screens.js';
 import { readWorkbook, type Sheets } from './xlsx.js';
@@ -15,7 +16,7 @@ import { readWorkbook, type Sheets } from './xlsx.js';
  */
 
 export const AS_OF = '2026-11-11';
-const ROOT = 'docs/discovery/real-2026-11-13';
+const ROOT = 'real-2026-11-13'; // under the private data folder, outside git (ADR 0241)
 const OUT = 'fixtures/answer-key';
 const BIG_TABLE = 150;
 
@@ -185,8 +186,8 @@ What Bhavin's 11 November platform shows on his 11 November workbook, frozen at 
 `;
 
 async function main(): Promise<void> {
-  const sheets = readWorkbook(join(ROOT, 'cosmos-export-2026-11-11.xlsx'));
-  const html = join(process.cwd(), ROOT, 'cosmos_platform-2026-11-11.html');
+  const sheets = readWorkbook(privateData(join(ROOT, 'cosmos-export-2026-11-11.xlsx')));
+  const html = privateData(join(ROOT, 'cosmos_platform-2026-11-11.html'));
   const page = await openPlatform(html, sheets, new Date(`${AS_OF}T12:00:00+05:30`));
   const files: Record<string, Json> = {};
   files.input = stable((await page.evaluate(INPUT_STATE)) as Json);

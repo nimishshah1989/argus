@@ -8,6 +8,7 @@ import { loadDayReport } from '../src/modules/reports/day-report.js';
 import { importRealExport } from '../src/modules/imports/real-import.js';
 import { FIXTURE_PASSWORD, seedCosmos } from '../src/seed/cosmos.js';
 import { startTestDb, type TestDb } from './harness.js';
+import { privateData, skipWithoutPrivateData } from '../../../tools/private-data.js';
 
 // What the breakdown PDF puts in its QR, captured where the text is made (the PDF only holds the picture).
 const { qrTexts } = vi.hoisted(() => ({ qrTexts: [] as string[] }));
@@ -25,7 +26,7 @@ vi.mock('../src/modules/reports/pdf.js', async (original) => {
 
 // Cosmos's real plant and the 275 real tickets (names and phones invented), as in import-real.test.ts.
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 const paths = {
   exportPath: doc('source/cosmos-platform-export-2026-10-28.json'),
   livePath: doc('bhavin-v3/live-config-2026-11-09.json'),
@@ -39,7 +40,7 @@ const tickets = (): V3Ticket[] =>
 
 /** The QR text v3 itself makes: its own `bdQR` run over the form data, with the QR drawing swapped for a recorder. */
 function v3QrText(data: Record<string, unknown>): string {
-  const source = readFileSync(doc('bhavin-v3/ref.js'), 'utf8');
+  const source = readFileSync(privateData('bhavin-v3/ref.js'), 'utf8');
   const bdQR = /function bdQR\(holder, data\)\{[\s\S]*?\n\}/.exec(source)?.[0];
   if (!bdQR) throw new Error('v3 bdQR not found in the reference');
   const drawn: string[] = [];
@@ -100,25 +101,29 @@ afterAll(async () => {
 });
 
 describe('the breakdown PDF QR on real tickets', () => {
-  it('holds exactly what v3 puts in its QR, long, accented and half-empty reports included', async () => {
-    const withReport = tickets().filter((t) => t.report);
-    const asJson = (t: V3Ticket): string => JSON.stringify(t.report);
-    const sample = [
-      withReport[0],
-      withReport.find((t) => t.report!.sb),
-      withReport.find((t) => t.report!.rs === null),
-      withReport.find((t) => asJson(t).length > 600),
-      withReport.find((t) => [...asJson(t)].some((char) => char.charCodeAt(0) > 127)),
-    ] as V3Ticket[];
-    expect(sample.every(Boolean)).toBe(true);
-    for (const ticket of sample) {
-      const id = (await db.admin.query('SELECT id FROM ticket WHERE ref = $1', [ticket.ref]))
-        .rows[0].id;
-      const res = await get(`/api/v1/tickets/${id}/pdf`);
-      expect(res.statusCode, ticket.ref).toBe(200);
-      expect(qrTexts.at(-1), ticket.ref).toBe(v3QrText(v3FormData(ticket)));
-    }
-  });
+  // v3's own code is the oracle; it lives outside git (ADR 0241), and CI may run without it for now.
+  it.skipIf(skipWithoutPrivateData('bhavin-v3/ref.js'))(
+    'holds exactly what v3 puts in its QR, long, accented and half-empty reports included',
+    async () => {
+      const withReport = tickets().filter((t) => t.report);
+      const asJson = (t: V3Ticket): string => JSON.stringify(t.report);
+      const sample = [
+        withReport[0],
+        withReport.find((t) => t.report!.sb),
+        withReport.find((t) => t.report!.rs === null),
+        withReport.find((t) => asJson(t).length > 600),
+        withReport.find((t) => [...asJson(t)].some((char) => char.charCodeAt(0) > 127)),
+      ] as V3Ticket[];
+      expect(sample.every(Boolean)).toBe(true);
+      for (const ticket of sample) {
+        const id = (await db.admin.query('SELECT id FROM ticket WHERE ref = $1', [ticket.ref]))
+          .rows[0].id;
+        const res = await get(`/api/v1/tickets/${id}/pdf`);
+        expect(res.statusCode, ticket.ref).toBe(200);
+        expect(qrTexts.at(-1), ticket.ref).toBe(v3QrText(v3FormData(ticket)));
+      }
+    },
+  );
 });
 
 describe('the day report on the real shifts', () => {
