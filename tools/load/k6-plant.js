@@ -174,10 +174,7 @@ function fill(url, me, data) {
     .replaceAll(
       '{monthEnd}',
       new Date(Date.UTC(year, Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10),
-    )
-    .replaceAll('{year}', String(year))
-    .replaceAll('{year1}', String(year - 1))
-    .replaceAll('{year2}', String(year - 2));
+    );
 }
 
 /** One wave of reads fired together, as a browser does; returns the wave's wall time. Keeps figures ETags. */
@@ -293,7 +290,7 @@ export function coldFigures(data) {
   const responses = http.batch(
     [...backs].map((back) => [
       'GET',
-      `${BASE}/api/v1/analytics/figures?asOf=${day(-back)}`,
+      `${BASE}/api/v1/analytics/figures?part=light&asOf=${day(-back)}`,
       null,
       { headers: headers(me.token), tags: { name: 'cold figures' }, timeout: '90s' },
     ]),
