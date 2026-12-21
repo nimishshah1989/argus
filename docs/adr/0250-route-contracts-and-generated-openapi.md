@@ -22,14 +22,18 @@ schema, most of them in `@uptimo/shared`. Replies already have `REPLY_SCHEMAS`.
 3. `apps/server/test/request-contract.test.ts` fails when a POST, PUT or PATCH route names no contract.
 4. `pnpm fuzz:config` writes a Schemathesis config that binds path ids and body ids to real rows of a local company
    (80% real, 20% generated) and refuses a remote database. Fuzzing runs locally or on the demo, never on Cosmos.
+   `pnpm fuzz:seed` first makes, through the API, one of each thing a fresh demo has none of (a dashboard, a roster
+   entry, an emergency, a chat file), so the calls that name one reach the route's work instead of a 404.
 
 5. Text with a NUL character is refused at the edge with a 422 `validation` naming the field
    (`kernel/text-guard.ts`, a `preValidation` hook on params, query and JSON body). Postgres stores no NUL in text or
    jsonb, so before this any free-text field answered 500. Uploads (bytes) are not checked.
 6. Request numbers and dates carry the database's own limits in their zod schemas, so a value the column cannot hold
    is a 422 and not a 500: a chat read mark fits an `integer`, SLA minutes at most 30 days, a list sort 0–9999, a
-   spare quantity at least 0.001 (the column keeps three decimals and refuses 0), and a plant date has a
-   four-digit year (the figures engine and the reports assume one, and Postgres has no year 0).
+   spare quantity at least 0.001 (the column keeps three decimals and refuses 0). A plant date or instant in a
+   request is a real day from 1900 (a year-369 ticket made the plant's all-years figures answer 500), and a date the
+   figures are asked for is no later than the end of next year (an `asOf` in 2040 kept the engine busy for over a
+   minute and stalled every other request).
 
 ## Rejected
 
