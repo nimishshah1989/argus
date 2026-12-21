@@ -35,6 +35,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Review  | Bhaven's review (all rows but the Desk)   | none       | 0205–0209                       |
 | Review2 | Bhaven's review, second block             | 0105–0109  | 0220–0229                       |
 | Layout  | Tables, top menu, desktop Desk/Chat/Floor | none       | 0230–0234                       |
+| Fuzz    | API description and fuzzing (step 12)     | none       | 0250–0254                       |
 | Secure  | Security and code quality findings        | 0115–0119  | 0245–0249                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
