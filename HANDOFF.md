@@ -2,18 +2,23 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/served-keep-today
 
-## This PR: charts redraw only when their width changes (speed, part 7, plan/ branch)
+## This PR: kept figures runs no longer evict Today (speed, part 8, plan/ branch)
 
-- apps/web/src/ui/chart/use-chart.ts (protected; Nimish's standing yes for speed plan/ branches, 21 Dec 08:23Z): new `widthGate(box, redraw)`; the window 'resize' and the ResizeObserver both go through it, so a resize the chart's box did not feel redraws nothing.
-- Why: opening "See the rows" on the breakdown pages fires a window resize (drawer.tsx under reduced motion, shell.tsx after its transition). The full-page drawer covers the page and no chart changes width, but every chart did resize + setOption(notMerge). Production build, gallery stubs, 1440 px: rows painted 0.8-1.1 s -> 0.5-0.75 s.
-- Test: `apps/web/src/ui/chart/width-gate.test.ts`.
-
-## Done before (same thread)
-
-- PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
+- Load-test thread (PR 1065, tools/load/results-2026-12-21.md): KEEP_DATES = 8 runs per plant were shared by dates and
+  year spans, newest computed first; six cold dates evicted Today's runs and Today went cold behind them in the
+  worker queue (warm analytics p99 6-26 s at 78 users; at 200 users runs evicted each other).
+- served.ts PRUNE_SQL: a run is dropped only if it is outside the 8 newest computed AND is not its span's newest date
+  or the date COMPARE_DAYS before it. Worst case rows = 8 + 2 per span key.
+- Test change (plan/ branch; Nimish's standing yes for speed plan/ branches, 21 Dec 08:23Z): analytics-served.test.ts
+  "keeps at most eight dates" -> "keeps the eight newest runs, and never drops the newest date or the one a month
+  before it".
 
 ## Next
 
-- Whole-plant loads still in requests: report PDF/workbook/audit pack (~1.2 s). Phone Lighthouse: Today 72, Breakdowns 77, Floor 82 (targets Floor 90, others 80). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).
+- Same load report, still open: Desk team view reads every closed ticket (32 x 200 rows, again on each 30 s
+  refetch); cold reads queue one at a time in the worker (6th waits ~25 s); figures reply ~6.6 MB raw on first
+  open; machine page asks settings/registers and a head gets 403.
+- Speed PRs in flight: 1063 (Gujarati on demand), 1064 (chart width gate), next: delayed page prefetch (Floor phone).
+- Re-measure Cosmos per-page p99 22 Dec 11:30 IST (scheduled).
