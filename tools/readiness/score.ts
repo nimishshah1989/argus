@@ -224,13 +224,16 @@ export function links(dir: string): Area {
   };
 }
 
-type ZapReport = { site?: { alerts: { riskcode: string }[] }[] };
+type ZapReport = {
+  site?: { alerts: { riskcode: string; alertRef?: string; pluginid?: string }[] }[];
+};
 
 /**
  * Two ZAP scans: the baseline of the signed-out live demo (zap.json) and the signed-in active API scan of the
  * local demo copy (zap-auth.json, ADR 0245). The area takes the worse of the two; one scan missing caps it at amber.
+ * An alert triaged in accepted.json (tool `zap`, rule = its alertRef) does not count; the detail says how many.
  */
-export function webScan(dir: string): Area {
+export function webScan(dir: string, accepted: Accepted = []): Area {
   const scans = [
     { label: 'signed out', zap: read(dir, 'zap.json') as ZapReport | undefined },
     { label: 'signed in', zap: read(dir, 'zap-auth.json') as ZapReport | undefined },
@@ -245,12 +248,16 @@ export function webScan(dir: string): Area {
       if (rank[status] < rank.amber) status = 'amber';
       continue;
     }
-    const alerts = (zap.site ?? []).flatMap((s) => s.alerts);
+    const all = (zap.site ?? []).flatMap((s) => s.alerts);
+    const alerts = all.filter(
+      (a) => !isAccepted(accepted, 'zap', a.alertRef ?? a.pluginid ?? '', ''),
+    );
+    const triaged = all.length - alerts.length;
     const high = alerts.filter((a) => a.riskcode === '3').length;
     const medium = alerts.filter((a) => a.riskcode === '2').length;
     const own: Status = high ? 'red' : medium ? 'amber' : 'green';
     if (rank[own] > rank[status]) status = own;
-    parts.push(`${label}: ${high} high, ${medium} medium`);
+    parts.push(`${label}: ${high} high, ${medium} medium${triaged ? `, ${triaged} accepted` : ''}`);
   }
   return { id: 'web-scan', name: 'Web attack scan', weight: 6, status, detail: parts.join('; ') };
 }
@@ -340,7 +347,7 @@ export function scoreAll(dir: string, accepted: Accepted, manualFile: string, no
     load(dir),
     pageSpeed(dir),
     links(dir),
-    webScan(dir),
+    webScan(dir, accepted),
     quality(dir, accepted),
     integrity(dir),
   ];
