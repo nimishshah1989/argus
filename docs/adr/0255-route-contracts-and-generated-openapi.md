@@ -1,4 +1,4 @@
-# ADR 0250: Each route names what it reads, and the API description is generated from that
+# ADR 0255: Each route names what it reads, and the API description is generated from that
 
 - **Status:** accepted (production-readiness scorecard step 12, 21 Dec 2026; Nimish asked for every tool wired and
   passing, Schemathesis among them)
