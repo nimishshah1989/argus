@@ -15,10 +15,15 @@ export interface OccurrenceRow extends PmOccurrenceFacts {
   planId: string;
   machineId: string;
   source: PmOccurrenceSource;
+  /** The PM Plan sheet's facts of the date (ADR 0099). */
+  targetOn: string | null;
+  machineShift: boolean;
+  routine: boolean;
 }
 
 const COLUMNS = `id, pm_plan_id, machine_id, planned_on::text AS planned_on, source, state, notified_at,
-  confirmed_at, confirmed_by_person_id, locked_at, done_on::text AS done_on, ticket_id`;
+  confirmed_at, confirmed_by_person_id, locked_at, done_on::text AS done_on, ticket_id, target_on::text AS target_on,
+  machine_shift, routine`;
 
 const date = (value: unknown): Date | null =>
   value == null ? null : new Date(value as string | number | Date);
@@ -37,6 +42,9 @@ function toRow(row: Record<string, unknown>): OccurrenceRow {
     lockedAt: date(row.locked_at),
     doneOn: (row.done_on as string | null) ?? null,
     ticketId: (row.ticket_id as string | null) ?? null,
+    targetOn: (row.target_on as string | null) ?? null,
+    machineShift: row.machine_shift === true,
+    routine: row.routine === true,
   };
 }
 
@@ -191,7 +199,7 @@ export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
   const rows = (
     await tx.query(
       `SELECT id, pm_plan_id, machine_id, planned_on::text AS planned_on, source, state, done_on::text AS done_on,
-              ticket_id
+              ticket_id, target_on::text AS target_on, machine_shift, routine
          FROM pm_occurrence ORDER BY planned_on, id`,
     )
   ).rows;
@@ -204,6 +212,9 @@ export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
     state: row.state as PmOccurrenceState,
     doneOn: (row.done_on as string | null) ?? null,
     ticketId: (row.ticket_id as string | null) ?? null,
+    target: (row.target_on as string | null) ?? null,
+    machineShift: row.machine_shift === true,
+    routine: row.routine === true,
   }));
 }
 

@@ -175,4 +175,11 @@ export const pmDatesEn = {
   'pmdates.res.window': '{{n}} days either side',
   'pmdates.res.daysAfter': '{{n}} days after',
   'pmdates.res.running': 'Window still running',
+  'pmdates.target': 'Target date',
+  'pmdates.target.none': 'Not given',
+  'pmdates.targetWas': 'Target {{day}}',
+  'pmdates.machineShift': 'Machine shift',
+  'pmdates.routine': 'Routine',
+  'pmdates.yes': 'Yes',
+  'pmdates.no': 'No',
 } as const;

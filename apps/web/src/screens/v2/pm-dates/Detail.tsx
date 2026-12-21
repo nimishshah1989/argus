@@ -29,6 +29,21 @@ function Facts({ item }: { item: PmDate }) {
   const day = useDayWords();
   const facts = [
     { id: 'day', label: t('pmdates.col.day'), value: day(item.plannedOn) },
+    {
+      id: 'target',
+      label: t('pmdates.target'),
+      value: item.targetOn ? day(item.targetOn) : t('pmdates.target.none'),
+    },
+    {
+      id: 'shift',
+      label: t('pmdates.machineShift'),
+      value: item.machineShift ? t('pmdates.yes') : t('pmdates.no'),
+    },
+    {
+      id: 'routine',
+      label: t('pmdates.routine'),
+      value: item.routine ? t('pmdates.yes') : t('pmdates.no'),
+    },
     { id: 'plan', label: t('pmdates.col.plan'), value: item.planTitle },
     { id: 'cell', label: t('pmdates.cell'), value: item.cell ?? t('pmdates.noCell') },
     {

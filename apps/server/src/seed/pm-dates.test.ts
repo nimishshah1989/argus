@@ -50,4 +50,19 @@ describe('PM dates from the export (pm:dates)', () => {
       'plan',
     ]);
   });
+  it('keeps the target date, machine shift and routine of each date', () => {
+    const { plans } = mapPmDates(
+      [
+        { ...row('VC-6', '2027-02-10'), targetDate: '2027-02-03', machineShift: 'yes' },
+        { ...row('VC-6', '2027-05-10'), targetDate: 'soon', routine: 'Yes' },
+      ],
+      { today: '2026-12-15', past: 'all' },
+    );
+    expect(
+      plans[0]!.visits.map((v) => [v.plannedOn, v.targetOn, v.machineShift, v.routine]),
+    ).toEqual([
+      ['2027-02-10', '2027-02-03', true, false],
+      ['2027-05-10', null, false, true],
+    ]);
+  });
 });

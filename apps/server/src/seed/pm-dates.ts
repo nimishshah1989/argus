@@ -12,6 +12,10 @@ export interface PmDateRow {
   source: string;
   recordId: string;
   doneDate: string;
+  /** ADR 0099: his Target date, Machine shift ("yes") and Routine ("yes"); absent in files from before them. */
+  targetDate?: string;
+  machineShift?: string;
+  routine?: string;
 }
 
 export interface PmVisit {
@@ -20,6 +24,10 @@ export interface PmVisit {
   doneOn: string | null;
   /** Done when the sheet marks it done; a past day without that is missed; a day from today on is proposed. */
   state: 'done' | 'missed' | 'proposed';
+  /** The sheet's facts of the date (ADR 0099); absent reads as none. */
+  targetOn?: string | null;
+  machineShift?: boolean;
+  routine?: boolean;
 }
 
 export interface PmMachinePlan {
@@ -58,6 +66,12 @@ function median(values: number[]): number | null {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor((sorted.length - 1) / 2)] ?? null;
 }
+
+const yes = (value: string | undefined): boolean => value?.trim().toLowerCase() === 'yes';
+const dayOrNull = (value: string | undefined): string | null => {
+  const day = value?.trim() ?? '';
+  return ISO_DAY.test(day) ? day : null;
+};
 
 const gap = (a: string, b: string): number => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS);
 
@@ -120,7 +134,15 @@ export function mapPmDates(
       continue;
     }
     const state = done ? 'done' : day < options.today ? 'missed' : 'proposed';
-    visits.set(day, { plannedOn: day, source: sourceOf(raw.source), doneOn: done, state });
+    visits.set(day, {
+      plannedOn: day,
+      source: sourceOf(raw.source),
+      doneOn: done,
+      state,
+      targetOn: dayOrNull(raw.targetDate),
+      machineShift: yes(raw.machineShift),
+      routine: yes(raw.routine),
+    });
   }
   return {
     plans: [...byMachine.entries()]
