@@ -28,6 +28,11 @@ export type NavItem = {
   current?: boolean;
   /** Sits at the foot of the rail, apart from the sections (the way out to the desk). */
   end?: boolean;
+  /**
+   * The id of the item it is grouped under on a wide screen's top menu (ADR 0230): drawn in that item's drop-down
+   * instead of the bar, and right after it in the phone menu.
+   */
+  under?: string;
 };
 
 /**
@@ -148,7 +153,6 @@ function Rail({
   onGo: () => void;
 }) {
   const { t } = useTranslation();
-  const navigate = useContext(NavigateContext);
   return (
     <div
       className="v2-rail-col"
@@ -162,28 +166,50 @@ function Rail({
         aria-label={t('analytics.menu')}
         onKeyDown={(e) => (menu && e.key === 'Tab' ? trap(e) : arrows(e))}
       >
-        {nav.map((item) => (
-          <a
-            key={item.id}
-            href={item.href}
-            aria-current={item.current ? 'page' : undefined}
-            data-end={item.end || undefined}
-            onClick={(e) => {
-              if (!isPlain(e)) return;
-              e.preventDefault();
-              // A mouse click lets the rail slide back in; a keyboard press keeps focus where it is.
-              if (e.detail > 0) e.currentTarget.blur();
-              onGo();
-              navigate(item.href, { replace: item.href === at });
-            }}
-          >
-            <Icon name={item.icon} size={18} />
-            <span className="v2-rail-label">{item.label}</span>
-          </a>
-        ))}
+        {nav
+          .filter((item) => !item.under)
+          .map((item) => {
+            const subs = nav.filter((sub) => sub.under === item.id);
+            const link = (one: NavItem) => <RailLink key={one.id} item={one} at={at} onGo={onGo} />;
+            return subs.length === 0 ? (
+              link(item)
+            ) : (
+              <div
+                key={item.id}
+                className="v2-rail-group"
+                data-current={subs.some((sub) => sub.current) || undefined}
+              >
+                {link(item)}
+                <div className="v2-rail-sub">{subs.map(link)}</div>
+              </div>
+            );
+          })}
         <PinButton pinned={pinned} onPin={onPin} />
       </nav>
     </div>
+  );
+}
+
+/** One link of the rail or top menu; every click goes through the app's router. */
+function RailLink({ item, at, onGo }: { item: NavItem; at?: string; onGo: () => void }) {
+  const navigate = useContext(NavigateContext);
+  return (
+    <a
+      href={item.href}
+      aria-current={item.current ? 'page' : undefined}
+      data-end={item.end || undefined}
+      onClick={(e) => {
+        if (!isPlain(e)) return;
+        e.preventDefault();
+        // A mouse click lets the rail slide back in; a keyboard press keeps focus where it is.
+        if (e.detail > 0) e.currentTarget.blur();
+        onGo();
+        navigate(item.href, { replace: item.href === at });
+      }}
+    >
+      <Icon name={item.icon} size={18} />
+      <span className="v2-rail-label">{item.label}</span>
+    </a>
   );
 }
 
@@ -296,9 +322,8 @@ export function Shell({
         nav={nav}
         menu={ui.menu}
         inert={covered || ui.search}
-        at={at}
         onGo={() => ui.setMenu(false)}
-        {...{ pinned, onPin: togglePin }}
+        {...{ at, pinned, onPin: togglePin }}
       />
       {ui.menu ? <ScrimButton onClose={() => ui.setMenu(false)} /> : null}
       <div className="v2-main" inert={covered || ui.search || ui.menu}>
@@ -317,6 +342,7 @@ export function Shell({
           account={account}
         />
         <Body index={index} covered={drawer !== null} onSearch={search ? ui.setSearch : null}>
+          <PageHead title={title} plant={plant} />
           {children}
         </Body>
       </div>
@@ -378,6 +404,22 @@ function Body({
         </OpenSearchContext.Provider>
       </main>
     </div>
+  );
+}
+
+/**
+ * The page's name at the top of the page on a wide screen, where the header row is the top menu (ADR 0230). The
+ * header's own title stays the page's heading, so this copy is drawn from attributes: the page's text (search, copy,
+ * tests) holds the name once.
+ */
+function PageHead({ title, plant }: { title: string; plant?: string }) {
+  return (
+    <div
+      className="v2-page-head"
+      aria-hidden="true"
+      data-title={title}
+      data-plant={plant || undefined}
+    />
   );
 }
 

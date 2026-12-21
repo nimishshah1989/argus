@@ -197,7 +197,7 @@ for (const theme of ['light', 'dark']) {
   });
 }
 
-test('a detail fills the page beside the rail at every desktop width, and Back returns to the same scroll (ADR 0170)', async ({
+test('a detail fills the page under the top menu at every desktop width, and Back returns to the same scroll (ADR 0170)', async ({
   page,
 }) => {
   for (const width of [1024, 1280, 1440, 1920]) {
@@ -209,8 +209,8 @@ test('a detail fills the page beside the rail at every desktop width, and Back r
     await person.click();
     await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
     const box = await drawer(page).boundingBox();
-    const rail = await page.locator('.v2-rail').boundingBox();
-    expect(box?.x).toBe(rail?.width);
+    // From 1024 px the menu is the top row (ADR 0230): no rail column, so the detail starts at the left edge.
+    expect(box?.x).toBe(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBe(width);
     await expect(page.locator('main.v2-content')).toHaveAttribute('inert', '');
     await page.goBack();

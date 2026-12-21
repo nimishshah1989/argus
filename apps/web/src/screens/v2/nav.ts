@@ -60,13 +60,33 @@ export function navItems(
     end: true,
   };
   const chat = chatItem(role, t);
-  // Park for later sits low, after Chat, out of the way of the pages people work in (Bhaven's review).
-  const parked = sections.filter((item) => item.id === 'park');
-  const main = sections.filter((item) => item.id !== 'park');
-  if (role === undefined || mayOpenDesk(role)) return [...main, ...chat, ...parked, desk];
-  if (sections.length > 0) return [...main, ...chat, ...parked];
+  const main = topMenu(sections);
+  if (role === undefined || mayOpenDesk(role)) return [...main, ...chat, desk];
+  if (sections.length > 0) return [...main, ...chat];
   const [floor, ...rest] = floorRail(t);
   return [floor as NavItem, ...chat, ...rest];
+}
+
+/**
+ * The top menu's order and groups (Nimish, 21 Dec; ADR 0230): Today, Breakdowns, Machines, PM, Team, Reports, then
+ * Chat and the Desk. Spares opens from Machines and Park for later from Reports, so the bar keeps seven names; each
+ * grouped item comes right after its parent, which is where the phone menu lists it.
+ */
+const ORDER: SectionId[] = ['today', 'problems', 'machines', 'pm', 'people', 'reports'];
+const GROUPED: Partial<Record<SectionId, SectionId>> = { spares: 'machines', park: 'reports' };
+function topMenu(sections: NavItem[]): NavItem[] {
+  const rank = (item: NavItem) => {
+    const at = ORDER.indexOf((GROUPED[item.id as SectionId] ?? item.id) as SectionId);
+    return (at < 0 ? ORDER.length : at) * 2 + (GROUPED[item.id as SectionId] ? 1 : 0);
+  };
+  const shown = new Set(sections.map((item) => item.id));
+  return [...sections]
+    .sort((a, b) => rank(a) - rank(b))
+    .map((item) => {
+      const parent = GROUPED[item.id as SectionId];
+      // A grouped item whose parent this login cannot open stays on the bar by itself.
+      return parent && shown.has(parent) ? { ...item, under: parent } : item;
+    });
 }
 
 /** The way to the chats (ADR 0126), for every login but the TV board, which reads none. */

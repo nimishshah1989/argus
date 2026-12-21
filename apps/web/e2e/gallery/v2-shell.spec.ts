@@ -18,10 +18,19 @@ async function open(page: Page, width = 1440, theme = 'light') {
 test('the rail has the menu words and, last, the way out to the desk', async ({ page }) => {
   await open(page);
   const links = rail(page).getByRole('link');
-  // ADR 0086: Today, Machines, Breakdowns, PM, Spares, Team, Reports, then Chat (ADR 0126), Park for later (Bhaven's
-  // review row 26, admin and head only), then the desk. The Guide sits in the profile menu, the Data checklist under
-  // Park for later (rows 21, 23).
-  await expect(links).toHaveCount(10);
+  // ADR 0230, the top menu: Today, Breakdowns, Machines, PM, Team, Reports, Chat (ADR 0126), then the desk. Spares
+  // opens from Machines and Park for later (Bhaven's review row 26) from Reports, so the bar shows eight. The Guide sits
+  // in the profile menu, the Data checklist under Park for later (rows 21, 23).
+  await expect(links).toHaveText([
+    'Today',
+    'Breakdowns',
+    'Machines',
+    'PM',
+    'Team',
+    'Reports',
+    'Chat',
+    'Desk',
+  ]);
   await expect(links.last()).toHaveText('Desk');
   // The Desk opens on Mine (Bhaven's review row 78).
   await expect(links.last()).toHaveAttribute('href', '/desk/mine');
@@ -29,9 +38,13 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
     'aria-current',
     'page',
   );
+  // A grouped page opens from its parent's drop-down, on hover or on focus.
+  await rail(page).getByRole('link', { name: 'Reports', exact: true }).hover();
   await expect(
     rail(page).getByRole('link', { name: 'Park for later', exact: true }),
   ).toHaveAttribute('href', '/analytics/park');
+  await rail(page).getByRole('link', { name: 'Machines', exact: true }).focus();
+  await expect(rail(page).getByRole('link', { name: 'Spares', exact: true })).toBeVisible();
   const header = page.locator('header.v2-header');
   await expect(header.getByRole('link')).toHaveCount(0);
   await expect(header.getByRole('button', { name: 'Alerts' })).toHaveCount(0);

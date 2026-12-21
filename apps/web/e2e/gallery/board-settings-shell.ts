@@ -1,14 +1,14 @@
 /** The v2 kit shell and wide Settings menu every listed screen starts with (see board-settings-order-data.ts). */
 export const SHELL = [
   'a: Today',
-  'a: Machines',
   'a: Breakdowns',
-  'a: PM',
+  'a: Machines',
   'a: Spares',
+  'a: PM',
   'a: Team',
   'a: Reports',
-  'a: Chat',
   'a: Park for lat',
+  'a: Chat',
   'a: Desk',
   'button: Keep the men',
   'button: Menu',
@@ -16,8 +16,12 @@ export const SHELL = [
   'button: Search machi',
   'button: Asha',
 ];
-/** The rail's pin shows only on a wide screen (Bhaven's review row 22); a phone has the header menu instead. */
+/**
+ * The rail's pin showed only on a wide screen (Bhaven's review row 22); since the top menu (ADR 0230) it shows on none.
+ * A wide screen's bar also leaves out the pages grouped under another (Spares under Machines, Park under Reports).
+ */
 export const PIN = 'button: Keep the men';
+export const GROUPED = ['a: Spares', 'a: Park for lat'];
 /** The live board sits in the same shell (S30, ADR 0055/0056), under its own title. */
 export const BOARD_SHELL = SHELL.map((c) => (c === 'h1: Settings' ? 'h1: Live board' : c));
 /**

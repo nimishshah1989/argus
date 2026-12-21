@@ -8,8 +8,23 @@ import { openProfile } from './profile.js';
  * annual report, the last page to leave the v1 frame (ticket 765): the v1 header's disabled Period picker went with it,
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
-/** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'];
+/**
+ * The menu of floor words (ADR 0086) in the top menu's order (ADR 0230): a wide screen's bar shows seven names and the
+ * desk, with Spares under Machines and Park for later under Reports; the phone menu lists each right after its parent.
+ */
+const BAR = ['Today', 'Breakdowns', 'Machines', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
+const PHONE = [
+  'Today',
+  'Breakdowns',
+  'Machines',
+  'Spares',
+  'PM',
+  'Team',
+  'Reports',
+  'Park for later',
+  'Chat',
+  'Desk',
+];
 
 test('a head sees the menu in the floor’s words, the Guide in the header, and tabs inside a section', async ({
   page,
@@ -21,7 +36,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText([...SECTIONS, 'Chat', 'Park for later', 'Desk']);
+  await expect(menu.getByRole('link')).toHaveText(wide ? BAR : PHONE);
   await expect(menu.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
