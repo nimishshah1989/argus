@@ -5,8 +5,10 @@ import type { Pool } from 'pg';
 import { passwordProblem } from '@uptimo/domain';
 import { actingPersonSchema, apiError, changePasswordSchema, loginSchema } from '@uptimo/shared';
 import {
-  PUBLIC_READ_PER_MINUTE,
   bindLog,
+  contract,
+  NO_BODY,
+  PUBLIC_READ_PER_MINUTE,
   publicRouteCap,
   withTenant,
   type AppConfig,
@@ -246,7 +248,7 @@ async function actingChoices(pool: Pool, request: FastifyRequest, reply: Fastify
     reply.code(403).send(apiError('forbidden', 'Only a shared phone chooses who is using it'));
     return;
   }
-  reply.send({ people: await listActingChoices(pool, ctx.tenantId, ctx.role) });
+  reply.send({ people: await listActingChoices(pool, ctx.tenantId, ctx.role, ctx.cell) });
 }
 
 async function logout(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
@@ -313,13 +315,17 @@ export function registerIdentityRoutes(app: FastifyInstance, config: AppConfig):
   const guard = createLoginGuard();
   const readCap = { config: publicRouteCap(config, PUBLIC_READ_PER_MINUTE) };
   app.get('/api/v1/brand', readCap, (request, reply) => brand(pool, request, reply));
-  const loginCap = { config: publicRouteCap(config) };
+  const loginCap = {
+    config: { ...publicRouteCap(config), ...contract({ body: loginSchema }).config },
+  };
   app.post('/api/v1/auth/login', loginCap, (request, reply) => login(pool, guard, request, reply));
   app.get('/api/v1/auth/me', (request, reply) => me(pool, request, reply));
   app.get('/api/v1/auth/acting', (request, reply) => actingChoices(pool, request, reply));
-  app.post('/api/v1/auth/acting', (request, reply) => chooseActing(pool, request, reply));
-  app.post('/api/v1/auth/logout', (request, reply) => logout(pool, request, reply));
-  app.post('/api/v1/auth/password', (request, reply) =>
+  app.post('/api/v1/auth/acting', contract({ body: actingPersonSchema }), (request, reply) =>
+    chooseActing(pool, request, reply),
+  );
+  app.post('/api/v1/auth/logout', NO_BODY, (request, reply) => logout(pool, request, reply));
+  app.post('/api/v1/auth/password', contract({ body: changePasswordSchema }), (request, reply) =>
     changePassword(pool, guard, request, reply),
   );
   registerAuditRoutes(app, pool);

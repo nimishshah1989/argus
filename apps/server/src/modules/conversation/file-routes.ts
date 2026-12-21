@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { UPLOAD_MAX_BYTES } from '@uptimo/shared';
-import { idOrNotFound, withTenant } from '../../kernel/index.js';
+import { contract, idOrNotFound, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { attach, download } from './attachments.js';
 import { readerOf, refusalOf } from './routes.js';
@@ -58,7 +58,7 @@ export function registerFileRoutes(app: FastifyInstance, pool: Pool): void {
     );
     scope.post(
       `${T}/files`,
-      { bodyLimit: UPLOAD_MAX_BYTES },
+      { bodyLimit: UPLOAD_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
       guarded(
         pool,
         (tx, reader, request) =>

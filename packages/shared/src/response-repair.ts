@@ -19,6 +19,24 @@ export const responseRepairRowSchema = z
   .strict();
 export type ResponseRepairRow = z.infer<typeof responseRepairRowSchema>;
 
+/** One timed breakdown, for the drill-down's list and Excel (Bhaven's review row 19). */
+export const responseRepairEntrySchema = z
+  .object({
+    ticketId: z.string(),
+    ref: z.string(),
+    /** The plant day it was reported, `YYYY-MM-DD`. */
+    date: z.string(),
+    machine: z.string(),
+    /** The shift on its breakdown report; empty when none was written. */
+    shift: z.string(),
+    /** Who led the work; empty when nobody is recorded. */
+    person: z.string(),
+    responseMin: minutes,
+    repairMin: minutes,
+  })
+  .strict();
+export type ResponseRepairEntry = z.infer<typeof responseRepairEntrySchema>;
+
 export const responseRepairReplySchema = z
   .object({
     /** The plant days read, inclusive. */
@@ -34,6 +52,10 @@ export const responseRepairReplySchema = z
     avgRepairMin: minutes,
     byMachine: z.array(responseRepairRowSchema),
     byMonth: z.array(responseRepairRowSchema),
+    /** By who led the work and by shift, and every timed breakdown (row 19's drill-downs); older replies lack them. */
+    byPerson: z.array(responseRepairRowSchema).optional(),
+    byShift: z.array(responseRepairRowSchema).optional(),
+    entries: z.array(responseRepairEntrySchema).optional(),
   })
   .strict();
 export type ResponseRepairReply = z.infer<typeof responseRepairReplySchema>;

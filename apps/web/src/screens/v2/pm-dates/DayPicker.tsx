@@ -1,35 +1,36 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../../ui/v2/button.js';
 import { DateField } from '../../../ui/v2/date-field.js';
 import { Panel } from '../../../ui/v2/panel.js';
-import { nextBestDays, type PmDate } from './model.js';
+import { getNextBest, nextBestKey } from './api.js';
+import type { PmDate } from './model.js';
 import { useDayWords } from './Table.js';
 
 /**
- * Another day for a date: the next-best days first (fewest other PMs that day, nearest the planned day, never a day
- * this machine already has one), then any day the reader picks. Production's day is its agreement (ADR 0095 point 2);
+ * Another day for a date: the server's next-best days first (ADR 0098: a free working day nearest the planned one, with
+ * room in the plant's day, no other PM in the cell, the machine not down and someone free), then any day the reader
+ * picks. Production's day is its agreement (ADR 0095 point 2);
  * maintenance's day goes back to production to be asked again (point 3).
  */
 export function DayPicker({
   item,
-  items,
-  today,
   command,
   busy,
   onSubmit,
 }: {
   item: PmDate;
-  items: readonly PmDate[];
-  today: string;
   command: 'propose-date' | 'move';
   busy: boolean;
   onSubmit: (plannedOn: string, reason: string) => void;
 }) {
   const { t } = useTranslation();
   const day = useDayWords();
-  const best = nextBestDays(item, items, today);
-  const [chosen, setChosen] = useState(best[0]?.day ?? '');
+  const next = useQuery({ queryKey: nextBestKey(item.id), queryFn: () => getNextBest(item.id) });
+  const best = next.data?.suggestions ?? [];
+  const [picked, setChosen] = useState<string | null>(null);
+  const chosen = picked ?? best[0]?.day ?? '';
   const [reason, setReason] = useState('');
   return (
     <Panel title={t(`pmdates.${command}.title`)} sub={t(`pmdates.${command}.sub`)}>
@@ -45,7 +46,7 @@ export function DayPicker({
               onClick={() => setChosen(s.day)}
             >
               {day(s.day)}
-              <span className="v2-sub">{t('pmdates.load', { n: s.load })}</span>
+              <span className="v2-sub">{t('pmdates.load', { n: s.plantPms })}</span>
             </button>
           ))}
         </div>

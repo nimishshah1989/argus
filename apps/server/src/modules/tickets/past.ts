@@ -4,7 +4,7 @@ import type { PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import * as shared from '@uptimo/shared';
 import { canLateReport, recordPastBreakdown, type Ticket } from '@uptimo/domain';
-import { ticketPartsAfterWrite, type AppConfig } from '../../kernel/index.js';
+import { contract, ticketPartsAfterWrite, type AppConfig } from '../../kernel/index.js';
 import { requireAuth, peopleByIds, tenantInfo } from '../identity/index.js';
 import { machinesByIds, shiftCodeAt, actorOf, type MachineRow } from '../plant/index.js';
 import { audit } from '../ops/index.js';
@@ -354,5 +354,9 @@ async function recordPast(
 }
 
 export function registerPast(app: FastifyInstance, config: AppConfig): void {
-  app.post('/api/v1/tickets/past', (request, reply) => recordPast(config, request, reply));
+  app.post(
+    '/api/v1/tickets/past',
+    contract({ body: shared.pastBreakdownSchema, idempotent: true }),
+    (request, reply) => recordPast(config, request, reply),
+  );
 }

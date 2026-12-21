@@ -17,4 +17,10 @@ export const lastTimeEn = {
   'lastTime.support': '{{name}} (support)',
   'lastTime.notWritten': 'Not written',
   'lastTime.open': 'Open that breakdown',
+  'lastTime.lastTen': 'View last 10 breakdowns',
+  'lastTime.lastTenTitle': 'Last 10 breakdowns on this machine',
+  'lastTime.lastTenSub':
+    '{{machine}}: the last {{n}} closed breakdowns before {{ref}}, newest first. Each says what failed, what was done and who did it, and whether it reads like this problem.',
+  'lastTime.nth': '{{n}}. {{ref}}',
+  'lastTime.backToTicket': 'Back to {{ref}}',
 };

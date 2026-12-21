@@ -17,7 +17,11 @@ export const actingPersonSchema = z.object({ actingPersonId: z.string().uuid() }
 /** `GET /auth/acting`: who this shared phone may choose, names and teams only (no phone numbers). */
 export const actingChoicesReplySchema = z
   .object({
-    people: z.array(z.object({ id: z.string(), name: z.string(), team: z.string() }).strict()),
+    people: z.array(
+      z
+        .object({ id: z.string(), name: z.string(), team: z.string(), inCell: z.boolean() })
+        .strict(),
+    ),
   })
   .strict();
 

@@ -9,7 +9,7 @@ import {
   ANALYTICS3_HEADER,
   ANALYTICS4_HEADER,
 } from './headers.js';
-import type { ExportData, ExportRow, ExportSheet } from './types.js';
+import type { ExportCell, ExportData, ExportRow, ExportSheet } from './types.js';
 
 /**
  * The four Analytics sheets (ticket 45, packet 45c-2): the platform's own layout, filled from the domain's A1-A4
@@ -121,12 +121,33 @@ function analytics4Sheet(data: ExportData): ExportSheet {
   };
 }
 
-/** The four Analytics sheets, A1 to A4. */
+/** A printed figure ("6,51,095.7", "609.00", "0.68%"), as the figures print numbers; anything else is text. */
+const PRINTED_NUMBER = /^-?\d[\d,]*(\.\d+)?%?$/;
+
+/**
+ * A cell as Excel can add it up (Bhaven's review row 66, 21 Dec): the old export wrote raw numbers, a share as its
+ * fraction, so a printed figure goes back to a number; a share keeps the printed precision (0.68% is 0.0068).
+ */
+export function sheetNumber(cell: ExportCell): ExportCell {
+  if (typeof cell !== 'string' || !PRINTED_NUMBER.test(cell.trim())) return cell;
+  const text = cell.trim().replace(/,/g, '');
+  if (!text.endsWith('%')) return Number(text);
+  const share = text.slice(0, -1);
+  const places = (share.split('.')[1] ?? '').length + 2;
+  return Number((Number(share) / 100).toFixed(places));
+}
+
+const withNumbers = (sheet: ExportSheet): ExportSheet => ({
+  ...sheet,
+  rows: sheet.rows.map((row) => row.map(sheetNumber)),
+});
+
+/** The four Analytics sheets, A1 to A4, their figures as numbers. */
 export function analyticsSheets(data: ExportData): ExportSheet[] {
   return [
     analytics1Sheet(data),
     analytics2Sheet(data),
     analytics3Sheet(data),
     analytics4Sheet(data),
-  ];
+  ].map(withNumbers);
 }

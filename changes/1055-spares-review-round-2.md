@@ -1,0 +1,1 @@
+Spares, after the second automated review of the server PR: a wait recorded for a vendor no longer counts as waiting for a spare; a resent spare line writes nothing new; spare names match however the letters were composed and with Gujarati and Hindi joiners; a consumption file's name carries milliseconds; a quantity below 0.001 is refused.

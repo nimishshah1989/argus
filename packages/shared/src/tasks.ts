@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { calendarDay } from './plant-settings.js';
 
 /**
  * Follow-up tasks (ticket 19, `v3.actions.17`). A job left unfinished at close becomes a child ticket: kind `general`,
@@ -13,15 +14,7 @@ export const taskInputSchema = z
   .object({
     text: z.string().trim().min(1).max(300),
     reasonCode: z.string().min(1).max(80),
-    expectedOn: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
-
-      .refine((value) => {
-        const day = new Date(`${value}T00:00:00Z`);
-        return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === value;
-      }, 'Not a date')
-      .optional(),
+    expectedOn: calendarDay.optional(),
   })
   .strict();
 export type TaskInput = z.infer<typeof taskInputSchema>;

@@ -5,6 +5,7 @@ import { apiError } from '@uptimo/shared';
 import {
   idOrNotFound,
   jobDb,
+  NO_BODY,
   withTenant,
   type AppConfig,
   type AuthContext,
@@ -100,5 +101,5 @@ export function registerFailedJobRoutes(app: FastifyInstance, config: AppConfig)
     const ctx = await caller(config.pool, request, reply);
     if (ctx) reply.send({ items: await failedJobs(config.pool, ctx.tenantId) });
   });
-  app.post(`${LIST}/:id/retry`, (request, reply) => retry(config, request, reply));
+  app.post(`${LIST}/:id/retry`, NO_BODY, (request, reply) => retry(config, request, reply));
 }

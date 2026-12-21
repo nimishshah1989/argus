@@ -11,7 +11,7 @@ menu on the side, foldable. Nimish agreed, and still does not want the slide-out
 
 ## Decision
 
-1. From 761 px the menu is a sidebar on the left. It has two states: open (212 px, icons and names) and folded (60 px,
+1. From 761 px the menu is a sidebar on the left. It has two states: open (168 px, icons and names; Nimish 21 Dec: the longest name, "Park for later", plus a small margin) and folded (60 px,
    icons; a link's name shows on hover). It never opens over the page.
 2. One button at the sidebar's foot folds and opens it ("Fold the menu" / "Open the menu"). Open is the default, and the
    choice stays in this browser (the same stored key as the old pin, so someone who pinned it keeps it open).

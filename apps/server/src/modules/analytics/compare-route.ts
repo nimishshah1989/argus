@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { compareQuerySchema, type CompareReply } from '@uptimo/shared';
 import { canAnalytics, canMoney, comparePair } from '@uptimo/domain';
-import { refuse, withTenant } from '../../kernel/index.js';
+import { contract, refuse, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
 import { engineDataNow } from './engine-data-cache.js';
@@ -61,53 +61,57 @@ function withoutSpares(value: unknown): unknown {
 }
 
 export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
-  app.get('/api/v1/analytics/compare', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    const actor = actorOf(ctx);
-    if (!canAnalytics(actor)) return forbidden(reply);
-    const checked = queryProblem(request.query);
-    if (checked.problem) return reply.code(checked.problem.status).send(checked.problem.body);
-    const { a, b, asOf: asked } = checked.query;
-    const money = canMoney(actor);
-    const out = await withTenant(pool, ctx.tenantId, async (tx) => {
-      const asOf = asked ?? (await plantToday(tx, ctx.tenantId));
-      const data = await engineDataNow(tx, ctx.tenantId);
-      const profile = await readProfile(tx, ctx.tenantId);
-      return {
-        asOf,
-        profile,
-        result: comparePair({ data, asOf, profile }, a && b ? { a, b } : undefined),
-        names: await personNames(tx, ctx.tenantId),
+  app.get(
+    '/api/v1/analytics/compare',
+    contract({ query: compareQuerySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      const actor = actorOf(ctx);
+      if (!canAnalytics(actor)) return forbidden(reply);
+      const checked = queryProblem(request.query);
+      if (checked.problem) return reply.code(checked.problem.status).send(checked.problem.body);
+      const { a, b, asOf: asked } = checked.query;
+      const money = canMoney(actor);
+      const out = await withTenant(pool, ctx.tenantId, async (tx) => {
+        const asOf = asked ?? (await plantToday(tx, ctx.tenantId));
+        const data = await engineDataNow(tx, ctx.tenantId);
+        const profile = await readProfile(tx, ctx.tenantId);
+        return {
+          asOf,
+          profile,
+          result: comparePair({ data, asOf, profile }, a && b ? { a, b } : undefined),
+          names: await personNames(tx, ctx.tenantId),
+        };
+      });
+      const { asOf, profile, result, names } = out;
+      if (result.kind === 'unknown') {
+        const { status, body } = refuse(
+          422,
+          'validation',
+          'Choose two machines of the same kind',
+          result.field,
+        );
+        return reply.code(status).send(body);
+      }
+      const page = result.kind === 'page';
+      const figure = {
+        key: 'compare',
+        screen: 'compare',
+        owner: 43,
+        status: 'ready',
+        value: page ? (money ? result.value : withoutSpares(result.value)) : null,
+        drill: { type: 'machine', ids: page ? result.drillIds : [] },
       };
-    });
-    const { asOf, profile, result, names } = out;
-    if (result.kind === 'unknown') {
-      const { status, body } = refuse(
-        422,
-        'validation',
-        'Choose two machines of the same kind',
-        result.field,
-      );
-      return reply.code(status).send(body);
-    }
-    const page = result.kind === 'page';
-    const figure = {
-      key: 'compare',
-      screen: 'compare',
-      owner: 43,
-      status: 'ready',
-      value: page ? (money ? result.value : withoutSpares(result.value)) : null,
-      drill: { type: 'machine', ids: page ? result.drillIds : [] },
-    };
-    const body = {
-      asOf,
-      pair: page ? result.pair : null,
-      options: page ? result.options : [],
-      figure,
-      years: page ? result.years : null,
-      rate: money ? profile.mmThroughput : null,
-    };
-    reply.send(nameCodes(body, names) as CompareReply);
-  });
+      const body = {
+        asOf,
+        pair: page ? result.pair : null,
+        options: page ? result.options : [],
+        figure,
+        years: page ? result.years : null,
+        rate: money ? profile.mmThroughput : null,
+      };
+      reply.send(nameCodes(body, names) as CompareReply);
+    },
+  );
 }

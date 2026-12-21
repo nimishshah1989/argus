@@ -1,6 +1,6 @@
 import { addDays, type PmOccurrenceCommand, type PmOccurrenceReply } from '@uptimo/shared';
 import type { ActorContext } from '@uptimo/domain';
-import { canAnswerPm, canPlanPm, canStartPm, pmWorkingDay } from '@uptimo/domain/pm-lifecycle';
+import { canAnswerPm, canPlanPm, canStartPm } from '@uptimo/domain/pm-lifecycle';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import { levelOf, type HeatMatrixData } from '../../../ui/v2/domain/heat-matrix.js';
 import type { Translate } from '../figures/read.js';
@@ -183,49 +183,6 @@ export function headlineOf(items: readonly PmDate[], today: string, noticeDays: 
 
 /** How far away a date is, for the Day column: 0 today, positive ahead, negative behind. */
 export const dueIn = (item: PmDate, today: string): number => daysBetween(today, item.plannedOn);
-
-export interface Suggestion {
-  day: string;
-  /** Other open PM dates already on that day. */
-  load: number;
-}
-
-/**
- * The next-best days for a date that has to move: working days (Monday to Saturday) after today, from a week before
- * its day to two weeks after, where this machine has no other open date. Fewest other PMs that day first, then the
- * day nearest the one it had. Production may name an earlier day too (ADR 0095 point 2). Plant holidays are not
- * known to the server, so a holiday can still be offered.
- */
-export function nextBestDays(
-  item: PmDate,
-  items: readonly PmDate[],
-  today: string,
-  count = 3,
-): Suggestion[] {
-  const open = items.filter((i) => i.id !== item.id && listOf(i) !== 'closed');
-  const load = new Map<string, number>();
-  const taken = new Set<string>();
-  for (const other of open) {
-    load.set(other.plannedOn, (load.get(other.plannedOn) ?? 0) + 1);
-    if (other.machineId === item.machineId) taken.add(other.plannedOn);
-  }
-  const start =
-    addDays(today, 1) > addDays(item.plannedOn, -7)
-      ? addDays(today, 1)
-      : addDays(item.plannedOn, -7);
-  const end = addDays(item.plannedOn > today ? item.plannedOn : today, 14);
-  const days: Suggestion[] = [];
-  for (let day = start; day <= end; day = addDays(day, 1)) {
-    if (day === item.plannedOn || !pmWorkingDay(day) || taken.has(day)) continue;
-    days.push({ day, load: load.get(day) ?? 0 });
-  }
-  const distance = (day: string) => Math.abs(daysBetween(item.plannedOn, day));
-  return days
-    .sort(
-      (a, b) => a.load - b.load || distance(a.day) - distance(b.day) || a.day.localeCompare(b.day),
-    )
-    .slice(0, count);
-}
 
 /** The signed-in login as the PM rules read it. */
 export function actorOf(me: {
