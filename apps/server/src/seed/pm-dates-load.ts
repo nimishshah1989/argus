@@ -9,6 +9,8 @@ import {
   markImportedDone,
   moveImportedDate,
   restoreImportedDate,
+  setImportedFacts,
+  type PmSheetFacts,
 } from '../modules/pm/seed.js';
 import type { PmDatesPlan, PmMachinePlan, PmVisit } from './pm-dates.js';
 import { planMachineReplace, replaceLine } from './pm-dates-replace.js';
@@ -38,9 +40,17 @@ export interface PmDatesResult {
   visitsRestored: number;
   visitsRemoved: number;
   visitsKeptActedOn: number;
+  /** Dates already held whose Target date, Machine shift or Routine the file changed (ADR 0099). */
+  visitsDetailsSet: number;
   /** Replace mode: one line per machine that changes (codes and days only). */
   diff: string[];
 }
+
+const factsOf = (visit: PmVisit): PmSheetFacts => ({
+  targetOn: visit.targetOn ?? null,
+  machineShift: visit.machineShift === true,
+  routine: visit.routine === true,
+});
 
 interface Tx {
   client: PoolClient;
@@ -61,6 +71,7 @@ async function addVisits(
       source: visit.source,
       state: visit.state,
       doneOn: visit.doneOn,
+      ...factsOf(visit),
     });
     if (!added) result.visitsHeld += 1;
     else {
@@ -85,7 +96,13 @@ async function replaceFuture(
     await moveImportedDate(client, move.id, { plannedOn: move.to, source: move.source });
   for (const back of change.restore) await restoreImportedDate(client, back.id, back.source);
   for (const gone of change.cancel) await cancelImportedDate(client, gone.id);
-  const adds = change.add.map((a): PmVisit => ({ ...a, doneOn: null, state: 'proposed' }));
+  const byDay = new Map(future.map((visit) => [visit.plannedOn, visit]));
+  const adds = change.add.map((a): PmVisit => ({
+    ...byDay.get(a.plannedOn)!,
+    ...a,
+    doneOn: null,
+    state: 'proposed',
+  }));
   await addVisits(tx, ids, adds, result);
   result.visitsMoved += change.move.length;
   result.visitsRestored += change.restore.length;
@@ -93,6 +110,23 @@ async function replaceFuture(
   result.visitsKeptActedOn += change.keptActedOn.length;
   const line = replaceLine(ids.code, change);
   if (line) result.diff.push(line);
+}
+
+/** Brings the sheet facts of every date the file holds up to the file's (ADR 0099), after any add or move. */
+async function setFacts(
+  { client }: Tx,
+  ids: { planId: string; machineId: string },
+  visits: readonly PmVisit[],
+  result: PmDatesResult,
+): Promise<void> {
+  for (const visit of visits) {
+    const input = {
+      ...ids,
+      plannedOn: visit.plannedOn,
+      ...factsOf(visit),
+    };
+    if (await setImportedFacts(client, input)) result.visitsDetailsSet += 1;
+  }
 }
 
 /**
@@ -116,6 +150,7 @@ async function writeMachine(
   const ids = { planId: id, machineId: machine.id };
   if (!replace) {
     await addVisits(tx, ids, plan.visits, result);
+    await setFacts(tx, ids, plan.visits, result);
     return id;
   }
   const isFuture = (visit: PmVisit): boolean => visit.plannedOn >= replace.today;
@@ -127,6 +162,7 @@ async function writeMachine(
     if (await markImportedDone(tx.client, input)) result.visitsNowDone += 1;
   }
   await replaceFuture(tx, { ...ids, code: machine.code }, plan.visits.filter(isFuture), result);
+  await setFacts(tx, ids, plan.visits, result);
   return id;
 }
 
@@ -154,6 +190,7 @@ async function retireAndRecord(
       visitsRestored: result.visitsRestored,
       visitsRemoved: result.visitsRemoved,
       visitsKeptActedOn: result.visitsKeptActedOn,
+      visitsDetailsSet: result.visitsDetailsSet,
       skipped: mapped.skipped,
     },
   });
@@ -176,6 +213,7 @@ const emptyResult = (apply: boolean, replace: boolean, machines: number): PmDate
   visitsRestored: 0,
   visitsRemoved: 0,
   visitsKeptActedOn: 0,
+  visitsDetailsSet: 0,
   diff: [],
 });
 
@@ -228,7 +266,7 @@ export function pmDatesLines(result: PmDatesResult, mapped: PmDatesPlan): string
       result.unknownMachines.length ? ` (${result.unknownMachines.join(', ')})` : ''
     }`,
     `plans: added ${result.plansAdded}; already loaded ${result.plansKept}; old plans switched off ${result.oldPlansRetired}`,
-    `visits: added ${result.visitsAdded} (done ${result.visitsDone}, missed ${result.visitsMissed}); already held ${result.visitsHeld}`,
+    `visits: added ${result.visitsAdded} (done ${result.visitsDone}, missed ${result.visitsMissed}); already held ${result.visitsHeld}; details set ${result.visitsDetailsSet}`,
     ...(result.replace
       ? [
           `replace: moved ${result.visitsMoved}; missed now done ${result.visitsNowDone}; restored ${result.visitsRestored}; removed ${result.visitsRemoved}; kept (acted on, not in file) ${result.visitsKeptActedOn}`,

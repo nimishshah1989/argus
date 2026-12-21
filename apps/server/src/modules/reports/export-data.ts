@@ -121,6 +121,10 @@ function pmPlanRowsOf(data: EngineData): ExportPmPlan[] {
       date: row.plannedOn,
       source: row.source ?? 'plan',
       done: row.doneOn,
+      // ADR 0099: only the facts a date has, so a plain date's row stays as it was.
+      ...(row.target ? { target: row.target } : {}),
+      ...(row.machineShift ? { machineShift: true } : {}),
+      ...(row.routine ? { routine: true } : {}),
     }));
   for (const machine of data.machines) {
     if (dated.has(machine.id)) continue;

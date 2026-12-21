@@ -85,6 +85,9 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       source: row['Source'] ?? '',
       recordId: row['Record ID'] ?? '',
       doneDate: row['Done date'] ?? '',
+      targetDate: row['Target date'] ?? '',
+      machineShift: row['Machine shift'] ?? '',
+      routine: row['Routine'] ?? '',
     })),
     { today: args.today, past: args.past },
   );

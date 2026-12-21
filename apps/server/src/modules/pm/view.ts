@@ -98,6 +98,9 @@ export async function occurrenceReplies(
       confirmedByPersonId: row.confirmedByPersonId,
       lockedAt: iso(row.lockedAt),
       doneOn: row.doneOn,
+      targetOn: row.targetOn,
+      machineShift: row.machineShift,
+      routine: row.routine,
       assignments: mine.map((a) => ({
         personId: a.personId,
         name: names.get(a.personId) ?? '',

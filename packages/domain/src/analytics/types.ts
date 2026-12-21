@@ -290,6 +290,9 @@ export interface PmDateRow {
   machineId: string;
   plannedOn: string;
   source?: string; // plan, suggested, rule, manual or move; absent in older fixtures
+  target?: string | null; // ADR 0099: Target date, Machine shift and Routine of Bhavin's sheet
+  machineShift?: boolean;
+  routine?: boolean;
   state: PmOccurrenceState;
   doneOn: string | null;
   ticketId: string | null;

@@ -130,6 +130,12 @@ export const pmOccurrenceReplySchema = z
     confirmedByPersonId: id.nullable(),
     lockedAt: isoDateTimeSchema.nullable(),
     doneOn: calendarDay.nullable(),
+    /** ADR 0099: the day the plan's rule made it due, before it was placed (Bhavin's Target date). */
+    targetOn: calendarDay.nullable().optional(),
+    /** Done as part of moving the machine (Bhavin's Machine shift). */
+    machineShift: z.boolean().optional(),
+    /** Bhavin's Routine flag, as his sheet gives it. */
+    routine: z.boolean().optional(),
     assignments: z.array(
       z.object({ personId: id, name: z.string(), role: z.enum(PM_ASSIGNMENT_ROLES) }).strict(),
     ),
