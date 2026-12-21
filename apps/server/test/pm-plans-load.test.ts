@@ -5,7 +5,7 @@ import { loadPmPlans } from '../src/seed/pm-plans-load.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 const doc = (path: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${path}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url));
 const paths = {
   exportPath: doc('source/cosmos-platform-export-2026-10-28.json'),
   livePath: doc('bhavin-v3/live-config-2026-11-09.json'),

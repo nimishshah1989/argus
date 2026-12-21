@@ -5,6 +5,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { scanFiles, scanText, scannedPaths } from './check-pii.js';
 import { SOURCES, denyListFromSources, loadDenyList, workbookCells } from './pii-sources.js';
+import { privateData, skipWithoutPrivateData } from './private-data.js';
+
+// Real source lists live outside git (ADR 0241); CI may run without them for now and then skips these.
+const NO_DATA = skipWithoutPrivateData('real-2026-11-13/live/users.json');
 
 // No real value goes into an assertion message: every check on a real value is a boolean or a count.
 
@@ -36,11 +40,11 @@ describe('pii deny-list', () => {
     ]);
   });
 
-  it('reads names from the workbook', () => {
+  it.skipIf(NO_DATA)('reads names from the workbook', () => {
     const texts = {
-      users: readFileSync(SOURCES.users, 'utf8'),
-      tickets: readFileSync(SOURCES.tickets, 'utf8'),
-      workbook: readFileSync(SOURCES.workbook, 'utf8'),
+      users: readFileSync(privateData(SOURCES.users), 'utf8'),
+      tickets: readFileSync(privateData(SOURCES.tickets), 'utf8'),
+      workbook: readFileSync(privateData(SOURCES.workbook), 'utf8'),
     };
     const jsonOnly = denyListFromSources({ users: texts.users, tickets: texts.tickets });
     const all = denyListFromSources(texts);
@@ -91,15 +95,18 @@ describe('pii deny-list', () => {
 const titleCase = (name: string): string => name.replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 
 describe('pii scan', () => {
-  it('fails on a planted real name from the source lists, passes without it', () => {
-    const deny = loadDenyList();
-    const name = deny.names[0] ?? '';
-    const errors = scanText('planted.md', `intro\nReported by ${titleCase(name)}`, deny);
-    expect(name.length > 0).toBe(true);
-    expect(errors).toEqual(['planted.md:2: real name from the source lists']);
-    expect(errors.join().includes(name)).toBe(false);
-    expect(scanText('planted.md', 'Reported by a fake person', deny)).toEqual([]);
-  });
+  it.skipIf(NO_DATA)(
+    'fails on a planted real name from the source lists, passes without it',
+    () => {
+      const deny = loadDenyList();
+      const name = deny.names[0] ?? '';
+      const errors = scanText('planted.md', `intro\nReported by ${titleCase(name)}`, deny);
+      expect(name.length > 0).toBe(true);
+      expect(errors).toEqual(['planted.md:2: real name from the source lists']);
+      expect(errors.join().includes(name)).toBe(false);
+      expect(scanText('planted.md', 'Reported by a fake person', deny)).toEqual([]);
+    },
+  );
 
   it('fails on a generated Indian mobile number in every written form', () => {
     const n = `${6 + Math.floor(Math.random() * 4)}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
@@ -112,24 +119,27 @@ describe('pii scan', () => {
     expect(scanText('p.md', text, deny)).toEqual(expected);
   });
 
-  it('flags a real name and a real phone planted in a temp file, and skips binary files', () => {
-    const phone = `${6 + Math.floor(Math.random() * 4)}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
-    const deny = { ...loadDenyList(), phones: [phone] };
-    const dir = mkdtempSync(join(tmpdir(), 'pii-plant-'));
-    writeFileSync(join(dir, 'a.md'), `x\n${deny.names[0] ?? ''}\ncall ${phone}\n`);
-    writeFileSync(join(dir, 'b.bin'), `\0${deny.names[0] ?? ''}`);
-    expect(scanFiles(dir, ['a.md', 'b.bin'], deny)).toEqual([
-      'a.md:2: real name from the source lists',
-      'a.md:3: real phone from the source lists',
-    ]);
-  });
+  it.skipIf(NO_DATA)(
+    'flags a real name and a real phone planted in a temp file, and skips binary files',
+    () => {
+      const phone = `${6 + Math.floor(Math.random() * 4)}${String(Math.floor(Math.random() * 1e9)).padStart(9, '0')}`;
+      const deny = { ...loadDenyList(), phones: [phone] };
+      const dir = mkdtempSync(join(tmpdir(), 'pii-plant-'));
+      writeFileSync(join(dir, 'a.md'), `x\n${deny.names[0] ?? ''}\ncall ${phone}\n`);
+      writeFileSync(join(dir, 'b.bin'), `\0${deny.names[0] ?? ''}`);
+      expect(scanFiles(dir, ['a.md', 'b.bin'], deny)).toEqual([
+        'a.md:2: real name from the source lists',
+        'a.md:3: real phone from the source lists',
+      ]);
+    },
+  );
 
   it('never scans the source lists or the lockfile', () => {
-    const paths = [SOURCES.users, 'pnpm-lock.yaml', 'apps/x.ts'];
+    const paths = ['docs/discovery/README.md', 'pnpm-lock.yaml', 'apps/x.ts'];
     expect(scannedPaths(paths)).toEqual(['apps/x.ts']);
   });
 
-  it('the repository holds no real name or phone outside docs/discovery', () => {
+  it.skipIf(NO_DATA)('the repository holds no real name or phone outside docs/discovery', () => {
     const listed = execFileSync('git', ['ls-files', '-z'], {
       encoding: 'utf8',
       maxBuffer: 1 << 26,
