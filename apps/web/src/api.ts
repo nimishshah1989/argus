@@ -1,5 +1,4 @@
 import { cacheFirst, readConfig, readState, saveConfig, saveState } from './offline/cache.js';
-import { correctionBody } from './screens/analytics/machine-values.js';
 import {
   ApiError,
   defineResource,
@@ -131,15 +130,6 @@ const password = defineResource({
   transport: httpKeepSession,
 });
 const logout = defineResource({ key: 'auth', path: '/api/v1/auth/logout' });
-const settings = defineResource({ key: 'settings', path: '/api/v1/settings' });
-const criticality = defineResource({
-  key: 'machines',
-  path: '/api/v1/machines/:id/criticality',
-});
-const production = defineResource({
-  key: 'machines',
-  path: '/api/v1/machines/:id/production-data',
-});
 
 export function getConfig(): Promise<Config> {
   return cacheFirst({
@@ -371,40 +361,12 @@ export type CommandBody =
   | { personId?: string; response: 'confirmed' | 'disputed'; reason?: string }
   | { reason: string; changes: CorrectChanges };
 
-export const putSeverityMatrix = (value: SeverityMatrix): Promise<{ ok: boolean }> =>
-  settings.update<{ ok: boolean }>('severity_matrix', { value });
-
-export const putMachineCriticality = (
-  machineId: string,
-  c: 'A' | 'B' | 'C' | null,
-): Promise<{ ok: boolean }> => criticality.update<{ ok: boolean }>(machineId, { criticality: c });
-
-/** PUT `/machines/:id/production-data` (ticket 77a): switch one machine out of (or back into) production data. */
-export const putMachineProduction = (
-  machineId: string,
-  excludedFromProduction: boolean,
-): Promise<{ id: string; code: string; excludedFromProduction: boolean }> =>
-  production.update(machineId, { excludedFromProduction });
-
-/** PATCH `/machines/:id/moves/:moveId`: one cell move's corrected date; a refusal is an ApiError. */
-export const correctMove = (
-  machineId: string,
-  moveId: string,
-  effectiveFrom: string,
-): Promise<unknown> =>
-  http(`/api/v1/machines/${encodeURIComponent(machineId)}/moves/${encodeURIComponent(moveId)}`, {
-    method: 'PATCH',
-    body: JSON.stringify(correctionBody(effectiveFrom)),
-  });
-
-export const putSlaPolicies = (body: SlaPoliciesUpdate): Promise<{ ok: boolean }> =>
-  settings.update<{ ok: boolean }>('sla-policies', body);
-
-const rosterCopy = defineResource<{ created: number; skipped: number }>({
-  key: 'roster',
-  path: '/api/v1/roster/copy',
-});
-
-/** POST /roster/copy: repeat one day's roster over the next seven days; a refusal is an ApiError. */
-export const copyRoster = (date: string): Promise<{ created: number; skipped: number }> =>
-  rosterCopy.create({ date });
+// The settings and machine-register writes live in api-settings.ts; screens import them from here.
+export {
+  copyRoster,
+  correctMove,
+  putMachineCriticality,
+  putMachineProduction,
+  putSeverityMatrix,
+  putSlaPolicies,
+} from './api-settings.js';
