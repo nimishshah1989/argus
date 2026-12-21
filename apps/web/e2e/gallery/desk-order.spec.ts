@@ -8,10 +8,10 @@ import { controlOrder, mockDesk, TICKETS } from './desk-mock.js';
  */
 const RAIL = [
   'a: Today',
-  'a: Machines',
   'a: Breakdowns',
-  'a: PM',
+  'a: Machines',
   'a: Spares',
+  'a: PM',
   'a: Team',
   'a: Reports',
   'a: Chat',
@@ -53,8 +53,15 @@ const OPEN_BODY = [
   'a: Fill report',
 ];
 const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...TABS, ...OPEN_BODY];
-/** A wide screen has no header menu button: the named rail is the menu there (ADR 0075). */
-const wide = (list: string[]) => list.filter((control) => control !== 'button: Menu');
+/**
+ * A wide screen has no header menu button: the top menu is the menu there (ADR 0230), with no pin, and Spares in the
+ * Machines drop-down rather than on the bar.
+ */
+const wide = (list: string[]) =>
+  list.filter(
+    (control) =>
+      control !== 'button: Menu' && control !== 'button: Keep the men' && control !== 'a: Spares',
+  );
 const MINE = [
   ...RAIL,
   'h1: My tickets',

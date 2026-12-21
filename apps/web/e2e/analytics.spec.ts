@@ -282,8 +282,10 @@ async function expectShellMenu(page: Page, wide: boolean) {
   await expect(header.locator('.v2-profile-btn')).toBeVisible();
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
   const rail = page.locator('nav.v2-rail');
-  for (const name of ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'])
+  // ADR 0230: on a wide screen Spares sits in the Machines drop-down, so it shows only in the phone menu.
+  for (const name of ['Today', 'Breakdowns', 'Machines', 'PM', 'Team', 'Reports'])
     await expect(rail.getByRole('link', { name, exact: true })).toBeVisible();
+  if (!wide) await expect(rail.getByRole('link', { name: 'Spares', exact: true })).toBeVisible();
   await expect(rail.getByRole('link', { name: 'Guide', exact: true })).toHaveCount(0);
   await expect(rail.getByRole('link', { name: 'Today', exact: true })).toHaveAttribute(
     'aria-current',
