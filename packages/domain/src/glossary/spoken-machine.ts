@@ -38,7 +38,7 @@ const NUMBER_WORDS = new Set(['nambar', 'number', 'no', 'num', 'nanbar'].map((w)
 function codesOf(machines: readonly SpokenMachineOption[]): Code[] {
   const out: Code[] = [];
   for (const m of machines) {
-    const match = /^([A-Za-z]+)\.?[-\s]?0*(\d+)$/.exec(m.code.trim());
+    const match = /^([A-Za-z]+)\.?[-\s]?(\d+)$/.exec(m.code.trim());
     if (match) out.push({ id: m.id, letters: match[1]!.toUpperCase(), number: Number(match[2]) });
   }
   return out;

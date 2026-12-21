@@ -58,3 +58,4 @@ export {
   rateLimitKey,
   registerRateLimits,
 } from './rate-limit.js';
+export { badTextStatus, isBadTextInput } from './bad-input.js';
