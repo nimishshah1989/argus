@@ -37,11 +37,14 @@ import {
 const words = en as Record<string, string>;
 
 describe('widget catalogue', () => {
-  it('registers every figure of the engine exactly once', () => {
+  it('registers every figure of the engine exactly once, but the pages behind Today tiles', () => {
     const registered = WIDGETS.flatMap((w) =>
       w.source.type === 'figure' ? [w.source.figure] : [],
     );
-    expect([...registered].sort()).toEqual(FIGURES.map((f) => f.key).sort());
+    // Bhaven's review row 18: Today's drill-downs are pages behind the tiles, not cards.
+    const drills = new Set(['dashboard.drills', 'dashboard.drills-free']);
+    const figures = FIGURES.map((f) => f.key).filter((key) => !drills.has(key));
+    expect([...registered].sort()).toEqual(figures.sort());
   });
 
   it('registers every insight exactly once, under the name the reply gives it', () => {
