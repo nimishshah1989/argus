@@ -2,21 +2,15 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
 
-## This PR: Gujarati catalogue out of every page start (speed, part 6)
+## This PR: the floor on a desktop (ADR 0233) and the menu back as a foldable sidebar (ADR 0234), issue 1045
 
-- packages/shared/src/i18n split into `en.ts` and `gu.ts` (index.ts re-exports both, API unchanged); shared/config.ts imports `./i18n/en.js`.
-- apps/web/src/i18n/index.ts starts with English only; `setLanguage('gu')` fetches `@uptimo/shared/i18n/gu` first; `applyOverrides` keeps the overrides and lays them on once Gujarati arrives. With Gujarati off, `applyConfigLanguage` sets English without reading /config (that read was a second /config fetch on every start).
-- vite.config.ts: a `gu` chunk group (includeDependenciesRecursively false, or the group swallows the English); settings registry loads TranslationsView lazily (it imports the Gujarati).
-- Startup JS 456 -> 430 KB gz. Local phone Lighthouse (same machine, alternating builds): Floor 55-64 -> 73-74, Today 54-60 -> 59-67, Breakdowns 51-55 -> 60-61. Local LCP is not comparable to the demo (vite preview does not compress).
-- Tried and dropped: every plant settings view lazy (main 168 -> 141 KB gz) scored worse (Floor 63-69); not in this PR.
-- Test: `apps/web/src/i18n/gujarati-lazy.test.ts`.
-
-## Done before (same thread)
-
-- PR 1058 Fix Finder/Compare load once per data change; PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
+- Seed `plan/floor-wide-seed` (merged with `plan/foldable-sidebar-seed`): ADRs 0233 and 0234; floor.spec reads "In progress" inside the form; menu tests list all ten links on every width; fold button "Fold the men"; the action-center rail test checks a folded sidebar stays 60 px under the pointer; shell.tsx (no PageHead, open by default, link titles) and shell.css (top-menu block gone, no hover slide-out, open/folded from 761 px, grouped pages set in, Desk filled).
+- Build: floor (`floor.css` top tabs, `Page.tsx` MineList beside the form when `useWide()`, `FloorPanel sync={false}`); `review.en.ts` fold labels; chat height `100dvh - 160px` now the title is back in the header.
+- Local: gallery suite all pass (load-only timeouts pass alone); e2e menu specs pass except analytics "a head lands on Today" (fails locally on main too).
+- Merged before: tables 1046, top menu 1047, Desk 1048, Chat 1049.
 
 ## Next
 
-- Whole-plant loads still in requests: report PDF/workbook/audit pack (~1.2 s). Phone Lighthouse: Today 72, Breakdowns 77, Floor 82 (targets Floor 90, others 80). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).
+All layout parts done once this merges; check the sidebar and floor live on Cosmos and the demo.

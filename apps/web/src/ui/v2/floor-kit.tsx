@@ -33,6 +33,8 @@ export function FloorPanel(p: {
   back?: PanelBack;
   aside?: string;
   quietOnline?: boolean;
+  /** false leaves the sync state out: a panel beside another that already shows it (one status per page). */
+  sync?: boolean;
   children: ReactNode;
 }) {
   const headingId = useId();
@@ -50,7 +52,7 @@ export function FloorPanel(p: {
         </h2>
         <span className="v2-floor-aside">
           {p.aside ? <span className="v2-sub">{p.aside}</span> : null}
-          <SyncLine quietOnline={p.quietOnline} />
+          {p.sync === false ? null : <SyncLine quietOnline={p.quietOnline} />}
         </span>
       </div>
       {p.children}
