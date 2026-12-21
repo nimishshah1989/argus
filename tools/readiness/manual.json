@@ -5,14 +5,14 @@
     "weight": 8,
     "status": "red",
     "checked": "2026-12-21",
-    "note": "GitHub repository is public and docs/discovery/real-2026-11-13 holds real Cosmos data. Green when: repo private, real data out of the tree and history, GitHub Support purge done"
+    "note": "Real Cosmos data is out of the tree (PR 1072) and out of git history (scrub pushed 21 Dec 14:58Z). Still red: the repository is public and GitHub Support has not purged old pull-request views. Green when: repo private and purge done"
   },
   {
     "id": "ops",
     "name": "Operations and recovery",
     "weight": 10,
-    "status": "red",
+    "status": "amber",
     "checked": "2026-12-21",
-    "note": "main has no branch protection, Dependabot alerts off, no restore drill on the new AWS account. Green when all three are done and a failed nightly check reaches a person"
+    "note": "Restore drill passed on the new AWS account 21 Dec (docs/plan/restore-drill-log.md), weekly dump fixed, Dependabot config in, a failed nightly check opens an issue for a person (ADR 0243). Missing: branch protection on main (ADR 0242) and Dependabot alerts on. Green when both are on"
   }
 ]
