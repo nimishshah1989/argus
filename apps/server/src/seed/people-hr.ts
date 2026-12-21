@@ -48,6 +48,8 @@ export interface Answers {
   accept: string[];
   /** Employee ids whose `confirm` matches are wrong: those people stay as they are. */
   reject: string[];
+  /** People the plant says are this employee though the names differ ("Madhu K" for a roll "Mahadev ..."), by name. */
+  link?: Record<string, string[]>;
 }
 
 export interface Plan {
@@ -144,20 +146,30 @@ export function codesOf(hr: HrRow): Set<string> {
 const rank = (m: Match): number =>
   (m.person.login ? 0 : 4) + (m.certainty === 'sure' ? 0 : 2) + (m.person.pending ? 1 : 0);
 
+/** How one plant person fits a roll row, if at all. */
+function matchOf(
+  person: PlantPerson,
+  hr: HrRow,
+  ctx: { codes: Set<string>; linked: Set<string>; rejected: boolean },
+): Match | null {
+  if (ctx.linked.has(words(person.name).join(' ')))
+    return { person, certainty: 'sure', why: 'named by the plant' };
+  if (LEGACY.test(person.name))
+    return ctx.codes.has(person.name)
+      ? { person, certainty: 'sure', why: 'old-workbook code' }
+      : null;
+  const certainty = matchName(person.name, hr);
+  if (!certainty || (ctx.rejected && certainty === 'confirm')) return null;
+  return { person, certainty, why: certainty === 'sure' ? 'same name' : 'similar name' };
+}
+
 function planOne(hr: HrRow, people: readonly PlantPerson[], answers: Answers): StaffPlan {
-  const codes = codesOf(hr);
-  const rejected = answers.reject.includes(hr.empId);
-  const matches: Match[] = [];
-  for (const person of people) {
-    if (LEGACY.test(person.name)) {
-      if (codes.has(person.name))
-        matches.push({ person, certainty: 'sure', why: 'old-workbook code' });
-      continue;
-    }
-    const certainty = matchName(person.name, hr);
-    if (certainty && !(rejected && certainty === 'confirm'))
-      matches.push({ person, certainty, why: certainty === 'sure' ? 'same name' : 'similar name' });
-  }
+  const ctx = {
+    codes: codesOf(hr),
+    linked: new Set((answers.link?.[hr.empId] ?? []).map((n) => words(n).join(' '))),
+    rejected: answers.reject.includes(hr.empId),
+  };
+  const matches = people.flatMap((p) => matchOf(p, hr, ctx) ?? []);
   const named = matches
     .filter((m) => !LEGACY.test(m.person.name))
     .sort((a, b) => rank(a) - rank(b));

@@ -85,6 +85,19 @@ describe('planPeople', () => {
     expect(rejected.staff[0]).toMatchObject({ keeper: null, waiting: false });
   });
 
+  it('a person the plant names for an employee is folded in, whatever the name', () => {
+    const other = staff('Lalit Q');
+    const plan = planPeople([row('7', 'Quentin Varkey')], [other], {
+      accept: [],
+      reject: [],
+      link: { '7': ['lalit q'] },
+    });
+    expect(plan.staff[0]).toMatchObject({
+      waiting: false,
+      keeper: { person: other, why: 'named by the plant' },
+    });
+  });
+
   it('a person two rows claim makes both wait', () => {
     const plan = planPeople([row('1', 'Mira Sen'), row('2', 'Mira Sood')], [person('Mira')]);
     expect(plan.staff.map((s) => s.waiting)).toEqual([true, true]);
