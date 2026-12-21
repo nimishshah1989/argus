@@ -4,8 +4,9 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FIGURES } from '@uptimo/domain';
-import { analyticsFiguresQuery, getBrand, getMe, useAnalyticsFigures } from '../../api.js';
-import { yearsFrom } from '../../analytics-figures.js';
+import { HEAVY_FIGURES } from '@uptimo/shared/figures-parts';
+import { getBrand, getMe } from '../../api.js';
+import { analyticsFiguresMetaQuery, yearsFrom } from '../../analytics-figures.js';
 import { YearPicker } from '../../ui/v2/period-toggle.js';
 import { readsAnalytics } from '../../roles.js';
 import { ScreenStates, type Loaded } from '../../ui/v2/screen-states.js';
@@ -47,7 +48,11 @@ function useLegacyDrill(screen: string) {
     let current = true;
     const go = (figure: string) =>
       current && navigate({ search: searchForLegacyDrill(search, figure) }, { replace: true });
-    liveReply(client).then(
+    // A heavy screen's own figure is read too (ADR 0262), so an old link still finds the screen's own figure first.
+    liveReply(
+      client,
+      HEAVY_FIGURES.filter((key) => key === screen),
+    ).then(
       (reply) => go(figureForLegacyDrill(reply, asked, screen)),
       () => go(NO_SUCH_FIGURE),
     );
@@ -103,7 +108,7 @@ export function YearsChoice({ screen }: { screen: string }) {
   const { t } = useTranslation();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const years = useAnalyticsFigures().data?.years ?? [];
+  const years = useQuery(analyticsFiguresMetaQuery).data?.years ?? [];
   const meaning = yearsMeaning(screen);
   if (meaning === null) return null;
   const value = yearsFrom(search) ?? '';
@@ -142,8 +147,8 @@ export function LiveFrame({
   const nav = useNav(entry.section, role);
   // The header's records-to-fix badge reads the same cached figures the screen reads; a login refused them asks for none.
   const figures = useQuery({
-    queryKey: analyticsFiguresQuery.queryKey,
-    queryFn: analyticsFiguresQuery.queryFn,
+    queryKey: analyticsFiguresMetaQuery.queryKey,
+    queryFn: analyticsFiguresMetaQuery.queryFn,
     enabled: role !== undefined && readsAnalytics(role),
   }).data;
   useLegacyDrill(entry.screen);

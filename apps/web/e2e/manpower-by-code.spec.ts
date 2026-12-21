@@ -1,6 +1,7 @@
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * Bhaven's review row 72 (ADR 0218): Specialization's "By Fault Code" form draws the engine's code table, as the old
@@ -85,7 +86,7 @@ test('Manpower: By Fault Code shows each person’s breakdowns by fault code', a
     rows: { machines: 0, moves: 0, tickets: 0, tasks: 0, reports: 0, people: 2 },
     figures: [a4()],
   } as unknown as FiguresReply;
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
   await signIn(page, 'head');
   await page.goto('/analytics/breakdowns?screen=a4-manpower');
   const toggle = page.getByRole('group', { name: 'Specialization view', exact: true });

@@ -243,7 +243,7 @@ function ExportBar({
   docRef,
 }: {
   model: LogModel;
-  sheets: Sheet[];
+  sheets: Sheet[] | (() => Sheet[]);
   docRef: string;
 }) {
   return (
@@ -362,7 +362,7 @@ export function BreakdownLogView({
   nav: NavItem[];
   title: string;
   onQuery: (query: LogQuery) => void;
-  sheets: Sheet[];
+  sheets: Sheet[] | (() => Sheet[]);
   /** The last day and week against normal, from the whole log (absent: the table alone, as before). */
   pulse?: LogPulse | null;
   /**

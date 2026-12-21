@@ -1,4 +1,4 @@
-import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import { z, type ZodError } from 'zod';
@@ -41,7 +41,8 @@ import { notStored, runEngine, runForTenant, runInput, type FigureStore } from '
 import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
-import { servedFiguresBody, type FiguresBody } from './figures-body.js';
+import { sendFigures, servedFiguresBody, type FiguresBody } from './figures-body.js';
+import { FIGURES_READ, inPart, partProblem, type FiguresPart } from './figures-part.js';
 import { awaitKeptRun, ColdFigures, enginesRunInReads } from './figures-cold.js';
 import { boardFor, computeBoardState } from './answers.js';
 import { byDataStamp } from './stamp-cache.js';
@@ -108,6 +109,8 @@ interface FiguresAsk {
   asked: string | undefined;
   /** The `?years=` text as asked, already checked by `yearsChoice` (ADR 0063); absent for the default read. */
   years?: string;
+  /** The part of the reply asked for (ADR 0262); absent for the whole reply. */
+  part?: FiguresPart;
 }
 
 /** The run date, or null when the `?years=` span starts after its year (no day of it can be read). */
@@ -137,8 +140,9 @@ async function servedFigures(ask: FiguresAsk): Promise<FiguresBody | null> {
     const onStale = warmLater(ask.boss, ask.log);
     return servedFiguresBody(
       tx,
-      { ...key, money, names },
-      async () => shownRun(await servedRun(tx, { ...key, compute, onStale }), money, names),
+      { ...key, money, names, part: ask.part },
+      async () =>
+        inPart(shownRun(await servedRun(tx, { ...key, compute, onStale }), money, names), ask.part),
       onStale,
     );
   });
@@ -200,20 +204,6 @@ async function runAndStore(ask: FiguresAsk, store: FigureStore): Promise<Figures
     await store.save(tx, tenantId, result);
     return shownRun(result, money, await personNames(tx, tenantId));
   });
-}
-
-/**
- * The reply with its tag. A browser that already holds this exact reply asks with `If-None-Match` and gets a 304
- * with no body: the 30-second refresh of an open screen, and a page opened again, then cost a header, not megabytes.
- * `no-cache` makes the browser ask every time, so a changed run is never missed; `private` keeps shared caches out.
- */
-function sendFigures(request: FastifyRequest, reply: FastifyReply, body: FiguresBody): void {
-  reply.header('etag', body.etag).header('cache-control', 'private, no-cache');
-  if (request.headers['if-none-match'] === body.etag) {
-    reply.code(304).send();
-    return;
-  }
-  reply.type('application/json; charset=utf-8').send(body.text);
 }
 
 /** 422 on an `asOf` that is not a real plant date; null when it was left empty. */
@@ -331,25 +321,22 @@ function registerLiveReads(app: FastifyInstance, pool: Pool): void {
  * `GET /analytics/drill?type&ids` answers the rows behind one figure, in the order asked.
  */
 /** What the figures read and the run take: a day, and for a read the `?years=` span (checked in the handlers). */
-const FIGURES_READ = contract({
-  query: z.object({ asOf: figuresDay.optional(), years: z.string().optional() }),
-});
 const RUN = contract({ body: z.object({ asOf: figuresDay.optional() }) });
 const DRILL_READ = contract({ query: drillQuerySchema });
 
-export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
-  registerResource(app, pool, profileResource);
-  registerActionRoutes(app, pool);
-  registerFocusNoteRoutes(app, pool);
-  registerCompareRoute(app, pool);
-  registerLiveReads(app, pool);
+/** `GET /analytics/figures`: the kept run's figures, whole or in one part (ADR 0262). */
+function registerFiguresRead(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
   app.get('/api/v1/analytics/figures', FIGURES_READ, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
     if (!canAnalytics(actor)) return forbidden(reply);
-    const { asOf: asked, years } = request.query as { asOf?: string; years?: string };
-    const problem = dateProblem(asked);
+    const {
+      asOf: asked,
+      years,
+      part,
+    } = request.query as { asOf?: string; years?: string; part?: FiguresPart };
+    const problem = dateProblem(asked) ?? partProblem(part);
     if (problem) return reply.code(422).send(problem);
     if (years !== undefined && yearsChoice(years) === null)
       return reply.code(422).send(YEARS_PROBLEM);
@@ -360,12 +347,22 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
       tenantId: ctx.tenantId,
       money: canMoney(actor),
       asked,
+      part,
       ...(years !== undefined && { years }),
     });
     if (figures === null) return reply.code(422).send(YEARS_PROBLEM);
     if (figures === 'busy') return reply.code(503).send(FIGURES_BUSY);
     sendFigures(request, reply, figures);
   });
+}
+
+export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {
+  registerResource(app, pool, profileResource);
+  registerActionRoutes(app, pool);
+  registerFocusNoteRoutes(app, pool);
+  registerCompareRoute(app, pool);
+  registerLiveReads(app, pool);
+  registerFiguresRead(app, pool, boss);
   app.post('/api/v1/analytics/run', RUN, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;

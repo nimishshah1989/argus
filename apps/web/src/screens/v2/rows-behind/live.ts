@@ -5,6 +5,7 @@ import {
   type DrillType,
 } from '@uptimo/shared/analytics';
 import type { ProviderContext } from '../data.js';
+import { HEAVY_FIGURES } from '@uptimo/shared/figures-parts';
 import { catalogue, liveCodes, liveDrill, liveReply } from '../figures/live.js';
 import { machineDrill } from './machine.js';
 import { rowsModel } from './model.js';
@@ -38,7 +39,11 @@ async function rowsOf(
  * the plant does not have, one not computed yet, or one that counted nothing is `null`: the drawer says so.
  */
 export async function liveRows(figure: string, { client }: ProviderContext) {
-  const reply = await liveReply(client);
+  // A heavy page figure is not in the light read (ADR 0262): the drawer reads the one its address names.
+  const reply = await liveReply(
+    client,
+    HEAVY_FIGURES.filter((key) => figure.split(':')[0] === key),
+  );
   const register = parseRegister(figure);
   if (register !== null) return registerRows(figure, register, reply, client);
   const tile = parseTile(figure);

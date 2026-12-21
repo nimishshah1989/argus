@@ -16,12 +16,17 @@ export function DownloadExcel({
 }: {
   /** File name without the extension. */
   file: string;
-  sheets: Sheet[];
+  /** The sheets, or a way to build them when the button is pressed (a long table builds them once, on demand). */
+  sheets: Sheet[] | (() => Sheet[]);
   docRef?: string;
 }) {
   const { t } = useTranslation();
   const save = () => {
-    const url = URL.createObjectURL(new Blob([workbookBytes(sheets, docRef)], { type: XLSX_TYPE }));
+    const url = URL.createObjectURL(
+      new Blob([workbookBytes(typeof sheets === 'function' ? sheets() : sheets, docRef)], {
+        type: XLSX_TYPE,
+      }),
+    );
     const link = document.createElement('a');
     link.href = url;
     link.download = `${file}.xlsx`;
