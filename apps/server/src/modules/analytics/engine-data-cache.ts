@@ -6,7 +6,7 @@ import { dataStamp } from './served.js';
 type Db = Pick<PoolClient, 'query'>;
 
 /**
- * The whole-plant load that request-time readers (Fix Finder, Compare) need, read once per change of the plant's data
+ * The whole-plant load that the engine runs and the request-time readers (Fix Finder, Compare) need, read once per change of the plant's data
  * instead of once per request. The key is `dataStamp`, the same count/xmin stamp the kept figures run uses, so any
  * write to a table `loadEngineData` reads gives a fresh load. The kept load is frozen all the way down, so a reader
  * that tried to change it would fail loudly instead of changing the next request's answer. Up to `KEEP` plants stay in
