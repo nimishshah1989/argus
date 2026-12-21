@@ -103,6 +103,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
         'dashboard.avg-complaints-per-day',
         'dashboard.avg-bd-hours-per-day',
         'dashboard.avg-bd-hours-per-machine',
+        'dashboard.drills',
       ],
     },
   ),
@@ -234,7 +235,7 @@ export const GUIDE_ENTRIES: readonly GuideEntry[] = [
     'breakdown-free',
     'analytics.guide.breakdown-free.title',
     ['analytics.guide.breakdown-free.body1', 'analytics.guide.breakdown-free.body2'],
-    { figures: ['dashboard.breakdown-free'] },
+    { figures: ['dashboard.breakdown-free', 'dashboard.drills-free'] },
   ),
   entry(
     'health-score',

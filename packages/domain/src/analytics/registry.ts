@@ -101,6 +101,9 @@ const DEFS: readonly FigureDef[] = [
   dashboard('avg-complaints-per-day', 'Average complaints per day', 'ticket'),
   dashboard('avg-bd-hours-per-day', 'Average breakdown hours per day', 'ticket'),
   dashboard('avg-bd-hours-per-machine', 'Average breakdown hours per machine', 'ticket'),
+  // Bhaven's review row 18: Today's drill-downs; breakdown-free machines read the run date, as their tile does.
+  dashboard('drills', "Today's drill-downs", 'ticket'),
+  { ...dashboard('drills-free', 'Drill-down: breakdown-free machines', 'machine'), mixed: true },
   // R2: the checklist's breakdown items drill to tickets; its machine items travel in the value (see `mixed`).
   { ...screen(38, 'data-checklist', 'Data checklist', 'ticket'), mixed: true },
   screen(39, 'registers', 'Registers and splits', 'machine'),
@@ -165,6 +168,7 @@ const AS_OF_KEYS: ReadonlySet<string> = new Set([
     'conventional-machines',
   ),
   ...dashboardKeys('process-machines', 'breakdown-free', 'expansion-timeline'),
+  'dashboard.drills-free',
   ...['registers', 'cell-change-log', 'a7-footprint', 'a5-energy', 'action-center'],
   ...['action-center.spares-spend', 'shift-kpis.backlog', 'monthly-report', 'annual-report'],
   'machine-page',

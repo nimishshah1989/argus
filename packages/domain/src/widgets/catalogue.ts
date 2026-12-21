@@ -218,9 +218,15 @@ const liveWidget = (key: keyof typeof LIVE_FIELDS): WidgetDef => ({
   coverage: 'today',
 });
 
-/** The catalogue: every figure, every insight and the live board's numbers, each exactly once. */
+/**
+ * Figures that are no card: Today's drill-downs (Bhaven's review row 18) are the pages behind Today's tiles, whose own
+ * figures are the cards. Their values are row lists for one page, with no number or table a card could draw.
+ */
+const NOT_CARDS: ReadonlySet<string> = new Set(['dashboard.drills', 'dashboard.drills-free']);
+
+/** The catalogue: every figure but the drill-downs, every insight and the live board's numbers, each exactly once. */
 export const WIDGETS: readonly WidgetDef[] = [
-  ...FIGURES.map(figureWidget),
+  ...FIGURES.filter((figure) => !NOT_CARDS.has(figure.key)).map(figureWidget),
   ...(Object.keys(INSIGHT_WIDGETS) as InsightName[]).map(insightWidget),
   ...(Object.keys(LIVE_FIELDS) as (keyof typeof LIVE_FIELDS)[]).map(liveWidget),
 ];

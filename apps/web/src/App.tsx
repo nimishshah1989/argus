@@ -24,6 +24,7 @@ import {
   DashboardsRoute,
   DataChecklistPage,
   MachinePageRoute,
+  TodayDrillRoute,
 } from './screens/v2/analytics-routes.js';
 import { ViewAsBar } from './screens/v2/settings-access/ViewAsBar.js';
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
@@ -90,6 +91,7 @@ export function App() {
         <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
         <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
         <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
+        <Route path="/analytics/today/drill/:kind" element={<TodayDrillRoute />} />
         <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
         <Route path="/analytics/planner" element={<PlannerRoute />} />
         <Route path="/spares" element={<SparesRoute />} />

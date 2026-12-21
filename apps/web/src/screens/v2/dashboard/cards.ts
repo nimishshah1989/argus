@@ -20,6 +20,7 @@ import {
   type Change,
 } from '../../analytics/today-change.js';
 import { dayText, type Translate } from '../figures/read.js';
+import { DRILL_OF_TILE, DRILL_ROOT, drillPath } from '../today-drill/read.js';
 
 type Figure = FiguresReply['figures'][number];
 
@@ -292,6 +293,7 @@ export function kpiOf(
   const { value, held } = valueOf(figure, name, t);
   const change = held ? undefined : changeOf(figure, prior, ctx.sameYear);
   const drill = held ? undefined : drillOf(figure, t);
+  const page = held ? undefined : DRILL_OF_TILE[figure.key];
   return {
     id: figure.key,
     label: label(figure.key, t),
@@ -301,8 +303,25 @@ export function kpiOf(
     meaning: held ? t('v2d.notComputed') : meaningOf(figure, name, t),
     more: held ? '' : t(MORE[name] ?? 'v2d.fig.count.more'),
     ...(drill ? { drill } : {}),
+    ...(page ? { link: { href: drillPath(page), label: t('todayDrill.open') } } : {}),
     ...lookOf(figure, name, held, t),
   };
+}
+
+/** The cards' drill-down pages read the same years as Today (`?years=`), so a page's totals match its card. */
+export function withYears(section: CardSection, years: string | null): CardSection {
+  if (years === null) return section;
+  const add = (kpi: KpiData): KpiData =>
+    kpi.link?.href.startsWith(DRILL_ROOT)
+      ? {
+          ...kpi,
+          link: { ...kpi.link, href: `${kpi.link.href}?years=${encodeURIComponent(years)}` },
+        }
+      : kpi;
+  const kpis = section.kpis.map(add);
+  return section.band
+    ? { ...section, kpis, band: { ...section.band, kpi: add(section.band.kpi) } }
+    : { ...section, kpis };
 }
 
 /** One group of cards as the page draws it: its heading, its line and its cards in the group's order. */

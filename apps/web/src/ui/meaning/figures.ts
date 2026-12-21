@@ -26,6 +26,9 @@ export const FIGURE_MEANING: Readonly<Record<string, FigureMeaning>> = {
   'dashboard.costliest-problems': f('hours', 'down'),
   'dashboard.bubble-chart': nothing,
   'dashboard.expansion-timeline': nothing,
+  // Bhaven's review row 18: the pages behind Today's tiles carry rows, not one number.
+  'dashboard.drills': nothing,
+  'dashboard.drills-free': nothing,
   'dashboard.plant-events': f('hours', 'down'),
   'dashboard.fleet-availability': f('percent', 'up'),
   'dashboard.plant-bd-pct': f('percent', 'down'),
