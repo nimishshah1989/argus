@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import i18n from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import type { Sheet } from '@uptimo/shared/xlsx';
-import { analyticsFiguresQuery } from '../../../api.js';
+import { analyticsFiguresQuery, getConfig } from '../../../api.js';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
 import { useScreenModel } from '../data.js';
 import { AddBreakdownAction } from '../breakdown-add/AddLink.js';
@@ -13,7 +13,8 @@ import { useKept } from '../kept.js';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
-import { everyMatchOf, logOf } from './live.js';
+import { everyMatchOf, logOf, otherGroups } from './live.js';
+import { choiceGroups, GroupChoice } from './GroupChoice.js';
 import { pulseOf, type LogPulse } from './pulse.js';
 import { EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
 import { logSheets } from './sweep.js';
@@ -39,8 +40,15 @@ export function BreakdownLogPage() {
   const [query, setQuery] = useKeptState<LogQuery>(EMPTY_QUERY, 'breakdown-log', firstPage);
   const loaded = useScreenModel('breakdown-log', query);
   useRefreshOnFigures(loaded.retry);
-  const model = useKept(loaded);
+  const kept = useKept(loaded);
   const reply = client.getQueryData<FiguresReply>(analyticsFiguresQuery.queryKey);
+  // Every category of the plant is offered, with breakdowns or not, so the choice is always found (review row 57).
+  const segments = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.segments;
+  const groups = useMemo(
+    () => choiceGroups(segments ?? [], reply ? otherGroups(reply) : []),
+    [segments, reply],
+  );
+  const model = useMemo(() => (kept ? { ...kept, groups } : kept), [kept, groups]);
   const doc = useLogDoc();
   // The sheet is named by the document's title, as the old export's "Breakdown History" sheet (row 51).
   const sheets = useMemo(
@@ -68,6 +76,7 @@ export function BreakdownLogPage() {
       sheets={sheets}
       pulse={pulse}
       doc={doc}
+      choice={{ groups, value: query.group }}
     />
   );
 }
@@ -80,6 +89,7 @@ export function BreakdownLogFrame({
   sheets,
   pulse,
   doc,
+  choice,
 }: {
   loaded: Loaded<LogModel>;
   model: LogModel | undefined;
@@ -88,6 +98,8 @@ export function BreakdownLogFrame({
   pulse?: LogPulse | null;
   /** The document bar and number (row 51); absent in the gallery. */
   doc?: { bar: React.ReactNode; formNo: string };
+  /** The machine categories and the one chosen, so a category with no breakdown can still be left (row 57). */
+  choice?: { groups: readonly string[]; value: string | undefined };
 }) {
   const { t } = useTranslation();
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
@@ -111,17 +123,52 @@ export function BreakdownLogFrame({
             doc={doc}
           />
         ) : (
-          <EntityShell nav={nav} title={title}>
-            {/* The document head stands on an empty log too (row 51). */}
-            {doc?.bar}
-            {/* An empty log is where a hand entry is most wanted (Bhaven's review row 58). */}
-            {loaded.state === 'empty' ? <AddBreakdownAction /> : null}
-            <ScreenStates loaded={loaded} emptyText={t('analytics.log.empty')}>
-              {() => null}
-            </ScreenStates>
-          </EntityShell>
+          <EmptyLog
+            nav={nav}
+            title={title}
+            loaded={loaded}
+            onQuery={onQuery}
+            doc={doc}
+            choice={choice}
+          />
         )
       }
     </LiveFrame>
+  );
+}
+
+/** The log with no row: the document head, the category choice, and a hand entry (rows 51, 57, 58). */
+function EmptyLog({
+  nav,
+  title,
+  loaded,
+  onQuery,
+  doc,
+  choice,
+}: {
+  nav: React.ComponentProps<typeof EntityShell>['nav'];
+  title: string;
+  loaded: Loaded<LogModel>;
+  onQuery: (query: LogQuery) => void;
+  doc?: { bar: React.ReactNode; formNo: string };
+  choice?: { groups: readonly string[]; value: string | undefined };
+}) {
+  const { t } = useTranslation();
+  const emptyText = choice?.value
+    ? t('bdReview.group.empty', { group: choice.value })
+    : t('analytics.log.empty');
+  return (
+    <EntityShell nav={nav} title={title}>
+      {/* The document head stands on an empty log too (row 51). */}
+      {doc?.bar}
+      {choice ? (
+        <GroupChoice groups={choice.groups} value={choice.value} onQuery={onQuery} />
+      ) : null}
+      {/* An empty log is where a hand entry is most wanted (Bhaven's review row 58). */}
+      {loaded.state === 'empty' ? <AddBreakdownAction /> : null}
+      <ScreenStates loaded={loaded} emptyText={emptyText}>
+        {() => null}
+      </ScreenStates>
+    </EntityShell>
   );
 }

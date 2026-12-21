@@ -122,7 +122,7 @@ const login = defineResource({
   path: '/api/v1/auth/login',
   transport: httpWithoutSession,
 });
-type ActingChoices = { people: { id: string; name: string; team: string }[] };
+type ActingChoices = { people: { id: string; name: string; team: string; inCell: boolean }[] };
 const acting = defineResource<ActingChoices>({ key: 'auth', path: '/api/v1/auth/acting' });
 const password = defineResource({
   key: 'auth',

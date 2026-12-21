@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { canAnalytics } from '@uptimo/domain';
 import { apiError, isUuid, oemCausePayloadSchema, oemCauseWriteSchema } from '@uptimo/shared';
-import { fieldProblem, refuse, withTenant } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { actorOf, plantToday } from '../plant/index.js';
 import { appendOemCauseEvent } from './repo/events.js';
@@ -75,5 +75,9 @@ async function putOemCause(
  * the stored payload with 201. Who decided and the plant date are the session's, never the body's.
  */
 export function registerOemCauseRoutes(app: FastifyInstance, pool: Pool): void {
-  app.put('/api/v1/tickets/:id/oem-cause', (request, reply) => putOemCause(pool, request, reply));
+  app.put(
+    '/api/v1/tickets/:id/oem-cause',
+    contract({ body: oemCauseWriteSchema }),
+    (request, reply) => putOemCause(pool, request, reply),
+  );
 }

@@ -4,6 +4,7 @@ import { formatMinutes, formatTime } from '../../../components/format.js';
 import { statusMeaning } from '../../../ui/meaning.js';
 import type { StatusId } from '../../../ui/status/index.js';
 import { COLUMNS, liveBoard, type Stop } from '../../board/data.js';
+import { fleetOf } from './fleet.js';
 import {
   ageToneOf,
   agesTakeaway,
@@ -104,7 +105,13 @@ function longestLine(board: ReturnType<typeof liveBoard>, t: TFunction): string 
 }
 
 /** The replies → the board's model, through `liveBoard()` of `screens/board/data.ts` (kept, not copied). */
-export function boardModel({ state, config, today, tv }: BoardInput, t: TFunction): BoardModel {
+export function boardModel(input: BoardInput, t: TFunction): BoardModel {
+  const fleet = input.tv ? null : fleetOf(input.config, input.state.open, t);
+  return { ...columnsModel(input, t), fleet };
+}
+
+/** Everything but the fleet: the pulse, the columns, the ages and the day score (the TV's whole board). */
+function columnsModel({ state, config, today, tv }: BoardInput, t: TFunction): BoardModel {
   const board = liveBoard(config, state.open, state.now);
   const timeZone = config.timeZone ?? undefined;
   const stops = stopsTakeaway(board, t);

@@ -46,7 +46,7 @@ export const listUpsertSchema = z.object({
   label: z.string().min(1).max(200),
   labelGu: z.string().max(200).optional(),
   labelHi: z.string().max(200).optional(),
-  sort: z.number().int().optional(),
+  sort: z.number().int().min(0).max(9999).optional(),
   active: z.boolean().optional(),
   isVendor: z.boolean().optional(),
   pausesSla: z.boolean().optional(),

@@ -38,7 +38,8 @@ const plantDay = z
   .refine((day) => {
     const at = new Date(`${day}T00:00:00.000Z`);
     return !Number.isNaN(at.getTime()) && at.toISOString().slice(0, 10) === day;
-  }, 'That is not a real day');
+  }, 'That is not a real day')
+  .refine((day) => day >= '1000-01-01', 'Use a four-digit year');
 
 const area = z.enum(AUDIT_AREAS);
 const personId = z.string().uuid();

@@ -60,7 +60,7 @@ const signIn = async (username: string, actingPersonId?: string) =>
 const listed = async (token: string) => {
   const res = await call('GET', '/api/v1/auth/acting', token);
   expect(res.statusCode, res.body).toBe(200);
-  return res.json().people as Array<{ id: string; name: string; team: string }>;
+  return res.json().people as Array<{ id: string; name: string; team: string; inCell: boolean }>;
 };
 
 const ids = (names: string[]) => names.map((name) => people[name]!).sort();
@@ -173,12 +173,29 @@ describe('who a shared phone may choose', () => {
   it('lists names and teams only, and only this plant’s people', async () => {
     const token = (await signIn('phone-head')).json().token as string;
     const shown = await listed(token);
-    for (const person of shown) expect(Object.keys(person).sort()).toEqual(['id', 'name', 'team']);
+    for (const person of shown)
+      expect(Object.keys(person).sort()).toEqual(['id', 'inCell', 'name', 'team']);
     expect(shown.map((p) => p.id)).not.toContain(people.elsewhere);
     const strangers = await call('POST', '/api/v1/auth/acting', token, {
       actingPersonId: people.elsewhere,
     });
     expect(strangers.statusCode).toBe(422);
+  });
+
+  it('a cell phone lists the people of its cell first, then everyone else it may choose (ADR 0251)', async () => {
+    const token = (await signIn('phone-cell3')).json().token as string;
+    const shown = await listed(token);
+    expect(shown.map((p) => p.id)).toEqual([people.floor2, people.floor]);
+    expect(shown.map((p) => p.inCell)).toEqual([true, false]);
+    const chosen = await call('POST', '/api/v1/auth/acting', token, {
+      actingPersonId: people.floor,
+    });
+    expect(chosen.statusCode).toBe(200);
+  });
+
+  it('a phone with no cell marks nobody as of its cell', async () => {
+    const shown = await listed((await signIn('phone-operator')).json().token);
+    expect(shown.every((p) => !p.inCell)).toBe(true);
   });
 
   it('is open to a phone with nobody chosen yet (that is when the picker asks), and to no personal login', async () => {
@@ -219,6 +236,8 @@ beforeAll(async () => {
   await add('vendor', 'vendor');
   await add('retired', 'production', false);
   await add('elsewhere', 'production', true, OTHER);
+  // "cell 03" typed on the person is the same cell as "Cell 3" on the phone
+  await admin.query("UPDATE person SET cell = 'cell 03' WHERE id = $1", [people.floor2]);
   asha = people.fitter!;
   const login = (username: string, role: string, shared: boolean, person: string | null) =>
     admin.query(
@@ -226,6 +245,8 @@ beforeAll(async () => {
       [TENANT, person, username, passwordHash, role, shared],
     );
   for (const role of SHARED_ROLES) await login(`phone-${role}`, role, true, null);
+  await login('phone-cell3', 'operator', true, null);
+  await admin.query("UPDATE login SET cell = 'Cell 3' WHERE username = 'phone-cell3'");
   await login('asha', 'technician', false, asha);
   app = await buildApp({ pool: db.app, logger: false, rateLimitMax: 100000 });
 }, 120_000);

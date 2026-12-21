@@ -57,6 +57,10 @@ export const reviewEn = {
   'review.today.tf.more': 'This month’s Team Focus actions still open or in progress.',
   'review.today.open': 'Open',
   'review.today.live': 'Live status of every machine',
+  // Bhaven's review row 17: with a year picked, every card says the span it covers, not "to date".
+  'review.today.span': '{{from}} to {{to}}',
+  'review.today.span.sub':
+    'The production fleet, planned maintenance left out of breakdowns. Every card covers {{from}} to {{to}}, the years picked above.',
   'review.today.averages': 'Averages',
   'review.today.averages.sub': 'Over the same period as the cards above.',
   'review.today.saved': 'Downtime already saved',
@@ -115,6 +119,10 @@ export const reviewEn = {
   'review.doc.failed': 'Could not save. Check your connection and try again.',
   'review.doc.excelFailed': 'The Excel file could not be made. Try again.',
   'review.expansion.more': 'and {{n}} more',
+  'review.expansion.open': 'List the machines added in a year',
+  'review.expansion.pick': 'Machines added in',
+  'review.expansion.latest': 'The latest year ({{year}})',
+  'review.expansion.listTitle': 'Machines added in {{year}}',
   'review.addMachine.button': 'Add machine',
   'review.addMachine.title': 'Add a machine',
   'review.addMachine.sub':

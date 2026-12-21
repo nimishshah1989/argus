@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { canAnalytics, workbookSheets, type ExportSheet } from '@uptimo/domain';
-import { apiError, calendarDay } from '@uptimo/shared';
+import { apiError, figuresDay } from '@uptimo/shared';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import { withTenant } from '@uptimo/db';
 import {
@@ -16,6 +16,8 @@ import { pmReportsForExport } from '../tickets/index.js';
 import { exportDataFor } from './export-data.js';
 import { sendBytes, type PdfDeps } from './pdf-send.js';
 import { writeXlsx } from './xlsx.js';
+import { contract } from '../../kernel/index.js';
+import { asOfQuerySchema } from './report-pdf.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
@@ -35,7 +37,7 @@ function askedDate(query: unknown): Asked {
   if (part !== undefined && part !== 'machines') return { ok: false, problem: PART_PROBLEM() };
   const which: Part = part === 'machines' ? 'machines' : 'all';
   if (asOf === undefined) return { ok: true, part: which };
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success)
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success)
     return { ok: true, asOf, part: which };
   return { ok: false, problem: DATE_PROBLEM() };
 }
@@ -127,5 +129,7 @@ async function sendWorkbook(
 }
 
 export function registerWorkbookRoute(app: FastifyInstance, deps: PdfDeps): void {
-  app.get('/api/v1/reports/workbook.xlsx', (request, reply) => sendWorkbook(deps, request, reply));
+  app.get('/api/v1/reports/workbook.xlsx', contract({ query: asOfQuerySchema }), (request, reply) =>
+    sendWorkbook(deps, request, reply),
+  );
 }

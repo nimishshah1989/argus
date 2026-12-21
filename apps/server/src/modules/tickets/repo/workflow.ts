@@ -91,7 +91,11 @@ export async function responseRepairRows(
 ): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT t.machine_id, to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM') AS month,
+      `SELECT t.id, t.ref, t.machine_id, t.lead_person_id,
+              to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM') AS month,
+              to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM-DD') AS day,
+              (SELECT r.shift_code FROM breakdown_report r WHERE r.ticket_id = t.id
+                ORDER BY r.created_at LIMIT 1) AS shift,
               t.response_min, t.active_min
          FROM ticket t
         WHERE t.reported_at >= $1 AND t.reported_at < $2

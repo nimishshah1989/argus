@@ -1,0 +1,2 @@
+- A cell's shared login now lists the people of that cell first when it asks "who is using this phone" (ADR 0251).
+- `pnpm people:hr` now reads the answers file's `link` entries (they were dropped) and a new `name` entry for names the roll writes surname first.

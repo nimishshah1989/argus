@@ -2,26 +2,31 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: real customer data out of git (issue 1060, ADR 0241) + one required check (ADR 0242)
+## This PR: Bhaven's 21 Dec sheet comments, rows 17, 19, 35, 57, 66, 77, 80 (issue 1018, no ADR)
 
-- Removed from the tree: docs/discovery/{real-2026-11-13,source,bhavin-v3,atlas-poc}. They live in the backups bucket
-  under `private-data/` (uploaded from Nimish's Mac, 21 Dec). `tools/private-data.ts` resolves them from `.private-data/`
-  (git-ignored) or `ARGUS_PRIVATE_DATA`; `pnpm private-data:pull` fetches them.
-- Readers moved: the PII guard (`tools/pii-sources.ts`), tools tests, the Cosmos seed CLI, the answer-key generator.
-  ~20 server tests seed from pseudonymised copies in `fixtures/cosmos-seed/` (names -> Person NN, keys included).
-- CI interim (repo public again for Actions minutes): `static`, `api`, `loop-tests` set ARGUS_PRIVATE_DATA_OPTIONAL=1,
-  so the real-data tests skip with a warning and pii:scan does not run in CI. Locally a missing file still throws.
-  Closing the gap = repo private + apply `infra/terraform/private-data.tf` (read role) + CI fetch step (ADR 0241 point 4).
-- `ci-ok` job: always runs, fails if any CI job failed. Branch protection should require ci-ok, loop-guard, loop-tests,
-  pr-meta.
-- Five real first names in discovery notes replaced (pii:scan skips docs/discovery).
+- Row 17 (Today, `?years=`): cards read "<from> to <to>" for the picked span (`spanOf` in dashboard/cards.ts), no
+  30-day change when the span closed before today, and `withYears` keeps the lead card's identity so the
+  breakdown-free card is drawn once. Test year-span.test.ts.
+- Row 35 (register fleet timeline): hover capped at 12 machine lines per year across segments; `AddedInYear` under
+  the chart (closed button, year select, register table of that year).
+- Row 57 (breakdown log): `choiceGroups` lists the plant's segment codes other than CNC (config) plus the engine's
+  other groups; the choice also shows on the empty log with "No breakdown recorded on <group> machines yet.".
+  Test group-choice.test.ts.
+- Row 66 check (report in project files, not git): A1-A3 numbers match the old tool except 2 workbook rows whose
+  Hrs cell disagrees with Min; the Robot was on no register sheet of the whole workbook, now on the CNC master. Analytics sheets write
+  numbers, not printed text (`sheetNumber`, seed plan/review-b66-seed). A4 table cut to the picked period; Settings team =
+  maintenance + vendors with `person.default_shift`; `pnpm team:shifts <xlsx> --tenant` loads usual shifts (dry run first).
+- Row 19: Today's response/repair cards link to /analytics/today/drill/response|repair (TimeView.tsx, response.ts);
+  the response-repair reply gains optional byPerson, byShift, entries. Row 77: /desk/<id>/last (LastTenPage.tsx,
+  `recentOf`). Row 80: Live "Every machine" card (board/fleet.ts, FleetSection.tsx); TV unchanged. Rows 19/77/80
+  were judgment calls under Nimish's 21 Dec 13:52Z rule (decide, build, tell Bhaven after).
+- Data: the 21 Dec export is loaded on Cosmos (58 phone tickets, 3 PM plans, 25 visits; snapshots
+  uptimo-before-import-2026-12-21 and uptimo-before-pm-dates-2026-12-21). The workbook is not in the repo.
 
 ## Next
 
-- Step 3: history rewrite dropping the 4 folders, after PR 1051 merges, with a merge freeze and force pushes allowed
-  on main for the duration; then a GitHub Support cache purge (Nimish).
-- Restore drill on the new account PASSED 21 Dec (7 min, counts identical); not yet in docs/plan/restore-drill-log.md.
-  Weekly dump fixed (BACKUP_BUCKET pointed at the old account); new dump 21 Dec 12:01Z.
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+- Row 66 left: PM Plan sheet next-due (PM thread); run team:shifts on Cosmos; per-page downloads vs old page files.
+- Seeds: plan/review-b66-seed (analytics numbers test), plan/review-b80-seed (Live control order lists; Plan-base).
+- Rows waiting on Bhaven's notes: 29, 36, 38, 44, 53, 59, 67, 69. Data facts still for him: VC-38 2 Mar, VC-11 4 Apr hrs vs min.

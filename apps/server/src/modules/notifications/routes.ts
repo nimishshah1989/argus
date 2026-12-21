@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { apiError } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { hashToken, lockLiveActing, lockLiveSession, requireAuth } from '../identity/index.js';
-import { actingRefusal, AUTH_MESSAGES, type AppConfig } from '../../kernel/index.js';
+import { actingRefusal, AUTH_MESSAGES, contract, type AppConfig } from '../../kernel/index.js';
 import { isPushEndpoint, normalisedEndpoint } from './endpoint.js';
 import { notify } from './notify.js';
 import { vapidConfig } from './push.js';
@@ -141,14 +141,21 @@ async function testHandler(
 export function registerPush(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
   app.get('/api/v1/push/key', (request, reply) => keyHandler(pool, request, reply));
-  app.post('/api/v1/push/subscribe', (request, reply) => subscribeHandler(pool, request, reply));
-  app.post('/api/v1/push/unsubscribe', (request, reply) =>
+  app.post('/api/v1/push/subscribe', contract({ body: subscribeSchema }), (request, reply) =>
+    subscribeHandler(pool, request, reply),
+  );
+  app.post('/api/v1/push/unsubscribe', contract({ body: unsubscribeSchema }), (request, reply) =>
     unsubscribeHandler(pool, request, reply),
   );
   // The test button sends in this request and holds a database connection while it waits for the push service.
   app.post(
     '/api/v1/push/test',
-    { config: { rateLimit: { max: TEST_PUSHES_PER_MINUTE, timeWindow: '1 minute' } } },
+    {
+      config: {
+        rateLimit: { max: TEST_PUSHES_PER_MINUTE, timeWindow: '1 minute' },
+        contract: {},
+      },
+    },
     (request, reply) => testHandler(pool, request, reply),
   );
 }

@@ -7,7 +7,13 @@ import {
   supportAccessCreateSchema,
   supportActionsQuerySchema,
 } from '@uptimo/shared';
-import { fieldProblem, idOrNotFound, withTenant, type AuthContext } from '../../kernel/index.js';
+import {
+  contract,
+  fieldProblem,
+  idOrNotFound,
+  withTenant,
+  type AuthContext,
+} from '../../kernel/index.js';
 import { audit } from '../ops/index.js';
 import { endGrant, grantById, insertGrant, listGrants, type GrantRow } from './repo/support.js';
 import { refuseSupport, requireAuth } from './service.js';
@@ -148,7 +154,7 @@ async function actions(pool: Pool, { ctx, grantId, query }: ActionsQuery, reply:
 
 export function registerSupportRoutes(app: FastifyInstance, pool: Pool): void {
   const url = '/api/v1/support-access';
-  app.post(url, async (request, reply) => {
+  app.post(url, contract({ body: supportAccessCreateSchema }), async (request, reply) => {
     const ctx = await manager(pool, request, reply);
     if (ctx) await approve(pool, ctx, request, reply);
   });
@@ -161,10 +167,14 @@ export function registerSupportRoutes(app: FastifyInstance, pool: Pool): void {
     const { id } = request.params as { id: string };
     if (ctx && idOrNotFound(reply, id, WHAT)) await end(pool, ctx, id, reply);
   });
-  app.get(`${url}/:id/actions`, async (request, reply) => {
-    const ctx = await manager(pool, request, reply);
-    const { id: grantId } = request.params as { id: string };
-    if (ctx && idOrNotFound(reply, grantId, WHAT))
-      await actions(pool, { ctx, grantId, query: request.query }, reply);
-  });
+  app.get(
+    `${url}/:id/actions`,
+    contract({ query: supportActionsQuerySchema }),
+    async (request, reply) => {
+      const ctx = await manager(pool, request, reply);
+      const { id: grantId } = request.params as { id: string };
+      if (ctx && idOrNotFound(reply, grantId, WHAT))
+        await actions(pool, { ctx, grantId, query: request.query }, reply);
+    },
+  );
 }

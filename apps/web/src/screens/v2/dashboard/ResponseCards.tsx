@@ -1,15 +1,22 @@
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import type { ResponseRepairReply } from '@uptimo/shared';
+import { yearsFrom } from '../../../analytics-figures.js';
 import { KpiCard, type KpiData } from '../../../ui/v2/kpi-card.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { dayText } from '../figures/read.js';
+import { timePath } from '../today-drill/time-read.js';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
 
 const NONE = '—';
 
-/** The two cards from the server's averages (Bhaven's review row 10). Pure. */
-export function responseKpis(reply: ResponseRepairReply, t: Translate): KpiData[] {
+/** The two cards from the server's averages (Bhaven's review row 10), each opening its drill-down (row 19). Pure. */
+export function responseKpis(
+  reply: ResponseRepairReply,
+  t: Translate,
+  years: string | null = null,
+): KpiData[] {
   const one = (id: string, value: number | null, n: number): KpiData => ({
     id: `today.${id}`,
     label: t(`review.today.${id}.avg`),
@@ -21,6 +28,10 @@ export function responseKpis(reply: ResponseRepairReply, t: Translate): KpiData[
     meaning: t(`review.today.${id}.meaning`),
     more: t(`review.today.${id}.more`),
     basis: t('review.today.response.basis', { n }),
+    link: {
+      href: timePath(id === 'response' ? 'response' : 'repair', years),
+      label: t('todayDrill.open'),
+    },
   });
   return [
     one('response', reply.avgResponseMin, reply.responseTickets),
@@ -36,6 +47,7 @@ export function ResponseCards({ read }: { read: ResponseRead }) {
   const { t } = useTranslation();
   const tr: Translate = (key, values) => t(key, { ...values }) as string;
   const { reply } = read;
+  const years = yearsFrom(useLocation().search);
   const title = t('review.today.response');
   const sub = reply
     ? t('review.today.response.sub', {
@@ -51,7 +63,7 @@ export function ResponseCards({ read }: { read: ResponseRead }) {
       {reply && reply.tickets === 0 ? <p role="status">{t('review.today.response.none')}</p> : null}
       {reply && reply.tickets > 0 ? (
         <div className="v2-tile-set">
-          {responseKpis(reply, tr).map((kpi) => (
+          {responseKpis(reply, tr, years).map((kpi) => (
             <KpiCard key={kpi.id} kpi={kpi} />
           ))}
         </div>

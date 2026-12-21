@@ -10,6 +10,7 @@ import { loadDayReport, type DayReportData } from './day-report.js';
 import { renderDayReportHtml } from './day-report-template.js';
 import { loadTeamDayReport } from './team-report.js';
 import { renderTeamDayReportHtml } from './team-day-report-template.js';
+import { contract } from '../../kernel/index.js';
 
 function isCalendarDate(value: string): boolean {
   const [year = 0, month = 0, day = 0] = value.split('-').map(Number);
@@ -194,5 +195,7 @@ async function sendDayPdf(
 }
 
 export function registerDayReports(app: FastifyInstance, deps: PdfDeps): void {
-  app.get('/api/v1/reports/day.pdf', (request, reply) => sendDayPdf(deps, request, reply));
+  app.get('/api/v1/reports/day.pdf', contract({ query: dayReportQuerySchema }), (request, reply) =>
+    sendDayPdf(deps, request, reply),
+  );
 }

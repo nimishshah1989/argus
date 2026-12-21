@@ -22,6 +22,7 @@ import { buildAuditPack, type AuditPack, type ChangeEntry } from './build.js';
 import { renderAuditPackHtml } from './html.js';
 import { auditPackSheets } from './workbook.js';
 import { writeXlsx } from '../xlsx.js';
+import { contract } from '../../../kernel/index.js';
 
 /** One pack never holds more than this many change lines: past it, the register says it was cut. */
 const CHANGE_CAP = 5000;
@@ -250,11 +251,14 @@ async function sendSummary(
 
 /** `GET /api/v1/reports/audit-pack.pdf?from=&to=` makes the PDF; `/summary` is the screen's readiness view. */
 export function registerAuditPackRoute(app: FastifyInstance, deps: PdfDeps): void {
-  app.get('/api/v1/reports/audit-pack/summary', (request, reply) =>
+  const period = contract({ query: auditPeriodSchema });
+  app.get('/api/v1/reports/audit-pack/summary', period, (request, reply) =>
     sendSummary(deps, request, reply),
   );
-  app.get('/api/v1/reports/audit-pack.xlsx', (request, reply) =>
+  app.get('/api/v1/reports/audit-pack.xlsx', period, (request, reply) =>
     sendWorkbook(deps, request, reply),
   );
-  app.get('/api/v1/reports/audit-pack.pdf', (request, reply) => sendPack(deps, request, reply));
+  app.get('/api/v1/reports/audit-pack.pdf', period, (request, reply) =>
+    sendPack(deps, request, reply),
+  );
 }
