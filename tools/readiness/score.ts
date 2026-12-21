@@ -1,6 +1,9 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { webScan } from './zap.js';
+
+export { webScan };
 
 /**
  * The production-readiness score (ADR 0240): twelve areas, weights summing to 100, each green (full weight),
@@ -37,11 +40,11 @@ export function total(areas: Area[]): number {
 }
 
 type Json = Record<string, unknown>;
-const read = (dir: string, name: string): Json | undefined =>
+export const read = (dir: string, name: string): Json | undefined =>
   existsSync(join(dir, name))
     ? (JSON.parse(readFileSync(join(dir, name), 'utf8')) as Json)
     : undefined;
-const missing = (id: string, name: string, weight: number, what: string): Area => ({
+export const missing = (id: string, name: string, weight: number, what: string): Area => ({
   id,
   name,
   weight,
@@ -243,37 +246,6 @@ export function links(dir: string): Area {
   };
 }
 
-type ZapReport = { site?: { alerts: { riskcode: string }[] }[] };
-
-/**
- * Two ZAP scans: the baseline of the signed-out live demo (zap.json) and the signed-in active API scan of the
- * local demo copy (zap-auth.json, ADR 0245). The area takes the worse of the two; one scan missing caps it at amber.
- */
-export function webScan(dir: string): Area {
-  const scans = [
-    { label: 'signed out', zap: read(dir, 'zap.json') as ZapReport | undefined },
-    { label: 'signed in', zap: read(dir, 'zap-auth.json') as ZapReport | undefined },
-  ];
-  if (scans.every((s) => !s.zap)) return missing('web-scan', 'Web attack scan', 6, 'OWASP ZAP');
-  const rank: Record<Status, number> = { green: 0, amber: 1, red: 2, missing: 1 };
-  let status: Status = 'green';
-  const parts: string[] = [];
-  for (const { label, zap } of scans) {
-    if (!zap) {
-      parts.push(`${label}: did not run`);
-      if (rank[status] < rank.amber) status = 'amber';
-      continue;
-    }
-    const alerts = (zap.site ?? []).flatMap((s) => s.alerts);
-    const high = alerts.filter((a) => a.riskcode === '3').length;
-    const medium = alerts.filter((a) => a.riskcode === '2').length;
-    const own: Status = high ? 'red' : medium ? 'amber' : 'green';
-    if (rank[own] > rank[status]) status = own;
-    parts.push(`${label}: ${high} high, ${medium} medium`);
-  }
-  return { id: 'web-scan', name: 'Web attack scan', weight: 6, status, detail: parts.join('; ') };
-}
-
 export function quality(dir: string, accepted: Accepted): Area {
   const sonar = read(dir, 'sonar.json') as
     | {
@@ -359,7 +331,7 @@ export function scoreAll(dir: string, accepted: Accepted, manualFile: string, no
     load(dir),
     pageSpeed(dir),
     links(dir),
-    webScan(dir),
+    webScan(dir, accepted),
     quality(dir, accepted),
     integrity(dir),
   ];
