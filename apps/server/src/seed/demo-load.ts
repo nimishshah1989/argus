@@ -22,7 +22,7 @@ import {
 } from '../modules/plant/seed.js';
 import { initRefCounters } from '../modules/tickets/index.js';
 import { breakdownLogExport } from './breakdown-log-export.js';
-import { demoBreakdowns } from './demo-breakdowns.js';
+import { demoBreakdowns, type HistorySize } from './demo-breakdowns.js';
 import { settingsFor } from './cosmos.js';
 import { phoneExport } from './cutover-phone.js';
 import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
@@ -35,6 +35,8 @@ import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js'
 
 const SEGMENT_CODES = ['CNC', 'Conventional', 'Process', 'Utility', 'DG', 'Robot'];
 const MIN_PASSWORD = 12;
+/** The most tickets one phone-export import takes (its payload limit). */
+const IMPORT_BATCH = 2000;
 
 export interface DemoOptions {
   /** The plant day the twelve months end on, `YYYY-MM-DD`. */
@@ -48,6 +50,11 @@ export interface DemoOptions {
    * Off by default; `pnpm demo:create` and `demo:reset` turn it on. Needs `pools.buildApp`.
    */
   live?: boolean;
+  /**
+   * A bigger plant for load tests (`pnpm load:plant`): the fleet factor and the days of history. Absent = the demo
+   * (36 machines, twelve months). Still invented throughout, and still refused beside any real company.
+   */
+  size?: HistorySize;
 }
 
 export interface DemoReport {
@@ -98,7 +105,7 @@ async function assertDemoOnly(client: PoolClient, reset: boolean): Promise<void>
 }
 
 async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
-  const plant = demoPlant(options.asOf);
+  const plant = demoPlant(options.asOf, options.size?.times);
   const passwordHash = await hashPassword(options.password);
   const client = await owner.connect();
   try {
@@ -138,7 +145,7 @@ export async function createDemo(
   pools: { owner: Pool; app: Pool; buildApp?: AppBuilder },
   options: DemoOptions,
 ): Promise<DemoReport> {
-  const plant = demoPlant(options.asOf);
+  const plant = demoPlant(options.asOf, options.size?.times);
   const tenantId = await writePlant(pools.owner, options);
   try {
     const report = await loadHistory(pools.app, tenantId, options, plant);
@@ -160,22 +167,31 @@ async function loadHistory(
   options: DemoOptions,
   plant: ReturnType<typeof demoPlant>,
 ): Promise<DemoReport> {
-  const rows = demoBreakdowns(options.asOf);
-  const firstDay = new Date(Date.parse(`${options.asOf}T00:00:00Z`) - 365 * 86_400_000)
+  const rows = demoBreakdowns(options.asOf, options.size);
+  const days = options.size?.days ?? 365;
+  const firstDay = new Date(Date.parse(`${options.asOf}T00:00:00Z`) - days * 86_400_000)
     .toISOString()
     .slice(0, 10);
   await withTenant(app, tenantId, (tx) => upsertSetting(tx, tenantId, DATA_FROM_KEY, firstDay));
   const { maintenanceCodes } = breakdownLogExport({ breakdowns: [] }).aliases;
-  const { stats } = await importBhavin(app, tenantId, phoneExport(rows, maintenanceCodes), {
-    timeZone: DEMO_TIME_ZONE,
-    afterImport: (client, id) => reconcileSlaPolicies(client, id),
-  });
+  // One import takes at most IMPORT_BATCH tickets; a load-test plant's history goes in as several batches.
+  let imported = 0;
+  let batchStatus = 'done';
+  for (let at = 0; at < rows.length && batchStatus === 'done'; at += IMPORT_BATCH) {
+    const part = rows.slice(at, at + IMPORT_BATCH);
+    const { stats } = await importBhavin(app, tenantId, phoneExport(part, maintenanceCodes), {
+      timeZone: DEMO_TIME_ZONE,
+      afterImport: (client, id) => reconcileSlaPolicies(client, id),
+    });
+    imported += stats.imported;
+    batchStatus = stats.status;
+  }
   return {
     machines: plant.machines.length,
     people: plant.people.length,
     pmPlans: plant.pmPlans.length,
-    tickets: stats.imported,
-    batchStatus: stats.status,
+    tickets: imported,
+    batchStatus,
   };
 }
 
@@ -186,7 +202,7 @@ export function demoLines(report: DemoReport): string[] {
     `machines: ${report.machines}`,
     `people with a login: ${report.people}`,
     `PM plans: ${report.pmPlans}`,
-    `breakdowns over twelve months: ${report.tickets} (batch ${report.batchStatus})`,
+    `breakdowns in the history: ${report.tickets} (batch ${report.batchStatus})`,
     ...(live
       ? [
           `open tickets: ${live.openTickets}`,

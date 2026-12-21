@@ -52,6 +52,7 @@
     "team:shifts": "tsx tools/team-shifts.ts",
     "demo:create": "tsx tools/demo-company.ts create",
     "demo:reset": "tsx tools/demo-company.ts reset",
+    "load:plant": "tsx tools/demo-company.ts create --machines 196 --years 2",
     "glossary:backfill": "tsx tools/glossary-backfill.ts",
     "spares:collect": "tsx tools/spares-collect.ts",
     "validate:full": "tsx tools/validate-full.ts",
