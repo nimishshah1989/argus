@@ -247,7 +247,11 @@ test('each page opens the tickets behind it from its own action, in the drawer, 
     const part = await partOf(page, title);
     await part.getByRole('button', { name: 'See the rows', exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`[?&]drawer=figure:${screen}$`));
-    await expect(drawer(page).getByRole('link', { name: FIRST_REF, exact: true })).toBeVisible();
+    // The page under the drawer is the old page drawn open plus All the numbers opened whole; on the dev server the
+    // drawer's first read lands 4-5 s after the press (measured 21 Dec), past the 5 s default under CI's parallel load.
+    await expect(drawer(page).getByRole('link', { name: FIRST_REF, exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(drawer(page).getByText('2 tickets counted')).toBeVisible();
     await page.goBack();
     await expect(page).not.toHaveURL(/drawer=/);
