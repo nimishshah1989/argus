@@ -9,7 +9,7 @@ import { z } from 'zod';
 export const blank = (v: unknown): unknown => (v === '' ? null : v);
 
 /** A number typed in a form: "7" is 7, "" is none. */
-export const num = (schema: z.ZodTypeAny) =>
+export const num = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess((v) => (typeof v === 'string' && v.trim() !== '' ? Number(v) : blank(v)), schema);
 
 /** A switch typed in a form: "true" and "false" are the booleans. */
@@ -29,4 +29,4 @@ export const dropBlanks = <T extends z.ZodTypeAny>(schema: T) =>
   );
 
 /** A path id that is not a uuid names no row: the routes answer 404 instead of asking the database. */
-export const isUuid = (value: string): boolean => z.string().uuid().safeParse(value).success;
+export const isUuid = (value: string): boolean => z.guid().safeParse(value).success;

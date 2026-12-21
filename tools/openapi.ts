@@ -8,8 +8,7 @@
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import type { Pool } from 'pg';
-import type { ZodTypeAny } from 'zod';
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z, type ZodTypeAny } from 'zod';
 import { errorBodySchema, REPLY_SCHEMAS } from '../packages/shared/src/replies.js';
 import { buildApp } from '../apps/server/src/app.js';
 import {
@@ -25,7 +24,7 @@ type Json = Record<string, unknown>;
 const DAY_PATTERN = '^\\d{4}-\\d{2}-\\d{2}$';
 
 /**
- * What zod-to-json-schema cannot say in OpenAPI 3.0, said the OpenAPI way: a calendar day is `format: date`
+ * What the zod JSON Schema cannot say in OpenAPI 3.0, said the OpenAPI way: a calendar day is `format: date`
  * (its "real day" refinement is invisible otherwise), and a nullable enum lists `null` among its values.
  */
 function tidy(node: unknown): unknown {
@@ -46,12 +45,13 @@ function tidy(node: unknown): unknown {
  * object refuses other keys: a plain zod object drops them, so the description lets them through too.
  */
 export function jsonSchema(schema: ZodTypeAny): Json {
-  const { $schema: _drop, ...rest } = zodToJsonSchema(schema, {
-    target: 'openApi3',
-    $refStrategy: 'none',
-    removeAdditionalStrategy: 'strict',
-    // A pipe (`ids=a,b` read as a list) is described by what the caller sends, not what the handler gets.
-    pipeStrategy: 'input',
+  // Described as the caller sends it (`io: 'input'`): a pipe (`ids=a,b` read as a list) shows its input side,
+  // and a plain object gets no `additionalProperties: false`.
+  const { $schema: _drop, ...rest } = z.toJSONSchema(schema, {
+    target: 'openapi-3.0',
+    io: 'input',
+    reused: 'inline',
+    unrepresentable: 'any',
   }) as Json;
   return tidy(rest) as Json;
 }

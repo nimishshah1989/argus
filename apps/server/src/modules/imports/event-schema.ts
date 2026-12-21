@@ -50,7 +50,7 @@ const timestamp = z.string().transform((value, context) => {
   try {
     return strictIsoTimestamp(value);
   } catch (error) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: (error as Error).message });
+    context.addIssue({ code: 'custom', message: (error as Error).message });
     return z.NEVER;
   }
 });
@@ -98,13 +98,13 @@ const editPayload = z
   .strict()
   .superRefine((payload, context) => {
     if (payload.changes.length > IMPORT_LIMITS.editChanges) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ['changes'], message: 'array_cap' });
+      context.addIssue({ code: 'custom', path: ['changes'], message: 'array_cap' });
       return;
     }
     const fields = payload.changes.map((item) => item.field);
     if (new Set(fields).size !== fields.length) {
       context.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['changes'],
         message: 'duplicate_field',
       });
@@ -196,24 +196,24 @@ const eventUnion = z
     const reasons = new Set(['leave', 'restore', 'transfer', 'update', 'cancel', 'edit']);
     if (event.type === 'utility_loss' && event.by !== null) {
       context.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['by'],
         message: 'A utility line has no actor',
       });
     }
     if (actors.has(event.type) && event.by === null) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: ['by'], message: 'Actor is required' });
+      context.addIssue({ code: 'custom', path: ['by'], message: 'Actor is required' });
     }
     if (reasons.has(event.type) && event.text === null) {
       context.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['text'],
         message: 'Reason or note is required',
       });
     }
     if (event.type === 'report' && event.text !== null) {
       context.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         path: ['text'],
         message: 'Report text must be null',
       });
@@ -228,7 +228,7 @@ export const bhavinEventSchema: ZodType<BhavinEvent> = z
         assertEventPayload((value as { payload: unknown }).payload);
       } catch (error) {
         context.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: ['payload'],
           message: (error as Error).message,
         });

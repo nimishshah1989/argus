@@ -17,7 +17,7 @@ const subscribeSchema = z.object({
     endpoint: z.string().max(2048).refine(isPushEndpoint),
     keys: z.object({ p256dh: z.string().min(1), auth: z.string().min(1) }),
   }),
-  actingPersonId: z.string().uuid().optional(),
+  actingPersonId: z.guid().optional(),
 });
 const TEST_PUSHES_PER_MINUTE = 10;
 const unsubscribeSchema = z.object({ endpoint: z.string().min(1) });

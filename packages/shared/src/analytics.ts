@@ -158,7 +158,7 @@ export function profileRuleProblem(
   return null;
 }
 
-const id = z.string().uuid();
+const id = z.guid();
 
 /**
  * The one profile row. This is a SINGLE-ROW settings resource: `GET /analytics-profile` lists that one row,
@@ -280,7 +280,7 @@ export const machineDrillRowSchema = z
     status: z.enum(['active', 'idle', 'scrapped']),
     criticality: z.enum(['A', 'B', 'C']).nullable(),
     excludedFromProduction: z.boolean(),
-    metadata: z.record(z.unknown()),
+    metadata: z.record(z.string(), z.unknown()),
   })
   .strict();
 

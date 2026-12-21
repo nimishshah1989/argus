@@ -90,7 +90,7 @@ export type NudgeAckBody = z.infer<typeof nudgeAckBodySchema>;
  */
 export const nudgeAcceptSchema = z
   .object({
-    machineId: z.string().uuid().optional(),
+    machineId: z.guid().optional(),
   })
   .strict();
 export type NudgeAcceptBody = z.infer<typeof nudgeAcceptSchema>;
@@ -101,7 +101,7 @@ export type NudgeAcceptBody = z.infer<typeof nudgeAcceptSchema>;
  */
 export const nudgeTicketReplySchema = z
   .object({
-    ticketId: z.string().uuid(),
+    ticketId: z.guid(),
     ref: z.string().min(1),
     created: z.boolean(),
   })
@@ -148,7 +148,7 @@ export const actionCenterBoardSchema = z
   .object({
     asOf: calendarDay,
     snoozeDays: z.number(),
-    types: z.record(nudgeRuleSchema, z.string()),
+    types: z.partialRecord(nudgeRuleSchema, z.string()),
     nudges: z.array(boardNudgeSchema),
     counts: z
       .object({ open: countSchema, ack: countSchema, snoozed: countSchema, resolved: countSchema })

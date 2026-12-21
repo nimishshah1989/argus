@@ -7,7 +7,7 @@ import { MESSAGE_BODY_MAX } from './work-model.js';
  * message's payload (ids only).
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 const iso = z.string();
 const body = z
   .string()
