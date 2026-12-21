@@ -2,15 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
+**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: Chat fills the screen on a desktop (issue 1045, part 4 of 5; ADR 0232)
+## This PR: nightly production-readiness score (issue 1056, ADR 0240)
 
-- Seed `plan/chat-wide-seed`: ADR 0232 only.
-- Build: `screens/v2/chat/chat.css`: from 1024 px the grid is the screen height under the menu (`100dvh - 210px`), list and messages scroll in their panes, the third column (a room's people) only when it has content (`:has`); the one-pane switch moved from 1100 px to 1023 px.
-- CSS only; markup and phone view unchanged. Checked on a local demo build at 1440 px.
-- Merged before: tables 1046, top menu 1047, Desk 1048 (d29ce07).
+- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
+- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
+  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
+  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
+  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
+- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
+  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
+  /mnt/project-files/readiness/first-run/.
 
 ## Next
 
-5. Floor on a desktop: tabs as a top row, report form beside My complaints (built in a local copy, ADR 0233 drafted). Phone views unchanged. Mockups: /mnt/project-files/layout-proposal/.
+- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
+  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
+- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.

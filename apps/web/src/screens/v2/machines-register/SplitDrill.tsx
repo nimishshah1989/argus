@@ -99,7 +99,7 @@ export function useSplitDrill(docNo: string): {
   };
   const close = () => {
     if ((location.state as { drillFromRegister?: boolean } | null)?.drillFromRegister) {
-      navigate(-1);
+      void navigate(-1);
       return;
     }
     const next = new URLSearchParams(params);

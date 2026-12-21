@@ -9,11 +9,10 @@ import { openProfile } from './profile.js';
  * and each report now prints its own period line (analytics-reports.spec.ts).
  */
 /**
- * The menu of floor words (ADR 0086) in the top menu's order (ADR 0230): a wide screen's bar shows seven names and the
- * desk, with Spares under Machines and Park for later under Reports; the phone menu lists each right after its parent.
+ * The menu of floor words (ADR 0086) in the approved order (ADR 0230): seven sections, Spares listed under Machines and
+ * Park for later under Reports, then the desk. The sidebar (ADR 0234) and the phone menu list the same links.
  */
-const BAR = ['Today', 'Breakdowns', 'Machines', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
-const PHONE = [
+const MENU = [
   'Today',
   'Breakdowns',
   'Machines',
@@ -36,7 +35,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   const menu = page.getByRole('navigation', { name: 'Analytics', exact: true });
-  await expect(menu.getByRole('link')).toHaveText(wide ? BAR : PHONE);
+  await expect(menu.getByRole('link')).toHaveText(MENU);
   await expect(menu.getByRole('link', { name: 'Reports', exact: true })).toHaveAttribute(
     'aria-current',
     'page',

@@ -64,7 +64,10 @@ jobs:
   static:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12 # 2-core runners since the repo went private (ADR 0246)
+    # The 7 GB runner gives Node a ~2 GB heap by default; tsc over the whole repo ran out of it once (21 Dec).
+    env:
+      NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
         with:
@@ -91,6 +94,7 @@ jobs:
       - run: pnpm migrations:check
       - run: pnpm ui:check
       - run: pnpm audit:deps
+      - run: pnpm size # ADR 0246: the 400-line file cap blocks
       - run: pnpm audit:lean
         continue-on-error: true # ADR 0038: warns, never blocks
       - continue-on-error: true # ADR 0037: paperwork warns, never blocks
@@ -107,7 +111,7 @@ jobs:
     if: ${{ !github.event.pull_request.draft && needs.changes.outputs.server == 'true' }}
     name: api (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20 # 2-core runners since the repo went private (ADR 0246)
     strategy:
       fail-fast: false
       matrix:
@@ -121,8 +125,8 @@ jobs:
         # tests; the job still reports, so required checks stay green.
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
@@ -147,7 +151,7 @@ jobs:
     if: ${{ !github.event.pull_request.draft && needs.changes.outputs.web == 'true' }}
     name: browser (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # 2-core runners since the repo went private (ADR 0246)
     strategy:
       fail-fast: false
       matrix:
@@ -161,8 +165,8 @@ jobs:
         # tests; the job still reports, so required checks stay green.
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
@@ -197,7 +201,7 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.0-noble
       options: --ipc=host
     # 15 per shard: one job took 7 to 12 minutes for every v2 screen's specs; a run cancelled at the limit hides
-    # real failures. Baselines are the same files for every shard.
+    # real failures. Baselines are the same files for every shard. 2-core runners (private repo, 21 Dec) took 9.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -207,9 +211,9 @@ jobs:
       - id: paths
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             run=false
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|tools/gallery-baselines\.sh$|tools/install-fonts\.sh$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|tools/gallery-baselines\.sh$|tools/install-fonts\.sh$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       # The pinned fonts-noto-core 20201225-2 from two checksummed files, not `apt-get update` (234 s of 705). The
@@ -252,9 +256,9 @@ jobs:
       - id: paths
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             run=false
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - run: npm i -g pnpm@10.30.3 && pnpm install --frozen-lockfile
