@@ -14,7 +14,8 @@ import { numberIn } from '../figures/read.js';
 import { PlantWide } from '../dashboard/Parts.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
 import { registerSheets } from './sweep.js';
-import { expansionSpec } from './expansion.js';
+import { SelectField } from '../../../ui/v2/select-field.js';
+import { addedInYear, addedYears, expansionSpec } from './expansion.js';
 import { Bubble } from '../dashboard/BubbleChart.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { tileNumber, type RegisterGlance } from './glance.js';
@@ -110,14 +111,53 @@ export function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
     total: t('elevate.expansion.total'),
     more: (n) => t('review.expansion.more', { n }),
   });
-  return spec ? (
-    <ChartCard
-      spec={spec}
-      sub={t('elevate.expansion.sub')}
-      aria={t('elevate.expansion.aria')}
-      numbers
-    />
-  ) : null;
+  if (!spec) return null;
+  return (
+    <div className="v2-stack v2-gap-12">
+      <ChartCard
+        spec={spec}
+        sub={t('elevate.expansion.sub')}
+        aria={t('elevate.expansion.aria')}
+        numbers
+      />
+      <AddedInYear tables={tables} />
+    </div>
+  );
+}
+
+/**
+ * The whole list of one year's machines, under the timeline (Bhaven's review row 35): the tooltip lists a few and is
+ * cut at the chart's edge, so the full list of the year picked here is a table, newest year first.
+ */
+function AddedInYear({ tables }: { tables: RegisterPageModel['tables'] }) {
+  const { t } = useTranslation();
+  const years = addedYears(tables);
+  const [open, setOpen] = useKeptState(false, 'register-added-open');
+  const [picked, setPicked] = useKeptState('', 'register-added-year');
+  const year = picked === '' ? years[0] : Number(picked);
+  if (year === undefined) return null;
+  if (!open)
+    return (
+      <div>
+        <Button tier="secondary" small onClick={() => setOpen(true)}>
+          {t('review.expansion.open')}
+        </Button>
+      </div>
+    );
+  const table = addedInYear(tables, year, t('review.expansion.listTitle', { year }));
+  if (!table) return null;
+  return (
+    <div className="v2-stack v2-gap-8">
+      <SelectField
+        label={t('review.expansion.pick')}
+        all={t('review.expansion.latest', { year: years[0] ?? year })}
+        value={picked}
+        options={years.map((y) => ({ key: String(y), label: String(y) }))}
+        onChange={setPicked}
+      />
+      <EngineTable table={table} />
+    </div>
+  );
 }
 
 export function WorstFirst({ fix }: { fix: NonNullable<RegisterPageModel['fix']> }) {

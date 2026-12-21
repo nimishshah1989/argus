@@ -248,7 +248,7 @@ async function actingChoices(pool: Pool, request: FastifyRequest, reply: Fastify
     reply.code(403).send(apiError('forbidden', 'Only a shared phone chooses who is using it'));
     return;
   }
-  reply.send({ people: await listActingChoices(pool, ctx.tenantId, ctx.role) });
+  reply.send({ people: await listActingChoices(pool, ctx.tenantId, ctx.role, ctx.cell) });
 }
 
 async function logout(pool: Pool, request: FastifyRequest, reply: FastifyReply) {

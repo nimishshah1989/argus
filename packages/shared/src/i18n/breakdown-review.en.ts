@@ -37,6 +37,7 @@ export const breakdownReviewEn = {
     'Hours recorded on {{count}} NO DT entries: attended outside production hours, so not downtime.',
   'bdReview.group.label': 'Machine category',
   'bdReview.group.cnc': 'CNC',
+  'bdReview.group.empty': 'No breakdown recorded on {{group}} machines yet.',
   'bdReview.edit.open': 'Edit',
   'bdReview.edit.title': 'Edit breakdown',
   'bdReview.edit.sub':

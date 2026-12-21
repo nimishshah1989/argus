@@ -181,3 +181,45 @@ jobs:
           path: |
             out/readiness.json
             out/readiness.md
+
+  alert:
+    # A broken nightly check reaches a person (ADR 0243): an issue assigned to READINESS_ALERT_TO (default: the repo
+    # owner), whom GitHub emails. A later failing night comments on the open issue. A healthy night stays silent.
+    name: tell a person
+    needs: [code, sonar, stack, demo, score]
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: readiness
+          path: in
+      - name: Open or update the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOBS: >-
+            code=${{ needs.code.result }} sonar=${{ needs.sonar.result }} stack=${{ needs.stack.result }}
+            demo=${{ needs.demo.result }} score=${{ needs.score.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ASSIGNEE: ${{ vars.READINESS_ALERT_TO || github.repository_owner }}
+        run: |
+          node tools/readiness/alert.ts in/readiness.json "$JOBS" "$RUN_URL" > alert.md
+          if [ ! -s alert.md ]; then echo "healthy night: no alert"; exit 0; fi
+          cat alert.md >> "$GITHUB_STEP_SUMMARY"
+          gh api "repos/$GITHUB_REPOSITORY/labels" -f name=readiness-alert -f color=d73a4a >/dev/null 2>&1 || true
+          open=$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&labels=readiness-alert&per_page=1" --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$open/comments" -F body=@alert.md --jq '"commented on #\(.issue_url | split("/") | last)"'
+          else
+            gh api "repos/$GITHUB_REPOSITORY/issues" -f title='Nightly readiness check failed' -F body=@alert.md \
+              -f 'labels[]=readiness-alert' -f "assignees[]=$ASSIGNEE" --jq '"opened #\(.number)"'
+          fi

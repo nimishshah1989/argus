@@ -24,16 +24,18 @@ async function waitsByTicket(tx: PoolClient, from: Date, to: Date): Promise<Map<
     type: row.type as string,
     at: new Date(row.at as string).toISOString(),
     reason: (row.reason as string | null) ?? null,
+    isVendor: (row.is_vendor as boolean | null) ?? null,
   }));
-  // The plant words its own reasons: a code that says nothing ("R3") is known by its label.
-  const labels = new Map(
-    (await waitReasonsForInsights(tx)).map((row) => [String(row.code), String(row.label ?? '')]),
+  // The plant words its own reasons: a code that says nothing ("R3") is known by its label, and a vendor reason
+  // stays the vendor's.
+  const reasons = new Map(
+    (await waitReasonsForInsights(tx)).map((row) => [
+      String(row.code),
+      { label: String(row.label ?? ''), isVendor: row.is_vendor === true },
+    ]),
   );
-  return spareWaitMinutes(
-    events,
-    from.toISOString(),
-    to.toISOString(),
-    (reason) => labels.get(reason) ?? '',
+  return spareWaitMinutes(events, from.toISOString(), to.toISOString(), (reason) =>
+    reasons.get(reason),
   );
 }
 

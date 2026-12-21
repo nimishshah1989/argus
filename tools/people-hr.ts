@@ -95,12 +95,33 @@ export function rollRows(sheets: Sheets): HrRow[] {
   throw new Error('no sheet has an "Emp ID" column');
 }
 
-function readAnswers(path: string | null): Answers {
-  if (!path) return { accept: [], reject: [] };
-  const raw = JSON.parse(readFileSync(path, 'utf8')) as Partial<
-    Record<'accept' | 'reject', unknown[]>
-  >;
-  return { accept: (raw.accept ?? []).map(String), reject: (raw.reject ?? []).map(String) };
+/** The answers file plus `name`: how the plant writes an employee's name where the roll has it another way. */
+export type AnswersFile = Answers & { name: Record<string, string> };
+
+const byId = <T>(raw: unknown, each: (value: unknown) => T): Record<string, T> =>
+  Object.fromEntries(
+    Object.entries(raw && typeof raw === 'object' ? raw : {}).map(([id, v]) => [id, each(v)]),
+  );
+
+/** `{"accept": [ids], "reject": [ids], "link": {id: [names]}, "name": {id: "Name as written"}}`, every part optional. */
+export function parseAnswers(text: string): AnswersFile {
+  const raw = JSON.parse(text) as Record<string, unknown>;
+  const ids = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+  return {
+    accept: ids(raw.accept),
+    reject: ids(raw.reject),
+    link: byId(raw.link, ids),
+    name: byId(raw.name, String),
+  };
+}
+
+/** The roll with the plant's own spelling of a name put in place of the roll's. */
+export function renamedRows(roll: readonly HrRow[], name: Record<string, string>): HrRow[] {
+  return roll.map((row) => (name[row.empId] ? { ...row, name: name[row.empId]! } : row));
+}
+
+function readAnswers(path: string | null): AnswersFile {
+  return path ? parseAnswers(readFileSync(path, 'utf8')) : parseAnswers('{}');
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
@@ -112,7 +133,8 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   if (!url) throw new Error(`DATABASE_URL is required\n${USAGE}`);
   if (statSync(args.file).size > 20_000_000) throw new Error('the roll is over 20 MB');
   assertLocalUrl(url, args.flags.has('--allow-remote'));
-  const roll = rollRows(readWorkbook(args.file));
+  const answers = readAnswers(args.answers);
+  const roll = renamedRows(rollRows(readWorkbook(args.file)), answers.name);
   const pool = createPool(url);
   try {
     const tenant = await resolveTenant(pool, args.tenant);
@@ -120,7 +142,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     const result = await loadPeople(pool, tenant.id, roll, {
       apply,
       operator: args.operator,
-      answers: readAnswers(args.answers),
+      answers,
       defaultPassword: process.env.PEOPLE_DEFAULT_PASSWORD,
       switchOffUnlisted: args.flags.has('--switch-off-unlisted'),
       cellPhones: args.flags.has('--cell-phones'),

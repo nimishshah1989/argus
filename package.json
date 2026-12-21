@@ -52,6 +52,7 @@
     "cutover:import": "tsx tools/cutover-import.ts",
     "people:hr": "tsx tools/people-hr.ts",
     "pm:dates": "tsx tools/pm-dates.ts",
+    "team:shifts": "tsx tools/team-shifts.ts",
     "demo:create": "tsx tools/demo-company.ts create",
     "demo:reset": "tsx tools/demo-company.ts reset",
     "load:plant": "tsx tools/demo-company.ts create --machines 196 --years 2",

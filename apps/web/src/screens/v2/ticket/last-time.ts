@@ -17,6 +17,11 @@ export function wantsLastTime(ticket: Ticket): boolean {
 
 /** The machine's latest closed breakdown reported before this ticket; null when it has none. */
 export function previousOf(current: Ticket, closed: readonly Ticket[]): Ticket | null {
+  return recentOf(current, closed, 1)[0] ?? null;
+}
+
+/** The machine's last `count` closed breakdowns reported before this ticket, newest first (row 77). */
+export function recentOf(current: Ticket, closed: readonly Ticket[], count: number): Ticket[] {
   const before = Date.parse(current.reportedAt);
   const earlier = closed.filter(
     (t) =>
@@ -27,7 +32,7 @@ export function previousOf(current: Ticket, closed: readonly Ticket[]): Ticket |
       Date.parse(t.reportedAt) < before,
   );
   earlier.sort((a, b) => Date.parse(b.reportedAt) - Date.parse(a.reportedAt));
-  return earlier[0] ?? null;
+  return earlier.slice(0, count);
 }
 
 export type Verdict = 'repeat' | 'new' | 'unsure';
