@@ -112,13 +112,15 @@ const LABEL: Record<string, string> = {
 };
 
 /** The pages the twenty Dashboard figures show on (ADR 0078): Today keeps the headline, the rest moved. */
-type Home = 'today' | 'explorer' | 'registers' | 'problems';
+// `drill`: Today's drill-down pages (Bhaven's review row 18) read their own keys and draw no card of their own.
+type Home = 'today' | 'explorer' | 'registers' | 'problems' | 'drill';
 const PATH: Record<Home, string> = {
   today: '/analytics/today',
   explorer: '/analytics/breakdowns?screen=a3-mttr-mtbf',
   // The plant-wide figures moved with the register's breakdown view to Park for later (Bhaven's review row 25).
   registers: '/analytics/machines?screen=registers&show=breakdowns',
   problems: '/analytics/breakdowns?screen=a10-problems',
+  drill: '/analytics/today/drill/bdcount',
 };
 
 /** The page each Dashboard figure shows on: Breakdown overview on Today, every other group on its question page. */
@@ -143,6 +145,8 @@ const HOME: Record<string, Home> = {
   'dashboard.bubble-chart': 'registers',
   'dashboard.expansion-timeline': 'registers',
   'dashboard.costliest-problems': 'problems',
+  'dashboard.drills': 'drill',
+  'dashboard.drills-free': 'drill',
 };
 
 /** Opens a page that holds Dashboard figures and every fold on it; Today's body is ready with its top cards, the rest with All the numbers. */
@@ -414,6 +418,17 @@ async function expectChecklist(page: Page, reply: FiguresReply) {
  * Packet 38.3's journey, on the v2 Dashboard: a head signs in on Today, sees the values the live API returns, opens one
  * figure's rows, sees a held figure stay honest, and opens the v2 data checklist and the tickets behind its gaps.
  */
+/** The card itself opens its drill-down page (Bhaven's review row 18), and Back returns to Today. */
+async function expectDrillPage(page: Page, key: string): Promise<void> {
+  await tile(page, key)
+    .getByRole('link', { name: /Open the drill-down/ })
+    .click();
+  await expect(page).toHaveURL(/\/analytics\/today\/drill\/[a-z]+$/);
+  await expect(page.getByRole('link', { name: 'Back to Today', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/analytics\/today$/);
+}
+
 test('a head lands on Today with the live figures, a drill and the data checklist', async ({
   page,
 }) => {
@@ -440,8 +455,8 @@ test('a head lands on Today with the live figures, a drill and the data checklis
 
   // Today first: the headline figures, and none of the ones that moved.
   await openHome(page, 'today');
-  for (const figure of dashboard)
-    if (HOME[figure.key] !== 'today') await expect(tile(page, figure.key)).toHaveCount(0);
+  const moved = dashboard.filter((figure) => !['today', 'drill'].includes(HOME[figure.key]!));
+  for (const figure of moved) await expect(tile(page, figure.key)).toHaveCount(0);
 
   // Bhaven's review rows 13 and 14: the machines down are one line under the search; the inbox is in the Action Center.
   await expect(page.locator('.today-down')).toBeVisible();
@@ -464,6 +479,7 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   ).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
+  await expectDrillPage(page, drilled!.key);
   await expectChecklist(page, reply);
 
   // Then each page in turn, every figure it holds. A held figure never invents a number.

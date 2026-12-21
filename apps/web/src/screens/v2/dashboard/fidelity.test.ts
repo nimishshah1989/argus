@@ -17,6 +17,7 @@ import { bandOf, filterDots, NO_FILTERS } from './bubble.js';
 import type { DashboardFacts, DashboardModel, PlantMachine } from './model.js';
 import { movedModel, type MovedModel } from './moved.js';
 import { DashboardView } from './View.js';
+import { DRILL_OF_TILE } from '../today-drill/read.js';
 
 /**
  * "Match Bhavin" for the Dashboard: what his page had that ours lost, each shown on the engine's own reply for the
@@ -47,8 +48,15 @@ const RUNNING = [
   'no-downtime-hours',
   'breakdown-free',
 ];
+// Bhaven's review row 18: a card with its own drill-down page links there; the rest still open their rows.
+const PAGES_ON_TODAY = RUNNING.filter(
+  (key) => DRILL_OF_TILE[`dashboard.${key}`] !== undefined,
+).length;
 const DRILLS_ON_TODAY = real.figures.filter(
-  (f) => RUNNING.includes(f.key.replace('dashboard.', '')) && f.drill.ids.length > 0,
+  (f) =>
+    RUNNING.includes(f.key.replace('dashboard.', '')) &&
+    DRILL_OF_TILE[f.key] === undefined &&
+    f.drill.ids.length > 0,
 ).length;
 const board = (high: number, med: number): ActionCenterBoardReply =>
   ({
@@ -363,10 +371,11 @@ describe('the page', () => {
     expect(out.match(/v2-kpi v2-kpi-hero/g)).toHaveLength(1);
     expect(cards.match(/data-tone="gain"/g)).toHaveLength(1);
     expect(cards.match(/data-tone="loss"/g)).toHaveLength(3);
-    // The two top cards (Action Center, Team Focus) are links to their pages (Bhaven's review row 5); every figure card
-    // opens its rows. The register links and Problem Analysis' link moved with Machine data and the costliest problems.
-    expect(out.match(/data-stretch="link"/g)).toHaveLength(2);
-    expect(out.match(/data-stretch="drill"/g)).toHaveLength(DRILLS_ON_TODAY);
+    // The two top cards (Action Center, Team Focus) are links to their pages (Bhaven's review row 5); a figure card
+    // opens its drill-down page (row 18) or its rows. The register links and Problem Analysis' link moved with Machine
+    // data and the costliest problems.
+    expect(out.match(/data-stretch="link"/g)).toHaveLength(2 + PAGES_ON_TODAY);
+    expect(out.match(/data-stretch="drill"/g) ?? []).toHaveLength(DRILLS_ON_TODAY);
     expect(out.match(/>Open register</g)).toBeNull();
     expect(out).not.toContain('View Problem Analysis');
   });

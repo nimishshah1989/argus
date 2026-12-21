@@ -5,6 +5,8 @@ import { DashboardsPage } from './dashboards/Page.js';
 import { MachinePage } from './machine/Page.js';
 import { LiveFrame } from './live-frame.js';
 import { liveScreen } from './live.js';
+import { DRILL_KINDS, type DrillKind } from './today-drill/read.js';
+import { TodayDrillPage } from './today-drill/View.js';
 
 /** The data checklist's own route, inside the Today group's shell. */
 export function DataChecklistPage() {
@@ -28,6 +30,19 @@ export function MachinePageRoute() {
     // eslint-disable-next-line i18next/no-literal-string -- a group, a section and a screen id, not copy
     <LiveFrame entry={{ group: 'machines', section: 'machines', screen: 'machine-page' }}>
       {(nav) => <MachinePage key={id} id={id} nav={nav} />}
+    </LiveFrame>
+  );
+}
+
+/** One of Today's drill-downs (`/analytics/today/drill/:kind`, Bhaven's review row 18); an unknown kind goes to Today. */
+export function TodayDrillRoute() {
+  const { kind = '' } = useParams();
+  const found = DRILL_KINDS.find((k): k is DrillKind => k === kind);
+  if (!found) return <Navigate to="/analytics/today" replace />;
+  return (
+    // eslint-disable-next-line i18next/no-literal-string -- a group, a section and a screen id, not copy
+    <LiveFrame entry={{ group: 'today', section: 'today', screen: 'dashboard' }}>
+      {(nav) => <TodayDrillPage key={found} kind={found} nav={nav} />}
     </LiveFrame>
   );
 }

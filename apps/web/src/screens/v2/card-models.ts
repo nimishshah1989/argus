@@ -19,6 +19,8 @@ import { cellLogModel } from './cell-change-log/adapter.js';
 import { compareFixture } from './compare/fixture.js';
 import { COMPARABLE } from './compare/fixture-rows.js';
 import { dashboardModel } from './dashboard/adapter.js';
+import { drillPageOf } from './today-drill/model.js';
+import { DRILL_KINDS } from './today-drill/read.js';
 import { movedModel } from './dashboard/moved.js';
 import { dataChecklistFixture } from './data-checklist/fixture.js';
 import { energyFromReply } from './energy/live.js';
@@ -49,6 +51,10 @@ function logPulseCards(t: typeof catalogue) {
  * Every v2 screen that draws a KPI card, a figure tile or a chart card, built from the frozen 11 November engine reply
  * or the screen's own fixture: what the destinations guard (`destinations.test.ts`) walks. Test-only.
  */
+/** Every drill-down page Today's cards open (Bhaven's review row 18), from the same reply. */
+const todayDrills = (reply: ReturnType<typeof realReply>) =>
+  DRILL_KINDS.map((kind) => drillPageOf(kind, reply, new URLSearchParams(), catalogue as never));
+
 export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
   const reply = realReply();
   const machines = ENGINE_DATA.machines.map((m) => ({
@@ -107,5 +113,6 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
       ),
     'shift-kpis': () => shiftKpisFromReply(reply),
     'team-focus': () => teamFocusFixture,
+    'today-drill': () => todayDrills(reply),
   };
 }

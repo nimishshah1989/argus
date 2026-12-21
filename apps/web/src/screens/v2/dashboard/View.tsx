@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
+import { useLocation } from 'react-router-dom';
+import { yearsFrom } from '../../../analytics-figures.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { withYears } from './cards.js';
 import type { DashboardModel } from './model.js';
 import { Cards } from './Parts.js';
 import { ResponseCards, type ResponseRead } from './ResponseCards.js';
@@ -28,7 +31,9 @@ const NOTHING_READ: TodayReads = { response: { failed: false } };
  * Action Center, Team load into Team Focus, and the tickets past their clock to Park for later.
  */
 function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
-  const free = model.sections.filter((section) => section.id === 'free');
+  const years = yearsFrom(useLocation().search);
+  const sections = model.sections.map((section) => withYears(section, years));
+  const free = sections.filter((section) => section.id === 'free');
   return (
     <>
       <HeroSearch />
@@ -36,7 +41,7 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
       {reads.years ? <div className="today-years">{reads.years}</div> : null}
       <TopCards counts={{ ...model.counts, pm: reads.pm }} pm={reads.pm !== undefined} />
       <LiveLink />
-      {model.sections
+      {sections
         .filter((section) => section.id !== 'free')
         .map((section) => (
           <Cards key={section.id} section={section} />

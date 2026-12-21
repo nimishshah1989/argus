@@ -7,7 +7,8 @@ const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 /**
  * The v2 Dashboard on the real server, the single smoke: it loads at Today's address with the engine's own figures,
- * a figure opens the rows behind it in the drawer, Back closes it, and the page passes axe in light and dark.
+ * a figure's value opens the rows behind it in the drawer, Back closes it, the card opens its drill-down page, and the
+ * page passes axe in light and dark.
  * The figure-by-figure and needs-now assertions live in analytics.spec.ts and the adapter's unit test.
  */
 for (const scheme of ['light', 'dark'] as const) {
@@ -32,8 +33,10 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(
       availability.getByRole('button', { name: /Show the rows behind Fleet availability/ }),
     ).toBeVisible();
-    // ADR 0060: the whole card is the control, not only its value.
-    await availability.click();
+    // The value opens the rows behind it; the rest of the card opens its drill-down page (Bhaven's review row 18).
+    await availability
+      .getByRole('button', { name: /Show the rows behind Fleet availability/ })
+      .click();
     await expect(page).toHaveURL(/[?&]drawer=figure:dashboard\.fleet-availability/);
     const drawer = page.locator('aside.v2-drawer');
     await expect(drawer).not.toHaveAttribute('inert', '');
@@ -59,5 +62,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.goBack();
     await expect(drawer).toHaveAttribute('inert', '');
     await expect(page).not.toHaveURL(/drawer=/);
+
+    await availability.click();
+    await expect(page).toHaveURL(/\/analytics\/today\/drill\/avail$/);
+    await expect(page.getByRole('link', { name: 'Back to Today', exact: true })).toBeVisible();
   });
 }

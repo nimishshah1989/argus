@@ -264,3 +264,6 @@ export const a1BdPmFigure: Computer = ({ data, asOf, profile, history }) => {
     drillIds: ctx.entries.map((entry) => entry.row.ticket.id),
   };
 };
+
+/** A1's context (cells, hours and windows), read by Today's availability and BD % drill-downs (Bhaven's review row 18). */
+export const a1Context = buildContext;

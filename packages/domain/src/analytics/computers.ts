@@ -21,6 +21,8 @@ import { bubbleChart, expansionTimeline } from './dashboard-charts.js';
 import { breakdownFree, costliestProblems } from './dashboard-flags.js';
 import { dataChecklist } from './data-checklist.js';
 import { footprint } from './footprint.js';
+import { todayDrillFreeFigure } from './today-drill-free.js';
+import { todayDrillsFigure } from './today-drills.js';
 import { isProduction } from './machine-facts.js';
 import { machinePage } from './machine-page.js';
 import { oemAnalyticsFigure } from './oem.js';
@@ -194,6 +196,9 @@ export const dashboardComputers: Readonly<Record<string, Computer>> = {
   'dashboard.expansion-timeline': expansionTimeline,
   'dashboard.breakdown-free': breakdownFree,
   'dashboard.costliest-problems': costliestProblems,
+  // Bhaven's review row 18: what each Today tile opens.
+  'dashboard.drills': todayDrillsFigure,
+  'dashboard.drills-free': todayDrillFreeFigure,
   // Owner 38's data-quality report: a screen-level key, computed here with the Dashboard's numbers.
   'data-checklist': dataChecklist,
 };

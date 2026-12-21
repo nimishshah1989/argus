@@ -40,6 +40,8 @@ const SCOPE: Record<string, string> = {
   'shift-kpis': 'shift-kpis',
   spares: 'spares',
   'team-focus': 'team-focus',
+  // Today's drill-down pages (Bhaven's review row 18) are drawn inside Today's frame.
+  'today-drill': 'dashboard',
 };
 
 /**

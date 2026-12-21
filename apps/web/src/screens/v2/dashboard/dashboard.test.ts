@@ -30,7 +30,11 @@ const machines: PlantMachine[] = ENGINE_DATA.machines.map((m) => ({
   category: m.category ?? null,
   cell: m.cell ?? null,
 }));
-const dashboardKeys = real.figures.filter((f) => f.screen === 'dashboard').map((f) => f.key);
+/** Today's drill-downs (Bhaven's review row 18) are the pages behind the tiles, not figures Today prints. */
+const DRILLS = new Set(['dashboard.drills', 'dashboard.drills-free']);
+const dashboardKeys = real.figures
+  .filter((f) => f.screen === 'dashboard' && !DRILLS.has(f.key))
+  .map((f) => f.key);
 
 let n = 0;
 function ticket(over: Partial<Ticket>): Ticket {
@@ -165,7 +169,9 @@ describe('the Dashboard from the engine’s own reply', () => {
 
   it('opens the rows behind every figure and picture the engine named rows for', () => {
     const m = moved();
-    const named = real.figures.filter((f) => f.screen === 'dashboard' && f.drill.ids.length > 0);
+    const named = real.figures.filter(
+      (f) => f.screen === 'dashboard' && !DRILLS.has(f.key) && f.drill.ids.length > 0,
+    );
     const drills = [
       ...everyCard().flatMap((k) => (k.drill ? [k.drill] : [])),
       ...(m.costliest?.drill ? [m.costliest.drill] : []),

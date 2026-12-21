@@ -35,6 +35,9 @@ const DASHBOARD_HOME: Record<string, string> = {
   'dashboard.fleet-availability': 'a1-bd-pm',
   'dashboard.avg-bd-hours-per-machine': 'a2-category-cell',
   'dashboard.breakdown-free': 'a3-mttr-mtbf',
+  // Today's drill-downs (Bhaven's review row 18) each have their own page; the figure itself is explained with the log.
+  'dashboard.drills': 'breakdown-log',
+  'dashboard.drills-free': 'a3-mttr-mtbf',
   'dashboard.costliest-problems': 'a10-problems',
   'dashboard.bubble-chart': 'compare',
   // One machine's figures have no one page: the register lists every machine and opens each one's page.
