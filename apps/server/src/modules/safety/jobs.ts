@@ -11,8 +11,8 @@ import {
 import { runRound } from './service.js';
 
 const roundJob = z.object({
-  tenantId: z.string().uuid(),
-  emergencyId: z.string().uuid(),
+  tenantId: z.guid(),
+  emergencyId: z.guid(),
   round: z.number().int().min(2).max(100),
 });
 

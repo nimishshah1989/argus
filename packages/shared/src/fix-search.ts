@@ -8,7 +8,7 @@ import { z } from 'zod';
 export const fixSearchQuerySchema = z
   .object({
     q: z.string().max(200).optional(),
-    machineId: z.string().uuid().optional(),
+    machineId: z.guid().optional(),
   })
   .strict();
 export type FixSearchQuery = z.infer<typeof fixSearchQuerySchema>;

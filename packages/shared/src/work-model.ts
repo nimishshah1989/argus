@@ -10,7 +10,7 @@ import { LOGIN_ROLES } from './people.js';
  * file changes only together with a migration.
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 
 // Spares -------------------------------------------------------------------------------------------------------------
 

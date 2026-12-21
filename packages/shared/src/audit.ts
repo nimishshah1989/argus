@@ -42,7 +42,7 @@ const plantDay = z
   .refine((day) => day >= '1000-01-01', 'Use a four-digit year');
 
 const area = z.enum(AUDIT_AREAS);
-const personId = z.string().uuid();
+const personId = z.guid();
 const day = plantDay.optional();
 
 /** `GET /audit`: the filters the screen sends; `cursor` and `limit` page it. */
@@ -74,7 +74,7 @@ export const auditActorSchema = z.object({ loginId: z.string(), name: z.string()
 
 export const auditRowSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     at: isoDateTimeSchema,
     action: z.string(),
     entity: z.string(),

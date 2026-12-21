@@ -6,7 +6,7 @@ import { blank, num } from './form.js';
 export const code = z.string().trim().min(1).max(40);
 export const name = z.string().trim().min(1).max(120);
 export const text = z.string().trim().max(120).nullable();
-export const id = z.string().uuid();
+export const id = z.guid();
 export const nullableId = z.preprocess(blank, id.nullable());
 export const sort = num(z.number().int().min(0).max(9999));
 /** A real calendar date: `2026-02-30` is refused, whether the engine rolls it over or calls it invalid. */

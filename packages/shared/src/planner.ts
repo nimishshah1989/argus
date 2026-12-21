@@ -18,7 +18,7 @@ import {
  * `@uptimo/domain/roster`, the same functions the server guards a change with.
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 const text = (max: number) => z.string().trim().min(1).max(max);
 const day = calendarDay;
 const hours = z.number().int().min(1).max(16).nullable();

@@ -8,7 +8,7 @@ import { calendarDay } from './plant-settings.js';
  * switched off (`active`), never `DELETE`. Every field may arrive as text; an empty text means "none".
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 const nullableId = z.preprocess(blank, id.nullable());
 export const ladderLevelSchema = z.enum(['L1', 'L2', 'L3', 'L4', 'vendor']);
 const active = z.boolean();

@@ -27,7 +27,7 @@ const dayReportQuerySchema = z.object({
     .refine(isCalendarDate),
   /** `team=1`, as in v3: the whole team's day instead of one person's. */
   team: z.literal('1').optional(),
-  personId: z.union([z.literal('me'), z.string().uuid()]).optional(),
+  personId: z.union([z.literal('me'), z.guid()]).optional(),
   /** One of the plant's shift codes; left out, the whole calendar day. */
   shift: z.string().trim().min(1).max(20).optional(),
 });

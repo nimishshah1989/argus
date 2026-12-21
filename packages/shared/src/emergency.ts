@@ -22,7 +22,7 @@ export const EMERGENCY_POLL_SECONDS = 5;
 /** Roles that can sit on the backup list. */
 export const EMERGENCY_BACKUP_ROLES = ['supervisor', 'head', 'plant_head', 'admin'] as const;
 
-const uuid = z.string().uuid();
+const uuid = z.guid();
 const stamp = z.string();
 
 export const emergencyRaiseSchema = z

@@ -6,7 +6,7 @@ export const MAX_POLICY_MINUTES = 30 * 24 * 60;
 const optionalLimitMinutes = z.number().int().min(1).max(MAX_POLICY_MINUTES).nullable().optional();
 
 export const slaPolicySchema = z.object({
-  id: z.string().uuid(),
+  id: z.guid(),
   severity: severitySchema,
   ackMinutes: z.number().int().positive().max(MAX_POLICY_MINUTES),
   restoreMinutes: z.number().int().positive().max(MAX_POLICY_MINUTES),
@@ -64,7 +64,7 @@ export const handbackSchema = z
     /** When the sign-off times out; null when the plant sets no limit. */
     dueAt: z.string().datetime({ offset: true }).nullable(),
     respondedAt: z.string().datetime({ offset: true }).nullable(),
-    respondedByPersonId: z.string().uuid().nullable(),
+    respondedByPersonId: z.guid().nullable(),
     disputeReason: z.string().nullable(),
     /** How many times production has sent this ticket back. */
     reopenCount: z.number().int().nonnegative(),

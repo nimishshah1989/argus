@@ -31,7 +31,7 @@ const QUEUE = {
 
 const payloadSchema = z.object({
   v: z.literal(ENGINE_FREEZE_VERSION),
-  tenantId: z.string().uuid().optional(),
+  tenantId: z.guid().optional(),
 });
 type EnginePayload = z.infer<typeof payloadSchema>;
 
@@ -112,7 +112,7 @@ export function ensureWarmQueue(boss: PgBoss): Promise<void> {
 
 const warmSchema = z.object({
   v: z.literal(1),
-  tenantId: z.string().uuid().optional(),
+  tenantId: z.guid().optional(),
   asOf: z.string().optional(),
   /** A `?years=` choice whose kept run went stale (ADR 0063); absent for the default read. */
   years: z.string().optional(),

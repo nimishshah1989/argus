@@ -54,7 +54,7 @@ export const listUpsertSchema = z.object({
 });
 export type ListUpsertBody = z.infer<typeof listUpsertSchema>;
 
-export const featuresSchema = z.record(z.boolean());
+export const featuresSchema = z.record(z.string(), z.boolean());
 
 /**
  * The plant's Gujarati overrides (D17: one `setting`, D7: laid over the bundled catalogue). A key must be a real
@@ -180,7 +180,7 @@ export const severityMatrixReplySchema = z
 export const docHeadSchema = z
   .object({ formNo: z.string().optional(), title: z.string().optional() })
   .strict();
-export const docHeadsSchema = z.record(docHeadSchema);
+export const docHeadsSchema = z.record(z.string(), docHeadSchema);
 export type DocHead = z.infer<typeof docHeadSchema>;
 
 export const plantConfigSchema = z
@@ -188,7 +188,7 @@ export const plantConfigSchema = z
     features: featuresSchema,
     language: str,
     timeZone: str,
-    lists: z.record(z.array(listItemSchema)),
+    lists: z.record(z.string(), z.array(listItemSchema)),
     segments: z.array(segmentSchema),
     groups: z.array(groupSchema),
     machines: z.array(machineSchema),

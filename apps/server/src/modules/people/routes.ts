@@ -1,7 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { ZodType } from 'zod';
-import { z } from 'zod';
 import { canSettingsPeople } from '@uptimo/domain';
 import {
   apiError,
@@ -41,7 +40,7 @@ async function adminOnly(pool: Pool, request: FastifyRequest, reply: FastifyRepl
 }
 
 /** The body as the schema reads it, or a 422 that names the field (sent here), or null. */
-function parse<T>(schema: ZodType<T, z.ZodTypeDef, unknown>, body: unknown, reply: FastifyReply) {
+function parse<T>(schema: ZodType<T, unknown>, body: unknown, reply: FastifyReply) {
   const parsed = schema.safeParse(body);
   if (parsed.success) return parsed.data;
   const { status, body: error } = fieldProblem(parsed.error);
@@ -101,7 +100,7 @@ export function registerPeopleRoutes(app: FastifyInstance, config: AppConfig): v
 
   const create = <B>(
     url: string,
-    schema: ZodType<B, z.ZodTypeDef, unknown>,
+    schema: ZodType<B, unknown>,
     make: (tx: PoolClient, actor: Actor, body: B) => Promise<Outcome<unknown>>,
   ) =>
     app.post(url, contract({ body: schema }), async (request, reply) => {
@@ -120,7 +119,7 @@ export function registerPeopleRoutes(app: FastifyInstance, config: AppConfig): v
   const edit = <B>(
     url: string,
     what: string,
-    schema: ZodType<B, z.ZodTypeDef, unknown>,
+    schema: ZodType<B, unknown>,
     change: (
       tx: PoolClient,
       actor: Actor,

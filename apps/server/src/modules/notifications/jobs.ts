@@ -10,8 +10,8 @@ export const NOTIFY_SWEEP_QUEUE = 'notify.sweep';
 
 const sendJob = z.object({
   v: z.literal(NOTIFY_SEND_VERSION),
-  tenantId: z.string().uuid(),
-  notificationId: z.string().uuid(),
+  tenantId: z.guid(),
+  notificationId: z.guid(),
   attempt: z.number().int().min(0),
 });
 

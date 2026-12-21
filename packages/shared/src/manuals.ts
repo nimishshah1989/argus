@@ -12,11 +12,11 @@ export type ManualStatus = (typeof MANUAL_STATUSES)[number];
 
 export const manualSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     title: z.string(),
     make: z.string().nullable(),
     model: z.string().nullable(),
-    machineId: z.string().uuid().nullable(),
+    machineId: z.guid().nullable(),
     status: z.enum(MANUAL_STATUSES),
     /** Why reading failed, in plain words; null otherwise. */
     problem: z.string().nullable(),
@@ -37,7 +37,7 @@ export const manualUploadQuerySchema = z
     title: z.string().trim().min(1).max(120),
     make: z.string().trim().min(1).max(80).optional(),
     model: z.string().trim().min(1).max(80).optional(),
-    machineId: z.string().uuid().optional(),
+    machineId: z.guid().optional(),
   })
   .strict()
   .refine((q) => q.machineId !== undefined || (q.make !== undefined && q.model !== undefined), {
@@ -50,7 +50,7 @@ export type ManualUploadQuery = z.infer<typeof manualUploadQuerySchema>;
 export const manualPointSchema = z
   .object({
     text: z.string(),
-    documentId: z.string().uuid(),
+    documentId: z.guid(),
     title: z.string(),
     page: z.number().int().min(1),
     quote: z.string(),
@@ -58,7 +58,7 @@ export const manualPointSchema = z
   .strict();
 export type ManualPoint = z.infer<typeof manualPointSchema>;
 export const manualPageSchema = z
-  .object({ documentId: z.string().uuid(), title: z.string(), page: z.number().int().min(1) })
+  .object({ documentId: z.guid(), title: z.string(), page: z.number().int().min(1) })
   .strict();
 export type ManualPage = z.infer<typeof manualPageSchema>;
 
@@ -97,16 +97,16 @@ export type ManualAnswerReply = z.infer<typeof manualAnswerReplySchema>;
 export const askManualBodySchema = z
   .object({
     question: z.string().trim().min(3).max(500),
-    ticketId: z.string().uuid().optional(),
+    ticketId: z.guid().optional(),
   })
   .strict();
 export type AskManualBody = z.infer<typeof askManualBodySchema>;
 
 export const manualQuestionSchema = z
   .object({
-    id: z.string().uuid(),
-    machineId: z.string().uuid(),
-    ticketId: z.string().uuid().nullable(),
+    id: z.guid(),
+    machineId: z.guid(),
+    ticketId: z.guid().nullable(),
     question: z.string(),
     askedAt: z.string().datetime({ offset: true }),
     helped: z.boolean().nullable(),
