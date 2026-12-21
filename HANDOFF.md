@@ -2,19 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/desk-closed-window
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/prefetch-after-load
 
-## This PR: the Desk team view reads only its 30-day window
+## This PR: lighter page start on phones
 
-- Load test (tools/load/results-2026-12-21.md, finding 2): the team view read every closed ticket, 32 pages of 200,
-  again on every 30 s refetch: 1.2 s at 26 users, 4.1 s at 200. The list is ordered by `updated_at`, which an
-  import sets for all history at once, so the client's "whole page older than 30 days" stop never fired.
-- `GET /tickets?since=<instant>`: tickets still going, plus those closed or cancelled at or after it.
-- `useTicketWindow` sends `since` (rounded down to the hour so the query key is stable); the screens' own window
-  filter still decides the edge. Test: `apps/server/test/tickets-list-since.test.ts`.
+- `App.tsx`: the other pages are prefetched 8 s after the load event, not at it. On a local production build at
+  phone throttling, Floor scored about 70 with the prefetch at load and 84-91 with the delay (alternating builds).
+- `app-update.ts`: `inChangeover` returns early with no shifts, so it builds no date formatter on every render.
+- Machine page: the AMC/legal records block asks `/settings/registers` only for a login holding
+  `settings.lists`; the rest got a 403 on every open (load test finding 5).
+- Test: `apps/web/src/app-update-no-shifts.test.ts`.
 
 ## Next
 
-- Speed thread still open: delayed prefetch (Floor on phones), cold figures reads one at a time in the worker,
-  6.6 MB figures reply, machine page asks /settings/registers and a head gets 403.
-- Re-measure on Cosmos after deploy; the load-test thread re-runs k6.
+- Speed thread: cold figures reads queue one at a time in the worker (load test finding 3); figures reply is
+  ~6.6 MB raw on first open (finding 4). Phone Lighthouse for Today and Breakdowns is still under 80.
