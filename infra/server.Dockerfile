@@ -3,7 +3,7 @@
 # 1. build: the whole workspace with dev tools, to bundle the server (scripts/build-server.ts ->
 #    apps/server/dist/server.mjs). Runs on the build machine's own architecture: the bundle is plain JS, and the
 #    cross-arch (QEMU) `pnpm install` of every dev tool is the step that once died with "Illegal instruction".
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build
+FROM --platform=$BUILDPLATFORM node:26-alpine AS build
 RUN corepack enable
 WORKDIR /app
 COPY . .
@@ -13,7 +13,7 @@ RUN pnpm install --frozen-lockfile && pnpm build:server
 #    sources that deploy runs inside the image with tsx: scripts/migrate.ts (and --pending), scripts/pdf-smoke.ts,
 #    scripts/restore-check.ts, apps/server/src/seed/history-load.ts (reads fixtures/answer-key/input.json),
 #    tools/load-legacy.ts. tsx and pg are root `dependencies` for that reason. Health reads packages/db/migrations.
-FROM node:24-alpine AS app
+FROM node:26-alpine AS app
 RUN corepack enable
 WORKDIR /app
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -33,7 +33,7 @@ COPY fixtures/answer-key/input.json fixtures/answer-key/
 COPY --from=build /app/apps/server/dist apps/server/dist
 
 # 3. runtime
-FROM node:24-alpine
+FROM node:26-alpine
 
 # Chromium makes the report PDFs (CHROMIUM_PATH); the Noto fonts shape Gujarati and Devanagari, and
 # font-noto the Latin text. Package names checked against Alpine 3.22 and 3.23, aarch64 (13 Nov 2026).
