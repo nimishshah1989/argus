@@ -26,6 +26,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- Speed thread: PR 1073 keeps the newest date and a month before it when pruning (finding 1); team view and serial
-  cold reads next. Its fix does not protect the four dashboards year spans; re-run will show if that matters.
+- Speed thread: PR 1073 (merged) keeps each key's newest date and a month before it when pruning (finding 1); team
+  view PR 1075, registers 403 PR 1076, serial cold reads next.
 - Re-run after the speed thread's fixes: same commands, compare with results-2026-12-21.md.
