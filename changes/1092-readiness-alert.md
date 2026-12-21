@@ -1,0 +1,1 @@
+Readiness: when the nightly readiness run breaks, a person hears about it. A failed check, a check with no result or red data integrity opens a GitHub issue assigned to the repo owner, and a repeat failure comments on it (ADR 0243). The 21 Dec restore drill on the new AWS account is in the drill log.
