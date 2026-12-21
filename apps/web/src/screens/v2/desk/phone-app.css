@@ -110,3 +110,53 @@
 .v2-app .v2-desk-app .v2-desk-clocks {
   grid-column: 1 / -1;
 }
+
+/* The Desk on a wide screen (Nimish, 21 Dec: "it opens like it would on a phone"). A phone keeps the phone app above;
+   from 1024 px the Desk takes the page's full width, its five tabs are one compact row, and the lists sit side by side:
+   Open shows Breakdowns, Tasks and Work at once (so no segments), Mine its three lists. */
+.v2-app .v2-desk-queues,
+.v2-app .v2-desk-queue,
+.v2-app .v2-desk-segments {
+  display: contents;
+}
+@media (max-width: 1023px) {
+  .v2-app .v2-desk-queue[data-chosen='false'] {
+    display: none;
+  }
+}
+@media (min-width: 1024px) {
+  .v2-app .v2-desk-app {
+    max-width: none;
+  }
+  .v2-app .v2-desk-segments {
+    display: none;
+  }
+  .v2-app .v2-desk-queues {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-v2-gap);
+    align-items: start;
+  }
+  .v2-app .v2-desk-queue {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-v2-gap);
+    min-width: 0;
+  }
+  .v2-app .v2-desk-tabbar {
+    width: fit-content;
+  }
+  .v2-app .v2-desk-tabbar > a {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+  }
+  /* The count badge sits on the icon's corner; the icon keeps room for it before the word. */
+  .v2-app .v2-desk-tabbar .v2-desk-tabicon {
+    margin-right: 10px;
+  }
+  .v2-app .v2-desk-report {
+    max-width: 420px;
+  }
+}

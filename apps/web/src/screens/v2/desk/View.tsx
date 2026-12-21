@@ -148,40 +148,44 @@ function ReportRow({ c, fill }: { c: ReportCard; fill: string }) {
   );
 }
 
-/** The chosen segment's list under its takeaway; Breakdowns also carries the paused "Waiting" list. */
-function ChosenList(props: OpenViewProps) {
+/**
+ * The three lists, Breakdowns (with its paused "Waiting" list), Tasks and Work. A phone shows the chosen segment's list
+ * only, as the phone app does; a wide screen shows all three side by side and needs no segments (Nimish, 21 Dec).
+ */
+function Queues(props: OpenViewProps) {
   const { model } = props;
   const row = (c: OpenCard) => <OpenRow key={c.ticket.id} c={c} {...props} />;
-  const title = model.segments.find((s) => s.pressed)?.label ?? '';
-  if (model.segment === 'tasks')
-    return (
-      <ListCard title={title} sub={model.tasks.hint}>
-        {takeaway(model.takeaways['desk.tasks'])}
-        <div data-testid="tasks-tab">
-          <Rows block={model.tasks} row={(c) => <TaskRow key={c.ticket.id} c={c} />} />
-        </div>
-      </ListCard>
-    );
-  if (model.segment === 'work')
-    return (
-      <ListCard title={title} sub={model.work.hint}>
-        <Rows block={model.work} row={row} />
-      </ListCard>
-    );
+  const title = (id: string) => model.segments.find((s) => s.id === id)?.label ?? '';
+  const chosen = (id: string) => model.segment === id;
   const { paused } = model.breakdowns;
   return (
-    <>
-      <ListCard title={title} sub={model.breakdowns.hint}>
-        {takeaway(model.takeaways['desk.breakdowns'])}
-        <Rows block={model.breakdowns} row={row} />
-      </ListCard>
-      {paused ? (
-        <section aria-label={model.words.waiting} className="v2-card v2-pad v2-stack">
-          <h2 className="v2-h2">{paused.heading}</h2>
-          <ul className="v2-desk-rows">{paused.cards.map(row)}</ul>
-        </section>
-      ) : null}
-    </>
+    <div className="v2-desk-queues">
+      <div className="v2-desk-queue" data-chosen={chosen('breakdowns')}>
+        <ListCard title={title('breakdowns')} sub={model.breakdowns.hint}>
+          {takeaway(model.takeaways['desk.breakdowns'])}
+          <Rows block={model.breakdowns} row={row} />
+        </ListCard>
+        {paused ? (
+          <section aria-label={model.words.waiting} className="v2-card v2-pad v2-stack">
+            <h2 className="v2-h2">{paused.heading}</h2>
+            <ul className="v2-desk-rows">{paused.cards.map(row)}</ul>
+          </section>
+        ) : null}
+      </div>
+      <div className="v2-desk-queue" data-chosen={chosen('tasks')}>
+        <ListCard title={title('tasks')} sub={model.tasks.hint}>
+          {takeaway(model.takeaways['desk.tasks'])}
+          <div data-testid="tasks-tab">
+            <Rows block={model.tasks} row={(c) => <TaskRow key={c.ticket.id} c={c} />} />
+          </div>
+        </ListCard>
+      </div>
+      <div className="v2-desk-queue" data-chosen={chosen('work')}>
+        <ListCard title={title('work')} sub={model.work.hint}>
+          <Rows block={model.work} row={row} />
+        </ListCard>
+      </div>
+    </div>
   );
 }
 
@@ -221,13 +225,15 @@ export function OpenView(props: OpenViewProps): ReactNode {
         <span className="v2-desk-main">{model.teamNow}</span>
         <Icon name="chevronRight" size={16} />
       </Link>
-      <Segmented
-        label={model.words.segments}
-        options={model.segments.map((s) => ({ key: s.id, label: s.label }))}
-        value={model.segment}
-        onChange={onSegment}
-      />
-      <ChosenList {...props} />
+      <div className="v2-desk-segments">
+        <Segmented
+          label={model.words.segments}
+          options={model.segments.map((s) => ({ key: s.id, label: s.label }))}
+          value={model.segment}
+          onChange={onSegment}
+        />
+      </div>
+      <Queues {...props} />
       <NeedsReport model={model} />
     </>
   );

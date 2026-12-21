@@ -54,6 +54,17 @@ const OPEN_BODY = [
 ];
 const OPEN = [...RAIL, 'h1: Open', ...HEADER, ...TABS, ...OPEN_BODY];
 /**
+ * A wide screen's Open (Nimish, 21 Dec): Breakdowns, Tasks and Work side by side, so no segment buttons, and the Tasks
+ * and Work lists follow the Breakdowns column (with its Waiting list) in reading order.
+ */
+const SEGMENTS = ['button: Breakdowns (', 'button: Tasks (0)', 'button: Work (1)'];
+const QUEUES = ['h2: Tasks (0)', 'h2: Work (1)', 'a: —T-W1S4Work ', 'button: Start work'];
+const sideBySide = (list: string[]) => {
+  const out = list.filter((control) => !SEGMENTS.includes(control));
+  out.splice(out.indexOf('h2: Closed witho'), 0, ...QUEUES);
+  return out;
+};
+/**
  * A wide screen has no header menu button: the top menu is the menu there (ADR 0230), with no pin, and Spares in the
  * Machines drop-down rather than on the bar.
  */
@@ -195,10 +206,10 @@ for (const scheme of ['light', 'dark'] as const) {
         await mockDesk(page);
         await page.goto('/desk');
         await expect(page.getByRole('heading', { name: 'Open', level: 1 })).toBeVisible();
-        await expect.poll(() => controlOrder(page)).toEqual(wide(OPEN));
+        await expect.poll(() => controlOrder(page)).toEqual(wide(sideBySide(OPEN)));
         await page.getByRole('link', { name: /^CNC-01\s*T-A1/ }).click();
         await expect(page.getByRole('heading', { name: /CNC-01 · T-A1/ })).toBeVisible();
-        await expect.poll(() => controlOrder(page)).toEqual(wide([...OPEN, ...BESIDE]));
+        await expect.poll(() => controlOrder(page)).toEqual(wide([...sideBySide(OPEN), ...BESIDE]));
         // By link, the same ticket is its own page in the Shell.
         await page.goto(`/desk/${TICKETS.working}`);
         await expect.poll(() => controlOrder(page)).toEqual(wide(WORKING));

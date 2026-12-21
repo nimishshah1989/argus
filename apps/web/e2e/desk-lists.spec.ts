@@ -3,6 +3,7 @@ import { expect, test } from './test.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
 import { freshMachine } from './fresh-machine.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
+import { listsOneAtATime } from './desk-queue.js';
 
 /** Ticket 16 goal 1: Open, Mine, Team and needs-report from the desk's section tabs (S28), by role (v3.views.01–05). */
 test.describe.configure({ mode: 'serial' });
@@ -61,19 +62,7 @@ test('Open: counts strip, Team now, Breakdowns / Tasks / Work, a tap on a count 
     await expect(counts.getByRole('button', { name: new RegExp(word) })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Team now/ })).toBeVisible();
 
-  const lists = page.getByRole('group', { name: 'Open lists' });
-  await expect(lists.getByRole('button', { name: /^Breakdowns \(\d+\)$/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
-  await expect(page.getByRole('link', { name: new RegExp(stopped.ref) })).toBeVisible();
-  await expect(page.getByRole('link', { name: new RegExp(work.ref) })).toHaveCount(0);
-
-  await lists.getByRole('button', { name: /^Work \(\d+\)$/ }).click();
-  await expect(page.getByRole('link', { name: new RegExp(work.ref) })).toBeVisible();
-  await expect(page.getByRole('link', { name: new RegExp(stopped.ref) })).toHaveCount(0);
-
-  await lists.getByRole('button', { name: /^Breakdowns/ }).click();
+  await listsOneAtATime(page, stopped.ref, work.ref);
   await counts.getByRole('button', { name: /Support/ }).click();
   await expect(counts.getByRole('button', { name: /Support/ })).toHaveAttribute(
     'aria-pressed',
