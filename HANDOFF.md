@@ -2,16 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/response-repair-join
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/dashboards-lazy-years
 
-## This PR: Today's response/repair read back from ~1 s to milliseconds
+## This PR: My dashboard reads only the years its cards ask for
 
-- Load-test re-run on 4bf68ed2 (21 Dec): Today p99 484 → 1,097 ms at 26 users, 2,436 at 78. Cause:
-  `GET /analytics/response-repair` (PR 1086) found each ticket's first report's shift with a subquery per ticket;
-  `breakdown_report` has no ticket index, so each one scanned every report (EXPLAIN: 772 ms + 128 ms JIT).
-- Now `responseRepairRows` (tickets/repo/workflow.ts) joins each ticket's first report from one `DISTINCT ON` pass.
-- Local Cosmos-sized plant (`pnpm load:plant`): 2,096 ms → 20 ms; per-ticket shift identical on all 6,431 tickets.
-- No migration: the join needs no index. New test `response-repair-first-shift.test.ts` pins the first-report shift.
+- Load-test re-run on 8f75587b (21 Dec): Dashboards p99 12.2 s at 3x (p95 270 ms). All slow reads were
+  `GET /analytics/figures?years=…` in the first seconds after a restart: the page read `?years=all` and every single
+  year up front, each a whole engine run the worker builds one after another, so each read waited behind the last.
+- Those reads only fed a card's settings when someone tries another span. Now `useFiguresFor` (dashboards/Page.tsx)
+  reads the saved cards' own years up front and any other span when a card's settings first ask for it; while that
+  span loads, the settings offer the page's own choices (View.tsx).
+- Local Cosmos-sized plant, cold after a restart: first visit 19.4 s → 2.0 s; figures bytes 33 MB → 6.5 MB (one read).
+  Picking 2025 in a card's settings reads `?years=2025` then and keeps the choice.
+- Unverified on Cosmos until deployed.
 
 ## Next
 

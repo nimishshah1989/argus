@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- catalogue keys, panel names and the address's own key; every visible word goes through t() */
 import { parkedUnder } from '../../analytics/shell/shell-data.js';
+import { useRef, useState } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -46,17 +47,32 @@ function ownYears(model: DashboardsModel | undefined): string[] {
   return [...new Set(asked)].sort();
 }
 
-/** The engine's reply for each of those years, read through the shared figures cache. */
-function useFiguresFor(model: DashboardsModel | undefined, extra: readonly string[]) {
-  const years = [...new Set([...ownYears(model), ...extra])].sort();
+/**
+ * The engine's reply for each of those years, read through the shared figures cache. A year no saved card asks for
+ * (a card's settings trying another span) is read when first asked, not up front: each span is a whole engine run,
+ * and reading every year on every visit made the first visit after a deploy wait behind them all (load test, 21 Dec).
+ */
+function useFiguresFor(model: DashboardsModel | undefined) {
+  const [more, setMore] = useState<readonly string[]>([]);
+  const asking = useRef(new Set<string>());
+  const years = [...new Set([...ownYears(model), ...more])].sort();
   const replies = useQueries({
     queries: years.map((each) => ({
       ...analyticsFiguresForQuery(each),
       enabled: model?.figures !== undefined,
     })),
   });
-  return (asked: string | null): FiguresReply | undefined =>
-    asked === null ? model?.figures : replies[years.indexOf(asked)]?.data;
+  return (asked: string | null): FiguresReply | undefined => {
+    if (asked === null) return model?.figures;
+    const at = years.indexOf(asked);
+    if (at >= 0) return replies[at]?.data;
+    if (!asking.current.has(asked)) {
+      asking.current.add(asked);
+      // Asked during a render: the read is added after it.
+      queueMicrotask(() => setMore((now) => [...now, asked]));
+    }
+    return undefined;
+  };
 }
 
 /** The page under its frame's rail: the dashboards, the one the address names (`?d=`), and the writes. */
@@ -67,7 +83,7 @@ function Dashboards({ nav }: { nav: NavItem[] }) {
   const loaded = useScreenModel('dashboards', {});
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);
-  const figuresFor = useFiguresFor(model, ['all', ...(model?.figures?.years ?? []).map(String)]);
+  const figuresFor = useFiguresFor(model);
   const select = (key: string) => {
     const next = new URLSearchParams(params);
     next.set('d', key);

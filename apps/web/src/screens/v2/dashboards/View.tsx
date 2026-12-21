@@ -32,7 +32,9 @@ function cardPanel(props: DashboardsViewProps, board: Board, at: number) {
   const item = board.draft?.items[at];
   if (!item) return null;
   const years = typeof item.scope.years === 'string' ? item.scope.years : null;
-  return <CardSettings item={item} at={at} reply={props.figuresFor(years)} board={board} />;
+  // A span read only now (its first ask) offers the page's own choices while it loads: the same pages and tables.
+  const reply = props.figuresFor(years) ?? props.figuresFor(null);
+  return <CardSettings item={item} at={at} reply={reply} board={board} />;
 }
 
 /** The side panel open now, as the shell's drawer: the catalogue, one card's settings, or the dashboard's own. */
