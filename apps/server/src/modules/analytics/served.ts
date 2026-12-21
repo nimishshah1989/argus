@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import type { EngineResult } from '@uptimo/domain';
-import { yearsChoice } from '@uptimo/shared';
+import { COMPARE_DAYS, yearsChoice } from '@uptimo/shared';
 import { withTenant } from '../../kernel/index.js';
 import { tenantInfo } from '../identity/index.js';
 import { runForTenant } from './service.js';
@@ -15,7 +15,11 @@ type Db = Pick<PoolClient, 'query'>;
  */
 export const SERVED_PROFILE = 'served';
 export const SERVED_KEY = 'figures-run';
-/** A plant keeps its newest few dates; each save drops the rest. */
+/**
+ * A plant keeps its newest few runs by when they were computed, and always, for each span (`key`), its newest date and
+ * the date `COMPARE_DAYS` before it (Today compares the two): a burst of old dates or many spans can no longer push the
+ * runs every page reads out, which sent Today back to the worker's queue (load test, 21 Dec: p99 6-26 s).
+ */
 const KEEP_DATES = 8;
 
 /**
@@ -100,18 +104,26 @@ VALUES ($1, '${SERVED_PROFILE}', $5, 'plant', '', $2::date, $2::date, $2::date, 
 ON CONFLICT (tenant_id, profile, key, subject_kind, subject_key, period_start, period_end, as_of)
 DO UPDATE SET value = EXCLUDED.value, computed_at = clock_timestamp(), updated_at = now(), run_id = EXCLUDED.run_id`;
 
-/** All but the newest kept runs of the plant; rows another reader holds are skipped, so readers never wait on each other. */
+/**
+ * The plant's kept runs that are neither among its newest `$2` computed nor a span's newest date or the date
+ * `$3` days before it; rows another reader holds are skipped, so readers never wait on each other.
+ */
 const PRUNE_SQL = `DELETE FROM kpi_snapshot WHERE id IN (
-  SELECT id FROM kpi_snapshot
-   WHERE tenant_id = $1 AND profile = '${SERVED_PROFILE}'
-   ORDER BY computed_at DESC, id OFFSET $2::int
-   FOR UPDATE SKIP LOCKED)`;
+  SELECT id FROM kpi_snapshot WHERE id IN (
+    SELECT id FROM (
+      SELECT id, as_of,
+             row_number() OVER (ORDER BY computed_at DESC, id) AS recent,
+             max(as_of) OVER (PARTITION BY key) AS newest
+        FROM kpi_snapshot
+       WHERE tenant_id = $1 AND profile = '${SERVED_PROFILE}') ranked
+     WHERE recent > $2::int AND as_of <> newest AND as_of <> newest - $3::int)
+  FOR UPDATE SKIP LOCKED)`;
 
 /** Best effort: a failed prune is rolled back to a savepoint and never fails the read. */
 async function prune(tx: Db, tenantId: string): Promise<void> {
   await tx.query('SAVEPOINT served_prune');
   try {
-    await tx.query(PRUNE_SQL, [tenantId, KEEP_DATES]);
+    await tx.query(PRUNE_SQL, [tenantId, KEEP_DATES, COMPARE_DAYS]);
     await tx.query('RELEASE SAVEPOINT served_prune');
   } catch {
     await tx.query('ROLLBACK TO SAVEPOINT served_prune');
