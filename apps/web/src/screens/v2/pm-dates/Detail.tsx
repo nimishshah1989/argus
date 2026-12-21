@@ -64,14 +64,12 @@ type Run = (m: { command: PmOccurrenceCommand; plannedOn?: string; reason?: stri
 function MoveForm({
   open,
   item,
-  reply,
   busy,
   run,
   close,
 }: {
   open: Open;
   item: PmDate;
-  reply: PmOccurrenceListReply;
   busy: boolean;
   run: Run;
   close: () => void;
@@ -82,8 +80,6 @@ function MoveForm({
     return (
       <DayPicker
         item={item}
-        items={reply.items}
-        today={reply.today}
         command={open}
         busy={busy}
         onSubmit={(plannedOn, why) => run({ command: open, plannedOn, reason: why })}
@@ -169,7 +165,6 @@ export function PmDateDetail({
       <MoveForm
         open={open}
         item={item}
-        reply={reply}
         busy={run.isPending}
         run={run.mutate}
         close={() => setOpen(null)}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { workbookSheets, type ExportRow, type ExportSheet } from '../src/index.js';
 import { A1, A2, A3, A4, ENGINE_DATA, type FigureKey } from './answer-key/fixture.js';
 import { EXPORT_DATA, WORKBOOK_KEY, type WorkbookKeySheet } from './answer-key/workbook-export.js';
+import { sheetNumber } from '../src/exports/analytics-sheets.js';
 
 /**
  * The 17-sheet workbook (ticket 45, packet 45c-2), whole against the frozen 11 November key: the sheet names and
@@ -54,6 +55,14 @@ function table(key: FigureKey, title: string) {
 /** A figure's printed row without one column (the workbook's layout drops it). */
 function drop(rows: readonly (readonly string[])[], index: number): string[][] {
   return rows.map((row) => row.filter((_, column) => column !== index));
+}
+
+/**
+ * The Analytics sheets write a printed figure as the number it prints, so Excel can add them up as it could the old
+ * export's (Bhaven's review row 66, 21 Dec): "609.00" is 609, "0.68%" is 0.0068; text stays text.
+ */
+function asNumbers(rows: readonly (readonly string[])[]): ExportRow[] {
+  return rows.map((row) => row.map(sheetNumber));
 }
 
 const REGISTERS: ReadonlyArray<[string, string, number]> = [
@@ -115,7 +124,7 @@ describe('the whole-data-set workbook', () => {
 
   it("prints A1's by-cell table, seven columns, in the Analytics 1 sheet", () => {
     const byCell = table(A1, 'By Cell — Detail');
-    expect(afterHeader(keySheet('Analytics 1 - BD%'))).toEqual(drop(byCell.rows, 7));
+    expect(afterHeader(keySheet('Analytics 1 - BD%'))).toEqual(asNumbers(drop(byCell.rows, 7)));
   });
 
   it("prints A2's category and cell tables, six columns, in the Analytics 2 sheet", () => {
@@ -123,32 +132,45 @@ describe('the whole-data-set workbook', () => {
     const category = drop(table(A2, 'By Category — Detail').rows, 4);
     const cell = drop(table(A2, 'By Cell — Detail').rows, 4);
     expect(after).toEqual([
-      ...category,
+      ...asNumbers(category),
       [],
       ['Cell', 'Machines', '# Breakdowns', 'BD Hours', 'Avg/Machine', 'Avg/Breakdown'],
-      ...cell,
+      ...asNumbers(cell),
     ]);
   });
 
   it("prints A3's category, cell, age-band and machine blocks in the Analytics 3 sheet", () => {
     const after = afterHeader(keySheet('Analytics 3 - MTTR-MTBF'));
     expect(after).toEqual([
-      ...table(A3, 'By Category').rows,
+      ...asNumbers(table(A3, 'By Category').rows),
       [],
       ['Cell', 'Machines', '# Breakdowns', 'BD Hours', 'MTTR', 'MTBF'],
-      ...table(A3, 'By Cell').rows,
+      ...asNumbers(table(A3, 'By Cell').rows),
       [],
       ['Age Band', 'Machines', '# Breakdowns', 'BD Hours', 'MTTR', 'MTBF'],
-      ...table(A3, 'By Machine Age Band').rows,
+      ...asNumbers(table(A3, 'By Machine Age Band').rows),
       [],
       ['Machine ID', 'Category', 'Cell', '# Breakdowns', 'BD Hours', 'MTTR', 'MTBF'],
-      ...table(A3, 'By Individual Machine').rows,
+      ...asNumbers(table(A3, 'By Individual Machine').rows),
+    ]);
+  });
+
+  it('writes printed figures as numbers and leaves names and labels as text', () => {
+    expect(['6,51,095.7', '609.00', '0.68%', '0.00%', '12'].map(sheetNumber)).toEqual([
+      651095.7, 609, 0.0068, 0, 12,
+    ]);
+    expect(['Cell 1', '0-5 yrs', 'TC-3', 'Team', ''].map(sheetNumber)).toEqual([
+      'Cell 1',
+      '0-5 yrs',
+      'TC-3',
+      'Team',
+      '',
     ]);
   });
 
   it("prints A4's manpower table whole in the Analytics 4 sheet", () => {
     expect(afterHeader(keySheet('Analytics 4 - Manpower'))).toEqual(
-      table(A4, 'Manpower Table').rows,
+      asNumbers(table(A4, 'Manpower Table').rows),
     );
   });
 

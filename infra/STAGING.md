@@ -288,7 +288,7 @@ DATABASE_URL="$OWNER_URL" PEOPLE_DEFAULT_PASSWORD='<the default>' pnpm people:hr
 ```
 
 The dry run lists `waiting` rows: a similar name it will not merge until that employee id is in the answers file
-(`{"accept": ["1234"], "reject": ["1235"], "link": {"1235": ["Name as Cosmos holds it"]}}`; `link` folds in a person whose name differs). Add `--switch-off-unlisted` and `--former-staff` only once Nimish has said so.
+(`{"accept": ["1234"], "reject": ["1235"], "link": {"1235": ["Name as Cosmos holds it"]}, "name": {"1236": "First Last"}}`; `link` folds in a person whose name differs; `name` fixes a name the roll writes surname first). Add `--switch-off-unlisted` and `--former-staff` only once Nimish has said so.
 Rollback: restore the snapshot (`infra/RESTORE.md`).
 
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)

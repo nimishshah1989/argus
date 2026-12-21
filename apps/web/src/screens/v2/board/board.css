@@ -238,3 +238,63 @@
   outline-offset: 2px;
   border-radius: 4px;
 }
+
+/* Every machine on Live (Bhaven's review row 80): small tiles by segment and type, as the old phone app. */
+.board-fleet-segment {
+  margin: 0;
+  font-size: var(--text-v2-body);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.board-fleet-type {
+  margin: 0;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-label);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.board-fleet-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.board-fleet-tile {
+  display: inline-flex;
+  min-width: 4.5rem;
+  min-height: 2.75rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-card);
+  padding: 0.25rem 0.75rem;
+  text-decoration: none;
+}
+.board-fleet-tile[data-status='running'] {
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+}
+.board-fleet-tile[data-status='running']:hover {
+  background: var(--color-v2-well);
+}
+.board-fleet-tile:not([data-status='running']) {
+  border-color: currentcolor;
+}
+.board-fleet-code {
+  font-family: var(--font-v2-mono);
+  font-size: var(--text-v2-label);
+  font-weight: 700;
+}
+.board-fleet-word {
+  font-size: var(--text-v2-secondary);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* A stop list has two short columns: on a phone it fits the screen, not the kit's 640px scrolling table. */
+.board-stops .v2-table {
+  min-width: 0;
+}

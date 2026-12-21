@@ -16,12 +16,15 @@ import {
   LOGIN_ROLES,
   accessRoleCreateSchema,
   accessRolePatchSchema,
+  accessChangesQuerySchema,
   apiError,
   type AccessMap,
   type AccessRole,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
+  NO_BODY,
   refuse,
   withTenant,
   type AuthContext,
@@ -327,17 +330,21 @@ export function registerAccessRoutes(app: FastifyInstance, pool: Pool): void {
     const map: AccessMap = { modules: MODULES, roles, adminFloor: [...ADMIN_FLOOR] };
     return reply.send(map);
   });
-  app.get(`${url}/changes`, async (request, reply) => {
-    const ctx = await manager(pool, request, reply);
-    if (ctx) await accessChanges(pool, ctx, request.query, reply);
-  });
-  app.post(`${url}/roles`, (request, reply) =>
+  app.get(
+    `${url}/changes`,
+    contract({ query: accessChangesQuerySchema }),
+    async (request, reply) => {
+      const ctx = await manager(pool, request, reply);
+      if (ctx) await accessChanges(pool, ctx, request.query, reply);
+    },
+  );
+  app.post(`${url}/roles`, contract({ body: accessRoleCreateSchema }), (request, reply) =>
     write(request, reply, (tx, ctx) => create(tx, ctx, request.body)),
   );
-  app.put(`${url}/roles/:key`, (request, reply) =>
+  app.put(`${url}/roles/:key`, contract({ body: accessRolePatchSchema }), (request, reply) =>
     write(request, reply, (tx, ctx) => change(tx, ctx, keyOf(request), request.body)),
   );
-  app.post(`${url}/roles/:key/reset`, (request, reply) =>
+  app.post(`${url}/roles/:key/reset`, NO_BODY, (request, reply) =>
     write(request, reply, (tx, ctx) => reset(tx, ctx, keyOf(request))),
   );
   app.delete(`${url}/roles/:key`, (request, reply) =>

@@ -176,12 +176,64 @@ export const pmOccurrenceDetailReplySchema = pmOccurrenceReplySchema
   .strict();
 export type PmOccurrenceDetailReply = z.infer<typeof pmOccurrenceDetailReplySchema>;
 
+/** Why a working day was not offered (ADR 0098); the first that applies is the one counted. */
+export const PM_DAY_BLOCKS = [
+  'machine_down',
+  'machine_pm_near',
+  'cell_busy',
+  'day_full',
+  'nobody_free',
+] as const;
+export type PmDayBlock = (typeof PM_DAY_BLOCKS)[number];
+
+const count = z.number().int().min(0);
+
+/** One offered day and the facts the screen needs to say why it was picked. */
+export const pmSuggestionSchema = z
+  .object({
+    day: calendarDay,
+    /** Days from the refused date; negative is earlier. */
+    shiftDays: z.number().int(),
+    earlier: z.boolean(),
+    saturday: z.boolean(),
+    /** Further from the refused date than the plan's tolerance. */
+    outsideTolerance: z.boolean(),
+    /** The plant's other planned PMs that day, and the maintenance people free that day. */
+    plantPms: count,
+    freePeople: count,
+  })
+  .strict();
+export type PmSuggestionReply = z.infer<typeof pmSuggestionSchema>;
+
+/**
+ * `GET /pm/occurrences/:id/next-best`: up to three days to offer when production refuses the planned date, best
+ * first. `wide` says the days inside the tolerance were all taken and three times the tolerance was searched. With
+ * nothing free, `found` is false and `blockedBy` counts the working days by what took them.
+ */
+export const pmNextBestReplySchema = z
+  .object({
+    occurrenceId: id,
+    refusedOn: calendarDay,
+    today: calendarDay,
+    toleranceDays: z.number().int().min(1),
+    /** The plant's PMs per day. */
+    cap: z.number().int().min(1),
+    found: z.boolean(),
+    wide: z.boolean(),
+    suggestions: z.array(pmSuggestionSchema).max(3),
+    reason: z.enum(['no_working_day', 'all_taken']).nullable(),
+    blockedBy: z.object(Object.fromEntries(PM_DAY_BLOCKS.map((b) => [b, count]))).nullable(),
+  })
+  .strict();
+export type PmNextBestReply = z.infer<typeof pmNextBestReplySchema>;
+
 const P = '/api/v1/pm/occurrences';
 
 /** The occurrence routes, spread into `REPLY_SCHEMAS`: every write answers with the occurrence as it now is. */
 export const PM_OCCURRENCE_REPLIES = {
   [`GET ${P}`]: pmOccurrenceListReplySchema,
   [`GET ${P}/:id`]: pmOccurrenceDetailReplySchema,
+  [`GET ${P}/:id/next-best`]: pmNextBestReplySchema,
   [`POST ${P}`]: pmOccurrenceReplySchema,
   ...Object.fromEntries(
     PM_OCCURRENCE_COMMANDS.map((command) => [`POST ${P}/:id/${command}`, pmOccurrenceReplySchema]),

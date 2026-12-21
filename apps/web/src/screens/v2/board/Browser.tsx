@@ -8,6 +8,7 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { SyncStatus } from '../../../ui/v2/sync-status.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import type { FromList } from '../desk/parts.js';
+import { FleetSection } from './FleetSection.js';
 import type { AgeBucket, BoardColumn, BoardModel } from './model.js';
 import { AGE_INK, MachineTile, STATUS } from './parts.js';
 
@@ -101,7 +102,7 @@ function ColumnCard({ column }: { column: BoardColumn }) {
   const { id: openId } = useParams();
   const { tone, icon } = STATUS[column.status];
   return (
-    <section aria-label={column.title} className="v2-card v2-pad">
+    <section aria-label={column.title} className="v2-card v2-pad board-stops">
       <div className="v2-card-head">
         <h2 className="v2-h2 v2-row v2-gap-8">
           <KeyPill text={column.chip} tone={tone} icon={icon} />{' '}
@@ -216,7 +217,7 @@ function DayCards({ today }: { today: BoardModel['today'] }) {
 
 /**
  * The browser board inside the Shell (S30): the verdict and freshness, the Desk tabs and actions, Running and Stopped
- * cards, the three status columns as tables with every stop, then the ages card beside the day score.
+ * cards, every machine as a tile (row 80), the three status columns as tables with every stop, then the ages card beside the day score.
  */
 export function BrowserBoard({ model, tabs }: { model: BoardModel; tabs?: ReactNode }): ReactNode {
   return (
@@ -224,6 +225,7 @@ export function BrowserBoard({ model, tabs }: { model: BoardModel; tabs?: ReactN
       <Verdict model={model} />
       <Actions links={model.links} tabs={tabs} />
       <PulseCards pulse={model.pulse} />
+      {model.fleet ? <FleetSection fleet={model.fleet} /> : null}
       <div className="v2-grid v2-grid-3">
         {model.columns.map((column) => (
           <ColumnCard key={column.column} column={column} />

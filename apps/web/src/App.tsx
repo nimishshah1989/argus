@@ -73,6 +73,7 @@ const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
   'AddBreakdownPage',
 );
+const LastTenPage = page(() => import('./screens/v2/ticket/LastTenPage.js'), 'LastTenPage');
 const EditBreakdownPage = page(
   () => import('./screens/v2/breakdown-edit/Page.js'),
   'EditBreakdownPage',
@@ -164,6 +165,7 @@ export function App() {
           <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
           <Route path="/analytics/:group" element={<AnalyticsFace />} />
           <Route path="/desk/:id/edit" element={<EditBreakdownPage />} />
+          <Route path="/desk/:id/last" element={<LastTenPage />} />
           <Route path="/desk/:id?" element={<DeskRoute />} />
           <Route path="/gallery" element={<GalleryRoute />} />
           <Route path="*" element={<Navigate to="/floor" replace />} />

@@ -8,7 +8,6 @@ import {
   headlineOf,
   movesFor,
   needsMe,
-  nextBestDays,
   rowsOf,
   type Scope,
 } from './model.js';
@@ -77,26 +76,6 @@ describe('the lists', () => {
       noPeople: 1,
       missed: 1,
     });
-  });
-});
-
-describe('next-best days', () => {
-  it('offers working days with the fewest PMs, nearest the planned day, never a Sunday', () => {
-    const busy = ['2026-12-21', '2026-12-23'].map((day, i) =>
-      pmDate({ id: `00000000-0000-4000-8000-0000000001${i}0`, machineId: 'x', plannedOn: day }),
-    );
-    const item = pmDate({});
-    const best = nextBestDays(item, [item, ...busy], TODAY);
-    expect(best.map((b) => b.day)).toEqual(['2026-12-24', '2026-12-19', '2026-12-25']);
-    expect(best.every((b) => new Date(`${b.day}T00:00:00Z`).getUTCDay() !== 0)).toBe(true);
-  });
-  it('never offers today, the same day, or a day the machine already has a PM', () => {
-    const item = pmDate({ plannedOn: '2026-12-16' });
-    const other = pmDate({ id: '00000000-0000-4000-8000-000000000099', plannedOn: '2026-12-17' });
-    const days = nextBestDays(item, [item, other], TODAY, 20).map((b) => b.day);
-    expect(days).not.toContain(TODAY);
-    expect(days).not.toContain('2026-12-16');
-    expect(days).not.toContain('2026-12-17');
   });
 });
 

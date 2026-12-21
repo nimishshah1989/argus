@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { myActionBodySchema, type MyAction, type MyActionBody } from '@uptimo/shared';
 import { has, type NudgeAck } from '@uptimo/domain';
-import { refuse, fieldProblem, withTenant, type Refusal } from '../../kernel/index.js';
+import { contract, fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
 import { nameCodes, personCode, personNames, requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { actorOf, forbidden, plantToday, saveNudgeAck, selectNudgeAck } from '../plant/index.js';
@@ -121,19 +121,23 @@ export function registerMyActionRoutes(
     const actions = await withTenant(pool, ctx.tenantId, (tx) => listMine(tx, ctx, boardOf));
     reply.send({ actions });
   });
-  app.put('/api/v1/my/actions/:key', async (request, reply) => {
-    const ctx = await requireAuth(pool, request, reply);
-    if (!ctx) return;
-    if (!has(actorOf(ctx), 'actions.mine')) return forbidden(reply);
-    const parsed = myActionBodySchema.safeParse(request.body);
-    if (!parsed.success) {
-      const { status, body } = fieldProblem(parsed.error);
-      return reply.code(status).send(body);
-    }
-    const key = (request.params as { key: string }).key;
-    const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
-      answerMine(tx, ctx, { key, body: parsed.data }, boardOf),
-    );
-    reply.code(outcome.status).send(outcome.body);
-  });
+  app.put(
+    '/api/v1/my/actions/:key',
+    contract({ body: myActionBodySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(pool, request, reply);
+      if (!ctx) return;
+      if (!has(actorOf(ctx), 'actions.mine')) return forbidden(reply);
+      const parsed = myActionBodySchema.safeParse(request.body);
+      if (!parsed.success) {
+        const { status, body } = fieldProblem(parsed.error);
+        return reply.code(status).send(body);
+      }
+      const key = (request.params as { key: string }).key;
+      const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
+        answerMine(tx, ctx, { key, body: parsed.data }, boardOf),
+      );
+      reply.code(outcome.status).send(outcome.body);
+    },
+  );
 }
