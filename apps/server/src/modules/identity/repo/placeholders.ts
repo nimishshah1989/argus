@@ -16,7 +16,7 @@ export interface Placeholder {
  * Every `table.column` whose foreign key points at `person.id`, read from the catalogue so no table is forgotten.
  * A key over several columns (tenant and person) counts too: the column paired with `person.id` is the one returned.
  */
-async function personColumns(tx: Db): Promise<Array<{ table: string; column: string }>> {
+export async function personColumns(tx: Db): Promise<Array<{ table: string; column: string }>> {
   const result = await tx.query(
     `SELECT DISTINCT c.conrelid::regclass::text AS "table", child.attname AS "column"
        FROM pg_constraint c
