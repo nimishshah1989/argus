@@ -2,15 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
+**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: Chat fills the screen on a desktop (issue 1045, part 4 of 5; ADR 0232)
+## This PR: main's flaky gallery test (breakdown pages' rows drawer)
 
-- Seed `plan/chat-wide-seed`: ADR 0232 only.
-- Build: `screens/v2/chat/chat.css`: from 1024 px the grid is the screen height under the menu (`100dvh - 210px`), list and messages scroll in their panes, the third column (a room's people) only when it has content (`:has`); the one-pane switch moved from 1100 px to 1023 px.
-- CSS only; markup and phone view unchanged. Checked on a local demo build at 1440 px.
-- Merged before: tables 1046, top menu 1047, Desk 1048 (d29ce07).
+- `analytics-breakdown-pages.spec.ts:237` failed 6 of 9 main runs from 4f235e1: the drawer still said "Loading…" at the 5 s default.
+- Not stuck, slow: on a cold dev server it failed 4 of 6 locally; with a 30 s wait all passed. Click to rows measured 4.7 s on the
+  warm dev server: the page under the drawer is the old page drawn open plus All the numbers opened whole (review batch 8),
+  and opening the drawer redraws the page and re-measures every chart (drawer.tsx dispatches resize).
+- Memoising the explorer's printed parts did not move it (4.7 s before and after), so no product change here.
+- Seed `plan/gallery-drawer-wait-seed`: that one wait gets 15 s (as v2-action-center.spec does). Cold dev server: 8 of 8 pass.
 
-## Next
+## Unverified / next
 
-5. Floor on a desktop: tabs as a top row, report form beside My complaints (built in a local copy, ADR 0233 drafted). Phone views unchanged. Mockups: /mnt/project-files/layout-proposal/.
+- The production build's click-to-rows time on this page was not measured; if Nimish wants it under a second, look at the
+  drawer's resize-on-open (kit, protected) and the context values EntityShell rebuilds every render.

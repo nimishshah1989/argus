@@ -1,0 +1,1 @@
+- Gallery: the breakdown pages' rows-drawer check waits up to 15 s on the dev server (was flaky on main).
