@@ -4,7 +4,7 @@ export const loginSchema = z.object({
   username: z.string().min(1).max(60),
   password: z.string().min(1),
   device: z.string().max(120).optional(),
-  actingPersonId: z.string().uuid().optional(),
+  actingPersonId: z.guid().optional(),
 });
 export type LoginBody = z.infer<typeof loginSchema>;
 
@@ -13,7 +13,7 @@ export const changePasswordSchema = z.object({
   password: z.string().min(8),
 });
 /** A shared phone says who is using it now. */
-export const actingPersonSchema = z.object({ actingPersonId: z.string().uuid() });
+export const actingPersonSchema = z.object({ actingPersonId: z.guid() });
 /** `GET /auth/acting`: who this shared phone may choose, names and teams only (no phone numbers). */
 export const actingChoicesReplySchema = z
   .object({

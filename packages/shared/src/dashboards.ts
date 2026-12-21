@@ -55,7 +55,7 @@ export const roleDashboardSchema = z.object({ items: dashboardItemsSchema }).str
  */
 export const dashboardSchema = z
   .object({
-    id: z.string().uuid().nullable(),
+    id: z.guid().nullable(),
     name: z.string(),
     owner: z.enum(['me', 'role', 'shared']),
     ownerRole: role.nullable(),

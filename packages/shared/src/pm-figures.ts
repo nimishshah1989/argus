@@ -8,7 +8,7 @@ import { PM_OCCURRENCE_OPEN_STATES } from './work-model.js';
  * period is by planned day, both ends inclusive; the overdue list is as of today whatever the period.
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 const count = z.number().int().min(0);
 const pct = z.number().min(0).max(100).nullable();
 const DAY_MS = 86_400_000;

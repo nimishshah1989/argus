@@ -4,7 +4,7 @@ import { REASON_MAX_LENGTH } from './ticket.js';
 
 const day = calendarDay;
 const minutes = z.number().int().min(0).max(100000);
-const people = z.array(z.string().uuid()).max(20);
+const people = z.array(z.guid()).max(20);
 /** A text box: a string sets it, null or blank empties it, left out leaves it as it is. */
 const box = (max: number) => z.string().max(max).nullable().optional();
 

@@ -7,7 +7,7 @@ import { isoDateTimeSchema } from './ticket-reply.js';
  */
 export const machineFileSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     name: z.string(),
     type: z.string(),
     size: z.number().int(),

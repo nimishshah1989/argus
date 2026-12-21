@@ -74,9 +74,9 @@ export const insightsReplySchema = z
 
 export const interventionReplySchema = z
   .object({
-    id: z.string().uuid(),
-    machine_id: z.string().uuid().nullable(),
-    pm_plan_id: z.string().uuid().nullable(),
+    id: z.guid(),
+    machine_id: z.guid().nullable(),
+    pm_plan_id: z.guid().nullable(),
     changed_on: day,
     control: z.array(z.string()),
     after: z.object({ what: z.string() }).strict(),

@@ -23,7 +23,7 @@ export type WhyWhyWrite = z.infer<typeof whyWhyWriteSchema>;
 export const whyWhyPayloadSchema = z
   .object({
     ...fields,
-    completedBy: z.string().uuid(),
+    completedBy: z.guid(),
     completedDate: calendarDay,
   })
   .strict();

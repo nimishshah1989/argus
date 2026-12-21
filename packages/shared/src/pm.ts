@@ -10,7 +10,7 @@ import { PM_OCCURRENCE_STAGES } from './pm-occurrence.js';
  * form sends every field as text; an empty text means "none".
  */
 
-const id = z.string().uuid();
+const id = z.guid();
 const text = z.string().trim().max(120).nullable();
 const nullableId = z.preprocess(blank, id.nullable());
 const title = z.string().trim().min(1).max(200);
@@ -75,7 +75,7 @@ export const pmChecklistItemSchema = z
     if (item.kind !== 'reading' || item.min === undefined || item.max === undefined) return;
     if (item.min > item.max)
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'The lower limit cannot be above the upper limit',
         path: ['min'],
       });
@@ -95,7 +95,7 @@ export const pmChecklistSchema = z
     items.forEach((item, index) => {
       if (item.id === PM_METER_READING || seen.has(item.id))
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           message: 'Every point needs its own id',
           path: [index, 'id'],
         });
@@ -241,16 +241,16 @@ export type PmCalendarQuery = z.infer<typeof pmCalendarQuerySchema>;
  */
 export const pmCalendarItemSchema = z
   .object({
-    occurrenceId: z.string().uuid().nullable(),
+    occurrenceId: z.guid().nullable(),
     stage: z.enum(PM_OCCURRENCE_STAGES).nullable(),
-    planId: z.string().uuid().nullable(),
-    machineId: z.string().uuid(),
+    planId: z.guid().nullable(),
+    machineId: z.guid(),
     machineCode: z.string().min(1).max(40),
     title: z.string().min(1).max(2000),
     dueOn: calendarDay,
     scheduledOn: calendarDay,
     toleranceDays: z.number().int().min(1).max(3650),
-    ticketId: z.string().uuid().nullable(),
+    ticketId: z.guid().nullable(),
     status: z.enum(['planned', 'open']),
     movable: z.boolean(),
     crowded: z.boolean(),
@@ -273,9 +273,9 @@ export type PmCalendarReply = z.infer<typeof pmCalendarReplySchema>;
 /** A drag or a "Move to" button: the occurrence (plan and/or open ticket) and the target plant day (R3). */
 export const pmRescheduleSchema = z
   .object({
-    machineId: z.string().uuid(),
-    planId: z.string().uuid().nullable().optional(),
-    ticketId: z.string().uuid().nullable().optional(),
+    machineId: z.guid(),
+    planId: z.guid().nullable().optional(),
+    ticketId: z.guid().nullable().optional(),
     scheduledOn: calendarDay,
   })
   .strict();
@@ -283,7 +283,7 @@ export type PmRescheduleBody = z.infer<typeof pmRescheduleSchema>;
 
 export const pmRescheduleReplySchema = z
   .object({
-    ticketId: z.string().uuid(),
+    ticketId: z.guid(),
     ref: z.string().min(1).max(40),
     scheduledOn: calendarDay,
     /** True when the move materialised a new job, false when it moved an open ticket. */

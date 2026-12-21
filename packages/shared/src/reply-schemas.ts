@@ -38,7 +38,7 @@ export const devicesReplySchema = z
     items: z.array(
       z
         .object({
-          id: z.string().uuid(),
+          id: z.guid(),
           device: z.string().nullable(),
           current: z.boolean(),
           lastSeenAt: isoDateTimeSchema,

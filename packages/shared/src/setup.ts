@@ -211,7 +211,7 @@ export const setupRowSchema = z
     /** Why the row cannot be loaded; null unless `state` is `error`. */
     problem: z.string().nullable(),
     /** The cells as they were read, by column heading. */
-    cells: z.record(z.string()),
+    cells: z.record(z.string(), z.string()),
     /** The headings of the cells that differ from what the plant already holds. */
     changed: z.array(z.string()),
     /** The page of the document the row was read from; null for a row of a spreadsheet. */
@@ -226,7 +226,7 @@ const counts = z
 
 export const setupPreviewSchema = z
   .object({
-    batchId: z.string().uuid(),
+    batchId: z.guid(),
     step: z.enum(SETUP_TEMPLATE_STEPS),
     fileName: z.string().nullable(),
     headers: z.array(z.string()),
@@ -237,13 +237,13 @@ export const setupPreviewSchema = z
 export type SetupPreview = z.infer<typeof setupPreviewSchema>;
 
 export const setupApplySchema = z
-  .object({ batchId: z.string().uuid(), step: z.enum(SETUP_TEMPLATE_STEPS), counts })
+  .object({ batchId: z.guid(), step: z.enum(SETUP_TEMPLATE_STEPS), counts })
   .strict();
 export type SetupApply = z.infer<typeof setupApplySchema>;
 
 /** A PDF handed over for reading: the reader works in the background, the screen asks for the result. */
 export const setupDocumentSchema = z
-  .object({ documentId: z.string().uuid(), pages: z.number().int() })
+  .object({ documentId: z.guid(), pages: z.number().int() })
   .strict();
 export type SetupDocument = z.infer<typeof setupDocumentSchema>;
 
@@ -263,7 +263,9 @@ export type SetupDocumentResult = z.infer<typeof setupDocumentResultSchema>;
 /** The reader's answer as stored: one row per entry found, each cell by its template heading. */
 export const setupReadOutputSchema = z
   .object({
-    rows: z.array(z.object({ page: z.number().int(), cells: z.record(z.string()) }).strict()),
+    rows: z.array(
+      z.object({ page: z.number().int(), cells: z.record(z.string(), z.string()) }).strict(),
+    ),
     /** Values the reader gave that are not on the page it named; left out. */
     dropped: z.number().int(),
   })
