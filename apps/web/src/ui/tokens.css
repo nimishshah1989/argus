@@ -357,7 +357,7 @@
   --space-v2-pad: 16px;
   --space-v2-inner: 12px;
   --size-v2-rail: 60px;
-  --size-v2-rail-open: 212px;
+  --size-v2-rail-open: 168px;
   --size-v2-drawer: 420px;
   /* v2 motion (ui/v2/motion.ts, motion.css): UI 160 to 240 ms, data 500 to 800 ms, one ease-out curve. */
   --motion-v2-fast: 160ms;
