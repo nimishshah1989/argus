@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through t() */
-import { lazy, Suspense, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { PasswordView } from './screens/v2/password/View.js';
@@ -26,7 +26,30 @@ import { EmergencyWatch } from './screens/v2/emergency/Watch.js';
 const page = <M extends Record<K, ComponentType<any>>, K extends keyof M & string>(
   load: () => Promise<M>,
   name: K,
-) => lazy(() => load().then((module) => ({ default: module[name] })));
+) => {
+  loaders.push(load);
+  return lazy(() => load().then((module) => ({ default: module[name] })));
+};
+const loaders: (() => Promise<unknown>)[] = [];
+
+/**
+ * Once the document has loaded, the other pages are fetched in the background: a page opened later (or after the
+ * signal drops, offline) is then already in this document, as it was when every page came in one download. The
+ * window's load event, not a timer, so a page whose clock is held (a test, a frozen tab) still gets them.
+ */
+function usePrefetchPages(): void {
+  useEffect(() => {
+    const fetchAll = () => {
+      for (const load of loaders) load().catch(() => undefined);
+    };
+    if (document.readyState === 'complete') {
+      fetchAll();
+      return;
+    }
+    window.addEventListener('load', fetchAll, { once: true });
+    return () => window.removeEventListener('load', fetchAll);
+  }, []);
+}
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
 const DeskMinePage = page(() => import('./screens/v2/desk/Page.js'), 'DeskMinePage');
 const DeskRoute = page(() => import('./screens/v2/desk/Page.js'), 'DeskRoute');
@@ -87,6 +110,7 @@ function GalleryRoute() {
 
 export function App() {
   const location = useLocation();
+  usePrefetchPages();
   const kiosk = location.pathname === '/desk/board' && location.search.includes('kiosk=1');
   return (
     <>
