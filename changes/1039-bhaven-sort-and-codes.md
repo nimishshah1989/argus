@@ -1,0 +1,1 @@
+- Team: Work flow sorts people by name or hours logged; Manpower's Specialization shows By Fault Code (Bhaven's review rows 69, 72; ADR 0218).
