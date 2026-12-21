@@ -316,13 +316,23 @@ describe('the stamp and the lock under concurrent writers (75a)', () => {
     expect((head.figures as { key: string }[]).some((figure) => money.has(figure.key))).toBe(true);
   });
 
-  it('keeps at most eight dates per plant', async () => {
+  it('keeps the eight newest runs, and never drops the newest date or the one a month before it', async () => {
+    // Today and its comparison date first, then a burst of ten old dates (load test, 21 Dec: these pushed Today out).
+    await figures(f.tokens.head!, '2026-11-30');
+    await figures(f.tokens.head!, '2026-10-31');
     for (let n = 0; n < 10; n += 1) await figures(f.tokens.head!, `2026-10-${String(10 + n)}`);
-    const kept = await f.admin.query(
-      "SELECT count(*)::int AS n FROM kpi_snapshot WHERE profile = 'served' AND tenant_id = $1",
-      [A],
+    const kept = (
+      await f.admin.query(
+        "SELECT as_of::text FROM kpi_snapshot WHERE profile = 'served' AND key = 'figures-run' AND tenant_id = $1",
+        [A],
+      )
+    ).rows.map((row: { as_of: string }) => row.as_of);
+    expect(kept).toContain('2026-11-30');
+    expect(kept).toContain('2026-10-31');
+    expect(kept.filter((day: string) => day >= '2026-10-10' && day <= '2026-10-19')).toHaveLength(
+      8,
     );
-    expect(kept.rows[0].n).toBe(8);
+    expect(kept).toHaveLength(10);
   });
 });
 
