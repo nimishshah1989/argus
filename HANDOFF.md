@@ -2,21 +2,22 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: nightly production-readiness score (issue 1056, ADR 0240)
+## This PR: Bhaven's 21 Dec sheet comments, rows 17, 35, 57 (issue 1018, no ADR, no seed)
 
-- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
-- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
-  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
-  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
-  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
-- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
-  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
-  /mnt/project-files/readiness/first-run/.
+- Row 17 (Today, `?years=`): cards read "<from> to <to>" for the picked span (`spanOf` in dashboard/cards.ts), no
+  30-day change when the span closed before today, and `withYears` keeps the lead card's identity so the
+  breakdown-free card is drawn once. Test year-span.test.ts.
+- Row 35 (register fleet timeline): hover capped at 12 machine lines per year across segments; `AddedInYear` under
+  the chart (closed button, year select, register table of that year).
+- Row 57 (breakdown log): `choiceGroups` lists the plant's segment codes other than CNC (config) plus the engine's
+  other groups; the choice also shows on the empty log with "No breakdown recorded on <group> machines yet.".
+  Test group-choice.test.ts.
+- Data: the 21 Dec export is loaded on Cosmos (58 phone tickets, 3 PM plans, 25 visits; snapshots
+  uptimo-before-import-2026-12-21 and uptimo-before-pm-dates-2026-12-21). The workbook is not in the repo.
 
 ## Next
 
-- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
-  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+- Row 66: compare the analytics Excel exports with the old tool on the 21 Dec data; reports go to project files, not git.
+- Rows waiting on Bhaven's notes: 29, 36, 38, 44, 53, 59, 67, 69; 77, 80, 81 unanswered.

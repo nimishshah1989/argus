@@ -1,0 +1,3 @@
+- Today: a picked year shows its own span on every card ("01-Jan-2025 to 31-Dec-2025"), drops the 30-day change for a closed year, and keeps one breakdown-free card (Bhaven's review row 17).
+- Machines register: the fleet timeline's hover lists at most 12 machines a year, and "List the machines added in a year" under the chart lists any year in full (row 35).
+- Breakdown log: the machine category choice (CNC, Conventional, Process, Utility, DG, Robot...) is always shown, with a line saying when a category has no breakdown yet (row 57).
