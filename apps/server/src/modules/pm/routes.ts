@@ -1,11 +1,12 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { z } from 'zod';
 import { canAnalytics, type ActorContext } from '@uptimo/domain';
-import { canPlanPm, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
+import { canPlanPm, canReadPmFigures, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
 import {
   PM_OCCURRENCE_COMMANDS,
   pmAssignmentsPutSchema,
   pmCalendarQuerySchema,
+  pmFiguresQuerySchema,
   pmOccurrenceActionSchema,
   pmOccurrenceCreateSchema,
   pmOccurrenceDateSchema,
@@ -28,6 +29,7 @@ import { setAssignments } from './assignments.js';
 import { pmCalendarFor } from './calendar.js';
 import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
+import { pmFiguresFor } from './figures.js';
 import { pmNextBestFor } from './next-best.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { occurrenceHistory, occurrenceReplies } from './view.js';
@@ -125,6 +127,19 @@ async function nextBest(config: AppConfig, request: FastifyRequest, reply: Fasti
   else reply.send(body);
 }
 
+async function figures(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmFigures(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const query = parsed(pmFiguresQuerySchema, request.query, reply);
+  if (!query) return;
+  reply.send(
+    await withTenant(config.pool, ctx.tenantId, (client) =>
+      pmFiguresFor(client, ctx.tenantId, query),
+    ),
+  );
+}
+
 async function create(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return;
@@ -197,7 +212,7 @@ async function calendar(config: AppConfig, request: FastifyRequest, reply: Fasti
 
 /**
  * The planned PM dates (ADR 0095): list, one with its history, the next-best days for a refused one (ADR 0098), a
- * manual date, one POST per move, and the people.
+ * manual date, one POST per move, and the people; and the PM figures of a period (ADR 0098).
  */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
   app.get('/api/v1/pm/calendar', contract({ query: pmCalendarQuerySchema }), (request, reply) =>
@@ -224,5 +239,8 @@ export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void 
     );
   app.put(`${BASE}/:id/assignments`, contract({ body: pmAssignmentsPutSchema }), (request, reply) =>
     putAssignments(config, request, reply),
+  );
+  app.get('/api/v1/pm/figures', contract({ query: pmFiguresQuerySchema }), (request, reply) =>
+    figures(config, request, reply),
   );
 }

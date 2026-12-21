@@ -15,6 +15,7 @@ import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
 import { PmDateDetail } from './Detail.js';
+import { PmResults } from './Results.js';
 import { DatesTable, useDayWords } from './Table.js';
 import type { Translate } from '../figures/read.js';
 import {
@@ -93,6 +94,11 @@ export function PmDatesView({
       />
       <p className="v2-sub">{t(`pmdates.view.${view}.sub`)}</p>
       <DatesTable rows={rows} today={reply.today} onOpen={onOpen} openId={openId} />
+      <PmResults
+        today={reply.today}
+        canOpen={(id) => reply.items.some((item) => item.id === id)}
+        onOpen={onOpen}
+      />
     </div>
   );
 }

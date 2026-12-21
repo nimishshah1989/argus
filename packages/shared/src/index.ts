@@ -21,6 +21,7 @@ export * from './form.js';
 export * from './plant-settings.js';
 export * from './pm.js';
 export * from './pm-occurrence.js';
+export * from './pm-figures.js';
 export * from './roster-port.js';
 export * from './audit-pack.js';
 export * from './spares.js';
