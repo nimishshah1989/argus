@@ -8,6 +8,7 @@ import {
   signIn,
   ticketView,
 } from './fixtures.js';
+import { queuesSideBySide } from './desk-queue.js';
 
 // Both desk tests use the suite's machine for this project, so they run in order.
 test.describe.configure({ mode: 'serial' });
@@ -24,7 +25,13 @@ const deskTab = (page: Page, name: string | RegExp) =>
 async function expectOpenBoard(page: Page, ref: string): Promise<void> {
   await page.goto('/desk');
   await expect(deskTab(page, /^Open/)).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByRole('button', { name: /^Breakdowns \(\d+\)$/ })).toBeVisible();
+  // A phone switches queues with buttons; a desktop shows each queue under its heading (ADR 0231).
+  const breakdowns = /^Breakdowns \(\d+\)$/;
+  await expect(
+    queuesSideBySide(page)
+      ? page.getByRole('heading', { name: breakdowns })
+      : page.getByRole('button', { name: breakdowns }),
+  ).toBeVisible();
   await expect(page.getByRole('link', { name: new RegExp(ref) })).toBeVisible();
 }
 
