@@ -8,7 +8,7 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { SyncStatus } from '../../../ui/v2/sync-status.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import type { FromList } from '../desk/parts.js';
-import { FleetSection } from './Fleet.js';
+import { FleetSection } from './FleetSection.js';
 import type { AgeBucket, BoardColumn, BoardModel } from './model.js';
 import { AGE_INK, MachineTile, STATUS } from './parts.js';
 
