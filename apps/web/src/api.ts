@@ -331,6 +331,8 @@ export type TicketListQuery = {
   raisedBy?: string;
   from?: string;
   to?: string;
+  /** Tickets still going, and those closed or cancelled at or after this ISO instant. */
+  since?: string;
   /** The channel a ticket was raised through; `['pm']` is the technician's PM job list (49c). */
   channel?: string[];
   cursor?: string;

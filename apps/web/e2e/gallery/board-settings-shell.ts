@@ -10,18 +10,14 @@ export const SHELL = [
   'a: Park for lat',
   'a: Chat',
   'a: Desk',
-  'button: Keep the men',
+  'button: Fold the men',
   'button: Menu',
   'h1: Settings',
   'button: Search machi',
   'button: Asha',
 ];
-/**
- * The rail's pin showed only on a wide screen (Bhaven's review row 22); since the top menu (ADR 0230) it shows on none.
- * A wide screen's bar also leaves out the pages grouped under another (Spares under Machines, Park under Reports).
- */
-export const PIN = 'button: Keep the men';
-export const GROUPED = ['a: Spares', 'a: Park for lat'];
+/** The sidebar's fold button (ADR 0234) shows from 761 px; a phone has the header menu instead. Open is the default. */
+export const PIN = 'button: Fold the men';
 /** The live board sits in the same shell (S30, ADR 0055/0056), under its own title. */
 export const BOARD_SHELL = SHELL.map((c) => (c === 'h1: Settings' ? 'h1: Live board' : c));
 /**

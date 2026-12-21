@@ -7,7 +7,7 @@ import { FIXTURE_PASSWORD, seedCosmos } from '../src/seed/cosmos.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 
 export type App = Awaited<ReturnType<typeof buildApp>>;
 

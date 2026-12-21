@@ -33,6 +33,7 @@ jobs:
       server: ${{ steps.areas.outputs.server }}
       web: ${{ steps.areas.outputs.web }}
       gallery: ${{ steps.areas.outputs.gallery }}
+      browser_all: ${{ steps.areas.outputs.browser_all }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -40,7 +41,7 @@ jobs:
       - id: areas
         run: |
           fail_open() {
-            printf 'server=true\nweb=true\ngallery=true\n' >> "$GITHUB_OUTPUT"
+            printf 'server=true\nweb=true\ngallery=true\nbrowser_all=true\n' >> "$GITHUB_OUTPUT"
             echo "::warning::changed-areas: $1; running every suite"
           }
           if ! git fetch --no-tags origin main; then
@@ -68,6 +69,8 @@ jobs:
     # The 7 GB runner gives Node a ~2 GB heap by default; tsc over the whole repo ran out of it once (21 Dec).
     env:
       NODE_OPTIONS: --max-old-space-size=4096
+      # ADR 0241 interim: no way to fetch the real files yet, so the PII scan and tests that need them skip (loudly).
+      ARGUS_PRIVATE_DATA_OPTIONAL: '1'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -112,6 +115,9 @@ jobs:
     name: api (${{ matrix.shard }}/5)
     runs-on: ubuntu-latest
     timeout-minutes: 20 # 2-core runners since the repo went private (ADR 0246)
+    # ADR 0241 interim: no way to fetch the real files yet, so tests that need them skip (loudly) here.
+    env:
+      ARGUS_PRIVATE_DATA_OPTIONAL: '1'
     strategy:
       fail-fast: false
       matrix:
@@ -183,7 +189,10 @@ jobs:
       - name: Install Chromium
         if: steps.paths.outputs.run == 'true'
         run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/5
+      # ADR 0248: a PR that changes only screens (plus docs and tools) runs the desktop project; the phone and Gujarati
+      # projects repeat the same journeys on other devices and run on main after every merge, and on any PR that
+      # touches the kit, the shell, the server, the specs or a shared package.
+      - run: pnpm exec playwright test --shard=${{ matrix.shard }}/5 ${{ needs.changes.outputs.browser_all != 'true' && '--project=chromium' || '' }}
         if: steps.paths.outputs.run == 'true'
 
   gallery:
@@ -283,3 +292,20 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  ci-ok:
+    # The one required check for main (branch protection). api, browser and gallery skip on PRs that cannot reach
+    # them, and a skipped matrix job reports under an unexpanded name that branch protection waits on forever. This job
+    # always runs and fails when any job failed or was cancelled; skipped counts as fine.
+    if: ${{ always() && !github.event.pull_request.draft }}
+    needs: [changes, static, api, browser, gallery, gallery-prod, secrets]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every CI job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success | skipped) ;; *) echo "::error::a CI job ended $r"; exit 1 ;; esac
+          done

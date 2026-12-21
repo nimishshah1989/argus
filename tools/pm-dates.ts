@@ -7,13 +7,15 @@ import { loadPmDates, pmDatesLines } from '../apps/server/src/seed/pm-dates-load
 import { readWorkbook } from './answer-key/xlsx.js';
 
 /**
- * `pnpm pm:dates <export.xlsx> --tenant <slug> --today <YYYY-MM-DD> [--past done|all] [--apply] [--allow-remote]`
+ * `pnpm pm:dates <export.xlsx> --tenant <slug> --today <YYYY-MM-DD> [--past done|all] [--replace] [--apply] [--allow-remote]`
  *
  * Loads the "PM Plan" tab of Bhavin's export as dated PM visits (infra/STAGING.md part 4b). Dry run without `--apply`.
+ * `--replace` (ADR 0249): from `--today` on, dates nobody has acted on are moved, added or removed to match the file,
+ * and the dry run prints the diff per machine; without it the load is add-only.
  * `DATABASE_URL` is the app login; writing needs `APP_ENV=staging` or `--production-confirm`.
  */
 const USAGE =
-  'usage: pm:dates <export.xlsx> --tenant <slug> --today <YYYY-MM-DD> [--past done|all] [--apply] [--allow-remote] [--production-confirm]';
+  'usage: pm:dates <export.xlsx> --tenant <slug> --today <YYYY-MM-DD> [--past done|all] [--replace] [--apply] [--allow-remote] [--production-confirm]';
 
 export interface Args {
   file: string;
@@ -21,12 +23,13 @@ export interface Args {
   today: string;
   past: PastRule;
   apply: boolean;
+  replace: boolean;
   allowRemote: boolean;
   productionConfirm: boolean;
 }
 
 const VALUED = new Set(['--tenant', '--today', '--past']);
-const FLAGS = new Set(['--apply', '--allow-remote', '--production-confirm']);
+const FLAGS = new Set(['--apply', '--replace', '--allow-remote', '--production-confirm']);
 
 /** The flags with a value, and the bare words (the file). */
 function split(argv: readonly string[]): { values: Map<string, string>; files: string[] } {
@@ -59,6 +62,7 @@ export function parseArgs(argv: readonly string[]): Args {
     today,
     past,
     apply: argv.includes('--apply'),
+    replace: argv.includes('--replace'),
     allowRemote: argv.includes('--allow-remote'),
     productionConfirm: argv.includes('--production-confirm'),
   };
@@ -86,7 +90,10 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   );
   const { pool, tenant } = await connect(url, args.tenant, args.allowRemote);
   try {
-    const result = await loadPmDates(pool, tenant.id, mapped, { apply: args.apply });
+    const result = await loadPmDates(pool, tenant.id, mapped, {
+      apply: args.apply,
+      replace: args.replace ? { today: args.today } : undefined,
+    });
     for (const line of pmDatesLines(result, mapped)) console.log(line);
     if (result.unknownMachines.length > 0) process.exitCode = 1;
   } finally {

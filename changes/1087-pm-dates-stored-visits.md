@@ -1,0 +1,1 @@
+PM dates: the Excel PM Plan sheet prints every stored planned PM date (one row per visit, as Bhavin's sheet does) and the PM plans page's next due is the earliest open date, instead of a date worked out from the interval (ADR 0249).

@@ -36,3 +36,91 @@ export async function importOccurrence(
   ).rows;
   return rows.length > 0;
 }
+
+/** One stored date of a machine, as the loader's replace mode compares it with the file. */
+export interface HeldDate {
+  id: string;
+  planId: string;
+  plannedOn: string;
+  state: string;
+  /** Proposed or notified, on or after `today`, with no job and no people: a date nobody has acted on. */
+  replaceable: boolean;
+}
+
+/**
+ * Every stored date of one machine, each marked replaceable or not (`pnpm pm:dates --replace`). Done, missed,
+ * confirmed and locked dates, past dates and dates with a job or people on them are never replaceable.
+ */
+export async function heldDates(
+  client: PoolClient,
+  machineId: string,
+  today: string,
+): Promise<HeldDate[]> {
+  const rows = (
+    await client.query(
+      `SELECT o.id, o.pm_plan_id, o.planned_on::text AS planned_on, o.state,
+              (o.state IN ('proposed', 'notified') AND o.planned_on >= $2::date AND o.ticket_id IS NULL
+                AND NOT EXISTS (SELECT 1 FROM pm_assignment a WHERE a.pm_occurrence_id = o.id)) AS replaceable
+         FROM pm_occurrence o WHERE o.machine_id = $1 ORDER BY o.planned_on, o.id`,
+      [machineId, today],
+    )
+  ).rows;
+  return rows.map((row) => ({
+    id: row.id as string,
+    planId: row.pm_plan_id as string,
+    plannedOn: row.planned_on as string,
+    state: row.state as string,
+    replaceable: row.replaceable as boolean,
+  }));
+}
+
+/** Moves a replaceable date to the file's day; it goes back to proposed, as a fresh date production has not seen. */
+export async function moveImportedDate(
+  client: PoolClient,
+  id: string,
+  input: { plannedOn: string; source: PmOccurrenceSource },
+): Promise<void> {
+  await client.query(
+    `UPDATE pm_occurrence SET planned_on = $2, source = $3, state = 'proposed', notified_at = NULL, updated_at = now()
+      WHERE id = $1`,
+    [id, input.plannedOn, input.source],
+  );
+}
+
+/** Cancels a replaceable date the file no longer holds; the row stays, so its history does. */
+export async function cancelImportedDate(client: PoolClient, id: string): Promise<void> {
+  await client.query(
+    `UPDATE pm_occurrence SET state = 'cancelled', updated_at = now() WHERE id = $1`,
+    [id],
+  );
+}
+
+/** Brings back a cancelled date the file holds again, as proposed. */
+export async function restoreImportedDate(
+  client: PoolClient,
+  id: string,
+  source: PmOccurrenceSource,
+): Promise<void> {
+  await client.query(
+    `UPDATE pm_occurrence SET state = 'proposed', source = $2, notified_at = NULL, updated_at = now() WHERE id = $1`,
+    [id, source],
+  );
+}
+
+/**
+ * Replace mode: a stored missed date the file now marks done becomes done on the file's day. True when it changed.
+ * Nothing else in the past is rewritten.
+ */
+export async function markImportedDone(
+  client: PoolClient,
+  input: { machineId: string; plannedOn: string; doneOn: string },
+): Promise<boolean> {
+  const rows = (
+    await client.query(
+      `UPDATE pm_occurrence SET state = 'done', done_on = $3, updated_at = now()
+        WHERE machine_id = $1 AND planned_on = $2 AND state = 'missed' RETURNING id`,
+      [input.machineId, input.plannedOn, input.doneOn],
+    )
+  ).rows;
+  return rows.length > 0;
+}
