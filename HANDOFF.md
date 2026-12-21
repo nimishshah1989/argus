@@ -22,7 +22,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- Step 23: read-only data checks on Cosmos live (needs Nimish's go).
+- Step 23 done 21 Dec ~15:20Z: live Cosmos structure check clean (0/0/0), logged in docs/plan/live-data-checks.md.
 - Nimish: make the repo private, file the GitHub Support purge, enable branch protection (free while public),
   turn on Dependabot alerts, and delete the pre-scrub backup on his Mac.
 - First run of the alert job: tonight's 21:30Z run, or the dispatched run on main started 15:03Z (that one predates
