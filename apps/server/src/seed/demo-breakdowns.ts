@@ -237,17 +237,29 @@ function breakdownRow(
 /** About 1.3 breakdowns per machine each month: the real plant's rate for its CNC machines, rounded up for a livelier demo. */
 const PER_MACHINE_PER_DAY = 0.043;
 
+/** The plant's size and how far back its history goes; the demo is `{ times: 1, days: 365 }`. */
+export interface HistorySize {
+  /** Fleet factor, as `demoMachines(times)`. */
+  times: number;
+  /** Days of history before `asOf`. */
+  days: number;
+}
+
 /**
- * Twelve months of breakdowns ending the day before `asOf`: a weekday rhythm and a rainy-season rise taken from the
- * real plant, and a plant that starts doing its PMs, so the later months are a little calmer.
+ * Twelve months of breakdowns ending the day before `asOf` (or `size.days` of them): a weekday rhythm and a
+ * rainy-season rise taken from the real plant, and a plant that starts doing its PMs, so the later months are a
+ * little calmer. Years before the last one stay at that first year's rate.
  */
-export function demoBreakdowns(asOf: string): LogRow[] {
+export function demoBreakdowns(
+  asOf: string,
+  size: HistorySize = { times: 1, days: 365 },
+): LogRow[] {
   const roll = dice(SEED + 2);
-  const machines = demoMachines();
+  const machines = demoMachines(size.times);
   const table = machineWeights(machines);
   const weekday = shape.weekdayWeight as Record<string, number>;
   const rows: LogRow[] = [];
-  for (let back = 365; back >= 1; back -= 1) {
+  for (let back = size.days; back >= 1; back -= 1) {
     const isoDay = dayPlus(asOf, -back);
     const date = new Date(`${isoDay}T00:00:00Z`);
     // Months the source history never saw (or half-saw) stay at an average month: no gaps in a demo.
@@ -260,7 +272,7 @@ export function demoBreakdowns(asOf: string): LogRow[] {
       machines.length *
       (weekday[date.getUTCDay()] ?? 1) *
       season *
-      (0.8 + back / 1500);
+      (0.8 + Math.min(back, 365) / 1500);
     // The last days always have one, so "yesterday" is never an empty page on demo day.
     const count = Math.max(
       back <= 3 ? 1 : 0,

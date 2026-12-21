@@ -9,7 +9,7 @@ import { startTestDb, type TestDb } from './harness.js';
 // three columns it drops: applied, reverted, applied again. Everything the plant holds that the migration does not
 // drop must stay exactly as it was, and the revert must put the dropped values back.
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 const MIGRATIONS = new URL('../../../packages/db/migrations/', import.meta.url);
 const UP = readFileSync(new URL('0014_m4a_schema.sql', MIGRATIONS), 'utf8');
 const DOWN = readFileSync(new URL('down/0014_m4a_schema.down.sql', MIGRATIONS), 'utf8');

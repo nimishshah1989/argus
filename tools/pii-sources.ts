@@ -1,15 +1,16 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { privateRoot } from './private-data.js';
 
 /**
- * PII deny-list (ticket 01), derived at run time from the tracked source files. No real value is ever
- * written to code, tests, fixtures or logs.
+ * PII deny-list (ticket 01), derived at run time from the real source files, which live outside git (ADR 0241, paths
+ * relative to `privateRoot()`). No real value is ever written to code, tests, fixtures or logs.
  */
 
 export const SOURCES = {
-  users: 'docs/discovery/real-2026-11-13/live/users.json',
-  tickets: 'docs/discovery/real-2026-11-13/live/tickets-export.json',
-  workbook: 'docs/discovery/real-2026-11-13/cosmos-export-2026-11-11.xlsx',
+  users: 'real-2026-11-13/live/users.json',
+  tickets: 'real-2026-11-13/live/tickets-export.json',
+  workbook: 'real-2026-11-13/cosmos-export-2026-11-11.xlsx',
 };
 
 export interface DenyList {
@@ -164,11 +165,14 @@ export function denyListFromSources(texts: SourceTexts): DenyList {
   return { names: [...names], phones: [...phones] };
 }
 
-export function loadDenyList(root = process.cwd()): DenyList {
+export function loadDenyList(root = privateRoot()): DenyList {
   const texts: SourceTexts = {};
   for (const key of ['users', 'tickets', 'workbook'] as const) {
     const full = join(root, SOURCES[key]);
-    if (!existsSync(full)) throw new Error(`pii: source list missing: ${SOURCES[key]}`);
+    if (!existsSync(full))
+      throw new Error(
+        `pii: source list missing: ${SOURCES[key]} (run pnpm private-data:pull, ADR 0241)`,
+      );
     texts[key] = readFileSync(full, 'utf8');
   }
   return denyListFromSources(texts);

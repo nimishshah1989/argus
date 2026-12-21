@@ -14,7 +14,7 @@ import { FIXTURE_PASSWORD, seedCosmos } from '../src/seed/cosmos.js';
 import { APP_API_PASSWORD, startTestDb, type TestDb } from './harness.js';
 
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 const paths = {
   exportPath: doc('source/cosmos-platform-export-2026-10-28.json'),
   livePath: doc('bhavin-v3/live-config-2026-11-09.json'),

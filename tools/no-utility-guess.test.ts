@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { privateData, skipWithoutPrivateData } from './private-data.js';
 
 // v3.alerts.08: Bhavin hid utility machines by guessing from their names. Hiding is now the group's
 // hidden flag, so no name list for this purpose may come back into our code.
@@ -23,8 +24,8 @@ function guesses(line: string): boolean {
 }
 
 describe('no utility name guess in code', () => {
-  it('recognises the guess it replaces', () => {
-    const bhavin = readFileSync('docs/discovery/bhavin-v3/app.js', 'utf8').split('\n');
+  it.skipIf(skipWithoutPrivateData('bhavin-v3/app.js'))('recognises the guess it replaces', () => {
+    const bhavin = readFileSync(privateData('bhavin-v3/app.js'), 'utf8').split('\n');
     expect(bhavin.filter(guesses)).toHaveLength(1);
   });
 

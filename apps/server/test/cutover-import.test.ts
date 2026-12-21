@@ -7,7 +7,7 @@ import { startTestDb, type TestDb } from './harness.js';
 import { writeFixtureWorkbook } from './cutover-fixture.js';
 
 const discovery = (path: string): string =>
-  fileURLToPath(new URL(`../../../docs/discovery/${path}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url));
 
 /** The made-up workbook loaded into a seeded Cosmos through the app login, the way the command runs. */
 let db: TestDb;

@@ -223,6 +223,7 @@ const person = (row: Row): PersonRow => ({
   displayName: personCode(row.id as string),
   team: row.team as PersonRow['team'],
   active: row.active as boolean,
+  defaultShift: (row.default_shift as string | null | undefined) ?? null,
 });
 
 /** One saved Why-Why record as the engine reads it: a person code, never the author's id or name. */
