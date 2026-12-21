@@ -378,7 +378,7 @@ export function BreakdownLogView({
   return (
     <EntityShell nav={nav} title={title}>
       {doc?.bar}
-      <GroupChoice model={model} onQuery={onQuery} />
+      <GroupChoice groups={model.groups ?? []} value={model.query.group} onQuery={onQuery} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {pulse ? <LogPulseBand pulse={pulse} onMachine={onMachine} /> : null}
       <div className="v2-log">

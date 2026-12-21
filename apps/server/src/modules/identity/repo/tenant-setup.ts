@@ -131,9 +131,14 @@ export async function purgeDeadSessions(tx: Db, tenantId: string, cutoff: Date):
   return result.rowCount ?? 0;
 }
 
-/** What the analytics engine needs of a person: the id, the team and whether they are on. Never a name or a phone. */
+/**
+ * What the analytics engine needs of a person: the id, the team, whether they are on, and their usual shift (the
+ * workbook's Settings team list prints it, Bhaven's review row 66). Never a name or a phone.
+ */
 export async function peopleForEngine(
   tx: Db,
-): Promise<{ id: string; team: string; active: boolean }[]> {
-  return (await tx.query('SELECT id, team, active FROM person ORDER BY created_at, id')).rows;
+): Promise<{ id: string; team: string; active: boolean; default_shift: string | null }[]> {
+  return (
+    await tx.query('SELECT id, team, active, default_shift FROM person ORDER BY created_at, id')
+  ).rows;
 }
