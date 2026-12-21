@@ -238,7 +238,7 @@ export function AccountSheet({
   };
   async function signOutNow() {
     await leaveThisPhone();
-    navigate('/login');
+    void navigate('/login');
   }
   return (
     <BottomSheet
