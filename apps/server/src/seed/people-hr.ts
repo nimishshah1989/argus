@@ -48,7 +48,7 @@ export interface Answers {
   accept: string[];
   /** Employee ids whose `confirm` matches are wrong: those people stay as they are. */
   reject: string[];
-  /** People the plant says are this employee though the names differ ("Madhu K" for a roll "Mahadev ..."), by name. */
+  /** People the plant says are this employee though the names differ ("Quentin V" for a roll "Quincy ..."), by name. */
   link?: Record<string, string[]>;
 }
 
