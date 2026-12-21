@@ -1,0 +1,1 @@
+On a desktop the floor now uses the screen: the Report, My complaints, PM jobs and Chat tabs are one row at the top with the account button, and the Report page shows your complaints beside the form, so a new one appears next to it once sent. Phones are unchanged.
