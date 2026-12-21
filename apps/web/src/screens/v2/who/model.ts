@@ -2,11 +2,16 @@ import { ApiError } from '../../../api.js';
 import type { MessageKey } from '@uptimo/shared/i18n';
 
 /** One person this shared phone may act as (GET /auth/acting). */
-export type WhoChoice = { id: string; name: string };
+export type WhoChoice = { id: string; name: string; inCell?: boolean };
 
-/** The "Your name" options: the people the server offers, sorted by name (`localeCompare`), the input left untouched. */
+/**
+ * The "Your name" options: the people of this phone's cell first, then the rest, each part sorted by name
+ * (`localeCompare`); the input is left untouched.
+ */
 export function whoChoices(people: readonly WhoChoice[]): WhoChoice[] {
-  return [...people].sort((a, b) => a.name.localeCompare(b.name));
+  return [...people].sort(
+    (a, b) => Number(Boolean(b.inCell)) - Number(Boolean(a.inCell)) || a.name.localeCompare(b.name),
+  );
 }
 
 /**
