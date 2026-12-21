@@ -65,6 +65,7 @@ export {
 export { settingRowStore } from './repo/setting-row.js';
 export { glossaryWords } from './repo/glossary-words.js';
 export { rosterMachines } from './repo/roster-machines.js';
+export { cellNamed } from './repo/cell-named.js';
 export {
   assetRegistersForEngine,
   dueRegisterItems,
@@ -94,5 +95,7 @@ export {
   type PmPlanDraftInput,
   type PmScheduledPlan,
 } from './repo/records.js';
+
+export { pmChecklistFor } from './repo/pm-checklists.js';
 
 export const plantModule = defineModule({ name: 'plant', register: registerPlantRoutes });

@@ -10,6 +10,7 @@ import { useCommand, useOnline, useSpeechService } from '../../../data/index.js'
 import { startsNow, useReport } from '../../../faces/floor/report-state.js';
 import { FLOOR, readRecent, useFloorData, type FloorData } from '../../../faces/floor/use-floor.js';
 import { viewState } from '../../../patterns/view-state.js';
+import { useWide } from '../../../patterns/wide.js';
 import { otherWorkModel, reportModel, tabsModel } from './adapter.js';
 import {
   cancelModel,
@@ -102,15 +103,20 @@ export function FloorReportPage(): ReactNode {
   const online = useOnline();
   const load = useFloorData();
   const { data } = load;
+  // A desktop shows the person's complaints beside the form (ADR 0233); a phone keeps them on their own tab.
+  const wide = useWide();
   return (
     <FloorFrame tabs={tabsModel(data?.maintenance, pathname, t)}>
       {data ? (
-        <ReportFlow
-          key={round}
-          data={data}
-          deepLink={round === 0 ? params.get(FLOOR.machine) : null}
-          onAnother={() => setRound((n) => n + 1)}
-        />
+        <div className="v2-floor-side" data-side={wide || undefined}>
+          <ReportFlow
+            key={round}
+            data={data}
+            deepLink={round === 0 ? params.get(FLOOR.machine) : null}
+            onAnother={() => setRound((n) => n + 1)}
+          />
+          {wide ? <MineList data={data} side /> : null}
+        </div>
       ) : (
         <FloorWaitingView
           title={t('floor.title')}
@@ -216,7 +222,7 @@ function MineSheets(p: SheetsProps) {
 }
 
 /** My complaints: the list, the answer to "Is it fixed?", and the two sheets (one open at a time). */
-function MineList({ data }: { data: FloorData }) {
+function MineList({ data, side }: { data: FloorData; side?: boolean }) {
   const { t } = useTranslation();
   const command = useCommand();
   const list = useListState(tickets.useList({ raisedBy: data.me.actingPersonId }), useOnline());
@@ -247,6 +253,7 @@ function MineList({ data }: { data: FloorData }) {
   return (
     <>
       <MineView
+        side={side}
         model={mineModel(list.rows, ctx, t)}
         on={{
           more: list.more,

@@ -8,7 +8,7 @@ import { CrudPage } from '../../../ui/v2/crud-page.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ladderSpec } from './ladder-spec.js';
 import { ladderSteps, pmTakeaway, registerTakeaway, rosterGaps } from './model.js';
-import { pmPlansSpec } from './pm-plans-spec.js';
+import { pmPlansSpec, type PmPlanDate } from './pm-plans-spec.js';
 import { registersSpec } from './registers-spec.js';
 import { RosterScreen, rosterSpec, todayIn } from './roster-spec.js';
 
@@ -62,7 +62,8 @@ export function PmPlansView() {
   const { t } = useTranslation();
   const today = useToday();
   const plans = useRows(pmPlansSpec);
-  const lead = today ? pmTakeaway(plans, today) : null;
+  const dates = useLookup<PmPlanDate>(pmPlansSpec as never, 'pmDates');
+  const lead = today ? pmTakeaway(plans, today, dates) : null;
   const data: TakeawayData | null =
     lead && lead.worst
       ? {
