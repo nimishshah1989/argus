@@ -56,7 +56,8 @@ function groupBy(rows: readonly Row[], field: string): ResponseRepairRow[] {
   return [...groups].map(([key, list]) => summarise(key, list));
 }
 
-const text = (value: unknown): string => (value === null || value === undefined ? '' : String(value));
+const text = (value: unknown): string =>
+  value === null || value === undefined ? '' : String(value);
 
 /** Most breakdowns first, then by name: the order of the machine, person and shift splits. */
 const byCount = (a: ResponseRepairRow, b: ResponseRepairRow): number =>
