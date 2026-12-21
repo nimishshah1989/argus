@@ -25,7 +25,7 @@ import {
 } from './admin-fixes.js';
 import { resolveActingPerson } from './acting.js';
 import { afterClose, checkTaskInput } from './tasks.js';
-import { preparePmClose } from './pm-close.js';
+import { leavePmFollowUp, preparePmClose } from './pm-close.js';
 import { checkHandoverTarget } from './targets.js';
 import { loginInTicketCell, otherCellRefusal, reopenConflict } from './handback.js';
 import { checkLockout, lockoutField } from './lockout.js';
@@ -126,8 +126,9 @@ async function executeCommand(
   await sql.persistResult(client, tx, loaded, result);
   await saveCorrectedMachine(client, tx, loaded);
   await recordAdminFix(client, tx, loaded, result);
+  const followUp = await leavePmFollowUp(client, tx, loaded, result.ticket);
   await report.storeReportForTransition(client, tx, result, loaded.extras.raisedChannel);
-  const left = await afterClose(client, tx, loaded, result.ticket);
+  const left = { ...followUp, ...(await afterClose(client, tx, loaded, result.ticket)) };
   const parts = await ticketPartsAfterWrite(client, {
     tenantId: tx.tenantId,
     ticketId: tx.ticketId,

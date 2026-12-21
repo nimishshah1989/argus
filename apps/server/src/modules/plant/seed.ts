@@ -24,3 +24,8 @@ export {
   PM_DATES_TITLE,
   retirePmPlansExcept,
 } from './repo/pm-dates.js';
+export {
+  upsertCategoryChecklists,
+  type CategoryChecklist,
+  type CategoryChecklistCounts,
+} from './repo/pm-checklists.js';
