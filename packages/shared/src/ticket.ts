@@ -322,10 +322,7 @@ function csvOk(raw: string | undefined, allowed: readonly string[]): boolean {
  */
 const dayOrInstant = z
   .union([calendarDay, z.string().datetime({ offset: true })])
-  .refine(
-    (v) => calendarDay.safeParse(v.slice(0, 10)).success,
-    'Use a real date',
-  );
+  .refine((v) => calendarDay.safeParse(v.slice(0, 10)).success, 'Use a real date');
 
 export const listTicketsQuerySchema = z
   .object({
