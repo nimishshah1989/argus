@@ -11,6 +11,7 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { AllNumbers } from './AllNumbers.js';
 import { ExploreChart } from './ExploreChart.js';
+import { ExplorerBubble } from './ExplorerBubble.js';
 import { OldPage } from './OldPage.js';
 import type { ExplorerModel } from './explorer.js';
 import { PRESETS, type Preset } from './model.js';
@@ -62,6 +63,8 @@ export function ExplorerView({
           <DrillAction drill={model.drill} bare />
         </PageActions>
       ) : null}
+      {/* Opening the explorer (its MTTR and MTBF landing) shows the register's bubble chart first (row 85). */}
+      {preset === 'mttr-mtbf' ? <ExplorerBubble /> : null}
       <OldPage numbers={model.numbers} preset={preset} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <FixFirst
