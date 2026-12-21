@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { PoolClient } from 'pg';
 import { dataStamp, keptVersion, servedKey } from './served.js';
 
@@ -17,6 +18,8 @@ export interface BodyKey {
   years?: string;
   money: boolean;
   names: ReadonlyMap<string, string>;
+  /** The part of the reply (ADR 0262); absent for the whole reply. */
+  part?: string;
 }
 
 /**
@@ -43,6 +46,7 @@ const keyOf = (key: BodyKey, version: string): string =>
     version,
     key.money ? 'm' : '-',
     namesPart(key.names),
+    key.part ?? '*',
   ].join('|');
 
 const STAMP_SQL = `SELECT run_id::text AS version, value->>'stamp' AS stamp FROM kpi_snapshot
@@ -91,4 +95,18 @@ export async function servedFiguresBody(
 /** Test helper: forget every kept reply. */
 export function forgetFiguresBodies(): void {
   kept.clear();
+}
+
+/**
+ * The reply with its tag. A browser that already holds this exact reply asks with `If-None-Match` and gets a 304
+ * with no body: the 30-second refresh of an open screen, and a page opened again, then cost a header, not megabytes.
+ * `no-cache` makes the browser ask every time, so a changed run is never missed; `private` keeps shared caches out.
+ */
+export function sendFigures(request: FastifyRequest, reply: FastifyReply, body: FiguresBody): void {
+  reply.header('etag', body.etag).header('cache-control', 'private, no-cache');
+  if (request.headers['if-none-match'] === body.etag) {
+    reply.code(304).send();
+    return;
+  }
+  reply.type('application/json; charset=utf-8').send(body.text);
 }

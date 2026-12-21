@@ -187,7 +187,10 @@ export const figureReplySchema = z
     owner: z.number().int(),
     status: z.enum(['ready', 'not_computed']),
     value: z.unknown().nullable(),
-    drill: z.object({ type: drillTypeSchema, ids: z.array(id) }).strict(),
+    /** `set`: the index of its ids in the reply's `idSets`, when the reply was read in parts (ADR 0262). */
+    drill: z
+      .object({ type: drillTypeSchema, ids: z.array(id), set: z.number().int().min(0).optional() })
+      .strict(),
   })
   .strict();
 
@@ -224,6 +227,10 @@ export const figuresReplySchema = z
       .optional(),
     /** The calendar years the plant has records in, oldest first: the year picker's choices (ADR 0063). */
     years: z.array(z.number().int()).optional(),
+    /** A read in parts (ADR 0262): each list of counted ids once, which figures name by index. */
+    idSets: z.array(z.array(id)).optional(),
+    /** A light read (ADR 0262): the data checklist's records to fix, which the header shows without the checklist. */
+    checklistCount: z.number().int().min(0).nullable().optional(),
   })
   .strict();
 export type FiguresReply = z.infer<typeof figuresReplySchema>;

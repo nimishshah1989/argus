@@ -3,6 +3,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 48c: the shift-calendar KPIs screen. A head opens Breakdowns then Shift-calendar KPIs, reads the platform column
@@ -336,7 +337,7 @@ async function stubFigures(page: Page, tickets: readonly Ticket[]): Promise<void
     rows: { machines: 125, moves: 0, tickets: 2, tasks: 0, reports: 5, people: 4 },
     figures: [compareFigure(), splitFigure(), backlogFigure(tickets), mapFigure(tickets)],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 let tickets: { first: Ticket; second: Ticket };

@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 39b: the Machines face (the registers and the cell change log are the v2 screens at their v1 addresses). A head opens a register page, the cell change log with its controlled-document export,
@@ -181,7 +182,7 @@ function cellLogMove(reply: FiguresReply): StubMove {
 }
 
 async function stubFigures(page: Page, reply: FiguresReply = FIGURES): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The stubbed PATCH: applies the correction to the stub, so the figures refetch shows the corrected day. */

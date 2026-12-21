@@ -4,6 +4,8 @@ import { expect, test } from './test.js';
 import { openProfile } from './profile.js';
 import { signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
+import { unpackIds } from '@uptimo/shared/figures-parts';
+import { FIGURES_READ, LIGHT_READ } from './figures-route.js';
 
 /** A fake id: the figure drills to it and the drill reply names the same machine row. */
 const MACHINE_ID = '10000000-0000-4000-8000-000000000001';
@@ -207,7 +209,7 @@ const OBJECT_VALUES: Record<string, unknown> = {
 
 /** The live figures reply with the three object payloads pinned, so rendering does not depend on the seed. */
 async function pinObjectFigures(page: Page): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', async (route) => {
+  await page.route(FIGURES_READ, async (route) => {
     const response = await route.fetch();
     const reply = (await response.json()) as FiguresReply;
     const figures = reply.figures.map((figure) => {
@@ -310,11 +312,11 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   if (wide) await expect(page.getByRole('link', { name: 'Today', exact: true })).toBeVisible();
 
   const response = page.waitForResponse(
-    (reply) => reply.url().includes('/api/v1/analytics/figures') && reply.status() === 200,
+    (reply) => LIGHT_READ(reply.url()) && reply.status() === 200,
   );
   await page.goto('/analytics');
   await expect(page).toHaveURL(/\/analytics\/today$/);
-  const reply = (await (await response).json()) as FiguresReply;
+  const reply = unpackIds((await (await response).json()) as FiguresReply);
 
   // The honest state: a held figure claims no value it does not have (only the headline stays on Today, ADR 0078).
   const held = firstHeld(reply);
@@ -436,14 +438,14 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   await page.setViewportSize({ width: 1440, height: 900 });
   await pinObjectFigures(page);
   const response = page.waitForResponse(
-    (reply) => reply.url().includes('/api/v1/analytics/figures') && reply.status() === 200,
+    (reply) => LIGHT_READ(reply.url()) && reply.status() === 200,
   );
   await signIn(page, 'head');
   await expect(page).toHaveURL(/\/analytics\/today$/);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
   ).toBeVisible();
-  const reply = (await (await response).json()) as FiguresReply;
+  const reply = unpackIds((await (await response).json()) as FiguresReply);
 
   // Every Dashboard figure the live API returns has a card, on its page (ADR 0078: Today keeps the headline, the rest
   // moved to their question pages). A scalar prints the exact value the API returned; a ready null prints "—"; an
@@ -531,9 +533,7 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
   await signIn(page, 'head');
 
   // Stub the two engine replies: one ready dashboard figure that drills to one machine row.
-  await page.route('**/api/v1/analytics/figures', (route) =>
-    route.fulfill({ json: FIGURES_REPLY }),
-  );
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: FIGURES_REPLY }));
   await page.route('**/api/v1/analytics/drill?*', (route) =>
     route.fulfill({ json: { type: 'machine', rows: [DRILL_ROW] } }),
   );

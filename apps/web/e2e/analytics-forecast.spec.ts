@@ -4,6 +4,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { openShowDetail } from './show-detail.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 42e: the A9 Bottleneck Analysis and the Forecast Lab screens (v2, live at their v1 address). A head opens A9, sees
@@ -70,7 +71,7 @@ async function stubFigures(page: Page): Promise<void> {
     rows: { machines: 12, moves: 0, tickets: 0, tasks: 0, reports: 6, people: 4 },
     figures: [figureOf(SCREEN_A9, A9_KEY), figureOf(SCREEN_LAB, FL_KEY)],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 const range = (rows: number) => new RegExp(`^Rows: ${rows.toLocaleString('en-IN')}$`);

@@ -32,7 +32,8 @@ export async function loadDashboards(client: QueryClient | undefined): Promise<D
   const reply = await read(client, dashboardsQuery);
   const analytics = ANALYTICS_ROLES.includes(reply.role);
   const [figures, insights, board] = await Promise.all([
-    analytics ? liveReply(client).catch(() => undefined) : undefined,
+    // A card may draw the data checklist, a heavy figure the light read leaves out (ADR 0262).
+    analytics ? liveReply(client, ['data-checklist']).catch(() => undefined) : undefined,
     analytics ? insightBlocks(client).catch(() => null) : null,
     LIVE_ROLES.includes(reply.role)
       ? read(client, { queryKey: ['board', 'today'], queryFn: getBoardToday }).catch(() => null)
