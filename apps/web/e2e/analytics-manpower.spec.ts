@@ -3,6 +3,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { getJson, commandViaApi } from './fixtures-actions.js';
 import { MACHINES, apiLogin, floorMachine, raiseTicketViaApi, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 41e-1: the Manpower and A5 energy screens. A head opens A4, sees the key's three KPIs, five tables and
@@ -219,7 +220,7 @@ async function stubFigures(page: Page): Promise<void> {
     rows: { machines: 12, moves: 0, tickets: 2, tasks: 0, reports: 5, people: 4 },
     figures: [a4Figure(), a5Figure()],
   };
-  await page.route('**/api/v1/analytics/figures', (route) => route.fulfill({ json: reply }));
+  await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
 /** The Manpower table's first data row, read as the screen prints it: the person's chip. */

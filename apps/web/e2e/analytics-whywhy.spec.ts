@@ -4,6 +4,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
 import { MACHINES, apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { FIGURES_READ } from './figures-route.js';
 
 /**
  * 41e-2: the Why-Why screen. A head opens the candidate list, starts a Why-Why on the first candidate,
@@ -125,7 +126,7 @@ function a6Figure(completed: { worst: boolean; other: boolean }): Figure {
 }
 
 async function stubFigures(page: Page): Promise<void> {
-  await page.route('**/api/v1/analytics/figures', async (route) => {
+  await page.route(FIGURES_READ, async (route) => {
     const saved = async (ticket: Ticket) =>
       (await getJson<unknown | null>(headToken, `/api/v1/tickets/${ticket.id}/why-why`)) !== null;
     const reply: FiguresReply = {

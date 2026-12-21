@@ -21,7 +21,8 @@ export const screen: ScreenEntry<'data-checklist'> = {
       import('./live.js'),
       import('../problem-analysis/cleanup.js'),
     ]);
-    const reply = await liveReply(client);
+    // The checklist, and Problem Analysis's cleaning tables (ADR 0072 decision 7), are both heavy figures (ADR 0262).
+    const reply = await liveReply(client, ['data-checklist', 'a10-problems']);
     const t = i18n.t.bind(i18n);
     const model = liveChecklist(reply, t);
     const cleanup = cleanupFromReply(reply, t);

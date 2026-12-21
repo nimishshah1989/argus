@@ -3,6 +3,8 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
 import { openShowDetail } from './show-detail.js';
+import { unpackIds } from '@uptimo/shared/figures-parts';
+import { LIGHT_READ } from './figures-route.js';
 
 /**
  * The v2 Dashboard is live at `/analytics/today` on the real server, with the engine's real figures. The one stub is
@@ -45,12 +47,12 @@ test('the Dashboard opens at its v1 address with the engine’s figures; a machi
   await page.setViewportSize({ width: 1440, height: 900 });
   await stubStrip(page);
   const response = page.waitForResponse(
-    (reply) => reply.url().includes('/api/v1/analytics/figures') && reply.status() === 200,
+    (reply) => LIGHT_READ(reply.url()) && reply.status() === 200,
   );
   await signIn(page, 'head');
   await expect(page).toHaveURL(/\/analytics\/today$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
-  const reply = (await (await response).json()) as FiguresReply;
+  const reply = unpackIds((await (await response).json()) as FiguresReply);
 
   // The engine sends every number figure; Today cards the headline ones; the strip is built from the desk's own state.
   const numbers = reply.figures.filter(

@@ -2,6 +2,12 @@ import i18n from 'i18next';
 import type { QueryClient } from '@tanstack/react-query';
 import type { DrillReply, DrillType, FiguresReply } from '@uptimo/shared/analytics';
 import type { Config } from '@uptimo/shared/replies';
+import type { HeavyFigure } from '@uptimo/shared/figures-parts';
+import {
+  analyticsFigurePartQuery,
+  analyticsFiguresMetaQuery,
+  withParts,
+} from '../../../analytics-figures.js';
 import {
   analyticsFiguresQuery,
   getConfig,
@@ -46,15 +52,36 @@ export async function read<T>(
 
 /** Whether the figures on screen are the saved copy: the last try to refresh them failed and the older answer stands. */
 export function savedFigures(client: QueryClient | undefined): boolean {
-  const state = client?.getQueryState(analyticsFiguresQuery.queryKey);
-  return state?.status === 'error' && state.data !== undefined;
+  // The light part, or the small part the shell reads on a screen that does not read the light one (ADR 0262).
+  return [analyticsFiguresQuery.queryKey, analyticsFiguresMetaQuery.queryKey].some((key) => {
+    const state = client?.getQueryState(key);
+    return state?.status === 'error' && state.data !== undefined;
+  });
 }
 
 type Client = QueryClient | undefined;
 
-/** What the engine says today, as the v1 screens read it. */
-export const liveReply = (client: Client): Promise<FiguresReply> =>
-  read(client, analyticsFiguresQuery as unknown as Parameters<typeof read<FiguresReply>>[1]);
+/**
+ * What the engine says today, as the v1 screens read it: the light part, with the heavy page figures the screen draws
+ * read beside it and put in (ADR 0262). A screen that names none never downloads them.
+ */
+export async function liveReply(
+  client: Client,
+  heavy: readonly HeavyFigure[] = [],
+  /** `light: false`: a screen that draws only its heavy figures (each part carries the reply's dates). */
+  { light = true }: { light?: boolean } = {},
+): Promise<FiguresReply> {
+  const parts = heavy.map((figure) => read(client, analyticsFigurePartQuery(figure)));
+  if (!light && parts.length > 0) {
+    const [first, ...rest] = await Promise.all(parts);
+    return withParts(first!, rest);
+  }
+  const [base, ...more] = await Promise.all([
+    read(client, analyticsFiguresQuery as unknown as Parameters<typeof read<FiguresReply>>[1]),
+    ...parts,
+  ]);
+  return withParts(base, more);
+}
 
 /** The signed-in role, which gates money and the correction of a move. */
 export const liveRole = async (client: Client): Promise<string | undefined> =>

@@ -2,32 +2,26 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/figures-lite
 
-## This PR: readiness run fixes after the scrub (issue 1056)
+## This PR: the figures read in parts (ADR 0262)
 
-- The first scored run after the scrub (run 50829066053, main 1e889b9e) scored 65 out of 100. manual.json was still the
-  pre-1093 version. Two of its results were broken: secrets came out red with 15 of 17 open, and SonarQube did not run.
-- Secrets: `.gitleaksignore` fingerprints name commit ids, and the scrub changed every id. This PR adds the same 17
-  false positives under their new ids. The old lines stay, so older clones still match.
-- SonarQube: `change_password` failed with exit 22. Newer SonarQube refuses a password without upper case, lower case, a
-  digit and a symbol. The workflow change is on the seed.
-- Nightly fuzz (stack.sh step 4b) now uses the fuzz thread's recipe (ADR 0255, docs/TESTING.md section 11): `pnpm openapi`, then
-  fuzz:seed, fuzz:config and Schemathesis with fuzz-hooks.py, against its own NODE_ENV=test API on port 3001. It runs
-  after the data checks. `fuzz-share.ts` reads the HAR file and works out the share of operations that answered 2xx;
-  `api()` is green only at 0 failures, 0 5xx and at least 80% 2xx. This was verified by a workflow_dispatch run on
-  this branch.
-
-## State after 21 Dec
-
-- PR 1072 merged: real data out of the tree. The history scrub was pushed 14:58Z from Nimish's Mac (new main 1e889b9e,
-  816 branches rewritten, 0 names). Any clone from before then must re-clone.
-- CI interim: ARGUS_PRIVATE_DATA_OPTIONAL=1 until the repo is private and the read role is applied (ADR 0241).
+- `GET /analytics/figures?part=light` sends every figure but `a10-problems`, `data-checklist` and `breakdown-log`,
+  each list of ids once (`idSets` + `drill.set`) and `checklistCount`. `?part=<heavy key>` sends that one figure.
+  No part = the whole reply, as before. Server: `figures-part.ts`; cache key and tag per part (`figures-body.ts`).
+- Web reads `light` everywhere (`analytics-figures.ts`); `liveReply(client, heavy)` merges heavy parts in
+  (`figures/live.ts`). Callers naming a heavy figure: problem-analysis, data-checklist (+a10 for cleanup),
+  breakdown-log (register + Page), rows-behind (by address), custom dashboards (data-checklist).
+- `?part=meta` (no figure, dates + count) feeds the shell (header badge, year picker) and the refresh watch, so the
+  Breakdown log reads only its own figure (`liveReply(client, ['breakdown-log'], { light: false })`); its Excel sheet
+  is built on click.
+- Five-year bench: light 1.28 MB raw / 368 KB gz, from 13.2 MB / 2.8 MB. load:plant: light 2.5 MB, whole 6.5 MB;
+  all 55 figures identical to the whole reply when merged.
+- Tests: `apps/server/test/analytics-figures-parts.test.ts` (parts merge to the whole reply, tags, 422),
+  `packages/shared/src/figures-parts.test.ts`. e2e stubs now match `FIGURES_READ` (`apps/web/e2e/figures-route.ts`).
+- Unverified: e2e and gallery suites (CI); phone Lighthouse on Today after this (next step in the speed thread).
 
 ## Next
 
-- Step 23 done 21 Dec ~15:20Z: live Cosmos structure check clean (0/0/0), logged in docs/plan/live-data-checks.md.
-- Nimish: make the repo private (then GitHub stops enforcing branch protection on the free plan), file the
-  GitHub Support purge, and delete the pre-scrub backup on his Mac.
-- First run of the alert job: tonight's 21:30Z run, or the dispatched run on main started 15:03Z (that one predates
-  this PR, so it has no alert job).
+- Speed thread: re-run phone Lighthouse for Today and Breakdowns (target 80+) once this is merged; per-page p99 check on
+  Cosmos 22 Dec 11:30 IST.
