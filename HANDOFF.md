@@ -4,14 +4,16 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
 
-## This PR: the figures read written once and tagged (speed)
+## This PR: a smaller first download (speed, part 2)
 
-- `apps/server/src/modules/analytics/figures-body.ts`: the GET figures reply text kept in the API process (8 newest) under the kept run's id, money right, years, date and a hash of person names. A hit skips the multi-MB jsonb read, the name swap and the JSON write; the stamp check and warm queueing stay.
-- The reply carries `ETag` + `Cache-Control: private, no-cache`; `If-None-Match` with the same tag answers 304 with no body (the 30 s refresh, a reopened page).
-- Only cached when the run id read before the build is still the kept one (a warm or cold compute in between is never filed under the new id).
-- Local bench (`tools/load-figures.ts`, 5 years x 1,350 tickets): 1 reader p50 358 -> 62 ms; 4 readers p50 1,222 -> 259 ms.
-- Test: `apps/server/test/analytics-figures-etag.test.ts`.
+- `apps/web/src/App.tsx`: every page except sign-in and the floor is `React.lazy` (one `Suspense`, fallback null). Main script 1,274 KB / 383 KB gzip -> 333 KB / 105 KB gzip. The service worker still precaches every chunk, so a page's chunk is local after the first visit.
+- `packages/domain/package.json` `"sideEffects": false` (no module in it runs code on import): the analytics engine leaves the `data` chunk every page loads (300 KB / 97 KB gzip -> 52 KB / 16 KB).
+- `apps/web/src/main.tsx`: queries under `['analytics-figures']` refetch every 5 min, not 30 s. Open screens already poll the 5 s version HEAD (figures-version.ts) and refetch on a move.
 
-## Next (same thread)
+## Done before (same thread)
 
-- Cosmos per-route p99 from CloudWatch (needs Nimish's `aws sso login`), then web: split code per page, one language loaded, no 30 s refetch of unchanged data, one config read per page.
+- PR 1040 merged: figures reply text kept per kept run + ETag/304 (local bench 358 -> 62 ms per read).
+
+## Next
+
+- Cosmos per-route p99 from CloudWatch (needs Nimish's `aws sso login`), then whatever it shows. Not done: Gujarati catalogue (~29 KB gzip) still loads for everyone though Gujarati is off; `/config` is read 2-3 times per page.
