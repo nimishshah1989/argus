@@ -96,6 +96,10 @@ function distance(a: string, b: string): number {
   return row[b.length] ?? 2;
 }
 
+/** The code a name the plant did not hold gets in a legacy workbook: `LG-` and 8 hex of its normalised sha256. */
+export const legacyCode = (name: string): string =>
+  `LG-${createHash('sha256').update(normalizeKey(name)).digest('hex').slice(0, 8)}`;
+
 export interface People {
   /** Codes for a DONE BY cell: roles dropped, teams folded, each person once. */
   codesOf(cell: string): string[];
@@ -136,7 +140,7 @@ export function createPeople(
     const key = normalizeKey(name);
     const known = byName.get(key);
     if (known) return known;
-    const code = `LG-${createHash('sha256').update(key).digest('hex').slice(0, 8)}`;
+    const code = legacyCode(key);
     minted.set(code, key);
     return code;
   };

@@ -206,7 +206,7 @@ async function login(pool: Pool, guard: LoginGuard, request: FastifyRequest, rep
   await startSession(pool, reply, {
     tenantId: tenant.id,
     loginRow,
-    username,
+    username: loginRow.username,
     device,
     person,
   });

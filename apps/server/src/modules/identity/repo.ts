@@ -114,13 +114,14 @@ export async function findPerson(
   ).rows[0];
 }
 
+/** Usernames are stored lower case (the login schema allows nothing else), so sign-in ignores the case typed (ADR 0250). */
 export async function findLogin(pool: Pool, tenantId: string, username: string) {
   return (
     await withTenant(pool, tenantId, (client) =>
       client.query(
-        `SELECT l.id, l.tenant_id, l.person_id, l.password_hash, l.role, l.shared, l.disabled_at, l.must_change_password, l.cell,
+        `SELECT l.id, l.tenant_id, l.person_id, l.username, l.password_hash, l.role, l.shared, l.disabled_at, l.must_change_password, l.cell,
                 ar.capabilities, l.access_role_id, CASE WHEN ar.system THEN NULL ELSE ar.name END AS access_role_name
-         FROM login l ${ROLE_JOIN} WHERE l.username = $1`,
+         FROM login l ${ROLE_JOIN} WHERE l.username = lower($1)`,
         [username],
       ),
     )

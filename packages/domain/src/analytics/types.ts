@@ -284,15 +284,13 @@ export interface PmPlanRow {
   updatedAt: string;
 }
 
-/**
- * One planned PM date (`pm_occurrence`, ADR 0095) as the compliance figure judges it (ADR 0148): its plan (which sets
- * the tolerance), its planned plant day, its state, the plant day it was done and the job it raised, if any.
- */
+/** One planned PM date (`pm_occurrence`, ADR 0095) as compliance (ADR 0148) and the PM Plan sheet (0249) read it. */
 export interface PmDateRow {
   id: string;
   planId: string;
   machineId: string;
   plannedOn: string;
+  source?: string; // plan, suggested, rule, manual or move; absent in older fixtures
   state: PmOccurrenceState;
   doneOn: string | null;
   ticketId: string | null;
