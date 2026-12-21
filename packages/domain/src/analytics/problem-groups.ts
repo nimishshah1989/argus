@@ -244,9 +244,32 @@ function compiledOf(groups: readonly ProblemGroup[]): readonly CompiledGroup[] {
   return compiled;
 }
 
+/**
+ * The answer per text, per compiled list: one run classifies each report from several figures (Pareto, Fix Finder,
+ * OEM, problem analysis), and the regexes were a sixth of a run's time. Cleared when it grows past `MATCH_KEEP`
+ * texts, so a long-lived worker does not hold every text it ever saw.
+ */
+const MATCHED = new WeakMap<readonly CompiledGroup[], Map<string, string | null>>();
+const MATCH_KEEP = 50_000;
+
 function firstMatch(groups: readonly CompiledGroup[], text: string): string | null {
-  for (const group of groups) if (group.tests.some((test) => test.test(text))) return group.name;
-  return null;
+  let known = MATCHED.get(groups);
+  if (known === undefined) {
+    known = new Map();
+    MATCHED.set(groups, known);
+  }
+  const hit = known.get(text);
+  if (hit !== undefined) return hit;
+  let found: string | null = null;
+  for (const group of groups) {
+    if (group.tests.some((test) => test.test(text))) {
+      found = group.name;
+      break;
+    }
+  }
+  if (known.size >= MATCH_KEEP) known.clear();
+  known.set(text, found);
+  return found;
 }
 
 /**

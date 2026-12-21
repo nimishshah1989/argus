@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import type { YearsChoice } from '@uptimo/shared';
 import { recordedYears, run, type EngineData, type EngineResult } from '@uptimo/domain';
-import { loadEngineData } from './load.js';
+import { engineDataNow } from './engine-data-cache.js';
 import { readProfile } from './profile.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -37,7 +37,7 @@ export async function runForTenant(
   input: { tenantId: string; asOf: string; store?: FigureStore; years?: YearsChoice },
 ): Promise<EngineResult> {
   const { tenantId, asOf, store = notStored } = input;
-  const data = await loadEngineData(tx, tenantId);
+  const data = await engineDataNow(tx, tenantId);
   const profile = await readProfile(tx, tenantId);
   const result = run(data, asOf, profile, spanOf(data, asOf, input.years));
   await store.save(tx, tenantId, result);
