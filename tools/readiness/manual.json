@@ -1,0 +1,18 @@
+[
+  {
+    "id": "data-protection",
+    "name": "Data protection",
+    "weight": 8,
+    "status": "red",
+    "checked": "2026-12-21",
+    "note": "GitHub repository is public and docs/discovery/real-2026-11-13 holds real Cosmos data. Green when: repo private, real data out of the tree and history, GitHub Support purge done"
+  },
+  {
+    "id": "ops",
+    "name": "Operations and recovery",
+    "weight": 10,
+    "status": "red",
+    "checked": "2026-12-21",
+    "note": "main has no branch protection, Dependabot alerts off, no restore drill on the new AWS account. Green when all three are done and a failed nightly check reaches a person"
+  }
+]

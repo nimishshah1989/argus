@@ -1,0 +1,44 @@
+[
+  {
+    "tool": "gitleaks",
+    "rule": "generic-api-key",
+    "path": "apps/web/src/screens/v2/dashboards/view.test.ts",
+    "reason": "A widget key string in a test ('wdg.t.figure.a3-mttr-mtbf'), not a credential. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "semgrep",
+    "rule": "yaml.github-actions.security.run-shell-injection.run-shell-injection",
+    "path": ".github/workflows/ci.yml",
+    "reason": "Interpolates github.base_ref, the target branch, which only maintainers create; no fork controls it. Triaged 21 Dec 2026. loop.yml (head_ref) is NOT accepted: a fork names its own branch."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S4790",
+    "path": "apps/server/src/modules/analytics/figures-body.ts",
+    "reason": "sha1 makes an ETag for a cached reply, not a password or signature. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "sonar",
+    "rule": "terraform:S6329",
+    "path": "infra/",
+    "reason": "One EC2 host serves the app through Caddy and needs a public address; its security group opens 80/443 only. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "sonar",
+    "rule": "terraform:S6304",
+    "path": "infra/terraform/backup.tf",
+    "reason": "rds:DescribeDBSnapshots only works with Resource '*'; the write actions are scoped to the instance. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "semgrep",
+    "rule": "javascript.express.security.audit.remote-property-injection.remote-property-injection",
+    "path": "apps/server/src/modules/identity/repo/placeholders.ts",
+    "reason": "Table and column names come from the Postgres catalogue (personColumns), never from a request. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "codeql",
+    "rule": "js/file-system-race",
+    "path": "apps/server/src/seed/import-cli.ts",
+    "reason": "An operator's command-line import reading a file it was just told about; no other user shares that folder. Triaged 21 Dec 2026."
+  }
+]
