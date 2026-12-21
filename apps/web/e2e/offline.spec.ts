@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, scopedId, signIn, ticketView } from './fixtures.js';
+import { openQueue } from './desk-queue.js';
 
 /**
  * AC5b offline outbox (SPEC 1.9): a close made offline is queued and replayed on reconnect;
@@ -54,7 +55,7 @@ async function expectStatus(page: Page, label: string): Promise<void> {
 async function openAndStart(page: Page, ref: string): Promise<void> {
   await page.goto('/desk');
   // v3: a work request (a job not on a machine) is under Work
-  await page.getByRole('button', { name: /^Work \(\d+\)$/ }).click();
+  await openQueue(page, /^Work \(\d+\)$/);
   await page.getByRole('link', { name: new RegExp(ref) }).click();
   await expect(page.getByRole('heading', { name: ref })).toBeVisible();
   await ticketView(page).getByRole('button', { name: 'Start work', exact: true }).click();
