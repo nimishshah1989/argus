@@ -34,7 +34,7 @@ import { registerInsightRoutes } from './insights-route.js';
 import { registerMyActionRoutes } from './my-actions.js';
 import { registerWorkFlowRoutes } from './work-flow-route.js';
 import { registerResponseRepairRoutes } from './response-repair-route.js';
-import { loadEngineData } from './load.js';
+import { loadDrillData, type DrillData } from './load.js';
 import { registerNudgeRoutes, type NudgeBoardOf } from './nudges.js';
 import { profileResource } from './profile.js';
 import { notStored, runForTenant, type FigureStore } from './service.js';
@@ -208,7 +208,7 @@ function asDrillTicket(ticket: EngineData['tickets'][number]): EngineData['ticke
  * The rows of one drill type. Tasks are tickets too: they drill as the ticket row the reply carries. The loader's
  * optional nameplate fields become the null the reply contract names, so the strict schema still sees every key.
  */
-function drillRows(data: EngineData, type: DrillType): DrillReplyRow[] {
+function drillRows(data: DrillData, type: DrillType): DrillReplyRow[] {
   if (type === 'machine')
     return data.machines.map((machine) => ({
       ...machine,
@@ -226,9 +226,8 @@ function drillRows(data: EngineData, type: DrillType): DrillReplyRow[] {
 }
 
 /**
- * The asked rows of a drill-down: one load of the plant, then a lookup by id in the order asked. An id of another
+ * The asked rows of a drill-down: the asked ids read by primary key, then put in the order asked. An id of another
  * plant, another type or no row at all is dropped: a figure's drill target that vanished is not an error.
- * shortcut: drills load the whole plant once per request; switch to narrow repo reads by id when a plant's load passes about a second.
  */
 async function drillReply(
   pool: Pool,
@@ -237,7 +236,7 @@ async function drillReply(
   ids: readonly string[],
 ): Promise<DrillReply> {
   const rows = await withTenant(pool, tenantId, async (tx) => {
-    const data = await loadEngineData(tx, tenantId);
+    const data = await loadDrillData(tx, type, ids);
     const byId = new Map(drillRows(data, type).map((row) => [row.id, row]));
     const asked = ids.flatMap((id) => {
       const row = byId.get(id);
