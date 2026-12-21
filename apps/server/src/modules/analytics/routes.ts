@@ -165,7 +165,6 @@ const FIGURES_BUSY = apiError(
   'The figures are still being prepared. Try again in a minute.',
 );
 
-/** `POST /analytics/run`: always computes and stores the day's run, then replies it like a read. */
 /** `POST /analytics/run` calls in progress, per plant and date: a second caller shares the first one's run. */
 const runsUnderWay = new Map<string, Promise<FiguresReply | null>>();
 let runsStarted = 0;
