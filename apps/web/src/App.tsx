@@ -1,12 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- prop values, ids and routes only; every visible string goes through t() */
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { BoardPage } from './screens/v2/board/Page.js';
-import { DeskMinePage, DeskRoute, DeskTeamPage } from './screens/v2/desk/Page.js';
-import { DeskFixPage } from './screens/v2/desk/FixFinder.js';
-import { AddBreakdownPage } from './screens/v2/breakdown-add/Page.js';
-import { EditBreakdownPage } from './screens/v2/breakdown-edit/Page.js';
 import { PasswordView } from './screens/v2/password/View.js';
 import { SignInView } from './screens/v2/sign-in/View.js';
 import { WhoView } from './screens/v2/who/View.js';
@@ -17,27 +12,57 @@ import {
   FloorReportPage,
   FloorChatPage,
 } from './screens/v2/floor/Page.js';
-import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
-import {
-  ActionCenterRoute,
-  AnalyticsFace,
-  DashboardsRoute,
-  DataChecklistPage,
-  MachinePageRoute,
-} from './screens/v2/analytics-routes.js';
 import { ViewAsBar } from './screens/v2/settings-access/ViewAsBar.js';
 import { PLANT_PAGES } from './screens/v2/settings/pages.js';
-import { PlannerRoute } from './screens/v2/planner/View.js';
-import { WorkFlowRoute } from './screens/v2/work-flow/View.js';
-import { ParkRoute } from './screens/v2/park/View.js';
-import { PmDatesRoute } from './screens/v2/pm-dates/View.js';
-import { ChatRoute } from './screens/v2/chat/View.js';
-import { SettingsView } from './screens/v2/settings/View.js';
-import { SparesRoute } from './screens/v2/spares/View.js';
 import { UpdateBanner } from './ui/v2/update-banner.js';
 import { AlertLanding, RaiseView } from './screens/v2/emergency/RaiseView.js';
 import { EmergencyWatch } from './screens/v2/emergency/Watch.js';
-import { EmergencyRoute } from './screens/v2/emergency/LogView.js';
+
+/**
+ * Every page but the sign-in steps and the floor (a phone's first screen) is its own download, fetched when it is
+ * first opened: the first visit no longer downloads and parses the code of every page (about 1.3 MB of script before).
+ */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- React.lazy's own bound: a page with any props
+const page = <M extends Record<K, ComponentType<any>>, K extends keyof M & string>(
+  load: () => Promise<M>,
+  name: K,
+) => lazy(() => load().then((module) => ({ default: module[name] })));
+const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
+const DeskMinePage = page(() => import('./screens/v2/desk/Page.js'), 'DeskMinePage');
+const DeskRoute = page(() => import('./screens/v2/desk/Page.js'), 'DeskRoute');
+const DeskTeamPage = page(() => import('./screens/v2/desk/Page.js'), 'DeskTeamPage');
+const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
+const AddBreakdownPage = page(
+  () => import('./screens/v2/breakdown-add/Page.js'),
+  'AddBreakdownPage',
+);
+const EditBreakdownPage = page(
+  () => import('./screens/v2/breakdown-edit/Page.js'),
+  'EditBreakdownPage',
+);
+const DeskSettingsView = page(
+  () => import('./screens/v2/desk-settings/View.js'),
+  'DeskSettingsView',
+);
+const ActionCenterRoute = page(
+  () => import('./screens/v2/analytics-routes.js'),
+  'ActionCenterRoute',
+);
+const AnalyticsFace = page(() => import('./screens/v2/analytics-routes.js'), 'AnalyticsFace');
+const DashboardsRoute = page(() => import('./screens/v2/analytics-routes.js'), 'DashboardsRoute');
+const DataChecklistPage = page(
+  () => import('./screens/v2/analytics-routes.js'),
+  'DataChecklistPage',
+);
+const MachinePageRoute = page(() => import('./screens/v2/analytics-routes.js'), 'MachinePageRoute');
+const PlannerRoute = page(() => import('./screens/v2/planner/View.js'), 'PlannerRoute');
+const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'WorkFlowRoute');
+const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
+const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDatesRoute');
+const ChatRoute = page(() => import('./screens/v2/chat/View.js'), 'ChatRoute');
+const SettingsView = page(() => import('./screens/v2/settings/View.js'), 'SettingsView');
+const SparesRoute = page(() => import('./screens/v2/spares/View.js'), 'SparesRoute');
+const EmergencyRoute = page(() => import('./screens/v2/emergency/LogView.js'), 'EmergencyRoute');
 
 // Decided at build time: in a production build without VITE_GALLERY=on this is `false`, so the
 // bundler drops the gallery (D20).
@@ -68,45 +93,47 @@ export function App() {
       <UpdateBanner auto={kiosk} />
       <ViewAsBar />
       <EmergencyWatch />
-      <Routes>
-        <Route path="/login" element={<SignInView />} />
-        <Route path="/who" element={<WhoView />} />
-        <Route path="/password" element={<PasswordView />} />
-        <Route path="/floor" element={<FloorReportPage />} />
-        <Route path="/floor/other" element={<FloorOtherPage />} />
-        <Route path="/floor/mine" element={<FloorMinePage />} />
-        <Route path="/floor/pm" element={<FloorPmPage />} />
-        <Route path="/floor/chat" element={<FloorChatPage />} />
-        <Route path="/desk/mine" element={<DeskMinePage />} />
-        <Route path="/desk/team" element={<DeskTeamPage />} />
-        <Route path="/desk/board" element={<BoardPage />} />
-        <Route path="/desk/fix" element={<DeskFixPage />} />
-        <Route path="/desk/settings" element={<DeskSettingsView />} />
-        <Route path="/settings" element={<SettingsView page="home" />} />
-        {PLANT_PAGES.map(({ page }) => (
-          <Route key={page} path={`/settings/${page}`} element={<SettingsView page={page} />} />
-        ))}
-        <Route path="/analytics" element={<Navigate to="/analytics/today" replace />} />
-        <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
-        <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
-        <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
-        <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
-        <Route path="/analytics/planner" element={<PlannerRoute />} />
-        <Route path="/spares" element={<SparesRoute />} />
-        <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
-        <Route path="/analytics/park" element={<ParkRoute />} />
-        <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
-        <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
-        <Route path="/chat" element={<ChatRoute />} />
-        <Route path="/emergency" element={<RaiseView />} />
-        <Route path="/emergency/alert" element={<AlertLanding />} />
-        <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
-        <Route path="/analytics/:group" element={<AnalyticsFace />} />
-        <Route path="/desk/:id/edit" element={<EditBreakdownPage />} />
-        <Route path="/desk/:id?" element={<DeskRoute />} />
-        <Route path="/gallery" element={<GalleryRoute />} />
-        <Route path="*" element={<Navigate to="/floor" replace />} />
-      </Routes>
+      <Suspense fallback={null}>
+        <Routes>
+          <Route path="/login" element={<SignInView />} />
+          <Route path="/who" element={<WhoView />} />
+          <Route path="/password" element={<PasswordView />} />
+          <Route path="/floor" element={<FloorReportPage />} />
+          <Route path="/floor/other" element={<FloorOtherPage />} />
+          <Route path="/floor/mine" element={<FloorMinePage />} />
+          <Route path="/floor/pm" element={<FloorPmPage />} />
+          <Route path="/floor/chat" element={<FloorChatPage />} />
+          <Route path="/desk/mine" element={<DeskMinePage />} />
+          <Route path="/desk/team" element={<DeskTeamPage />} />
+          <Route path="/desk/board" element={<BoardPage />} />
+          <Route path="/desk/fix" element={<DeskFixPage />} />
+          <Route path="/desk/settings" element={<DeskSettingsView />} />
+          <Route path="/settings" element={<SettingsView page="home" />} />
+          {PLANT_PAGES.map(({ page }) => (
+            <Route key={page} path={`/settings/${page}`} element={<SettingsView page={page} />} />
+          ))}
+          <Route path="/analytics" element={<Navigate to="/analytics/today" replace />} />
+          <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
+          <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
+          <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
+          <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
+          <Route path="/analytics/planner" element={<PlannerRoute />} />
+          <Route path="/spares" element={<SparesRoute />} />
+          <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
+          <Route path="/analytics/park" element={<ParkRoute />} />
+          <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
+          <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
+          <Route path="/chat" element={<ChatRoute />} />
+          <Route path="/emergency" element={<RaiseView />} />
+          <Route path="/emergency/alert" element={<AlertLanding />} />
+          <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
+          <Route path="/analytics/:group" element={<AnalyticsFace />} />
+          <Route path="/desk/:id/edit" element={<EditBreakdownPage />} />
+          <Route path="/desk/:id?" element={<DeskRoute />} />
+          <Route path="/gallery" element={<GalleryRoute />} />
+          <Route path="*" element={<Navigate to="/floor" replace />} />
+        </Routes>
+      </Suspense>
     </>
   );
 }
