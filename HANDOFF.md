@@ -2,16 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: the figures read written once and tagged (speed)
+## This PR: Bhaven's review row 81 (Settings under five headings; ADR 0224)
 
-- `apps/server/src/modules/analytics/figures-body.ts`: the GET figures reply text kept in the API process (8 newest) under the kept run's id, money right, years, date and a hash of person names. A hit skips the multi-MB jsonb read, the name swap and the JSON write; the stamp check and warm queueing stay.
-- The reply carries `ETag` + `Cache-Control: private, no-cache`; `If-None-Match` with the same tag answers 304 with no body (the 30 s refresh, a reopened page).
-- Only cached when the run id read before the build is still the kept one (a warm or cold compute in between is never filed under the new id).
-- Local bench (`tools/load-figures.ts`, 5 years x 1,350 tickets): 1 reader p50 358 -> 62 ms; 4 readers p50 1,222 -> 259 ms.
-- Test: `apps/server/test/analytics-figures-etag.test.ts`.
+- `settings/pages.ts` gives each page a `group` (`PLANT_GROUPS`); `settings/View.tsx` draws the menu by group (wide and phone), Severity and SLA under Maintenance; Desk group, "Back to desk" and Desk-as-current removed.
+- Seed `plan/review-b81-seed`: ADR 0224, gallery order lock (board-settings-shell.ts, -order-data.ts), settings-plant.spec.ts desk test.
+- Layout card is open for Nimish (grouped menu recommended and built; tiles or tabs would change only View.tsx).
 
-## Next (same thread)
+## Bhaven's review, where it stands
 
-- Cosmos per-route p99 from CloudWatch (needs Nimish's `aws sso login`), then web: split code per page, one language loaded, no 30 s refetch of unchanged data, one config read per page.
+- Merged: batches 1-4, register 5a-5e, machine page (1035), explorer rows 59-66 (1037). Desk thread: batches 7, 10; owns rows 69 and 72.
+- On hold: 11, 27, 28, 30, 49, 68, 77. Waiting on Bhaven: 19, 77, 80. Row 66 column check waits on the 20 Dec export.
+- Status sheet: /mnt/project-files/bhaven-review/bhaven-review-status.xlsx (built by a script in the thread; refresh once 18, 81, 85, 69, 72 are live).
+
+## Next
+
+- Row 18 Today drill-downs (spec /mnt/project-files/bhaven-review/today-drilldowns-spec.md).
+- Local: gallery "each page opens the tickets behind it" (analytics-breakdown-pages.spec.ts:237) fails locally on untouched main too.

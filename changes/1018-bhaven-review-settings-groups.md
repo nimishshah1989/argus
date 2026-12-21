@@ -1,0 +1,1 @@
+Settings: the 19 pages now sit under five headings (Plant, Maintenance, People and access, Lists and words, Records and system), Severity and SLA under Maintenance, and Settings is no longer drawn as part of the Desk: no Desk group, no "Back to desk", Desk not marked in the main menu (Bhaven's review row 81, ADR 0224). Every page, route and right is unchanged.

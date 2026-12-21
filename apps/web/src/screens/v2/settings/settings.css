@@ -21,3 +21,7 @@
 .v2-app .v2-settings-page {
   min-width: 0;
 }
+/* Row 81: the menu's five headings, a little air between them. */
+.v2-app .v2-settings-groups h3 {
+  margin: var(--space-v2-inner) 0 0;
+}
