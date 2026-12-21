@@ -1,0 +1,183 @@
+name: Readiness
+
+# The nightly production-readiness score (ADR 0240): twelve areas, scored out of 100, in the run's summary and as the
+# readiness artifact. It reports; it never blocks a merge. Load and attack scans touch only a copy of the demo company
+# built inside the job, and the signed-out live demo. Never Cosmos.
+on:
+  schedule:
+    - cron: '30 21 * * *' # 03:00 IST, after the demo's nightly reset at 21:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: read
+
+concurrency:
+  group: readiness
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: code scans
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks reads every commit
+      - name: Semgrep
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep:1.99.0 semgrep scan --metrics=off \
+            --config p/default --config p/typescript --config p/nodejs --config p/secrets --json -o semgrep.json . || true
+      - name: gitleaks
+        run: |
+          curl -sSL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | tar xz gitleaks
+          ./gitleaks detect --source . --report-format json --report-path gitleaks.json || true
+      - name: Trivy (lockfile and the server image)
+        run: |
+          trivy() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD:/src" -w /src aquasec/trivy:0.58.1 "$@"; }
+          trivy fs --scanners vuln --format json -o trivy-fs.json /src
+          docker build -q -f infra/server.Dockerfile -t readiness-server .
+          trivy image --format json -o trivy-image.json readiness-server
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-extended
+      - uses: github/codeql-action/analyze@v3
+        with:
+          output: codeql-out
+          upload: never
+      - run: cp codeql-out/*.sarif codeql.sarif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readiness-code
+          path: |
+            semgrep.json
+            gitleaks.json
+            trivy-fs.json
+            trivy-image.json
+            codeql.sarif
+
+  sonar:
+    name: SonarQube
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      sonarqube:
+        image: sonarqube:community
+        env:
+          SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
+        ports: ['9000:9000']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan and read the results
+        run: |
+          for _ in $(seq 90); do curl -s localhost:9000/api/system/status | grep -q '"UP"' && break; sleep 5; done
+          pw="ci-$(openssl rand -hex 12)"
+          curl -sf -u admin:admin -X POST "localhost:9000/api/users/change_password?login=admin&previousPassword=admin&password=$pw"
+          token=$(curl -sf -u "admin:$pw" -X POST "localhost:9000/api/user_tokens/generate?name=ci" | jq -r .token)
+          docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN="$token" \
+            -v "$PWD:/usr/src" sonarsource/sonar-scanner-cli -Dsonar.projectKey=argus -Dsonar.qualitygate.wait=true \
+            -Dsonar.sources=apps,packages,tools,scripts,infra -Dsonar.tests=. -Dsonar.scm.disabled=true \
+            -Dsonar.exclusions='**/node_modules/**,**/dist/**,**/__screenshots__/**,**/fixtures/**,**/*.json' \
+            -Dsonar.test.inclusions='**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/e2e/**' || true
+          dup=$(curl -sf -u "admin:$pw" "localhost:9000/api/measures/component?component=argus&metricKeys=duplicated_lines_density" | jq -r '.component.measures[0].value')
+          : > issues.jsonl
+          for page in $(seq 20); do
+            curl -sf -u "admin:$pw" "localhost:9000/api/issues/search?componentKeys=argus&ps=500&p=$page" > p.json
+            jq -c '.issues[] | {rule, component, severity, type}' p.json >> issues.jsonl
+            [ "$(jq '.p * .ps >= .total' p.json)" = true ] && break
+          done
+          jq -s --argjson dup "$dup" '{duplication: $dup, issues: .}' issues.jsonl > sonar.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readiness-sonar
+          path: sonar.json
+
+  stack:
+    name: app checks (local demo copy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: readiness_owner
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: argus
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Tools
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pip install --quiet schemathesis==4.36.4
+          npm i -g lighthouse@12.6.1
+          curl -sSL https://github.com/grafana/k6/releases/download/v0.55.0/k6-v0.55.0-linux-amd64.tar.gz | sudo tar xz -C /usr/local/bin --strip-components=1
+          curl -sSL https://github.com/lycheeverse/lychee/releases/download/lychee-v0.18.0/lychee-x86_64-unknown-linux-gnu.tar.gz | sudo tar xz -C /usr/local/bin
+          sudo apt-get install -y -qq postgresql-client
+      - run: bash tools/readiness/stack.sh
+        env:
+          OWNER_URL: postgres://readiness_owner@localhost:5432/argus
+          OUT: out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readiness-stack
+          path: out
+
+  demo:
+    name: live demo, signed out
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: OWASP ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap
+          docker run --rm -v "$PWD/zap:/zap/wrk:rw" zaproxy/zap-stable zap-baseline.py \
+            -t https://demo.uptimo.parallaxindia.com -m 3 -J zap.json -I || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readiness-demo
+          path: zap/zap.json
+
+  score:
+    needs: [code, sonar, stack, demo]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.30.3
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          path: in
+      - name: Score
+        run: |
+          mkdir -p out
+          find in -maxdepth 2 -type f -exec cp {} out/ \;
+          cp -r in/readiness-stack/lighthouse out/ 2>/dev/null || true
+          pnpm exec tsx tools/readiness/score.ts out
+          cat out/readiness.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: readiness
+          path: |
+            out/readiness.json
+            out/readiness.md
