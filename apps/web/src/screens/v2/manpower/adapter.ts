@@ -32,6 +32,8 @@ import { teamFix } from './fix.js';
 /** The engine's figure this screen is built from. */
 export const FIGURE = 'a4-manpower';
 const SPECIALIZATION = 'Specialization';
+/** The engine's title of Specialization's "By Fault Code" form (Bhaven's review row 72, ADR 0218). */
+export const SPECIALIZATION_BY_CODE = 'Specialization — By Fault Code';
 const TABLE = 'Manpower Table';
 /** The Manpower table's columns: name, type, breakdowns done, hours done, average fix time, then who supported. */
 const COL = { name: 0, type: 1, done: 2, hours: 3, share: 8 } as const;

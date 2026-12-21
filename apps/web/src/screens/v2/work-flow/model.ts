@@ -11,8 +11,8 @@ import { formatMinutes } from '../../../ui/v2/format.js';
 
 /**
  * The Work Flow page's pure rules (ADR 0110): what the reply of `GET /analytics/work-flow` turns into on screen. The
- * server computes every figure; this file only lays them out. Nothing here ranks people: rows stay in name order, as
- * the server sends them.
+ * server computes every figure; this file only lays them out. Rows come in name order, as the server sends them; the
+ * page's Sort (`sort.ts`, Bhaven's review row 69) can put the most hours logged first.
  */
 export type WorkFlowReply = FlowMonth & { readAt: string };
 

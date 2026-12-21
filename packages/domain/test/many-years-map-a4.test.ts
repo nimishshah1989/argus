@@ -257,6 +257,17 @@ const a4Value = () => {
             ],
             rowCount: 2,
           },
+          {
+            // Bhaven's review row 72 (ADR 0218): the codes in use, sorted. Person 1 did every `AX` (129) and `NO DT`
+            // (7), Person 2 every `EL` (81): 129 + 7 = 136 and 81, the Manpower table's done counts. PM is no column.
+            title: 'Specialization — By Fault Code',
+            header: ['Name', 'AX', 'EL', 'NO DT'],
+            rows: [
+              ['Person 1', '129', DASH, '7'],
+              ['Person 2', DASH, '81', DASH],
+            ],
+            rowCount: 2,
+          },
         ],
         charts: [
           {
