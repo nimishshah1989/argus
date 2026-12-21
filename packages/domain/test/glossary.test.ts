@@ -147,7 +147,7 @@ describe('glossary: suggest, then confirm', () => {
 describe("glossary: the plant's own correction list", () => {
   const live = JSON.parse(
     readFileSync(
-      new URL('../../../docs/discovery/bhavin-v3/glossary-2026-11-09.json', import.meta.url),
+      new URL('../../../fixtures/cosmos-seed/bhavin-v3/glossary-2026-11-09.json', import.meta.url),
       'utf8',
     ),
   ) as { english_corrections: Record<string, string>; gujarati_terms: Record<string, string> };

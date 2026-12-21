@@ -6,10 +6,12 @@ import {
   ENGLISH_WORDS,
   PHONE,
   SCAN_PRINCIPALS,
+  SOURCES,
   loadDenyList,
   normalisePhone,
   type DenyList,
 } from './pii-sources.js';
+import { skipWithoutPrivateData } from './private-data.js';
 
 /**
  * PII scan (ticket 01): CI fails when a real Cosmos name or phone number from the source lists appears in a
@@ -178,6 +180,13 @@ export function scanFiles(root: string, paths: string[], deny: DenyList): string
 
 function main(): void {
   const started = performance.now();
+  if (skipWithoutPrivateData(SOURCES.users)) {
+    // ADR 0241 interim: CI cannot fetch the real source lists yet, so the scan cannot know what to look for.
+    console.log(
+      '::warning::pii: real source lists unavailable; the name scan did NOT run (ADR 0241)',
+    );
+    return;
+  }
   const deny = loadDenyList();
   const listed = execFileSync('git', ['ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 26 });
   const paths = scannedPaths(listed.split('\0').filter(Boolean));

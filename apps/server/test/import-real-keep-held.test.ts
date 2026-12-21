@@ -11,7 +11,7 @@ import type { Grids } from '../src/seed/cutover-sheets.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 type Ticket = Record<string, unknown> & { ref: string; machine: string };
 const fixture = (): Ticket[] =>
   (

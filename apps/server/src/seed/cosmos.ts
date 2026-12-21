@@ -187,13 +187,13 @@ async function main(): Promise<void> {
   assertSeedAllowed(process.env, replace);
   const { Pool } = await import('pg');
   const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  // Real files live outside git (ADR 0241): `pnpm private-data:pull` fetches them (same rule as tools/private-data.ts).
+  const privateData = (path: string) =>
+    resolve(process.env.ARGUS_PRIVATE_DATA || resolve(process.cwd(), '.private-data'), path);
   const paths: Paths = {
-    exportPath: resolve(
-      process.cwd(),
-      'docs/discovery/source/cosmos-platform-export-2026-10-28.json',
-    ),
-    livePath: resolve(process.cwd(), 'docs/discovery/bhavin-v3/live-config-2026-11-09.json'),
-    glossaryPath: resolve(process.cwd(), 'docs/discovery/bhavin-v3/glossary-2026-11-09.json'),
+    exportPath: privateData('source/cosmos-platform-export-2026-10-28.json'),
+    livePath: privateData('bhavin-v3/live-config-2026-11-09.json'),
+    glossaryPath: privateData('bhavin-v3/glossary-2026-11-09.json'),
     peoplePath: process.env.SEED_PEOPLE_FILE,
   };
   const report = await seedCosmos(pool, paths, process.env.SEED_INITIAL_PASSWORD, { replace });
