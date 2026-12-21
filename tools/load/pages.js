@@ -1,6 +1,6 @@
 /**
  * What each page asks the API for when it opens, recorded from a production build in a real browser (Playwright,
- * 21 Dec 2026, a head, a technician, an operator and a plant head on the invented Cosmos-sized plant). Every page
+ * 21 Dec 2026, Desk, machine and Floor mine pages re-recorded on 4bf68ed2, a head, a technician, an operator and a plant head on the invented Cosmos-sized plant). Every page
  * first loads the shell (`SHELL`); the page's own reads follow. `{person}`, `{machine}`, `{ticket}` and `{monthAgo}`
  * are filled in per user at run time.
  *
@@ -21,20 +21,20 @@ export const PAGES = {
     reads: [
       '/api/v1/state',
       '/api/v1/my/actions',
-      '/api/v1/tickets?status=working%2Cwaiting%2Cclosed&limit=200',
+      '/api/v1/tickets?status=working%2Cwaiting%2Cclosed&since={since30}&limit=200',
       MINE,
-      '/api/v1/tickets?personId={person}&status=working%2Cwaiting%2Cclosed&limit=200',
+      '/api/v1/tickets?personId={person}&status=working%2Cwaiting%2Cclosed&since={since30}&limit=200',
     ],
   },
-  // The team view reads every closed ticket, a page of 200 at a time, one after another (`pages: 'all'`).
+  // The team view reads the last 30 days' closed tickets, a page of 200 at a time, one after another (PR 1075).
   '/desk/team': {
     reads: [
       '/api/v1/state',
       '/api/v1/state/crew',
-      '/api/v1/tickets?status=cancelled&limit=200',
+      '/api/v1/tickets?status=cancelled&since={since1}&limit=200',
       MINE,
     ],
-    paged: '/api/v1/tickets?status=closed&limit=200',
+    paged: '/api/v1/tickets?status=closed&since={since30}&limit=200',
   },
   '/desk/board': { reads: ['/api/v1/state', '/api/v1/board/today', MINE] },
   '/desk/ticket': {
@@ -97,8 +97,8 @@ export const PAGES = {
       '/api/v1/tickets?machineId={machine}&status=open%2Cworking%2Cwaiting&limit=200',
       '/api/v1/tickets?machineId={machine}&limit=200',
       '/api/v1/pm/occurrences?machineId={machine}',
-      // The browser also asks /api/v1/settings/registers here, and a head gets 403 for it: left out, reported.
-      '/api/v1/machines/{machine}/files',
+      // Asked only by a login allowed to read the registers (PR 1076): here, the head.
+      { url: '/api/v1/settings/registers', only: ['head'] },
     ],
   },
   '/analytics/pm': {
@@ -120,7 +120,7 @@ export const PAGES = {
     reads: ['/api/v1/spares', '/api/v1/spares/queue', '/api/v1/spares/consumption'],
   },
   '/floor': { reads: ['/api/v1/state', '/api/v1/speech'] },
-  '/floor/mine': { reads: ['/api/v1/state', MINE] },
+  '/floor/mine': { reads: ['/api/v1/state', '/api/v1/tickets?raisedBy={person}'] },
   '/floor/chat': { reads: ['/api/v1/conversation/threads', '/api/v1/conversation/people'] },
 };
 

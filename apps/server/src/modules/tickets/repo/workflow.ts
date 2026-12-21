@@ -94,10 +94,14 @@ export async function responseRepairRows(
       `SELECT t.id, t.ref, t.machine_id, t.lead_person_id,
               to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM') AS month,
               to_char(t.reported_at AT TIME ZONE $3, 'YYYY-MM-DD') AS day,
-              (SELECT r.shift_code FROM breakdown_report r WHERE r.ticket_id = t.id
-                ORDER BY r.created_at LIMIT 1) AS shift,
+              first_report.shift_code AS shift,
               t.response_min, t.active_min
          FROM ticket t
+         -- Each ticket's first report, found in one pass: a subquery per ticket scanned every report each time
+         -- (breakdown_report has no ticket index), about 1 s for Today on a Cosmos-sized plant (load test, 21 Dec).
+         LEFT JOIN (SELECT DISTINCT ON (ticket_id) ticket_id, shift_code FROM breakdown_report
+                     WHERE ticket_id IS NOT NULL ORDER BY ticket_id, created_at) first_report
+                ON first_report.ticket_id = t.id
         WHERE t.reported_at >= $1 AND t.reported_at < $2
           AND t.kind = 'stopped' AND t.status <> 'cancelled'
           AND NOT (COALESCE(t.raised_channel, '') = ANY($5::text[]))
