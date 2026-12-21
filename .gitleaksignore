@@ -26,3 +26,22 @@ d72937ca2ec422939fec9e55d19314d80c246e9a:apps/web/src/screens/analytics/Forecast
 847a4a8d56152fb2105c92160b7951bf6f6c1da5:apps/web/src/screens/v2/bottleneck/adapter.ts:generic-api-key:24
 # false positive in PR 972: the public widget title key 'wdg.t.figure.a3-mttr-mtbf' compared in a test, not a credential
 ad05064534deabd3ce719711c5a163edc4165f19:apps/web/src/screens/v2/dashboards/view.test.ts:generic-api-key:161
+# The same false positives as above, at the commit ids the history scrub of 21 Dec 2026 gave them (ADR 0241):
+# a fingerprint names its commit, and the rewrite changed every commit id.
+02d59417380b9ddb956be7bc8f2d81c65aa27507:packages/domain/test/analytics-bottleneck.test.ts:generic-api-key:24
+0bdbaa224647d8d7431d128104b0bb1a85209177:apps/web/src/screens/analytics/ForecastPage.test.ts:generic-api-key:24
+103e44c4e1dd607ba38a17d38cd3fdd8ec385182:apps/server/test/people-api.test.ts:generic-api-key:395
+20e1ec809c7559209f4013a4d8b4dc5e9dbba0bd:apps/web/src/screens/v2/dashboards/view.test.ts:generic-api-key:161
+278a4a54662411514ee369c828aae6c8c06f47c4:apps/server/test/people-api.test.ts:generic-api-key:359
+278a4a54662411514ee369c828aae6c8c06f47c4:apps/server/test/people-api.test.ts:generic-api-key:364
+278a4a54662411514ee369c828aae6c8c06f47c4:apps/server/test/people-api.test.ts:generic-api-key:395
+278a4a54662411514ee369c828aae6c8c06f47c4:apps/server/test/people-api.test.ts:generic-api-key:399
+291202927f05edd724453a8e8fc5925660050d94:apps/web/src/screens/v2/bottleneck/adapter.ts:generic-api-key:24
+291202927f05edd724453a8e8fc5925660050d94:apps/web/src/screens/v2/bottleneck/bottleneck.test.ts:generic-api-key:71
+9706dd5bd02db6187add3eee68467b707f7cbb8e:apps/server/test/people-api.test.ts:generic-api-key:359
+9706dd5bd02db6187add3eee68467b707f7cbb8e:apps/server/test/people-api.test.ts:generic-api-key:364
+9706dd5bd02db6187add3eee68467b707f7cbb8e:apps/server/test/people-api.test.ts:generic-api-key:395
+9706dd5bd02db6187add3eee68467b707f7cbb8e:apps/server/test/people-api.test.ts:generic-api-key:399
+a52b3ef5cb55710f3314a01d02d6cb53b796678a:apps/server/test/acting-person.test.ts:generic-api-key:340
+a905379eac92e1d66478d66b9d0b5859021a1e9f:apps/web/src/screens/v2/dashboards/view.test.ts:generic-api-key:161
+e8867ebb19aa498d05e19fdf9a734e090e70454f:packages/domain/test/many-years-risk.test.ts:generic-api-key:36
