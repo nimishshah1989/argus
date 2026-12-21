@@ -37,10 +37,15 @@ const page = <M extends Record<K, ComponentType<any>>, K extends keyof M & strin
 };
 const loaders: (() => Promise<unknown>)[] = [];
 
+/** How long after the load event the other pages start downloading (speed, 21 Dec). */
+const PREFETCH_AFTER_MS = 8_000;
+
 /**
- * Once the document has loaded, the other pages are fetched in the background: a page opened later (or after the
- * signal drops, offline) is then already in this document, as it was when every page came in one download. The
- * window's load event, not a timer, so a page whose clock is held (a frozen tab) still gets them.
+ * A while after the document has loaded, the other pages are fetched in the background: a page opened later (or after
+ * the signal drops, offline) is then already in this document, as it was when every page came in one download. Not at
+ * the load event itself: on a phone that download and its parsing competed with the first page's own data and drawing
+ * (phone Lighthouse on a local build, Floor about 70 at the load event, 84-91 with this delay). A page opened sooner is fetched on demand as usual. The timer starts
+ * from the load event, so a page whose clock is held (a frozen tab) simply gets them later.
  */
 function usePrefetchPages(): void {
   useEffect(() => {
@@ -50,12 +55,16 @@ function usePrefetchPages(): void {
     // Production only: the service worker precaches every page there, so this costs nothing on a repeat visit. In
     // development each page is hundreds of untransformed modules, which would slow every page opened.
     if (!import.meta.env.PROD) return;
-    if (document.readyState === 'complete') {
-      fetchAll();
-      return;
-    }
-    window.addEventListener('load', fetchAll, { once: true });
-    return () => window.removeEventListener('load', fetchAll);
+    let timer = 0;
+    const later = () => {
+      timer = window.setTimeout(fetchAll, PREFETCH_AFTER_MS);
+    };
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => {
+      window.removeEventListener('load', later);
+      window.clearTimeout(timer);
+    };
   }, []);
 }
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');

@@ -1,0 +1,1 @@
+Load test: `pnpm load:plant` builds an invented Cosmos-sized plant (195 machines, two years of breakdowns) for load tests, and `tools/load/k6-plant.js` runs mixed page traffic with an optional storm of cold figures reads; first results in `tools/load/results-2026-12-21.md`.
