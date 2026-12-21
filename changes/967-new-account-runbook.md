@@ -1,1 +1,2 @@
 - Staging Terraform runs in any AWS account: state bucket from `backend.hcl`, `site_label` for the address, `db_snapshot_identifier` to build the database from a snapshot. Runbook `infra/NEW-ACCOUNT.md` for moving Cosmos and the demo into the Uptimo account.
+- Runbook uses uptimo.parallaxindia.com (Cosmos at cosmos.uptimo.parallaxindia.com).
