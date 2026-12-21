@@ -41,6 +41,7 @@ describe('the load-test plant on paper', () => {
     });
     expect(parseArgs(['create', '--years', '3']).size).toEqual({ times: 1, days: 1095 });
     expect(() => parseArgs(['create', '--machines', '0'])).toThrow('usage');
+    expect(() => parseArgs(['create', '--machines', '35'])).toThrow('usage');
     expect(() => parseArgs(['create', '--years', 'two'])).toThrow('usage');
     expect(() => parseArgs(['create', '--years', '11'])).toThrow('usage');
   });

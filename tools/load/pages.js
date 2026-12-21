@@ -125,14 +125,14 @@ export const PAGES = {
 };
 
 /**
- * Who opens what, and how often (weights). Heads and supervisors live on the Desk and Today; technicians and
+ * Who opens what, and how often (weights). The head and supervisor live on the Desk and Today; technicians and
  * operators on the Floor; the plant head on the analytics pages. An assumption, not a measurement: Cosmos logs do
  * not say which page a request came from.
  */
 export const ROLES = {
   head: {
-    users: ['tarak', 'navya'],
-    share: 0.25,
+    users: ['tarak'],
+    share: 0.15,
     pages: {
       '/desk': 6,
       '/desk/mine': 2,
@@ -155,6 +155,24 @@ export const ROLES = {
       '/analytics/emergencies': 1,
       '/chat': 2,
       '/spares': 1,
+    },
+  },
+  // A supervisor's figures carry no money, so no Cost page; otherwise a head's mix.
+  supervisor: {
+    users: ['navya'],
+    share: 0.1,
+    pages: {
+      '/desk': 6,
+      '/desk/mine': 2,
+      '/desk/team': 1,
+      '/desk/board': 1,
+      '/desk/ticket': 5,
+      '/analytics/today': 4,
+      '/analytics/breakdowns': 2,
+      '/analytics/machines': 2,
+      '/analytics/machine': 3,
+      '/analytics/pm': 1,
+      '/chat': 2,
     },
   },
   technician: {

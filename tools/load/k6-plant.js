@@ -7,7 +7,7 @@
  * figures version every 5 s on analytics pages, every other read every 30 s), then open the next page. A browser
  * keeps the figures it already has: the second open of a figures URL sends its ETag and gets a 304.
  *
- * `COLD` > 0 adds a storm: every `COLD_EVERY` seconds that many readers each open the figures for a different date
+ * `COLD` > 0 adds a storm: every `COLD_EVERY` seconds that many readers at once each open the figures for a different date
  * nothing has been worked out for (the 21 Dec 11:45 IST freeze was six of these at once). Their own wait is reported
  * as `cold_figures_ms`; the question is whether everyone else's pages stay under a second meanwhile.
  *
@@ -57,12 +57,13 @@ export const options = {
       gracefulStop: '30s',
     },
     ...(COLD > 0 && {
+      // One burst every COLD_EVERY seconds: COLD cold reads fired together (http.batch), as on 21 Dec 11:45 IST.
       cold: {
         executor: 'constant-arrival-rate',
-        rate: COLD,
+        rate: 1,
         timeUnit: `${COLD_EVERY}s`,
-        preAllocatedVUs: COLD,
-        maxVUs: COLD * 3,
+        preAllocatedVUs: 2,
+        maxVUs: 4,
         duration: DURATION,
         startTime: '30s',
         exec: 'coldFigures',
@@ -162,7 +163,10 @@ function fill(url, me, data) {
     .replaceAll('{machine}', url.includes('{ticket}') ? ticket.machine : pick(data.machines))
     .replaceAll('{monthAgo}', day(-30))
     .replaceAll('{monthStart}', `${month}-01`)
-    .replaceAll('{monthEnd}', day(20))
+    .replaceAll(
+      '{monthEnd}',
+      new Date(Date.UTC(year, Number(month.slice(5, 7)), 0)).toISOString().slice(0, 10),
+    )
     .replaceAll('{year}', String(year))
     .replaceAll('{year1}', String(year - 1))
     .replaceAll('{year2}', String(year - 2));
@@ -269,16 +273,21 @@ export function person(data) {
   stay(page, reads, me, THINK_MIN + Math.floor(Math.random() * (THINK_MAX - THINK_MIN)), etags);
 }
 
-/** A figures read for a day nobody has asked for: the worker works it out while the reader waits (PR 1050). */
+/** COLD figures reads at once, each for a day nobody has asked for: the worker works them out while the readers wait. */
 export function coldFigures(data) {
   const me = data.sessions[ROLES.head.users[0]];
-  const back = 40 + Math.floor(Math.random() * 600);
-  const url = `/api/v1/analytics/figures?asOf=${day(-back)}`;
-  const res = http.get(`${BASE}${url}`, {
-    headers: headers(me.token),
-    tags: { name: 'cold figures' },
-    timeout: '90s',
-  });
-  coldMs.add(res.timings.duration);
-  if (res.status === 503) coldBusy.add(1);
+  const backs = new Set();
+  while (backs.size < COLD) backs.add(40 + Math.floor(Math.random() * 600));
+  const responses = http.batch(
+    [...backs].map((back) => [
+      'GET',
+      `${BASE}/api/v1/analytics/figures?asOf=${day(-back)}`,
+      null,
+      { headers: headers(me.token), tags: { name: 'cold figures' }, timeout: '90s' },
+    ]),
+  );
+  for (const res of responses) {
+    coldMs.add(res.timings.duration);
+    if (res.status === 503) coldBusy.add(1);
+  }
 }

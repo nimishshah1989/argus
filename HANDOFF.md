@@ -13,7 +13,8 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   build in a browser, the app's 5 s / 30 s polls, browser ETags, optional cold-figures storm (`COLD=6`). Refuses
   non-local hosts and anything containing "cosmos". How to run: `tools/load/README.md`.
 - Results: `tools/load/results-2026-12-21.md`. 3x a fully busy plant (78 users) passes on every page but Desk team
-  view (1.8 s). Six cold figures reads a minute push every analytics page to 6-26 s p99; same at 200 users.
+  view (1.8 s). Six cold figures reads at once each minute push every page that shows figures to 4-25 s p99 (Desk and
+  Floor stay under 1 s); at 200 users with no cold reads, six figures pages pass 1 s (8-18 s).
 - Root cause found (not fixed, handed to thread "Make every page load under a second"): `served.ts` `KEEP_DATES = 8`
   kept runs per plant across dates AND year spans; cold dates evict Today's runs, which then wait in the worker queue.
   Also: Desk team view reads every closed ticket (32 sequential requests) on open and every 30 s.
@@ -25,4 +26,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
+- Speed thread: PR 1073 keeps the newest date and a month before it when pruning (finding 1); team view and serial
+  cold reads next. Its fix does not protect the four dashboards year spans; re-run will show if that matters.
 - Re-run after the speed thread's fixes: same commands, compare with results-2026-12-21.md.

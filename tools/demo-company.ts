@@ -14,7 +14,7 @@ import {
 const USAGE =
   'usage: pnpm demo:create [--as-of YYYY-MM-DD] [--allow-remote] [--machines N --years N]\n' +
   '       pnpm demo:reset  [--as-of YYYY-MM-DD] [--allow-remote] [--machines N --years N]\n' +
-  '       (--machines/--years build a bigger invented plant for load tests; pnpm load:plant = Cosmos size)\n' +
+  '       (--machines N>=36 / --years build a bigger invented plant for load tests; pnpm load:plant = Cosmos size)\n' +
   'needs MIGRATION_DATABASE_URL (the owner login), DATABASE_URL (the app login) and DEMO_PASSWORD';
 
 export interface DemoArgs {
@@ -24,6 +24,12 @@ export interface DemoArgs {
   /** Present only when `--machines` or `--years` was given: a load-test plant (see `DemoOptions.size`). */
   size?: { times: number; days: number };
 }
+
+/** A fleet factor: every fleet keeps at least one machine, so a plant smaller than the demo cannot be asked for. */
+const atLeastDemo = (machines: number): number => {
+  if (machines < DEMO_MACHINES) throw new Error(USAGE);
+  return machines / DEMO_MACHINES;
+};
 
 const whole = (text: string | undefined, most: number): number => {
   const n = Number(text);
@@ -39,7 +45,7 @@ export function parseArgs(argv: readonly string[]): DemoArgs {
     if (rest[i] === '--allow-remote') args.allowRemote = true;
     else if (rest[i] === '--as-of' && rest[i + 1]) args.asOf = rest[(i += 1)] as string;
     else if (rest[i] === '--machines')
-      args.size = { days: 365, ...args.size, times: whole(rest[(i += 1)], 2000) / DEMO_MACHINES };
+      args.size = { days: 365, ...args.size, times: atLeastDemo(whole(rest[(i += 1)], 2000)) };
     else if (rest[i] === '--years')
       args.size = { times: 1, ...args.size, days: whole(rest[(i += 1)], 10) * 365 };
     else throw new Error(USAGE);

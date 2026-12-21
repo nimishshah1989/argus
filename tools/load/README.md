@@ -34,8 +34,8 @@ design (PR 1050); the test judges whether everyone else stays fast meanwhile.
    `node --import tsx apps/server/src/index.ts`. To mimic Cosmos's box, pin both to two CPUs
    (`taskset -c 0,1`; Cosmos is an m6g.large) and Postgres to one (`taskset -pc 2 <pid>`; Cosmos uses a
    db.t4g.micro). k6 on the remaining CPU.
-4. Optional, to re-record `pages.json`: `vite build`, `vite preview` with `/api` proxied to the API, and open each
-   page with Playwright, logging requests under `/api/`.
+4. Optional, to update `pages.js` from a recording: `vite build`, `vite preview` with `/api` proxied to the API,
+   open each page with Playwright, log requests under `/api/`, and update the matching `PAGES` entries by hand.
 5. `k6 run -e PASSWORD=<DEMO_PASSWORD> -e USERS=78 -e DURATION=8m [-e COLD=6] tools/load/k6-plant.js`
    (`BASE_URL` defaults to `http://127.0.0.1:3000`, `HOST` to `demo.localhost`).
 
