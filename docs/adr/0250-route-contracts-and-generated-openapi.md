@@ -12,9 +12,9 @@ schema, most of them in `@uptimo/shared`. Replies already have `REPLY_SCHEMAS`.
 
 ## Decision
 
-1. A route names the zod schemas its handler parses in its options: `app.post(url, contract({ body, query, upload,
-   params, idempotent }), handler)` (`kernel/route-contract.ts`); `params` lists the words a path part takes when it
-   is a fixed set (a role, a setup step). It is metadata on Fastify's `config`; nothing at run time
+1. A route names the zod schemas its handler parses in its options:
+   `app.post(url, contract({ body, query, upload, params, idempotent }), handler)` (`kernel/route-contract.ts`);
+   `params` lists the words a path part takes when it is a fixed set (a role, a setup step). It is metadata on Fastify's `config`; nothing at run time
    reads it, so no answer, status or error order changes. A write that reads no body uses `NO_BODY`.
 2. `pnpm openapi` builds the app without connecting anything and writes OpenAPI 3.0 from the route table, the
    contracts and `REPLY_SCHEMAS` (zod-to-json-schema, inlined, `2XX` plus a `default` error body). The file is not
