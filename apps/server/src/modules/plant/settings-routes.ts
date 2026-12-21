@@ -309,6 +309,24 @@ async function run(
 /** The body a machine move's date change reads (the handler checks `effectiveFrom` alone, to name it in its message). */
 const moveDateSchema = z.object({ effectiveFrom: calendarDay });
 
+async function correctMoveDate(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await gate(pool, request, reply);
+  if (!ctx) return;
+  const { id, moveId } = request.params as { id: string; moveId: string };
+  if (!idOrNotFound(reply, id, 'machine') || !idOrNotFound(reply, moveId, 'move')) return;
+  const parsed = calendarDay.safeParse(
+    (request.body as { effectiveFrom?: unknown })?.effectiveFrom,
+  );
+  if (!parsed.success) {
+    const message = parsed.error.issues[0]?.message ?? 'Use a date like 2026-11-14';
+    return reply.code(422).send(apiError('validation', message, 'effectiveFrom'));
+  }
+  const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
+    correctOne(tx, ctx, { machineId: id, moveId, effectiveFrom: parsed.data }),
+  );
+  reply.code(outcome.status).send(outcome.body);
+}
+
 /** The generic list, create and edit routes for one resource (accountability registers its own through this). */
 export function registerResource(app: FastifyInstance, pool: Pool, resource: Resource): void {
   const base = `/api/v1/${resource.path}`;
@@ -376,28 +394,6 @@ export function registerPlantSettingsRoutes(app: FastifyInstance, pool: Pool): v
   app.patch(
     '/api/v1/machines/:id/moves/:moveId',
     contract({ body: moveDateSchema }),
-    async (request, reply) => {
-      const ctx = await gate(pool, request, reply);
-      if (!ctx) return;
-      const { id, moveId } = request.params as { id: string; moveId: string };
-      if (!idOrNotFound(reply, id, 'machine') || !idOrNotFound(reply, moveId, 'move')) return;
-      const parsed = calendarDay.safeParse(
-        (request.body as { effectiveFrom?: unknown } | undefined)?.effectiveFrom,
-      );
-      if (!parsed.success)
-        return reply
-          .code(422)
-          .send(
-            apiError(
-              'validation',
-              parsed.error.issues[0]?.message ?? 'Use a date like 2026-11-14',
-              'effectiveFrom',
-            ),
-          );
-      const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
-        correctOne(tx, ctx, { machineId: id, moveId, effectiveFrom: parsed.data }),
-      );
-      reply.code(outcome.status).send(outcome.body);
-    },
+    (req, reply) => correctMoveDate(pool, req, reply),
   );
 }

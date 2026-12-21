@@ -45,6 +45,7 @@
     "migrate": "tsx scripts/migrate.ts",
     "openapi": "tsx tools/openapi.ts",
     "fuzz:config": "tsx tools/fuzz-config.ts",
+    "fuzz:seed": "tsx tools/fuzz-seed.ts",
     "import:bhavin": "tsx tools/import-bhavin.ts",
     "import:legacy": "tsx tools/import-legacy.ts",
     "cleanup:test-rows": "tsx tools/cleanup-test-rows.ts",

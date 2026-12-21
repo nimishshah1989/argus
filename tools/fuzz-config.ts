@@ -83,6 +83,30 @@ export const SOURCES: readonly Source[] = [
   { name: 'ticket_active', sql: rows('ticket', 'id', "status IN ('open', 'working', 'waiting')") },
   { name: 'ticket_closed', sql: rows('ticket', 'id', "status = 'closed'") },
   {
+    name: 'ticket_no_report',
+    sql: rows('ticket', 'id', "status = 'closed' AND close_kind = 'no_report'"),
+  },
+  {
+    name: 'ticket_support',
+    sql: rows('ticket', 'id', "kind = 'support' AND status IN ('open', 'working', 'waiting')"),
+  },
+  {
+    name: 'ticket_machine_down',
+    sql: rows(
+      'ticket',
+      'id',
+      "kind = 'stopped' AND status IN ('working', 'waiting') AND (machine_running_at IS NULL OR machine_stopped_at IS NOT NULL)",
+    ),
+  },
+  {
+    name: 'ticket_machine_running',
+    sql: rows(
+      'ticket',
+      'id',
+      "status IN ('open', 'working', 'waiting') AND machine_running_at IS NOT NULL AND machine_stopped_at IS NULL",
+    ),
+  },
+  {
     name: 'ticket_cancelled',
     sql: rows('ticket', 'id', "status = 'cancelled' AND cancelled_at > now() - interval '6 days'"),
   },
@@ -134,10 +158,14 @@ const TICKET_STATES: Readonly<Record<string, string>> = {
   start: 'ticket_open',
   'pause|close': 'ticket_working',
   resume: 'ticket_waiting',
-  'join|leave|machine-running': 'ticket_live',
-  'assign|cancel|update|transfer|upgrade-kind|lockout-confirm|machine-stopped|acknowledge|acknowledge-escalation':
+  'join|leave': 'ticket_live',
+  'machine-running': 'ticket_machine_down',
+  'machine-stopped': 'ticket_machine_running',
+  'upgrade-kind': 'ticket_support',
+  'assign|cancel|update|transfer|lockout-confirm|acknowledge|acknowledge-escalation':
     'ticket_active',
-  'correct|handback|report': 'ticket_closed',
+  report: 'ticket_no_report',
+  'correct|handback': 'ticket_closed',
   restore: 'ticket_cancelled',
 };
 
@@ -225,6 +253,14 @@ export const BODY_BINDINGS: Readonly<Record<string, string>> = {
   reportedByPersonId: 'person',
   startByPersonId: 'self',
   notifyPersonId: 'person',
+  closedByPersonId: 'person',
+  assignToPersonId: 'person',
+  handoverPersonId: 'person',
+  issuedByPersonId: 'person',
+  respondedByPersonId: 'person',
+  confirmedByPersonId: 'person',
+  startedByPersonId: 'person',
+  byPersonId: 'person',
   actingPersonId: 'self',
   ticketId: 'ticket',
   planId: 'pm_plan',

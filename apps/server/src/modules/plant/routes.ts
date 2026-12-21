@@ -164,9 +164,24 @@ async function upsertListItem(pool: Pool, request: FastifyRequest, reply: Fastif
     reply.code(422).send(apiError('validation', 'Invalid list item', field));
     return;
   }
-  await withTenant(pool, ctx.tenantId, (client) =>
-    saveListItem(client, { tenantId: ctx.tenantId, list, code, body: parsed.data }),
-  );
+  try {
+    await withTenant(pool, ctx.tenantId, (client) =>
+      saveListItem(client, { tenantId: ctx.tenantId, list, code, body: parsed.data }),
+    );
+  } catch (error) {
+    // The list's trigger refuses a code or alias another entry already uses (another letter case, or an alias).
+    if ((error as { code?: string }).code !== '23505') throw error;
+    reply
+      .code(409)
+      .send(
+        apiError(
+          'conflict',
+          'Another entry in this list already uses that code or alias',
+          'aliases',
+        ),
+      );
+    return;
+  }
   reply.send({ ok: true });
 }
 
