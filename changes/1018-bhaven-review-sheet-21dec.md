@@ -7,3 +7,4 @@
 - Whole-data Excel, Settings: the team list holds the maintenance staff and vendors with their usual shift, not every person; `pnpm team:shifts` loads the usual shifts from the export (row 66).
 - Today: the average response and hands-on repair cards each open a full page split by machine, month, who led the work and shift, with every timed breakdown and one Excel (row 19).
 - Desk ticket: the Last time card has a "View last 10 breakdowns" button that opens a full page of the machine's last 10 closed breakdowns, each with what failed, what was done, spares, repair time, who did it and whether it reads like this problem (row 77).
+- Desk Live: every machine is shown as a small tile by segment and type, plain while it runs and coloured with its state (stopped, in progress, waiting and why, support) when it doesn't, with filter chips, a Find a machine box and the open work requests; the stop lists now fit a phone screen (row 80).
