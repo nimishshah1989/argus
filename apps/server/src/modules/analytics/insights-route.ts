@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
 import { canAnalytics, canMoney, canSettingsLists } from '@uptimo/domain';
-import { calendarDay } from '@uptimo/shared';
+import { calendarDay, figuresDay } from '@uptimo/shared';
 import { contract, fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
@@ -27,7 +27,7 @@ import { insightsFor } from './answers.js';
  * `POST /api/v1/analytics/interventions`: record a change on a machine or a PM plan so insight 10 can judge it.
  * Maintenance head and admin (`canSettingsLists`, the same people who change machines and lists). Audited.
  */
-const plantDate = calendarDay.optional();
+const plantDate = figuresDay.optional();
 
 const querySchema = z
   .object({ asOf: plantDate, from: plantDate })

@@ -4,7 +4,7 @@ import type { PgBoss } from 'pg-boss';
 import { z, type ZodError } from 'zod';
 import {
   apiError,
-  calendarDay,
+  figuresDay,
   drillQuerySchema,
   MAX_DRILL_IDS,
   PROFILE_FIELDS,
@@ -193,7 +193,7 @@ function sendFigures(request: FastifyRequest, reply: FastifyReply, body: Figures
 /** 422 on an `asOf` that is not a real plant date; null when it was left empty. */
 function dateProblem(asOf: unknown) {
   if (asOf === undefined) return null;
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return null;
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return null;
   return apiError('validation', 'Use a date like 2026-11-14', 'asOf');
 }
 
@@ -306,9 +306,9 @@ function registerLiveReads(app: FastifyInstance, pool: Pool): void {
  */
 /** What the figures read and the run take: a day, and for a read the `?years=` span (checked in the handlers). */
 const FIGURES_READ = contract({
-  query: z.object({ asOf: calendarDay.optional(), years: z.string().optional() }),
+  query: z.object({ asOf: figuresDay.optional(), years: z.string().optional() }),
 });
-const RUN = contract({ body: z.object({ asOf: calendarDay.optional() }) });
+const RUN = contract({ body: z.object({ asOf: figuresDay.optional() }) });
 const DRILL_READ = contract({ query: drillQuerySchema });
 
 export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?: PgBoss): void {

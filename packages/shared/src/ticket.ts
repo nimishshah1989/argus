@@ -4,7 +4,9 @@ import { calendarDay } from './plant-settings.js';
 import { taskDownMinSchema, taskInputSchema } from './tasks.js';
 
 // ISO timestamps are coerced to Date so the parsed body matches the domain Command types.
-const iso = z.coerce.date();
+/** An instant the plant recorded: from 1900 on, like a plant date ("all years" runs from the first year recorded). */
+const fromPlantYears = (at: Date): boolean => at.getUTCFullYear() >= 1900;
+const iso = z.coerce.date().refine(fromPlantYears, 'Use a year from 1900');
 
 /** The shared cap on every reason a ticket command carries; the phone field must not type past it. */
 export const REASON_MAX_LENGTH = 500;
@@ -199,7 +201,8 @@ export type BreakdownReportBody = z.infer<typeof breakdownReportSchema>;
 const isoInstant = z
   .string()
   .datetime({ offset: true })
-  .transform((value) => new Date(value));
+  .transform((value) => new Date(value))
+  .refine(fromPlantYears, 'Use a year from 1900');
 
 /** A breakdown that already happened: recorded after the fact as a closed ticket with its report. */
 export const pastBreakdownSchema = z

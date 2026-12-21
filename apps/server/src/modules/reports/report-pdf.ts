@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { annualReport, canAnalytics, monthlyReport, type FigureValue } from '@uptimo/domain';
 import { z } from 'zod';
-import { apiError, calendarDay } from '@uptimo/shared';
+import { apiError, figuresDay } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { nameCodes, personNames, requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
@@ -182,7 +182,7 @@ type Asked = { ok: true; asOf?: string } | { ok: false; problem: ReturnType<type
 function askedDate(query: unknown): Asked {
   const asOf = (query as { asOf?: unknown } | undefined)?.asOf;
   if (asOf === undefined) return { ok: true };
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return { ok: true, asOf };
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return { ok: true, asOf };
   return { ok: false, problem: DATE_PROBLEM() };
 }
 
@@ -241,7 +241,7 @@ async function sendReportPdf(
 }
 
 /** The one thing a report's address may say: the day it is read as of (checked by `askedDate`). */
-export const asOfQuerySchema = z.object({ asOf: calendarDay.optional() });
+export const asOfQuerySchema = z.object({ asOf: figuresDay.optional() });
 
 export function registerReportPdfs(app: FastifyInstance, deps: PdfDeps): void {
   app.get('/api/v1/reports/monthly.pdf', contract({ query: asOfQuerySchema }), (request, reply) =>

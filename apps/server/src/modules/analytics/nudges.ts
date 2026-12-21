@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import { z } from 'zod';
 import {
-  calendarDay,
+  figuresDay,
   nudgeAcceptSchema,
   nudgeAckBodySchema,
   type AnalyticsProfile,
@@ -78,7 +78,7 @@ export async function readNudgeAcks(tx: Db): Promise<Record<string, NudgeAck>> {
 /** 422 naming `asOf` when it is not a plant date; null when it was left empty. */
 function asOfProblem(asOf: unknown): Refusal | null {
   if (asOf === undefined) return null;
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success) return null;
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success) return null;
   return refuse(422, 'validation', 'Use a date like 2026-11-14', 'asOf');
 }
 
@@ -271,7 +271,7 @@ const boardReadOf =
     (await boardOf(tx, tenantId, asOf)).board;
 
 /** What the action-center routes read: the board's day, a nudge's answer, a nudge turned into a ticket. */
-const BOARD_READ = contract({ query: z.object({ asOf: calendarDay.optional() }) });
+const BOARD_READ = contract({ query: z.object({ asOf: figuresDay.optional() }) });
 const ACK = contract({ body: nudgeAckBodySchema });
 const ACCEPT = contract({ body: nudgeAcceptSchema });
 

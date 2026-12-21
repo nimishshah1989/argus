@@ -35,3 +35,8 @@ def before_call(ctx, case, **kwargs):
     for name in list(headers):
         if name.lower() == "idempotency-key":
             headers[name] = str(uuid.uuid4())
+            # A fresh key is not an edit to the generated data. Without this, Schemathesis (4.x) revalidates the case
+            # and can relabel a negative one (e.g. "missing Authorization") as positive, then report a false ST203.
+            sync = getattr(case, "_sync_validated_hashes", None)
+            if sync is not None:
+                sync()

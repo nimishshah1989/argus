@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { canAnalytics, workbookSheets, type ExportSheet } from '@uptimo/domain';
-import { apiError, calendarDay } from '@uptimo/shared';
+import { apiError, figuresDay } from '@uptimo/shared';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import { withTenant } from '@uptimo/db';
 import {
@@ -37,7 +37,7 @@ function askedDate(query: unknown): Asked {
   if (part !== undefined && part !== 'machines') return { ok: false, problem: PART_PROBLEM() };
   const which: Part = part === 'machines' ? 'machines' : 'all';
   if (asOf === undefined) return { ok: true, part: which };
-  if (typeof asOf === 'string' && calendarDay.safeParse(asOf).success)
+  if (typeof asOf === 'string' && figuresDay.safeParse(asOf).success)
     return { ok: true, asOf, part: which };
   return { ok: false, problem: DATE_PROBLEM() };
 }
