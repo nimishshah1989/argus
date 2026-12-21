@@ -61,6 +61,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/coverage/**',
       'docs/discovery/**',
+      '.private-data/**',
       '.claude/**',
       '.tools/**',
       'pnpm-lock.yaml',

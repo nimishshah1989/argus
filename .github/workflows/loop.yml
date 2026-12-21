@@ -19,6 +19,9 @@ jobs:
   tests:
     name: loop-tests
     runs-on: ubuntu-latest
+    # ADR 0241 interim: no way to fetch the real files yet, so tests that need them skip (loudly) here.
+    env:
+      ARGUS_PRIVATE_DATA_OPTIONAL: '1'
     steps:
       - uses: actions/checkout@v4
       # Runtime setup is picked from the files in the repo. Add services (Postgres…) here if needed.

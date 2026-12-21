@@ -1,15 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { pseudonymise } from '../scripts/pseudonymise-export.js';
-import { PHONE, loadDenyList } from './pii-sources.js';
+import { PHONE, SOURCES, loadDenyList } from './pii-sources.js';
+import { skipWithoutPrivateData } from './private-data.js';
+
+// The source lists live outside git (ADR 0241); CI may run without them for now and then skips the list checks.
+const NO_DATA = skipWithoutPrivateData(SOURCES.users);
 
 const COPY = 'apps/server/test/fixtures/bhavin-export.pseudonymised.json';
 
 describe('the pseudonymised copy of Bhavin export', () => {
-  const deny = loadDenyList();
+  const deny = NO_DATA ? { names: [], phones: [] } : loadDenyList();
   const text = readFileSync(COPY, 'utf8');
 
-  it('holds no person name, not even a first name in free text', () => {
+  it.skipIf(NO_DATA)('holds no person name, not even a first name in free text', () => {
     const firstNames = new Set(deny.names.map((name) => name.split(' ')[0] as string));
     for (const first of firstNames) {
       if (first.length < 3) continue;

@@ -6,7 +6,7 @@ import { seedCosmos } from '../src/seed/cosmos.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 const discovery = (path: string): string =>
-  fileURLToPath(new URL(`../../../docs/discovery/${path}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url));
 
 let db: TestDb;
 let tenantId: string;
