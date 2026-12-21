@@ -12,6 +12,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   and opening the drawer redraws the page and re-measures every chart (drawer.tsx dispatches resize).
 - Memoising the explorer's printed parts did not move it (4.7 s before and after), so no product change here.
 - Seed `plan/gallery-drawer-wait-seed`: that one wait gets 15 s (as v2-action-center.spec does). Cold dev server: 8 of 8 pass.
+- PR body lists `Screens: S07-bd-pm, S09-mttr-mtbf` (the pages the test opens); loop-guard rejects `Screens: none` when HANDOFF.md changes.
 
 ## Unverified / next
 
