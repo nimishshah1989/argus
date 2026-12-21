@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isTicketId, refKey } from './by-ref.js';
+import { looksLikeRef, refKey } from './by-ref.js';
 
 describe('a ticket typed into the address', () => {
   it('tells a reference from an id', () => {
-    expect(isTicketId('WR-1')).toBe(false);
-    expect(isTicketId('3f2b8c1e-6a4d-4e2f-9b1a-0c7d5e8f9a10')).toBe(true);
+    expect(looksLikeRef('WR-1')).toBe(true);
+    expect(looksLikeRef('WR-PM-0001')).toBe(true);
+    expect(looksLikeRef('3f2b8c1e-6a4d-4e2f-9b1a-0c7d5e8f9a10')).toBe(false);
+    expect(looksLikeRef('b1')).toBe(false);
   });
 
   it('reads a reference the way people type it', () => {

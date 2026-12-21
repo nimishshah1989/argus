@@ -24,7 +24,7 @@ import type { ChipFilter } from '../../desk/openLists.js';
 import { useTicketWindow } from '../../desk/useTicketWindow.js';
 import { CANCELLED_WINDOW_MS, CLOSED_WINDOW_MS } from '../../desk/views.js';
 import { BoardPage } from '../board/Page.js';
-import { isTicketId, TicketByRef } from './by-ref.js';
+import { looksLikeRef, TicketByRef } from './by-ref.js';
 import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
@@ -271,12 +271,12 @@ export function DeskRoute(): ReactNode {
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const from = (location.state as Partial<FromList> | null)?.from;
   if (!id) return <DeskOpenPage />;
-  if (!isTicketId(id)) return <TicketByRef typed={id} />;
   const role = me.data?.user.role;
   // Until the role is known a wide screen opened from a list shows nothing: the page, then the panel, would flash.
   if (from && wide && me.isPending) return null;
   const beside = Boolean(from) && wide && role !== undefined && mayOpen('open', role);
-  return beside ? besideList(from, id) : <TicketPage />;
+  const page = beside ? besideList(from, id) : <TicketPage />;
+  return looksLikeRef(id) ? <TicketByRef typed={id} page={page} /> : page;
 }
 
 /** The list the ticket was opened from, with the ticket in its side panel (a call, not a component: the Open list keeps its filter). */
