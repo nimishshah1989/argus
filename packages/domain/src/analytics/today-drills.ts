@@ -207,6 +207,22 @@ function monthlyShares(data: EngineData, asOf: string, annual: number) {
 const isoOf = (day: number): string => new Date(day * DAY_MS).toISOString().slice(0, 10);
 
 /**
+ * The production log's counted breakdowns and downtime minutes per date, in one pass (a pass per day was days x rows:
+ * a quarter of a second a run at five years).
+ */
+function perDate(entries: readonly DrillEntry[]) {
+  const byDate = new Map<string, { breakdowns: number; minutes: number }>();
+  for (const e of entries) {
+    if (!e.production) continue;
+    const own = byDate.get(e.date) ?? { breakdowns: 0, minutes: 0 };
+    byDate.set(e.date, own);
+    if (e.counted) own.breakdowns += 1;
+    if (!e.noDowntime) own.minutes += e.minutes;
+  }
+  return byDate;
+}
+
+/**
  * Every day from the first to the last breakdown of the counted production log, a no-records month's days left
  * out (the tiles' own `recordDays`), each with its breakdowns and its downtime hours. A day with none counts as zero.
  */
@@ -217,16 +233,17 @@ function dailyPattern(entries: readonly DrillEntry[], period: Period) {
   const last = dayNumber(dates.at(-1) ?? '');
   if (first === null || last === null) return [];
   const skip = new Set(period.noRecords ?? []);
+  const byDate = perDate(entries);
   const days = [];
   for (let day = first; day <= last; day += 1) {
     const date = isoOf(day);
     if (skip.has(date.slice(0, 7))) continue;
-    const own = entries.filter((e) => e.date === date && e.production && !e.noDowntime);
+    const own = byDate.get(date);
     days.push({
       date,
       weekday: WEEKDAYS[new Date(day * DAY_MS).getUTCDay()]!,
-      breakdowns: counted.filter((e) => e.date === date).length,
-      hours: own.reduce((sum, e) => sum + e.minutes, 0) / 60,
+      breakdowns: own?.breakdowns ?? 0,
+      hours: (own?.minutes ?? 0) / 60,
     });
   }
   return days;
@@ -235,8 +252,14 @@ function dailyPattern(entries: readonly DrillEntry[], period: Period) {
 /** Every CNC machine with its breakdowns (PM out, NO DT in at zero hours) and downtime, worst first. */
 function perMachine(data: EngineData, entries: readonly DrillEntry[], asOf: string) {
   const cnc = data.machines.filter((machine) => machine.segment === 'CNC');
+  const byMachine = new Map<string, DrillEntry[]>();
+  for (const e of entries) {
+    const own = byMachine.get(e.machine) ?? [];
+    byMachine.set(e.machine, own);
+    own.push(e);
+  }
   const rows = cnc.map((machine) => {
-    const own = entries.filter((e) => e.machine === machine.code);
+    const own = byMachine.get(machine.code) ?? [];
     const minutes = own.filter((e) => !e.noDowntime).reduce((sum, e) => sum + e.minutes, 0);
     return {
       machine: machine.code,
