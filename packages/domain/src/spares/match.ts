@@ -16,12 +16,16 @@ export interface MatchSuggestion {
 
 /**
  * Lower case, punctuation to spaces, one space between words. Combining marks stay: in Gujarati and Hindi the vowel
- * signs are marks, and without them "belt" and "bolt" are one word. A size is one word however it was spaced:
+ * signs are marks, and without them "belt" and "bolt" are one word. The same letters are the same key however the
+ * keyboard composed them (NFC), and the invisible joiners of those scripts are dropped, not read as a space. A size
+ * is one word however it was spaced:
  * "35 x 52 x 7", "35X52X7" and "35×52×7" are all "35x52x7".
  */
 export const spareKey = (text: string): string =>
   text
+    .normalize('NFC')
     .toLowerCase()
+    .replace(/[\u200c\u200d]/g, '')
     .replace(/(\d)\s*[x×*]\s*(?=\d)/g, '$1x')
     .replace(/[^\p{L}\p{M}\p{N}.]+/gu, ' ')
     .replace(/\s+/g, ' ')

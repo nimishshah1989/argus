@@ -10,10 +10,10 @@ const when = z.string();
 const amount = z.number().nonnegative();
 /** Whether a number has at most three decimals. The thousandfold is rounded first: 68376362.291 * 1000 is not whole. */
 const threeDecimals = (v: number): boolean => Number.isInteger(Number((v * 1000).toFixed(6)));
-/** A quantity: above zero, at most three decimals, as the column holds. */
+/** A quantity: at least 0.001 (anything smaller is zero in the column), at most three decimals. */
 export const spareQtySchema = z
   .number()
-  .positive()
+  .min(0.001)
   .max(99_999_999)
   .refine(threeDecimals, 'At most three decimals');
 /** A minimum to keep: a quantity, or zero. */

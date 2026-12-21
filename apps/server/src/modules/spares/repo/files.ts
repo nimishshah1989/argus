@@ -7,7 +7,7 @@ type Db = Pick<PoolClient, 'query'>;
 
 /**
  * Marks every waiting line as sent, at one time to the millisecond, and returns that time; null when nothing waits.
- * The time is the file's name, so no two files share one: a file is made one at a time per plant (the lock), and at
+ * The time is how a file is known (and its name carries it to the millisecond), so no two files share one: a file is made one at a time per plant (the lock), and at
  * least a millisecond after the plant's last. Of two people pressing at once, the second finds only what is left.
  */
 export async function markLinesSent(tx: Db, tenantId: string): Promise<Date | null> {
