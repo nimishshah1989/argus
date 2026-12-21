@@ -2,7 +2,9 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { AssetRegisterReply, PmOccurrenceListReply } from '@uptimo/shared';
+import { getMe } from '../../../api.js';
 import { http } from '../../../data/index.js';
+import { holds } from '../../../data/viewer.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -91,9 +93,12 @@ export function MachinePmPlan({ machineId, code }: { machineId: string; code: st
 
 export function MachineRecords({ machineId, code }: { machineId: string; code: string }) {
   const t = useT();
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
+  // Only a login that may read the registers asks for them: the rest would get a 403 on every open.
   const reply = useQuery({
     queryKey: ['settings', 'registers'],
     queryFn: (): Promise<{ items: AssetRegisterReply[] }> => http('/api/v1/settings/registers'),
+    enabled: holds(me.data?.user.role, 'settings.lists'),
     retry: false,
   });
   if (!reply.data) return null;
