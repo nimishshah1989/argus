@@ -40,5 +40,383 @@
     "rule": "js/file-system-race",
     "path": "apps/server/src/seed/import-cli.ts",
     "reason": "An operator's command-line import reading a file it was just told about; no other user shares that folder. Triaged 21 Dec 2026."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S6959",
+    "path": "apps/web/src/screens/v2/age/adapter.ts",
+    "reason": "reduce() without a start value: every one of the 6 sites returns early on an empty list first (age/adapter.ts:78, insight.ts:23 and :64, money-matters/adapter.ts:44, forecast-lab/adapter.ts:122 via baselineOf, guide/model.ts builds a fixed non-empty chip list). Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S6959",
+    "path": "apps/web/src/screens/v2/insight.ts",
+    "reason": "reduce() without a start value: every one of the 6 sites returns early on an empty list first (age/adapter.ts:78, insight.ts:23 and :64, money-matters/adapter.ts:44, forecast-lab/adapter.ts:122 via baselineOf, guide/model.ts builds a fixed non-empty chip list). Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S6959",
+    "path": "apps/web/src/screens/v2/money-matters/adapter.ts",
+    "reason": "reduce() without a start value: every one of the 6 sites returns early on an empty list first (age/adapter.ts:78, insight.ts:23 and :64, money-matters/adapter.ts:44, forecast-lab/adapter.ts:122 via baselineOf, guide/model.ts builds a fixed non-empty chip list). Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S6959",
+    "path": "apps/web/src/screens/v2/forecast-lab/adapter.ts",
+    "reason": "reduce() without a start value: every one of the 6 sites returns early on an empty list first (age/adapter.ts:78, insight.ts:23 and :64, money-matters/adapter.ts:44, forecast-lab/adapter.ts:122 via baselineOf, guide/model.ts builds a fixed non-empty chip list). Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S6959",
+    "path": "apps/web/src/screens/v2/guide/model.ts",
+    "reason": "reduce() without a start value: every one of the 6 sites returns early on an empty list first (age/adapter.ts:78, insight.ts:23 and :64, money-matters/adapter.ts:44, forecast-lab/adapter.ts:122 via baselineOf, guide/model.ts builds a fixed non-empty chip list). Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S7727",
+    "path": "apps/server/src/seed/breakdown-log-export.ts",
+    "reason": "map(fn) where fn deliberately takes (value, index): readRow(value, index) in seed/breakdown-log-export.ts and caseOf(row, at) in fix-finder/adapter.ts; normalizeKey takes one argument and ignores the rest. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S7727",
+    "path": "apps/web/src/screens/v2/fix-finder/adapter.ts",
+    "reason": "map(fn) where fn deliberately takes (value, index): readRow(value, index) in seed/breakdown-log-export.ts and caseOf(row, at) in fix-finder/adapter.ts; normalizeKey takes one argument and ignores the rest. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S4143",
+    "path": "packages/shared/src/xlsx.ts",
+    "reason": "Uint8Array.set(bytes, offset) writes at three different offsets while building the zip; it is not a Map overwrite. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2245",
+    "path": "apps/web/src/offline/outbox.ts",
+    "reason": "Math.random only as a fallback id for the offline queue when crypto.randomUUID is missing; the id is a local queue key, not a secret. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S5850",
+    "path": "apps/web/src/screens/v2/mttr-mtbf/old-pages.ts",
+    "reason": "Only the last phrase ('by machine') must end the page title; the other two may appear anywhere. Same line as CodeQL js/regex/missing-regexp-anchor. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "codeql",
+    "rule": "js/regex/missing-regexp-anchor",
+    "path": "apps/web/src/screens/v2/mttr-mtbf/old-pages.ts",
+    "reason": "As Sonar S5850 on the same line: intended. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S3516",
+    "path": "apps/server/src/modules/pm/advance.ts",
+    "reason": "startedBefore() returns `started`, which the loop reassigns per audit row; Sonar misreads the reassignment. (The second hit, seed/cleanup.ts, could not be placed: the export has no line numbers; left counted until the next scan names the line.) Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "Web:S7039",
+    "path": "apps/web/index.html",
+    "reason": "CSP style-src 'unsafe-inline' is kept on purpose (radix scroll lock writes a run-time <style>); scripts are 'self' only. ADR 0245 item 3. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/accountability/consistency.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/analytics/work-flow-route.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/conversation/live.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/dashboards/service.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/identity/repo/people.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/imports/fingerprint-sql.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/imports/json.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/imports/undo.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/plant/legacy-lists.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/safety/service.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/spares/queue.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/modules/tickets/report-edit-routes.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/cutover-phone.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/cutover-plan.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/legacy-export.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/legacy-load.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/legacy-people.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/pm-dates.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/server/src/seed/pm-plans.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/gallery/Gallery.tsx",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/breakdown-edit/model.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/breakdown-log/source.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/dashboards/Page.tsx",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/rows-behind/legacy.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/ticket/adapter-history.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/today-drill/entries.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/today-drill/entry-parts.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/screens/v2/today-drill/pages.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "apps/web/src/ui/v2/domain/rows-behind-adapter.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/a10-problems.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/a4-manpower.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/a9-bottleneck.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/availability.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/breakdown-log.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/compare-pair.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/compare-score.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/computers.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/critical-spares.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/engine.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/machine-page.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/money-focus.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/reliability.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/team-focus-spares.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/analytics/today-drills.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/insights/failure-modes.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/roster/changes.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/workflow/month.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/domain/src/workflow/panels.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/shared/src/i18n/overrides.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
+  },
+  {
+    "tool": "sonar",
+    "rule": "typescript:S2871",
+    "path": "packages/shared/src/work-model.ts",
+    "reason": "sort() with no compare function on strings (ids, ISO dates, names), where code-unit order is the order wanted; every call in this file checked by eye. Accepted per file so a new number sort elsewhere still shows. Triaged 21 Dec 2026 (security thread)."
   }
 ]
