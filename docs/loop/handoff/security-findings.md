@@ -1,6 +1,6 @@
 # Handoff: security and code quality findings (thread "Close security and code quality findings")
 
-PR 1057 (ADR 0245): workflow refs via env, CSP header + frame-ancestors, SW origin check, escaping, /desk/<ref> redirect, 12 un-awaited navigations, 6 dead links.
-
-Next in this thread: 400-line cap blocking in CI + file splits; migration 0115 same-company links (backup step); signed-in ZAP in CI. Reserved: migrations 0115-0119, ADRs 0245-0249.
-Unverified: /desk/WR-1 redirect not clicked in a browser.
+Merged: PR 1057 (ADR 0245). This PR: migration 0115 + same-company invariant test (ADR 0247).
+Next: 400-line cap blocking in CI + 13 file splits (ADR 0246, waits on PR 1053 for api.ts); signed-in ZAP in CI.
+Reserved: migrations 0115-0119, ADRs 0245-0249. Sonar triage entries for tools/readiness/accepted.json:
+/mnt/project-files/readiness/security/accepted-entries.json (to add after PR 1059 merges).
