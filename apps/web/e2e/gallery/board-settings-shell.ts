@@ -20,30 +20,34 @@ export const SHELL = [
 export const PIN = 'button: Keep the men';
 /** The live board sits in the same shell (S30, ADR 0055/0056), under its own title. */
 export const BOARD_SHELL = SHELL.map((c) => (c === 'h1: Settings' ? 'h1: Live board' : c));
+/**
+ * Bhaven's review row 81: the wide menu lists the pages under five headings (no Desk group); Severity and SLA (row 74)
+ * sits under Maintenance.
+ */
 export const MENU = [
-  'h3: Desk',
-  'a: Open',
-  'a: Live',
   'h3: Plant',
   'a: Company setu',
+  'a: Company',
   'a: Machines',
   'a: Segments and',
   'a: Shifts',
+  'h3: Maintenance',
   'a: PM plans',
   'a: Asset regist',
   'a: Duty roster',
   'a: Escalation l',
+  'a: Severity and',
+  'h3: People and a',
   'a: People',
   'a: Logins',
   'a: Who sees wha',
+  'h3: Lists and wo',
+  'a: Lists',
+  'a: Glossary',
+  'a: Analytics pr',
+  'a: Translations',
+  'h3: Records and ',
   'a: Audit trail',
   'a: Audit pack',
   'a: Background j',
-  'a: Lists',
-  'a: Glossary',
-  'a: Company',
-  'a: Analytics pr',
-  'a: Translations',
-  // Bhaven's review row 74: Severity and SLA left the Desk for the plant's settings.
-  'a: Severity and',
 ];
