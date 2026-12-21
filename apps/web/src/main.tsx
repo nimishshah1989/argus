@@ -28,6 +28,10 @@ const queryClient = keepPeopleApart(
   }),
 );
 
+// The figures are megabytes on a plant with years of history. An open screen already asks every 5 s whether they moved
+// (figures-version.ts) and refetches when they do, so the blanket 30 s refetch only re-read the same reply.
+queryClient.setQueryDefaults(['analytics-figures'], { refetchInterval: 5 * 60_000 });
+
 if (import.meta.env.PROD) {
   // Precache the app shell (AC5a); the write outbox is app-level (AC5b), not the worker.
   navigator.serviceWorker.register('/sw.js').catch(() => undefined);
