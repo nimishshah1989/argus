@@ -62,7 +62,7 @@ function fanucSeries(all: string): string {
 
 function mitsubishiSeries(all: string): string {
   const match = (pattern: RegExp) => pattern.exec(all);
-  const named = match(/\b([me])\s*-?\s*(70|80|700)\b/);
+  const named = match(/\b([me])\s*(?:-\s*)?(70|80|700)\b/);
   if (named) return `${named[1]!.toUpperCase()}${named[2]}`;
   const vm = match(/(70|80)\s*vm/);
   if (vm) return `M${vm[1]}`;

@@ -1,0 +1,1 @@
+Security findings closed (ADR 0245): CI reads branch names from the environment, Caddy sends the content security policy as a header with framing refused, the service worker obeys only this site's pages, and a ticket reference typed into the address (`/desk/WR-1`) opens the ticket.
