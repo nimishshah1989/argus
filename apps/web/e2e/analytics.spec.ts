@@ -112,13 +112,15 @@ const LABEL: Record<string, string> = {
 };
 
 /** The pages the twenty Dashboard figures show on (ADR 0078): Today keeps the headline, the rest moved. */
-type Home = 'today' | 'explorer' | 'registers' | 'problems';
+// `drill`: Today's drill-down pages (Bhaven's review row 18) read their own keys and draw no card of their own.
+type Home = 'today' | 'explorer' | 'registers' | 'problems' | 'drill';
 const PATH: Record<Home, string> = {
   today: '/analytics/today',
   explorer: '/analytics/breakdowns?screen=a3-mttr-mtbf',
   // The plant-wide figures moved with the register's breakdown view to Park for later (Bhaven's review row 25).
   registers: '/analytics/machines?screen=registers&show=breakdowns',
   problems: '/analytics/breakdowns?screen=a10-problems',
+  drill: '/analytics/today/drill/bdcount',
 };
 
 /** The page each Dashboard figure shows on: Breakdown overview on Today, every other group on its question page. */
@@ -143,6 +145,8 @@ const HOME: Record<string, Home> = {
   'dashboard.bubble-chart': 'registers',
   'dashboard.expansion-timeline': 'registers',
   'dashboard.costliest-problems': 'problems',
+  'dashboard.drills': 'drill',
+  'dashboard.drills-free': 'drill',
 };
 
 /** Opens a page that holds Dashboard figures and every fold on it; Today's body is ready with its top cards, the rest with All the numbers. */
@@ -464,6 +468,14 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   ).toBeVisible();
   await page.goBack();
   await expect(page).not.toHaveURL(/drawer=/);
+  // The card itself opens its drill-down page (Bhaven's review row 18), and Back returns to Today.
+  await tile(page, drilled!.key)
+    .getByRole('link', { name: /Open the drill-down/ })
+    .click();
+  await expect(page).toHaveURL(/\/analytics\/today\/drill\/[a-z]+$/);
+  await expect(page.getByRole('link', { name: 'Back to Today', exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/analytics\/today$/);
   await expectChecklist(page, reply);
 
   // Then each page in turn, every figure it holds. A held figure never invents a number.
