@@ -42,9 +42,15 @@ type Key =
   | 'plant.menu.translations'
   | 'analytics.profile.menu';
 
+/** Settings' five headings, in menu order (Bhaven's review row 81). */
+export const PLANT_GROUPS = ['plant', 'upkeep', 'people', 'words', 'records'] as const;
+export type PlantGroup = (typeof PLANT_GROUPS)[number];
+
 export interface PlantPageSpec {
   page: Exclude<PlantPage, 'home'>;
   key: Key;
+  /** The heading it is listed under (row 81); the menu keeps this list's order inside each heading. */
+  group: PlantGroup;
   /** Listed only for who may see failed jobs: the admin and the head on a personal login (the API's own rule). */
   needsJobsAccess?: boolean;
   /** Listed only for the admin on a personal login: the rule of the People cell (`canSettingsPeople`), which the API applies. */
@@ -58,25 +64,42 @@ export interface PlantPageSpec {
  * to `/settings/<page>`, the menu and the phone list read the same entries, and `registry.ts` draws each page.
  */
 export const PLANT_PAGES: readonly PlantPageSpec[] = [
-  { page: 'setup', key: 'setup.menu', needsPeopleAccess: true, needs: 'people.manage' },
-  { page: 'machines', key: 'plant.menu.machines', needs: 'settings.lists' },
-  { page: 'groups', key: 'plant.menu.groups', needs: 'settings.lists' },
-  { page: 'shifts', key: 'plant.menu.shifts', needs: 'settings.lists' },
-  { page: 'pm-plans', key: 'pm.menu.plans', needs: 'settings.lists' },
-  { page: 'registers', key: 'plant.menu.registers', needs: 'settings.lists' },
-  { page: 'roster', key: 'plant.menu.roster', needs: 'settings.sla' },
-  { page: 'ladder', key: 'plant.menu.ladder', needs: 'settings.sla' },
-  { page: 'people', key: 'people.menu.people', needs: 'people.manage' },
-  { page: 'logins', key: 'people.menu.logins', needs: 'people.manage' },
-  { page: 'access', key: 'access.menu', needs: 'people.access_map' },
-  { page: 'audit', key: 'audit.menu', needs: 'audit.read' },
-  { page: 'audit-pack', key: 'auditpack.menu', needs: 'audit.read' },
-  { page: 'jobs', key: 'jobs.menu', needsJobsAccess: true, needs: 'settings.failed_jobs' },
-  { page: 'lists', key: 'lists.menu.lists', needs: 'settings.lists' },
-  { page: 'glossary', key: 'lists.menu.glossary', needs: 'settings.lists' },
-  { page: 'company', key: 'company.menu.company', needs: 'settings.lists' },
-  { page: 'analytics-profile', key: 'analytics.profile.menu', needs: 'settings.lists' },
-  { page: 'translations', key: 'plant.menu.translations', needs: 'settings.lists' },
+  {
+    page: 'setup',
+    key: 'setup.menu',
+    needsPeopleAccess: true,
+    group: 'plant',
+    needs: 'people.manage',
+  },
+  { page: 'company', key: 'company.menu.company', group: 'plant', needs: 'settings.lists' },
+  { page: 'machines', key: 'plant.menu.machines', group: 'plant', needs: 'settings.lists' },
+  { page: 'groups', key: 'plant.menu.groups', group: 'plant', needs: 'settings.lists' },
+  { page: 'shifts', key: 'plant.menu.shifts', group: 'plant', needs: 'settings.lists' },
+  { page: 'pm-plans', key: 'pm.menu.plans', group: 'upkeep', needs: 'settings.lists' },
+  { page: 'registers', key: 'plant.menu.registers', group: 'upkeep', needs: 'settings.lists' },
+  { page: 'roster', key: 'plant.menu.roster', group: 'upkeep', needs: 'settings.sla' },
+  { page: 'ladder', key: 'plant.menu.ladder', group: 'upkeep', needs: 'settings.sla' },
+  { page: 'people', key: 'people.menu.people', group: 'people', needs: 'people.manage' },
+  { page: 'logins', key: 'people.menu.logins', group: 'people', needs: 'people.manage' },
+  { page: 'access', key: 'access.menu', group: 'people', needs: 'people.access_map' },
+  { page: 'audit', key: 'audit.menu', group: 'records', needs: 'audit.read' },
+  { page: 'audit-pack', key: 'auditpack.menu', group: 'records', needs: 'audit.read' },
+  {
+    page: 'jobs',
+    key: 'jobs.menu',
+    needsJobsAccess: true,
+    group: 'records',
+    needs: 'settings.failed_jobs',
+  },
+  { page: 'lists', key: 'lists.menu.lists', group: 'words', needs: 'settings.lists' },
+  { page: 'glossary', key: 'lists.menu.glossary', group: 'words', needs: 'settings.lists' },
+  {
+    page: 'analytics-profile',
+    key: 'analytics.profile.menu',
+    group: 'words',
+    needs: 'settings.lists',
+  },
+  { page: 'translations', key: 'plant.menu.translations', group: 'words', needs: 'settings.lists' },
 ];
 
 /** Every right that opens a Settings page: holding one of them opens Settings, on the pages it covers. */
