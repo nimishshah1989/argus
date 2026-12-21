@@ -11,6 +11,16 @@ import { isoDateTimeSchema, ticketKindSchema, ticketStatusSchema } from './ticke
  */
 
 /** The kinds of row a figure can come from; the face turns a drill target into the list of those rows. */
+/** The prior period Today compares with: the same figures as the engine gave them this many days earlier. */
+export const COMPARE_DAYS = 30;
+
+/** The plant date `COMPARE_DAYS` before `asOf`, as `YYYY-MM-DD` (calendar arithmetic in UTC, no time zone drift). */
+export function priorDate(asOf: string): string {
+  const day = new Date(`${asOf}T00:00:00Z`);
+  day.setUTCDate(day.getUTCDate() - COMPARE_DAYS);
+  return day.toISOString().slice(0, 10);
+}
+
 export const DRILL_TYPES = ['machine', 'ticket', 'move'] as const;
 export const drillTypeSchema = z.enum(DRILL_TYPES);
 export type DrillType = z.infer<typeof drillTypeSchema>;

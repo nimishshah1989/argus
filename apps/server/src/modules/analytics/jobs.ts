@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import type { PgBoss } from 'pg-boss';
+import { priorDate } from '@uptimo/shared';
 import { z } from 'zod';
 import { logFailures, withTenant, type JobRole } from '../../kernel/index.js';
 import { jobTenantIds } from '../identity/index.js';
@@ -128,6 +129,9 @@ async function warmJob(pool: Pool, data: unknown): Promise<void> {
       // The board and the insights first: they take a second or two, the figures several.
       await warmAnswers(pool, id, asOf);
       await warmServedRun(pool, { tenantId: id, asOf });
+      // Today's change reads the figures as of COMPARE_DAYS earlier: a new day is a new date, which no read had kept,
+      // so the first morning reader computed the whole engine inside the API (7-17 s on Cosmos, 21 Dec).
+      await warmServedRun(pool, { tenantId: id, asOf: priorDate(asOf) });
     } catch (error) {
       errors.push(error);
     }
