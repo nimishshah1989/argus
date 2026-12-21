@@ -11,8 +11,8 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   labelled `readiness-alert`, assigned to `vars.READINESS_ALERT_TO` (default: the repo owner; Nimish only for now).
   A repeat failure comments on the open issue.
 - The 21 Dec restore drill (new AWS account) is logged in docs/plan/restore-drill-log.md.
-- manual.json: data protection stays red (repo public, no GitHub purge yet). Ops is amber (drill done, alert in;
-  branch protection and Dependabot alerts still off).
+- manual.json: ops green (branch protection as Nimish set it, ADR 0244: ci-ok only, no bypass; Dependabot alerts on;
+  drill, alert). Data protection stays red until the repo is private and GitHub purges old views.
 
 ## State after 21 Dec
 
@@ -23,7 +23,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next
 
 - Step 23 done 21 Dec ~15:20Z: live Cosmos structure check clean (0/0/0), logged in docs/plan/live-data-checks.md.
-- Nimish: make the repo private, file the GitHub Support purge, enable branch protection (free while public),
-  turn on Dependabot alerts, and delete the pre-scrub backup on his Mac.
+- Nimish: make the repo private (then GitHub stops enforcing branch protection on the free plan), file the
+  GitHub Support purge, and delete the pre-scrub backup on his Mac.
 - First run of the alert job: tonight's 21:30Z run, or the dispatched run on main started 15:03Z (that one predates
   this PR, so it has no alert job).

@@ -11,8 +11,8 @@
     "id": "ops",
     "name": "Operations and recovery",
     "weight": 10,
-    "status": "amber",
+    "status": "green",
     "checked": "2026-12-21",
-    "note": "Restore drill passed on the new AWS account 21 Dec (docs/plan/restore-drill-log.md), weekly dump fixed, Dependabot config in, a failed nightly check opens an issue for a person (ADR 0243). Missing: branch protection on main (ADR 0242) and Dependabot alerts on. Green when both are on"
+    "note": "Branch protection on main (PR required, ci-ok required, no bypass for admins, no force push or delete; ADR 0244), Dependabot alerts on, restore drill passed on the new AWS account 21 Dec (docs/plan/restore-drill-log.md), weekly dump fixed, a failed nightly check opens an issue for Nimish (ADR 0243), live Cosmos structure check clean (docs/plan/live-data-checks.md)"
   }
 ]
