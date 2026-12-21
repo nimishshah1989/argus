@@ -1,5 +1,5 @@
-import type { FastifyBaseLogger, FastifyInstance, FastifyReply } from 'fastify';
-import type { Pool } from 'pg';
+import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
 import type { ZodError } from 'zod';
 import {
@@ -22,6 +22,7 @@ import {
   FIGURES,
   type ActorContext,
   type EngineData,
+  type EngineResult,
 } from '@uptimo/domain';
 import { withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
@@ -40,6 +41,7 @@ import { notStored, runForTenant, type FigureStore } from './service.js';
 import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
+import { servedFiguresBody, type FiguresBody } from './figures-body.js';
 import { boardFor, computeBoardState } from './answers.js';
 import { byDataStamp } from './stamp-cache.js';
 
@@ -79,43 +81,90 @@ function warmLater(boss: PgBoss | undefined, log: FastifyBaseLogger) {
   };
 }
 
-/** A run's reply: the figures the caller may see, and the profile with its money fields hidden. */
-async function figuresReply(input: {
+/** A run's reply: the figures the caller may see, the profile with its money fields hidden, and names for codes. */
+function shownRun(
+  run: EngineResult,
+  money: boolean,
+  names: ReadonlyMap<string, string>,
+): FiguresReply {
+  // The kept run stays name-free; the names go in on the way out (ADR 0059).
+  return nameCodes(
+    {
+      ...run,
+      profile: shownProfile(run.profile, money),
+      figures: run.figures.filter((figure) => money || !MONEY.has(figure.key)),
+    },
+    names,
+  );
+}
+
+interface FiguresAsk {
   pool: Pool;
   boss: PgBoss | undefined;
   log: FastifyBaseLogger;
   tenantId: string;
   money: boolean;
   asked: string | undefined;
-  store: FigureStore;
-  /** True for a read: the kept run is served, and a warm job queued when the data moved. A POST always computes. */
-  serve: boolean;
   /** The `?years=` text as asked, already checked by `yearsChoice` (ADR 0063); absent for the default read. */
   years?: string;
-}): Promise<FiguresReply | null> {
-  const { pool, boss, log, tenantId, money, asked, store, serve } = input;
-  const choice = input.years === undefined ? undefined : (yearsChoice(input.years) ?? undefined);
-  const result = await withTenant(pool, tenantId, async (tx) => {
-    const asOf = asked ?? (await plantToday(tx, tenantId));
-    // No year after the run date's has a day to read.
-    if (choice && choice !== 'all' && choice.from > Number(asOf.slice(0, 4))) return null;
-    const compute = () => runForTenant(tx, { tenantId, asOf, store, years: choice });
-    const key = { tenantId, asOf, ...(input.years && { years: input.years }) };
-    const run = serve
-      ? await servedRun(tx, { ...key, compute, onStale: warmLater(boss, log) })
-      : await compute();
-    return { run, names: await personNames(tx, tenantId) };
+}
+
+/** The run date, or null when the `?years=` span starts after its year (no day of it can be read). */
+async function runDate(tx: PoolClient, ask: FiguresAsk): Promise<string | null> {
+  const choice = ask.years === undefined ? undefined : yearsChoice(ask.years);
+  const asOf = ask.asked ?? (await plantToday(tx, ask.tenantId));
+  return choice && choice !== 'all' && choice.from > Number(asOf.slice(0, 4)) ? null : asOf;
+}
+
+const yearsOf = (ask: FiguresAsk) =>
+  ask.years === undefined ? undefined : (yearsChoice(ask.years) ?? undefined);
+
+/**
+ * A read's reply as it goes on the wire: the kept run (a warm job queued when the data moved, ticket 606), written
+ * once per run and reader kind (`figures-body.ts`).
+ */
+async function servedFigures(ask: FiguresAsk): Promise<FiguresBody | null> {
+  const { pool, tenantId, money } = ask;
+  return withTenant(pool, tenantId, async (tx) => {
+    const asOf = await runDate(tx, ask);
+    if (asOf === null) return null;
+    const key = { tenantId, asOf, ...(ask.years && { years: ask.years }) };
+    const names = await personNames(tx, tenantId);
+    const compute = () =>
+      runForTenant(tx, { tenantId, asOf, store: notStored, years: yearsOf(ask) });
+    const onStale = warmLater(ask.boss, ask.log);
+    return servedFiguresBody(
+      tx,
+      { ...key, money, names },
+      async () => shownRun(await servedRun(tx, { ...key, compute, onStale }), money, names),
+      onStale,
+    );
   });
-  if (result === null) return null;
-  // The kept run stays name-free; the names go in on the way out (ADR 0059).
-  return nameCodes(
-    {
-      ...result.run,
-      profile: shownProfile(result.run.profile, money),
-      figures: result.run.figures.filter((figure) => money || !MONEY.has(figure.key)),
-    },
-    result.names,
-  );
+}
+
+/** `POST /analytics/run`: always computes and stores the day's run, then replies it like a read. */
+async function storedFigures(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
+  const { pool, tenantId, money } = ask;
+  return withTenant(pool, tenantId, async (tx) => {
+    const asOf = await runDate(tx, ask);
+    if (asOf === null) return null;
+    const run = await runForTenant(tx, { tenantId, asOf, store, years: yearsOf(ask) });
+    return shownRun(run, money, await personNames(tx, tenantId));
+  });
+}
+
+/**
+ * The reply with its tag. A browser that already holds this exact reply asks with `If-None-Match` and gets a 304
+ * with no body: the 30-second refresh of an open screen, and a page opened again, then cost a header, not megabytes.
+ * `no-cache` makes the browser ask every time, so a changed run is never missed; `private` keeps shared caches out.
+ */
+function sendFigures(request: FastifyRequest, reply: FastifyReply, body: FiguresBody): void {
+  reply.header('etag', body.etag).header('cache-control', 'private, no-cache');
+  if (request.headers['if-none-match'] === body.etag) {
+    reply.code(304).send();
+    return;
+  }
+  reply.type('application/json; charset=utf-8').send(body.text);
 }
 
 /** 422 on an `asOf` that is not a real plant date; null when it was left empty. */
@@ -249,19 +298,17 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
     if (problem) return reply.code(422).send(problem);
     if (years !== undefined && yearsChoice(years) === null)
       return reply.code(422).send(YEARS_PROBLEM);
-    const figures = await figuresReply({
+    const figures = await servedFigures({
       pool,
       boss,
       log: request.log,
       tenantId: ctx.tenantId,
       money: canMoney(actor),
       asked,
-      store: notStored,
-      serve: true,
       ...(years !== undefined && { years }),
     });
     if (figures === null) return reply.code(422).send(YEARS_PROBLEM);
-    reply.send(figures);
+    sendFigures(request, reply, figures);
   });
   app.post('/api/v1/analytics/run', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
@@ -272,16 +319,17 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
     const problem = dateProblem(asked);
     if (problem) return reply.code(422).send(problem);
     reply.send(
-      await figuresReply({
-        pool,
-        boss: undefined,
-        log: request.log,
-        tenantId: ctx.tenantId,
-        money: true,
-        asked: asked as string | undefined,
-        store: snapshotStore,
-        serve: false,
-      }),
+      await storedFigures(
+        {
+          pool,
+          boss: undefined,
+          log: request.log,
+          tenantId: ctx.tenantId,
+          money: true,
+          asked: asked as string | undefined,
+        },
+        snapshotStore,
+      ),
     );
   });
   app.get('/api/v1/analytics/drill', async (request, reply) => {
