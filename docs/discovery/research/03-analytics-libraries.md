@@ -38,6 +38,6 @@ Verdict: SurPyval core; reliability as cross-check.
 - Plan: build ~15 core screens in-app; Superset later only for self-serve.
 
 ## KPI standards
-- SMRP Best Practices 6th ed: 70+ metrics; e.g. 2.1.1 OEE, 2.2 Availability, 3.5.1 MTBF, 3.5.2 MTTR, 3.5.3 MTBM, 5.3.1 Planned Work, 5.4.1 Reactive Work, 5.4.3/5.4.4 Schedule Compliance, 5.4.14 PM & PdM Compliance. https://smrp.org/Resources/SMRP-Library/Best-Practices-Metrics-Guidelines
+- SMRP Best Practices 6th ed: 70+ metrics; e.g. 2.1.1 OEE, 2.2 Availability, 3.5.1 MTBF, 3.5.2 MTTR, 3.5.3 MTBM, 5.3.1 Planned Work, 5.4.1 Reactive Work, 5.4.3/5.4.4 Schedule Compliance, 5.4.14 PM & PdM Compliance. https://www.smrp.org/learning-resources/best-practices-metrics
 - EN 15341:2019+A1:2022 Maintenance KPIs (paywalled; buy before claiming compliance).
 - Define each KPI once in SQL, label with SMRP number, show formula in tooltip. No OEE without production data.

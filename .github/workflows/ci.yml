@@ -121,8 +121,8 @@ jobs:
         # tests; the job still reports, so required checks stay green.
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
@@ -161,8 +161,8 @@ jobs:
         # tests; the job still reports, so required checks stay green.
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            if ! git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
+            if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
@@ -207,9 +207,9 @@ jobs:
       - id: paths
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             run=false
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|tools/gallery-baselines\.sh$|tools/install-fonts\.sh$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|tools/gallery-baselines\.sh$|tools/install-fonts\.sh$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       # The pinned fonts-noto-core 20201225-2 from two checksummed files, not `apt-get update` (234 s of 705). The
@@ -252,9 +252,9 @@ jobs:
       - id: paths
         run: |
           run=true
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             run=false
-            if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(apps/web/|playwright\.gallery\.config\.ts$|tools/check-ui\.ts$|package\.json$|package-lock\.json$|pnpm-lock\.yaml$|tsconfig[^/]*\.json$|[^/]+\.config\.ts$)'; then run=true; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
       - run: npm i -g pnpm@10.30.3 && pnpm install --frozen-lockfile

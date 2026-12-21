@@ -177,7 +177,7 @@ export function RaiseAsk({ machineId, m }: { machineId: string; m: Message }) {
     onSuccess: (chat) => {
       void client.invalidateQueries({ queryKey: ['chat'] });
       void client.invalidateQueries({ queryKey: ['state'] });
-      navigate(chatHref(pathname, chat.id));
+      void navigate(chatHref(pathname, chat.id));
     },
   });
   if (!raisable('machine', m, holds(me?.role, 'tickets.raise'))) return null;

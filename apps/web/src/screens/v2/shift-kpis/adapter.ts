@@ -41,7 +41,7 @@ const dash = (cell: string) => cell.trim() === '' || cell.trim() === '—';
 
 /** A printed heat cell as a number (grouping commas and a % read); null for a dash. */
 const numeric = (cell: string): number | null => {
-  const value = Number(cell.replaceAll(',', '').replace('%', '').trim());
+  const value = Number(cell.replaceAll(',', '').replaceAll('%', '').trim());
   return dash(cell) || !Number.isFinite(value) ? null : value;
 };
 
