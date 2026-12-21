@@ -40,7 +40,7 @@ function EditForm(p: { ticketId: string; report: BreakdownReport; config: Config
     try {
       await editReport(p.ticketId, body);
       await client.invalidateQueries();
-      navigate(ticketPath(p.ticketId));
+      void navigate(ticketPath(p.ticketId));
     } catch (failure) {
       setError(failureText(failure, t('bdReview.edit.failed')));
       setPending(false);

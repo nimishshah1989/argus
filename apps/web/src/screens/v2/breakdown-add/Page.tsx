@@ -40,7 +40,7 @@ function AddForm({ config }: { config: Config }) {
       // The breakdown is saved; a photo that fails to go up is missing from its ticket's Photos, to add again there.
       await Promise.allSettled(photos.map((photo) => uploadPhoto(ticket.id, photo)));
       await client.invalidateQueries();
-      navigate(`/desk/${encodeURIComponent(ticket.id)}`);
+      void navigate(`/desk/${encodeURIComponent(ticket.id)}`);
     } catch (failure) {
       setError(failureText(failure, t('bdReview.add.failed')));
       setPending(false);

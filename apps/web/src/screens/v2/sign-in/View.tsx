@@ -83,7 +83,7 @@ export function SignInView(): ReactElement {
       // password: ask /config first there (the data layer then opens /password if it must change).
       const asksWho = reply.user.shared && !reply.user.actingPersonId;
       const next = nextPath(reply.user, asksWho && (await mustChangePasswordFirst()));
-      if (next) navigate(next);
+      if (next) void navigate(next);
     } catch (caught) {
       // The screen says what happened; the console keeps the real error for whoever has to find out why.
       if (!(caught instanceof ApiError && caught.code === 'unauthenticated'))

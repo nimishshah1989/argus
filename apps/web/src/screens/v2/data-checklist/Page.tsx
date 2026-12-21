@@ -33,7 +33,7 @@ export function DataChecklistLive({
       onFix={(id) => {
         const target = fixTarget(id, model.drill);
         if ('drill' in target) openDrill(target.drill);
-        else navigate(target.to);
+        else void navigate(target.to);
       }}
     />
   );

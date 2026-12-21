@@ -65,7 +65,10 @@ export function rekeyed(board: ActionCenterBoardReply) {
   let text = JSON.stringify(board);
   for (const { id, code } of [...machines].sort((a, b) => b.code.length - a.code.length))
     text = text.replace(
-      new RegExp(`(?<![A-Za-z0-9-])${code.replace(/[-.]/g, '\\$&')}(?![A-Za-z0-9-])`, 'g'),
+      new RegExp(
+        `(?<![A-Za-z0-9-])${code.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&')}(?![A-Za-z0-9-])`,
+        'g',
+      ),
       id,
     );
   let report = 0;
