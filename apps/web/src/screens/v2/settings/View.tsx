@@ -8,37 +8,67 @@ import { useWide } from '../../../patterns/wide.js';
 import { Icon } from '../../../ui/v2/icons.js';
 import { canSetUpCompany } from '../../settings/jobs-access.js';
 import { canSeeJobs, countLabel, useFailedCount } from './jobs.js';
-import { PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
+import { PLANT_GROUPS, PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
 import './settings.css';
 
-/** The wide menu's Desk group (Open, Live), then the Plant heading. */
-function DeskGroup() {
+/** One page's link: its name (Jobs with its failed count), and on the phone home its sub line and a chevron. */
+function PageLink({
+  spec: { page: to, key },
+  failed,
+  page,
+  phone,
+}: {
+  spec: PlantPageSpec;
+  failed: number;
+  page: PlantPage;
+  phone: boolean;
+}) {
   const { t } = useTranslation();
   return (
-    <>
-      <h3>{t('nav.desk')}</h3>
-      <ul className="v2-stack">
-        <li>
-          <Link to="/desk" className="v2-link">
-            {t('desk.tab.open')}
-          </Link>
-        </li>
-        <li>
-          <Link to="/desk/board" className="v2-link">
-            {t('deskLists.tab.live')}
-          </Link>
-        </li>
-      </ul>
-      <h3>{t('plant.menu.plant')}</h3>
-    </>
+    <li>
+      <Link
+        to={`/settings/${to}`}
+        className="v2-link"
+        aria-current={to === page ? 'page' : undefined}
+      >
+        <span>
+          {to === 'jobs' && failed > 0
+            ? t('jobs.menu.withCount', { n: countLabel(failed) })
+            : t(key)}
+        </span>
+        {phone ? (
+          <>
+            {' '}
+            <span>{t(`${key}.sub`)}</span>
+            <Icon name="chevronRight" size={14} />
+          </>
+        ) : null}
+      </Link>
+    </li>
   );
 }
 
-/** Wide: the Desk group then every page, the open one marked. Phone home: the same pages as a list with their sub lines. */
+/** Severity and SLA (`/desk/settings`), moved here from the Desk (Bhaven's review row 74), listed under Maintenance. */
+function SlaLink() {
+  const { t } = useTranslation();
+  return (
+    <li>
+      <Link to="/desk/settings" className="v2-link">
+        {t('deskApp.severitySla')}
+      </Link>
+    </li>
+  );
+}
+
+/**
+ * The pages under five headings (Bhaven's review row 81): Plant, Maintenance, People and access, Lists and words,
+ * Records and system. A heading this login has no page under is left out. Wide and phone list the same; the phone
+ * adds each page's sub line.
+ */
 function Menu({
   pages,
   failed,
@@ -50,44 +80,28 @@ function Menu({
   failed: number;
   page: PlantPage;
   phone: boolean;
-  /** Severity and SLA (`/desk/settings`), moved here from the Desk (Bhaven's review row 74): who holds `settings.sla`. */
+  /** Who holds `settings.sla` sees Severity and SLA under Maintenance. */
   sla: boolean;
 }) {
   const { t } = useTranslation();
   return (
-    <nav aria-label={t('plant.menu')}>
-      {phone ? null : <DeskGroup />}
-      <ul className="v2-stack">
-        {pages.map(({ page: to, key }) => (
-          <li key={to}>
-            <Link
-              to={`/settings/${to}`}
-              className="v2-link"
-              aria-current={to === page ? 'page' : undefined}
-            >
-              <span>
-                {to === 'jobs' && failed > 0
-                  ? t('jobs.menu.withCount', { n: countLabel(failed) })
-                  : t(key)}
-              </span>
-              {phone ? (
-                <>
-                  {' '}
-                  <span>{t(`${key}.sub`)}</span>
-                  <Icon name="chevronRight" size={14} />
-                </>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-        {sla ? (
-          <li>
-            <Link to="/desk/settings" className="v2-link">
-              {t('deskApp.severitySla')}
-            </Link>
-          </li>
-        ) : null}
-      </ul>
+    <nav aria-label={t('plant.menu')} className="v2-settings-groups">
+      {PLANT_GROUPS.map((group) => {
+        const mine = pages.filter((p) => p.group === group);
+        const withSla = group === 'upkeep' && sla;
+        if (mine.length === 0 && !withSla) return null;
+        return (
+          <section key={group}>
+            <h3>{t(`review.settings.group.${group}`)}</h3>
+            <ul className="v2-stack">
+              {mine.map((spec) => (
+                <PageLink key={spec.page} spec={spec} failed={failed} page={page} phone={phone} />
+              ))}
+              {withSla ? <SlaLink /> : null}
+            </ul>
+          </section>
+        );
+      })}
     </nav>
   );
 }
@@ -107,15 +121,6 @@ function firstPage(user: Parameters<typeof canSeeJobs>[0]): string {
   return (mine.find((p) => p.page === 'machines') ?? mine[0])?.page ?? 'machines';
 }
 
-function BackToDesk() {
-  const { t } = useTranslation();
-  return (
-    <Link to="/desk" className="v2-link">
-      {t('settings.back')}
-    </Link>
-  );
-}
-
 /** The page's view; `home` (the phone menu) has none. */
 function PageBody({ page }: { page: PlantPage }) {
   if (page === 'home') return null;
@@ -126,7 +131,7 @@ function PageBody({ page }: { page: PlantPage }) {
 /**
  * What an admin or head sees. Wide: the menu in its own column beside the open page, so a click shows the page at once
  * (Bhaven's review row 82: the page used to open below the whole menu, off screen). Phone: the home list or a back
- * link, then the page or "Back to desk".
+ * link, then the page. Settings is no longer part of the Desk (row 81), so there is no "Back to desk".
  */
 function Allowed(props: {
   page: PlantPage;
@@ -158,19 +163,20 @@ function Allowed(props: {
           {t('plant.title')}
         </Link>
       )}
-      {phoneMenu ? <BackToDesk /> : <PageBody page={page} />}
+      {phoneMenu ? null : <PageBody page={page} />}
     </>
   );
 }
 
-/** Settings (S26): the kit shell with Desk marked current, the menu of plant pages, the admin|head gate, and the page's body. */
+/** Settings (S26): the kit shell, the menu of plant pages, the admin|head gate, and the page's body. */
 export function SettingsView({ page }: { page: PlantPage }) {
   const { t } = useTranslation();
   const wide = useWide();
   const user = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const access = settingsAccess(user?.role);
   const failed = useFailedCount(user);
-  const nav = useNav('today', user?.role).map((item) => ({ ...item, current: item.id === 'desk' }));
+  // Settings opens from the profile menu, not the Desk (row 81): no menu item is marked current.
+  const nav = useNav('today', user?.role).map((item) => ({ ...item, current: false }));
   // The wide layout has no home list: it opens the first page this login may see.
   if (wide && page === 'home' && user)
     return <Navigate to={`/settings/${firstPage(user)}`} replace />;
