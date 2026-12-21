@@ -1,0 +1,1 @@
+- A cell's shared login now lists the people of that cell first when it asks "who is using this phone" (ADR 0251).
