@@ -1,0 +1,1 @@
+Wide screens get a fixed top menu instead of the sliding left rail: Today, Breakdowns, Machines (with Spares), PM, Team, Reports (with Park for later), Chat, and the Desk as one button; the page takes the full width and its name sits at the top of the page. Phones and tablets keep their menu.

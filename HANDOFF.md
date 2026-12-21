@@ -4,14 +4,13 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
 
-## This PR: kit-wide table layout (issue 1045, part 1 of 5)
+## This PR: fixed top menu (issue 1045, part 2 of 5; ADR 0230)
 
-- `ui/v2/table-rhythm.ts` `columnWidths`: text columns whose values are all codes (<= 14 chars) get `data-short` (one line); free text (`prose`, or values averaging >= 24 chars) gets `data-wide` (32%, min 18rem). Only string sort values count, so server-sorted tables (placeholder sorts) mark only `prose` columns.
-- `ui/v2/elevate.css` "Table layout": body-size cells, column lines, number headings put the sort mark first so the word ends over the digits, short headings never wrap, refs/chips/pills never wrap, "See the rows" button keeps a gap.
-- `TableBar` takes `end`; `PagedTable` puts `extra` (Breakdown log's Add + Excel) there instead of a row on the table's top line.
-- Mockups and live before-shots: /mnt/project-files/layout-proposal/.
+- Seed `plan/top-menu-seed`: shell.tsx (grouped items via `NavItem.under`, `PageHead` drawn from attributes), shell.css (from 1024 px the rail is the header row's left part; `.v2-main` is `display: contents`; drop-downs on hover/focus; drawer from x 0; search an icon below 1440), ADR 0230, RESERVED row Layout (ADRs 0230-0234), and the tests that read the menu (unit, e2e, gallery order lists).
+- Build: `screens/v2/nav.ts` `topMenu` orders Today, Breakdowns, Machines (+Spares), PM, Team, Reports (+Park), Chat, Desk.
+- Below 1024 px nothing changes (slim rail, phone menu button); grouped items are listed after their parent there.
+- Part 1 (tables, PR 1046) merged: ef63e59.
 
-## Next (Nimish approved, card option "keep 7 menu items")
+## Next
 
-1. Fixed top menu: Today, Breakdowns, Machines (register, map, footprint/energy/cell moves, Spares), PM, Team, Reports (+ Park), Chat; Desk button right; phone keeps a menu button. shell.tsx/shell.css are protected: needs a plan/ seed + ADR.
-2. Desk full width on desktop (queues side by side). 3. Chat two-pane. 4. Floor top tabs + side-by-side. Phone views unchanged.
+3. Desk full width on desktop (queues side by side). 4. Chat two-pane. 5. Floor top tabs + side-by-side. Phone views unchanged. Mockups: /mnt/project-files/layout-proposal/.
