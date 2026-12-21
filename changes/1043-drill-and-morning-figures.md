@@ -1,0 +1,1 @@
+Speed: a drill-down reads only the rows it shows instead of the whole plant (was 5-7 s on Cosmos), and the midnight warm also keeps the figures Today compares with, so the first read of the morning no longer computes them.

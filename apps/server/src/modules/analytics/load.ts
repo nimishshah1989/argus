@@ -122,6 +122,16 @@ const pmPlan = (row: Row): PmPlanRow => ({
   updatedAt: iso(row.updated_at)!,
 });
 
+const move = (row: Row): EngineData['moves'][number] => ({
+  id: row.id as string,
+  machineId: row.machine_id as string,
+  fromCell: text(row.from_cell),
+  toCell: text(row.to_cell),
+  fromLocation: text(row.from_location),
+  toLocation: text(row.to_location),
+  effectiveFrom: row.effective_from as string,
+});
+
 const task = (row: Row): TaskRow => ({
   ...ticket(row),
   parentId: row.parent_id as string,
@@ -323,15 +333,7 @@ export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineDa
   return {
     timeZone,
     machines: machines.map(machine),
-    moves: moves.map((row) => ({
-      id: row.id as string,
-      machineId: row.machine_id as string,
-      fromCell: text(row.from_cell),
-      toCell: text(row.to_cell),
-      fromLocation: text(row.from_location),
-      toLocation: text(row.to_location),
-      effectiveFrom: row.effective_from as string,
-    })),
+    moves: moves.map(move),
     tickets: tickets.filter((row) => row.parent_id === null).map(ticket),
     tasks: tickets.filter((row) => row.parent_id !== null).map(task),
     reports: reports.map((row) => report(row, clean, failureIndex)),
@@ -368,5 +370,29 @@ export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineDa
       cells: (plantLists.cell ?? []).map((item) => item.code),
       ...(await readDataFrom(tx, tenantId)),
     },
+  };
+}
+
+/** The parts of the plant a drill-down reads. */
+export type DrillData = Pick<EngineData, 'machines' | 'moves' | 'tickets' | 'tasks'>;
+
+/**
+ * Only the asked rows of one drill type, by primary key, mapped exactly as `loadEngineData` maps them. A drill used to
+ * load the whole plant (every table the engines read, reports redacted) to pick a few rows: 5-7 s on Cosmos (21 Dec).
+ */
+export async function loadDrillData(
+  tx: Db,
+  type: 'machine' | 'move' | 'ticket',
+  ids: readonly string[],
+): Promise<DrillData> {
+  const none: DrillData = { machines: [], moves: [], tickets: [], tasks: [] };
+  if (type === 'machine')
+    return { ...none, machines: (await machinesForEngine(tx, ids)).map(machine) };
+  if (type === 'move') return { ...none, moves: (await movesForEngine(tx, ids)).map(move) };
+  const rows = await ticketsForEngine(tx, ids);
+  return {
+    ...none,
+    tickets: rows.filter((row) => row.parent_id === null).map(ticket),
+    tasks: rows.filter((row) => row.parent_id !== null).map(task),
   };
 }
