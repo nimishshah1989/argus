@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import { canSettingsLists } from '@uptimo/domain';
 import { apiError, pmRescheduleSchema } from '@uptimo/shared';
-import { fieldProblem } from '../../kernel/index.js';
+import { contract, fieldProblem } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { actorOf } from '../plant/index.js';
 import * as idem from './repo/idempotency.js';
@@ -75,5 +75,9 @@ async function sendReschedule(
  * move of a planned date are the pm module's (ADR 0148).
  */
 export function registerPmRoutes(app: FastifyInstance, pool: Pool): void {
-  app.post('/api/v1/pm/reschedule', (request, reply) => sendReschedule(pool, request, reply));
+  app.post(
+    '/api/v1/pm/reschedule',
+    contract({ body: pmRescheduleSchema, idempotent: true }),
+    (request, reply) => sendReschedule(pool, request, reply),
+  );
 }

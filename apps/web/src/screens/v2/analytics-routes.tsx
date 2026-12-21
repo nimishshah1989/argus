@@ -6,6 +6,8 @@ import { MachinePage } from './machine/Page.js';
 import { LiveFrame } from './live-frame.js';
 import { liveScreen } from './live.js';
 import { DRILL_KINDS, type DrillKind } from './today-drill/read.js';
+import { isTimeKind } from './today-drill/time-read.js';
+import { TimeDrillPage } from './today-drill/TimeView.js';
 import { TodayDrillPage } from './today-drill/View.js';
 
 /** The data checklist's own route, inside the Today group's shell. */
@@ -34,9 +36,19 @@ export function MachinePageRoute() {
   );
 }
 
-/** One of Today's drill-downs (`/analytics/today/drill/:kind`, Bhaven's review row 18); an unknown kind goes to Today. */
+/**
+ * One of Today's drill-downs (`/analytics/today/drill/:kind`, Bhaven's review rows 18 and 19); an unknown kind goes
+ * to Today. Response and repair read their own route, the rest the engine's figures.
+ */
 export function TodayDrillRoute() {
   const { kind = '' } = useParams();
+  if (isTimeKind(kind))
+    return (
+      // eslint-disable-next-line i18next/no-literal-string -- a group, a section and a screen id, not copy
+      <LiveFrame entry={{ group: 'today', section: 'today', screen: 'dashboard' }}>
+        {(nav) => <TimeDrillPage key={kind} kind={kind} nav={nav} />}
+      </LiveFrame>
+    );
   const found = DRILL_KINDS.find((k): k is DrillKind => k === kind);
   if (!found) return <Navigate to="/analytics/today" replace />;
   return (

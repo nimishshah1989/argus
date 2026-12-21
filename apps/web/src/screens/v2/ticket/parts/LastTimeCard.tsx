@@ -36,7 +36,8 @@ function usePrevious(ticket: Ticket) {
   return { closed, previous, detail };
 }
 
-function Body({ last, config }: { last: LastTime; config?: Config }): ReactNode {
+/** The facts of one earlier breakdown, with its link; shared with the last-10 page (row 77). */
+export function LastTimeFacts({ last, config }: { last: LastTime; config?: Config }): ReactNode {
   const { t } = useTranslation();
   const names = peopleNames(config?.people);
   const nameOf = (id: string) => names[id] ?? '—';
@@ -74,6 +75,10 @@ function Body({ last, config }: { last: LastTime; config?: Config }): ReactNode 
   );
 }
 
+/** Where the machine's last 10 breakdowns open from this ticket (Bhaven's review row 77). */
+export const lastTenPath = (ticketId: string): string =>
+  `/desk/${encodeURIComponent(ticketId)}/last`;
+
 /**
  * "Last time on this machine" (Bhaven's review row 76), on a breakdown being started or worked: the machine's
  * previous breakdown (when, problem, what was done, spares, repair time, who) and whether this one reads like the
@@ -87,6 +92,16 @@ export function LastTimeCard({ ticket, config }: { ticket: Ticket; config?: Conf
   else if (closed.isPending || (previous && detail.isPending))
     body = <p className="v2-sub">{t('lastTime.loading')}</p>;
   else if (!previous || !detail.data) body = <p className="v2-sub">{t('lastTime.none')}</p>;
-  else body = <Body last={lastTimeOf(ticket, detail.data)} config={config} />;
+  else
+    body = (
+      <>
+        <LastTimeFacts last={lastTimeOf(ticket, detail.data)} config={config} />
+        <p>
+          <Link to={lastTenPath(ticket.id)} className="v2-btn v2-btn-secondary v2-btn-small">
+            {t('lastTime.lastTen')}
+          </Link>
+        </p>
+      </>
+    );
   return <Panel title={t('lastTime.title')}>{body}</Panel>;
 }

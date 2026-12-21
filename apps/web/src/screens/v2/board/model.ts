@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import type { TakeawayData, Takeaways } from '../../../ui/v2/takeaway.js';
 import { formatMinutes } from '../../../components/format.js';
 import type { AgeBuckets, Column, LiveBoard } from '../../board/data.js';
+import type { Fleet } from './fleet.js';
 
 export type { Column } from '../../board/data.js';
 
@@ -119,6 +120,8 @@ export interface BoardModel {
   today: DayTile[];
   /** By SECTION_IDS; null where there is nothing worth saying. */
   takeaways: Takeaways;
+  /** Every machine as a tile (row 80); null on the TV. */
+  fleet?: Fleet | null;
 }
 
 /** The links beside the Desk tabs: none on the TV; Report a problem (/floor) and Open TV view (wide only) elsewhere. The Desk is the rail's. */

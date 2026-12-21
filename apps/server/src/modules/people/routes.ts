@@ -12,6 +12,7 @@ import {
   personSignOutSchema,
 } from '@uptimo/shared';
 import {
+  contract,
   fieldProblem,
   idOrNotFound,
   withTenant,
@@ -103,7 +104,7 @@ export function registerPeopleRoutes(app: FastifyInstance, config: AppConfig): v
     schema: ZodType<B, z.ZodTypeDef, unknown>,
     make: (tx: PoolClient, actor: Actor, body: B) => Promise<Outcome<unknown>>,
   ) =>
-    app.post(url, async (request, reply) => {
+    app.post(url, contract({ body: schema }), async (request, reply) => {
       const ctx = await adminOnly(pool, request, reply);
       const body = ctx && parse(schema, request.body, reply);
       if (ctx && body)
@@ -126,7 +127,7 @@ export function registerPeopleRoutes(app: FastifyInstance, config: AppConfig): v
       target: { id: string; body: B },
     ) => Promise<Outcome<unknown>>,
   ) =>
-    app.put(`${url}/:id`, async (request, reply) => {
+    app.put(`${url}/:id`, contract({ body: schema }), async (request, reply) => {
       const ctx = await adminOnly(pool, request, reply);
       if (!ctx) return;
       const { id } = request.params as { id: string };
@@ -149,15 +150,19 @@ export function registerPeopleRoutes(app: FastifyInstance, config: AppConfig): v
 
 /** The bulk "sign out devices" action: admin only, a reason, and the count of sessions it ended. */
 function registerSignOut(app: FastifyInstance, pool: Pool): void {
-  app.post('/api/v1/people/:id/sign-out', async (request, reply) => {
-    const ctx = await adminOnly(pool, request, reply);
-    if (!ctx) return;
-    const { id } = request.params as { id: string };
-    if (!idOrNotFound(reply, id, 'person')) return;
-    const body = parse(personSignOutSchema, request.body, reply);
-    if (!body) return;
-    await write(reply, () =>
-      withTenant(pool, ctx.tenantId, (tx) => signOutPerson(tx, auditActor(ctx), id, body.reason)),
-    );
-  });
+  app.post(
+    '/api/v1/people/:id/sign-out',
+    contract({ body: personSignOutSchema }),
+    async (request, reply) => {
+      const ctx = await adminOnly(pool, request, reply);
+      if (!ctx) return;
+      const { id } = request.params as { id: string };
+      if (!idOrNotFound(reply, id, 'person')) return;
+      const body = parse(personSignOutSchema, request.body, reply);
+      if (!body) return;
+      await write(reply, () =>
+        withTenant(pool, ctx.tenantId, (tx) => signOutPerson(tx, auditActor(ctx), id, body.reason)),
+      );
+    },
+  );
 }

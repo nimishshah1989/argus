@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
-import { withTenant } from '../../kernel/index.js';
+import { NO_BODY, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { listen, type LiveEvent } from './live.js';
 import { readerOf, refusalOf } from './routes.js';
@@ -43,7 +43,7 @@ async function stream(pool: Pool, request: FastifyRequest, reply: FastifyReply) 
 
 export function registerStreamRoutes(app: FastifyInstance, pool: Pool): void {
   app.get(`${P}/stream`, (request, reply) => stream(pool, request, reply));
-  app.put(`${P}/delivered`, async (request, reply) => {
+  app.put(`${P}/delivered`, NO_BODY, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const refusal = refusalOf(ctx);

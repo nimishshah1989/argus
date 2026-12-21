@@ -9,7 +9,7 @@
   transition: grid-template-columns var(--motion-v2-ui) var(--ease-v2);
 }
 
-/* The rail: a sidebar the person folds (ADR 0234): open, 212 px with the names; folded, 60 px of icons. It never opens
+/* The rail: a sidebar the person folds (ADR 0234): open, 168 px (the longest name plus a margin); folded, 60 px of icons. It never opens
    over the page on hover. */
 .v2-rail {
   position: sticky;
@@ -254,7 +254,7 @@
   border-radius: 12px;
   background: var(--color-v2-panel);
 }
-/* Open (ADR 0234, the default): the rail is a 212 px column with the names, beside the page, a detail open or not. */
+/* Open (ADR 0234, the default): the rail is a 168 px column with the names, beside the page, a detail open or not. */
 @media (min-width: 761px) {
   .v2-frame[data-rail='pinned'] {
     grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;

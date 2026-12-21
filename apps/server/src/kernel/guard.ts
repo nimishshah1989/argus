@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyRequest, preParsingAsyncHookHandler } from
 import { apiError, VIEW_AS_HEADER } from '@uptimo/shared';
 import type { AuthContext } from './context.js';
 import type { Refusal } from './contract.js';
+import type { RouteContract } from './route-contract.js';
 import { bindLog } from './logging.js';
 
 export const AUTH_MESSAGES = {
@@ -45,6 +46,8 @@ export type PasswordChangeRequired = (auth: AuthContext) => Promise<boolean>;
 export interface RouteKey {
   method: string;
   url: string;
+  /** What the route reads from a request, when it says (`contract(...)` in its options). */
+  contract?: RouteContract;
 }
 
 /** The header a call by our own support staff carries: the grant it is made under (D29). */
@@ -160,7 +163,8 @@ export function registerAuthGuard(
   };
   app.addHook('onRoute', (route) => {
     const methods = [route.method].flat();
-    for (const method of methods) table.push({ method, url: route.url });
+    const { contract } = route.config ?? {};
+    for (const method of methods) table.push({ method, url: route.url, contract });
     const existing = [route.preParsing ?? []].flat();
     if (methods.some((m) => !isPublicRoute(m, route.url)) && !existing.includes(guard))
       route.preParsing = [...existing, guard];

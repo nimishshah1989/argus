@@ -179,7 +179,8 @@ function teamRows(data: ExportData): ExportRow[] {
   return data.settings.team.map((member: ExportTeamMember) => {
     const person = people.get(member.name);
     const type = person === undefined ? member.type : person.team === 'vendor' ? 'Vendor' : 'Team';
-    return [member.name, type, 'Active', ''];
+    // The usual shift, as the old Settings team list printed it (Bhaven's review row 66); blank when not known.
+    return [member.name, type, 'Active', person?.defaultShift ?? ''];
   });
 }
 
