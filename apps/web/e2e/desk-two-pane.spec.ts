@@ -1,6 +1,7 @@
 import { expect, test } from './test.js';
 import { actionMachines, commandViaApi, getJson } from './fixtures-actions.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
+import { openQueue, queuesSideBySide } from './desk-queue.js';
 
 /**
  * A ticket picked on a desk list (slice 4 D5, ADR 0056 point 4 as changed by ADR 0170) opens as a full page over the
@@ -68,12 +69,13 @@ test('a ticket opens as a full page over the list on a wide screen and as its ow
   await expect(pane).toHaveCount(0);
   await expect(card).not.toHaveAttribute('aria-current', 'page');
 
-  await page.getByRole('button', { name: /^Work \(\d+\)$/ }).click();
+  await openQueue(page, /^Work \(\d+\)$/);
   await page.getByRole('link', { name: new RegExp(request.ref) }).click();
   await expect(page).toHaveURL(new RegExp(`/desk/${request.id}$`));
   await expect(pane.getByRole('heading', { name: request.ref })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Work \(\d+\)$/ })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
+  if (!queuesSideBySide(page))
+    await expect(page.getByRole('button', { name: /^Work \(\d+\)$/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
 });

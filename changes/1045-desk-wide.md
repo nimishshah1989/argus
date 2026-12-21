@@ -1,0 +1,1 @@
+On a desktop the Desk now uses the full page width: Breakdowns, Tasks and Work sit side by side under their own headings, Mine shows its three lists side by side, and the Desk tabs are one row of labelled tabs at the top. Phones keep the one-queue-at-a-time view.

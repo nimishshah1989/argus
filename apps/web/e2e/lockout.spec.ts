@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, signIn, ticketView } from './fixtures.js';
+import { openQueue } from './desk-queue.js';
 
 /**
  * Ticket 66, slice 7: a ticket flagged "needs lockout" will not start until the person ticks every step.
@@ -169,7 +170,7 @@ test('a flagged ticket card routes to the ticket instead of a quick Start', asyn
   const ticket = await flaggedTicket();
   await signIn(page, 'asha');
   await page.goto('/desk');
-  await page.getByRole('button', { name: /^Work \(/ }).click();
+  await openQueue(page, /^Work \(/);
 
   const card = page.getByRole('listitem').filter({ hasText: ticket.ref });
   await expect(card).toBeVisible();

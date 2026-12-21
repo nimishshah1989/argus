@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Locator, Page, Response } from '@playwright/test';
 import { expect, test } from './test.js';
 import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
+import { openQueue } from './desk-queue.js';
 import { openSeverityFromSettings } from './sla-test-helpers.js';
 
 interface RaisedTicket {
@@ -102,7 +103,7 @@ test('admin edits criticality and the matrix, then a ticket shows the custom sev
   );
   await page.goto('/desk');
   // v3: a work request (a job not on a machine) is under Work
-  await page.getByRole('button', { name: /^Work \(\d+\)$/ }).click();
+  await openQueue(page, /^Work \(\d+\)$/);
   const card = page.getByRole('link', { name: new RegExp(ticket.ref) });
   await expect(card.getByText('S2', { exact: true })).toBeVisible();
   await card.click();
