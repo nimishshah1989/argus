@@ -128,7 +128,11 @@ describe('every Dashboard figure has the region the e2e looks for, on the page i
   ) as Record<keyof typeof pages, string[]>;
   const labels = specLabels();
   const homes = specHomes();
-  const dashboard = real.figures.filter((f) => f.screen === 'dashboard').map((f) => f.key);
+  // Today's drill-downs (Bhaven's review row 18) are pages behind the tiles, not regions of their own.
+  const drills = new Set(['dashboard.drills', 'dashboard.drills-free']);
+  const dashboard = real.figures
+    .filter((f) => f.screen === 'dashboard' && !drills.has(f.key))
+    .map((f) => f.key);
 
   it('names all 20 Dashboard figures in the spec, none missing and none extra, each with its page', () => {
     expect(Object.keys(labels).sort()).toEqual([...dashboard].sort());

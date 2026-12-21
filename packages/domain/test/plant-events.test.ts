@@ -72,8 +72,10 @@ describe('plant events (ticket 91)', () => {
     const was = Number(figure(before, 'dashboard.fleet-availability').value);
     const now = Number(figure(after, 'dashboard.fleet-availability').value);
     expect(now).toBeLessThan(was);
+    // Today's drill-downs carry the same plant-event hours, so the availability page matches its card (row 18).
+    const own = ['dashboard.plant-events', 'dashboard.fleet-availability', 'dashboard.drills'];
     const same = before.figures
-      .filter((f) => !['dashboard.plant-events', 'dashboard.fleet-availability'].includes(f.key))
+      .filter((f) => !own.includes(f.key))
       .filter((f) => JSON.stringify(f) !== JSON.stringify(figure(after, f.key)));
     expect(same.map((f) => f.key)).toEqual([]);
   });

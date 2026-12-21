@@ -58,10 +58,10 @@ describe('run with a span', () => {
 
   it('leaves the as-of and history figures identical across spans', () => {
     // The machine page is the one as-of figure whose breakdown, PM and drill block follows the span (packet 76o); it
-    // is held to hand values per span in `many-years-a10-machine.test.ts`, so the other 27 are compared here.
+    // is held to hand values per span in `many-years-a10-machine.test.ts`, so the other 28 are compared here (the 28th is Today's breakdown-free drill-down, row 18).
     expect(fixedFigures('2025')).toEqual(fixedFigures('2026'));
     expect(fixedFigures('both')).toEqual(fixedFigures('2026'));
-    expect(fixedFigures('2026')).toHaveLength(27);
+    expect(fixedFigures('2026')).toHaveLength(28);
   });
 
   it('marks which figures read the span, the run date and the whole history, by key', () => {
@@ -84,6 +84,7 @@ describe('run with a span', () => {
         'dashboard.avg-complaints-per-day',
         'dashboard.bubble-chart',
         'dashboard.costliest-problems',
+        'dashboard.drills',
         'dashboard.fleet-availability',
         'dashboard.no-downtime-hours',
         'dashboard.plant-bd-pct',
@@ -108,6 +109,7 @@ describe('run with a span', () => {
         'dashboard.cnc-machines',
         'dashboard.conventional-machines',
         'dashboard.dg-sets',
+        'dashboard.drills-free',
         'dashboard.expansion-timeline',
         'dashboard.process-machines',
         'dashboard.total-machines',
