@@ -1,13 +1,13 @@
 import type { RosterReply, RuleReply } from '@uptimo/shared/escalation-settings';
 import type { AssetKind, AssetRegisterReply, ShiftReply } from '@uptimo/shared/plant-settings';
 import { addDays, type PmPlanReply } from '@uptimo/shared/pm';
-import { pmPlanNextDue } from './pm-plans-spec.js';
+import { pmPlanNextDate, type PmPlanDate } from './pm-plans-spec.js';
 import { watchOf } from './registers-spec.js';
 
 /** Days are plant calendar days, "YYYY-MM-DD". */
 type Day = string;
 
-/** Active plans with a due date (`pmPlanNextDue`): how many are past due, the latest one, and the next one due. */
+/** Active plans with a next date (`pmPlanNextDate`: the stored dates first): how many are past due, the latest one, and the next one due. */
 export type PmTakeaway = {
   total: number;
   overdue: number;
@@ -36,11 +36,15 @@ const daysBetween = (from: Day, to: Day): number =>
   Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 
 /** Null when no active plan has a due date. A plan due today is not overdue. */
-export function pmTakeaway(plans: readonly PmPlanReply[], today: Day): PmTakeaway | null {
+export function pmTakeaway(
+  plans: readonly PmPlanReply[],
+  today: Day,
+  dates: readonly PmPlanDate[] = [],
+): PmTakeaway | null {
   const due = plans
     .filter((plan) => plan.active)
     .flatMap((plan) => {
-      const dueOn = pmPlanNextDue(plan);
+      const dueOn = pmPlanNextDate(plan, dates);
       return dueOn ? [{ planId: plan.id, dueOn, days: daysBetween(dueOn, today) }] : [];
     });
   if (due.length === 0) return null;

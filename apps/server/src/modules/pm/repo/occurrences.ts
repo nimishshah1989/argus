@@ -156,7 +156,8 @@ export async function machinesWithOpenOccurrence(
 export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
   const rows = (
     await tx.query(
-      `SELECT id, pm_plan_id, machine_id, planned_on::text AS planned_on, state, done_on::text AS done_on, ticket_id
+      `SELECT id, pm_plan_id, machine_id, planned_on::text AS planned_on, source, state, done_on::text AS done_on,
+              ticket_id
          FROM pm_occurrence ORDER BY planned_on, id`,
     )
   ).rows;
@@ -165,6 +166,7 @@ export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
     planId: row.pm_plan_id as string,
     machineId: row.machine_id as string,
     plannedOn: row.planned_on as string,
+    source: row.source as string,
     state: row.state as PmOccurrenceState,
     doneOn: (row.done_on as string | null) ?? null,
     ticketId: (row.ticket_id as string | null) ?? null,

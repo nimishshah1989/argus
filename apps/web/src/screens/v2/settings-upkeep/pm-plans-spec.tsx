@@ -1,13 +1,43 @@
 import { pmNextDue, pmPlanReplySchema, type PmPlanReply } from '@uptimo/shared/pm';
+import type { PmOccurrenceReply } from '@uptimo/shared';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
 import type { CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 
 /** The one next-due rule (50 R2), shared with the calendar and the server; 49a's name stays for its screen. */
 export const pmPlanNextDue = pmNextDue;
 
+/** The planned PM states still waiting to be done. */
+const OPEN_STATES = new Set<PmOccurrenceReply['state']>([
+  'proposed',
+  'notified',
+  'confirmed',
+  'locked',
+]);
+
+/** What the next-date rule reads of a stored planned PM date. */
+export type PmPlanDate = Pick<PmOccurrenceReply, 'planId' | 'plannedOn' | 'state'>;
+
+/**
+ * A plan's next PM date: its earliest stored date still to be done, as the PM dates screen and the workbook show it
+ * (ADR 0249). Only a plan with no stored date at all falls back to the interval rule; a plan whose dates are all done
+ * or missed has no next date.
+ */
+export function pmPlanNextDate(
+  plan: PmPlanReply,
+  dates: readonly PmPlanDate[],
+  timeZone?: string,
+): string | null {
+  const own = dates.filter((date) => date.planId === plan.id);
+  if (own.length === 0) return pmPlanNextDue(plan, timeZone);
+  const open = own.filter((date) => OPEN_STATES.has(date.state)).map((date) => date.plannedOn);
+  return open.sort()[0] ?? null;
+}
+
 /** The plant's PM plans (ticket 49a): one recurring plan per machine or category, edited on a generated page. */
 
 const machines = { key: 'machines', path: '/api/v1/machines' };
+/** The plant's stored PM dates, so "Next due" is the date the plant planned, not one worked out from the interval. */
+const pmDates = { key: 'pm-plan-dates', path: '/api/v1/pm/occurrences' };
 
 const machineRows = (c: CrudCtx): MachineReply[] =>
   (c.lookups.machines as MachineReply[] | undefined) ?? [];
@@ -16,6 +46,12 @@ const machineCode = (c: CrudCtx, id: string | null): string | null => {
   if (!id) return null;
   return machineRows(c).find((machine) => machine.id === id)?.code ?? null;
 };
+
+const planDates = (c: CrudCtx): PmPlanDate[] =>
+  (c.lookups.pmDates as PmPlanDate[] | undefined) ?? [];
+
+const nextDate = (row: PmPlanReply, c: CrudCtx): string | null =>
+  pmPlanNextDate(row, planDates(c), c.timeZone);
 
 const targetText = (row: PmPlanReply, c: CrudCtx): string =>
   machineCode(c, row.machineId) ??
@@ -31,7 +67,7 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
   emptyKey: 'pm.plans.empty',
   addKey: 'pm.plans.add',
   footnoteKey: 'plant.audit',
-  lookups: { machines },
+  lookups: { machines, pmDates },
   fields: [
     { name: 'title', labelKey: 'pm.plans.field.title', required: true },
     {
@@ -64,9 +100,7 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
     sub: [
       targetText(row, c),
       row.intervalDays ? c.t('pm.plans.intervalDays', { days: row.intervalDays }) : null,
-      pmPlanNextDue(row, c.timeZone)
-        ? c.t('pm.plans.nextDueOn', { date: pmPlanNextDue(row, c.timeZone)! })
-        : null,
+      nextDate(row, c) ? c.t('pm.plans.nextDueOn', { date: nextDate(row, c)! }) : null,
     ]
       .filter(Boolean)
       .join(' · '),
@@ -86,8 +120,8 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
     },
     {
       labelKey: 'pm.plans.field.nextDue',
-      cell: (row, c) => pmPlanNextDue(row, c.timeZone) ?? '',
-      sortKey: (row, c) => pmPlanNextDue(row, c.timeZone) ?? '',
+      cell: (row, c) => nextDate(row, c) ?? '',
+      sortKey: (row, c) => nextDate(row, c) ?? '',
     },
     {
       labelKey: 'pm.plans.field.lastDone',
