@@ -10,7 +10,11 @@
 
   # Browser protections for every reply. HSTS is ignored over plain HTTP, so a :80 site is unaffected.
   # Camera and microphone stay allowed for this site's own pages (photos, voice notes); no other site may frame it.
+  # The policy is index.html's meta policy plus frame-ancestors, which only a header can carry (tools/csp-header.test.ts
+  # keeps the two the same). A page carrying both obeys both.
   header {
+    Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+
     Strict-Transport-Security "max-age=31536000"
     X-Content-Type-Options "nosniff"
     X-Frame-Options "DENY"

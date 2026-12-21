@@ -38,7 +38,7 @@ function SignOutAsk({ onCancel }: { onCancel: () => void }): ReactElement {
   const navigate = useNavigate();
   async function signOutNow(): Promise<void> {
     await leaveThisPhone();
-    navigate('/login');
+    void navigate('/login');
   }
   return (
     <section aria-label={t('account.signOutTitle')} className="v2-crud-form">
@@ -68,7 +68,7 @@ export function WhoView(): ReactElement {
     setBusy(true);
     try {
       const me = await actAs(queryClient, personId);
-      navigate(landingPath(me.user.role));
+      void navigate(landingPath(me.user.role));
     } catch (caught) {
       setError(t(whoError(caught) ?? 'kit.wizard.error'));
     } finally {

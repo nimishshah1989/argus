@@ -43,7 +43,7 @@ export function levelOf(value: number, min: number, max: number, root = false): 
 
 /** A printed figure as a number, the way the screen adapters read one; a dash or word is 0. */
 const figure = (text: string): number => {
-  const value = Number(text.replaceAll(',', '').replace('%', '').trim());
+  const value = Number(text.replaceAll(',', '').replaceAll('%', '').trim());
   return Number.isFinite(value) ? value : 0;
 };
 
