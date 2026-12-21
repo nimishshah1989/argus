@@ -16,8 +16,9 @@ export interface ConsumptionFile {
   lines: number;
 }
 
+/** Named by its time to the millisecond, as the file itself is known: two files of one second are two names. */
 export const consumptionFileName = (sentAt: Date): string =>
-  `spares-used-${sentAt.toISOString().slice(0, 19).replace(/[:T]/g, '-')}.xlsx`;
+  `spares-used-${sentAt.toISOString().slice(0, 23).replace(/[:T.]/g, '-')}.xlsx`;
 
 const named = (sentAt: Date, lines: number): ConsumptionFileReply => ({
   sentAt: sentAt.toISOString(),
