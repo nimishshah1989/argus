@@ -6,19 +6,46 @@ import { formatMinutes } from '../../../ui/v2/format.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { clock, daySpans, hours, peopleGrid, raisedAt, type shiftBands } from './model.js';
 import { engaged } from './quiet.js';
+import type { PeopleSort } from './sort.js';
 
 const at = (from: number, len: number): CSSProperties =>
   ({ '--from': from, '--len': len }) as CSSProperties;
 
-/** People by day (his "who was engaged"): hours logged in each cell, a press opens that day. Name order, no ranking. */
+const SORTS: readonly PeopleSort[] = ['name', 'hours'];
+
+/** The old page's Sort: Name or Hours logged (Bhaven's review row 69). */
+function SortChoice({ sort, onSort }: { sort: PeopleSort; onSort: (sort: PeopleSort) => void }) {
+  const { t } = useTranslation();
+  return (
+    <label className="v2-select-field">
+      {t('teamReview.flow.sort')}
+      <select value={sort} onChange={(e) => onSort(e.target.value as PeopleSort)}>
+        {SORTS.map((key) => (
+          <option key={key} value={key}>
+            {t(`teamReview.flow.sort.${key}`)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/**
+ * People by day (his "who was engaged"): hours logged in each cell, a press opens that day. Rows in the order given;
+ * with `onSort`, the old page's Sort choice sits on the panel.
+ */
 export function PeopleDays({
   flow,
   open,
   onDay,
+  sort = 'name',
+  onSort,
 }: {
   flow: FlowMonth;
   open: string | null;
   onDay: (date: string | null) => void;
+  sort?: PeopleSort;
+  onSort?: (sort: PeopleSort) => void;
 }) {
   const { t } = useTranslation();
   const { shown: grid, idle } = engaged(peopleGrid(flow));
@@ -29,7 +56,11 @@ export function PeopleDays({
       </Panel>
     );
   return (
-    <Panel title={t('wflow.people')} sub={t('wflow.people.sub')}>
+    <Panel
+      title={t('wflow.people')}
+      sub={t('wflow.people.sub')}
+      aside={onSort ? <SortChoice sort={sort} onSort={onSort} /> : undefined}
+    >
       <div className="v2-heat-scroll">
         <table className="v2-heat v2-wf-days">
           <thead>
