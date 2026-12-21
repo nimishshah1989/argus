@@ -1,0 +1,1 @@
+On a desktop the chat now fills the screen: the chat list and the open chat run from under the menu to the bottom edge, each scrolling on its own, the box to write in stays at the foot, and the people column shows only for a room. Phones keep one pane at a time.

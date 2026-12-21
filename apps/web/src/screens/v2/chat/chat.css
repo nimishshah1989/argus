@@ -288,8 +288,8 @@
   align-items: center;
   gap: 8px;
 }
-/* Below a laptop: one pane at a time, as on the phone. The list until a chat opens, then the chat and its people. */
-@media (max-width: 1100px) {
+/* Below 1024 px: one pane at a time, as on the phone. The list until a chat opens, then the chat and its people. */
+@media (max-width: 1023px) {
   .v2-chat-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -372,4 +372,45 @@
 /* The ticket's status chip sits level with Mute (ADR 0160). */
 .v2-chat-head-acts {
   align-items: center;
+}
+
+/* From 1024 px the chat fills the screen under the menu (Nimish, 21 Dec; ADR 0232): the list on the left, the open
+   chat beside it down to the bottom edge with the box to write in at the foot, and a room's people on the right only
+   when there are any. The list and the messages scroll inside their panes, not the page. */
+@media (min-width: 1024px) {
+  .v2-chat-grid {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    align-items: stretch;
+    height: calc(100dvh - 210px);
+    min-height: 480px;
+  }
+  .v2-chat-grid:has(> .v2-chat-col-about > *) {
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr) minmax(220px, 260px);
+  }
+  .v2-chat-grid:not(:has(> .v2-chat-col-about > *)) > .v2-chat-col-about {
+    display: none;
+  }
+  .v2-chat-col-list,
+  .v2-chat-col-talk,
+  .v2-chat-col-about {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .v2-chat-col-about {
+    overflow-y: auto;
+  }
+  .v2-chat-col-list > .v2-card,
+  .v2-chat-col-talk > .v2-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .v2-chat-col-list .v2-chat-rows,
+  .v2-chat-col-talk .v2-chat-msgs {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+  }
 }
