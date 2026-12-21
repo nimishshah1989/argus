@@ -2,6 +2,7 @@ import type {
   PmAssignmentInput,
   PmOccurrenceCommand,
   PmOccurrenceDetailReply,
+  PmNextBestReply,
   PmOccurrenceListReply,
   PmOccurrenceReply,
   PmPlanReply,
@@ -21,6 +22,11 @@ export const detailKey = (id: string) => ['pm-dates', id] as const;
 export const PLANS_KEY = ['pm-plans', 'checklists'] as const;
 
 export const listPmDates = (): Promise<PmOccurrenceListReply> => http(P);
+
+export const nextBestKey = (id: string) => ['pm-dates', id, 'next-best'] as const;
+
+/** The days to offer when a date has to move, by the server's rule (ADR 0098): best first, at most three. */
+export const getNextBest = (id: string): Promise<PmNextBestReply> => http(`${P}/${id}/next-best`);
 
 export const getPmDate = (id: string): Promise<PmOccurrenceDetailReply> => http(`${P}/${id}`);
 
