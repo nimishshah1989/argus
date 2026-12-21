@@ -95,4 +95,6 @@ export {
   type PmScheduledPlan,
 } from './repo/records.js';
 
+export { pmChecklistFor } from './repo/pm-checklists.js';
+
 export const plantModule = defineModule({ name: 'plant', register: registerPlantRoutes });

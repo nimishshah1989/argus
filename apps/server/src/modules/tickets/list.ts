@@ -5,7 +5,7 @@ import * as domain from '@uptimo/domain';
 import { withTenant } from '@uptimo/db';
 import { withTicketParts, type TicketActor } from '../../kernel/index.js';
 import { requireAuth, tenantInfo } from '../identity/index.js';
-import { pmPlanForMachine } from '../plant/index.js';
+import { pmChecklistFor, pmPlanForMachine } from '../plant/index.js';
 import { toldByEscalationStep } from '../notifications/index.js';
 import * as tm from './mapper.js';
 import * as sql from './repo/ticket.js';
@@ -237,7 +237,8 @@ async function pmPlanForTicket(
   const machineId = row.machine_id as string | null;
   if (row.raised_channel !== 'pm' || !machineId) return null;
   const plan = await pmPlanForMachine(client, tenantId, machineId);
-  return plan ? pmPlanForJob(plan) : null;
+  if (!plan) return null;
+  return pmPlanForJob(plan, await pmChecklistFor(client, tenantId, machineId, plan));
 }
 
 /** The crew's work intervals as the detail reply names them. */
