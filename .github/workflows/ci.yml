@@ -214,7 +214,7 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
       # The pinned fonts-noto-core 20201225-2 from two checksummed files, not `apt-get update` (234 s of 705). The
       # files come from the Actions cache that warm-fonts-cache.yml fills from main (the mirrors took 61 to 338 s).
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.paths.outputs.run == 'true'
         with:
           path: /tmp/fonts-debs
