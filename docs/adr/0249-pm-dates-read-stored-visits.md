@@ -25,3 +25,18 @@ Bhaven's 21 Dec export (for example a machine due 22 Dec by the interval is plan
 - Bhavin's "Target date", "Machine shift" and "Routine" columns stay blank: the stored dates hold no such fields.
 - The PM calendar already reads stored dates (ADR 0148). The legacy PM job generator (`pm-generate`) is not changed
   here.
+
+## Addendum, 21 Dec 2026: the loader's replace mode
+
+Bhaven updates the PM plan in his tool, and `pnpm pm:dates` was add-only: a date he moved stayed at its old day and
+the new day was added beside it. `pnpm pm:dates <file> --replace` makes the stored future match the file:
+
+1. Only a date nobody has acted on changes: proposed or notified, on or after `--today`, with no job and no people.
+   Done, missed, confirmed and locked dates, and every date before `--today`, stay.
+2. Per machine, the stored dates the file dropped are paired in date order with the file days not yet stored: each pair
+   is a move (the row keeps its id and goes back to proposed). Unpaired file days are added; unpaired stored dates are
+   cancelled, never deleted. A cancelled date the file holds again comes back as proposed.
+3. A stored missed date the file now marks done becomes done on the file's day. Nothing else in the past is rewritten.
+4. A future date a person has acted on that the file no longer holds is kept and listed.
+5. The dry run prints the diff per machine (machine codes and days only) and the counts; `--apply` writes it in one
+   transaction and records the counts in the audit trail. Machines not in the file are not touched.
