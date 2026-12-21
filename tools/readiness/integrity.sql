@@ -1,12 +1,19 @@
 -- Readiness data checks (ADR 0240). Run as the database owner; prints one JSON object:
 --   problems: company tables without forced row security + rows that point at another company's row
---   latent:   single-column links between company tables (the schema does not stop a cross-company link)
+--   latent:   single-column links between company tables with no two-column (tenant_id, id) twin key beside them,
+--             so the schema does not stop a cross-company link (a twin key does; the single key stays for ON DELETE)
 -- Read-only: SELECTs only.
 \set QUIET on
 \pset format unaligned
 \pset tuples_only on
 CREATE TEMP TABLE readiness_fk AS
-SELECT cl.relname AS child, rcl.relname AS parent, att.attname AS col, ratt.attname AS pcol
+SELECT cl.relname AS child, rcl.relname AS parent, att.attname AS col, ratt.attname AS pcol,
+  EXISTS (
+    SELECT 1 FROM pg_constraint t
+    WHERE t.contype = 'f' AND t.conrelid = con.conrelid AND t.confrelid = con.confrelid
+      AND array_length(t.conkey, 1) = 2 AND t.conkey @> ARRAY[att.attnum,
+        (SELECT attnum FROM pg_attribute WHERE attrelid = cl.oid AND attname = 'tenant_id')]::int2[]
+  ) AS guarded
 FROM pg_constraint con
 JOIN pg_class cl ON cl.oid = con.conrelid
 JOIN pg_class rcl ON rcl.oid = con.confrelid
@@ -32,5 +39,5 @@ SELECT json_build_object(
                     AND EXISTS (SELECT 1 FROM pg_attribute WHERE attrelid = c.oid AND attname = 'tenant_id')
                     AND NOT (c.relrowsecurity AND c.relforcerowsecurity)),
   'crossCompanyRows', current_setting('readiness.cross_rows')::bigint,
-  'latent', (SELECT count(*) FROM readiness_fk)
+  'latent', (SELECT count(*) FROM readiness_fk WHERE NOT guarded)
 );
