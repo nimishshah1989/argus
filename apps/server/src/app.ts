@@ -8,6 +8,8 @@ import {
   type SlaTicketReconciler,
 } from './modules/accountability/index.js';
 import {
+  badTextStatus,
+  isBadTextInput,
   isDbLimitError,
   registerAuthGuard,
   registerHealth,
@@ -20,7 +22,7 @@ import { authenticate, supportAuthenticator, viewAs } from './modules/identity/i
 import { passwordChangeEnforced } from './modules/plant/index.js';
 
 /** The app's one error handler: every failure answers in the `apiError` shape. */
-function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply): void {
+export function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply): void {
   if (error instanceof SlaInputError) {
     reply.code(422).send(apiError('validation', error.message, error.code));
     return;
@@ -33,6 +35,13 @@ function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply
   if (statusCode !== undefined && statusCode >= 400 && statusCode < 500) {
     const message = error instanceof Error ? error.message : 'Invalid request';
     reply.code(statusCode).send(apiError('validation', message));
+    return;
+  }
+  if (isBadTextInput(error)) {
+    // A value Postgres could not read (SQLSTATE 22P02): the caller's mistake, not a crash (ADR 0240).
+    if (badTextStatus(request.params) === 404)
+      reply.code(404).send(apiError('not_found', 'Not found'));
+    else reply.code(422).send(apiError('validation', 'Invalid request'));
     return;
   }
   if (isDbLimitError(error)) {
