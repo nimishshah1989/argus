@@ -113,7 +113,9 @@ no body says so with `NO_BODY`; a path part that takes a fixed set of words (a r
 
 Fuzzing runs on a local stack or the demo, never on a customer's server. On a local stack with the demo company:
 
-1. `MIGRATION_DATABASE_URL=… pnpm fuzz:config /tmp/fuzz.toml` (refuses a remote database) writes a Schemathesis config
+1. With the server up (step 2), `pnpm fuzz:seed http://localhost:3001 demo.local admin <password>` makes one
+   dashboard, roster entry, emergency and chat file through the API (a fresh demo has none), and
+   `MIGRATION_DATABASE_URL=… pnpm fuzz:config /tmp/fuzz.toml` (refuses a remote database) writes a Schemathesis config
    whose path ids and body ids (`machineId`, `personId`, …) are real demo rows 80% of the time, so calls reach the
    route's work instead of a 404.
 2. Run the server with `NODE_ENV=test E2E_RATE_LIMIT_MAX=1000000` (one fuzzer from one address would otherwise be
@@ -134,4 +136,9 @@ reading (a blank string is "none") cannot be said in JSON Schema; and `unsupport
 
 Two kinds of 500 the first fuzz found are closed for every route at once: text holding a NUL character is refused
 with a 422 before any handler reads it (`apps/server/src/kernel/text-guard.ts`), and number and date schemas carry
-the column's own limits (an `integer`, three decimals above zero, a four-digit year).
+the column's own limits (an `integer`, three decimals above zero, a real day from 1900, and a figures date no later
+than the end of next year).
+
+Result on a fresh, seeded demo (21 Dec 2026): 0 server errors, 0 failed checks, 241 of 284 operations (84.9%) answer
+2xx. Most of the rest need a state the fuzzer rarely builds (a ticket in the right step for its command, a batch
+that passed its check) or a body whose fields must agree with each other.
