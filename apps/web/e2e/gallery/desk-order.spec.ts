@@ -16,14 +16,14 @@ const RAIL = [
   'a: Reports',
   'a: Chat',
   'a: Desk',
-  'button: Keep the men',
+  'button: Fold the men',
   'button: Menu',
 ];
 // The search names what it finds ("Search machines, tickets, people"); the list keeps a control's first twelve letters.
 // Bhaven's review row 21: the Guide and Settings sit in the profile menu, named for the person signed in; no bell.
 const HEADER = ['button: Search machi', 'button: Asha'];
 /** The rail's pin shows only on a wide screen (row 22). */
-const phone = (list: string[]) => list.filter((control) => control !== 'button: Keep the men');
+const phone = (list: string[]) => list.filter((control) => control !== 'button: Fold the men');
 /**
  * Bhaven's review rows 73-79: the Desk is the phone app. Its five tabs (Open and Mine with their counts, Team, Report,
  * Live) sit under the page head; the person's own settings are the header's profile menu, plant settings and
@@ -64,15 +64,8 @@ const sideBySide = (list: string[]) => {
   out.splice(out.indexOf('h2: Closed witho'), 0, ...QUEUES);
   return out;
 };
-/**
- * A wide screen has no header menu button: the top menu is the menu there (ADR 0230), with no pin, and Spares in the
- * Machines drop-down rather than on the bar.
- */
-const wide = (list: string[]) =>
-  list.filter(
-    (control) =>
-      control !== 'button: Menu' && control !== 'button: Keep the men' && control !== 'a: Spares',
-  );
+/** A wide screen has no header menu button: the sidebar is the menu there (ADR 0234). */
+const wide = (list: string[]) => list.filter((control) => control !== 'button: Menu');
 const MINE = [
   ...RAIL,
   'h1: My tickets',
