@@ -4,6 +4,9 @@ Updated 9 Nov 2026 for Nimish. Put this folder in the private repo as `docs/disc
 
 ## Start here
 
+`bhavin-v3/`, `atlas-poc/`, `source/` and `real-2026-11-13/` hold real customer data and moved out of git on 21 Dec 2026
+(ADR 0241). `pnpm private-data:pull` fetches them into `.private-data/` under the same names.
+
 | Path | What it is | Read when |
 |---|---|---|
 | `spec/SPEC.md` | **The build specification** (9 Nov, post-review): stack decision, product, parity goal post, what we add beyond the baseline, milestones M0–M6 with gates (M1 and M4 split), architecture, borrow-don't-build picks, backend, frontend, data model and API rules, non-functional requirements, repo layout, the goal loop and CLAUDE.md, build order with auto / gate-manual / external acceptance, Cosmos as tenant zero and the cutover story, accounts and inputs | First, fully |

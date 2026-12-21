@@ -27,6 +27,8 @@ function plantMinute(now: Date, timeZone?: string): number {
 
 /** True within 15 minutes of any shift start or end, wrapping past midnight. */
 export function inChangeover(now: Date, shifts: Shift[], timeZone?: string): boolean {
+  // No shifts, no changeover: skip the clock (a date formatter per call, on every render of every page).
+  if (shifts.length === 0) return false;
   const minute = plantMinute(now, timeZone);
   return shifts
     .flatMap((shift) => [shift.starts_at, shift.ends_at])

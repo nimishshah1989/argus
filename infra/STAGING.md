@@ -274,6 +274,23 @@ What it deliberately does not do:
 - **Retire the old PM plans and the work requests they raised.** That belongs to the PM importer that replaces
   them, in the same step, so the plant is never without a PM plan.
 
+## 6. People from the on-roll list (`pnpm people:hr`, ADR 0250)
+
+The roll (employee id, name, department, designation) holds real names: keep it and the answers file outside the
+`argus` folder. The command needs the owner URL (it moves history rows) and a snapshot first.
+
+```bash
+aws rds create-db-snapshot --db-instance-identifier uptimo-postgres --db-snapshot-identifier uptimo-before-people-roll
+aws rds wait db-snapshot-available --db-snapshot-identifier uptimo-before-people-roll
+DATABASE_URL="$OWNER_URL" pnpm people:hr ~/Desktop/onroll.xlsx --tenant cosmos --operator nimish --cell-phones
+DATABASE_URL="$OWNER_URL" PEOPLE_DEFAULT_PASSWORD='<the default>' pnpm people:hr ~/Desktop/onroll.xlsx --tenant cosmos \
+  --operator nimish --answers ~/Desktop/onroll-answers.json --cell-phones --apply --production-confirm
+```
+
+The dry run lists `waiting` rows: a similar name it will not merge until that employee id is in the answers file
+(`{"accept": ["1234"], "reject": ["1235"], "link": {"1235": ["Name as Cosmos holds it"]}}`; `link` folds in a person whose name differs). Add `--switch-off-unlisted` and `--former-staff` only once Nimish has said so.
+Rollback: restore the snapshot (`infra/RESTORE.md`).
+
 ## Bring it up from nothing (Nimish's Mac, once; already done for staging, kept for a rebuild)
 
 1. `export AWS_PROFILE=argus`, then `cd infra/terraform`, then `cp terraform.tfvars.example terraform.tfvars`.
