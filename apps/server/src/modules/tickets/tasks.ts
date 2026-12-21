@@ -1,12 +1,11 @@
 import type { PoolClient } from 'pg';
 import { apiError, summariseTasks, taskState, type TaskInput, type TaskRow } from '@uptimo/shared';
 import * as tm from './mapper.js';
-import * as sql from './repo/ticket.js';
 import * as repo from './repo/tasks.js';
 import { tenantInfo } from '../identity/index.js';
 import { activeListItems, recordPmCompletion } from '../plant/index.js';
 import { plantDateAt, type StoredReport } from './repo/report.js';
-import { buildRaiseExtras, buildRaised, loadSeverityMatrix } from './severity.js';
+import { leaveTask } from './task-raise.js';
 
 type Outcome = tm.Outcome;
 type Row = Record<string, unknown>;
@@ -56,71 +55,6 @@ export async function checkTaskInput(
   return null;
 }
 
-/** The machine a task is about: the closed ticket's own, or the one its parent's snapshot names. */
-function machineOf(row: Row): { snapshot: Record<string, unknown>; place: string | null } {
-  const snapshot = { ...((row.machine_snapshot as Record<string, unknown> | null) ?? {}) };
-  if (row.machine_id) snapshot.id = row.machine_id;
-  return {
-    snapshot,
-    place: (snapshot.code as string | undefined) ?? (row.location as string | null),
-  };
-}
-
-/** Raises the child ticket (a `WR-` work request of type "Pending task") and points it at the root breakdown. */
-async function raiseTask(
-  client: PoolClient,
-  tx: tm.Tx,
-  loaded: tm.LoadedCtx,
-  task: TaskInput,
-): Promise<{ id: string; ref: string; parentId: string }> {
-  const parentId = (loaded.row.parent_id as string | null) ?? tx.ticketId;
-  const { snapshot, place } = machineOf(loaded.row);
-  const body = {
-    kind: 'general',
-    problem: task.text,
-    location: place ?? undefined,
-    workType: 'Pending task',
-    reportedByRole: 'Maintenance',
-  };
-  const now = new Date();
-  const matrix = await loadSeverityMatrix(client, tx.tenantId);
-  const raised = buildRaised({
-    ref: await sql.allocateRef(client, tx.tenantId, 'general'),
-    body,
-    loginId: tx.auth.loginId,
-    reportedByPersonId: tx.actingPersonId,
-    now,
-    criticality: null,
-    severityMatrix: matrix,
-  });
-  raised.ticket.figures = tm.recomputeFigures(raised.ticket, raised.events, raised.segments, {
-    overrides: {},
-    now,
-  });
-  await sql.insertTicket(
-    client,
-    tx.tenantId,
-    raised.ticket,
-    buildRaiseExtras(snapshot, body, null, matrix),
-  );
-  await sql.persistEvents(client, tx.tenantId, raised.ticket.id, {
-    events: raised.events,
-    startSeq: 0,
-    idempotencyKey: tx.key,
-    loginId: tx.auth.loginId,
-    actingPersonId: tx.actingPersonId,
-    textFor: () => task.text,
-  });
-  await sql.persistSegments(client, tx.tenantId, raised.ticket.id, { ...raised, endReason: null });
-  await repo.linkTask(client, {
-    ticketId: raised.ticket.id,
-    parentId,
-    reasonCode: task.reasonCode,
-    expectedOn: task.expectedOn ?? null,
-  });
-  return { id: raised.ticket.id, ref: raised.ticket.ref, parentId };
-}
-
 /**
  * After a close is saved: a task left in it becomes a child ticket, and the root breakdown's history says so; a task
  * that is itself closed tells the root it is done (with its machine-stopped minutes). Runs in the close's own
@@ -161,23 +95,7 @@ export async function afterClose(
   }
   const input = tx.body.task as TaskInput | undefined;
   if (!input) return {};
-  const created = await raiseTask(client, tx, loaded, input);
-  const seq = await repo.appendParentEvent(client, {
-    ...line,
-    parentId: created.parentId,
-    key: `${tx.key}#left`,
-    text: input.text,
-    reasonCode: input.reasonCode,
-    task: {
-      id: created.id,
-      ref: created.ref,
-      stage: 'left',
-      expectedOn: input.expectedOn ?? null,
-      downMin: null,
-    },
-  });
-  if (created.parentId === tx.ticketId) ticket.lastEventSeq = seq;
-  return { task: { id: created.id, ref: created.ref } };
+  return { task: await leaveTask(client, tx, loaded, { task: input, ticket }) };
 }
 
 /** The meter reading a PM report carries, when the plan has a meter (R6/R8). */

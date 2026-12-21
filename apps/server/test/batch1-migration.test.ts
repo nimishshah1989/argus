@@ -8,7 +8,7 @@ import { startTestDb, type TestDb } from './harness.js';
 // Migration batch 1 on a copy of the real plant (its 275 real, pseudonymised tickets) with a sign-in and a phone
 // registration on it: applied, reverted and applied again. Nothing the plant already holds may change.
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 const MIGRATIONS = new URL('../../../packages/db/migrations/', import.meta.url);
 const UP = readFileSync(new URL('0013_batch1.sql', MIGRATIONS), 'utf8');
 const DOWN = readFileSync(new URL('down/0013_batch1.down.sql', MIGRATIONS), 'utf8');

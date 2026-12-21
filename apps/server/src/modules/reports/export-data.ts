@@ -90,14 +90,26 @@ function spareCostsOf(data: EngineData): Readonly<Record<string, readonly (numbe
 }
 
 /**
- * The live PM Plan sheet's rows (ticket 50, R15): one per machine's effective plan, dated by its next due. This is
- * the product's 125 next dates, never the platform's 427 projected visits (49 R2's reduction); a plan with no
- * interval has no next due and prints no row. A category plan answers once per machine it covers, so every row
- * names the machine the sheet is about.
+ * The live PM Plan sheet's rows: one per stored planned PM date (`pm_occurrence`), as Bhavin's sheet prints one row per
+ * visit, with its source and done day; a cancelled date prints no row. A machine with no stored date at all falls back
+ * to its effective plan's next due, so a plant that has not loaded its dates still sees its plans. Supersedes ticket 50
+ * R15's one-next-due-per-plan rule, which drifted from the loaded dates (ADR 0249).
  */
 function pmPlanRowsOf(data: EngineData): ExportPmPlan[] {
-  const rows: ExportPmPlan[] = [];
+  const codes = new Map(data.machines.map((machine) => [machine.id, machine.code]));
+  const dates = data.pmDates ?? [];
+  const dated = new Set(dates.map((row) => row.machineId));
+  const rows: ExportPmPlan[] = dates
+    .filter((row) => row.state !== 'cancelled' && codes.has(row.machineId))
+    .map((row) => ({
+      id: row.id,
+      machineId: codes.get(row.machineId)!,
+      date: row.plannedOn,
+      source: row.source ?? 'plan',
+      done: row.doneOn,
+    }));
   for (const machine of data.machines) {
+    if (dated.has(machine.id)) continue;
     const plan = effectivePmPlan(data.pmPlans ?? [], machine);
     const date = plan === null ? null : pmNextDue(plan, data.timeZone);
     if (plan === null || date === null) continue;

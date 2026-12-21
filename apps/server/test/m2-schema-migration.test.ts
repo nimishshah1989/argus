@@ -9,7 +9,7 @@ import { startTestDb, type TestDb } from './harness.js';
 // The M2 migration on a copy of the real plant: Cosmos's machines and shifts and its 275 real (pseudonymised)
 // tickets, loaded at the schema before it, then migrated up, used, reverted and migrated again.
 const doc = (name: string) =>
-  fileURLToPath(new URL(`../../../docs/discovery/${name}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${name}`, import.meta.url));
 const MIGRATIONS = new URL('../../../packages/db/migrations/', import.meta.url);
 const UP = readFileSync(new URL('0012_m2_schema.sql', MIGRATIONS), 'utf8');
 const DOWN = readFileSync(new URL('down/0012_m2_schema.down.sql', MIGRATIONS), 'utf8');

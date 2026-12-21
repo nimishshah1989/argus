@@ -38,7 +38,7 @@ interface ExportTicket {
 const readJson = <T>(path: string): T =>
   JSON.parse(readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8')) as T;
 const doc = (path: string): string =>
-  fileURLToPath(new URL(`../../../docs/discovery/${path}`, import.meta.url));
+  fileURLToPath(new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url));
 
 const fixture = readJson<Fixture>('../../../fixtures/answer-key/input.json');
 const exportInput = breakdownLogExport(fixture);

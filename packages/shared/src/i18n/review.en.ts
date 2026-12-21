@@ -8,8 +8,8 @@ export const reviewEn = {
   'review.settings.group.people': 'People and access',
   'review.settings.group.words': 'Lists and words',
   'review.settings.group.records': 'Records and system',
-  'review.rail.collapse': 'Collapse the menu',
-  'review.rail.expand': 'Keep the menu open',
+  'review.rail.collapse': 'Fold the menu',
+  'review.rail.expand': 'Open the menu',
   'review.park.title': 'Park for later',
   'review.park.question': 'What was taken off the main screens, kept as it was',
   'review.park.lede':

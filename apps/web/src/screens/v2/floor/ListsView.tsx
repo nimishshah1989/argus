@@ -113,11 +113,12 @@ function Complaint({ card, on }: { card: MineModel['cards'][number]; on: MineAct
   );
 }
 
-/** `/floor/mine`: takeaway, then each card as a list item (`li`) carrying its REF, then Load more. */
-export function MineView(p: { model: MineModel; on: MineActions }): ReactNode {
+/** `/floor/mine`: takeaway, then each card as a list item (`li`) carrying its REF, then Load more. `side`: drawn beside
+ *  the report form on a desktop, which already shows the sync state. */
+export function MineView(p: { model: MineModel; on: MineActions; side?: boolean }): ReactNode {
   const { model, on } = p;
   return (
-    <FloorPanel title={model.title} quietOnline>
+    <FloorPanel title={model.title} quietOnline sync={!p.side}>
       {model.state === 'ready' ? (
         <div className="flex flex-col gap-3">
           <Opening takeaway={model.takeaway} />

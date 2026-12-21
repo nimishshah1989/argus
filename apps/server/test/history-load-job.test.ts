@@ -11,7 +11,7 @@ import { historyByMonth, main, parseArgs } from '../src/seed/history-load.js';
 import { APP_API_PASSWORD, startTestDb, type TestDb } from './harness.js';
 
 const doc = (path: string): string =>
-  new URL(`../../../docs/discovery/${path}`, import.meta.url).pathname;
+  new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url).pathname;
 
 let db: TestDb;
 let tenantId: string;

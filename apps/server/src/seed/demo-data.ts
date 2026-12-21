@@ -128,8 +128,15 @@ const FLEETS: readonly Fleet[] = [
   },
 ];
 
-function fleetMachines(fleet: Fleet, roll: Dice): MachineSeed[] {
-  return Array.from({ length: fleet.count }, (_, i) => {
+/**
+ * How big a plant to build: `1` is the demo (36 machines). A load-test plant passes a larger size (`pnpm load:plant`:
+ * about Cosmos's 196 machines); every fleet grows by the same factor, so the mix of machine kinds stays the demo's.
+ */
+export const fleetSize = (fleet: { count: number }, times = 1): number =>
+  Math.max(1, Math.round(fleet.count * times));
+
+function fleetMachines(fleet: Fleet, roll: Dice, times: number): MachineSeed[] {
+  return Array.from({ length: fleetSize(fleet, times) }, (_, i) => {
     const year = roll.whole(2012, 2024);
     return {
       code: `${fleet.prefix}-${pad(i + 1)}`,
@@ -152,9 +159,12 @@ function fleetMachines(fleet: Fleet, roll: Dice): MachineSeed[] {
   });
 }
 
-export function demoMachines(): MachineSeed[] {
+/** The demo's own fleet: the size every factor is taken from. */
+export const DEMO_MACHINES = FLEETS.reduce((n, fleet) => n + fleet.count, 0);
+
+export function demoMachines(times = 1): MachineSeed[] {
   const roll = dice(SEED);
-  return FLEETS.flatMap((fleet) => fleetMachines(fleet, roll));
+  return FLEETS.flatMap((fleet) => fleetMachines(fleet, roll, times));
 }
 
 type Row = [
@@ -270,10 +280,10 @@ const CNC_READINGS: MappedPmPlan['checklist'] = [
 ];
 
 /** One PM plan per machine. The last visit is spread so that a few plans are due and a few are late on any day. */
-export function demoPmPlans(asOf: string): MappedPmPlan[] {
+export function demoPmPlans(asOf: string, times = 1): MappedPmPlan[] {
   const roll = dice(SEED + 1);
   return FLEETS.flatMap((fleet) =>
-    Array.from({ length: fleet.count }, (_, i) => {
+    Array.from({ length: fleetSize(fleet, times) }, (_, i) => {
       const lastDoneOn = dayPlus(asOf, -roll.whole(1, fleet.pmDays + 12));
       return {
         machineId: `${fleet.prefix}-${pad(i + 1)}`,
@@ -294,10 +304,10 @@ export function demoPmPlans(asOf: string): MappedPmPlan[] {
   );
 }
 
-export function demoPlant(asOf: string): SeedResult {
+export function demoPlant(asOf: string, times = 1): SeedResult {
   const { people, teamShifts } = demoPeople();
-  const machines = demoMachines();
-  const pmPlans = demoPmPlans(asOf);
+  const machines = demoMachines(times);
+  const pmPlans = demoPmPlans(asOf, times);
   return {
     machines,
     pmPlans,
