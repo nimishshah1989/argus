@@ -2,15 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/desk-closed-window
 
-## This PR: the floor on a desktop (ADR 0233) and the menu back as a foldable sidebar (ADR 0234), issue 1045
+## This PR: the Desk team view reads only its 30-day window
 
-- Seed `plan/floor-wide-seed` (merged with `plan/foldable-sidebar-seed`): ADRs 0233 and 0234; floor.spec reads "In progress" inside the form; menu tests list all ten links on every width; fold button "Fold the men"; the action-center rail test checks a folded sidebar stays 60 px under the pointer; shell.tsx (no PageHead, open by default, link titles) and shell.css (top-menu block gone, no hover slide-out, open/folded from 761 px, grouped pages set in, Desk filled).
-- Build: floor (`floor.css` top tabs, `Page.tsx` MineList beside the form when `useWide()`, `FloorPanel sync={false}`); `review.en.ts` fold labels; chat height `100dvh - 160px` now the title is back in the header.
-- Local: gallery suite all pass (load-only timeouts pass alone); e2e menu specs pass except analytics "a head lands on Today" (fails locally on main too).
-- Merged before: tables 1046, top menu 1047, Desk 1048, Chat 1049.
+- Load test (tools/load/results-2026-12-21.md, finding 2): the team view read every closed ticket, 32 pages of 200,
+  again on every 30 s refetch: 1.2 s at 26 users, 4.1 s at 200. The list is ordered by `updated_at`, which an
+  import sets for all history at once, so the client's "whole page older than 30 days" stop never fired.
+- `GET /tickets?since=<instant>`: tickets still going, plus those closed or cancelled at or after it.
+- `useTicketWindow` sends `since` (rounded down to the hour so the query key is stable); the screens' own window
+  filter still decides the edge. Test: `apps/server/test/tickets-list-since.test.ts`.
 
 ## Next
 
-All layout parts done once this merges; check the sidebar and floor live on Cosmos and the demo.
+- Speed thread still open: delayed prefetch (Floor on phones), cold figures reads one at a time in the worker,
+  6.6 MB figures reply, machine page asks /settings/registers and a head gets 403.
+- Re-measure on Cosmos after deploy; the load-test thread re-runs k6.
