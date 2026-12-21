@@ -36,10 +36,12 @@ function loadGujarati(): Promise<void> {
 /** Switch the active language; empty `gu` values fall back to English. */
 export function setLanguage(lng: Language): Promise<void> {
   const ready = lng === 'gu' ? loadGujarati() : Promise.resolve();
-  return ready.then(() => i18n.changeLanguage(lng)).then(() => {
-    // Screen readers and the browser's Gujarati shaping read the page language from <html lang>.
-    if (typeof document !== 'undefined') document.documentElement.lang = lng;
-  });
+  return ready
+    .then(() => i18n.changeLanguage(lng))
+    .then(() => {
+      // Screen readers and the browser's Gujarati shaping read the page language from <html lang>.
+      if (typeof document !== 'undefined') document.documentElement.lang = lng;
+    });
 }
 
 const LANGUAGE_KEY = 'uptimo.language';
@@ -95,7 +97,8 @@ export function chooseLanguage(lng: Language): Promise<void> {
  */
 export function applyOverrides(overrides: UiOverrides): void {
   overridden = overrides;
-  if (gujarati) i18n.addResourceBundle('gu', 'translation', overlaidGu(gujarati, overrides), true, true);
+  if (gujarati)
+    i18n.addResourceBundle('gu', 'translation', overlaidGu(gujarati, overrides), true, true);
 }
 
 /** Read the tenant language and its Gujarati overrides from `/config` and apply both (defaults to `en`). */

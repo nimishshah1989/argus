@@ -28,7 +28,9 @@ export default defineConfig({
         codeSplitting: {
           // Without this the group would also take the English modules each Gujarati one imports.
           includeDependenciesRecursively: false,
-          groups: [{ name: 'gu', test: /packages[\\/]shared[\\/]src[\\/]i18n[\\/](gu|[\w-]+\.gu)\.ts$/ }],
+          groups: [
+            { name: 'gu', test: /packages[\\/]shared[\\/]src[\\/]i18n[\\/](gu|[\w-]+\.gu)\.ts$/ },
+          ],
         },
       },
     },
