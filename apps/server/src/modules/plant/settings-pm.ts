@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { pmPlanCreateSchema, pmPlanPatchSchema } from '@uptimo/shared';
 import { activePlanForMachine } from './repo/records.js';
-import { exists } from './repo/plant-settings.js';
+import { exists, tableStore, type Store } from './repo/plant-settings.js';
 import { plantToday } from './repo/reads.js';
 import type { Problem, Resource } from './settings-resources.js';
 
@@ -96,9 +96,20 @@ async function checkPmPlan(
   );
 }
 
+const rows = tableStore('pm_plan', 'title');
+/** The checklist is a JSON column: the driver would write a list as a Postgres array, so it goes in as text. */
+const withJsonChecklist = (values: Record<string, unknown>): Record<string, unknown> =>
+  'checklist' in values ? { ...values, checklist: JSON.stringify(values.checklist ?? []) } : values;
+const store: Store = {
+  ...rows,
+  insert: (tx, tenantId, values) => rows.insert(tx, tenantId, withJsonChecklist(values)),
+  update: (tx, id, values) => rows.update(tx, id, withJsonChecklist(values)),
+};
+
 export const pmPlans: Resource = {
   path: 'settings/pm-plans',
   table: 'pm_plan',
+  store,
   kind: 'pmPlan',
   order: 'title',
   columns: {
@@ -110,6 +121,7 @@ export const pmPlans: Resource = {
     meterTolerance: 'meter_tolerance',
     lastMeterReading: 'last_meter_reading',
     lastDoneOn: 'last_done_on',
+    checklist: 'checklist',
     active: 'active',
   },
   create: pmPlanCreateSchema,

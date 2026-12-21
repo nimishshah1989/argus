@@ -177,7 +177,9 @@ test('maintenance can start work on the ticket it reports', async ({
   await page.getByRole('checkbox', { name: t('reportFloor.startNow') }).check();
   await page.getByRole('button', { name: t('reportFloor.sendStopped'), exact: true }).click();
   await expect(page.getByRole('heading', { name: t('reportFloor.sent') })).toBeVisible();
-  await expect(page.getByText(t('status.ticket.inProgress'), { exact: true })).toBeVisible();
+  // On a desktop My complaints sits beside the form (ADR 0233) and shows the same status: read the form's.
+  const sent = page.getByRole('region', { name: t('floor.title') });
+  await expect(sent.getByText(t('status.ticket.inProgress'), { exact: true })).toBeVisible();
 });
 
 test('My complaints lists what this person reported with the floor words', async ({

@@ -9,7 +9,8 @@
   transition: grid-template-columns var(--motion-v2-ui) var(--ease-v2);
 }
 
-/* The rail: 60 px of icons that opens over the page to 212 px with the section names. */
+/* The rail: a sidebar the person folds (ADR 0234): open, 212 px with the names; folded, 60 px of icons. It never opens
+   over the page on hover. */
 .v2-rail {
   position: sticky;
   top: 0;
@@ -26,11 +27,6 @@
   transition:
     width var(--motion-v2-ui) var(--ease-v2),
     box-shadow var(--motion-v2-ui) var(--ease-v2);
-}
-.v2-rail:hover,
-.v2-rail:focus-within {
-  width: var(--size-v2-rail-open);
-  box-shadow: var(--shadow-v2-raised);
 }
 .v2-rail a {
   display: flex;
@@ -58,10 +54,6 @@
 .v2-rail-label {
   opacity: 0;
   transition: opacity var(--motion-v2-fast) var(--ease-v2);
-}
-.v2-rail:hover .v2-rail-label,
-.v2-rail:focus-within .v2-rail-label {
-  opacity: 1;
 }
 
 .v2-main {
@@ -262,10 +254,8 @@
   border-radius: 12px;
   background: var(--color-v2-panel);
 }
-/* A wide screen (ADR 0075): the rail stays open with the five questions named, so the way to another question is always
-   in sight, a detail open or not. */
-/* Bhaven's review (row 23): only while the person pins it; unpinned it slides out on hover as on a narrower screen. */
-@media (min-width: 1280px) {
+/* Open (ADR 0234, the default): the rail is a 212 px column with the names, beside the page, a detail open or not. */
+@media (min-width: 761px) {
   .v2-frame[data-rail='pinned'] {
     grid-template-columns: var(--size-v2-rail-open) minmax(0, 1fr) 0;
   }
@@ -280,7 +270,7 @@
     transform: rotate(180deg);
   }
 }
-/* The pin sits at the foot of the rail, on wide screens only: a narrower one has no room to keep it open. */
+/* The fold button sits at the foot of the rail, from 761 px; a phone has the header's menu button instead. */
 .v2-rail-pin {
   display: none;
   align-self: flex-start;
@@ -300,7 +290,7 @@
 .v2-rail-pin:hover {
   color: var(--color-v2-ink);
 }
-@media (min-width: 1280px) {
+@media (min-width: 761px) {
   .v2-rail-pin {
     display: inline-grid;
   }
@@ -345,7 +335,7 @@
   z-index: 2;
   background: var(--color-v2-page);
 }
-@media (min-width: 1280px) {
+@media (min-width: 761px) {
   .v2-frame[data-rail='pinned'][data-drawer='true'] > .v2-drawer {
     left: var(--size-v2-rail-open);
   }
@@ -555,191 +545,27 @@
   border-bottom: 1px solid var(--color-v2-line);
 }
 
-/* The top menu (Nimish, 21 Dec; ADR 0230). From 1024 px the rail is no longer a column that slides open: it is the
-   header's left part, one fixed row of names that never expands or collapses, and the page takes the full width under
-   it. A section grouped under another (Spares under Machines, Park for later under Reports) opens from it as a
-   drop-down on hover or focus. The page's name moves to the top of the page; the header's own title stays for a screen
-   reader. A phone keeps its menu button, and a narrower screen its slim rail. */
-.v2-page-head {
-  display: none;
+/* A section's grouped pages (Spares under Machines, Park for later under Reports; ADR 0234) sit right under it in the
+   list, set in when the rail is open; folded, they are icons like the rest. */
+.v2-rail-group,
+.v2-rail-sub {
+  display: contents;
 }
-@media (min-width: 1024px) {
-  .v2-frame,
-  .v2-frame[data-rail='pinned'] {
-    grid-template-columns: auto minmax(0, 1fr) 0;
-    grid-template-rows: auto 1fr;
-  }
-  .v2-main {
-    display: contents;
-  }
-  .v2-rail-col {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-    grid-row: 1;
-    grid-column: 1;
-    border-right: 0;
-    border-bottom: 1px solid var(--color-v2-line);
-    background: var(--color-v2-glass);
-    backdrop-filter: blur(16px) saturate(1.4);
-  }
-  .v2-header {
-    grid-row: 1;
-    grid-column: 2;
-    z-index: 3;
-    padding-left: 12px;
-  }
-  .v2-body {
-    grid-row: 2;
-    grid-column: 1 / 3;
-  }
-  .v2-rail,
-  .v2-rail:hover,
-  .v2-rail:focus-within,
-  .v2-frame[data-rail='pinned'] .v2-rail {
-    position: static;
-    flex-direction: row;
-    align-items: center;
-    width: auto;
-    height: 60px;
-    padding: 8px 12px 8px 20px;
-    overflow: visible;
-    background: transparent;
-    box-shadow: none;
-  }
-  .v2-rail a {
-    display: flex;
-    align-items: center;
-    min-height: 40px;
-    padding: 0 12px;
-    border-radius: 10px;
-    color: var(--color-v2-ink-2);
-    font-weight: 500;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-  .v2-rail a svg {
-    display: none;
-  }
-  .v2-rail a:hover {
-    background: var(--color-v2-hover);
-    color: var(--color-v2-ink);
-  }
-  .v2-rail a[aria-current='page'],
-  .v2-rail-group[data-current] > a {
-    background: var(--color-v2-subtle);
-    color: var(--color-v2-ink);
-    font-weight: 600;
-    background-image: linear-gradient(var(--color-v2-accent), var(--color-v2-accent));
-    background-position: bottom 4px center;
-    background-repeat: no-repeat;
-    background-size: calc(100% - 24px) 2px;
-  }
-  .v2-rail-label,
-  .v2-rail:hover .v2-rail-label,
-  .v2-rail:focus-within .v2-rail-label {
-    opacity: 1;
-  }
-  /* The way to the desk is the bar's one filled button, last. */
-  .v2-rail > a[data-end] {
-    margin: 0 0 0 8px;
-    background: var(--color-v2-accent);
-    color: var(--color-v2-on-ink);
-    font-weight: 600;
-  }
-  .v2-rail > a[data-end]:hover,
-  .v2-rail > a[data-end][aria-current='page'] {
-    background: var(--color-v2-accent);
-    color: var(--color-v2-on-ink);
-    box-shadow: var(--shadow-v2-raised);
-  }
-  .v2-rail-pin {
-    display: none;
-  }
-  /* A grouped section: its own link, a small mark, and the drop-down under it while the pointer or focus is on it. */
-  .v2-rail-group {
-    position: relative;
-  }
-  .v2-rail-group > a::after {
-    content: '';
-    width: 6px;
-    height: 6px;
-    margin-left: 8px;
-    border-right: 1.5px solid currentcolor;
-    border-bottom: 1.5px solid currentcolor;
-    opacity: 0.6;
-    transform: translateY(-2px) rotate(45deg);
-  }
-  .v2-rail-sub {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 200px;
-    padding: 8px;
-    border: 1px solid var(--color-v2-line);
-    border-radius: 12px;
-    background: var(--color-v2-panel);
-    box-shadow: var(--shadow-v2-overlay);
-  }
-  .v2-rail-group:hover > .v2-rail-sub,
-  .v2-rail-group:focus-within > .v2-rail-sub {
-    display: flex;
-  }
-  /* The header keeps the search, the header links and the profile; the page's name sits at the page's top instead. */
-  .v2-header > .v2-title,
-  .v2-header > .v2-plant {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .v2-page-head {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .v2-page-head::before {
-    content: attr(data-title);
-    font-size: var(--text-v2-title);
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .v2-page-head[data-plant]::after {
-    content: attr(data-plant);
-    color: var(--color-v2-ink-3);
+@media (min-width: 761px) {
+  .v2-frame[data-rail='pinned'] .v2-rail-sub > a {
+    min-height: 36px;
+    padding-left: 24px;
     font-size: var(--text-v2-secondary);
   }
-  /* A detail page covers the page from the left edge now that no rail column sits there. */
-  .v2-frame[data-drawer='true'] > .v2-drawer,
-  .v2-frame[data-rail='pinned'][data-drawer='true'] > .v2-drawer {
-    left: 0;
-  }
 }
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .v2-search {
-    width: 44px;
-    justify-content: center;
-    padding: 0;
-  }
-  .v2-search kbd,
-  .v2-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* The way out to the desk is the rail's one filled button (approved layout plan, 21 Dec). */
+.v2-rail > a[data-end] {
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-ink);
+  font-weight: 600;
 }
-/* Between a phone and the top menu, the slim rail works as before: a grouped section's pages sit in the list. */
-@media (max-width: 1023px) {
-  .v2-rail-group,
-  .v2-rail-sub {
-    display: contents;
-  }
+.v2-rail > a[data-end]:hover,
+.v2-rail > a[data-end][aria-current='page'] {
+  background: var(--color-v2-accent);
+  color: var(--color-v2-on-ink);
 }

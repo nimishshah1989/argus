@@ -509,3 +509,56 @@
     border-radius: 0;
   }
 }
+
+/* The floor on a desktop (Nimish, 21 Dec; ADR 0233): the tabs are one row at the top instead of the bottom bar, the
+   page takes the width, and the report form sits beside the person's complaints. A phone is unchanged. */
+.v2-floor-side {
+  display: contents;
+}
+@media (min-width: 1024px) {
+  .v2-floor-tabs {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    order: -1;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px var(--space-v2-pad);
+    border-top: 0;
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  .v2-floor-tabs > a {
+    flex: none;
+    flex-direction: row;
+    gap: 14px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    font-size: var(--text-v2-body);
+  }
+  .v2-floor-tabs > a:hover {
+    background: var(--color-v2-hover);
+  }
+  .v2-floor-tabs > a[aria-current='page'] {
+    background: var(--color-v2-selected);
+  }
+  .v2-floor-page {
+    max-width: 1280px;
+  }
+  /* The account button joins the tab row, at its right end. */
+  .v2-floor .v2-account-row-top {
+    position: fixed;
+    top: 8px;
+    right: var(--space-v2-pad);
+    z-index: 3;
+  }
+  .v2-floor-side[data-side] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-v2-gap);
+    align-items: start;
+  }
+  .v2-floor-side[data-side] > * {
+    min-width: 0;
+  }
+}

@@ -14,7 +14,12 @@ export async function plantToday(tx: Db, timeZone: string): Promise<string> {
 /** Points a freshly raised ticket back at the breakdown it was left from. */
 export async function linkTask(
   tx: Db,
-  link: { ticketId: string; parentId: string; reasonCode: string; expectedOn: string | null },
+  link: {
+    ticketId: string;
+    parentId: string;
+    reasonCode: string | null;
+    expectedOn: string | null;
+  },
 ): Promise<void> {
   await tx.query(
     'UPDATE ticket SET parent_id = $2, task_reason = $3, task_expected_on = $4 WHERE id = $1',
