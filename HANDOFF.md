@@ -15,7 +15,8 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   other groups; the choice also shows on the empty log with "No breakdown recorded on <group> machines yet.".
   Test group-choice.test.ts.
 - Row 66 check (report in project files, not git): A1-A3 numbers match the old tool except 2 workbook rows whose
-  Hrs cell disagrees with Min; the Robot was on no register sheet of the whole workbook, now on the CNC master.
+  Hrs cell disagrees with Min; the Robot was on no register sheet of the whole workbook, now on the CNC master. Analytics sheets write
+  numbers, not printed text (`sheetNumber`, seed plan/review-b66-seed).
 - Data: the 21 Dec export is loaded on Cosmos (58 phone tickets, 3 PM plans, 25 visits; snapshots
   uptimo-before-import-2026-12-21 and uptimo-before-pm-dates-2026-12-21). The workbook is not in the repo.
 

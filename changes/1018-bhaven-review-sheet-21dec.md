@@ -2,3 +2,4 @@
 - Machines register: the fleet timeline's hover lists at most 12 machines a year, and "List the machines added in a year" under the chart lists any year in full (row 35).
 - Breakdown log: the machine category choice (CNC, Conventional, Process, Utility, DG, Robot...) is always shown, with a line saying when a category has no breakdown yet (row 57).
 - Whole-data Excel: the Robot is listed on the CNC Machine Master again, segment CNC and category Robot, as in the old export; before this it was on no sheet (row 66 check).
+- Whole-data Excel: the four Analytics sheets write their figures as numbers again, a share as its fraction, so Excel can add them up as it could the old export's (row 66).
