@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto';
-import Fastify, { LogController, type FastifyReply, type FastifyRequest } from 'fastify';
+import Fastify, {
+  LogController,
+  type FastifyError,
+  type FastifyReply,
+  type FastifyRequest,
+} from 'fastify';
 import { SlaInputError } from '@uptimo/domain';
 import { apiError } from '@uptimo/shared';
 import {
@@ -13,6 +18,7 @@ import {
   registerHealth,
   registerRateLimits,
   registerReplyCheck,
+  registerTextGuard,
   type AppConfig,
 } from './kernel/index.js';
 import { modules } from './modules/index.js';
@@ -78,6 +84,10 @@ export async function buildApp(config: AppConfig) {
     trustProxy: TRUSTED_PROXIES,
     genReqId: () => randomUUID(),
     logController: new LogController({ requestIdLogLabel: 'requestId' }),
+    // A path part too long or a bad URL is refused before routing; it still answers in the one error shape.
+    frameworkErrors: (error: FastifyError, _request: FastifyRequest, reply: FastifyReply) => {
+      reply.code(error.statusCode ?? 400).send(apiError('validation', error.message));
+    },
   });
   app.addHook('onSend', async (request, reply) => {
     reply.header('x-request-id', request.id);
@@ -97,6 +107,7 @@ export async function buildApp(config: AppConfig) {
     (auth) => passwordChangeEnforced(config.pool, auth.tenantId),
   );
   await registerRateLimits(app, config);
+  registerTextGuard(app);
   registerHealth(app, config);
   for (const mod of modules) mod.register(app, config);
   app.setErrorHandler(replyError);

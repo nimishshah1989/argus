@@ -10,23 +10,66 @@ import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { assertLocalUrl } from '../apps/server/src/seed/legacy-load.js';
+import { LOGIN_ROLES } from '../packages/shared/src/people.js';
 
 /** A dictionary: a name and the SQL that lists its values for one company (`$1` is the tenant id). */
 export interface Source {
   name: string;
   sql: string;
+  /** The SQL also reads `$2`, the username the fuzzer signs in with. */
+  byLogin?: true;
 }
 
 /** Path ids: the operations whose path matches `path` take each named parameter from its dictionary. */
 export interface PathBinding {
   path: string;
   params: Readonly<Record<string, string>>;
+  /** Body fields these operations take from a dictionary instead of the shared body bindings. */
+  body?: Readonly<Record<string, string>>;
 }
 
 const rows = (table: string, column = 'id', where = 'true') =>
   `SELECT ${column}::text AS v FROM ${table} WHERE tenant_id = $1 AND ${where} ORDER BY 1 LIMIT 40`;
 
+/**
+ * Two ids that only work together (a message and its thread): one row, its columns `a` and `b` as two dictionaries
+ * of one value each, so a call never pairs a message with another thread's id.
+ */
+const pair = (name: string, sql: string, byLogin?: true): Source[] =>
+  (['a', 'b'] as const).map((col) => ({
+    name: `${name}_${col}`,
+    sql: `SELECT ${col}::text AS v FROM (${sql} LIMIT 1) pick`,
+    ...(byLogin && { byLogin }),
+  }));
+
 export const SOURCES: readonly Source[] = [
+  // The fuzzer's own person: a command may name only the person who acts (kernel/acting.ts).
+  {
+    name: 'self',
+    sql: 'SELECT person_id::text AS v FROM login WHERE tenant_id = $1 AND username = $2 AND person_id IS NOT NULL',
+    byLogin: true,
+  },
+  ...pair(
+    'own_message',
+    `SELECT m.thread_id AS a, m.id AS b FROM message m JOIN login l ON l.tenant_id = m.tenant_id
+       AND l.person_id = m.author_person_id
+     WHERE m.tenant_id = $1 AND l.username = $2 AND m.deleted_at IS NULL ORDER BY m.seq DESC`,
+    true,
+  ),
+  ...pair(
+    'thread_file',
+    `SELECT m.thread_id AS a, f.id AS b FROM file f JOIN message m ON m.id = f.message_id
+     WHERE f.tenant_id = $1 AND f.removed_at IS NULL ORDER BY f.id`,
+  ),
+  ...pair(
+    'thread_member',
+    'SELECT thread_id AS a, person_id AS b FROM thread_member WHERE tenant_id = $1 ORDER BY id',
+  ),
+  ...pair(
+    'machine_file',
+    `SELECT machine_id AS a, id AS b FROM file
+     WHERE tenant_id = $1 AND machine_id IS NOT NULL AND removed_at IS NULL ORDER BY id`,
+  ),
   { name: 'ticket', sql: rows('ticket') },
   { name: 'machine', sql: rows('machine') },
   { name: 'person', sql: rows('person') },
@@ -55,7 +98,11 @@ export const SOURCES: readonly Source[] = [
   { name: 'machine_move', sql: rows('machine_move') },
   { name: 'list_item', sql: rows('list_item') },
   { name: 'list_name', sql: rows('list_item', 'DISTINCT list') },
-  { name: 'access_role', sql: rows('access_role', 'key') },
+  // Built-in roles have a row only once changed, so they are listed by name as well.
+  {
+    name: 'access_role',
+    sql: `SELECT key AS v FROM access_role WHERE tenant_id = $1 UNION SELECT unnest(ARRAY[${LOGIN_ROLES.map((r) => `'${r}'`).join(', ')}]) ORDER BY 1`,
+  },
   { name: 'setting_key', sql: rows('setting', 'key') },
 ];
 
@@ -65,10 +112,10 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
     path: '^/api/v1/tickets/\\{id\\}/photos/\\{photoId\\}$',
     params: { id: 'ticket', photoId: 'file' },
   },
-  { path: '^/api/v1/tickets/\\{id\\}', params: { id: 'ticket' } },
+  { path: '^/api/v1/tickets/\\{id\\}', params: { id: 'ticket' }, body: { personId: 'self' } },
   {
     path: '^/api/v1/machines/\\{id\\}/files/\\{fileId\\}',
-    params: { id: 'machine', fileId: 'file' },
+    params: { id: 'machine_file_a', fileId: 'machine_file_b' },
   },
   {
     path: '^/api/v1/machines/\\{id\\}/moves/\\{moveId\\}$',
@@ -85,15 +132,15 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
   { path: '^/api/v1/dashboards/\\{id\\}', params: { id: 'dashboard' } },
   {
     path: '^/api/v1/conversation/threads/\\{id\\}/messages/\\{messageId\\}$',
-    params: { id: 'thread', messageId: 'message' },
+    params: { id: 'own_message_a', messageId: 'own_message_b' },
   },
   {
     path: '^/api/v1/conversation/threads/\\{id\\}/files/\\{fileId\\}$',
-    params: { id: 'thread', fileId: 'file' },
+    params: { id: 'thread_file_a', fileId: 'thread_file_b' },
   },
   {
     path: '^/api/v1/conversation/threads/\\{id\\}/members/\\{personId\\}$',
-    params: { id: 'thread', personId: 'person' },
+    params: { id: 'thread_member_a', personId: 'thread_member_b' },
   },
   { path: '^/api/v1/conversation/threads/\\{id\\}', params: { id: 'thread' } },
   { path: '^/api/v1/conversation/work/ticket/\\{workId\\}$', params: { workId: 'ticket' } },
@@ -133,9 +180,9 @@ export const BODY_BINDINGS: Readonly<Record<string, string>> = {
   toPersonId: 'person',
   leadPersonId: 'person',
   reportedByPersonId: 'person',
-  startByPersonId: 'person',
+  startByPersonId: 'self',
   notifyPersonId: 'person',
-  actingPersonId: 'person',
+  actingPersonId: 'self',
   ticketId: 'ticket',
   planId: 'pm_plan',
   pmPlanId: 'pm_plan',
@@ -171,9 +218,14 @@ export function fuzzConfig(values: Readonly<Record<string, readonly string[]>>):
     lines.push('');
   }
   for (const b of PATH_BINDINGS) {
-    const params = Object.entries(b.params).filter(([, d]) => has(d));
-    if (params.length === 0) continue;
-    const bound = params.map(([param, d]) => `${str(`path.${param}`)} = ${bind(d)}`).join(', ');
+    const bound = [
+      ...Object.entries(b.params).map(([param, d]) => [`path.${param}`, d] as const),
+      ...Object.entries(b.body ?? {}).map(([field, d]) => [`body.${field}`, d] as const),
+    ]
+      .filter(([, d]) => has(d))
+      .map(([key, d]) => `${str(key)} = ${bind(d)}`)
+      .join(', ');
+    if (bound === '') continue;
     lines.push(
       '[[operations]]',
       `include-path-regex = ${str(b.path)}`,
@@ -185,10 +237,12 @@ export function fuzzConfig(values: Readonly<Record<string, readonly string[]>>):
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
-  const [out, slug = 'demo'] = argv;
+  const [out, slug = 'demo', username = 'admin'] = argv;
   const url = process.env.MIGRATION_DATABASE_URL;
   if (!out || !url)
-    throw new Error('Usage: MIGRATION_DATABASE_URL=... pnpm fuzz:config <out.toml> [company]');
+    throw new Error(
+      'Usage: MIGRATION_DATABASE_URL=... pnpm fuzz:config <out.toml> [company] [username]',
+    );
   assertLocalUrl(url, false);
   const client = new pg.Client({ connectionString: url });
   await client.connect();
@@ -200,9 +254,12 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     if (!tenantId) throw new Error(`No company called ${slug}`);
     const values: Record<string, string[]> = {};
     for (const source of SOURCES)
-      values[source.name] = (await client.query<{ v: string }>(source.sql, [tenantId])).rows.map(
-        (r) => r.v,
-      );
+      values[source.name] = (
+        await client.query<{ v: string }>(
+          source.sql,
+          source.byLogin ? [tenantId, username] : [tenantId],
+        )
+      ).rows.map((r) => r.v);
     writeFileSync(out, fuzzConfig(values));
   } finally {
     await client.end();

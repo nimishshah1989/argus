@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import {
+  SETUP_DOCUMENT_STEPS,
   SETUP_MAX_BYTES,
   apiError,
   isSetupDocumentStep,
@@ -207,7 +208,10 @@ export function registerDocumentRoutes(
     );
     scope.post(
       '/api/v1/setup/:step/document',
-      { bodyLimit: SETUP_MAX_BYTES, ...contract({ upload: ['application/pdf'] }) },
+      {
+        bodyLimit: SETUP_MAX_BYTES,
+        ...contract({ upload: ['application/pdf'], params: { step: SETUP_DOCUMENT_STEPS } }),
+      },
       async (request, reply) => {
         const ctx = await adminOnly(pool, request, reply);
         if (ctx) await upload(config, ctx, request, reply);

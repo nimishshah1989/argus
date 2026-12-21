@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { BREAKDOWN_CHANNELS, PLANNED_CHANNELS } from './channel.js';
+import { calendarDay } from './plant-settings.js';
 import { taskDownMinSchema, taskInputSchema } from './tasks.js';
 
 // ISO timestamps are coerced to Date so the parsed body matches the domain Command types.
@@ -126,7 +127,8 @@ export const updateTicketSchema = z.object({
   personId: actingPerson,
   text: z.string().min(1).max(2000),
   spare: z.string().max(200).optional(),
-  expectedOn: z.string().optional(),
+  /** The day the machine is expected back; blank is none. */
+  expectedOn: z.union([z.literal(''), calendarDay]).optional(),
 });
 export type UpdateTicketBody = z.infer<typeof updateTicketSchema>;
 
@@ -189,10 +191,7 @@ export const breakdownReportSchema = z.object({
   /** The person the report is handed over to. Typed text (`handoverName`) is for imported history; use this. */
   handoverPersonId: z.string().uuid().optional(),
   handoverName: z.string().max(120).optional(),
-  date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional(),
+  date: calendarDay.optional(),
   shiftCode: z.string().max(60).optional(),
 });
 export type BreakdownReportBody = z.infer<typeof breakdownReportSchema>;
@@ -317,6 +316,17 @@ function csvOk(raw: string | undefined, allowed: readonly string[]): boolean {
   return parts.length > 0 && parts.every((part) => allowed.includes(part));
 }
 
+/**
+ * A list bound: a plant day (`2026-11-03`) or an instant with its offset (`2026-11-03T00:00:00Z`), whose day must be
+ * one the database can hold (a real day with a four-digit year), so a bad bound is a 422 and never a database error.
+ */
+const dayOrInstant = z
+  .union([calendarDay, z.string().datetime({ offset: true })])
+  .refine(
+    (v) => calendarDay.safeParse(v.slice(0, 10)).success,
+    'Use a real date',
+  );
+
 export const listTicketsQuerySchema = z
   .object({
     status: z.string().optional(),
@@ -326,8 +336,8 @@ export const listTicketsQuerySchema = z
     machineId: z.string().uuid().optional(),
     personId: z.string().uuid().optional(),
     raisedBy: z.string().uuid().optional(),
-    from: z.string().optional(),
-    to: z.string().optional(),
+    from: dayOrInstant.optional(),
+    to: dayOrInstant.optional(),
     cursor: z.string().optional(),
     limit: z.coerce.number().int().min(1).max(200).default(50),
   })

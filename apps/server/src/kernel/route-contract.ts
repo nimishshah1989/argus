@@ -10,6 +10,8 @@ export interface RouteContract {
   body?: ZodTypeAny;
   /** A raw upload instead of JSON: the content types the route's parser takes. */
   upload?: readonly string[];
+  /** Path parameters that take only a fixed set of words (a role, a setup step); an id needs none. */
+  params?: Readonly<Record<string, readonly string[]>>;
   /** The query string the handler parses. */
   query?: ZodTypeAny;
   /** The route refuses a call without an `Idempotency-Key` header. */

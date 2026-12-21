@@ -40,6 +40,7 @@ export {
   type RosterLookup,
 } from './guards.js';
 export { registerReplyCheck, replyProblem } from './reply-check.js';
+export { nulAt, registerTextGuard } from './text-guard.js';
 export { registerHealth, releaseFromEnv, type Release } from './health.js';
 export { bindLog, loggerOptions } from './logging.js';
 export { createPool, type PoolErrorSink } from './db.js';

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { calendarDay } from './plant-settings.js';
 import { SPARE_OVERRIDE_REASONS } from './work-model.js';
 
 /**
@@ -14,6 +15,8 @@ const threeDecimals = (v: number): boolean => Number.isInteger(Number((v * 1000)
 export const spareQtySchema = z
   .number()
   .positive()
+  // Stored to three decimals: a smaller amount would round to nothing and break the row's `qty > 0` rule.
+  .min(0.001, 'Use at least 0.001')
   .max(99_999_999)
   .refine(threeDecimals, 'At most three decimals');
 /** A minimum to keep: a quantity, or zero. */
@@ -313,15 +316,6 @@ export const sparesAnalysisReplySchema = z
   })
   .strict();
 export type SparesAnalysisReply = z.infer<typeof sparesAnalysisReplySchema>;
-
-/** A day of the calendar: 2026-02-30 and 2026-13-01 have the shape of a date and are not one. */
-const calendarDay = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((day) => {
-    const date = new Date(`${day}T00:00:00.000Z`);
-    return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === day;
-  }, 'Not a day of the calendar');
 
 export const sparesPeriodSchema = z
   .object({ from: calendarDay, to: calendarDay })

@@ -135,27 +135,35 @@ function registerRoleRoutes(app: FastifyInstance, within: Within): void {
     if (found) reply.send(found);
   });
 
-  app.put(`${P}/roles/:role`, contract({ body: roleDashboardSchema }), async (request, reply) => {
-    const parsed = roleDashboardSchema.safeParse(request.body);
-    const work = async (tx: PoolClient, reader: Reader) => {
-      const role = roleOr404(reply, (request.params as { role: string }).role);
-      if (!role) return null;
-      return parsed.success
-        ? setRoleDashboard(tx, reader, role, parsed.data.items)
-        : { refusal: fieldProblem(parsed.error) };
-    };
-    const outcome = await within(request, reply, work, true);
-    if (outcome) send(reply, outcome, (ok) => ok);
-  });
+  app.put(
+    `${P}/roles/:role`,
+    contract({ body: roleDashboardSchema, params: { role: LOGIN_ROLES } }),
+    async (request, reply) => {
+      const parsed = roleDashboardSchema.safeParse(request.body);
+      const work = async (tx: PoolClient, reader: Reader) => {
+        const role = roleOr404(reply, (request.params as { role: string }).role);
+        if (!role) return null;
+        return parsed.success
+          ? setRoleDashboard(tx, reader, role, parsed.data.items)
+          : { refusal: fieldProblem(parsed.error) };
+      };
+      const outcome = await within(request, reply, work, true);
+      if (outcome) send(reply, outcome, (ok) => ok);
+    },
+  );
 
-  app.delete(`${P}/roles/:role`, async (request, reply) => {
-    const work = async (tx: PoolClient, reader: Reader) => {
-      const role = roleOr404(reply, (request.params as { role: string }).role);
-      return role ? resetRoleDashboard(tx, reader, role) : null;
-    };
-    const outcome = await within(request, reply, work, true);
-    if (outcome) send(reply, outcome, (ok) => ok);
-  });
+  app.delete(
+    `${P}/roles/:role`,
+    contract({ params: { role: LOGIN_ROLES } }),
+    async (request, reply) => {
+      const work = async (tx: PoolClient, reader: Reader) => {
+        const role = roleOr404(reply, (request.params as { role: string }).role);
+        return role ? resetRoleDashboard(tx, reader, role) : null;
+      };
+      const outcome = await within(request, reply, work, true);
+      if (outcome) send(reply, outcome, (ok) => ok);
+    },
+  );
 }
 
 /**

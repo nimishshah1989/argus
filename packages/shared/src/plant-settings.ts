@@ -21,10 +21,13 @@ const isRealDay = (v: string): boolean => {
   const date = new Date(`${v}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
 };
+/** The figures engine, the reports and the database read every date with a four-digit year (no year 0). */
+const fourDigitYear = (v: string): boolean => v >= '1000-01-01';
 const day = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-11-14')
-  .refine(isRealDay, 'That date does not exist');
+  .refine(isRealDay, 'That date does not exist')
+  .refine(fourDigitYear, 'Use a four-digit year');
 /** The same real calendar date, for the settings contracts of other modules (the duty roster). */
 export { day as calendarDay };
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time like 08:00');

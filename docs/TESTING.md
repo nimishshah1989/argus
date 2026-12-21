@@ -107,7 +107,8 @@ connecting anything and describes every route Fastify registers. A route's reque
 options (`apps/server/src/kernel/route-contract.ts`): the same zod schemas its handler parses, for the JSON body, the
 query string, a raw upload's content types and the `Idempotency-Key` header. Replies come from `REPLY_SCHEMAS`.
 `apps/server/test/request-contract.test.ts` fails when a POST, PUT or PATCH route names no contract; a write that reads
-no body says so with `NO_BODY`. Two things JSON Schema cannot hold are written the OpenAPI way: a real calendar day is
+no body says so with `NO_BODY`; a path part that takes a fixed set of words (a role, a setup step) lists them in
+`params`. Two things JSON Schema cannot hold are written the OpenAPI way: a real calendar day is
 `format: date`, and a nullable enum lists `null`.
 
 Fuzzing runs on a local stack or the demo, never on a customer's server. On a local stack with the demo company:
@@ -118,14 +119,19 @@ Fuzzing runs on a local stack or the demo, never on a customer's server. On a lo
 2. Run the server with `NODE_ENV=test E2E_RATE_LIMIT_MAX=1000000` (one fuzzer from one address would otherwise be
    rate limited), push keys (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) and `PUBLIC_BASE_DOMAIN`, as a deployed server
    has them; without them the push and sign-off QR routes rightly answer 503.
-3. Sign in as `admin` and run `st --config-file /tmp/fuzz.toml run openapi.json --url http://localhost:3001
+3. Sign in as `admin` and run `SCHEMATHESIS_HOOKS=tools/fuzz-hooks.py st --config-file /tmp/fuzz.toml run openapi.json --url http://localhost:3001
 -H "Authorization: Bearer <token>" -H "Host: demo.local" --continue-on-failure`, leaving out the calls that end
    the fuzzer's own session (`POST /api/v1/auth/logout`, `POST /api/v1/auth/password`,
    `DELETE /api/v1/auth/sessions/:id`, `POST /api/v1/people/:id/sign-out`) and the event stream
-   (`GET /api/v1/conversation/stream`).
+   (`GET /api/v1/conversation/stream`). The hooks file makes Schemathesis send PDF, audio and workbook uploads as raw
+   bytes; without it those routes are skipped.
 
 Pass mark: no 5xx from any operation, and at least 80% of operations answer 2xx at least once. Three Schemathesis
 checks are left out of the mark, with the reason: `positive_data_acceptance` and `negative_data_rejection`, because
 cross-field rules (a shift cannot end when it starts, a role or a person but not both) and the forms' lenient
 reading (a blank string is "none") cannot be said in JSON Schema; and `unsupported_method`, because Fastify answers
 404, not 405, for a method a path does not have.
+
+Two kinds of 500 the first fuzz found are closed for every route at once: text holding a NUL character is refused
+with a 422 before any handler reads it (`apps/server/src/kernel/text-guard.ts`), and number and date schemas carry
+the column's own limits (an `integer`, three decimals above zero, a four-digit year).

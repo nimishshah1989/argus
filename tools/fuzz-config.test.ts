@@ -16,10 +16,29 @@ describe('fuzz config', () => {
     expect(toml).not.toContain('"path.photoId"');
   });
 
+  it('binds ids that only work together from one row, and the acting person to the fuzzer itself', () => {
+    const toml = fuzzConfig({
+      self: ['p0'],
+      own_message_a: ['t1'],
+      own_message_b: ['m1'],
+      ticket: ['t'],
+    });
+    expect(toml).toContain('"body.actingPersonId" = { dictionary = "self", probability = 0.8 }');
+    expect(toml).toContain(
+      '"path.id" = { dictionary = "own_message_a", probability = 0.8 }, "path.messageId" = { dictionary = "own_message_b", probability = 0.8 }',
+    );
+    expect(toml).toContain(
+      '"path.id" = { dictionary = "ticket", probability = 0.8 }, "body.personId" = { dictionary = "self", probability = 0.8 }',
+    );
+    const pairs = SOURCES.filter((source) => /_(a|b)$/.test(source.name));
+    for (const source of pairs) expect(source.sql).toMatch(/LIMIT 1\) pick$/);
+  });
+
   it('binds only dictionaries it can fill', () => {
     const names = new Set(SOURCES.map((s) => s.name));
     for (const b of PATH_BINDINGS)
-      for (const d of Object.values(b.params)) expect(names.has(d), `${b.path} → ${d}`).toBe(true);
+      for (const d of [...Object.values(b.params), ...Object.values(b.body ?? {})])
+        expect(names.has(d), `${b.path} → ${d}`).toBe(true);
   });
 
   it('matches real paths only, and each binding names parameters its paths have', () => {

@@ -4,6 +4,7 @@ import {
   SETUP_MAX_BYTES,
   SETUP_STEPS,
   SETUP_TEMPLATES,
+  SETUP_TEMPLATE_STEPS,
   apiError,
   isSetupTemplateStep,
   setupTemplateFile,
@@ -170,13 +171,16 @@ async function whenReady(reply: FastifyReply, work: () => Promise<void>): Promis
   }
 }
 
+/** The setup steps that have a template; any other word in the path is a 404. */
+const STEP = contract({ params: { step: SETUP_TEMPLATE_STEPS } });
+
 export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
   app.get('/api/v1/setup', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (ctx) reply.send(await progress(pool, ctx));
   });
-  app.get('/api/v1/setup/templates/:step', async (request, reply) => {
+  app.get('/api/v1/setup/templates/:step', STEP, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     const step = ctx && stepOr404(request, reply);
     if (!step) return;
@@ -195,7 +199,10 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     );
     scope.post(
       '/api/v1/setup/:step/preview',
-      { bodyLimit: SETUP_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) },
+      {
+        bodyLimit: SETUP_MAX_BYTES,
+        ...contract({ upload: [UPLOAD_MIME], params: { step: SETUP_TEMPLATE_STEPS } }),
+      },
       (request, reply) => whenReady(reply, () => preview(pool, request, reply)),
     );
     done();

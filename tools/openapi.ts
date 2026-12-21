@@ -50,6 +50,8 @@ export function jsonSchema(schema: ZodTypeAny): Json {
     target: 'openApi3',
     $refStrategy: 'none',
     removeAdditionalStrategy: 'strict',
+    // A pipe (`ids=a,b` read as a list) is described by what the caller sends, not what the handler gets.
+    pipeStrategy: 'input',
   }) as Json;
   return tidy(rest) as Json;
 }
@@ -110,11 +112,12 @@ function responses(key: string): Json {
 function operation(route: RouteKey): Json {
   const key = `${route.method} ${route.url}`;
   const { params } = openApiPath(route.url);
+  const words = route.contract?.params ?? {};
   const parameters: Json[] = params.map((name) => ({
     name,
     in: 'path',
     required: true,
-    schema: { type: 'string' },
+    schema: words[name]?.length ? { type: 'string', enum: [...words[name]] } : { type: 'string' },
   }));
   if (route.contract?.query) parameters.push(...queryParameters(route.contract.query));
   if (route.contract?.idempotent)
@@ -122,7 +125,10 @@ function operation(route: RouteKey): Json {
       name: 'Idempotency-Key',
       in: 'header',
       required: true,
-      schema: { type: 'string', minLength: 1, maxLength: 200 },
+      // The server takes any text up to 200 characters; the web sends a fresh uuid. Described as the uuid, so a
+      // fuzzer does not send one short key to every action and get "key reused" back instead of the action.
+      description: 'A fresh key per action',
+      schema: { type: 'string', format: 'uuid' },
     });
   const tag = route.url.split('/')[3] ?? 'api';
   const body = requestBody(route);
