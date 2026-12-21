@@ -104,6 +104,7 @@ export function TableBar({
   chip,
   onChip,
   hideSearch = false,
+  end,
 }: {
   /** Empty when the page above already heads the table. */
   title: string;
@@ -119,6 +120,8 @@ export function TableBar({
   onChip: (key: string) => void;
   /** A list the server cannot search yet has no search box, rather than one that does nothing. */
   hideSearch?: boolean;
+  /** The table's own buttons (add, download): at the bar's far end, never on the table's top line (Nimish, 21 Dec). */
+  end?: ReactNode;
 }) {
   return (
     <div className="v2-table-bar">
@@ -149,6 +152,7 @@ export function TableBar({
           </button>
         ))}
       </div>
+      {end ? <div className="v2-table-end">{end}</div> : null}
     </div>
   );
 }

@@ -1,0 +1,1 @@
+Tables read cleaner everywhere: body-size text, a light line between columns, number headings lined up with their digits, short headings and ticket numbers on one line, free-text columns given the spare width, and a table's own buttons (add, download) moved to the far end of its title bar.
