@@ -6,3 +6,4 @@
 - Manpower (A4): the table and its "% of Total" cover the years picked (this year by default), as the old one-year log did; over all years the shares summed to 26% (row 66).
 - Whole-data Excel, Settings: the team list holds the maintenance staff and vendors with their usual shift, not every person; `pnpm team:shifts` loads the usual shifts from the export (row 66).
 - Today: the average response and hands-on repair cards each open a full page split by machine, month, who led the work and shift, with every timed breakdown and one Excel (row 19).
+- Desk ticket: the Last time card has a "View last 10 breakdowns" button that opens a full page of the machine's last 10 closed breakdowns, each with what failed, what was done, spares, repair time, who did it and whether it reads like this problem (row 77).
