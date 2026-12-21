@@ -328,6 +328,11 @@ export const listTicketsQuerySchema = z
     raisedBy: z.string().uuid().optional(),
     from: z.string().optional(),
     to: z.string().optional(),
+    /**
+     * Tickets still going, and those closed or cancelled at or after this instant: the desk's 30-day lists read
+     * their window, not the whole closed history.
+     */
+    since: z.string().datetime({ offset: true }).optional(),
     cursor: z.string().optional(),
     limit: z.coerce.number().int().min(1).max(200).default(50),
   })

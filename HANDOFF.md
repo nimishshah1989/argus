@@ -2,21 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/desk-closed-window
 
-## This PR: nightly production-readiness score (issue 1056, ADR 0240)
+## This PR: the Desk team view reads only its 30-day window
 
-- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
-- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
-  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
-  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
-  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
-- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
-  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
-  /mnt/project-files/readiness/first-run/.
+- Load test (tools/load/results-2026-12-21.md, finding 2): the team view read every closed ticket, 32 pages of 200,
+  again on every 30 s refetch: 1.2 s at 26 users, 4.1 s at 200. The list is ordered by `updated_at`, which an
+  import sets for all history at once, so the client's "whole page older than 30 days" stop never fired.
+- `GET /tickets?since=<instant>`: tickets still going, plus those closed or cancelled at or after it.
+- `useTicketWindow` sends `since` (rounded down to the hour so the query key is stable); the screens' own window
+  filter still decides the edge. Test: `apps/server/test/tickets-list-since.test.ts`.
 
 ## Next
 
-- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
-  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+- Speed thread still open: delayed prefetch (Floor on phones), cold figures reads one at a time in the worker,
+  6.6 MB figures reply, machine page asks /settings/registers and a head gets 403.
+- Re-measure on Cosmos after deploy; the load-test thread re-runs k6.
