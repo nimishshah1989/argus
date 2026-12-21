@@ -24,7 +24,7 @@ type Json = Record<string, unknown>;
 const DAY_PATTERN = '^\\d{4}-\\d{2}-\\d{2}$';
 
 /**
- * What zod-to-json-schema cannot say in OpenAPI 3.0, said the OpenAPI way: a calendar day is `format: date`
+ * What the zod JSON Schema cannot say in OpenAPI 3.0, said the OpenAPI way: a calendar day is `format: date`
  * (its "real day" refinement is invisible otherwise), and a nullable enum lists `null` among its values.
  */
 function tidy(node: unknown): unknown {
