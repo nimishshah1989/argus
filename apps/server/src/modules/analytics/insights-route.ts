@@ -39,11 +39,11 @@ const querySchema = z
 
 const bodySchema = z
   .object({
-    machineId: z.string().uuid().nullable().default(null),
-    pmPlanId: z.string().uuid().nullable().default(null),
+    machineId: z.guid().nullable().default(null),
+    pmPlanId: z.guid().nullable().default(null),
     changedOn: calendarDay,
     what: z.string().trim().min(1).max(300),
-    control: z.array(z.string().uuid()).max(30).default([]),
+    control: z.array(z.guid()).max(30).default([]),
   })
   .strict()
   .refine((body) => (body.machineId === null) !== (body.pmPlanId === null), {

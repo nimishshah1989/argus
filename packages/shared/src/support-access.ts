@@ -24,7 +24,7 @@ export const supportActionsQuerySchema = z.object({
 
 const iso = z.string().datetime({ offset: true });
 const grant = {
-  id: z.string().uuid(),
+  id: z.guid(),
   platformUser: z.string(),
   reason: z.string(),
   createdAt: iso,
@@ -41,7 +41,7 @@ export const supportGrantListSchema = z
 /** One call made (`request`) or turned away (`refused`) under a grant: the route as registered, never the address. */
 export const supportActionSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     at: iso,
     kind: z.enum(['request', 'refused']),
     method: z.string(),

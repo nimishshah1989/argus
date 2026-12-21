@@ -4,10 +4,10 @@ import { isoDateTimeSchema } from './ticket-reply.js';
 /** A photo on a breakdown (Bhaven's review row 83, ADR 0215): the bytes come from their own address. */
 export const ticketPhotoSchema = z
   .object({
-    id: z.string().uuid(),
+    id: z.guid(),
     name: z.string(),
     size: z.number().int(),
-    uploadedBy: z.string().uuid().nullable(),
+    uploadedBy: z.guid().nullable(),
     createdAt: isoDateTimeSchema,
   })
   .strict();

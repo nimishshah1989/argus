@@ -8,7 +8,7 @@ export function addIssue(
   path: (string | number)[],
   message: string,
 ): void {
-  context.addIssue({ code: z.ZodIssueCode.custom, path, message });
+  context.addIssue({ code: 'custom', path, message });
 }
 export const short = z
   .string()
@@ -26,7 +26,7 @@ const timestamp = z.string().transform((value, context) => {
   try {
     return strictIsoTimestamp(value);
   } catch (error) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: (error as Error).message });
+    context.addIssue({ code: 'custom', message: (error as Error).message });
     return z.NEVER;
   }
 });
@@ -35,7 +35,7 @@ const calendarDate = z.string().transform((value, context) => {
   try {
     return strictCalendarDate(value);
   } catch (error) {
-    context.addIssue({ code: z.ZodIssueCode.custom, message: (error as Error).message });
+    context.addIssue({ code: 'custom', message: (error as Error).message });
     return z.NEVER;
   }
 });

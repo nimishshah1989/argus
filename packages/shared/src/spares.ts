@@ -6,7 +6,7 @@ import { SPARE_OVERRIDE_REASONS } from './work-model.js';
  * The spares module's requests and replies (ADR 0090): the spare list and picker, a job's spare lines, the stock file
  * coming in, the consumption file going out, the storekeeper's queue, the critical list and the analysis.
  */
-const id = z.string().uuid();
+const id = z.guid();
 const when = z.string();
 const amount = z.number().nonnegative();
 /** Whether a number has at most three decimals. The thousandfold is rounded first: 68376362.291 * 1000 is not whole. */

@@ -18,10 +18,10 @@ export const AI_FEATURE_SUBJECT: Record<AiFeatureName, AiSubjectType> = {
 export const aiSuggestPayloadSchema = z
   .object({
     v: z.literal(1),
-    tenantId: z.string().uuid(),
+    tenantId: z.guid(),
     feature: z.enum(AI_FEATURES),
     subjectType: z.enum(AI_SUBJECT_TYPES),
-    subjectId: z.string().uuid(),
+    subjectId: z.guid(),
     promptVersion: z.string().min(1).max(40),
   })
   .strict()
@@ -34,9 +34,9 @@ export type AiSuggestPayload = z.infer<typeof aiSuggestPayloadSchema>;
 export const aiConsentSchema = z.object({
   status: z.enum(['granted', 'withdrawn']),
   signedOn: z.string().date(),
-  fileId: z.string().uuid(),
+  fileId: z.guid(),
   wordingVersion: z.string().min(1).max(40),
-  recordedByLoginId: z.string().uuid(),
+  recordedByLoginId: z.guid(),
 }); // setting key 'ai.consent'
 // setting key 'ai.monthlyCapUsd'. Finite and bounded: an overflowed number is stored as null, which turns AI off.
 export const aiMonthlyCapUsdSchema = z.number().positive().finite().max(100_000);
@@ -85,7 +85,7 @@ export const diagnosisCandidateV1Schema = z
     cause: z.string(),
     firstCheck: z.string(),
     expectedFix: z.string(),
-    evidenceTicketIds: z.array(z.string().uuid()).max(8),
+    evidenceTicketIds: z.array(z.guid()).max(8),
     isGuess: z.boolean(),
   })
   .strict();
@@ -126,7 +126,7 @@ export const diagnosisReplySchema = z
                 expectedFix: z.string(),
                 isGuess: z.boolean(),
                 evidence: z
-                  .array(z.object({ ticketId: z.string().uuid(), ref: z.string() }).strict())
+                  .array(z.object({ ticketId: z.guid(), ref: z.string() }).strict())
                   .max(8),
               })
               .strict(),

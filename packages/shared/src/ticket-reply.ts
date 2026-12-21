@@ -26,7 +26,7 @@ export const figuresSchema = z
     downtimeMin: num,
     followMin: num,
     repairMin: z.number(),
-    perPerson: z.record(z.number()),
+    perPerson: z.record(z.string(), z.number()),
     overridden: z
       .array(z.enum(['responseMin', 'activeMin', 'waitMin', 'downtimeMin', 'repairMin']))
       .optional(),

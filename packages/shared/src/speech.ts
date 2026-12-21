@@ -51,7 +51,7 @@ export type SpeechStatus = z.infer<typeof speechStatusSchema>;
 
 /** `POST /speech/notes`: what the service heard, in the worker's language, and its English when it gave one. */
 export const speechHeardSchema = z
-  .object({ noteId: z.string().uuid(), heard: z.string(), english: z.string().nullable() })
+  .object({ noteId: z.guid(), heard: z.string(), english: z.string().nullable() })
   .strict();
 export type SpeechHeard = z.infer<typeof speechHeardSchema>;
 
@@ -61,7 +61,7 @@ export type SpeechHeard = z.infer<typeof speechHeardSchema>;
  */
 export const speechApprovedSchema = z
   .object({
-    noteId: z.string().uuid().optional(),
+    noteId: z.guid().optional(),
     lang: z.enum(SPEECH_LANGS),
     field: z.enum(SPEECH_FIELDS),
     heard: text.min(1),
