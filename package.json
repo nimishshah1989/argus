@@ -58,7 +58,8 @@
     "audit:purge": "tsx scripts/audit-purge.ts",
     "build:server": "tsx scripts/build-server.ts",
     "build:web": "pnpm --filter @uptimo/web build",
-    "audit:deps": "pnpm audit --audit-level high --prod"
+    "audit:deps": "pnpm audit --audit-level high --prod",
+    "private-data:pull": "bash tools/private-data-pull.sh"
   },
   "dependencies": {
     "pg": "^8.23.1",

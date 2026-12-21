@@ -430,7 +430,7 @@ All figures are for `year`, PM excluded:
 
 ### 2.9 calcAnalytics4 — Manpower (L1140, L1177–1266)
 
-**`nameInField(name, field)`:** splits on commas, trims, and requires an exact match. This avoids "Sagar" matching "Sagar T".
+**`nameInField(name, field)`:** splits on commas, trims, and requires an exact match. This avoids "Person A" matching "Person A T".
 
 The team list is **all** of settings.team, inactive members included ("historical completeness").
 
@@ -818,7 +818,7 @@ Settings keys read in this range:
 
 11. **Clickable KPI tiles everywhere,** each drilling into its supporting records (`openDrill(key)`), with keyboard access.
 
-12. **Exact-token name matching** for multi-person doneBy/supportedBy fields (avoids "Sagar" vs "Sagar T"), and team stats that include inactive staff for historical completeness.
+12. **Exact-token name matching** for multi-person doneBy/supportedBy fields (avoids "Person A" vs "Person A T"), and team stats that include inactive staff for historical completeness.
 
 13. **Chronological permanent Sr No,** independent of view sorting (it needs a stored sequence to be truly permanent).
 
