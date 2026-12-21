@@ -455,9 +455,8 @@ test('a head lands on Today with the live figures, a drill and the data checklis
 
   // Today first: the headline figures, and none of the ones that moved.
   await openHome(page, 'today');
-  for (const figure of dashboard)
-    if (HOME[figure.key] !== 'today' && HOME[figure.key] !== 'drill')
-      await expect(tile(page, figure.key)).toHaveCount(0);
+  const moved = dashboard.filter((figure) => !['today', 'drill'].includes(HOME[figure.key]!));
+  for (const figure of moved) await expect(tile(page, figure.key)).toHaveCount(0);
 
   // Bhaven's review rows 13 and 14: the machines down are one line under the search; the inbox is in the Action Center.
   await expect(page.locator('.today-down')).toBeVisible();
