@@ -136,7 +136,12 @@ describe('every Dashboard figure has the region the e2e looks for, on the page i
 
   it('names all 20 Dashboard figures in the spec, none missing and none extra, each with its page', () => {
     expect(Object.keys(labels).sort()).toEqual([...dashboard].sort());
-    expect(Object.keys(homes).sort()).toEqual([...dashboard].sort());
+    // The spec gives the drill-down keys a home too (`drill`); they draw no card, so they are left out here.
+    expect(
+      Object.keys(homes)
+        .filter((key) => !drills.has(key))
+        .sort(),
+    ).toEqual([...dashboard].sort());
   });
 
   it.each(dashboard)(
