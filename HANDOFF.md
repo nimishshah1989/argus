@@ -2,21 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
 
-## This PR: nightly production-readiness score (issue 1056, ADR 0240)
+## This PR: Gujarati catalogue out of every page start (speed, part 6)
 
-- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
-- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
-  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
-  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
-  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
-- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
-  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
-  /mnt/project-files/readiness/first-run/.
+- packages/shared/src/i18n split into `en.ts` and `gu.ts` (index.ts re-exports both, API unchanged); shared/config.ts imports `./i18n/en.js`.
+- apps/web/src/i18n/index.ts starts with English only; `setLanguage('gu')` fetches `@uptimo/shared/i18n/gu` first; `applyOverrides` keeps the overrides and lays them on once Gujarati arrives. With Gujarati off, `applyConfigLanguage` sets English without reading /config (that read was a second /config fetch on every start).
+- vite.config.ts: a `gu` chunk group (includeDependenciesRecursively false, or the group swallows the English); settings registry loads TranslationsView lazily (it imports the Gujarati).
+- Startup JS 456 -> 430 KB gz. Local phone Lighthouse (same machine, alternating builds): Floor 55-64 -> 73-74, Today 54-60 -> 59-67, Breakdowns 51-55 -> 60-61. Local LCP is not comparable to the demo (vite preview does not compress).
+- Tried and dropped: every plant settings view lazy (main 168 -> 141 KB gz) scored worse (Floor 63-69); not in this PR.
+- Test: `apps/web/src/i18n/gujarati-lazy.test.ts`.
+
+## Done before (same thread)
+
+- PR 1058 Fix Finder/Compare load once per data change; PR 1050 no engine runs in API reads; PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
 
 ## Next
 
-- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
-  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+- Whole-plant loads still in requests: report PDF/workbook/audit pack (~1.2 s). Phone Lighthouse: Today 72, Breakdowns 77, Floor 82 (targets Floor 90, others 80). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).
