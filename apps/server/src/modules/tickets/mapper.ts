@@ -106,6 +106,8 @@ export interface Tx {
   actingPersonId: string | null;
   /** Set by a PM close (49c): the plan the close is allowed to move, and `null` when there is none. */
   pmPlanId?: string | null;
+  /** Set by a PM close or late report that asked for a follow-up (ADR 0097): the problem text of that task. */
+  pmFollowUp?: string;
 }
 
 export interface LoadedCtx {
