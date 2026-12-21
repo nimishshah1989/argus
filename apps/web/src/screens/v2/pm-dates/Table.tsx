@@ -41,9 +41,14 @@ function When({ item, today }: { item: PmDate; today: string }) {
   const day = useDayWords();
   const n = dueIn(item, today);
   const late = n < 0 && item.state !== 'done' && item.state !== 'cancelled';
+  // ADR 0099: the day the plan's rule made it due, when the plan placed it on another day.
+  const target = item.targetOn && item.targetOn !== item.plannedOn ? item.targetOn : null;
   return (
     <span className="v2-pmd-stack">
       <span>{day(item.plannedOn)}</span>
+      {target ? (
+        <span className="v2-sub">{t('pmdates.targetWas', { day: day(target) })}</span>
+      ) : null}
       <span className={late ? 'v2-sub v2-pmd-late' : 'v2-sub'}>
         {n === 0
           ? t('pmdates.today')
@@ -84,6 +89,18 @@ function LastDone({ day, today }: { day: string | null; today: string }) {
   );
 }
 
+/** The date's stage, then Bhavin's Machine shift and Routine marks when the date has them (ADR 0099). */
+function StageCell({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  return (
+    <span className="v2-pmd-pills">
+      <StagePill stage={item.stage} />
+      {item.machineShift ? <KeyPill text={t('pmdates.machineShift')} tone="neutral" /> : null}
+      {item.routine ? <KeyPill text={t('pmdates.routine')} tone="neutral" /> : null}
+    </span>
+  );
+}
+
 function Row({
   item,
   today,
@@ -120,7 +137,7 @@ function Row({
         <LastDone day={item.lastDoneOn} today={today} />
       </td>
       <td>
-        <StagePill stage={item.stage} />
+        <StageCell item={item} />
       </td>
       <td>
         {item.assignments.length === 0 ? (

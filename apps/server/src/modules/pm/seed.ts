@@ -6,5 +6,7 @@ export {
   markImportedDone,
   moveImportedDate,
   restoreImportedDate,
+  setImportedFacts,
+  type PmSheetFacts,
   type HeldDate,
 } from './repo/import.js';

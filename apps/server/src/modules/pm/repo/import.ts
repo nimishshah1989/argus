@@ -1,6 +1,39 @@
 import type { PoolClient } from 'pg';
 import type { PmOccurrenceSource } from '@uptimo/shared';
 
+/** The facts Bhavin's PM Plan sheet gives a date (ADR 0099). */
+export interface PmSheetFacts {
+  targetOn: string | null;
+  machineShift: boolean;
+  routine: boolean;
+}
+
+/**
+ * Sets a stored date's sheet facts to the file's, whatever its state: they describe the date and change no workflow.
+ * True when something changed.
+ */
+export async function setImportedFacts(
+  client: PoolClient,
+  input: { planId: string; machineId: string; plannedOn: string } & PmSheetFacts,
+): Promise<boolean> {
+  const rows = (
+    await client.query(
+      `UPDATE pm_occurrence SET target_on = $4, machine_shift = $5, routine = $6, updated_at = now()
+        WHERE pm_plan_id = $1 AND machine_id = $2 AND planned_on = $3
+          AND (target_on IS DISTINCT FROM $4::date OR machine_shift <> $5 OR routine <> $6) RETURNING id`,
+      [
+        input.planId,
+        input.machineId,
+        input.plannedOn,
+        input.targetOn,
+        input.machineShift,
+        input.routine,
+      ],
+    )
+  ).rows;
+  return rows.length > 0;
+}
+
 /**
  * One dated visit from the workbook (`pnpm pm:dates`), in the state the sheet gives it: done (with its day), missed
  * (past and not done) or proposed. A day the plan already holds is left as it is; false then.
@@ -15,12 +48,13 @@ export async function importOccurrence(
     source: PmOccurrenceSource;
     state: 'done' | 'missed' | 'proposed';
     doneOn: string | null;
-  },
+  } & PmSheetFacts,
 ): Promise<boolean> {
   const rows = (
     await client.query(
-      `INSERT INTO pm_occurrence (tenant_id, pm_plan_id, machine_id, planned_on, source, state, done_on)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO pm_occurrence (tenant_id, pm_plan_id, machine_id, planned_on, source, state, done_on, target_on,
+                                  machine_shift, routine)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        ON CONFLICT ON CONSTRAINT pm_occurrence_plan_machine_day_unique DO NOTHING
        RETURNING id`,
       [
@@ -31,6 +65,9 @@ export async function importOccurrence(
         input.source,
         input.state,
         input.state === 'done' ? input.doneOn : null,
+        input.targetOn,
+        input.machineShift,
+        input.routine,
       ],
     )
   ).rows;
