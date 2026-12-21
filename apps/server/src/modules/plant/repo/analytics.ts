@@ -4,8 +4,11 @@ import { LIST_NAMES } from '@uptimo/shared';
 type Db = Pick<PoolClient, 'query'>;
 type Row = Record<string, unknown>;
 
-/** Every machine of the plant, switched off or scrapped ones too (history names them), with its segment's code. */
-export async function machinesForEngine(tx: Db): Promise<Row[]> {
+/**
+ * Every machine of the plant, switched off or scrapped ones too (history names them), with its segment's code; with
+ * `ids`, only those (a drill-down's rows).
+ */
+export async function machinesForEngine(tx: Db, ids?: readonly string[]): Promise<Row[]> {
   return (
     await tx.query(
       `SELECT m.id, m.code, s.code AS segment, m.category, m.cell, m.location, m.make, m.model, m.controller,
@@ -13,16 +16,20 @@ export async function machinesForEngine(tx: Db): Promise<Row[]> {
               m.year, m.purchased_on::text AS purchased_on, m.power_kw::float8 AS power_kw,
               m.capacity_kva::float8 AS capacity_kva, m.asset_code, m.status, m.criticality, m.metadata
          FROM machine m LEFT JOIN segment s ON s.id = m.segment_id
+        ${ids ? 'WHERE m.id = ANY($1::uuid[])' : ''}
         ORDER BY m.code, m.id`,
+      ids ? [ids] : [],
     )
   ).rows;
 }
 
-export async function movesForEngine(tx: Db): Promise<Row[]> {
+/** Every machine move of the plant, or with `ids` only those (a drill-down's rows). */
+export async function movesForEngine(tx: Db, ids?: readonly string[]): Promise<Row[]> {
   return (
     await tx.query(
       `SELECT id, machine_id, from_cell, to_cell, from_location, to_location, effective_from::text AS effective_from
-         FROM machine_move ORDER BY effective_from, id`,
+         FROM machine_move ${ids ? 'WHERE id = ANY($1::uuid[])' : ''} ORDER BY effective_from, id`,
+      ids ? [ids] : [],
     )
   ).rows;
 }

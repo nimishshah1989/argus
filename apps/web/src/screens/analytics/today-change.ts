@@ -3,15 +3,8 @@ import { figureMeasure, roundMove, type Measure } from '../../ui/meaning/index.j
 
 type Figure = FiguresReply['figures'][number];
 
-/** The prior period Today compares with: the same figures as the engine gave them this many days earlier. */
-export const COMPARE_DAYS = 30;
-
-/** The plant date `COMPARE_DAYS` before `asOf`, as `YYYY-MM-DD` (calendar arithmetic in UTC, no time zone drift). */
-export function priorDate(asOf: string): string {
-  const day = new Date(`${asOf}T00:00:00Z`);
-  day.setUTCDate(day.getUTCDate() - COMPARE_DAYS);
-  return day.toISOString().slice(0, 10);
-}
+// The prior date lives with the figures' contract: the server's daily warm keeps that date's run too.
+export { COMPARE_DAYS, priorDate } from '@uptimo/shared/analytics';
 
 /**
  * Figures with no earlier period to compare: a list or state of now. The six fleet counts and the two pictures
