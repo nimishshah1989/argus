@@ -47,7 +47,7 @@ function Rail({
   nav: NavItem[];
   menu: boolean;
   inert: boolean;
-  /** A wide screen keeps the rail open with its names only while pinned; unpinned it slides out on hover (review row 23). */
+  /** Open with its names unless folded to icons (ADR 0234). */
   pinned: boolean;
   onPin: () => void;
   /** The address now showing: a click on the link to it replaces the history entry instead of adding one. */
@@ -100,10 +100,12 @@ function RailLink({ item, at, onGo }: { item: NavItem; at?: string; onGo: () => 
       href={item.href}
       aria-current={item.current ? 'page' : undefined}
       data-end={item.end || undefined}
+      // Folded to icons, the name shows on hover (ADR 0234).
+      title={item.label}
       onClick={(e) => {
         if (!isPlain(e)) return;
         e.preventDefault();
-        // A mouse click lets the rail slide back in; a keyboard press keeps focus where it is.
+        // A mouse click drops focus from the link; a keyboard press keeps focus where it is.
         if (e.detail > 0) e.currentTarget.blur();
         onGo();
         navigate(item.href, { replace: item.href === at });
@@ -139,16 +141,15 @@ function PinButton({ pinned, onPin }: { pinned: boolean; onPin: () => void }) {
 const PIN_KEY = 'uptimo.rail.pinned';
 
 /**
- * Whether a wide screen keeps the rail open (Bhaven's review row 23). It used to stay open on any screen 1280 px or
- * wider, so in a full Chrome window it never slid out or in, while a narrower window (Claude's browser pane) did. Now
- * it slides on hover everywhere unless the person pins it open; the choice stays in this browser.
+ * Whether the rail is open (ADR 0234): open with the names unless the person folds it to icons with the button at its
+ * foot; the choice stays in this browser. It never opens over the page on hover (Nimish, 21 Dec).
  */
 function usePinned(): [boolean, () => void] {
   const [pinned, setPinned] = useState(() => {
     try {
-      return typeof localStorage !== 'undefined' && localStorage.getItem(PIN_KEY) === '1';
+      return typeof localStorage === 'undefined' || localStorage.getItem(PIN_KEY) !== '0';
     } catch {
-      return false;
+      return true;
     }
   });
   const toggle = () =>
@@ -244,7 +245,6 @@ export function Shell({
           account={account}
         />
         <Body index={index} covered={drawer !== null} onSearch={search ? ui.setSearch : null}>
-          <PageHead title={title} plant={plant} />
           {children}
         </Body>
       </div>
@@ -306,22 +306,6 @@ function Body({
         </OpenSearchContext.Provider>
       </main>
     </div>
-  );
-}
-
-/**
- * The page's name at the top of the page on a wide screen, where the header row is the top menu (ADR 0230). The
- * header's own title stays the page's heading, so this copy is drawn from attributes: the page's text (search, copy,
- * tests) holds the name once.
- */
-function PageHead({ title, plant }: { title: string; plant?: string }) {
-  return (
-    <div
-      className="v2-page-head"
-      aria-hidden="true"
-      data-title={title}
-      data-plant={plant || undefined}
-    />
   );
 }
 
