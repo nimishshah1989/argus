@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, machineFor, raiseTicketViaApi, signIn } from './fixtures.js';
+import { openQueue } from './desk-queue.js';
 import { commandViaApi, getJson } from './fixtures-actions.js';
 
 /**
@@ -90,10 +91,7 @@ async function expectParentOverdue(page: Page, ref: string): Promise<void> {
 /** The Tasks tab: the task by state, reason and date, earliest expected date first. */
 async function expectTasksTab(page: Page, ref: string): Promise<void> {
   await page.goto('/desk');
-  await page
-    .getByRole('group', { name: 'Open lists' })
-    .getByRole('button', { name: /^Tasks \(/ })
-    .click();
+  await openQueue(page, /^Tasks \(/);
   const card = page.getByTestId('tasks-tab').getByRole('link').filter({ hasText: ref });
   await expect(card).toContainText('Overdue');
   await expect(card).toContainText('Waiting for spare');

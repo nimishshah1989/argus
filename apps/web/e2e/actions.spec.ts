@@ -8,6 +8,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { apiLogin, raiseTicketViaApi, signIn } from './fixtures.js';
 import { actionMachines, commandViaApi, getJson } from './fixtures-actions.js';
+import { openQueue } from './desk-queue.js';
 
 /**
  * The action matrix: six tickets in six states, eight logins, one rule. Every button the ticket
@@ -223,7 +224,7 @@ test('E2 shows the quick action on the desk card', async ({ page }) => {
     await expect(card.getByRole('button', { name: label, exact: true })).toBeVisible();
   };
   await expectQuick('open', 'Start work');
-  await page.getByRole('button', { name: /^Work \(\d+\)$/ }).click();
+  await openQueue(page, /^Work \(\d+\)$/);
   await expectQuick('handed over', 'Pick up');
   await page.getByRole('navigation', { name: 'Desk' }).getByRole('link', { name: /^Mine/ }).click();
   await expectQuick('waiting', 'Resume work');
