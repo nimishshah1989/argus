@@ -94,6 +94,9 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM information_schema.columns
                 WHERE table_schema = 'public' AND table_name = 'file' AND column_name = 'message_id')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_work') AS installed`,
+  '0030_pm_occurrence_sheet_facts.sql': `SELECT (SELECT count(*) FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'pm_occurrence'
+         AND column_name IN ('target_on', 'machine_shift', 'routine')) = 3 AS installed`,
   '0100_report_person_removed.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'breakdown_report_person'
