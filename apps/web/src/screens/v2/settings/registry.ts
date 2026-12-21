@@ -1,8 +1,7 @@
-import type { ComponentType } from 'react';
+import { lazy, type ComponentType } from 'react';
 import type { PlantPage } from './pages.js';
 import { CompanyView } from './CompanyView.js';
 import { SetupView } from '../setup/View.js';
-import { TranslationsView } from './TranslationsView.js';
 import { JobsView } from './JobsView.js';
 import { AccessView } from '../settings-access/View.js';
 import { AuditView } from '../settings-audit/View.js';
@@ -44,5 +43,8 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   'analytics-profile': ProfileView,
   // S26-7
   company: CompanyView,
-  translations: TranslationsView,
+  // Lazy: it holds the whole Gujarati catalogue, which no other page start should parse (speed, 21 Dec).
+  translations: lazy(() =>
+    import('./TranslationsView.js').then((module) => ({ default: module.TranslationsView })),
+  ),
 };
