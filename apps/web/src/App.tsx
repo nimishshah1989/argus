@@ -79,6 +79,7 @@ const DataChecklistPage = page(
   'DataChecklistPage',
 );
 const MachinePageRoute = page(() => import('./screens/v2/analytics-routes.js'), 'MachinePageRoute');
+const TodayDrillRoute = page(() => import('./screens/v2/analytics-routes.js'), 'TodayDrillRoute');
 const PlannerRoute = page(() => import('./screens/v2/planner/View.js'), 'PlannerRoute');
 const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'WorkFlowRoute');
 const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
@@ -140,6 +141,7 @@ export function App() {
           <Route path="/analytics/today/checklist" element={<DataChecklistPage />} />
           <Route path="/analytics/today/action-center" element={<ActionCenterRoute />} />
           <Route path="/analytics/today/dashboards" element={<DashboardsRoute />} />
+          <Route path="/analytics/today/drill/:kind" element={<TodayDrillRoute />} />
           <Route path="/analytics/machines/:id" element={<MachinePageRoute />} />
           <Route path="/analytics/planner" element={<PlannerRoute />} />
           <Route path="/spares" element={<SparesRoute />} />

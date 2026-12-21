@@ -1,0 +1,82 @@
+/** Words for Today's drill-downs that are not entry lists (Bhaven's review row 18, from the old tool). */
+export const todayDrillPagesEn = {
+  'todayDrill.avail.title': 'Fleet availability',
+  'todayDrill.avail.desc':
+    'Share of available hours the CNC fleet was not lost to breakdowns or preventive maintenance, by cell, lowest availability first.',
+  'todayDrill.avail.note':
+    'availability = 1 − BD % − PM %, where BD % = BD hours ÷ total available hours over the period the Today card reads (each machine counted from its purchase date, about {{perMachine}} hrs per machine) and PM % = PM hours ÷ the same hours. Plant: 1 − {{bd}} − {{pm}} − {{ev}} for plant events = {{av}}, the Today card’s figure. A cell’s line leaves plant events out.',
+  'todayDrill.avail.kpiPlant': 'Plant availability',
+  'todayDrill.avail.kpiPlantSub': 'all CNC machines in production data',
+  'todayDrill.avail.kpiLow': 'Lowest cell',
+  'todayDrill.avail.kpiHigh': 'Highest cell',
+  'todayDrill.avail.table': 'Availability by cell',
+  'todayDrill.bdpct.title': 'Plant BD %',
+  'todayDrill.bdpct.desc':
+    'Breakdown downtime as a share of available hours: by month for the year chosen, and by cell for the years picked.',
+  'todayDrill.bdpct.note':
+    'plant BD % = BD hours ÷ total available hours = {{bdHours}} ÷ {{available}} = {{bd}}. Monthly BD % = that month’s BD hours ÷ that month’s available hours (a month still running counts only its days so far). PM % is worked out the same way from PM hours.',
+  'todayDrill.bdpct.kpiBd': 'Plant BD %',
+  'todayDrill.bdpct.kpiBdSub': '{{n}} BD hrs',
+  'todayDrill.bdpct.kpiPm': 'Plant PM %',
+  'todayDrill.bdpct.kpiPmSub': '{{n}} PM hrs',
+  'todayDrill.bdpct.chart': 'Monthly BD % and PM %, {{year}}',
+  'todayDrill.bdpct.chartSub':
+    'Each month’s share of its available hours; a month with no records is a gap.',
+  'todayDrill.bdpct.axis': '% of available hours',
+  'todayDrill.bdpct.table': 'By cell',
+  'todayDrill.daily.title': 'Daily breakdown pattern',
+  'todayDrill.daily.desc':
+    'How breakdowns spread across weeks and weekdays. Both the complaints per day and the BD hours per day cards open this page.',
+  'todayDrill.daily.note':
+    'days in record = first to last breakdown date, both included ({{from}} to {{to}} = {{days}} days; a month with no records left out). Complaints per day = {{count}} ÷ {{days}} = {{perDay}}. BD hours per day = {{hours}} ÷ {{days}} = {{hoursPerDay}}. Days with no entry count as zero; weekday averages divide by the number of that weekday in the record.',
+  'todayDrill.daily.kpiPerDay': 'Avg complaints / day',
+  'todayDrill.daily.kpiPerDaySub': '{{n}} days in record',
+  'todayDrill.daily.kpiHoursPerDay': 'Avg BD hours / day',
+  'todayDrill.daily.kpiHoursPerDaySub': 'NO DT counted as 0',
+  'todayDrill.daily.kpiBusiest': 'Busiest day',
+  'todayDrill.daily.kpiBusiestValue': '{{n}} breakdowns',
+  'todayDrill.daily.kpiNone': 'Days with no breakdown',
+  'todayDrill.daily.kpiNoneSub': 'includes Sundays and holidays',
+  'todayDrill.daily.chart': 'Weekly trend',
+  'todayDrill.daily.chartSub':
+    'Breakdowns (bars) and downtime hours (line) per week, weeks starting Monday.',
+  'todayDrill.daily.weekdays': 'By weekday',
+  'todayDrill.daily.busiest': 'Busiest 10 days, by breakdowns',
+  'todayDrill.daily.worst': 'Worst 10 days, by downtime hours',
+  'todayDrill.weekday.Monday': 'Monday',
+  'todayDrill.weekday.Tuesday': 'Tuesday',
+  'todayDrill.weekday.Wednesday': 'Wednesday',
+  'todayDrill.weekday.Thursday': 'Thursday',
+  'todayDrill.weekday.Friday': 'Friday',
+  'todayDrill.weekday.Saturday': 'Saturday',
+  'todayDrill.weekday.Sunday': 'Sunday',
+  'todayDrill.permachine.title': 'BD hours per machine',
+  'todayDrill.permachine.desc':
+    'Every CNC machine ranked by total downtime hours. A machine opens its page.',
+  'todayDrill.permachine.note':
+    'average BD hours per machine = total downtime {{total}} hrs ÷ {{n}} CNC machines = {{avg}} hrs. “vs average” = the machine’s hours ÷ that average. The median is the middle machine when all are sorted by hours, so a few bad machines do not pull it up.',
+  'todayDrill.permachine.kpiAvg': 'Average per machine',
+  'todayDrill.permachine.kpiAvgSub': '{{n}} CNC machines',
+  'todayDrill.permachine.kpiMedian': 'Median machine',
+  'todayDrill.permachine.kpiMedianSub': 'middle machine by hours',
+  'todayDrill.permachine.kpiAbove': 'Above average',
+  'todayDrill.permachine.kpiZero': 'No breakdowns',
+  'todayDrill.permachine.kpiZeroSub': 'zero breakdowns in the years picked',
+  'todayDrill.permachine.table': 'CNC machines by downtime hours',
+  'todayDrill.bdfree.title': 'Breakdown-free machines',
+  'todayDrill.bdfree.desc':
+    'Every CNC machine ranked by days since its last breakdown. A machine is running clean when it has had no breakdown in the last {{n}} days. A machine opens its page.',
+  'todayDrill.bdfree.note':
+    'running clean = machines whose last breakdown was {{n}} or more days ago, or that have none on record. A breakdown is any non-PM entry, NO DT included. The record is the best day of the last year, as on the Today card.',
+  'todayDrill.bdfree.kpiClean': 'Running clean',
+  'todayDrill.bdfree.kpiBroke': 'Broke in the last {{n}} days',
+  'todayDrill.bdfree.kpiBrokeSub': 'at least one breakdown',
+  'todayDrill.bdfree.kpiRecord': 'Record',
+  'todayDrill.bdfree.kpiLongest': 'Longest clean run',
+  'todayDrill.bdfree.none': 'None on record',
+  'todayDrill.bdfree.clean': 'Running clean',
+  'todayDrill.bdfree.broke': 'Broke recently',
+  'analytics.figure.dashboard.drills': "Today's drill-downs",
+  'analytics.figure.dashboard.drills-free': 'Drill-down: breakdown-free machines',
+  'todayDrill.bdfree.table': 'CNC machines by days since the last breakdown',
+};

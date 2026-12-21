@@ -143,6 +143,8 @@ export const FIGURE_LABELS: Record<string, MessageKey> = {
   'dashboard.costliest-problems': 'analytics.figure.dashboard.costliest-problems',
   'dashboard.bubble-chart': 'analytics.figure.dashboard.bubble-chart',
   'dashboard.expansion-timeline': 'analytics.figure.dashboard.expansion-timeline',
+  'dashboard.drills': 'analytics.figure.dashboard.drills',
+  'dashboard.drills-free': 'analytics.figure.dashboard.drills-free',
   'dashboard.plant-events': 'analytics.figure.dashboard.plant-events',
   'dashboard.fleet-availability': 'analytics.figure.dashboard.fleet-availability',
   'dashboard.plant-bd-pct': 'analytics.figure.dashboard.plant-bd-pct',

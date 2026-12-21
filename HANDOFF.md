@@ -2,18 +2,22 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
+**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: drill-downs and the morning figures read (speed, part 3)
+## This PR: Bhaven's review row 18 (Today drill-downs; ADR 0225)
 
-- Cosmos CloudWatch, 16-21 Dec (24,442 API requests): overall server p99 0.30 s; `/analytics/drill` 5-7 s on every call; figures 7-17 s on the first read each morning; action-center p99 1.2 s; insights up to 3.8 s. Six drills at once held every other request (emergencies/active 15 ms -> 5.5 s).
-- Drill: `loadDrillData` (load.ts) reads only the asked machines, moves or tickets by primary key (`machinesForEngine`, `movesForEngine`, `ticketsForEngine` take optional ids), mapped as `loadEngineData` maps them. Before: whole plant per call.
-- Daily warm (jobs.ts) also keeps the run for `priorDate(today)` (30 days back), which Today's change reads; that date was a cold miss computed inside the API each morning. `COMPARE_DAYS`/`priorDate` moved to `@uptimo/shared/analytics` (web re-exports).
+- Engine keys `dashboard.drills` (rows as columns, split by cell with the cards' rules, monthly shares, days, per machine) and `dashboard.drills-free` (as-of); both out of the widget catalogue. `today-drills.test.ts` pins each total to its card.
+- Face `screens/v2/today-drill/` (model.ts picks the page; entries.ts, pages.ts, machine-pages.ts build them); route `/analytics/today/drill/:kind`; Today cards link there with `?years=` carried (`withYears`).
+- Seed `plan/review-b18-seed`: ADR 0225 and the test pins (excluded figures, many years, plant events, widget catalogue, dashboard, regions, fidelity, destinations).
+- Unverified: the Plant BD % and Fleet availability cards count downtime of every non-excluded machine but hours of production machines only; the page shows those cells with a dash. Worth checking on Cosmos.
 
-## Done before (same thread)
+## Bhaven's review, where it stands
 
-- PR 1040: figures reply text cached per kept run + ETag/304. PR 1042: lazy pages (main script 383 -> 168 KB gzip), domain sideEffects false, figures refetch 5 min.
+- Merged: batches 1-4, register 5a-5e, machine page (1035), explorer rows 59-66 (1037), row 85 (1038), row 81 (1041). Desk thread: batches 7, 10; owns rows 69 and 72.
+- On hold: 11, 27, 28, 30, 49, 68, 77. Waiting on Bhaven: 19, 77, 80. Row 66 column check waits on the 20 Dec export.
+- Status sheet: /mnt/project-files/bhaven-review/bhaven-review-status.xlsx (built by a script in the thread; refresh once 18, 81, 85, 69, 72 are live).
 
 ## Next
 
-- Action center and insights outliers; RDS db.t4g.micro at 86 MB free (upsize is Nimish's call); re-measure per-route p99 after a day of use (Mac, profile argus-demo -> UptimoSetup role).
+- After row 18 is live: refresh the status sheet and report.
+- Local: gallery "each page opens the tickets behind it" (analytics-breakdown-pages.spec.ts:237) fails locally on untouched main too.
