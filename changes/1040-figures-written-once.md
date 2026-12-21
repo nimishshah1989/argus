@@ -1,0 +1,1 @@
+Speed: the figures read is written once per kept run and reader kind and tagged, so a repeat read costs about 60 ms of server time instead of about 360 ms on a Cosmos-sized plant, and a browser that already holds it gets a 304 with no body.
