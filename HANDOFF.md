@@ -2,21 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/prefetch-after-load
 
-## This PR: nightly production-readiness score (issue 1056, ADR 0240)
+## This PR: lighter page start on phones
 
-- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
-- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
-  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
-  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
-  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
-- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
-  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
-  /mnt/project-files/readiness/first-run/.
+- `App.tsx`: the other pages are prefetched 8 s after the load event, not at it. On a local production build at
+  phone throttling, Floor scored about 70 with the prefetch at load and 84-91 with the delay (alternating builds).
+- `app-update.ts`: `inChangeover` returns early with no shifts, so it builds no date formatter on every render.
+- Machine page: the AMC/legal records block asks `/settings/registers` only for a login holding
+  `settings.lists`; the rest got a 403 on every open (load test finding 5).
+- Test: `apps/web/src/app-update-no-shifts.test.ts`.
 
 ## Next
 
-- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
-  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+- Speed thread: cold figures reads queue one at a time in the worker (load test finding 3); figures reply is
+  ~6.6 MB raw on first open (finding 4). Phone Lighthouse for Today and Breakdowns is still under 80.
