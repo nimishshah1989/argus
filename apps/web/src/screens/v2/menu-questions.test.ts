@@ -52,17 +52,17 @@ const tabs = (role: string, id: string) =>
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
 describe('the rail names seven entries in the floor’s words', () => {
-  it('names them in the ADR’s words and order, then Chat, Park for later and the desk', () => {
+  it('names them in the ADR’s words, in the top menu’s order (ADR 0230), then Chat and the desk', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
       'Today',
-      'Machines',
       'Breakdowns',
-      'PM',
+      'Machines',
       'Spares',
+      'PM',
       'Team',
       'Reports',
-      'Chat',
       'Park for later',
+      'Chat',
       'Desk',
     ]);
     expect(
@@ -202,14 +202,14 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
   it('opens each entry on its first page: Breakdowns opens the log, Team opens Manpower', () => {
     expect(rail('head').map((item) => item.href)).toEqual([
       '/analytics/today',
-      '/analytics/machines',
       '/analytics/breakdowns',
-      '/analytics/pm-dates',
+      '/analytics/machines',
       '/spares',
+      '/analytics/pm-dates',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
-      '/chat',
       '/analytics/park',
+      '/chat',
       '/desk/mine',
     ]);
   });

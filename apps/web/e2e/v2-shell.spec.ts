@@ -8,8 +8,11 @@ import { openProfile } from './profile.js';
  * that moves through the router. They run on the Machines register, a v2 screen at its v1 address; the shell is the
  * frame, so what the register shows does not matter and nothing is stubbed.
  */
-/** The menu of floor words (ADR 0086; Spares waits for its pages); the Guide is the header's "?", not a rail entry. */
-const SECTIONS = ['Today', 'Machines', 'Breakdowns', 'PM', 'Spares', 'Team', 'Reports'];
+/**
+ * The menu of floor words (ADR 0086) in the top menu's order (ADR 0230): a wide screen's bar shows seven names and the
+ * desk, with Spares under Machines and Park for later under Reports; the phone menu lists each right after its parent.
+ */
+const BAR = ['Today', 'Breakdowns', 'Machines', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
 
@@ -26,12 +29,9 @@ test('the Desk link ends the rail for a head, and a click on it opens the desk',
   page,
 }) => {
   await openMachines(page, 'head');
-  await expect(rail(page).getByRole('link')).toHaveText([
-    ...SECTIONS,
-    'Chat',
-    'Park for later',
-    'Desk',
-  ]);
+  await expect(rail(page).getByRole('link')).toHaveText(BAR);
+  await rail(page).getByRole('link', { name: 'Machines', exact: true }).hover();
+  await expect(rail(page).getByRole('link', { name: 'Spares', exact: true })).toBeVisible();
   await expect(rail(page).getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
     'aria-current',
     'page',
