@@ -1,0 +1,1 @@
+Speed: a figures read never runs the analytics engine inside the web server any more; a date with nothing prepared is computed by the background worker while the read waits, so one slow page no longer freezes everyone else's.
