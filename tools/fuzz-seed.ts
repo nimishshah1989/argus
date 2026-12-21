@@ -1,5 +1,5 @@
 /**
- * Gives the fuzzer one of each thing a fresh demo plant has none of (ADR 0250): a dashboard of the signed-in login, a
+ * Gives the fuzzer one of each thing a fresh demo plant has none of (ADR 0255): a dashboard of the signed-in login, a
  * roster entry, an open emergency, and a chat room with a member and a file. `pnpm fuzz:config` reads ids from the
  * database before the run, so without these every call that names one answers 404 and the 2xx share drops.
  * Everything goes through the API, so the rows are the ones a person would make. Local servers only.

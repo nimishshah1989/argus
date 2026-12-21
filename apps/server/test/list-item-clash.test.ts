@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.js';
 import { startTestDb, type TestDb } from './harness.js';
 
-// The fuzzer (ADR 0250) saved a list entry whose code another entry used in another letter case: the list's
+// The fuzzer (ADR 0255) saved a list entry whose code another entry used in another letter case: the list's
 // trigger refused it with 23505 and the route answered 500. A clash is the caller's mistake: 409, naming the field.
 const A = '10000000-0000-0000-0000-000000000001';
 const PERSON = '10000000-0000-0000-0000-000000000021';
