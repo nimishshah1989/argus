@@ -138,7 +138,7 @@ function whoAmI(data) {
     edge += role.share;
     if (at < edge || name === entries[entries.length - 1][0]) {
       const username = role.users[(__VU - 1) % role.users.length];
-      return { role, username, ...data.sessions[username] };
+      return { role, roleName: name, username, ...data.sessions[username] };
     }
   }
   throw new Error('no role');
@@ -153,6 +153,12 @@ function pickPage(role) {
 
 const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
+/** `since` as the app sends it: the window's start rounded down to the hour. */
+const sinceHours = (hours) =>
+  encodeURIComponent(
+    new Date(Math.floor((Date.now() - hours * 3_600_000) / 3_600_000) * 3_600_000).toISOString(),
+  );
+
 function fill(url, me, data) {
   const ticket = pick(data.tickets);
   const year = Number(day(0).slice(0, 4));
@@ -162,6 +168,8 @@ function fill(url, me, data) {
     .replaceAll('{ticket}', ticket.id)
     .replaceAll('{machine}', url.includes('{ticket}') ? ticket.machine : pick(data.machines))
     .replaceAll('{monthAgo}', day(-30))
+    .replaceAll('{since30}', sinceHours(30 * 24))
+    .replaceAll('{since1}', sinceHours(24))
     .replaceAll('{monthStart}', `${month}-01`)
     .replaceAll(
       '{monthEnd}',
@@ -197,12 +205,12 @@ function wave(urls, me, page, etags) {
 }
 
 /** A list read a page of 200 at a time, one after another, to its end (TanStack's infinite query). */
-function readPaged(spec, me, page) {
-  if (!spec.paged) return 0;
+function readPaged(first, me, page) {
+  if (!first) return 0;
   let ms = 0;
   let cursor = null;
   do {
-    const url = cursor ? `${spec.paged}&cursor=${encodeURIComponent(cursor)}` : spec.paged;
+    const url = cursor ? `${first}&cursor=${encodeURIComponent(cursor)}` : first;
     const started = Date.now();
     const res = http.get(`${BASE}${url}`, {
       headers: headers(me.token),
@@ -217,15 +225,19 @@ function readPaged(spec, me, page) {
 /** Opening a page: the shell's reads, then the page's own, then any reads that page in turn. */
 function openPage(page, me, data, etags) {
   const spec = PAGES[page];
-  const reads = spec.reads.map((url) => fill(url, me, data));
+  // A read may be asked only by some roles ({ url, only }), as the app gates it.
+  const reads = spec.reads
+    .filter((read) => typeof read === 'string' || read.only.includes(me.roleName))
+    .map((read) => fill(typeof read === 'string' ? read : read.url, me, data));
   let ms = wave(SHELL, me, page, etags) + wave(reads, me, page, etags);
-  ms += readPaged(spec, me, page);
+  const paged = spec.paged ? fill(spec.paged, me, data) : null;
+  ms += readPaged(paged, me, page);
   pageMs.add(ms, { page });
-  return reads;
+  return { reads, paged };
 }
 
 /** Staying on the page: the 5 s polls, and every 30 s the page's other reads again. */
-function stay(page, reads, me, seconds, etags) {
+function stay(page, { reads, paged }, me, seconds, etags) {
   const spec = PAGES[page];
   for (let t = 5; t <= seconds; t += 5) {
     sleep(5);
@@ -253,7 +265,7 @@ function stay(page, reads, me, seconds, etags) {
         `${page} (refresh)`,
         etags,
       );
-      readPaged(spec, me, `${page} (refresh)`);
+      readPaged(paged, me, `${page} (refresh)`);
     }
   }
 }
@@ -269,8 +281,8 @@ export function person(data) {
     sleep(Math.random() * 60);
   }
   const page = pickPage(me.role);
-  const reads = openPage(page, me, data, etags);
-  stay(page, reads, me, THINK_MIN + Math.floor(Math.random() * (THINK_MAX - THINK_MIN)), etags);
+  const opened = openPage(page, me, data, etags);
+  stay(page, opened, me, THINK_MIN + Math.floor(Math.random() * (THINK_MAX - THINK_MIN)), etags);
 }
 
 /** COLD figures reads at once, each for a day nobody has asked for: the worker works them out while the readers wait. */
