@@ -2,20 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/engine-faster
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** plan/run-single-flight
 
-## This PR: a figures run takes about a quarter less time
+## This PR: `POST /analytics/run` many at once no longer ends in 500s
 
-- Load test (finding 3): cold figures reads queue one at a time in the worker, so the time of one run decides how
-  long the last of a burst waits. CPU profile of `run()` at 5 years / 6,750 breakdowns: `dailyPattern` and
-  `perMachine` (today-drills.ts) filtered the whole log once per day / per machine; problem-group regexes ran again
-  for the same text in every figure that classifies reports.
-- Now: one pass by date and by machine; `firstMatch` keeps the answer per text (cleared past 50,000 texts);
-  `runForTenant` reads the plant through `engineDataNow` (frozen, reused until the data stamp changes).
-- Local bench, same input: 1.68-2.10 s a run before, 1.17-1.55 s after; output byte-identical (`cmp`, two dates).
-- Test: `apps/server/test/analytics-run-reuses-load.test.ts`.
+- API fuzz thread (21 Dec): 40 calls at once each ran the engine inside one tenant transaction; queued behind the
+  others' CPU, a transaction sat idle past the pool's 60 s limit (ADR 0074), Postgres killed it, the save failed.
+- Now (routes.ts `storedFigures`): read the plant in a short transaction (`runInput`), run the engine outside
+  (`runEngine`), save in a second short one. Calls for the same plant, date and years while one is under way share
+  its answer. `runForTenant` keeps its one-transaction shape for the worker.
+- Built on plan/engine-faster (PR 1077); merge that first. No web screen calls this route today.
+- Test: `apps/server/test/analytics-run-shared.test.ts` (12 at once start one run; fails without the sharing).
 
 ## Next
 
-- The rest of a run is mostly the forecast Monte Carlo (2,000 draws per machine, fixed draw order): left as is.
-- Smaller figures reply (6.6 MB raw) is still open in the speed thread.
+- Speed thread: figures reply ~6.6 MB raw (a10-problems 5 MB, data-checklist 3 MB, breakdown-log 2 MB of the run);
+  splitting it per screen is the next big win and needs a design pass.
