@@ -119,6 +119,10 @@ export const reviewEn = {
   'review.doc.failed': 'Could not save. Check your connection and try again.',
   'review.doc.excelFailed': 'The Excel file could not be made. Try again.',
   'review.expansion.more': 'and {{n}} more',
+  'review.expansion.open': 'List the machines added in a year',
+  'review.expansion.pick': 'Machines added in',
+  'review.expansion.latest': 'The latest year ({{year}})',
+  'review.expansion.listTitle': 'Machines added in {{year}}',
   'review.addMachine.button': 'Add machine',
   'review.addMachine.title': 'Add a machine',
   'review.addMachine.sub':

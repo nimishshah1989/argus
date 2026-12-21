@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FiguresReply } from '@uptimo/shared/analytics';
+import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import { cardSection, withYears, type CardSection } from './cards.js';
 
 type Figure = FiguresReply['figures'][number];
@@ -54,7 +55,9 @@ describe("Today with a year picked (Bhaven's review row 17)", () => {
   });
 
   it('the breakdown-free card stays one card when the years go into its link', () => {
-    const lead = {
+    const lead: KpiData = {
+      delta: { text: '', up: false, good: true, flat: true },
+      period: '',
       id: 'dashboard.breakdown-free',
       label: 'free',
       value: '12 of 27',
@@ -62,7 +65,7 @@ describe("Today with a year picked (Bhaven's review row 17)", () => {
       meaning: '',
       more: '',
       link: { href: '/analytics/today/drill/free', label: 'open' },
-    } as const;
+    };
     const band = { kpi: lead } as unknown as NonNullable<CardSection['band']>;
     const section = withYears(
       { id: 'free', title: '', sub: '', hero: true, kpis: [lead], band },
