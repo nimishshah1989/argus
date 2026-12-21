@@ -6,13 +6,15 @@ type Row = Record<string, unknown>;
 /**
  * Every ticket of the plant with the fields the analytics engines read, in the order they were reported.
  * Cancelled ones are included (the engine decides what counts); no names, notes or phone numbers are read.
+ * With `ids`, only those tickets (a drill-down's rows), by primary key.
  */
-export async function ticketsForEngine(tx: Db): Promise<Row[]> {
+export async function ticketsForEngine(tx: Db, ids?: readonly string[]): Promise<Row[]> {
   return (
     await tx.query(
       `SELECT id, ref, kind, status, machine_id, reported_at, closed_at, raised_channel, downtime_min,
               repair_min, work_type, parent_id, task_reason, task_expected_on::text AS task_expected_on
-         FROM ticket ORDER BY reported_at, id`,
+         FROM ticket ${ids ? 'WHERE id = ANY($1::uuid[])' : ''} ORDER BY reported_at, id`,
+      ids ? [ids] : [],
     )
   ).rows;
 }
