@@ -187,7 +187,9 @@ describe('who a shared phone may choose', () => {
     const shown = await listed(token);
     expect(shown.map((p) => p.id)).toEqual([people.floor2, people.floor]);
     expect(shown.map((p) => p.inCell)).toEqual([true, false]);
-    const chosen = await call('POST', '/api/v1/auth/acting', token, { actingPersonId: people.floor });
+    const chosen = await call('POST', '/api/v1/auth/acting', token, {
+      actingPersonId: people.floor,
+    });
     expect(chosen.statusCode).toBe(200);
   });
 
