@@ -2,6 +2,11 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+// The desk, its settings and the plant settings stay in the first download: the desk is a desktop's first screen,
+// and these are the pages kept usable offline (read-only Settings, frozen ticket timers).
+import { DeskMinePage, DeskRoute, DeskTeamPage } from './screens/v2/desk/Page.js';
+import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
+import { SettingsView } from './screens/v2/settings/View.js';
 import { PasswordView } from './screens/v2/password/View.js';
 import { SignInView } from './screens/v2/sign-in/View.js';
 import { WhoView } from './screens/v2/who/View.js';
@@ -35,13 +40,16 @@ const loaders: (() => Promise<unknown>)[] = [];
 /**
  * Once the document has loaded, the other pages are fetched in the background: a page opened later (or after the
  * signal drops, offline) is then already in this document, as it was when every page came in one download. The
- * window's load event, not a timer, so a page whose clock is held (a test, a frozen tab) still gets them.
+ * window's load event, not a timer, so a page whose clock is held (a frozen tab) still gets them.
  */
 function usePrefetchPages(): void {
   useEffect(() => {
     const fetchAll = () => {
       for (const load of loaders) load().catch(() => undefined);
     };
+    // Production only: the service worker precaches every page there, so this costs nothing on a repeat visit. In
+    // development each page is hundreds of untransformed modules, which would slow every page opened.
+    if (!import.meta.env.PROD) return;
     if (document.readyState === 'complete') {
       fetchAll();
       return;
@@ -51,9 +59,6 @@ function usePrefetchPages(): void {
   }, []);
 }
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
-const DeskMinePage = page(() => import('./screens/v2/desk/Page.js'), 'DeskMinePage');
-const DeskRoute = page(() => import('./screens/v2/desk/Page.js'), 'DeskRoute');
-const DeskTeamPage = page(() => import('./screens/v2/desk/Page.js'), 'DeskTeamPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
@@ -62,10 +67,6 @@ const AddBreakdownPage = page(
 const EditBreakdownPage = page(
   () => import('./screens/v2/breakdown-edit/Page.js'),
   'EditBreakdownPage',
-);
-const DeskSettingsView = page(
-  () => import('./screens/v2/desk-settings/View.js'),
-  'DeskSettingsView',
 );
 const ActionCenterRoute = page(
   () => import('./screens/v2/analytics-routes.js'),
@@ -83,7 +84,6 @@ const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'Work
 const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
 const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDatesRoute');
 const ChatRoute = page(() => import('./screens/v2/chat/View.js'), 'ChatRoute');
-const SettingsView = page(() => import('./screens/v2/settings/View.js'), 'SettingsView');
 const SparesRoute = page(() => import('./screens/v2/spares/View.js'), 'SparesRoute');
 const EmergencyRoute = page(() => import('./screens/v2/emergency/LogView.js'), 'EmergencyRoute');
 
