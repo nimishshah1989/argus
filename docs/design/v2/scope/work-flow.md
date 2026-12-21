@@ -47,3 +47,9 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | Day colour full at 8 hours                                    | his page        | built     | People grid                                                      |
 | Sort people by hours logged                                   | his page        | not built | ADR 0110 §4 still holds; Nimish to decide (ADR 0211)             |
 | Work flow analysis inside Manpower                            | Bhaven's row 71 | same      | One copy: Work flow tab under Team, a person's page opens theirs |
+
+## Bhaven's review row 69, Sort (21 Dec 2026, ADR 0218)
+
+| Item                              | Source   | v2    | Where in v2                                                          |
+| --------------------------------- | -------- | ----- | -------------------------------------------------------------------- |
+| Sort people: Name or Hours logged | his page | built | Who was engaged panel; orders the grid and Workload; Name is default |
