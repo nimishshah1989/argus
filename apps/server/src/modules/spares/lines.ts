@@ -92,6 +92,12 @@ async function sentBefore(
   return again.ticketId === ticketId ? { ok: lineView(again) } : { refusal: OTHER_TICKET };
 }
 
+/**
+ * A resend is looked for twice. First before anything is written or locked, so a resend of a typed name the
+ * storekeeper has since renamed makes no second waiting name. Then again with the spare held, so a resend that
+ * overlaps the first try waits for it and finds its line.
+ */
+
 /** One spare used on one job. Refused when it would take a known stock below zero and no reason is given. */
 export async function addLine(
   tx: PoolClient,
@@ -101,8 +107,9 @@ export async function addLine(
 ): Promise<Outcome<SpareLine>> {
   const problem = await ticketProblem(tx, ctx.tenantId, ticketId, true);
   if (problem) return { refusal: problem };
+  const already = await sentBefore(tx, ticketId, body.id);
+  if (already) return already;
   const spare = await lockedSpare(tx, ctx.tenantId, body);
-  // Read with the spare held: a retry that overlaps the first try waits for it, then finds its line.
   const before = await sentBefore(tx, ticketId, body.id);
   if (before) return before;
   if (!spare) return { refusal: NOT_LISTED };

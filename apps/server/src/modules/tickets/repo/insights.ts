@@ -47,7 +47,7 @@ export async function reportsForInsights(tx: Db): Promise<Row[]> {
   ).rows;
 }
 
-/** The problem code and the spare text of the reports of some tickets: what spares reads, and nothing else. */
+/** The problem code of the reports of some tickets: what the spares analysis reads, and nothing else. */
 export async function reportCodesByTicketIds(
   tx: Db,
   ids: readonly string[],

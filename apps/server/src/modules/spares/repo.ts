@@ -108,8 +108,8 @@ const LOW =
 
 /**
  * One writer of spare identity at a time, per plant: a code, a name or another spelling is checked and then written,
- * and two requests that both check before either writes would both pass. Held to the end of the transaction. Always
- * taken before any spare row is locked, so it can never be the second half of a deadlock.
+ * and two requests that both check before either writes would both pass. Held to the end of the transaction. Never
+ * asked for while a spare row is already held: whoever needs both takes this first, so it cannot close a deadlock.
  */
 export async function lockSpareNames(tx: Db, tenantId: string): Promise<void> {
   await tx.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [
