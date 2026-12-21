@@ -2,15 +2,19 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
 
-## This PR: Desk full width on desktop (issue 1045, part 3 of 5; ADR 0231)
+## This PR: the API never runs the figures engine inside a read (speed, part 4)
 
-- Seed `plan/desk-wide-seed`: ADR 0231; `e2e/desk-queue.ts` (`openQueue` taps a segment button only below 1024 px, `listsOneAtATime`); the Desk e2e specs that tapped Work/Tasks use it; gallery desk-order reads the queues side by side on a wide page.
-- Build: desk `View.tsx` draws all three queues (`.v2-desk-queues` > `.v2-desk-queue[data-chosen]`), segments wrapped in `.v2-desk-segments`; `MineView.tsx` wraps its lists the same way (Closed list split out); `phone-app.css` hides unchosen queues below 1024 px and lays them in a grid above it, tab bar as one top row.
-- Same markup at every width; only CSS changes the layout.
-- Merged before: tables PR 1046 (ef63e59), top menu PR 1047 (f3e98b9).
+- Cosmos 21 Dec 06:15 UTC: six cold figures reads (dates or year spans with no kept run) each ran the engine (~15-20 s CPU) inside the API; nothing else was answered for ~20 s (emergency check 22.8 s, 13 requests errored).
+- `figures-cold.ts`: with `ROLE=api` a cold read's compute throws `ColdFigures`; `figuresRead` (routes.ts) queues the warm job for that key, waits for the kept row (one indexed row every 500 ms, no open transaction, 45 s cap) and serves it; 503 "still being prepared" if it does not come. `ROLE` unset (local, tests) still computes in the read.
+- served.ts counts an in-read engine run after it ran, not before.
+- Test: `apps/server/test/analytics-figures-cold.test.ts`.
+
+## Done before (same thread)
+
+- PR 1040 figures reply cache + ETag; PR 1042 lazy pages (main 383 -> 168 KB gz); PR 1044 drill by primary key + daily warm keeps priorDate.
 
 ## Next
 
-4. Chat two-pane full height on desktop. 5. Floor top tabs + report form beside My complaints. Phone views unchanged. Mockups: /mnt/project-files/layout-proposal/.
+- Whole-plant loads still in requests: fix search (~1.0-1.2 s on Cosmos), compare (~1.0 s), report PDF (~1.2 s). RDS db.t4g.micro 86 MB free (Nimish's call). Re-measure 22 Dec 11:30 IST (scheduled).

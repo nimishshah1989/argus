@@ -158,8 +158,9 @@ export async function servedRun(
   const kept = await readKept(tx, input);
   if (kept) return kept.value.result;
   const stamp = await dataStamp(tx, tenantId);
-  enginesInRead += 1;
   const result = await compute();
+  // Counted once it ran: a read in the API process hands the run to the worker instead (`figures-cold.ts`).
+  enginesInRead += 1;
   await keep(tx, input, stamp, result);
   return result;
 }
