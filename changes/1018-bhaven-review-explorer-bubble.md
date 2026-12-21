@@ -1,0 +1,1 @@
+Breakdown explorer: opening it now shows the breakdowns-against-hours chart first, the same chart as the Machines register (filters, hover and press on a machine), with a line saying the years picked above do not change it (Bhaven's review row 85). The register keeps its own copy, still reachable from Park for later.
