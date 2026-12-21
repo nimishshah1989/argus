@@ -2,20 +2,23 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-20 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-21 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## This PR: Bhaven's review rows 59-66 (Breakdown explorer second row, Excel on every printed table; ADR 0223)
+## This PR: Bhaven's review rows 69 and 72, Nimish's yes 21 Dec (ADR 0218)
 
-- Tabs with `under:` (shell-data.ts) draw a second row "Pages in Breakdown explorer" (section-tabs.tsx `SubRow`); nine items in Bhaven's order on existing routes. Age, OEM, Bottleneck left Machines; Money, Forecast left Reports; Shift KPIs went to Park.
-- On a1/a2/a3 the old page part is drawn open on top (`mttr-mtbf/OldPage.tsx`, `old-pages.ts`): a2 split by `part=`, a3 four views by `table=`.
-- Row 66: `ui/v2/domain/printed-sheet.ts` gives every PrintedDataTable a Download Excel; Age and OEM pages get a page download.
-- Seed `plan/review-b8-seed`: tests, e2e, ADR 0223.
+- Row 69: Work flow "Sort: Name / Hours logged" on the Who was engaged panel (`work-flow/sort.ts`); orders the grid and Workload; Name default. Lifts ADR 0110 §4 for this choice only.
+- Row 72: A4 engine adds `Specialization — By Fault Code` (old `codeMatrix`), LAST in the page's tables so card indexes hold; Manpower draws it behind the Specialization toggle (`manpower/View.tsx`).
+- Seed `plan/a4-code-workflow-sort-seed`: ADR 0218, scope rows, key tests set the code table aside and derive it from the workbook; many-years hand table.
+- New tests: `work-flow/sort.test.ts`, `sort-view.test.ts`, e2e `manpower-by-code.spec.ts`.
 
-## Bhaven's review, where it stands
+## Desk thread, Bhaven's batches 7 and 10
 
-- Merged: batches 1-4, register 5a-5e (PRs 1032, 1034), machine page (PR 1035). Desk thread: batches 7, 10 merged.
-- On hold: 11, 27, 28, 30, 49, 68, 77. Proposals owed: 19, 80, 81. Row 66: column-by-column check against the old files on the same data still to do.
+- All rows merged and live: 67, 72/70, 54/55/69/71/58, 52/57, 56, 83/53, 51 (PRs 1025-1033); CI fix 1036. Rows 69 and 72's open halves: this PR.
+
+## Open
+
+- Old log's Delete, Import from PDF, Support requests tab (Nimish); rows 77 and 80 wait for Bhaven; 20 Dec export due 21 Dec.
 
 ## Next
 
-- Left: rows 18-19 drill-downs (batch 9), proposals 19/80/81, row 66 column check.
+- Main is free (review thread done for the night).

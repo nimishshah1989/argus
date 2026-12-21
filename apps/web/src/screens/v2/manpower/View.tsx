@@ -18,22 +18,25 @@ import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import { cardsAt } from '../fix-signals.js';
-import { sectionOf } from './adapter.js';
+import { sectionOf, SPECIALIZATION_BY_CODE } from './adapter.js';
 import type { TeamExplore } from './fix.js';
 import type { ManpowerModel } from './model.js';
 
 type Form = 'category' | 'code';
 
 /**
- * The Specialization card, as v1 had it: the category matrix behind a category/code toggle. The engine's reply carries
- * only the category form, so the code form says "Not computed yet" rather than a made-up table or a dead pill.
+ * The Specialization card, as v1 had it: the category matrix behind a category/code toggle. The code form is the
+ * engine's "By Fault Code" table (Bhaven's review row 72, ADR 0218); a reply from before it says "Not computed yet"
+ * rather than a made-up table or a dead pill.
  */
 function SpecializationCard({
   words,
   drawn,
+  byCode,
 }: {
   words: ManpowerModel['specialization'];
   drawn: ReactElement;
+  byCode: ReactElement | null;
 }) {
   const [form, setForm] = useState<Form>('category');
   return (
@@ -49,6 +52,8 @@ function SpecializationCard({
       />
       {form === 'category' ? (
         drawn
+      ) : byCode ? (
+        byCode
       ) : (
         <Panel title={words.table}>
           <p className="v2-sub">{words.notComputed}</p>
@@ -90,6 +95,7 @@ function OldPage({ model }: { model: ManpowerModel }) {
   const { t } = useTranslation();
   const { current } = useEntityParam();
   const selected = current?.kind === 'machine' ? current.id : undefined;
+  const byCode = model.tables.find((table) => table.title === SPECIALIZATION_BY_CODE);
   return (
     <section className="v2-stack" aria-label={t('teamReview.manpower.sections')}>
       <div className="v2-stack">
@@ -104,6 +110,8 @@ function OldPage({ model }: { model: ManpowerModel }) {
           <ChartCard key={chart.id} spec={chart.spec} sub={chart.sub} aria={chart.aria} numbers />
         ))}
         {model.tables.map((table, at) => {
+          // The code form is drawn inside the Specialization card, not as a table of its own.
+          if (table.title === SPECIALIZATION_BY_CODE) return null;
           const drawn = (
             <PrintedDataTable table={table} words={model.words.table} selected={selected} />
           );
@@ -113,7 +121,19 @@ function OldPage({ model }: { model: ManpowerModel }) {
             <Fragment key={`${table.title}-${at}`}>
               {takeaway ? <Takeaway data={takeaway} /> : null}
               {table.title === model.specialization.table ? (
-                <SpecializationCard words={model.specialization} drawn={drawn} />
+                <SpecializationCard
+                  words={model.specialization}
+                  drawn={drawn}
+                  byCode={
+                    byCode ? (
+                      <PrintedDataTable
+                        table={byCode}
+                        words={model.words.table}
+                        selected={selected}
+                      />
+                    ) : null
+                  }
+                />
               ) : (
                 drawn
               )}
