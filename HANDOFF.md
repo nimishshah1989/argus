@@ -2,21 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-21 · **By:** project thread "Make every page load under a second" · **Branch:** claude/project-thread-p8zmn9
 
-## This PR: Bhaven's review row 81 (Settings under five headings; ADR 0224)
+## This PR: a smaller first download (speed, part 2)
 
-- `settings/pages.ts` gives each page a `group` (`PLANT_GROUPS`); `settings/View.tsx` draws the menu by group (wide and phone), Severity and SLA under Maintenance; Desk group, "Back to desk" and Desk-as-current removed.
-- Seed `plan/review-b81-seed`: ADR 0224, gallery order lock (board-settings-shell.ts, -order-data.ts), settings-plant.spec.ts desk test.
-- Layout card is open for Nimish (grouped menu recommended and built; tiles or tabs would change only View.tsx).
+- `apps/web/src/App.tsx`: every page except sign-in, floor, desk, desk settings and plant settings (offline-tested flows, e2e uses the dev server) is `React.lazy`. Main script 383 KB -> 168 KB gzip. Production fetches the other chunks after window load; the service worker precaches them too.
+- `packages/domain/package.json` `"sideEffects": false` (no module in it runs code on import): the analytics engine leaves the `data` chunk every page loads (300 KB / 97 KB gzip -> 52 KB / 16 KB).
+- `apps/web/src/main.tsx`: queries under `['analytics-figures']` refetch every 5 min, not 30 s. Open screens already poll the 5 s version HEAD (figures-version.ts) and refetch on a move.
 
-## Bhaven's review, where it stands
+## Done before (same thread)
 
-- Merged: batches 1-4, register 5a-5e, machine page (1035), explorer rows 59-66 (1037). Desk thread: batches 7, 10; owns rows 69 and 72.
-- On hold: 11, 27, 28, 30, 49, 68, 77. Waiting on Bhaven: 19, 77, 80. Row 66 column check waits on the 20 Dec export.
-- Status sheet: /mnt/project-files/bhaven-review/bhaven-review-status.xlsx (built by a script in the thread; refresh once 18, 81, 85, 69, 72 are live).
+- PR 1040 merged: figures reply text kept per kept run + ETag/304 (local bench 358 -> 62 ms per read).
 
 ## Next
 
-- Row 18 Today drill-downs (spec /mnt/project-files/bhaven-review/today-drilldowns-spec.md).
-- Local: gallery "each page opens the tickets behind it" (analytics-breakdown-pages.spec.ts:237) fails locally on untouched main too.
+- Cosmos per-route p99 from CloudWatch (needs Nimish's `aws sso login`), then whatever it shows. Not done: Gujarati catalogue (~29 KB gzip) still loads for everyone though Gujarati is off; `/config` is read 2-3 times per page.

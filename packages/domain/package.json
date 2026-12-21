@@ -19,5 +19,6 @@
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"
-  }
+  },
+  "sideEffects": false
 }
