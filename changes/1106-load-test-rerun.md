@@ -1,0 +1,1 @@
+Load test: re-run on the speed fixes. At 3x a busy plant every page now loads under 1 s except Today, which a new slow response-repair query holds at 2.4 s; the page model follows the app's new reads.
