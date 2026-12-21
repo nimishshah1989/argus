@@ -55,9 +55,21 @@ export interface PmEffect {
 }
 
 const NEEDED = 20;
-const AFTER_DAYS = 14;
+/** How long after a PM a breakdown on the same machine counts as following it. The PM figures use it too (ADR 0098). */
+export const AFTER_PM_DAYS = 14;
 const LATE_DAYS = 7;
 const MOSTLY = 0.5;
+
+/** A PM is judged once its whole after-window is behind it: before that "no breakdown followed" is not known. */
+export function afterPmJudged(pmDay: string, asOf: string): boolean {
+  return (daysBetween(pmDay, asOf) ?? 0) >= AFTER_PM_DAYS;
+}
+
+/** Days from a PM to a breakdown that follows it: the day after to the last day of the window, else null. */
+export function afterPmGap(pmDay: string, breakdownDay: string): number | null {
+  const gap = daysBetween(pmDay, breakdownDay);
+  return gap !== null && gap >= 1 && gap <= AFTER_PM_DAYS ? gap : null;
+}
 
 interface PmJob {
   /** The PM ticket (an old PM row's ticket). */
@@ -84,13 +96,15 @@ function afterPmChecks(
   let judged = 0;
   let expected = 0;
   for (const { id, machineId, day } of jobs) {
-    if ((daysBetween(day, input.asOf) ?? 0) < AFTER_DAYS) continue;
+    if (!afterPmJudged(day, input.asOf)) continue;
     judged += 1;
     const own = fixes.get(machineId) ?? [];
-    expected += 1 - Math.exp(-(own.length / span.days) * AFTER_DAYS);
+    expected += 1 - Math.exp(-(own.length / span.days) * AFTER_PM_DAYS);
     const next = own
-      .map((r) => ({ r, gap: daysBetween(day, r.date) ?? -1 }))
-      .filter(({ gap }) => gap >= 1 && gap <= AFTER_DAYS)
+      .flatMap((r) => {
+        const gap = afterPmGap(day, r.date);
+        return gap === null ? [] : [{ r, gap }];
+      })
       .sort((a, b) => a.gap - b.gap)[0];
     if (!next) continue;
     afterPm.push({

@@ -36,7 +36,12 @@ export {
   type PmExportReportRow,
   type PmTicketFacts,
 } from './repo/pm.js';
-export { openBreakdownsOfMachine, type OpenBreakdownFacts } from './repo/breakdown-facts.js';
+export {
+  breakdownsReportedBetween,
+  openBreakdownsOfMachine,
+  type BreakdownFacts,
+  type OpenBreakdownFacts,
+} from './repo/breakdown-facts.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { setPmCalendar, type PmCalendarPort } from './ports.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
