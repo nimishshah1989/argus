@@ -293,6 +293,8 @@ export interface PmDateRow {
   planId: string;
   machineId: string;
   plannedOn: string;
+  /** Where the date came from (plan, suggested, rule, manual, move); absent in fixtures that predate it. */
+  source?: string;
   state: PmOccurrenceState;
   doneOn: string | null;
   ticketId: string | null;
