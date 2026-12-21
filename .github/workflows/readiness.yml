@@ -73,7 +73,8 @@ jobs:
       - name: Scan and read the results
         run: |
           for _ in $(seq 90); do curl -s localhost:9000/api/system/status | grep -q '"UP"' && break; sleep 5; done
-          pw="ci-$(openssl rand -hex 12)"
+          # Recent SonarQube versions refuse a password without upper case, lower case, a digit and a symbol (HTTP 400).
+          pw="Ci-$(openssl rand -hex 12)-Z9"
           curl -sf -u admin:admin -X POST "localhost:9000/api/users/change_password?login=admin&previousPassword=admin&password=$pw"
           token=$(curl -sf -u "admin:$pw" -X POST "localhost:9000/api/user_tokens/generate?name=ci" | jq -r .token)
           docker run --rm --network host -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN="$token" \
