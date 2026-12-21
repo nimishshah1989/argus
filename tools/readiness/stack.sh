@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Readiness checks that need the running app (ADR 0240): builds the demo company in an empty database, starts the
 # API and worker as production does, serves the web build through the production Caddyfile, then runs Schemathesis,
-# k6, Lighthouse, the page crawl, the data checks and lychee. Never points at Cosmos or the live demo.
+# k6, Lighthouse, the page crawl, the data checks, lychee and a signed-in ZAP scan. Never points at Cosmos or the live demo.
 #
 # Needs: OWNER_URL (superuser URL of an EMPTY Postgres 16 database), OUT (output folder), node 24 + pnpm install done,
 # docker, k6, schemathesis, lychee and lighthouse on PATH. CHROMIUM_PATH optional.
@@ -66,6 +66,17 @@ lychee --offline --no-progress --format json --output "$OUT/lychee-raw.json" --e
   --exclude-path graphify-out './**/*.md' >/dev/null 2>&1 || true
 node -e "const r=JSON.parse(require('fs').readFileSync('$OUT/lychee-raw.json','utf8'));console.log(JSON.stringify({errors:r.errors??0}))" \
   >"$OUT/lychee.json"
+
+# 6. Signed-in attack scan (ADR 0245): ZAP's active API scan over every route, as the head who signed in above.
+# localhost:8080 names no company, so the server falls back to DEFAULT_TENANT_SLUG=demo: the same company the token
+# belongs to. Sign-out and password routes are left out so the scan keeps its session. Capped at 25 minutes.
+node -e "const d=JSON.parse(require('fs').readFileSync('$OUT/openapi.json','utf8'));d.servers=[{url:'http://localhost:8080'}];
+for(const p of Object.keys(d.paths))if(/\/auth\/(logout|password|sessions)/.test(p))delete d.paths[p];
+require('fs').writeFileSync('$OUT/openapi-zap.json',JSON.stringify(d))"
+chmod 777 "$OUT"
+docker run --rm --network host -v "$OUT:/zap/wrk:rw" -e ZAP_AUTH_HEADER_VALUE="Bearer $TOKEN" zaproxy/zap-stable \
+  zap-api-scan.py -t openapi-zap.json -f openapi -J zap-auth.json -r zap-auth.html -I \
+  -z "-config scanner.maxScanDurationInMins=25" >"$OUT/zap-auth.log" 2>&1 || true
 
 docker rm -f readiness-caddy >/dev/null
 echo "readiness stack: outputs in $OUT"

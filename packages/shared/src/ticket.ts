@@ -160,6 +160,15 @@ export const pmReportSchema = z
     comments: z.string().max(4000).nullable().default(null),
     doneBy: z.string().uuid().nullable().default(null),
     planId: z.string().uuid().optional(),
+    /**
+     * ADR 0097. `followUp` is the request's: raise one follow-up task for the readings out of limit; it is never
+     * stored. The other three are the server's, whatever a client sends: the reading items outside their limits
+     * (absent when none is), and the task the close raised.
+     */
+    followUp: z.boolean().optional(),
+    outOfLimit: z.array(z.string().min(1).max(200)).max(500).optional(),
+    followUpTicketId: z.string().uuid().optional(),
+    followUpRef: z.string().min(1).max(40).optional(),
   })
   .strict();
 export type PmReport = z.infer<typeof pmReportSchema>;

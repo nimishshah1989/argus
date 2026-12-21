@@ -2,21 +2,15 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-21 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-21 · **By:** project thread "Fix tables, menu and desktop layouts" · **Branch:** claude/project-thread-0c19og
 
-## This PR: nightly production-readiness score (issue 1056, ADR 0240)
+## This PR: the floor on a desktop (ADR 0233) and the menu back as a foldable sidebar (ADR 0234), issue 1045
 
-- Seed `plan/readiness-seed`: ADR 0240, `.github/workflows/readiness.yml` (nightly 03:00 IST + on demand; reports only).
-- Build: `tools/readiness/` (score.ts + test, openapi.ts from the route table, stack.sh local demo copy, load.js k6,
-  crawl.ts, lighthouse.sh, integrity.sql, accepted.json triaged false positives, manual.json hand-judged areas),
-  `.github/dependabot.yml`, 22P02 -> 404/422 (`kernel/bad-input.ts`), server image drops npm and runs apk upgrade
-  (Trivy: 25 high -> 0), two polynomial regexes in packages/domain.
-- First run by hand: 58/100; the automated score of the same outputs is 45 (stricter: unaccepted Sonar string-sort
-  rule, missing triage). Scorecard: https://claude.ai/artifact/U5UtyhFfnXUJWKvAfmB6YH. Raw outputs:
-  /mnt/project-files/readiness/first-run/.
+- Seed `plan/floor-wide-seed` (merged with `plan/foldable-sidebar-seed`): ADRs 0233 and 0234; floor.spec reads "In progress" inside the form; menu tests list all ten links on every width; fold button "Fold the men"; the action-center rail test checks a folded sidebar stays 60 px under the pointer; shell.tsx (no PageHead, open by default, link titles) and shell.css (top-menu block gone, no hover slide-out, open/folded from 761 px, grouped pages set in, Desk filled).
+- Build: floor (`floor.css` top tabs, `Page.tsx` MineList beside the form when `useWide()`, `FloorPanel sync={false}`); `review.en.ts` fold labels; chat height `100dvh - 160px` now the title is back in the header.
+- Local: gallery suite all pass (load-only timeouts pass alone); e2e menu specs pass except analytics "a head lands on Today" (fails locally on main too).
+- Merged before: tables 1046, top menu 1047, Desk 1048, Chat 1049.
 
 ## Next
 
-- Repo is PUBLIC with real Cosmos data in docs/discovery/real-2026-11-13 (+ source/, bhavin-v3/, atlas-poc/cosmos.json,
-  fixtures/answer-key). Move to private S3, then history rewrite after a merge freeze (coordinator announces).
-- Other threads own: API fuzz depth, Cosmos-sized load, security/quality triage, speed.
+All layout parts done once this merges; check the sidebar and floor live on Cosmos and the demo.

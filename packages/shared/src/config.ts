@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { en } from './i18n/index.js';
+import { en } from './i18n/en.js';
 
 export const LIST_NAMES = [
   'wait_reason',

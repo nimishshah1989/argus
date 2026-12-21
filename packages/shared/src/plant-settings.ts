@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { criticalitySchema } from './config.js';
 import { blank, dropBlanks, flag, num } from './form.js';
+import { clock, code, day, id, name, nullableId, sort, text } from './plant-settings-fields.js';
 
 /**
  * Contracts for the plant-settings screens (tickets 22 and 23): machines, segments, groups, shifts,
@@ -9,40 +10,9 @@ import { blank, dropBlanks, flag, num } from './form.js';
  * (`active`), never `DELETE`. A generated form sends every field as a string, so a number, a switch or an
  * id may arrive as text and an empty text means "none". Every key is camelCase.
  */
-
-const code = z.string().trim().min(1).max(40);
-const name = z.string().trim().min(1).max(120);
-const text = z.string().trim().max(120).nullable();
-const id = z.string().uuid();
-const nullableId = z.preprocess(blank, id.nullable());
-const sort = num(z.number().int().min(0).max(9999));
-/** A real calendar date: `2026-02-30` is refused, whether the engine rolls it over or calls it invalid. */
-const isRealDay = (v: string): boolean => {
-  const date = new Date(`${v}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === v;
-};
-/**
- * No plant date before 1900 (a machine's nameplate year starts there too): the figures engine and the reports read
- * four-digit years, Postgres has no year 0, and "all years" runs from the first year recorded.
- */
-const fromPlantYears = (v: string): boolean => v >= '1900-01-01';
-const day = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date like 2026-11-14')
-  .refine(isRealDay, 'That date does not exist')
-  .refine(fromPlantYears, 'Use a year from 1900');
 /** The same real calendar date, for the settings contracts of other modules (the duty roster). */
 export { day as calendarDay };
-
-/**
- * The date figures are asked for (`asOf`): a plant date no later than the end of next year. The engine counts every
- * day up to the date asked, so a date decades ahead held the server for minutes (the API fuzz found it).
- */
-export const figuresDay = day.refine(
-  (v) => v <= `${new Date().getUTCFullYear() + 1}-12-31`,
-  'Ask for a date no later than the end of next year',
-);
-const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use a time like 08:00');
+export { figuresDay } from './plant-settings-fields.js';
 
 /** What every settings list returns. Switch-off lists never page: a plant's lists are short. */
 export const settingsPage = <T extends z.ZodTypeAny>(row: T) =>
@@ -324,95 +294,4 @@ export type GlossaryCreate = z.infer<typeof glossaryCreateSchema>;
 export type GlossaryPatch = z.infer<typeof glossaryPatchSchema>;
 export type GlossaryReply = z.infer<typeof glossaryReplySchema>;
 
-/** The four kinds of one asset register row (0015's CHECK): AMC, warranty, a statutory test or a calibration. */
-export const ASSET_KINDS = ['amc', 'warranty', 'legal', 'calibration'] as const;
-export const assetKindSchema = z.enum(ASSET_KINDS);
-export type AssetKind = z.infer<typeof assetKindSchema>;
-
-/** The platform's default reminder window: an imported or new register row watches 15 days ahead (R8/R13). */
-export const REGISTER_LEAD_DAYS = 15;
-
-const registerText = (max: number) => z.string().trim().max(max).nullable();
-const registerDay = z.preprocess(blank, day.nullable());
-
-const registerFields = {
-  kind: assetKindSchema,
-  machineId: nullableId,
-  vendor: registerText(120),
-  reference: registerText(120),
-  startsOn: registerDay,
-  endsOn: registerDay,
-  dueOn: registerDay,
-  leadDays: num(z.number().int().min(0).max(3650)),
-  ownerPersonId: nullableId,
-  notes: registerText(500),
-};
-
-/** A new register row: the kind is required, the lead defaults to the platform's 15 days. */
-export const assetRegisterCreateSchema = dropBlanks(
-  z
-    .object(registerFields)
-    .partial()
-    .required({ kind: true })
-    // Set after `.partial()`: a field-level default made optional by `.partial()` never runs (the machine's rule).
-    .extend({ leadDays: num(z.number().int().min(0).max(3650)).default(REGISTER_LEAD_DAYS) })
-    .strict(),
-);
-export type AssetRegisterCreate = z.infer<typeof assetRegisterCreateSchema>;
-
-/**
- * An edit. `active: false` is the generic remove path (the row goes, the audit keeps it); the screen sends the
- * reason with the switch and the server records it on the audit line alone (R7).
- */
-const registerReason = z.preprocess(
-  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
-  z.string().trim().max(500).optional(),
-);
-export const assetRegisterPatchSchema = z
-  .object({ ...registerFields, active: flag, reason: registerReason })
-  .partial()
-  .strict();
-export type AssetRegisterPatch = z.infer<typeof assetRegisterPatchSchema>;
-
-/** What a listed row carries: `active: true`, and the remove reply `{...before, active:false}` also validates. */
-export const assetRegisterReplySchema = z
-  .object({
-    id,
-    kind: assetKindSchema,
-    machineId: id.nullable(),
-    vendor: registerText(120),
-    reference: registerText(120),
-    startsOn: day.nullable(),
-    endsOn: day.nullable(),
-    dueOn: day.nullable(),
-    leadDays: z.number().int(),
-    ownerPersonId: id.nullable(),
-    notes: registerText(500),
-    active: z.boolean(),
-  })
-  .strict();
-export type AssetRegisterReply = z.infer<typeof assetRegisterReplySchema>;
-
-/** The company profile settings (`PUT /settings/company.*`). The time zone is checked against the real zone list. */
-export const companyNameSchema = z
-  .string()
-  .trim()
-  .min(1)
-  .max(120)
-  .refine((v) => !/\p{Cc}/u.test(v), 'The name cannot contain control characters');
-export const companyLanguageSchema = z.enum(['en', 'gu', 'hi']);
-export const companyTimeZoneSchema = z
-  .string()
-  .regex(/^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+)*$/, 'Use a zone like Asia/Kolkata')
-  .refine((zone) => {
-    try {
-      new Intl.DateTimeFormat('en', { timeZone: zone });
-      return true;
-    } catch {
-      return false;
-    }
-  }, 'Unknown time zone');
-
-/** The logo upload: raw image bytes, PNG, JPEG or WebP, at most 256 KB. */
-export const LOGO_MAX_BYTES = 256 * 1024;
-export const logoReplySchema = z.object({ logo: z.string() }).strict();
+export * from './plant-registers.js';
