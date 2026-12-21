@@ -84,3 +84,9 @@ The page becomes four layers: verdict, Fix first, one chart with switches, "All 
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----- | ----------------------------------------------------------------- |
 | The old page open, in its order: three figures, Breakdowns handled (done by), Manpower table, PM month on month, Specialization, # breakdowns and BD hours month on month | old page a4 | moved | straight under the verdict, no longer folded in "All the numbers" |
 | Fix first and the switch chart                                                                                                                                            | ADR 0072    | kept  | below the old page                                                |
+
+## Bhaven's review row 72, Specialization by fault code (21 Dec 2026, ADR 0218)
+
+| Item                                        | Source      | v2    | Where in v2                                           |
+| ------------------------------------------- | ----------- | ----- | ----------------------------------------------------- |
+| Specialization "By Fault Code" (codeMatrix) | old page a4 | built | the Specialization toggle's second form, engine table |

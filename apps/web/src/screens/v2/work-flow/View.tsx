@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- class names, keys and routes only; every visible word goes through t() */
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { PageActions } from '../../../ui/v2/button.js';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -21,6 +22,7 @@ import { Anatomy, Attention, ByHour, Figures, NumBar, PlainTable, RaisedGroups }
 import { DayView, PeopleDays, type Band } from './people.js';
 import { focusOn, personName, personParam } from './person.js';
 import { PersonHead } from './person-head.js';
+import { sortPeople, type PeopleSort } from './sort.js';
 import { Workload } from './workload.js';
 import './workflow.css';
 
@@ -204,6 +206,8 @@ export function WorkFlowView({
   onDay: (day: string | null) => void;
 }) {
   const { t } = useTranslation();
+  const [sort, setSort] = useState<PeopleSort>('name');
+  const ordered = sortPeople(flow, sort);
   if (person) {
     const mine = focusOn(flow, person);
     return (
@@ -223,7 +227,13 @@ export function WorkFlowView({
       <Toolbar flow={flow} onMonth={onMonth} />
       <Attention flow={flow} />
       <Figures flow={flow} />
-      <PeopleDays flow={flow} open={flow.day?.date ?? null} onDay={onDay} />
+      <PeopleDays
+        flow={ordered}
+        open={flow.day?.date ?? null}
+        onDay={onDay}
+        sort={sort}
+        onSort={setSort}
+      />
       {flow.day ? <DayView day={flow.day} bands={bands} onClose={() => onDay(null)} /> : null}
       <DayByDay flow={flow} onDay={onDay} />
       <div className="v2-wf-two">
@@ -232,7 +242,7 @@ export function WorkFlowView({
       </div>
       <ByHour flow={flow} />
       <Fixes flow={flow} />
-      <Workload flow={flow} />
+      <Workload flow={ordered} />
       <SlowStarts flow={flow} />
       <Pauses flow={flow} />
     </div>
