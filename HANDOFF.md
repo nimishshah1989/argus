@@ -13,4 +13,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-All five layout parts done once this merges. Check each live on Cosmos and the demo. Open: gallery analytics-breakdown-pages drawer test failed once on main (f3e98b9) and once on PR 1048, passed on re-run and locally; watch it.
+All five layout parts done once this merges. Check each live on Cosmos and the demo. The gallery drawer flake was fixed on main by PR 1052.

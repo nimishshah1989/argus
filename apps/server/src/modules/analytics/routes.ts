@@ -42,6 +42,7 @@ import { ensureWarmQueue } from './jobs.js';
 import { FIGURES_WARM_QUEUE, servedRun } from './served.js';
 import { snapshotStore } from './snapshot.js';
 import { servedFiguresBody, type FiguresBody } from './figures-body.js';
+import { awaitKeptRun, ColdFigures, enginesRunInReads } from './figures-cold.js';
 import { boardFor, computeBoardState } from './answers.js';
 import { byDataStamp } from './stamp-cache.js';
 
@@ -130,8 +131,9 @@ async function servedFigures(ask: FiguresAsk): Promise<FiguresBody | null> {
     if (asOf === null) return null;
     const key = { tenantId, asOf, ...(ask.years && { years: ask.years }) };
     const names = await personNames(tx, tenantId);
-    const compute = () =>
-      runForTenant(tx, { tenantId, asOf, store: notStored, years: yearsOf(ask) });
+    const compute = enginesRunInReads()
+      ? () => runForTenant(tx, { tenantId, asOf, store: notStored, years: yearsOf(ask) })
+      : () => Promise.reject(new ColdFigures(key));
     const onStale = warmLater(ask.boss, ask.log);
     return servedFiguresBody(
       tx,
@@ -141,6 +143,27 @@ async function servedFigures(ask: FiguresAsk): Promise<FiguresBody | null> {
     );
   });
 }
+
+/**
+ * A read in the API process never computes: on a date nothing is kept for, the worker is asked for the run and the
+ * read waits for it (other requests are answered meanwhile), then serves it. 'busy' when it did not come in time.
+ */
+async function figuresRead(ask: FiguresAsk): Promise<FiguresBody | null | 'busy'> {
+  try {
+    return await servedFigures(ask);
+  } catch (error) {
+    if (!(error instanceof ColdFigures)) throw error;
+    const { tenantId, asOf, years } = error.key;
+    await warmLater(ask.boss, ask.log)(tenantId, asOf, years);
+    if (!(await awaitKeptRun(ask.pool, error.key))) return 'busy';
+    return servedFigures(ask);
+  }
+}
+
+const FIGURES_BUSY = apiError(
+  'internal',
+  'The figures are still being prepared. Try again in a minute.',
+);
 
 /** `POST /analytics/run`: always computes and stores the day's run, then replies it like a read. */
 async function storedFigures(ask: FiguresAsk, store: FigureStore): Promise<FiguresReply | null> {
@@ -297,7 +320,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
     if (problem) return reply.code(422).send(problem);
     if (years !== undefined && yearsChoice(years) === null)
       return reply.code(422).send(YEARS_PROBLEM);
-    const figures = await servedFigures({
+    const figures = await figuresRead({
       pool,
       boss,
       log: request.log,
@@ -307,6 +330,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
       ...(years !== undefined && { years }),
     });
     if (figures === null) return reply.code(422).send(YEARS_PROBLEM);
+    if (figures === 'busy') return reply.code(503).send(FIGURES_BUSY);
     sendFigures(request, reply, figures);
   });
   app.post('/api/v1/analytics/run', async (request, reply) => {
