@@ -2,7 +2,10 @@
 
 Schemathesis sends a binary body only for the media types it knows. The upload routes also take PDFs,
 recorded audio and workbooks: send those as raw bytes too, so they are fuzzed instead of skipped.
+Each call also gets its own Idempotency-Key (see `before_call`).
 """
+
+import uuid
 
 import schemathesis
 
@@ -19,3 +22,16 @@ schemathesis.serializer.alias(
     ],
     "application/octet-stream",
 )
+
+
+@schemathesis.hook
+def before_call(ctx, case, **kwargs):
+    """A fresh Idempotency-Key per call, like the web sends one per action.
+
+    Generated keys repeat across calls, and a repeated key with another body is rightly refused
+    ("key reused"), so the action itself would never be tried. A call without the header is left as it is.
+    """
+    headers = case.headers or {}
+    for name in list(headers):
+        if name.lower() == "idempotency-key":
+            headers[name] = str(uuid.uuid4())

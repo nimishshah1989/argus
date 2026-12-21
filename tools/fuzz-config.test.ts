@@ -23,12 +23,12 @@ describe('fuzz config', () => {
       own_message_b: ['m1'],
       ticket: ['t'],
     });
-    expect(toml).toContain('"body.actingPersonId" = { dictionary = "self", probability = 0.8 }');
+    expect(toml).toContain('"body.actingPersonId" = { dictionary = "self", probability = 0.95 }');
     expect(toml).toContain(
       '"path.id" = { dictionary = "own_message_a", probability = 0.8 }, "path.messageId" = { dictionary = "own_message_b", probability = 0.8 }',
     );
     expect(toml).toContain(
-      '"path.id" = { dictionary = "ticket", probability = 0.8 }, "body.personId" = { dictionary = "self", probability = 0.8 }',
+      '"path.id" = { dictionary = "ticket", probability = 0.8 }, "body.personId" = { dictionary = "self", probability = 0.95 }',
     );
     const pairs = SOURCES.filter((source) => /_(a|b)$/.test(source.name));
     for (const source of pairs) expect(source.sql).toMatch(/LIMIT 1\) pick$/);

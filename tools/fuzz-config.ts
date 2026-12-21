@@ -11,6 +11,7 @@ import { pathToFileURL } from 'node:url';
 import pg from 'pg';
 import { assertLocalUrl } from '../apps/server/src/seed/legacy-load.js';
 import { LOGIN_ROLES } from '../packages/shared/src/people.js';
+import { LIST_NAMES } from '../packages/shared/src/config.js';
 
 /** A dictionary: a name and the SQL that lists its values for one company (`$1` is the tenant id). */
 export interface Source {
@@ -72,14 +73,36 @@ export const SOURCES: readonly Source[] = [
   ),
   { name: 'ticket', sql: rows('ticket') },
   { name: 'machine', sql: rows('machine') },
-  { name: 'person', sql: rows('person') },
+  // People a ticket can be handed to: on, signed up and not erased.
+  { name: 'person', sql: rows('person', 'id', 'active AND NOT pending AND erasure_hash IS NULL') },
+  // A ticket command answers 409 on a ticket in the wrong state, so each command draws from tickets it can act on.
+  { name: 'ticket_open', sql: rows('ticket', 'id', "status = 'open'") },
+  { name: 'ticket_working', sql: rows('ticket', 'id', "status = 'working'") },
+  { name: 'ticket_waiting', sql: rows('ticket', 'id', "status = 'waiting'") },
+  { name: 'ticket_live', sql: rows('ticket', 'id', "status IN ('working', 'waiting')") },
+  { name: 'ticket_active', sql: rows('ticket', 'id', "status IN ('open', 'working', 'waiting')") },
+  { name: 'ticket_closed', sql: rows('ticket', 'id', "status = 'closed'") },
+  {
+    name: 'ticket_cancelled',
+    sql: rows('ticket', 'id', "status = 'cancelled' AND cancelled_at > now() - interval '6 days'"),
+  },
+  ...LIST_NAMES.map((list) => ({
+    name: `list_item_${list}`,
+    sql: rows('list_item', 'id', `list = '${list}'`),
+  })),
   { name: 'login', sql: rows('login', 'id', "username <> 'admin'") },
   { name: 'spare', sql: rows('spare') },
   { name: 'spare_issue', sql: rows('spare_issue') },
   { name: 'pm_occurrence', sql: rows('pm_occurrence') },
   { name: 'pm_plan', sql: rows('pm_plan') },
   { name: 'emergency', sql: rows('emergency') },
-  { name: 'dashboard', sql: rows('dashboard') },
+  {
+    name: 'dashboard',
+    sql: `SELECT d.id::text AS v FROM dashboard d JOIN login l ON l.tenant_id = d.tenant_id
+            AND l.person_id = d.owner_person_id
+          WHERE d.tenant_id = $1 AND l.username = $2 ORDER BY 1 LIMIT 40`,
+    byLogin: true,
+  },
   { name: 'thread', sql: rows('thread') },
   { name: 'message', sql: rows('message', 'id') },
   { name: 'file', sql: rows('file') },
@@ -106,12 +129,29 @@ export const SOURCES: readonly Source[] = [
   { name: 'setting_key', sql: rows('setting', 'key') },
 ];
 
+/** Which tickets each command can act on (packages/domain/src/state/commands): commands joined by `|`. */
+const TICKET_STATES: Readonly<Record<string, string>> = {
+  start: 'ticket_open',
+  'pause|close': 'ticket_working',
+  resume: 'ticket_waiting',
+  'join|leave|machine-running': 'ticket_live',
+  'assign|cancel|update|transfer|upgrade-kind|lockout-confirm|machine-stopped|acknowledge|acknowledge-escalation':
+    'ticket_active',
+  'correct|handback|report': 'ticket_closed',
+  restore: 'ticket_cancelled',
+};
+
 /** Schemathesis applies the first `[[operations]]` entry that matches, so a longer path comes first. */
 export const PATH_BINDINGS: readonly PathBinding[] = [
   {
     path: '^/api/v1/tickets/\\{id\\}/photos/\\{photoId\\}$',
     params: { id: 'ticket', photoId: 'file' },
   },
+  ...Object.entries(TICKET_STATES).map(([commands, dictionary]) => ({
+    path: `^/api/v1/tickets/\\{id\\}/(${commands})$`,
+    params: { id: dictionary },
+    body: { personId: 'self' },
+  })),
   { path: '^/api/v1/tickets/\\{id\\}', params: { id: 'ticket' }, body: { personId: 'self' } },
   {
     path: '^/api/v1/machines/\\{id\\}/files/\\{fileId\\}',
@@ -162,7 +202,10 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
     path: '^/api/v1/(setup/batches|spares/stock/batches)/\\{id\\}',
     params: { id: 'import_batch' },
   },
-  { path: '^/api/v1/settings/lists/[a-z_]+/\\{id\\}$', params: { id: 'list_item' } },
+  ...LIST_NAMES.map((list) => ({
+    path: `^/api/v1/settings/lists/${list}/\\{id\\}$`,
+    params: { id: `list_item_${list}` },
+  })),
   { path: '^/api/v1/translations/\\{id\\}$', params: { id: 'list_item' } },
   {
     path: '^/api/v1/lists/\\{list\\}/\\{(id|code)\\}$',
@@ -194,6 +237,7 @@ export const BODY_BINDINGS: Readonly<Record<string, string>> = {
 
 /** How often a bound value is a real row; the rest stay generated, so unknown ids are still tried. */
 const REAL_SHARE = 0.8;
+const SELF_SHARE = 0.95;
 
 const str = (value: string) => JSON.stringify(value);
 
@@ -208,8 +252,9 @@ export function fuzzConfig(values: Readonly<Record<string, readonly string[]>>):
     if (list.length === 0) continue;
     lines.push(`[dictionaries.${name}]`, `values = [${list.map(str).join(', ')}]`, '');
   }
+  // Any other acting person is always a 403, so the fuzzer's own person is used nearly every time.
   const bind = (dictionary: string) =>
-    `{ dictionary = ${str(dictionary)}, probability = ${REAL_SHARE} }`;
+    `{ dictionary = ${str(dictionary)}, probability = ${dictionary === 'self' ? SELF_SHARE : REAL_SHARE} }`;
   const body = Object.entries(BODY_BINDINGS).filter(([, d]) => has(d));
   if (body.length > 0) {
     lines.push('[parameters]');
