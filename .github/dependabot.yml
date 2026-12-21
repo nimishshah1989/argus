@@ -1,5 +1,5 @@
 # Dependabot (ADR 0240): weekly update PRs for packages, GitHub Actions and the Docker base images.
-# Security alerts themselves are a repository setting Nimish turns on (Settings, Code security).
+# Security alerts themselves are a repository setting the owner turns on (Settings, Code security).
 version: 2
 updates:
   - package-ecosystem: npm
