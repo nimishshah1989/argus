@@ -635,7 +635,7 @@ The Planning forecast workbook (`Cosmos_Downtime_Forecast_<YYYY-MM>.xlsx`):
 | `'Plant CE21'` | 7406, 7517 | Plant code |
 | `DOC_LIST_MACHINERY 'CE-MTN-F-01'`, `DOC_BREAKDOWN_HISTORY 'CE-MTN-F-04'` (1309–1310) | export headers | ISO document numbers and record titles ("LIST OF MACHINERY & UTILITIES", "BREAKDOWN HISTORY", the list titles) |
 | File name prefixes `Cosmos_*` | all exports | |
-| `REMOVE_TEAM_NAMES = ['Maint. Team','HO','CIPL','Person']` | 8404 | Personal names hard-coded; removed on **every** load |
+| `REMOVE_TEAM_NAMES = ['Maint. Team','HO','CIPL','<a person>']` | 8404 | Personal names hard-coded; removed on **every** load |
 | `REMOVE_CODE_VALUES = ['MEC','FS','MS','NI','UTI','M/M','INT','PP']` | 8405 | Removed on every load |
 | `applyDataCorrections` | 8442 | Deletes `bd_363` and a specific TC-2 "Spindle noise" 30-min row; renames machine `Star-01 → S-1`; makes negative durations positive |
 | `ensureSettingsDefaults` defaults | 8410 | Cosmos-specific category lists (util: Air Compressor, Air Dryer, Air Receiver Tank, Stabilizer, UPS; proc: Hydrostatic Test Pump, Ultrasonic Washing, Marking, Laser Marking, Magnetic Deburring, Helium Testing, Copper Spray, Blasting, Polishing Head; conv: Bandsaw, Lathe, Broaching, Drilling, Radial Drill, Circular Cutting, Hydraulic Press, Plate Cutting); breakdownCategories E, M, E/M, PM; prodHrsPerDay 20; workDaysPerYear 300; efficiencyFactor 15; whyWhy 24 h; default exclusion = category "robot" |

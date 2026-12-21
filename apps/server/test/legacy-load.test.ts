@@ -64,7 +64,7 @@ const get = (url: string) =>
     headers: { host: 'cosmos.localhost', authorization: `Bearer ${token}` },
   });
 const doc = (path: string): string =>
-  new URL(`../../../docs/discovery/${path}`, import.meta.url).pathname;
+  new URL(`../../../fixtures/cosmos-seed/${path}`, import.meta.url).pathname;
 const tenantInfo = async () => ({ id: tenantId, timeZone: 'Asia/Kolkata' });
 
 beforeAll(async () => {

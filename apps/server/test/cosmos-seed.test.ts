@@ -9,15 +9,15 @@ import { startTestDb, type TestDb } from './harness.js';
 const paths = {
   exportPath: fileURLToPath(
     new URL(
-      '../../../docs/discovery/source/cosmos-platform-export-2026-10-28.json',
+      '../../../fixtures/cosmos-seed/source/cosmos-platform-export-2026-10-28.json',
       import.meta.url,
     ),
   ),
   livePath: fileURLToPath(
-    new URL('../../../docs/discovery/bhavin-v3/live-config-2026-11-09.json', import.meta.url),
+    new URL('../../../fixtures/cosmos-seed/bhavin-v3/live-config-2026-11-09.json', import.meta.url),
   ),
   glossaryPath: fileURLToPath(
-    new URL('../../../docs/discovery/bhavin-v3/glossary-2026-11-09.json', import.meta.url),
+    new URL('../../../fixtures/cosmos-seed/bhavin-v3/glossary-2026-11-09.json', import.meta.url),
   ),
 };
 

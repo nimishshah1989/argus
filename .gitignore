@@ -60,3 +60,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .claude/worktrees/
+
+# Real customer files, fetched from private storage (ADR 0241)
+.private-data/
