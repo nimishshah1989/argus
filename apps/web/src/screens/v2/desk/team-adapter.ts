@@ -56,7 +56,13 @@ function row(
   detail?: string,
 ): TicketRowItem {
   const machine = machineLabel(ticket, machines);
-  return { id: ticket.id, ref: shownRef(ticket.ref), machine, detail: detail ?? ticket.problem, time };
+  return {
+    id: ticket.id,
+    ref: shownRef(ticket.ref),
+    machine,
+    detail: detail ?? ticket.problem,
+    time,
+  };
 }
 
 /** A closed job's second line: what was wrong and how long the repair took ("Spindle noise · Repair 1 h 20 min"). */
