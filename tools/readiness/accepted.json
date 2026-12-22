@@ -442,5 +442,23 @@
     "rule": "typescript:S2871",
     "path": "apps/server/src/modules/pm/figures.ts",
     "reason": "sort() with no compare function on doneOn, an ISO date string (YYYY-MM-DD), where code-unit order is date order; checked by eye. Accepted per file. Triaged 22 Dec 2026 (readiness thread)."
+  },
+  {
+    "tool": "zap",
+    "rule": "40018",
+    "path": "/api/v1/speech/notes",
+    "reason": "False positive (checked 22 Dec 2026, readiness thread): ZAP's boolean 'OR 1=1' / 'AND 1=1' probe on the signed-in scan. field is z.enum(SPEECH_FIELDS) in speechQuerySchema, so any injected text is refused with 422 before a query runs; the replies differed only by validation."
+  },
+  {
+    "tool": "zap",
+    "rule": "40018",
+    "path": "/api/v1/support-access",
+    "reason": "False positive (checked 22 Dec 2026, readiness thread): ZAP's boolean 'OR 1=1' / 'AND 1=1' probe on the signed-in scan. platformUser is only compared in code and bound as a $n parameter; identity/ has no SQL built from request values (only fixed column-list constants are interpolated)."
+  },
+  {
+    "tool": "zap",
+    "rule": "40018",
+    "path": "/api/v1/tickets/id/handback",
+    "reason": "False positive (checked 22 Dec 2026, readiness thread): ZAP's boolean 'OR 1=1' / 'AND 1=1' probe on the signed-in scan. ZAP called the literal path /tickets/id/handback: 'id' is not a uuid, so the route answers 404 before reading the body; reason is bound as $n in accountability/."
   }
 ]

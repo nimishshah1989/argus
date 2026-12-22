@@ -1,0 +1,1 @@
+A list entry saved by its code in the address now refuses a code longer than 40 characters, like every other way of saving one; three web-scan injection warnings were checked and recorded as false alarms.
