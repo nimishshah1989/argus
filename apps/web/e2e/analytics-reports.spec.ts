@@ -80,7 +80,7 @@ async function stubFigures(page: Page): Promise<void> {
   await page.route(FIGURES_READ, (route) => route.fulfill({ json: reply }));
 }
 
-/** The PDF endpoints are 45d's; the face only needs a PDF response so the link can be followed. */
+/** The PDF endpoints are 45d's; the face only needs a PDF response so the download can be saved. */
 async function stubPdf(page: Page): Promise<void> {
   await page.route('**/api/v1/reports/*.pdf', (route) =>
     route.fulfill({
@@ -117,11 +117,10 @@ test('a head opens the reports, switches to the annual report, reads both keys a
   await expect(page.getByRole('heading', { level: 1, name: 'Monthly report' })).toBeVisible();
   await expect(page.getByRole('heading', { name: COMMENTARY, exact: true })).toBeVisible();
 
-  const pdf = page.getByRole('link', { name: 'Download PDF', exact: true });
-  await expect(pdf).toHaveAttribute('href', '/api/v1/reports/monthly.pdf');
+  const pdf = page.getByRole('button', { name: 'Download PDF', exact: true });
   await expect(
-    page.getByRole('link', { name: 'Export the whole data set (Excel)', exact: true }),
-  ).toHaveAttribute('href', '/api/v1/reports/workbook.xlsx');
+    page.getByRole('button', { name: 'Export the whole data set (Excel)', exact: true }),
+  ).toBeVisible();
 
   // The monthly key's first machine row (the first "Where the time went" table is the machines'). It opens on the
   // wireframe's default columns, worst first: Machine, Hours, Against <previous month>, Breakdowns.
@@ -155,7 +154,6 @@ test('a head opens the reports, switches to the annual report, reads both keys a
   await expect(page.getByRole('heading', { level: 1, name: 'Annual report' })).toBeVisible();
   await expect(page.getByRole('heading', { name: COMMENTARY, exact: true })).toBeVisible();
   await expectAnnualCharts(page);
-  await expect(pdf).toHaveAttribute('href', '/api/v1/reports/annual.pdf');
 
   // The annual key's Months-in-top-5 row: its machine and its count. The section shows five columns; the whole table,
   // Months in top 5 included, opens under "Show the numbers".
@@ -168,11 +166,13 @@ test('a head opens the reports, switches to the annual report, reads both keys a
     TOP_MACHINES.rows[0]![MONTHS_IN_TOP]!,
   );
 
-  // Follow the PDF link: the stubbed response arrives as a real PDF download.
+  // Press Download PDF (a button: a link never sends the sign-in): the PDF is fetched signed in and saved.
+  const asked = page.waitForRequest('**/api/v1/reports/annual.pdf');
   const download = page.waitForEvent('download');
   await pdf.click();
+  expect((await asked).headers()['authorization']).toMatch(/^Bearer /);
   const file = await download;
-  expect(file.suggestedFilename()).toBe('report.pdf');
+  expect(file.suggestedFilename()).toBe('Annual_report.pdf');
   const path = await file.path();
   expect(path).toBeTruthy();
   expect((await readFile(path as string)).subarray(0, 5).toString()).toBe('%PDF-');
