@@ -305,7 +305,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   // Packet 38.3: the head's home is Today, and the desk still offers the face on its own menu.
   await expect(page).toHaveURL(/\/analytics\/today$/);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
   ).toBeVisible();
   await page.goto('/desk');
   // The Desk is the phone app (Bhaven's review row 73): the face is the main menu's Today, not a Desk link.
@@ -323,7 +323,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   if (held && HOME[held.key] === 'today')
     await expect(tile(page, held.key)).toContainText('Not computed yet');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
   ).toBeVisible();
 
   // The rail comes last: on a phone its open menu makes the page inert.
@@ -443,7 +443,7 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   await signIn(page, 'head');
   await expect(page).toHaveURL(/\/analytics\/today$/);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
   ).toBeVisible();
   const reply = unpackIds((await (await response).json()) as FiguresReply);
 
@@ -540,7 +540,7 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
 
   await page.goto('/analytics/today');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Dashboard', exact: true }),
+    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
   ).toBeVisible();
   await openShowDetail(page);
 

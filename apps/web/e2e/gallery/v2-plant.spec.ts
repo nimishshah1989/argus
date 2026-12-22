@@ -12,7 +12,7 @@ const sideways = (page: Page) =>
 async function open(page: Page, width: number, theme: string, extra = '') {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`/gallery?view=v2-dashboard&theme=${theme}${extra}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
   await expect(page.getByText('November is')).toBeVisible();
 }
 
