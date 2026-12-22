@@ -54,7 +54,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
-  const reports = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
+  const reports = page.getByRole('group', { name: 'Screens in How the month and the year went', exact: true });
   // Money and Forecast moved into the Breakdown explorer's second row (Bhaven's review rows 59, 65).
   await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual']);
   await expect(reports.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
