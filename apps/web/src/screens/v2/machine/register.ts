@@ -23,7 +23,7 @@ export const screen: ScreenEntry<'machine'> = {
     const [role, config] = await Promise.all([live.liveRole(client), live.liveConfig(client)]);
     if (role === undefined || !roles.mayOpenDesk(role))
       throw new ApiError('forbidden', 'forbidden', undefined, 403);
-    const machine = config.machines.find((m) => m.id === id || m.code === id);
+    const machine = adapter.machineOf(config.machines, id);
     // The tickets are an extra: a read that fails says so in its own block, never takes the page with it.
     const [tickets, log] = await Promise.all([
       live.liveMachineTickets(client, machine?.id ?? id).catch(() => null),

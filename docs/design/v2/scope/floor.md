@@ -181,3 +181,13 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | Item                                            | Source | v2     | Where in v2                                                 |
 | ----------------------------------------------- | ------ | ------ | ----------------------------------------------------------- |
 | Other work: "Where?" menu + "Or type the place" | Step 1 | better | one field: type to filter the places, or use what you typed |
+
+## Report kept when sign-in ends (bug sweep, 22 Dec 2026)
+
+- Before Send, the report (machine, stopped or running, problem, start-now, the request key) is kept on the phone for the same login and acting person (`faces/floor/kept-report.ts`). A 401 sends the phone to sign-in as before; any other answer, or success, drops the copy.
+- After sign-in, the same person opening `/floor` gets Step 3 filled in again with a "Not sent yet" note. It is never sent by itself; Send uses the same request key, so a send that had landed cannot make a second ticket. Another person on the shared phone never sees it. It is shown once and kept for at most 2 hours. A deep link (`?m=`) wins over it.
+- Nothing else on Step 1, 2 or 3 changes.
+
+| Item                                                       | Source           | v2  | Where in v2                   |
+| ---------------------------------------------------------- | ---------------- | --- | ----------------------------- |
+| "Not sent yet" note on a report brought back after sign-in | bug sweep 22 Dec | new | Step 3, above the problem box |

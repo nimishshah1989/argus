@@ -1,6 +1,7 @@
 /** Ticket 15: the floor's report flow, Sent, Other work and My complaints (design lock slice 1, A1 to A3). */
 export const reportFloorEn = {
   'reportFloor.hint': 'Type the machine, or tap its group below.',
+  'reportFloor.hintNoGroups': 'Type the machine code or its number.',
   'reportFloor.find': 'Find a machine',
   'reportFloor.findPlaceholder': 'e.g. VC-17 or just 17',
   'reportFloor.recent': 'Your recent:',
@@ -62,4 +63,7 @@ export const reportFloorEn = {
   'floor.lists.mineOf': 'Out of {{n}} not yet taken',
   'floor.lists.pmOldest': '{{place}} is the oldest open PM job: open for {{wait}}.',
   'floor.lists.pmOf': 'Out of {{n}} open PM jobs',
+  'reportFloor.keptTitle': 'Not sent yet',
+  'reportFloor.keptText':
+    'Typed at {{time}}. Your sign-in ended before it went. If the machine is still stopped, check it and tap Send.',
 };

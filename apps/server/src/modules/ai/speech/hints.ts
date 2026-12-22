@@ -1,0 +1,61 @@
+/**
+ * Machine-part and fault words every plant says, sent to the speech service after the plant's own words when they
+ * leave room. Until 22 Dec a plant with an empty glossary (the demo, a new company) sent no hints at all, so
+ * "bearing" had nothing to steer it. Nouns a worker says in English inside Hindi or Gujarati come first; everyday
+ * words the service already knows ("machine", "check") are left out.
+ *
+ * Measured 22 Dec on 32 synthetic Sarvam-voiced clips (tools/voice-eval.ts): no change to the words heard and no
+ * harm. Real floor recordings are still needed to show a gain.
+ */
+export const BUILT_IN_HINTS: readonly string[] = [
+  'spindle',
+  'bearing',
+  'coolant',
+  'hydraulic',
+  'pneumatic',
+  'solenoid',
+  'valve',
+  'cylinder',
+  'clamp',
+  'unclamp',
+  'declamp',
+  'chuck',
+  'turret',
+  'magazine',
+  'ATC',
+  'encoder',
+  'servo',
+  'drive',
+  'motor',
+  'pump',
+  'belt',
+  'chain',
+  'conveyor',
+  'lubrication',
+  'grease',
+  'filter',
+  'sensor',
+  'proximity',
+  'relay',
+  'contactor',
+  'cable',
+  'chiller',
+  'pallet',
+  'axis',
+  'gauge',
+  'overload',
+  'homing',
+  'alarm',
+  'leakage',
+  'pressure',
+  'backlash',
+  'alignment',
+  'vibration',
+  'jammed',
+  'battery',
+  'parameter',
+  'gearbox',
+  'ball screw',
+  'limit switch',
+  'tailstock',
+];

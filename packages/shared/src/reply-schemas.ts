@@ -77,6 +77,15 @@ export const ticketReplySchema = ticketSchema
     /** Optional so a client that builds a reply by hand may leave it out; the server always sends it. */
     escalation: escalationStateSchema.optional(),
     lockout: lockoutSchema.nullable().optional(),
+    /** On a ticket list, a closed ticket with a breakdown report: what the report says was done, by whom, and its downtime. */
+    workDone: z
+      .object({
+        correctiveAction: z.string().nullable(),
+        doneByPersonIds: z.array(z.string()),
+        downtimeMin: z.number().int().nullable(),
+      })
+      .strict()
+      .optional(),
   })
   .strict();
 export const stateReplySchema = z

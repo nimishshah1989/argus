@@ -196,6 +196,13 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Done By, Supported By: every person                     | close report   | changed | maintenance and vendor people only; Observed By keeps everyone                                        |
 | Done By starts empty without a lead                     | close report   | better  | starts with the closer when they worked it, else whoever worked most                                  |
 
+## Bhaven's note D10, the task clock (22 Dec 2026)
+
+| Item                                                       | Source          | v2   | Where in v2                                                     |
+| ---------------------------------------------------------- | --------------- | ---- | --------------------------------------------------------------- |
+| Typed machine-stopped minutes on a task started before D10 | task Done sheet | same | kept only for those tasks; every new task is timed by the clock |
+| A task's own machine-stopped minutes                       | Follow-up card  | same | the task's Follow-up card, as before                            |
+
 ## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
 
 | Item                                   | Source            | v2     | Where in v2                  |

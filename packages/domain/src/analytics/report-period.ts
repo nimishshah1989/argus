@@ -12,6 +12,7 @@ import { isProduction } from './machine-facts.js';
 import { dayNumber, dmy } from './plant-date.js';
 import { effectiveHours, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import type { EngineData, ListRow, MachineRow } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * The rules the monthly and annual reports share (ticket 45, packets 45a and 45b): the report period and its
@@ -248,7 +249,7 @@ export function machineLabel(machine: MachineRow | undefined, id: string): strin
 
 /** A cell key as the report prints it: `Cell 2`, or `No cell` for a blank or unlisted cell. */
 export function cellName(key: string): string {
-  return key === NO_CELL ? 'No cell' : `Cell ${key}`;
+  return key === NO_CELL ? 'No cell' : cellTitle(key);
 }
 
 /**
@@ -272,11 +273,14 @@ export function codeDescription(code: string, lists: Record<string, ListRow[]>):
   return found === undefined ? '' : found.label.split('—')[0]!.trim();
 }
 
-/** A code cell: the code and its list label, or `(none) no code recorded` for a blank code. */
+/** A code cell: the code and its list label (just the code when the label only repeats it, never `M M`), or
+ * `(none) no code recorded` for a blank code. */
 export function codeLabel(code: string, lists: Record<string, ListRow[]>): string {
   if (code === DASH) return '(none) no code recorded';
   const description = codeDescription(code, lists);
-  return description === '' ? code : `${code} ${description}`;
+  return description === '' || description.toLowerCase() === code.toLowerCase()
+    ? code
+    : `${code} ${description}`;
 }
 
 /** The days in a calendar month, the month's own length whatever the year. */

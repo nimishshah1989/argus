@@ -16,6 +16,24 @@ export function close(input: TransitionInput, command: CloseCommand): Transition
   return closeWorking({ ...input, ...started }, command);
 }
 
+/**
+ * A follow-up task's machine-stopped minutes from the clock (Bhaven's note D10): from the start where the person said
+ * the machine is stopped to the finish, pauses inside, as a breakdown's downtime counts them; 0 when they said it
+ * runs. Undefined when nobody was asked, so the minutes stay unset rather than a guessed 0.
+ */
+function clockedDownMin(input: TransitionInput, at: Date): number | undefined {
+  const start = input.events.find((event) => event.type === 'start' || event.type === 'pickup');
+  if (start?.machineStopped === undefined) return undefined;
+  if (!start.machineStopped) return 0;
+  return Math.min(
+    TASK_DOWN_MAX,
+    Math.max(0, Math.round((at.getTime() - start.at.getTime()) / 60_000)),
+  );
+}
+
+/** The most a task's machine-stopped minutes may hold (the column's limit): a day. */
+const TASK_DOWN_MAX = 1440;
+
 function closeWorking(input: TransitionInput, command: CloseCommand): TransitionResult {
   assertWorking(input);
   if (
@@ -39,13 +57,15 @@ function closeWorking(input: TransitionInput, command: CloseCommand): Transition
     throw new TransitionError('Not allowed to close');
   }
   const at = clampAt(command.at ?? input.ctx.now, input);
+  const taskDownMin =
+    command.taskDownMin ?? (command.isTask ? clockedDownMin(input, at) : undefined);
   const ticket = {
     status: 'closed' as const,
     closedAt: at,
     closedByPersonId: command.personId,
     closeKind: command.kind,
     closeNote: command.note ?? null,
-    ...(command.taskDownMin === undefined ? {} : { taskDownMin: command.taskDownMin }),
+    ...(taskDownMin === undefined ? {} : { taskDownMin }),
   };
   return apply(input, {
     ticket,

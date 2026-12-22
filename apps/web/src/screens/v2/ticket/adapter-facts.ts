@@ -4,6 +4,7 @@ import { firstStart } from '../../../components/closeTimeline.js';
 import { formatDateTime, formatMinutes } from '../../../components/format.js';
 import { downNow } from '../../../components/liveDowntime.js';
 import { signoffState, waitedMin } from '../../../components/signoff.js';
+import { followUpDownMin } from '../../../components/taskClock.js';
 import { type TicketFact } from './model.js';
 
 /** The ticket page's facts (opening, closing, minutes) and the context every part of `ticketModel` reads. */
@@ -175,6 +176,22 @@ export function productionWaitFact(c: Ctx, ticket: Ticket): TicketFact[] {
     {
       label: c.t('detail.fact.productionWait'),
       value: asking ? c.t('detail.soFar', { time: minutes }) : minutes,
+    },
+  ];
+}
+
+/**
+ * The machine-stopped minutes of the breakdown's done follow-up tasks, on their own line (Bhaven's note D10): the
+ * repair's own downtime above stays as it was.
+ */
+export function followUpFact(c: Ctx, tasks: { taskDownMin: number | null }[]): TicketFact[] {
+  const minutes = followUpDownMin(tasks);
+  if (!minutes) return [];
+  return [
+    {
+      label: c.t('tasks.followUpDowntime'),
+      value: formatMinutes(minutes),
+      note: c.t('tasks.followUpNote'),
     },
   ];
 }
