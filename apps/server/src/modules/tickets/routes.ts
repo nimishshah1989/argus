@@ -10,6 +10,7 @@ import { requireAuth } from '../identity/index.js';
 import { contract, isOnRoster, ticketPartsAfterWrite, type AppConfig } from '../../kernel/index.js';
 import * as tm from './mapper.js';
 import { buildCommand } from './builders.js';
+import { numberPmJob } from './repo/pm-number.js';
 import * as sql from './repo/ticket.js';
 import * as idem from './repo/idempotency.js';
 import * as report from './repo/report.js';
@@ -25,7 +26,7 @@ import {
 } from './admin-fixes.js';
 import { resolveActingPerson } from './acting.js';
 import { afterClose, checkTaskInput } from './tasks.js';
-import { leavePmFollowUp, preparePmClose } from './pm-close.js';
+import { leavePmFollowUp, PM_CHANNEL, preparePmClose } from './pm-close.js';
 import { checkHandoverTarget } from './targets.js';
 import { loginInTicketCell, otherCellRefusal, reopenConflict } from './handback.js';
 import { checkLockout, lockoutField } from './lockout.js';
@@ -127,6 +128,8 @@ export async function executeCommand(
   await saveCorrectedMachine(client, tx, loaded);
   await recordAdminFix(client, tx, loaded, result);
   const followUp = await leavePmFollowUp(client, tx, loaded, result.ticket);
+  if (tx.action === 'close' && loaded.extras.raisedChannel === PM_CHANNEL)
+    result.ticket.ref = await numberPmJob(client, tx.tenantId, tx.ticketId, result.ticket.ref);
   await report.storeReportForTransition(client, tx, result, loaded.extras.raisedChannel);
   const left = { ...followUp, ...(await afterClose(client, tx, loaded, result.ticket)) };
   const parts = await ticketPartsAfterWrite(client, {

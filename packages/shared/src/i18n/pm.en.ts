@@ -43,6 +43,8 @@ export const pmEn = {
   'pm.calendar.moveSheet.now': 'Now planned for {{date}}.',
   'pm.calendar.moveSheet.label': 'New date',
   'pm.calendar.moveSheet.confirm': 'Move job',
+  // ADR 0276: a PM is worked without a number; it takes its PM number when its report is handed over.
+  'pm.unnumbered': 'PM, not numbered yet',
   'pm.calendar.jobs.title': 'Jobs this month',
   'pm.calendar.jobs.hint':
     'Every PM job this month. Move to another day does what a drag does: type the day and press Enter. A locked PM with no work started moves too; it is unlocked and production is asked again.',

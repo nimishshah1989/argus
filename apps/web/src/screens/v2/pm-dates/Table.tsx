@@ -6,6 +6,7 @@ import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** A stage's pill: colour only for meaning, and always with its word. */
 export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
@@ -151,7 +152,11 @@ function Row({
           </span>
         )}
       </td>
-      <td>{item.ticket ? <TicketLink id={item.ticket.id}>{item.ticket.ref}</TicketLink> : null}</td>
+      <td>
+        {item.ticket ? (
+          <TicketLink id={item.ticket.id}>{shownRef(item.ticket.ref)}</TicketLink>
+        ) : null}
+      </td>
       <td>
         <button type="button" className="v2-row-action" onClick={() => onOpen(item.id)}>
           {t('pmdates.open')}
