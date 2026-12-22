@@ -319,7 +319,8 @@ describe('one planned PM date, from proposed to done', () => {
   it('is locked by maintenance, unlocked and locked again', async () => {
     expect((await act(id, 'lock', 'technician')).statusCode).toBe(403);
     expect(await ok(act(id, 'lock', 'head'))).toMatchObject({ state: 'locked', stage: 'locked' });
-    expect((await act(id, 'move', 'head', { plannedOn: addDays(today, 3) })).statusCode).toBe(409);
+    // ADR 0096: a locked date with no job may move, so a move reaches the day check (a past day is 422, not 409).
+    expect((await act(id, 'move', 'head', { plannedOn: addDays(today, -1) })).statusCode).toBe(422);
     expect(await ok(act(id, 'unlock', 'head'))).toMatchObject({
       state: 'confirmed',
       lockedAt: null,

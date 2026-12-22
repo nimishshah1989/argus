@@ -76,6 +76,8 @@ export type PmCalendarWords = {
     };
     filters: { all: string; crowded: string; open: string; planned: string };
     moveDate: string;
+    /** Why a job stays on its day, by stage. */
+    fixed: { started: string; done: string; missed: string; other: string };
   };
   move: {
     /** `{machine}`. */

@@ -18,7 +18,7 @@ const machineColumn = (label: string): Column<PmJob> => ({
   cell: (r) => <EntityChip {...r.machine} />,
 });
 
-/** The Move to date button, named for its machine so a screen reader can tell the rows apart. */
+/** The Move to another day button, named for its machine so a screen reader can tell the rows apart. */
 function MoveDate({
   job,
   label,
@@ -129,6 +129,14 @@ function statusCell(job: PmJob, words: PmCalendarWords['legend']) {
   );
 }
 
+/** Why a job cannot move, said in its row instead of a button (Bhaven PM10). */
+function fixedWhy(job: PmJob, words: PmCalendarWords['jobs']['fixed']): string {
+  if (job.stage === 'done') return words.done;
+  if (job.stage === 'missed') return words.missed;
+  if (job.stage === 'in_progress' || job.status === 'open') return words.started;
+  return words.other;
+}
+
 function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Column<PmJob>[] {
   const c = model.words.jobs.columns;
   const columns: Column<PmJob>[] = [
@@ -162,13 +170,15 @@ function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Col
       cell: (r) =>
         r.movable ? (
           <MoveDate job={r} label={model.words.jobs.moveDate} onChoose={onChoose} />
-        ) : null,
+        ) : (
+          <span className="v2-sub">{fixedWhy(r, model.words.jobs.fixed)}</span>
+        ),
     });
   return columns;
 }
 
 /**
- * Every PM job of the shown month, with its plan and tolerance. A head or an admin gets "Move to date" on each job
+ * Every PM job of the shown month, with its plan and tolerance. A head or an admin gets "Move to another day" on each job
  * that can still move: the keyboard way to do what a drag does, which has no keyboard.
  */
 export function JobsTable({

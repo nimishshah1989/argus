@@ -37,7 +37,11 @@ export const pmDatesEn = {
   'pmdates.view.agreed.sub':
     'Production agreed the day. Maintenance locks it and puts people on it.',
   'pmdates.view.locked': 'Locked',
-  'pmdates.view.locked.sub': 'Locked dates. The job is raised on the day.',
+  'pmdates.view.locked.sub':
+    'Locked: production agreed the day and maintenance fixed it, so people can be put on it. The job opens on the day. A locked PM with no work started can still be moved: the move unlocks it and asks production again.',
+  'pmdates.card.show': 'Show these',
+  'pmdates.card.showing': 'Showing',
+  'pmdates.card.clear': 'Show all lists',
   'pmdates.view.running': 'In progress',
   'pmdates.view.running.sub': 'The job is open. The date is done when the job closes.',
   'pmdates.view.closed': 'Done, missed, cancelled',
