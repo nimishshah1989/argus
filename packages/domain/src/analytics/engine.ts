@@ -156,8 +156,12 @@ export function runWith(
     throw new RangeError(`dataFrom must be a plant date like 2026-01-01, got ${from}`);
   const asOfData = dataAsOf(withListedExclusions(canonicalOrder(input.data)), asOf);
   // A run that names a span reads that span; only the default read starts at the data-from date (ticket 621).
+  // Bhaven's review row 17 (ADR 0228): a plant that set a data-from date reads "this year" by default, so the read
+  // starts on 1 January of the run's year once that is later than the data-from date.
   const cutFrom = from !== undefined && !input.span;
-  const data = cutFrom ? dataFrom(asOfData, from) : asOfData;
+  const yearStart = `${asOf.slice(0, 4)}-01-01`;
+  const start = from !== undefined && from < yearStart ? yearStart : from;
+  const data = cutFrom && start ? dataFrom(asOfData, start) : asOfData;
   // ADR 0063: what the cut left out still feeds the figures that learn from history, and every trend series.
   const known = knownIds(asOfData);
   const views = viewsOf(data, asOf, input.span);
