@@ -57,6 +57,13 @@ export function TimelineCard({ timeline, zone }: { timeline: CloseTimeline; zone
  * first start, waits inside, DOMAIN §5) still goes to the report, unchanged; when the stretches can't tell the story
  * alone, the domain's three figures show as before.
  */
+/** Why the screen shows three boxes, each as its own whole key so the catalogue check sees them. */
+const WHY_KEYS = {
+  running: 'closes.why.running',
+  irregular: 'closes.why.irregular',
+  overridden: 'closes.why.overridden',
+} as const;
+
 export function CloseFigures({ timeline }: { timeline: CloseTimeline }) {
   const { t } = useTranslation();
   const figs = timeline.figures;
@@ -66,13 +73,16 @@ export function CloseFigures({ timeline }: { timeline: CloseTimeline }) {
   const downtime = { label: t('closes.tile.downtime'), value: formatMinutes(figs.downtimeMin) };
   if (!timeline.adds) {
     return (
-      <MinuteTiles
-        tiles={[
-          response,
-          { label: t('closes.tile.repair'), value: formatMinutes(figs.repairMin) },
-          downtime,
-        ]}
-      />
+      <>
+        <MinuteTiles
+          tiles={[
+            response,
+            { label: t('closes.tile.repair'), value: formatMinutes(figs.repairMin) },
+            downtime,
+          ]}
+        />
+        {timeline.why ? <p className="v2-sub">{t(WHY_KEYS[timeline.why])}</p> : null}
+      </>
     );
   }
   const waiting = waitingNote(t, timeline);
