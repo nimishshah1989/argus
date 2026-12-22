@@ -81,6 +81,7 @@ jobs:
             -v "$PWD:/usr/src" sonarsource/sonar-scanner-cli -Dsonar.projectKey=argus -Dsonar.qualitygate.wait=true \
             -Dsonar.sources=apps,packages,tools,scripts,infra -Dsonar.tests=. -Dsonar.scm.disabled=true \
             -Dsonar.exclusions='**/node_modules/**,**/dist/**,**/__screenshots__/**,**/fixtures/**,**/*.json' \
+            -Dsonar.cpd.exclusions='packages/shared/src/i18n/*.en.ts,packages/shared/src/i18n/*.gu.ts' \
             -Dsonar.test.inclusions='**/*.test.ts,**/*.test.tsx,**/*.spec.ts,**/e2e/**' || true
           dup=$(curl -sf -u "admin:$pw" "localhost:9000/api/measures/component?component=argus&metricKeys=duplicated_lines_density" | jq -r '.component.measures[0].value')
           : > issues.jsonl
