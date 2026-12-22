@@ -14,7 +14,7 @@ and D2.
 - The other app writes each step as `<time> <Label> - <person>: <detail>`, with details per kind (transfer "to X:
   note", pause "reason: note · expected …", resume "after N waiting · note", update "note · spare: x · expected …"),
   keeps the message to 25 history lines (the first, "… N earlier steps …", the latest 23) and 3,500 characters, and
-  adds "*Report*", "Who worked: …" and "As of …" around it. Its PDF adds a "Work timeline" of the same lines.
+  adds "_Report_", "Who worked: …" and "As of …" around it. Its PDF adds a "Work timeline" of the same lines.
 - Two pieces of history were being lost: a resume's note (only a pause's note was stored as the step's text) and an
   update's spare and expected day (stored on the ticket only, overwritten by the next update).
 

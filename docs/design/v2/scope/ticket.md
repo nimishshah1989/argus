@@ -186,12 +186,12 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 
 ## Bhaven's notes D1, D2, D7 and the bug sweep (22 Dec 2026, ADRs 0296-0298)
 
-| Item                                                   | Source           | v2     | Where in v2                                                                                       |
-| ------------------------------------------------------ | ---------------- | ------ | ------------------------------------------------------------------------------------------------- |
-| Send on WhatsApp: head, problem, times, figures        | ticket page      | better | the same, then the report, who worked, every step of the history and "As of" (the other app's format) |
-| Ticket PDF: ticket, report, figures                    | Print report     | better | the same, then a Work timeline: who worked and every step, the same lines as the message         |
-| Breakdown Category, Maintenance Code: search box + menu | close report    | better | one field each: type to filter, pick from the list                                               |
-| Long menus (Machine ID, person pickers)                | close, actions   | better | searchable when there are 13 or more choices; short lists stay plain menus                       |
-| Hand to: every person                                  | Transfer         | changed | maintenance and vendor people only; the server refuses anyone else                              |
-| Done By, Supported By: every person                    | close report     | changed | maintenance and vendor people only; Observed By keeps everyone                                  |
-| Done By starts empty without a lead                    | close report     | better | starts with the closer when they worked it, else whoever worked most                             |
+| Item                                                    | Source         | v2      | Where in v2                                                                                           |
+| ------------------------------------------------------- | -------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| Send on WhatsApp: head, problem, times, figures         | ticket page    | better  | the same, then the report, who worked, every step of the history and "As of" (the other app's format) |
+| Ticket PDF: ticket, report, figures                     | Print report   | better  | the same, then a Work timeline: who worked and every step, the same lines as the message              |
+| Breakdown Category, Maintenance Code: search box + menu | close report   | better  | one field each: type to filter, pick from the list                                                    |
+| Long menus (Machine ID, person pickers)                 | close, actions | better  | searchable when there are 13 or more choices; short lists stay plain menus                            |
+| Hand to: every person                                   | Transfer       | changed | maintenance and vendor people only; the server refuses anyone else                                    |
+| Done By, Supported By: every person                     | close report   | changed | maintenance and vendor people only; Observed By keeps everyone                                        |
+| Done By starts empty without a lead                     | close report   | better  | starts with the closer when they worked it, else whoever worked most                                  |
