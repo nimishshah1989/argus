@@ -4,12 +4,11 @@ import { pmNoticeDue, pmOverdue } from '@uptimo/domain/pm-lifecycle';
 import { addDays } from '@uptimo/shared';
 import { assertClockNearDatabase, withTenant } from '../../kernel/index.js';
 import { jobTenantIds } from '../identity/index.js';
-import { audit } from '../ops/index.js';
 import { lockPmSchedule, pmTicketFacts } from '../tickets/index.js';
-import { isRefusal, movePm, PM_ENTITY, pmEnv, SYSTEM, toleranceOf, type PmEnv } from './core.js';
-import { tellProductionNotice, tellUnconfirmed } from './notices.js';
+import { isRefusal, movePm, pmEnv, SYSTEM, toleranceOf, type PmEnv } from './core.js';
+import { tellDue, tellProductionNotice, tellUnconfirmed } from './notices.js';
+import { assignmentsOf } from './repo/assignments.js';
 import { openOccurrencesThrough, type OccurrenceRow } from './repo/occurrences.js';
-import { startPm } from './start.js';
 import { settleWithTicket } from './ticket-listener.js';
 import { pmContext, type PmContext } from './view.js';
 
@@ -31,34 +30,13 @@ export interface PmAdvanceResult {
   settled: number;
   missed: number;
   notified: number;
-  raised: number;
+  /** Locked dates whose day came: their people were told; no job is raised until one of them starts it (ADR 0276). */
+  due: number;
   unconfirmed: number;
 }
 
 type Counts = Omit<PmAdvanceResult, 'tenants'>;
-const zero = (): Counts => ({ settled: 0, missed: 0, notified: 0, raised: 0, unconfirmed: 0 });
-
-/**
- * Whether a job was already raised for this date since it last came to this planned day. The table has no column
- * for it, so the audit trail answers: a job a person cancelled is not raised again night after night; a person
- * starts it again by hand, moves the date or cancels it. A date moved away and back is asked from the start, so a
- * start from before the move does not count.
- */
-async function startedBefore(client: PoolClient, env: PmEnv, occ: OccurrenceRow): Promise<boolean> {
-  const trail = await audit.trail(client, {
-    tenantId: env.tenantId,
-    entity: PM_ENTITY,
-    entityId: occ.id,
-  });
-  const day = (values: unknown): unknown => (values as { plannedOn?: unknown } | null)?.plannedOn;
-  let started = false;
-  for (const row of trail) {
-    if (row.action === `${PM_ENTITY}.start`) started = day(row.after) === occ.plannedOn;
-    else if (row.before && day(row.before) !== undefined && day(row.before) !== day(row.after))
-      started = false;
-  }
-  return started;
-}
+const zero = (): Counts => ({ settled: 0, missed: 0, notified: 0, due: 0, unconfirmed: 0 });
 
 /** A date with a job: done when the job closed, given back when it was cancelled, otherwise left to the job. */
 async function settle(
@@ -80,14 +58,23 @@ interface Run {
   counts: Counts;
 }
 
-/** The planned day has come: a locked date gets its job, an unconfirmed one a word to the maintenance head. */
+/**
+ * The planned day has come: a locked date's people are told it is due (the job opens when one of them starts it,
+ * ADR 0276), an unconfirmed one gets a word to the maintenance head.
+ */
 async function onItsDay(run: Run, occ: OccurrenceRow): Promise<void> {
   const { env, counts } = run;
   if (occ.plannedOn > env.today) return;
   if (occ.state === 'locked') {
-    if (await startedBefore(env.client, env, occ)) return;
-    const plan = run.context.plans.get(occ.planId);
-    if (!isRefusal(await startPm(env, occ, plan, { byJob: true }))) counts.raised += 1;
+    if (occ.plannedOn !== env.today) return;
+    const people = await assignmentsOf(env.client, env.tenantId, [occ.id]);
+    const told = await tellDue(
+      env.client,
+      env,
+      occ,
+      people.map((a) => a.personId),
+    );
+    if (told > 0) counts.due += 1;
     return;
   }
   if (occ.plannedOn !== env.today || occ.state === 'confirmed') return;
@@ -107,10 +94,10 @@ async function notice(run: Run, occ: OccurrenceRow, toleranceDays: number): Prom
 }
 
 /**
- * One date's day, in the order the run promises: missed first, then the notice to production, then the job of a
- * locked date whose day has come, then the word to the maintenance head about a date that reached its day
- * unconfirmed. Each step is a move under the row's lock or a message with its own key, so a second run on the same
- * day does nothing.
+ * One date's day, in the order the run promises: missed first, then the notice to production, then the word to the
+ * people of a locked date whose day has come, then the word to the maintenance head about a date that reached its
+ * day unconfirmed. Each step is a move under the row's lock or a message with its own key, so a second run on the
+ * same day does nothing.
  */
 async function advanceOne(run: Run, row: OccurrenceRow): Promise<void> {
   const { env, counts } = run;

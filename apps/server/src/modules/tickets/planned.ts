@@ -95,7 +95,12 @@ export async function raisePlannedTicket(
   };
   const raised = raiseTicket({
     id: randomUUID(),
-    ref: await sql.allocateRef(client, input.tenantId, 'general'),
+    // A PM job is worked unnumbered and takes its `PM-` number when its report is filed (ADR 0276).
+    ref: await sql.allocateRef(
+      client,
+      input.tenantId,
+      input.channel === 'pm' ? 'pm-draft' : 'general',
+    ),
     kind: 'general',
     machineId: machine.id,
     machineCriticality: machine.criticality,

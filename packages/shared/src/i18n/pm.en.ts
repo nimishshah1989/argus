@@ -43,6 +43,8 @@ export const pmEn = {
   'pm.calendar.moveSheet.now': 'Now planned for {{date}}.',
   'pm.calendar.moveSheet.label': 'New date',
   'pm.calendar.moveSheet.confirm': 'Move job',
+  // ADR 0276: a PM is worked without a number; it takes its PM number when its report is handed over.
+  'pm.unnumbered': 'PM, not numbered yet',
   'pm.calendar.jobs.title': 'Jobs this month',
   'pm.calendar.jobs.hint':
     'Every PM job this month. Move to another day does what a drag does: type the day and press Enter. A locked PM with no work started moves too; it is unlocked and production is asked again.',
@@ -95,6 +97,7 @@ export const pmEn = {
   'pm.jobs.sub': 'Tick the plan, record the readings and finish',
   'pm.point': 'Point {{n}}',
   'pm.pointText': '{{n}}. {{text}}',
+  'pm.readingUnit': '{{what}} ({{unit}})',
   'pm.close.title': 'Finish PM',
   'pm.close.action': 'Finish PM',
   'pm.close.checklist': 'Checklist',
@@ -107,7 +110,7 @@ export const pmEn = {
   'pm.close.noPlan': 'This job has no PM plan any more.',
   'pm.close.noPlanHint': 'It still closes with your comment, and no plan is moved.',
   'pm.close.submit': 'Finish PM',
-  'pm.close.hint': 'Every point starts ticked; untick what you could not do.',
+  'pm.close.hint': 'Tick each point as you do it. A point left unticked is filed as not done.',
   'pm.report.title': 'PM report',
   'pm.report.points': '{{done}} of {{total}} points ticked',
   'pm.report.undone': 'Not done',

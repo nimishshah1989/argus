@@ -339,10 +339,17 @@ export async function personExists(
   return Boolean(await lockActivePerson(client, tenantId, personId));
 }
 
+/**
+ * The reference prefixes: `BD` breakdowns, `WR` other work, and a PM's two (ADR 0276): `PMD` while it is worked,
+ * never shown, and `PM` once its report is handed over.
+ */
+type RefPrefix = 'BD' | 'WR' | 'PMD' | 'PM';
+const PREFIX_OF: Record<string, RefPrefix> = { general: 'WR', 'pm-draft': 'PMD', pm: 'PM' };
+
 export async function lockRefCounter(
   client: PoolClient,
   tenantId: string,
-  prefix: 'BD' | 'WR',
+  prefix: RefPrefix,
 ): Promise<void> {
   await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
     `ref-counter:${tenantId}:${prefix}`,
@@ -355,7 +362,7 @@ export async function allocateRef(
   tenantId: string,
   kind: string,
 ): Promise<string> {
-  const prefix = kind === 'general' ? 'WR' : 'BD';
+  const prefix = PREFIX_OF[kind] ?? 'BD';
   await lockRefCounter(client, tenantId, prefix);
   const counter = (
     await client.query(

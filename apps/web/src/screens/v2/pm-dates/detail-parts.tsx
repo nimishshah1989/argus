@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { PM_MEASUREMENT_LABELS, type PmOccurrenceDetailReply } from '@uptimo/shared';
+import type { PmOccurrenceDetailReply } from '@uptimo/shared';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -9,6 +9,7 @@ import { BOARD_KEY, getBoard } from '../planner/api.js';
 import { LIST_KEY, listPmPlans, PLANS_KEY, putPmPeople } from './api.js';
 import type { PmDate } from './model.js';
 import { useDayWords } from './Table.js';
+import { pmBySection, pmReadingText, pmTickText } from '../pm-points.js';
 
 /**
  * Who does the PM: the maintenance team from the planner's people. The first one ticked leads; the rest support. A
@@ -79,23 +80,24 @@ export function Checklist({ planId }: { planId: string }) {
   return (
     <Panel
       title={t('pmdates.checklist.title')}
-      sub={t('pmdates.checklist.sub', { n: plan.checklist.length })}
+      sub={t('pmdates.checklist.sub', {
+        n: plan.checklist.filter((c) => c.kind === 'tick').length,
+        r: plan.checklist.filter((c) => c.kind === 'reading').length,
+      })}
     >
       {plan.checklist.length === 0 ? (
         <p className="v2-sub">{t('pmdates.checklist.none')}</p>
       ) : (
-        <ol className="v2-pmd-checklist">
-          {plan.checklist.map((c) => (
-            <li key={c.id}>
-              {c.kind === 'tick'
-                ? t('pmdates.checklist.point', { n: c.point })
-                : t('pmdates.checklist.reading', {
-                    n: c.point,
-                    what: PM_MEASUREMENT_LABELS[c.metric] ?? c.label,
-                  })}
-            </li>
-          ))}
-        </ol>
+        pmBySection(plan.checklist).map((group) => (
+          <div key={group.name ?? ''} className="flex flex-col gap-2">
+            {group.name ? <h4 className="v2-sub">{group.name}</h4> : null}
+            <ul className="v2-pmd-checklist">
+              {group.items.map((c) => (
+                <li key={c.id}>{c.kind === 'tick' ? pmTickText(c) : pmReadingText(c)}</li>
+              ))}
+            </ul>
+          </div>
+        ))
       )}
     </Panel>
   );

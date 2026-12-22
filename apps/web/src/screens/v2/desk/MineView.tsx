@@ -6,6 +6,7 @@ import { Notice } from '../../../ui/v2/notice.js';
 import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { ListCard, PlainRow, TicketRow } from './parts.js';
 import type { MineCard, MineModel } from './team-model.js';
+import { shownRef } from '../ticket-ref.js';
 
 export type MineViewProps = {
   model: MineModel;
@@ -67,7 +68,7 @@ function ClosedList({ model }: { model: MineViewProps['model'] }) {
             <PlainRow
               key={row.id}
               id={row.id}
-              title={row.ref}
+              title={shownRef(row.ref)}
               lines={[row.machine, row.detail]}
               time={row.time}
             />

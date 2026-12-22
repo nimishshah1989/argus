@@ -11,6 +11,7 @@ import type { CommandAction } from '@uptimo/shared';
 import type { LoadedCtx, Outcome, Tx } from './mapper.js';
 import { invalid, storedReport } from './pm-report.js';
 import { leaveTask } from './task-raise.js';
+import { numberPmJob } from './repo/pm-number.js';
 
 /**
  * The PM close (ticket 49c, R8). 46b's store writes `input.body.pmReport` verbatim, so the route builds the stored
@@ -185,4 +186,15 @@ export async function leavePmFollowUp(
   stored.followUpTicketId = task.id;
   stored.followUpRef = task.ref;
   return { task };
+}
+
+/** A PM job's close files its report, so the job takes its `PM-` number here (ADR 0276); any other keeps its ref. */
+export async function numberFiledPm(
+  client: PoolClient,
+  tx: Tx,
+  loaded: LoadedCtx,
+  ref: string,
+): Promise<string> {
+  if (tx.action !== 'close' || loaded.extras.raisedChannel !== PM_CHANNEL) return ref;
+  return numberPmJob(client, tx.tenantId, tx.ticketId, ref);
 }

@@ -132,7 +132,8 @@ describe('a planned raise through the published path', () => {
     );
     const detail = await get(`/api/v1/tickets/${raised.id}`);
     expect(detail.statusCode).toBe(200);
-    expect(raised.ref).toMatch(/^WR-/);
+    // ADR 0276: a PM job is unnumbered until its report is filed; an inspection takes its WR number.
+    expect(raised.ref).toMatch(channel === 'pm' ? /^PMD-/ : /^WR-/);
     expect(detail.json().ticket).toMatchObject({
       id: raised.id,
       ref: raised.ref,
