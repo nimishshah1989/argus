@@ -44,7 +44,10 @@ function waitText(ticket: Ticket, config: Config | undefined): string {
   return item?.label ?? ticket.waitReason;
 }
 
-/** A row linking to the ticket; the detail line is the machine unless the section says more. */
+/**
+ * A row linking to the ticket. The machine is its own line, so the detail line never repeats it (Bhaven's demo note
+ * D8: a closed card printed "VC-01" twice): the section's detail, else the problem.
+ */
 function row(
   ticket: Ticket,
   machines: Config['machines'],
@@ -52,7 +55,14 @@ function row(
   detail?: string,
 ): TicketRowItem {
   const machine = machineLabel(ticket, machines);
-  return { id: ticket.id, ref: ticket.ref, machine, detail: detail ?? machine, time };
+  return { id: ticket.id, ref: ticket.ref, machine, detail: detail ?? ticket.problem, time };
+}
+
+/** A closed job's second line: what was wrong and how long the repair took ("Spindle noise · Repair 1 h 20 min"). */
+function closedLine(ticket: Ticket, t: TFunction): string {
+  const repair = ticket.figures?.repairMin;
+  const time = repair ? t('deskLists.repair', { time: formatMinutes(repair) }) : null;
+  return [ticket.problem, time].filter(Boolean).join(' · ');
 }
 
 /**
@@ -80,7 +90,7 @@ export function mineModel(input: MineInput, t: TFunction): MineModel {
     inProgress,
     waiting,
     closed: closedLast30Days(mine.items, now).map((x) =>
-      row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now)),
+      row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now), closedLine(x, t)),
     ),
     empty: inProgress.length === 0 && waiting.length === 0 ? t('desk.mineEmpty') : null,
     dayReport: { href: dayReportHref(date), file: `day-report-${date}.pdf` },
@@ -193,7 +203,12 @@ function workingRows(
     const stateText = paused
       ? t('deskLists.pausedFor', { reason: waitText(ticket, config) })
       : t('status.working');
-    const base = { ticketId: ticket.id, ref: ticket.ref, machine: machineLabel(ticket, machines) };
+    const base = {
+      ticketId: ticket.id,
+      ref: ticket.ref,
+      machine: machineLabel(ticket, machines),
+      jobMinutes: formatMinutes(ticket.figures?.activeMin),
+    };
     // A paused job nobody holds (handed over, not picked up) still shows, without a person.
     if (people.length === 0)
       return paused
@@ -242,7 +257,10 @@ export function teamModel(input: TeamInput, t: TFunction): TeamModel {
   const closedRows = closedLast30Days(closed.items, now);
   const closedBlock = block(
     closed,
-    () => closedRows.map((x) => row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now))),
+    () =>
+      closedRows.map((x) =>
+        row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now), closedLine(x, t)),
+      ),
     none,
   );
   const months = closedBlock.state === 'ready' ? monthBlocks(closedRows, who) : [];

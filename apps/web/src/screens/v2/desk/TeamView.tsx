@@ -4,7 +4,7 @@ import { Notice } from '../../../ui/v2/notice.js';
 import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ListCard, PlainRow } from './parts.js';
-import type { TeamModel, TicketRowItem, WindowBlock } from './team-model.js';
+import { jobsOf, type TeamModel, type TicketRowItem, type WindowBlock } from './team-model.js';
 
 export type TeamViewProps = { model: TeamModel };
 
@@ -37,25 +37,28 @@ function Window({ block, children }: { block: WindowBlock; children?: ReactNode 
   );
 }
 
-/** Working now: one row per person on a job, with their crew role, the job's state and their minutes on it. */
+/**
+ * Working now (Bhaven's demo note D5): each job once, with its machine, state and hands-on time, and under it everyone
+ * on it with their role and minutes.
+ */
 function WorkingNow({ model }: TeamViewProps) {
-  const rows = [...model.working, ...model.paused];
-  if (rows.length === 0) return <p className="v2-sub">{model.words.nobody}</p>;
+  const jobs = jobsOf([...model.working, ...model.paused]);
+  if (jobs.length === 0) return <p className="v2-sub">{model.words.nobody}</p>;
   return (
     <ul className="v2-desk-rows">
       {model.working.length === 0 && <li className="v2-sub">{model.words.nobody}</li>}
-      {rows.map((row) => (
+      {jobs.map((job) => (
         <PlainRow
-          key={row.key}
-          id={row.ticketId}
-          title={row.ref}
-          lines={[row.machine, `${row.name} · ${row.role}`]}
+          key={job.ticketId}
+          id={job.ticketId}
+          title={job.ref}
+          lines={[job.machine, ...job.people]}
           status={
-            <span className={`v2-pill ${row.paused ? 'v2-pill-risk' : 'v2-pill-plan'}`}>
-              {row.state}
+            <span className={`v2-pill ${job.paused ? 'v2-pill-risk' : 'v2-pill-plan'}`}>
+              {job.state}
             </span>
           }
-          time={row.minutes}
+          time={job.minutes}
         />
       ))}
     </ul>

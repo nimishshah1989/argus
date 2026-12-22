@@ -98,7 +98,40 @@ export type WorkingRow = {
   paused: boolean;
   /** Their hands-on minutes on this job. */
   minutes: string;
+  /** The job's own hands-on minutes, all hands together (the job card's time, D5). */
+  jobMinutes?: string;
 };
+
+/** One job in "Working now" (Bhaven's demo note D5): once, with everyone on it and their role. */
+export type WorkingJob = {
+  ticketId: string;
+  ref: string;
+  machine: string;
+  state: string;
+  paused: boolean;
+  minutes: string;
+  /** "Tech A · Lead · 2 h 24 min", the lead first; empty when nobody holds a paused job. */
+  people: string[];
+};
+
+/** Working now's person rows folded into one card per job, in the rows' order (busiest job first, then paused). */
+export function jobsOf(rows: readonly WorkingRow[]): WorkingJob[] {
+  const jobs = new Map<string, WorkingJob>();
+  for (const row of rows) {
+    const job = jobs.get(row.ticketId) ?? {
+      ticketId: row.ticketId,
+      ref: row.ref,
+      machine: row.machine,
+      state: row.state,
+      paused: row.paused,
+      minutes: row.jobMinutes ?? row.minutes,
+      people: [],
+    };
+    if (row.key !== row.ticketId) job.people.push(`${row.name} · ${row.role} · ${row.minutes}`);
+    jobs.set(row.ticketId, job);
+  }
+  return [...jobs.values()];
+}
 
 /** One month of "Monthly totals per person": each person's primary minutes, and support minutes when any. */
 export type MonthBlock = {
