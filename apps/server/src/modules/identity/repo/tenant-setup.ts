@@ -160,3 +160,41 @@ export async function peopleForEngine(
     await tx.query('SELECT id, team, active, default_shift FROM person ORDER BY created_at, id')
   ).rows;
 }
+
+/** A company whose plan starts with a prefix: the demo server's prospect trials (`trial:<last day>`). */
+export interface PlanTenant {
+  slug: string;
+  name: string;
+  plan: string;
+  status: string;
+}
+
+export async function tenantsOnPlan(db: Db, prefix: string): Promise<PlanTenant[]> {
+  return (
+    await db.query(
+      'SELECT slug, name, plan, status FROM tenant WHERE left(plan, length($1)) = $1 ORDER BY plan, slug',
+      [prefix],
+    )
+  ).rows as PlanTenant[];
+}
+
+/** Moves a company's plan and status (an owner-login write: the app's logins cannot touch the tenant row). */
+export async function setTenantPlan(
+  db: Db,
+  slug: string,
+  change: { plan?: string; status: 'active' | 'suspended' },
+): Promise<void> {
+  await db.query(
+    'UPDATE tenant SET plan = COALESCE($2, plan), status = $3, updated_at = now() WHERE slug = $1',
+    [slug, change.plan ?? null, change.status],
+  );
+}
+
+/** Deletes a company with everything in it, only when its plan starts with the prefix; true when one went. */
+export async function deleteTenantOnPlan(db: Db, slug: string, prefix: string): Promise<boolean> {
+  const result = await db.query(
+    'DELETE FROM tenant WHERE slug = $1 AND left(plan, length($2)) = $2',
+    [slug, prefix],
+  );
+  return (result.rowCount ?? 0) > 0;
+}

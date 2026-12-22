@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import type { Pool } from 'pg';
+import { deleteTenantOnPlan, setTenantPlan, tenantsOnPlan } from '../modules/identity/index.js';
 import { DEMO_SLUG, TRIAL_PLAN, dayPlus } from './demo-data.js';
 
 /**
@@ -66,16 +67,19 @@ export function assertDays(days: number): void {
 /** The last day of a trial that starts today and runs `days` days, today counted. */
 export const lastDayFor = (today: string, days: number): string => dayPlus(today, days - 1);
 
-const TRIALS_SQL = `SELECT slug, name, substr(plan, ${TRIAL_PLAN.length + 1}) AS "lastDay", status
-                      FROM tenant WHERE left(plan, ${TRIAL_PLAN.length}) = '${TRIAL_PLAN}'`;
-
 export async function listTrials(db: Pool): Promise<Trial[]> {
-  return (await db.query(`${TRIALS_SQL} ORDER BY 3, 1`)).rows as Trial[];
+  return (await tenantsOnPlan(db, TRIAL_PLAN))
+    .map(({ slug, name, plan, status }) => ({
+      slug,
+      name,
+      lastDay: plan.slice(TRIAL_PLAN.length),
+      status,
+    }))
+    .sort((a, b) => a.lastDay.localeCompare(b.lastDay) || a.slug.localeCompare(b.slug));
 }
 
 async function findTrial(db: Pool, slug: string): Promise<Trial> {
-  const found = (await db.query(`${TRIALS_SQL} AND slug = $1`, [slug])).rows[0] as
-    Trial | undefined;
+  const found = (await listTrials(db)).find((t) => t.slug === slug);
   if (!found) throw new Error(`trial: there is no trial at "${slug}"`);
   return found;
 }
@@ -96,20 +100,14 @@ export async function extendTrial(
   const lastDay = dayPlus(from, days);
   if (lastDay > dayPlus(today, MOST_DAYS))
     throw new Error(`trial: a trial may run at most ${MOST_DAYS} days ahead`);
-  await db.query(
-    "UPDATE tenant SET plan = $2, status = 'active', updated_at = now() WHERE slug = $1",
-    [slug, `${TRIAL_PLAN}${lastDay}`],
-  );
+  await setTenantPlan(db, slug, { plan: `${TRIAL_PLAN}${lastDay}`, status: 'active' });
   return { ...trial, lastDay, status: 'active' };
 }
 
 /** Deletes one trial now, with everything in it. Only ever a trial: the demo and any other company are refused. */
 export async function endTrial(db: Pool, slug: string): Promise<void> {
   await findTrial(db, slug);
-  await db.query(`DELETE FROM tenant WHERE slug = $1 AND left(plan, ${TRIAL_PLAN.length}) = $2`, [
-    slug,
-    TRIAL_PLAN,
-  ]);
+  await deleteTenantOnPlan(db, slug, TRIAL_PLAN);
 }
 
 /**
@@ -128,9 +126,7 @@ export async function sweepTrials(
       await endTrial(db, trial.slug);
       deleted.push(trial.slug);
     } else if (trial.lastDay < today && trial.status === 'active') {
-      await db.query("UPDATE tenant SET status = 'suspended', updated_at = now() WHERE slug = $1", [
-        trial.slug,
-      ]);
+      await setTenantPlan(db, trial.slug, { status: 'suspended' });
       stopped.push(trial.slug);
     }
   }
