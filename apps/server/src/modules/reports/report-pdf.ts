@@ -74,7 +74,7 @@ export function reportPageOf(value: FigureValue | null): ReportPage | null {
   return pages?.[0] ?? null;
 }
 
-const NUMERIC = /^-?[\d,]+(\.\d+)?%?$|^[—·]$|^[▲▼] /;
+const NUMERIC = /^-?[\d,]+(\.\d+)?%?$|^[—·]$|^[▲▼] |^no change$/;
 
 const COMMENTARY = 'Management commentary and actions';
 

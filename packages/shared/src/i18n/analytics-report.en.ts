@@ -23,6 +23,7 @@ export const analyticsReportEn = {
   'monthly-report.headline': '{period}: {n} breakdowns lost {hours} hours of production.',
   'monthly-report.against': '{month} lost {hours} hours, against {before} hours in {previous}.',
   'monthly-report.daily': '{day} {month} lost the most: {hours} h in {n} breakdowns.',
+  'monthly-report.dailyOne': '{day} {month} lost the most: {hours} h in one breakdown.',
   'monthly-report.months': '{month} lost the most downtime of the year: {hours} h.',
   'monthly-report.rank': '{name}: {hours} h, {change} h on {previous}.',
   'monthly-report.rankOnly': '{name}: {hours} h.',
