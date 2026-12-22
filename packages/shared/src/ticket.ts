@@ -74,6 +74,8 @@ const actingPerson = z.guid().optional();
 export const startTicketSchema = z.object({
   personId: actingPerson,
   at: iso.optional(),
+  /** Starting a follow-up task: is the machine stopped while it is worked? (Bhaven's note D10) */
+  machineStopped: z.boolean().optional(),
 });
 export type StartTicketBody = z.infer<typeof startTicketSchema>;
 

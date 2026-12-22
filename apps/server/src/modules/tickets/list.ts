@@ -270,6 +270,12 @@ async function machineAverageOf(
 
 type LoadedEvent = Awaited<ReturnType<typeof sql.loadEvents>>[number];
 
+/** A follow-up task's "is the machine stopped?" answer, on the start that gave it (Bhaven's note D10). */
+function machineStoppedOf(event: LoadedEvent): { machineStopped?: boolean } {
+  const answer = event.payload?.machineStopped;
+  return typeof answer === 'boolean' ? { machineStopped: answer } : {};
+}
+
 /** One event of a ticket's detail reply. */
 function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
   return {
@@ -288,6 +294,7 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
     task: (event.payload?.task as object | undefined) ?? null,
     toPersonId:
       event.type === 'assign' ? ((event.payload?.toPersonId as string | undefined) ?? null) : null,
+    ...machineStoppedOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,
   };

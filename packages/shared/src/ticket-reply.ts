@@ -140,6 +140,8 @@ export const ticketEventSchema = z
     task: taskEventSchema.nullable().optional(),
     /** On an `assign` (ADR 0162): who was asked to take the ticket. */
     toPersonId: z.string().nullable().optional(),
+    /** On a `start` of a follow-up task (Bhaven's note D10): whether the machine is stopped for the work. */
+    machineStopped: z.boolean().nullable().optional(),
   })
   .strict();
 export type TicketEvent = z.infer<typeof ticketEventSchema>;

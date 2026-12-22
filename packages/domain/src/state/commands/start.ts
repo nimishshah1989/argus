@@ -35,7 +35,10 @@ export function start(
     segmentStartedAt: at,
     handedOver: false,
   };
-  const event = { type: command.pickup ? ('pickup' as const) : ('start' as const) };
+  const event = {
+    type: command.pickup ? ('pickup' as const) : ('start' as const),
+    ...(command.machineStopped === undefined ? {} : { machineStopped: command.machineStopped }),
+  };
   const segment: WorkSegment = { personId: command.personId, role: 'lead', startedAt: at };
   return apply(input, { ticket, event, at, segments: [...input.segments, segment] });
 }
