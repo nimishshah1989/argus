@@ -49,20 +49,46 @@ function ReadingBox(props: {
   );
 }
 
-/** The plan's tick points: each starts ticked, and unticking one records it as not done (R5, R8). */
+/** The points grouped by the form's sections, in the form's order; a list without sections is one group. */
+function bySection(items: PmChecklistItem[]): { name: string | null; items: PmChecklistItem[] }[] {
+  const groups: { name: string | null; items: PmChecklistItem[] }[] = [];
+  for (const item of items) {
+    const name = item.section ?? null;
+    const last = groups.at(-1);
+    if (last && last.name === name) last.items.push(item);
+    else groups.push({ name, items: [item] });
+  }
+  return groups;
+}
+
+/**
+ * The plan's tick points, under the form's section headings, each with the form's own words (ADR 0275); a point the
+ * plan gives no words is "Point N". Each starts ticked, and unticking one records it as not done (R5, R8).
+ */
 function Checklist(props: { ticks: PmChecklistItem[]; draft: PmDraft; onChange: Draft }) {
   const { t } = useTranslation();
   if (props.ticks.length === 0) return null;
   return (
     <div className="flex flex-col gap-2">
       <h3 className="v2-h3">{t('pm.close.checklist')}</h3>
-      {props.ticks.map((item) => (
-        <TickRow
-          key={item.id}
-          label={t('pm.point', { n: item.point })}
-          checked={!props.draft.undone.includes(item.id)}
-          onChange={(checked) => props.onChange((current) => setTicked(current, item.id, checked))}
-        />
+      {bySection(props.ticks).map((group) => (
+        <div key={group.name ?? ''} className="flex flex-col gap-2">
+          {group.name ? <h4 className="v2-sub">{group.name}</h4> : null}
+          {group.items.map((item) => (
+            <TickRow
+              key={item.id}
+              label={
+                item.label
+                  ? t('pm.pointText', { n: item.point, text: item.label })
+                  : t('pm.point', { n: item.point })
+              }
+              checked={!props.draft.undone.includes(item.id)}
+              onChange={(checked) =>
+                props.onChange((current) => setTicked(current, item.id, checked))
+              }
+            />
+          ))}
+        </div>
       ))}
     </div>
   );

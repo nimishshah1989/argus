@@ -67,6 +67,7 @@ import { searchReplySchema } from './search.js';
 import { CONVERSATION_REPLIES } from './conversation.js';
 import { DASHBOARD_REPLIES } from './dashboards.js';
 import { MANUAL_REPLIES } from './manuals.js';
+import { CAPACITY_REPLIES } from './machine-specs.js';
 import { EMERGENCY_REPLIES } from './emergency.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
@@ -162,6 +163,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...AUDIT_REPLIES,
   ...DASHBOARD_REPLIES,
   ...MANUAL_REPLIES,
+  ...CAPACITY_REPLIES,
   ...EMERGENCY_REPLIES,
   ...CONVERSATION_REPLIES,
   ...ok(`DELETE ${P}/dashboards/:id`),

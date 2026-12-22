@@ -12,6 +12,7 @@ import { defineResource } from '../../../data/index.js';
 import type { CrudChoice, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
+import { bareCell } from '../cell-name.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -34,7 +35,7 @@ const kindOf = (c: CrudCtx, id: string): string => {
   return c.t(own.some((login) => login.shared) ? 'people.login.shared' : 'people.login.personal');
 };
 const cellText = (cell: string | null, c: CrudCtx) =>
-  cell ? c.t('people.cellN', { cell }) : c.t('people.cell.none');
+  cell ? c.t('people.cellN', { cell: bareCell(cell) }) : c.t('people.cell.none');
 const shiftText = (shift: string | null, c: CrudCtx) =>
   shift ? c.t('people.shiftCode', { code: shift }) : c.t('people.shift.none');
 /** A last sign-in reads as a plant date and time, the same day the audit filters use. */

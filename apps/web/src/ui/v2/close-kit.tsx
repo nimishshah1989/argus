@@ -137,6 +137,44 @@ export function MinuteTiles({ tiles }: { tiles: { label: string; value: string }
   );
 }
 
+/** One moment on a ticket's timeline, and the stretch after it ("2 min working"). */
+export interface StretchRow {
+  key: string;
+  label: string;
+  time: string;
+  /** The stretch to the next moment; none on the last. */
+  gap?: string;
+  /** What the stretch was, for its colour: working, paused, pickup, response or running. */
+  state?: string;
+}
+
+/**
+ * The ticket's moments from the report to the finish, each with its clock time, and between them the minutes of the
+ * stretch, so the figures under it can be checked at a glance (Bhaven's 22 Dec note D6).
+ */
+export function StretchTimeline({ title, rows }: { title: string; rows: StretchRow[] }) {
+  return (
+    <section className="v2-card v2-pad" aria-label={title}>
+      <h2 className="v2-h2">{title}</h2>
+      <ol className="v2-stretch-line">
+        {rows.map((row) => (
+          <li key={row.key}>
+            <div className="v2-stretch-mark">
+              <span>{row.label}</span>
+              <time className="v2-num">{row.time}</time>
+            </div>
+            {row.gap ? (
+              <p className="v2-stretch-gap" data-state={row.state}>
+                {row.gap}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export type CodeOption = { value: string; label: string };
 
 /**

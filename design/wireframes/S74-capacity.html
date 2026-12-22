@@ -1,0 +1,109 @@
+<!-- Wireframe for Nimish's approval: Capacity by size (ADR 0280), Machines menu, and one model's maker specs. Drawn
+after the build from the screenshots Nimish approved on 22 Dec 2026 (desktop, phone, model page with a sheet read).
+The built screens use the v2 kit only. Every value is made up. -->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Capacity by size (wireframe)</title>
+    <style>
+      body { margin: 24px; font: 14px/1.4 system-ui, sans-serif; max-width: 1150px; }
+      h1 { font-size: 18px; margin: 28px 0 6px; }
+      .page { border: 1px solid; border-radius: 14px; padding: 14px; margin: 10px 0 24px; }
+      .tabs span, .seg span, .chip, .pill, .btn { display: inline-block; padding: 4px 9px; border: 1px solid; border-radius: 9px; margin: 2px 3px 2px 0; }
+      .pill { border-radius: 12px; font-size: 12px; padding: 1px 8px; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .tile { flex: 1; min-width: 200px; border: 1px solid; border-radius: 12px; padding: 10px; }
+      .card { border: 1px solid; border-radius: 12px; padding: 10px; margin: 10px 0; }
+      .box { flex: 1; min-width: 160px; }
+      .box div { border: 1px solid; border-radius: 8px; height: 26px; margin-top: 4px; }
+      table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+      td, th { border-bottom: 1px solid; padding: 5px 7px; text-align: left; vertical-align: top; }
+      small, .note { display: block; font-size: 12px; opacity: 0.75; }
+    </style>
+  </head>
+  <body>
+    <h1>1. Machines → Capacity by size (/analytics/capacity)</h1>
+    <div class="page">
+      <div class="tabs"><span>Machines</span><span><b>Capacity by size</b></span><span>Footprint</span><span>Energy</span><span>Cell moves</span><span>Factory map</span></div>
+      <p class="note">What each size of machine can take, from the makers' specs, and how much of it breakdowns and PM took. Spare capacity needs your production plan, which Uptimo does not have yet.</p>
+      <div class="seg" style="text-align: right"><span>Last month</span><span><b>Last 3 months</b></span><span>Last 12 months</span></div>
+      <div class="row">
+        <div class="tile">Machines with specs<br /><b>25 of 26</b><small>One sheet per model covers all its machines</small><u>Specs each model needs ›</u></div>
+        <div class="tile">Sizes on one or two machines<br /><b>3</b><small>Parts this big have almost nowhere else to go</small><u>Sizes and hours ›</u></div>
+        <div class="tile">Stopped with no backup<br /><b>0</b><small>Open breakdowns no running machine can cover</small><u>Open breakdowns ›</u></div>
+        <div class="tile">Hours lost to breakdowns and PM<br /><b>0.5%</b><small>171 h of 37,204 h on machines with specs</small><u>Sizes and hours ›</u></div>
+      </div>
+      <div class="card">
+        <b>Breakdowns to fix first</b><small>Open breakdowns, fewest backups first: a backup is a running machine of the same kind, at least as big.</small>
+        <table>
+          <tr><th>Breakdown</th><th>Machine</th><th>Kind</th><th>Stopped since</th><th>Backups</th></tr>
+          <tr><td>BD-0544</td><td><span class="chip">HC-02</span></td><td>Horizontal machining centre</td><td>21 Dec, 12:10 pm</td><td><span class="chip">HC-01</span></td></tr>
+          <tr><td>BD-0543</td><td><span class="chip">VC-02</span></td><td>Vertical machining centre</td><td>22 Dec, 8:50 am</td><td>Not known: its model has no specs yet</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <b>Your fleet by size</b><small>Each kind of machine, biggest size first. "Can take this size" counts every machine of that kind at least this big.</small>
+        <table>
+          <tr><th>Kind</th><th>Size</th><th>Models</th><th>Machines</th><th>Can take this size</th><th>Breakdown hours</th><th>PM hours</th><th>Hours lost</th></tr>
+          <tr><td>CNC turning centre</td><td>Ø 510 × 875 mm</td><td>TC900</td><td><span class="chip">TC-04</span><span class="chip">TC-08</span></td><td><span class="pill">Only 2</span></td><td>5.9</td><td>6</td><td>0.4%</td></tr>
+          <tr><td>Horizontal machining centre</td><td>700 × 700 mm travel, 850 mm high, 700 kg</td><td>HC400</td><td><span class="chip">HC-01</span></td><td><span class="pill">Only 1</span></td><td>4.7</td><td>2.5</td><td>0.5%</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <b>Find a machine for a part</b><small>Type the part's size and weight. Only machines whose model has specs can answer; the rest say so.</small>
+        <div class="seg"><span><b>Block</b></span><span>Round</span></div>
+        <div class="row"><label class="box">Length (mm)<div></div></label><label class="box">Width (mm)<div></div></label><label class="box">Height (mm)<div></div></label><label class="box">Weight (kg)<div></div></label></div>
+        <small>5 fit, 1 to check, 14 without specs</small>
+        <table>
+          <tr><th>Machine</th><th>Kind</th><th>Model</th><th>Answer</th><th>Why</th></tr>
+          <tr><td><span class="chip">VC-01</span></td><td>Vertical machining centre</td><td>VC 800</td><td><span class="pill">Fits</span></td><td></td></tr>
+          <tr><td><span class="chip">VC-05</span></td><td>Vertical machining centre</td><td>VC 700</td><td><span class="pill">Check first</span></td><td>Sheet gives no height limit</td></tr>
+          <tr><td><span class="chip">HC-01</span></td><td>Horizontal machining centre</td><td>HC400</td><td><span class="pill">Specs missing</span></td><td>Its model has no size yet</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <b>Specs by model</b><small>Every model in your machine list. Add a model's specs once and every machine of that model gets them.</small>
+        <table>
+          <tr><th>Model</th><th>Machines</th><th>Specs</th><th></th></tr>
+          <tr><td>VC200</td><td>1</td><td>Missing: Most weight on the table</td><td>›</td></tr>
+          <tr><td>TC700</td><td>4</td><td>Ready</td><td>›</td></tr>
+        </table>
+      </div>
+      <p class="note">Phone: the same sections stacked; figure tiles one per row; tables scroll sideways as elsewhere in the app.</p>
+    </div>
+
+    <h1>2. One model's maker specs (/analytics/capacity/models/:key)</h1>
+    <div class="page">
+      <b>VC 700: maker specs</b> <span class="btn">‹ Back</span>
+      <div class="card"><b>Machines of this model</b><br /><span class="chip">VC-05</span></div>
+      <div class="card">
+        <b>The model</b>
+        <div class="row"><label class="box">Model name<div></div></label><label class="box">Maker<div></div></label><label class="box">Other spellings in your machine list (comma between)<div></div></label></div>
+        <div class="seg"><span><b>On a table or pallet</b></span><span>Turning (chuck)</span></div>
+      </div>
+      <div class="card">
+        <b>Read the maker's sheet</b><small>Pick a PDF kept on one of these machines. Uptimo reads the values on its own server and sends the sheet nowhere. Nothing is saved until you tick each value as correct.</small>
+        <span class="btn">Sheet: vc-series.pdf · VC-05 ▾</span> <span class="btn">Read the sheet</span> <span class="btn">Upload a sheet</span> <small>Kept on VC-05, with its other documents</small>
+        <small>7 values found in vc-series.pdf. Tick each one that matches the sheet.</small>
+      </div>
+      <div class="card">
+        <b>Specs</b><small>Leave a value blank when the sheet does not give it: a missing value is shown as missing, never guessed. Values after "|" on a sheet are options; type the standard one.</small>
+        <b>Size of work it takes</b>
+        <div class="row">
+          <label class="box">X travel (mm)<div></div><small>☐ Correct · From the sheet, page 1: "X axis travel (mm) 500 700"</small></label>
+          <label class="box">Y travel (mm)<div></div><small>☐ Correct · From the sheet, page 1</small></label>
+          <label class="box">Z travel (mm)<div></div></label>
+          <label class="box">Table or pallet length (mm)<div></div></label>
+          <label class="box">Most weight on the table (kg)<div></div><small>Confirmed by Tarak P, 22/12/2026</small></label>
+        </div>
+        <b>Spindle, tools and machine</b>
+        <div class="row"><label class="box">Top spindle speed (rpm)<div></div></label><label class="box">Spindle taper<div></div></label><label class="box">Tools in the magazine (nos)<div></div></label><label class="box">Machine weight (kg)<div></div></label></div>
+        <small>7 values read from the sheet are not ticked, so they will not be saved.</small>
+        <span class="btn"><b>Save the specs</b></span> <span class="btn">Remove this model's specs</span>
+      </div>
+      <p class="note">Read-only for supervisors and the plant head; head and admin edit. A scanned sheet or photo cannot be read: the screen asks to type the values.</p>
+    </div>
+  </body>
+</html>
