@@ -128,7 +128,8 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
       <div className="v2-floor-pair">
         <Button
           primary={state.listening}
-          disabled={state.status === 'reading'}
+          // While the microphone is starting a second tap would read as Stop and end a session that has not begun.
+          disabled={state.status === 'reading' || state.status === 'starting'}
           onClick={p.speak.toggle}
         >
           {t(state.listening ? 'speak.stop' : 'speak.start')}

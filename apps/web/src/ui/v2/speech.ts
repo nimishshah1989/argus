@@ -133,7 +133,11 @@ export interface DictationOptions {
 }
 
 /** What the recogniser's events do with one session's state; kept apart so `startDictation` stays short. */
-function wire(rec: Recogniser, o: DictationOptions, run: { wanted: boolean; started: boolean }) {
+function wire(
+  rec: Recogniser,
+  o: DictationOptions,
+  run: { wanted: boolean; started: boolean; retried: boolean },
+) {
   let kept = o.before.trim();
   let latest = kept;
   rec.onstart = () => {
@@ -159,6 +163,17 @@ function wire(rec: Recogniser, o: DictationOptions, run: { wanted: boolean; star
   };
   rec.onend = () => {
     if (!run.wanted) return;
+    // Ending before it ever started means the phone's speech service did not take the microphone (seen on phones
+    // where it is busy or switched off). One more try; a second silent end is a failure the person is told about
+    // at once, instead of a restart loop under "Starting the microphone" until the watchdog gives up.
+    if (!run.started) {
+      if (run.retried) {
+        run.wanted = false;
+        o.onStatus('failed');
+        return;
+      }
+      run.retried = true;
+    }
     kept = latest;
     try {
       rec.start();
@@ -180,7 +195,7 @@ export function startDictation(o: DictationOptions): { stop: () => void } | null
     return null;
   }
   const rec = new Ctor();
-  const run = { wanted: true, started: false };
+  const run = { wanted: true, started: false, retried: false };
   rec.lang = o.lang;
   rec.interimResults = true;
   rec.continuous = true;
