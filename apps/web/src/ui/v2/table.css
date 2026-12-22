@@ -157,6 +157,10 @@ td.v2-row-action .v2-icon-btn:focus-visible {
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--color-v2-line) transparent;
+  /* A screen-reader-only span (.v2-sr, position: absolute) inside a cell is clipped with the rows only when this box is its
+     containing block. Without it the hidden spans of the rows below the fold sit at their full-table height and stretch the
+     page into a long blank scroll (PM calendar, 22 Dec), or widen it on a phone. */
+  position: relative;
 }
 .v2-table-scroll th {
   top: 0;
@@ -170,8 +174,6 @@ td.v2-row-action .v2-icon-btn:focus-visible {
 @media (max-width: 760px) {
   .v2-table-scroll {
     overflow-x: auto;
-    /* A screen-reader-only span (position: absolute) in a far-right cell is clipped with the table only when this is its containing block; otherwise it widens the page and a phone shrinks the window to fit it. */
-    position: relative;
   }
   .v2-table-scroll th {
     top: 0;
