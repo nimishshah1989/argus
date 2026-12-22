@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { yearsFrom } from '../../../analytics-figures.js';
@@ -41,6 +42,7 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
         {reads.years}
         <Now />
       </div>
+      {years !== null ? <YearsNote years={years} /> : null}
       <TopCards counts={{ ...model.counts, pm: reads.pm }} pm={reads.pm !== undefined} />
       <LiveLink />
       {sections
@@ -55,6 +57,17 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
       <SourceLine text={model.source} />
     </>
   );
+}
+
+/**
+ * Bhaven's review row 17 (22 Dec): with a year picked, say plainly which parts follow it. Every figure from the
+ * breakdown overview to the response and repair times reads the year; the machines down now, the three cards and the
+ * breakdown-free trend are about today and do not move.
+ */
+function YearsNote({ years }: { years: string }) {
+  const { t } = useTranslation();
+  const label = years === 'all' ? t('review.today.allYears') : years;
+  return <p className="v2-sub">{t('review.today.yearsNote', { years: label })}</p>;
 }
 
 /** The Dashboard (Today). A machine, a cell or a person opens as a full page, which lives in the URL. */
