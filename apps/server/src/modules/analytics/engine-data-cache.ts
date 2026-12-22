@@ -1,5 +1,6 @@
-import type { PoolClient } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import type { EngineData } from '@uptimo/domain';
+import { withTenant } from '../../kernel/index.js';
 import { loadEngineData } from './load.js';
 import { dataStamp } from './served.js';
 
@@ -37,3 +38,38 @@ export async function engineDataNow(tx: Db, tenantId: string): Promise<EngineDat
 
 /** How many whole-plant loads this process has made through `engineDataNow` (tests). */
 export const engineDataLoads = (): number => loads;
+
+const refreshing = new Set<string>();
+
+/** Loads the plant again in its own transaction, after the reply; one at a time per plant. A failure only waits for the next read. */
+function refreshLater(pool: Pool, tenantId: string): void {
+  if (refreshing.has(tenantId)) return;
+  refreshing.add(tenantId);
+  void withTenant(pool, tenantId, (tx) => engineDataNow(tx, tenantId))
+    .catch(() => undefined)
+    .finally(() => refreshing.delete(tenantId));
+}
+
+/**
+ * The plant's load for a reader that may answer from the load before the latest write (ADR 0271): Compare looks at a
+ * machine's year, which one write seconds ago does not change. A kept load of an older stamp answers at once and the new
+ * load starts behind it, so the next read has it; the answer says it is `stale` so the page reads again. Only a
+ * caller that can take that (`staleOk`, the app's `STALE_OK_HEADER`) gets it; any other waits for the fresh load. Only a plant with
+ * no kept load waits for one. On Cosmos a write
+ * before almost every Compare read made each one reload the whole plant in the request (1.3 s, 22 Dec).
+ */
+export async function engineDataRecent(
+  pool: Pool,
+  tx: Db,
+  tenantId: string,
+  staleOk: boolean,
+): Promise<{ data: EngineData; stale: boolean }> {
+  if (!staleOk) return { data: await engineDataNow(tx, tenantId), stale: false };
+  const stamp = await dataStamp(tx, tenantId);
+  const hit = kept.get(tenantId);
+  if (hit && hit.stamp !== stamp) {
+    refreshLater(pool, tenantId);
+    return { data: hit.data, stale: true };
+  }
+  return { data: await engineDataNow(tx, tenantId), stale: false };
+}

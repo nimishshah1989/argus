@@ -51,6 +51,12 @@ export type PairYearReply = z.infer<typeof pairYearSchema>;
  * profile's `mmThroughput` (rupees a machine hour) for heads and admin, null for everyone else; for them the checkup
  * table also leaves out its two "Spares cost" rows.
  */
+/**
+ * The request header an app sends when it can take a `stale: true` Compare reply (ADR 0271). Without it the server
+ * waits for the fresh load, so an app from before that change, whose reply schema is strict, never sees the field.
+ */
+export const STALE_OK_HEADER = 'x-uptimo-stale-ok';
+
 export const compareReplySchema = z
   .object({
     asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -59,6 +65,8 @@ export const compareReplySchema = z
     figure: figureReplySchema,
     years: z.tuple([pairYearSchema, pairYearSchema]).nullable(),
     rate: z.number().nullable(),
+    /** Answered from the plant's load before the latest write; the new load is on its way (ADR 0271). */
+    stale: z.literal(true).optional(),
   })
   .strict();
 export type CompareReply = z.infer<typeof compareReplySchema>;

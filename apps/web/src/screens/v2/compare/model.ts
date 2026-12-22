@@ -36,6 +36,8 @@ export type CompareModel = {
   /** Where the figures came from and how fresh they are (DD-MMM-YYYY, IST). */
   source: string;
   words: CompareWords;
+  /** The server answered before its newest load landed (ADR 0271): the page reads again in a moment. */
+  stale?: boolean;
 };
 
 export type CompareWords = {

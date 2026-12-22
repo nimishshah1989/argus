@@ -16,7 +16,12 @@ export const screen: ScreenEntry<'compare'> = {
       import('../figures/live.js'),
       import('./live.js'),
     ]);
-    return liveCompare(await read(client, compareQuery(pair)), i18n.t.bind(i18n));
+    const query = compareQuery(pair);
+    const reply = await read(client, query);
+    // A stale answer (ADR 0271) is not kept as fresh: the page's next read asks the server again.
+    if (reply.stale)
+      await client?.invalidateQueries({ queryKey: query.queryKey, refetchType: 'none' });
+    return liveCompare(reply, i18n.t.bind(i18n));
   },
   frozen:
     import.meta.env.DEV || import.meta.env.VITE_GALLERY === 'on'
