@@ -183,3 +183,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Machine-stopped minutes typed when a task is done | task Done sheet   | better | Start asks "Is the machine stopped during this work?"; Done takes the time from the clock |
 | Finish time of a task                             | Bhaven's note D10 | new    | Done sheet: the close screen's 5 min earlier / Now / 5 min later                          |
 | Follow-up downtime                                | Bhaven's note D10 | new    | ticket facts of the breakdown, its own line apart from the repair downtime                |
+
+## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
+
+| Item                                   | Source            | v2     | Where in v2                  |
+| -------------------------------------- | ----------------- | ------ | ---------------------------- |
+| Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
+| Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |
