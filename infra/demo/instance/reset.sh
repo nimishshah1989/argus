@@ -15,6 +15,9 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
 {
   echo "APP_ENV=demo"
   echo "DATABASE_URL=postgres://app_api:${API_PW}@db:5432/demo"
+  # Voice notes read by Sarvam, as on Cosmos. Optional: without the parameter the phone's own recogniser is used.
+  SARVAM="$(param sarvam-api-key 2>/dev/null || true)"
+  if [ -n "$SARVAM" ] && [ "$SARVAM" != "None" ]; then echo "SARVAM_API_KEY=${SARVAM}"; fi
 } > app.env
 {
   echo "MIGRATION_DATABASE_URL=postgres://demo_owner:${OWNER_PW}@db:5432/demo"

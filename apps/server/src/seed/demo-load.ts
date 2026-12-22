@@ -127,7 +127,9 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     const settings = settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>
       key === 'language' ? [key, 'en'] : [key, value],
     );
-    await insertSettings(client, tenantId, settings);
+    // Voice notes are read by Sarvam on the demo as on Cosmos; the server still needs SARVAM_API_KEY, else the
+    // phone's own recogniser is used. The demo's speakers are invented and no audio is kept.
+    await insertSettings(client, tenantId, [...settings, ['speech.consent', DEMO_SPEECH_CONSENT]]);
     await insertPmPlans(client, tenantId, plant.pmPlans, DEMO_TIME_ZONE);
     await initRefCounters(client, tenantId);
     await client.query('COMMIT');
@@ -141,6 +143,13 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
 }
 
 /** `owner` creates the company (the migration login); `app` loads its tickets the way a real import does. */
+/** The demo company has agreed to voice notes (ADR 0105 consent shape); recordings are not kept. */
+const DEMO_SPEECH_CONSENT = {
+  status: 'granted',
+  signedOn: '2026-12-22',
+  keepAudio: false,
+} as const;
+
 export async function createDemo(
   pools: { owner: Pool; app: Pool; buildApp?: AppBuilder },
   options: DemoOptions,

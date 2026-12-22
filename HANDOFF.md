@@ -4,11 +4,16 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-22 · **By:** project thread "Fix mic not starting voice notes" · **Branch:** claude/project-thread-uov2q0
 
-## This PR: the floor mic says at once when it cannot start, and a second tap no longer cancels it
+## This PR: voice notes on the demo via Sarvam, machine codes written as the register does, mic start fixes
 
 - Report (Bhaven, 21 Dec evening): on some taps the mic did not start recording.
-- Cosmos logs 21-22 Dec (read-only): many `GET /api/v1/speech`, zero `POST /api/v1/speech/notes`. So Cosmos runs the
-  phone's own recogniser (Web Speech), not Sarvam voice notes: `speech.consent` is not granted there (or no key).
+- Cosmos (checked 22 Dec 06:34Z): speech.consent granted (21 Dec), SARVAM_API_KEY in server + worker, zero
+  transcriptions ever; logs 21 Dec 12:40-14:52Z have no POST /speech/notes and no POST /tickets. Demo: no key in any
+  container, so its mic used the phone's recogniser. Bhaven was most likely testing on the demo.
+- Demo: the demo company now gets speech.consent {granted, keepAudio false} (`seed/demo-load.ts`); `reset.sh` copies
+  the optional SecureString `/argus-demo/sarvam-api-key` into app.env (infra/DEMO.md). The parameter must be set once.
+- "LT Zero Two" in the English is written "LT-02": `writeMachineCodes` (domain glossary, letters + number only) and
+  "zero" read as 0; applied on the floor to Sarvam's English and to what fills the field (`floor/spoken-codes.ts`).
 - Fix 1 (`ui/v2/speech.ts`): a recogniser that ends before it ever started is tried once more, then shows
   "That did not work" at once, instead of restarting in a loop under "Starting the microphone" until the 6 s watchdog.
 - Fix 2 (`ui/v2/speak-field.tsx`): Start/Stop is disabled while the microphone is starting; a second tap used to read
@@ -20,5 +25,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- Nimish: turn on Sarvam voice notes for Cosmos (setting `speech.consent` granted + SARVAM_API_KEY on the box).
-  The recording path (MediaRecorder) does not depend on the phone's speech service.
+- After merge + deploy: put the key in `/argus-demo/sarvam-api-key`, run /opt/demo/reset.sh, check the demo mic.
