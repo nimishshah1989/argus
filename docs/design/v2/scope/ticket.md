@@ -183,3 +183,9 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Machine-stopped minutes typed when a task is done | task Done sheet   | better | Start asks "Is the machine stopped during this work?"; Done takes the time from the clock |
 | Finish time of a task                             | Bhaven's note D10 | new    | Done sheet: the close screen's 5 min earlier / Now / 5 min later                          |
 | Follow-up downtime                                | Bhaven's note D10 | new    | ticket facts of the breakdown, its own line apart from the repair downtime                |
+
+## One minute rule for ticket figures (D6 rounding, 22 Dec 2026)
+
+| Item                                                          | Source            | v2     | Where in v2                                        |
+| ------------------------------------------------------------- | ----------------- | ------ | -------------------------------------------------- |
+| Same Response / Repair / Downtime on close screen, facts, PDF | Bhaven D6, tester | better | each time read at its clock minute; figures add up |
