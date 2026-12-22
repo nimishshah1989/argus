@@ -190,3 +190,9 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | -------------------------------------- | ----------------- | ------ | ---------------------------- |
 | Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
 | Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |
+
+## Who sees a follow-up task (Bhaven's note D9, 22 Dec 2026)
+
+| Item                           | Source           | v2  | Where in v2                                                    |
+| ------------------------------ | ---------------- | --- | -------------------------------------------------------------- |
+| Keep a follow-up task internal | Bhaven's note D9 | new | close forms' Follow-up task block: "Who sees this task" choice |
