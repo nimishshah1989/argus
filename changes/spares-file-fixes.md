@@ -1,0 +1,1 @@
+- Spares: the stock file's Load button no longer promises rows when a repeated code means nothing will load, and spares errors read as plain sentences.

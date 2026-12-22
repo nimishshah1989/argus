@@ -7,14 +7,14 @@ import {
   type SpareOverrideReason,
 } from '@uptimo/shared';
 import { canIssueSpares, type Role } from '@uptimo/domain';
-import { ApiError, describeFailure } from '../../../data/index.js';
+import { ApiError } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
 import * as api from './api.js';
-import { qty, reportText } from './model.js';
+import { qty, refusalOf, reportText } from './model.js';
 import { useWords } from './words.js';
 import './spares.css';
 
@@ -261,7 +261,7 @@ export function SparesPicker({
       )}
       <AddLine job={job} />
       <ShortOfStock key={job.short?.ask.id ?? ''} job={job} />
-      {failed ? <ErrorNotice error={describeFailure(failed)} /> : null}
+      {failed ? <ErrorNotice error={refusalOf(failed, t)} /> : null}
     </Panel>
   );
 }
