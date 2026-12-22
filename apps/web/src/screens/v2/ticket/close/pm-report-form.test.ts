@@ -128,13 +128,13 @@ describe('the report draft and its close', () => {
 
 describe('the step before a report with gaps is filed', () => {
   const draft = { ...emptyDraft(), undone: ['3'] };
-  const check = (reason: string) =>
+  const check = (reason: string, notes: Record<string, string> = {}) =>
     renderToStaticMarkup(
       createElement(FinishCheck, {
         undone: [FORM[2]!],
         emptyReadings: [FORM[1]!],
         total: 2,
-        draft: { ...draft, undoneReason: reason },
+        draft: { ...draft, undoneReason: reason, notes },
         onChange: () => undefined,
         pending: false,
         error: null,
@@ -155,6 +155,13 @@ describe('the step before a report with gaps is filed', () => {
   it('files only once a reason is given', () => {
     expect(check('')).toMatch(/<button[^>]*disabled=""[^>]*>Finish PM/);
     expect(check('Spare not in stock')).not.toMatch(/<button[^>]*disabled=""[^>]*>Finish PM/);
+  });
+
+  it("takes a point's own note as its reason, so the box is then optional (coordinator review, 22 Dec)", () => {
+    const html = check('', { '3': 'Panel locked by electrician' });
+    expect(html).toContain('note: Panel locked by electrician');
+    expect(html).toContain('Anything to add (optional)');
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Finish PM/);
   });
 
   it('sends the reason with the close only when a point is not done', () => {

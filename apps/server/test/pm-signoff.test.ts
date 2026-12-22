@@ -125,7 +125,6 @@ async function stored(id: string): Promise<Record<string, unknown> | null | unde
   return row?.pm_report as Record<string, unknown> | null | undefined;
 }
 
-
 /** A machine with its own plan and an open, started PM job. */
 async function jobWith(checklist: unknown[] = CHECKLIST) {
   const m = await machine();
@@ -171,6 +170,8 @@ describe('signing a filed PM report (ADR 0276 rule 5)', () => {
     expect((await sign(job.id, 'supervisor', { as: 'production' })).statusCode).toBe(409);
     expect((await sign(job.id, 'head', { as: 'maintenance' })).statusCode).toBe(409);
 
+    // A shared floor phone is many people under one name: it cannot sign, though an operator's own login can.
+    expect((await sign(job.id, 'shared-operator', { as: 'production' })).statusCode).toBe(403);
     expect((await sign(job.id, 'operator', { as: 'production' })).statusCode).toBe(200);
     const review = await sign(job.id, 'plant_head', {
       as: 'review',

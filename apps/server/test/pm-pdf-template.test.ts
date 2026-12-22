@@ -29,7 +29,16 @@ function input(patch: Partial<PmPdfInput['report']> = {}): PmPdfInput {
         kind: 'reading',
         point: 3,
         metric: 'bx',
-        label: 'Backlash X',
+        label: 'Backlash: X',
+        unit: 'mm',
+        section: 'Measurement',
+      },
+      {
+        id: '3.bz',
+        kind: 'reading',
+        point: 3,
+        metric: 'bz',
+        label: 'Backlash: Z',
         unit: 'mm',
         section: 'Measurement',
       },
@@ -59,8 +68,11 @@ describe('the PM report sheet', () => {
     expect(html).toContain('Check the lubrication oil level');
     expect(html).toContain('Note: Topped up');
     expect(html).toContain('Point 2');
-    expect(html).toContain('Backlash X (mm)');
-    expect(html).toContain('0.012');
+    // A measurement prints once, with its axes under it (the plant's sheet), not one numbered row per axis.
+    expect(html.match(/Backlash \(mm\)/g)).toHaveLength(1);
+    expect(html).toMatch(/X <strong class="reading">0\.012<\/strong>/);
+    expect(html).toMatch(/Z <strong class="reading">—<\/strong>/);
+    expect(html).toContain('<th class="axes">Reading</th>');
     expect(html).toContain('Way covers worn');
     expect(html).toContain('Spare not in stock');
     expect(html).toContain('Tech One, Tech Two');
