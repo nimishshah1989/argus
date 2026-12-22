@@ -236,6 +236,7 @@ export async function persistEvents(
           isVendor: event.isVendor ?? false,
           pausesSla: event.pausesSla,
           ...(event.handbackRequested ? { handbackRequested: true } : {}),
+          ...(event.machineStopped === undefined ? {} : { machineStopped: event.machineStopped }),
           ...(event.changes ? { changes: event.changes } : {}),
           ...(event.escalationLevel ? { level: event.escalationLevel } : {}),
           ...payload,

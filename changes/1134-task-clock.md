@@ -1,0 +1,1 @@
+- A follow-up task's Start asks "Is the machine stopped during this work?"; Mark done takes the finish time in 5-minute steps and counts the machine-stopped minutes from the clock; the breakdown shows them as "Follow-up downtime" on its own line (Bhaven's note D10).

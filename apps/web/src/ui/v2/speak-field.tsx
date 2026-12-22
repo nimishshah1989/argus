@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { BottomSheet } from './bottom-sheet.js';
 import { Button } from './button.js';
 import { Icon } from './icons.js';
-import { rulesToEnglish, type SpeakConvert } from './speak-convert.js';
+import type { SpeakConvert } from './speak-convert.js';
 import { useSpeak, type SpokenText } from './speak-state.js';
 import { SPEECH_LANGS, type SpeechLang } from './speech.js';
 import type { SpeakService } from './voice-note.js';
@@ -110,6 +110,7 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
   const { state } = p.speak;
   return (
     <>
+      {p.speak.onBackup ? <BackupNote /> : null}
       <label className="v2-floor-label" htmlFor="speak-said">
         {t('speak.said', { language: p.language })}
       </label>
@@ -137,6 +138,16 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
         <Button onClick={p.speak.fresh}>{t('speak.fresh')}</Button>
       </div>
     </>
+  );
+}
+
+/** Shown while the phone's own recogniser stands in for the plant's voice service, so nobody mistakes it for it. */
+function BackupNote() {
+  const { t } = useTranslation();
+  return (
+    <p className="v2-speak-status" role="note" data-backup="true">
+      {t('speak.backup')}
+    </p>
   );
 }
 
@@ -185,7 +196,7 @@ export function SpeakToFill(p: {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { lang, pickLang, changing, setChanging } = useSpeakLang(p.service, open);
-  const speak = useSpeak({ lang, convert: p.convert ?? rulesToEnglish, open, service: p.service });
+  const speak = useSpeak({ lang, convert: p.convert, open, service: p.service });
   const language = t(`speak.lang.${lang}`);
   const use = async () => {
     const spoken = await speak.spoken();
