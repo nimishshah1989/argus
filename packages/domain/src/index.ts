@@ -33,7 +33,7 @@ export {
   type EscalationRuleDefault,
   type EscalationTrigger,
 } from './escalation.js';
-export { MIN_PASSWORD_LENGTH, passwordProblem, type PasswordProblem } from './password-rules.js';
+export { passwordProblem, type PasswordProblem } from './password-rules.js';
 export * from './analytics/index.js';
 export * from './pm-schedule.js';
 export * from './exports/types.js';
