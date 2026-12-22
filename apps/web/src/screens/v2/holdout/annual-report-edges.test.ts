@@ -26,7 +26,7 @@ describe('S24 Annual Report: edges', () => {
 
   it('takes the period from the plant date', () => {
     const march = keyReply(FIGURE, 42, { ...value, asOf: '2027-03-02' });
-    expect(annualReportModel(march, realT)!.period).toBe('2027 to 2 March');
+    expect(annualReportModel(march, realT)!.period).toBe('1 January to 2 March 2027');
   });
 
   it('gives the blank commentary form no takeaway', () => {

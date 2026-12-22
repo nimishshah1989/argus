@@ -106,6 +106,15 @@ export const tellAssigned = (
     key: `pm-assigned:${occ.id}:${occ.plannedOn}`,
   });
 
+/** A locked date's day has come (ADR 0276): its people are told once that day; nobody's job is raised for them. */
+export const tellDue = (
+  client: PoolClient,
+  env: PmEnv,
+  occ: OccurrenceRow,
+  personIds: readonly string[],
+): Promise<number> =>
+  tell(client, env, { to: personIds, kind: 'pm.due', key: `pm-due:${occ.id}:${occ.plannedOn}` });
+
 /** The planned day has come and production has not confirmed: the maintenance head is told once for that day. */
 export const tellUnconfirmed = async (
   client: PoolClient,

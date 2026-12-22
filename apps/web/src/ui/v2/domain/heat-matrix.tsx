@@ -25,6 +25,11 @@ export type HeatMatrixData = {
   /** The row-name column, the months, then the plain columns. */
   header: { first: string; cells: string[]; plain: string[] };
   rows: HeatRow[];
+  /**
+   * A calendar (a month's days, the PM load's weeks): its columns are the days of the week, so every one stays, even
+   * when every cell in it is empty, and it never falls back to row totals. Other grids drop empty months (ADR 0036 R22).
+   */
+  calendar?: boolean;
 };
 
 export type HeatWords = { low: string; high: string };
@@ -110,7 +115,7 @@ function HeatTd({ cell }: { cell: HeatCell }) {
  * way the tint runs. Rows that name a machine or a cell are chips.
  */
 export function HeatMatrix({ matrix, words }: { matrix: HeatMatrixData; words: HeatWords }) {
-  const pruned = withoutEmptyMonths(matrix);
+  const pruned = matrix.calendar ? matrix : withoutEmptyMonths(matrix);
   if (!pruned) return <RowTotals matrix={matrix} />;
   const { header, rows } = pruned;
   return (

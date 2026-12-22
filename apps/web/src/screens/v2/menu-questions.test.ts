@@ -92,7 +92,7 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Is planned work on time',
       'Do we have the parts',
       'Is the team coping',
-      'How the month went',
+      'How the month and the year went',
       'What was taken off the main screens, kept as it was',
     ]);
   });

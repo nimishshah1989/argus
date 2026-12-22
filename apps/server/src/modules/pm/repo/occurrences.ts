@@ -317,17 +317,23 @@ const DAY_UNIQUE = 'pm_occurrence_plan_machine_day_unique';
 /**
  * `saveOccurrence` for a move to another day: false when the plan already has this machine on that day. `dayTaken`
  * answers that for the rows it can see; a date another request is putting on the same day at the same moment is seen
- * only by the table's unique key, so the write runs under a savepoint and the transaction stays usable.
+ * only by the table's unique key, so the write runs under a savepoint and the transaction stays usable. The day it
+ * moved from becomes its target day unless it has one (ADR 0096): the day it was due stays, so lateness still shows.
  */
 export async function saveOccurrenceDay(
   tx: Db,
   tenantId: string,
-  id: string,
+  move: { id: string; fromDay: string },
   next: PmOccurrenceFacts,
 ): Promise<boolean> {
+  const { id, fromDay } = move;
   await tx.query('SAVEPOINT pm_occurrence_day');
   try {
     await saveOccurrence(tx, tenantId, id, next);
+    await tx.query(
+      'UPDATE pm_occurrence SET target_on = COALESCE(target_on, $3::date) WHERE tenant_id = $1 AND id = $2',
+      [tenantId, id, fromDay],
+    );
   } catch (error) {
     if ((error as { constraint?: string }).constraint !== DAY_UNIQUE) throw error;
     await tx.query('ROLLBACK TO SAVEPOINT pm_occurrence_day');

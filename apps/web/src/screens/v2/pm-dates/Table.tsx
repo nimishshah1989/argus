@@ -6,6 +6,7 @@ import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** A stage's pill: colour only for meaning, and always with its word. */
 export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
@@ -102,6 +103,24 @@ function StageCell({ item }: { item: PmDate }) {
   );
 }
 
+/** The people on a date, or the word that nobody is yet. */
+function PeopleCell({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  if (item.assignments.length === 0) return <span className="v2-sub">{t('pmdates.nobody')}</span>;
+  return (
+    <span className="v2-pmd-pills">
+      {item.assignments.map((a) => (
+        <EntityChip
+          key={a.personId}
+          kind="person"
+          id={a.personId}
+          label={a.notFree ? t('pmdates.notFree', { name: a.name }) : a.name}
+        />
+      ))}
+    </span>
+  );
+}
+
 function Row({
   item,
   today,
@@ -141,17 +160,13 @@ function Row({
         <StageCell item={item} />
       </td>
       <td>
-        {item.assignments.length === 0 ? (
-          <span className="v2-sub">{t('pmdates.nobody')}</span>
-        ) : (
-          <span className="v2-pmd-pills">
-            {item.assignments.map((a) => (
-              <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
-            ))}
-          </span>
-        )}
+        <PeopleCell item={item} />
       </td>
-      <td>{item.ticket ? <TicketLink id={item.ticket.id}>{item.ticket.ref}</TicketLink> : null}</td>
+      <td>
+        {item.ticket ? (
+          <TicketLink id={item.ticket.id}>{shownRef(item.ticket.ref)}</TicketLink>
+        ) : null}
+      </td>
       <td>
         <button type="button" className="v2-row-action" onClick={() => onOpen(item.id)}>
           {t('pmdates.open')}

@@ -29,6 +29,8 @@ export interface PmCalendarDate {
   machineCode: string;
   title: string;
   plannedOn: string;
+  /** The day it was due (ADR 0099 target, or the day before its first move); null when it never moved. */
+  targetOn?: string | null;
   toleranceDays: number;
   stage: PmOccurrenceStage;
   ticketId: string | null;
@@ -158,7 +160,7 @@ function dateOccurrence(date: PmCalendarDate): PmOccurrence {
     machineId: date.machineId,
     machineCode: date.machineCode,
     title: date.title,
-    dueOn: date.plannedOn,
+    dueOn: date.targetOn ?? date.plannedOn,
     scheduledOn: date.plannedOn,
     toleranceDays: date.toleranceDays,
     ticketId: date.ticketId,
