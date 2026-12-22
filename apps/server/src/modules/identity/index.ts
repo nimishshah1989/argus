@@ -49,6 +49,7 @@ export {
 } from './repo/access.js';
 export { viewAs } from './access-view.js';
 export { grantsOf } from './service.js';
+export { findLogin } from './repo.js';
 export {
   actingTeams,
   listActingChoices,

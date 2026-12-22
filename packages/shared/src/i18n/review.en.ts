@@ -65,6 +65,9 @@ export const reviewEn = {
   'review.today.saved.sub':
     'Repair hours the team worked outside production time, so no production was lost.',
   'review.today.free': 'Breakdown-free trend',
+  'review.today.allYears': 'all years',
+  'review.today.yearsNote':
+    'Picked {{years}}: every figure from the breakdown overview down to the response and repair times, its drill-down and its rows cover {{years}} only. The machines down now, the three cards and the breakdown-free trend always show today.',
   'review.today.free.sub': 'Machines with no breakdown, day by day.',
   'review.today.response': 'Response and repair time',
   'review.today.response.sub': 'Breakdowns on {{scope}} machines, {{from}} to {{to}}.',

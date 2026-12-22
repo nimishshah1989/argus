@@ -19,6 +19,7 @@ import {
   insertSegments,
   insertSettings,
   insertShifts,
+  saveMachineModel,
 } from '../modules/plant/seed.js';
 import { initRefCounters } from '../modules/tickets/index.js';
 import { breakdownLogExport } from './breakdown-log-export.js';
@@ -27,6 +28,7 @@ import { settingsFor } from './cosmos.js';
 import { phoneExport } from './cutover-phone.js';
 import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
 import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, TRIAL_PLAN, demoPlant } from './demo-data.js';
+import { demoModels } from './demo-specs.js';
 
 /**
  * Creates or rebuilds the demo company. It lives in a database of its own: the command refuses a database that
@@ -164,6 +166,9 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     // phone's own recogniser is used. The demo's speakers are invented and no audio is kept.
     await insertSettings(client, tenantId, [...settings, ['speech.consent', DEMO_SPEECH_CONSENT]]);
     await insertPmPlans(client, tenantId, plant.pmPlans, DEMO_TIME_ZONE);
+    // ADR 0280: invented maker specs per CNC model, so Capacity by size has something to show.
+    for (const model of demoModels(plant.machines, `${options.asOf}T09:00:00.000Z`))
+      await saveMachineModel(client, { ...model, tenantId, loginId: null });
     await initRefCounters(client, tenantId);
     await client.query('COMMIT');
     return tenantId;

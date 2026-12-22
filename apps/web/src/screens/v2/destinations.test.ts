@@ -20,6 +20,8 @@ const SCOPE: Record<string, string> = {
   'bd-pm': 'a1-bd-pm',
   'breakdown-log': 'breakdown-log',
   bottleneck: 'a9-bottleneck-forecast',
+  // ADR 0280: its figures lead to the parts of its own page.
+  capacity: 'capacity',
   'category-cell': 'a2-category-cell',
   'cell-change-log': 'cell-change-log',
   compare: 'compare',

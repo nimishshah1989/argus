@@ -8,6 +8,7 @@ export { loadEngineData } from './load.js';
 export { profileOfKey, snapshotStore, type FigureProfile } from './snapshot.js';
 export { DATA_FROM_KEY, readProfile } from './profile.js';
 export { servedRun } from './served.js';
+export { loadPlantsOnStart } from './engine-data-cache.js';
 export {
   ENGINE_FREEZE_QUEUE,
   freezeTenant,

@@ -139,11 +139,13 @@ function ticketOccurrence(
   };
 }
 
-/** The stages a date can still be moved from: the lifecycle's `move` (ADR 0095); a locked date is unlocked first. */
+/** The stages a date can still be moved from: the lifecycle's `move` (ADR 0095); a locked one with no job too (0096). */
 const MOVABLE_STAGES: ReadonlySet<PmOccurrenceStage> = new Set([
   'proposed',
   'notified',
   'confirmed',
+  'locked',
+  'assigned',
 ]);
 /** The stages that have ended: they print, but they hold no slot on their day and no machine's next PM. */
 const ENDED_STAGES: ReadonlySet<PmOccurrenceStage> = new Set(['done', 'missed', 'cancelled']);

@@ -74,3 +74,14 @@
 .v2-pmd > .v2-card {
   align-self: stretch;
 }
+/* The list a headline card opened is marked for a moment, so the eye finds it after the scroll (Bhaven PM2). */
+.v2-pmd-list {
+  scroll-margin-top: var(--space-v2-pad);
+  border-radius: var(--radius-card);
+  outline: 2px solid transparent;
+  outline-offset: var(--space-v2-inner);
+  transition: outline-color var(--motion-v2-ui);
+}
+.v2-pmd-flash {
+  outline-color: var(--color-v2-focus);
+}

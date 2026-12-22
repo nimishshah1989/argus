@@ -97,5 +97,12 @@ export {
 } from './repo/records.js';
 
 export { pmChecklistFor } from './repo/pm-checklists.js';
+export {
+  machineModelByKey,
+  machineModels,
+  modelReply,
+  modelSheets,
+  type ModelRow,
+} from './repo/machine-models.js';
 
 export const plantModule = defineModule({ name: 'plant', register: registerPlantRoutes });

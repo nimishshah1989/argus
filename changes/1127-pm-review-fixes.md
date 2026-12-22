@@ -1,0 +1,1 @@
+PM dates cards open exactly their own rows in place; a locked PM with no job can be dragged (it asks production again); the nightly job that raised a work request for every PM is off; "Move to another day" replaces "Move to date"; Back from a ticket returns to the PM list (ADR 0096, Bhaven's 22 Dec notes PM2, PM3, PM7, PM9, PM10, PM23).

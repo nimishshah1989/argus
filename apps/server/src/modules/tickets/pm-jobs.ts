@@ -14,7 +14,7 @@ export interface PmJobDeps {
 }
 
 /**
- * The `pm.generate` queue for every role and, unless the role is `api`, the worker and its daily UTC schedule. The
+ * The `pm.generate` queue for every role and, unless the role is `api`, its worker; its nightly schedule is removed (ADR 0096). The
  * payload is tenant-agnostic (like retention's): the worker fans out over the customers. No boot enqueue: a plan is
  * not due at creation, and a missed night is one run of the current state, not one per night.
  */
@@ -43,10 +43,7 @@ export async function startPmJobs(boss: PgBoss, deps: PmJobDeps, role: JobRole):
       return summary;
     }),
   );
-  await boss.schedule(
-    PM_GENERATE_QUEUE,
-    '5 0 * * *',
-    { v: 1, horizonDays: 0 },
-    { tz: 'UTC', singletonKey: 'all', missed: 'once' },
-  );
+  // ADR 0096 (Bhaven PM7): the nightly run raised a WR job for every plan with no open planned date. Planned dates
+  // are the only source of PM work now, so its schedule is taken off; the queue stays for a run by hand.
+  await boss.unschedule(PM_GENERATE_QUEUE);
 }
