@@ -18,7 +18,8 @@
     "./workflow": "./src/workflow/index.ts",
     "./pm-checklist": "./src/pm-checklist.ts",
     "./pm-next-best": "./src/pm-next-best.ts",
-    "./pm-figures": "./src/pm-figures.ts"
+    "./pm-figures": "./src/pm-figures.ts",
+    "./capacity": "./src/capacity/index.ts"
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"

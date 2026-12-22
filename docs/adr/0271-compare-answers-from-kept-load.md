@@ -13,8 +13,8 @@ over a second. Locally (`pnpm load:plant`) the load is about 250 ms of the reque
 
 Compare reads through `engineDataRecent(pool, tx, tenantId)`: when the plant has a kept load whose stamp is older than
 now, that load answers at once and a new one starts behind the reply in its own transaction (one at a time per plant;
-a failure only waits for the next read). The next read finds the new load kept. A plant with no kept load (after a
-restart) still waits for one.
+a failure only waits for the next read). The next read finds the new load kept. A plant with no kept load still waits for one;
+since 22 Dec the API loads its plants when it starts (`loadPlantsOnStart`, behind the listener), so that is rare.
 
 Only an app that says it can take such an answer gets one: it sends `x-uptimo-stale-ok: 1` (`STALE_OK_HEADER`). Any
 other caller, such as a browser still on an older app whose reply schema is strict, waits for the fresh load as before.

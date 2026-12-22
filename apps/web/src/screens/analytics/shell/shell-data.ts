@@ -142,6 +142,8 @@ export const SECTIONS: readonly ShellSection[] = [
         group: 'machines',
         aka: 'analytics.screen.registers',
       },
+      // Capacity by size (ADR 0280): the fleet by the makers' specs, what each size lost, and a machine for a part.
+      { to: '/analytics/capacity', label: 'capacity.tab' },
       screenTab(MACHINES, 'a7-footprint'),
       screenTab(MACHINES, 'a5-energy', 'ashell.tab.energy'),
       screenTab(MACHINES, 'cell-change-log', 'ashell.tab.cellMoves'),

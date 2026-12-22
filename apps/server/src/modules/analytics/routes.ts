@@ -27,6 +27,7 @@ import {
 import { contract, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday, registerResource } from '../plant/index.js';
+import { registerCapacityRoutes } from './capacity-route.js';
 import { registerCompareRoute } from './compare-route.js';
 import { registerFixSearchRoute } from './fix-search-route.js';
 import { registerFocusNoteRoutes } from './focus-notes.js';
@@ -361,6 +362,7 @@ export function registerAnalyticsRoutes(app: FastifyInstance, pool: Pool, boss?:
   registerActionRoutes(app, pool);
   registerFocusNoteRoutes(app, pool);
   registerCompareRoute(app, pool);
+  registerCapacityRoutes(app, pool);
   registerLiveReads(app, pool);
   registerFiguresRead(app, pool, boss);
   app.post('/api/v1/analytics/run', RUN, async (request, reply) => {

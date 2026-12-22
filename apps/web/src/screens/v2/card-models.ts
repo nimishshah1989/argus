@@ -16,6 +16,8 @@ import { workbookLog } from './breakdown-log/source.js';
 import { bottleneckFromReply } from './bottleneck/live.js';
 import { categoryCellFromReply } from './category-cell/live.js';
 import { cellLogModel } from './cell-change-log/adapter.js';
+import { capacityTiles } from './capacity/model.js';
+import { CAPACITY_SAMPLE } from './capacity/sample.js';
 import { compareFixture } from './compare/fixture.js';
 import { COMPARABLE } from './compare/fixture-rows.js';
 import { dashboardModel } from './dashboard/adapter.js';
@@ -46,6 +48,12 @@ function logPulseCards(t: typeof catalogue) {
   const pulse = pulseOf(printedLog(workbookLog, i18n.t.bind(i18n)));
   return pulse ? pulseCards(pulse, t) : null;
 }
+
+/** The cell moves page as a head sees it. */
+const cellLog = (
+  reply: Parameters<typeof cellLogModel>[0],
+  t: Parameters<typeof cellLogModel>[1],
+) => cellLogModel(reply, t, { codeOf: () => null, role: 'head', today: reply.asOf });
 
 /**
  * Every v2 screen that draws a KPI card, a figure tile or a chart card, built from the frozen 11 November engine reply
@@ -79,9 +87,9 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     'bd-pm': () => bdPmFromReply(reply),
     'breakdown-log': () => logPulseCards(t),
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
+    capacity: () => capacityTiles(CAPACITY_SAMPLE, t),
     'category-cell': () => categoryCellFromReply(reply),
-    'cell-change-log': () =>
-      cellLogModel(reply, t, { codeOf: () => null, role: 'head', today: reply.asOf }),
+    'cell-change-log': () => cellLog(reply, t),
     compare: () => compareFixture({ a: COMPARABLE[0] ?? '', b: COMPARABLE[1] ?? '' }),
     'data-checklist': () => dataChecklistFixture,
     energy: () => energyFromReply(reply),

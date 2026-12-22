@@ -79,6 +79,8 @@ import { reviewMachineEn } from './review-machine.en.js';
 import { reviewExplorerEn } from './review-explorer.en.js';
 import { todayDrillEn } from './today-drill.en.js';
 import { todayDrillPagesEn } from './today-drill-pages.en.js';
+import { capacityEn } from './capacity.en.js';
+import { capacityModelEn } from './capacity-model.en.js';
 import { dashboardsEn } from './dashboards.en.js';
 import { chatEn } from './chat.en.js';
 import { logPulseEn } from './log-pulse.en.js';
@@ -178,6 +180,8 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'review-explorer': reviewExplorerEn,
   'today-drill': todayDrillEn,
   'today-drill-pages': todayDrillPagesEn,
+  capacity: capacityEn,
+  'capacity-model': capacityModelEn,
 };
 
 /** One flat catalogue; no type annotation, so `MessageKey` keeps every key as a literal. */
@@ -271,6 +275,8 @@ export const en = {
   ...reviewExplorerEn,
   ...todayDrillEn,
   ...todayDrillPagesEn,
+  ...capacityEn,
+  ...capacityModelEn,
 };
 
 export type MessageKey = keyof typeof en;

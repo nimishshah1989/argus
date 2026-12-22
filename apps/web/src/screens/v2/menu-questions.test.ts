@@ -92,7 +92,7 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Is planned work on time',
       'Do we have the parts',
       'Is the team coping',
-      'How the month went',
+      'How the month and the year went',
       'What was taken off the main screens, kept as it was',
     ]);
   });
@@ -174,6 +174,8 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
   it('Machines: the register, Footprint, Energy, Cell moves and the Factory map (row 38); Age, OEM and Risk next moved to the Breakdown explorer (rows 63–65)', () => {
     expect(tabs('head', 'machines')).toEqual([
       ['Machines', '/analytics/machines'],
+      // ADR 0280: what size of part each machine can take.
+      ['Capacity by size', '/analytics/capacity'],
       ['Footprint', '/analytics/machines?screen=a7-footprint'],
       ['Energy', '/analytics/machines?screen=a5-energy'],
       ['Cell moves', '/analytics/machines?screen=cell-change-log'],

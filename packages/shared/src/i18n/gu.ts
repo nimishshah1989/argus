@@ -76,6 +76,8 @@ import { reviewMachineGu } from './review-machine.gu.js';
 import { reviewExplorerGu } from './review-explorer.gu.js';
 import { todayDrillGu } from './today-drill.gu.js';
 import { todayDrillPagesGu } from './today-drill-pages.gu.js';
+import { capacityGu } from './capacity.gu.js';
+import { capacityModelGu } from './capacity-model.gu.js';
 import { dashboardsGu } from './dashboards.gu.js';
 import { analyticsV2MoneyGu } from './analytics-v2-money.gu.js';
 import { freshGu } from './fresh.gu.js';
@@ -179,4 +181,6 @@ export const gu = {
   ...reviewExplorerGu,
   ...todayDrillGu,
   ...todayDrillPagesGu,
+  ...capacityGu,
+  ...capacityModelGu,
 };

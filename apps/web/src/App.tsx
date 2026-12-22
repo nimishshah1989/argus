@@ -94,6 +94,8 @@ const PlannerRoute = page(() => import('./screens/v2/planner/View.js'), 'Planner
 const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'WorkFlowRoute');
 const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
 const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDatesRoute');
+const CapacityRoute = page(() => import('./screens/v2/capacity/View.js'), 'CapacityRoute');
+const ModelRoute = page(() => import('./screens/v2/capacity/ModelPage.js'), 'ModelRoute');
 const ChatRoute = page(() => import('./screens/v2/chat/View.js'), 'ChatRoute');
 const SparesRoute = page(() => import('./screens/v2/spares/View.js'), 'SparesRoute');
 const EmergencyRoute = page(() => import('./screens/v2/emergency/LogView.js'), 'EmergencyRoute');
@@ -159,6 +161,8 @@ export function App() {
           <Route path="/analytics/park" element={<ParkRoute />} />
           <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
           <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
+          <Route path="/analytics/capacity" element={<CapacityRoute />} />
+          <Route path="/analytics/capacity/models/:key" element={<ModelRoute />} />
           <Route path="/chat" element={<ChatRoute />} />
           <Route path="/emergency" element={<RaiseView />} />
           <Route path="/emergency/alert" element={<AlertLanding />} />
