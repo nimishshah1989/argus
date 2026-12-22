@@ -2,25 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Make every page load under a second" · **Branch:** plan/compare-boot-load
 
-## This PR: Bhaven's 22 Dec review notes (rows 36, 17)
+## This PR: the API loads its plants when it starts
 
-- Seed `plan/review-23dec-seed`: ADR 0227; route-count pins 290 → 296 (reply contract, OpenAPI); Settings lists menu
-  order (gallery board-settings-order data + wide).
-- Row 36: `LIST_NAMES` gains `machine_category` (tag = register code) and `machine_capacity`; no migration.
-  Settings > Lists shows Locations, Cells, Machine categories (register picker), DG capacities. Add machine:
-  categories from the list by register (falls back to the machines' own while a register has none), DG capacity
-  as a pick (number kept from the label).
-- Row 17: with `?years=` picked, Today prints which parts follow the year (figures, drill-downs, rows) and which are
-  always today (down now, three cards, breakdown-free trend). Checked locally: years=2025 → 21 breakdowns, Dec 2025.
-- Rows 35, 38, 53, 88 already shipped in PR 1125; row 19 closed per Bhaven.
-- Tested: typecheck, eslint, prettier, vitest (web/shared/domain), server reply-contract/openapi/settings tests,
-  gallery board-settings-order 6 pass, local screenshots (Machine categories page, Today 2025).
-- Known gap (not changed): Today with no year picked reads data-from → today, labelled "This year (trends use every
-  year)"; on a plant with no data-from that is every year. Fix needs ADR 0063 change + e2e label pin.
+- Cosmos working day 22 Dec 03:30-14:00 UTC (read-only logs): 13,455 calls, p99 0.16 s, 0 errors; 3 calls over 1 s.
+  Compare after PR 1120 is 0.12-0.14 s except the first read after a restart (1.14 s): no kept plant load yet, so it
+  loads the whole plant in the request. 11 restarts (deploys) that day.
+- Now `loadPlantsOnStart` (analytics/engine-data-cache.ts) runs after `app.listen` in API/all roles: each plant
+  (at most the 4 kept) loads once in the background; a failure logs. ADR 0271 updated.
+- Local Cosmos-sized plant, ROLE=api, first Compare after start: 1.42 s → 0.14 s.
+- Test: analytics-plants-load-on-start.test.ts.
 
 ## Next
 
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
-- Cosmos: someone fills Machine categories and DG capacities once in Settings (until then Add machine behaves as before).
+- Speed thread: the one other slow call was action-center 1.09 s once (03:38 UTC, cause unchecked).

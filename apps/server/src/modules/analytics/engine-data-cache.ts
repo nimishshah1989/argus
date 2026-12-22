@@ -1,6 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import type { EngineData } from '@uptimo/domain';
 import { withTenant } from '../../kernel/index.js';
+import { jobTenantIds } from '../identity/index.js';
 import { loadEngineData } from './load.js';
 import { dataStamp } from './served.js';
 
@@ -72,4 +73,21 @@ export async function engineDataRecent(
     return { data: hit.data, stale: true };
   }
   return { data: await engineDataNow(tx, tenantId), stale: false };
+}
+
+/**
+ * A server that starts (each deploy) loads the plants it will be asked about, behind its listener, so the first Compare
+ * or Fix Finder read finds a kept load instead of loading the whole plant in the request (1.1 s on Cosmos, 22 Dec:
+ * eleven deploys, eleven slow first reads). One plant at a time, at most the number kept; a failure only logs.
+ */
+export async function loadPlantsOnStart(
+  pool: Pool,
+  log: (error: unknown, tenantId: string) => void,
+): Promise<void> {
+  for (const tenantId of (await jobTenantIds(pool)).slice(0, KEEP))
+    try {
+      await withTenant(pool, tenantId, (tx) => engineDataNow(tx, tenantId));
+    } catch (error) {
+      log(error, tenantId);
+    }
 }
