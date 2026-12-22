@@ -67,3 +67,8 @@
   justify-content: space-between;
   gap: var(--space-v2-inner);
 }
+.v2-app .v2-pm-wrong {
+  color: var(--color-v2-loss);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}

@@ -7,6 +7,7 @@ export const detailEn = {
   'detail.kind.stopped': 'Machine stopped',
   'detail.kind.support': 'Support needed',
   'detail.kind.general': 'Work request',
+  'detail.kind.pm': 'Preventive maintenance',
   'detail.fact.type': 'Type',
   'detail.fact.reported': 'Reported',
   'detail.fact.workStarted': 'Work started',

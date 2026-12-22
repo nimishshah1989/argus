@@ -77,6 +77,8 @@ const beforeLock = (item: PmDate): boolean =>
 /** Production's answer: agree the day, or name another (ADR 0095 point 2). */
 function productionMoves(item: PmDate, actor: ActorContext): Move[] {
   if (!canAnswerPm(actor, item.cell) || !beforeLock(item)) return [];
+  // The maintenance head may confirm a date too (Bhaven PM12); they move a date rather than propose one.
+  if (canPlanPm(actor)) return item.state === 'confirmed' ? [] : ['confirm'];
   return item.state === 'confirmed' ? ['propose-date'] : ['confirm', 'propose-date'];
 }
 
@@ -120,8 +122,9 @@ export function movesFor(item: PmDate, actor: ActorContext, today: string): Move
 export function needsMe(item: PmDate, scope: Scope): boolean {
   const moves = movesFor(item, scope.actor, scope.today);
   const ahead = daysBetween(scope.today, item.plannedOn);
-  if (moves.includes('confirm') && (item.state === 'notified' || ahead <= scope.noticeDays))
-    return true;
+  // Confirming is production's job; the maintenance head may, but is not asked to (PM12).
+  const answers = moves.includes('confirm') && !canPlanPm(scope.actor);
+  if (answers && (item.state === 'notified' || ahead <= scope.noticeDays)) return true;
   if (moves.includes('lock')) return true;
   if (moves.includes('people') && item.assignments.length === 0) return true;
   if (moves.includes('move') && item.state !== 'confirmed' && ahead <= 2) return true;

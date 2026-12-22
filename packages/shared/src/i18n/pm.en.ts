@@ -130,6 +130,7 @@ export const pmEn = {
   'pm.finish.back': 'Go back',
   'pm.finish.anyway': 'Finish PM',
   'pm.report.undoneReason': 'Why not done',
+  'pm.close.notANumber': 'Numbers only, for example 0.012',
   'pm.sign.title': 'Sign-off',
   'pm.sign.missing': 'Still to sign: {{list}}',
   'pm.sign.allSigned': 'Signed, handed over and reviewed',

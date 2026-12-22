@@ -5,6 +5,7 @@ import type { TicketDetail } from '../../../../api.js';
 import { formatMinutes, formatTime } from '../../../../components/format.js';
 import {
   METER_KEY,
+  readingValue,
   setNote,
   setReading,
   setSectionComment,
@@ -163,14 +164,24 @@ function ReadingBox(props: {
   value: string;
   onChange: (text: string) => void;
 }) {
+  const { t } = useTranslation();
+  // A letter or a second point is kept as typed and named here, so Finish is never off without a word.
+  const wrong = props.value.trim() !== '' && readingValue(props.value) === null;
   return (
     <Field id={props.id} label={props.label}>
       <input
         id={props.id}
         inputMode="decimal"
         value={props.value}
+        aria-invalid={wrong || undefined}
+        aria-describedby={wrong ? `${props.id}-wrong` : undefined}
         onChange={(event) => props.onChange(event.target.value)}
       />
+      {wrong ? (
+        <span id={`${props.id}-wrong`} className="v2-pm-wrong">
+          {t('pm.close.notANumber')}
+        </span>
+      ) : null}
     </Field>
   );
 }
