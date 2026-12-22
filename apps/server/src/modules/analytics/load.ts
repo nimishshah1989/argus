@@ -312,12 +312,21 @@ const registerLegal = (row: Row, clean: Cleaner): LegalLine => {
  * The plant's rows as the engine's plain `data`, read through the plant, tickets and identity interfaces. The
  * transaction is the tenant's (`withTenant`), so only this plant's rows can be read. Everything is loaded, history
  * included; the engine cuts it at its `asOf`. A ticket with a parent is a task; the rest are tickets. No figure may
- * echo free text except as a drill label: names and phones in it are replaced before it reaches the engine.
+ * echo free text except as a drill label: names and phones in it are replaced before it reaches the engine, except
+ * for the plant's own downloads (`asRecorded`, ADR 0229), which are built on the spot and never stored.
  */
-export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineData> {
+export async function loadEngineData(
+  tx: Db,
+  tenantId: string,
+  options: { asRecorded?: boolean } = {},
+): Promise<EngineData> {
   // One connection runs one query at a time, so these are read in turn.
   const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
-  const clean = cleanerOf(createRedactor(await redactionTerms(tx, tenantId)));
+  // The plant's own downloads (workbook, report PDFs, audit pack) print text as it was recorded (ADR 0229); every
+  // stored or served figure, and everything the AI reads, keeps the redactor.
+  const clean: Cleaner = options.asRecorded
+    ? (value) => value
+    : cleanerOf(createRedactor(await redactionTerms(tx, tenantId)));
   const machines = await machinesForEngine(tx);
   const moves = await movesForEngine(tx);
   const shifts = await shiftsForEngine(tx, tenantId);

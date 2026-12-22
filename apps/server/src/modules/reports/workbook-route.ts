@@ -84,7 +84,7 @@ async function buildWorkbook(
 ): Promise<{ asOf: string; bytes: Buffer }> {
   return withTenant(deps.pool, tenantId, async (tx) => {
     const asOf = asked.asOf ?? (await plantToday(tx, tenantId));
-    const data = await loadEngineData(tx, tenantId);
+    const data = await loadEngineData(tx, tenantId, { asRecorded: true });
     const profile = await readProfile(tx, tenantId);
     const tenant = await tenantInfo(tx, tenantId);
     // The PM sheets are the plant's own plans and closed jobs (50 R15), never the platform's frozen key.
