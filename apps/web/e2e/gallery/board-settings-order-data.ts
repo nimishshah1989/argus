@@ -48,7 +48,6 @@ const PHONE_LISTS: [string, string[]][] = [
       'h2: Waiting 1 · ',
       'a: GRD-07',
       'a: Open the tic',
-      'h2: Open breakdo',
     ],
   ],
   [
