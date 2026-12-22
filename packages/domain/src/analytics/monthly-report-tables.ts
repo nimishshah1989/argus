@@ -32,6 +32,25 @@ export interface Table {
   rowCount: number;
 }
 
+/** One printed chart of the monthly and annual reports. */
+export interface Chart {
+  id: string;
+  type: string;
+  axes: { x: string; y: string; y1: string };
+  tickLabels: { x: string[]; y: string[]; y1: string[] };
+  labels: Array<string | number>;
+  datasets: Array<{ label: string; data: Array<number | null> }>;
+}
+
+/** One page of the monthly or annual report. */
+export interface Page {
+  page: string;
+  title: string;
+  kpis: never[];
+  tables: Table[];
+  charts: Chart[];
+}
+
 /** The report's table builder, shared by the page's tables. */
 export const tableOf = (title: string, header: string[], rows: string[][]): Table => ({
   title,

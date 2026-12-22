@@ -1,12 +1,10 @@
+import { FigureRows } from '../printed-page/more-figures.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { PageActions } from '../../../ui/v2/button.js';
 import { useWhy, WhyButton } from '../../../ui/v2/why-toggle.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { HeatTiles } from '../../../ui/v2/domain/heat-tiles.js';
 import { DrillAction, Section } from '../../../ui/v2/drill-action.js';
-import { FigureTile } from '../../../ui/v2/figure-tile.js';
-import { Row } from '../../../ui/v2/row.js';
-import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
@@ -57,20 +55,7 @@ export function EnergyView({
         </PageActions>
       ) : null}
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
-      <Row cols={model.figures.length >= 4 ? 4 : 3}>
-        {model.figures.slice(0, 4).map((figure) => (
-          <FigureTile key={figure.id} figure={figure} />
-        ))}
-      </Row>
-      {model.figures.length > 4 ? (
-        <ShowDetail>
-          <Row cols={4}>
-            {model.figures.slice(4).map((figure) => (
-              <FigureTile key={figure.id} figure={figure} />
-            ))}
-          </Row>
-        </ShowDetail>
-      ) : null}
+      <FigureRows figures={model.figures} cols={model.figures.length >= 4 ? 4 : 3} />
       {model.grids.map((grid) => (
         <Section key={grid.id} title={grid.title} sub={grid.sub}>
           {model.takeaways?.[grid.id] ? <Takeaway data={model.takeaways[grid.id]!} /> : null}

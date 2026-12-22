@@ -84,7 +84,8 @@ function zip(files: readonly { path: string; text: string }[]): Uint8Array<Array
   return out;
 }
 
-function columnName(index: number): string {
+/** A spreadsheet column's letters: 0 is A, 26 is AA. Also used by the server's report writer. */
+export function columnName(index: number): string {
   let name = '';
   for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
     name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
@@ -92,7 +93,8 @@ function columnName(index: number): string {
   return name;
 }
 
-function cellXml(value: string | number, ref: string): string {
+/** One cell: a finite number as a value, anything else as escaped inline text. */
+export function cellXml(value: string | number, ref: string): string {
   if (typeof value === 'number' && Number.isFinite(value))
     return `<c r="${ref}"><v>${value}</v></c>`;
   return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(String(value))}</t></is></c>`;

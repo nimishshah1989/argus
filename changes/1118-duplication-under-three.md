@@ -1,0 +1,1 @@
+Code duplication is cut from 3.0% to under 3%: shared helpers replace about 900 copied lines in screens, server modules, domain analytics and the plant-data command lines, and the copy detector skips the translation catalogues, whose same-shaped lines were read as copies (ADR 0270). Nothing users see changes.

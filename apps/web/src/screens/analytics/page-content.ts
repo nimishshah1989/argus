@@ -87,109 +87,47 @@ const SORTABLE_INDEX: Record<string, readonly number[]> = {
   ff: [0],
 };
 
+type ChartMeta = {
+  title: MessageKey;
+  category: MessageKey;
+  kind: 'bar' | 'line' | 'mixed';
+  secondAxis?: true;
+  /** The series name when the engine sends none (A10's Pareto labels carry the group name). */
+  value?: MessageKey;
+};
+
+/** A plain bar or line chart's chrome: its title and category axis. */
+const chart = (title: MessageKey, category: MessageKey, kind: 'bar' | 'line'): ChartMeta => ({
+  title,
+  category,
+  kind,
+});
+
 /** The A1/A2/A3 charts' chrome: the engine's id is data, the title and axis are catalogue copy. */
-const CHART_META: Record<
-  string,
-  {
-    title: MessageKey;
-    category: MessageKey;
-    kind: 'bar' | 'line' | 'mixed';
-    secondAxis?: true;
-    /** The series name when the engine sends none (A10's Pareto labels carry the group name). */
-    value?: MessageKey;
-  }
-> = {
-  'ch-a1-cell': {
-    title: 'analytics.content.a1.cellChart',
-    category: A1_CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a1-trend': {
-    title: 'analytics.content.a1.trendChart',
-    category: A1_MONTH_AXIS,
-    kind: 'line',
-  },
-  'ch-a2-cathrs': {
-    title: 'analytics.content.a2.catHrsChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-catcnt': {
-    title: 'analytics.content.a2.catCountChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-cellhrs': {
-    title: 'analytics.content.a2.cellHrsChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-cellcnt': {
-    title: 'analytics.content.a2.cellCountChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-catavghrs': {
-    title: 'analytics.content.a2.catAvgHrsChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-catavgcnt': {
-    title: 'analytics.content.a2.catAvgCountChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-cellavghrs': {
-    title: 'analytics.content.a2.cellAvgHrsChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a2-cellavgcnt': {
-    title: 'analytics.content.a2.cellAvgCountChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-catmttr': {
-    title: 'analytics.content.a3.catMttrChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-catmtbf': {
-    title: 'analytics.content.a3.catMtbfChart',
-    category: CATEGORY_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-cellmttr': {
-    title: 'analytics.content.a3.cellMttrChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-cellmtbf': {
-    title: 'analytics.content.a3.cellMtbfChart',
-    category: CELL_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-agemttr': {
-    title: 'analytics.content.a3.ageMttrChart',
-    category: AGE_AXIS,
-    kind: 'bar',
-  },
-  'ch-a3-agemtbf': {
-    title: 'analytics.content.a3.ageMtbfChart',
-    category: AGE_AXIS,
-    kind: 'bar',
-  },
+const CHART_META: Record<string, ChartMeta> = {
+  'ch-a1-cell': chart('analytics.content.a1.cellChart', A1_CELL_AXIS, 'bar'),
+  'ch-a1-trend': chart('analytics.content.a1.trendChart', A1_MONTH_AXIS, 'line'),
+  'ch-a2-cathrs': chart('analytics.content.a2.catHrsChart', CATEGORY_AXIS, 'bar'),
+  'ch-a2-catcnt': chart('analytics.content.a2.catCountChart', CATEGORY_AXIS, 'bar'),
+  'ch-a2-cellhrs': chart('analytics.content.a2.cellHrsChart', CELL_AXIS, 'bar'),
+  'ch-a2-cellcnt': chart('analytics.content.a2.cellCountChart', CELL_AXIS, 'bar'),
+  'ch-a2-catavghrs': chart('analytics.content.a2.catAvgHrsChart', CATEGORY_AXIS, 'bar'),
+  'ch-a2-catavgcnt': chart('analytics.content.a2.catAvgCountChart', CATEGORY_AXIS, 'bar'),
+  'ch-a2-cellavghrs': chart('analytics.content.a2.cellAvgHrsChart', CELL_AXIS, 'bar'),
+  'ch-a2-cellavgcnt': chart('analytics.content.a2.cellAvgCountChart', CELL_AXIS, 'bar'),
+  'ch-a3-catmttr': chart('analytics.content.a3.catMttrChart', CATEGORY_AXIS, 'bar'),
+  'ch-a3-catmtbf': chart('analytics.content.a3.catMtbfChart', CATEGORY_AXIS, 'bar'),
+  'ch-a3-cellmttr': chart('analytics.content.a3.cellMttrChart', CELL_AXIS, 'bar'),
+  'ch-a3-cellmtbf': chart('analytics.content.a3.cellMtbfChart', CELL_AXIS, 'bar'),
+  'ch-a3-agemttr': chart('analytics.content.a3.ageMttrChart', AGE_AXIS, 'bar'),
+  'ch-a3-agemtbf': chart('analytics.content.a3.ageMtbfChart', AGE_AXIS, 'bar'),
   'ch-a3-planttrend': {
     title: 'analytics.content.a3.plantTrendChart',
     category: MONTH_AXIS,
     kind: 'line',
     secondAxis: true,
   },
-  'ch-a4-count': {
-    title: 'analytics.content.a4.countChart',
-    category: PERSON_AXIS,
-    kind: 'bar',
-  },
+  'ch-a4-count': chart('analytics.content.a4.countChart', PERSON_AXIS, 'bar'),
   // 45e: the two monthly and two annual report charts, in the engine's own id order.
   'ch-rp-daily': { title: RP_DAILY, category: REPORT_DAY, kind: 'line' },
   'ch-rp-12m': { title: RP_MONTHS, category: REPORT_MONTH, kind: 'line', secondAxis: true },

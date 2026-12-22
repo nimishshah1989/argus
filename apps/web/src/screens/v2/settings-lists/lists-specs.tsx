@@ -119,83 +119,39 @@ export interface ListsPageSpec {
   spec: CrudSpec<ListItemReply>;
 }
 
+type Stem =
+  'waitReason' | 'workType' | 'quickProblem' | 'breakdownCategory' | 'lockoutStep' | 'failureCode';
+
+/** A list's page: its catalogue keys all follow `lists.<stem>.*`, so each list is named once. */
+const listPage = (
+  page: ListsPage,
+  stem: Stem,
+  flags: readonly Flag[],
+  aliases = false,
+): ListsPageSpec => ({
+  page,
+  titleKey: `lists.${stem}.title`,
+  subKey: `lists.menu.${stem}.sub`,
+  spec: listSpec({
+    page,
+    flags,
+    titleKey: `lists.${stem}.title`,
+    addKey: `lists.${stem}.add`,
+    emptyKey: `lists.${stem}.empty`,
+    aliases,
+  }),
+});
+
 /** One entry is a menu row, a route (`/settings/lists?list=`) and a settings screen. */
 export const LIST_PAGES: readonly ListsPageSpec[] = [
-  {
-    page: 'wait_reason',
-    titleKey: 'lists.waitReason.title',
-    subKey: 'lists.menu.waitReason.sub',
-    spec: listSpec({
-      page: 'wait_reason',
-      flags: ['pausesSla', 'isVendor'],
-      titleKey: 'lists.waitReason.title',
-      addKey: 'lists.waitReason.add',
-      emptyKey: 'lists.waitReason.empty',
-    }),
-  },
-  {
-    page: 'work_type',
-    titleKey: 'lists.workType.title',
-    subKey: 'lists.menu.workType.sub',
-    spec: listSpec({
-      page: 'work_type',
-      flags: ['needsLockout'],
-      titleKey: 'lists.workType.title',
-      addKey: 'lists.workType.add',
-      emptyKey: 'lists.workType.empty',
-    }),
-  },
-  {
-    page: 'quick_problem',
-    titleKey: 'lists.quickProblem.title',
-    subKey: 'lists.menu.quickProblem.sub',
-    spec: listSpec({
-      page: 'quick_problem',
-      flags: [],
-      titleKey: 'lists.quickProblem.title',
-      addKey: 'lists.quickProblem.add',
-      emptyKey: 'lists.quickProblem.empty',
-    }),
-  },
-  {
-    page: 'breakdown_category',
-    titleKey: 'lists.breakdownCategory.title',
-    subKey: 'lists.menu.breakdownCategory.sub',
-    spec: listSpec({
-      page: 'breakdown_category',
-      flags: ['needsLockout'],
-      titleKey: 'lists.breakdownCategory.title',
-      addKey: 'lists.breakdownCategory.add',
-      emptyKey: 'lists.breakdownCategory.empty',
-    }),
-  },
-  {
-    // The four starting steps are seeded by the server; this is the list the head edits them on.
-    page: 'lockout_step',
-    titleKey: 'lists.lockoutStep.title',
-    subKey: 'lists.menu.lockoutStep.sub',
-    spec: listSpec({
-      page: 'lockout_step',
-      flags: [],
-      titleKey: 'lists.lockoutStep.title',
-      addKey: 'lists.lockoutStep.add',
-      emptyKey: 'lists.lockoutStep.empty',
-    }),
-  },
-  {
-    // The close's one code (ticket 47): seeded from the plant's own codes, its old codes editable here.
-    page: 'failure_code',
-    titleKey: 'lists.failureCode.title',
-    subKey: 'lists.menu.failureCode.sub',
-    spec: listSpec({
-      page: 'failure_code',
-      flags: [],
-      titleKey: 'lists.failureCode.title',
-      addKey: 'lists.failureCode.add',
-      emptyKey: 'lists.failureCode.empty',
-      aliases: true,
-    }),
-  },
+  listPage('wait_reason', 'waitReason', ['pausesSla', 'isVendor']),
+  listPage('work_type', 'workType', ['needsLockout']),
+  listPage('quick_problem', 'quickProblem', []),
+  listPage('breakdown_category', 'breakdownCategory', ['needsLockout']),
+  // The four starting steps are seeded by the server; this is the list the head edits them on.
+  listPage('lockout_step', 'lockoutStep', []),
+  // The close's one code (ticket 47): seeded from the plant's own codes, its old codes editable here.
+  listPage('failure_code', 'failureCode', [], true),
 ];
 
 /** The hub's rows, from the one page config: a list added there appears with no screen code. */

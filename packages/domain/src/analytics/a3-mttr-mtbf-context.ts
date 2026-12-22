@@ -10,6 +10,7 @@ import {
 } from './hours.js';
 import { isProduction, machineAge } from './machine-facts.js';
 import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
+import { categoryOrder, cellOrder } from './cell-order.js';
 import type { EngineData, MachineRow, MoveRow } from './types.js';
 
 /**
@@ -120,37 +121,6 @@ function breakdownEntries(
     });
   }
   return entries;
-}
-
-function categoryOrder(machines: readonly MachineRow[]): string[] {
-  const seen = new Set<string>();
-  const categories: string[] = [];
-  for (const machine of machines) {
-    const category = machine.category?.trim();
-    if (category && !seen.has(category)) {
-      seen.add(category);
-      categories.push(category);
-    }
-  }
-  return categories;
-}
-
-function cellOrder(machines: readonly MachineRow[], moves: readonly MoveRow[]): string[] {
-  const ids = new Set(machines.map((machine) => machine.id));
-  const cells = new Set<string>();
-  for (const machine of machines) cells.add(cellKey(machine.cell));
-  for (const move of moves) {
-    if (!ids.has(move.machineId)) continue;
-    cells.add(cellKey(move.fromCell));
-    cells.add(cellKey(move.toCell));
-  }
-  return [...cells].sort((left, right) =>
-    left === NO_CELL
-      ? 1
-      : right === NO_CELL
-        ? -1
-        : Number(left) - Number(right) || left.localeCompare(right),
-  );
 }
 
 function sumAvailable(machines: readonly MachineRow[], window: HoursWindow): number {

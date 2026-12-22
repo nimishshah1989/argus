@@ -1,4 +1,5 @@
 import { type BottleneckRisk } from './a9-bottleneck.js';
+import { repeatClusters } from './repeat-clusters.js';
 import { fleetRows } from './a9-forecast-sim.js';
 import { observedDayCount } from './availability.js';
 import { normalizeLabel } from './format.js';
@@ -186,26 +187,10 @@ function daysByCode(list: readonly SourcedReport[]): Map<string, number[]> {
   return byCode;
 }
 
-/** Three same-code days within a greedy 30-day run, counted once and then skipped. */
-function clustersIn(days: number[]): number {
-  days.sort((left, right) => left - right);
-  let clusters = 0;
-  let index = 0;
-  while (index < days.length) {
-    let end = index;
-    while (end + 1 < days.length && (days[end + 1] ?? 0) - (days[index] ?? 0) <= 30) end += 1;
-    if (end - index + 1 >= 3) {
-      clusters += 1;
-      index = end + 1;
-    } else index += 1;
-  }
-  return clusters;
-}
-
 /** The platform's repeat-fault clusters over one machine's window. */
 function clustersOf(list: readonly SourcedReport[]): number {
   let clusters = 0;
-  for (const days of daysByCode(list).values()) clusters += clustersIn(days);
+  for (const days of daysByCode(list).values()) clusters += repeatClusters(days);
   return clusters;
 }
 

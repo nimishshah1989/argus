@@ -1,12 +1,10 @@
+import { FigureRows } from '../printed-page/more-figures.js';
 /* eslint-disable i18next/no-literal-string -- sort keys, entity kinds and typed unions only; every visible word comes from the model */
 import { useContext } from 'react';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { EntityChip, EntityOpenContext } from '../../../ui/v2/entity-chip.js';
-import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
-import { Row } from '../../../ui/v2/row.js';
-import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
@@ -101,20 +99,7 @@ export function FixFinderView({
   return (
     <EntityShell nav={nav} title={title}>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
-      <Row cols={4}>
-        {model.figures.slice(0, 4).map((figure) => (
-          <FigureTile key={figure.id} figure={figure} />
-        ))}
-      </Row>
-      {model.figures.length > 4 ? (
-        <ShowDetail>
-          <Row cols={4}>
-            {model.figures.slice(4).map((figure) => (
-              <FigureTile key={figure.id} figure={figure} />
-            ))}
-          </Row>
-        </ShowDetail>
-      ) : null}
+      <FigureRows figures={model.figures} cols={4} />
       <CasesTable model={model} />
       <SourceLine text={model.source} />
     </EntityShell>

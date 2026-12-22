@@ -2,7 +2,8 @@ import { formatInr, normalizeLabel } from './format.js';
 import { cellAt, cellKey, NO_CELL } from './hours.js';
 import { isProduction } from './machine-facts.js';
 import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
-import type { Computer, EngineData, FigureValue, MachineRow, MoveRow } from './types.js';
+import { categoryOrder, cellOrder } from './cell-order.js';
+import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
 
 /**
  * A2, the category and cell analysis (ticket 40, packet 40c): the platform's own page, whole — the 14 category rows,
@@ -75,39 +76,6 @@ function analysisEntries(data: EngineData, machines: readonly MachineRow[]): A2E
     });
   }
   return entries;
-}
-
-/** The categories in the order the plant lists its machines; the Robot's list is already out of production. */
-function categoryOrder(machines: readonly MachineRow[]): string[] {
-  const seen = new Set<string>();
-  const categories: string[] = [];
-  for (const machine of machines) {
-    const category = machine.category?.trim();
-    if (category && !seen.has(category)) {
-      seen.add(category);
-      categories.push(category);
-    }
-  }
-  return categories;
-}
-
-/** The cells the production fleet and its moves reach: numeric, the platform's "No cell" bucket last. */
-function cellOrder(machines: readonly MachineRow[], moves: readonly MoveRow[]): string[] {
-  const ids = new Set(machines.map((machine) => machine.id));
-  const cells = new Set<string>();
-  for (const machine of machines) cells.add(cellKey(machine.cell));
-  for (const move of moves) {
-    if (!ids.has(move.machineId)) continue;
-    cells.add(cellKey(move.fromCell));
-    cells.add(cellKey(move.toCell));
-  }
-  return [...cells].sort((left, right) =>
-    left === NO_CELL
-      ? 1
-      : right === NO_CELL
-        ? -1
-        : Number(left) - Number(right) || left.localeCompare(right),
-  );
 }
 
 function buildContext(data: EngineData): A2Context {

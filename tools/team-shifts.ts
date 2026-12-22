@@ -7,6 +7,7 @@ import {
   teamShiftsLines,
 } from '../apps/server/src/seed/team-shifts.js';
 import { readWorkbook } from './answer-key/xlsx.js';
+import { writeDatabaseUrl, writeFlags } from './import-cli.js';
 
 /**
  * `pnpm team:shifts <export.xlsx> --tenant <slug> [--apply] [--allow-remote] [--production-confirm]`
@@ -38,18 +39,13 @@ export function parseArgs(argv: readonly string[]): Args {
   return {
     file: files[0]!,
     tenant,
-    apply: rest.includes('--apply'),
-    allowRemote: rest.includes('--allow-remote'),
-    productionConfirm: rest.includes('--production-confirm'),
+    ...writeFlags(rest),
   };
 }
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   const args = parseArgs(argv);
-  if (args.apply && process.env.APP_ENV !== 'staging' && !args.productionConfirm)
-    throw new Error('--apply requires APP_ENV=staging or --production-confirm');
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error(`DATABASE_URL is required\n${USAGE}`);
+  const url = writeDatabaseUrl(args, USAGE);
   if (statSync(args.file).size > 50_000_000) throw new Error('the workbook is over 50 MB');
   const rows = readTeamShifts(readWorkbook(args.file));
   if (!rows)

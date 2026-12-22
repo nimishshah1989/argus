@@ -1,13 +1,6 @@
 import { calendarMonths, yearToDate, type Period } from './availability.js';
 import { formatInr } from './format.js';
-import {
-  availableByCell,
-  availableHoursFor,
-  cellAt,
-  cellKey,
-  NO_CELL,
-  type HoursWindow,
-} from './hours.js';
+import { availableByCell, availableHoursFor, cellAt, cellKey, type HoursWindow } from './hours.js';
 import {
   cellName,
   inr,
@@ -24,6 +17,7 @@ import {
   type MonthsContext,
   withGaps,
 } from './a1-months.js';
+import { cellOrder } from './cell-order.js';
 import { isProduction } from './machine-facts.js';
 import { breakdownLog, effectiveHours, isPm } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow, MoveRow } from './types.js';
@@ -70,27 +64,6 @@ function analysisEntries(
     }));
 }
 
-function plantCells(
-  machines: readonly MachineRow[],
-  moves: readonly MoveRow[],
-  ids: ReadonlySet<string>,
-): string[] {
-  const cells = new Set<string>();
-  for (const machine of machines) cells.add(cellKey(machine.cell));
-  for (const move of moves) {
-    if (!ids.has(move.machineId)) continue;
-    cells.add(cellKey(move.fromCell));
-    cells.add(cellKey(move.toCell));
-  }
-  return [...cells].sort((left, right) =>
-    left === NO_CELL
-      ? 1
-      : right === NO_CELL
-        ? -1
-        : Number(left) - Number(right) || left.localeCompare(right),
-  );
-}
-
 function cellStats(input: {
   cells: readonly string[];
   machines: readonly MachineRow[];
@@ -115,7 +88,7 @@ function buildContext(data: EngineData, asOf: string, annual: number): A1Context
   const ids = new Set(machines.map((machine) => machine.id));
   const period = data.period ?? yearToDate(asOf);
   const entries = analysisEntries(data, machines, period);
-  const cells = plantCells(machines, data.moves, ids);
+  const cells = cellOrder(machines, data.moves, ids);
   const window: HoursWindow = { ...period, annualHours: annual };
   const months = calendarMonths(period);
   const bdRows = monthlyRows(cells, entries, months, (row) => !isPm(row));

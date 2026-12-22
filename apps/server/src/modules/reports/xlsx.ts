@@ -1,4 +1,5 @@
 import { deflateRawSync } from 'node:zlib';
+import { cellXml, columnName } from '@uptimo/shared/xlsx';
 
 /** One sheet of a workbook: a name and its rows of text, numbers and blanks. */
 export interface Sheet {
@@ -153,20 +154,6 @@ function workbookRels(count: number): Buffer {
       `<Relationship Id="rId${i + 1}" Type="${REL}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`,
   ).join('');
   return bytes(`${XML}<Relationships ${ROOT}>${list}</Relationships>`);
-}
-
-function columnName(index: number): string {
-  let name = '';
-  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
-    name = String.fromCharCode(65 + ((n - 1) % 26)) + name;
-  }
-  return name;
-}
-
-function cellXml(value: string | number, ref: string): string {
-  if (typeof value === 'number' && Number.isFinite(value))
-    return `<c r="${ref}"><v>${value}</v></c>`;
-  return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(String(value))}</t></is></c>`;
 }
 
 function rowXml(values: readonly (string | number | null)[], index: number): string {

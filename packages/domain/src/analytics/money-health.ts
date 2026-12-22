@@ -1,4 +1,5 @@
 import type { BottleneckCore } from './a9-bottleneck.js';
+import { repeatClusters } from './repeat-clusters.js';
 import { observedDays } from './availability.js';
 import { dayNumber } from './plant-date.js';
 import { effectiveHours, isPm, sourcedReports } from './rows.js';
@@ -181,22 +182,6 @@ function categoryMttr(fit: readonly Fact[]): Map<string, number> {
   return means;
 }
 
-/** The clusters of three or more entries whose first and last are within thirty days. */
-function clustersOf(days: number[]): number {
-  days.sort((left, right) => left - right);
-  let clusters = 0;
-  let index = 0;
-  while (index < days.length) {
-    let end = index;
-    while (end + 1 < days.length && (days[end + 1] ?? 0) - (days[index] ?? 0) <= 30) end += 1;
-    if (end - index + 1 >= 3) {
-      clusters += 1;
-      index = end + 1;
-    } else index += 1;
-  }
-  return clusters;
-}
-
 /** The repeat-fault clusters and over-threshold breakdowns of one machine's window (the score's last part). */
 function repeatsOf(
   list: readonly ReportRow[],
@@ -210,7 +195,7 @@ function repeatsOf(
     byCode.set(code, [...(byCode.get(code) ?? []), day]);
   }
   let clusters = 0;
-  for (const days of byCode.values()) clusters += clustersOf(days);
+  for (const days of byCode.values()) clusters += repeatClusters(days);
   return { clusters, long: list.filter((report) => effectiveHours(report) > threshold).length };
 }
 

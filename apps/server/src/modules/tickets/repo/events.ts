@@ -81,6 +81,18 @@ export async function appendWhyWhyEvent(
   client: Db,
   input: AppendWhyWhyInput,
 ): Promise<WhyWhyEvent | null> {
+  return appendClosedBreakdownEvent(client, 'why_why', input);
+}
+
+/**
+ * The shared append of a closed breakdown's own event (why_why, oem_cause): the counter update is the lock and the
+ * guard, then one insert. The type is bound as a parameter, never written into the SQL.
+ */
+async function appendClosedBreakdownEvent(
+  client: Db,
+  type: 'why_why' | 'oem_cause',
+  input: Omit<AppendWhyWhyInput, 'payload'> & { payload: unknown },
+): Promise<WhyWhyEvent | null> {
   const ticket = (
     await client.query(
       `UPDATE ticket SET last_event_seq = GREATEST(last_event_seq,
@@ -94,7 +106,7 @@ export async function appendWhyWhyEvent(
   const row = (
     await client.query(
       `INSERT INTO ticket_event (tenant_id, ticket_id, seq, type, at, login_id, acting_person_id, payload)
-       VALUES ($1, $2, $3, 'why_why', $4, $5, $6, $7)
+       VALUES ($1, $2, $3, $8, $4, $5, $6, $7)
        RETURNING id, seq, at`,
       [
         input.tenantId,
@@ -104,6 +116,7 @@ export async function appendWhyWhyEvent(
         input.loginId,
         input.actingPersonId,
         JSON.stringify(input.payload),
+        type,
       ],
     )
   ).rows[0];
@@ -140,33 +153,7 @@ export async function appendOemCauseEvent(
   client: Db,
   input: AppendOemCauseInput,
 ): Promise<WhyWhyEvent | null> {
-  const ticket = (
-    await client.query(
-      `UPDATE ticket SET last_event_seq = GREATEST(last_event_seq,
-         (SELECT COALESCE(MAX(seq), -1) FROM ticket_event WHERE tenant_id = $1 AND ticket_id = $2)) + 1
-       WHERE tenant_id = $1 AND id = $2 AND kind = 'stopped' AND status = 'closed'
-       RETURNING last_event_seq`,
-      [input.tenantId, input.ticketId],
-    )
-  ).rows[0];
-  if (!ticket) return null;
-  const row = (
-    await client.query(
-      `INSERT INTO ticket_event (tenant_id, ticket_id, seq, type, at, login_id, acting_person_id, payload)
-       VALUES ($1, $2, $3, 'oem_cause', $4, $5, $6, $7)
-       RETURNING id, seq, at`,
-      [
-        input.tenantId,
-        input.ticketId,
-        ticket.last_event_seq,
-        input.at,
-        input.loginId,
-        input.actingPersonId,
-        JSON.stringify(input.payload),
-      ],
-    )
-  ).rows[0];
-  return { id: row.id as string, seq: row.seq as number, at: row.at as Date };
+  return appendClosedBreakdownEvent(client, 'oem_cause', input);
 }
 
 /** The latest oem_cause event of every ticket that has one (DISTINCT ON), for the analytics loader. */

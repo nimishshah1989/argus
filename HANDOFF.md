@@ -4,19 +4,24 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-22 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: phone page speed on the median of 3 runs
+## This PR: duplication under 3% (issue 1118, ADR 0270)
 
-- Branch run 50962794476 (PR 1114 head) scored 85: web scan green (ZAP on its own API, 0 replies of 429),
-  page speed amber only for mobile_floor 85 (87 the run before; 18/18 two runs before that).
-- The speed thread showed it is runner noise: the scripts were byte-identical, and the runner CPU benchmark fell
-  from 2652 to 2390. The coordinator asked for the median of 3 runs, as Lighthouse advises.
-- lighthouse.sh runs each phone page 3 times (mobile_<page>.run<N>.json); desktop runs once. score.ts groups by
-  page (pageOf) and scores the median. Targets are unchanged (phone Floor 90, other phone 80, desktop 90). Tests:
-  page-speed-median.test.ts.
+- Main read 3.0% duplication (6,759 of 227,569 lines), so code quality scored 3 of 6. A local SonarQube Community
+  scan with the readiness.yml settings reproduced it: 5,858 lines were translation catalogues
+  (`packages/shared/src/i18n/*.en.ts|*.gu.ts`), about 900 were real copies.
+- Real copies removed with shared helpers: tools/import-cli.ts (write flags, staging guard, failure line for 5
+  plant-data commands), domain cell-order.ts and repeat-clusters.ts, report Chart/Page types, shared xlsx
+  columnName/cellXml, analytics-query.ts (server), ticket closed-breakdown events, desk fixture-base.ts,
+  printed-page more-figures.tsx, monthly-report report-head.tsx, today-drill drill-actions.tsx, gallery
+  v2-preview-screen.tsx, analytics page-content chart(), lists-specs listPage(), dashboard fixture whyThenDetail().
+- Seed (Plan-base): readiness.yml `sonar.cpd.exclusions` for the catalogues only (all other rules still run on them),
+  ADR 0270, RESERVED row Ready2 0270–0274, destinations.test.ts counts FigureRows/MoreFigures as figure tiles.
+- Local result: 2.6% without the exclusion, 0.0% with it (56 lines left, dashboard fixture.ts: two decisions with
+  the same shape and different data). 0 Sonar issues in the new files.
 
 ## Next
 
-- Expected score after this: 89 (data protection 8 red, code quality 3 of 6 on 3% duplication).
-- Data protection waits on the repo going private and the GitHub purge (Nimish). Then apply
-  infra/terraform/private-data.tf, add the CI fetch, drop ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).
-- Next ZAP step: give openapi-zap.json real ids from fuzz:config, so ZAP reaches the handlers.
+- Expected score after merge: 92 (data protection 8 red until the repo is private and GitHub purges old views).
+- Then apply infra/terraform/private-data.tf, add the CI fetch, drop ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).
+- Unverified here: pii.test.ts fails locally on files this PR does not touch (private data absent; CI sets
+  ARGUS_PRIVATE_DATA_OPTIONAL=1).
