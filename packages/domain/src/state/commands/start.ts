@@ -23,6 +23,11 @@ export function start(
   ) {
     throw new TransitionError('Not allowed');
   }
+  // A job handed over to a named person is theirs to pick up (Bhaven's demo note D4, ADR 0219).
+  const receiver = input.ticket.handedOver ? input.ticket.transferToPersonId : null;
+  if (receiver && command.personId !== receiver) {
+    throw new TransitionError('Handed over to someone else');
+  }
   // back-dating stops at the report time, or at the transfer time when picking up (not at a later update)
   const floor = input.ticket.handedOver
     ? (input.ticket.handoverSince ?? input.ticket.reportedAt)
