@@ -65,5 +65,5 @@ export const reportFloorGu = gujarati(reportFloorEn, {
   'floor.lists.pmOf': '{{n}} ખુલ્લા PM કામમાંથી',
   'reportFloor.keptTitle': 'હજી મોકલ્યું નથી',
   'reportFloor.keptText':
-    'આ રિપોર્ટ જાય તે પહેલાં તમારું સાઇન ઇન પૂરું થઈ ગયું. તપાસીને મોકલો દબાવો.',
+    '{{time}} વાગ્યે લખ્યું. તે જાય તે પહેલાં તમારું સાઇન ઇન પૂરું થઈ ગયું. મશીન હજી બંધ હોય તો તપાસીને મોકલો દબાવો.',
 });

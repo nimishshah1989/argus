@@ -63,5 +63,6 @@ export const reportFloorEn = {
   'floor.lists.pmOldest': '{{place}} is the oldest open PM job: open for {{wait}}.',
   'floor.lists.pmOf': 'Out of {{n}} open PM jobs',
   'reportFloor.keptTitle': 'Not sent yet',
-  'reportFloor.keptText': 'Your sign-in ended before this report went. Check it and tap Send.',
+  'reportFloor.keptText':
+    'Typed at {{time}}. Your sign-in ended before it went. If the machine is still stopped, check it and tap Send.',
 };

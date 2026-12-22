@@ -51,8 +51,8 @@ export type ReportInput = {
   recent: string[];
   /** A spoken report: the step it opens on, and whether it named no machine (ADR 0175). */
   voice?: { start: 0 | 1 | 2; missed: boolean };
-  /** The report was brought back after the sign-in ended mid-send: it opens on Step 3, not sent. */
-  kept?: boolean;
+  /** When a report brought back after the sign-in ended mid-send was typed (ISO); it opens on Step 3, not sent. */
+  keptAt?: string | null;
 };
 
 /** Other work in progress. */
@@ -241,8 +241,11 @@ function problemModel(
     code: input.machine?.code ?? '',
     kind: input.kind,
     upgradeText: upgrade ? (support?.problem ?? '') : null,
-    kept: input.kept
-      ? { title: t('reportFloor.keptTitle'), text: t('reportFloor.keptText') }
+    kept: input.keptAt
+      ? {
+          title: t('reportFloor.keptTitle'),
+          text: t('reportFloor.keptText', { time: clock(input.keptAt) }),
+        }
       : null,
     label: t('floor.problem'),
     placeholder: t('reportFloor.problemPlaceholder'),
@@ -271,7 +274,7 @@ function speakModel(input: ReportInput, t: TFunction): ReportModel['speak'] {
 /** A spoken report picks its own step; a report brought back after sign-in opens on Step 3. */
 function openingStep(input: ReportInput): ReportModel['start'] {
   if (input.voice) return input.voice.start;
-  return input.kept && input.machine ? 2 : startStep(input.machine);
+  return input.keptAt && input.machine ? 2 : startStep(input.machine);
 }
 
 /** The report flow: Step 1 (browse or group), Step 2, Step 3, Sent and the ticket sheet (v1 `report.tsx` + steps). */

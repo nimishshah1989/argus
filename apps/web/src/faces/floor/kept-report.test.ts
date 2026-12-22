@@ -4,6 +4,7 @@ import type { RaiseTicketBody } from '../../api.js';
 import { realT } from '../../screens/v2/printed-page/test-support.js';
 import { reportModel } from '../../screens/v2/floor/adapter.js';
 import { FLOOR_OPERATOR, reportInput } from '../../screens/v2/floor/fixture.js';
+import { clock } from './use-floor.js';
 import {
   KEPT_FOR_MS,
   forgetKeptReport,
@@ -80,12 +81,15 @@ describe('a report cut off by the end of sign-in', () => {
   it('opens on Step 3 with a "not sent yet" note, and never on its own', () => {
     const t = realT;
     const machine = FLOOR_OPERATOR.config.machines.find((m) => m.id === 'm4')!;
-    const input = reportInput({ machine, problem: body.problem, kept: true });
+    const keptAt = '2026-12-22T09:05:00.000Z';
+    const input = reportInput({ machine, problem: body.problem, keptAt });
     const model = reportModel(FLOOR_OPERATOR, input, t);
     expect(model.start).toBe(2);
     expect(model.sent).toBeNull();
     expect(model.problem.problem).toBe('Chuck not clamping');
     expect(model.problem.kept?.title).toBe('Not sent yet');
+    // The time it was typed shows, so an old stoppage is never sent as a new one.
+    expect(model.problem.kept?.text).toContain(`Typed at ${clock(keptAt)}`);
     expect(reportModel(FLOOR_OPERATOR, reportInput({ machine }), t).problem.kept).toBeNull();
   });
 });

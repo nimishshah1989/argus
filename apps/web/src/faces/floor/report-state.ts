@@ -127,13 +127,18 @@ export function useReport(data: FloorData, deepLink: string | null) {
   return {
     ...{ query, setQuery, group, setGroup, machine, setMachine, kind, setKind },
     ...{ problem, setProblem, pickChip, addSpoken, startNow, setStartNow, sheet, setSheet, sent },
-    ...{ existing, supportTicket, upgrade, pick, send, kept: kept !== null },
+    ...{ existing, supportTicket, upgrade, pick, send, keptAt: keptAtOf(kept) },
   };
 }
 export type ReportState = ReturnType<typeof useReport>;
 
 function machineOf(data: FloorData, id: string | undefined): Machine | undefined {
   return data.config.machines.find((m) => m.id === id);
+}
+
+/** When the kept report was typed, for its note. */
+function keptAtOf(kept: KeptReport | null): string | null {
+  return kept ? new Date(kept.at).toISOString() : null;
 }
 
 /** The machine the flow opens on: the kept report's, else the deep link's, else none (Step 1). */

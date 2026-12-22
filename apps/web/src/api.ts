@@ -141,8 +141,10 @@ export function getConfig(): Promise<Config> {
   });
 }
 
-export const raiseTicket = (body: RaiseTicketBody, key = idempotencyKey()): Promise<{ ticket: Ticket }> =>
-  tickets.create<{ ticket: Ticket }>(body, { idempotencyKey: key });
+export const raiseTicket = (
+  body: RaiseTicketBody,
+  key = idempotencyKey(),
+): Promise<{ ticket: Ticket }> => tickets.create<{ ticket: Ticket }>(body, { idempotencyKey: key });
 
 export function getState(): Promise<State> {
   return cacheFirst({
