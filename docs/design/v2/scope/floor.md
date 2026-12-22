@@ -199,3 +199,10 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | Item                                                       | Source           | v2  | Where in v2                   |
 | ---------------------------------------------------------- | ---------------- | --- | ----------------------------- |
 | "Not sent yet" note on a report brought back after sign-in | bug sweep 22 Dec | new | Step 3, above the problem box |
+
+## Production's OK on a done follow-up task (Bhaven D11, 22 Dec 2026)
+
+| Item                                       | Source     | v2  | Where in v2                                                        |
+| ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
+| Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
+| Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |

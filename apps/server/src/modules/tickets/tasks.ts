@@ -135,6 +135,18 @@ async function movePmPlan(
  * What a ticket's detail says about tasks: the Tasks tab and its rollup (judged against today in the plant's time
  * zone), and the breakdown this ticket was itself left from, if any.
  */
+/** Production's OK on a done task (Bhaven's 22 Dec note D11), from the latest close that asked and its answer. */
+function productionOk(row: Row): TaskRow['production'] {
+  if (!row.signoff_asked) return null;
+  const answer = row.signoff_answer as string | null;
+  if (!answer) return { state: 'waiting', byPersonId: null, at: null };
+  return {
+    state: answer === 'handback_confirm' ? 'confirmed' : 'disputed',
+    byPersonId: (row.signoff_by as string | null) ?? null,
+    at: new Date(row.signoff_at as string | number | Date).toISOString(),
+  };
+}
+
 export async function taskParts(client: PoolClient, tenantId: string, row: Row) {
   const parentId = row.id as string;
   const today = await repo.plantToday(client, (await tenantInfo(client, tenantId)).time_zone);
@@ -155,6 +167,7 @@ export async function taskParts(client: PoolClient, tenantId: string, row: Row) 
         ? new Date(row.closed_at as string | number | Date).toISOString()
         : null,
       closedByPersonId: (row.closed_by_person_id as string | null) ?? null,
+      production: productionOk(row),
     };
   });
   return {

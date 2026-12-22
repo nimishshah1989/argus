@@ -123,6 +123,8 @@ export interface LoadedCtx {
   pendingLevels: EscalationLevel[];
   /** Set only for a handback: whether the signed-in login's cell is the cell the machine was in when reported. */
   sameCell: boolean;
+  /** Closing a follow-up task maintenance kept internal (Bhaven's note D9). */
+  keptInternal?: boolean;
 }
 
 function toDate(value: unknown): Date | null {

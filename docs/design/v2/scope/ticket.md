@@ -221,3 +221,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Item                           | Source           | v2  | Where in v2                                                    |
 | ------------------------------ | ---------------- | --- | -------------------------------------------------------------- |
 | Keep a follow-up task internal | Bhaven's note D9 | new | close forms' Follow-up task block: "Who sees this task" choice |
+
+## Production's OK on a done follow-up task (Bhaven D11, 22 Dec 2026)
+
+| Item                                       | Source     | v2  | Where in v2                                                        |
+| ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
+| Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
+| Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |

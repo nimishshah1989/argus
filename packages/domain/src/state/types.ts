@@ -36,6 +36,8 @@ export type Command =
       taskDownMin?: number;
       /** The ticket is a follow-up task: it may be closed straight from open (the start is recorded at the close, by the same person). */
       isTask?: boolean;
+      /** A task maintenance kept internal (Bhaven's note D9): production is not asked for its OK. */
+      keptInternal?: boolean;
     }
   | { type: 'cancel'; personId: string; reason: string }
   | { type: 'join'; personId: string; role: 'primary' | 'support' }

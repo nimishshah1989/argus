@@ -105,6 +105,20 @@ function runsNoClock(row: { raised_channel: string; parent_id: string | null }):
   return !isBreakdownChannel(row.raised_channel) || row.parent_id !== null;
 }
 
+/**
+ * The policy a ticket's facts are read under, or null to leave it out. A done follow-up task asks production for its
+ * OK (D11): when only facts are wanted (`withoutPolicy`) its sign-off is read, with no clock behind it.
+ */
+function policyFor(
+  row: { raised_channel: string; parent_id: string | null; severity: SlaPolicy['severity'] },
+  bySeverity: Map<string, SlaPolicy>,
+  withoutPolicy: boolean,
+): SlaPolicy | null {
+  if (withoutPolicy && row.parent_id !== null) return unlimited(row.severity);
+  if (runsNoClock(row)) return null;
+  return bySeverity.get(row.severity) ?? (withoutPolicy ? unlimited(row.severity) : null);
+}
+
 /** `withoutPolicy`: keep tickets whose severity has no policy (they get no clocks, only facts read from events). */
 export async function loadContexts(
   client: PoolClient,
@@ -122,8 +136,7 @@ export async function loadContexts(
   const calendar = needsCalendar ? await loadCalendar(client, tenantId) : undefined;
   const eventsByTicket = await loadEventsByTicket(client, ticketIds);
   for (const row of tickets) {
-    if (runsNoClock(row)) continue;
-    const policy = bySeverity.get(row.severity) ?? (withoutPolicy ? unlimited(row.severity) : null);
+    const policy = policyFor(row, bySeverity, withoutPolicy);
     if (!policy) continue;
     contexts.set(row.id, {
       row,

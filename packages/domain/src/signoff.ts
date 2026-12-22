@@ -13,12 +13,16 @@ export interface Signoff<E extends TicketEvent = TicketEvent> {
 /**
  * DOMAIN §2: production is asked when a ticket is closed with a report (`closeWithReport`), and only if it has a
  * machine and someone else raised it. A close without a report, a done mark, maintenance's own self-started work and
- * general work have nobody to ask.
+ * general work have nobody to ask. A follow-up task is the exception: production is asked when it is done (D11).
  */
 export function asksSignoff(
   ticket: Pick<Ticket, 'kind' | 'selfStarted'>,
   closeKind: 'report' | 'no_report' | 'done',
+  isTask = false,
 ): boolean {
+  // Bhaven's 22 Dec note D11: a follow-up task left behind a breakdown waits for production's OK once it is done,
+  // through the same Fixed / Not fixed answer as the breakdown itself.
+  if (isTask) return closeKind !== 'no_report';
   return closeKind === 'report' && ticket.kind !== 'general' && !ticket.selfStarted;
 }
 
