@@ -97,12 +97,12 @@ test('PM calendar: a drag moves a job to a free day, and a full day refuses it a
   await expect(cell(page, '2026-11-18').getByText('VC-13', { exact: true })).toBeVisible();
 });
 
-test('PM calendar: Move to date works from the keyboard alone, and focus comes back to the job', async ({
+test('PM calendar: Move to another day works from the keyboard alone, and focus comes back to the job', async ({
   page,
 }) => {
   await open(page);
   await jobs(page).getByRole('searchbox').fill('VC-21');
-  const button = jobs(page).getByRole('button', { name: 'Move to date VC-21' });
+  const button = jobs(page).getByRole('button', { name: 'Move to another day VC-21' });
   await button.focus();
   await page.keyboard.press('Enter');
   const field = page.getByLabel('New date');
@@ -129,7 +129,7 @@ test('PM calendar: a connection that is down says the move was not saved and off
 }) => {
   await open(page, '&offline=1');
   await jobs(page).getByRole('searchbox').fill('VC-21');
-  await jobs(page).getByRole('button', { name: 'Move to date VC-21' }).click();
+  await jobs(page).getByRole('button', { name: 'Move to another day VC-21' }).click();
   await page.getByLabel('New date').fill('2026-11-19');
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert')).toContainText('Not saved: the connection is down');
@@ -140,7 +140,7 @@ test('PM calendar: a login that may only read sees the calendar and the days, an
   page,
 }) => {
   await open(page, '&role=plant-head');
-  await expect(jobs(page).getByRole('button', { name: /^Move to date/ })).toHaveCount(0);
+  await expect(jobs(page).getByRole('button', { name: /^Move to another day/ })).toHaveCount(0);
   await expect(page.getByText(/Drag a job to move it/)).toHaveCount(0);
   for (let i = 0; i < 3; i += 1) await page.getByRole('button', { name: 'Next Month' }).click();
   await expect(cell(page, '2027-02-15')).toBeVisible();
@@ -181,18 +181,18 @@ test('PM calendar: on a phone the page does not scroll sideways, so the window h
   expect(widths[0]).toBeLessThanOrEqual(widths[1]!);
 });
 
-test('PM calendar: a second Move to date form opens on its own job, with that job’s day and the focus', async ({
+test('PM calendar: a second Move to another day form opens on its own job, with that job’s day and the focus', async ({
   page,
 }) => {
   await open(page);
   const field = page.getByLabel('New date');
   await jobs(page).getByRole('searchbox').fill('VC-21');
-  await jobs(page).getByRole('button', { name: 'Move to date VC-21' }).click();
+  await jobs(page).getByRole('button', { name: 'Move to another day VC-21' }).click();
   await expect(page.getByText('Move VC-21 to a date')).toBeVisible();
   const first = await field.inputValue();
   // The first form is still open when the second job's button is pressed.
   await jobs(page).getByRole('searchbox').fill('VC-13');
-  await jobs(page).getByRole('button', { name: 'Move to date VC-13' }).click();
+  await jobs(page).getByRole('button', { name: 'Move to another day VC-13' }).click();
   await expect(page.getByText('Move VC-13 to a date')).toBeVisible();
   await expect(page.getByText('Move VC-21 to a date')).toHaveCount(0);
   await expect(field).toHaveValue('2026-11-13');

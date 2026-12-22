@@ -2,32 +2,22 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import { getBrand, getMe } from '../../../api.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { HeatMatrix } from '../../../ui/v2/domain/heat-matrix.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
-import { Segmented } from '../../../ui/v2/segmented.js';
 import { ChromeContext, EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
 import { PmDateDetail } from './Detail.js';
 import { PmResults } from './Results.js';
-import { DatesTable, useDayWords } from './Table.js';
+import { DateLists, useInPageLinks } from './Lists.js';
+import { useDayWords } from './Table.js';
 import type { Translate } from '../figures/read.js';
-import {
-  actorOf,
-  countsOf,
-  figuresOf,
-  firstView,
-  loadMatrix,
-  rowsOf,
-  VIEWS,
-  type View,
-} from './model.js';
+import { actorOf, countsOf, figuresOf, loadMatrix } from './model.js';
 import type { ActorContext } from '@uptimo/domain';
 import type { PmOccurrenceListReply } from '@uptimo/shared';
 import './pm-dates.css';
@@ -72,28 +62,18 @@ export function PmDatesView({
     [reply, actor],
   );
   const counts = useMemo(() => countsOf(reply.items, scope), [reply, scope]);
-  const [params, setParams] = useSearchParams();
-  const asked = params.get('view');
-  const view = (VIEWS as readonly string[]).includes(asked ?? '')
-    ? (asked as View)
-    : firstView(counts);
-  const setView = (next: View) => setParams({ view: next }, { replace: true });
-  const rows = rowsOf(reply.items, view, scope);
+  const inPage = useInPageLinks();
   return (
-    <div className="v2-crud v2-pmd">
+    <div className="v2-crud v2-pmd" onClickCapture={inPage}>
       <Headline reply={reply} />
       {reply.items.length === 0 ? <Notice tone="plan" title={t('pmdates.none')} /> : null}
-      <Segmented
-        label={t('pmdates.views')}
-        options={VIEWS.map((key) => ({
-          key,
-          label: t('pmdates.view', { name: t(`pmdates.view.${key}`), n: counts[key] }),
-        }))}
-        value={view}
-        onChange={setView}
+      <DateLists
+        items={reply.items}
+        scope={scope}
+        counts={counts}
+        openId={openId}
+        onOpen={onOpen}
       />
-      <p className="v2-sub">{t(`pmdates.view.${view}.sub`)}</p>
-      <DatesTable rows={rows} today={reply.today} onOpen={onOpen} openId={openId} />
       <PmResults
         today={reply.today}
         canOpen={(id) => reply.items.some((item) => item.id === id)}

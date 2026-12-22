@@ -165,19 +165,50 @@ export interface Headline {
   missed: number;
 }
 
-export function headlineOf(items: readonly PmDate[], today: string, noticeDays: number): Headline {
-  const soonItems = items.filter((i) => {
+/** The four headline cards; each one opens exactly the rows it counts (Bhaven PM2). */
+export const CARDS = ['soon', 'unanswered', 'noPeople', 'missed'] as const;
+export type Card = (typeof CARDS)[number];
+/** Where a card's rows are drawn on the page: the card's link ends in this anchor. */
+export const LIST_ANCHOR = 'pm-list';
+
+/** The rows behind one headline card, in the order the list shows them (missed: newest first). */
+export function cardRowsOf(
+  items: readonly PmDate[],
+  card: Card,
+  today: string,
+  noticeDays: number,
+): PmDate[] {
+  const soon = items.filter((i) => {
     const d = daysBetween(today, i.plannedOn);
     return d >= 0 && d <= noticeDays && listOf(i) !== 'closed';
   });
+  const rows =
+    card === 'soon'
+      ? soon
+      : card === 'unanswered'
+        ? soon.filter((i) => listOf(i) === 'waiting')
+        : card === 'noPeople'
+          ? soon.filter(
+              (i) =>
+                (i.state === 'locked' || i.state === 'confirmed') &&
+                i.assignments.length === 0 &&
+                !i.ticket,
+            )
+          : items.filter((i) => i.state === 'missed' && daysBetween(i.plannedOn, today) <= 30);
+  const order = card === 'missed' ? -1 : 1;
+  return [...rows].sort(
+    (a, b) =>
+      order * a.plannedOn.localeCompare(b.plannedOn) || a.machineCode.localeCompare(b.machineCode),
+  );
+}
+
+export function headlineOf(items: readonly PmDate[], today: string, noticeDays: number): Headline {
+  const n = (card: Card) => cardRowsOf(items, card, today, noticeDays).length;
   return {
-    soon: soonItems.length,
-    unanswered: soonItems.filter((i) => listOf(i) === 'waiting').length,
-    noPeople: soonItems
-      .filter((i) => i.state === 'locked' || i.state === 'confirmed')
-      .filter((i) => i.assignments.length === 0 && !i.ticket).length,
-    missed: items.filter((i) => i.state === 'missed' && daysBetween(i.plannedOn, today) <= 30)
-      .length,
+    soon: n('soon'),
+    unanswered: n('unanswered'),
+    noPeople: n('noPeople'),
+    missed: n('missed'),
   };
 }
 
@@ -209,24 +240,19 @@ export function figuresOf(
   t: Translate,
 ): FigureData[] {
   const h = headlineOf(reply.items, reply.today, reply.noticeDays);
-  const tile = (
-    id: string,
-    value: number,
-    view: View,
-    status: FigureData['status'],
-  ): FigureData => ({
+  const tile = (id: Card, value: number, status: FigureData['status']): FigureData => ({
     id: `pm-dates.${id}`,
     label: t(`pmdates.fig.${id}`),
     value: String(value),
     sub: t(`pmdates.fig.${id}.sub`, { days: reply.noticeDays }),
     status,
-    link: { href: `${PM_DATES_HREF}?view=${view}`, label: t(`pmdates.view.${view}`) },
+    link: { href: `${PM_DATES_HREF}?card=${id}#${LIST_ANCHOR}`, label: t('pmdates.card.show') },
   });
   return [
-    tile('soon', h.soon, 'locked', 'neutral'),
-    tile('unanswered', h.unanswered, 'waiting', h.unanswered > 0 ? 'watch' : 'good'),
-    tile('noPeople', h.noPeople, 'agreed', h.noPeople > 0 ? 'watch' : 'good'),
-    tile('missed', h.missed, 'closed', h.missed > 0 ? 'bad' : 'good'),
+    tile('soon', h.soon, 'neutral'),
+    tile('unanswered', h.unanswered, h.unanswered > 0 ? 'watch' : 'good'),
+    tile('noPeople', h.noPeople, h.noPeople > 0 ? 'watch' : 'good'),
+    tile('missed', h.missed, h.missed > 0 ? 'bad' : 'good'),
   ];
 }
 

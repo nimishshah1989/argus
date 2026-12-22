@@ -87,7 +87,7 @@ const FROM: Record<PmAction, PmOccurrenceState[]> = {
   notify: ['proposed'],
   confirm: ['proposed', 'notified'],
   propose_date: ['proposed', 'notified', 'confirmed'],
-  move: ['proposed', 'notified', 'confirmed'],
+  move: ['proposed', 'notified', 'confirmed', 'locked'],
   lock: ['confirmed'],
   unlock: ['locked'],
   start: ['confirmed', 'locked'],
@@ -184,10 +184,16 @@ describe('maintenance moves a date', () => {
     expect(refusal(occ('confirmed'), 'move')).toBe('bad_date');
   });
 
-  it('cannot move a locked date; unlocked, it can', () => {
-    expect(refusal(occ('locked'), 'move', { newDate: '2027-03-17' })).toBe('wrong_state');
-    const unlocked = next(occ('locked'), 'unlock');
-    expect(next(unlocked, 'move', { newDate: '2027-03-17' }).state).toBe('proposed');
+  it('moves a locked date with no job: it is unlocked and production is asked again (Bhaven PM10)', () => {
+    const moved = next(occ('locked'), 'move', { newDate: '2027-03-17' });
+    expect(moved).toMatchObject({ state: 'proposed', plannedOn: '2027-03-17', lockedAt: null });
+    expect(moved.confirmedAt).toBeNull();
+  });
+
+  it('cannot move a locked date whose job is open', () => {
+    expect(
+      refusal(occ('locked', { ticketId: 'ticket-1' }), 'move', { newDate: '2027-03-17' }),
+    ).toBe('has_ticket');
   });
 });
 

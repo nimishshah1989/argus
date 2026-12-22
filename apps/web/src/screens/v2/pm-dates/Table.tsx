@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- entity kinds and tone keys only; every visible word goes through t() */
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { TicketLink } from './TicketLink.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
@@ -150,7 +150,7 @@ function Row({
           </span>
         )}
       </td>
-      <td>{item.ticket ? <Link to={`/desk/${item.ticket.id}`}>{item.ticket.ref}</Link> : null}</td>
+      <td>{item.ticket ? <TicketLink id={item.ticket.id}>{item.ticket.ref}</TicketLink> : null}</td>
       <td>
         <button type="button" className="v2-row-action" onClick={() => onOpen(item.id)}>
           {t('pmdates.open')}

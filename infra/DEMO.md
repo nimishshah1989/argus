@@ -126,7 +126,9 @@ runs the one release named in `image_tag`.
   Whatever was typed during a demo is gone by morning, and the twelve months end yesterday again.
 - **Reset now (before a demo):** through SSM Session Manager on the instance, `sudo /opt/demo/reset.sh` (about 2 minutes).
 - **Releases arrive by themselves (ADR 0190):** every main deploy moves the demo to the same release right after Cosmos
-  succeeds (`deploy.yml`, job `demo`), ships these scripts, rebuilds the demo company and checks the health commit.
+  succeeds (`deploy.yml`, job `demo`), ships these scripts, migrates, restarts on the new release and checks the health commit. It does **not** rebuild
+  the demo company: a rebuild deletes every sign-in and every ticket id, which signed people out mid-demo on 22 Dec.
+  Changes to the demo's invented data show from the next nightly reset (or reset by hand).
   By hand: `sudo /opt/demo/update.sh <commit sha>`.
   not break tomorrow's demo.
 - **Voice notes (Sarvam):** the reset copies the SecureString `/argus-demo/sarvam-api-key` into the server's
