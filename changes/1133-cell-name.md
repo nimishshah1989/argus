@@ -1,0 +1,1 @@
+- A cell reads "Cell A" everywhere, never "Cell Cell A": PM dates, machines, people, Today drill pages and the energy drill share one rule.

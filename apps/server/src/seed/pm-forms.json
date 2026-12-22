@@ -1,0 +1,2560 @@
+{
+  "TC": {
+    "title": "Turning Center",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt, tool holder and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep two axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Check if the adapter of electric wire is loosened or poor contact.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Check if interlock and timer are normal. Check if relay generates appropriate contact pressure, and clean its contact face",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Check & set Backlash.Repeatability of X & Z axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Check & clean lubrication pump & filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Check lubrication system on each sliding part of m/c",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Check servo motor coupling for X & Z.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "Check & clean chuck.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Check leakage & working of tail stock.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check if both of function of solenoid valve and the limit switch are normal",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "27.bx",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "27.bz",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tx",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tx",
+        "label": "Taper: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tz",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tz",
+        "label": "Taper: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.sr",
+        "kind": "reading",
+        "point": 29,
+        "metric": "sr",
+        "label": "Spindle and tail stock: Spindle run out",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.tc",
+        "kind": "reading",
+        "point": 29,
+        "metric": "tc",
+        "label": "Spindle and tail stock: Tail stock centre",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "HMC": {
+    "title": "Horizontal Machining Center",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check the oil level of hydraulic tank.if the oil is insufficient, it is necessary to add specified oil.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Keep three axis limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Carry out monthly maintenance",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Cleaning of lub.Tank an its filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Cleaning FRL Unit and check Proper Working.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Checking tightness of the coupling of all axes.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Slide play checking of axes if required wedges setting and adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Checking of all axes smooth movement and current in all axes after wedges adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Checking for backlash in all axes.and setting of same if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Checking the working of tool clamp/declamp cylinder,its gap adjustment and oil top up if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "ATC magazine and arm cleaning and checking its free rotation.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Checking for working of cylinder of pot F/LM and B/W movement.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Cleaning of spindle taper.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Checking for smoothness of tool change.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Checking for proper function of APC",
+        "section": "Mechanical"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Checking & Cleaning of pull stud and pallet taper cone male/female.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Checking for condition & tightness of the spindle belt.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Clean panel,the interior of control box and the filter of heat exchanger",
+        "section": "Mechanical"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "27",
+        "kind": "tick",
+        "point": 27,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "28",
+        "kind": "tick",
+        "point": 28,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "29",
+        "kind": "tick",
+        "point": 29,
+        "label": "ATC chain links gap to be verified and replaced if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "30",
+        "kind": "tick",
+        "point": 30,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "31",
+        "kind": "tick",
+        "point": 31,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "32",
+        "kind": "tick",
+        "point": 32,
+        "label": "Cleaning all drives and N.C unit.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "33",
+        "kind": "tick",
+        "point": 33,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "34",
+        "kind": "tick",
+        "point": 34,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "35",
+        "kind": "tick",
+        "point": 35,
+        "label": "Checking for functioning of Electromagnetic valve and limit switch.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "36",
+        "kind": "tick",
+        "point": 36,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "37",
+        "kind": "tick",
+        "point": 37,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "38",
+        "kind": "tick",
+        "point": 38,
+        "label": "Checking function of all relay.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "39",
+        "kind": "tick",
+        "point": 39,
+        "label": "Cable condition to be checked for hardness.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "40.bx",
+        "kind": "reading",
+        "point": 40,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.by",
+        "kind": "reading",
+        "point": 40,
+        "metric": "by",
+        "label": "Backlash: Y",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.bz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.txz",
+        "kind": "reading",
+        "point": 41,
+        "metric": "txz",
+        "label": "Taper: XZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.tyz",
+        "kind": "reading",
+        "point": 41,
+        "metric": "tyz",
+        "label": "Taper: YZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.txy",
+        "kind": "reading",
+        "point": 41,
+        "metric": "txy",
+        "label": "Taper: XY",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.rb",
+        "kind": "reading",
+        "point": 42,
+        "metric": "rb",
+        "label": "Backlash, rotary: Rotary B",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "43.sr",
+        "kind": "reading",
+        "point": 43,
+        "metric": "sr",
+        "label": "Run out: Spindle (with mandrel BT40/50)",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "43.rr",
+        "kind": "reading",
+        "point": 43,
+        "metric": "rr",
+        "label": "Run out: Rotary",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "VC": {
+    "title": "Vertical Machining Center",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check the oil level of hydraulic tank.if the oil is insufficient, it is necessary to add specified oil.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Keep three axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Carry out monthly maintenance",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Cleaning FRL Unit and check Proper Working.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Checking,tightness of the coupling of all axes.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Slide play checking of axes.if required wedges setting and adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Checking of all axes smooth movement and current in all axes after wedges adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Checking for backlash in all axes.and setting of same if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Checking the working of tool clamp/declamp cylinder,its gap adjustment and oil top up if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "ATC magazine cleaning & checking working of pot updown cylinder",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Cleaning of spindle taper.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Checking for smoothness of tool change.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Cleaning & greasing of chain for counter wait.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Checking for condition & tightness of the spindle belt.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Clean panel,the interior of control box and the filter of heat exchanger",
+        "section": "Mechanical"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check Backlash. Repeatability of X ,Y, Z & B axis.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "27",
+        "kind": "tick",
+        "point": 27,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "28",
+        "kind": "tick",
+        "point": 28,
+        "label": "Clean rotary inside & check the function",
+        "section": "Mechanical"
+      },
+      {
+        "id": "29",
+        "kind": "tick",
+        "point": 29,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "30",
+        "kind": "tick",
+        "point": 30,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "31",
+        "kind": "tick",
+        "point": 31,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "32",
+        "kind": "tick",
+        "point": 32,
+        "label": "Cleaning all drives and N.C unit.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "33",
+        "kind": "tick",
+        "point": 33,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "34",
+        "kind": "tick",
+        "point": 34,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "35",
+        "kind": "tick",
+        "point": 35,
+        "label": "Checking for functioning of Electromagnetic valve and limit switch.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "36",
+        "kind": "tick",
+        "point": 36,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "37",
+        "kind": "tick",
+        "point": 37,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "38",
+        "kind": "tick",
+        "point": 38,
+        "label": "Checking function of all relay.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "39.bx",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.by",
+        "kind": "reading",
+        "point": 39,
+        "metric": "by",
+        "label": "Backlash: Y",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.bz",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txz",
+        "label": "Taper: XZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.tyz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "tyz",
+        "label": "Taper: YZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txy",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txy",
+        "label": "Taper: XY",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.rb",
+        "kind": "reading",
+        "point": 41,
+        "metric": "rb",
+        "label": "Backlash, rotary: Rotary B",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.sr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "sr",
+        "label": "Run out: Spindle (with mandrel BT40/50)",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.rr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "rr",
+        "label": "Run out: Rotary",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "DCMC": {
+    "title": "Double Column Machining Center",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check the oil level of hydraulic tank.if the oil is insufficient, it is necessary to add specified oil.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Keep three axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Carry out monthly maintenance",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Cleaning FRL Unit and check Proper Working.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Checking,tightness of the coupling of all axes.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Slide play checking of axes.if required wedges setting and adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Checking of all axes smooth movement and current in all axes after wedges adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Checking for backlash in all axes.and setting of same if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Checking the working of tool clamp/declamp cylinder,its gap adjustment and oil top up if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "ATC magazine cleaning & checking working of pot updown cylinder",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Cleaning of spindle taper.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Checking for smoothness of tool change.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Cleaning & greasing of chain for counter wait.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Checking for condition & tightness of the spindle belt.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Clean panel,the interior of control box and the filter of heat exchanger",
+        "section": "Mechanical"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check Backlash. Repeatability of X ,Y, Z & B axis.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "27",
+        "kind": "tick",
+        "point": 27,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "28",
+        "kind": "tick",
+        "point": 28,
+        "label": "Clean rotary inside & check the function",
+        "section": "Mechanical"
+      },
+      {
+        "id": "29",
+        "kind": "tick",
+        "point": 29,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "30",
+        "kind": "tick",
+        "point": 30,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "31",
+        "kind": "tick",
+        "point": 31,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "32",
+        "kind": "tick",
+        "point": 32,
+        "label": "Cleaning all drives and N.C unit.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "33",
+        "kind": "tick",
+        "point": 33,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "34",
+        "kind": "tick",
+        "point": 34,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "35",
+        "kind": "tick",
+        "point": 35,
+        "label": "Checking for functioning of Electromagnetic valve and limit switch.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "36",
+        "kind": "tick",
+        "point": 36,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "37",
+        "kind": "tick",
+        "point": 37,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "38",
+        "kind": "tick",
+        "point": 38,
+        "label": "Checking function of all relay.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "39.bx",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.by",
+        "kind": "reading",
+        "point": 39,
+        "metric": "by",
+        "label": "Backlash: Y",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.bz",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txz",
+        "label": "Taper: XZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.tyz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "tyz",
+        "label": "Taper: YZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txy",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txy",
+        "label": "Taper: XY",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.rb",
+        "kind": "reading",
+        "point": 41,
+        "metric": "rb",
+        "label": "Backlash, rotary: Rotary B",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.sr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "sr",
+        "label": "Run out: Spindle (with mandrel BT40/50)",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.rr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "rr",
+        "label": "Run out: Rotary",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "TMC": {
+    "title": "Turn-Mill Center",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt, tool holder and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep two axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Check if the adapter of electric wire is loosened or poor contact.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Check if interlock and timer are normal. Check if relay generates appropriate contact pressure, and clean its contact face",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Check & set Backlash.Repeatability of X & Y axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Check & clean lubrication pump & filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Check lubrication system on each sliding part of m/c",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Check servo motor coupling for X & Z.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "Check & clean chuck.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Check leakage & working of tail stock.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check if both of function of solenoid valve and the limit switch are normal",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "27.bx",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "27.bz",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tx",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tx",
+        "label": "Taper: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tz",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tz",
+        "label": "Taper: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.sr",
+        "kind": "reading",
+        "point": 29,
+        "metric": "sr",
+        "label": "Spindle and tail stock: Spindle run out",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.tc",
+        "kind": "reading",
+        "point": 29,
+        "metric": "tc",
+        "label": "Spindle and tail stock: Tail stock centre",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "CAM": {
+    "title": "VMC - CAM Profile",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check the oil level of hydraulic tank.if the oil is insufficient, it is necessary to add specified oil.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Keep three axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Carry out monthly maintenance",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Visually.lub.checking at all the points of side way/LM block and ball screw",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Cleaning FRL Unit and check Proper Working.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Checking,tightness of the coupling of all axes.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Slide play checking of axes.if required wedges setting and adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Checking of all axes smooth movement and current in all axes after wedges adjustment",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Checking for backlash in all axes and setting of same if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Checking the working of tool clamp/declamp cylinder,its gap adjustment and oil top up if required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "ATC magazine cleaning & checking working of pot updown cylinder",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Cleaning of spindle taper.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Checking for smoothness of tool change.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Cleaning & greasing of chain for counter wait.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Checking for condition & tightness of the spindle belt.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Clean panel,the interior of control box and the filter of heat exchanger",
+        "section": "Mechanical"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check Backlash. Repeatability of X ,Y, Z,A & B axis.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "27",
+        "kind": "tick",
+        "point": 27,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "28",
+        "kind": "tick",
+        "point": 28,
+        "label": "Clean rotary inside & check the function",
+        "section": "Mechanical"
+      },
+      {
+        "id": "29",
+        "kind": "tick",
+        "point": 29,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "30",
+        "kind": "tick",
+        "point": 30,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "31",
+        "kind": "tick",
+        "point": 31,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "32",
+        "kind": "tick",
+        "point": 32,
+        "label": "Cleaning all drives and N.C unit.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "33",
+        "kind": "tick",
+        "point": 33,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "34",
+        "kind": "tick",
+        "point": 34,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "35",
+        "kind": "tick",
+        "point": 35,
+        "label": "Checking for functioning of Electromagnetic valve and limit switch.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "36",
+        "kind": "tick",
+        "point": 36,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "37",
+        "kind": "tick",
+        "point": 37,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "38",
+        "kind": "tick",
+        "point": 38,
+        "label": "Checking function of all relay.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "39.bx",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.by",
+        "kind": "reading",
+        "point": 39,
+        "metric": "by",
+        "label": "Backlash: Y",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "39.bz",
+        "kind": "reading",
+        "point": 39,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txz",
+        "label": "Taper: XZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.tyz",
+        "kind": "reading",
+        "point": 40,
+        "metric": "tyz",
+        "label": "Taper: YZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "40.txy",
+        "kind": "reading",
+        "point": 40,
+        "metric": "txy",
+        "label": "Taper: XY",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.ra",
+        "kind": "reading",
+        "point": 41,
+        "metric": "ra",
+        "label": "Backlash, rotary: Rotary A",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "41.rb",
+        "kind": "reading",
+        "point": 41,
+        "metric": "rb",
+        "label": "Backlash, rotary: Rotary B",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.sr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "sr",
+        "label": "Run out: Spindle",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.rr",
+        "kind": "reading",
+        "point": 42,
+        "metric": "rr",
+        "label": "Run out: Rotary",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.ra2",
+        "kind": "reading",
+        "point": 42,
+        "metric": "ra2",
+        "label": "Run out: Rotary A",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "42.rb2",
+        "kind": "reading",
+        "point": 42,
+        "metric": "rb2",
+        "label": "Run out: Rotary B",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "VTL": {
+    "title": "Vertical Turning Lathe",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if Turret, tool holder and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check if the function of conveyor and the lub.of motor are normal.Greasing chain.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep two axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Check if the adapter of electric wire is loosened or poor contact.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Check if interlock and timer are normal. Check if relay generates appropriate contact pressure, and clean its contact face",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Check & set Backlash.Repeatability of X & Z axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Check & clean lubrication pump & filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Check lubrication system on each sliding part of m/c",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Check servo motor coupling for X & Z.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "Check & clean chuck.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Check leakage & working of tail stock.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check if both of function of solenoid valve and the limit switch are normal",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "27.bx",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "27.bz",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.txz",
+        "kind": "reading",
+        "point": 28,
+        "metric": "txz",
+        "label": "Taper: XZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tyz",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tyz",
+        "label": "Taper: YZ",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.td",
+        "kind": "reading",
+        "point": 29,
+        "metric": "td",
+        "label": "Run out: Tool disc",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.cr",
+        "kind": "reading",
+        "point": 29,
+        "metric": "cr",
+        "label": "Run out: Chuck run out",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "S": {
+    "title": "Star (CNC Sliding Head Automatic Lathe)",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt, tool holder and other accessories are abnormal or damaged. And clean around spindle.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Check the lub.of motor are working normal.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Keep axes limit switch and sensors are clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Check for any loose mounting.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Open guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Clean the filter of hydraulic unit.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Check if the adapter of electric wire is loosened or poor contact.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Check if interlock works normal.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Check the oil level in main hydraulic tank.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Check & set Backlash.Repeatability of axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Check bar feeder chain and all mechanism are working ok.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Check & clean lubrication pump & filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Check lubrication system on each sliding part of m/c",
+        "section": "Mechanical"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Check servo motor coupling axis.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "Check & clean chuck.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Check for any oil leakage at machine side.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Apply grease where it is required.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "22",
+        "kind": "tick",
+        "point": 22,
+        "label": "Checking of Ele .connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "23",
+        "kind": "tick",
+        "point": 23,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "24",
+        "kind": "tick",
+        "point": 24,
+        "label": "Cleaning of all drives cooling fan and motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "25",
+        "kind": "tick",
+        "point": 25,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "26",
+        "kind": "tick",
+        "point": 26,
+        "label": "Check if both of function of solenoid valve and the limit switch are normal",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "27.bx",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bx",
+        "label": "Backlash: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "27.bz",
+        "kind": "reading",
+        "point": 27,
+        "metric": "bz",
+        "label": "Backlash: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tx",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tx",
+        "label": "Taper: X",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "28.tz",
+        "kind": "reading",
+        "point": 28,
+        "metric": "tz",
+        "label": "Taper: Z",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.sr",
+        "kind": "reading",
+        "point": 29,
+        "metric": "sr",
+        "label": "Spindle and tail stock: Spindle run out",
+        "unit": "mm",
+        "section": "Measurements"
+      },
+      {
+        "id": "29.tc",
+        "kind": "reading",
+        "point": 29,
+        "metric": "tc",
+        "label": "Spindle and tail stock: Tail stock centre",
+        "unit": "mm",
+        "section": "Measurements"
+      }
+    ]
+  },
+  "GRD": {
+    "title": "Grinding Machine",
+    "items": [
+      {
+        "id": "1",
+        "kind": "tick",
+        "point": 1,
+        "label": "Check if spindle belt and other accessories are abnormal or damaged.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "2",
+        "kind": "tick",
+        "point": 2,
+        "label": "Check if axis's zero point is floating.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "3",
+        "kind": "tick",
+        "point": 3,
+        "label": "Keep the keyboard of panel clean and dry.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "4",
+        "kind": "tick",
+        "point": 4,
+        "label": "Keep two axes limit switch clean to avoid chips deposition.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "5",
+        "kind": "tick",
+        "point": 5,
+        "label": "Check the level of saddle and base, and confirm that the foundation bolts are locked.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "6",
+        "kind": "tick",
+        "point": 6,
+        "label": "Open all telescopic guard & clean guideways & ball screw.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "7",
+        "kind": "tick",
+        "point": 7,
+        "label": "Check if the adapter of electric wire is loosened or poor contact.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "8",
+        "kind": "tick",
+        "point": 8,
+        "label": "Check if interlock and timer are normal. Check if relay generates appropriate contact pressure, and clean its contact face",
+        "section": "Mechanical"
+      },
+      {
+        "id": "9",
+        "kind": "tick",
+        "point": 9,
+        "label": "Draw out coolant, wash coolant tank and tube, then replenish coolant if required",
+        "section": "Mechanical"
+      },
+      {
+        "id": "10",
+        "kind": "tick",
+        "point": 10,
+        "label": "Use one test program to check the action and function of machine.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "11",
+        "kind": "tick",
+        "point": 11,
+        "label": "Check & clean lubrication pump & filter.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "12",
+        "kind": "tick",
+        "point": 12,
+        "label": "Check lubrication system on each sliding part of m/c",
+        "section": "Mechanical"
+      },
+      {
+        "id": "13",
+        "kind": "tick",
+        "point": 13,
+        "label": "Check servo motor coupling for X & Z.",
+        "section": "Mechanical"
+      },
+      {
+        "id": "14",
+        "kind": "tick",
+        "point": 14,
+        "label": "Apply grease on telescopic guard of all three axis",
+        "section": "Mechanical"
+      },
+      {
+        "id": "15",
+        "kind": "tick",
+        "point": 15,
+        "label": "Completely clean the main panel and control panel.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "16",
+        "kind": "tick",
+        "point": 16,
+        "label": "Cleaning and Checking connection of all motor and encoder.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "17",
+        "kind": "tick",
+        "point": 17,
+        "label": "Checking of electrical connection for loosing / power contact cleaning.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "18",
+        "kind": "tick",
+        "point": 18,
+        "label": "Cleaning of electrical components and Limit switches exposed outside.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "19",
+        "kind": "tick",
+        "point": 19,
+        "label": "Cleaning of spindle motor fan.",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "20",
+        "kind": "tick",
+        "point": 20,
+        "label": "Servicing of heat exchanger or panel A.C",
+        "section": "Electrical / Electronics"
+      },
+      {
+        "id": "21",
+        "kind": "tick",
+        "point": 21,
+        "label": "Check if both of function of solenoid valve and the limit switch are normal",
+        "section": "Electrical / Electronics"
+      }
+    ]
+  }
+}
