@@ -8,7 +8,7 @@ export const analyticsReportEn = {
   'analytics.report.downloadWorkbook': 'Export the whole data set (Excel)',
   'analytics.report.commentary': 'Management commentary and actions',
   'analytics.report.periodMonthly': '{{month}} {{year}}',
-  'analytics.report.periodAnnual': '{{year}} to {{date}}',
+  'analytics.report.periodAnnual': '1 January to {{date}} {{year}}',
   'analytics.report.empty': 'Nothing was recorded in this period, so this report is empty.',
   'analytics.content.report.dailyChart': 'Breakdowns and hours, day by day',
   'analytics.content.report.monthsChart': 'Breakdowns and hours, month by month',

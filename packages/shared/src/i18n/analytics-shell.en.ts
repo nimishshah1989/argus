@@ -14,7 +14,7 @@ export const analyticsShellEn = {
   'ashell.question.stop': 'Why machines stop',
   'ashell.question.hurt': 'Which machines hurt',
   'ashell.question.team': 'Is the team coping',
-  'ashell.question.month': 'How the month went',
+  'ashell.question.month': 'How the month and the year went',
   'ashell.tab.explorer': 'Breakdown explorer',
   'ashell.tab.inbox': 'Inbox',
   'ashell.tab.nudges': 'Nudges',
