@@ -16,11 +16,24 @@ const TAIL_AT = 5;
 
 export type Bar = { key: string; label: ReactNode; value: number; text: string };
 
-/** Bars in the order given (calendar order or costliest first), each as long as its share of the longest. */
-export function Bars({ rows, label }: { rows: Bar[]; label: string }) {
-  const longest = Math.max(0, ...rows.map((row) => row.value));
+/**
+ * Bars in the order given (calendar order or costliest first), each as long as its share of the longest. `even` gives
+ * the list fixed column shares, so two lists of one chart (the top five and the tail) line up; `longest` is then the
+ * whole chart's longest value, so their bars share one scale.
+ */
+export function Bars({
+  rows,
+  label,
+  even,
+  longest = Math.max(0, ...rows.map((row) => row.value)),
+}: {
+  rows: Bar[];
+  label: string;
+  even?: boolean;
+  longest?: number;
+}) {
   return (
-    <ol className="v2-ranked" aria-label={label}>
+    <ol className="v2-ranked" aria-label={label} data-even={even ? '' : undefined}>
       {rows.map((row) => (
         <li key={row.key} className="v2-ranked-row">
           <span className="v2-ranked-label">{row.label}</span>
@@ -95,12 +108,13 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
     }),
   }));
   const tail = rows.slice(TAIL_AT);
+  const longest = Math.max(0, ...hours);
   const together = hours.slice(TAIL_AT).reduce((sum, h) => sum + h, 0);
   return (
     <div data-section="machines-chart">
       <SectionHead title={chart.spec.title} sub={chart.sub} />
       <section className="v2-card v2-pad" aria-label={chart.spec.title}>
-        <Bars rows={rows.slice(0, TAIL_AT)} label={chart.spec.title} />
+        <Bars rows={rows.slice(0, TAIL_AT)} label={chart.spec.title} even longest={longest} />
         {tail.length > 0 ? (
           <ShowDetail
             label={fill(t('annual-report.tail'), {
@@ -110,7 +124,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
               share: `${share.at(-1) ?? 0}%`,
             })}
           >
-            <Bars rows={tail} label={chart.spec.title} />
+            <Bars rows={tail} label={chart.spec.title} even longest={longest} />
           </ShowDetail>
         ) : null}
       </section>

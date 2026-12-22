@@ -17,5 +17,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- The machines chart tail ("the other N") is a second list, so its columns size on their own.
+- Machines chart: top five and the tail under "Show" are two lists; both use `data-even` (fixed 1:3:1 columns) and
+  one scale (the costliest machine), so they line up. Test: annual-report/machines-tail.test.ts.
 - Sandbox: tools/answer-key, pii, pseudonymise, no-utility-guess tests need private data (fail on main too).

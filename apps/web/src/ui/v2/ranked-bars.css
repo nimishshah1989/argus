@@ -13,6 +13,10 @@
   list-style: none;
   container-type: inline-size;
 }
+/* A chart split into two lists (the top rows, then the rest under "Show"): fixed shares, so both lists line up. */
+.v2-ranked[data-even] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+}
 .v2-ranked > li {
   grid-column: 1 / -1;
 }
