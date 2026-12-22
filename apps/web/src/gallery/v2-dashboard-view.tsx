@@ -26,7 +26,7 @@ export default function V2DashboardView() {
   const loaded = previewLoad(params.get('state'));
   const nav = useNav('today');
   const { t } = useTranslation();
-  const title = t('ashell.section.today');
+  const title = t('analytics.screen.dashboard');
   const [decided, setDecided] = useState<ReadonlySet<string>>(new Set());
   const set = (id: string, on: boolean) =>
     setDecided((was) => {

@@ -57,7 +57,7 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
   );
 }
 
-/** Today, titled as its menu entry. A machine, a cell or a person opens as a full page, which lives in the URL. */
+/** The Dashboard (Today). A machine, a cell or a person opens as a full page, which lives in the URL. */
 export function DashboardView({
   model,
   nav,

@@ -7,7 +7,7 @@ import { useTodayReads } from './today-reads.js';
 import { DashboardView } from './View.js';
 
 /**
- * Today (titled as its menu entry) reads again every 30 seconds, as v1's Today did: the machines down and the Action Center count must not
+ * The Dashboard reads again every 30 seconds, as v1's Today did: the machines down and the Action Center count must not
  * go stale. It keeps the last good model while a refresh loads or fails (`modelToShow`).
  */
 export function DashboardPage() {
@@ -19,7 +19,7 @@ export function DashboardPage() {
   return (
     <ModelFrame<'dashboard'>
       entry={{ group: 'today', section: 'today', screen: 'dashboard' }}
-      title="ashell.section.today"
+      title="analytics.screen.dashboard"
       draw={(model, shell) => <DashboardView model={model} {...shell} reads={reads} />}
       loaded={loaded}
       lastGood={last.current}
