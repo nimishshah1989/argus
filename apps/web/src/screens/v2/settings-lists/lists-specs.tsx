@@ -14,7 +14,11 @@ export type ListsPage =
   | 'quick_problem'
   | 'breakdown_category'
   | 'lockout_step'
-  | 'failure_code';
+  | 'failure_code'
+  | 'location'
+  | 'cell'
+  | 'machine_category'
+  | 'machine_capacity';
 type Flag = 'isVendor' | 'pausesSla' | 'needsLockout';
 
 const FLAG: Record<Flag, { labelKey: LabelKey; wordKey: LabelKey; only: string }> = {
@@ -47,10 +51,19 @@ export const flagsOf = (row: ListItemReply, c: CrudCtx, flags: readonly Flag[]):
     .map((flag) => c.t(FLAG[flag].wordKey))
     .join(' · ');
 
+const SEGMENTS = { key: 'segments', path: '/api/v1/segments' };
+type SegmentRow = { id: string; code: string; name: string };
+const segmentRows = (c: CrudCtx) => (c.lookups.segments ?? []) as SegmentRow[];
+/** A category's register: the segment's code is what the tag keeps, its name what the reader sees. */
+const registerChoices = (c: CrudCtx): CrudChoice[] =>
+  segmentRows(c).map((s) => ({ value: s.code, label: s.name }));
+const registerOf = (row: ListItemReply, c: CrudCtx): string =>
+  segmentRows(c).find((s) => s.code === row.tag)?.name ?? row.tag ?? '';
+
 /** The old codes a failure-code row folds onto itself, as the one comma-separated line the form edits. */
 const aliasesOf = (row: ListItemReply): string => (row.aliases ?? []).join(', ');
 
-function listSpec(p: {
+type ListSpecInput = {
   page: ListsPage;
   flags: readonly Flag[];
   titleKey: LabelKey;
@@ -58,11 +71,18 @@ function listSpec(p: {
   emptyKey: LabelKey;
   /** The failure codes are the one list that edits `aliases`; every other list hides the key (ticket 47). */
   aliases?: boolean;
-}): CrudSpec<ListItemReply> {
-  const hidden = {
+  /** Machine categories (row 36): the tag is the register the category belongs to, picked from the plant's segments. */
+  register?: boolean;
+};
+
+/** The keys a list's form leaves unseen: translations, and the tag, aliases and flags this list does not use. */
+function hiddenOf(p: ListSpecInput): Record<string, string> {
+  return {
     labelGu: 'Ticket 24 enters translations on the translation screen.',
     labelHi: 'Ticket 24 enters translations on the translation screen.',
-    tag: 'A short tag for floor chips; the approved frames do not show it.',
+    ...(p.register
+      ? {}
+      : { tag: 'A short tag for floor chips; the approved frames do not show it.' }),
     // Ticket 47's old codes are entered on the failure-code screen; every other list leaves the key unseen.
     ...(p.aliases
       ? {}
@@ -71,6 +91,34 @@ function listSpec(p: {
       ALL_FLAGS.filter((flag) => !p.flags.includes(flag)).map((flag) => [flag, FLAG[flag].only]),
     ),
   };
+}
+
+/** The fields only some lists edit: a failure code's old codes, a machine category's register. */
+function extraFields(p: ListSpecInput) {
+  return [
+    ...(p.aliases ? [{ name: 'aliases', labelKey: 'lists.field.aliases' as const }] : []),
+    ...(p.register
+      ? [
+          {
+            name: 'tag',
+            labelKey: 'lists.field.register' as const,
+            required: true,
+            kind: 'choice' as const,
+            choices: registerChoices,
+          },
+        ]
+      : []),
+  ];
+}
+
+/** What a row says under its label: a failure code's old codes, a category's register, else its flags. */
+function lookOf(p: ListSpecInput): CrudSpec<ListItemReply>['look'] {
+  if (p.aliases) return (row) => ({ title: row.label, sub: aliasesOf(row) });
+  if (p.register) return (row, c) => ({ title: row.label, sub: registerOf(row, c) });
+  return (row, c) => ({ title: row.label, sub: flagsOf(row, c, p.flags) });
+}
+
+function listSpec(p: ListSpecInput): CrudSpec<ListItemReply> {
   return {
     key: `list-${p.page}`,
     path: `/api/v1/settings/lists/${p.page}`,
@@ -81,13 +129,14 @@ function listSpec(p: {
     addKey: p.addKey,
     emptyKey: p.emptyKey,
     footnoteKey: 'plant.audit',
-    hidden,
+    hidden: hiddenOf(p),
     ...(p.aliases ? { note: (_values, _row, c) => c.t('lists.aliases.hint') } : {}),
+    ...(p.register ? { lookups: { segments: SEGMENTS } } : {}),
     fields: [
       { name: 'label', labelKey: 'lists.field.label', required: true },
       { name: 'code', labelKey: 'lists.field.code', required: true, addOnly: true },
       { name: 'sort', labelKey: 'lists.field.sort' },
-      ...(p.aliases ? [{ name: 'aliases', labelKey: 'lists.field.aliases' as const }] : []),
+      ...extraFields(p),
       ...p.flags.map((flag) => ({
         name: flag,
         labelKey: FLAG[flag].labelKey,
@@ -96,14 +145,14 @@ function listSpec(p: {
       })),
     ],
     // The row reads its label, with the old codes under it, so a switched-off code's aliases stay visible.
-    look: p.aliases
-      ? (row) => ({ title: row.label, sub: aliasesOf(row) })
-      : (row, c) => ({ title: row.label, sub: flagsOf(row, c, p.flags) }),
+    look: lookOf(p),
     columns: [
-      {
-        labelKey: 'lists.flags',
-        cell: (row, c) => flagsOf(row, c, p.flags) || c.t('lists.noFlags'),
-      },
+      p.register
+        ? { labelKey: 'lists.field.register', cell: registerOf }
+        : {
+            labelKey: 'lists.flags',
+            cell: (row, c) => flagsOf(row, c, p.flags) || c.t('lists.noFlags'),
+          },
     ],
     search: {
       labelKey: 'lists.search',
@@ -120,14 +169,23 @@ export interface ListsPageSpec {
 }
 
 type Stem =
-  'waitReason' | 'workType' | 'quickProblem' | 'breakdownCategory' | 'lockoutStep' | 'failureCode';
+  | 'waitReason'
+  | 'workType'
+  | 'quickProblem'
+  | 'breakdownCategory'
+  | 'lockoutStep'
+  | 'failureCode'
+  | 'location'
+  | 'cell'
+  | 'machineCategory'
+  | 'machineCapacity';
 
 /** A list's page: its catalogue keys all follow `lists.<stem>.*`, so each list is named once. */
 const listPage = (
   page: ListsPage,
   stem: Stem,
   flags: readonly Flag[],
-  aliases = false,
+  { aliases = false, register = false }: { aliases?: boolean; register?: boolean } = {},
 ): ListsPageSpec => ({
   page,
   titleKey: `lists.${stem}.title`,
@@ -139,6 +197,7 @@ const listPage = (
     addKey: `lists.${stem}.add`,
     emptyKey: `lists.${stem}.empty`,
     aliases,
+    register,
   }),
 });
 
@@ -151,7 +210,12 @@ export const LIST_PAGES: readonly ListsPageSpec[] = [
   // The four starting steps are seeded by the server; this is the list the head edits them on.
   listPage('lockout_step', 'lockoutStep', []),
   // The close's one code (ticket 47): seeded from the plant's own codes, its old codes editable here.
-  listPage('failure_code', 'failureCode', [], true),
+  listPage('failure_code', 'failureCode', [], { aliases: true }),
+  // Bhaven's review row 36 (22 Dec): the factory setup Add machine picks from, entered once here.
+  listPage('location', 'location', []),
+  listPage('cell', 'cell', []),
+  listPage('machine_category', 'machineCategory', [], { register: true }),
+  listPage('machine_capacity', 'machineCapacity', []),
 ];
 
 /** The hub's rows, from the one page config: a list added there appears with no screen code. */

@@ -61,11 +61,13 @@ export function kindOf(segmentCode: string): MachineKind {
   return 'general';
 }
 
-/** What the plant's setup offers for one register: its categories so far, and the Location and Cell lists. */
+/** What the plant's setup offers for one register: its categories, the Location and Cell lists, the DG capacities. */
 export interface MachineLists {
   categories: string[];
   locations: string[];
   cells: string[];
+  /** Each DG capacity as the list names it ("250 KVA") with the number the machine keeps ("250"). */
+  capacities?: { value: string; label: string }[];
 }
 
 const sorted = (values: Iterable<string | null>) =>
@@ -73,30 +75,45 @@ const sorted = (values: Iterable<string | null>) =>
     a.localeCompare(b, undefined, { numeric: true }),
   );
 
+type SetupConfig = Pick<Config, 'machines' | 'lists'> & {
+  segments?: readonly { id: string; code: string }[];
+};
+
+/** A capacity's number: "250 KVA" keeps 250; an entry with no number is left out. */
+function capacitiesOf(labels: readonly string[]): { value: string; label: string }[] {
+  return labels.flatMap((label) => {
+    const value = /\d+(?:\.\d+)?/.exec(label.replace(/,/g, ''))?.[0];
+    return value ? [{ value, label }] : [];
+  });
+}
+
 /**
- * The register's categories are the ones its machines already carry (the plant keeps no separate category list).
- * Locations are Settings' Location list; cells are Settings' Cell list with any cell a machine already sits in, so a
- * plant that has not filled the list still picks from what it has.
+ * The factory setup in Settings (Bhaven's review row 36, 22 Dec): a register's categories are the Machine categories
+ * tagged with its code; until the plant enters any for it, the ones its machines already carry. Locations are the
+ * Location list; cells the Cell list with any cell a machine already sits in; a DG set's capacity the DG capacities.
  */
-export function listsFor(
-  config: Pick<Config, 'machines' | 'lists'>,
-  segmentId: string,
-): MachineLists {
-  const active = (list: string) =>
-    (config.lists[list] ?? []).filter((item) => item.active).map((item) => item.label);
+export function listsFor(config: SetupConfig, segmentId: string): MachineLists {
+  const items = (list: string) => (config.lists[list] ?? []).filter((item) => item.active);
+  const active = (list: string) => items(list).map((item) => item.label);
+  const code = config.segments?.find((s) => s.id === segmentId)?.code;
+  const setUp = items('machine_category')
+    .filter((item) => code !== undefined && item.tag === code)
+    .map((item) => item.label);
+  const carried = config.machines.filter((m) => m.segment_id === segmentId).map((m) => m.category);
+  const capacities = capacitiesOf(active('machine_capacity'));
   return {
-    categories: sorted(
-      config.machines.filter((m) => m.segment_id === segmentId).map((m) => m.category),
-    ),
+    categories: sorted(setUp.length > 0 ? setUp : carried),
     locations: sorted(active('location')),
     cells: sorted([...active('cell'), ...config.machines.map((m) => m.cell)]),
+    ...(capacities.length > 0 ? { capacities } : {}),
   };
 }
 
 const choicesOf = (values: readonly string[]) => values.map((v) => ({ value: v, label: v }));
 
-/** A field's picks: the lists for category, location and cell (a text box while a list is empty); L or R for a conveyor. */
+/** A field's picks: the DG capacities, the lists for category, location and cell (a text box while a list is empty); L or R for a conveyor. */
 function picks(name: string, lists: MachineLists): FormField['choices'] | undefined {
+  if (name === 'capacityKva') return lists.capacities;
   const list =
     name === 'category'
       ? lists.categories
