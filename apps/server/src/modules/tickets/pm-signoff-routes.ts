@@ -4,7 +4,7 @@ import { apiError, isUuid, pmSignoffWriteSchema, type PmSignoffReply } from '@up
 import { contract, fieldProblem, refuse, withTenant, type Refusal } from '../../kernel/index.js';
 import { peopleByIds, requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
-import { pmSignProblem } from './pm-signoff.js';
+import { mayEverSignPm, pmSignProblem } from './pm-signoff.js';
 import { pmSignTarget, savePmSignature, type PmSignMiss } from './repo/pm-signoff.js';
 
 const MISSES: Record<PmSignMiss, Refusal> = {
@@ -70,6 +70,10 @@ async function postPmSignoff(
 ): Promise<void> {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
+  if (!mayEverSignPm(ctx)) {
+    reply.code(403).send(apiError('forbidden', 'This login does not sign PM reports'));
+    return;
+  }
   const id = (request.params as { id: string }).id;
   if (!isUuid(id)) {
     reply.code(404).send(apiError('not_found', 'Unknown ticket'));

@@ -41,3 +41,13 @@ export function pmSignable(
 ): PmSignSlot[] {
   return PM_SIGN_SLOTS.filter((slot) => pmSignProblem(signoffs, slot, signer) === null);
 }
+
+/** Whether this login could sign any place on any PM report; checked before the request body is read. */
+export function mayEverSignPm(signer: {
+  role: string;
+  personId: string | null;
+  shared?: boolean;
+}): boolean {
+  if (!signer.personId || signer.shared) return false;
+  return PM_SIGN_SLOTS.some((slot) => SIGNERS[slot].includes(signer.role));
+}
