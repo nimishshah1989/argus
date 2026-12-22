@@ -24,3 +24,10 @@ counted every breakdown it held, which was that year's log; the older years were
 - Cosmos: no headline changes in 2026; on 1 January 2027 the default moves to 2027 (a short first week, as "this year"
   should). Demo: December 2025 leaves the default figures (Today 555 → 534 breakdowns on 22 Dec).
 - Early January shows only a few days; picking the previous year from the years box shows the whole of it.
+
+## Annual report (tester, 22 Dec)
+
+- The annual headline summed the month chart, which runs over every recorded year by design (ADR 0064), so it counted
+  December 2025 into "2026". It now counts only the report year's months; the chart keeps its year-over-year span.
+- The period line reads "1 January to 22 December 2026", and the Reports question reads "How the month and the year
+  went" (it heads both the Monthly and the Annual tab).
