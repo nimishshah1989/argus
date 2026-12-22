@@ -47,14 +47,8 @@ function clockMinutes(time: string): number {
   return Number(hours) * 60 + Number(minutes);
 }
 
-/** The shift whose window contains the tenant-local time now, if the plant has shifts. */
-export function currentShiftCode(
-  shifts: Shift[],
-  timeZone?: string,
-  at: Date = new Date(),
-): string {
-  if (shifts.length === 0) return '';
-  const now = clockMinutes(
+function localMinutes(timeZone: string | undefined, at: Date): number {
+  return clockMinutes(
     new Intl.DateTimeFormat('en-GB', {
       hour: '2-digit',
       minute: '2-digit',
@@ -62,12 +56,39 @@ export function currentShiftCode(
       timeZone,
     }).format(at),
   );
-  const shift = shifts.find((item) => {
+}
+
+/** The shift whose window contains `now` (minutes past local midnight), if any. */
+function shiftAtMinutes(shifts: Shift[], now: number): Shift | undefined {
+  return shifts.find((item) => {
     const start = clockMinutes(item.starts_at);
     const end = clockMinutes(item.ends_at);
     return item.crosses_midnight ? now >= start || now < end : now >= start && now < end;
   });
-  return shift?.code ?? '';
+}
+
+/** The shift whose window contains the tenant-local time now, if the plant has shifts. */
+export function currentShiftCode(
+  shifts: Shift[],
+  timeZone?: string,
+  at: Date = new Date(),
+): string {
+  if (shifts.length === 0) return '';
+  return shiftAtMinutes(shifts, localMinutes(timeZone, at))?.code ?? '';
+}
+
+/**
+ * The production date of a moment, as the server's productionDateAt (DOMAIN §5): the plant's calendar date, except
+ * that a moment after midnight inside a shift that crosses midnight belongs to the day that shift started.
+ */
+export function productionDate(shifts: Shift[], timeZone?: string, at: Date = new Date()): string {
+  const now = localMinutes(timeZone, at);
+  const shift = shiftAtMinutes(shifts, now);
+  const day = tenantToday(timeZone, at);
+  if (!shift?.crosses_midnight || now >= clockMinutes(shift.starts_at)) return day;
+  const previous = new Date(`${day}T00:00:00Z`);
+  previous.setUTCDate(previous.getUTCDate() - 1);
+  return previous.toISOString().slice(0, 10);
 }
 
 /** The form's first values: the ticket's own facts and the figures at the chosen finish (or the stored ones). */
@@ -92,7 +113,7 @@ export function initialReportValues(
     failureComponent: '',
     spareUsed: '',
     handoverName: '',
-    date: tenantToday(config.timeZone, at),
+    date: productionDate(config.shifts, config.timeZone, at),
     shiftCode: currentShiftCode(config.shifts, config.timeZone, at),
   };
 }

@@ -35,6 +35,8 @@ export const HISTORY_LABEL_KEYS: Record<string, string> = {
   lockout_confirmed: 'timeline.lockoutConfirmed',
   tag_add: 'timeline.tagAdd',
   tag_remove: 'timeline.tagRemove',
+  task_ok: 'detail.timeline.taskOk',
+  task_not_done: 'detail.timeline.taskNotDone',
 };
 
 const TASK_DONE_KEY = 'detail.timeline.taskDone';
@@ -71,6 +73,8 @@ export const HISTORY_LABELS_EN: Record<string, string> = {
   'timeline.lockoutConfirmed': 'Lockout confirmed',
   'timeline.tagAdd': 'Tag added',
   'timeline.tagRemove': 'Tag removed',
+  'detail.timeline.taskOk': 'Production OK on the task',
+  'detail.timeline.taskNotDone': 'Production said the task is not done',
 };
 
 /** What a history line needs from an event: the detail reply's event, or the server's loaded one. */
@@ -145,8 +149,23 @@ function handedTo(event: HistoryEvent, options: HistoryOptions): string | null {
   return join([name ? `to ${name}` : null, event.text], ': ');
 }
 
-const expected = (event: HistoryEvent) =>
-  event.expectedOn ? `expected ${event.expectedOn}` : null;
+/** `24 Dec` for a day in the line's own year, `20 Jan 2027` otherwise; a broken date is left as written. */
+export function shareDay(day: string, lineAt: string): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(date.getTime())) return day;
+  const sameYear = day.slice(0, 4) === lineAt.slice(0, 4);
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    ...(sameYear ? {} : { year: 'numeric' }),
+    timeZone: 'UTC',
+  }).format(date);
+}
+
+const expectedOn = (day: string | null | undefined, lineAt: string) =>
+  day ? `expected ${shareDay(day, lineAt)}` : null;
+
+const expected = (event: HistoryEvent) => expectedOn(event.expectedOn, event.at);
 
 /** `Waiting for spares: bearing on order · expected 2026-12-24` (pause). */
 function pausedFor(event: HistoryEvent, options: HistoryOptions): string | null {
@@ -175,10 +194,13 @@ function resumedAfter(event: HistoryEvent, pausedAt: string | null): string | nu
   );
 }
 
-/** `BD-0550-T1 · order a new conveyor · expected 2027-01-20` (task). */
+/** `BD-0550-T1 · order a new conveyor · expected 20 Jan 2027` (task left); a done task does not repeat the date. */
 function taskLine(event: HistoryEvent): string | null {
-  const expected = event.task?.expectedOn ? `expected ${event.task.expectedOn}` : null;
-  return join([event.task?.ref, event.text, expected], ' · ');
+  const done = event.task?.stage === 'done';
+  return join(
+    [event.task?.ref, event.text, done ? null : expectedOn(event.task?.expectedOn, event.at)],
+    ' · ',
+  );
 }
 
 /** The text and, when it says something the text does not, the reason (`Reason: ...`). */
@@ -199,6 +221,7 @@ function detailOf(event: HistoryEvent, options: HistoryOptions, pausedAt: string
   if (event.type === 'update') return updated(event);
   if (event.type === 'resume') return resumedAfter(event, pausedAt);
   if (event.type === 'task') return taskLine(event);
+  if (event.type === 'task_ok' || event.type === 'task_not_done') return event.task?.ref ?? null;
   return plainDetail(event, options);
 }
 
@@ -232,4 +255,34 @@ export function cutHistory(lines: string[], max = 25): string[] {
   const kept = max - 2;
   const left = lines.length - 1 - kept;
   return [lines[0] as string, `… ${left} earlier steps …`, ...lines.slice(-kept)];
+}
+
+/** What a breakdown's history needs from each of its follow-up tasks: its reference and production's answer. */
+export interface TaskAnswerSource {
+  ref: string;
+  production?: { state: string; byPersonId: string | null; at: string | null } | null;
+}
+
+/**
+ * The breakdown's events with production's answer on each done task folded in at its time (Bhaven's note D11), so the
+ * WhatsApp message and the PDF read "Production OK on the task" after "Task done", as the Desk card does.
+ */
+export function withTaskAnswers(events: HistoryEvent[], tasks: TaskAnswerSource[]): HistoryEvent[] {
+  const answers: HistoryEvent[] = tasks.flatMap((task) => {
+    const answer = task.production;
+    if (!answer?.at || (answer.state !== 'confirmed' && answer.state !== 'disputed')) return [];
+    return [
+      {
+        type: answer.state === 'confirmed' ? 'task_ok' : 'task_not_done',
+        at: answer.at,
+        actingPersonId: answer.byPersonId,
+        task: { ref: task.ref },
+      },
+    ];
+  });
+  if (answers.length === 0) return events;
+  return [...events, ...answers]
+    .map((event, index) => ({ event, index }))
+    .sort((a, b) => Date.parse(a.event.at) - Date.parse(b.event.at) || a.index - b.index)
+    .map(({ event }) => event);
 }

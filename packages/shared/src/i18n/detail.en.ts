@@ -16,6 +16,8 @@ export const detailEn = {
   'detail.fact.downtime': 'Machine downtime',
   'detail.fact.productionWait': 'Waiting for production',
   'detail.timeline.taskDone': 'Task done',
+  'detail.timeline.taskOk': 'Production OK on the task',
+  'detail.timeline.taskNotDone': 'Production said the task is not done',
   'detail.timeline.handbackConfirm': 'Production confirmed the fix',
   'detail.timeline.handbackDispute': 'Production said it is not fixed',
   'detail.by': '{{time}} by {{name}}',

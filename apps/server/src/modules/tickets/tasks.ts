@@ -136,7 +136,7 @@ async function movePmPlan(
  * zone), and the breakdown this ticket was itself left from, if any.
  */
 /** Production's OK on a done task (Bhaven's 22 Dec note D11), from the latest close that asked and its answer. */
-function productionOk(row: Row): TaskRow['production'] {
+export function productionOk(row: Row): TaskRow['production'] {
   if (!row.signoff_asked) return null;
   const answer = row.signoff_answer as string | null;
   if (!answer) return { state: 'waiting', byPersonId: null, at: null };

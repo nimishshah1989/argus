@@ -1,4 +1,4 @@
-import { historyLines, type ShareStory } from '@uptimo/shared';
+import { historyLines, withTaskAnswers, type ShareStory } from '@uptimo/shared';
 import type { TicketDetail } from '../../../api.js';
 import type { PersonLine } from './model.js';
 import type { Ctx } from './adapter-facts.js';
@@ -47,7 +47,7 @@ function reportRows(c: Ctx, detail: TicketDetail): ShareStory['report'] {
 
 export function shareStoryOf(c: Ctx, detail: TicketDetail, rows: PersonLine[]): ShareStory {
   return {
-    history: historyLines(detail.events, {
+    history: historyLines(withTaskAnswers(detail.events, detail.tasks ?? []), {
       names: c.names,
       reasonLabels: reasonLabelsOf(c),
       timeZone: c.config?.timeZone,
