@@ -19,9 +19,7 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await signIn(page, 'head');
     await expect(page).toHaveURL(/\/analytics\/today$/);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: 'Breakdown overview', exact: true }),
     ).toBeVisible();

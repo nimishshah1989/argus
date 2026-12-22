@@ -304,9 +304,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
 
   // Packet 38.3: the head's home is Today, and the desk still offers the face on its own menu.
   await expect(page).toHaveURL(/\/analytics\/today$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
   await page.goto('/desk');
   // The Desk is the phone app (Bhaven's review row 73): the face is the main menu's Today, not a Desk link.
   if (wide) await expect(page.getByRole('link', { name: 'Today', exact: true })).toBeVisible();
@@ -322,9 +320,7 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
   const held = firstHeld(reply);
   if (held && HOME[held.key] === 'today')
     await expect(tile(page, held.key)).toContainText('Not computed yet');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
 
   // The rail comes last: on a phone its open menu makes the page inert.
   await expectShellMenu(page, wide);
@@ -442,9 +438,7 @@ test('a head lands on Today with the live figures, a drill and the data checklis
   );
   await signIn(page, 'head');
   await expect(page).toHaveURL(/\/analytics\/today$/);
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
   const reply = unpackIds((await (await response).json()) as FiguresReply);
 
   // Every Dashboard figure the live API returns has a card, on its page (ADR 0078: Today keeps the headline, the rest
@@ -539,9 +533,7 @@ test('a ready figure opens the rows behind it', async ({ page }, testInfo) => {
   );
 
   await page.goto('/analytics/today');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Today', exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
   await openShowDetail(page);
 
   // A ready headline figure prints its value and offers the rows it came from.
