@@ -291,10 +291,10 @@ export async function lockActivePerson(
   tx: Db,
   tenantId: string,
   personId: string,
-): Promise<{ id: string; name: string } | undefined> {
+): Promise<{ id: string; name: string; team: string } | undefined> {
   return (
     await tx.query(
-      'SELECT id, name FROM person WHERE tenant_id = $1 AND id = $2 AND active FOR SHARE',
+      'SELECT id, name, team FROM person WHERE tenant_id = $1 AND id = $2 AND active FOR SHARE',
       [tenantId, personId],
     )
   ).rows[0];

@@ -10,6 +10,7 @@ import type { SpeakService } from '../../../../ui/v2/voice-note.js';
 import {
   DONE_SLOTS,
   activePeople,
+  doerPeople,
   categoryOptions,
   codeOptions,
   shiftOptions,
@@ -150,7 +151,7 @@ const DONE_LABELS = ['closes.form.doneBy', 'closes.form.doneBy2', 'closes.form.d
 /** Done By (three boxes, the first required) and Supported By (one). */
 export function WhoDidIt({ values, update, config }: SectionProps) {
   const { t } = useTranslation();
-  const people = activePeople(config.people).map((p) => ({ value: p.id, label: p.name }));
+  const people = doerPeople(config.people).map((p) => ({ value: p.id, label: p.name }));
   const done = (slot: number) => (
     <Choice
       key={slot}
