@@ -2,27 +2,26 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix mic not starting voice notes" · **Branch:** claude/project-thread-uov2q0
+**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: voice notes on the demo via Sarvam, machine codes written as the register does, mic start fixes
+## This PR: Bhaven's 22 Dec replies (rows 35, 36, 38, 53, 88)
 
-- Report (Bhaven, 21 Dec evening): on some taps the mic did not start recording.
-- Cosmos (checked 22 Dec 06:34Z): speech.consent granted (21 Dec), SARVAM_API_KEY in server + worker, zero
-  transcriptions ever; logs 21 Dec 12:40-14:52Z have no POST /speech/notes and no POST /tickets. Demo: no key in any
-  container, so its mic used the phone's recogniser. Bhaven was most likely testing on the demo.
-- Demo: the demo company now gets speech.consent {granted, keepAudio false} (`seed/demo-load.ts`); `reset.sh` copies
-  the optional SecureString `/argus-demo/sarvam-api-key` into app.env (infra/DEMO.md). The parameter must be set once.
-- "LT Zero Two" in the English is written "LT-02": `writeMachineCodes` (domain glossary, letters + number only) and
-  "zero" read as 0; applied on the floor to Sarvam's English and to what fills the field (`floor/spoken-codes.ts`).
-- Fix 1 (`ui/v2/speech.ts`): a recogniser that ends before it ever started is tried once more, then shows
-  "That did not work" at once, instead of restarting in a loop under "Starting the microphone" until the 6 s watchdog.
-- Fix 2 (`ui/v2/speak-field.tsx`): Start/Stop is disabled while the microphone is starting; a second tap used to read
-  as Stop and end a session that had not begun ("Nothing to use yet").
-- Tested: vitest `ui/v2/speech*` 19 pass (new `speech-start.test.ts`); gallery floor-speak, floor-voice-note,
-  desk-close-speak 13 pass. Local app + Sarvam + Chromium fake mic with a Hindi clip: note read, Step 3 card
-  filled (LT-02, Stopped, problem in English). Screenshots in project files voice-check/.
-- Unverified: the exact phone/browser Bhaven used; real Android/iPhone behaviour of the recogniser.
+- Seed `plan/review-22dec-seed`: ADR 0226 (Live board four states + crew; row 35 tooltip), chart kit
+  `option-bars.ts` (enterable tooltip, detail lines in columns that scroll), test changes for the Live board
+  (board.spec day tiles now on the TV; gallery pinned order/rows; view.test), timeline tooltip, Add machine.
+- Row 53: ticket head boxes the problem with a "Problem description" label (`breakdown-review` catalogue key).
+- Row 38: factory map cells read "N machines", plus each register's count when a cell mixes them.
+- Row 35: every machine of a year in the timeline tooltip (cap of 12 removed).
+- Row 88: browser Live board = summary strip (Nobody started / In progress / Paused / Waiting; Waiting = wait reason
+  marked vendor or pausing SLA), every machine with who is on it (lead + `/state/crew`), stop columns. Ages and day
+  tiles stay on the TV; Park for later links there.
+- Row 36: Add machine = kind picker (plant's segments) then the old form for CNC/robot, conventional/process/utility,
+  or DG; category from that register's machines (+ new category box), location and cell from Settings lists.
+- Tested: typecheck, eslint, prettier, ui:check, vitest 4,577 pass; gallery board/machines/desk/shell specs 76 pass;
+  local click-through (Live board, ticket, factory map, Add machine saved two machines).
+- Unverified: e2e board.spec (needs Docker; CI runs it); the tooltip's scroll on a real pointer.
 
 ## Next
 
-- After merge + deploy: put the key in `/argus-demo/sarvam-api-key`, run /opt/demo/reset.sh, check the demo mic.
+- Row 44 (PM planning on the machine page) waits on Bhaven's PM planner file.
+- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
