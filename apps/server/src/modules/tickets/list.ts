@@ -277,6 +277,12 @@ async function machineAverageOf(
 
 type LoadedEvent = Awaited<ReturnType<typeof sql.loadEvents>>[number];
 
+/** A follow-up task's "is the machine stopped?" answer, on the start that gave it (Bhaven's note D10). */
+function machineStoppedOf(event: LoadedEvent): { machineStopped?: boolean } {
+  const answer = event.payload?.machineStopped;
+  return typeof answer === 'boolean' ? { machineStopped: answer } : {};
+}
+
 /** Who an assign or a transfer named (ADR 0162; Bhaven's demo note D4), or null. */
 const toPersonOf = (event: LoadedEvent): string | null =>
   event.type === 'assign' || event.type === 'transfer'
@@ -307,6 +313,7 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
     task: (event.payload?.task as object | undefined) ?? null,
     toPersonId: toPersonOf(event),
     ...spareAndDayOf(event),
+    ...machineStoppedOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,
   };

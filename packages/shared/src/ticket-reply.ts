@@ -144,6 +144,8 @@ export const ticketEventSchema = z
     spare: z.string().nullable().optional(),
     /** On an `update` or a `pause`: the day the machine is expected back, `YYYY-MM-DD`. */
     expectedOn: z.string().nullable().optional(),
+    /** On a `start` of a follow-up task (Bhaven's note D10): whether the machine is stopped for the work. */
+    machineStopped: z.boolean().nullable().optional(),
   })
   .strict();
 export type TicketEvent = z.infer<typeof ticketEventSchema>;

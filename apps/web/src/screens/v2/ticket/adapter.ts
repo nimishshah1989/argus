@@ -32,6 +32,7 @@ import {
   minutesFacts,
   openingFacts,
   productionWaitFact,
+  followUpFact,
   closingFacts,
 } from './adapter-facts.js';
 import { peopleOf, historyOf } from './adapter-history.js';
@@ -245,6 +246,7 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
     facts: [
       ...openingFacts(c, ticket, detail.events),
       ...minutesFacts(c, ticket),
+      ...followUpFact(c, detail.tasks),
       ...closingFacts(c, ticket),
       ...productionWaitFact(c, ticket),
     ],
