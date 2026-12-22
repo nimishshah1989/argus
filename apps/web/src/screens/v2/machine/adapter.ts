@@ -157,12 +157,28 @@ function workOf(
  * The work alone, for a login that does not read analytics (ADR 0085): the machine as the plant lists it and its
  * tickets. Null when the plant lists no such machine.
  */
+/**
+ * The machine a page address names: its id or its code, or a report's printed machine cell ("HC-02 HC300", the code then
+ * its model), which names the machine whose code it starts with. Without this a report's machine link opened "no page".
+ */
+export function machineOf<M extends Pick<Machine, 'id' | 'code'>>(
+  machines: readonly M[],
+  param: string,
+): M | undefined {
+  const exact = machines.find((m) => m.id === param || m.code === param);
+  if (exact) return exact;
+  const printed = param.trim();
+  return machines
+    .filter((m) => m.code !== '' && printed.startsWith(`${m.code} `))
+    .sort((a, b) => b.code.length - a.code.length)[0];
+}
+
 export function machineWorkModel(
   facts: MachineFacts,
   today: string,
   t: Translate,
 ): MachineWorkModel | null {
-  const machine = facts.machines.find((m) => m.id === facts.param || m.code === facts.param);
+  const machine = machineOf(facts.machines, facts.param);
   if (!machine) return null;
   return workOf(
     { id: machine.id, machine: whoOf(machine, machine).machine },
@@ -181,7 +197,7 @@ export function machinePageModel(
   facts: MachineFacts,
   t: Translate,
 ): MachinePageModel | null {
-  const machine = facts.machines.find((m) => m.id === facts.param || m.code === facts.param);
+  const machine = machineOf(facts.machines, facts.param);
   const page = reply.figures.find((figure) => figure.key === 'machine-page');
   // A machine off the plant's list is still found by its code in the engine's own record.
   const machineId = machine?.id ?? machineIdOf(page?.value, facts.param);

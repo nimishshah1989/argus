@@ -261,7 +261,8 @@ export async function downloadFile(path: string, filename: string): Promise<void
   document.body.append(link);
   link.click();
   link.remove();
-  URL.revokeObjectURL(url);
+  // Revoked a minute later, not at once: a phone browser can still be reading the file after the click returns.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /** True when the phone has no connection (the UI can show the offline marker). */

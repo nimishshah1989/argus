@@ -26,6 +26,12 @@ export const closesGu = gujarati(closesEn, {
   'closes.gap.paused': '{{time}} થોભાવેલું',
   'closes.gap.pickup': '{{time}} હાથમાં લેવાની રાહ',
   'closes.gap.running': '{{time}} મશીન ચાલુ',
+  'closes.why.running':
+    'મશીન સમાપ્તિ પહેલાં ફરી ચાલુ થયું, તેથી સમારકામ ત્યાં પૂરું થાય છે અને સમય રાહમાં વહેંચાતો નથી.',
+  'closes.why.irregular':
+    'આ ટિકિટ રદ, વિવાદિત અથવા પ્રકાર બદલાયેલી છે, તેથી આ સંગ્રહિત આંકડા છે, રાહમાં વહેંચાયેલા નથી.',
+  'closes.why.overridden':
+    'કોઈએ આ ટિકિટની મિનિટો હાથથી નક્કી કરી છે, તેથી આ તે મિનિટો છે, રાહમાં વહેંચાયેલી નથી.',
   'closes.sum':
     'ડાઉનટાઇમ {{downtime}} = રિસ્પોન્સ {{response}} + રાહ {{waiting}} + રિપેર {{repair}}',
   'closes.waitingSum': 'રાહ {{waiting}} = {{parts}}',

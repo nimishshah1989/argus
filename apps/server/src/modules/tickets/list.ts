@@ -108,9 +108,16 @@ async function queryList(
       workType: (row.work_type as string | null) ?? null,
     })),
   );
+  const done = await report.workDoneOf(
+    client,
+    tenantId,
+    page.filter((row) => row.status === 'closed').map((row) => row.id as string),
+  );
   for (const item of items) {
     const lockout = lockouts.get(item.id as string);
     if (lockout) item.lockout = lockout;
+    const work = done.get(item.id as string);
+    if (work) item.workDone = work;
   }
   let nextCursor: string | null = null;
   if (rows.length > filters.limit) {
@@ -276,6 +283,12 @@ function machineStoppedOf(event: LoadedEvent): { machineStopped?: boolean } {
   return typeof answer === 'boolean' ? { machineStopped: answer } : {};
 }
 
+/** Who an assign or a transfer named (ADR 0162; Bhaven's demo note D4), or null. */
+const toPersonOf = (event: LoadedEvent): string | null =>
+  event.type === 'assign' || event.type === 'transfer'
+    ? ((event.payload?.toPersonId as string | undefined) ?? null)
+    : null;
+
 /** One event of a ticket's detail reply. */
 function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
   return {
@@ -292,8 +305,7 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
         ? ((event.payload?.level as string | undefined) ?? null)
         : null,
     task: (event.payload?.task as object | undefined) ?? null,
-    toPersonId:
-      event.type === 'assign' ? ((event.payload?.toPersonId as string | undefined) ?? null) : null,
+    toPersonId: toPersonOf(event),
     ...machineStoppedOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,

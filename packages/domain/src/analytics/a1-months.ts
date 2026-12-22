@@ -15,6 +15,7 @@ import {
 } from './hours.js';
 import type { SourcedReport } from './rows.js';
 import type { EngineData, MachineRow } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * A1's month tables (ticket 40, packet 40b; moved out of `a1-bd-pm.ts` by ticket 76, packet 76g): the percent table,
@@ -45,7 +46,7 @@ const pointsText = (points: number): string => `${points.toFixed(2)}%`;
 
 export const safeFraction = (part: number, whole: number): number => (whole > 0 ? part / whole : 0);
 
-export const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : `Cell ${cell}`);
+export const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : cellTitle(cell));
 
 export interface A1Entry {
   row: SourcedReport;

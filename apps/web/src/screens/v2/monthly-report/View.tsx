@@ -59,6 +59,8 @@ function calendarOf(chart: PageChart, weekdays: string[]): HeatMatrixData | null
       cells: cells.slice(week * WEEK, (week + 1) * WEEK),
       plain: [],
     })),
+    // A weekday whose every day had no downtime is still a column of the month (the demo tester, 22 Dec).
+    calendar: true,
   };
 }
 

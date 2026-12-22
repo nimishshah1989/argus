@@ -334,3 +334,43 @@ export async function loadReport(
   }));
   return buildStoredReport(row as Record<string, unknown>, people);
 }
+
+/** What a closed ticket's breakdown report says was done (the ticket list's `workDone`). */
+export interface WorkDone {
+  correctiveAction: string | null;
+  doneByPersonIds: string[];
+  downtimeMin: number | null;
+}
+
+/**
+ * What the breakdown report of each closed ticket says was done: the corrective action, the people who did it and the
+ * downtime written on it. The machine page's history and "who worked on it" read these, so a technician (who may not
+ * read the figures) sees the same work as the report, not a dash. One read for the page; the latest report wins.
+ */
+export async function workDoneOf(
+  client: PoolClient,
+  tenantId: string,
+  ticketIds: string[],
+): Promise<Map<string, WorkDone>> {
+  const out = new Map<string, WorkDone>();
+  if (ticketIds.length === 0) return out;
+  const { rows } = await client.query(
+    `SELECT DISTINCT ON (r.ticket_id) r.ticket_id, r.corrective_action, r.downtime_min,
+       COALESCE((SELECT array_agg(p.person_id ORDER BY p.created_at, p.person_id)
+                 FROM breakdown_report_person p
+                 WHERE p.report_id = r.id AND p.role = 'done' AND p.removed_at IS NULL), '{}') AS done_by
+     FROM breakdown_report r
+     WHERE r.tenant_id = $1 AND r.ticket_id = ANY($2::uuid[])
+     ORDER BY r.ticket_id, r.submitted_at DESC`,
+    [tenantId, ticketIds],
+  );
+  for (const row of rows) {
+    const action = (row.corrective_action as string | null)?.trim() || null;
+    out.set(row.ticket_id as string, {
+      correctiveAction: action,
+      doneByPersonIds: row.done_by as string[],
+      downtimeMin: (row.downtime_min as number | null) ?? null,
+    });
+  }
+  return out;
+}
