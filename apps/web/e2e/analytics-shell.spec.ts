@@ -2,6 +2,9 @@ import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
 import { openProfile } from './profile.js';
 
+/** The Reports entry's tab row, named by its question. */
+const REPORTS_ROW = 'Screens in How the month and the year went';
+
 /**
  * Ticket 86a: the approved navigation map on the real analytics screens. The shell is a frame: the screens
  * inside keep their own journeys (the other analytics specs), so this one checks the frame alone. It stands on the
@@ -54,7 +57,7 @@ test('a head sees the menu in the floor’s words, the Guide in the header, and 
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
 
   // How the month went marks its own tab on the annual report: one row, the question's own tabs (ADR 0078).
-  const reports = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
+  const reports = page.getByRole('group', { name: REPORTS_ROW, exact: true });
   // Money and Forecast moved into the Breakdown explorer's second row (Bhaven's review rows 59, 65).
   await expect(reports.getByRole('button')).toHaveText(['Monthly', 'Annual']);
   await expect(reports.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(

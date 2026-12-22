@@ -2,18 +2,30 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Make every page load under a second" · **Branch:** plan/compare-boot-load
+**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: the API loads its plants when it starts
+## This PR: "This year" means this year (Bhaven's 22 Dec notes, row 17)
 
-- Cosmos working day 22 Dec 03:30-14:00 UTC (read-only logs): 13,455 calls, p99 0.16 s, 0 errors; 3 calls over 1 s.
-  Compare after PR 1120 is 0.12-0.14 s except the first read after a restart (1.14 s): no kept plant load yet, so it
-  loads the whole plant in the request. 11 restarts (deploys) that day.
-- Now `loadPlantsOnStart` (analytics/engine-data-cache.ts) runs after `app.listen` in API/all roles: each plant
-  (at most the 4 kept) loads once in the background; a failure logs. ADR 0271 updated.
-- Local Cosmos-sized plant, ROLE=api, first Compare after start: 1.42 s → 0.14 s.
-- Test: analytics-plants-load-on-start.test.ts.
+- Seed `plan/review-thisyear-seed`: ADR 0228.
+- Engine (`packages/domain/src/analytics/engine.ts`): with a data-from date set and no span named, the default read
+  starts at the later of that date and 1 January of the run's year. No data-from date: unchanged (many-years tests).
+- Cosmos (data-from 2026-01-01 since the history load): no headline changes in 2026; from 1 Jan 2027 the default
+  reads 2027. Demo (data-from = its first day, Dec 2025): Today 555 → 534 breakdowns.
+- Annual report (tester): headline sums only the report year's months of the chart (ADR 0064 chart keeps every
+  year); period "1 January to <date> <year>"; Reports question "How the month and the year went" (seed pins 4 tests).
+- Tested: domain 1,408 pass (new default-read-this-year.test.ts fails without the fix), history-load + analytics
+  figures + board-today server tests 53 pass.
+- Unverified: Cosmos's stored data-from date read directly (inferred from infra/STAGING.md and the DB copy).
+
+## Before this
+
+- PR 1128 (3cbf8f86): Settings lists for the factory setup (row 36, ADR 0227), Today's year note (row 17).
 
 ## Next
 
-- Speed thread: the one other slow call was action-center 1.09 s once (03:38 UTC, cause unchecked).
+- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` once this is live.
+
+## Also in this PR (22 Dec, coordinator: one PR with the calendar fix)
+
+- Monthly report and PM dates calendars keep all seven weekday columns (kit `HeatMatrixData.calendar`, seed plan/calendar-weekdays-seed merged into plan/review-thisyear-seed).
+- Demo seed fills machine categories (tag = kind code) and DG capacities, so Add machine pickers are not empty after the nightly reset.

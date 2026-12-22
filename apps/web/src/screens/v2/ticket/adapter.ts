@@ -30,6 +30,7 @@ import {
   downtimeOf,
   minutesFacts,
   openingFacts,
+  productionWaitFact,
   closingFacts,
 } from './adapter-facts.js';
 import { peopleOf, historyOf } from './adapter-history.js';
@@ -240,7 +241,12 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
     machineLine: machineLineOf(ticket, config),
     problem: ticket.problem,
     acknowledgedBy: acknowledgedBy(c, detail.events),
-    facts: [...openingFacts(c, ticket), ...minutesFacts(c, ticket), ...closingFacts(c, ticket)],
+    facts: [
+      ...openingFacts(c, ticket, detail.events),
+      ...minutesFacts(c, ticket),
+      ...closingFacts(c, ticket),
+      ...productionWaitFact(c, ticket),
+    ],
     report: reportCardOf(c, detail.report),
     share: {
       label: t('share.send'),
