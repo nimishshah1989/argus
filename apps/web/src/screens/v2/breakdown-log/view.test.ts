@@ -39,7 +39,9 @@ const asked = (query: Partial<LogQuery>) =>
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A filter's option: a menu `<option>`, or a row of the searchable box a long list gets (ADR 0296). */
 const option = (value: string, label = '') =>
-  new RegExp(`(<option value="${escape(value)}"|data-value="${escape(value)}"[^>]*)>${escape(label)}`);
+  new RegExp(
+    `(<option value="${escape(value)}"|data-value="${escape(value)}"[^>]*)>${escape(label)}`,
+  );
 
 describe('the Breakdown Log as the reader sees it', () => {
   it('reads each date filter option the way the column prints it, and filters by the day the engine printed', () => {
