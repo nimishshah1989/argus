@@ -10,7 +10,7 @@ no row, name or free text (the plant's short maintenance category codes, such as
 **The demo company lives in a database of its own.** It is never created beside a real plant (Nimish, 14 Dec 2026:
 staging becomes production). The command enforces it three ways:
 
-- it refuses a database that holds any other company, and changes nothing;
+- it refuses a database that holds any other company (besides prospects' trials of the demo, below), and changes nothing;
 - it refuses `APP_ENV=staging` and `APP_ENV=production`;
 - it refuses a database that is not on this machine unless `--allow-remote` is passed.
 
@@ -58,6 +58,38 @@ close to the day you pass in `--as-of` (the nightly reset uses today).
 Two things are done with a service call, not a route, because a phone cannot do them: the open tickets are aged by an
 administrator's correction of the report time, and the PM visit history is raised in the past and closed by a
 technician with the stated times.
+
+## Prospect trials
+
+A prospect who wants to try Argus for a few days gets **a copy of the demo company of their own**, beside the demo on
+the same server and database: the same invented plant, history and live state, under the prospect's name, at its own
+address, with its own password. Nothing they type is seen by anyone else (each trial is its own company, kept apart by
+the same row security that keeps real plants apart), and the nightly demo reset does not touch it.
+
+- **Make one** (through SSM on the demo instance, about 2 minutes):
+  `sudo /opt/demo/reset.sh trial new "Acme Forgings" --days 3` (3 days is the default, 30 the most; `--slug acme` picks
+  the address label, else it comes from the name). It prints the address
+  (`https://acme-forgings.demo.uptimo.parallaxindia.com`), the main logins and one fresh password. The logins do not
+  ask for a new password at first sign-in, because the prospect's people share the one they are sent.
+- **Ends by itself.** Its logins work through the last day (India time). At the nightly reset after it, the company
+  is suspended: sign-in on its address says "Unknown company" and every open session ends. At the next nightly reset
+  it is **deleted with everything in it**. Nothing accumulates.
+- **Extend:** `sudo /opt/demo/reset.sh trial extend acme-forgings --days 2` adds days to its last day (or from yesterday,
+  if it has passed); a suspended trial that is not yet deleted opens again. **End now:** `trial end acme-forgings`.
+  **See all:** `trial list`.
+- **How it is kept apart from real data:** a trial's `tenant.plan` is `trial:<last day>` (the tenant row is the
+  owner login's alone, so nobody signed in can move the date). `demo:create`, `demo:reset` and `trial new` accept a
+  database that holds only the demo and trials, and still refuse one that holds any other company.
+- **Addresses:** one wildcard DNS record, `*.demo.uptimo.parallaxindia.com`, points at the demo's Elastic IP
+  (`aws_route53_record.demo_trials`), so a new trial needs no DNS change. Caddy answers only the names of live
+  trials: `reset.sh` writes them into `SITE_ADDRESS` (the demo's own names are kept as `BASE_SITE_ADDRESS` in
+  `/opt/demo/.env`) and recreates Caddy, which gets a certificate for each new name.
+- **Load:** each trial is one more 36-machine plant whose nightly jobs run on the same small machine. A handful at a
+  time is fine; watch the instance if there are ever more than about five at once.
+- **Lost if the machine is replaced:** a `terraform apply` that changes user data replaces the instance and its
+  database. Run `trial list` first and re-make any live trial after.
+- Code: `apps/server/src/seed/demo-trials.ts` (slug, password, extend, end, nightly sweep), command
+  `tools/demo-trial.ts` (`pnpm demo:trial`), tests `apps/server/test/demo-trials.test.ts`.
 
 ## What it does not have yet
 

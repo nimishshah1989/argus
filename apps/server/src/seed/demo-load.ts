@@ -26,7 +26,7 @@ import { demoBreakdowns, type HistorySize } from './demo-breakdowns.js';
 import { settingsFor } from './cosmos.js';
 import { phoneExport } from './cutover-phone.js';
 import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
-import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js';
+import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, TRIAL_PLAN, demoPlant } from './demo-data.js';
 
 /**
  * Creates or rebuilds the demo company. It lives in a database of its own: the command refuses a database that
@@ -56,6 +56,18 @@ export interface DemoOptions {
    * (36 machines, twelve months). Still invented throughout, and still refused beside any real company.
    */
   size?: HistorySize;
+  /**
+   * Build a prospect's trial instead of the demo: its own address (`slug`), name and last day. Same invented plant;
+   * its logins do not ask for a new password, since the prospect's people share the one they are sent.
+   */
+  company?: DemoCompany;
+}
+
+export interface DemoCompany {
+  slug: string;
+  name: string;
+  /** The last plant day the trial's logins work, `YYYY-MM-DD`. */
+  lastDay: string;
 }
 
 export interface DemoReport {
@@ -89,40 +101,60 @@ export function assertDemoAllowed(env: { APP_ENV?: string }, options: DemoOption
     throw new Error(`demo: DEMO_PASSWORD must be at least ${MIN_PASSWORD} characters`);
 }
 
-async function assertDemoOnly(client: PoolClient, reset: boolean): Promise<void> {
-  const others = await countOtherTenants(client, DEMO_SLUG);
+/**
+ * A database for the demo holds the demo and prospects' trials of it, nothing else. The demo and its trials are all
+ * the same invented plant, so they may sit together; a real customer never may.
+ */
+async function assertDemoOnly(client: PoolClient, slug: string, reset: boolean): Promise<void> {
+  const others = await countOtherTenants(client, [DEMO_SLUG, slug], TRIAL_PLAN);
   if (others > 0)
     throw new Error(
       `demo: this database holds ${others} other ${others === 1 ? 'company' : 'companies'}; nothing was changed. ` +
         'The demo company lives in a database of its own.',
     );
-  const existing = await lockTenantBySlug(client, DEMO_SLUG);
+  const existing = await lockTenantBySlug(client, slug);
   if (!existing) return;
   if (!reset)
     throw new Error(
-      'demo: the demo company already exists; nothing was changed. Run demo:reset to rebuild it.',
+      slug === DEMO_SLUG
+        ? 'demo: the demo company already exists; nothing was changed. Run demo:reset to rebuild it.'
+        : `demo: a company at "${slug}" already exists; nothing was changed. Choose another address.`,
     );
-  await deleteTenantBySlug(client, DEMO_SLUG);
+  await deleteTenantBySlug(client, slug);
 }
+
+const companyOf = (options: DemoOptions): { slug: string; name: string; plan?: string } =>
+  options.company
+    ? {
+        slug: options.company.slug,
+        name: options.company.name,
+        plan: `${TRIAL_PLAN}${options.company.lastDay}`,
+      }
+    : { slug: DEMO_SLUG, name: DEMO_NAME };
 
 async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
   const plant = demoPlant(options.asOf, options.size?.times);
   const passwordHash = await hashPassword(options.password);
+  const company = companyOf(options);
   const client = await owner.connect();
   try {
     await client.query('BEGIN');
-    await assertDemoOnly(client, options.reset);
+    await assertDemoOnly(client, company.slug, options.reset);
     const tenantId = await insertTenant(client, {
-      slug: DEMO_SLUG,
-      name: DEMO_NAME,
+      slug: company.slug,
+      name: company.name,
       language: 'en',
       timeZone: DEMO_TIME_ZONE,
+      ...(company.plan && { plan: company.plan }),
     });
     // Row security filters every login but a superuser: name the tenant.
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
     const segmentIds = await insertSegments(client, tenantId, SEGMENT_CODES);
     await insertMachines(client, tenantId, segmentIds, plant.machines);
-    await insertPeople(client, tenantId, plant.people, passwordHash);
+    await insertPeople(client, tenantId, plant.people, {
+      passwordHash,
+      mustChangePassword: !options.company,
+    });
     await insertListItems(client, tenantId, plant.lists);
     await insertShifts(client, tenantId, plant.shifts);
     const settings = settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>
@@ -166,7 +198,7 @@ export async function createDemo(
     return report;
   } catch (error) {
     // The company is committed before its history loads (two logins): a half-built one is taken away again.
-    await deleteTenantBySlug(pools.owner, DEMO_SLUG);
+    await deleteTenantBySlug(pools.owner, companyOf(options).slug);
     throw error;
   }
 }
@@ -205,10 +237,10 @@ async function loadHistory(
   };
 }
 
-export function demoLines(report: DemoReport): string[] {
+export function demoLines(report: DemoReport, company?: DemoCompany): string[] {
   const { live } = report;
   return [
-    `company: ${DEMO_NAME} (${DEMO_SLUG})`,
+    company ? `company: ${company.name} (${company.slug})` : `company: ${DEMO_NAME} (${DEMO_SLUG})`,
     `machines: ${report.machines}`,
     `people with a login: ${report.people}`,
     `PM plans: ${report.pmPlans}`,
