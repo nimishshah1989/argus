@@ -206,20 +206,25 @@ function takeawaysOf(tables: PageTable[], t: TFunction): Takeaways {
   };
 }
 
+/** How many months of its year a report run on `asOf` covers: January through the run date's month. */
+const monthOf = (asOf: string): number => Number(asOf.slice(5, 7)) || 12;
+
 /** The year's breakdowns and hours, then the worst month and the costliest machine, all in one sentence. */
 function verdictFor(
   page: Page,
   tables: PageTable[],
   t: TFunction,
-  period: string,
+  { period, yearMonths }: { period: string; yearMonths: number },
 ): (source: string) => ReturnType<typeof verdictOf> {
   const named = (id: string) =>
     tables.find((table) => sectionOf(table.title, table.header[0]) === id);
   const months = named('months');
   const machines = named('machines');
   const line = page.charts[0]?.kind === 'line' ? page.charts[0].series : [];
+  // The month chart may run over every recorded year (ADR 0064); the headline counts the report year only, the
+  // chart's last months up to the run date's month (Bhaven's review row 17, 22 Dec).
   const sum = (values: readonly (number | null | undefined)[] | undefined) =>
-    (values ?? []).reduce<number>((total, value) => total + (value ?? 0), 0);
+    (values ?? []).slice(-yearMonths).reduce<number>((total, value) => total + (value ?? 0), 0);
   const worst = topRow(months, 'Downtime hrs');
   const costliest = machines?.rows[0];
   const headline = sayPoint(t('annual-report.headline') as string, {
@@ -257,7 +262,9 @@ export function annualReportModel(reply: FiguresPart, t: TFunction): AnnualRepor
   const source = fill(words.source, { date: shortDate(reply.asOf) });
 
   return {
-    verdict: verdictFor(page, tables, t, period)(source),
+    verdict: verdictFor(page, tables, t, { period, yearMonths: monthOf(asOfOf(reply, FIGURE)) })(
+      source,
+    ),
     figures: figuresOf(page.kpis),
     charts: page.charts.map((spec) => chartOf(spec, words)),
     tables: tables.flatMap((table) =>

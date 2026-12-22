@@ -6,6 +6,9 @@ import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
 import { FIGURES_READ } from './figures-route.js';
 
+/** The Reports entry's tab row, named by its question. */
+const REPORTS_ROW = 'Screens in How the month and the year went';
+
 /**
  * 45e: the Reports group. A head opens `/analytics/reports`, sees the monthly report whole with its October 2026
  * period line, reads the key's first machine row and both charts, then switches to the annual report, sees the
@@ -138,7 +141,7 @@ test('a head opens the reports, switches to the annual report, reads both keys a
 
   // Switch to the annual report (the v2 printed page since ticket 765): its tab pressed, period line, title,
   // commentary and charts.
-  const tabs = page.getByRole('group', { name: 'Screens in How the month went', exact: true });
+  const tabs = page.getByRole('group', { name: REPORTS_ROW, exact: true });
   await tabs.getByRole('button', { name: 'Annual', exact: true }).click();
   await expect(page).toHaveURL(/screen=annual-report/);
   await expect(tabs.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
@@ -147,7 +150,7 @@ test('a head opens the reports, switches to the annual report, reads both keys a
   );
   // The period line (the lede names the period too, so the line is found as its own paragraph, as the monthly one is).
   await expect(
-    page.getByRole('paragraph').filter({ hasText: /^2026 to 11 November$/ }),
+    page.getByRole('paragraph').filter({ hasText: /^1 January to 11 November 2026$/ }),
   ).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Annual report' })).toBeVisible();
   await expect(page.getByRole('heading', { name: COMMENTARY, exact: true })).toBeVisible();
