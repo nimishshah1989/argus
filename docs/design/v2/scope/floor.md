@@ -178,6 +178,6 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 
 ## Bhaven's note D7 (22 Dec 2026, ADR 0296)
 
-| Item                                         | Source       | v2     | Where in v2                                                      |
-| -------------------------------------------- | ------------ | ------ | ---------------------------------------------------------------- |
-| Other work: "Where?" menu + "Or type the place" | Step 1    | better | one field: type to filter the places, or use what you typed     |
+| Item                                            | Source | v2     | Where in v2                                                 |
+| ----------------------------------------------- | ------ | ------ | ----------------------------------------------------------- |
+| Other work: "Where?" menu + "Or type the place" | Step 1 | better | one field: type to filter the places, or use what you typed |
