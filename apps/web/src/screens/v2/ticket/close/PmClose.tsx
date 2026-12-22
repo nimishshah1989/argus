@@ -9,7 +9,7 @@ import { TickRow } from '../../../../ui/v2/tick-row.js';
 import { CloseHead } from './CloseHead.js';
 import { pmBySection, pmReadingText, pmTickText } from '../../pm-points.js';
 import {
-  emptyDraft,
+  freshDraft,
   METER_KEY,
   planItems,
   pmCloseBody,
@@ -52,7 +52,7 @@ function ReadingBox(props: {
 
 /**
  * The plan's tick points, under the form's section headings, each with the form's own words (ADR 0275); a point the
- * plan gives no words is "Point N". Each starts ticked, and unticking one records it as not done (R5, R8).
+ * plan gives no words is "Point N". Each starts unticked; one left unticked is filed as not done (R5, R8; PM16).
  */
 function Checklist(props: { ticks: PmChecklistItem[]; draft: PmDraft; onChange: Draft }) {
   const { t } = useTranslation();
@@ -148,7 +148,7 @@ function Heading(props: { detail: TicketDetail; config: Config }) {
 export function PmClose(props: PmCloseProps) {
   const { t } = useTranslation();
   const plan = props.detail.pmPlan;
-  const [draft, setDraft] = useState<PmDraft>(emptyDraft);
+  const [draft, setDraft] = useState<PmDraft>(() => freshDraft(plan));
   const { ticks, readings, meter } = planItems(plan);
   const ready = pmReady(plan, draft, props.pending);
   const empty = ticks.length === 0 && readings.length === 0;

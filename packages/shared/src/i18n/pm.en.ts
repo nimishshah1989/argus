@@ -110,7 +110,7 @@ export const pmEn = {
   'pm.close.noPlan': 'This job has no PM plan any more.',
   'pm.close.noPlanHint': 'It still closes with your comment, and no plan is moved.',
   'pm.close.submit': 'Finish PM',
-  'pm.close.hint': 'Every point starts ticked; untick what you could not do.',
+  'pm.close.hint': 'Tick each point as you do it. A point left unticked is filed as not done.',
   'pm.report.title': 'PM report',
   'pm.report.points': '{{done}} of {{total}} points ticked',
   'pm.report.undone': 'Not done',
