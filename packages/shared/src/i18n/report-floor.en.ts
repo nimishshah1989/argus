@@ -62,4 +62,6 @@ export const reportFloorEn = {
   'floor.lists.mineOf': 'Out of {{n}} not yet taken',
   'floor.lists.pmOldest': '{{place}} is the oldest open PM job: open for {{wait}}.',
   'floor.lists.pmOf': 'Out of {{n}} open PM jobs',
+  'reportFloor.keptTitle': 'Not sent yet',
+  'reportFloor.keptText': 'Your sign-in ended before this report went. Check it and tap Send.',
 };

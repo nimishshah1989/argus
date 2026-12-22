@@ -1,15 +1,25 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { isBreakdownChannel } from '@uptimo/shared/channel';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ApiError,
   listTickets,
   raiseTicket,
   type Group,
   type Machine,
+  type RaiseTicketBody,
   type Ticket,
 } from '../../api.js';
-import { useCommand } from '../../data/index.js';
+import { idempotencyKey, useCommand } from '../../data/index.js';
+import { currentWho } from '../../data/who.js';
+import {
+  forgetKeptReport,
+  keepReport,
+  keptReportFor,
+  keyFor,
+  refusalEndsKeeping,
+  type KeptReport,
+} from './kept-report.js';
 import type { SpokenText } from '../../ui/v2/speak-field.js';
 import { machineByCode } from './machines.js';
 import { rememberRecent, type FloorData } from './use-floor.js';
@@ -34,8 +44,11 @@ function useRefresh(): () => Promise<void> {
 }
 
 /** The problem box and, beside it, the person's own words when some of it was spoken in another language. */
-function useProblemText() {
-  const [spoken, setSpoken] = useState({ problem: '', problemLang: '' });
+function useProblemText(kept: KeptReport | null) {
+  const [spoken, setSpoken] = useState(() => ({
+    problem: kept?.body.problem ?? '',
+    problemLang: kept?.body.problemLang ?? '',
+  }));
   return {
     spoken,
     problem: spoken.problem,
@@ -60,12 +73,13 @@ export function useReport(data: FloorData, deepLink: string | null) {
   const command = useCommand();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<Group | null>(null);
-  const [machine, setMachine] = useState<Machine | null>(
-    () => (deepLink ? machineByCode(data.config.machines, deepLink) : undefined) ?? null,
+  const kept = useKept(data, deepLink);
+  const [machine, setMachine] = useState(() => firstMachine(data, kept, deepLink));
+  const [kind, setKind] = useState<'stopped' | 'support'>(
+    kept?.body.kind === 'support' ? 'support' : 'stopped',
   );
-  const [kind, setKind] = useState<'stopped' | 'support'>('stopped');
-  const { spoken, problem, setProblem, pickChip, addSpoken } = useProblemText();
-  const [startNow, setStartNow] = useState(false);
+  const { spoken, problem, setProblem, pickChip, addSpoken } = useProblemText(kept);
+  const [startNow, setStartNow] = useState(kept?.body.startNow ?? false);
   const [sheet, setSheet] = useState<Ticket | null>(null);
   const [sent, setSent] = useState<Ticket | null>(null);
   const existing = machine ? data.open.get(machine.id) : undefined;
@@ -98,7 +112,7 @@ export function useReport(data: FloorData, deepLink: string | null) {
         ...problemLangField(spoken.problemLang),
       };
       const body = raiseBody(fields, data.maintenance, startNow);
-      const { ticket } = await raiseTicket(body);
+      const { ticket } = await raiseKept(body, kept);
       rememberRecent(machine.id);
       setSent(ticket);
       await refresh();
@@ -114,10 +128,58 @@ export function useReport(data: FloorData, deepLink: string | null) {
   return {
     ...{ query, setQuery, group, setGroup, machine, setMachine, kind, setKind },
     ...{ problem, setProblem, pickChip, addSpoken, startNow, setStartNow, sheet, setSheet, sent },
-    ...{ existing, supportTicket, upgrade, pick, send },
+    ...{ existing, supportTicket, upgrade, pick, send, kept: kept !== null },
   };
 }
 export type ReportState = ReturnType<typeof useReport>;
+
+function machineOf(data: FloorData, id: string | undefined): Machine | undefined {
+  return data.config.machines.find((m) => m.id === id);
+}
+
+/** The machine the flow opens on: the kept report's, else the deep link's, else none (Step 1). */
+function firstMachine(
+  data: FloorData,
+  kept: KeptReport | null,
+  deepLink: string | null,
+): Machine | null {
+  const linked = deepLink ? machineByCode(data.config.machines, deepLink) : undefined;
+  return machineOf(data, kept?.body.machineId) ?? linked ?? null;
+}
+
+/** The kept report this flow opens with; shown once, so leaving it unsent lets it go (a new send keeps it again). */
+function useKept(data: FloorData, deepLink: string | null): KeptReport | null {
+  const [kept] = useState(() => keptToShow(data, deepLink));
+  useEffect(() => {
+    if (kept) forgetKeptReport();
+  }, [kept]);
+  return kept;
+}
+
+/** The raise, kept on the phone until the server answers: a 401 leaves it for after sign-in, any other answer ends it. */
+async function raiseKept(
+  body: RaiseTicketBody,
+  kept: KeptReport | null,
+): Promise<{ ticket: Ticket }> {
+  const key = keyFor(kept, body, idempotencyKey);
+  const who = currentWho();
+  if (who) keepReport({ who, body, key, at: Date.now() });
+  try {
+    const reply = await raiseTicket(body, key);
+    forgetKeptReport();
+    return reply;
+  } catch (error) {
+    if (refusalEndsKeeping(error)) forgetKeptReport();
+    throw error;
+  }
+}
+
+/** A report the sign-in ending cut off, for this same person, on a machine still in the plant; a deep link wins. */
+function keptToShow(data: FloorData, deepLink: string | null): KeptReport | null {
+  if (deepLink) return null;
+  const kept = keptReportFor(currentWho(), Date.now());
+  return kept && machineOf(data, kept.body.machineId) && kept.body.kind !== 'general' ? kept : null;
+}
 
 /** Only maintenance may start work while raising; everyone else always sends false. */
 export function startsNow(maintenance: boolean, checked: boolean): boolean {
