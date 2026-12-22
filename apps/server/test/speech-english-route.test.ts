@@ -20,7 +20,7 @@ afterAll(async () => {
   await f.stop();
 });
 
-const english = (body: unknown, token = f.tokens.operator!) =>
+const english = (body: object, token = f.tokens.operator!) =>
   f.call('POST', '/api/v1/speech/english', token, body);
 const consent = (status: string) =>
   f.admin.query(
