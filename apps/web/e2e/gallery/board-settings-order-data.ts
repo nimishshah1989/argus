@@ -177,6 +177,10 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Breakdown ca',
       'a: Lockout step',
       'a: Failure code',
+      'a: LocationsPla',
+      'a: CellsThe cel',
+      'a: Machine cate',
+      'a: DG capacitie',
     ],
   ],
   [
