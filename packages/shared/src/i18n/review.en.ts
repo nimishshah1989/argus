@@ -159,7 +159,7 @@ export const reviewEn = {
   'review.addMachine.hint.cnc': 'Machining centres, turning centres, VMC, HMC',
   'review.addMachine.hint.conventional': 'Bandsaw, lathe, drilling, press and similar',
   'review.addMachine.hint.process': 'Testing, washing, marking, blasting, polishing',
-  'review.addMachine.hint.utility': 'Compressors, dryers, stabilizers, UPS',
+  'review.addMachine.hint.utility': 'Compressed air, power backup and other plant services',
   'review.addMachine.hint.dg': 'Diesel generator sets',
   'review.addMachine.hint.robot': 'Robots, on the CNC master',
   'review.drill.title.controller': '{{name}} controllers',
