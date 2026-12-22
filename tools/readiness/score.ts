@@ -202,19 +202,41 @@ export function pageTarget(file: string): number {
   return file.includes('floor') ? 90 : 80;
 }
 
-export function pageSpeed(dir: string): Area {
-  const lh = join(dir, 'lighthouse');
-  const files = existsSync(lh) ? readdirSync(lh).filter((f) => f.endsWith('.json')) : [];
-  if (!files.length) return missing('page-speed', 'Page speed', 8, 'Lighthouse');
-  let worst = 0;
-  const misses: string[] = [];
+/** The page a report belongs to: `mobile_floor.run2.json` and `mobile_floor.json` are both `mobile_floor`. */
+export const pageOf = (file: string): string => file.replace(/(\.run\d+)?\.json$/, '');
+
+/** The middle value (the lower middle for an even count), so one slow run of three does not set the score. */
+export function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor((sorted.length - 1) / 2)] ?? 0;
+}
+
+/** Each page's performance score: the median of its runs (phone pages run 3 times, lighthouse.sh). */
+function pageScores(lh: string, files: string[]): Map<string, number> {
+  const runs = new Map<string, number[]>();
   for (const f of files) {
     const report = JSON.parse(readFileSync(join(lh, f), 'utf8')) as {
       categories: { performance: { score: number } };
     };
-    const score = Math.round(report.categories.performance.score * 100);
-    const gap = pageTarget(f) - score;
-    if (gap > 0) misses.push(`${f.replace('.json', '')} ${score}`);
+    const page = pageOf(f);
+    runs.set(page, [
+      ...(runs.get(page) ?? []),
+      Math.round(report.categories.performance.score * 100),
+    ]);
+  }
+  return new Map([...runs].map(([page, scores]) => [page, median(scores)]));
+}
+
+export function pageSpeed(dir: string): Area {
+  const lh = join(dir, 'lighthouse');
+  const files = existsSync(lh) ? readdirSync(lh).filter((f) => f.endsWith('.json')) : [];
+  if (!files.length) return missing('page-speed', 'Page speed', 8, 'Lighthouse');
+  const scores = pageScores(lh, files);
+  let worst = 0;
+  const misses: string[] = [];
+  for (const [page, score] of scores) {
+    const gap = pageTarget(page) - score;
+    if (gap > 0) misses.push(`${page} ${score}`);
     worst = Math.max(worst, gap);
   }
   const status: Status = worst <= 0 ? 'green' : worst <= 10 ? 'amber' : 'red';
@@ -225,7 +247,7 @@ export function pageSpeed(dir: string): Area {
     status,
     detail: misses.length
       ? `below target: ${misses.join(', ')}`
-      : `${files.length} pages on target`,
+      : `${scores.size} pages on target (phone pages: median of 3 runs)`,
   };
 }
 
