@@ -8,7 +8,7 @@ The engine reads free text (problem, observed by, root cause, corrective action,
 
 ## Decision
 
-1. `loadEngineData(tx, tenantId, { asRecorded: true })` skips the redactor. Only the workbook route, the report PDFs and the audit pack use it: they are built on the spot for a signed-in user of that plant, inside its tenant transaction, and never stored.
+1. `loadEngineData(tx, tenantId, false)` (its `redact` argument) skips the redactor. Only the workbook route, the report PDFs and the audit pack use it: they are built on the spot for a signed-in user of that plant, inside its tenant transaction, and never stored.
 2. Everything else keeps the redactor: served and frozen figures, `kpi_snapshot`, the AI, every screen reply. `packages/domain` is unchanged.
 3. The annual PDF's period reads as the page: "1 January to <day> <month> <year>".
 4. The report PDF prints a number column's heading over its figures, one heading for two tables under the same title, "None in this period." for an empty table, and keeps a heading with what follows it.
