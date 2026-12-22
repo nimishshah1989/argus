@@ -11,7 +11,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - D7: kit `ui/v2/search-select.tsx` (`SearchSelect`) + `choice-control.tsx` (≤12 native menu, 13+ searchable); CodePicker's search box removed; floor Other work "Where?" is one field; phone: list kept above the keyboard (`useRoom`, `lift()`).
 - D1/D2: `packages/shared/src/ticket-history.ts` (history words + `historyLines`) feeds `shareText(…,'full')` `config.story` and the PDF "Work timeline" (`reports/pdf-template.ts`, tickets `ticketStory()`); resume note stored as text; update/pause `spare`, `expectedOn` in payload and reply.
 - ADR 0298: Hand to / pause hand-over / assign only to maintenance or vendor people who don't sign in only as operator, board or plant head (server 422, `tickets/targets.ts`); Done By / Supported By list repair teams; Done By starts with lead, else the closer who worked it.
-- Seed chain `plan/d5-d8-seed` → `plan/d7-search-select-seed` → `plan/d1-d2-history-seed` (main merged in, tip 2a0a058).
+- Seed chain `plan/d5-d8-seed` → `plan/d7-search-select-seed` → `plan/d1-d2-history-seed` (main merged in, tip 5edfbb9).
 
 ## Next
 
