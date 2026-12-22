@@ -248,3 +248,17 @@ export async function pmReportsForExport(tx: Db, tenantId: string): Promise<PmEx
     report: row.pm_report,
   }));
 }
+
+/** A ticket's id, status and channel by its reference, for the old PM job cleanup (ADR 0096). */
+export async function ticketByRef(
+  tx: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  ref: string,
+): Promise<{ id: string; status: string; raised_channel: string | null } | undefined> {
+  return (
+    await tx.query<{ id: string; status: string; raised_channel: string | null }>(
+      'SELECT id, status, raised_channel FROM ticket WHERE tenant_id = $1 AND ref = $2',
+      [tenantId, ref],
+    )
+  ).rows[0];
+}
