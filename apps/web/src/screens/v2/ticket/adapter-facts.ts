@@ -123,17 +123,23 @@ function severityOf(ticket: Ticket): string | null {
 }
 
 /**
- * Type, who and when it was reported, severity, lead, place and when work started: the first start, not a later
- * pickup after a transfer (Bhaven's note D6), so it agrees with Response.
+ * When work first started and who started it: the first start, not a later pickup after a transfer (Bhaven's note
+ * D6), so it agrees with Response. Falls back to the ticket's own start and lead.
  */
+function workStarted(c: Ctx, ticket: Ticket, events: TicketEvent[], lead?: string): string | null {
+  const first = firstStart(events);
+  const iso = first?.at ?? ticket.startedAt;
+  if (!iso) return null;
+  const starter = first?.actingPersonId ? c.names[first.actingPersonId] : lead;
+  return atBy(c.t, formatDateTime(iso, c.config?.timeZone), starter);
+}
+
+/** Type, who and when it was reported, severity, lead, place and when work started. */
 export function openingFacts(c: Ctx, ticket: Ticket, events: TicketEvent[] = []): TicketFact[] {
   const { t, config } = c;
   const lead = (config?.people ?? []).find((person) => person.id === ticket.leadPersonId);
   const time = (iso: string | null) => (iso ? formatDateTime(iso, config?.timeZone) : null);
   const reporter = ticket.reportedByPersonId ? c.names[ticket.reportedByPersonId] : undefined;
-  const first = firstStart(events);
-  const started = time(first?.at ?? ticket.startedAt);
-  const starter = first?.actingPersonId ? c.names[first.actingPersonId] : lead?.name;
   return [
     { label: t('detail.fact.type'), value: t(KIND_KEYS[ticket.kind]) },
     {
@@ -149,7 +155,7 @@ export function openingFacts(c: Ctx, ticket: Ticket, events: TicketEvent[] = [])
     ...fact(t('ticket.fact.lead'), lead?.name),
     ...fact(t('ticket.fact.location'), ticket.location),
     ...fact(t('ticket.fact.workType'), ticket.workType),
-    ...fact(t('detail.fact.workStarted'), started && atBy(t, started, starter)),
+    ...fact(t('detail.fact.workStarted'), workStarted(c, ticket, events, lead?.name)),
     ...fact(t('ticket.fact.machineRunning'), time(ticket.machineRunningAt)),
   ];
 }

@@ -17,19 +17,14 @@ const MOMENT_KEYS: Record<string, string> = {
   finish: 'closes.timeline.finish',
 };
 
-/** "Repair 11 min = 8 min working + 1 min paused + 2 min waiting for pickup": the parts that are not zero. */
-export function repairNote(t: TFunction, timeline: CloseTimeline): string | undefined {
-  if (!timeline.adds) return undefined;
-  const { workingMin, pausedMin, pickupMin } = timeline.parts;
-  if (pausedMin === 0 && pickupMin === 0) return undefined;
+/** "1 min paused + 2 min waiting for pickup": the parts of Waiting, when there are two. */
+export function waitingNote(t: TFunction, timeline: CloseTimeline): string | undefined {
+  const { pausedMin, pickupMin } = timeline.parts;
+  if (!timeline.adds || pausedMin === 0 || pickupMin === 0) return undefined;
   return [
-    ['closes.gap.working', workingMin],
-    ['closes.gap.paused', pausedMin],
-    ['closes.gap.pickup', pickupMin],
-  ]
-    .filter(([, minutes]) => (minutes as number) > 0)
-    .map(([key, minutes]) => t(key as string, { time: formatMinutes(minutes as number) }))
-    .join(' + ');
+    t('closes.gap.paused', { time: formatMinutes(pausedMin) }),
+    t('closes.gap.pickup', { time: formatMinutes(pickupMin) }),
+  ].join(' + ');
 }
 
 /** Each moment from the report to the finish, and the minutes of the stretch between them. */
@@ -56,31 +51,53 @@ export function TimelineCard({ timeline, zone }: { timeline: CloseTimeline; zone
   );
 }
 
-/** Response, Repair (with its parts) and Downtime, and the sum they make when they make one. */
+/**
+ * Response, Repair, Waiting and Downtime as Bhaven defines them (note D6): repair is hands-on work, waiting is the
+ * time paused or waiting for pickup, and downtime is their sum with the response. The stored repair figure (from the
+ * first start, waits inside, DOMAIN §5) still goes to the report, unchanged; when the stretches can't tell the story
+ * alone, the domain's three figures show as before.
+ */
 export function CloseFigures({ timeline }: { timeline: CloseTimeline }) {
   const { t } = useTranslation();
   const figs = timeline.figures;
-  const parts = repairNote(t, timeline);
+  const { workingMin, pausedMin, pickupMin } = timeline.parts;
+  const waitingMin = pausedMin + pickupMin;
+  const response = { label: t('closes.tile.response'), value: formatMinutes(figs.responseMin) };
+  const downtime = { label: t('closes.tile.downtime'), value: formatMinutes(figs.downtimeMin) };
+  if (!timeline.adds) {
+    return (
+      <MinuteTiles
+        tiles={[
+          response,
+          { label: t('closes.tile.repair'), value: formatMinutes(figs.repairMin) },
+          downtime,
+        ]}
+      />
+    );
+  }
+  const waiting = waitingNote(t, timeline);
   return (
     <>
       <MinuteTiles
         tiles={[
-          { label: t('closes.tile.response'), value: formatMinutes(figs.responseMin) },
-          { label: t('closes.tile.repair'), value: formatMinutes(figs.repairMin) },
-          { label: t('closes.tile.downtime'), value: formatMinutes(figs.downtimeMin) },
+          response,
+          { label: t('closes.tile.repair'), value: formatMinutes(workingMin) },
+          { label: t('closes.tile.waiting'), value: formatMinutes(waitingMin) },
+          downtime,
         ]}
       />
-      {timeline.adds ? (
-        <p className="v2-sub">
-          {t('closes.sum', {
-            downtime: formatMinutes(figs.downtimeMin),
-            response: formatMinutes(figs.responseMin),
-            repair: formatMinutes(figs.repairMin),
-          })}
-          {parts ? <br /> : null}
-          {parts ? t('closes.repairSum', { repair: formatMinutes(figs.repairMin), parts }) : null}
-        </p>
-      ) : null}
+      <p className="v2-sub">
+        {t('closes.sum', {
+          downtime: formatMinutes(figs.downtimeMin),
+          response: formatMinutes(figs.responseMin),
+          waiting: formatMinutes(waitingMin),
+          repair: formatMinutes(workingMin),
+        })}
+        {waiting ? <br /> : null}
+        {waiting
+          ? t('closes.waitingSum', { waiting: formatMinutes(waitingMin), parts: waiting })
+          : null}
+      </p>
     </>
   );
 }

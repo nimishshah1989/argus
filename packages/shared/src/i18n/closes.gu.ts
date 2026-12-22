@@ -18,6 +18,7 @@ export const closesGu = gujarati(closesEn, {
   'closes.tile.response': 'રિસ્પોન્સ',
   'closes.tile.repair': 'રિપેર',
   'closes.tile.downtime': 'ડાઉનટાઇમ',
+  'closes.tile.waiting': 'રાહ',
   'closes.timeline.title': 'સમયનો સરવાળો',
   'closes.timeline.finish': 'પૂરું થયું',
   'closes.gap.response': 'કામ શરૂ થવા સુધી {{time}}',
@@ -25,8 +26,9 @@ export const closesGu = gujarati(closesEn, {
   'closes.gap.paused': '{{time}} થોભાવેલું',
   'closes.gap.pickup': '{{time}} હાથમાં લેવાની રાહ',
   'closes.gap.running': '{{time}} મશીન ચાલુ',
-  'closes.sum': 'ડાઉનટાઇમ {{downtime}} = રિસ્પોન્સ {{response}} + રિપેર {{repair}}',
-  'closes.repairSum': 'રિપેર {{repair}} = {{parts}}',
+  'closes.sum':
+    'ડાઉનટાઇમ {{downtime}} = રિસ્પોન્સ {{response}} + રાહ {{waiting}} + રિપેર {{repair}}',
+  'closes.waitingSum': 'રાહ {{waiting}} = {{parts}}',
   'closes.step1.hint':
     'હવે રોજનું રિપોર્ટ ફોર્મ ખૂલશે. તેમાં મશીન, સમસ્યા, સમય અને ડાઉનટાઇમ પહેલેથી ભરેલાં હશે.',
   'closes.step1.next': 'રિપોર્ટ ફોર્મ પર આગળ વધો',
