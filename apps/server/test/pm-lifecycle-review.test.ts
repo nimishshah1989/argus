@@ -228,7 +228,8 @@ describe('a PM job the generator already raised', () => {
     await ok(act(id, 'confirm', 'supervisor'));
     await ok(act(id, 'lock', 'head'));
 
-    expect(await advance()).toMatchObject({ raised: 1 });
+    // ADR 0276: the job opens on a person's start; the start takes over the job already open.
+    await ok(act(id, 'start', 'head'));
     expect(await pmTickets(machineId)).toHaveLength(1);
     const row = await ok(get(id));
     expect(row).toMatchObject({ state: 'locked', stage: 'in_progress' });
@@ -289,17 +290,19 @@ describe('a start from confirmed', () => {
 });
 
 describe('a date moved away and back to the same day', () => {
-  it('is raised again by the daily run, and its history names who the move took off', async () => {
+  it('raises no job on its day, and its history names who the move took off', async () => {
     const [id, machineId] = await confirmed();
     await ok(act(id, 'lock', 'head'));
-    expect(await advance()).toMatchObject({ raised: 1 });
-    const [first] = await pmTickets(machineId);
-    const cancelled = await ticketPost(`/api/v1/tickets/${first!.id}/cancel`, f.tokens.head!, {
+    // ADR 0276: the run raises no job on the day; a person's start opens one.
+    expect(await advance()).toMatchObject({ due: 0 });
+    expect(await pmTickets(machineId)).toHaveLength(0);
+    const started = await ok(act(id, 'start', 'head'));
+    const first = started.ticket as { id: string };
+    const cancelled = await ticketPost(`/api/v1/tickets/${first.id}/cancel`, f.tokens.head!, {
       reason: 'Raised by mistake',
     });
     expect(cancelled.statusCode, cancelled.body).toBe(200);
-    // Same date, same day: the run does not raise a job a person cancelled.
-    expect(await advance()).toMatchObject({ raised: 0 });
+    expect(await advance()).toMatchObject({ due: 0 });
 
     await ok(act(id, 'unlock', 'head'));
     // A person of this case's own: the technician is on another PM of today.
@@ -309,10 +312,9 @@ describe('a date moved away and back to the same day', () => {
     await ok(act(id, 'move', 'head', { plannedOn: today }));
     await ok(act(id, 'confirm', 'plant_head'));
     await ok(act(id, 'lock', 'head'));
-    expect(await advance()).toMatchObject({ raised: 1 });
-    expect(await pmTickets(machineId)).toHaveLength(2);
-    // And once only.
-    expect(await advance()).toMatchObject({ raised: 0 });
+    // Still no new job on its day (the due notice itself is covered in pm-lifecycle.test.ts).
+    await advance();
+    expect(await pmTickets(machineId)).toHaveLength(1);
 
     const moves = (await history(id)).filter((entry) => entry.action === 'move');
     expect(moves.map((entry) => entry.unassignedPersonIds)).toEqual([[planned], []]);

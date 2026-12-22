@@ -478,7 +478,8 @@ describe('POST /api/v1/pm/reschedule materialises a job (R3/R12)', () => {
       created: boolean;
     };
     expect(body).toMatchObject({ scheduledOn: MOVE_TO, created: true });
-    expect(body.ref).toMatch(/^WR-/);
+    // ADR 0276: a PM job is unnumbered until its report is filed.
+    expect(body.ref).toMatch(/^PMD-/);
 
     const row = (
       await admin.query(
