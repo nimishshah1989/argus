@@ -30,6 +30,12 @@ function jobsWords(t: TFunction, n: number): PmCalendarWords['jobs'] {
       planned: t('pm.calendar.legend.planned'),
     },
     moveDate: t('pm.calendar.moveDate'),
+    fixed: {
+      started: t('pm.calendar.fixed.started'),
+      done: t('pm.calendar.fixed.done'),
+      missed: t('pm.calendar.fixed.missed'),
+      other: t('pm.calendar.fixed.other'),
+    },
   };
 }
 
