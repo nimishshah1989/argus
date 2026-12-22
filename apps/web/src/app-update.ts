@@ -44,6 +44,26 @@ export function applyUpdate(registration: ServiceWorkerRegistration): void {
 }
 
 /**
+ * The `controllerchange` handler: reloads once when an update takes over. The first install also takes control of
+ * the open page (`clients.claim()`), a few seconds after a first visit; that is not an update, and reloading then
+ * threw away whatever the person was doing, such as a voice note being recorded. So a page that had no worker when
+ * it loaded only notes that it has one now.
+ */
+export function reloadOnUpdate(hadWorker: boolean, reload: () => void): () => void {
+  let controlled = hadWorker;
+  let reloading = false;
+  return () => {
+    if (!controlled) {
+      controlled = true;
+      return;
+    }
+    if (reloading) return;
+    reloading = true;
+    reload();
+  };
+}
+
+/**
  * The registration whose new version is installed and waiting, if any. A first install has no
  * controller and activates by itself, so only an update to a running app counts.
  */
@@ -51,12 +71,9 @@ export function useWaitingUpdate(): ServiceWorkerRegistration | null {
   const [waiting, setWaiting] = useState<ServiceWorkerRegistration | null>(null);
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-    let reloading = false;
-    const reload = () => {
-      if (reloading) return;
-      reloading = true;
-      window.location.reload();
-    };
+    const reload = reloadOnUpdate(navigator.serviceWorker.controller !== null, () =>
+      window.location.reload(),
+    );
     const watch = (registration: ServiceWorkerRegistration) => {
       const check = () => {
         if (registration.waiting && navigator.serviceWorker.controller) setWaiting(registration);
