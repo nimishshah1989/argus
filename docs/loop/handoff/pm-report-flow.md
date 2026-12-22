@@ -23,3 +23,13 @@ once PR 1133 (cell names) has merged (one branch per thread). Seed commit: ADR 0
 - Not yet: `/pm/reschedule` projection drag still raises a job (now `PMD-`); ADR rule 3 says it should make a date.
   Do it in step (b) or its own change.
 - Bundle: /mnt/project-files/pm-workflow/pm-report-flow.bundle.
+
+## Added 22 Dec evening: demo-test fixes (same PR)
+
+- A move keeps the people on a PM date (ADR 0096 addendum). `pm/clashes.ts` marks a kept person `notFree` when they
+  are on another confirmed or locked PM that day or away on the roster; PM dates list and page show "not free that
+  day". Nobody is taken off by the system.
+- A move stores the day it left as `target_on` (when empty); the calendar's due day reads `targetOn ?? plannedOn`.
+- The PM date page's checklist and the close form share `screens/v2/pm-points.ts`: section headings, the form's
+  words, readings with their unit ("Taper X (mm)").
+- Not done: the server does not re-check people's roster when production agrees the new day; the mark is the warning.

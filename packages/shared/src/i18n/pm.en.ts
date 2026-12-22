@@ -97,6 +97,7 @@ export const pmEn = {
   'pm.jobs.sub': 'Tick the plan, record the readings and finish',
   'pm.point': 'Point {{n}}',
   'pm.pointText': '{{n}}. {{text}}',
+  'pm.readingUnit': '{{what}} ({{unit}})',
   'pm.close.title': 'Finish PM',
   'pm.close.action': 'Finish PM',
   'pm.close.checklist': 'Checklist',

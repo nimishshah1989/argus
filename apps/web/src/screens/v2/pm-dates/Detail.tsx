@@ -56,7 +56,12 @@ function Facts({ item }: { item: PmDate }) {
       id: 'people',
       label: t('pmdates.col.people'),
       value: item.assignments.length
-        ? item.assignments.map((a) => `${a.name} (${t(`pmdates.role.${a.role}`)})`).join(', ')
+        ? item.assignments
+            .map((a) => {
+              const who = `${a.name} (${t(`pmdates.role.${a.role}`)})`;
+              return a.notFree ? t('pmdates.notFree', { name: who }) : who;
+            })
+            .join(', ')
         : t('pmdates.nobody'),
     },
     ...(item.ticket

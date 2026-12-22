@@ -110,7 +110,12 @@ function PeopleCell({ item }: { item: PmDate }) {
   return (
     <span className="v2-pmd-pills">
       {item.assignments.map((a) => (
-        <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
+        <EntityChip
+          key={a.personId}
+          kind="person"
+          id={a.personId}
+          label={a.notFree ? t('pmdates.notFree', { name: a.name }) : a.name}
+        />
       ))}
     </span>
   );
