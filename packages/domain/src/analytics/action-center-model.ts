@@ -209,7 +209,7 @@ function codeLabel(data: EngineData, code: string): string {
 /** The code as the platform writes it: `ATC (Automatic Tool Changer)`, or the bare code when it has no label. */
 export function codeTitle(data: EngineData, code: string): string {
   const label = codeLabel(data, code);
-  return label === '' ? code : `${code} (${label})`;
+  return label === '' || label.toLowerCase() === code.toLowerCase() ? code : `${code} (${label})`;
 }
 
 /** One CNC report as the rules read it. */
