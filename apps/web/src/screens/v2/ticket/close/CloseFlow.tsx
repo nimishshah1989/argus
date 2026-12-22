@@ -4,12 +4,13 @@ import type { CommandAction, CommandBody, Config, TicketDetail } from '../../../
 import {
   closeAt,
   earliestFinish,
-  finishFigures,
   stepFinish,
   STEP_MIN,
 } from '../../../../components/closeFinish.js';
+import { closeTimeline } from '../../../../components/closeTimeline.js';
 import { formatClock, formatMinutes, machineLabel } from '../../../../components/format.js';
-import { FactRows, FinishTime, MinuteTiles, ScreenFooter } from '../../../../ui/v2/close-kit.js';
+import { FinishTime, ScreenFooter } from '../../../../ui/v2/close-kit.js';
+import { CloseFigures, TimelineCard } from './TimelineCard.js';
 import { Button } from '../../../../ui/v2/button.js';
 import { Notice } from '../../../../ui/v2/notice.js';
 import { CloseHead } from './CloseHead.js';
@@ -36,33 +37,16 @@ export interface CloseFlowProps {
   onExit: () => void;
 }
 
-/** The machine, its status chip and the three facts the finish time is judged against. */
-function TicketFacts(props: CloseFlowProps & { responseMin: number | null }) {
-  const { t } = useTranslation();
+/** The machine and its status chip. */
+function TicketHead(props: CloseFlowProps) {
   const { ticket } = props.detail;
-  const zone = props.config.timeZone;
-  const started = ticket.startedAt
-    ? t('closes.workStarted', {
-        time: formatClock(ticket.startedAt, zone),
-        response: formatMinutes(props.responseMin),
-      })
-    : '—';
   return (
-    <>
-      <section className="v2-card v2-pad">
-        <div className="v2-card-head">
-          <h2 className="v2-h2">{machineLabel(ticket, props.config.machines)}</h2>
-          <StatusBadge status={ticket.status} handedOver={ticket.handedOver} />
-        </div>
-      </section>
-      <FactRows
-        rows={[
-          { label: t('closes.fact.reported'), value: formatClock(ticket.reportedAt, zone) },
-          { label: t('closes.fact.workStarted'), value: started },
-          { label: t('closes.fact.waiting'), value: formatMinutes(ticket.figures?.waitMin ?? 0) },
-        ]}
-      />
-    </>
+    <section className="v2-card v2-pad">
+      <div className="v2-card-head">
+        <h2 className="v2-h2">{machineLabel(ticket, props.config.machines)}</h2>
+        <StatusBadge status={ticket.status} handedOver={ticket.handedOver} />
+      </div>
+    </section>
   );
 }
 
@@ -74,13 +58,13 @@ function FinishStep(props: CloseFlowProps & { onNext: (finish: Date, openedAt: D
   const floor = new Date(Math.min(earliestFinish(detail).getTime(), now.getTime()));
   const [finish, setFinish] = useState(now);
   const zone = config.timeZone;
-  const figs = finishFigures(detail, finish);
+  const timeline = closeTimeline(detail, finish);
   const step = (minutes: number) => setFinish(stepFinish(finish, minutes, floor, now));
   const behind = Math.round((now.getTime() - finish.getTime()) / 60_000);
   return (
     <>
       <CloseHead title={t('closes.step1.title')} onBack={props.onExit} />
-      <TicketFacts {...props} responseMin={figs.responseMin} />
+      <TicketHead {...props} />
       <FinishTime
         title={t('closes.finish.title')}
         label={t('closes.finish.label')}
@@ -102,13 +86,8 @@ function FinishStep(props: CloseFlowProps & { onNext: (finish: Date, openedAt: D
         onNow={() => setFinish(now)}
         onLater={() => step(STEP_MIN)}
       />
-      <MinuteTiles
-        tiles={[
-          { label: t('closes.tile.response'), value: formatMinutes(figs.responseMin) },
-          { label: t('closes.tile.repair'), value: formatMinutes(figs.repairMin) },
-          { label: t('closes.tile.downtime'), value: formatMinutes(figs.downtimeMin) },
-        ]}
-      />
+      <TimelineCard timeline={timeline} zone={zone} />
+      <CloseFigures timeline={timeline} />
       <ScreenFooter hint={t('closes.step1.hint')}>
         <Button primary onClick={() => props.onNext(finish, now)}>
           {t('closes.step1.next')}
@@ -228,7 +207,7 @@ function CloseScreens(props: CloseFlowProps) {
     const fresh = initialReportValues(
       props.detail.ticket,
       props.config,
-      finishFigures(props.detail, chosen),
+      closeTimeline(props.detail, chosen).figures,
       chosen,
     );
     setFinish({ at: chosen, openedAt });
