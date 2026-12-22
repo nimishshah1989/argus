@@ -18,6 +18,7 @@ import { formatNumber } from './format.js';
 import { isProduction, machineAge } from './machine-facts.js';
 import { dayNumber, dmy } from './plant-date.js';
 import type { ComputeInput } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * The Action Center's machine rules (ticket 44, packet 44a): recur, freq/rise, cell, long, mttr, newm, spares and
@@ -129,7 +130,7 @@ function cellNudges(ctx: ActionContext): ActionCenterRecord[] {
       key: actionCenterKey.cell(cell, code),
       rule: 'cell',
       sev: machineIds.length >= 4 ? 'high' : 'med',
-      title: `Cell ${cell}: ${codeTitle(ctx.data, code)} on ${machineIds.length} machines (${list.length} breakdowns in ${c.cellDays} days)`,
+      title: `${cellTitle(cell)}: ${codeTitle(ctx.data, code)} on ${machineIds.length} machines (${list.length} breakdowns in ${c.cellDays} days)`,
       machines: machineIds,
       entries: list.length,
       ev: ctx.latest(list)?.day ?? null,

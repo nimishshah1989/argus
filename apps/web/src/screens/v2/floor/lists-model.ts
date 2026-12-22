@@ -55,6 +55,19 @@ export type SignoffModel =
     }
   | { kind: 'answered'; lines: { text: string; quiet: boolean }[] };
 
+/** A follow-up task under its complaint (Bhaven's note D9): its state pill, what is left, and "pending N days". */
+export type FollowUpLine = {
+  id: string;
+  state: 'pending' | 'in_progress' | 'overdue' | 'done';
+  text: string;
+  /** "Task pending · 3 days" or "Task completed · 22 Dec". */
+  line: string;
+};
+
+/** Whole days a task has waited: from when it was left to now, never below 0. */
+export const pendingDays = (leftAtIso: string, nowIso: string): number =>
+  Math.max(0, Math.floor((Date.parse(nowIso) - Date.parse(leftAtIso)) / 86_400_000));
+
 /** One My complaints card (a list item): place, pill, "kind · REF", problem, reported time, then its controls. */
 export type ComplaintCard = {
   id: string;
@@ -69,6 +82,8 @@ export type ComplaintCard = {
   /** The Cancel button's word when this login may cancel the ticket; null hides it. */
   cancel: string | null;
   signoff: SignoffModel | null;
+  /** The follow-up tasks left on this complaint that production may see; empty when none. */
+  tasks: FollowUpLine[];
 };
 
 /** "Load more" under a list: absent, offered, or fetching. */

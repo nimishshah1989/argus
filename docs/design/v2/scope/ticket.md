@@ -184,12 +184,43 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Finish time of a task                             | Bhaven's note D10 | new    | Done sheet: the close screen's 5 min earlier / Now / 5 min later                          |
 | Follow-up downtime                                | Bhaven's note D10 | new    | ticket facts of the breakdown, its own line apart from the repair downtime                |
 
+## Bhaven's notes D1, D2, D7 and the bug sweep (22 Dec 2026, ADRs 0296-0298)
+
+| Item                                                    | Source         | v2      | Where in v2                                                                                           |
+| ------------------------------------------------------- | -------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| Send on WhatsApp: head, problem, times, figures         | ticket page    | better  | the same, then the report, who worked, every step of the history and "As of" (the other app's format) |
+| Ticket PDF: ticket, report, figures                     | Print report   | better  | the same, then a Work timeline: who worked and every step, the same lines as the message              |
+| Breakdown Category, Maintenance Code: search box + menu | close report   | better  | one field each: type to filter, pick from the list                                                    |
+| Long menus (Machine ID, person pickers)                 | close, actions | better  | searchable when there are 13 or more choices; short lists stay plain menus                            |
+| Hand to: every person                                   | Transfer       | changed | maintenance and vendor people only; the server refuses anyone else                                    |
+| Done By, Supported By: every person                     | close report   | changed | maintenance and vendor people only; Observed By keeps everyone                                        |
+| Done By starts empty without a lead                     | close report   | better  | starts with the closer when they worked it, else whoever worked most                                  |
+
+## Bhaven's note D10, the task clock (22 Dec 2026)
+
+| Item                                                       | Source          | v2   | Where in v2                                                     |
+| ---------------------------------------------------------- | --------------- | ---- | --------------------------------------------------------------- |
+| Typed machine-stopped minutes on a task started before D10 | task Done sheet | same | kept only for those tasks; every new task is timed by the clock |
+| A task's own machine-stopped minutes                       | Follow-up card  | same | the task's Follow-up card, as before                            |
+
 ## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
 
 | Item                                   | Source            | v2     | Where in v2                  |
 | -------------------------------------- | ----------------- | ------ | ---------------------------- |
 | Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
 | Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |
+
+## One minute rule for ticket figures (D6 rounding, 22 Dec 2026)
+
+| Item                                                          | Source            | v2     | Where in v2                                                                                                               |
+| ------------------------------------------------------------- | ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Same Response / Repair / Downtime on close screen, facts, PDF | Bhaven D6, tester | better | tickets closed from the rule date store and show minutes read at the clock minute; figures add up; past records unchanged |
+
+## Who sees a follow-up task (Bhaven's note D9, 22 Dec 2026)
+
+| Item                           | Source           | v2  | Where in v2                                                    |
+| ------------------------------ | ---------------- | --- | -------------------------------------------------------------- |
+| Keep a follow-up task internal | Bhaven's note D9 | new | close forms' Follow-up task block: "Who sees this task" choice |
 
 ## Production's OK on a done follow-up task (Bhaven D11, 22 Dec 2026)
 

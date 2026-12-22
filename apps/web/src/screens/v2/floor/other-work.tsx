@@ -1,15 +1,12 @@
 import { type ReactNode } from 'react';
-import {
-  FieldLabel,
-  Line,
-  QuickChip,
-  SelectBox,
-  TextArea,
-  TextInput,
-} from '../../../ui/v2/floor-kit.js';
+import { FieldLabel, Line, QuickChip, SelectBox, TextArea } from '../../../ui/v2/floor-kit.js';
+import { ChoiceControl } from '../../../ui/v2/choice-control.js';
 import { Wizard } from '../../../ui/v2/wizard.js';
 import type { OtherWorkForm, OtherWorkModel } from './model.js';
 import { Who, SentView } from './report-steps.js';
+
+/** The floor's big box look, on the place field too. */
+const FLOOR_FIELD = 'v2-floor-field';
 
 /** The "Other work" flow: its form, urgency chips and wizard, beside the report flow in `View.tsx`. */
 
@@ -48,21 +45,20 @@ function OtherWorkBody({ m, on }: { m: OtherWorkModel; on: OtherWorkActions }) {
       <Line quiet>{m.intro}</Line>
       <div className="v2-floor-field-group">
         <FieldLabel htmlFor="other-place">{m.where.label}</FieldLabel>
-        <SelectBox
+        <ChoiceControl
           id="other-place"
-          value={m.form.place}
-          onChange={(e) => on.onForm({ place: e.target.value })}
-        >
-          <option value="">{m.where.choose}</option>
-          {m.where.places.map((place) => (
-            <option key={place}>{place}</option>
-          ))}
-        </SelectBox>
-        <TextInput
-          aria-label={m.where.typedLabel}
-          placeholder={m.where.typedLabel}
-          value={m.form.typed}
-          onChange={(e) => on.onForm({ typed: e.target.value })}
+          inputClassName={FLOOR_FIELD}
+          typed
+          value={m.form.place || m.form.typed}
+          options={m.where.places.map((place) => ({ value: place, label: place }))}
+          empty={m.where.choose}
+          onChange={(value) =>
+            on.onForm(
+              m.where.places.includes(value)
+                ? { place: value, typed: '' }
+                : { place: '', typed: value },
+            )
+          }
         />
       </div>
       <div className="v2-floor-field-group">

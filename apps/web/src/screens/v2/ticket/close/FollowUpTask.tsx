@@ -10,6 +10,8 @@ export interface TaskDraft {
   text: string;
   reasonCode: string;
   expectedOn: string;
+  /** Kept from production's phone (Bhaven's note D9); production sees the task unless this is ticked. */
+  internal?: boolean;
 }
 
 export const NO_TASK: TaskDraft = { on: false, text: '', reasonCode: '', expectedOn: '' };
@@ -27,6 +29,7 @@ export function taskInput(draft: TaskDraft): TaskInput | undefined {
     text,
     reasonCode: draft.reasonCode,
     ...(draft.expectedOn ? { expectedOn: draft.expectedOn } : {}),
+    ...(draft.internal ? { internal: true } : {}),
   };
 }
 
@@ -81,6 +84,11 @@ function TaskLeaveFields({ config, draft, onChange }: TaskProps) {
         />
         <p className="v2-crud-hint">{t('tasks.expectedHint')}</p>
       </Field>
+      <TickRow
+        label={t('tasks.keepInternal')}
+        checked={draft.internal === true}
+        onChange={(internal) => onChange({ ...draft, internal })}
+      />
     </div>
   );
 }

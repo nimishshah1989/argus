@@ -15,6 +15,7 @@ import {
 } from '../../../ui/v2/floor-kit.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
+import './floor-tasks.css';
 import type {
   CancelModel,
   DisputeModel,
@@ -104,6 +105,13 @@ function Complaint({ card, on }: { card: MineModel['cards'][number]; on: MineAct
       {card.stopped ? <Line bad>{card.kindLine}</Line> : <Line quiet>{card.kindLine}</Line>}
       <Line>{card.problem}</Line>
       <Line quiet>{card.reported}</Line>
+      {card.tasks.map((task) => (
+        <div key={task.id} className="v2-floor-task" data-task={task.id}>
+          <StatusPill group="task" id={task.state} />
+          <Line>{task.text}</Line>
+          <Line quiet>{task.line}</Line>
+        </div>
+      ))}
       {card.signoff ? <Signoff id={card.id} signoff={card.signoff} on={on} /> : null}
       {card.cancel ? (
         <Actions>

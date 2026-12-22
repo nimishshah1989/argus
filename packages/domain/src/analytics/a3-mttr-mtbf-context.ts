@@ -12,6 +12,7 @@ import { isProduction, machineAge } from './machine-facts.js';
 import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import { categoryOrder, cellOrder } from './cell-order.js';
 import type { EngineData, MachineRow, MoveRow } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * A3's analysis model (ticket 40, packet 40d): the production breakdown rows and the four MTBF bases. MTTR is the
@@ -78,7 +79,7 @@ export interface A3Context {
   plant: Group;
 }
 
-export const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : `Cell ${cell}`);
+export const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : cellTitle(cell));
 
 export const mttrOf = (group: Group): number => (group.count > 0 ? group.hours / group.count : 0);
 

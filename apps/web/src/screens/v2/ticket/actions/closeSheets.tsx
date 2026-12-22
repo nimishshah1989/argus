@@ -35,7 +35,15 @@ function taskOf(values: Record<string, string>): { task?: TaskInput } {
   const reasonCode = values.taskReason ?? '';
   if (!text || !reasonCode) return {};
   const expectedOn = (values.taskExpectedOn ?? '').trim();
-  return { task: { text, reasonCode, ...(expectedOn ? { expectedOn } : {}) } };
+  const internal = values.taskVisibility === 'internal';
+  return {
+    task: {
+      text,
+      reasonCode,
+      ...(expectedOn ? { expectedOn } : {}),
+      ...(internal ? { internal } : {}),
+    },
+  };
 }
 
 /** The plant's own task reasons, with the ones switched off left out. */
@@ -61,6 +69,7 @@ function CloseSheet(
     submit: string;
     fields: FormField[];
     footnote?: string;
+    initial?: Record<string, string>;
     note?: (values: Record<string, string>) => string | null;
     blocked?: (values: Record<string, string>) => boolean;
     body: (values: Record<string, string>) => CommandBody;
@@ -80,6 +89,7 @@ function CloseSheet(
       backLabel={t('closes.back')}
       actingAs={name ? t('closes.actingAs', { name }) : undefined}
       fields={p.fields}
+      initial={p.initial}
       footnote={p.footnote}
       note={p.note}
       blocked={p.blocked}
@@ -109,6 +119,19 @@ export function NoReportSheet(p: CloseSheetProps) {
         ]
       : []),
     { name: 'taskExpectedOn', label: t('tasks.expectedLabel'), kind: 'date' as const },
+    ...(reasons.length
+      ? [
+          {
+            name: 'taskVisibility',
+            label: t('tasks.visibility'),
+            kind: 'choice' as const,
+            choices: [
+              { value: 'shown', label: t('tasks.visibilityShown') },
+              { value: 'internal', label: t('tasks.visibilityInternal') },
+            ],
+          },
+        ]
+      : []),
   ];
   return (
     <CloseSheet
@@ -118,6 +141,7 @@ export function NoReportSheet(p: CloseSheetProps) {
       submit={t('closes.noReport.submit')}
       footnote={reasons.length ? t('tasks.leaveHint') : undefined}
       fields={fields}
+      initial={{ taskVisibility: 'shown' }}
       note={(values) =>
         Boolean((values.taskText ?? '').trim()) !== Boolean(values.taskReason)
           ? t('tasks.incomplete')

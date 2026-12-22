@@ -104,6 +104,7 @@ function Actions(props: TicketViewProps) {
           command={(action, body) => run(ticket.id, action, body)}
           pending={pending}
           error={error}
+          events={detail.events}
           onFlow={onFlow}
         />
       ) : null}

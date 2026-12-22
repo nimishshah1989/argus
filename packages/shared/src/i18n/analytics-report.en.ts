@@ -12,7 +12,7 @@ export const analyticsReportEn = {
   'analytics.report.empty': 'Nothing was recorded in this period, so this report is empty.',
   'analytics.content.report.dailyChart': 'Breakdowns and hours, day by day',
   'analytics.content.report.monthsChart': 'Breakdowns and hours, month by month',
-  'analytics.content.report.yearMonthsChart': 'Breakdowns and hours, month by month',
+  'analytics.content.report.yearMonthsChart': 'Breakdowns and hours by month, last year and this',
   'analytics.content.report.paretoChart': 'Where the downtime comes from',
   'analytics.content.report.dayAxis': 'Day',
   'analytics.content.report.monthAxis': 'Month',

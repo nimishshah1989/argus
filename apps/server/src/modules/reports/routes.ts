@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import type { Figures } from '@uptimo/domain';
 import { breakdownPdfNeedsCell, canBreakdownPdf, type ActorContext } from '@uptimo/domain';
-import { apiError } from '@uptimo/shared';
+import { apiError, historyLines } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { loginAdminById, peopleByIds, requireAuth, tenantInfo } from '../identity/index.js';
 import type { AppConfig } from '../../kernel/index.js';
@@ -16,7 +16,15 @@ import { registerReportPdfs } from './report-pdf.js';
 import { registerWorkbookRoute } from './workbook-route.js';
 import { registerAuditPackRoute } from './audit-pack/route.js';
 import { renderOrBusy, sendBytes, type PdfDeps } from './pdf-send.js';
-import { figuresFromRow, loadReport, pdfTicketRow, type StoredReport } from '../tickets/index.js';
+import {
+  figuresFromRow,
+  loadReport,
+  pdfTicketRow,
+  ticketStory,
+  type StoredReport,
+  type TicketStory,
+} from '../tickets/index.js';
+import { listsForEngine } from '../plant/index.js';
 
 interface PdfTicket {
   id: string;
@@ -44,6 +52,8 @@ interface PdfContext {
   ticket: PdfTicket;
   report: StoredReport | null;
   people: Record<string, string>;
+  story: TicketStory;
+  reasonLabels: Record<string, string>;
 }
 
 function machineOf(row: Record<string, unknown>): PdfTicket['machine'] {
@@ -72,13 +82,22 @@ function ticketOf(row: Record<string, unknown>): PdfTicket {
   };
 }
 
+/** The name of everyone the report and the history mention. */
 async function personNames(
   client: PoolClient,
   tenantId: string,
   report: StoredReport | null,
+  story: TicketStory,
 ): Promise<Record<string, string>> {
-  if (!report) return {};
-  const ids = [...new Set(report.people.map((person) => person.personId))];
+  const ids = [
+    ...new Set(
+      [
+        ...(report?.people ?? []).map((person) => person.personId),
+        ...story.people.map((person) => person.personId),
+        ...story.events.flatMap((event) => [event.actingPersonId, event.toPersonId]),
+      ].filter((id): id is string => Boolean(id)),
+    ),
+  ];
   if (ids.length === 0) return {};
   const rows = await peopleByIds(client, tenantId, ids);
   return Object.fromEntries(rows.map((row) => [row.id as string, row.name as string]));
@@ -94,6 +113,8 @@ async function loadPdfContext(
   const row = (await withMachines(client, tenantId, found))[0];
   const tenant = await tenantInfo(client, tenantId);
   const report = await loadReport(client, ticketId);
+  const story = await ticketStory(client, ticketId);
+  const reasons = (await listsForEngine(client)).filter((item) => item.list === 'wait_reason');
   return {
     tenant: {
       name: tenant.name as string,
@@ -102,7 +123,28 @@ async function loadPdfContext(
     },
     ticket: ticketOf(row as Record<string, unknown>),
     report,
-    people: await personNames(client, tenantId, report),
+    people: await personNames(client, tenantId, report, story),
+    story,
+    reasonLabels: Object.fromEntries(reasons.map((item) => [item.code, item.label])),
+  };
+}
+
+const ROLE_WORDS: Record<string, string> = { lead: 'Lead', primary: 'Primary', support: 'Support' };
+
+/** The work timeline (D2): the same lines the WhatsApp message carries, and who worked how long. */
+function storyFor(context: PdfContext): NonNullable<ReportPdfInput['story']> {
+  const { story, people } = context;
+  return {
+    lines: historyLines(story.events, {
+      names: people,
+      reasonLabels: context.reasonLabels,
+      timeZone: context.tenant.timeZone,
+    }),
+    people: story.people.map((person) => ({
+      name: people[person.personId] ?? person.personId,
+      role: person.role ? (ROLE_WORDS[person.role] ?? null) : null,
+      minutes: person.minutes,
+    })),
   };
 }
 
@@ -120,6 +162,7 @@ function pdfInput(context: PdfContext, svg: string): ReportPdfInput {
     report: context.report as StoredReport,
     people: { done: namesFor(context, 'done'), supported: namesFor(context, 'supported') },
     qr: { svg },
+    story: storyFor(context),
     generatedAt: new Date(),
   };
 }
