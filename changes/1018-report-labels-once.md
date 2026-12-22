@@ -1,1 +1,1 @@
-Report tables print each word once: a cell named "Cell A" reads "Cell A" (not "Cell Cell A") and a maintenance code whose label is the code itself reads "M" (not "M M").
+Annual and Monthly report fixes from the 22 Dec demo test: a cell named "Cell A" reads "Cell A" (not "Cell Cell A"); a maintenance code whose label is the code itself reads "M" (not "M M"); the annual month list starts at the first month with records; no "0 machines were added" sentence in a year with none.
