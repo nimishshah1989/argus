@@ -82,6 +82,15 @@ export const taskRowSchema = z
     startedByPersonId: z.string().nullable(),
     closedAt: z.string().datetime({ offset: true }).nullable(),
     closedByPersonId: z.string().nullable(),
+    /** Production's OK on the done task (D11): waiting, given or refused, by whom and when; null when not asked. */
+    production: z
+      .object({
+        state: z.enum(['waiting', 'confirmed', 'disputed']),
+        byPersonId: z.string().nullable(),
+        at: z.string().datetime({ offset: true }).nullable(),
+      })
+      .nullable()
+      .optional(),
   })
   .strict();
 export type TaskRow = z.infer<typeof taskRowSchema>;

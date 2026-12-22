@@ -101,12 +101,14 @@ function signoffOf(ticket: Ticket, ctx: ListsContext, t: TFunction): SignoffMode
   if (shows !== 'ask') return null;
   const answer = ctx.answer?.ticketId === ticket.id ? ctx.answer : null;
   const closed = timeOf(ticket.closedAt);
+  // a follow-up task is asked about as a task: "Is this task done?" (D11)
+  const words = ticket.parentId ? 'tasks.signoff' : 'signoff';
   return {
     kind: 'ask',
-    title: t('signoff.ask'),
-    body: closed ? t('signoff.askBody', { time: closed }) : null,
-    yes: t('signoff.yes'),
-    no: t('signoff.no'),
+    title: t(`${words}.ask`),
+    body: closed ? t(`${words}.askBody`, { time: closed }) : null,
+    yes: t(`${words}.yes`),
+    no: t(`${words}.no`),
     error: refusalText(answer?.refusal ?? null, t),
     busy: answer?.pending ?? false,
   };
@@ -118,7 +120,8 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     ref: ticket.ref,
     place: complaintPlace(ticket, ctx.machines),
     pill: complaintPill(ticket),
-    kindLine: `${t(KIND[ticket.kind])} · ${ticket.ref}`,
+    // a follow-up task left behind a breakdown says so (D11), not "Work request"
+    kindLine: `${t(ticket.parentId ? 'tasks.followUpKind' : KIND[ticket.kind])} · ${ticket.ref}`,
     stopped: ticket.kind === 'stopped',
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,

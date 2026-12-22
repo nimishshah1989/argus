@@ -27,7 +27,7 @@ import { resolveActingPerson } from './acting.js';
 import { afterClose, checkTaskInput } from './tasks.js';
 import { leavePmFollowUp, numberFiledPm, preparePmClose } from './pm-close.js';
 import { checkHandoverTarget } from './targets.js';
-import { loginInTicketCell, otherCellRefusal, reopenConflict } from './handback.js';
+import { loginInTicketCell, otherCellRefusal, raisedParentOf, reopenConflict } from './handback.js';
 import { checkLockout, lockoutField } from './lockout.js';
 import { refreshSeverity } from './severity.js';
 import { raise } from './raise.js';
@@ -76,7 +76,10 @@ async function loadTicketContext(client: PoolClient, tx: tm.Tx): Promise<tm.Load
         ? await isOnRoster(client, tx.tenantId, tx.actingPersonId, new Date())
         : false,
     pendingLevels: domain.pendingEscalationLevels(events),
-    sameCell: tx.action === 'handback' ? loginInTicketCell(tx, row) : false,
+    sameCell:
+      tx.action === 'handback'
+        ? loginInTicketCell(tx, row) || (await raisedParentOf(client, tx, row))
+        : false,
   };
 }
 

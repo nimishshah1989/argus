@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { Config, TicketDetail } from '../../../../api.js';
-import { formatMinutes } from '../../../../components/format.js';
+import { formatDateTime, formatMinutes, peopleNames } from '../../../../components/format.js';
 import { StatusTag } from './StatusTag.js';
 import { shownRef } from '../../ticket-ref.js';
 
@@ -14,6 +14,18 @@ function reasonLabels(config?: Config): Record<string, string> {
   const labels: Record<string, string> = {};
   for (const item of config?.lists.task_reason ?? []) labels[item.code] = item.label;
   return labels;
+}
+
+/** Production's OK on a done task (Bhaven's 22 Dec note D11): waiting, or given / refused by whom and when. */
+function productionLine(task: TaskRow, names: Record<string, string>, t: TFunction): string | null {
+  const ok = task.production;
+  if (!ok) return null;
+  if (ok.state === 'waiting') return t('tasks.production.waiting');
+  const who = ok.byPersonId
+    ? (names[ok.byPersonId] ?? t('common.teamMember'))
+    : t('common.teamMember');
+  const when = ok.at ? formatDateTime(ok.at) : '';
+  return t(`tasks.production.${ok.state}`, { name: who, time: when });
 }
 
 /** "Waiting for spare · expected 2026-11-20 · 45 min machine-stopped": what a task row says under its words. */
@@ -60,8 +72,15 @@ function LeftFrom({ detail, labels }: { detail: TicketDetail; labels: Record<str
   );
 }
 
-function TaskLink({ task, labels }: { task: TaskRow; labels: Record<string, string> }) {
+interface TaskLinkProps {
+  task: TaskRow;
+  labels: Record<string, string>;
+  names: Record<string, string>;
+}
+
+function TaskLink({ task, labels, names }: TaskLinkProps) {
   const { t } = useTranslation();
+  const production = productionLine(task, names, t);
   return (
     <li>
       <Link to={`/desk/${task.id}`} className="v2-ticket-task">
@@ -71,6 +90,7 @@ function TaskLink({ task, labels }: { task: TaskRow; labels: Record<string, stri
         </span>
         <span>{task.text}</span>
         <span className="v2-sub">{taskLine(task, labels, t)}</span>
+        {production ? <span className="v2-sub">{production}</span> : null}
       </Link>
     </li>
   );
@@ -85,6 +105,7 @@ export function TaskCard({ detail, config }: { detail: TicketDetail; config?: Co
   const { tasks, taskSummary, parent } = detail;
   if (!parent && tasks.length === 0) return null;
   const labels = reasonLabels(config);
+  const names = peopleNames(config?.people);
   const label = t(parent ? 'tasks.thisTask' : 'tasks.title');
   const box = taskSummary.box;
   return (
@@ -110,7 +131,7 @@ export function TaskCard({ detail, config }: { detail: TicketDetail; config?: Co
           </div>
           <ul className="v2-ticket-tasks">
             {tasks.map((task) => (
-              <TaskLink key={task.id} task={task} labels={labels} />
+              <TaskLink key={task.id} task={task} labels={labels} names={names} />
             ))}
           </ul>
         </>

@@ -77,9 +77,23 @@ export async function appendParentEvent(
 export async function taskRowsOf(tx: Db, tenantId: string, parentId: string): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT id, ref, status, problem, task_reason, task_expected_on::text AS task_expected_on, task_down_min,
-              lead_person_id, closed_at, closed_by_person_id
-         FROM ticket WHERE tenant_id = $1 AND parent_id = $2 AND status <> 'cancelled' ORDER BY ref`,
+      `SELECT t.id, t.ref, t.status, t.problem, t.task_reason, t.task_expected_on::text AS task_expected_on,
+              t.task_down_min, t.lead_person_id, t.closed_at, t.closed_by_person_id,
+              asked.seq IS NOT NULL AS signoff_asked, answer.type AS signoff_answer,
+              answer.acting_person_id AS signoff_by, answer.at AS signoff_at
+         FROM ticket t
+         -- production's OK on a done task (D11): the latest close that asked, and the first answer after it
+         LEFT JOIN LATERAL (
+           SELECT c.seq FROM ticket_event c
+            WHERE c.tenant_id = t.tenant_id AND c.ticket_id = t.id AND c.type = 'close'
+              AND c.payload->>'handbackRequested' = 'true'
+            ORDER BY c.seq DESC LIMIT 1) asked ON true
+         LEFT JOIN LATERAL (
+           SELECT a.type, a.acting_person_id, a.at FROM ticket_event a
+            WHERE a.tenant_id = t.tenant_id AND a.ticket_id = t.id AND a.seq > asked.seq
+              AND a.type IN ('handback_confirm', 'handback_dispute')
+            ORDER BY a.seq LIMIT 1) answer ON true
+         WHERE t.tenant_id = $1 AND t.parent_id = $2 AND t.status <> 'cancelled' ORDER BY t.ref`,
       [tenantId, parentId],
     )
   ).rows;
