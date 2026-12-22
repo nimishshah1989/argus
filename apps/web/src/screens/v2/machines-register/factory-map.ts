@@ -62,6 +62,14 @@ export function factoryMap(
   return { locations, count: kept.length };
 }
 
+/**
+ * A cell's machines in words (Bhaven's review row 38, 22 Dec): "N machines", then each register's count when the
+ * cell holds more than one register (CNC with Process or Conventional), in the register's own order.
+ */
+export function cellCounts(cell: MapCell): MapSegment[] {
+  return mapSegments(cell.machines);
+}
+
 const cellText = (raw: string | null | undefined) => text(raw);
 const numberOr = (n: number | null) => (n === null ? '' : n);
 

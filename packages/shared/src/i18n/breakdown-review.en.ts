@@ -59,4 +59,5 @@ export const breakdownReviewEn = {
   'bdReview.photos.remove': 'Remove',
   'bdReview.photos.sending': 'Sending the photos…',
   'bdReview.photos.failed': 'A photo could not be sent: {{reason}}',
+  'bdReview.problemLabel': 'Problem description',
 } as const;

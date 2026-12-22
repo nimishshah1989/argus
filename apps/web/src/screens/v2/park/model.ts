@@ -115,4 +115,13 @@ export const PARKED: readonly ParkedItem[] = [
     from: 'review.park.place.machinePage',
     to: '/analytics/machines?screen=registers',
   },
+  // Row 88 (22 Dec): off the browser Live board; the wall TV view still shows both.
+  {
+    id: 'live-ages-day',
+    row: 88,
+    name: 'review.park.item.liveAgesDay',
+    sub: 'review.park.item.liveAgesDay.sub',
+    from: 'review.park.place.liveBoard',
+    to: '/desk/board?kiosk=1',
+  },
 ];

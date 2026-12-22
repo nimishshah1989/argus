@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { getBoardToday, getConfig, getMe, getState } from '../../../api.js';
+import { getBoardToday, getConfig, getCrew, getMe, getState } from '../../../api.js';
 import { DeskTabBar } from '../desk/tab-bar.js';
 import { errorMessage } from '../../../components/format.js';
 import { useSyncStatus } from '../../../data/index.js';
@@ -45,12 +45,17 @@ export function BoardPage({ drawer = null }: { drawer?: DrawerSpec | null }): Re
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig, ...live });
   // A refused or failed day score leaves the tiles on a dash; the board stays up.
   const today = useQuery({ queryKey: ['board-today'], queryFn: getBoardToday, ...live });
+  // Row 88: who is on each machine; a refused or failed read leaves the leads alone.
+  const crew = useQuery({ queryKey: ['crew'], queryFn: getCrew, enabled: !tv, ...live });
   const me = useQuery({ queryKey: ['me'], queryFn: getMe, enabled: !tv }).data?.user;
   const role = me?.role;
   const nav = onDeskSide(useNav('today', role));
   const model =
     state.data && config.data
-      ? boardModel({ state: state.data, config: config.data, today: today.data, tv }, t)
+      ? boardModel(
+          { state: state.data, config: config.data, today: today.data, tv, crew: crew.data?.items },
+          t,
+        )
       : null;
   const retry = () => {
     void state.refetch();

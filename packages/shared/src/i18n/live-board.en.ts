@@ -53,4 +53,13 @@ export const liveBoardEn = {
   'live.fleet.otherType': 'Other',
   'live.fleet.otherSegment': 'Other machines',
   'live.fleet.workRequests': 'Work requests (not machines): {{count}} open',
+  'live.attending': 'On it: {{people}}',
+  'live.summary.notStarted': 'Nobody started',
+  'live.summary.notStarted.sub': 'Stopped, nobody on it yet',
+  'live.summary.progress': 'In progress',
+  'live.summary.progress.sub': 'Being repaired now',
+  'live.summary.paused': 'Paused',
+  'live.summary.paused.sub': 'The team paused the job',
+  'live.summary.waiting': 'Waiting',
+  'live.summary.waiting.sub': 'For a spare, a vendor or an approval',
 };

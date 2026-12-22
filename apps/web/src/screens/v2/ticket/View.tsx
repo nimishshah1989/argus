@@ -53,10 +53,15 @@ export type TicketViewProps = {
  * inside the last header on the page. The title and ref sit in the Shell's header, not here.
  */
 function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
+  const { t } = useTranslation();
   const lede = model.takeaways['ticket.minutes'];
   return (
     <header className="v2-stack v2-ticket-gap-sm">
-      <p className="v2-lede">{model.problem}</p>
+      {/* Bhaven's review row 53 (22 Dec): the problem stands apart from the Note under it, labelled and boxed. */}
+      <section className="elw-problem" aria-label={t('bdReview.problemLabel')}>
+        <p className="elw-problem-label">{t('bdReview.problemLabel')}</p>
+        <p className="v2-lede elw-problem-text">{model.problem}</p>
+      </section>
       {lede ? <Takeaway data={lede} /> : null}
       <div className="v2-ticket-chips">
         {model.chips.map((chip) => (

@@ -1,3 +1,4 @@
+import type { SummaryItem } from './attend.js';
 import type { TFunction } from 'i18next';
 import type { TakeawayData, Takeaways } from '../../../ui/v2/takeaway.js';
 import { formatMinutes } from '../../../components/format.js';
@@ -45,6 +46,8 @@ export interface StopRowModel {
   /** Segment name · cell; in the waiting column the wait reason's label · cell. */
   sub: string;
   longest: boolean;
+  /** Who is on it (row 88): "Ravi, Sunil"; absent or empty when nobody is. */
+  people?: string;
 }
 
 export interface BoardColumn {
@@ -122,6 +125,8 @@ export interface BoardModel {
   takeaways: Takeaways;
   /** Every machine as a tile (row 80); null on the TV. */
   fleet?: Fleet | null;
+  /** Row 88: Nobody started, In progress, Paused, Waiting at the top of the browser board; null on the TV. */
+  summary?: SummaryItem[] | null;
 }
 
 /** The links beside the Desk tabs: none on the TV; Report a problem (/floor) and Open TV view (wide only) elsewhere. The Desk is the rail's. */

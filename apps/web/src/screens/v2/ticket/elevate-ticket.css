@@ -53,3 +53,23 @@
 .v2-app .elw-minutes .v2-fact-value.v2-num {
   font-size: var(--text-v2-title);
 }
+
+/* Bhaven's review row 53 (22 Dec): the problem description in a labelled box, apart from the Note below it. */
+.v2-app .elw-problem {
+  margin-bottom: var(--space-v2-inner);
+  padding: var(--space-v2-inner) var(--space-v2-gap);
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-card);
+  background: var(--color-v2-panel);
+}
+.v2-app .elw-problem-label {
+  margin: 0 0 4px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.v2-app .elw-problem-text {
+  margin: 0;
+  font-weight: 700;
+}

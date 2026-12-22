@@ -47,9 +47,9 @@ describe('the fleet timeline names the machines added (Bhaven review row 35)', (
     ]);
   });
 
-  it('shows twelve machines of a busy year and counts the rest', () => {
+  it('lists every machine of a busy year, none cut off (row 35, 22 Dec)', () => {
     const rows = Array.from(
-      { length: 15 },
+      { length: 40 },
       (_, i) => [`VC-${i}`, 'V', 'CNC', '2022'] as [string, string, string, string],
     );
     const spec = expansionSpec(
@@ -57,7 +57,7 @@ describe('the fleet timeline names the machines added (Bhaven review row 35)', (
       words,
     )!;
     const year = spec.bars[0]!.details![2]!;
-    expect(year).toHaveLength(13);
-    expect(year[12]).toBe('and 3 more');
+    expect(year).toHaveLength(40);
+    expect(year.some((line) => line.includes('more'))).toBe(false);
   });
 });
