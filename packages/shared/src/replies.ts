@@ -8,7 +8,12 @@ import {
   setupProgressSchema,
 } from './setup.js';
 import { diagnosisReplySchema } from './ai.js';
-import { speechHeardSchema, speechLearnedSchema, speechStatusSchema } from './speech.js';
+import {
+  speechEnglishSchema,
+  speechHeardSchema,
+  speechLearnedSchema,
+  speechStatusSchema,
+} from './speech.js';
 import { auditPackSummarySchema } from './audit-pack.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import {
@@ -224,6 +229,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`PUT ${P}/speech/language`]: okReplySchema,
   [`POST ${P}/speech/notes`]: speechHeardSchema,
   [`POST ${P}/speech/approved`]: null,
+  [`POST ${P}/speech/english`]: speechEnglishSchema,
   [`GET ${P}/speech/learned`]: speechLearnedSchema,
   [`GET ${P}/tickets/:id/why-why.pdf`]: null,
   [`GET ${P}/reports/day.pdf`]: null,

@@ -4,8 +4,8 @@ import { z } from 'zod';
 export const SPEECH_LANGS = ['gu-IN', 'hi-IN', 'en-IN'] as const;
 export type SpeechLang = (typeof SPEECH_LANGS)[number];
 
-/** One voice note: about 30 seconds of speech as a phone records it. */
-export const SPEECH_AUDIO_MAX_BYTES = 512 * 1024;
+/** One voice note: about 30 seconds of speech as a phone records it (iPhones record near 200 kbit/s; 22 Dec). */
+export const SPEECH_AUDIO_MAX_BYTES = 2 * 1024 * 1024;
 export const SPEECH_AUDIO_TYPES = ['audio/webm', 'audio/ogg', 'audio/mp4', 'audio/wav'] as const;
 /** The text boxes that have a mic. */
 export const SPEECH_FIELDS = ['problem', 'action'] as const;
@@ -70,6 +70,14 @@ export const speechApprovedSchema = z
   })
   .strict();
 export type SpeechApproved = z.infer<typeof speechApprovedSchema>;
+
+/** `POST /speech/english`: words typed or corrected in the worker's language, to put into English. */
+export const speechEnglishBodySchema = z
+  .object({ text: text.min(1), lang: z.enum(['gu-IN', 'hi-IN']) })
+  .strict();
+export type SpeechEnglishBody = z.infer<typeof speechEnglishBodySchema>;
+export const speechEnglishSchema = z.object({ english: z.string() }).strict();
+export type SpeechEnglish = z.infer<typeof speechEnglishSchema>;
 
 /** `GET /speech/learned`: how often the worker changed nothing, and the words they keep correcting. */
 export const speechLearnedSchema = z

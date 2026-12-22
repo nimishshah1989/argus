@@ -33,3 +33,18 @@ export const rulesToEnglish: SpeakConvert = (said) => {
     via: 'rules',
   });
 };
+
+/**
+ * The server's English when the plant reads voice on the server, else (or when it fails) the word list. The word
+ * list only spells Gujarati and Hindi in English letters, so it is the last resort (22 Dec, BD-0550).
+ */
+export function serverOrRules(
+  english: ((text: string, lang: SpeechLang) => Promise<string | null>) | undefined,
+): SpeakConvert {
+  if (!english) return rulesToEnglish;
+  return async (said, lang) => {
+    const made = await english(said.trim(), lang).catch(() => null);
+    if (!made) return rulesToEnglish(said, lang);
+    return { english: made, terms: normaliseText(said).terms, via: 'ai' };
+  };
+}
