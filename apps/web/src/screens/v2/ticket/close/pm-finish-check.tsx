@@ -47,6 +47,26 @@ function Gaps(props: {
   );
 }
 
+/** The one reason box: required while some unticked point has no note of its own. */
+function ReasonField(props: { label: string; required: boolean; draft: PmDraft; onChange: Draft }) {
+  const { t } = useTranslation();
+  return (
+    <Field id="pm-undone-reason" label={props.label}>
+      <textarea
+        id="pm-undone-reason"
+        rows={3}
+        maxLength={1000}
+        required={props.required}
+        placeholder={t('pm.finish.reasonPlaceholder')}
+        value={props.draft.undoneReason}
+        onChange={(event) =>
+          props.onChange((current) => ({ ...current, undoneReason: event.target.value }))
+        }
+      />
+    </Field>
+  );
+}
+
 /**
  * The step Finish opens when the report has gaps (ADR 0276): the points left unticked and the readings left empty,
  * listed by the form's words. An unticked point needs a reason before the report is filed: its own note counts, so the
@@ -83,19 +103,12 @@ export function FinishCheck(props: {
         notes={props.draft.notes}
       />
       {hasUndone ? (
-        <Field id="pm-undone-reason" label={needsReason ? label : t('pm.finish.reasonOptional')}>
-          <textarea
-            id="pm-undone-reason"
-            rows={3}
-            maxLength={1000}
-            required={needsReason}
-            placeholder={t('pm.finish.reasonPlaceholder')}
-            value={props.draft.undoneReason}
-            onChange={(event) =>
-              props.onChange((current) => ({ ...current, undoneReason: event.target.value }))
-            }
-          />
-        </Field>
+        <ReasonField
+          label={needsReason ? label : t('pm.finish.reasonOptional')}
+          required={needsReason}
+          draft={props.draft}
+          onChange={props.onChange}
+        />
       ) : null}
       {props.error ? <Notice tone="loss" title={props.error} /> : null}
       <ScreenFooter hint={hasUndone ? t('pm.finish.hintReason') : t('pm.finish.hint')}>
