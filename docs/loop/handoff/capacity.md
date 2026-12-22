@@ -20,3 +20,8 @@
 - Checked in a browser at desktop and phone width on the demo plant with made-up specs (22 Dec): fixed the row
   count text, spec boxes now sit in a grid, utilities (compressors, generators) are left out. No e2e spec yet.
   Wireframe approval for the two pages is not recorded.
+
+## 22 Dec follow-up
+
+- Demo tester: "Stopped with no backup" read a green 0 while every stop's backups were unknown. Now a dash (or the
+  known count, neutral) with how many are not known (`aloneFigure`, `capacity/alone.test.ts`).

@@ -3,6 +3,7 @@ import { reportFloorEn } from './report-floor.en.js';
 
 export const reportFloorGu = gujarati(reportFloorEn, {
   'reportFloor.hint': 'મશીન લખો, અથવા નીચે તેનું ગ્રુપ ટેપ કરો.',
+  'reportFloor.hintNoGroups': 'મશીનનો કોડ અથવા નંબર લખો.',
   'reportFloor.find': 'મશીન શોધો',
   'reportFloor.findPlaceholder': 'દા.ત. VC-17 અથવા ફક્ત 17',
   'reportFloor.recent': 'તમારાં તાજેતરનાં:',

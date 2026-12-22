@@ -155,9 +155,9 @@ const sparesOf = (value: unknown, clean: Cleaner): string[] => {
 };
 
 const cleanerOf =
-  (redactor: Redactor): Cleaner =>
+  (r: Redactor | null): Cleaner =>
   (value) =>
-    redactor.redact(value) as string;
+    r ? (r.redact(value) as string) : value;
 
 const codes = (ids: unknown): string[] => (ids as string[]).map(personCode);
 
@@ -314,10 +314,10 @@ const registerLegal = (row: Row, clean: Cleaner): LegalLine => {
  * included; the engine cuts it at its `asOf`. A ticket with a parent is a task; the rest are tickets. No figure may
  * echo free text except as a drill label: names and phones in it are replaced before it reaches the engine.
  */
-export async function loadEngineData(tx: Db, tenantId: string): Promise<EngineData> {
-  // One connection runs one query at a time, so these are read in turn.
+export async function loadEngineData(tx: Db, tenantId: string, redact = true): Promise<EngineData> {
+  // One connection runs one query at a time, so these are read in turn. `redact` false: a download (ADR 0229).
   const { time_zone: timeZone } = await tenantInfo(tx, tenantId);
-  const clean = cleanerOf(createRedactor(await redactionTerms(tx, tenantId)));
+  const clean = cleanerOf(redact ? createRedactor(await redactionTerms(tx, tenantId)) : null);
   const machines = await machinesForEngine(tx);
   const moves = await movesForEngine(tx);
   const shifts = await shiftsForEngine(tx, tenantId);

@@ -3,6 +3,7 @@ import { formatInr, formatPercent, normalizeLabel } from './format.js';
 import { isProduction } from './machine-facts.js';
 import { effectiveHours, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * A9, the risk core (ticket 42, packet 42a): the bottleneck page's first four KPIs and its three risk and capacity
@@ -351,7 +352,7 @@ function cellTable(fleet: readonly BottleneckRisk[]): Table {
       const capacity = capacityOf(group);
       return {
         row: [
-          cell === '' ? 'No cell assigned' : `Cell ${cell}`,
+          cell === '' ? 'No cell assigned' : cellTitle(cell),
           String(capacity.count),
           formatPercent(capacity.effective / capacity.count),
           inr(capacity.hours, 0),

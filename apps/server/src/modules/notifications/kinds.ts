@@ -17,6 +17,8 @@ export const KINDS = {
   'pm.moved': 'Maintenance moved a planned PM to another date',
   'pm.assigned': 'You are on a planned PM',
   'pm.unconfirmed': 'A PM planned for today is not confirmed by production',
+  // ADR 0276: a locked PM's day has come; no job is raised until a person starts it.
+  'pm.due': 'A PM you are on is due today',
   // Chat (ADR 0155): never the text, the sender or the chat's name, which a lock screen would show to anyone.
   'chat.message': 'New chat message',
   // ADR 0162: a supervisor asked this person to take a ticket; a tap opens the ticket.

@@ -1,6 +1,7 @@
 /** Ticket 15: the floor's report flow, Sent, Other work and My complaints (design lock slice 1, A1 to A3). */
 export const reportFloorEn = {
   'reportFloor.hint': 'Type the machine, or tap its group below.',
+  'reportFloor.hintNoGroups': 'Type the machine code or its number.',
   'reportFloor.find': 'Find a machine',
   'reportFloor.findPlaceholder': 'e.g. VC-17 or just 17',
   'reportFloor.recent': 'Your recent:',

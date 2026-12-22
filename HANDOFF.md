@@ -1,29 +1,14 @@
 # HANDOFF
 
-_Overwritten at the end of every session. Keep under 30 lines. Facts only._
+## Where this session stopped (22 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix ticket times and follow-up tasks" · **Branch:** claude/project-thread-0oppxy
+- PR "Report rows say each word once" (this branch): engine `bareCell`/`cellTitle` (packages/domain/src/analytics/cell-name.ts) used by every `Cell …` label; `codeLabel`/`codeTitle` print a code once when its list label only repeats it; annual month list skips leading months with no records; annual "machines added" sentence hidden when none were added; chart title "Breakdowns and hours by month, last year and this".
+- Tests: packages/domain/test/report-labels-once.test.ts, apps/web/src/screens/v2/annual-report/added-none.test.ts (both fail without the fix).
+- Not changed: annual team table "<name> Team" (name + type, as the old report); the Reports section subtitle "How the month and the year went" (shared by Monthly and Annual tabs).
 
-## This PR: Bhaven's 22 Dec app-testing notes D6, D3, D11 (words) — issue 1134
-
-- D6 cause (BD-0550 on the demo, read-only): reported 20:08:56, first start 20:09:41, transfer 20:12, pickup
-  20:14, pause 20:16:45 to 20:17:46. "Work started" showed `ticket.startedAt`, which a pickup overwrites (8:14);
-  Response counts from the first start (1 min). Repair is the wall clock from the first start, pauses and pickup
-  wait inside (DOMAIN §5, kept). Downtime 12 not 13: seconds hidden, each figure rounded on its own.
-- Close screen: `components/closeTimeline.ts` lays out the stretches and rounds them together (largest remainder),
-  so the boxes follow Bhaven's D6 definitions: Response, Repair (hands-on), Waiting (paused + pickup wait),
-  Downtime = their sum (BD-0550: 1 + 9 + 3 = 13). Stored repair minutes and MTTR are unchanged. Anything irregular
-  (running again, cancel, correction, dispute, upgrade) falls back to the domain's 3 boxes. Coverage rows: plan
-  seed plan/ticket-times-seed (Nimish's yes on a card, 22 Dec 16:05Z).
-- Ticket page: Work started = first start and who did it; "Waiting for production" fact from the sign-off.
-- History: a done task reads "Task done"; handback_confirm / handback_dispute in words (`detail.timeline.*`, the
-  `timeline.*` namespace is frozen); an unknown type falls back to "Update", never the raw name.
-- Cosmos read-only: no app-closed breakdown has wrong minutes (1 PM close only); imported started times differ
-  from the first event by under a minute on 237 rows, kept as recorded.
-- D3: the stop rule is unchanged (downtime ends at maintenance's close or "machine running").
-- Tested: tsc, eslint, vitest shared + web (tools/* need private data, pre-existing), local demo screenshot.
+- Report downloads (bug sweep 22 Dec, ADR 0229, seed plan/downloads-as-recorded-seed): `loadEngineData(tx, id, false)` skips the redactor for the workbook, report PDFs and audit pack only; PDF slanted labels rotate about their own point; annual PDF period "1 January to <date>"; number headings right-aligned; one heading per repeated title, "None in this period." for an empty table; monthly headline hours = the month's own total (12-month chart's last point).
 
 ## Next
 
-- PR 2 (D10, D11 approval): task Start/Done from the clock, machine-stopped question, follow-up downtime line.
-- PR 3 (D9): pending tasks on the floor phone and Desk, keep-internal switch.
+- After merge: live check on Cosmos and demo; tester re-tests Annual and Monthly labels.
+- tools/answer-key, pii, pseudonymise, no-utility-guess tests need private data (`pnpm private-data:pull`, ADR 0241); they fail locally in a sandbox without it, CI has it.

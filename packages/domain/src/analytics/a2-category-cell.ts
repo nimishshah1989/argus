@@ -4,6 +4,7 @@ import { isProduction } from './machine-facts.js';
 import { effectiveHours, countedIds, isPm, sourcedReports, type SourcedReport } from './rows.js';
 import { categoryOrder, cellOrder } from './cell-order.js';
 import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * A2, the category and cell analysis (ticket 40, packet 40c): the platform's own page, whole — the 14 category rows,
@@ -32,7 +33,7 @@ const safeFraction = (part: number, whole: number): number => (whole > 0 ? part 
 /** The key's two-decimal chart value, the platform's own `Math.round(v*100)/100`. */
 const chartValue = (value: number): number => Math.round(value * 100) / 100;
 
-const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : `Cell ${cell}`);
+const cellName = (cell: string): string => (cell === NO_CELL ? 'No cell' : cellTitle(cell));
 
 interface A2Entry {
   row: SourcedReport;

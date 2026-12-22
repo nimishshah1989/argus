@@ -34,6 +34,7 @@ async function datesAround(
     machineCode: date.machineCode,
     title: date.planTitle,
     plannedOn: date.plannedOn,
+    targetOn: date.targetOn,
     toleranceDays: date.toleranceDays,
     stage: date.stage,
     ticketId: date.ticket?.id ?? null,

@@ -29,6 +29,8 @@ export interface NewListItem {
   active: boolean;
   isVendor?: boolean;
   pausesSla?: boolean;
+  /** A machine category's register code (ADR 0227); other lists leave it empty. */
+  tag?: string;
 }
 
 export interface NewShift {
@@ -103,7 +105,7 @@ export async function insertListItems(
 ): Promise<void> {
   for (const item of lists) {
     await tx.query(
-      'INSERT INTO list_item (tenant_id, list, code, label, sort, active, is_vendor, pauses_sla) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)',
+      'INSERT INTO list_item (tenant_id, list, code, label, sort, active, is_vendor, pauses_sla, tag) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)',
       [
         tenantId,
         item.list,
@@ -113,6 +115,7 @@ export async function insertListItems(
         item.active,
         item.isVendor ?? false,
         item.pausesSla ?? false,
+        item.tag ?? null,
       ],
     );
   }
@@ -211,7 +214,9 @@ export async function insertPmPlans(
 ): Promise<void> {
   const exists = (await tx.query("SELECT to_regclass('public.pm_plan') AS table")).rows[0]?.table;
   if (!exists) return;
-  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
+  // By tenant, not row security alone: the owner login that seeds may bypass it, and a demo server's trials share codes.
+  const machines = (await tx.query('SELECT id, code FROM machine WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{
     id: string;
     code: string;
   }>;
@@ -256,7 +261,9 @@ export async function insertAssetRegisters(
   const exists = (await tx.query("SELECT to_regclass('public.asset_register') AS table")).rows[0]
     ?.table;
   if (!exists) return [];
-  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
+  // By tenant, not row security alone: the owner login that seeds may bypass it, and a demo server's trials share codes.
+  const machines = (await tx.query('SELECT id, code FROM machine WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{
     id: string;
     code: string;
   }>;

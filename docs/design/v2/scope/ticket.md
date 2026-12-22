@@ -190,3 +190,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | ---------------------------------------------------------- | --------------- | ---- | --------------------------------------------------------------- |
 | Typed machine-stopped minutes on a task started before D10 | task Done sheet | same | kept only for those tasks; every new task is timed by the clock |
 | A task's own machine-stopped minutes                       | Follow-up card  | same | the task's Follow-up card, as before                            |
+
+## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
+
+| Item                                   | Source            | v2     | Where in v2                  |
+| -------------------------------------- | ----------------- | ------ | ---------------------------- |
+| Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
+| Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |

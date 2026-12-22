@@ -4,8 +4,9 @@ import {
   ruleReplySchema,
   type RuleReply,
 } from '@uptimo/shared/escalation-settings';
-import type { PersonAdmin } from '@uptimo/shared/people';
+import type { Person } from '@uptimo/shared/config';
 import type { CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js';
+import { peopleLookup } from './people-lookup.js';
 
 /**
  * The escalation ladder (ticket 31): when a clock is missed, who is told at which level, after how long and
@@ -20,7 +21,7 @@ const CHANNEL_KEY: LabelKey = 'plant.ladder.channel.push';
 
 const rowsOf = <T,>(c: CrudCtx, name: string) => c.lookups[name] as T[];
 const personName = (c: CrudCtx, id: string | null) =>
-  id ? (rowsOf<PersonAdmin>(c, 'people').find((person) => person.id === id)?.name ?? '') : '';
+  id ? (rowsOf<Person>(c, 'people').find((person) => person.id === id)?.name ?? '') : '';
 const triggerText = (trigger: string, c: CrudCtx) => c.t(`plant.ladder.trigger.${trigger}`);
 const roleText = (role: string, c: CrudCtx) => c.t(`plant.ladder.role.${role}`);
 const levelText = (level: string, c: CrudCtx) => c.t(`plant.roster.level.${level}`);
@@ -44,7 +45,7 @@ export const ladderSpec: CrudSpec<RuleReply> = {
   addKey: 'plant.ladder.add',
   introKey: 'plant.ladder.intro',
   footnoteKey: 'plant.audit',
-  lookups: { people: { key: 'people', path: '/api/v1/people' } },
+  lookups: { people: peopleLookup },
   fields: [
     {
       name: 'trigger',
@@ -78,7 +79,7 @@ export const ladderSpec: CrudSpec<RuleReply> = {
       labelKey: 'plant.ladder.person',
       kind: 'choice',
       choices: (c) =>
-        rowsOf<PersonAdmin>(c, 'people')
+        rowsOf<Person>(c, 'people')
           .filter((person) => person.active)
           .map((person) => ({ value: person.id, label: person.name })),
     },
