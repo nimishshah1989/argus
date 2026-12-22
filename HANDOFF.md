@@ -19,6 +19,9 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Local result: 2.6% without the exclusion, 0.0% with it (56 lines left, dashboard fixture.ts: two decisions with
   the same shape and different data). 0 Sonar issues in the new files.
 
+- The PR lists the approved screens whose files changed (`Screens:`); loop-guard refuses `Screens: none` when
+  anything outside the kit changes, even a pure refactor.
+
 ## Next
 
 - Expected score after merge: 92 (data protection 8 red until the repo is private and GitHub purges old views).
