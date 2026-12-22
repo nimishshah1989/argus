@@ -256,7 +256,20 @@ const BY_LIST: Record<string, readonly string[]> = {
   location: [...new Set(FLEETS.map((fleet) => fleet.location))],
   cell: [...new Set(FLEETS.map((fleet) => fleet.cell))],
   task_reason: ['Waiting for spare', 'Waiting for vendor', 'Needs a planned stop', 'Other'],
+  // The factory setup Add machine picks a DG set's capacity from (ADR 0227).
+  machine_capacity: ['250 KVA', '500 KVA', '750 KVA'],
 };
+
+/** The factory setup's machine categories, each under its register (ADR 0227), so a prospect's Add machine has them. */
+const CATEGORIES: ListSeed[] = [
+  ...new Map(FLEETS.map((fleet) => [fleet.category, fleet.segment])).entries(),
+].map(([category, segment]) => ({
+  list: 'machine_category',
+  code: category.toLowerCase().slice(0, 40),
+  label: category,
+  active: true,
+  tag: segment,
+}));
 
 export function demoLists(): ListSeed[] {
   const plain = (list: string, code: string): ListSeed => ({
@@ -276,6 +289,7 @@ export function demoLists(): ListSeed[] {
       pausesSla: label !== 'Other' && label !== 'Waiting for approval / PO',
     })),
     ...Object.entries(BY_LIST).flatMap(([list, codes]) => codes.map((code) => plain(list, code))),
+    ...CATEGORIES,
   ];
 }
 

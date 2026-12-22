@@ -240,7 +240,7 @@ describe('pm.generate by the calendar (R7)', () => {
     const raised = tickets[0];
     expect(raised.kind).toBe('general');
     expect(raised.status).toBe('open');
-    expect(raised.ref).toMatch(/^WR-/);
+    expect(raised.ref).toMatch(/^PMD-/);
     expect(raised.problem).toBe('PM due: VC-T1 preventive maintenance');
     expect(new Date(raised.reported_at).toISOString()).toBe(DUE_DAY.toISOString());
     // R4: only the merged raise input's fields; no work type or location is invented.

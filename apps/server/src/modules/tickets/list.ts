@@ -270,6 +270,12 @@ async function machineAverageOf(
 
 type LoadedEvent = Awaited<ReturnType<typeof sql.loadEvents>>[number];
 
+/** Who an assign or a transfer named (ADR 0162; Bhaven's demo note D4), or null. */
+const toPersonOf = (event: LoadedEvent): string | null =>
+  event.type === 'assign' || event.type === 'transfer'
+    ? ((event.payload?.toPersonId as string | undefined) ?? null)
+    : null;
+
 /** One event of a ticket's detail reply. */
 function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
   return {
@@ -286,8 +292,7 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
         ? ((event.payload?.level as string | undefined) ?? null)
         : null,
     task: (event.payload?.task as object | undefined) ?? null,
-    toPersonId:
-      event.type === 'assign' ? ((event.payload?.toPersonId as string | undefined) ?? null) : null,
+    toPersonId: toPersonOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,
   };

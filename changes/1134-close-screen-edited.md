@@ -1,0 +1,1 @@
+- The close screen keeps its four boxes on a ticket an admin corrected (every demo sample ticket carries such a correction); when it does show three, it says why.

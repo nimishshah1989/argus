@@ -24,7 +24,7 @@ describe('S24 Annual Report from the engine reply', () => {
   });
 
   it('says the period and offers the PDF and the Excel downloads', () => {
-    expect(model().period).toBe('2026 to 11 November');
+    expect(model().period).toBe('1 January to 11 November 2026');
     expect(model().links.map((l) => l.href)).toEqual([
       '/api/v1/reports/annual.pdf',
       '/api/v1/reports/workbook.xlsx',

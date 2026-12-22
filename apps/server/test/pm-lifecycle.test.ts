@@ -1,6 +1,6 @@
 // ADR 0095: the lifecycle of a planned PM date, end to end. One date is driven through every state (proposed far
 // ahead, notified by the daily run, a refusal with another date, moved by maintenance, confirmed, locked, people put
-// on it, its job raised on the day, done by the job's close), then the side cases: missed, cancel, a supervisor of
+// on it, its people told on the day, its job opened by a start, done by the job's close), then the side cases: missed, cancel, a supervisor of
 // another cell, the roster, the old generator, another plant, the setting and the planner's port.
 import { withTenant } from '@uptimo/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -230,7 +230,7 @@ describe('one planned PM date, from proposed to done', () => {
 
   it('is notified exactly once when the daily run runs twice on the notice day', async () => {
     const noticeDay = clockAt(addDays(far, -15));
-    expect(await advance(noticeDay)).toMatchObject({ tenants: 1, notified: 1, raised: 0 });
+    expect(await advance(noticeDay)).toMatchObject({ tenants: 1, notified: 1, due: 0 });
     expect(await advance(noticeDay)).toMatchObject({ notified: 0 });
     const row = (await get(id)).json();
     expect(row).toMatchObject({ state: 'notified', stage: 'notified' });
@@ -280,8 +280,8 @@ describe('one planned PM date, from proposed to done', () => {
     expect(await told('pm.moved')).toEqual([people.supervisor, people.plant_head].sort());
 
     // The new date is already inside the notice window: the next run sends the notice, a second run does not.
-    expect(await advance(new Date())).toMatchObject({ notified: 1, raised: 0, unconfirmed: 1 });
-    expect(await advance(new Date())).toMatchObject({ notified: 0, raised: 0, unconfirmed: 0 });
+    expect(await advance(new Date())).toMatchObject({ notified: 1, due: 0, unconfirmed: 1 });
+    expect(await advance(new Date())).toMatchObject({ notified: 0, due: 0, unconfirmed: 0 });
     expect((await get(id)).json().state).toBe('notified');
     expect(await told('pm.notice')).toEqual(
       [people.supervisor, people.supervisor, people.plant_head, people.plant_head].sort(),
@@ -423,8 +423,12 @@ describe('one planned PM date, from proposed to done', () => {
     ).toEqual([]);
   });
 
-  it('gets one job from the daily run on its day; a second run and the old generator raise nothing', async () => {
-    expect(await advance(new Date())).toMatchObject({ raised: 1, notified: 0, missed: 0 });
+  it('is due on its day: the daily run tells its people and raises no job; a person’s start opens one, unnumbered', async () => {
+    // ADR 0276: no ticket before a person starts the PM, and no PM number before its report is filed.
+    expect(await advance(new Date())).toMatchObject({ due: 1, notified: 0, missed: 0 });
+    expect(await pmTickets(M_FREE)).toHaveLength(0);
+    expect(await advance(new Date())).toMatchObject({ due: 0 });
+    await ok(act(id, 'start', 'technician'));
     const tickets = await pmTickets(M_FREE);
     expect(tickets).toHaveLength(1);
     expect(tickets[0]).toMatchObject({ status: 'open', scheduled_on: today });
@@ -432,9 +436,9 @@ describe('one planned PM date, from proposed to done', () => {
     const row = (await get(id)).json();
     expect(row).toMatchObject({ state: 'locked', stage: 'in_progress' });
     expect(row.ticket).toMatchObject({ id: ticketId, status: 'open' });
-    expect(row.ticket.ref).toMatch(/^WR-/);
+    expect(row.ticket.ref).toMatch(/^PMD-/);
 
-    expect(await advance(new Date())).toMatchObject({ raised: 0 });
+    expect(await advance(new Date())).toMatchObject({ due: 0 });
     expect(await generate()).toMatchObject({ raised: 0 });
     expect(await pmTickets(M_FREE)).toHaveLength(1);
     // The confirmed but unlocked second date gets no job from the run.
@@ -474,7 +478,7 @@ describe('one planned PM date, from proposed to done', () => {
     // Done is final.
     for (const command of ['confirm', 'lock', 'unlock', 'cancel', 'start'])
       expect((await act(id, command, 'admin')).statusCode, command).toBe(409);
-    expect(await advance(new Date())).toMatchObject({ raised: 0, settled: 0, missed: 0 });
+    expect(await advance(new Date())).toMatchObject({ due: 0, settled: 0, missed: 0 });
   });
 
   it('has one audit entry for every move, with states, dates, actor and reason', async () => {
@@ -505,7 +509,9 @@ describe('one planned PM date, from proposed to done', () => {
     expect(proposed.login_id).not.toBeNull();
     // The daily run has no login; a person's move names one.
     expect(rows[1]!.login_id).toBeNull();
-    expect(rows[11]!).toMatchObject({ login_id: null, after: { state: 'locked', ticketId } });
+    // The start is a person's (ADR 0276), so it names their login.
+    expect(rows[11]!.login_id).not.toBeNull();
+    expect(rows[11]!).toMatchObject({ after: { state: 'locked', ticketId } });
     expect(rows[12]!.after).toMatchObject({ state: 'done', by: people.technician });
 
     const history = (await get(id)).json().history as Array<Record<string, unknown>>;
@@ -558,7 +564,7 @@ describe('a job that is cancelled', () => {
       ticket: null,
     });
 
-    expect(await advance(new Date())).toMatchObject({ raised: 0 });
+    expect(await advance(new Date())).toMatchObject({ due: 0 });
     expect(await pmTickets(machineId)).toHaveLength(1);
     // A person may start it again, or cancel the date.
     expect(await ok(act(id, 'cancel', 'head'))).toMatchObject({ state: 'cancelled' });
@@ -576,7 +582,7 @@ describe('missed', () => {
     // Locked, but its machine is scrapped before the day: the run cannot raise a job and leaves the date.
     await f.admin.query("UPDATE machine SET status = 'scrapped' WHERE id = $1", [machineId]);
 
-    expect(await advance(clockAt(addDays(today, 2)))).toMatchObject({ missed: 0, raised: 0 });
+    expect(await advance(clockAt(addDays(today, 2)))).toMatchObject({ missed: 0, due: 0 });
     expect((await get(id)).json().state).toBe('locked');
     const run = await advance(clockAt(addDays(today, 3)));
     expect(run.missed).toBeGreaterThanOrEqual(1);
@@ -655,7 +661,7 @@ describe('another plant', () => {
 
     // The other plant's daily run touches nothing here, and under its own row security it sees no date.
     const before = (await get(id)).json();
-    expect(await advance(new Date(), B)).toMatchObject({ tenants: 1, notified: 0, raised: 0 });
+    expect(await advance(new Date(), B)).toMatchObject({ tenants: 1, notified: 0, due: 0 });
     expect((await get(id)).json()).toEqual(before);
     expect(await told('pm.notice', B)).toEqual([]);
     const seen = await withTenant(f.db.app, B, (client) =>
