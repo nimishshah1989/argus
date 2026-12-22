@@ -15,6 +15,7 @@ import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { ProductionSwitch, ProductionTag } from './machine-production.js';
 import { shiftHours } from './model.js';
+import { bareCell } from '../cell-name.js';
 
 /** The plant settings screens, each one a config for `CrudPage` (D5): what the rows say and which fields a form asks. */
 
@@ -54,7 +55,6 @@ const statusChip = (row: MachineReply, c: CrudCtx) => (
  * The plant stores a cell as its bare label ("6"); an older row, a form or a fixture may say "Cell 6"
  * or "Cell-6". One normalisation, so a row never reads "Cell Cell 6".
  */
-const bareCell = (cell: string) => cell.trim().replace(/^cell[\s-]+/i, '');
 const cellText = (cell: string, c: CrudCtx) =>
   c.t('plant.machines.cellN', { cell: bareCell(cell) });
 const cellOf = (row: MachineReply, c: CrudCtx) =>
