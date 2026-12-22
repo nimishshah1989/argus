@@ -30,12 +30,12 @@ beforeAll(async () => {
 });
 afterAll(() => f.stop());
 
-const typeOf = async (asRecorded: boolean): Promise<string | undefined> =>
+const typeOf = async (asRecorded: boolean): Promise<string | null | undefined> =>
   withTenant(
     f.db.app,
     A,
     async (tx) =>
-      (await loadEngineData(tx, A, { asRecorded })).amc.find((line) => line.id === id)?.type,
+      (await loadEngineData(tx, A, !asRecorded)).amc?.find((line) => line.id === id)?.type,
   );
 
 describe('text in the plant’s own downloads', () => {

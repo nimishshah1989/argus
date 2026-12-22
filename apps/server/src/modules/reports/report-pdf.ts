@@ -231,7 +231,7 @@ async function loadReport(
 ): Promise<Loaded> {
   return withTenant(deps.pool, tenantId, async (tx) => {
     const asOf = asked ?? (await plantToday(tx, tenantId));
-    const data = await loadEngineData(tx, tenantId, { asRecorded: true });
+    const data = await loadEngineData(tx, tenantId, false); // text as recorded (ADR 0229)
     const profile = await readProfile(tx, tenantId);
     const tenant = await tenantInfo(tx, tenantId);
     const figure =
