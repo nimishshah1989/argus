@@ -34,7 +34,8 @@ import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js'
  */
 
 const SEGMENT_CODES = ['CNC', 'Conventional', 'Process', 'Utility', 'DG', 'Robot'];
-const MIN_PASSWORD = 12;
+/** Same floor as every login (domain password-rules): short enough to type during a demo (Nimish, 22 Dec 2026). */
+const MIN_PASSWORD = 8;
 /** The most tickets one phone-export import takes (its payload limit). */
 const IMPORT_BATCH = 2000;
 
