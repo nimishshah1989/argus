@@ -1,0 +1,4 @@
+- Desk: a closed card's second line is the problem and the repair time, not the machine again (D8); Team > Working now shows each ticket once with every person and role, and the Live board names roles (D5) (ADR 0295).
+- Forms: one searchable field instead of a search box with a separate menu; long menus (13+ choices) are searchable, and on a phone the list stays above the keyboard (D7, ADR 0296).
+- Ticket: Send on WhatsApp and the ticket PDF carry the full work history, the same lines in both (D1, D2, ADR 0297).
+- Ticket: only maintenance and vendor people can be handed a ticket or named in Done By / Supported By (ADR 0298).

@@ -1,4 +1,5 @@
-import { useId, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
+import { ChoiceControl } from '../choice-control.js';
 import { Button } from '../button.js';
 
 export type AckFormWords = {
@@ -31,6 +32,7 @@ export function AckForm({
   onCancel: () => void;
 }) {
   const id = useId();
+  const [owner, setOwner] = useState('');
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (saving) return;
@@ -45,14 +47,14 @@ export function AckForm({
     <form className="v2-ack-form" aria-label={words.title} onSubmit={submit}>
       <div className="v2-ack-field">
         <label htmlFor={`${id}-owner`}>{words.ownerLabel}</label>
-        <select id={`${id}-owner`} name="owner" defaultValue="">
-          <option value="">{words.ownerNone}</option>
-          {people.map((person) => (
-            <option key={person} value={person}>
-              {person}
-            </option>
-          ))}
-        </select>
+        <ChoiceControl
+          id={`${id}-owner`}
+          value={owner}
+          options={people.map((person) => ({ value: person, label: person }))}
+          empty={words.ownerNone}
+          onChange={setOwner}
+        />
+        <input type="hidden" name="owner" value={owner} />
       </div>
       <div className="v2-ack-field">
         <label htmlFor={`${id}-due`}>{words.dueLabel}</label>

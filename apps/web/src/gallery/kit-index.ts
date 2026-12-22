@@ -71,7 +71,9 @@ inputs | Button | button.tsx | The kit button; primary for the one action that m
 inputs | Segmented | segmented.tsx | A row of two to four mutually exclusive choices
 inputs | PeriodToggle | period-toggle.tsx | So far this year or full year, read from the URL (not placed yet)
 inputs | YearPicker | period-toggle.tsx | The years of data an analytics page reads, in the shell header, kept in the URL (ADR 0063)
-inputs | SelectField | select-field.tsx | Labelled dropdown with All first, for many options
+inputs | SelectField | select-field.tsx | Labelled dropdown with All first, for many options; searchable past twelve
+inputs | SearchSelect | search-select.tsx | One box for a long list: tap, type to narrow, pick (ADR 0296)
+inputs | ChoiceControl | choice-control.tsx | One choice: the phone's menu up to twelve, the searchable box past that
 inputs | DateField | date-field.tsx | Labelled day field using the browser's own date picker
 inputs | FormSheet | form-sheet.tsx | A form in the right drawer with fields, submit and the server's refusal
 inputs | Wizard | wizard.tsx | Short step-by-step flow with one action per step and a result

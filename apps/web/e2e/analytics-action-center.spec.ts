@@ -8,6 +8,7 @@ import type {
 } from '@uptimo/shared';
 import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { choose } from './choose.js';
 
 /**
  * 44d: the Action Center screen. A head opens the screen, sees the four tiles, the four tabs, the risk table and
@@ -248,10 +249,10 @@ async function assertBoard(page: Page): Promise<void> {
   ).toHaveCount(0);
   await closeDrawer(page);
   const type = page.getByLabel('Type', { exact: true });
-  await type.selectOption('recur');
+  await choose(type, 'recur');
   await expect(list(page).getByRole('row')).toHaveCount(2);
   await expect(list(page)).toContainText('ATC (Automatic Tool Changer)');
-  await type.selectOption('');
+  await choose(type, '');
   await expect(list(page).getByRole('row')).toHaveCount(6);
 }
 
@@ -271,7 +272,7 @@ async function ackAndReload(page: Page): Promise<void> {
   await expect(page.getByRole('form', { name: 'Acknowledge nudge', exact: true })).toHaveCount(0);
   await drawer(page).getByRole('button', { name: 'Acknowledge', exact: true }).click();
   const form = drawer(page).getByRole('form', { name: 'Acknowledge nudge', exact: true });
-  await form.getByLabel('Owner', { exact: true }).selectOption('Asha');
+  await choose(form.getByLabel('Owner', { exact: true }), 'Asha');
   await form.getByLabel('Due date', { exact: true }).fill('2026-11-20');
   await form.getByLabel('Note', { exact: true }).fill('Check the bearing');
   await form.getByRole('button', { name: 'Save acknowledgement', exact: true }).click();

@@ -80,7 +80,7 @@ const MINE = [
   'a: GRD-07T-C1S2',
   'button: Resume work',
   'h2: Closed, last',
-  'a: T-D1CNC-01CN',
+  'a: T-D1CNC-01Sp',
 ];
 const TEAM = [
   ...RAIL,
@@ -99,7 +99,7 @@ const TEAM = [
   'a: T-W1—Fix the',
   'h2: Cancelled, l',
   'h2: Closed, last',
-  'a: T-D1CNC-01CN',
+  'a: T-D1CNC-01Sp',
   'h3: Monthly tota',
 ];
 const WORKING = [

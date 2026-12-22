@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { choose } from './choose.js';
 
 /**
  * Bhaven's review row 56 (ADR 0214): the admin's Edit on a breakdown opens the old form filled in from its report;
@@ -16,13 +17,13 @@ test('the admin edits a breakdown report in the old form', async ({ page }, test
   await signIn(page, 'admin');
   await page.goto('/analytics/breakdowns/new');
   const add = page.getByRole('form', { name: 'Add a breakdown' });
-  await add.getByLabel('Machine ID').selectOption({ label: machine.code });
+  await choose(add.getByLabel('Machine ID'), { label: machine.code });
   await add.getByLabel('Date').fill('2026-03-12');
   await add.getByLabel('Time it stopped').fill(`${hour}:${minute}`);
   await add.getByLabel('Problem description').fill(problem);
   await add.getByLabel('Machine downtime (min)').fill('40');
-  await add.getByLabel('Breakdown Category').selectOption({ index: 1 });
-  await add.getByLabel('Maintenance Code').selectOption({ index: 1 });
+  await choose(add.getByLabel('Breakdown Category'), { index: 1 });
+  await choose(add.getByLabel('Maintenance Code'), { index: 1 });
   await add.getByRole('button', { name: 'Save breakdown', exact: true }).click();
   await expect(page).toHaveURL(/\/desk\/[0-9a-f-]{36}$/);
   const ticketUrl = page.url();

@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { choose } from './choose.js';
 import { signIn } from './fixtures.js';
 
 /** Slice 5 (tickets 21 and 25): the account sheet and the Alerts control, on the floor and on the desk. */
@@ -80,7 +81,7 @@ test('a shared phone shows who is acting and Change person opens the picker', as
   await page.getByLabel('Password', { exact: true }).fill('correct-horse-battery');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await expect(page).toHaveURL(/\/who/);
-  await page.getByLabel('Your name').selectOption({ index: 1 });
+  await choose(page.getByLabel('Your name'), { index: 1 });
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page).toHaveURL(/\/floor/);
   await openAccount(page);

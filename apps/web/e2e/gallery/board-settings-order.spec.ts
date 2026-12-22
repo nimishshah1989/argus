@@ -19,8 +19,8 @@ const TV = ['h1: Live board', 'h2: Nobody has s', 'h2: Being repair', 'h2: Pause
 // Row 88 (22 Dec): a stop row on the browser board names who is on it.
 const TILES = [
   'CNC-01 Cell 6 T Longest',
-  'DRL-04 Cell 2 On it: Ravi T',
-  'GRD-07 Spare part · Cell 3 On it: Ravi T',
+  'DRL-04 Cell 2 On it: Ravi (Lead) T',
+  'GRD-07 Spare part · Cell 3 On it: Ravi (Lead) T',
 ];
 const TV_TILES = ['CNC-01 T Cell 6 Longest', 'DRL-04 T Cell 2', 'GRD-07 T Spare part · Cell 3'];
 

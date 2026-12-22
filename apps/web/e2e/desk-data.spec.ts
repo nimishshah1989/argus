@@ -79,12 +79,11 @@ test('the close form searches its code lists and puts my last code first', async
   await expect(recent).toHaveAttribute('label', 'Used last');
   await expect(recent.locator('option').first()).toHaveText('Spindle alarm');
 
-  const search = page.locator('.v2-close-field', { has: code }).getByRole('searchbox');
-  await search.fill('belt');
-  const options = code.locator('option');
-  await expect(options.filter({ hasText: 'Belt slipping' })).toHaveCount(1);
-  await expect(options.filter({ hasText: 'Spindle alarm' })).toHaveCount(0);
-  await expect(options.filter({ hasText: 'Electrical' })).toHaveCount(0);
+  // Bhaven's demo note D7 (ADR 0296): one field, no search box beside it; a short list is the phone's own menu.
+  const field = page.locator('.v2-close-field', { has: code });
+  await expect(field.getByRole('searchbox')).toHaveCount(0);
+  await expect(field.locator('input, select')).toHaveCount(1);
+  await expect(code.locator('option').filter({ hasText: 'Belt slipping' })).toHaveCount(1);
 
   const submit = page.getByRole('button', { name: 'Close with report', exact: true });
   await page.getByLabel('Breakdown Category').selectOption({ index: 1 });
