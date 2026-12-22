@@ -20,6 +20,8 @@ export interface FleetTile {
   ticketId: string | null;
   /** "STOPPED", "IN PROGRESS", "WAITING: SPARE PART", "SUPPORT"; empty while it runs. */
   word: string;
+  /** Who is on it (row 88): "Ravi, Sunil"; empty while it runs or nobody is on it. */
+  people: string;
 }
 
 export interface FleetType {
@@ -112,12 +114,18 @@ function segmentsOf(
 }
 
 /** The fleet from the plant's machines and open tickets. */
-export function fleetOf(config: Config, open: Ticket[], t: TFunction): Fleet {
+export function fleetOf(
+  config: Config,
+  open: Ticket[],
+  t: TFunction,
+  attending: ReadonlyMap<string, string> = new Map(),
+): Fleet {
   const find = ticketFinder(open);
   const counts: Record<FleetFilter, number> = { all: 0, stopped: 0, progress: 0, support: 0 };
   const bySegment = new Map<string, Map<string, FleetTile[]>>();
   for (const machine of onBoard(config)) {
-    const tile = tileOf(machine, find(machine), config, t);
+    const base = tileOf(machine, find(machine), config, t);
+    const tile = { ...base, people: (base.ticketId && attending.get(base.ticketId)) || '' };
     for (const filter of FLEET_FILTERS) if (inFilter(tile.status, filter)) counts[filter] += 1;
     const segment = machine.segment_id ?? '';
     const types = bySegment.get(segment) ?? new Map<string, FleetTile[]>();

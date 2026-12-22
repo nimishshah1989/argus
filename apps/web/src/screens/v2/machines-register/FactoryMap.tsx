@@ -9,6 +9,7 @@ import { SectionHead } from '../../../ui/v2/section-head.js';
 import { machineChip, type Translate } from '../figures/read.js';
 import { allRegisterMachines, type MachineDrillRow } from '../rows-behind/live.js';
 import {
+  cellCounts,
   factoryMap,
   mapSegments,
   mapSheet,
@@ -22,17 +23,27 @@ type Open = Record<string, boolean>;
 
 const keyOf = (...parts: string[]) => parts.join(' / ');
 
+/** "6 machines", or "6 machines · CNC 4 · Process 2" when the cell holds more than one register. */
+function cellWords(cell: MapCell, t: Translate): string {
+  const total = t('review.map.cellMachines', { count: cell.machines.length });
+  const split = cellCounts(cell);
+  if (split.length < 2) return total;
+  return [total, ...split.map((s) => `${s.name} ${s.count}`)].join(' · ');
+}
+
 /** One cell: its name and count; open, its machines as chips in their kind's colour. */
 function CellBox({
   location,
   cell,
   open,
   toggle,
+  t,
 }: {
   location: string;
   cell: MapCell;
   open: Open;
   toggle: (key: string, was: boolean) => void;
+  t: Translate;
 }) {
   const key = keyOf(location, cell.name);
   const isOpen = open[key] ?? false;
@@ -45,7 +56,7 @@ function CellBox({
         onClick={() => toggle(key, isOpen)}
       >
         <span className="v2-map-name">{cell.name}</span>
-        <span className="v2-map-count">{cell.machines.length}</span>
+        <span className="v2-map-count">{cellWords(cell, t)}</span>
       </button>
       {isOpen ? (
         <div className="v2-map-machines">
@@ -93,6 +104,7 @@ function LocationBox({
               cell={cell}
               open={open}
               toggle={toggle}
+              t={t}
             />
           ))}
         </ul>

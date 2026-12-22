@@ -9,7 +9,8 @@ import { SyncStatus } from '../../../ui/v2/sync-status.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import type { FromList } from '../desk/parts.js';
 import { FleetSection } from './FleetSection.js';
-import type { AgeBucket, BoardColumn, BoardModel } from './model.js';
+import type { SummaryItem } from './attend.js';
+import type { BoardColumn, BoardModel } from './model.js';
 import { AGE_INK, MachineTile, STATUS } from './parts.js';
 
 /** The answer first: the stops verdict, then how fresh the numbers are, the sync pill and the refresh promise. */
@@ -53,43 +54,74 @@ function Actions({ links, tabs }: { links: BoardModel['links']; tabs?: ReactNode
   );
 }
 
-/** Running and Stopped as KPI cards: the count, what it is out of, and how the stops split. */
-function PulseCards({ pulse }: { pulse: BoardModel['pulse'] }) {
+/**
+ * Row 88 (22 Dec): the summary strip at the top, Nobody started, In progress, Paused and Waiting, each a count with what
+ * it means; under it how many machines run and how many are stopped (the TV's numbers).
+ */
+function SummaryStrip({ items, pulse }: { items: SummaryItem[]; pulse: BoardModel['pulse'] }) {
   const { t } = useTranslation();
   return (
-    <section aria-label={pulse.aria} className="v2-grid v2-grid-2">
-      <div className="v2-card v2-kpi">
-        <div className="v2-kpi-label">{pulse.runningLabel}</div>
-        <div className="v2-kpi-row">
-          <span data-testid="count-running" className="v2-kpi-value">
+    <section aria-label={pulse.aria} className="v2-stack v2-gap-8">
+      <div className="v2-grid v2-grid-4">
+        {items.map((item) => (
+          <div key={item.key} role="group" aria-label={item.label} className="v2-card v2-kpi">
+            <div className="v2-kpi-label">{item.label}</div>
+            <div className="v2-kpi-row">
+              <span
+                data-testid={`summary-${item.key}`}
+                className={`v2-kpi-value ${item.key === 'notStarted' && item.count > 0 ? 'v2-seg-loss' : ''}`}
+              >
+                {item.count}
+              </span>
+            </div>
+            <p className="v2-kpi-meaning">{item.sub}</p>
+          </div>
+        ))}
+      </div>
+      <p className="v2-sub v2-row v2-gap-8">
+        <span>
+          {pulse.runningLabel}{' '}
+          <b data-testid="count-running" className="v2-num">
             {pulse.running}
-          </span>
-        </div>
-        <p className="v2-kpi-meaning">{pulse.share}</p>
-      </div>
-      <div className="v2-card v2-kpi">
-        <div className="v2-kpi-label">{pulse.stoppedLabel}</div>
-        <div className="v2-kpi-row">
-          <span
-            data-testid="count-stopped"
-            className={`v2-kpi-value ${pulse.stopped > 0 ? 'v2-seg-loss' : ''}`}
-          >
+          </b>{' '}
+          {pulse.share}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {pulse.stoppedLabel}{' '}
+          <b data-testid="count-stopped" className="v2-num">
             {pulse.stopped}
-          </span>
-        </div>
-        <p className="v2-kpi-meaning">{pulse.split}</p>
+          </b>
+        </span>
         {pulse.longest ? (
-          <p className="v2-kpi-more">
+          <span>
             {pulse.longest} <KeyPill text={t('live.longest')} tone="loss" icon="alert" />
-          </p>
+          </span>
         ) : null}
-      </div>
+      </p>
     </section>
   );
 }
 
 /** Where a row's ticket came from: Close in the side panel comes back to the board (as the Desk's lists do). */
 const FROM: FromList = { from: '/desk/board' };
+
+/** A stop row's machine: its icon, chip, sub-line and, row 88, who is on it. */
+function StopMachine({ row }: { row: BoardColumn['rows'][number] }) {
+  const { t } = useTranslation();
+  return (
+    <span className="flex min-w-0 items-center gap-3">
+      <MachineTile segment={row.segment} tv={false} />
+      <span className="min-w-0">
+        <EntityChip kind="machine" id={row.id} label={row.code} />
+        <small className="v2-sub block">{row.sub}</small>
+        {row.people ? (
+          <small className="v2-sub block">{t('live.attending', { people: row.people })}</small>
+        ) : null}
+      </span>
+    </span>
+  );
+}
 
 /**
  * One status column as a card: its chip, count and name, then every stop, oldest first. Empty: the head alone. A
@@ -122,13 +154,7 @@ function ColumnCard({ column }: { column: BoardColumn }) {
                 onClick={() => navigate(`/desk/${row.ticketId}`, { state: FROM })}
               >
                 <td>
-                  <span className="flex min-w-0 items-center gap-3">
-                    <MachineTile segment={row.segment} tv={false} />
-                    <span className="min-w-0">
-                      <EntityChip kind="machine" id={row.id} label={row.code} />
-                      <small className="v2-sub block">{row.sub}</small>
-                    </span>
-                  </span>
+                  <StopMachine row={row} />
                 </td>
                 <td
                   className={`v2-num-cell whitespace-nowrap ${row.ageTone ? AGE_INK[row.ageTone] : ''}`}
@@ -157,83 +183,23 @@ function ColumnCard({ column }: { column: BoardColumn }) {
   );
 }
 
-const countInk = (b: AgeBucket) =>
-  b.tone === 'muted' ? 'board-muted' : b.tone === 'danger' ? AGE_INK.danger : '';
-
-/** Open breakdowns by age: its line, then one bar per bucket against the largest; "Over 1 day" stands out. */
-function AgesCard({ model }: { model: BoardModel }) {
-  const { ages } = model;
-  const take = model.takeaways['board.ages'];
-  const most = Math.max(1, ...ages.buckets.map((b) => b.count));
-  return (
-    <section aria-label={ages.title} className="v2-card v2-pad">
-      <div className="v2-card-head">
-        <h2 className="v2-h2">{ages.title}</h2>
-      </div>
-      {take ? <Takeaway data={take} /> : null}
-      <dl className="board-bars">
-        {ages.buckets.map((bucket) => (
-          <div key={bucket.key} className="board-bar" data-tone={bucket.tone ?? undefined}>
-            <dt>
-              {bucket.label}
-              {bucket.key === 'overDay' && bucket.count > 0 ? (
-                <KeyPill text={ages.overDayTitle} tone="loss" />
-              ) : null}
-            </dt>
-            <dd>
-              <span className="board-bar-track" aria-hidden="true">
-                <span style={{ width: `${(bucket.count / most) * 100}%` }} />
-              </span>
-              <span
-                data-testid={`age-${bucket.key}`}
-                className={`board-bar-count ${countInk(bucket)}`}
-              >
-                {bucket.count}
-              </span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-}
-
-/** Response today and Repair today as KPI cards; "—" and no note when there is nothing to average. */
-function DayCards({ today }: { today: BoardModel['today'] }) {
-  return (
-    <div className="v2-grid v2-grid-2">
-      {today.map((tile) => (
-        <div key={tile.id} role="group" aria-label={tile.label} className="v2-card v2-kpi">
-          <div className="v2-kpi-label">{tile.label}</div>
-          <div className="v2-kpi-row">
-            <span className="v2-kpi-value">{tile.value}</span>
-          </div>
-          {tile.note ? <p className="v2-kpi-meaning">{tile.note}</p> : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /**
- * The browser board inside the Shell (S30): the verdict and freshness, the Desk tabs and actions, Running and Stopped
- * cards, every machine as a tile (row 80), the three status columns as tables with every stop, then the ages card beside the day score.
+ * The browser board inside the Shell (S30), as Bhaven's review row 88 lays it out: the verdict and freshness, the Desk
+ * tabs and actions, the summary strip, every machine as a tile with who is on it (row 80), then the three status
+ * columns with every stop. Open breakdowns by age and Response / Repair today moved to Park for later; the wall TV
+ * still shows them.
  */
 export function BrowserBoard({ model, tabs }: { model: BoardModel; tabs?: ReactNode }): ReactNode {
   return (
     <>
       <Verdict model={model} />
       <Actions links={model.links} tabs={tabs} />
-      <PulseCards pulse={model.pulse} />
+      {model.summary ? <SummaryStrip items={model.summary} pulse={model.pulse} /> : null}
       {model.fleet ? <FleetSection fleet={model.fleet} /> : null}
       <div className="v2-grid v2-grid-3">
         {model.columns.map((column) => (
           <ColumnCard key={column.column} column={column} />
         ))}
-      </div>
-      <div className="v2-grid v2-grid-2">
-        <AgesCard model={model} />
-        <DayCards today={model.today} />
       </div>
     </>
   );

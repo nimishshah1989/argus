@@ -298,3 +298,11 @@
 .board-stops .v2-table {
   min-width: 0;
 }
+
+/* Row 88 (22 Dec): who is on a stopped machine, under its status word. */
+.board-fleet-people {
+  overflow: hidden;
+  font-size: var(--text-v2-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

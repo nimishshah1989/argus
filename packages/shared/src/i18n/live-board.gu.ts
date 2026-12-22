@@ -51,4 +51,13 @@ export const liveBoardGu = gujarati(liveBoardEn, {
   'live.fleet.otherType': 'અન્ય',
   'live.fleet.otherSegment': 'અન્ય મશીન',
   'live.fleet.workRequests': 'કામની વિનંતીઓ (મશીન નહીં): {{count}} ખુલ્લી',
+  'live.attending': 'કામ પર: {{people}}',
+  'live.summary.notStarted': 'કોઈએ શરૂ નથી કર્યું',
+  'live.summary.notStarted.sub': 'બંધ, હજી કોઈ કામ પર નથી',
+  'live.summary.progress': 'કામ ચાલુ',
+  'live.summary.progress.sub': 'હમણાં રિપેર થાય છે',
+  'live.summary.paused': 'થોભાવેલું',
+  'live.summary.paused.sub': 'ટીમે કામ થોભાવ્યું છે',
+  'live.summary.waiting': 'રાહ',
+  'live.summary.waiting.sub': 'સ્પેર, વેન્ડર કે મંજૂરીની રાહ',
 });

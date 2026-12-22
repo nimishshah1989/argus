@@ -5,16 +5,7 @@ export type ExpansionWords = {
   title: string;
   category: string;
   total: string;
-  /** "and {{n}} more", under a year's list when it is longer than the tooltip shows. */
-  more?: (n: number) => string;
 };
-
-/**
- * A year's machines listed in the tooltip at most, across all its segments; the rest are counted. The tooltip stays
- * inside the chart, so a long list was cut off at the chart's edge (Bhaven's review row 35, 21 Dec): the full list of a
- * year is the table under the chart (`addedInYear`).
- */
-const TIP_LINES = 12;
 
 /** Under this many years with machines there is no story of growth to draw. */
 const FEWEST_YEARS = 3;
@@ -47,41 +38,18 @@ export function expansionSpec(
     title: words.title,
     categoryLabel: words.category,
     categories: all.map(String),
-    bars: segments.map(([name, m], at) => ({
+    bars: segments.map(([name, m]) => ({
       name,
       values: all.map((y) => m.get(y)),
-      details: all.map((y) =>
-        linesOf(added.get(`${name}|${y}`), budgetOf(segments, added, y, at), words.more),
-      ),
+      // Row 35 (22 Dec): every machine of the year, none cut; the tooltip lays them in columns and scrolls.
+      details: all.map((y) => {
+        const names = added.get(`${name}|${y}`);
+        return names && names.length > 0 ? [...names] : undefined;
+      }),
     })),
     line: { name: words.total, values: fleet },
     legend: true,
   };
-}
-
-/** The lines a segment may list for a year: what the segments above it in the stack left of `TIP_LINES`. */
-function budgetOf(
-  segments: readonly (readonly [string, Map<number, number>])[],
-  added: Map<string, string[]>,
-  year: number,
-  at: number,
-): number {
-  const used = segments
-    .slice(0, at)
-    .reduce((n, [name]) => n + Math.min(added.get(`${name}|${year}`)?.length ?? 0, TIP_LINES), 0);
-  return Math.max(TIP_LINES - used, 0);
-}
-
-/** A segment's machines for the tooltip, the first `room` then "and N more". */
-function linesOf(
-  names: readonly string[] | undefined,
-  room: number,
-  more: ExpansionWords['more'],
-): string[] | undefined {
-  if (!names || names.length === 0) return undefined;
-  if (names.length <= room) return [...names];
-  const rest = names.length - room;
-  return [...names.slice(0, room), more ? more(rest) : `+${rest}`];
 }
 
 /** The years the register's machines were added in, newest first. */

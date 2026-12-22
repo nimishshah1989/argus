@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { BoardToday, Config, State } from '../../../api.js';
+import { attendingOf, summaryOf, type CrewItems } from './attend.js';
 import { formatMinutes, formatTime } from '../../../components/format.js';
 import { statusMeaning } from '../../../ui/meaning.js';
 import type { StatusId } from '../../../ui/status/index.js';
@@ -25,6 +26,8 @@ export interface BoardInput {
   config: Config;
   today: BoardToday | undefined;
   tv: boolean;
+  /** `/state/crew` (row 88: who is on each machine); absent on the TV or when it is refused. */
+  crew?: CrewItems;
 }
 
 /** Each column wears the status of its breakdowns. */
@@ -69,7 +72,7 @@ function dayTile(
 function columnsOf(
   board: ReturnType<typeof liveBoard>,
   config: Config,
-  [tv, longestId]: [boolean, string | undefined],
+  [tv, longestId, attending]: [boolean, string | undefined, Map<string, string>],
   t: TFunction,
 ): BoardColumn[] {
   return COLUMNS.map((column) => {
@@ -83,6 +86,7 @@ function columnsOf(
       ageTone: ageToneOf(column),
       sub: subline(stop, column, config),
       longest: column === 'notStarted' && stop.machine.id === longestId,
+      people: attending.get(stop.ticket.id) ?? '',
     }));
     return {
       column,
@@ -104,19 +108,59 @@ function longestLine(board: ReturnType<typeof liveBoard>, t: TFunction): string 
     : null;
 }
 
+/** The pulse: running, stopped and how the stops split; the browser strip's last line and the TV's big numbers. */
+function pulseOf(board: ReturnType<typeof liveBoard>, t: TFunction): BoardModel['pulse'] {
+  return {
+    aria: t('live.pulse.aria'),
+    running: board.running,
+    stopped: board.stopped,
+    machines: board.machines,
+    runningWord: t('live.pulse.running'),
+    of: t('live.pulse.of', { count: board.machines }),
+    stoppedWord: t('live.pulse.stopped'),
+    runningLabel: t('status.ticket.running'),
+    stoppedLabel: t('status.ticket.stopped'),
+    share:
+      board.machines > 0
+        ? t('live.kpi.of', {
+            count: board.machines,
+            pct: Math.round((board.running / board.machines) * 100),
+          })
+        : t('live.pulse.of', { count: 0 }),
+    split: t('live.kpi.split', {
+      notStarted: board.columns.notStarted.length,
+      repairing: board.columns.repairing.length,
+      waiting: board.columns.waiting.length,
+    }),
+    longest: longestLine(board, t),
+  };
+}
+
 /** The replies → the board's model, through `liveBoard()` of `screens/board/data.ts` (kept, not copied). */
 export function boardModel(input: BoardInput, t: TFunction): BoardModel {
-  const fleet = input.tv ? null : fleetOf(input.config, input.state.open, t);
-  return { ...columnsModel(input, t), fleet };
+  if (input.tv) return { ...columnsModel(input, t, new Map()), fleet: null, summary: null };
+  const { config, state } = input;
+  const attending = attendingOf(state.open, input.crew ?? [], config);
+  const model = columnsModel(input, t, attending);
+  const board = liveBoard(config, state.open, state.now);
+  return {
+    ...model,
+    fleet: fleetOf(config, state.open, t, attending),
+    summary: summaryOf(board, config, t),
+  };
 }
 
 /** Everything but the fleet: the pulse, the columns, the ages and the day score (the TV's whole board). */
-function columnsModel({ state, config, today, tv }: BoardInput, t: TFunction): BoardModel {
+function columnsModel(
+  { state, config, today, tv }: BoardInput,
+  t: TFunction,
+  attending: Map<string, string>,
+): BoardModel {
   const board = liveBoard(config, state.open, state.now);
   const timeZone = config.timeZone ?? undefined;
   const stops = stopsTakeaway(board, t);
   const time = formatTime(state.now, timeZone);
-  const columns = columnsOf(board, config, [tv, stops?.outlier ?? undefined], t);
+  const columns = columnsOf(board, config, [tv, stops?.outlier ?? undefined, attending], t);
   const buckets: AgeBucket[] = BUCKETS.map((key) => ({
     key,
     label: t(`live.ages.${key}`),
@@ -129,30 +173,7 @@ function columnsModel({ state, config, today, tv }: BoardInput, t: TFunction): B
     links: linksFor(tv, t),
     updated: t('board.updated', { time }),
     clock: tv ? { time, day: dayLabel(state.now, timeZone) } : null,
-    pulse: {
-      aria: t('live.pulse.aria'),
-      running: board.running,
-      stopped: board.stopped,
-      machines: board.machines,
-      runningWord: t('live.pulse.running'),
-      of: t('live.pulse.of', { count: board.machines }),
-      stoppedWord: t('live.pulse.stopped'),
-      runningLabel: t('status.ticket.running'),
-      stoppedLabel: t('status.ticket.stopped'),
-      share:
-        board.machines > 0
-          ? t('live.kpi.of', {
-              count: board.machines,
-              pct: Math.round((board.running / board.machines) * 100),
-            })
-          : t('live.pulse.of', { count: 0 }),
-      split: t('live.kpi.split', {
-        notStarted: board.columns.notStarted.length,
-        repairing: board.columns.repairing.length,
-        waiting: board.columns.waiting.length,
-      }),
-      longest: longestLine(board, t),
-    },
+    pulse: pulseOf(board, t),
     columns,
     ages: {
       title: t('live.ages.title'),

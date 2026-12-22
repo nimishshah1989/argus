@@ -107,6 +107,10 @@ export const reviewEn = {
   'review.park.item.logPulse.sub':
     'Breakdowns and hours on the last day and in the last 7 days, each against the 30-day average or the week before. Replaced by the three totals; the code is kept.',
   'review.park.place.breakdownLog': 'Breakdown log, top',
+  'review.park.item.liveAgesDay': 'Open breakdowns by age, Response today and Repair today',
+  'review.park.item.liveAgesDay.sub':
+    'Taken off the Live board for now (row 88). The wall TV view still shows them; open it here.',
+  'review.park.place.liveBoard': 'Desk, Live board',
   'review.doc.number': 'Document no.',
   'review.doc.title': 'Document title',
   'review.doc.machinesTitle': 'List of machinery & utilities',
@@ -188,6 +192,8 @@ export const reviewEn = {
     "The company, its locations, their cells and the machines in each, from every machine's Location and Cell. Click a level to open or close it; pick the registers to show.",
   'review.map.company': 'Company',
   'review.map.counts': 'Cells: {{cells}} · Machines: {{machines}}',
+  'review.map.cellMachines_one': '{{count}} machine',
+  'review.map.cellMachines_other': '{{count}} machines',
   'review.map.rootCounts': 'Locations: {{locations}} · Machines: {{machines}}',
   'review.map.openAll': 'Open every cell',
   'review.map.closeAll': 'Close every cell',

@@ -109,7 +109,6 @@ export function Expansion({ tables }: { tables: RegisterPageModel['tables'] }) {
     title: t('elevate.expansion.title'),
     category: t('elevate.expansion.year'),
     total: t('elevate.expansion.total'),
-    more: (n) => t('review.expansion.more', { n }),
   });
   if (!spec) return null;
   return (

@@ -44,6 +44,7 @@ function Tile({ tile }: { tile: FleetTile }) {
           }
         </span>
         {tile.word ? <span className="board-fleet-word">{tile.word}</span> : null}
+        {tile.people ? <span className="board-fleet-people">{tile.people}</span> : null}
       </Link>
     </li>
   );
