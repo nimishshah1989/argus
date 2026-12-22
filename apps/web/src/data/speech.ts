@@ -15,7 +15,8 @@ export function useSpeechService(field: Field): SpeakService {
     queryKey: ['speech'],
     queryFn: () => http<SpeechStatus>('/api/v1/speech'),
     staleTime: 10 * 60_000,
-    retry: false,
+    // One dropped answer would put every mic on this page on the phone's own recogniser for ten minutes.
+    retry: 2,
   });
   const client = useQueryClient();
   return {

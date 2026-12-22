@@ -1,3 +1,4 @@
+import { SPEECH_AUDIO_MAX_BYTES } from '@uptimo/shared';
 import type { DictationStatus, SpeechLang } from './speech.js';
 
 /** What the server heard in one voice note. */
@@ -35,6 +36,16 @@ export interface SpeakService {
 /** A voice note is short: the service reads clips under 30 seconds. */
 export const NOTE_MAX_MS = 28_000;
 const TYPES = ['audio/webm', 'audio/mp4', 'audio/ogg'];
+/**
+ * Speech needs far less than a phone records by default (iPhones were seen near 200 kbit/s on 22 Dec, which put a
+ * 25-second note over the server's limit and sent the sheet to the phone's own recogniser). Safari may ignore the
+ * ask, so the size is also watched while recording.
+ */
+const AUDIO_BITS = 48_000;
+/** Data arrives every second, so a note that grows too big is stopped before the server would refuse it. */
+const SLICE_MS = 1000;
+/** Room left for the last slice and the container's own bytes. */
+export const NOTE_MAX_BYTES = Math.floor(SPEECH_AUDIO_MAX_BYTES * 0.9);
 
 type Scope = Pick<typeof globalThis, 'navigator'> & { MediaRecorder?: typeof MediaRecorder };
 const scopeOf = (scope?: Scope): Scope => scope ?? (globalThis as unknown as Scope);
@@ -67,17 +78,31 @@ export async function startRecording(
     return name === 'NotFoundError' ? 'noMic' : 'failed';
   }
   const mimeType = TYPES.find((type) => Recorder.isTypeSupported?.(type));
-  const recorder = new Recorder(stream, mimeType ? { mimeType } : undefined);
+  const recorder = new Recorder(stream, {
+    audioBitsPerSecond: AUDIO_BITS,
+    ...(mimeType ? { mimeType } : {}),
+  });
   const parts: Blob[] = [];
-  recorder.ondataavailable = (event) => {
-    if (event.data.size > 0) parts.push(event.data);
+  let bytes = 0;
+  let limited = false;
+  const limit = () => {
+    if (limited) return;
+    limited = true;
+    onLimit();
   };
-  const timer = setTimeout(onLimit, NOTE_MAX_MS);
-  recorder.start();
+  recorder.ondataavailable = (event) => {
+    if (event.data.size === 0) return;
+    parts.push(event.data);
+    bytes += event.data.size;
+    if (bytes >= NOTE_MAX_BYTES && recorder.state === 'recording') limit();
+  };
+  const timer = setTimeout(limit, NOTE_MAX_MS);
+  recorder.start(SLICE_MS);
   let done: Promise<Blob> | null = null;
   const stop = () =>
     (done ??= new Promise<Blob>((resolve) => {
       clearTimeout(timer);
+      limited = true;
       recorder.onstop = () => {
         for (const track of stream.getTracks()) track.stop();
         const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0]!;

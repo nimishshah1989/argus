@@ -30,6 +30,7 @@ import {
   upsertSetting,
 } from '../../plant/index.js';
 import type { SpeechConfig } from './config.js';
+import { BUILT_IN_HINTS } from './hints.js';
 import { SpeechProviderError, type SpeechErrorCode, type SpeechProvider } from './provider.js';
 import {
   approveNote,
@@ -68,12 +69,14 @@ async function consentOf(tx: Db, tenantId: string): Promise<{ keepAudio: boolean
 
 /**
  * Hints for the service: the words workers corrected to (most frequent first, up to their share), then the plant's
- * own glossary words, then whatever room is left for more corrections.
+ * own glossary words, then more corrections, then the built-in part words for whatever room is left.
  */
 async function keyTerms(tx: Db, tenantId: string): Promise<string[]> {
   const own = await glossaryWords(tx, tenantId, KEY_TERMS);
   const taught = corrections(await approvedPairs(tx, tenantId)).map((c) => c.approved);
-  return [...new Set([...taught.slice(0, TAUGHT_TERMS), ...own, ...taught])].slice(0, KEY_TERMS);
+  return [
+    ...new Set([...taught.slice(0, TAUGHT_TERMS), ...own, ...taught, ...BUILT_IN_HINTS]),
+  ].slice(0, KEY_TERMS);
 }
 
 const unavailable = (reply: FastifyReply, why: string) =>

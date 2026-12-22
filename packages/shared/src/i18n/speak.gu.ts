@@ -45,6 +45,8 @@ export const speakGu = gujarati(speakEn, {
   'speak.status.failed': 'તે થઈ શક્યું નહીં. તમે લખી શકો છો, અથવા ફરી પ્રયત્ન કરો.',
   'speak.status.reading': 'તમારી વૉઇસ નોટ મોકલીને વાંચે છે.',
   'speak.status.noteFailed': 'વૉઇસ નોટ વાંચી શકાઈ નહીં. બોલવાનું શરૂ કરો દબાવો અને ફરી બોલો.',
+  'speak.status.notePhone':
+    'અવાજ સેવા જવાબ આપતી નથી. હવે આ ફોનનું પોતાનું વૉઇસ ટાઇપિંગ વપરાશે: શબ્દો ધ્યાનથી તપાસો.',
   'speak.status.nothing': 'હજી વાપરવા જેવું કંઈ નથી. પહેલાં બોલો અથવા લખો.',
   'speak.report': 'તમારી ફરિયાદ બોલો',
   'speak.report.field': 'તમારી ફરિયાદ',

@@ -22,7 +22,7 @@ type Checked = SpokenEnglish & { from: string };
 export type SpeakState = {
   said: string;
   english: Checked | null;
-  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed';
+  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed' | 'notePhone';
   listening: boolean;
 };
 const EMPTY: SpeakState = { said: '', english: null, status: 'idle', listening: false };
@@ -33,13 +33,32 @@ const joined = (before: string, heard: string) =>
   before.trim() ? `${before.trim()} ${heard}` : heard;
 
 /**
- * The voice note path: record, send, show what the server heard. One failed note switches this sheet to the phone's
- * own recogniser. `heard` and `noteId` say what the machine produced, for the pair recorded on approval.
+ * Failed notes in a row before this sheet gives up on the server and uses the phone's own recogniser. One is not
+ * enough: the phone's recogniser knows none of the plant's words and gives no English, so a single dropped note
+ * (22 Dec, BD-0550 on the demo) turned "bearing" into "bing" and the English into Hindi in Latin letters.
+ */
+const NOTE_TRIES = 2;
+
+/** Failed notes in a row after one more note, and what a failure tells the person (null: it was read). */
+export function afterNote(
+  failures: number,
+  read: boolean,
+): { failures: number; status: 'noteFailed' | 'notePhone' | null } {
+  if (read) return { failures: 0, status: null };
+  const next = failures + 1;
+  return { failures: next, status: next >= NOTE_TRIES ? 'notePhone' : 'noteFailed' };
+}
+
+/**
+ * The voice note path: record, send, show what the server heard. Two failed notes in a row switch this sheet to the
+ * phone's own recogniser, and the person is told. `heard` and `noteId` say what the machine produced, for the pair
+ * recorded on approval.
  */
 function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; patch: Patch }) {
-  const off = useRef(false);
+  const failures = useRef(0);
+  const gaveUp = () => failures.current >= NOTE_TRIES;
   const noteId = useRef<string | undefined>(undefined);
-  const on = () => Boolean(o.service?.server) && !off.current && canRecord();
+  const on = () => Boolean(o.service?.server) && !gaveUp() && canRecord();
   const begin = async (onLimit: () => void): Promise<Recording | null> => {
     o.patch({ status: 'starting', listening: true });
     const recording = await startRecording(onLimit);
@@ -59,10 +78,11 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
     const audio = await recording.stop();
     if (!send || !o.service) return null;
     const heard = await o.service.hear(audio, o.lang).catch(() => null);
-    if (heard === null) off.current = true;
+    const after = afterNote(failures.current, heard !== null);
+    failures.current = after.failures;
     if (!live()) return null;
     if (heard === null) {
-      o.patch({ status: 'noteFailed' });
+      o.patch({ status: after.status ?? 'noteFailed' });
       return null;
     }
     noteId.current = heard.noteId;
