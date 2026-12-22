@@ -2,30 +2,20 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## This PR: "This year" means this year (Bhaven's 22 Dec notes, row 17)
+## This PR: Bhaven's demo note D4 (ADR 0219)
 
-- Seed `plan/review-thisyear-seed`: ADR 0228.
-- Engine (`packages/domain/src/analytics/engine.ts`): with a data-from date set and no span named, the default read
-  starts at the later of that date and 1 January of the run's year. No data-from date: unchanged (many-years tests).
-- Cosmos (data-from 2026-01-01 since the history load): no headline changes in 2026; from 1 Jan 2027 the default
-  reads 2027. Demo (data-from = its first day, Dec 2025): Today 555 → 534 breakdowns.
-- Annual report (tester): headline sums only the report year's months of the chart (ADR 0064 chart keeps every
-  year); period "1 January to <date> <year>"; Reports question "How the month and the year went" (seed pins 4 tests).
-- Tested: domain 1,408 pass (new default-read-this-year.test.ts fails without the fix), history-load + analytics
-  figures + board-today server tests 53 pass.
-- Unverified: Cosmos's stored data-from date read directly (inferred from infra/STAGING.md and the DB copy).
+- After a transfer to a named person, only they may pick the job up: `availableActions` (`packages/domain/src/actions.ts`, `mayPickUp`) and the `start` command (409 "Handed over to someone else") agree.
+- A supervisor re-routes a handover with Assign (`assign.ts` also sets `transferToPersonId` while handed over). A transfer to nobody (a shift) stays open to anyone.
+- The transfer event keeps `payload.toPersonId`; the detail reply's `toPersonId` covers transfer too, so the history reads "· to <name>".
+- Seed `plan/d4-pickup-seed` (main merged in after 1135, tip 139d670): ADR 0219, RESERVED row DeskC (ADRs 0295–0299), replay test re-routes Bhavin's 2 pickups by someone other than the named receiver.
+- Tests: `packages/domain/test/transfer-pickup.test.ts`, e2e `ticket-transfer-pickup.spec.ts`.
 
-## Before this
+## Next (same thread)
 
-- PR 1128 (3cbf8f86): Settings lists for the factory setup (row 36, ADR 0227), Today's year note (row 17).
+- D8 closed card machine twice; D5 Working now one card per ticket (+ Live board); D7 searchable dropdown in the kit; D1/D2 full history in WhatsApp + PDF (agree events with thread "Fix ticket times and follow-up tasks").
 
-## Next
+## Note
 
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` once this is live.
-
-## Also in this PR (22 Dec, coordinator: one PR with the calendar fix)
-
-- Monthly report and PM dates calendars keep all seven weekday columns (kit `HeatMatrixData.calendar`, seed plan/calendar-weekdays-seed merged into plan/review-thisyear-seed).
-- Demo seed fills machine categories (tag = kind code) and DG capacities, so Add machine pickers are not empty after the nightly reset.
+- `tools/*` vitest files need private data locally (`pnpm private-data:pull`, ADR 0241); CI has it.

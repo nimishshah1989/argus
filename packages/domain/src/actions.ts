@@ -41,6 +41,8 @@ export interface ActionTicket {
   status: Status;
   kind: Kind;
   handedOver: boolean;
+  /** Who a transfer named (Bhaven's demo note D4): only they may pick the job up. Null: anyone may. */
+  transferToPersonId?: string | null;
   machineRunningAt: Time;
   /** Set when the machine stopped again after running; the pair says whether it is running now. */
   machineStoppedAt?: Time;
@@ -72,9 +74,13 @@ const canHandOver = ({ ticket, actor, leading }: Facts) =>
   leading &&
   ticket.crew.some((m) => m.role === 'primary' && !m.leftAt && m.personId !== actor.personId);
 
+/** A job handed over to a named person is theirs to pick up; nobody else sees Pick up (D4, ADR 0219). */
+const mayPickUp = ({ ticket, actor }: Facts) =>
+  !ticket.handedOver || !ticket.transferToPersonId || ticket.transferToPersonId === actor.personId;
+
 /** One predicate per action: the server's checks, minus the buttons the product keeps hidden. */
 const RULES: Record<TicketAction, (facts: Facts) => boolean> = {
-  start: status('open'),
+  start: (facts) => facts.ticket.status === 'open' && mayPickUp(facts),
   resume: status('waiting'),
   update: (facts) => inPlay(facts) || (facts.ticket.status === 'open' && facts.ticket.handedOver),
   pause: status('working'),
