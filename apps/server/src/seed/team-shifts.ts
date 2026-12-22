@@ -47,6 +47,37 @@ export interface TeamShiftsResult {
 }
 
 const key = (name: string): string => name.replace(/\s+/gu, ' ').trim().toLowerCase();
+const tokens = (name: string): string[] =>
+  key(name)
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(' ')
+    .filter((t) => t !== '');
+
+type Named = { name: string; shortName: string | null; active?: boolean };
+
+/**
+ * The people a workbook name means. The old tool's team list writes short names ("Ravi K", "Ravi K."), while the
+ * plant's people carry full names in any order ("Ravi Kumar Patel", "PATEL RAVI KUMAR"). First the exact full or
+ * short name; failing that, a person whose name holds the workbook's first word and another word starting with each
+ * of the rest ("K" matches "Kumar"). More than one match stays ambiguous, unless only one of them is active.
+ */
+export function matchPeople<T extends Named>(people: readonly T[], name: string): T[] {
+  const exact = people.filter(
+    (p) => key(p.name) === key(name) || (p.shortName !== null && key(p.shortName) === key(name)),
+  );
+  if (exact.length > 0) return exact;
+  const [first, ...rest] = tokens(name);
+  if (!first || rest.length === 0) return [];
+  const loose = people.filter((p) => {
+    const words = tokens(p.name);
+    const at = words.indexOf(first);
+    if (at < 0) return false;
+    const others = words.filter((_, i) => i !== at);
+    return rest.every((part) => others.some((w) => w.startsWith(part)));
+  });
+  const active = loose.filter((p) => p.active !== false);
+  return loose.length > 1 && active.length === 1 ? active : loose;
+}
 
 /** Sets each named person's usual shift; a dry run (`apply: false`) rolls everything back. */
 export async function loadTeamShifts(
@@ -73,11 +104,7 @@ export async function loadTeamShifts(
           result.noShift += 1;
           continue;
         }
-        const found = people.filter(
-          (p) =>
-            key(p.name) === key(row.name) ||
-            (p.shortName !== null && key(p.shortName) === key(row.name)),
-        );
+        const found = matchPeople(people, row.name);
         if (found.length === 0) result.unknown += 1;
         else if (found.length > 1) result.twice += 1;
         else if (found[0]!.defaultShift === row.shift) result.unchanged += 1;
