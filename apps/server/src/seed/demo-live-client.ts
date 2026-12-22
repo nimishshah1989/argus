@@ -7,8 +7,6 @@ import { DEMO_SLUG } from './demo-data.js';
  * person at a phone writes it, so events, SLA clocks, figures and audit entries agree with real use.
  */
 
-const HOST = `${DEMO_SLUG}.localhost`;
-
 export type Json = Record<string, unknown>;
 export type Injector = Pick<FastifyInstance, 'inject'>;
 
@@ -45,11 +43,16 @@ interface Session {
   personId: string;
 }
 
-async function signIn(app: Injector, user: string, password: string): Promise<Session> {
+async function signIn(
+  app: Injector,
+  host: string,
+  user: string,
+  password: string,
+): Promise<Session> {
   const res = await app.inject({
     method: 'POST',
     url: '/api/v1/auth/login',
-    headers: { host: HOST, 'content-type': 'application/json' },
+    headers: { host, 'content-type': 'application/json' },
     payload: { username: user, password },
   });
   if (res.statusCode !== 200)
@@ -69,11 +72,13 @@ function answer<T extends object>(
   return (res.body ? res.json() : {}) as T;
 }
 
-export function liveClient(app: Injector, password: string): LiveClient {
+/** `slug` names the company the calls go to (the host's first label picks it): the demo, or a prospect's trial. */
+export function liveClient(app: Injector, password: string, slug: string = DEMO_SLUG): LiveClient {
+  const HOST = `${slug}.localhost`;
   const sessions = new Map<string, Session>();
   let keys = 0;
   const session = async (user: string): Promise<Session> => {
-    const known = sessions.get(user) ?? (await signIn(app, user, password));
+    const known = sessions.get(user) ?? (await signIn(app, HOST, user, password));
     sessions.set(user, known);
     return known;
   };
