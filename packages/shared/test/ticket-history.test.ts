@@ -57,12 +57,12 @@ describe('ticket history lines (D1, D2)', () => {
     expect(text()).toEqual([
       '22 Dec, 14:38 Reported - Operator C',
       '22 Dec, 14:44 Started - Person A',
-      '22 Dec, 14:50 Update - Person A: Bearing worn · spare: 6205 bearing · expected 2026-12-24',
+      '22 Dec, 14:50 Update - Person A: Bearing worn · spare: 6205 bearing · expected 24 Dec',
       '22 Dec, 14:55 Paused - Person A: Waiting for spares: Bearing on order',
       '22 Dec, 15:35 Resumed - Person A: after 40 min waiting · Bearing came',
       '22 Dec, 15:36 Joined - Person B',
       '22 Dec, 15:50 Transferred - Person A: to Person B: Please finish the alignment',
-      '22 Dec, 16:10 Task created - Person B: BD-0550-T1 · Order a spare bearing · expected 2027-01-20',
+      '22 Dec, 16:10 Task created - Person B: BD-0550-T1 · Order a spare bearing · expected 20 Jan 2027',
       '22 Dec, 16:11 Closed - Person B',
     ]);
   });

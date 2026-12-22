@@ -82,9 +82,10 @@ const ticket = { problem: 'Alarm', leadPersonId: LEAD } as unknown as Ticket;
 
 describe('initialReportValues date and shift', () => {
   it('come from the chosen finish in the plant time zone', () => {
-    // 18:40 UTC is 00:10 the next day in India: a new date, and the night shift.
+    // 18:40 UTC is 00:10 the next day in India: the night shift, which started on the 14th, so the production date
+    // stays the 14th (DOMAIN §5, the server's productionDateAt).
     const v = initialReportValues(ticket, config(), undefined, new Date('2026-11-14T18:40:00Z'));
-    expect(v.date).toBe('2026-11-15');
+    expect(v.date).toBe('2026-11-14');
     expect(v.shiftCode).toBe('C');
     const earlier = initialReportValues(
       ticket,
