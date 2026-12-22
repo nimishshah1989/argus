@@ -109,7 +109,10 @@ function chartLines(page: Page, month: string, say: Say): Takeaways {
   };
   const months = { month: labelsOf(page)[worst] ?? '', hours: hoursOf(monthHours[worst]) };
   return {
-    daily: dayHours.length > 0 ? say('monthly-report.daily', daily, 'loss') : null,
+    daily:
+      dayHours.length > 0
+        ? say(daily.n === 1 ? 'monthly-report.dailyOne' : 'monthly-report.daily', daily, 'loss')
+        : null,
     months: monthHours.length > 0 ? say('monthly-report.months', months, 'loss') : null,
   };
 }

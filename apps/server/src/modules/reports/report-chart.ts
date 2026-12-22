@@ -55,7 +55,19 @@ function seriesMax(series: readonly ReportChartSeries[]): number {
       if (value !== null && Number.isFinite(value) && value > max) max = value;
     }
   }
-  return max > 0 ? max : 1;
+  return niceMax(max > 0 ? max : 1);
+}
+
+/**
+ * The axis top: four equal steps of 1, 2, 2.5 or 5 times a power of ten, so the ticks are round numbers (a count axis
+ * reads 0, 2, 4, 6, 8, never 1.3 or 3.8). A step under 10 is never 2.5, so a whole-number axis keeps whole ticks.
+ */
+export function niceMax(max: number): number {
+  const raw = max / 4;
+  const power = 10 ** Math.floor(Math.log10(raw));
+  const steps = power >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
+  const step = Math.max(1, (steps.find((m) => m * power >= raw - 1e-9) ?? 10) * power);
+  return step * 4;
 }
 
 /** A round top for an axis: 1, 2, 5 or 10 times a power of ten, so the gridlines read as whole numbers. */
