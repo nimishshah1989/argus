@@ -7,8 +7,8 @@ import {
   type MachineReply,
 } from '@uptimo/shared/plant-settings';
 import type { Person } from '@uptimo/shared/config';
-import { http, type Transport } from '../../../data/index.js';
 import type { CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js';
+import { peopleLookup } from './people-lookup.js';
 
 /**
  * The plant's asset register (ticket 51a, R6): AMC, warranty, legal tests and calibrations in one generated list.
@@ -18,15 +18,7 @@ import type { CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js
 
 const machines = { key: 'machines', path: '/api/v1/machines' };
 
-/**
- * `/api/v1/people` is admin-only and a head must be able to name an owner, so the lookup reads `/config`'s roster
- * and shapes it as the `{ items }` page the generated form reads (R6).
- */
-const peopleFromConfig: Transport = async (path, init) => {
-  const body = await http<{ people: Person[] }>(path, init);
-  return { items: body.people };
-};
-const people = { key: 'people', path: '/api/v1/config', transport: peopleFromConfig };
+const people = peopleLookup;
 
 const KIND_KEY: Record<AssetKind, LabelKey> = {
   amc: 'plant.registers.kind.amc',
