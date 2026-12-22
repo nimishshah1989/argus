@@ -5,7 +5,8 @@ import type { GroupReply, MachineReply, ShiftReply } from '@uptimo/shared/plant-
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
-import { LinkButton } from '../../../ui/v2/button.js';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../ui/v2/button.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
@@ -47,14 +48,16 @@ function Page<Row extends CrudRow>({
 
 export function MachinesView() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const lead = machinesTakeaway(useRows<MachineReply>(machinesSpec));
   return (
     <Page
       spec={machinesSpec}
       action={
-        <LinkButton href={ADD_MACHINE_HREF} tier="primary" small>
+        // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
+        <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
           {t('plant.machines.add')}
-        </LinkButton>
+        </Button>
       }
       lead={
         lead && {
