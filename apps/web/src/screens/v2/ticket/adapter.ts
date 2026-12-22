@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { shareText, waMeUrl } from '@uptimo/shared';
+import { shownFigures } from '../../../components/shownFigures.js';
 import type { BreakdownReport, Ticket, TicketDetail, TicketEvent } from '../../../api.js';
 import { maySetLadder } from '../../../components/escalation-history.js';
 import {
@@ -225,7 +226,12 @@ function acknowledgedBy(c: Ctx, events: TicketEvent[]): string | null {
  * model. Facts and figures through v1's pure helpers (`liveDowntime.ts`, `escalation-history.ts`, `format.ts`).
  */
 export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
-  const { detail, config, me, now, brand } = input;
+  const { config, me, now, brand } = input;
+  // every figure on the page and in the WhatsApp text on one rule, the clock face (D6)
+  const detail = {
+    ...input.detail,
+    ticket: { ...input.detail.ticket, figures: shownFigures(input.detail, new Date(now)) },
+  };
   const { ticket } = detail;
   const c: Ctx = { t, config, names: peopleNames(config?.people), now };
   const machine = machineLabel(ticket, config?.machines);

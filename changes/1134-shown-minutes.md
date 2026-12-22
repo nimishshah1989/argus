@@ -1,0 +1,1 @@
+Ticket minutes are counted one way on every screen: each time is read at its clock minute, so the close screen, the ticket's facts, its WhatsApp text and its PDF show the same Response, Repair and Downtime, and Response + Repair = Downtime. Stored minutes, the breakdown log and MTTR are unchanged.

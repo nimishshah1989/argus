@@ -221,9 +221,9 @@ export function recomputeFigures(
   ticket: Ticket,
   events: TicketEvent[],
   segments: WorkSegment[],
-  opts: { overrides: Record<string, unknown>; now: Date },
+  opts: { overrides: Record<string, unknown>; now: Date; clock?: boolean },
 ): Figures {
-  return computeFigures(figureInput(ticket, events, segments, opts));
+  return computeFigures(figureInput(ticket, events, segments, opts), { clock: opts.clock });
 }
 
 export function ticketProjection(ticket: Ticket, extras: TicketExtras): Record<string, unknown> {

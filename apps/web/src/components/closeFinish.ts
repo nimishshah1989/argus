@@ -1,4 +1,4 @@
-import { figures, type TicketEvent as DomainEvent } from '@uptimo/domain';
+import { figures, type FigureInput, type TicketEvent as DomainEvent } from '@uptimo/domain';
 import type { TicketDetail } from '../api.js';
 
 /** Start and close times move in 5-minute steps (design lock, slice 2). */
@@ -28,10 +28,10 @@ export interface FinishFigures {
   downtimeMin: number | null;
 }
 
-/** The figures the ticket would have if it closed at `finish`, by the domain's own rules. */
-export function finishFigures(detail: TicketDetail, finish: Date): FinishFigures {
+/** The domain's input for the ticket as it stands at `now`, closed at `closedAt` if it is. */
+export function figureInputOf(detail: TicketDetail, now: Date, closedAt?: Date): FigureInput {
   const { ticket } = detail;
-  const result = figures({
+  return {
     reportedAt: new Date(ticket.reportedAt),
     kind: ticket.kind,
     kindUpgradedAt: ticket.kindUpgradedAt ? new Date(ticket.kindUpgradedAt) : undefined,
@@ -45,11 +45,16 @@ export function finishFigures(detail: TicketDetail, finish: Date): FinishFigures
       personId: interval.personId,
       role: interval.role as 'lead' | 'primary' | 'support',
       startedAt: new Date(interval.startedAt),
-      endedAt: interval.endedAt ? new Date(interval.endedAt) : finish,
+      endedAt: interval.endedAt ? new Date(interval.endedAt) : now,
     })),
-    now: finish,
-    closedAt: finish,
-  });
+    now,
+    closedAt,
+  };
+}
+
+/** The figures the ticket would have if it closed at `finish`, by the domain's own rules, as the screens count them. */
+export function finishFigures(detail: TicketDetail, finish: Date): FinishFigures {
+  const result = figures(figureInputOf(detail, finish, finish), { clock: true });
   return {
     responseMin: result.responseMin,
     repairMin: result.repairMin,
