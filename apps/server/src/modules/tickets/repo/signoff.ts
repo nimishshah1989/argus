@@ -95,3 +95,17 @@ export async function signoffOutcomeTickets(
   );
   return result.rows.map(whereOf);
 }
+
+/** Who raised a ticket: its login and its reporting person (a task's production, Bhaven's note D11). */
+export async function raiserOf(
+  client: PoolClient,
+  tenantId: string,
+  ticketId: string,
+): Promise<{ raised_login_id: string | null; reported_by_person_id: string | null } | undefined> {
+  const res = await client.query(
+    'SELECT raised_login_id, reported_by_person_id FROM ticket WHERE id = $1 AND tenant_id = $2',
+    [ticketId, tenantId],
+  );
+  return res.rows[0] as
+    { raised_login_id: string | null; reported_by_person_id: string | null } | undefined;
+}

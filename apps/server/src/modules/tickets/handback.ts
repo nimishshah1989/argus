@@ -3,6 +3,7 @@ import { apiError } from '@uptimo/shared';
 import { handbackOwnOnly, type Role } from '@uptimo/domain';
 import type { Outcome, Tx } from './mapper.js';
 import { openTicketOn } from './repo/list.js';
+import { raiserOf } from './repo/signoff.js';
 
 /** The cell the machine was in when the ticket was reported; what the old machine row says now may have moved on. */
 function cellAtReport(row: Record<string, unknown>): string | null {
@@ -30,12 +31,7 @@ export async function raisedParentOf(
   row: Record<string, unknown>,
 ): Promise<boolean> {
   if (!row.parent_id) return false;
-  const parent = await client.query(
-    'SELECT raised_login_id, reported_by_person_id FROM ticket WHERE id = $1 AND tenant_id = $2',
-    [row.parent_id, tx.tenantId],
-  );
-  const raised = parent.rows[0] as
-    { raised_login_id: string | null; reported_by_person_id: string | null } | undefined;
+  const raised = await raiserOf(client, tx.tenantId, row.parent_id as string);
   if (!raised) return false;
   return (
     raised.raised_login_id === tx.auth.loginId ||
