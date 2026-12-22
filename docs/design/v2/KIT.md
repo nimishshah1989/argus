@@ -374,6 +374,26 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Pick it when:** a filter with more options than a row of chips holds. Few options: `Segmented`.
 - **Key props:** `label`, `all`, `value`, `options`, `onChange`.
 - **Used by:** action-center, dashboard, settings-audit, who; kit: `data-table.tsx`, `form-sheet.tsx`.
+- **Long lists:** from 13 options it draws `ChoiceControl`'s searchable box instead of the menu (ADR 0296).
+
+### `SearchSelect` — `search-select.tsx`
+
+- **For:** one box for a long list (Bhaven's demo note D7): tap it, type to narrow, pick. The list opens under the box, the
+  box moves to the top of the screen and the list fits above the phone's keyboard. Groups ("Used last") show as headings.
+- **Pick it when:** never directly on a screen: use `ChoiceControl`, which picks it for long lists. Never a "Type to
+  search" box beside a menu.
+- **Key props:** `id`, `ariaLabel`, `value`, `options`, `groups`, `onChange`, `empty` (the clearing row), `noMatch`,
+  `typed` (a typed word can stand, e.g. a place), `inputClassName`.
+- **Used by:** kit: `choice-control.tsx`.
+
+### `ChoiceControl` — `choice-control.tsx`
+
+- **For:** one choice in a form or filter: up to twelve options are the phone's own menu; thirteen or more (machines,
+  people, codes) the `SearchSelect` box (ADR 0296). `typed` always draws the box.
+- **Pick it when:** any dropdown. Up to four options in a form are still a `Segmented` bar (ADR 0053).
+- **Key props:** `id`, `ariaLabel`, `value`, `options`, `groups`, `onChange`, `empty`, `typed`, `inputClassName`.
+- **Used by:** close report (`ChoiceField`, `CodePicker`), floor other work (place), fix finder, ticket action forms,
+  SOS chain; kit: `select-field.tsx`, `paged-table.tsx`, `domain/ack-form.tsx`.
 
 ### `DateField` — `date-field.tsx`
 

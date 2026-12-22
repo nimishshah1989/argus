@@ -54,7 +54,8 @@ const MONTHS = [
 export function reportPeriod(screen: Screen, asOf: string): string {
   const year = Number(asOf.slice(0, 4));
   const month = Number(asOf.slice(5, 7));
-  if (screen === 'annual') return `${year} to ${Number(asOf.slice(8, 10))} ${MONTHS[month - 1]}`;
+  if (screen === 'annual')
+    return `1 January to ${Number(asOf.slice(8, 10))} ${MONTHS[month - 1]} ${year}`;
   return month === 1 ? `December ${year - 1}` : `${MONTHS[month - 2]} ${year}`;
 }
 
@@ -73,7 +74,7 @@ export function reportPageOf(value: FigureValue | null): ReportPage | null {
   return pages?.[0] ?? null;
 }
 
-const NUMERIC = /^-?[\d,]+(\.\d+)?%?$|^—$|^[▲▼] /;
+const NUMERIC = /^-?[\d,]+(\.\d+)?%?$|^[—·]$|^[▲▼] /;
 
 const COMMENTARY = 'Management commentary and actions';
 
@@ -84,21 +85,41 @@ const CHART_TITLES: Readonly<Record<string, string>> = {
   'ch-ry-pareto': 'Downtime hours and cumulative share',
 };
 
-function cellsHtml(cells: readonly string[], cell: 'td' | 'th'): string {
+/** A column is a number column when every filled cell in it reads as a number: its heading then sits over the figures. */
+function numberColumns(table: ReportTable): boolean[] {
+  return table.header.map((_, at) => {
+    const filled = table.rows.map((row) => row[at] ?? '').filter((value) => value.trim() !== '');
+    return filled.length > 0 && filled.every((value) => NUMERIC.test(value));
+  });
+}
+
+function cellsHtml(
+  cells: readonly string[],
+  cell: 'td' | 'th',
+  numbers: readonly boolean[],
+): string {
   return cells
-    .map((value) => {
-      const numeric = cell === 'td' && NUMERIC.test(value) ? ' class="num"' : '';
+    .map((value, at) => {
+      const numeric = numbers[at] || (cell === 'td' && NUMERIC.test(value)) ? ' class="num"' : '';
       return `<${cell}${numeric}>${esc(value)}</${cell}>`;
     })
     .join('');
 }
 
-function tableHtml(table: ReportTable): string {
+/** One table; a table sharing the previous one's title keeps one heading, and an empty one says so. */
+function tableHtml(table: ReportTable, previous: ReportTable | undefined): string {
   const caption = table.title === '' ? COMMENTARY : table.title;
-  const rows = table.rows.map((row) => `<tr>${cellsHtml(row, 'td')}</tr>`).join('');
-  return `<section class="table-block"><h2>${esc(caption)}</h2><table><thead><tr>${cellsHtml(
+  const heading =
+    previous !== undefined && previous.title === table.title ? '' : `<h2>${esc(caption)}</h2>`;
+  const numbers = numberColumns(table);
+  const empty = table.rows.length === 0 && table.title !== '';
+  const rows = empty
+    ? `<tr><td class="none" colspan="${table.header.length}">None in this period.</td></tr>`
+    : table.rows.map((row) => `<tr>${cellsHtml(row, 'td', numbers)}</tr>`).join('');
+  return `<section class="table-block">${heading}<table><thead><tr>${cellsHtml(
     table.header,
     'th',
+    numbers,
   )}</tr></thead><tbody>${rows}</tbody></table></section>`;
 }
 
@@ -110,7 +131,7 @@ function chartHtml(chart: ReportChart): string {
 function pageHtml(page: ReportPage): string {
   return [
     '<h2 class="page-title">' + esc(page.title) + '</h2>',
-    ...page.tables.map(tableHtml),
+    ...page.tables.map((table, at) => tableHtml(table, page.tables[at - 1])),
     ...page.charts.map(chartHtml),
   ].join('');
 }
@@ -160,7 +181,12 @@ table { width: 100%; border-collapse: collapse; }
 th { text-align: left; font-size: 7pt; letter-spacing: 0.06em; text-transform: uppercase; color: #6b7280;
   border-bottom: 1px solid #e5e7eb; padding: 1mm 1.2mm 1mm 0; }
 td { vertical-align: top; padding: 1mm 1.2mm 1mm 0; border-bottom: 1px solid #f1f2f4; }
-td.num { text-align: right; white-space: nowrap; }
+td.num, th.num { text-align: right; white-space: nowrap; width: 1%; padding-left: 3mm; }
+td:first-child { white-space: nowrap; }
+td.none { color: #8b909a; font-style: italic; }
+h2 { break-after: avoid; }
+thead { display: table-header-group; }
+.chart-block { break-inside: avoid; }
 tr { break-inside: avoid; }
 .empty { color: #8b909a; font-style: italic; }
 svg.chart { width: 100%; height: auto; margin-top: 1mm; }
@@ -205,7 +231,7 @@ async function loadReport(
 ): Promise<Loaded> {
   return withTenant(deps.pool, tenantId, async (tx) => {
     const asOf = asked ?? (await plantToday(tx, tenantId));
-    const data = await loadEngineData(tx, tenantId);
+    const data = await loadEngineData(tx, tenantId, false); // text as recorded (ADR 0229)
     const profile = await readProfile(tx, tenantId);
     const tenant = await tenantInfo(tx, tenantId);
     const figure =

@@ -3,6 +3,7 @@ import type { PmPlanForJob } from '@uptimo/shared/pm';
 import {
   draftReadings,
   emptyDraft,
+  freshDraft,
   isTicked,
   METER_KEY,
   planItems,
@@ -37,13 +38,14 @@ const PLAN: PmPlanForJob = {
 const AT = new Date('2026-11-19T06:00:00Z');
 
 describe('the PM close draft (49c)', () => {
-  it('starts with every point ticked and nothing typed', () => {
-    const draft = emptyDraft();
+  it('starts a fresh report with every point unticked and nothing typed (Bhaven PM16)', () => {
+    const draft = freshDraft(PLAN);
     expect(planItems(PLAN).ticks.map((item) => item.id)).toEqual(['1', '2', '3']);
     expect(planItems(PLAN).readings.map((item) => item.id)).toEqual(['4.bx']);
     expect(planItems(PLAN).meter).toBe(true);
-    expect(draft).toEqual({ undone: [], readings: {}, comments: '' });
-    expect(isTicked(draft, '2')).toBe(true);
+    expect(draft).toEqual({ undone: ['1', '2', '3'], readings: {}, comments: '' });
+    expect(isTicked(draft, '2')).toBe(false);
+    expect(isTicked(emptyDraft(), '2')).toBe(true);
   });
 
   it('unticks a point into undone and ticks it back out', () => {

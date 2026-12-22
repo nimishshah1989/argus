@@ -29,7 +29,12 @@ export interface CloseTimeline {
   parts: { workingMin: number; pausedMin: number; pickupMin: number };
   /** Downtime is response plus repair: a stopped machine that stayed down until the finish. */
   adds: boolean;
+  /** Why a stopped ticket shows the domain's three figures instead of the four boxes; null when it doesn't. */
+  why: FallbackWhy | null;
 }
+
+/** What the close screen says when it can't split the time: the machine ran again, the log was changed, or minutes were set by hand. */
+export type FallbackWhy = 'running' | 'irregular' | 'overridden';
 
 /** The events that change what the ticket is doing; join, leave, updates and the rest do not. */
 const STATE_AFTER: Record<string, StretchState> = {
@@ -41,7 +46,9 @@ const STATE_AFTER: Record<string, StretchState> = {
 };
 const MARKS = new Set([...Object.keys(STATE_AFTER), 'running', 'stopped']);
 /** With any of these the stretches can't be read off the log alone: the domain's own figures are shown instead. */
-const IRREGULAR = new Set(['cancel', 'restore', 'handback_dispute', 'upgrade_kind', 'edit']);
+// An admin correction (`edit`) is not here: it never rewrites the log the stretches read, and a ticket whose minutes
+// were set by hand is caught by `figures.overridden` below (demo tester, 22 Dec: every sample ticket carries one).
+const IRREGULAR = new Set(['cancel', 'restore', 'handback_dispute', 'upgrade_kind']);
 
 /**
  * Whole minutes for each stretch that add up to the rounded total: each gets its rounded-down share, and the minutes
@@ -120,14 +127,17 @@ function partsOf(steps: TimelineStep[]): CloseTimeline['parts'] {
   };
 }
 
-/** Whether the stretches alone tell the whole story; if not, the domain's own figures are shown. */
-function readable(detail: TicketDetail, steps: TimelineStep[]): boolean {
-  const started = steps.some((step) => step.state !== null && step.state !== 'response');
-  const regular =
-    !detail.events.some((event) => IRREGULAR.has(event.type)) &&
-    !detail.ticket.figures?.overridden?.length;
+/** Why the stretches alone can't tell the whole story (the domain's own figures are shown then); null when they can. */
+function unreadable(
+  detail: TicketDetail,
+  steps: TimelineStep[],
+): FallbackWhy | 'notStarted' | null {
+  if (!steps.some((step) => step.state !== null && step.state !== 'response')) return 'notStarted';
   // A machine that ran again: repair ends there by the domain's rule (DOMAIN §5), and downtime leaves it out.
-  return started && regular && !steps.some((step) => step.running);
+  if (steps.some((step) => step.running)) return 'running';
+  if (detail.events.some((event) => IRREGULAR.has(event.type))) return 'irregular';
+  if (detail.ticket.figures?.overridden?.length) return 'overridden';
+  return null;
 }
 
 /** The timeline and its figures if the ticket closed at `finish`. */
@@ -135,7 +145,11 @@ export function closeTimeline(detail: TicketDetail, finish: Date): CloseTimeline
   const steps = stepsOf(marksOf(detail, finish));
   const domain = finishFigures(detail, finish);
   const parts = partsOf(steps);
-  if (!readable(detail, steps)) return { steps, figures: domain, parts, adds: false };
+  const blocked = unreadable(detail, steps);
+  if (blocked) {
+    const why = blocked === 'notStarted' || detail.ticket.kind !== 'stopped' ? null : blocked;
+    return { steps, figures: domain, parts, adds: false, why };
+  }
   const { ticket } = detail;
   const responseMin = ticket.selfStarted ? null : sum(steps, (s) => s.state === 'response');
   const repairMin = parts.workingMin + parts.pausedMin + parts.pickupMin;
@@ -149,6 +163,7 @@ export function closeTimeline(detail: TicketDetail, finish: Date): CloseTimeline
     },
     parts,
     adds: stopped && responseMin !== null,
+    why: null,
   };
 }
 

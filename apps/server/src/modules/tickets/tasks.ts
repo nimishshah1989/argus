@@ -65,7 +65,7 @@ export async function afterClose(
   client: PoolClient,
   tx: tm.Tx,
   loaded: tm.LoadedCtx,
-  ticket: { lastEventSeq: number; closedAt: Date | null },
+  ticket: { lastEventSeq: number; closedAt: Date | null; taskDownMin?: number | null },
 ): Promise<{ task?: { id: string; ref: string } }> {
   if (tx.action !== 'close') return {};
   const at = ticket.closedAt ?? new Date();
@@ -89,7 +89,7 @@ export async function afterClose(
         ref: loaded.row.ref,
         stage: 'done',
         expectedOn: loaded.ticket.taskExpectedOn,
-        downMin: (tx.body.taskDownMin as number | undefined) ?? null,
+        downMin: ticket.taskDownMin ?? (tx.body.taskDownMin as number | undefined) ?? null,
       },
     });
   }

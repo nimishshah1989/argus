@@ -1,5 +1,6 @@
 /** The e2e's 'phone' project (a Pixel 5) runs the Action Center journey; this keeps its form journey in the gallery too. */
 import { devices, expect, test, type Page } from '@playwright/test';
+import { choose } from '../choose.js';
 
 test.use({ ...devices['Pixel 5'] });
 const FREQ = 'HMC-2 has broken down 12 times in 30 days';
@@ -35,7 +36,7 @@ for (const wide of [true, false]) {
     const inDrawer = drawer(page).getByRole('form', { name: 'Acknowledge nudge', exact: true });
     await expect(inDrawer).toHaveCount(1, { timeout: 8000 });
     // Each field is reached by its own label (a label that wrapped the control read as "Owner No owner" on a phone).
-    await inDrawer.getByLabel('Owner', { exact: true }).selectOption('Asha');
+    await choose(inDrawer.getByLabel('Owner', { exact: true }), 'Asha');
     await inDrawer.getByLabel('Due date', { exact: true }).fill('2026-11-20');
     await inDrawer.getByLabel('Note', { exact: true }).fill('Check the bearing');
     await expect(
