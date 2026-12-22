@@ -24,3 +24,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## Next
 
 - Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` once this is live.
+
+## Also in this PR (22 Dec, coordinator: one PR with the calendar fix)
+- Monthly report and PM dates calendars keep all seven weekday columns (kit `HeatMatrixData.calendar`, seed plan/calendar-weekdays-seed merged into plan/review-thisyear-seed).
+- Demo seed fills machine categories (tag = kind code) and DG capacities, so Add machine pickers are not empty after the nightly reset.
