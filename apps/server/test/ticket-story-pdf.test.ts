@@ -190,7 +190,7 @@ describe('the ticket PDF carries the whole work history (D2)', () => {
     expect(html).toContain('Work timeline');
     expect(html).toContain('<strong>Started</strong> - Person A');
     expect(html).toContain(
-      '<strong>Update</strong> - Person A: Bearing worn · spare: 6205 bearing · expected 2026-12-24',
+      '<strong>Update</strong> - Person A: Bearing worn · spare: 6205 bearing · expected 24 Dec',
     );
     expect(html).toContain(
       '<strong>Paused</strong> - Person A: Waiting for spare: Bearing on order',

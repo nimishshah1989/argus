@@ -228,3 +228,11 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
 | Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
 | Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |
+
+## Task answers and plain dates in the shared history (re-test of D9-D11, 22 Dec 2026)
+
+| Item                                        | Source             | v2     | Where in v2                                                               |
+| ------------------------------------------- | ------------------ | ------ | ------------------------------------------------------------------------- |
+| Production's OK on a task in WhatsApp / PDF | re-test of D11     | better | a "Production OK on the task" line after "Task done", with who and when   |
+| Expected dates in history lines             | re-test of D9-D11  | better | "expected 24 Dec" (year shown only when it differs); "Task done" omits it |
+| Report date of a night-shift close          | re-test, DOMAIN §5 | better | the close form starts on the shift's start day, as the server's rule says |
