@@ -2,25 +2,20 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## This PR: Bhaven's 22 Dec review notes (rows 36, 17)
+## This PR: Bhaven's demo note D4 (ADR 0219)
 
-- Seed `plan/review-23dec-seed`: ADR 0227; route-count pins 290 → 296 (reply contract, OpenAPI); Settings lists menu
-  order (gallery board-settings-order data + wide).
-- Row 36: `LIST_NAMES` gains `machine_category` (tag = register code) and `machine_capacity`; no migration.
-  Settings > Lists shows Locations, Cells, Machine categories (register picker), DG capacities. Add machine:
-  categories from the list by register (falls back to the machines' own while a register has none), DG capacity
-  as a pick (number kept from the label).
-- Row 17: with `?years=` picked, Today prints which parts follow the year (figures, drill-downs, rows) and which are
-  always today (down now, three cards, breakdown-free trend). Checked locally: years=2025 → 21 breakdowns, Dec 2025.
-- Rows 35, 38, 53, 88 already shipped in PR 1125; row 19 closed per Bhaven.
-- Tested: typecheck, eslint, prettier, vitest (web/shared/domain), server reply-contract/openapi/settings tests,
-  gallery board-settings-order 6 pass, local screenshots (Machine categories page, Today 2025).
-- Known gap (not changed): Today with no year picked reads data-from → today, labelled "This year (trends use every
-  year)"; on a plant with no data-from that is every year. Fix needs ADR 0063 change + e2e label pin.
+- After a transfer to a named person, only they may pick the job up: `availableActions` (`packages/domain/src/actions.ts`, `mayPickUp`) and the `start` command (409 "Handed over to someone else") agree.
+- A supervisor re-routes a handover with Assign (`assign.ts` also sets `transferToPersonId` while handed over). A transfer to nobody (a shift) stays open to anyone.
+- The transfer event keeps `payload.toPersonId`; the detail reply's `toPersonId` covers transfer too, so the history reads "· to <name>".
+- Seed `plan/d4-pickup-seed`: ADR 0219, RESERVED row DeskC (ADRs 0295–0299), replay test re-routes Bhavin's 2 pickups by someone other than the named receiver.
+- Tests: `packages/domain/test/transfer-pickup.test.ts`, e2e `ticket-transfer-pickup.spec.ts`.
 
-## Next
+## Next (same thread)
 
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
-- Cosmos: someone fills Machine categories and DG capacities once in Settings (until then Add machine behaves as before).
+- D8 closed card machine twice; D5 Working now one card per ticket (+ Live board); D7 searchable dropdown in the kit; D1/D2 full history in WhatsApp + PDF (agree events with thread "Fix ticket times and follow-up tasks").
+
+## Note
+
+- `tools/*` vitest files need private data locally (`pnpm private-data:pull`, ADR 0241); CI has it.
