@@ -10,7 +10,6 @@ import { pmNoticeDaysOf, PM_NOTICE_DAYS_SETTING, pmToleranceDays } from '@uptimo
 import { refuse, type Refusal } from '../../kernel/index.js';
 import { audit } from '../ops/index.js';
 import { plantToday, setting, type PmPlan } from '../plant/index.js';
-import { assignmentsOf, replaceAssignments } from './repo/assignments.js';
 import {
   dayTaken,
   saveOccurrence,
@@ -146,8 +145,8 @@ const facts = (occ: OccurrenceRow): Record<string, unknown> => ({
 
 /**
  * One move on a date whose row the caller has locked: asks the lifecycle rule, stores its answer and writes the
- * audit entry, all in the caller's transaction. A refusal has written nothing. A move to another day takes the
- * people off the date: they were planned for the old day, and the new one has to be checked again.
+ * audit entry, all in the caller's transaction. A refusal has written nothing. A move to another day keeps the people
+ * on the date (ADR 0096) and keeps the day it was due as its target day.
  */
 export async function movePm(
   env: PmEnv,
@@ -159,19 +158,19 @@ export async function movePm(
   const result = pmMove(occ, action, moveInput(env, extra));
   if (!result.ok) return moveRefusal(env, occ, action, extra) as Refusal;
   const next: OccurrenceRow = { ...occ, ...result.next };
-  const dayChanged = next.plannedOn !== occ.plannedOn;
-  let removed: string[] = [];
-  if (dayChanged) {
+  if (next.plannedOn !== occ.plannedOn) {
+    next.targetOn = occ.targetOn ?? occ.plannedOn;
     if (await dayTaken(client, env.tenantId, occ, next.plannedOn)) return DAY_TAKEN;
-    if (!(await saveOccurrenceDay(client, env.tenantId, occ.id, next))) return DAY_TAKEN;
-    removed = (await assignmentsOf(client, env.tenantId, [occ.id])).map((a) => a.personId);
-    if (removed.length > 0) await replaceAssignments(client, env.tenantId, occ.id, []);
+    if (
+      !(await saveOccurrenceDay(client, env.tenantId, { id: occ.id, fromDay: occ.plannedOn }, next))
+    )
+      return DAY_TAKEN;
   } else await saveOccurrence(client, env.tenantId, occ.id, next);
   await auditPm(client, env, {
     id: occ.id,
     action,
     before: facts(occ),
-    after: { ...facts(next), ...(removed.length > 0 ? { unassigned: removed } : {}) },
+    after: facts(next),
     reason: extra.reason,
   });
   return next;

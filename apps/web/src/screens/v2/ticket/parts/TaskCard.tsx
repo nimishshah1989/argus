@@ -5,6 +5,7 @@ import type { TFunction } from 'i18next';
 import type { Config, TicketDetail } from '../../../../api.js';
 import { formatMinutes } from '../../../../components/format.js';
 import { StatusTag } from './StatusTag.js';
+import { shownRef } from '../../ticket-ref.js';
 
 type TaskRow = TicketDetail['tasks'][number];
 
@@ -65,7 +66,7 @@ function TaskLink({ task, labels }: { task: TaskRow; labels: Record<string, stri
     <li>
       <Link to={`/desk/${task.id}`} className="v2-ticket-task">
         <span className="v2-ticket-task-head">
-          <span className="v2-sub v2-num">{task.ref}</span>
+          <span className="v2-sub v2-num">{shownRef(task.ref)}</span>
           <StatusTag status={{ group: 'task', id: task.state }} />
         </span>
         <span>{task.text}</span>

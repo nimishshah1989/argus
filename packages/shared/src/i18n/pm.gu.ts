@@ -13,6 +13,7 @@ export const pmGu = gujarati(pmEn, {
   'pm.calendar.moveSheet.now': 'હાલ {{date}} માટે નક્કી.',
   'pm.calendar.moveSheet.label': 'નવી તારીખ',
   'pm.calendar.moveSheet.confirm': 'કામ ખસેડો',
+  'pm.unnumbered': 'પીએમ, હજુ નંબર નથી',
   'pm.calendar.jobs.title': 'આ મહિનાનાં કામો',
   'pm.calendar.jobs.hint':
     'આ મહિનાનાં બધાં PM કામ. બીજા દિવસે ખસેડો પસંદ કરો, દિવસ લખો અને એન્ટર દબાવો.',

@@ -64,6 +64,7 @@ export interface ListSeed {
   active: boolean;
   isVendor?: boolean;
   pausesSla?: boolean;
+  tag?: string;
 }
 
 export interface SeedResult {
