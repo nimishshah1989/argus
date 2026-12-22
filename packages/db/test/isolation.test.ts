@@ -23,6 +23,8 @@ const DATED_TABLES: Record<string, string> = {
     'ADR 0185, 16 Dec 2026: the emergency button (Nimish, thread "Build the emergency red button", 16 Dec)',
   document_question:
     'ADR 0165, 15 Dec 2026: questions asked of machine manuals (Nimish, thread card 15 Dec)',
+  machine_model:
+    'ADR 0280, 22 Dec 2026: maker specs kept once per machine model (Nimish, thread "Show machine capacity by size", 22 Dec)',
 };
 
 const ROUTER_TABLES =
