@@ -5,6 +5,7 @@ import type { Drill } from '../../../ui/v2/drill.js';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import type { PrintedCell, PrintedTable } from '../../../ui/v2/domain/printed-table.js';
 import { machineChip } from '../printed-page/printed.js';
+import { bareCell } from '../cell-name.js';
 
 /** One drill-down as the page draws it: what it is, how it is counted, its figures, charts, tables and one Excel. */
 export interface DrillPage {
@@ -31,10 +32,10 @@ export const r2 = (value: number): number => Math.round(value * 100) / 100;
 
 const NO_CELL = '—';
 
-/** A cell key as the old tool named it ("Cell 3"); a name that already says "Cell" is kept as it is. */
+/** A cell key as the old tool named it ("Cell 3"), the word said once whatever the name holds. */
 export function cellLabel(cell: string, t: TFunction): string {
   if (cell === '' || cell === NO_CELL) return t('todayDrill.noCell');
-  return /^cell\b/i.test(cell) ? cell : t('todayDrill.cell', { cell });
+  return t('todayDrill.cell', { cell: bareCell(cell) });
 }
 
 export const textCell = (text: string, sort: number | string = text): PrintedCell => ({

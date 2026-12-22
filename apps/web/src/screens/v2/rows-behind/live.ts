@@ -13,6 +13,7 @@ import { energyLoad, parseTile, tileMachines } from './tile.js';
 import { pagesOf } from '../figures/read.js';
 import { listedCodes } from '../machines-register/glance.js';
 import { parseRegister } from './register-scope.js';
+import { bareCell } from '../cell-name.js';
 
 /** One machine as the engine's drill read prints it. */
 export type MachineDrillRow = Extract<DrillReplyRow, { controllerModel: unknown }>;
@@ -92,7 +93,7 @@ function tileName(tile: NonNullable<ReturnType<typeof parseTile>>, found: { valu
   const label =
     tile.axis === 'location'
       ? catalogue('analytics.energy.drillLocation', { location: tile.tile })
-      : catalogue('analytics.energy.drillCell', { cell: noCell });
+      : catalogue('analytics.energy.drillCell', { cell: bareCell(noCell) });
   const extra = (found.value as { extra?: Record<string, unknown> } | null)?.extra;
   const grid = extra?.[tile.axis === 'cell' ? 'byCell' : 'byLocation'];
   const bucket = (Array.isArray(grid) ? grid : []).find(
