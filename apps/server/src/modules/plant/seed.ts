@@ -29,3 +29,4 @@ export {
   type CategoryChecklist,
   type CategoryChecklistCounts,
 } from './repo/pm-checklists.js';
+export { saveMachineModel, type KeptSpecs, type ModelRow } from './repo/machine-models.js';

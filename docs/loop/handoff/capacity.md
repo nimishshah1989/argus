@@ -13,6 +13,8 @@
 ## Not done / next
 
 - Parts 3 (spare capacity) and 4 (transport time): need production load data; the page never says "spare capacity".
+- The demo company gets invented specs for its CNC models (`apps/server/src/seed/demo-specs.ts`) at its next
+  nightly reset (or a trial's creation); one model is left without a table load on purpose.
 - No specs are loaded on Cosmos yet: the plant enters them per model. Sample sheets stay out of git (public repo).
 - Gujarati: only the menu tab is translated; the rest falls back to English until a sweep.
 - Checked in a browser at desktop and phone width on the demo plant with made-up specs (22 Dec): fixed the row
