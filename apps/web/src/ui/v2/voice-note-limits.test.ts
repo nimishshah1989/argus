@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { afterNote } from './speak-state.js';
 import { NOTE_MAX_BYTES, startRecording } from './voice-note.js';
 
 /** A recorder that hands out data when the test says, like a phone recording in one-second slices. */
@@ -60,15 +59,5 @@ describe('voice note size (22 Dec: a long iPhone note went over the server limit
     expect(onLimit).toHaveBeenCalledTimes(1);
     const note = await recording.stop();
     expect(note.size).toBe(NOTE_MAX_BYTES + 30);
-  });
-});
-
-describe('a note the server could not read', () => {
-  it('asks for the note again once, and only a second failure in a row moves to the phone', () => {
-    const first = afterNote(0, false);
-    expect(first).toEqual({ failures: 1, status: 'noteFailed' });
-    expect(afterNote(first.failures, false)).toEqual({ failures: 2, status: 'notePhone' });
-    // A note that is read clears the count: failures far apart never switch the sheet.
-    expect(afterNote(afterNote(first.failures, true).failures, false).status).toBe('noteFailed');
   });
 });

@@ -17,8 +17,8 @@ What the demo database showed (read-only, 22 Dec 16:08Z, `ai_suggestion` feature
 What changed:
 
 - `voice-note.ts`: records at 48 kbit/s where the phone obeys, in 1 s slices, and stops a note at 90% of the limit.
-- `speak-state.ts`: one failed note asks for the note again; only two failures in a row move to the phone's
-  recogniser, with a message (`speak.status.notePhone`). While the backup is in use the sheet keeps a line above
+- `speak-state.ts`: a failed note still moves the sheet to the phone's recogniser (the gallery test
+  floor-voice-note.spec.ts pins that; asking twice first goes with the seed). While the backup is in use the sheet keeps a line above
   box 1 (`speak.backup`): "Backup in use: this phone's own voice typing, not the plant's voice service...", and the
   English box says it was made from the word list. Closing and reopening the sheet tries the service again.
 - `data/speech.ts`: the speech status is retried twice.

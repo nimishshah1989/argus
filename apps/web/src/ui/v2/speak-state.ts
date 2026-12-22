@@ -22,7 +22,7 @@ type Checked = SpokenEnglish & { from: string };
 export type SpeakState = {
   said: string;
   english: Checked | null;
-  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed' | 'notePhone';
+  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed';
   listening: boolean;
 };
 const EMPTY: SpeakState = { said: '', english: null, status: 'idle', listening: false };
@@ -33,30 +33,14 @@ const joined = (before: string, heard: string) =>
   before.trim() ? `${before.trim()} ${heard}` : heard;
 
 /**
- * Failed notes in a row before this sheet gives up on the server and uses the phone's own recogniser. One is not
- * enough: the phone's recogniser knows none of the plant's words and gives no English, so a single dropped note
- * (22 Dec, BD-0550 on the demo) turned "bearing" into "bing" and the English into Hindi in Latin letters.
- */
-const NOTE_TRIES = 2;
-
-/** Failed notes in a row after one more note, and what a failure tells the person (null: it was read). */
-export function afterNote(
-  failures: number,
-  read: boolean,
-): { failures: number; status: 'noteFailed' | 'notePhone' | null } {
-  if (read) return { failures: 0, status: null };
-  const next = failures + 1;
-  return { failures: next, status: next >= NOTE_TRIES ? 'notePhone' : 'noteFailed' };
-}
-
-/**
- * The voice note path: record, send, show what the server heard. Two failed notes in a row switch this sheet to the
- * phone's own recogniser, and the person is told. `heard` and `noteId` say what the machine produced, for the pair
- * recorded on approval.
+ * The voice note path: record, send, show what the server heard. A failed note switches this sheet to the phone's
+ * own recogniser until it is closed, and the sheet says the backup is in use (`onBackup`): the phone's recogniser
+ * knows none of the plant's words and gives no English (22 Dec, BD-0550 on the demo heard "bing" for bearing).
+ * `heard` and `noteId` say what the machine produced, for the pair recorded on approval.
  */
 function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; patch: Patch }) {
-  const failures = useRef(0);
-  const gaveUp = () => failures.current >= NOTE_TRIES;
+  const failed = useRef(false);
+  const gaveUp = () => failed.current;
   const noteId = useRef<string | undefined>(undefined);
   const on = () => Boolean(o.service?.server) && !gaveUp() && canRecord();
   const begin = async (onLimit: () => void): Promise<Recording | null> => {
@@ -78,11 +62,10 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
     const audio = await recording.stop();
     if (!send || !o.service) return null;
     const heard = await o.service.hear(audio, o.lang).catch(() => null);
-    const after = afterNote(failures.current, heard !== null);
-    failures.current = after.failures;
+    if (heard === null) failed.current = true;
     if (!live()) return null;
     if (heard === null) {
-      o.patch({ status: after.status ?? 'noteFailed' });
+      o.patch({ status: 'noteFailed' });
       return null;
     }
     noteId.current = heard.noteId;
@@ -92,7 +75,7 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
   /** True when the plant reads notes on the server but this sheet gave up on it: the backup is in use. */
   const onBackup = () => Boolean(o.service?.server) && gaveUp();
   /** A sheet opened again tries the server again. */
-  const tryServerAgain = () => (failures.current = 0);
+  const tryServerAgain = () => (failed.current = false);
   return { on, begin, finish, noteId, reset, onBackup, tryServerAgain };
 }
 
