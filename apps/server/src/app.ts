@@ -44,7 +44,7 @@ export function replyError(error: unknown, request: FastifyRequest, reply: Fasti
     return;
   }
   if (isBadTextInput(error)) {
-    // A value Postgres could not read (SQLSTATE 22P02): the caller's mistake, not a crash (ADR 0240).
+    // A value Postgres could not read (SQLSTATE 22P02, or a date it cannot hold): the caller's mistake, not a crash (ADR 0240).
     if (badTextStatus(request.params) === 404)
       reply.code(404).send(apiError('not_found', 'Not found'));
     else reply.code(422).send(apiError('validation', 'Invalid request'));
