@@ -27,7 +27,19 @@ export const EVENT_TONES: Record<string, Tone> = {
   running: 'ok',
   close: 'ok',
   report: 'ok',
+  handback_confirm: 'ok',
+  handback_dispute: 'danger',
 };
+
+/**
+ * The words for one history line. A `task` line is written both when a follow-up task is left and when it is done
+ * (its stage says which), so a done task reads "Task done", not a second "Task created" (Bhaven's note D11). A type
+ * with no words of its own still never shows its raw system name.
+ */
+export function eventLabelKey(event: Pick<TicketEvent, 'type' | 'task'>): string {
+  if (event.type === 'task' && event.task?.stage === 'done') return 'detail.timeline.taskDone';
+  return EVENT_LABEL_KEYS[event.type] ?? 'timeline.update';
+}
 
 export const EVENT_LABEL_KEYS: Record<string, string> = {
   down: 'timeline.down',
@@ -52,6 +64,8 @@ export const EVENT_LABEL_KEYS: Record<string, string> = {
   restore: 'timeline.restore',
   edit: 'timeline.edit',
   task: 'timeline.task',
+  handback_confirm: 'detail.timeline.handbackConfirm',
+  handback_dispute: 'detail.timeline.handbackDispute',
   acknowledge: 'timeline.acknowledge',
   lockout_confirmed: 'timeline.lockoutConfirmed',
   tag_add: 'timeline.tagAdd',
@@ -142,7 +156,7 @@ export function historyOf(c: Ctx, events: TicketEvent[], canSetLadder: boolean):
     return {
       key: event.seq,
       tone: EVENT_TONES[event.type] ?? 'muted',
-      title: c.t(EVENT_LABEL_KEYS[event.type] ?? event.type),
+      title: c.t(eventLabelKey(event)),
       at: event.at,
       when: formatTime(event.at, c.config?.timeZone),
       detail: eventDetail(c, event, escalation.get(event.seq), reasonLabels),
