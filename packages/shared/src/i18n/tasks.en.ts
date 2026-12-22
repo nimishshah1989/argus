@@ -18,7 +18,8 @@ export const tasksEn = {
   'tasks.signoff.ask': 'Is this task done?',
   'tasks.signoff.yes': 'Yes, it is done',
   'tasks.signoff.no': 'Not done',
-  'tasks.signoff.askBody': 'Maintenance finished this follow-up task at {{time}}. Please check the machine.',
+  'tasks.signoff.askBody':
+    'Maintenance finished this follow-up task at {{time}}. Please check the machine.',
   'tasks.production.waiting': "Done, waiting for production's OK",
   'tasks.production.confirmed': 'Production OK · {{name}} · {{time}}',
   'tasks.production.disputed': 'Production said not done · {{name}} · {{time}}',
