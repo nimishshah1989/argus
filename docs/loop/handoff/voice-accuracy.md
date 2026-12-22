@@ -4,6 +4,7 @@ Bhaven, 22 Dec evening on the demo: Hindi and Gujarati "not accurate", "bearing"
 becomes English while Hindi stays Hindi (BD-0550's corrective action was Hindi in English letters).
 
 What the demo database showed (read-only, 22 Dec 16:08Z, `ai_suggestion` feature `transcription`):
+
 - Three notes went through Sarvam (`sarvam/saaras:v4`), one Hindi and two Gujarati. All three came back as clean
   English ("The coolant pipe had burst, and I changed it.").
 - BD-0550's note is `model_ref = browser`: the phone's own recogniser. It heard "बिंग" for bearing and gave no
@@ -14,6 +15,7 @@ What the demo database showed (read-only, 22 Dec 16:08Z, `ai_suggestion` feature
   ran about 120 to 200 kbit/s, so a 25-second note is over it), or the status call failing once.
 
 What changed:
+
 - `voice-note.ts`: records at 48 kbit/s where the phone obeys, in 1 s slices, and stops a note at 90% of the limit.
 - `speak-state.ts`: one failed note asks for the note again; only two failures in a row move to the phone's
   recogniser, with a message (`speak.status.notePhone`). While the backup is in use the sheet keeps a line above
@@ -29,6 +31,7 @@ Sarvam heard them almost word for word (WER 0 to 0.014) with or without hints, s
 Real floor recordings are still needed for that, and for comparing other services.
 
 Not done here (needs a plan/ seed, which changes existing tests):
+
 - Raise `SPEECH_AUDIO_MAX_BYTES` (512 KB) to about 2 MB: `apps/server/test/speech-routes.test.ts` pins 413 at 512 KB.
 - A text-translate route for edited or typed Hindi/Gujarati: `reply-contract.test.ts` pins the route count (296).
   Until then, editing box 1 after a note still makes the English from the word list.
