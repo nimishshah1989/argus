@@ -89,15 +89,23 @@ node -e "const r=JSON.parse(require('fs').readFileSync('$OUT/lychee-raw.json','u
   >"$OUT/lychee.json"
 
 # 6. Signed-in attack scan (ADR 0245): ZAP's active API scan over every route, as the head who signed in above.
-# localhost:8080 names no company, so the server falls back to DEFAULT_TENANT_SLUG=demo: the same company the token
-# belongs to. Sign-out and password routes are left out so the scan keeps its session. Capped at 25 minutes.
-node -e "const d=JSON.parse(require('fs').readFileSync('$OUT/openapi.json','utf8'));d.servers=[{url:'http://localhost:8080'}];
+# It gets an API of its own with the e2e rate limits, like the fuzzer: through Caddy on :3000 nearly every request
+# (47k on 22 Dec) answered 429, so ZAP compared rate-limit replies. 127.0.0.1 names no company, so the server falls
+# back to DEFAULT_TENANT_SLUG=demo: the same company the token belongs to. Sign-out and password routes are left out
+# so the scan keeps its session. Capped at 25 minutes. Its log gives zap-status.json (what each path answered).
+node -e "const d=JSON.parse(require('fs').readFileSync('$OUT/openapi.json','utf8'));d.servers=[{url:'http://127.0.0.1:3003'}];
 for(const p of Object.keys(d.paths))if(/\/auth\/(logout|password|sessions)/.test(p))delete d.paths[p];
 require('fs').writeFileSync('$OUT/openapi-zap.json',JSON.stringify(d))"
+PORT=3003 ROLE=api NODE_ENV=test E2E_RATE_LIMIT_MAX=1000000 PUBLIC_BASE_DOMAIN=localhost \
+  nohup pnpm exec tsx apps/server/src/index.ts >"$OUT/server-zap.log" 2>&1 &
+ZAP_API=$!
+for _ in $(seq 60); do curl -sf 127.0.0.1:3003/api/v1/health >/dev/null && break; sleep 2; done
 chmod 777 "$OUT"
 docker run --rm --network host -v "$OUT:/zap/wrk:rw" -e ZAP_AUTH_HEADER_VALUE="Bearer $TOKEN" zaproxy/zap-stable \
   zap-api-scan.py -t openapi-zap.json -f openapi -J zap-auth.json -r zap-auth.html -I \
   -z "-config scanner.maxScanDurationInMins=25" >"$OUT/zap-auth.log" 2>&1 || true
+kill "$ZAP_API" 2>/dev/null || true
+pnpm exec tsx tools/readiness/zap-status.ts "$OUT/server-zap.log" >"$OUT/zap-status.json" || true
 
 docker rm -f readiness-caddy >/dev/null
 echo "readiness stack: outputs in $OUT"
