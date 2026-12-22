@@ -21,6 +21,7 @@ import {
 import { endReasonFor, persistSegments } from './segments.js';
 import { overridesFrom } from './overrides.js';
 import { readingValues } from './reading.js';
+import { payloadFor } from './event-payload.js';
 
 export const TICKET_COLUMNS = `id, ref, kind, status, machine_id, machine_snapshot, location,
   work_type, urgent, problem, problem_lang, reported_at, reported_by_person_id, reported_by_role,
@@ -278,25 +279,6 @@ export async function persistCrew(
       active.add(key);
     }
   }
-}
-
-/** What an event keeps beyond its type: where a cancelled ticket was (to restore it), the steps a lockout covered. */
-function spareAndDay(body: Record<string, unknown>): Record<string, unknown> {
-  const spare = typeof body.spare === 'string' && body.spare.trim() ? body.spare.trim() : null;
-  const day = (body.expectedOn ?? body.expectedBackOn) as string | undefined;
-  return { ...(spare ? { spare } : {}), ...(day ? { expectedOn: day } : {}) };
-}
-
-function payloadFor(tx: Tx, loaded: LoadedCtx): (() => Record<string, unknown>) | undefined {
-  if (tx.action === 'cancel') return () => ({ previousStatus: loaded.ticket.status });
-  if (tx.action === 'lockout-confirm') return () => ({ stepCodes: tx.body.stepCodes });
-  if (tx.action === 'assign') return () => ({ toPersonId: tx.body.toPersonId });
-  // Who a transfer named, so the history says who it went to (Bhaven's demo note D4).
-  if (tx.action === 'transfer' && tx.body.toPersonId)
-    return () => ({ toPersonId: tx.body.toPersonId });
-  // The spare and the day back an update or a pause named, so the history can say them (D1/D2, ADR 0297).
-  if (tx.action === 'update' || tx.action === 'pause') return () => spareAndDay(tx.body);
-  return undefined;
 }
 
 export async function persistResult(
