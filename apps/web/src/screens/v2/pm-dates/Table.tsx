@@ -103,6 +103,19 @@ function StageCell({ item }: { item: PmDate }) {
   );
 }
 
+/** The people on a date, or the word that nobody is yet. */
+function PeopleCell({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  if (item.assignments.length === 0) return <span className="v2-sub">{t('pmdates.nobody')}</span>;
+  return (
+    <span className="v2-pmd-pills">
+      {item.assignments.map((a) => (
+        <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
+      ))}
+    </span>
+  );
+}
+
 function Row({
   item,
   today,
@@ -142,15 +155,7 @@ function Row({
         <StageCell item={item} />
       </td>
       <td>
-        {item.assignments.length === 0 ? (
-          <span className="v2-sub">{t('pmdates.nobody')}</span>
-        ) : (
-          <span className="v2-pmd-pills">
-            {item.assignments.map((a) => (
-              <EntityChip key={a.personId} kind="person" id={a.personId} label={a.name} />
-            ))}
-          </span>
-        )}
+        <PeopleCell item={item} />
       </td>
       <td>
         {item.ticket ? (
