@@ -7,6 +7,7 @@ import type {
   StockPreviewReply,
   StockRowState,
 } from '@uptimo/shared';
+import { ApiError } from '../../../data/index.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import type { KpiData } from '../../../ui/v2/kpi-card.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
@@ -130,9 +131,17 @@ export function cleanMapping(m: StockMappingBody): StockMappingBody {
   return out;
 }
 
-/** The rows that will load: every row the check did not refuse. */
+/**
+ * The rows that will load: every row the check did not refuse. A code on two rows makes the server refuse the whole
+ * file (one spare is one row), so then nothing will load and the button must not promise any (bug sweep, 22 Dec).
+ */
 export const loadable = (p: StockPreviewReply): number =>
-  p.counts.new + p.counts.changed + p.counts.same;
+  repeatsACode(p) ? 0 : p.counts.new + p.counts.changed + p.counts.same;
+
+function repeatsACode(p: StockPreviewReply): boolean {
+  const codes = p.rows.map((row) => row.code.trim().toUpperCase()).filter((code) => code !== '');
+  return new Set(codes).size < codes.length;
+}
 
 /** The pill tone of a stock-file row's state. */
 export const ROW_TONE: Record<StockRowState, 'loss' | 'plan' | 'gain' | 'neutral'> = {
@@ -215,3 +224,8 @@ export function sparesTiles(
 /** Today on the reader's own clock (the reader is at the plant), as YYYY-MM-DD. */
 export const readerDay = (now: Date = new Date()): string =>
   new Intl.DateTimeFormat('en-CA').format(now);
+
+/** What a failed upload, check or save tells the person: the server's own words, never the class or status code. */
+export function refusalOf(error: unknown, t: Words): string {
+  return error instanceof ApiError && error.message ? error.message : t('spares.failed');
+}

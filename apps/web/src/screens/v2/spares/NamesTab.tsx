@@ -2,13 +2,13 @@
 import { useState, type ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SpareQueueReply } from '@uptimo/shared';
-import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import * as api from './api.js';
+import { refusalOf } from './model.js';
 import { useWords } from './words.js';
 
 type Name = SpareQueueReply['names'][number];
@@ -92,7 +92,7 @@ function NameCard({ name }: { name: Name }) {
           {t('spares.names.accept')}
         </Button>
       </div>
-      {failed ? <ErrorNotice error={describeFailure(failed)} /> : null}
+      {failed ? <ErrorNotice error={refusalOf(failed, t)} /> : null}
     </Panel>
   );
 }
@@ -127,7 +127,7 @@ export function NamesTab() {
           {t('spares.names.collect')}
         </Button>
       </div>
-      {collect.error ? <ErrorNotice error={describeFailure(collect.error)} /> : null}
+      {collect.error ? <ErrorNotice error={refusalOf(collect.error, t)} /> : null}
       {names.map((name) => (
         <NameCard key={name.spare.id} name={name} />
       ))}
