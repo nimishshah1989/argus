@@ -94,7 +94,7 @@ function BarsSection({
     <div data-section={id}>
       {takeaway ? <Takeaway data={takeaway} /> : null}
       <SectionHead title={table.title} />
-      <section className="v2-card" aria-label={table.title}>
+      <section className="v2-card v2-pad" aria-label={table.title}>
         <Bars rows={bars} label={table.title} />
       </section>
       <Numbers table={table} selected={selected} />
