@@ -39,6 +39,8 @@ export const analyticsShellGu = gujarati(analyticsShellEn, {
   'ashell.search.tickets': 'ટિકિટો',
   'ashell.search.people': 'લોકો',
   'ashell.search.pages': 'પાનાં',
+  'ashell.search.figures': 'આંકડા',
+  'ashell.search.figure': 'આજના પાનાનો આંકડો, તેની વિગત ખોલે',
   'ashell.search.breakdowns_one': '{{count}} બ્રેકડાઉન',
   'ashell.search.breakdowns_other': '{{count}} બ્રેકડાઉન',
   'ashell.search.openNow_one': '{{count}} હાલ ખુલ્લી',

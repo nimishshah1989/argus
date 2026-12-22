@@ -464,8 +464,9 @@ describe('the page', () => {
       expect(text(out)).not.toContain(gone);
     expect(text(out)).not.toMatch(/things? needs? you\./);
     expect(out).not.toContain('<summary>All the numbers</summary>');
-    // Row 2: the search leads; row 14: the machine stopped on the breached ticket, in one line.
-    expect(out.indexOf('today-search')).toBeLessThan(out.indexOf('today-down'));
+    // One search: the header's (Nimish, 22 Dec). Today draws no second box; row 14: the machine stopped on the
+    // breached ticket, in one line.
+    expect(out).not.toContain('today-search');
     expect(text(out)).toContain('1 machine down now:');
     // Row 5: the Action Center and Team Focus cards, each a link to its page (no PM card without the PM right here).
     expect(out).toContain('href="/analytics/today/action-center"');

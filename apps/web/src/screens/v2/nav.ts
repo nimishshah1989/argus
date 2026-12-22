@@ -7,7 +7,8 @@ import type { PaletteEntry } from '../../ui/v2/palette-match.js';
 import type { HeaderLink, NavItem } from '../../ui/v2/shell.js';
 import type { ProfileLink } from '../../ui/v2/account-sheet.js';
 import { settingsAccess } from './settings/model.js';
-import { CHECKLIST_PATH } from '../analytics/groups.js';
+import { CHECKLIST_PATH, FIGURE_LABELS } from '../analytics/groups.js';
+import { DRILL_OF_TILE, drillPath } from './today-drill/read.js';
 import { itemsOf } from './data-checklist/adapter.js';
 import { KEY as CHECKLIST_KEY } from './data-checklist/live.js';
 import { figureOf, type FiguresPart } from './printed-page/printed.js';
@@ -204,11 +205,31 @@ export function paletteEntries(
   });
 }
 
-/** The pages a login may search: its own sections, their tabs and the screens inside (money only where the engine gives it). */
+/**
+ * Today's figures as search rows (Bhaven's review row 2, "any data point"): each figure by its card's name, opening the
+ * drill-down behind it. Listed under "Figures", so the header's one search finds them as well as the pages.
+ */
+export function figureEntries(t: (key: MessageKey) => string): PaletteEntry[] {
+  const group = t('ashell.search.figures');
+  const hint = t('ashell.search.figure');
+  return Object.entries(DRILL_OF_TILE).flatMap(([key, kind]) => {
+    const name = FIGURE_LABELS[key];
+    if (!name) return [];
+    const text = t(name);
+    return [{ to: drillPath(kind), text, hint, match: `${text} ${group}`, group }];
+  });
+}
+
+/**
+ * What a login may search beyond the plant's own records: its own sections, their tabs and the screens inside (money
+ * only where the engine gives it), and Today's figures where it reads Today.
+ */
 export function usePaletteEntries(role?: string): PaletteEntry[] {
   const { t } = useTranslation();
-  return useMemo(
-    () => paletteEntries(searchEntries(sectionsFor(role)), (key, values) => t(key, { ...values })),
-    [role, t],
-  );
+  return useMemo(() => {
+    const sections = sectionsFor(role);
+    const tr = (key: MessageKey, values?: Record<string, string>) => t(key, { ...values });
+    const figures = sections.some((s) => s.id === 'today') ? figureEntries(tr) : [];
+    return [...paletteEntries(searchEntries(sections), tr), ...figures];
+  }, [role, t]);
 }

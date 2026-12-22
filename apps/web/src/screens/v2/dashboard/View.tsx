@@ -8,7 +8,7 @@ import { withYears } from './cards.js';
 import type { DashboardModel } from './model.js';
 import { Cards } from './Parts.js';
 import { ResponseCards, type ResponseRead } from './ResponseCards.js';
-import { DownLine, HeroSearch, LiveLink, TopCards } from './TodayTop.js';
+import { DownLine, LiveLink, Now, TopCards } from './TodayTop.js';
 
 /**
  * What the page reads beside the figures: the upcoming PM count (absent for a login that may not read PM dates, null
@@ -24,8 +24,8 @@ export type TodayReads = {
 const NOTHING_READ: TodayReads = { response: { failed: false } };
 
 /**
- * Today as Bhaven's review laid it out (19 Dec, rows 2 to 17 and 20): the search as the lead with the date and time,
- * the machines down right now in one line, the years, three cards that open the Action Center, the upcoming PM and
+ * Today as Bhaven's review laid it out (19 Dec, rows 3 to 17 and 20): the machines down right now in one line, the
+ * years with the date and time, three cards that open the Action Center, the upcoming PM and
  * Team Focus, the way to the live status, then the figures: the breakdown overview, the averages, the downtime
  * already saved, the response and repair times, and the breakdown-free band last. What needs you now moved into the
  * Action Center, Team load into Team Focus, and the tickets past their clock to Park for later.
@@ -36,9 +36,11 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
   const free = sections.filter((section) => section.id === 'free');
   return (
     <>
-      <HeroSearch />
       <DownLine down={model.down} />
-      {reads.years ? <div className="today-years">{reads.years}</div> : null}
+      <div className="today-years">
+        {reads.years}
+        <Now />
+      </div>
       <TopCards counts={{ ...model.counts, pm: reads.pm }} pm={reads.pm !== undefined} />
       <LiveLink />
       {sections

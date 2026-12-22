@@ -51,6 +51,8 @@ export const analyticsShellEn = {
   'ashell.search.tickets': 'Tickets',
   'ashell.search.people': 'People',
   'ashell.search.pages': 'Pages',
+  'ashell.search.figures': 'Figures',
+  'ashell.search.figure': 'Figure on Today, opens its drill-down',
   'ashell.search.breakdowns_one': '{{count}} breakdown',
   'ashell.search.breakdowns_other': '{{count}} breakdowns',
   'ashell.search.openNow_one': '{{count}} open now',

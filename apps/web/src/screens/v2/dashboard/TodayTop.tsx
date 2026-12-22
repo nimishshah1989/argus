@@ -1,23 +1,23 @@
 /* eslint-disable i18next/no-literal-string -- icon names, ids and paths only; every visible word goes through t() */
-import { useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { Icon } from '../../../ui/v2/icons.js';
 import './today.css';
 import { KpiCard, type KpiData } from '../../../ui/v2/kpi-card.js';
-import { OpenSearchContext } from '../../../ui/v2/shell.js';
 import { ACTION_CENTER_PATH } from '../../analytics/groups.js';
 import { TEAM_FOCUS_PATH } from './banners.js';
 import type { DashboardModel } from './model.js';
 
 /**
- * The top of Today, as Bhaven's review laid it out (rows 2, 5, 6, 14 and 20): the search as the page's lead, the date
- * and time beside it, the machines down right now in one line, then three cards that each open their own page and the
- * way to the live status of every machine.
+ * The top of Today, as Bhaven's review laid it out (rows 5, 6, 14 and 20): the machines down right now in one line,
+ * the date and time, then three cards that each open their own page and the way to the live status of every machine.
+ * The search is the header's alone (Nimish, 22 Dec): one box on every page, opened by Ctrl K or Cmd K, never a second
+ * box in the page.
  */
 
-/** The clock beside the search: the plant's date and time, to the minute. */
-function Now() {
+/** The plant's date and time, to the minute, at the end of the years row. */
+export function Now() {
   const { t, i18n } = useTranslation();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -36,24 +36,6 @@ function Now() {
     <time className="v2-sub v2-num today-now" dateTime={now.toISOString()}>
       {t('review.today.now', { when })}
     </time>
-  );
-}
-
-/** The search as the page's lead (row 2): it opens the same search as the header and Ctrl K. */
-export function HeroSearch() {
-  const { t } = useTranslation();
-  const open = useContext(OpenSearchContext);
-  return (
-    <div className="today-hero">
-      {open ? (
-        <button type="button" className="today-search" onClick={open}>
-          <Icon name="search" size={20} />
-          <span className="today-search-text">{t('review.today.search')}</span>
-          <kbd className="today-search-key">{t('review.today.searchKey')}</kbd>
-        </button>
-      ) : null}
-      <Now />
-    </div>
   );
 }
 
