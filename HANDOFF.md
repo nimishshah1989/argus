@@ -2,18 +2,27 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Make every page load under a second" · **Branch:** plan/compare-recent-load
+**Updated:** 2026-12-22 · **By:** project thread "Fix mic not starting voice notes" · **Branch:** claude/project-thread-uov2q0
 
-## This PR: Compare stops reloading the whole plant after every write
+## This PR: voice notes on the demo via Sarvam, machine codes written as the register does, mic start fixes
 
-- Cosmos 22 Dec 06:00Z (read-only logs, since d42d4ddf): every route p99 under 0.4 s; the one call over 1 s was
-  `GET /analytics/compare` at 1.34 s. Cause: `engineDataNow` reloads the whole plant in the request after any write.
-- Now Compare reads through `engineDataRecent` (engine-data-cache.ts, ADR 0271): the kept load answers, the new one
-  loads behind the reply; the reply says `stale: true` and the page reads again after 2 s (up to 5 times).
-  Fix Finder unchanged (fresh after a write).
-- Local Cosmos-sized plant: Compare right after a write 0.30-0.36 s → 0.05 s.
-- Unverified on Cosmos until deployed; re-measure after the 22 Dec working day (scheduled 14:00Z).
+- Report (Bhaven, 21 Dec evening): on some taps the mic did not start recording.
+- Cosmos (checked 22 Dec 06:34Z): speech.consent granted (21 Dec), SARVAM_API_KEY in server + worker, zero
+  transcriptions ever; logs 21 Dec 12:40-14:52Z have no POST /speech/notes and no POST /tickets. Demo: no key in any
+  container, so its mic used the phone's recogniser. Bhaven was most likely testing on the demo.
+- Demo: the demo company now gets speech.consent {granted, keepAudio false} (`seed/demo-load.ts`); `reset.sh` copies
+  the optional SecureString `/argus-demo/sarvam-api-key` into app.env (infra/DEMO.md). The parameter must be set once.
+- "LT Zero Two" in the English is written "LT-02": `writeMachineCodes` (domain glossary, letters + number only) and
+  "zero" read as 0; applied on the floor to Sarvam's English and to what fills the field (`floor/spoken-codes.ts`).
+- Fix 1 (`ui/v2/speech.ts`): a recogniser that ends before it ever started is tried once more, then shows
+  "That did not work" at once, instead of restarting in a loop under "Starting the microphone" until the 6 s watchdog.
+- Fix 2 (`ui/v2/speak-field.tsx`): Start/Stop is disabled while the microphone is starting; a second tap used to read
+  as Stop and end a session that had not begun ("Nothing to use yet").
+- Tested: vitest `ui/v2/speech*` 19 pass (new `speech-start.test.ts`); gallery floor-speak, floor-voice-note,
+  desk-close-speak 13 pass. Local app + Sarvam + Chromium fake mic with a Hindi clip: note read, Step 3 card
+  filled (LT-02, Stopped, problem in English). Screenshots in project files voice-check/.
+- Unverified: the exact phone/browser Bhaven used; real Android/iPhone behaviour of the recogniser.
 
 ## Next
 
-- Speed thread: Cosmos re-measure 22 Dec evening; Breakdowns phone Lighthouse (84-88 on CI runners).
+- After merge + deploy: put the key in `/argus-demo/sarvam-api-key`, run /opt/demo/reset.sh, check the demo mic.

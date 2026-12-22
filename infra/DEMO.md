@@ -97,6 +97,10 @@ runs the one release named in `image_tag`.
   succeeds (`deploy.yml`, job `demo`), ships these scripts, rebuilds the demo company and checks the health commit.
   By hand: `sudo /opt/demo/update.sh <commit sha>`.
   not break tomorrow's demo.
+- **Voice notes (Sarvam):** the reset copies the SecureString `/argus-demo/sarvam-api-key` into the server's
+  `SARVAM_API_KEY`, and the demo company has voice consent. Without the parameter the floor mic uses the phone's own
+  recogniser. Set it once, kept out of Terraform state: `aws ssm put-parameter --type SecureString --name
+/argus-demo/sarvam-api-key --value <key>`, then reset.
 - **Logins:** `aws ssm get-parameter --with-decryption --name /argus-demo/demo-password --query Parameter.Value --output text`
   (AWS_PROFILE=argus). One password for every login; names in `docs/DEMO-SCRIPT.md`.
 - **Cost:** roughly 20 US dollars a month (approximate, check the AWS calculator): instance about 13 to 15, 20 GB disk

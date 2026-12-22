@@ -27,6 +27,7 @@ import {
   PmJobsView,
   type SheetActions,
 } from './ListsView.js';
+import { spokenWithCodes, withMachineCodes } from './spoken-codes.js';
 import { FloorFrame, FloorWaitingView, OtherWorkView, ReportView } from './View.js';
 
 /**
@@ -41,7 +42,7 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
   const navigate = useNavigate();
   const { data } = p;
   const report = useReport(data, p.deepLink);
-  const speech = useSpeechService('problem');
+  const speech = withMachineCodes(useSpeechService('problem'), data.config.machines);
   const [voice, setVoice] = useState<{ round: number; start: 0 | 1 | 2; missed: boolean }>();
   const model = reportModel(data, { ...report, recent: readRecent(), voice }, t);
   const machineById = (id: string) => data.config.machines.find((m) => m.id === id);
@@ -73,8 +74,9 @@ function ReportFlow(p: { data: FloorData; deepLink: string | null; onAnother: ()
         },
         onProblem: report.setProblem,
         onChip: report.pickChip,
-        onSpoken: report.addSpoken,
-        onSpokenReport: (said) => {
+        onSpoken: (said) => report.addSpoken(spokenWithCodes(said, data.config.machines)),
+        onSpokenReport: (spoken) => {
+          const said = spokenWithCodes(spoken, data.config.machines);
           const card = readNote(said.original ?? said.text, data.config.machines);
           const machine = card.machine.id === null ? undefined : machineById(card.machine.id);
           report.addSpoken(said);

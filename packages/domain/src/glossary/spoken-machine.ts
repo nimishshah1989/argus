@@ -144,3 +144,30 @@ export function spokenMachine(
   const codes = codesOf(machines);
   return byCode(words, codes) ?? byNumber(words, codes) ?? NONE;
 }
+
+/** Punctuation that may close a word in written text ("LT-02," "two."); kept when the code replaces the words. */
+const TRAILING = /[.,;:!?)\]।]+$/u;
+
+/**
+ * The text with each machine it names by letters and number ("LT Zero Two", "एलटी 02") written the way the register
+ * writes the code ("LT-02"). A number alone, or several machines that fit, are left as they were said.
+ */
+export function writeMachineCodes(text: string, machines: readonly SpokenMachineOption[]): string {
+  const codes = codesOf(machines);
+  const codeOf = new Map(machines.map((m) => [m.id, m.code.trim()]));
+  // Even entries are the words (with any closing punctuation), odd entries the spaces between them, kept as written.
+  const tokens = text.split(/(\s+)/u);
+  const words = tokens.filter((_, i) => i % 2 === 0).map((w) => w.replace(TRAILING, ''));
+  let at = 0;
+  while (at < words.length) {
+    const hit = byCode(words.slice(at), codes);
+    const code = hit?.id ? codeOf.get(hit.id) : undefined;
+    if (!hit?.span || code === undefined) break;
+    const [from, to] = [at + hit.span[0], at + hit.span[1]];
+    const last = tokens[2 * (to - 1)]!;
+    tokens.splice(2 * from, 2 * (to - from) - 1, code + (last.match(TRAILING)?.[0] ?? ''));
+    words.splice(from, to - from, code);
+    at = from + 1;
+  }
+  return tokens.join('');
+}

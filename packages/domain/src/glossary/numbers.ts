@@ -63,6 +63,7 @@ const ENGLISH_TEENS = [
   ['eighteen', 'एटीन', 'એઇટીન'],
   ['nineteen', 'नाइनटीन', 'નાઇનટીન'],
 ] as const;
+const ENGLISH_ZERO = ['zero', 'ज़ीरो', 'जीरो', 'ઝીરો', 'જીરો'] as const;
 const ENGLISH_TENS: readonly (readonly [number, ...string[]])[] = [
   [20, 'twenty', 'ट्वेंटी', 'ટ્વેન્ટી'],
   [30, 'thirty', 'थर्टी', 'થર્ટી'],
@@ -89,6 +90,8 @@ function build(): { whole: Map<string, number>; tens: Map<string, number> } {
   for (const [n, list] of Object.entries(VARIANTS)) for (const w of words(list)) add(w, Number(n));
   ENGLISH_UNITS.forEach((forms, i) => forms.forEach((w) => add(w, i + 1)));
   ENGLISH_TEENS.forEach((forms, i) => forms.forEach((w) => add(w, i + 10)));
+  // "LT zero two": a code's leading zero, said in English and as either script writes it.
+  for (const w of ENGLISH_ZERO) add(w, 0);
   const tens = new Map<string, number>();
   for (const [n, ...forms] of ENGLISH_TENS)
     for (const w of forms) {
