@@ -69,7 +69,7 @@ export function MonthsChart({ chart }: { chart: PageChart }) {
   return (
     <div data-section="months-chart">
       <SectionHead title={chart.spec.title} sub={chart.sub} />
-      <section className="v2-card" aria-label={chart.spec.title}>
+      <section className="v2-card v2-pad" aria-label={chart.spec.title}>
         <Bars rows={rows} label={chart.spec.title} />
       </section>
       <ChartNumbers spec={chart.spec} />
@@ -99,7 +99,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
   return (
     <div data-section="machines-chart">
       <SectionHead title={chart.spec.title} sub={chart.sub} />
-      <section className="v2-card" aria-label={chart.spec.title}>
+      <section className="v2-card v2-pad" aria-label={chart.spec.title}>
         <Bars rows={rows.slice(0, TAIL_AT)} label={chart.spec.title} />
         {tail.length > 0 ? (
           <ShowDetail

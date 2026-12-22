@@ -2,23 +2,20 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
+**Updated:** 2026-12-22 · **By:** project thread "Tidy the annual report layout" · **Branch:** claude/project-thread-henhin
 
-## This PR: ZAP placeholder addresses don't count (alert issue 1113)
+## This PR: bar lists keep off the card edges, figures beside the bar
 
-- Main run 50957770774 (7ebc5190, after PRs 1111 and 1112) scored 79. The alert opened issue 1113.
-- Web scan red: ZAP 40018 (SQL injection) again, on spares/stock/batches/id/check, tickets/id/assign and
-  tickets/id/correct, plus support-access (already accepted). That is the third run in a row with a different set.
-  Root cause: ZAP went through Caddy to :3000 with production rate limits, and 46,931 of about 49k replies at
-  placeholder paths were 429. stack.sh step 6 now gives ZAP its own API (:3003, e2e rate limits, server-zap.log).
-  zap-status.ts summarises that log into zap-status.json. zap.ts ignores an instance only at a path with a literal
-  "id" segment that answered 404 every time (coordinator's condition). Tests: web-scan-placeholder.test.ts.
-- Page speed amber: mobile_floor scored 87 (total blocking time 530 ms) after 18/18 on the two runs before it.
-  That is the speed thread's area. Not changed here.
+- Nimish (screenshot, /analytics/reports?screen=annual-report): month bars touched the card's edges and each
+  "h · breakdowns" figure sat on its own line under the bar, doubling the height.
+- Cause 1: the annual report's three bar cards and heat-matrix RowTotals were bare `.v2-card` (no `.v2-pad`).
+  Now `v2-card v2-pad`.
+- Cause 2 (kit, ranked-bars.css): rows were a 2-column grid with the figures forced to column 2 of a second line.
+  Now the list is a 3-column grid (label fit-content(33%), bar, figures max-content) and rows use subgrid, so bars
+  line up. Narrow card (container < 560 px): old two-line layout. Phone (< 560 px): one column, as before.
+- Test: apps/web/src/ui/v2/ranked-bars-edges.test.ts (new). Before/after: /mnt/project-files/annual-report-edges/.
 
 ## Next
 
-- Score after this should be 88-92, depending on mobile_floor. Data protection (8) waits on the repo going
-  private and the GitHub purge (Nimish).
-- Next ZAP step: feed openapi-zap.json real ids from fuzz:config, so ZAP reaches the handlers.
-- When private: apply infra/terraform/private-data.tf, CI fetch, drop ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).
+- The machines chart tail ("the other N") is a second list, so its columns size on their own.
+- Sandbox: tools/answer-key, pii, pseudonymise, no-utility-guess tests need private data (fail on main too).
