@@ -308,7 +308,11 @@ describe('a date moved away and back to the same day', () => {
     // A person of this case's own: the technician is on another PM of today.
     const planned = await person('Person 13');
     expect((await assign(id, [{ personId: planned, role: 'primary' }])).statusCode).toBe(200);
-    await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 3) }));
+    const moved = await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 3) }));
+    // It keeps its people and the day it was due, so lateness still shows (ADR 0096).
+    expect(moved).toMatchObject({ plannedOn: addDays(today, 3), targetOn: today });
+    const after = JSON.parse((await get(id)).body) as { assignments: Array<{ personId: string }> };
+    expect(after.assignments.map((a) => a.personId)).toEqual([planned]);
     await ok(act(id, 'move', 'head', { plannedOn: today }));
     await ok(act(id, 'confirm', 'plant_head'));
     await ok(act(id, 'lock', 'head'));
@@ -317,7 +321,8 @@ describe('a date moved away and back to the same day', () => {
     expect(await pmTickets(machineId)).toHaveLength(1);
 
     const moves = (await history(id)).filter((entry) => entry.action === 'move');
-    expect(moves.map((entry) => entry.unassignedPersonIds)).toEqual([[planned], []]);
+    // A move keeps the people on the date (ADR 0096): nobody was taken off.
+    expect(moves.map((entry) => entry.unassignedPersonIds)).toEqual([[], []]);
   });
 });
 
@@ -392,5 +397,32 @@ describe('a date whose job ended without telling it', () => {
 
     expect((await act(id, 'cancel', 'head')).statusCode).toBe(409);
     expect(await ok(get(id))).toMatchObject({ state: 'done', stage: 'done', doneOn: today });
+  });
+});
+
+describe('a locked date moved onto a day its person is already busy', () => {
+  it('keeps the person and marks them not free that day, instead of taking them off (ADR 0096)', async () => {
+    const [id] = await confirmed(addDays(today, 5));
+    const [other] = await confirmed(addDays(today, 8));
+    const busy = await person('Person 21');
+    await ok(act(other, 'lock', 'head'));
+    expect((await assign(other, [{ personId: busy, role: 'primary' }])).statusCode).toBe(200);
+    await ok(act(id, 'lock', 'head'));
+    expect((await assign(id, [{ personId: busy, role: 'primary' }])).statusCode).toBe(200);
+    expect((await ok(get(id))).assignments).toEqual([
+      { personId: busy, name: 'Person 21', role: 'primary' },
+    ]);
+
+    const moved = await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 8) }));
+    expect(moved).toMatchObject({ state: 'proposed', targetOn: addDays(today, 5) });
+    expect((await ok(get(id))).assignments).toEqual([
+      { personId: busy, name: 'Person 21', role: 'primary', notFree: true },
+    ]);
+    // The date it was due stays put through a second move.
+    await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 9) }));
+    expect(await ok(get(id))).toMatchObject({
+      targetOn: addDays(today, 5),
+      assignments: [{ personId: busy, name: 'Person 21', role: 'primary' }],
+    });
   });
 });
