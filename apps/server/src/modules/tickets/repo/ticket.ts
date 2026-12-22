@@ -21,6 +21,7 @@ import {
 import { endReasonFor, persistSegments } from './segments.js';
 import { overridesFrom } from './overrides.js';
 import { readingValues } from './reading.js';
+import { payloadFor } from './event-payload.js';
 
 export const TICKET_COLUMNS = `id, ref, kind, status, machine_id, machine_snapshot, location,
   work_type, urgent, problem, problem_lang, reported_at, reported_by_person_id, reported_by_role,
@@ -236,6 +237,7 @@ export async function persistEvents(
           isVendor: event.isVendor ?? false,
           pausesSla: event.pausesSla,
           ...(event.handbackRequested ? { handbackRequested: true } : {}),
+          ...(event.machineStopped === undefined ? {} : { machineStopped: event.machineStopped }),
           ...(event.changes ? { changes: event.changes } : {}),
           ...(event.escalationLevel ? { level: event.escalationLevel } : {}),
           ...payload,
@@ -280,14 +282,6 @@ export async function persistCrew(
   }
 }
 
-/** What an event keeps beyond its type: where a cancelled ticket was (to restore it), the steps a lockout covered. */
-function payloadFor(tx: Tx, loaded: LoadedCtx): (() => Record<string, unknown>) | undefined {
-  if (tx.action === 'cancel') return () => ({ previousStatus: loaded.ticket.status });
-  if (tx.action === 'lockout-confirm') return () => ({ stepCodes: tx.body.stepCodes });
-  if (tx.action === 'assign') return () => ({ toPersonId: tx.body.toPersonId });
-  return undefined;
-}
-
 export async function persistResult(
   client: PoolClient,
   tx: Tx,
@@ -318,7 +312,11 @@ export async function persistResult(
     idempotencyKey: tx.key,
     loginId: tx.auth.loginId,
     actingPersonId: tx.actingPersonId,
-    textFor: tx.action === 'pause' ? () => tx.body.note as string | null : undefined,
+    // A pause's and a resume's note is the step's text (a resume note was dropped before D1/D2, ADR 0297).
+    textFor:
+      tx.action === 'pause' || tx.action === 'resume'
+        ? () => (tx.body.note as string | undefined) ?? null
+        : undefined,
     payloadFor: payloadFor(tx, loaded),
   });
   await persistSegments(client, tx.tenantId, tx.ticketId, {
@@ -339,10 +337,17 @@ export async function personExists(
   return Boolean(await lockActivePerson(client, tenantId, personId));
 }
 
+/**
+ * The reference prefixes: `BD` breakdowns, `WR` other work, and a PM's two (ADR 0276): `PMD` while it is worked,
+ * never shown, and `PM` once its report is handed over.
+ */
+type RefPrefix = 'BD' | 'WR' | 'PMD' | 'PM';
+const PREFIX_OF: Record<string, RefPrefix> = { general: 'WR', 'pm-draft': 'PMD', pm: 'PM' };
+
 export async function lockRefCounter(
   client: PoolClient,
   tenantId: string,
-  prefix: 'BD' | 'WR',
+  prefix: RefPrefix,
 ): Promise<void> {
   await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [
     `ref-counter:${tenantId}:${prefix}`,
@@ -355,7 +360,7 @@ export async function allocateRef(
   tenantId: string,
   kind: string,
 ): Promise<string> {
-  const prefix = kind === 'general' ? 'WR' : 'BD';
+  const prefix = PREFIX_OF[kind] ?? 'BD';
   await lockRefCounter(client, tenantId, prefix);
   const counter = (
     await client.query(

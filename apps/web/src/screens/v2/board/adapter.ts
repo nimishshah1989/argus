@@ -140,7 +140,7 @@ function pulseOf(board: ReturnType<typeof liveBoard>, t: TFunction): BoardModel[
 export function boardModel(input: BoardInput, t: TFunction): BoardModel {
   if (input.tv) return { ...columnsModel(input, t, new Map()), fleet: null, summary: null };
   const { config, state } = input;
-  const attending = attendingOf(state.open, input.crew ?? [], config);
+  const attending = attendingOf(state.open, input.crew ?? [], config, t);
   const model = columnsModel(input, t, attending);
   const board = liveBoard(config, state.open, state.now);
   return {

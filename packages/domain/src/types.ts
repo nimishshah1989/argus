@@ -61,6 +61,11 @@ export interface TicketEvent {
   changes?: EditChange[];
   /** On a `close`: production was asked to sign the fix off. */
   handbackRequested?: boolean;
+  /**
+   * On the `start` of a follow-up task: whether the machine stands still while the task is worked (Bhaven's note D10).
+   * Unset when nobody was asked (a breakdown, or a task started before the question existed).
+   */
+  machineStopped?: boolean;
   /** On an `escalation_ack`: the highest escalation level it covers. */
   escalationLevel?: string;
 }

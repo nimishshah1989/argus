@@ -27,6 +27,7 @@ import {
   type MachinePageModel,
   type TaskRow,
 } from './model.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** The way to the rows behind a block, in the block's head. */
 function SeeRows({ drill, label }: { drill?: Drill; label: string }) {
@@ -51,7 +52,7 @@ function Identity({ model }: { model: MachineModel }) {
       ) : null}
       {status?.ticket ? (
         <Link to={status.ticket.href} className="v2-link">
-          {status.ticket.ref}
+          {shownRef(status.ticket.ref)}
         </Link>
       ) : null}
     </div>
@@ -82,7 +83,7 @@ function Task({ row }: { row: TaskRow }) {
     <li className="v2-item">
       <div className="v2-row v2-gap-8">
         <Link to={row.href} className="v2-link">
-          {row.ref}
+          {shownRef(row.ref)}
         </Link>
         <KeyPill text={row.status} tone="neutral" />
         {row.overdue ? <KeyPill text={row.overdue} tone="loss" icon="alert" /> : null}

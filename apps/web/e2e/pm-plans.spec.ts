@@ -70,9 +70,13 @@ async function openPmClose(
   return form;
 }
 
-/** Untick point 2, record the reading, the meter and a comment, and finish the PM. */
+/**
+ * Tick points 1 and 3 (every point starts unticked: a point counts as done only when ticked, Bhaven PM16), record the
+ * reading, the meter and a comment, and finish; point 2 is filed as not done.
+ */
 async function finishPm(form: ReturnType<Page['getByRole']>, t: Translate): Promise<void> {
-  await form.getByLabel(t('pm.point', { n: 2 })).uncheck();
+  await form.getByLabel(t('pm.point', { n: 1 })).check();
+  await form.getByLabel(t('pm.point', { n: 3 })).check();
   await form.getByLabel('Backlash X').fill('0.01');
   await form.getByLabel(t('pm.close.meter')).fill(String(PM_METER));
   await form.getByLabel(t('pm.close.comment')).fill('Guard refitted');
@@ -107,8 +111,8 @@ test('the technician ticks the plan, records the readings and finishes the PM', 
         .getByRole('link', { name: t('pm.jobs.tab') }),
     ).toBeVisible();
     const form = await openPmClose(page, t, machine.code);
-    await expect(form.getByLabel(t('pm.point', { n: 1 }))).toBeChecked();
-    await expect(form.getByLabel(t('pm.point', { n: 3 }))).toBeChecked();
+    await expect(form.getByLabel(t('pm.point', { n: 1 }))).not.toBeChecked();
+    await expect(form.getByLabel(t('pm.point', { n: 3 }))).not.toBeChecked();
     await expect(form.getByLabel('Backlash X')).toHaveValue('');
     await finishPm(form, t);
     await expect(

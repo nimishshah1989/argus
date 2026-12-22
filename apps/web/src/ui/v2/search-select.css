@@ -1,0 +1,80 @@
+/* The kit's searchable field (search-select.tsx, ADR 0296): one box, its list right under it. */
+
+.v2-ss {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+/* Zero weight, so a screen's own field class (the floor's big boxes) wins. */
+:where(.v2-ss > input) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-body);
+}
+:where(.v2-ss > input)::placeholder {
+  color: var(--color-v2-ink-2);
+}
+.v2-ss > input:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-ss > ul {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  z-index: 5;
+  margin: 0;
+  padding: 6px;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  box-shadow: var(--shadow-v2-overlay);
+  list-style: none;
+}
+.v2-ss > ul > li[role='option'] {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+  cursor: pointer;
+}
+.v2-ss > ul > li[role='option'][aria-selected='true'] {
+  font-weight: 600;
+}
+.v2-ss > ul > li[data-active='true'] {
+  background: var(--color-v2-selected);
+}
+@media (hover: hover) {
+  .v2-ss > ul > li[role='option']:hover {
+    background: var(--color-v2-selected);
+  }
+}
+.v2-ss-head,
+.v2-ss-none {
+  padding: 8px 10px 4px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+/* In a filter row, beside its label. */
+.v2-ss.v2-ss-compact {
+  width: 14rem;
+}
+.v2-ss.v2-ss-compact > input {
+  min-height: 36px;
+  padding: 0 9px;
+  font-size: var(--text-v2-secondary);
+}
+/* Lifted to the top of the screen on focus, it stops below the sticky header (the same margin as shell.css). */
+.v2-ss > input {
+  scroll-margin-top: 76px;
+}

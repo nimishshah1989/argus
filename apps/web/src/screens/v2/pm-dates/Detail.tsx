@@ -14,6 +14,7 @@ import { Checklist, History, PeoplePicker } from './detail-parts.js';
 import { DayPicker } from './DayPicker.js';
 import { movesFor, type Move, type PmDate } from './model.js';
 import { StagePill, useDayWords } from './Table.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** The moves that need no more than a press (and an optional reason). */
 const PLAIN: readonly PmOccurrenceCommand[] = ['confirm', 'lock', 'unlock', 'start'];
@@ -55,7 +56,12 @@ function Facts({ item }: { item: PmDate }) {
       id: 'people',
       label: t('pmdates.col.people'),
       value: item.assignments.length
-        ? item.assignments.map((a) => `${a.name} (${t(`pmdates.role.${a.role}`)})`).join(', ')
+        ? item.assignments
+            .map((a) => {
+              const who = `${a.name} (${t(`pmdates.role.${a.role}`)})`;
+              return a.notFree ? t('pmdates.notFree', { name: who }) : who;
+            })
+            .join(', ')
         : t('pmdates.nobody'),
     },
     ...(item.ticket
@@ -63,7 +69,7 @@ function Facts({ item }: { item: PmDate }) {
           {
             id: 'job',
             label: t('pmdates.col.job'),
-            value: `${item.ticket.ref} · ${item.ticket.status}`,
+            value: `${shownRef(item.ticket.ref)} · ${item.ticket.status}`,
           },
         ]
       : []),

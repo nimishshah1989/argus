@@ -309,5 +309,7 @@ export function loadMatrix(
       plain: [t('pmdates.load.total'), t('pmdates.load.waiting')],
     },
     rows,
+    // Every weekday stays, a day with no PM included (the demo tester, 22 Dec).
+    calendar: true,
   };
 }

@@ -185,6 +185,8 @@ export async function loadEvents(client: PoolClient, ticketId: string): Promise<
       isVendor: payload.isVendor as boolean | undefined,
       pausesSla: payload.pausesSla as boolean | undefined,
       handbackRequested: payload.handbackRequested === true,
+      machineStopped:
+        typeof payload.machineStopped === 'boolean' ? payload.machineStopped : undefined,
       stepCodes: Array.isArray(payload.stepCodes) ? (payload.stepCodes as string[]) : undefined,
       changes: Array.isArray(payload.changes) ? payload.changes.map(reviveCorrection) : undefined,
       id: row.id as string,

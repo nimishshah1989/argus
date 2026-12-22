@@ -248,6 +248,11 @@ export function problemStep(problem: ProblemModel, on: ReportActions): WizardSte
         <Line>{problem.upgradeText}</Line>
       ) : (
         <div className="flex flex-col gap-3">
+          {problem.kept ? (
+            <FloorNote tone="risk" title={problem.kept.title}>
+              {problem.kept.text}
+            </FloorNote>
+          ) : null}
           <TextArea
             id="floor-problem"
             aria-label={problem.label}

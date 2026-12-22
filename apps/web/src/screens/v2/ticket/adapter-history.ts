@@ -1,3 +1,4 @@
+import { HISTORY_LABEL_KEYS, historyLabelKey } from '@uptimo/shared';
 import type { TicketDetail, TicketEvent, TicketInterval } from '../../../api.js';
 import { escalationLines, escalationLinks } from '../../../components/escalation-history.js';
 import { formatMinutes, formatTime } from '../../../components/format.js';
@@ -32,45 +33,12 @@ export const EVENT_TONES: Record<string, Tone> = {
 };
 
 /**
- * The words for one history line. A `task` line is written both when a follow-up task is left and when it is done
- * (its stage says which), so a done task reads "Task done", not a second "Task created" (Bhaven's note D11). A type
- * with no words of its own still never shows its raw system name.
+ * The words for one history line, and the key of each kind of event: one map in `@uptimo/shared`, which the WhatsApp
+ * message and the ticket PDF read too (ADR 0297). A done task reads "Task done" (D11); an unknown type never shows
+ * its raw system name.
  */
-export function eventLabelKey(event: Pick<TicketEvent, 'type' | 'task'>): string {
-  if (event.type === 'task' && event.task?.stage === 'done') return 'detail.timeline.taskDone';
-  return EVENT_LABEL_KEYS[event.type] ?? 'timeline.update';
-}
-
-export const EVENT_LABEL_KEYS: Record<string, string> = {
-  down: 'timeline.down',
-  escalate: 'timeline.escalate',
-  escalation_ack: 'timeline.escalationAck',
-  start: 'timeline.start',
-  pickup: 'timeline.pickup',
-  update: 'timeline.update',
-  pause: 'timeline.pause',
-  resume: 'timeline.resume',
-  transfer: 'timeline.transfer',
-  assign: 'detail.timeline.assign',
-  join: 'timeline.join',
-  leave: 'timeline.leave',
-  lead: 'timeline.lead',
-  running: 'timeline.running',
-  stopped: 'timeline.stopped',
-  upgrade_kind: 'timeline.upgrade',
-  close: 'timeline.close',
-  report: 'timeline.report',
-  cancel: 'timeline.cancel',
-  restore: 'timeline.restore',
-  edit: 'timeline.edit',
-  task: 'timeline.task',
-  handback_confirm: 'detail.timeline.handbackConfirm',
-  handback_dispute: 'detail.timeline.handbackDispute',
-  acknowledge: 'timeline.acknowledge',
-  lockout_confirmed: 'timeline.lockoutConfirmed',
-  tag_add: 'timeline.tagAdd',
-  tag_remove: 'timeline.tagRemove',
-};
+export const eventLabelKey = historyLabelKey;
+export const EVENT_LABEL_KEYS = HISTORY_LABEL_KEYS;
 
 function intervalMinutes(interval: TicketInterval, now: string): number {
   const end = interval.endedAt ? Date.parse(interval.endedAt) : Date.parse(now);

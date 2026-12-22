@@ -106,3 +106,30 @@ export const pmBlocks: PmBlocksPort = async (tx, tenantId, q) => {
     role: row.role as PmAssignmentRole,
   }));
 };
+
+/**
+ * For each given date, the people on it who are also on another confirmed or locked PM of the same day (ADR 0096:
+ * a moved date keeps its people, and the page warns about these).
+ */
+export async function busyOnSameDay(
+  tx: Db,
+  tenantId: string,
+  occurrenceIds: readonly string[],
+): Promise<{ occurrenceId: string; personId: string }[]> {
+  if (occurrenceIds.length === 0) return [];
+  const rows = await tx.query(
+    `SELECT DISTINCT a.pm_occurrence_id::text AS occ, a.person_id::text AS person
+       FROM pm_assignment a
+       JOIN pm_occurrence o ON o.tenant_id = a.tenant_id AND o.id = a.pm_occurrence_id
+       JOIN pm_occurrence other ON other.tenant_id = o.tenant_id AND other.planned_on = o.planned_on
+            AND other.id <> o.id AND other.state IN ('confirmed', 'locked')
+       JOIN pm_assignment b ON b.tenant_id = other.tenant_id AND b.pm_occurrence_id = other.id
+            AND b.person_id = a.person_id
+      WHERE a.tenant_id = $1 AND a.pm_occurrence_id = ANY($2::uuid[])`,
+    [tenantId, occurrenceIds],
+  );
+  return rows.rows.map((row) => ({
+    occurrenceId: row.occ as string,
+    personId: row.person as string,
+  }));
+}

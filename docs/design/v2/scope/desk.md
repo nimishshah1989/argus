@@ -152,3 +152,11 @@ Bhaven's review rows 73-79 (20 Dec, ADR 0201): the Desk is the phone app. Nothin
 | Mine: Day report                                                    | row above                                             | moved   | "Download my day report" first on Mine; shares the PDF where the phone can        |
 | Team: team day report                                               | `GET /reports/day.pdf?team=1`                         | new     | "Download team day report" first on Team, `reports.day_team` holders              |
 | Fix Finder                                                          | Breakdowns menu tab                                   | moved   | `/desk/fix` (ADR 0202)                                                            |
+
+## Bhaven's notes D5, D8 (22 Dec 2026, ADR 0295)
+
+| Item                                | Source         | v2      | Where in v2                                                                                |
+| ----------------------------------- | -------------- | ------- | ------------------------------------------------------------------------------------------ |
+| Working now: one row per person     | Team now (S28) | better  | one card per ticket: machine, state, minutes; each person with role, minutes               |
+| Live board "On it" names            | review row 88  | better  | each name with its role: "Asha (Lead), Vikram (Support)"                                   |
+| Closed / Cancelled card second line | Mine, Team     | changed | the problem and the repair time (closed) or the problem (cancelled), not the machine again |

@@ -2,28 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix ticket times and follow-up tasks" · **Branch:** claude/project-thread-0oppxy
+**Updated:** 2026-12-22 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## This PR: Bhaven's 22 Dec app-testing notes D6, D3, D11 (words) — issue 1134
+## This PR: Bhaven's demo notes D5, D8, D7, D1, D2 + bug-sweep people lists (ADRs 0295–0298)
 
-- D6 cause (BD-0550 on the demo, read-only): reported 20:08:56, first start 20:09:41, transfer 20:12, pickup
-  20:14, pause 20:16:45 to 20:17:46. "Work started" showed `ticket.startedAt`, which a pickup overwrites (8:14);
-  Response counts from the first start (1 min). Repair is the wall clock from the first start, pauses and pickup
-  wait inside (DOMAIN §5, kept). Downtime 12 not 13: seconds hidden, each figure rounded on its own.
-- Close screen: `components/closeTimeline.ts` lays out the stretches and rounds them together (largest remainder),
-  so the boxes follow Bhaven's D6 definitions: Response, Repair (hands-on), Waiting (paused + pickup wait),
-  Downtime = their sum (BD-0550: 1 + 9 + 3 = 13). Stored repair minutes and MTTR are unchanged. Anything irregular
-  (running again, cancel, correction, dispute, upgrade) falls back to the domain's 3 boxes. Coverage rows: plan
-  seed plan/ticket-times-seed (Nimish's yes on a card, 22 Dec 16:05Z).
-- Ticket page: Work started = first start and who did it; "Waiting for production" fact from the sign-off.
-- History: a done task reads "Task done"; handback_confirm / handback_dispute in words (`detail.timeline.*`, the
-  `timeline.*` namespace is frozen); an unknown type falls back to "Update", never the raw name.
-- Cosmos read-only: no app-closed breakdown has wrong minutes (1 PM close only); imported started times differ
-  from the first event by under a minute on 237 rows, kept as recorded.
-- D3: the stop rule is unchanged (downtime ends at maintenance's close or "machine running").
-- Tested: tsc, eslint, vitest shared + web (tools/* need private data, pre-existing), local demo screenshot.
+- D8: `team-adapter.ts` `row()` defaulted the second line to the machine (Mine/Team Closed, Team Cancelled); now the problem (+ "Repair <time>" when closed).
+- D5: Working now = one card per ticket (`jobsOf()` in `team-model.ts`), people "Name · Role · minutes"; Live board "On it: Asha (Lead), …" (`board/attend.ts`).
+- D7: kit `ui/v2/search-select.tsx` (`SearchSelect`) + `choice-control.tsx` (≤12 native menu, 13+ searchable); CodePicker's search box removed; floor Other work "Where?" is one field; phone: list kept above the keyboard (`useRoom`, `lift()`).
+- D1/D2: `packages/shared/src/ticket-history.ts` (history words + `historyLines`) feeds `shareText(…,'full')` `config.story` and the PDF "Work timeline" (`reports/pdf-template.ts`, tickets `ticketStory()`); resume note stored as text; update/pause `spare`, `expectedOn` in payload and reply.
+- ADR 0298: Hand to / pause hand-over / assign only to maintenance or vendor people who don't sign in only as operator, board or plant head (server 422, `tickets/targets.ts`); Done By / Supported By list repair teams; Done By starts with lead, else the closer who worked it.
+- Seed chain `plan/d5-d8-seed` → `plan/d7-search-select-seed` → `plan/d1-d2-history-seed` (main merged in, tip 5edfbb9).
 
 ## Next
 
-- PR 2 (D10, D11 approval): task Start/Done from the clock, machine-stopped question, follow-up downtime line.
-- PR 3 (D9): pending tasks on the floor phone and Desk, keep-internal switch.
+- PR 1145 (clock-minute figures) is on hold for Nimish; if it changes `ticket.figures`, the message and PDF need no change.
+
+## Note
+
+- `tools/*` vitest files need private data locally (`pnpm private-data:pull`, ADR 0241); CI has it.

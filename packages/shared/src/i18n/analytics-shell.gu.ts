@@ -7,7 +7,7 @@ export const analyticsShellGu = gujarati(analyticsShellEn, {
   'ashell.question.stop': 'મશીનો કેમ અટકે છે',
   'ashell.question.hurt': 'કયાં મશીનો નુકસાન કરે છે',
   'ashell.question.team': 'ટીમ પહોંચી વળે છે કે નહીં',
-  'ashell.question.month': 'મહિનો કેવો ગયો',
+  'ashell.question.month': 'મહિનો અને વર્ષ કેવાં ગયાં',
   'ashell.tab.explorer': 'બ્રેકડાઉન એક્સપ્લોરર',
   'ashell.tab.inbox': 'ઇનબૉક્સ',
   'ashell.tab.nudges': 'યાદ અપાવવાનું',

@@ -141,8 +141,10 @@ export function getConfig(): Promise<Config> {
   });
 }
 
-export const raiseTicket = (body: RaiseTicketBody): Promise<{ ticket: Ticket }> =>
-  tickets.create<{ ticket: Ticket }>(body, { idempotencyKey: idempotencyKey() });
+export const raiseTicket = (
+  body: RaiseTicketBody,
+  key = idempotencyKey(),
+): Promise<{ ticket: Ticket }> => tickets.create<{ ticket: Ticket }>(body, { idempotencyKey: key });
 
 export function getState(): Promise<State> {
   return cacheFirst({
@@ -358,6 +360,7 @@ export type CommandBody =
     }
   | { personId?: string; report: BreakdownReportBody }
   | { personId?: string; reason: string }
+  | { personId?: string; machineStopped: boolean }
   | { personId?: string; role: 'primary' | 'support' }
   | { personId?: string; toPersonId: string }
   | { personId?: string; response: 'confirmed' | 'disputed'; reason?: string }

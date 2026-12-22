@@ -10,6 +10,7 @@ import { Button } from '../../../ui/v2/button.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { timeLine, typeLine } from '../../desk/openLists.js';
 import { SlaTimers } from '../ticket/SlaTimers.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** The desk's ticket and plain rows and the list a row opens beside; `parts.tsx` re-exports them. */
 
@@ -116,7 +117,7 @@ function TicketCells({
     <>
       <span className="v2-desk-main">
         <span className="v2-h3">{machine}</span>
-        <span className="v2-sub">{ticket.ref}</span>
+        <span className="v2-sub">{shownRef(ticket.ref)}</span>
       </span>
       <span className="v2-desk-tags">
         <SeverityPill severity={ticket.severity} />

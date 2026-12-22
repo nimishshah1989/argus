@@ -1,0 +1,1 @@
+Voice: Hindi and Gujarati notes stay on the speech service; when its English fails, the words heard are translated instead of being spelled in English letters, long phone notes no longer go over the size limit, and plants without a word list send common part words (bearing, spindle, coolant) as hints.
