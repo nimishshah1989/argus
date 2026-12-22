@@ -120,7 +120,7 @@ type Who = { tenantId: string; loginId: string };
 /** Everything one read of the plant gives: the pack for any period is then a pure build on it. */
 async function loadInputs(tx: Db, ctx: Who) {
   const tenant = await tenantInfo(tx, ctx.tenantId);
-  const data = await loadEngineData(tx, ctx.tenantId);
+  const data = await loadEngineData(tx, ctx.tenantId, false); // text as recorded (ADR 0229)
   const profile = await readProfile(tx, ctx.tenantId);
   const today = await plantToday(tx, ctx.tenantId);
   const stored = auditFormsSchema.safeParse(await setting(tx, ctx.tenantId, 'audit.forms'));

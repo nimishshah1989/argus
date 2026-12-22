@@ -23,6 +23,7 @@ import { formatInr, formatPercent } from './format.js';
 import { dayNumber, dmy } from './plant-date.js';
 import { effectiveHours, type SourcedReport } from './rows.js';
 import type { Computer, EngineData, FigureValue } from './types.js';
+import { cellTitle } from './cell-name.js';
 
 /**
  * A9, the what-if and the planning forecast (ticket 42, packet 42b): KPIs 4–13, tables 1, 2 and 5, and the trend
@@ -79,7 +80,7 @@ function whatIfKpis(risk: BottleneckRisk, cellN: number, profile: HoursProfile):
   const peers = risk.peers;
   const perDay = profile.prodHrsPerDay;
   const monthHours = (peers * perDay * profile.workDaysPerYear) / 12;
-  const cell = risk.cell === '' ? 'No cell assigned' : `Cell ${risk.cell}`;
+  const cell = risk.cell === '' ? 'No cell assigned' : cellTitle(risk.cell);
   const paces = `${formatInr(hours / perDay, 1)} production days of ${perDay} hrs`;
   const pace = `at this machine's pace so far (${formatInr(risk.perYear / perDay, 1)} production days)`;
   return [
