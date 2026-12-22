@@ -1,0 +1,1 @@
+The nightly signed-in attack scan now runs against its own API copy without the per-address rate limit (it had been testing mostly the rate limiter), and an alert at ZAP's placeholder address is ignored only where the server answered 404 every time.
