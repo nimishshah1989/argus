@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { rosterReplySchema, type RosterReply } from '@uptimo/shared/escalation-settings';
-import type { PersonAdmin } from '@uptimo/shared/people';
+import type { Person } from '@uptimo/shared/config';
 import type { ShiftReply } from '@uptimo/shared/plant-settings';
 import { ApiError, copyRoster, getConfig } from '../../../api.js';
 import type { CrudChoice, CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
+import { peopleLookup } from './people-lookup.js';
 
 /** The duty roster (ticket 31): one line per person, day, shift and rung of the ladder. */
 
@@ -24,13 +25,13 @@ const levelText = (level: RosterReply['level'], c: CrudCtx) => c.t(LEVEL_KEY[lev
 const shiftName = (c: CrudCtx, id: string) =>
   rowsOf<ShiftReply>(c, 'shifts').find((shift) => shift.id === id)?.name ?? '';
 const personName = (c: CrudCtx, id: string) =>
-  rowsOf<PersonAdmin>(c, 'people').find((person) => person.id === id)?.name ?? '';
+  rowsOf<Person>(c, 'people').find((person) => person.id === id)?.name ?? '';
 const shiftChoices = (c: CrudCtx): CrudChoice[] =>
   rowsOf<ShiftReply>(c, 'shifts')
     .filter((shift) => shift.active)
     .map((shift) => ({ value: shift.id, label: shift.name }));
 const personChoices = (c: CrudCtx): CrudChoice[] =>
-  rowsOf<PersonAdmin>(c, 'people')
+  rowsOf<Person>(c, 'people')
     .filter((person) => person.active)
     .map((person) => ({ value: person.id, label: person.name }));
 const levelChoices = (c: CrudCtx): CrudChoice[] =>
@@ -46,7 +47,7 @@ export const rosterSpec: CrudSpec<RosterReply> = {
   footnoteKey: 'plant.audit',
   lookups: {
     shifts: { key: 'shifts', path: '/api/v1/shifts' },
-    people: { key: 'people', path: '/api/v1/people' },
+    people: peopleLookup,
   },
   fields: [
     { name: 'date', labelKey: 'plant.roster.date', required: true },

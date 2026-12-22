@@ -138,7 +138,8 @@ function browseModel(data: FloorData, input: ReportInput, t: TFunction): BrowseM
   return {
     kind: 'browse',
     title: t('floor.whichMachine'),
-    hint: t('reportFloor.hint'),
+    // A plant with no machine groups yet has nothing "below" to tap: the hint asks only for the machine.
+    hint: t(sections(data.config).length > 0 ? 'reportFloor.hint' : 'reportFloor.hintNoGroups'),
     findLabel: t('reportFloor.find'),
     findPlaceholder: t('reportFloor.findPlaceholder'),
     query: input.query,

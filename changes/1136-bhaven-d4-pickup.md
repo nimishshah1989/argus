@@ -1,0 +1,1 @@
+- Desk: after a transfer to a named person, only they can pick the job up; a supervisor re-routes it with Assign; the history says who it went to (Bhaven's demo note D4, ADR 0219).

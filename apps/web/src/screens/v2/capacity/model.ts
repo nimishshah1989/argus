@@ -172,6 +172,30 @@ export const SECTION = {
   models: 'capacity-models',
 } as const;
 
+/**
+ * "Stopped with no backup": a stop whose own specs are missing has backups not known, so the figure never reads a
+ * green 0 while any stop is not known; with every stop unknown it reads a dash.
+ */
+export function aloneFigure(
+  reply: CapacityReply,
+  alone: number,
+  t: T,
+): Pick<FigureData, 'value' | 'sub' | 'status'> {
+  const unknown = reply.stopped.filter((s) => s.backupIds === null).length;
+  if (unknown === 0)
+    return {
+      value: String(alone),
+      sub: t('capacity.kpi.alone.sub'),
+      status: alone > 0 ? 'bad' : 'good',
+    };
+  const known = reply.stopped.length - unknown;
+  return {
+    value: known === 0 ? '–' : String(alone),
+    sub: t('capacity.kpi.alone.unknown', { count: unknown }),
+    status: alone > 0 ? 'bad' : 'neutral',
+  };
+}
+
 /** The four figures at the top; each leads to the part of the page that holds its rows (ADR 0060). */
 export function capacityTiles(reply: CapacityReply, t: T): FigureData[] {
   const s = summaryOf(reply);
@@ -199,9 +223,7 @@ export function capacityTiles(reply: CapacityReply, t: T): FigureData[] {
     {
       id: 'capacity.alone',
       label: t('capacity.kpi.alone'),
-      value: String(s.alone),
-      sub: t('capacity.kpi.alone.sub'),
-      status: s.alone > 0 ? 'bad' : 'good',
+      ...aloneFigure(reply, s.alone, t),
       link: go('stopped'),
     },
     {

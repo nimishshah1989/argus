@@ -19,6 +19,14 @@ export const METER_KEY = 'meter';
 
 export const emptyDraft = (): PmDraft => ({ undone: [], readings: {}, comments: '' });
 
+/**
+ * A fresh report on a plan: every point starts unticked, as on the plant's own tool, so a point counts as done only
+ * when the technician ticks it (Bhaven PM16: "tick each checkpoint"). An untouched form files every point as not done.
+ */
+export function freshDraft(plan: PmPlanForJob | null): PmDraft {
+  return { ...emptyDraft(), undone: planItems(plan).ticks.map((item) => item.id) };
+}
+
 /** The plan's tick items and its measured readings, in the plan's own order (R5). */
 export function planItems(plan: PmPlanForJob | null): {
   ticks: PmChecklistItem[];
@@ -33,7 +41,7 @@ export function planItems(plan: PmPlanForJob | null): {
   };
 }
 
-/** A point is ticked unless it is on the undone list; every point starts ticked (the plan's own list). */
+/** A point is ticked unless it is on the undone list; a fresh report has every point on it (`freshDraft`). */
 export function isTicked(draft: PmDraft, id: string): boolean {
   return !draft.undone.includes(id);
 }

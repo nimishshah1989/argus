@@ -17,7 +17,8 @@ function save(blob: Blob, file: string): void {
   link.href = url;
   link.download = file;
   link.click();
-  URL.revokeObjectURL(url);
+  // Revoked a minute later, not at once: a phone browser can still be reading the file after the click returns.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
 /**
