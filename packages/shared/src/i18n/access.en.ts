@@ -146,7 +146,7 @@ export const accessEn = {
   'access.module.planner.sub': 'Who works where on each shift',
   'access.cap.dashboards.use': 'Build and share a dashboard',
   'access.cap.pm.view': 'See the PM plan and visits',
-  'access.cap.pm.answer': 'Confirm or move a PM date for production',
+  'access.cap.pm.answer': 'Confirm or move a PM date (production, or the maintenance head)',
   'access.cap.pm.plan': 'Plan PM dates and checklists',
   'access.cap.pm.start': 'Start and finish a PM visit',
   'access.cap.actions.mine': 'Work on their own actions',

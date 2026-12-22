@@ -1,0 +1,78 @@
+import type { PoolClient } from 'pg';
+import type { PmSignature, PmSignoffs, PmSignSlot } from '@uptimo/shared';
+
+type Db = Pick<PoolClient, 'query'>;
+
+/** A filed PM report as the sign-off reads it: its row and the signatures so far. */
+export interface PmSignTarget {
+  reportId: string;
+  signoffs: PmSignoffs;
+}
+
+/** Why a PM report cannot be signed: no such job, not a PM job, or not filed yet. */
+export type PmSignMiss = 'missing' | 'not-pm' | 'not-filed';
+
+/**
+ * Locks the job's latest report row and reads its signatures (ADR 0276 rule 5). Only a closed PM job with a stored PM
+ * report is signed: the work is filed before anyone signs it.
+ */
+export async function pmSignTarget(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+): Promise<PmSignTarget | PmSignMiss> {
+  const ticket = (
+    await tx.query(
+      'SELECT raised_channel, status FROM ticket WHERE tenant_id = $1 AND id = $2 FOR UPDATE',
+      [tenantId, ticketId],
+    )
+  ).rows[0] as { raised_channel: string | null; status: string } | undefined;
+  if (!ticket) return 'missing';
+  if (ticket.raised_channel !== 'pm') return 'not-pm';
+  if (ticket.status !== 'closed') return 'not-filed';
+  const report = (
+    await tx.query(
+      `SELECT id, pm_report->'signoffs' AS signoffs FROM breakdown_report
+       WHERE tenant_id = $1 AND ticket_id = $2 AND pm_report IS NOT NULL
+       ORDER BY submitted_at DESC LIMIT 1 FOR UPDATE`,
+      [tenantId, ticketId],
+    )
+  ).rows[0] as { id: string; signoffs: PmSignoffs | null } | undefined;
+  if (!report) return 'not-filed';
+  return { reportId: report.id, signoffs: report.signoffs ?? {} };
+}
+
+/** Writes one signature onto the stored report; the rest of the report is untouched. */
+export async function savePmSignature(
+  tx: Db,
+  q: { tenantId: string; reportId: string; slot: PmSignSlot; signature: PmSignature },
+): Promise<void> {
+  await tx.query(
+    `UPDATE breakdown_report
+     SET pm_report = jsonb_set(pm_report, '{signoffs}',
+       coalesce(pm_report->'signoffs', '{}'::jsonb) || jsonb_build_object($3::text, $4::jsonb))
+     WHERE tenant_id = $1 AND id = $2`,
+    [q.tenantId, q.reportId, q.slot, JSON.stringify(q.signature)],
+  );
+}
+
+/**
+ * Everyone who did a PM job, as its form's "Attended / Done by" names them: the lead, everyone who joined, and anyone
+ * with time on it (a PM's start sets the lead and writes no crew row, ADR 0276 step b). Ids, oldest first.
+ */
+export async function pmJobPeople(tx: Db, tenantId: string, ticketId: string): Promise<string[]> {
+  const rows = (
+    await tx.query(
+      `SELECT person_id, min(at) AS first_at FROM (
+         SELECT lead_person_id AS person_id, reported_at AS at FROM ticket
+          WHERE tenant_id = $1 AND id = $2 AND lead_person_id IS NOT NULL
+         UNION ALL
+         SELECT person_id, joined_at FROM crew_member WHERE tenant_id = $1 AND ticket_id = $2
+         UNION ALL
+         SELECT person_id, started_at FROM work_segment WHERE tenant_id = $1 AND ticket_id = $2
+       ) p GROUP BY person_id ORDER BY first_at, person_id`,
+      [tenantId, ticketId],
+    )
+  ).rows as { person_id: string }[];
+  return rows.map((row) => row.person_id);
+}

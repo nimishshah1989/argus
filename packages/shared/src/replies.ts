@@ -1,6 +1,7 @@
 import { PLANNER_REPLY_SCHEMAS } from './planner.js';
 import { z } from 'zod';
 import { pmDraftReplySchema } from './pm-draft.js';
+import { pmSignoffReplySchema } from './pm-signoff.js';
 import {
   setupApplySchema,
   setupDocumentResultSchema,
@@ -223,11 +224,13 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`PUT ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema,
   [`PUT ${P}/tickets/:id/oem-cause`]: oemCausePayloadSchema,
   [`PUT ${P}/tickets/:id/pm-draft`]: pmDraftReplySchema,
+  [`POST ${P}/tickets/:id/pm-signoff`]: pmSignoffReplySchema,
   [`PUT ${P}/tickets/:id/report`]: commandReplySchema,
   [`GET ${P}/tickets/:id/photos`]: ticketPhotosReplySchema,
   [`POST ${P}/tickets/:id/photos`]: ticketPhotoReplySchema,
   [`GET ${P}/tickets/:id/photos/:photoId`]: null,
   [`GET ${P}/tickets/:id/pdf`]: null,
+  [`GET ${P}/tickets/:id/pm-pdf`]: null,
   [`GET ${P}/tickets/:id/diagnosis`]: diagnosisReplySchema,
   [`GET ${P}/speech`]: speechStatusSchema,
   [`PUT ${P}/speech/language`]: okReplySchema,

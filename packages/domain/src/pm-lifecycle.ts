@@ -268,7 +268,7 @@ export function canReadPmOccurrences(ctx: ActorContext): boolean {
 
 /**
  * Production's answer to a planned PM (confirm it, or name another date): the supervisor, the plant head and the
- * admin. A supervisor whose login has a cell answers only for machines of that cell; `machineCell` is the machine's.
+ * admin, and the maintenance head too (Bhaven PM12, ADR 0276 rule 7; the date records who confirmed it). A supervisor whose login has a cell answers only for machines of that cell; `machineCell` is the machine's.
  */
 export function canAnswerPm(ctx: ActorContext, machineCell: string | null): boolean {
   if (!has(ctx, 'pm.answer')) return false;

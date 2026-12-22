@@ -12,6 +12,7 @@ import { renderReportHtml, type ReportPdfInput } from './pdf-template.js';
 import { registerDayReports } from './day-routes.js';
 import { registerSignoffQr } from './signoff-qr.js';
 import { registerWhyWhyPdf } from './why-why.js';
+import { registerPmPdf } from './pm-pdf.js';
 import { registerReportPdfs } from './report-pdf.js';
 import { registerWorkbookRoute } from './workbook-route.js';
 import { registerAuditPackRoute } from './audit-pack/route.js';
@@ -257,6 +258,7 @@ export function registerReports(app: FastifyInstance, config: AppConfig): void {
   const deps: PdfDeps = { pool: config.pool, chromiumPath: config.chromiumPath };
   app.get('/api/v1/tickets/:id/pdf', (request, reply) => sendPdf(deps, request, reply));
   registerWhyWhyPdf(app, deps);
+  registerPmPdf(app, deps);
   registerDayReports(app, deps);
   registerReportPdfs(app, deps);
   registerWorkbookRoute(app, deps);

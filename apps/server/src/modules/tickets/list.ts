@@ -1,6 +1,11 @@
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
-import { apiError, isBreakdownChannel, listTicketsQuerySchema } from '@uptimo/shared';
+import {
+  apiError,
+  isBreakdownChannel,
+  listTicketsQuerySchema,
+  type PmSignSlot,
+} from '@uptimo/shared';
 import * as domain from '@uptimo/domain';
 import { withTenant } from '@uptimo/db';
 import { withTicketParts, type TicketActor } from '../../kernel/index.js';
@@ -14,6 +19,7 @@ import { lockoutsOf, lockoutOf } from './lockout.js';
 import { followUpsByParent, taskParts } from './tasks.js';
 import { pmPlanForJob } from './pm-close.js';
 import { loadPmDraft } from './repo/pm-draft.js';
+import { pmSignable } from './pm-signoff.js';
 import { machineDowntimeReports } from './repo/desk-reads.js';
 import {
   needReportRows,
@@ -246,6 +252,18 @@ function escalationStep(
 }
 
 /** The plan a PM job's screen renders: the machine's effective plan, or null when there is none (R3, R8). */
+/** The job's report and, on a filed PM report, the places this login may sign (ADR 0276 rule 5). */
+async function reportParts(
+  client: PoolClient,
+  ctx: { role: string; personId: string | null },
+  row: Record<string, unknown>,
+): Promise<{ report: report.StoredReport | null; pmSignable?: PmSignSlot[] }> {
+  const stored = await report.loadReport(client, row.id as string);
+  if (row.raised_channel !== 'pm' || row.status !== 'closed' || !stored?.pmReport)
+    return { report: stored };
+  return { report: stored, pmSignable: pmSignable(stored.pmReport.signoffs ?? {}, ctx) };
+}
+
 async function pmPlanForTicket(
   client: PoolClient,
   tenantId: string,
@@ -361,7 +379,7 @@ export async function detail(
       })),
       ...(await taskParts(client, ctx.tenantId, row)),
       intervals: intervalRows(segments),
-      report: await report.loadReport(client, ticketId),
+      ...(await reportParts(client, ctx, row as Record<string, unknown>)),
       pmPlan: await pmPlanForTicket(client, ctx.tenantId, row as Record<string, unknown>),
       pmDraft: await loadPmDraft(client, ctx.tenantId, ticketId),
       machineAverage: await machineAverageOf(client, ctx.tenantId, ticket),
