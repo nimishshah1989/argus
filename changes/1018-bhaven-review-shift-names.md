@@ -1,0 +1,1 @@
+- `pnpm team:shifts` finds people by the old team list's short names ("Ravi K") in full names written in any order, so the usual shifts load onto the people the plant now holds; a name that fits two active people is still left alone (row 66).
