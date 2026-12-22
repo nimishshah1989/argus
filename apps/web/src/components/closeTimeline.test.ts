@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TicketDetail } from '../api.js';
-import { closeTimeline, firstStartAt, shareMinutes } from './closeTimeline.js';
+import { closeTimeline, firstStartAt } from './closeTimeline.js';
 
 /** BD-0550 on the demo, 22 Dec 2026 (Bhaven's note D6), times to the millisecond as stored. */
 const ist = (time: string) => new Date(`2026-12-22T${time}+05:30`);
@@ -58,15 +58,6 @@ function bd0550(extra: ReturnType<typeof event>[] = [], kind = 'stopped'): Ticke
 /** The close screen Bhaven photographed opened at 8:21 PM. */
 const FINISH = ist('20:21:20');
 
-describe('shareMinutes', () => {
-  it('rounds the stretches together so they add up to the rounded whole', () => {
-    const minutes = [0.75, 2.4, 1.98, 2.67, 1.01, 3.6].map((m) => m * 60_000);
-    const shares = shareMinutes(minutes);
-    expect(shares.reduce((a, b) => a + b, 0)).toBe(Math.round(12.41));
-    expect(shares).toEqual([1, 2, 2, 3, 1, 3]);
-  });
-});
-
 describe('closeTimeline', () => {
   it('lays BD-0550 out from the report to the finish, joins and leaves left out', () => {
     const timeline = closeTimeline(bd0550(), FINISH);
@@ -90,10 +81,12 @@ describe('closeTimeline', () => {
     ]);
   });
 
-  it('gives figures that add up: downtime is response plus repair', () => {
-    const { figures, parts, adds } = closeTimeline(bd0550(), FINISH);
+  it('gives figures that add up: downtime is response plus repair, read off the clock face (8:08 PM to 8:21 PM)', () => {
+    const { figures, parts, adds, steps } = closeTimeline(bd0550(), FINISH);
     expect(adds).toBe(true);
-    expect(figures.downtimeMin).toBe(12);
+    expect(steps.map((step) => step.minutes)).toEqual([1, 3, 2, 2, 1, 4, null]);
+    expect(figures.responseMin).toBe(1);
+    expect(figures.downtimeMin).toBe(13);
     expect((figures.responseMin ?? 0) + figures.repairMin).toBe(figures.downtimeMin);
     expect(parts.workingMin + parts.pausedMin + parts.pickupMin).toBe(figures.repairMin);
     expect(parts.pausedMin).toBe(1);
@@ -104,7 +97,7 @@ describe('closeTimeline', () => {
     const timeline = closeTimeline(bd0550([event('running', '20:19:00')]), FINISH);
     expect(timeline.adds).toBe(false);
     expect(timeline.steps.find((step) => step.type === 'running')?.running).toBe(true);
-    expect(timeline.figures.downtimeMin).toBe(10);
+    expect(timeline.figures.downtimeMin).toBe(11);
   });
 
   it('does not claim the sum on a support ticket', () => {
