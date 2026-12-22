@@ -5,10 +5,10 @@ let t: PeopleApp;
 let admin: string;
 let n = 0;
 
-async function addPerson(name: string, phone?: string): Promise<string> {
+async function addPerson(name: string, phone?: string, team = 'production'): Promise<string> {
   const res = await t.call('POST', '/api/v1/people', admin, {
     name,
-    team: 'production',
+    team,
     ...(phone ? { phone } : {}),
   });
   expect(res.statusCode, res.body).toBe(201);
@@ -27,9 +27,9 @@ async function addLogin(username: string, extra: object): Promise<string> {
   return res.json().id;
 }
 
-async function addUser(role = 'technician') {
+async function addUser(role = 'technician', team = 'production') {
   n += 1;
-  const personId = await addPerson(`Rule Person ${n}`);
+  const personId = await addPerson(`Rule Person ${n}`, undefined, team);
   const username = `rule.user${n}`;
   const loginId = await addLogin(username, { role, personId });
   return { personId, username, loginId, token: await t.signIn(username, undefined, TEMP) };
@@ -147,7 +147,8 @@ describe('a ticket cannot be handed to a person who is switched off', () => {
     const me = await addUser();
     const off = await addUser();
     await t.call('PUT', `/api/v1/people/${off.personId}`, admin, { active: false });
-    const live = await addUser();
+    // A ticket is handed only to the repair teams (ADR 0298), so the receiver is on maintenance.
+    const live = await addUser('technician', 'maintenance');
     const id = await working(me.token, me.personId);
     const transfer = await t.call('POST', `/api/v1/tickets/${id}/transfer`, me.token, {
       personId: me.personId,

@@ -209,3 +209,10 @@ export async function notesSeenElsewhere(
   ).rows;
   return new Set(rows.map((r: { note: string }) => r.note));
 }
+
+/** Who leads the ticket now, or null. */
+export async function leadPersonOf(client: Db, ticketId: string): Promise<string | null> {
+  const rows = (await client.query('SELECT lead_person_id FROM ticket WHERE id = $1', [ticketId]))
+    .rows;
+  return (rows[0]?.lead_person_id as string | null | undefined) ?? null;
+}

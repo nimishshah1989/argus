@@ -157,6 +157,15 @@ export const personSchema = z
   .strict();
 export type Person = z.infer<typeof personSchema>;
 
+/** The teams that do repairs: a ticket is handed to, and credited to, only these people (ADR 0298). */
+export const REPAIR_TEAMS = ['maintenance', 'vendor'] as const;
+export const isRepairTeam = (team: string | null | undefined): boolean =>
+  (REPAIR_TEAMS as readonly string[]).includes(team ?? '');
+
+/** Active people of the repair teams: who a ticket may be handed to, and who did or supported a repair. */
+export const repairPeople = <P extends Pick<Person, 'team' | 'active'>>(list: readonly P[]): P[] =>
+  list.filter((person) => person.active !== false && isRepairTeam(person.team));
+
 export const shiftSchema = z
   .object({
     id: str,

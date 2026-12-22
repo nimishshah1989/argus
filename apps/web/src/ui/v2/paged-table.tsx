@@ -1,5 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
-import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
+import { ChoiceControl } from './choice-control.js';
+import { SEARCH_FROM } from './search-select.js';
 import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
@@ -168,24 +170,47 @@ function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
 function Selects({ selects }: { selects: SelectFilter[] }) {
   return (
     <div className="v2-table-selects">
-      {selects.map((s) => (
-        <label key={s.key} className="v2-select-field">
-          {s.label}
-          <select
-            aria-label={s.label}
-            data-compact={s.compact || undefined}
-            value={s.value}
-            onChange={(e) => s.onChange(e.target.value)}
-          >
-            <option value="">{s.all}</option>
-            {s.options.map((o) => (
-              <option key={o} value={o}>
-                {s.labelOf ? s.labelOf(o) : o}
-              </option>
-            ))}
-          </select>
-        </label>
-      ))}
+      {selects.map((s) =>
+        s.options.length >= SEARCH_FROM ? (
+          <SearchFilter key={s.key} s={s} />
+        ) : (
+          <label key={s.key} className="v2-select-field">
+            {s.label}
+            <select
+              aria-label={s.label}
+              data-compact={s.compact || undefined}
+              value={s.value}
+              onChange={(e) => s.onChange(e.target.value)}
+            >
+              <option value="">{s.all}</option>
+              {s.options.map((o) => (
+                <option key={o} value={o}>
+                  {s.labelOf ? s.labelOf(o) : o}
+                </option>
+              ))}
+            </select>
+          </label>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** A filter over a long list (machines, people): one box to type into (ADR 0296). */
+function SearchFilter({ s }: { s: SelectFilter }) {
+  const id = useId();
+  return (
+    <div className="v2-select-field">
+      <label htmlFor={id}>{s.label}</label>
+      <ChoiceControl
+        id={id}
+        ariaLabel={s.label}
+        className="v2-ss-compact"
+        value={s.value}
+        options={s.options.map((o) => ({ value: o, label: s.labelOf ? s.labelOf(o) : o }))}
+        empty={s.all}
+        onChange={s.onChange}
+      />
     </div>
   );
 }

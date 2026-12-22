@@ -22,6 +22,8 @@ import {
   buildReportBody,
   initialReportValues,
   reportReady,
+  withWorker,
+  workerOf,
   type ReportValues,
 } from '../../../../components/reportFields.js';
 
@@ -188,6 +190,16 @@ export function CloseFlow(props: CloseFlowProps) {
   return <CloseScreens {...props} />;
 }
 
+/** The report's first values, Done By starting with whoever worked it (ADR 0298). */
+function startValues(
+  props: CloseFlowProps,
+  figures: Parameters<typeof initialReportValues>[2],
+  at: Date | undefined,
+): ReportValues {
+  const values = initialReportValues(props.detail.ticket, props.config, figures, at);
+  return withWorker(values, workerOf(props.detail, props.personId));
+}
+
 /** The breakdown close's own two screens. */
 function CloseScreens(props: CloseFlowProps) {
   const [step, setStep] = useState<1 | 2>(props.mode === 'late' ? 2 : 1);
@@ -195,21 +207,15 @@ function CloseScreens(props: CloseFlowProps) {
   const [task, setTask] = useState<TaskDraft>(NO_TASK);
   const [values, setValues] = useState<ReportValues | null>(() =>
     props.mode === 'late'
-      ? initialReportValues(
-          props.detail.ticket,
-          props.config,
+      ? startValues(
+          props,
           undefined,
           props.detail.ticket.closedAt ? new Date(props.detail.ticket.closedAt) : undefined,
         )
       : null,
   );
   function next(chosen: Date, openedAt: Date) {
-    const fresh = initialReportValues(
-      props.detail.ticket,
-      props.config,
-      closeTimeline(props.detail, chosen).figures,
-      chosen,
-    );
+    const fresh = startValues(props, closeTimeline(props.detail, chosen).figures, chosen);
     setFinish({ at: chosen, openedAt });
     setValues((prev) =>
       prev

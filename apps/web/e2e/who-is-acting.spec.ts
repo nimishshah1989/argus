@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { choose } from './choose.js';
 import { expect, test } from './test.js';
 import { scopedId, signIn } from './fixtures.js';
 
@@ -36,7 +37,7 @@ test('a shared phone asks who is using it once, then the floor works as that per
   // A disabled primary must not look like a live one (T2 greys it out; the v2 kit fades it, same fill).
   const opacity = () => cont.evaluate((el) => Number(getComputedStyle(el).opacity));
   expect(await opacity()).toBeLessThan(1);
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   await expect(cont).toBeEnabled();
   expect(await opacity()).toBe(1);
   await cont.click();
@@ -197,7 +198,7 @@ test('choosing who is using the phone sends what that person queued earlier', as
   await seedQueuedClose(page, { loginId: CELL_PHONE_LOGIN, actingPersonId: OMI, name: 'Omi' });
   await signInShared(page);
   await expect(page.getByRole('heading', { name: 'Who is using this phone?' })).toBeVisible();
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   const replay = page.waitForRequest((r) => r.method() === 'POST' && /\/close$/.test(r.url()));
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await replay;
@@ -216,7 +217,7 @@ test("a queued command the server refuses as someone else's leaves the queue for
     }),
   );
   await signInShared(page);
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   // The picker opens the floor only after it has replayed what this person queued.
   await expect(page.getByRole('heading', { name: 'My complaints' })).toBeVisible();

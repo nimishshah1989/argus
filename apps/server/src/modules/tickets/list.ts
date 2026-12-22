@@ -289,6 +289,12 @@ const toPersonOf = (event: LoadedEvent): string | null =>
     ? ((event.payload?.toPersonId as string | undefined) ?? null)
     : null;
 
+/** The spare and the day back an update or a pause named (ADR 0297). */
+const spareAndDayOf = (event: LoadedEvent) => ({
+  spare: (event.payload?.spare as string | undefined) ?? null,
+  expectedOn: (event.payload?.expectedOn as string | undefined) ?? null,
+});
+
 /** One event of a ticket's detail reply. */
 function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
   return {
@@ -306,6 +312,7 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
         : null,
     task: (event.payload?.task as object | undefined) ?? null,
     toPersonId: toPersonOf(event),
+    ...spareAndDayOf(event),
     ...machineStoppedOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,

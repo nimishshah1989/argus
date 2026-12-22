@@ -176,6 +176,12 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 
 - Step 1 gets "Speak your report" above the machine list (the same speak sheet as Step 3). The approved words fill the report: the machine, stopped or running, and the problem; the report opens on the first step still unanswered (Step 3 when all are said). No machine heard: Step 1 shows "Could not tell which machine..." and the words wait in Step 3. Step 1's search, groups, recent chips and Other work are unchanged; nothing is sent without the Send tap.
 
+## Bhaven's note D7 (22 Dec 2026, ADR 0296)
+
+| Item                                            | Source | v2     | Where in v2                                                 |
+| ----------------------------------------------- | ------ | ------ | ----------------------------------------------------------- |
+| Other work: "Where?" menu + "Or type the place" | Step 1 | better | one field: type to filter the places, or use what you typed |
+
 ## Report kept when sign-in ends (bug sweep, 22 Dec 2026)
 
 - Before Send, the report (machine, stopped or running, problem, start-now, the request key) is kept on the phone for the same login and acting person (`faces/floor/kept-report.ts`). A 401 sends the phone to sign-in as before; any other answer, or success, drops the copy.
