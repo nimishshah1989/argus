@@ -31,3 +31,5 @@ survive (`/mnt/project-files/spares/`). v2: `screens/v2/spares/`, live at `/spar
 | ------------------------------------- | ---------------- | ---- | ------------------------------- |
 | Load count honest when a code repeats | bug sweep 22 Dec | same | SAP files: Load button          |
 | Refusals in plain words               | bug sweep 22 Dec | same | every spares tab's error notice |
+
+- 22 Dec sweep: a stock file never changes a known spare's unit (SAP's "EA" or "L" no longer replaces the plant's "nos" or "litre"); the file's unit only names a new spare. A unit difference alone is not a change in the check.

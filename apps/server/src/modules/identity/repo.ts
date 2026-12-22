@@ -227,8 +227,17 @@ export async function revokeOtherSessions(
 }
 
 export async function listPeople(tx: Db): Promise<Record<string, unknown>[]> {
-  return (await tx.query('SELECT id, name, team, title, active, phone FROM person ORDER BY name'))
-    .rows;
+  // A person whose every sign-in is the live board's or the admin's is a seat, not someone who works or is told
+  // about jobs: pickers leave them out (`systemOnly`), while their name still reads on what they did.
+  return (
+    await tx.query(
+      `SELECT p.id, p.name, p.team, p.title, p.active, p.phone,
+              EXISTS (SELECT 1 FROM login l WHERE l.person_id = p.id)
+                AND NOT EXISTS (SELECT 1 FROM login l WHERE l.person_id = p.id AND l.role NOT IN ('board', 'admin'))
+                AS "systemOnly"
+         FROM person p ORDER BY p.name`,
+    )
+  ).rows;
 }
 
 export async function tenantInfo(

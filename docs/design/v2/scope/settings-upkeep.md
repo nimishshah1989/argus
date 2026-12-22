@@ -17,3 +17,5 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - Known v1 gap kept, not fixed: roster and ladder people lookups read the admin-only `/api/v1/people`, so a head sees ids, not names.
 - The wireframe's "High" is severity S1, the most urgent; every active `ack_missed` rule applies to an S1 ticket.
+
+- 22 Dec sweep: the duty roster, escalation ladder and asset register pickers leave out sign-in seats (a person whose only login is the live board or the admin, `systemOnly` on `/config` people).

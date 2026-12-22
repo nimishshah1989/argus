@@ -115,3 +115,5 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | OEM and Risk next tabs                                                     | Machines tab row   | parked  | Park for later; pages unchanged                          |
 | Compare tab                                                                | Machines tab row   | moved   | Breakdowns tab row, same address                         |
 | "Which machines hurt" line                                                 | Machines entry     | removed | the entry has no question line (row 37 asks for it gone) |
+
+- 22 Dec sweep: `/analytics/machines?add=machine` opens Add machine (the address Settings > Machines links to); closing it takes the parameter off the address.

@@ -83,6 +83,9 @@ export const machinesSpec: CrudSpec<MachineReply> = {
   titleKey: 'plant.machines.title',
   emptyKey: 'plant.machines.empty',
   addKey: 'plant.machines.add',
+  // One Add machine form, the Machines register's (with category and capacity from Settings > Lists): this page links
+  // to it instead of keeping its own free-text one (22 Dec sweep).
+  addable: false,
   footnoteKey: 'plant.audit',
   introKey: 'plant.machines.production.intro',
   lookups: { segments },

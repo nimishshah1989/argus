@@ -1,3 +1,4 @@
+import { longClock } from '@uptimo/shared';
 import type { Ticket } from '@uptimo/shared/replies';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import { dayText, type Translate } from '../figures/read.js';
@@ -112,15 +113,20 @@ function workedOn(ticket: Ticket): Map<string, number | null> {
   return worked;
 }
 
-function tallyPeople(
-  log: MachineLog | null,
-): Map<string, { jobs: number; minutes: number | null }> {
-  const tally = new Map<string, { jobs: number; minutes: number | null }>();
+interface PersonTally {
+  jobs: number;
+  minutes: number | null;
+  /** Over 12 h on one breakdown: a clock most likely left running, said beside the time (22 Dec sweep). */
+  ranOn: boolean;
+}
+
+function tallyPeople(log: MachineLog | null): Map<string, PersonTally> {
+  const tally = new Map<string, PersonTally>();
   for (const ticket of breakdownsOf(log?.items ?? [])) {
     for (const [id, minutes] of workedOn(ticket)) {
-      const row = tally.get(id) ?? { jobs: 0, minutes: null };
+      const row = tally.get(id) ?? { jobs: 0, minutes: null, ranOn: false };
       const sum = minutes === null ? row.minutes : (row.minutes ?? 0) + minutes;
-      tally.set(id, { jobs: row.jobs + 1, minutes: sum });
+      tally.set(id, { jobs: row.jobs + 1, minutes: sum, ranOn: row.ranOn || longClock(minutes) });
     }
   }
   return tally;
@@ -166,7 +172,12 @@ export function peopleBlock(
         text(number(row.jobs, 0), row.jobs),
         row.minutes === null
           ? text(t('analytics.value.none'), Number.NEGATIVE_INFINITY)
-          : text(formatMinutes(row.minutes), row.minutes),
+          : text(
+              row.ranOn
+                ? t('workClock.leftRunning', { time: formatMinutes(row.minutes) })
+                : formatMinutes(row.minutes),
+              row.minutes,
+            ),
       ]),
       chips: [],
       words: tableWords(commonWords(t), title, rows.length),

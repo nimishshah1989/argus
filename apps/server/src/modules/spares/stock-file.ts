@@ -118,7 +118,7 @@ function keptGrid(batch: { stats: Record<string, unknown>; rows: unknown[] }) {
   return { grid, top: stats.top, headers: stats.headings.filter((heading) => heading !== '') };
 }
 
-/** A blank cell in the file keeps what is saved, so it is not a change. */
+/** A blank cell in the file keeps what is saved, so it is not a change. A known spare's unit is never a change: it keeps its own. */
 const kept = (saved: number | null, file: number | null): boolean =>
   file === null || file === saved;
 
@@ -127,7 +127,6 @@ function stateOf(spare: repo.SpareRow | undefined, row: StockFileRow): StockRowS
   const unchanged =
     spare.fileQty === row.stock &&
     spare.name === row.name &&
-    (row.unit ?? spare.unit) === spare.unit &&
     kept(spare.minQty, row.minQty) &&
     kept(spare.unitCost, row.unitCost);
   return unchanged ? 'same' : 'changed';

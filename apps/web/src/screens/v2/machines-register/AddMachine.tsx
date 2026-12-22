@@ -73,6 +73,18 @@ function KindForm({
   );
 }
 
+/** The address Settings > Machines opens Add machine with: the Machines register, its Add machine already open. */
+const ADD = 'machine';
+export const ADD_MACHINE_HREF = `/analytics/machines?add=${ADD}`;
+
+/** Closing Add machine takes `?add=machine` off the address, so Back or a reload does not open it again. */
+function dropAddParam() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has('add')) return;
+  url.searchParams.delete('add');
+  window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+}
+
 /**
  * Add machine on the Machines register (Bhaven's review row 36): a primary button in the page's action slot for the
  * plant head and the admin (who keep the machine list), opening, as a full page, the old platform's picker of the kind
@@ -84,12 +96,16 @@ export function useAddMachine(): { button: ReactNode; drawer: DrawerSpec | null 
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const config = useQuery({ queryKey: ['config'], queryFn: getConfig }).data;
   const segments = [...(config?.segments ?? [])].sort((a, b) => a.sort - b.sort);
-  const [open, setOpen] = useState(false);
+  // Settings > Machines sends Add machine here (`?add=machine`), so the plant keeps one Add machine form (22 Dec sweep).
+  const [open, setOpen] = useState(
+    () => new URLSearchParams(window.location.search).get('add') === ADD,
+  );
   const [segmentId, setSegmentId] = useState<string | null>(null);
   if (!holds(role, 'settings.lists')) return { button: null, drawer: null };
   const close = () => {
     setOpen(false);
     setSegmentId(null);
+    dropAddParam();
   };
   const segment = segments.find((x) => x.id === segmentId);
   return {

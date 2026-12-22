@@ -1,4 +1,4 @@
-import { HISTORY_LABEL_KEYS, historyLabelKey } from '@uptimo/shared';
+import { HISTORY_LABEL_KEYS, historyLabelKey, longClock } from '@uptimo/shared';
 import type { TicketDetail, TicketEvent, TicketInterval } from '../../../api.js';
 import { escalationLines, escalationLinks } from '../../../components/escalation-history.js';
 import { formatMinutes, formatTime } from '../../../components/format.js';
@@ -61,10 +61,14 @@ export function peopleOf(c: Ctx, detail: TicketDetail): PersonLine[] {
     const minutes =
       ticket.figures?.perPerson[member.personId] ??
       own.reduce((sum, interval) => sum + intervalMinutes(interval, c.now), 0);
+    // A stretch over 12 h is a clock left running: the figure stays as stored, and the row says so (22 Dec sweep).
+    const ranOn = own.some((interval) => longClock(intervalMinutes(interval, c.now)));
     return {
       key: member.personId,
       name: c.names[member.personId] ?? t('common.teamMember'),
-      value: formatMinutes(minutes),
+      value: ranOn
+        ? t('workClock.leftRunning', { time: formatMinutes(minutes) })
+        : formatMinutes(minutes),
       minutes,
       ...personColumns(c, member, joined),
     };
