@@ -6,6 +6,8 @@
 - Tests: packages/domain/test/report-labels-once.test.ts, apps/web/src/screens/v2/annual-report/added-none.test.ts (both fail without the fix).
 - Not changed: annual team table "<name> Team" (name + type, as the old report); the Reports section subtitle "How the month and the year went" (shared by Monthly and Annual tabs).
 
+- Report downloads (bug sweep 22 Dec, ADR 0229, seed plan/downloads-as-recorded-seed): `loadEngineData(tx, id, false)` skips the redactor for the workbook, report PDFs and audit pack only; PDF slanted labels rotate about their own point; annual PDF period "1 January to <date>"; number headings right-aligned; one heading per repeated title, "None in this period." for an empty table; monthly headline hours = the month's own total (12-month chart's last point).
+
 ## Next
 
 - After merge: live check on Cosmos and demo; tester re-tests Annual and Monthly labels.
