@@ -15,4 +15,6 @@
 - Parts 3 (spare capacity) and 4 (transport time): need production load data; the page never says "spare capacity".
 - No specs are loaded on Cosmos yet: the plant enters them per model. Sample sheets stay out of git (public repo).
 - Gujarati: only the menu tab is translated; the rest falls back to English until a sweep.
-- Not eyeballed in a browser; no e2e spec yet. Wireframe approval for the two pages is not recorded.
+- Checked in a browser at desktop and phone width on the demo plant with made-up specs (22 Dec): fixed the row
+  count text, spec boxes now sit in a grid, utilities (compressors, generators) are left out. No e2e spec yet.
+  Wireframe approval for the two pages is not recorded.

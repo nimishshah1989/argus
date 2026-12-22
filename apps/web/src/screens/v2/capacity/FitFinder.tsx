@@ -1,6 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- column keys, tones, ids and option values only; every visible word goes through t() */
 import { useState } from 'react';
 import type { CapacityReply } from '@uptimo/shared/machine-specs';
+import './capacity.css';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
@@ -66,18 +67,20 @@ function PartForm(p: {
         ]}
         onChange={p.setShape}
       />
-      {FIELDS[p.shape].map((key) => (
-        <label key={key} className="v2-crud-field">
-          {t(`capacity.fit.${key}`)}
-          <input
-            type="number"
-            min={0}
-            inputMode="decimal"
-            value={p.fields[key] ?? ''}
-            onChange={(e) => p.setFields({ ...p.fields, [key]: e.target.value })}
-          />
-        </label>
-      ))}
+      <div className="v2-cap-fields">
+        {FIELDS[p.shape].map((key) => (
+          <label key={key} className="v2-crud-field">
+            {t(`capacity.fit.${key}`)}
+            <input
+              type="number"
+              min={0}
+              inputMode="decimal"
+              value={p.fields[key] ?? ''}
+              onChange={(e) => p.setFields({ ...p.fields, [key]: e.target.value })}
+            />
+          </label>
+        ))}
+      </div>
     </div>
   );
 }

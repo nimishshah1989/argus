@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- column keys, tones, ids and option values only; every visible word goes through t() */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import {
@@ -10,6 +10,7 @@ import {
   type MachineModelPage,
   type SheetProposal,
   type SpecKey,
+  type StoredSpec,
 } from '@uptimo/shared/machine-specs';
 import { getBrand, getMe } from '../../../api.js';
 import { BackButton } from '../../../ui/v2/back-button.js';
@@ -23,6 +24,27 @@ import { CAPACITY_PATH, getModel, modelKeyOf, removeModel, saveModel } from './a
 import { SheetReader } from './SheetReader.js';
 import { Chips, useWords } from './Tables.js';
 import { bodyOf, draftOf, type Draft } from './form.js';
+import './capacity.css';
+
+/** Who confirmed a saved value, when, and the sheet page it came from. */
+function SavedNote({ saved }: { saved: StoredSpec }) {
+  const { t } = useWords();
+  return (
+    <p className="v2-sub">
+      {saved.confirmedBy
+        ? t('specs.confirmed', {
+            who: saved.confirmedBy,
+            when: new Date(saved.confirmedAt).toLocaleDateString('en-IN'),
+          })
+        : t('specs.confirmed.anon', {
+            when: new Date(saved.confirmedAt).toLocaleDateString('en-IN'),
+          })}
+      {saved.source
+        ? ` · ${t('specs.fromSheet', { file: saved.source.fileName, page: saved.source.page })}`
+        : ''}
+    </p>
+  );
+}
 
 /**
  * One machine model's maker specs (ADR 0280): read values off a PDF kept on one of its machines, tick each one that
@@ -45,21 +67,23 @@ function SpecInput({
   const { t } = useWords();
   const field = SPEC_FIELDS.find((f) => f.key === k)!;
   const entry = draft.specs[k];
+  const id = useId();
   const saved = page.model?.specs[k];
   const set = (patch: Partial<Draft['specs'][SpecKey]>) =>
     setDraft({ ...draft, specs: { ...draft.specs, [k]: { ...entry, ...patch } } });
   return (
     <div className="v2-crud-field">
-      <label>
+      <label htmlFor={id}>
         {field.unit ? `${t(`spec.${k}`)} (${field.unit})` : t(`spec.${k}`)}
-        <input
-          type={field.text ? 'text' : 'number'}
-          inputMode={field.text ? undefined : 'decimal'}
-          disabled={readOnly}
-          value={entry.text}
-          onChange={(e) => set({ text: e.target.value, read: null, ticked: false })}
-        />
       </label>
+      <input
+        id={id}
+        type={field.text ? 'text' : 'number'}
+        inputMode={field.text ? undefined : 'decimal'}
+        disabled={readOnly}
+        value={entry.text}
+        onChange={(e) => set({ text: e.target.value, read: null, ticked: false })}
+      />
       {entry.read ? (
         <label className="v2-target">
           <input
@@ -70,21 +94,7 @@ function SpecInput({
           {t('specs.correct')} · {t('specs.read', { page: entry.read.page, line: entry.read.line })}
         </label>
       ) : null}
-      {saved && !entry.read ? (
-        <p className="v2-sub">
-          {saved.confirmedBy
-            ? t('specs.confirmed', {
-                who: saved.confirmedBy,
-                when: new Date(saved.confirmedAt).toLocaleDateString('en-IN'),
-              })
-            : t('specs.confirmed.anon', {
-                when: new Date(saved.confirmedAt).toLocaleDateString('en-IN'),
-              })}
-          {saved.source
-            ? ` · ${t('specs.fromSheet', { file: saved.source.fileName, page: saved.source.page })}`
-            : ''}
-        </p>
-      ) : null}
+      {saved && !entry.read ? <SavedNote saved={saved} /> : null}
     </div>
   );
 }
@@ -114,8 +124,11 @@ function ModelFields({
   return (
     <Panel title={t('specs.model.title')}>
       <div className="v2-crud-form">
-        {text('name')}
-        {text('make')}
+        <div className="v2-cap-fields">
+          {text('name')}
+          {text('make')}
+          {text('aliases')}
+        </div>
         <Segmented
           label={t('specs.model.envelope')}
           value={draft.envelope}
@@ -125,7 +138,6 @@ function ModelFields({
           ]}
           onChange={(envelope) => setDraft({ ...draft, envelope })}
         />
-        {text('aliases')}
       </div>
     </Panel>
   );
@@ -143,11 +155,13 @@ function SpecGroups(p: {
     { title: t('specs.group.other'), envelope: null },
   ];
   return groups.map((g) => (
-    <fieldset key={g.title} className="v2-crud-form">
+    <fieldset key={g.title} className="v2-crud-form v2-cap-group">
       <legend className="v2-h3">{g.title}</legend>
-      {SPEC_FIELDS.filter((f) => f.envelope === g.envelope).map((f) => (
-        <SpecInput key={f.key} k={f.key} {...p} />
-      ))}
+      <div className="v2-cap-fields">
+        {SPEC_FIELDS.filter((f) => f.envelope === g.envelope).map((f) => (
+          <SpecInput key={f.key} k={f.key} {...p} />
+        ))}
+      </div>
     </fieldset>
   ));
 }

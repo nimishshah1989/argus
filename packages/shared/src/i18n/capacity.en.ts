@@ -92,11 +92,11 @@ export const capacityEn = {
   'capacity.col.model': 'Model',
   'capacity.col.state': 'Specs',
   'capacity.state.ready': 'Ready',
-  'capacity.state.partly': 'Missing {{list}}',
+  'capacity.state.partly': 'Missing: {{list}}',
   'capacity.state.none': 'None yet',
   'capacity.model.blank': 'No model on record',
   'capacity.search': 'Search',
-  'capacity.showing': '{{from}}–{{to}} of {{total}}',
+  'capacity.showing': 'Rows: {total}',
   'capacity.noResults': 'Nothing matches',
   'capacity.open': 'Open',
 } as const;

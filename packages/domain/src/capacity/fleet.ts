@@ -1,3 +1,4 @@
+import { isProduction } from '../analytics/machine-facts.js';
 import {
   modelKey,
   type CapacityMachine,
@@ -153,9 +154,9 @@ function stoppedOf(
     );
 }
 
-/** The fleet (every machine not scrapped), its sizes and hours lost in the period, and its open breakdowns ranked by how few backups they have. */
+/** The production fleet (CNC machines the plant counts in production, not scrapped), its sizes and hours lost in the period, and its open breakdowns ranked by how few backups they have. */
 export function capacityOf(input: CapacityInput): Capacity {
-  const fleet = input.data.machines.filter((m) => m.status !== 'scrapped');
+  const fleet = input.data.machines.filter((m) => m.status !== 'scrapped' && isProduction(m));
   const index = modelIndex(input.models);
   const down = stoppedIds(input.data);
   const sized: Sized[] = [];

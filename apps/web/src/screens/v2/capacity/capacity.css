@@ -1,0 +1,21 @@
+/* Capacity by size (ADR 0280): spec and part-size boxes side by side, as many as the width allows. */
+.v2-cap-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-v2-inner);
+  align-items: start;
+  min-width: 0;
+}
+.v2-cap-fields > .v2-crud-field {
+  min-width: 0;
+}
+.v2-cap-fields input:not([type='checkbox']) {
+  width: 100%;
+  box-sizing: border-box;
+}
+.v2-cap-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
