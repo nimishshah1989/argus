@@ -287,6 +287,16 @@ export async function lockPerson(tx: Db, personId: string): Promise<void> {
 }
 
 /** A person who is on, locked until commit: whoever adds them to a ticket reads them this way. */
+/** The roles of a person's sign-ins that are still on (none when they have no sign-in). */
+export async function loginRolesOf(tx: Db, tenantId: string, personId: string): Promise<string[]> {
+  return (
+    await tx.query(
+      'SELECT DISTINCT role FROM login WHERE tenant_id = $1 AND person_id = $2 AND disabled_at IS NULL',
+      [tenantId, personId],
+    )
+  ).rows.map((row) => row.role as string);
+}
+
 export async function lockActivePerson(
   tx: Db,
   tenantId: string,

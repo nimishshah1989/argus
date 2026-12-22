@@ -76,6 +76,22 @@ describe('a ticket goes only to the repair teams (ADR 0298)', () => {
     expect(ok.statusCode, ok.body).toBe(200);
   });
 
+  it('refuses a maintenance-team person who signs in only as the board or an operator', async () => {
+    const me = await user('maintenance');
+    const id = await working(me.token, me.personId);
+    const screen = await user('maintenance', 'board');
+    const floor = await user('maintenance', 'operator');
+    for (const target of [screen.personId, floor.personId]) {
+      const res = await t.call('POST', `/api/v1/tickets/${id}/transfer`, me.token, {
+        personId: me.personId,
+        toPersonId: target,
+        note: 'Not a repairer',
+      });
+      expect(res.statusCode, res.body).toBe(422);
+      expect(res.json().error.field).toBe('toPersonId');
+    }
+  });
+
   it('refuses a supervisor’s assign to a production person', async () => {
     const tech = await user('maintenance');
     const id = await working(tech.token, tech.personId);
