@@ -17,6 +17,17 @@ export const closesEn = {
   'closes.tile.response': 'Response',
   'closes.tile.repair': 'Repair',
   'closes.tile.downtime': 'Downtime',
+  'closes.tile.waiting': 'Waiting',
+  'closes.timeline.title': 'How the time adds up',
+  'closes.timeline.finish': 'Finished',
+  'closes.gap.response': '{{time}} until work started',
+  'closes.gap.working': '{{time}} working',
+  'closes.gap.paused': '{{time}} paused',
+  'closes.gap.pickup': '{{time}} waiting for pickup',
+  'closes.gap.running': '{{time}} machine running',
+  'closes.sum':
+    'Downtime {{downtime}} = response {{response}} + waiting {{waiting}} + repair {{repair}}',
+  'closes.waitingSum': 'Waiting {{waiting}} = {{parts}}',
   'closes.step1.hint':
     'Next the usual report form opens with the machine, problem, times and downtime already filled in.',
   'closes.step1.next': 'Continue to report form',
