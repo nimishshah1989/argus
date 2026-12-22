@@ -175,3 +175,10 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 ## Speak your report (ADR 0175, 16 Dec 2026)
 
 - Step 1 gets "Speak your report" above the machine list (the same speak sheet as Step 3). The approved words fill the report: the machine, stopped or running, and the problem; the report opens on the first step still unanswered (Step 3 when all are said). No machine heard: Step 1 shows "Could not tell which machine..." and the words wait in Step 3. Step 1's search, groups, recent chips and Other work are unchanged; nothing is sent without the Send tap.
+
+## Production's OK on a done follow-up task (Bhaven D11, 22 Dec 2026)
+
+| Item                                       | Source     | v2  | Where in v2                                                        |
+| ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
+| Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
+| Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |

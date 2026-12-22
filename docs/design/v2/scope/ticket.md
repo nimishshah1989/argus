@@ -190,3 +190,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | -------------------------------------- | ----------------- | ------ | ---------------------------- |
 | Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
 | Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |
+
+## Production's OK on a done follow-up task (Bhaven D11, 22 Dec 2026)
+
+| Item                                       | Source     | v2  | Where in v2                                                        |
+| ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
+| Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
+| Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |
