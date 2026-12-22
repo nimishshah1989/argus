@@ -1,0 +1,1 @@
+- PM: no job is opened on a PM's day until someone starts it (its people get a reminder), and a PM gets its PM number only when its report is filed; until then it reads "PM, not numbered yet".
