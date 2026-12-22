@@ -17,8 +17,10 @@ the demo (main 4d79dd5).
 
 1. The repair teams are `maintenance` and `vendor` (`person.team`, set in Settings > People). `@uptimo/shared`
    `REPAIR_TEAMS`, `isRepairTeam`, `repairPeople`.
-2. Hand to (transfer), a pause's hand-over and an assign take only an active person of a repair team; the server
-   answers 422 on the field otherwise ("Only the maintenance team or a vendor can take a ticket").
+2. Hand to (transfer), a pause's hand-over and an assign take only an active person of a repair team who does not
+   sign in only as an operator, the board's screen or the plant head (a person's team defaults to maintenance, so
+   the team alone would let the board through); the server answers 422 on the field otherwise ("Only the
+   maintenance team or a vendor can take a ticket").
 3. Done By and Supported By list only repair-team people. Observed By stays open to everyone (an operator often
    observes the fault).
 4. Done By's first box starts with the lead, else the closer if they put time on the ticket, else whoever put in the
