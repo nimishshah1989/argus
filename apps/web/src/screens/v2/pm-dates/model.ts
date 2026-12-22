@@ -76,9 +76,10 @@ const beforeLock = (item: PmDate): boolean =>
 
 /** Production's answer: agree the day, or name another (ADR 0095 point 2). */
 function productionMoves(item: PmDate, actor: ActorContext): Move[] {
-  if (!canAnswerPm(actor, item.cell) || !beforeLock(item)) return [];
+  if (!beforeLock(item)) return [];
   // The maintenance head may confirm a date too (Bhaven PM12); they move a date rather than propose one.
-  if (canPlanPm(actor)) return item.state === 'confirmed' ? [] : ['confirm'];
+  if (!canAnswerPm(actor, item.cell))
+    return canPlanPm(actor) && item.state !== 'confirmed' ? ['confirm'] : [];
   return item.state === 'confirmed' ? ['propose-date'] : ['confirm', 'propose-date'];
 }
 
