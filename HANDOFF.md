@@ -9,7 +9,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - After a transfer to a named person, only they may pick the job up: `availableActions` (`packages/domain/src/actions.ts`, `mayPickUp`) and the `start` command (409 "Handed over to someone else") agree.
 - A supervisor re-routes a handover with Assign (`assign.ts` also sets `transferToPersonId` while handed over). A transfer to nobody (a shift) stays open to anyone.
 - The transfer event keeps `payload.toPersonId`; the detail reply's `toPersonId` covers transfer too, so the history reads "· to <name>".
-- Seed `plan/d4-pickup-seed` (main merged in after 1137, tip 72b609b): ADR 0219, RESERVED row DeskC (ADRs 0295–0299), replay test re-routes Bhavin's 2 pickups by someone other than the named receiver.
+- Seed `plan/d4-pickup-seed` (main merged in after 1141, tip b111e0a): ADR 0219, RESERVED row DeskC (ADRs 0295–0299), replay test re-routes Bhavin's 2 pickups by someone other than the named receiver.
 - Tests: `packages/domain/test/transfer-pickup.test.ts`, e2e `ticket-transfer-pickup.spec.ts`.
 
 ## Next (same thread)
