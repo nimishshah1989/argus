@@ -2,7 +2,8 @@
 import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { TicketLink } from './TicketLink.js';
 import type { PmFiguresReply } from '@uptimo/shared';
 import { ApiError } from '../../../data/index.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
@@ -22,6 +23,7 @@ import {
   type Result,
 } from './results-model.js';
 import { StagePill } from './Table.js';
+import { scrollBelowBars } from './scroll.js';
 
 /** "22 Dec 2026": a result can be a year old, so the year shows. A plant day, read in UTC. */
 function useLongDay() {
@@ -173,7 +175,7 @@ function AfterList({ reply }: { reply: PmFiguresReply }) {
             <span className="v2-pmd-pills">
               {row.breakdowns.map((bd) => (
                 <span key={bd.ticketId} className="v2-pmd-stack">
-                  <Link to={`/desk/${bd.ticketId}`}>{bd.ref}</Link>
+                  <TicketLink id={bd.ticketId}>{bd.ref}</TicketLink>
                   <span className="v2-sub">{t('pmdates.res.daysAfter', { n: bd.days })}</span>
                 </span>
               ))}
@@ -262,7 +264,7 @@ export function PmResults({
   const ready = Boolean(figures.data);
   // A tile links here with `?result=`: bring the list into view once it is drawn.
   useEffect(() => {
-    if (asked && ready) ref.current?.scrollIntoView({ block: 'start' });
+    if (asked && ready) scrollBelowBars(ref.current);
   }, [asked, ready]);
   if (figures.error instanceof ApiError && figures.error.status === 403) return null;
   let body = <Skeleton blocks={2} />;

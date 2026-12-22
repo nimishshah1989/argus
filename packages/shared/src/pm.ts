@@ -40,6 +40,8 @@ export type PmReadingUnit = (typeof PM_READING_UNITS)[number];
 
 const itemId = z.string().min(1).max(200);
 const point = z.number().int().positive();
+/** The part of the plant's form a point sits in ("Mechanical", "Electrical / Electronics"); absent on older lists. */
+const section = z.string().trim().min(1).max(60).optional();
 
 /**
  * One point of a checklist (ADR 0097). A tick without a `label` is shown as "Point N" through i18n. `mandatory`
@@ -53,6 +55,7 @@ const tickItem = z
     point,
     label: z.string().trim().min(1).max(200).optional(),
     mandatory: z.boolean().optional(),
+    section,
   })
   .strict();
 const readingItem = z
@@ -66,6 +69,7 @@ const readingItem = z
     mandatory: z.boolean().optional(),
     min: z.number().finite().optional(),
     max: z.number().finite().optional(),
+    section,
   })
   .strict();
 

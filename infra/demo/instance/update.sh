@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# update.sh <image tag>: moves the demo to another release (a commit SHA in the registry), then resets it.
+# update.sh <image tag>: moves the demo to another release (a commit SHA in the registry). Keeps the demo company and
+# everyone's sign-ins (reset.sh release); the nightly reset is what rebuilds the company.
 set -euo pipefail
 cd /opt/demo
 tag="${1:?usage: update.sh <image tag>}"
@@ -9,4 +10,4 @@ aws ecr describe-images --region "$AWS_REGION" --repository-name uptimo-server -
 aws ecr describe-images --region "$AWS_REGION" --repository-name uptimo-web --image-ids imageTag="$tag" >/dev/null
 sed -i "s/^IMAGE_TAG=.*/IMAGE_TAG=${tag}/" .env
 docker image prune -af >/dev/null 2>&1 || true
-exec /opt/demo/reset.sh
+exec /opt/demo/reset.sh release

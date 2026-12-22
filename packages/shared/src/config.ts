@@ -13,6 +13,9 @@ export const LIST_NAMES = [
   'cell',
   'task_reason',
   'lockout_step',
+  // Bhaven's review row 36 (22 Dec): the factory setup Add machine picks from. A category's tag is its register's code.
+  'machine_category',
+  'machine_capacity',
 ] as const;
 export type ListName = (typeof LIST_NAMES)[number];
 

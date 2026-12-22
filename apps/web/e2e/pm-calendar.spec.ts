@@ -361,7 +361,7 @@ function workingDayAfter(day: string): string {
 }
 
 /**
- * The calendar's drag has no keyboard, so every movable job is also listed with "Move to date" (ticket 87). The write
+ * The calendar's drag has no keyboard, so every movable job is also listed with "Move to another day" (ticket 87). The write
  * is answered by the test (`page.route`), never by the server: a real keyboard move would create a PM ticket for a
  * machine other specs use (pm-plans, desk-lists count open tickets), and a retry would add another. The real write is
  * covered by the drag test above; this journey proves the keyboard path: the request it sends, the sheet closing, the
@@ -397,7 +397,7 @@ test('a head moves a PM job to a date with the keyboard alone', async ({ page },
     if ((await search.count()) > 0) await search.fill(machine.code);
   };
   await findJob();
-  const open = jobs.getByRole('button', { name: `Move to date ${machine.code}` });
+  const open = jobs.getByRole('button', { name: `Move to another day ${machine.code}` });
   // The job sits on today or, when the drag test ran first, on the next working day: that may be next month.
   if (!(await open.isVisible())) {
     await page.getByRole('button', { name: 'Next Month', exact: true }).click();

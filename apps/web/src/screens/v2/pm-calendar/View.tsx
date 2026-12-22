@@ -179,7 +179,7 @@ function Figures({ figures }: { figures: PmCalendarModel['figures'] }) {
 /**
  * The PM calendar: how PM is doing and how many jobs share a day, the month with a drag to move a job, how the
  * compliance was judged, the crowded days with their nearest free day, and every job of the month with a keyboard
- * "Move to date". A machine chip opens it in the drawer, which lives in the URL.
+ * "Move to another day". A machine chip opens it in the drawer, which lives in the URL.
  */
 export function PmCalendarView({
   model,

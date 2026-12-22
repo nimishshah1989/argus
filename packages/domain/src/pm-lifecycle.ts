@@ -103,7 +103,7 @@ const WRONG_STATE: Record<PmAction, string> = {
   notify: 'Only a proposed date is sent to production',
   confirm: 'Only a proposed or notified date can be confirmed',
   propose_date: 'Another date can be named only before the PM is locked',
-  move: 'A locked PM cannot be moved; unlock it first',
+  move: 'This PM can no longer move: its work has started or its day is over',
   lock: 'Only a date production has confirmed can be locked',
   unlock: 'Only a locked PM can be unlocked',
   start: 'Only a confirmed or locked PM can be started',
@@ -117,7 +117,8 @@ const FROM: Record<PmAction, readonly PmOccurrenceState[]> = {
   notify: ['proposed'],
   confirm: ['proposed', 'notified'],
   propose_date: ['proposed', 'notified', 'confirmed'],
-  move: ['proposed', 'notified', 'confirmed'],
+  // ADR 0096: a locked date moves too while it has no job; the move unlocks it.
+  move: ['proposed', 'notified', 'confirmed', 'locked'],
   lock: ['confirmed'],
   unlock: ['locked'],
   start: ['confirmed', 'locked'],
@@ -164,6 +165,8 @@ function startMove(occ: PmOccurrenceFacts, input: PmMoveInput): PmMoveResult {
 }
 
 function dateMove(occ: PmOccurrenceFacts, action: PmAction, input: PmMoveInput): PmMoveResult {
+  if (occ.ticketId)
+    return refused('has_ticket', 'This PM has its job open; close or cancel the job first');
   const problem = newDateProblem(occ, action, input);
   if (problem) return refused('bad_date', problem);
   const plannedOn = input.newDate as string;
@@ -180,6 +183,7 @@ function dateMove(occ: PmOccurrenceFacts, action: PmAction, input: PmMoveInput):
         ...occ,
         state: 'proposed',
         plannedOn,
+        lockedAt: null,
         notifiedAt: null,
         confirmedAt: null,
         confirmedByPersonId: null,
