@@ -4,24 +4,23 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: Bhaven's 22 Dec replies (rows 35, 36, 38, 53, 88)
+## This PR: Bhaven's 22 Dec review notes (rows 36, 17)
 
-- Seed `plan/review-22dec-seed`: ADR 0226 (Live board four states + crew; row 35 tooltip), chart kit
-  `option-bars.ts` (enterable tooltip, detail lines in columns that scroll), test changes for the Live board
-  (board.spec day tiles now on the TV; gallery pinned order/rows; view.test), timeline tooltip, Add machine.
-- Row 53: ticket head boxes the problem with a "Problem description" label (`breakdown-review` catalogue key).
-- Row 38: factory map cells read "N machines", plus each register's count when a cell mixes them.
-- Row 35: every machine of a year in the timeline tooltip (cap of 12 removed).
-- Row 88: browser Live board = summary strip (Nobody started / In progress / Paused / Waiting; Waiting = wait reason
-  marked vendor or pausing SLA), every machine with who is on it (lead + `/state/crew`), stop columns. Ages and day
-  tiles stay on the TV; Park for later links there.
-- Row 36: Add machine = kind picker (plant's segments) then the old form for CNC/robot, conventional/process/utility,
-  or DG; category from that register's machines (+ new category box), location and cell from Settings lists.
-- Tested: typecheck, eslint, prettier, ui:check, vitest 4,577 pass; gallery board/machines/desk/shell specs 76 pass;
-  local click-through (Live board, ticket, factory map, Add machine saved two machines).
-- Unverified: e2e board.spec (needs Docker; CI runs it); the tooltip's scroll on a real pointer.
+- Seed `plan/review-23dec-seed`: ADR 0227; route-count pins 290 → 296 (reply contract, OpenAPI); Settings lists menu
+  order (gallery board-settings-order data + wide).
+- Row 36: `LIST_NAMES` gains `machine_category` (tag = register code) and `machine_capacity`; no migration.
+  Settings > Lists shows Locations, Cells, Machine categories (register picker), DG capacities. Add machine:
+  categories from the list by register (falls back to the machines' own while a register has none), DG capacity
+  as a pick (number kept from the label).
+- Row 17: with `?years=` picked, Today prints which parts follow the year (figures, drill-downs, rows) and which are
+  always today (down now, three cards, breakdown-free trend). Checked locally: years=2025 → 21 breakdowns, Dec 2025.
+- Rows 35, 38, 53, 88 already shipped in PR 1125; row 19 closed per Bhaven.
+- Tested: typecheck, eslint, prettier, vitest (web/shared/domain), server reply-contract/openapi/settings tests,
+  gallery board-settings-order 6 pass, local screenshots (Machine categories page, Today 2025).
+- Known gap (not changed): Today with no year picked reads data-from → today, labelled "This year (trends use every
+  year)"; on a plant with no data-from that is every year. Fix needs ADR 0063 change + e2e label pin.
 
 ## Next
 
-- Row 44 (PM planning on the machine page) waits on Bhaven's PM planner file.
 - Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
+- Cosmos: someone fills Machine categories and DG capacities once in Settings (until then Add machine behaves as before).

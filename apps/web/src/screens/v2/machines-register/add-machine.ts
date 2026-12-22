@@ -95,9 +95,12 @@ function capacitiesOf(labels: readonly string[]): { value: string; label: string
 export function listsFor(config: SetupConfig, segmentId: string): MachineLists {
   const items = (list: string) => (config.lists[list] ?? []).filter((item) => item.active);
   const active = (list: string) => items(list).map((item) => item.label);
-  const code = config.segments?.find((s) => s.id === segmentId)?.code;
+  const code = config.segments
+    ?.find((s) => s.id === segmentId)
+    ?.code.trim()
+    .toLowerCase();
   const setUp = items('machine_category')
-    .filter((item) => code !== undefined && item.tag === code)
+    .filter((item) => code !== undefined && item.tag?.trim().toLowerCase() === code)
     .map((item) => item.label);
   const carried = config.machines.filter((m) => m.segment_id === segmentId).map((m) => m.category);
   const capacities = capacitiesOf(active('machine_capacity'));

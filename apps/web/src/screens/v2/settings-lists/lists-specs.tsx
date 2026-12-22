@@ -58,7 +58,9 @@ const segmentRows = (c: CrudCtx) => (c.lookups.segments ?? []) as SegmentRow[];
 const registerChoices = (c: CrudCtx): CrudChoice[] =>
   segmentRows(c).map((s) => ({ value: s.code, label: s.name }));
 const registerOf = (row: ListItemReply, c: CrudCtx): string =>
-  segmentRows(c).find((s) => s.code === row.tag)?.name ?? row.tag ?? '';
+  segmentRows(c).find((s) => s.code.toLowerCase() === row.tag?.toLowerCase())?.name ??
+  row.tag ??
+  '';
 
 /** The old codes a failure-code row folds onto itself, as the one comma-separated line the form edits. */
 const aliasesOf = (row: ListItemReply): string => (row.aliases ?? []).join(', ');
