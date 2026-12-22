@@ -157,5 +157,7 @@ export function createSarvamProvider(
       const result: SpeechResult = { heard, english: english === '' ? null : english };
       return englishFailed ? { ...result, englishFailed } : result;
     },
+    // Typed words: nothing to wait for first, one more try after a 429.
+    english: (text, lang) => englishOfHeard(options, text, lang, [0, waits[1] ?? 0]),
   };
 }

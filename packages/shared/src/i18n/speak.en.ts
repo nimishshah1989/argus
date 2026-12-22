@@ -45,6 +45,8 @@ export const speakEn = {
   'speak.status.failed': 'That did not work. You can type instead, or try again.',
   'speak.status.reading': 'Sending your voice note and reading it.',
   'speak.status.noteFailed': 'Could not read the voice note. Tap Start speaking and say it again.',
+  'speak.status.notePhone':
+    "The voice service is not answering. This phone's own voice typing is used now: check the words carefully.",
   'speak.backup':
     "Backup in use: this phone's own voice typing, not the plant's voice service. It often mishears part names, so check every word.",
   'speak.status.nothing': 'Nothing to use yet. Speak or type first.',

@@ -31,6 +31,8 @@ export interface SpeakService {
   /** Sends one recording. Null: the server could not read it, so the phone's own recogniser takes over. */
   hear: (audio: Blob, lang: SpeechLang) => Promise<HeardNote | null>;
   approved: (pair: ApprovedPair) => void;
+  /** English for words typed or corrected in Gujarati or Hindi. Null: the server could not, so the word list is used. */
+  english?: (text: string, lang: SpeechLang) => Promise<string | null>;
 }
 
 /** A voice note is short: the service reads clips under 30 seconds. */

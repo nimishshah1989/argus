@@ -10,10 +10,12 @@ import {
   SPEECH_DEFAULT_LANG,
   SPEECH_PLANT_SETTING,
   speechConsentSchema,
+  speechEnglishBodySchema,
   speechLanguagePutSchema,
   speechLanguageSchema,
   speechPersonSetting,
   speechQuerySchema,
+  type SpeechEnglish,
   type SpeechHeard,
   type SpeechLang,
   type SpeechLearned,
@@ -290,9 +292,46 @@ function registerLearned(app: FastifyInstance, deps: SpeechDeps): void {
   });
 }
 
+/**
+ * `POST /speech/english`: words the worker typed or corrected in Gujarati or Hindi, put into English by the service.
+ * Before 22 Dec such words got only the word-list reading, which spells Hindi in English letters. Same gates as a
+ * voice note (a service and the plant's consent), but no slot of the day's notes: text costs far less than audio.
+ */
+function registerEnglish(app: FastifyInstance, deps: SpeechDeps): void {
+  app.post(
+    '/api/v1/speech/english',
+    contract({ body: speechEnglishBodySchema }),
+    async (request, reply) => {
+      const ctx = await requireAuth(deps.pool, request, reply);
+      if (!ctx) return;
+      if (!canSpeak(actorOf(ctx))) return forbidden(reply);
+      const body = speechEnglishBodySchema.safeParse(request.body);
+      if (!body.success)
+        return reply
+          .code(422)
+          .send(apiError('validation', 'Send the words and their language', 'text'));
+      const toEnglish = deps.provider?.english;
+      if (!toEnglish) return unavailable(reply, 'No speech service is set up');
+      const consent = await withTenant(deps.pool, ctx.tenantId, (tx) =>
+        consentOf(tx, ctx.tenantId),
+      );
+      if (!consent) return unavailable(reply, 'The plant has not agreed to voice notes');
+      try {
+        const english = await toEnglish.call(deps.provider, body.data.text, body.data.lang);
+        return reply.send({ english: english.slice(0, TEXT_MAX) } satisfies SpeechEnglish);
+      } catch (error) {
+        if (!(error instanceof SpeechProviderError)) throw error;
+        request.log.warn({ speech: error.code, leg: 'text' }, 'speech service failed');
+        return unavailable(reply, 'The speech service did not answer');
+      }
+    },
+  );
+}
+
 export function registerSpeechRoutes(app: FastifyInstance, deps: SpeechDeps): void {
   registerStatus(app, deps);
   registerNotes(app, deps);
+  registerEnglish(app, deps);
   registerApproved(app, deps);
   registerLearned(app, deps);
 }

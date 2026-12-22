@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { SpeakConvert, SpokenEnglish } from './speak-convert.js';
+import { serverOrRules, type SpeakConvert, type SpokenEnglish } from './speak-convert.js';
 import {
   askMicrophone,
   recogniserCtor,
@@ -22,7 +22,7 @@ type Checked = SpokenEnglish & { from: string };
 export type SpeakState = {
   said: string;
   english: Checked | null;
-  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed';
+  status: DictationStatus | 'converting' | 'nothing' | 'reading' | 'noteFailed' | 'notePhone';
   listening: boolean;
 };
 const EMPTY: SpeakState = { said: '', english: null, status: 'idle', listening: false };
@@ -33,14 +33,19 @@ const joined = (before: string, heard: string) =>
   before.trim() ? `${before.trim()} ${heard}` : heard;
 
 /**
- * The voice note path: record, send, show what the server heard. A failed note switches this sheet to the phone's
- * own recogniser until it is closed, and the sheet says the backup is in use (`onBackup`): the phone's recogniser
- * knows none of the plant's words and gives no English (22 Dec, BD-0550 on the demo heard "bing" for bearing).
- * `heard` and `noteId` say what the machine produced, for the pair recorded on approval.
+ * Failed notes in a row before this sheet gives up on the server. One is not enough: the phone's recogniser knows
+ * none of the plant's words and gives no English (22 Dec, BD-0550 on the demo heard "bing" for bearing).
+ */
+const NOTE_TRIES = 2;
+
+/**
+ * The voice note path: record, send, show what the server heard. Two failed notes in a row switch this sheet to the
+ * phone's own recogniser until it is closed, and the sheet says the backup is in use (`onBackup`). `heard` and
+ * `noteId` say what the machine produced, for the pair recorded on approval.
  */
 function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; patch: Patch }) {
-  const failed = useRef(false);
-  const gaveUp = () => failed.current;
+  const failures = useRef(0);
+  const gaveUp = () => failures.current >= NOTE_TRIES;
   const noteId = useRef<string | undefined>(undefined);
   const on = () => Boolean(o.service?.server) && !gaveUp() && canRecord();
   const begin = async (onLimit: () => void): Promise<Recording | null> => {
@@ -62,10 +67,10 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
     const audio = await recording.stop();
     if (!send || !o.service) return null;
     const heard = await o.service.hear(audio, o.lang).catch(() => null);
-    if (heard === null) failed.current = true;
+    failures.current = heard === null ? failures.current + 1 : 0;
     if (!live()) return null;
     if (heard === null) {
-      o.patch({ status: 'noteFailed' });
+      o.patch({ status: gaveUp() ? 'notePhone' : 'noteFailed' });
       return null;
     }
     noteId.current = heard.noteId;
@@ -75,7 +80,7 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
   /** True when the plant reads notes on the server but this sheet gave up on it: the backup is in use. */
   const onBackup = () => Boolean(o.service?.server) && gaveUp();
   /** A sheet opened again tries the server again. */
-  const tryServerAgain = () => (failed.current = false);
+  const tryServerAgain = () => (failures.current = 0);
   return { on, begin, finish, noteId, reset, onBackup, tryServerAgain };
 }
 
@@ -146,14 +151,16 @@ function useListening(o: Listen) {
 
 export interface SpeakOptions {
   lang: SpeechLang;
-  convert: SpeakConvert;
+  /** Absent: the server's English where the plant reads voice on the server, else the word list. */
+  convert?: SpeakConvert;
   open: boolean;
   service?: SpeakService;
 }
 
 /** Listening, converting and the two boxes of the sheet, apart from how they are drawn. */
 export function useSpeak(o: SpeakOptions) {
-  const { lang, convert, open } = o;
+  const { lang, open } = o;
+  const convert = o.convert ?? serverOrRules(o.service?.server ? o.service.english : undefined);
   const [state, setState] = useState<SpeakState>(EMPTY);
   const said = useRef('');
   const heard = useRef('');
