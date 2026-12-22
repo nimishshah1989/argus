@@ -1,5 +1,12 @@
 import type { PoolClient } from 'pg';
-import { apiError, summariseTasks, taskState, type TaskInput, type TaskRow } from '@uptimo/shared';
+import {
+  apiError,
+  summariseTasks,
+  taskState,
+  type FollowUp,
+  type TaskInput,
+  type TaskRow,
+} from '@uptimo/shared';
 import * as tm from './mapper.js';
 import * as repo from './repo/tasks.js';
 import { tenantInfo } from '../identity/index.js';
@@ -155,4 +162,42 @@ export async function taskParts(client: PoolClient, tenantId: string, row: Row) 
     taskSummary: summariseTasks(tasks.map((task) => task.state)),
     parent: await repo.parentOf(client, tenantId, (row.parent_id as string | null) ?? null),
   };
+}
+
+/** Production's logins on the floor: an internal task is kept from them (Bhaven's note D9). */
+const PRODUCTION_ROLES = new Set(['operator', 'board']);
+
+const iso = (value: unknown): string => new Date(value as string | number | Date).toISOString();
+
+/**
+ * Each listed ticket's follow-up tasks, by parent id (Bhaven's note D9): the floor phone shows them under the
+ * complaint, the Desk tags the card. One read for the whole page; internal tasks only for maintenance and managers.
+ */
+export async function followUpsByParent(
+  client: PoolClient,
+  tenantId: string,
+  parentIds: string[],
+  role: string,
+): Promise<Map<string, FollowUp[]>> {
+  const rows = await repo.followUpRowsOf(client, tenantId, parentIds);
+  const byParent = new Map<string, FollowUp[]>();
+  if (rows.length === 0) return byParent;
+  const today = await repo.plantToday(client, (await tenantInfo(client, tenantId)).time_zone);
+  for (const row of rows) {
+    if (row.internal === true && PRODUCTION_ROLES.has(role)) continue;
+    const taskExpectedOn = (row.task_expected_on as string | null) ?? null;
+    const parentId = row.parent_id as string;
+    const list = byParent.get(parentId) ?? [];
+    list.push({
+      id: row.id as string,
+      ref: row.ref as string,
+      text: row.problem as string,
+      state: taskState({ status: row.status as string, taskExpectedOn }, today),
+      leftAt: iso(row.reported_at),
+      closedAt: row.closed_at ? iso(row.closed_at) : null,
+      internal: row.internal === true,
+    });
+    byParent.set(parentId, list);
+  }
+  return byParent;
 }

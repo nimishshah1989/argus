@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { REASON_MAX_LENGTH } from '@uptimo/shared/ticket';
 import type { Machine, Me, Ticket } from '../../../api.js';
-import { formatMinutes, machineLabel } from '../../../components/format.js';
+import { formatDateTime, formatMinutes, machineLabel } from '../../../components/format.js';
 import {
   formatLimit,
   signoffLimitMin,
@@ -17,11 +17,13 @@ import {
   longestWaiting,
   mayCancel,
   oldestPmJob,
+  pendingDays,
   reasonReady,
   signoffShows,
   type CancelModel,
   type ComplaintCard,
   type DisputeModel,
+  type FollowUpLine,
   type ListTakeaway,
   type Longest,
   type MineModel,
@@ -35,6 +37,8 @@ export type ListsContext = {
   me: Me;
   machines: readonly Machine[];
   nowIso: string;
+  /** The plant's time zone, for the date a task was completed; absent = the phone's. */
+  timeZone?: string;
   /** From `viewState({ online, hasData, isEmpty, error })`. */
   state: ViewState;
   /** The list query's paging: whether another page exists and whether it is being fetched. */
@@ -112,6 +116,22 @@ function signoffOf(ticket: Ticket, ctx: ListsContext, t: TFunction): SignoffMode
   };
 }
 
+const pendingLine = (days: number, t: TFunction): string =>
+  days === 0 ? t('tasks.floor.today') : t('tasks.floor.pending', { count: days });
+
+/** The tasks under a complaint: "Task pending · N days" until done, then "Task completed · date" (Bhaven's note D9). */
+function followUpsOf(ticket: Ticket, ctx: ListsContext, t: TFunction): FollowUpLine[] {
+  return (ticket.followUps ?? []).map((task) => ({
+    id: task.id,
+    state: task.state,
+    text: task.text,
+    line:
+      task.state === 'done' && task.closedAt
+        ? t('tasks.floor.done', { date: formatDateTime(task.closedAt, ctx.timeZone) })
+        : pendingLine(pendingDays(task.leftAt, ctx.nowIso), t),
+  }));
+}
+
 function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard {
   return {
     id: ticket.id,
@@ -125,6 +145,7 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
     cancel: mayCancel(ticket, ctx.me) ? t('action.cancel') : null,
     signoff: signoffOf(ticket, ctx, t),
+    tasks: followUpsOf(ticket, ctx, t),
   };
 }
 

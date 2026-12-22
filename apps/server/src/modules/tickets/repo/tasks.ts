@@ -99,3 +99,27 @@ export async function parentOf(
   ).rows[0];
   return row ? { id: row.id as string, ref: row.ref as string } : null;
 }
+
+/** Whether a task was kept internal: read from the line its parent got when it was left (Bhaven's note D9). */
+const INTERNAL = `EXISTS (SELECT 1 FROM ticket_event e
+   WHERE e.tenant_id = t.tenant_id AND e.ticket_id = t.parent_id AND e.type = 'task'
+     AND e.payload->'task'->>'id' = t.id::text AND e.payload->'task'->>'internal' = 'true')`;
+
+/** The follow-up tasks left on any of `parentIds`, oldest first, cancelled ones left out; for list rows. */
+export async function followUpRowsOf(
+  tx: Db,
+  tenantId: string,
+  parentIds: string[],
+): Promise<Row[]> {
+  if (parentIds.length === 0) return [];
+  return (
+    await tx.query(
+      `SELECT t.id, t.ref, t.parent_id, t.status, t.problem, t.task_expected_on::text AS task_expected_on,
+              t.reported_at, t.closed_at, ${INTERNAL} AS internal
+         FROM ticket t
+        WHERE t.tenant_id = $1 AND t.parent_id = ANY($2::uuid[]) AND t.status <> 'cancelled'
+        ORDER BY t.reported_at, t.ref`,
+      [tenantId, parentIds],
+    )
+  ).rows;
+}
