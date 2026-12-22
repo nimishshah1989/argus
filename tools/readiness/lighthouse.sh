@@ -28,13 +28,21 @@ await page.close();
 await browser.close();
 "
 pages=(/floor /analytics/today /analytics/machines /analytics/breakdowns /analytics/pm /analytics/reports /desk /spares /chat)
+# Phone pages run 3 times and score.ts takes the median, as Lighthouse advises for run-to-run variance: a throttled
+# phone run on a shared runner moved Floor from 90+ to 87 with byte-identical scripts (22 Dec). Desktop runs once.
 for preset in mobile desktop; do
+  runs=1
+  [ "$preset" = mobile ] && runs=3
   for path in "${pages[@]}"; do
     name="${preset}$(echo "$path" | tr '/' '_')"
     extra=()
     [ "$preset" = desktop ] && extra=(--preset=desktop)
-    lighthouse "$BASE$path" --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices \
-      "${extra[@]}" --output=json --output-path="$OUT/lighthouse/$name.json" --quiet --max-wait-for-load=30000 ||
-      echo "lighthouse failed: $path ($preset)"
+    for run in $(seq "$runs"); do
+      file="$name.json"
+      [ "$runs" -gt 1 ] && file="$name.run$run.json"
+      lighthouse "$BASE$path" --port=9222 --disable-storage-reset --only-categories=performance,accessibility,best-practices \
+        "${extra[@]}" --output=json --output-path="$OUT/lighthouse/$file" --quiet --max-wait-for-load=30000 ||
+        echo "lighthouse failed: $path ($preset, run $run)"
+    done
   done
 done
