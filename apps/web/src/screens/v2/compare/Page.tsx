@@ -1,4 +1,4 @@
-import { useMemo, type ReactElement } from 'react';
+import { useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
@@ -36,6 +36,7 @@ export function ComparePage(): ReactElement {
   const loaded = useScreenModel('compare', pair);
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);
+  useRereadWhileStale(model, loaded.retry);
   const onPick = (next: CompareParams): void =>
     setParams({ screen: 'compare', a: next.a, b: next.b }, { replace: true });
   return (
@@ -46,6 +47,31 @@ export function ComparePage(): ReactElement {
       onAddFocus={() => navigate(TEAM_FOCUS_PATH)}
     />
   );
+}
+
+/** How long a stale answer stands before the page reads again, and how many times it asks before it waits for the figures. */
+const STALE_REREAD_MS = 2_000;
+const STALE_REREADS = 5;
+
+/**
+ * A stale answer (ADR 0271) is read again after a moment, when the server's new load has landed. The count stops a server
+ * whose load keeps failing from being asked forever; the figures' own refresh still reads it again later.
+ */
+function useRereadWhileStale(model: CompareModel | undefined, retry: () => void): void {
+  const rereads = useRef(0);
+  const stale = model?.stale === true;
+  useEffect(() => {
+    if (!stale) {
+      rereads.current = 0;
+      return;
+    }
+    if (rereads.current >= STALE_REREADS) return;
+    const timer = setTimeout(() => {
+      rereads.current += 1;
+      retry();
+    }, STALE_REREAD_MS);
+    return () => clearTimeout(timer);
+  }, [model, stale, retry]);
 }
 
 /** What the page draws for where its load stands: the comparison, or the state in the shell under the screen's title. */

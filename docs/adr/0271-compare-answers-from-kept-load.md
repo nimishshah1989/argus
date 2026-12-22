@@ -16,11 +16,18 @@ now, that load answers at once and a new one starts behind the reply in its own 
 a failure only waits for the next read). The next read finds the new load kept. A plant with no kept load (after a
 restart) still waits for one.
 
+The reply says so: `stale: true` (only when it is; `compareReplySchema`). The web app does not keep a stale answer as
+fresh, and the Compare page reads again after 2 s, up to five times, so the new numbers replace the old ones within
+seconds without a reload.
+
 Fix Finder keeps `engineDataNow`: a technician searches right after closing a ticket and expects it found.
 
 ## Consequences
 
-- Compare may answer without the last few seconds' writes. It compares two machines over months and years; one write
+- Compare may first draw without the last few seconds' writes, then redraw with them. It compares two machines over months and years; one write
   does not change that picture, and the next read has it.
 - Locally a Compare read after a write: about 300 ms before, about 50 ms after.
-- Test: `analytics-engine-data-cache.test.ts` (Compare after a write loads nothing in the request; the load follows).
+- Test: `analytics-engine-data-cache.test.ts` (Compare after a write loads nothing in the request and is marked stale;
+  the load follows; the next answer is fresh). Checked in a browser with the API role alone: stale answer, re-read 2 s
+  later, fresh.
+- A browser still on an app older than this change rejects a stale reply (its schema is strict) until it updates.

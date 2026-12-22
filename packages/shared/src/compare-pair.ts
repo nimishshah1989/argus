@@ -59,6 +59,8 @@ export const compareReplySchema = z
     figure: figureReplySchema,
     years: z.tuple([pairYearSchema, pairYearSchema]).nullable(),
     rate: z.number().nullable(),
+    /** Answered from the plant's load before the latest write; the new load is on its way (ADR 0271). */
+    stale: z.literal(true).optional(),
   })
   .strict();
 export type CompareReply = z.infer<typeof compareReplySchema>;

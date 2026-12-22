@@ -53,15 +53,20 @@ function refreshLater(pool: Pool, tenantId: string): void {
 /**
  * The plant's load for a reader that may answer from the load before the latest write (ADR 0271): Compare looks at a
  * machine's year, which one write seconds ago does not change. A kept load of an older stamp answers at once and the new
- * load starts behind it, so the next read has it; only a plant with no kept load waits for one. On Cosmos a write
+ * load starts behind it, so the next read has it; the answer says it is `stale` so the page reads again. Only a plant with
+ * no kept load waits for one. On Cosmos a write
  * before almost every Compare read made each one reload the whole plant in the request (1.3 s, 22 Dec).
  */
-export async function engineDataRecent(pool: Pool, tx: Db, tenantId: string): Promise<EngineData> {
+export async function engineDataRecent(
+  pool: Pool,
+  tx: Db,
+  tenantId: string,
+): Promise<{ data: EngineData; stale: boolean }> {
   const stamp = await dataStamp(tx, tenantId);
   const hit = kept.get(tenantId);
   if (hit && hit.stamp !== stamp) {
     refreshLater(pool, tenantId);
-    return hit.data;
+    return { data: hit.data, stale: true };
   }
-  return engineDataNow(tx, tenantId);
+  return { data: await engineDataNow(tx, tenantId), stale: false };
 }

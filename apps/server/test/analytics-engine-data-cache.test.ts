@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fixSearchReplySchema } from '@uptimo/shared';
+import { compareReplySchema, fixSearchReplySchema } from '@uptimo/shared';
 import { withTenant } from '../src/kernel/index.js';
 import { plantToday } from '../src/modules/plant/index.js';
 import { engineDataLoads } from '../src/modules/analytics/engine-data-cache.js';
@@ -61,16 +61,20 @@ describe('engineDataNow', () => {
   });
 
   it('Compare answers from the kept load after a write, and the new load follows behind it', async () => {
-    const compare = async () =>
-      (await f.call('GET', '/api/v1/analytics/compare', f.tokens.plant_head!)).statusCode;
-    expect(await compare()).toBe(200);
+    const compare = async () => {
+      const reply = await f.call('GET', '/api/v1/analytics/compare', f.tokens.plant_head!);
+      expect(reply.statusCode).toBe(200);
+      return compareReplySchema.parse(reply.json());
+    };
+    expect((await compare()).stale).toBeUndefined();
     const before = engineDataLoads();
     await seedBreakdown('Hydraulic leak at the clamp');
-    expect(await compare()).toBe(200);
+    // Answered from the load before the write, and says so.
+    expect((await compare()).stale).toBe(true);
     expect(engineDataLoads()).toBe(before);
     await expect.poll(engineDataLoads, { timeout: 10_000 }).toBe(before + 1);
-    // The next read finds the new load kept: no further load.
-    expect(await compare()).toBe(200);
+    // The next read finds the new load kept: fresh, and no further load.
+    expect((await compare()).stale).toBeUndefined();
     expect(engineDataLoads()).toBe(before + 1);
     expect((await search()).cases).toHaveLength(3);
     expect(engineDataLoads()).toBe(before + 1);

@@ -30,5 +30,6 @@ export function compareQuery({ a, b }: CompareParams): {
 export function liveCompare(reply: CompareReply, t: TFunction): CompareModel {
   const page = pageOf(reply.figure, t);
   if (page === null || reply.pair === null || reply.years === null) throw new NotComputed();
-  return compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t);
+  const model = compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t);
+  return reply.stale ? { ...model, stale: true } : model;
 }
