@@ -4,19 +4,20 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-22 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: two new readiness findings, 22 Dec (after PR 1111)
+## This PR: ZAP placeholder addresses don't count (alert issue 1113)
 
-- Branch run 50951120836 (PR 1111 head) scored 73: page speed green, the 500 gone, but the fuzzer and signed-in
-  ZAP are random and found two new things.
-- API: PUT /api/v1/lists/:list/:code took the code from the path with no length check, so a 43-character code
-  was stored and every later GET /settings/lists/<list> broke its reply contract (code 1-40). Now 422 (test
-  apps/server/test/list-item-code-length.test.ts, fails without the fix).
-- ZAP 40018 (SQL injection) on speech/notes, support-access, tickets/id/handback: checked, false positives,
-  accepted per path in tools/readiness/accepted.json with the reason.
+- Main run 50957770774 (7ebc5190, after PRs 1111 and 1112) scored 79. The alert opened issue 1113.
+- Web scan red: ZAP 40018 (SQL injection) again, this time on spares/stock/batches/id/check, tickets/id/assign,
+  tickets/id/correct and support-access. That is the third run in a row with a different set. All but
+  support-access (already accepted) are ZAP's placeholder paths with the literal "id", which answer 404 before any
+  handler code (ADR 0240). tools/readiness/zap.ts now skips instances at such paths (test
+  web-scan-placeholder.test.ts). Replayed on that run's zap-auth.json: signed in 0 high.
+- Page speed amber: mobile_floor scored 87 (total blocking time 530 ms) after 18/18 on the two runs before it.
+  That is the speed thread's area. Not changed here.
 
 ## Next
 
-- Score should be 92 after this; data protection (8) waits on the repo going private and the GitHub purge.
-- Fuzz and ZAP vary run to run: read each nightly alert's findings rather than assuming a flake.
-- When the repo is private: apply infra/terraform/private-data.tf, add the CI fetch, drop
-  ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).
+- Score after this should be 88-92, depending on mobile_floor. Data protection (8) waits on the repo going
+  private and the GitHub purge (Nimish).
+- Better root fix for ZAP: feed openapi-zap.json real ids from fuzz:config, so ZAP reaches the handlers.
+- When private: apply infra/terraform/private-data.tf, CI fetch, drop ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).

@@ -26,8 +26,19 @@ const zapPath = (uri: string | undefined): string => {
  */
 function zapAccepted(accepted: Accepted, alert: ZapAlert): boolean {
   const rule = alert.alertRef ?? alert.pluginid ?? '';
-  const paths = (alert.instances ?? []).map((i) => zapPath(i.uri));
+  const paths = (alert.instances ?? []).map((i) => zapPath(i.uri)).filter((p) => !isPlaceholder(p));
+  if (paths.length === 0 && (alert.instances ?? []).length > 0) return true;
   return (paths.length ? paths : ['']).every((path) => isAccepted(accepted, 'zap', rule, path));
+}
+
+/**
+ * ZAP's OpenAPI import fills each path id with the word "id" (/tickets/id/assign). Such an address names nothing:
+ * the id is not a uuid, so the server answers 404 before the handler reads the body or runs its own SQL (ADR 0240).
+ * What ZAP reports there is the reply varying between 404 and 422, not the code under test. Three nightly runs on
+ * 21-22 Dec each flagged SQL injection on a different set of these addresses.
+ */
+export function isPlaceholder(path: string): boolean {
+  return path.split('/').includes('id');
 }
 
 /**
