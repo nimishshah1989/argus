@@ -113,7 +113,7 @@ async function loadPdfContext(
   const row = (await withMachines(client, tenantId, found))[0];
   const tenant = await tenantInfo(client, tenantId);
   const report = await loadReport(client, ticketId);
-  const story = await ticketStory(client, ticketId);
+  const story = await ticketStory(client, ticketId, tenantId);
   const reasons = (await listsForEngine(client)).filter((item) => item.list === 'wait_reason');
   return {
     tenant: {
