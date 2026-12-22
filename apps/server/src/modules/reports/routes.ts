@@ -16,14 +16,7 @@ import { registerReportPdfs } from './report-pdf.js';
 import { registerWorkbookRoute } from './workbook-route.js';
 import { registerAuditPackRoute } from './audit-pack/route.js';
 import { renderOrBusy, sendBytes, type PdfDeps } from './pdf-send.js';
-import { shownReport } from './shown-report.js';
-import {
-  figuresFromRow,
-  loadReport,
-  pdfTicketRow,
-  shownFigures,
-  type StoredReport,
-} from '../tickets/index.js';
+import { figuresFromRow, loadReport, pdfTicketRow, type StoredReport } from '../tickets/index.js';
 
 interface PdfTicket {
   id: string;
@@ -100,17 +93,14 @@ async function loadPdfContext(
   if (found.length === 0) return null;
   const row = (await withMachines(client, tenantId, found))[0];
   const tenant = await tenantInfo(client, tenantId);
-  const ticket = ticketOf(row as Record<string, unknown>);
-  const shown = await shownFigures(client, tenantId, ticketId);
-  const report = shownReport(await loadReport(client, ticketId), ticket.figures, shown);
-  if (shown) ticket.figures = shown;
+  const report = await loadReport(client, ticketId);
   return {
     tenant: {
       name: tenant.name as string,
       language: tenant.language as string,
       timeZone: tenant.time_zone as string,
     },
-    ticket,
+    ticket: ticketOf(row as Record<string, unknown>),
     report,
     people: await personNames(client, tenantId, report),
   };

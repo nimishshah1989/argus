@@ -3,7 +3,6 @@ import { activeTicketId } from './repo/list.js';
 import { registerTickets } from './routes.js';
 
 export { figuresFromRow } from './mapper.js';
-export { shownFigures } from './shown.js';
 export { figureDrift, type DriftLine } from './drift.js';
 export {
   rereadFloorText,

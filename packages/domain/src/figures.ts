@@ -30,12 +30,22 @@ interface Span {
   clock: boolean;
 }
 
+/**
+ * From this moment tickets count on the clock face (Bhaven's 22 Dec note D6): every moment is read at its whole
+ * minute, as the screens print it, and a figure is the difference. Figures from one ticket then add up
+ * (Response + Repair = Downtime) and match the clock times beside them. A ticket closed before it keeps his rule
+ * (`mins()`: each figure rounded alone), so stored history, the worker.js parity replay and the drift check are
+ * unchanged. Set at merge to the start of the first plant day after the release reaches every server.
+ */
+export const CLOCK_MINUTES_FROM = new Date('2026-12-24T00:00:00+05:30');
+
+/** Whether a ticket closed at `closedAt` (or still open at `now`) counts on the clock face. */
+export function countsOnClock(input: Pick<FigureInput, 'closedAt' | 'now'>): boolean {
+  return (input.closedAt ?? input.now).getTime() >= CLOCK_MINUTES_FROM.getTime();
+}
+
 export interface FigureOptions {
-  /**
-   * Count on the clock face (Bhaven's 22 Dec note D6): every moment is read at its whole minute, as the screens print
-   * it, and a figure is the difference. Figures from one ticket then add up (Response + Repair = Downtime) and match
-   * the clock times beside them. For what the screens, the PDF and WhatsApp show; the stored minutes keep his rule.
-   */
+  /** Force a rule (tests, what-ifs); by default the ticket's close time picks it (`countsOnClock`). */
   clock?: boolean;
 }
 
@@ -197,7 +207,7 @@ function downtimeAtClose(input: FigureInput, handsOnMin: number, span: Span): nu
 export function figures(input: FigureInput, options: FigureOptions = {}): Figures {
   const events = sortedEvents(input.events);
   const overrides = input.overrides ?? {};
-  const span: Span = { gaps: cancelledGaps(events), clock: options.clock ?? false };
+  const span: Span = { gaps: cancelledGaps(events), clock: options.clock ?? countsOnClock(input) };
   const { waitMin, vendorMin } = waitingMinutes(events, span);
   const { handoverWaitMin, followMin } = handoverAndFollow(events, span, input.closedAt);
 

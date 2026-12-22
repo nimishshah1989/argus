@@ -1,11 +1,11 @@
-import { clockMinutes } from '@uptimo/domain';
+import { clockMinutes, countsOnClock } from '@uptimo/domain';
 import type { TicketDetail } from '../api.js';
 import { finishFigures, type FinishFigures } from './closeFinish.js';
 
 /**
  * The close screen's timeline (Bhaven's 22 Dec note D6): each moment the ticket changed state, from the report to
- * the finish, with the minutes of the stretch after it. Each moment is read at its clock minute, so the stretches add
- * up to the whole time from the report to the finish and match the domain's `clock` figures shown everywhere else.
+ * the finish, with the minutes of the stretch after it. The stretches are rounded together, so they add up to the
+ * whole time from the report to the finish, and the figures shown under them are sums of those same stretches.
  */
 
 /** What the ticket was doing in a stretch. */
@@ -44,6 +44,26 @@ const MARKS = new Set([...Object.keys(STATE_AFTER), 'running', 'stopped']);
 /** With any of these the stretches can't be read off the log alone: the domain's own figures are shown instead. */
 const IRREGULAR = new Set(['cancel', 'restore', 'handback_dispute', 'upgrade_kind', 'edit']);
 
+/**
+ * Whole minutes for each stretch that add up to the rounded total: each gets its rounded-down share, and the minutes
+ * left go to the stretches with the largest remainders (the largest remainder method).
+ */
+export function shareMinutes(durationsMs: readonly number[]): number[] {
+  const exact = durationsMs.map((ms) => Math.max(0, ms) / 60_000);
+  const total = Math.round(exact.reduce((sum, value) => sum + value, 0));
+  const floors = exact.map(Math.floor);
+  let left = total - floors.reduce((sum, value) => sum + value, 0);
+  const order = exact
+    .map((value, index) => ({ index, rest: value - Math.floor(value) }))
+    .sort((a, b) => b.rest - a.rest || a.index - b.index);
+  for (const { index } of order) {
+    if (left <= 0) break;
+    floors[index] = (floors[index] ?? 0) + 1;
+    left -= 1;
+  }
+  return floors;
+}
+
 interface Mark {
   type: string;
   at: Date;
@@ -76,13 +96,19 @@ function stepsOf(marks: Mark[]): TimelineStep[] {
     steps.push({
       type: mark.type,
       at: mark.at,
-      // read off the clock face, as the times beside it print (D6): stretches that meet add up exactly
-      minutes: clockMinutes(mark.at, next.at),
+      minutes: next.at.getTime() - mark.at.getTime(),
       state,
       running,
     });
   });
-  return steps;
+  const finish = marks[marks.length - 1] as Mark;
+  // From the clock rule on (D6), each stretch is the difference of the clock minutes beside it, as the domain counts.
+  const shares = countsOnClock({ now: finish.at })
+    ? steps.map((step, index) => clockMinutes(step.at, (steps[index + 1] ?? step).at))
+    : shareMinutes(steps.map((step) => step.minutes ?? 0));
+  return steps.map((step, index) =>
+    step.minutes === null ? step : { ...step, minutes: shares[index] ?? 0 },
+  );
 }
 
 const sum = (steps: TimelineStep[], keep: (step: TimelineStep) => boolean) =>
