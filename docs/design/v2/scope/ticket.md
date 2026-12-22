@@ -195,3 +195,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Hand to: every person                                   | Transfer       | changed | maintenance and vendor people only; the server refuses anyone else                                    |
 | Done By, Supported By: every person                     | close report   | changed | maintenance and vendor people only; Observed By keeps everyone                                        |
 | Done By starts empty without a lead                     | close report   | better  | starts with the closer when they worked it, else whoever worked most                                  |
+
+## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
+
+| Item                                   | Source            | v2     | Where in v2                  |
+| -------------------------------------- | ----------------- | ------ | ---------------------------- |
+| Four boxes on a corrected ticket       | demo test of 1137 | better | close screen                 |
+| Why the close screen shows three boxes | demo test of 1137 | new    | a line under the three boxes |
