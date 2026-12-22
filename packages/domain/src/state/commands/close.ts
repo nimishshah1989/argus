@@ -72,7 +72,11 @@ function closeWorking(input: TransitionInput, command: CloseCommand): Transition
     event: {
       type: 'close',
       reason: command.note,
-      handbackRequested: asksSignoff(input.ticket, command.kind, command.isTask === true),
+      handbackRequested: asksSignoff(
+        input.ticket,
+        command.kind,
+        command.isTask === true && command.keptInternal !== true,
+      ),
     },
     at,
     segments: closeSegments(input.segments, at),

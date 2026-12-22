@@ -7,3 +7,4 @@
 - After D9 merges: a task kept internal ("Maintenance only") must not ask production. Add that to `asksSignoff`'s caller (the internal flag sits in the parent's task event).
 - Screenshots: /mnt/project-files/ticket-times/task-approval-floor.png, task-approval-breakdown.png.
 - Tested: apps/server/test/task-approval.test.ts (4), handback, follow-up-tasks, signoff-board, sla, escalation, reply-contract, tickets; domain task-signoff.test.ts; web floor + ticket; typecheck, eslint.
+- A task maintenance kept internal (D9) asks production for nothing when done: `keptInternal` on the close command, read by `repo/tasks.isInternalTask` (test: task-approval-internal.test.ts).

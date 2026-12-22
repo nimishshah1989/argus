@@ -119,6 +119,15 @@ const INTERNAL = `EXISTS (SELECT 1 FROM ticket_event e
    WHERE e.tenant_id = t.tenant_id AND e.ticket_id = t.parent_id AND e.type = 'task'
      AND e.payload->'task'->>'id' = t.id::text AND e.payload->'task'->>'internal' = 'true')`;
 
+/** Whether this task was kept internal by maintenance when it was left (Bhaven's note D9). */
+export async function isInternalTask(tx: Db, tenantId: string, taskId: string): Promise<boolean> {
+  const res = await tx.query(
+    `SELECT ${INTERNAL} AS internal FROM ticket t WHERE t.tenant_id = $1 AND t.id = $2`,
+    [tenantId, taskId],
+  );
+  return (res.rows[0] as { internal?: boolean } | undefined)?.internal === true;
+}
+
 /** The follow-up tasks left on any of `parentIds`, oldest first, cancelled ones left out; for list rows. */
 export async function followUpRowsOf(
   tx: Db,

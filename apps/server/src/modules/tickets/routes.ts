@@ -35,6 +35,7 @@ import { registerOemCauseRoutes } from './oem-cause-routes.js';
 import { registerWhyWhyRoutes } from './why-why-routes.js';
 import { registerPmRoutes } from './pm-routes.js';
 import { registerDeskReads } from './desk-reads.js';
+import { isInternalTask } from './repo/tasks.js';
 type Outcome = tm.Outcome;
 
 const COMMAND_SCHEMAS: Record<tm.CommandAction, z.ZodTypeAny> = {
@@ -60,6 +61,16 @@ const COMMAND_SCHEMAS: Record<tm.CommandAction, z.ZodTypeAny> = {
   'lockout-confirm': shared.lockoutConfirmSchema,
 };
 
+/** Closing a follow-up task: whether maintenance kept it internal, so production is not asked (Bhaven's note D9). */
+async function keptInternalOnClose(
+  client: PoolClient,
+  tx: tm.Tx,
+  row: Record<string, unknown>,
+): Promise<boolean> {
+  if (tx.action !== 'close' || row.parent_id == null) return false;
+  return isInternalTask(client, tx.tenantId, tx.ticketId);
+}
+
 async function loadTicketContext(client: PoolClient, tx: tm.Tx): Promise<tm.LoadedCtx | null> {
   const row = await sql.loadTicketRow(client, tx.ticketId, tx.tenantId);
   if (!row) return null;
@@ -80,6 +91,7 @@ async function loadTicketContext(client: PoolClient, tx: tm.Tx): Promise<tm.Load
       tx.action === 'handback'
         ? loginInTicketCell(tx, row) || (await raisedParentOf(client, tx, row))
         : false,
+    keptInternal: await keptInternalOnClose(client, tx, row),
   };
 }
 
