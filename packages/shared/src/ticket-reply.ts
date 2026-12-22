@@ -140,6 +140,10 @@ export const ticketEventSchema = z
     task: taskEventSchema.nullable().optional(),
     /** On an `assign` (ADR 0162): who was asked to take the ticket. */
     toPersonId: z.string().nullable().optional(),
+    /** On an `update`: the spare it named (ADR 0297, for the history in the message and the PDF). */
+    spare: z.string().nullable().optional(),
+    /** On an `update` or a `pause`: the day the machine is expected back, `YYYY-MM-DD`. */
+    expectedOn: z.string().nullable().optional(),
   })
   .strict();
 export type TicketEvent = z.infer<typeof ticketEventSchema>;

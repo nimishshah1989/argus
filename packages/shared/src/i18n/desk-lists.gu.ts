@@ -31,6 +31,7 @@ export const deskListsGu = gujarati(deskListsEn, {
   'deskLists.fillReport': 'રિપોર્ટ ભરો',
   'deskLists.closedBy': '{{who}} દ્વારા ક્લોઝ, {{at}}',
   'deskLists.closed': 'ક્લોઝ {{at}}',
+  'deskLists.repair': 'રિપેર {{time}}',
   'deskLists.reportedBy': '{{who}} દ્વારા નોંધાયું, {{at}}',
   'deskLists.reported': 'નોંધાયું {{at}}',
   'deskLists.time.down': 'બંધ {{time}}',

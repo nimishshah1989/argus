@@ -66,6 +66,7 @@ export {
   listLoginAdmin,
   listPersonAdmin,
   lockActivePerson,
+  loginRolesOf,
   lockLiveActing,
   lockPerson,
   lockPeopleWrites,
