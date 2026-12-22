@@ -39,7 +39,12 @@ describe('S30 board view: render-smoke', () => {
     const html = draw(false);
     expect(count(html, 'count-running')).toBe('4');
     expect(count(html, 'count-stopped')).toBe('8');
-    expect(count(html, 'age-overDay')).toBe('1');
+    // Row 88 (22 Dec): the summary strip splits the same 8 stops; the age buckets left the browser board.
+    const strip = ['notStarted', 'progress', 'paused', 'waiting'].map((key) =>
+      Number(count(html, `summary-${key}`)),
+    );
+    expect(strip.reduce((a, b) => a + b, 0)).toBe(8);
+    expect(count(html, 'age-overDay')).toBeUndefined();
     expect(tiles(html)).toBe(8);
   });
 
@@ -47,6 +52,7 @@ describe('S30 board view: render-smoke', () => {
     const html = draw(true);
     expect(html).not.toMatch(/<a\b/);
     expect(count(html, 'count-stopped')).toBe('8');
+    expect(count(html, 'age-overDay')).toBe('1');
     expect(tiles(html)).toBe(7);
   });
 });

@@ -61,7 +61,8 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect.poll(() => tiles(page)).toEqual(TILES);
       await expect(page.getByTestId('count-running')).toHaveText('1');
       await expect(page.getByTestId('count-stopped')).toHaveText('3');
-      await expect(page.getByTestId('age-oneToFour')).toHaveText('3');
+      // Row 88: the browser board's strip; the age buckets are the TV's alone now.
+      await expect(page.getByTestId('summary-notStarted')).toBeVisible();
       await page.setViewportSize(TV_SIZE);
       await open(page, '/desk/board?kiosk=1');
       await expect.poll(() => controlOrder(page)).toEqual(TV);

@@ -20,7 +20,7 @@ async function openBoard(page: Page, width: number): Promise<void> {
   await mockPlant(page);
   await page.goto('/desk/board');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.locator('[data-testid^=age-]').first()).toBeAttached();
+  await expect(page.locator('[data-testid^=summary-]').first()).toBeAttached();
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -54,19 +54,17 @@ for (const width of WIDTHS) {
       expect(c!.x + c!.width - a!.x).toBeGreaterThan(main.width * 0.8);
     });
 
-    test('age buckets and day tiles neither overlap nor wrap word by word', async ({ page }) => {
+    // Row 88 (22 Dec): the age buckets and day tiles left the browser board; its summary strip leads instead.
+    test('the four summary tiles sit in one row and none is squeezed', async ({ page }) => {
       await openBoard(page, width);
-      const buckets = await Promise.all((await page.locator('main dl > div').all()).map(box));
-      expect(buckets).toHaveLength(4);
-      for (let i = 1; i < buckets.length; i++)
-        expect(buckets[i]!.y).toBeGreaterThanOrEqual(buckets[i - 1]!.y + buckets[i - 1]!.height);
-      for (const label of await page.locator('main dl dt').all()) {
-        const line = await label.evaluate((e) => parseFloat(getComputedStyle(e).lineHeight));
-        expect((await box(label)).height).toBeLessThan(line * 1.5);
+      const tiles = await Promise.all(
+        (await page.locator('main .v2-kpi[role=group]').all()).map(box),
+      );
+      expect(tiles).toHaveLength(4);
+      for (const tile of tiles) {
+        expect(tile.width).toBeGreaterThan(200);
+        expect(Math.abs(tile.y - tiles[0]!.y)).toBeLessThan(2);
       }
-      const tiles = await page.locator('main .v2-kpi[role=group]').all();
-      expect(tiles.length).toBeGreaterThan(1);
-      for (const tile of tiles) expect((await box(tile)).width).toBeGreaterThan(200);
     });
   });
 }

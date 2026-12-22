@@ -194,10 +194,10 @@ async function serveToday(page: Page, today: Record<string, number | null>): Pro
   );
 }
 
-test('the board shows the plant day score: response today and repair today', async ({ page }) => {
+test('the wall TV shows the plant day score: response today and repair today', async ({ page }) => {
   await serveToday(page, TODAY);
   await signIn(page, 'asha');
-  await openBoard(page, false);
+  await openBoard(page, true);
   const response = page.getByRole('group', { name: 'Response today' });
   const repair = page.getByRole('group', { name: 'Repair today' });
   await expect(response).toContainText('6 min');
@@ -217,7 +217,7 @@ test('a day with nothing to average shows a dash, never 0 min', async ({ page })
     repairClosed: 0,
   });
   await signIn(page, 'asha');
-  await openBoard(page, false);
+  await openBoard(page, true);
   await expect(page.getByRole('group', { name: 'Response today' })).toContainText('—');
   await expect(page.getByRole('group', { name: 'Repair today' })).not.toContainText('0 min');
   await expect(page.getByRole('group', { name: 'Response today' })).not.toContainText('average');
@@ -234,7 +234,22 @@ test('the TV shows the same two tiles beside open over 1 day', async ({ page }) 
 
 test('the tiles come from the real server when nothing is replaced', async ({ page }) => {
   await signIn(page, 'asha');
-  await openBoard(page, false);
+  await openBoard(page, true);
   await expect(page.getByRole('group', { name: 'Response today' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Repair today' })).toContainText(/—|\d+ (min|h)/);
+});
+
+/**
+ * Bhaven's review row 88 (22 Dec): the browser board opens on the summary strip, Nobody started, In progress, Paused
+ * and Waiting, and no longer draws the age buckets or the day tiles (they moved to Park for later; the TV keeps them).
+ */
+test('the browser board leads with the summary strip and leaves the day tiles to the TV', async ({
+  page,
+}) => {
+  await signIn(page, 'asha');
+  await openBoard(page, false);
+  for (const name of ['Nobody started', 'In progress', 'Paused', 'Waiting'])
+    await expect(page.getByRole('group', { name, exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Response today' })).toHaveCount(0);
+  await expect(page.locator('[data-testid^=age-]')).toHaveCount(0);
 });

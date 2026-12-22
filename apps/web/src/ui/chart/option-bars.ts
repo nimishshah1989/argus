@@ -181,6 +181,29 @@ type TipParam = {
   axisValueLabel?: string;
 };
 
+/** Lines a tooltip column holds before the list wraps into another column. */
+const TIP_COLUMN = 12;
+
+/**
+ * A bar's detail lines under its row: in columns of `TIP_COLUMN` so a long year stays short, and past that height it
+ * scrolls inside the tooltip rather than being cut at the chart's edge (Bhaven's review row 35, 22 Dec).
+ */
+function detailGrid(lines: readonly string[]): string {
+  if (lines.length === 0) return '';
+  const columns = Math.min(Math.ceil(lines.length / TIP_COLUMN), 4);
+  const style = [
+    'display:grid',
+    `grid-template-columns:repeat(${columns},auto)`,
+    'grid-auto-flow:column',
+    `grid-template-rows:repeat(${Math.ceil(lines.length / columns)},auto)`,
+    'column-gap:1.6em',
+    'padding-left:1.2em',
+    'max-height:18em',
+    'overflow:auto',
+  ].join(';');
+  return `<div style="${style}">${lines.map((line) => `<div>${escapeHtml(line)}</div>`).join('')}</div>`;
+}
+
 /**
  * The mixed chart's pointer tooltip: one row per series at the category, and under a bar's row the lines of its
  * `details` (Bhaven's review row 35: the machines added that year). Without details it is the plain axis tooltip.
@@ -191,13 +214,12 @@ function mixedTooltip(spec: MixedSpec): Option {
   const row = (param: TipParam): string => {
     const lines = spec.bars[param.seriesIndex]?.details?.[param.dataIndex] ?? [];
     const head = `<div>${param.marker}${escapeHtml(param.seriesName)}: <b>${escapeHtml(String(param.value))}</b></div>`;
-    return (
-      head +
-      lines.map((line) => `<div style="padding-left:1.2em">${escapeHtml(line)}</div>`).join('')
-    );
+    return head + detailGrid(lines);
   };
   return {
     ...tooltip,
+    // Row 35 (22 Dec): every machine of the year is listed, so the pointer may enter the tooltip and scroll it.
+    enterable: true,
     formatter: (params: unknown) => {
       const list = (Array.isArray(params) ? params : [params]) as TipParam[];
       const shown = list.filter((param) => param.value !== undefined && param.value !== null);
