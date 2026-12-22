@@ -1,5 +1,5 @@
 import type { RaiseTicketBody } from '../../api.js';
-import { isMine, type Who } from '../../data/who.js';
+import { isMine, type Who } from '../../data/index.js';
 
 /**
  * A floor report held on the phone while it is being sent. When the sign-in has ended, the send is answered 401 and

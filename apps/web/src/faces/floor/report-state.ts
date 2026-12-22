@@ -10,8 +10,7 @@ import {
   type RaiseTicketBody,
   type Ticket,
 } from '../../api.js';
-import { idempotencyKey, useCommand } from '../../data/index.js';
-import { currentWho } from '../../data/who.js';
+import { currentWho, idempotencyKey, useCommand } from '../../data/index.js';
 import {
   forgetKeptReport,
   keepReport,
