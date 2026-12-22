@@ -5,7 +5,9 @@ import type {
   Person,
   Shift,
   Ticket,
+  TicketDetail,
 } from '../api.js';
+import { repairPeople } from '@uptimo/shared';
 import type { FinishFigures } from './closeFinish.js';
 
 /** One report is Done By x3 (the first is required) and Supported By x1, as v3's form (design lock, slice 2). */
@@ -177,4 +179,27 @@ export function shiftOptions(shifts: Shift[]): { value: string; label: string }[
 
 export function activePeople(list: Person[]): Person[] {
   return list.filter((person) => person.active !== false);
+}
+
+/** Who may be named as having done or supported a repair: the repair teams only (ADR 0298). */
+export function doerPeople(list: Person[]): Person[] {
+  return repairPeople(list);
+}
+
+/** Done By's first box, when the ticket has no lead (a pause clears it): the worker, so it never starts blank. */
+export function withWorker(values: ReportValues, worker: string | undefined): ReportValues {
+  if (values.doneBy[0] || !worker) return values;
+  return { ...values, doneBy: [worker, ...values.doneBy.slice(1)] };
+}
+
+/** The closer when they put time on the ticket; else whoever put in the most. Null when nobody has. */
+export function workerOf(
+  detail: Pick<TicketDetail, 'intervals' | 'ticket'>,
+  personId: string,
+): string | undefined {
+  if (detail.intervals.some((interval) => interval.personId === personId)) return personId;
+  const minutes = Object.entries(detail.ticket.figures?.perPerson ?? {}).sort(
+    (a, b) => b[1] - a[1],
+  );
+  return minutes[0]?.[0];
 }

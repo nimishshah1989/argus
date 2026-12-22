@@ -10,6 +10,7 @@ const BUILDERS: Record<CommandAction, Builder> = {
     personId,
     at: body.at as Date | undefined,
     pickup: ticket.handedOver,
+    machineStopped: body.machineStopped as boolean | undefined,
   }),
   join: (body, personId) => ({ type: 'join', personId, role: body.role as 'primary' | 'support' }),
   leave: (body, personId) => ({ type: 'leave', personId, reason: body.reason as string }),

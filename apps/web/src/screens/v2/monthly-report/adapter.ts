@@ -182,7 +182,8 @@ function verdictFor(page: Page, t: TFunction, period: string, month: string) {
   const headline = sayPoint(t('monthly-report.headline') as string, {
     period,
     n: strong(String(seriesOf(page, 0, 0).reduce((sum, n) => sum + n, 0))),
-    hours: strong(hoursOf(seriesOf(page, 0, 1).reduce((sum, h) => sum + h, 0))),
+    // The month's own total (the twelve-month chart's last point), not a sum of rounded days: the tables agree with it.
+    hours: strong(hoursOf(now ?? seriesOf(page, 0, 1).reduce((sum, h) => sum + h, 0))),
   });
   const against =
     now !== undefined && before !== undefined

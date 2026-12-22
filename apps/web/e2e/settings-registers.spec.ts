@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './test.js';
 import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
+import { choose } from './choose.js';
 
 /**
  * The asset register screen (ticket 51a): an admin adds an AMC row, the list reads its kind, machine and watch
@@ -37,13 +38,13 @@ test('admin adds an AMC row, filters by kind, and removes it with a reason', asy
   await page.getByRole('button', { name: 'Add register item', exact: true }).click();
   const form = page.getByRole('form', { name: 'Add register item' });
   await form.getByRole('button', { name: 'AMC', exact: true }).click();
-  await form.getByLabel('Machine', { exact: true }).selectOption({ label: machine.code });
+  await choose(form.getByLabel('Machine', { exact: true }), { label: machine.code });
   await form.getByLabel('Vendor', { exact: true }).fill('V-1');
   await form.getByLabel('Reference', { exact: true }).fill('R-1');
   await form.getByLabel('Starts on', { exact: true }).fill('2026-01-01');
   await form.getByLabel('Due on', { exact: true }).fill('2026-12-01');
   await form.getByLabel('Lead days', { exact: true }).fill('15');
-  await form.getByLabel('Owner', { exact: true }).selectOption({ label: 'Asha' });
+  await choose(form.getByLabel('Owner', { exact: true }), { label: 'Asha' });
   await form.getByLabel('Notes', { exact: true }).fill(note);
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(form).toBeHidden();

@@ -19,6 +19,8 @@ export interface SpeechProvider {
   /** Stored on every note: which service and model read it. */
   readonly ref: string;
   transcribe(request: SpeechRequest): Promise<SpeechResult>;
+  /** Words typed or corrected in Gujarati or Hindi, put into English. Absent: the service cannot. */
+  english?(text: string, lang: SpeechLang): Promise<string>;
 }
 
 export type SpeechErrorCode = 'provider_error' | 'rate_limited' | 'provider_rejected';

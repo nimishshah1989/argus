@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChoiceControl } from '../../../../ui/v2/choice-control.js';
 import type { TFunction } from 'i18next';
+import { repairPeople } from '@uptimo/shared';
 import type { CommandAction, CommandBody, Config } from '../../../../api.js';
 
 interface FieldSpec {
@@ -19,8 +21,9 @@ function listOptions(config: Config, list: string): { value: string; label: stri
 }
 
 function peopleOptions(config: Config, personId: string): { value: string; label: string }[] {
-  return (config.people ?? [])
-    .filter((person) => person.active !== false && person.id !== personId)
+  // Only the repair teams take a ticket (ADR 0298): never an operator, a head or the board's screen.
+  return repairPeople(config.people ?? [])
+    .filter((person) => person.id !== personId)
     .map((person) => ({ value: person.id, label: person.name }));
 }
 
@@ -133,17 +136,14 @@ function FormFields({ fields, values, onChange }: FieldsProps) {
             {field.required ? <span aria-hidden="true"> *</span> : null}
           </span>
           {field.type === 'select' ? (
-            <select
+            <ChoiceControl
+              id={`action-${field.name}`}
+              ariaLabel={field.label}
               value={values[field.name] ?? ''}
-              onChange={(event) => onChange(field.name, event.target.value)}
-            >
-              <option value="">{t('common.choose')}</option>
-              {(field.options ?? []).map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={field.options ?? []}
+              empty={t('common.choose')}
+              onChange={(value) => onChange(field.name, value)}
+            />
           ) : (
             <textarea
               value={values[field.name] ?? ''}

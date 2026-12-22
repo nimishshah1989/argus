@@ -68,17 +68,24 @@ export function MonthsChart({ chart }: { chart: PageChart }) {
   const { t } = useTranslation();
   const [counts, hours] = [seriesOf(chart, 0), seriesOf(chart, 1)];
   const worst = hours.indexOf(Math.max(...hours));
-  const rows = labelsOf(chart).map((month, at) => ({
-    key: month,
-    label: (
-      <>
-        {month.endsWith('*') ? `${month} ${t('annual-report.toDate')}` : month}{' '}
-        {at === worst ? <KeyPill text={t('annual-report.worst')} tone="loss" /> : null}
-      </>
-    ),
-    value: hours[at] ?? 0,
-    text: fill(t('annual-report.monthBar'), { hours: hours[at] ?? 0, n: counts[at] ?? 0 }),
-  }));
+  // Months before the plant's first record are all zero: they are not "a quiet month", so the list starts at the first one with data.
+  const start = Math.max(
+    0,
+    labelsOf(chart).findIndex((_, at) => (counts[at] ?? 0) > 0 || (hours[at] ?? 0) > 0),
+  );
+  const rows = labelsOf(chart)
+    .map((month, at) => ({
+      key: month,
+      label: (
+        <>
+          {month.endsWith('*') ? `${month} ${t('annual-report.toDate')}` : month}{' '}
+          {at === worst ? <KeyPill text={t('annual-report.worst')} tone="loss" /> : null}
+        </>
+      ),
+      value: hours[at] ?? 0,
+      text: fill(t('annual-report.monthBar'), { hours: hours[at] ?? 0, n: counts[at] ?? 0 }),
+    }))
+    .slice(start);
   return (
     <div data-section="months-chart">
       <SectionHead title={chart.spec.title} sub={chart.sub} />

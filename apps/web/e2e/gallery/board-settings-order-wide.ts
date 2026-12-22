@@ -166,7 +166,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...SHELL,
       ...MENU,
       'h2: Audit trail',
-      'select: Area',
+      'input: Area',
       'select: Person',
       'input: ',
       'input: ',

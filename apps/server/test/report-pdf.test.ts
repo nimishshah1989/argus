@@ -207,7 +207,7 @@ describe('the annual report PDF', () => {
     const text = flat(pdfText(res.rawPayload));
     for (const expected of [
       'Annual Maintenance Report — 2026',
-      '2026 to 11 November',
+      '1 January to 11 November 2026',
       'TMC-2 SL30MC',
       '307.6',
       'November (to date)',

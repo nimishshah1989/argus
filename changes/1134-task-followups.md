@@ -1,0 +1,1 @@
+- The floor phone's My complaints shows each complaint's follow-up tasks: a "Follow-up task" pill with "Task pending · N days", then "Task completed" with the date. Maintenance can keep a task internal from the close forms; operators and the board login never see an internal task (Bhaven's note D9).

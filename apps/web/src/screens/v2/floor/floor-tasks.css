@@ -1,0 +1,9 @@
+/* Bhaven's note D9: a follow-up task under its complaint on My complaints, set off from the card's own lines. */
+.v2-floor-task {
+  display: grid;
+  gap: var(--space-v2-inner);
+  justify-items: start;
+  margin-top: var(--space-v2-inner);
+  padding-top: var(--space-v2-inner);
+  border-top: 1px solid var(--color-v2-line);
+}

@@ -15,6 +15,8 @@ export const taskInputSchema = z
     text: z.string().trim().min(1).max(300),
     reasonCode: z.string().min(1).max(80),
     expectedOn: calendarDay.optional(),
+    /** Bhaven's note D9: production sees every task on its complaint unless maintenance keeps it internal. */
+    internal: z.boolean().optional(),
   })
   .strict();
 export type TaskInput = z.infer<typeof taskInputSchema>;
@@ -103,9 +105,29 @@ export const taskEventSchema = z
     stage: z.enum(['left', 'done']),
     expectedOn: z.string().nullable(),
     downMin: z.number().nullable(),
+    /** Set on a task kept from production (Bhaven's note D9); absent means production sees it. */
+    internal: z.boolean().optional(),
   })
   .strict();
 export type TaskEvent = z.infer<typeof taskEventSchema>;
+
+/**
+ * A follow-up task as a list row carries it (Bhaven's note D9): the floor phone shows it under the complaint it was left
+ * on ("Task pending N days", then "Task completed" with the date), and the Desk tags the card. `leftAt` is when the
+ * task was left; an internal task never reaches production's logins.
+ */
+export const followUpSchema = z
+  .object({
+    id: z.string(),
+    ref: z.string(),
+    text: z.string(),
+    state: taskStateSchema,
+    leftAt: z.string().datetime({ offset: true }),
+    closedAt: z.string().datetime({ offset: true }).nullable(),
+    internal: z.boolean(),
+  })
+  .strict();
+export type FollowUp = z.infer<typeof followUpSchema>;
 
 /** What a ticket points back to: the shape of `parent` on a task's detail reply. */
 export const taskParentSchema = z.object({ id: z.string(), ref: z.string() }).strict();
