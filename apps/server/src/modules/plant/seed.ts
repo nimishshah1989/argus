@@ -25,7 +25,10 @@ export {
   retirePmPlansExcept,
 } from './repo/pm-dates.js';
 export {
+  plannedMachineCodes,
+  setMachineChecklists,
   upsertCategoryChecklists,
   type CategoryChecklist,
   type CategoryChecklistCounts,
+  type MachineChecklistCounts,
 } from './repo/pm-checklists.js';

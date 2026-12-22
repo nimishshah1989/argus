@@ -89,7 +89,7 @@ async function commandRefusal(
   return (await checkTaskInput(client, tx, loaded)) ?? (await preparePmClose(client, tx, loaded));
 }
 
-async function executeCommand(
+export async function executeCommand(
   client: PoolClient,
   tx: tm.Tx,
   binding: idem.IdempotencyBinding,
