@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { SpeechHeard, SpeechLang, SpeechStatus } from '@uptimo/shared';
+import type { SpeechEnglish, SpeechHeard, SpeechLang, SpeechStatus } from '@uptimo/shared';
 import type { SpeakService } from '../ui/v2/voice-note.js';
 import { http } from './client.js';
 
@@ -15,7 +15,8 @@ export function useSpeechService(field: Field): SpeakService {
     queryKey: ['speech'],
     queryFn: () => http<SpeechStatus>('/api/v1/speech'),
     staleTime: 10 * 60_000,
-    retry: false,
+    // One dropped answer would put every mic on this page on the phone's own recogniser for ten minutes.
+    retry: 2,
   });
   const client = useQueryClient();
   return {
@@ -37,6 +38,16 @@ export function useSpeechService(field: Field): SpeakService {
         headers: { 'content-type': audio.type },
         body: audio,
       }).catch(() => null),
+    english: (text, lang) =>
+      lang === 'en-IN'
+        ? Promise.resolve(null)
+        : http<SpeechEnglish>('/api/v1/speech/english', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ text, lang }),
+          })
+            .then((reply) => reply.english.trim() || null)
+            .catch(() => null),
     approved: (pair) =>
       void http<unknown>('/api/v1/speech/approved', {
         method: 'POST',
