@@ -1,0 +1,1 @@
+Demo: a prospect can get a trial of their own on the demo server, a copy of the demo company under their name at its own address, which stops after its last day and deletes itself the night after (`reset.sh trial new`).
