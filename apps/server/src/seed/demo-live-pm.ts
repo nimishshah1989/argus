@@ -1,4 +1,5 @@
 import { withTenant } from '@uptimo/db';
+import type { PmChecklistItem } from '@uptimo/shared/pm';
 import { runPmAdvance } from '../modules/pm/index.js';
 import { raisePlannedTicket } from '../modules/tickets/index.js';
 import { SEED, dayPlus, demoPmPlans, dice, type Dice } from './demo-data.js';
@@ -28,7 +29,8 @@ interface Visit {
   code: string;
   on: string;
   title: string;
-  cnc: boolean;
+  /** The plan's points: the form's ticks and readings. */
+  checklist: readonly PmChecklistItem[];
 }
 
 /** Every visit of the last six months, oldest first, so each plan ends on its real last visit. */
@@ -42,7 +44,7 @@ function visitsOf(asOf: string): Visit[] {
           code: plan.machineId,
           on,
           title: plan.title,
-          cnc: plan.checklist.some((item) => item.kind === 'reading'),
+          checklist: plan.checklist,
         });
       return found;
     })
@@ -63,8 +65,9 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
     const startedAt = new Date(raisedAt.getTime() + 0.5 * HOUR);
     const closedAt = new Date(startedAt.getTime() + roll.whole(4, 8) * 0.5 * HOUR);
     const missed = roll.next() < 0.12;
-    const readings = visitReadings(roll, visit.cnc);
-    const skipped = roll.whole(1, 12);
+    const readings = visitReadings(roll, visit.checklist);
+    const ticks = visit.checklist.filter((item) => item.kind === 'tick');
+    const skipped = roll.pick(ticks).id;
     // A visit that would end in the future (a demo built for a day ahead of the clock) is not made up.
     if (closedAt > now) continue;
     const { id } = await withTenant(pool, tenantId, async (tx) =>
@@ -91,8 +94,8 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
         shiftCode: DAY_SHIFT,
         maintCode: 'PM',
         pmReport: {
-          total: 12,
-          undone: missed ? [String(skipped)] : [],
+          total: ticks.length,
+          undone: missed ? [skipped] : [],
           readings,
           comments: missed ? 'One point left for the next visit: part not in stores.' : null,
         },
@@ -103,12 +106,13 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
   return done;
 }
 
-/** A CNC machine's visit measures backlash on two axes and spindle run-out, in millimetres. */
-function visitReadings(roll: Dice, cnc: boolean): Record<string, number> {
-  if (!cnc) return {};
-  const at = (low: number, spread: number): number =>
-    Number((low + roll.next() * spread).toFixed(3));
-  return { '5.bx': at(0.004, 0.012), '6.bz': at(0.005, 0.014), '9.sr': at(0.003, 0.008) };
+/** Every reading of the form, a few thousandths of a millimetre each: sample values, not the plant's limits. */
+function visitReadings(roll: Dice, checklist: readonly PmChecklistItem[]): Record<string, number> {
+  return Object.fromEntries(
+    checklist
+      .filter((item) => item.kind === 'reading')
+      .map((item) => [item.id, Number((0.003 + roll.next() * 0.015).toFixed(3))]),
+  );
 }
 
 /** The next 45 days: twelve dates on the machines whose PM falls due first, walked to different states. */

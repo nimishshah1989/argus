@@ -2,25 +2,28 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Fix ticket times and follow-up tasks" · **Branch:** claude/project-thread-0oppxy
 
-## This PR: Bhaven's 22 Dec review notes (rows 36, 17)
+## This PR: Bhaven's 22 Dec app-testing notes D6, D3, D11 (words) — issue 1134
 
-- Seed `plan/review-23dec-seed`: ADR 0227; route-count pins 290 → 296 (reply contract, OpenAPI); Settings lists menu
-  order (gallery board-settings-order data + wide).
-- Row 36: `LIST_NAMES` gains `machine_category` (tag = register code) and `machine_capacity`; no migration.
-  Settings > Lists shows Locations, Cells, Machine categories (register picker), DG capacities. Add machine:
-  categories from the list by register (falls back to the machines' own while a register has none), DG capacity
-  as a pick (number kept from the label).
-- Row 17: with `?years=` picked, Today prints which parts follow the year (figures, drill-downs, rows) and which are
-  always today (down now, three cards, breakdown-free trend). Checked locally: years=2025 → 21 breakdowns, Dec 2025.
-- Rows 35, 38, 53, 88 already shipped in PR 1125; row 19 closed per Bhaven.
-- Tested: typecheck, eslint, prettier, vitest (web/shared/domain), server reply-contract/openapi/settings tests,
-  gallery board-settings-order 6 pass, local screenshots (Machine categories page, Today 2025).
-- Known gap (not changed): Today with no year picked reads data-from → today, labelled "This year (trends use every
-  year)"; on a plant with no data-from that is every year. Fix needs ADR 0063 change + e2e label pin.
+- D6 cause (BD-0550 on the demo, read-only): reported 20:08:56, first start 20:09:41, transfer 20:12, pickup
+  20:14, pause 20:16:45 to 20:17:46. "Work started" showed `ticket.startedAt`, which a pickup overwrites (8:14);
+  Response counts from the first start (1 min). Repair is the wall clock from the first start, pauses and pickup
+  wait inside (DOMAIN §5, kept). Downtime 12 not 13: seconds hidden, each figure rounded on its own.
+- Close screen: `components/closeTimeline.ts` lays out the stretches and rounds them together (largest remainder),
+  so the boxes follow Bhaven's D6 definitions: Response, Repair (hands-on), Waiting (paused + pickup wait),
+  Downtime = their sum (BD-0550: 1 + 9 + 3 = 13). Stored repair minutes and MTTR are unchanged. Anything irregular
+  (running again, cancel, correction, dispute, upgrade) falls back to the domain's 3 boxes. Coverage rows: plan
+  seed plan/ticket-times-seed (Nimish's yes on a card, 22 Dec 16:05Z).
+- Ticket page: Work started = first start and who did it; "Waiting for production" fact from the sign-off.
+- History: a done task reads "Task done"; handback_confirm / handback_dispute in words (`detail.timeline.*`, the
+  `timeline.*` namespace is frozen); an unknown type falls back to "Update", never the raw name.
+- Cosmos read-only: no app-closed breakdown has wrong minutes (1 PM close only); imported started times differ
+  from the first event by under a minute on 237 rows, kept as recorded.
+- D3: the stop rule is unchanged (downtime ends at maintenance's close or "machine running").
+- Tested: tsc, eslint, vitest shared + web (tools/* need private data, pre-existing), local demo screenshot.
 
 ## Next
 
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
-- Cosmos: someone fills Machine categories and DG capacities once in Settings (until then Add machine behaves as before).
+- PR 2 (D10, D11 approval): task Start/Done from the clock, machine-stopped question, follow-up downtime line.
+- PR 3 (D9): pending tasks on the floor phone and Desk, keep-internal switch.

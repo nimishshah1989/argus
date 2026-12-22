@@ -32,6 +32,7 @@ import { fingerprint, loadConfig } from './service.js';
 import { actorOf, forbidden } from './actor.js';
 import { registerCompanyRoutes } from './company-routes.js';
 import { registerMachineFileRoutes } from './machine-files.js';
+import { registerMachineModelRoutes } from './machine-models.js';
 import { registerMachineProductionRoute } from './machine-production.js';
 import { registerPlantSettingsRoutes } from './settings-routes.js';
 
@@ -248,5 +249,6 @@ export function registerPlantRoutes(app: FastifyInstance, config: AppConfig): vo
   registerPlantSettingsRoutes(app, pool);
   registerMachineProductionRoute(app, pool);
   registerMachineFileRoutes(app, pool);
+  registerMachineModelRoutes(app, pool);
   registerCompanyRoutes(app, config);
 }

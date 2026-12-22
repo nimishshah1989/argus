@@ -26,7 +26,7 @@ import {
   type AiFeatures,
 } from './modules/ai/index.js';
 import { setupReadFeature } from './modules/imports/index.js';
-import { startEngineJobs } from './modules/analytics/index.js';
+import { loadPlantsOnStart, startEngineJobs } from './modules/analytics/index.js';
 import { parseSupportKeys } from './modules/identity/index.js';
 import { startNotifyJobs, startRegisterJobs } from './modules/notifications/index.js';
 import { machinesWithOpenOccurrence, startPmAdvanceJobs } from './modules/pm/index.js';
@@ -110,4 +110,8 @@ if (role === 'worker') {
     await pool.end();
   });
   await app.listen({ port, host: '0.0.0.0' });
+  // Not awaited: the server answers while the plants load; a read that comes first loads its own.
+  void loadPlantsOnStart(pool, (error, tenantId) =>
+    app.log.error({ err: error, tenantId }, 'plant load on start failed'),
+  ).catch((error: unknown) => app.log.error({ err: error }, 'plant load on start failed'));
 }

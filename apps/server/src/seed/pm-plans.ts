@@ -1,4 +1,4 @@
-import { PM_MEASUREMENT_LABELS } from '@uptimo/shared/pm';
+import { PM_MEASUREMENT_LABELS, type PmChecklistItem } from '@uptimo/shared/pm';
 
 export { PM_MEASUREMENT_LABELS };
 
@@ -53,7 +53,8 @@ export interface MappedPmPlan {
   lastDoneOn: string | null;
   /** The row's clock anchor: `lastDoneOn` else the next date less one interval; may be in the future. */
   anchorOn: string;
-  checklist: MappedChecklistItem[];
+  /** The plan's points: the mapped report's (`checklistOf`) or a whole form's, with texts and sections. */
+  checklist: PmChecklistItem[];
 }
 
 export interface MappedPmReport {

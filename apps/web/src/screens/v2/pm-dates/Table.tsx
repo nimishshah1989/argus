@@ -5,6 +5,7 @@ import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
+import { bareCell } from '../cell-name.js';
 
 /** A stage's pill: colour only for meaning, and always with its word. */
 export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
@@ -125,7 +126,7 @@ function Row({
         <span className="v2-pmd-stack">
           <EntityChip kind="machine" id={item.machineId} label={item.machineCode} />
           {item.cell ? (
-            <span className="v2-sub">{t('pmdates.inCell', { cell: item.cell })}</span>
+            <span className="v2-sub">{t('pmdates.inCell', { cell: bareCell(item.cell) })}</span>
           ) : null}
         </span>
       </th>
