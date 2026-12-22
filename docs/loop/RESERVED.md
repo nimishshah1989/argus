@@ -41,6 +41,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | People  | People from the on-roll list                              | none       | 0250–0254                       |
 | Secure2 | Security thread, second block (0249 was used by PM dates) | none       | 0265–0269                       |
 | Ready2  | Readiness scorecard, second block (code quality)          | none       | 0270–0274                       |
+| T3b     | PM workflow, second block (Bhaven's 22 Dec notes)         | 0120–0124  | 0275–0279                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
