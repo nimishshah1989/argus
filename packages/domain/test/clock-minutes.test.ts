@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockMinutes, figures } from '../src/figures.js';
+import { CLOCK_MINUTES_FROM, clockMinutes, countsOnClock, figures } from '../src/figures.js';
 import type { FigureInput, TicketEvent } from '../src/types.js';
 
 const t = (iso: string) => new Date(iso);
@@ -18,7 +18,7 @@ const d6: FigureInput = {
 
 describe('figures on the clock face (D6)', () => {
   it('rounding each figure alone does not add up: Response 1 + Repair 12 is not Downtime 12', () => {
-    const stored = figures(d6);
+    const stored = figures(d6, { clock: false });
     expect([stored.responseMin, stored.repairMin, stored.downtimeMin]).toEqual([1, 12, 12]);
   });
 
@@ -39,12 +39,37 @@ describe('figures on the clock face (D6)', () => {
       ],
     };
     expect(figures(input, { clock: true }).waitMin).toBe(3);
-    expect(figures(input).waitMin).toBe(2);
+    expect(figures(input, { clock: false }).waitMin).toBe(2);
   });
 
   it('clockMinutes is the difference of the two whole minutes, never below zero', () => {
     expect(clockMinutes(t('2026-12-22T10:00:59Z'), t('2026-12-22T10:01:00Z'))).toBe(1);
     expect(clockMinutes(t('2026-12-22T10:00:00Z'), t('2026-12-22T10:00:59Z'))).toBe(0);
     expect(clockMinutes(t('2026-12-22T10:05:00Z'), t('2026-12-22T10:01:00Z'))).toBe(0);
+  });
+});
+
+describe('which tickets count on the clock face', () => {
+  const at = (iso: string) => ({ now: t(iso), closedAt: t(iso) });
+  it('a ticket closed before CLOCK_MINUTES_FROM keeps the old rounding by default', () => {
+    expect(countsOnClock(at('2026-12-22T10:12:50Z'))).toBe(false);
+    expect(figures(d6).repairMin).toBe(12);
+  });
+
+  it('a ticket closed from CLOCK_MINUTES_FROM on stores the clock minutes', () => {
+    const day = 86_400_000;
+    const shift =
+      Math.ceil((CLOCK_MINUTES_FROM.getTime() - d6.reportedAt.getTime()) / day) * day + day;
+    const move = (date: Date) => new Date(date.getTime() + shift);
+    const later: FigureInput = {
+      ...d6,
+      reportedAt: move(d6.reportedAt),
+      events: d6.events.map((e) => ({ ...e, at: move(e.at) })),
+      now: move(d6.now),
+      closedAt: move(d6.closedAt as Date),
+    };
+    expect(countsOnClock(later)).toBe(true);
+    const f = figures(later);
+    expect([f.responseMin, f.repairMin, f.downtimeMin]).toEqual([1, 11, 12]);
   });
 });

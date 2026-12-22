@@ -1,11 +1,10 @@
-# Handoff: one minute rule for ticket figures (D6 rounding)
+# Handoff: one minute rule for ticket figures (D6 rounding), PR 1145, ON HOLD
 
-- Ask (coordinator, 22 Dec 17:17Z, from the demo tester): the close screen said Response 2 where the facts said 1. One rule, one shared function, so the close screen, ticket facts, history, PDF and WhatsApp print the same minutes and still add up. Display only.
-- Rule chosen: the clock face. Every moment is read at its whole minute and a figure is the difference (`figures(input, { clock: true })`, `clockMinutes` in `packages/domain/src/figures.ts`). Stretches that meet add up exactly, each figure can be computed on its own (PDF, WhatsApp) and still match, and the minutes match the clock times printed beside them. Largest-remainder sharing (the old close screen) only adds up inside one screen.
-- Cost: a figure can differ from the stored one by up to 1 minute (BD-0550 at 8:21 PM: 13 shown, 12 stored, exact 12.4).
-- Where: web `components/shownFigures.ts` (ticket page facts, tiles, WhatsApp via `ticketModel`), `components/closeFinish.ts` + `closeTimeline.ts` (close screen), server `tickets/shown.ts` + `reports/shown-report.ts` (breakdown PDF; a report minute changed on the form prints as written).
-- Not changed: the API's `ticket.figures` (the worker.js parity test, `work-the-ticket-replay`, checks them), stored minutes, breakdown log, machine history rows, Excel, MTTR. Those print stored minutes, so they can still differ by 1 minute from the ticket page. Changing that means changing stored minutes: Nimish's call.
-- Imported history and planned work keep stored minutes everywhere.
-- Seed `plan/shown-minutes-seed`: closeTimeline.test.ts (13 not 12; 11 not 10; shareMinutes test gone), registry.test.ts (clockMinutes).
-- After PR 1144 merges: its `closeTimeline-edit.test.ts` expects downtime 12 at 8:21:20 PM; under this rule it is 13. Merge main into the seed and change that line there, then move Plan-base.
-- Tested: domain, shared and web vitest (4,629 pass + new tests), server replay/pdf/tickets/drift/contract tests, typecheck, eslint, boundaries.
+- Ask (coordinator 22 Dec 17:17Z, then 17:42Z): one rule so close screen, facts, history, PDF, WhatsApp print the same minutes and add up; then also store by it for tickets closed from now on, past untouched. Held for Nimish's yes (morning of 23 Dec).
+- Rule: the clock face. Each moment is read at its whole minute; a figure is the difference (`clockMinutes`). Stretches that meet add up exactly and match the printed clock times.
+- How: `figures()` in packages/domain picks the rule by the ticket's close time (or now, while open): from `CLOCK_MINUTES_FROM` on, clock; before, the old rounding (`countsOnClock`). Every reader (stored minutes at close, the API's figures, breakdown report, log, Excel, MTTR, PDF, WhatsApp, drift check) goes through `figures()`, so they all agree for any one ticket. The close screen's stretches follow the same date (`closeTimeline.ts`).
+- AT MERGE: set `CLOCK_MINUTES_FROM` (figures.ts) to the start of the first plant day after the release reaches Cosmos and the demo. If it is earlier than the deploy, a ticket closed in between was stored by the old rule but would be recomputed by the new one (drift list, page vs log).
+- worker.js parity replay: unchanged, its tickets closed in Oct-Nov, before the date. A display-only version broke it (171 diffs), which is why the API's figures are not overridden for display.
+- Cosmos (read only, 22 Dec 17:46Z): 0 breakdowns closed in the app (6,209 backfill + 211 import closed, 1 PM closed). So 0 records would differ. The 10 imported tickets still open are stored by the new rule when they close.
+- Time check: domain + web + shared + tools suites with the date moved to 15 Dec: only fixtures dated after 15 Dec changed (as expected) and private-data tests (not in the sandbox). Server suite with that date: no minute failures in the files that ran (PDF text, private data and load tests fail in the sandbox anyway); the run was cut at 25 min.
+- After PR 1144 merges: nothing to change (its test is dated 22 Dec, before the rule).
