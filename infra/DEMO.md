@@ -17,8 +17,8 @@ staging becomes production). The command enforces it three ways:
 ## Commands
 
 ```bash
-MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<12+ characters> pnpm demo:create
-MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<12+ characters> pnpm demo:reset
+MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<8+ characters> pnpm demo:create
+MIGRATION_DATABASE_URL=<owner login> DATABASE_URL=<app login> DEMO_PASSWORD=<8+ characters> pnpm demo:reset
 ```
 
 - `demo:create` builds the company in an empty, migrated database. If it already exists it stops and changes nothing.

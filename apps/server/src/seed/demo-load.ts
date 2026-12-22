@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
 import { withTenant } from '@uptimo/db';
+import { MIN_PASSWORD_LENGTH } from '@uptimo/domain';
 import { reconcileSlaPolicies } from '../modules/accountability/index.js';
 import { DATA_FROM_KEY } from '../modules/analytics/index.js';
 import {
@@ -34,7 +35,8 @@ import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, demoPlant } from './demo-data.js'
  */
 
 const SEGMENT_CODES = ['CNC', 'Conventional', 'Process', 'Utility', 'DG', 'Robot'];
-const MIN_PASSWORD = 12;
+/** Same floor as every other login: the demo password is short enough to type during a demo (Nimish, 22 Dec 2026). */
+const MIN_PASSWORD = MIN_PASSWORD_LENGTH;
 /** The most tickets one phone-export import takes (its payload limit). */
 const IMPORT_BATCH = 2000;
 
