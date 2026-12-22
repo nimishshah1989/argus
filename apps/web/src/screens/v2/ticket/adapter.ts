@@ -11,6 +11,7 @@ import {
 import { statusMeaning, type StatusRef } from '../../../ui/meaning.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import { tagOf } from '../insight.js';
+import { shareStoryOf } from './adapter-share.js';
 import {
   reportState,
   type MinuteFigure,
@@ -249,7 +250,13 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
     report: reportCardOf(c, detail.report),
     share: {
       label: t('share.send'),
-      href: waMeUrl(shareText(ticket, { ...config, tenantName: brand }, 'full')),
+      href: waMeUrl(
+        shareText(
+          ticket,
+          { ...config, tenantName: brand, story: shareStoryOf(c, detail, rows) },
+          'full',
+        ),
+      ),
     },
     minutes,
     people: { heading: t('detail.people'), rows, empty: t('ticket.peopleEmpty') },
