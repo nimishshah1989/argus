@@ -138,7 +138,10 @@ test('a head opens the reports, switches to the annual report, reads both keys a
 
   // Switch to the annual report (the v2 printed page since ticket 765): its tab pressed, period line, title,
   // commentary and charts.
-  const tabs = page.getByRole('group', { name: 'Screens in How the month and the year went', exact: true });
+  const tabs = page.getByRole('group', {
+    name: 'Screens in How the month and the year went',
+    exact: true,
+  });
   await tabs.getByRole('button', { name: 'Annual', exact: true }).click();
   await expect(page).toHaveURL(/screen=annual-report/);
   await expect(tabs.getByRole('button', { name: 'Annual', exact: true })).toHaveAttribute(
