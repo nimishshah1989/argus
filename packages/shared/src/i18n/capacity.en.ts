@@ -19,6 +19,10 @@ export const capacityEn = {
   'capacity.kpi.thin.sub': 'Parts this big have almost nowhere else to go',
   'capacity.kpi.alone': 'Stopped with no backup',
   'capacity.kpi.alone.sub': 'Open breakdowns no running machine can cover',
+  'capacity.kpi.alone.unknown_one':
+    '{{count}} open breakdown not known: its model has no specs yet',
+  'capacity.kpi.alone.unknown_other':
+    '{{count}} open breakdowns not known: their models have no specs yet',
   'capacity.kpi.lost': 'Hours lost to breakdowns and PM',
   'capacity.kpi.lost.sub': '{{hours}} h of {{available}} h on machines with specs',
   'capacity.kpi.go.models': 'Specs each model needs',
