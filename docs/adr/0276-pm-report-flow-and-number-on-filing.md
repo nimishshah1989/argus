@@ -41,3 +41,25 @@ a handover signed by production, and a PDF like form CE-MTN-F-10, as a draft bef
 - No limits and no mandatory points until the plant gives them (PM18).
 - Built in steps: (a) numbers and no auto-raise, (b) the report form and draft saves, (c) review, handover, PDF,
   (d) demo samples of a full PM (PM19).
+
+## Step b as built (22 Dec 2026)
+
+- The draft is `ticket.pm_draft` (migration 0120), a column and not a table: one per open PM job, never queried
+  across jobs. `PUT /api/v1/tickets/:id/pm-draft` writes the whole draft (points not done, readings, a note per point,
+  a comment per section, the closing comment) with the server's time and person, for any login that works on jobs,
+  on an open PM job only. It is not checked against the plan; the close is. The close clears it.
+- The finished report (`pm_report`) gains `notes` (by checklist item id) and `sectionComments` (by section name),
+  each left out when empty. A note on a point not on the checklist, or a comment on a section the form does not
+  have, refuses the close.
+- The form saves a moment after each change and retries on its own when the network fails; it opens with what was
+  saved, so leaving the page or changing phone loses nothing. "Who did it" lists the job's lead, everyone who
+  joined, and anyone with time on it, with their minutes.
+- Every point starts unticked, as on the plant's own tool (Bhaven: "tick each checkpoint"); the list shows "n of N
+  ticked" and each section has Tick all. Until now the PM close started every point ticked, so a Finish on an
+  untouched form recorded every check as done; that default is gone.
+- Finish files a complete report at once. A report with gaps first opens "Before you finish": the unticked points
+  and the empty readings by their words. Unticked points need a reason (`pm_report.undoneReason`, kept only when a
+  point is not done); empty readings are a warning. The phone asks; the server stores the reason and does not
+  require it, so an older phone still closes.
+- Times on the form are the plant's (its time zone), not the phone's.
+- The submit is still the close (the job takes its `PM-` number on it) until step c adds review and handover.
