@@ -16,9 +16,11 @@ const SIGNERS: Record<PmSignSlot, readonly string[]> = {
 export function pmSignProblem(
   signoffs: PmSignoffs,
   slot: PmSignSlot,
-  signer: { role: string; personId: string | null },
+  signer: { role: string; personId: string | null; shared?: boolean },
 ): { status: 403 | 409; message: string } | null {
-  if (!signer.personId) return { status: 403, message: 'Sign in as yourself to sign a PM report' };
+  // A shared floor phone is many people under one name: a signature from it would name the wrong person.
+  if (!signer.personId || signer.shared)
+    return { status: 403, message: 'Sign in as yourself to sign a PM report' };
   if (!SIGNERS[slot].includes(signer.role))
     return { status: 403, message: 'This place on the PM report is not yours to sign' };
   if (signoffs[slot])
@@ -35,7 +37,7 @@ export function pmSignProblem(
 /** The places this person may sign now, in the form's order (the job's detail shows a button for each). */
 export function pmSignable(
   signoffs: PmSignoffs,
-  signer: { role: string; personId: string | null },
+  signer: { role: string; personId: string | null; shared?: boolean },
 ): PmSignSlot[] {
   return PM_SIGN_SLOTS.filter((slot) => pmSignProblem(signoffs, slot, signer) === null);
 }

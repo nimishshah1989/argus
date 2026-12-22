@@ -255,7 +255,7 @@ function escalationStep(
 /** The job's report and, on a filed PM report, the places this login may sign (ADR 0276 rule 5). */
 async function reportParts(
   client: PoolClient,
-  ctx: { role: string; personId: string | null },
+  ctx: { role: string; personId: string | null; shared?: boolean },
   row: Record<string, unknown>,
 ): Promise<{ report: report.StoredReport | null; pmSignable?: PmSignSlot[] }> {
   const stored = await report.loadReport(client, row.id as string);

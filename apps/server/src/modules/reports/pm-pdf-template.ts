@@ -92,24 +92,63 @@ function tickRow(item: PmChecklistItem, report: PmReport): string {
   }</td><td class="done ${done ? 'yes' : 'no'}">${done ? '✓' : '✗'}</td></tr>`;
 }
 
-function readingRow(item: Extract<PmChecklistItem, { kind: 'reading' }>, report: PmReport): string {
-  const value = report.readings[item.id];
-  const out = report.outOfLimit?.includes(item.id);
-  return `<tr><td class="sr">${item.point}</td><td>${esc(item.label)} (${esc(item.unit)})</td><td class="reading${
-    out ? ' out' : ''
-  }">${value === undefined ? '—' : esc(String(value))}</td></tr>`;
+type Reading = Extract<PmChecklistItem, { kind: 'reading' }>;
+
+/** "Backlash: X" is group "Backlash", field "X"; a label with no colon is its own group and field. */
+function splitLabel(label: string): { group: string; field: string } {
+  const at = label.indexOf(':');
+  if (at < 0) return { group: label, field: label };
+  return { group: label.slice(0, at).trim(), field: label.slice(at + 1).trim() };
+}
+
+/**
+ * One measurement of the form, as the plant's own sheet prints it: the point once with its name and unit, and each
+ * axis (X, Z, run out) under it with its value; an out-of-limit value is marked.
+ */
+function readingRow(items: Reading[], report: PmReport): string {
+  const first = items[0]!;
+  const group = splitLabel(first.label).group;
+  const fields = items
+    .map((item) => {
+      const value = report.readings[item.id];
+      const out = report.outOfLimit?.includes(item.id) ? ' out' : '';
+      const shown = value === undefined ? '—' : esc(String(value));
+      const name =
+        items.length > 1 || item.label.includes(':') ? `${esc(splitLabel(item.label).field)} ` : '';
+      return `<span class="axis">${name}<strong class="reading${out}">${shown}</strong></span>`;
+    })
+    .join('');
+  return `<tr><td class="sr">${first.point}</td><td>${esc(group)} (${esc(first.unit)})</td><td class="axes">${fields}</td></tr>`;
+}
+
+const readingsOnly = (items: readonly PmChecklistItem[]): boolean =>
+  items.every((item) => item.kind === 'reading');
+
+/** The section's rows: each tick on its own, the readings of one point together. */
+function rowsOf(items: readonly PmChecklistItem[], report: PmReport): string {
+  const rows: string[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i]!;
+    if (item.kind !== 'reading') {
+      rows.push(tickRow(item, report));
+      continue;
+    }
+    const same: Reading[] = [item];
+    while (items[i + 1]?.kind === 'reading' && items[i + 1]!.point === item.point) {
+      i += 1;
+      same.push(items[i] as Reading);
+    }
+    rows.push(readingRow(same, report));
+  }
+  return rows.join('');
 }
 
 function checklist(input: PmPdfInput): string {
   return sections(input.items)
     .map((group) => {
-      const rows = group.items
-        .map((item) =>
-          item.kind === 'reading' ? readingRow(item, input.report) : tickRow(item, input.report),
-        )
-        .join('');
+      const rows = rowsOf(group.items, input.report);
       const comment = input.report.sectionComments?.[group.name];
-      return `<table><thead><tr><th class="sr">Sr</th><th>${esc(group.name)}</th><th class="done">${group.items.every((item) => item.kind === 'reading') ? 'Reading' : 'Done'}</th></tr></thead><tbody>${rows}</tbody></table>${
+      return `<table><thead><tr><th class="sr">Sr</th><th>${esc(group.name)}</th>${readingsOnly(group.items) ? '<th class="axes">Reading</th>' : '<th class="done">Done</th>'}</tr></thead><tbody>${rows}</tbody></table>${
         comment
           ? `<div class="comment"><div class="label">Comments: ${esc(group.name)}</div>${esc(comment)}</div>`
           : ''
@@ -170,7 +209,10 @@ tr { page-break-inside: avoid; }
 th { background: #eef1f7; text-align: left; font-size: 8.5pt; padding: 1.5mm 2mm; }
 td { border-bottom: 1px solid #e5e7eb; padding: 1.5mm 2mm; vertical-align: top; }
 .sr { width: 10mm; color: #4b5563; }
-.done, .reading { width: 22mm; text-align: center; font-weight: 700; }
+.done { width: 22mm; text-align: center; font-weight: 700; }
+.axes { width: 62mm; }
+.axis { display: inline-block; margin-right: 5mm; color: #4b5563; }
+.axis .reading { color: #16181d; }
 .done.yes { color: #047857; }
 .done.no { color: #b91c1c; }
 .reading.out { color: #b91c1c; }

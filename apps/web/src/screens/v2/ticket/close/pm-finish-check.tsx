@@ -7,11 +7,12 @@ import { pmReadingText, pmTickText } from '../../pm-points.js';
 import { CloseHead } from './CloseHead.js';
 import type { Draft } from './pm-close-parts.js';
 
-/** The unticked points (a risk) and the empty readings (a warning), by the form's words. */
+/** The unticked points (a risk) with the note each has, and the empty readings (a warning), by the form's words. */
 function Gaps(props: {
   undone: PmChecklistItem[];
   emptyReadings: PmChecklistItem[];
   total: number;
+  notes: Record<string, string>;
 }) {
   const { t } = useTranslation();
   return (
@@ -23,7 +24,12 @@ function Gaps(props: {
         >
           <ul className="v2-pm-gaps">
             {props.undone.map((item) => (
-              <li key={item.id}>{pmTickText(item)}</li>
+              <li key={item.id}>
+                {pmTickText(item)}
+                {props.notes[item.id]?.trim()
+                  ? ` (${t('pm.finish.noteIsReason', { note: props.notes[item.id]!.trim() })})`
+                  : null}
+              </li>
             ))}
           </ul>
         </Notice>
@@ -43,8 +49,9 @@ function Gaps(props: {
 
 /**
  * The step Finish opens when the report has gaps (ADR 0276): the points left unticked and the readings left empty,
- * listed by the form's words. Unticked points need a reason before the report is filed; empty readings are a warning
- * only. Back returns to the form as it was; nothing is lost, the draft is saved.
+ * listed by the form's words. An unticked point needs a reason before the report is filed: its own note counts, so the
+ * one reason box is required only while some unticked point has no note (one reason should not have to explain
+ * every point). Empty readings are a warning only. Back returns to the form as it was; nothing is lost, the draft is saved.
  */
 export function FinishCheck(props: {
   undone: PmChecklistItem[];
@@ -58,19 +65,30 @@ export function FinishCheck(props: {
   onFinish: () => void;
 }) {
   const { t } = useTranslation();
-  const needsReason = props.undone.length > 0;
+  const unexplained = props.undone.filter((item) => !props.draft.notes[item.id]?.trim());
+  const hasUndone = props.undone.length > 0;
+  const needsReason = unexplained.length > 0;
   const ready = !props.pending && (!needsReason || props.draft.undoneReason.trim() !== '');
+  const label =
+    unexplained.length === props.undone.length
+      ? t('pm.finish.reason')
+      : t('pm.finish.reasonOthers');
   return (
     <div className="flex flex-col gap-4">
       <CloseHead title={t('pm.finish.title')} onBack={props.onBack} />
-      <Gaps undone={props.undone} emptyReadings={props.emptyReadings} total={props.total} />
-      {needsReason ? (
-        <Field id="pm-undone-reason" label={t('pm.finish.reason')}>
+      <Gaps
+        undone={props.undone}
+        emptyReadings={props.emptyReadings}
+        total={props.total}
+        notes={props.draft.notes}
+      />
+      {hasUndone ? (
+        <Field id="pm-undone-reason" label={needsReason ? label : t('pm.finish.reasonOptional')}>
           <textarea
             id="pm-undone-reason"
             rows={3}
             maxLength={1000}
-            required
+            required={needsReason}
             placeholder={t('pm.finish.reasonPlaceholder')}
             value={props.draft.undoneReason}
             onChange={(event) =>
@@ -80,7 +98,7 @@ export function FinishCheck(props: {
         </Field>
       ) : null}
       {props.error ? <Notice tone="loss" title={props.error} /> : null}
-      <ScreenFooter hint={needsReason ? t('pm.finish.hintReason') : t('pm.finish.hint')}>
+      <ScreenFooter hint={hasUndone ? t('pm.finish.hintReason') : t('pm.finish.hint')}>
         <button type="button" className="v2-btn v2-btn-secondary" onClick={props.onBack}>
           {t('pm.finish.back')}
         </button>
