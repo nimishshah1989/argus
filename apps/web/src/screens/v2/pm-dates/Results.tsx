@@ -23,6 +23,7 @@ import {
   type Result,
 } from './results-model.js';
 import { StagePill } from './Table.js';
+import { scrollBelowBars } from './scroll.js';
 
 /** "22 Dec 2026": a result can be a year old, so the year shows. A plant day, read in UTC. */
 function useLongDay() {
@@ -263,7 +264,7 @@ export function PmResults({
   const ready = Boolean(figures.data);
   // A tile links here with `?result=`: bring the list into view once it is drawn.
   useEffect(() => {
-    if (asked && ready) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (asked && ready) scrollBelowBars(ref.current);
   }, [asked, ready]);
   if (figures.error instanceof ApiError && figures.error.status === 403) return null;
   let body = <Skeleton blocks={2} />;

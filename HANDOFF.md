@@ -11,8 +11,10 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   Response counts from the first start (1 min). Repair is the wall clock from the first start, pauses and pickup
   wait inside (DOMAIN §5, kept). Downtime 12 not 13: seconds hidden, each figure rounded on its own.
 - Close screen: `components/closeTimeline.ts` lays out the stretches and rounds them together (largest remainder),
-  so Downtime = Response + Repair on a stopped ticket that stayed down; anything irregular (running again, cancel,
-  correction, dispute, upgrade) falls back to the domain figures. The report form is filled from the same numbers.
+  so the boxes follow Bhaven's D6 definitions: Response, Repair (hands-on), Waiting (paused + pickup wait),
+  Downtime = their sum (BD-0550: 1 + 9 + 3 = 13). Stored repair minutes and MTTR are unchanged. Anything irregular
+  (running again, cancel, correction, dispute, upgrade) falls back to the domain's 3 boxes. Coverage rows: plan
+  seed plan/ticket-times-seed (Nimish's yes on a card, 22 Dec 16:05Z).
 - Ticket page: Work started = first start and who did it; "Waiting for production" fact from the sign-off.
 - History: a done task reads "Task done"; handback_confirm / handback_dispute in words (`detail.timeline.*`, the
   `timeline.*` namespace is frozen); an unknown type falls back to "Update", never the raw name.

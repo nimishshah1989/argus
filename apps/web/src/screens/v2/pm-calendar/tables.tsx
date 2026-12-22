@@ -196,9 +196,9 @@ export function JobsTable({
     { key: 'open', label: words.filters.open, test: (r) => r.status === 'open' },
     { key: 'planned', label: words.filters.planned, test: (r) => r.status === 'planned' },
   ];
+  // The table's own heading shows `words.sub` (demo check 22 Dec: a second copy above it read twice).
   return (
     <>
-      <p className="v2-sub">{words.sub}</p>
       <DataTable
         rows={model.monthJobs}
         rowKey={(r) => r.machine.label}

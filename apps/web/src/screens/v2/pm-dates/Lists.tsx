@@ -6,6 +6,7 @@ import { Button } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import { DatesTable } from './Table.js';
+import { scrollBelowBars } from './scroll.js';
 import {
   CARDS,
   cardRowsOf,
@@ -51,8 +52,7 @@ function useArrival(): { ref: React.RefObject<HTMLElement | null>; flash: boolea
   const [flash, setFlash] = useState(false);
   useEffect(() => {
     if (hash !== `#${LIST_ANCHOR}`) return;
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    ref.current?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    scrollBelowBars(ref.current);
     setFlash(true);
     const done = window.setTimeout(() => setFlash(false), FLASH_MS);
     return () => window.clearTimeout(done);
