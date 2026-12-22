@@ -1,11 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
-import { compareQuerySchema, type CompareReply } from '@uptimo/shared';
+import { compareQuerySchema, STALE_OK_HEADER, type CompareReply } from '@uptimo/shared';
 import { canAnalytics, canMoney, comparePair } from '@uptimo/domain';
 import { contract, refuse, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
 import { actorOf, forbidden, plantToday } from '../plant/index.js';
-import { engineDataNow } from './engine-data-cache.js';
+import { engineDataRecent } from './engine-data-cache.js';
 import { readProfile } from './profile.js';
 
 /**
@@ -17,13 +17,14 @@ import { readProfile } from './profile.js';
  * - 422 through `refuse(422, 'validation', message, field)`: a bad `asOf` → field `asOf` ("Use a date like 2026-11-14");
  *   `a` without `b` → `b`, `b` without `a` → `a`; `comparePair` answering `unknown` → its field ("Choose two machines
  *   of the same kind").
- * - In one `withTenant`: `asOf` = asked or `plantToday(tx, tenantId)`; `engineDataNow(tx, tenantId)`;
+ * - In one `withTenant`: `asOf` = asked or `plantToday(tx, tenantId)`; `engineDataRecent(pool, tx, tenantId)`;
  *   `readProfile(tx, tenantId)`; `comparePair({ data, asOf, profile }, pair)`.
  * - `figure` = `{ key: 'compare', screen: 'compare', owner: 43, status: 'ready', value, drill: { type: 'machine', ids } }`;
  *   `none` → value null, ids [], `pair` null, `options` [], `years` null.
  * - Money (`canMoney`): `rate` = `profile.mmThroughput`; anyone else gets `rate: null` and the "Health checkup" table
  *   without its rows whose first cell starts with "Spares cost" (and its `rowCount` matching).
- * The plant's load is read once per change of its data (`engineDataNow`), not once per request.
+ * The plant's load is read once per change of its data, not once per request, and after a write the kept load answers
+ * while the new one loads behind it, marked `stale: true` (`engineDataRecent`, ADR 0271).
  */
 
 type Table = { title: string; rows: string[][]; rowCount: number };
@@ -60,6 +61,33 @@ function withoutSpares(value: unknown): unknown {
   return { ...shown, pages };
 }
 
+type Pair = Exclude<ReturnType<typeof comparePair>, { kind: 'unknown' }>;
+
+/** The reply for a pair (or for a plant with none): the money cut for money roles only, `stale` only when it is (ADR 0271). */
+function replyBody(
+  result: Pair,
+  at: { asOf: string; money: boolean; rate: number | null; stale: boolean },
+) {
+  const page = result.kind === 'page';
+  const figure = {
+    key: 'compare',
+    screen: 'compare',
+    owner: 43,
+    status: 'ready',
+    value: page ? (at.money ? result.value : withoutSpares(result.value)) : null,
+    drill: { type: 'machine', ids: page ? result.drillIds : [] },
+  };
+  return {
+    asOf: at.asOf,
+    pair: page ? result.pair : null,
+    options: page ? result.options : [],
+    figure,
+    years: page ? result.years : null,
+    rate: at.money ? at.rate : null,
+    ...(at.stale && { stale: true as const }),
+  };
+}
+
 export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
   app.get(
     '/api/v1/analytics/compare',
@@ -73,18 +101,20 @@ export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
       if (checked.problem) return reply.code(checked.problem.status).send(checked.problem.body);
       const { a, b, asOf: asked } = checked.query;
       const money = canMoney(actor);
+      const staleOk = request.headers[STALE_OK_HEADER] === '1';
       const out = await withTenant(pool, ctx.tenantId, async (tx) => {
         const asOf = asked ?? (await plantToday(tx, ctx.tenantId));
-        const data = await engineDataNow(tx, ctx.tenantId);
+        const { data, stale } = await engineDataRecent(pool, tx, ctx.tenantId, staleOk);
         const profile = await readProfile(tx, ctx.tenantId);
         return {
           asOf,
           profile,
           result: comparePair({ data, asOf, profile }, a && b ? { a, b } : undefined),
           names: await personNames(tx, ctx.tenantId),
+          stale,
         };
       });
-      const { asOf, profile, result, names } = out;
+      const { asOf, profile, result, names, stale } = out;
       if (result.kind === 'unknown') {
         const { status, body } = refuse(
           422,
@@ -94,23 +124,7 @@ export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
         );
         return reply.code(status).send(body);
       }
-      const page = result.kind === 'page';
-      const figure = {
-        key: 'compare',
-        screen: 'compare',
-        owner: 43,
-        status: 'ready',
-        value: page ? (money ? result.value : withoutSpares(result.value)) : null,
-        drill: { type: 'machine', ids: page ? result.drillIds : [] },
-      };
-      const body = {
-        asOf,
-        pair: page ? result.pair : null,
-        options: page ? result.options : [],
-        figure,
-        years: page ? result.years : null,
-        rate: money ? profile.mmThroughput : null,
-      };
+      const body = replyBody(result, { asOf, money, rate: profile.mmThroughput, stale });
       reply.send(nameCodes(body, names) as CompareReply);
     },
   );

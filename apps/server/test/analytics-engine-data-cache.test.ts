@@ -1,13 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { fixSearchReplySchema } from '@uptimo/shared';
+import { compareReplySchema, fixSearchReplySchema, STALE_OK_HEADER } from '@uptimo/shared';
 import { withTenant } from '../src/kernel/index.js';
 import { plantToday } from '../src/modules/plant/index.js';
 import { engineDataLoads } from '../src/modules/analytics/engine-data-cache.js';
 import { A, M_USED, startFixture, type Fixture } from './plant-settings-fixture.js';
 
 /**
- * Fix Finder and Compare read the whole plant through `engineDataNow`: once per change of the plant's data, not once
- * per request, and a write in between is in the very next answer.
+ * Fix Finder and Compare read the whole plant once per change of the plant's data, not once per request. Fix Finder has
+ * a write in between in the very next answer; Compare answers from the kept load and loads the new one behind it
+ * (ADR 0271).
  */
 
 let f: Fixture;
@@ -57,5 +58,45 @@ describe('engineDataNow', () => {
     await seedBreakdown('Coolant pump not running');
     expect((await search()).cases).toHaveLength(2);
     expect(engineDataLoads() - before).toBe(2);
+  });
+
+  it('Compare answers from the kept load after a write, and the new load follows behind it', async () => {
+    const compare = async () => {
+      const reply = await f.app.inject({
+        method: 'GET',
+        url: '/api/v1/analytics/compare',
+        headers: {
+          host: 'plant-a.localhost',
+          authorization: `Bearer ${f.tokens.plant_head!}`,
+          [STALE_OK_HEADER]: '1',
+        },
+      });
+      expect(reply.statusCode).toBe(200);
+      return compareReplySchema.parse(reply.json());
+    };
+    expect((await compare()).stale).toBeUndefined();
+    const before = engineDataLoads();
+    await seedBreakdown('Hydraulic leak at the clamp');
+    // Answered from the load before the write, and says so.
+    expect((await compare()).stale).toBe(true);
+    expect(engineDataLoads()).toBe(before);
+    await expect.poll(engineDataLoads, { timeout: 10_000 }).toBe(before + 1);
+    // The next read finds the new load kept: fresh, and no further load.
+    expect((await compare()).stale).toBeUndefined();
+    expect(engineDataLoads()).toBe(before + 1);
+    expect((await search()).cases).toHaveLength(3);
+    expect(engineDataLoads()).toBe(before + 1);
+  });
+
+  it('an app that does not say it can take a stale answer gets the fresh one, loaded in the request', async () => {
+    const plain = async () =>
+      compareReplySchema.parse(
+        (await f.call('GET', '/api/v1/analytics/compare', f.tokens.plant_head!)).json(),
+      );
+    await plain();
+    const before = engineDataLoads();
+    await seedBreakdown('Chuck not gripping');
+    expect((await plain()).stale).toBeUndefined();
+    expect(engineDataLoads()).toBe(before + 1);
   });
 });

@@ -1,5 +1,9 @@
 import type { TFunction } from 'i18next';
-import { compareReplySchema, type CompareReply } from '@uptimo/shared/compare-pair';
+import {
+  compareReplySchema,
+  STALE_OK_HEADER,
+  type CompareReply,
+} from '@uptimo/shared/compare-pair';
 import { http } from '../../../data/index.js';
 import { NotComputed } from '../figures/live-error.js';
 import { pageOf } from '../printed-page/printed.js';
@@ -19,7 +23,9 @@ export function compareQuery({ a, b }: CompareParams): {
   const url = a && b ? `${path}?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}` : path;
   return {
     queryKey: ['analytics-compare', a, b],
-    queryFn: async () => compareReplySchema.parse(await http<unknown>(url)),
+    // This app redraws a stale answer (ADR 0271), so it may take one.
+    queryFn: async () =>
+      compareReplySchema.parse(await http<unknown>(url, { headers: { [STALE_OK_HEADER]: '1' } })),
   };
 }
 
@@ -30,5 +36,6 @@ export function compareQuery({ a, b }: CompareParams): {
 export function liveCompare(reply: CompareReply, t: TFunction): CompareModel {
   const page = pageOf(reply.figure, t);
   if (page === null || reply.pair === null || reply.years === null) throw new NotComputed();
-  return compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t);
+  const model = compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t);
+  return reply.stale ? { ...model, stale: true } : model;
 }
