@@ -211,7 +211,9 @@ export async function insertPmPlans(
 ): Promise<void> {
   const exists = (await tx.query("SELECT to_regclass('public.pm_plan') AS table")).rows[0]?.table;
   if (!exists) return;
-  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
+  // By tenant, not row security alone: the owner login that seeds may bypass it, and a demo server's trials share codes.
+  const machines = (await tx.query('SELECT id, code FROM machine WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{
     id: string;
     code: string;
   }>;
@@ -256,7 +258,9 @@ export async function insertAssetRegisters(
   const exists = (await tx.query("SELECT to_regclass('public.asset_register') AS table")).rows[0]
     ?.table;
   if (!exists) return [];
-  const machines = (await tx.query('SELECT id, code FROM machine')).rows as Array<{
+  // By tenant, not row security alone: the owner login that seeds may bypass it, and a demo server's trials share codes.
+  const machines = (await tx.query('SELECT id, code FROM machine WHERE tenant_id = $1', [tenantId]))
+    .rows as Array<{
     id: string;
     code: string;
   }>;
