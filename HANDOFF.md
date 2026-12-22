@@ -2,23 +2,25 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Give prospects their own trial logins" · **Branch:** claude/project-thread-h2qym6
+**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
 
-## This PR: prospect trials on the demo server
+## This PR: Bhaven's 22 Dec review notes (rows 36, 17)
 
-- A trial = a copy of the demo company beside it (same server and database), under the prospect's name, at
-  `<label>.demo.uptimo.parallaxindia.com`, one fresh password, logins without a forced password change.
-- Ends by itself: `tenant.plan = trial:<last day>`; the nightly reset suspends it after its last day (sign-in stops,
-  sessions end) and deletes it the night after. `trial extend` / `trial end` / `trial list` by hand.
-- `demo:create` / `demo:reset` / `trial new` accept a database holding only the demo and trials; any other company
-  is still refused. Code `apps/server/src/seed/demo-trials.ts`, `tools/demo-trial.ts`, `infra/demo/instance/reset.sh`
-  (`reset.sh trial ...`; Caddy's `SITE_ADDRESS` gets each live trial's names). Docs: `infra/DEMO.md` "Prospect trials".
-- Terraform: wildcard record `aws_route53_record.demo_trials` (`*.demo.<domain>`), allow_overwrite.
-- Tested: vitest demo-trials (8), demo-company, demo-live, demo-pm, erased-stays-erased; typecheck, lint, precheck.
-- No ADR file: docs/adr is plan-only; the decision is written in infra/DEMO.md.
+- Seed `plan/review-23dec-seed`: ADR 0227; route-count pins 290 → 296 (reply contract, OpenAPI); Settings lists menu
+  order (gallery board-settings-order data + wide).
+- Row 36: `LIST_NAMES` gains `machine_category` (tag = register code) and `machine_capacity`; no migration.
+  Settings > Lists shows Locations, Cells, Machine categories (register picker), DG capacities. Add machine:
+  categories from the list by register (falls back to the machines' own while a register has none), DG capacity
+  as a pick (number kept from the label).
+- Row 17: with `?years=` picked, Today prints which parts follow the year (figures, drill-downs, rows) and which are
+  always today (down now, three cards, breakdown-free trend). Checked locally: years=2025 → 21 breakdowns, Dec 2025.
+- Rows 35, 38, 53, 88 already shipped in PR 1125; row 19 closed per Bhaven.
+- Tested: typecheck, eslint, prettier, vitest (web/shared/domain), server reply-contract/openapi/settings tests,
+  gallery board-settings-order 6 pass, local screenshots (Machine categories page, Today 2025).
+- Known gap (not changed): Today with no year picked reads data-from → today, labelled "This year (trends use every
+  year)"; on a plant with no data-from that is every year. Fix needs ADR 0063 change + e2e label pin.
 
 ## Next
 
-- After merge (deploy ships reset.sh): create the wildcard record in Route 53 (same as terraform), make a test trial
-  on the demo, sign in on its address, then `trial end` it.
-- Unverified until then: Caddy certificate for a trial name, reset.sh trial path on the real box.
+- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
+- Cosmos: someone fills Machine categories and DG capacities once in Settings (until then Add machine behaves as before).
