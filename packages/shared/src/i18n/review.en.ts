@@ -35,8 +35,6 @@ export const reviewEn = {
   'review.park.item.overdue': 'Open tickets past their clock',
   'review.park.item.overdue.sub':
     'The desk tickets that ran past their time, as Today listed them under What needs you now.',
-  'review.today.search': 'Find a machine, ticket, person or figure',
-  'review.today.searchKey': 'Ctrl K',
   'review.today.now': 'Now: {{when}}',
   'review.today.down.none': 'No machine is down right now.',
   'review.today.down.one': '1 machine down now:',
