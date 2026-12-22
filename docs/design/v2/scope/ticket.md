@@ -186,6 +186,6 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 
 ## One minute rule for ticket figures (D6 rounding, 22 Dec 2026)
 
-| Item                                                          | Source            | v2     | Where in v2                                        |
-| ------------------------------------------------------------- | ----------------- | ------ | -------------------------------------------------- |
-| Same Response / Repair / Downtime on close screen, facts, PDF | Bhaven D6, tester | better | each time read at its clock minute; figures add up |
+| Item                                                          | Source            | v2     | Where in v2                                                                                                               |
+| ------------------------------------------------------------- | ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
+| Same Response / Repair / Downtime on close screen, facts, PDF | Bhaven D6, tester | better | tickets closed from the rule date store and show minutes read at the clock minute; figures add up; past records unchanged |
