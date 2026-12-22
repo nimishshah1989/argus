@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # reset.sh: puts the demo company back as it was on the morning of a demo. Runs nightly (systemd timer) and on demand:
 #   sudo /opt/demo/reset.sh            (through SSM Session Manager, or the "Reset the demo" button of infra/DEMO.md)
+# The nightly run also stops and deletes prospects' trials that are past their last day (infra/DEMO.md, "Prospect trials"). Trials, by hand:
+#   sudo /opt/demo/reset.sh trial new "Acme Forgings" [--days 3] [--slug acme]   prints the address and the logins
+#   sudo /opt/demo/reset.sh trial extend <address> [--days N]  |  trial end <address>  |  trial list
 # Only ever touches the demo database on this machine.
 set -euo pipefail
 cd /opt/demo
@@ -29,14 +32,51 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
 aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY" >/dev/null
 docker compose up -d --wait db
 # Rotating /argus-demo/owner-password needs `docker volume rm demo_pgdata` first: Postgres reads it only on first start.
+net="$(docker inspect -f '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")"
+run() { docker run --rm --network "$net" --env-file migrate.env "$REGISTRY/uptimo-server:$IMAGE_TAG" node_modules/.bin/tsx "$@"; }
+
+# Caddy serves (and gets a certificate for) the demo's own names plus, for each trial whose logins work, the same names
+# with the trial's label in front: acme.demo.uptimo.parallaxindia.com. A wildcard DNS record (infra/demo/main.tf)
+# points every such name here. Sets SITE_ADDRESS in .env; the next `docker compose up` gives it to Caddy.
+addresses() {
+  grep -q '^BASE_SITE_ADDRESS=' .env || printf 'BASE_SITE_ADDRESS="%s"\n' "$SITE_ADDRESS" >> .env
+  base="${BASE_SITE_ADDRESS:-$SITE_ADDRESS}"
+  list="$base"
+  for slug in $(run tools/demo-trial.ts live-addresses --allow-remote); do
+    case "$slug" in *[!a-z0-9-]*) continue ;; esac
+    IFS=',' read -ra names <<< "$base"
+    for name in "${names[@]}"; do list="$list, $slug.${name// /}"; done
+  done
+  sed -i "s|^SITE_ADDRESS=.*|SITE_ADDRESS=\"$list\"|" .env
+  # Compose prefers the shell's value to .env's, and this script exported the old one when it read .env.
+  export SITE_ADDRESS="$list"
+}
+
+if [ "${1:-}" = trial ]; then
+  shift
+  case "${1:-}" in new | extend | end | list) ;; *) echo "usage: reset.sh trial new|extend|end|list ..." >&2; exit 2 ;; esac
+  out="$(run tools/demo-trial.ts "$@" --allow-remote)"
+  echo "$out"
+  [ "$1" = list ] && exit 0
+  addresses
+  docker compose up -d caddy >/dev/null
+  slug="$(sed -n 's/^trial: //p' <<< "$out")"
+  if [ -n "$slug" ]; then
+    IFS=',' read -ra names <<< "${BASE_SITE_ADDRESS:-$SITE_ADDRESS}"
+    echo "address: https://$slug.${names[0]// /}  (the first sign-in may take a minute while its certificate is issued)"
+  fi
+  exit 0
+fi
+
 docker compose stop server worker
 # Whatever fails below, put the server and its worker back so the demo is not left offline.
 trap 'docker compose up -d server worker >/dev/null 2>&1 || true' ERR
-net="$(docker inspect -f '{{range $k, $_ := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(docker compose ps -q db)")"
-run() { docker run --rm --network "$net" --env-file migrate.env "$REGISTRY/uptimo-server:$IMAGE_TAG" node_modules/.bin/tsx "$@"; }
 run scripts/migrate.ts
 # demo:reset refuses a database holding any other company, so a wrong database changes nothing.
 run tools/demo-company.ts reset --allow-remote
+# Trials past their last day: logins stop the night after it, the company is deleted the night after that.
+run tools/demo-trial.ts sweep --allow-remote || echo "demo reset: the trial sweep failed" >&2
+addresses || echo "demo reset: trial addresses not refreshed" >&2
 docker compose up -d
 for _ in $(seq 1 30); do
   docker compose exec -T server wget -qO- http://localhost:3001/api/v1/health >/dev/null 2>&1 && { echo "demo reset: ok"; exit 0; }

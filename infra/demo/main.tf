@@ -113,6 +113,18 @@ resource "aws_route53_record" "demo" {
   allow_overwrite = true
 }
 
+# Prospects' trials (infra/DEMO.md, "Prospect trials") live at <label>.demo.<domain>: one wildcard record sends every such name to this machine,
+# so a new trial needs no DNS change. Caddy only answers (and gets a certificate for) the names of trials that exist.
+resource "aws_route53_record" "demo_trials" {
+  count           = var.domain != "" ? 1 : 0
+  zone_id         = data.aws_route53_zone.product[0].zone_id
+  name            = "*.${local.host}"
+  type            = "A"
+  ttl             = 300
+  records         = [aws_eip.demo.public_ip]
+  allow_overwrite = true
+}
+
 resource "aws_vpc" "demo" {
   cidr_block           = "10.50.0.0/24"
   enable_dns_support   = true

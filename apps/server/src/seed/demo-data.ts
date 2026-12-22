@@ -12,6 +12,11 @@ import type { MappedPmPlan } from './pm-plans.js';
 
 export const DEMO_SLUG = 'demo';
 export const DEMO_NAME = 'Demo Precision Works';
+/**
+ * A prospect's trial is a copy of the demo company beside it (infra/DEMO.md, "Prospect trials"). Its `tenant.plan` is this prefix and the last
+ * plant day its logins work, `trial:2026-12-25`: the tenant row is the owner's alone, so nobody signed in can move it.
+ */
+export const TRIAL_PLAN = 'trial:';
 export const DEMO_TIME_ZONE = 'Asia/Kolkata';
 export const SEED = 20261214;
 const DAY_MS = 86_400_000;

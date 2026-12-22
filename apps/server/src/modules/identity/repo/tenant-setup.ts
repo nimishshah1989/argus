@@ -21,11 +21,23 @@ export async function lockTenantBySlug(
     .rows[0];
 }
 
-/** How many customers this database holds besides the named one; the table stays locked to the transaction's end. */
-export async function countOtherTenants(tx: Db, slug: string): Promise<number> {
+/**
+ * How many customers this database holds besides the named ones (and, when `sparedPlan` is given, besides those whose
+ * plan starts with it); the table stays locked to the transaction's end.
+ */
+export async function countOtherTenants(
+  tx: Db,
+  slugs: string | readonly string[],
+  sparedPlan?: string,
+): Promise<number> {
   await tx.query('LOCK TABLE tenant IN SHARE ROW EXCLUSIVE MODE');
-  const row = (await tx.query('SELECT count(*)::int AS n FROM tenant WHERE slug <> $1', [slug]))
-    .rows[0] as { n: number };
+  const named = typeof slugs === 'string' ? [slugs] : [...slugs];
+  const row = (
+    await tx.query(
+      'SELECT count(*)::int AS n FROM tenant WHERE slug <> ALL($1::text[]) AND ($2::text IS NULL OR left(plan, length($2)) <> $2)',
+      [named, sparedPlan ?? null],
+    )
+  ).rows[0] as { n: number };
   return row.n;
 }
 
@@ -35,23 +47,29 @@ export async function deleteTenantBySlug(tx: Db, slug: string): Promise<void> {
 
 export async function insertTenant(
   tx: Db,
-  t: { slug: string; name: string; language: string; timeZone: string },
+  t: { slug: string; name: string; language: string; timeZone: string; plan?: string },
 ): Promise<string> {
   const row = (
     await tx.query(
-      'INSERT INTO tenant (slug, name, language, time_zone) VALUES ($1, $2, $3, $4) RETURNING id',
-      [t.slug, t.name, t.language, t.timeZone],
+      "INSERT INTO tenant (slug, name, language, time_zone, plan) VALUES ($1, $2, $3, $4, COALESCE($5, 'pilot')) RETURNING id",
+      [t.slug, t.name, t.language, t.timeZone, t.plan ?? null],
     )
   ).rows[0] as { id: string };
   return row.id;
 }
 
+/**
+ * `login.mustChangePassword` is false only where the password goes to a group that shares it (a prospect's trial): one
+ * person's change would lock the rest out.
+ */
 export async function insertPeople(
   tx: Db,
   tenantId: string,
   people: NewPerson[],
-  passwordHash: string,
+  login: string | { passwordHash: string; mustChangePassword: boolean },
 ): Promise<void> {
+  const { passwordHash, mustChangePassword } =
+    typeof login === 'string' ? { passwordHash: login, mustChangePassword: true } : login;
   for (const p of people) {
     await refuseErased(tx, tenantId, p);
     const row = (
@@ -62,8 +80,8 @@ export async function insertPeople(
     ).rows[0] as { id: string };
     if (p.login)
       await tx.query(
-        'INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, must_change_password) VALUES ($1, $2, $3, $4, $5, false, true)',
-        [tenantId, row.id, p.login.username, passwordHash, p.login.role],
+        'INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, must_change_password) VALUES ($1, $2, $3, $4, $5, false, $6)',
+        [tenantId, row.id, p.login.username, passwordHash, p.login.role, mustChangePassword],
       );
   }
 }

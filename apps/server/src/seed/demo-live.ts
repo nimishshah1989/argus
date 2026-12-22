@@ -29,6 +29,8 @@ export interface LiveOptions {
   asOf: string;
   /** Every demo login's password, used to sign the demo's people in. */
   password: string;
+  /** The company the live state goes to; the demo's own when absent. */
+  company?: { slug: string };
 }
 
 export interface LiveReport {
@@ -120,7 +122,7 @@ export async function demoLive(
   const { build, pool, tenantId } = target;
   const app = await build({ pool, logger: false, rateLimitMax: 1_000_000 });
   try {
-    const client = liveClient(app, options.password);
+    const client = liveClient(app, options.password, options.company?.slug);
     const ctx: LiveContext = {
       pool,
       tenantId,

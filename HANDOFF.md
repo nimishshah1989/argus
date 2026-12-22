@@ -2,26 +2,23 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Give prospects their own trial logins" · **Branch:** claude/project-thread-h2qym6
 
-## This PR: Bhaven's 22 Dec replies (rows 35, 36, 38, 53, 88)
+## This PR: prospect trials on the demo server
 
-- Seed `plan/review-22dec-seed`: ADR 0226 (Live board four states + crew; row 35 tooltip), chart kit
-  `option-bars.ts` (enterable tooltip, detail lines in columns that scroll), test changes for the Live board
-  (board.spec day tiles now on the TV; gallery pinned order/rows; view.test), timeline tooltip, Add machine.
-- Row 53: ticket head boxes the problem with a "Problem description" label (`breakdown-review` catalogue key).
-- Row 38: factory map cells read "N machines", plus each register's count when a cell mixes them.
-- Row 35: every machine of a year in the timeline tooltip (cap of 12 removed).
-- Row 88: browser Live board = summary strip (Nobody started / In progress / Paused / Waiting; Waiting = wait reason
-  marked vendor or pausing SLA), every machine with who is on it (lead + `/state/crew`), stop columns. Ages and day
-  tiles stay on the TV; Park for later links there.
-- Row 36: Add machine = kind picker (plant's segments) then the old form for CNC/robot, conventional/process/utility,
-  or DG; category from that register's machines (+ new category box), location and cell from Settings lists.
-- Tested: typecheck, eslint, prettier, ui:check, vitest 4,577 pass; gallery board/machines/desk/shell specs 76 pass;
-  local click-through (Live board, ticket, factory map, Add machine saved two machines).
-- Unverified: e2e board.spec (needs Docker; CI runs it); the tooltip's scroll on a real pointer.
+- A trial = a copy of the demo company beside it (same server and database), under the prospect's name, at
+  `<label>.demo.uptimo.parallaxindia.com`, one fresh password, logins without a forced password change.
+- Ends by itself: `tenant.plan = trial:<last day>`; the nightly reset suspends it after its last day (sign-in stops,
+  sessions end) and deletes it the night after. `trial extend` / `trial end` / `trial list` by hand.
+- `demo:create` / `demo:reset` / `trial new` accept a database holding only the demo and trials; any other company
+  is still refused. Code `apps/server/src/seed/demo-trials.ts`, `tools/demo-trial.ts`, `infra/demo/instance/reset.sh`
+  (`reset.sh trial ...`; Caddy's `SITE_ADDRESS` gets each live trial's names). Docs: `infra/DEMO.md` "Prospect trials".
+- Terraform: wildcard record `aws_route53_record.demo_trials` (`*.demo.<domain>`), allow_overwrite.
+- Tested: vitest demo-trials (8), demo-company, demo-live, demo-pm, erased-stays-erased; typecheck, lint, precheck.
+- No ADR file: docs/adr is plan-only; the decision is written in infra/DEMO.md.
 
 ## Next
 
-- Row 44 (PM planning on the machine page) waits on Bhaven's PM planner file.
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` after this is live.
+- After merge (deploy ships reset.sh): create the wildcard record in Route 53 (same as terraform), make a test trial
+  on the demo, sign in on its address, then `trial end` it.
+- Unverified until then: Caddy certificate for a trial name, reset.sh trial path on the real box.
