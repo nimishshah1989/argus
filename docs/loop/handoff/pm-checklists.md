@@ -17,3 +17,8 @@
 - `pnpm pm:cancel-old-jobs --tenant <slug> --admin <username> --refs <refs> [--apply]` cancels the old nightly job's
   PM tickets through the Desk's own Cancel (history kept, reason and audit line); leaves started or non-PM tickets.
   Nimish chose "Cancel all 22" on 22 Dec (WR-51457..WR-51479, not 51464), after PR 1127 is live, snapshot first.
+
+## Demo and trials (added 22 Dec, Nimish: "these features properly on demo version")
+- `pnpm pm:forms <pm_report_tool.html>` writes `apps/server/src/seed/pm-forms.json`: the nine forms only (point texts, sections, readings). No machine, person or serial number.
+- The demo's turning, vertical and horizontal machining centres and grinders now carry their type's form (TC, VC, HMC, GRD); their six months of done visits are closed against it (every tick, every reading, sample values a few thousandths of a mm). Lathes, washers, compressors and generators have no plant form and keep twelve numbered points.
+- Trials are copies of the demo, so they get the same.

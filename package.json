@@ -52,6 +52,7 @@
     "cutover:import": "tsx tools/cutover-import.ts",
     "people:hr": "tsx tools/people-hr.ts",
     "pm:dates": "tsx tools/pm-dates.ts",
+    "pm:forms": "tsx tools/pm-forms.ts",
     "pm:checklists": "tsx tools/pm-checklists.ts",
     "pm:cancel-old-jobs": "tsx tools/pm-cancel-old-jobs.ts",
     "team:shifts": "tsx tools/team-shifts.ts",
