@@ -71,7 +71,7 @@ describe('prospect trials beside the demo', () => {
   let db: TestDb;
   const today = '2026-12-22';
   const trial = { slug: 'acme', name: 'Acme Forgings', lastDay: lastDayFor(today, 3) };
-  const password = 'kq7m-x3vd-9pwe';
+  const password = trialPassword();
   const count = async (sql: string, args: unknown[] = []): Promise<number> =>
     Number((await db.admin.query(sql, args)).rows[0].n);
   const signIn = async (slug: string, pass: string) => {
