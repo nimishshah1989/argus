@@ -2,17 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: usual-shift loader matches short names (issue 1018, no ADR)
+## This PR: readiness run fixes, 22 Dec (issue 1109, opened by the new alert)
 
-- PR 1086 (rows 17, 19, 35, 57, 66, 77, 80) merged 21 Dec (3bb98d4a), live on Cosmos + demo.
-- `pnpm team:shifts` dry run on Cosmos 22 Dec ~01:30Z matched 1 of 13: the export writes "first name + initial", the
-  plant's people (on-roll list, PR 1088) carry full names. `matchPeople` in apps/server/src/seed/team-shifts.ts now
-  also matches first word + initials in any word order; two matches stay ambiguous unless one is active.
-- AWS on Nimish's Mac: `aws login --profile argus-demo`, pick account 6633-2727-3760 (uptimo-prod hops from it).
+- First run on main with everything merged (run 50928292558, d42d4ddf): 81/100. The alert job (ADR 0243) opened
+  issue 1109 by itself because page speed had no result. That is the alert working as designed.
+- Cause: lighthouse.sh waited a fixed 3 s for Chromium's debugging port, so Playwright's connectOverCDP got
+  ECONNREFUSED and no page was measured. The script now polls /json/version for up to 60 s.
+- SonarQube: one new sort of ISO date strings (pm/figures.ts, from PR 1098) is triaged in accepted.json.
 
 ## Next
 
-- Dry run again from this branch via RC, then snapshot uptimo-before-usual-shifts-2026-12-22 and apply after merge.
-- Bhaven: notes promised on rows 29, 36, 38, 44, 53, 59, 67, 69; hrs vs min facts VC-38 2 Mar, VC-11 4 Apr.
+- GitHub did not start the scheduled 21:30Z Readiness run on 21 Dec, so the 23:46Z run was dispatched by hand.
+  Check that the schedule fires tonight.
+- Score after this PR should be 89. The rest is data protection (8): the repo goes private and GitHub purges old
+  pull-request views (Nimish).
+- When the repo is private: apply infra/terraform/private-data.tf, add the CI fetch, and drop
+  ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).

@@ -12,7 +12,7 @@ profile=$(mktemp -d)
   --host-resolver-rules="MAP $host 127.0.0.1" about:blank >/dev/null 2>&1 &
 chrome_pid=$!
 trap 'kill $chrome_pid 2>/dev/null || true; rm -rf "$profile"' EXIT
-sleep 3
+for _ in $(seq 60); do curl -sf http://127.0.0.1:9222/json/version >/dev/null && break; sleep 1; done # Chromium can take more than a few seconds on a busy runner
 node --input-type=module -e "
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
