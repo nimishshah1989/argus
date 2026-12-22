@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MessageKey } from '@uptimo/shared/i18n';
-import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { useAnalyticsFigures } from '../../../analytics-figures.js';
-import { Button, PageActions } from '../../../ui/v2/button.js';
+import { Button } from '../../../ui/v2/button.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
-import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Row } from '../../../ui/v2/row.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { DrillActions } from './drill-actions.js';
 import { pageWords } from '../printed-page/words.js';
 import { baseOf, NO_FILTERS, optionsOf, type EntryFilters, type EntryKind } from './entries.js';
 import { drillPageOf, filtersFrom, isEntryKind } from './model.js';
@@ -171,16 +171,9 @@ export function TodayDrillPage({ kind, nav }: { kind: DrillKind; nav: NavItem[] 
     () => (reply ? drillPageOf(kind, reply, params, t) : null),
     [kind, reply, params, t],
   );
-  const years = new URLSearchParams(search).get('years');
-  const back = years ? `/analytics/today?years=${encodeURIComponent(years)}` : '/analytics/today';
   return (
     <EntityShell nav={nav} title={page?.title ?? t('todayDrill.loading')}>
-      <PageActions>
-        <Link to={back} className="v2-btn v2-btn-secondary v2-btn-small">
-          {t('todayDrill.back')}
-        </Link>
-        {page ? <DownloadExcel file={page.file} sheets={[page.sheet]} /> : null}
-      </PageActions>
+      <DrillActions search={search} page={page} />
       {reply && page ? <Body kind={kind} reply={reply} page={page} /> : null}
       {reply && !page ? <p>{t('todayDrill.none')}</p> : null}
       {reply ? null : <p>{t('common.loading')}</p>}

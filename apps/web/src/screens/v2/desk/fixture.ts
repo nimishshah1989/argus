@@ -1,4 +1,5 @@
-import type { Config, Me, State, Ticket } from '../../../api.js';
+import type { Me, State, Ticket } from '../../../api.js';
+import { NOW, ago, deskConfig, deskFigures, ticket } from './fixture-base.js';
 import type { OpenInput } from './model.js';
 
 /**
@@ -6,117 +7,14 @@ import type { OpenInput } from './model.js';
  * started (LT-08 the longest, 2 h 39 min), one support request, one paused, one being worked on, two follow-up tasks,
  * two work requests (one urgent) and one job closed without a report. One machine has no open ticket.
  */
-export const NOW = '2026-11-25T06:00:00.000Z';
-const ago = (minutes: number): string => new Date(Date.parse(NOW) - minutes * 60_000).toISOString();
+export { NOW, ticket };
 
-const MACHINES = [
-  ['m1', 'LT-08'],
-  ['m2', 'VC-17'],
-  ['m3', 'VC-03'],
-  ['m4', 'CNC-02'],
-  ['m5', 'GRD-07'],
-  ['m6', 'DRL-04'],
-  ['m7', 'HMC-11'],
-].map(([id, code]) => ({
-  id: id!,
-  code: code!,
-  category: 'Machining',
-  cell: 'Cell 1',
-  segment_id: null,
-  group_id: null,
-  criticality: 'B' as const,
-}));
+export const CONFIG = deskConfig({
+  task_reason: [{ code: 'spare', label: 'Waiting for spare', active: true }],
+  wait_reason: [{ code: 'spare', label: 'Spare part', active: true }],
+});
 
-export const CONFIG = {
-  features: {},
-  language: 'en',
-  timeZone: 'Asia/Kolkata',
-  lists: {
-    task_reason: [{ code: 'spare', label: 'Waiting for spare', active: true }],
-    wait_reason: [{ code: 'spare', label: 'Spare part', active: true }],
-  },
-  segments: [],
-  groups: [],
-  machines: MACHINES,
-  people: [
-    { id: 'p1', name: 'Tech A', team: 'Maintenance', title: 'Technician', active: true },
-    { id: 'p2', name: 'Tech B', team: 'Maintenance', title: 'Technician', active: true },
-    { id: 'p3', name: 'Operator A', team: 'Production', title: 'Operator', active: true },
-  ],
-  shifts: [],
-  severityMatrix: {},
-  i18nOverrides: {},
-  slaPolicies: [],
-  fp: 'fp',
-} as unknown as Config;
-
-const FIGURES = {
-  responseMin: 12,
-  activeMin: 30,
-  waitMin: 45,
-  vendorMin: 0,
-  handoverWaitMin: 0,
-  downAccMin: 0,
-  downtimeMin: 0,
-  followMin: 0,
-  repairMin: 30,
-  perPerson: {},
-};
-
-/** One `/state` ticket row with every field the reply carries; `fields` overrides. */
-export function ticket(id: string, ref: string, fields: Partial<Ticket>): Ticket {
-  return {
-    id,
-    ref,
-    problem: 'Spindle noise',
-    kind: 'stopped',
-    status: 'open',
-    machineId: null,
-    reportedByPersonId: 'p3',
-    leadPersonId: null,
-    transferToPersonId: null,
-    transferToShift: null,
-    waitReason: null,
-    assignedToPersonId: null,
-    closedByPersonId: null,
-    closeNote: null,
-    taskReason: null,
-    taskExpectedOn: null,
-    location: null,
-    workType: null,
-    problemLang: null,
-    reportedByRole: null,
-    parentId: null,
-    waitingSpare: null,
-    raisedLoginId: null,
-    reportedAt: ago(60),
-    startedAt: null,
-    segmentStartedAt: null,
-    handoverSince: null,
-    waitSince: null,
-    machineRunningAt: null,
-    machineStoppedAt: null,
-    closedAt: null,
-    kindUpgradedAt: null,
-    expectedBackAt: null,
-    selfStarted: false,
-    handedOver: false,
-    urgent: false,
-    transfers: 0,
-    lastEventSeq: 1,
-    taskDownMin: null,
-    closeKind: null,
-    figures: null,
-    severity: 'S2',
-    criticalitySnapshot: 'B',
-    raisedChannel: 'web',
-    machineSnapshot: null,
-    sla: null,
-    handback: null,
-    canAcknowledge: false,
-    ...fields,
-  } as Ticket;
-}
+const FIGURES = deskFigures(45);
 
 const stopped = (id: string, ref: string, machineId: string, minutes: number) =>
   ticket(id, ref, { machineId, reportedAt: ago(minutes), machineStoppedAt: ago(minutes) });

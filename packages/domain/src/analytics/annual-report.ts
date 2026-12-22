@@ -17,6 +17,7 @@ import {
   type Table,
 } from './annual-report-tables.js';
 import { machineAge } from './machine-facts.js';
+import type { Chart, Page } from './monthly-report-tables.js';
 import {
   DASH,
   MONTH_NAMES,
@@ -42,23 +43,6 @@ import type { Computer, EngineData, FigureValue, MachineRow } from './types.js';
  * The figure is pure: the same data, date and profile always give the same page. The fleet, cell, category, team
  * and addition tables are in `annual-report-tables.ts`.
  */
-
-interface Chart {
-  id: string;
-  type: string;
-  axes: { x: string; y: string; y1: string };
-  tickLabels: { x: string[]; y: string[]; y1: string[] };
-  labels: Array<string | number>;
-  datasets: Array<{ label: string; data: Array<number | null> }>;
-}
-
-interface Page {
-  page: string;
-  title: string;
-  kpis: never[];
-  tables: Table[];
-  charts: Chart[];
-}
 
 /** The report's period: its year, its first day, the run date and the last month it touches. */
 export interface AnnualPeriod {

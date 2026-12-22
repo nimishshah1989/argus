@@ -1,6 +1,13 @@
 import { canonicalOrder } from './canonical-order.js';
 import type { AnalyticsProfile } from '@uptimo/shared';
-import { addedTable, tableOf, teamTable, type Table } from './monthly-report-tables.js';
+import {
+  addedTable,
+  tableOf,
+  teamTable,
+  type Chart,
+  type Page,
+  type Table,
+} from './monthly-report-tables.js';
 import {
   DASH,
   MONTH_NAMES,
@@ -36,23 +43,6 @@ import type { Computer, EngineData, FigureValue } from './types.js';
  * same data, date and profile always give the same page. The period, the stats, the grouping order and the printed
  * labels are in `report-period.ts`; the team and added tables are in `monthly-report-tables.ts`.
  */
-
-interface Chart {
-  id: string;
-  type: string;
-  axes: { x: string; y: string; y1: string };
-  tickLabels: { x: string[]; y: string[]; y1: string[] };
-  labels: Array<string | number>;
-  datasets: Array<{ label: string; data: Array<number | null> }>;
-}
-
-interface Page {
-  page: string;
-  title: string;
-  kpis: never[];
-  tables: Table[];
-  charts: Chart[];
-}
 
 const TOP_MACHINES = 5;
 const TOP_CELLS = 9;

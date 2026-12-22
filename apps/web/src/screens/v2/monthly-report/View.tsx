@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ReportHead } from './report-head.js';
 import { fill } from '../../../i18n/fill.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import type { ChartSpec } from '../../../ui/chart/chart-spec.js';
@@ -12,13 +13,10 @@ import {
   type HeatMatrixData,
 } from '../../../ui/v2/domain/heat-matrix.js';
 import { PrintedDataTable, type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
-import { DrillAction } from '../../../ui/v2/drill-action.js';
-import { downloadIcon, LinkButton, PageActions } from '../../../ui/v2/button.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
-import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import type { PageChart } from '../printed-page/page-model.js';
@@ -149,20 +147,7 @@ export function MonthlyReportView({
   const calendar = daily ? calendarOf(daily, weekdaysIn(i18n.language)) : null;
   return (
     <EntityShell nav={nav} title={title}>
-      <PageActions context={<p className="v2-sub">{model.period}</p>}>
-        {model.drill ? <DrillAction drill={model.drill} bare /> : null}
-        {model.links.map((link) => (
-          <LinkButton
-            key={link.href}
-            href={link.href}
-            tier="secondary"
-            icon={downloadIcon(link.href)}
-          >
-            {link.label}
-          </LinkButton>
-        ))}
-      </PageActions>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
+      <ReportHead model={model} />
       {daily ? (
         <>
           {model.takeaways.daily ? <Takeaway data={model.takeaways.daily} /> : null}

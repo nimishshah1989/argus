@@ -1,15 +1,14 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation } from 'react-router-dom';
-import { PageActions } from '../../../ui/v2/button.js';
+import { useLocation } from 'react-router-dom';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { PrintedDataTable } from '../../../ui/v2/domain/printed-table.js';
-import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Row } from '../../../ui/v2/row.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { useResponseRepair } from '../dashboard/today-reads.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { DrillActions } from './drill-actions.js';
 import { pageWords } from '../printed-page/words.js';
 import { timePage } from './response.js';
 import type { DrillPage } from './shape.js';
@@ -58,16 +57,9 @@ export function TimeDrillPage({ kind, nav }: { kind: TimeKind; nav: NavItem[] })
     () => (read.data ? timePage(read.data, kind, t) : null),
     [read.data, kind, t],
   );
-  const years = new URLSearchParams(search).get('years');
-  const back = years ? `/analytics/today?years=${encodeURIComponent(years)}` : '/analytics/today';
   return (
     <EntityShell nav={nav} title={page?.title ?? t('todayDrill.loading')}>
-      <PageActions>
-        <Link to={back} className="v2-btn v2-btn-secondary v2-btn-small">
-          {t('todayDrill.back')}
-        </Link>
-        {page ? <DownloadExcel file={page.file} sheets={[page.sheet]} /> : null}
-      </PageActions>
+      <DrillActions search={search} page={page} />
       {page ? <Body page={page} /> : null}
       {read.isError ? <p role="status">{t('review.today.response.error')}</p> : null}
       {read.isPending ? <p>{t('common.loading')}</p> : null}

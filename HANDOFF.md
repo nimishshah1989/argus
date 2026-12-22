@@ -2,21 +2,29 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Tidy the annual report layout" · **Branch:** claude/project-thread-henhin
+**Updated:** 2026-12-22 · **By:** project thread "Score production readiness with automated checks" · **Branch:** claude/project-thread-1ow3l6
 
-## This PR: bar lists keep off the card edges, figures beside the bar
+## This PR: duplication under 3% (issue 1118, ADR 0270)
 
-- Nimish (screenshot, /analytics/reports?screen=annual-report): month bars touched the card's edges and each
-  "h · breakdowns" figure sat on its own line under the bar, doubling the height.
-- Cause 1: the annual report's three bar cards and heat-matrix RowTotals were bare `.v2-card` (no `.v2-pad`).
-  Now `v2-card v2-pad`.
-- Cause 2 (kit, ranked-bars.css): rows were a 2-column grid with the figures forced to column 2 of a second line.
-  Now the list is a 3-column grid (label fit-content(33%), bar, figures max-content) and rows use subgrid, so bars
-  line up. Narrow card (container < 560 px): old two-line layout. Phone (< 560 px): one column, as before.
-- Test: apps/web/src/ui/v2/ranked-bars-edges.test.ts (new). Before/after: /mnt/project-files/annual-report-edges/.
+- Main read 3.0% duplication (6,759 of 227,569 lines), so code quality scored 3 of 6. A local SonarQube Community
+  scan with the readiness.yml settings reproduced it: 5,858 lines were translation catalogues
+  (`packages/shared/src/i18n/*.en.ts|*.gu.ts`), about 900 were real copies.
+- Real copies removed with shared helpers: tools/import-cli.ts (write flags, staging guard, failure line for 5
+  plant-data commands), domain cell-order.ts and repeat-clusters.ts, report Chart/Page types, shared xlsx
+  columnName/cellXml, analytics-query.ts (server), ticket closed-breakdown events, desk fixture-base.ts,
+  printed-page more-figures.tsx, monthly-report report-head.tsx, today-drill drill-actions.tsx, gallery
+  v2-preview-screen.tsx, analytics page-content chart(), lists-specs listPage(), dashboard fixture whyThenDetail().
+- Seed (Plan-base): readiness.yml `sonar.cpd.exclusions` for the catalogues only (all other rules still run on them),
+  ADR 0270, RESERVED row Ready2 0270–0274, destinations.test.ts counts FigureRows/MoreFigures as figure tiles.
+- Local result: 2.6% without the exclusion, 0.0% with it (56 lines left, dashboard fixture.ts: two decisions with
+  the same shape and different data). 0 Sonar issues in the new files.
+
+- The PR lists the approved screens whose files changed (`Screens:`); loop-guard refuses `Screens: none` when
+  anything outside the kit changes, even a pure refactor.
 
 ## Next
 
-- Machines chart: top five and the tail under "Show" are two lists; both use `data-even` (fixed 1:3:1 columns) and
-  one scale (the costliest machine), so they line up. Test: annual-report/machines-tail.test.ts.
-- Sandbox: tools/answer-key, pii, pseudonymise, no-utility-guess tests need private data (fail on main too).
+- Expected score after merge: 92 (data protection 8 red until the repo is private and GitHub purges old views).
+- Then apply infra/terraform/private-data.tf, add the CI fetch, drop ARGUS_PRIVATE_DATA_OPTIONAL (ADR 0241).
+- Unverified here: pii.test.ts fails locally on files this PR does not touch (private data absent; CI sets
+  ARGUS_PRIVATE_DATA_OPTIONAL=1).

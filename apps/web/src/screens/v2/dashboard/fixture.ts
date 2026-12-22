@@ -9,6 +9,12 @@ import { dashboardWords } from './fixture-words.js';
  * figures agree with each other (v2.test checks): the month's 312.4 breakdown hours are the KPI, the Pareto's total
  * and the sum over every machine; "win back" is the four decisions added up.
  */
+/** A decision's reasons, and its detail: the same reasons then the extra lines, so each reason is written once. */
+const whyThenDetail = (why: string[], more: string[]) => ({
+  why: pts(...why),
+  detail: pts(...why, ...more),
+});
+
 export const dashboardFixture: DemoModel = {
   verdict: {
     context: 'Friday 20-Nov-2026 · whole plant',
@@ -32,15 +38,15 @@ export const dashboardFixture: DemoModel = {
         { text: '16% of all hours', tone: 'loss' },
         { text: 'Fix exists', tone: 'gain' },
       ],
-      why: pts(
-        '!!478 h!! in **98 breakdowns** on 44 machines',
-        'Worst on {{machine:VC-67|VC-67}} (13), {{machine:VC-94|VC-94}} (10), {{machine:TC-56|TC-56}} (5)',
-      ),
-      detail: pts(
-        '!!478 h!! in **98 breakdowns** on 44 machines',
-        'Worst on {{machine:VC-67|VC-67}} (13), {{machine:VC-94|VC-94}} (10), {{machine:TC-56|TC-56}} (5)',
-        'Causes: ~~cable bends~~ and ~~coolant in encoders~~',
-        '{{person:arjun-v|Arjun V}} fixed the same fault on {{machine:VC-18|VC-18}}; it has not come back in 5 months',
+      ...whyThenDetail(
+        [
+          '!!478 h!! in **98 breakdowns** on 44 machines',
+          'Worst on {{machine:VC-67|VC-67}} (13), {{machine:VC-94|VC-94}} (10), {{machine:TC-56|TC-56}} (5)',
+        ],
+        [
+          'Causes: ~~cable bends~~ and ~~coolant in encoders~~',
+          '{{person:arjun-v|Arjun V}} fixed the same fault on {{machine:VC-18|VC-18}}; it has not come back in 5 months',
+        ],
       ),
       hours: glue('48.1 h'),
       money: glue('₹ 10.38 lakh a year'),
@@ -61,15 +67,15 @@ export const dashboardFixture: DemoModel = {
         { text: 'Health 4.1 / 10', tone: 'loss' },
         { text: '2.6× expected loss', tone: 'loss' },
       ],
-      why: pts(
-        'Lost !!308 h!! — a machine its age and type loses about **119 h**',
-        '**20 breakdowns** this year, mostly **spindle** and **ball screws**',
-      ),
-      detail: pts(
-        'Lost !!308 h!! — a machine its age and type loses about **119 h**',
-        '**20 breakdowns** this year, mostly **spindle** and **ball screws**',
-        'Each month waiting costs about !!18.8 h!!',
-        'Next step: get an **overhaul quote** and compare with ++replacement++',
+      ...whyThenDetail(
+        [
+          'Lost !!308 h!! — a machine its age and type loses about **119 h**',
+          '**20 breakdowns** this year, mostly **spindle** and **ball screws**',
+        ],
+        [
+          'Each month waiting costs about !!18.8 h!!',
+          'Next step: get an **overhaul quote** and compare with ++replacement++',
+        ],
       ),
       hours: glue('18.8 h'),
       money: glue('₹ 4.07 lakh a year'),
@@ -90,14 +96,12 @@ export const dashboardFixture: DemoModel = {
         { text: '3 PMs on 26-Nov-2026', tone: 'plan' },
         { text: 'Warranty safe', tone: 'gain' },
       ],
-      why: pts(
-        '**3 PM jobs** fall on **26-Nov-2026** in Cell 3',
-        'Moving {{machine:VC-35|VC-35}} to **24-Nov-2026** leaves ++2 machines down instead of 3++',
-      ),
-      detail: pts(
-        '**3 PM jobs** fall on **26-Nov-2026** in Cell 3',
-        'Moving {{machine:VC-35|VC-35}} to **24-Nov-2026** leaves ++2 machines down instead of 3++',
-        'The ++warranty date still holds++',
+      ...whyThenDetail(
+        [
+          '**3 PM jobs** fall on **26-Nov-2026** in Cell 3',
+          'Moving {{machine:VC-35|VC-35}} to **24-Nov-2026** leaves ++2 machines down instead of 3++',
+        ],
+        ['The ++warranty date still holds++'],
       ),
       hours: glue('7.5 h'),
       money: glue('one shift kept'),
@@ -118,15 +122,15 @@ export const dashboardFixture: DemoModel = {
         { text: 'Rising', tone: 'risk' },
         { text: '11 in 90 days', tone: 'risk' },
       ],
-      why: pts(
-        'Forecast **5.3 h** next month, worst case !!18 h!!',
-        '~~Coolant leakage~~ **20 times** this year',
-      ),
-      detail: pts(
-        'Forecast **5.3 h** next month, worst case !!18 h!!',
-        '~~Coolant leakage~~ **20 times** this year',
-        'Last fix: **pump seal** on 13-Oct-2026 — the leaks came back',
-        'A PM slot is ++free on 24-Nov-2026++',
+      ...whyThenDetail(
+        [
+          'Forecast **5.3 h** next month, worst case !!18 h!!',
+          '~~Coolant leakage~~ **20 times** this year',
+        ],
+        [
+          'Last fix: **pump seal** on 13-Oct-2026 — the leaks came back',
+          'A PM slot is ++free on 24-Nov-2026++',
+        ],
       ),
       hours: glue('5.3 h'),
       money: glue('₹ 1.14 lakh a year'),

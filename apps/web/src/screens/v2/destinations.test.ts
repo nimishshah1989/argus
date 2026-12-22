@@ -111,7 +111,7 @@ describe('every card goes somewhere (ADR 0060)', () => {
         readdirSync(new URL(`${d.name}/`, root)).some(
           (f) =>
             f.endsWith('.tsx') &&
-            /<(KpiCard|FigureTile|ChartCard|TileSet)\b|printed-page\/PageBody\.js/.test(
+            /<(KpiCard|FigureTile|FigureRows|MoreFigures|ChartCard|TileSet)\b|printed-page\/PageBody\.js/.test(
               readFileSync(new URL(`${d.name}/${f}`, root), 'utf8'),
             ),
         ),

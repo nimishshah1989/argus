@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import { collectNamesFor } from '../apps/server/src/modules/spares/index.js';
 import { connect } from '../apps/server/src/seed/legacy-load.js';
+import { failed, writeDatabaseUrl, writeFlags } from './import-cli.js';
 
 /**
  * `pnpm spares:collect --tenant <slug> [--apply] [--allow-remote] [--production-confirm]`
@@ -31,9 +32,7 @@ export function parseArgs(argv: readonly string[]): Args {
   if (!tenant || tenant.startsWith('--')) throw new Error(USAGE);
   return {
     tenant,
-    apply: rest.includes('--apply'),
-    allowRemote: rest.includes('--allow-remote'),
-    productionConfirm: rest.includes('--production-confirm'),
+    ...writeFlags(rest),
   };
 }
 
@@ -50,10 +49,7 @@ export function resultLine(
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   const args = parseArgs(argv);
-  if (args.apply && process.env.APP_ENV !== 'staging' && !args.productionConfirm)
-    throw new Error('--apply requires APP_ENV=staging or --production-confirm');
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error(`DATABASE_URL is required\n${USAGE}`);
+  const url = writeDatabaseUrl(args, USAGE);
   const { pool, tenant } = await connect(url, args.tenant, args.allowRemote);
   try {
     const result = await collectNamesFor(pool, tenant.id, args.apply);
@@ -64,12 +60,5 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error: unknown) => {
-    // A refused connection is an AggregateError with an empty message: its code and inner errors say why.
-    const inner = error instanceof AggregateError ? error.errors.map(String) : [];
-    const code = (error as { code?: unknown } | null)?.code;
-    const parts = [error instanceof Error ? error.message : String(error), code, ...inner];
-    console.error([...new Set(parts.filter(Boolean))].join('; '));
-    process.exitCode = 1;
-  });
+  main().catch(failed('spares collect'));
 }

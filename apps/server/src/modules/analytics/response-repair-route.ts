@@ -1,7 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { canAnalytics } from '@uptimo/domain';
 import { dayBounds } from '@uptimo/domain/workflow';
 import {
   DEFAULT_RESPONSE_SCOPE,
@@ -12,10 +11,11 @@ import {
   type ResponseRepairReply,
   type ResponseRepairRow,
 } from '@uptimo/shared';
-import { contract, fieldProblem, withTenant } from '../../kernel/index.js';
-import { personCode, personNames, requireAuth, tenantInfo } from '../identity/index.js';
-import { actorOf, forbidden, machineCodesInSegments, plantToday, setting } from '../plant/index.js';
+import { contract, withTenant } from '../../kernel/index.js';
+import { personCode, personNames, tenantInfo } from '../identity/index.js';
+import { machineCodesInSegments, plantToday, setting } from '../plant/index.js';
 import { responseRepairRows } from '../tickets/index.js';
+import { analyticsQuery } from './analytics-query.js';
 
 type Row = Record<string, unknown>;
 
@@ -143,17 +143,12 @@ export function registerResponseRepairRoutes(app: FastifyInstance, pool: Pool): 
     '/api/v1/analytics/response-repair',
     contract({ query: querySchema }),
     async (request, reply) => {
-      const ctx = await requireAuth(pool, request, reply);
-      if (!ctx) return;
-      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
-      const parsed = querySchema.safeParse(request.query);
-      if (!parsed.success) {
-        const { status, body } = fieldProblem(parsed.error);
-        return reply.code(status).send(body);
-      }
+      const read = await analyticsQuery(pool, request, reply, querySchema);
+      if (!read) return;
+      const { ctx, query } = read;
       const body = await withTenant(pool, ctx.tenantId, async (tx) => {
         const today = await plantToday(tx, ctx.tenantId);
-        const days = daysOf(parsed.data.years, today);
+        const days = daysOf(query.years, today);
         if (days === null) throw new Error('years were checked by the query schema');
         const { time_zone: timeZone } = await tenantInfo(tx, ctx.tenantId);
         const segments = scopeOf(await setting(tx, ctx.tenantId, RESPONSE_SCOPE_KEY));

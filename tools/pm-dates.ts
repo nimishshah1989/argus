@@ -5,6 +5,7 @@ import { connect } from '../apps/server/src/seed/legacy-load.js';
 import { mapPmDates, type PastRule } from '../apps/server/src/seed/pm-dates.js';
 import { loadPmDates, pmDatesLines } from '../apps/server/src/seed/pm-dates-load.js';
 import { readWorkbook } from './answer-key/xlsx.js';
+import { writeDatabaseUrl } from './import-cli.js';
 
 /**
  * `pnpm pm:dates <export.xlsx> --tenant <slug> --today <YYYY-MM-DD> [--past done|all] [--replace] [--apply] [--allow-remote]`
@@ -70,10 +71,7 @@ export function parseArgs(argv: readonly string[]): Args {
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {
   const args = parseArgs(argv);
-  if (args.apply && process.env.APP_ENV !== 'staging' && !args.productionConfirm)
-    throw new Error('--apply requires APP_ENV=staging or --production-confirm');
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error(`DATABASE_URL is required\n${USAGE}`);
+  const url = writeDatabaseUrl(args, USAGE);
   if (statSync(args.file).size > 50_000_000) throw new Error('the workbook is over 50 MB');
   const table = readTable(readWorkbook(args.file), 'pmPlan');
   if (!table)
