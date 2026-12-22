@@ -30,8 +30,12 @@ Measured (synthetic, Sarvam-voiced clips, 16 sentences x clean/noisy, /mnt/proje
 Sarvam heard them almost word for word (WER 0 to 0.014) with or without hints, so the clips cannot show a hint gain.
 Real floor recordings are still needed for that, and for comparing other services.
 
-Not done here (needs a plan/ seed, which changes existing tests):
+Follow-up in the same PR (Nimish's yes to test changes, 22 Dec 16:52Z; seed plan/voice-accuracy-seed 51eebea):
 
-- Raise `SPEECH_AUDIO_MAX_BYTES` (512 KB) to about 2 MB: `apps/server/test/speech-routes.test.ts` pins 413 at 512 KB.
-- A text-translate route for edited or typed Hindi/Gujarati: `reply-contract.test.ts` pins the route count (296).
-  Until then, editing box 1 after a note still makes the English from the word list.
+- `SPEECH_AUDIO_MAX_BYTES` 512 KB -> 2 MB (seed moves the 413 test to 2 MB).
+- `POST /api/v1/speech/english` (route count 301 -> 302 on the seed): typed or corrected Gujarati/Hindi get Sarvam's
+  English (`serverOrRules` in speak-convert.ts); the word list is used only when that fails.
+- Two failed notes in a row before the phone's recogniser (`speak.status.notePhone`); the seed's gallery test covers
+  it, and a new one covers English for corrected words.
+
+Unverified: real iPhone bitrate after the 48 kbit/s ask; the gain from hints on real floor voices.
