@@ -36,6 +36,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'pm_plan',
     'asset_register',
     'intervention',
+    // Maker specs per machine model (ADR 0280).
+    'machine_model',
   ],
   files: ['file'],
   notifications: ['push_subscription', 'notification'],

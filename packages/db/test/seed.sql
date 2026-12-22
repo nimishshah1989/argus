@@ -196,3 +196,6 @@ INSERT INTO document_question (id, tenant_id, machine_id, question, asked_by_log
 INSERT INTO emergency (id, tenant_id, kind, raised_by_login_id, raised_by_person_id, machine_id, cell, client_key, round, alerted) VALUES
   ('10000000-0000-0000-0000-000000000060', '10000000-0000-0000-0000-000000000001', 'fire', '10000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000008', '1', 'seed-press-a', 1, '{10000000-0000-0000-0000-000000000002}'),
   ('20000000-0000-0000-0000-000000000060', '20000000-0000-0000-0000-000000000001', 'unknown', '20000000-0000-0000-0000-000000000003', NULL, '20000000-0000-0000-0000-000000000008', '2', 'seed-press-b', 0, '{}');
+INSERT INTO machine_model (id, tenant_id, model_key, name, envelope, specs) VALUES
+  ('10000000-0000-0000-0000-000000000070', '10000000-0000-0000-0000-000000000001', 'VX1100', 'VX-1100', 'table', '{"xTravel": {"value": 1100, "by": null, "at": "2026-12-22T00:00:00Z", "fileName": null, "page": null}}'),
+  ('20000000-0000-0000-0000-000000000070', '20000000-0000-0000-0000-000000000001', 'VX1100', 'VX-1100', 'table', '{}');
