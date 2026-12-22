@@ -16,6 +16,7 @@ import { viewState } from '../../../patterns/view-state.js';
 import { Button } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { useFrom } from './ticket-rows.js';
+import { shownRef } from '../ticket-ref.js';
 export { type FromList, chipFor, TicketRow, PlainRow } from './ticket-rows.js';
 
 const POLL_MS = 3_000;
@@ -122,7 +123,7 @@ function SignoffBody({
             <SignoffRow
               key={row.ticketId}
               id={row.ticketId}
-              title={row.ref}
+              title={shownRef(row.ref)}
               line={[row.machine, row.cell].filter(Boolean).join(' · ')}
               pill={row.waited}
               tone="risk"

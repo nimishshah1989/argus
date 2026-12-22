@@ -228,7 +228,8 @@ describe('a PM job the generator already raised', () => {
     await ok(act(id, 'confirm', 'supervisor'));
     await ok(act(id, 'lock', 'head'));
 
-    expect(await advance()).toMatchObject({ raised: 1 });
+    // ADR 0276: the job opens on a person's start; the start takes over the job already open.
+    await ok(act(id, 'start', 'head'));
     expect(await pmTickets(machineId)).toHaveLength(1);
     const row = await ok(get(id));
     expect(row).toMatchObject({ state: 'locked', stage: 'in_progress' });
@@ -289,33 +290,39 @@ describe('a start from confirmed', () => {
 });
 
 describe('a date moved away and back to the same day', () => {
-  it('is raised again by the daily run, and its history names who the move took off', async () => {
+  it('raises no job on its day, and its history names who the move took off', async () => {
     const [id, machineId] = await confirmed();
     await ok(act(id, 'lock', 'head'));
-    expect(await advance()).toMatchObject({ raised: 1 });
-    const [first] = await pmTickets(machineId);
-    const cancelled = await ticketPost(`/api/v1/tickets/${first!.id}/cancel`, f.tokens.head!, {
+    // ADR 0276: the run raises no job on the day; a person's start opens one.
+    expect(await advance()).toMatchObject({ due: 0 });
+    expect(await pmTickets(machineId)).toHaveLength(0);
+    const started = await ok(act(id, 'start', 'head'));
+    const first = started.ticket as { id: string };
+    const cancelled = await ticketPost(`/api/v1/tickets/${first.id}/cancel`, f.tokens.head!, {
       reason: 'Raised by mistake',
     });
     expect(cancelled.statusCode, cancelled.body).toBe(200);
-    // Same date, same day: the run does not raise a job a person cancelled.
-    expect(await advance()).toMatchObject({ raised: 0 });
+    expect(await advance()).toMatchObject({ due: 0 });
 
     await ok(act(id, 'unlock', 'head'));
     // A person of this case's own: the technician is on another PM of today.
     const planned = await person('Person 13');
     expect((await assign(id, [{ personId: planned, role: 'primary' }])).statusCode).toBe(200);
-    await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 3) }));
+    const moved = await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 3) }));
+    // It keeps its people and the day it was due, so lateness still shows (ADR 0096).
+    expect(moved).toMatchObject({ plannedOn: addDays(today, 3), targetOn: today });
+    const after = JSON.parse((await get(id)).body) as { assignments: Array<{ personId: string }> };
+    expect(after.assignments.map((a) => a.personId)).toEqual([planned]);
     await ok(act(id, 'move', 'head', { plannedOn: today }));
     await ok(act(id, 'confirm', 'plant_head'));
     await ok(act(id, 'lock', 'head'));
-    expect(await advance()).toMatchObject({ raised: 1 });
-    expect(await pmTickets(machineId)).toHaveLength(2);
-    // And once only.
-    expect(await advance()).toMatchObject({ raised: 0 });
+    // Still no new job on its day (the due notice itself is covered in pm-lifecycle.test.ts).
+    await advance();
+    expect(await pmTickets(machineId)).toHaveLength(1);
 
     const moves = (await history(id)).filter((entry) => entry.action === 'move');
-    expect(moves.map((entry) => entry.unassignedPersonIds)).toEqual([[planned], []]);
+    // A move keeps the people on the date (ADR 0096): nobody was taken off.
+    expect(moves.map((entry) => entry.unassignedPersonIds)).toEqual([[], []]);
   });
 });
 
@@ -390,5 +397,32 @@ describe('a date whose job ended without telling it', () => {
 
     expect((await act(id, 'cancel', 'head')).statusCode).toBe(409);
     expect(await ok(get(id))).toMatchObject({ state: 'done', stage: 'done', doneOn: today });
+  });
+});
+
+describe('a locked date moved onto a day its person is already busy', () => {
+  it('keeps the person and marks them not free that day, instead of taking them off (ADR 0096)', async () => {
+    const [id] = await confirmed(addDays(today, 5));
+    const [other] = await confirmed(addDays(today, 8));
+    const busy = await person('Person 21');
+    await ok(act(other, 'lock', 'head'));
+    expect((await assign(other, [{ personId: busy, role: 'primary' }])).statusCode).toBe(200);
+    await ok(act(id, 'lock', 'head'));
+    expect((await assign(id, [{ personId: busy, role: 'primary' }])).statusCode).toBe(200);
+    expect((await ok(get(id))).assignments).toEqual([
+      { personId: busy, name: 'Person 21', role: 'primary' },
+    ]);
+
+    const moved = await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 8) }));
+    expect(moved).toMatchObject({ state: 'proposed', targetOn: addDays(today, 5) });
+    expect((await ok(get(id))).assignments).toEqual([
+      { personId: busy, name: 'Person 21', role: 'primary', notFree: true },
+    ]);
+    // The date it was due stays put through a second move.
+    await ok(act(id, 'move', 'head', { plannedOn: addDays(today, 9) }));
+    expect(await ok(get(id))).toMatchObject({
+      targetOn: addDays(today, 5),
+      assignments: [{ personId: busy, name: 'Person 21', role: 'primary' }],
+    });
   });
 });

@@ -25,6 +25,7 @@ import { PersonHead } from './person-head.js';
 import { sortPeople, type PeopleSort } from './sort.js';
 import { Workload } from './workload.js';
 import './workflow.css';
+import { shownRef } from '../ticket-ref.js';
 
 const MONTH = /^2\d{3}-(0[1-9]|1[0-2])$/;
 const DAY = /^2\d{3}-\d{2}-\d{2}$/;
@@ -81,7 +82,7 @@ function SlowStarts({ flow }: { flow: FlowMonth }) {
         cut={rows.map((s) => top.has(s.ticketId))}
         rows={rows.map((s) => [
           <a key="r" href={`/desk/${s.ticketId}`}>
-            {s.ref}
+            {shownRef(s.ref)}
           </a>,
           s.place,
           formatDateTime(s.raisedAt),
