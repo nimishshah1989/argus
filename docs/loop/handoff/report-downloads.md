@@ -13,6 +13,11 @@
 
 - `monthly-report/report-head.tsx`: each download is a kit `Button` that calls `downloadFile` (token, blob, save)
   and shows "could not be downloaded" on failure. File names: Monthly_report.pdf, Annual_report.pdf, Uptimo_data.xlsx.
+- Phone: the PDF goes through `desk/pdf.ts` `shareOrSavePdf` (share sheet on a phone, save on a computer), like the
+  day report. Blob URLs are revoked a minute after the click (client.ts `downloadFile`, desk `save`). Not tried on a
+  real iPhone.
+- Other downloads checked (audit pack, why-why, spares, machine files, chat, ticket PDF, day report, machines Excel,
+  audit CSV): all fetch with the token already.
 - Test: `monthly-report/report-download.test.ts` (buttons, no bare API link; file names).
 
 ## Unverified
