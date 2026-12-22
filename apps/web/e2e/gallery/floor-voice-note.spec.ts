@@ -4,7 +4,9 @@ import { mockFloor } from './floor-mock.js';
 /**
  * Voice notes read on the server (ADR 0105): the phone records, sends the note, and shows what the server heard in
  * the worker's language for them to correct and approve. What was heard and what was approved are recorded as a
- * pair. When the server cannot read a note, the same sheet falls back to the phone's own recogniser.
+ * pair. When the server cannot read two notes in a row, the same sheet falls back to the phone's own recogniser and
+ * says so. Words typed or corrected in the worker's language get their English from the server (`english` decides
+ * what it answers: null makes it fail, so the word list is used).
  */
 const HEARD = 'કુલર પાઇપ માંથી લીકેજ છે';
 const APPROVED = 'કૂલન્ટ પાઇપ માંથી લીકેજ છે';
@@ -56,17 +58,28 @@ interface Seen {
   tickets: Record<string, unknown>[];
   notes: { url: string; type: string | undefined; bytes: number }[];
   pairs: Record<string, unknown>[];
+  texts: Record<string, unknown>[];
 }
 
 /** The problem step for CNC-01 with the speech routes answered; `read` false makes the server fail the note. */
-async function problemStep(page: Page, read: boolean): Promise<Seen> {
-  const seen: Seen = { tickets: [], notes: [], pairs: [] };
+async function problemStep(
+  page: Page,
+  read: boolean,
+  english: string | null = null,
+): Promise<Seen> {
+  const seen: Seen = { tickets: [], notes: [], pairs: [], texts: [] };
   await page.addInitScript(doubles);
   await mockFloor(page, {});
   await page.route('**/api/v1/speech**', (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     if (path.endsWith('/speech')) return route.fulfill({ json: { server: true } });
+    if (path.endsWith('/speech/english')) {
+      seen.texts.push(request.postDataJSON() as Record<string, unknown>);
+      if (english === null)
+        return route.fulfill({ status: 503, json: { error: { code: 'not_configured' } } });
+      return route.fulfill({ json: { english } });
+    }
     if (path.endsWith('/speech/approved')) {
       seen.pairs.push(request.postDataJSON() as Record<string, unknown>);
       return route.fulfill({ status: 204 });
@@ -137,7 +150,7 @@ test('a voice note is sent, shown in Gujarati, corrected, approved, and the pair
   });
 });
 
-test('when the server cannot read the note the sheet says so and the phone recogniser takes over', async ({
+test('when the server cannot read two notes in a row the sheet says so and the phone recogniser takes over', async ({
   page,
 }) => {
   const seen = await problemStep(page, false);
@@ -148,6 +161,17 @@ test('when the server cannot read the note the sheet says so and the phone recog
   await expect(sheet.getByRole('status')).toHaveText(
     'Could not read the voice note. Tap Start speaking and say it again.',
   );
+  await expect(sheet.getByRole('note')).toHaveCount(0);
+
+  // One failure is not enough to give up on the server: the second try is a voice note too.
+  await sheet.getByRole('button', { name: 'Start speaking' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
+  await sheet.getByRole('button', { name: 'Stop' }).click();
+  await expect(sheet.getByRole('status')).toHaveText(
+    "The voice service is not answering. This phone's own voice typing is used now: check the words carefully.",
+  );
+  expect(seen.notes).toHaveLength(2);
+  await expect(sheet.getByRole('note')).toHaveText(/^Backup in use: this phone's own voice typing/);
 
   await sheet.getByRole('button', { name: 'Start speaking' }).click();
   await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
@@ -160,7 +184,7 @@ test('when the server cannot read the note the sheet says so and the phone recog
     'Coolant pipe manthi leakage chhe',
   );
   await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
-  expect(seen.notes).toHaveLength(1);
+  expect(seen.notes).toHaveLength(2);
   await expect.poll(() => seen.pairs.length).toBe(1);
   // A pair from the phone's own recogniser carries no note id.
   expect(seen.pairs).toEqual([
@@ -172,6 +196,25 @@ test('when the server cannot read the note the sheet says so and the phone recog
       english: 'Coolant pipe manthi leakage chhe',
     },
   ]);
+});
+
+test('corrected words get their English from the server, not from the word list', async ({
+  page,
+}) => {
+  const seen = await problemStep(page, true, 'There is a leak from the coolant pipe');
+  const sheet = page.getByRole('dialog');
+  await sheet.getByRole('button', { name: 'Start speaking' }).click();
+  await expect(sheet.getByRole('status')).toHaveText('Listening. Speak now.');
+  await sheet.getByRole('button', { name: 'Stop' }).click();
+  await expect(sheet.getByLabel('2. English for the office')).toHaveValue('Cooler pipe leak');
+  await sheet.getByLabel('1. What you said (Gujarati)').fill(APPROVED);
+  await sheet.getByRole('button', { name: 'Looks right, use it' }).click();
+  expect(seen.texts).toEqual([{ text: APPROVED, lang: 'gu-IN' }]);
+  await expect.poll(() => seen.pairs.length).toBe(1);
+  expect(seen.pairs[0]).toMatchObject({
+    approved: APPROVED,
+    english: 'There is a leak from the coolant pipe',
+  });
 });
 
 test('words typed before the note stay out of what the server is told it heard', async ({

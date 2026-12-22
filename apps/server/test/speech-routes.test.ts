@@ -168,7 +168,7 @@ describe('voice notes', () => {
   it('refuses what is not a recording, an unknown language, and a body over the limit', async () => {
     expect((await note(operator(), Buffer.from('not audio at all'))).statusCode).toBe(422);
     expect((await note(operator(), WEBM, 'lang=fr-FR&field=problem')).statusCode).toBe(422);
-    const big = Buffer.concat([WEBM, Buffer.alloc(512 * 1024)]);
+    const big = Buffer.concat([WEBM, Buffer.alloc(2 * 1024 * 1024)]);
     expect((await note(operator(), big)).statusCode).toBe(413);
     expect((await note('nobody')).statusCode).toBe(401);
   });
