@@ -97,6 +97,18 @@ const isStep = (e: RealEvent): boolean =>
 
 type Step = [path: string, body: Record<string, unknown>, now: string | number, admin?: true];
 
+/**
+ * Bhaven's demo note D4 (ADR 0219): only the person a transfer named may pick the job up. His app let anyone pick it
+ * up (2 of his 9 named transfers were picked up by someone else), so before such a pickup the replay has a supervisor
+ * re-route the handover to the person who took it, as a plant would now. Minutes and figures are not touched by it.
+ */
+async function rerouteFor(e: RealEvent, all: RealEvent[]): Promise<Step | null> {
+  if (e.type !== 'pickup') return null;
+  const transfer = all.filter((t) => t.type === 'transfer' && t.at < e.at).pop();
+  if (!transfer?.spare || transfer.spare === e.by) return null;
+  return ['assign', { personId: adminPerson, toPersonId: await personId(e.by) }, e.at, true];
+}
+
 /** One of his events as the request that makes our API do the same thing, and the time it was written. */
 async function stepFor(x: RealTicket, e: RealEvent, all: RealEvent[]): Promise<Step | null> {
   const personId_ = await personId(e.by);
@@ -190,6 +202,13 @@ async function replay(x: RealTicket): Promise<Replayed> {
   const id = raised.json().ticket.id as string;
   for (const e of events) {
     if (e.type === 'down' || e === selfStart) continue;
+    const reroute = await rerouteFor(e, events);
+    if (reroute) {
+      clock(reroute[2]);
+      const res = await call('POST', `/api/v1/tickets/${id}/assign`, reroute[1], adminToken);
+      if (res.statusCode !== 200)
+        failed.push(`assign ${res.statusCode} ${res.json().error?.message}`);
+    }
     const step = await stepFor(x, e, events);
     if (!step) continue;
     clock(step[2]);
