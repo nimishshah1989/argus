@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { choose } from './choose.js';
 import type { Page } from '@playwright/test';
 import { Pool } from 'pg';
 import { E2E_PASSWORD, WEB_PORT } from './fixtures.js';
@@ -75,8 +76,7 @@ async function addPosition(
   p: { machine?: string; cell?: string; name?: string; team?: string },
 ): Promise<void> {
   const form = panel(page, 'Add a position');
-  if (p.machine)
-    await form.getByLabel('Machine', { exact: true }).selectOption({ label: p.machine });
+  if (p.machine) await choose(form.getByLabel('Machine', { exact: true }), { label: p.machine });
   if (p.cell) await form.getByLabel('Cell', { exact: true }).fill(p.cell);
   if (p.name) await form.getByLabel('Position', { exact: true }).fill(p.name);
   if (p.team)
@@ -92,9 +92,9 @@ async function addPosition(
 async function placeOn(page: Page, position: string, person: string): Promise<void> {
   const row = page.getByRole('row').filter({ hasText: position });
   await row.getByRole('button', { name: 'Place a person', exact: true }).first().click();
-  await row
-    .getByLabel(new RegExp(`^Place a person on ${position}, shift 1$`))
-    .selectOption({ label: `${person} · Cell 1` });
+  await choose(row.getByLabel(new RegExp(`^Place a person on ${position}, shift 1$`)), {
+    label: `${person} · Cell 1`,
+  });
 }
 
 test('a head sets the planner up, places people, and the rules hold', async ({ page }) => {
@@ -128,7 +128,7 @@ test('a head sets the planner up, places people, and the rules hold', async ({ p
   await crew.getByRole('button', { name: 'Place a person', exact: true }).first().click();
   const picker = crew.getByLabel('Place a person on Breakdown crew, shift 1');
   await expect(picker.getByRole('option', { name: /Test Operator One/ })).toHaveCount(0);
-  await picker.selectOption({ label: 'Test Fitter One · Cell 1' });
+  await choose(picker, { label: 'Test Fitter One · Cell 1' });
   await expect(page.getByText('2 / 2 placed')).toBeVisible();
 
   // Twelve hours for the fitter: 4 over a day, 24 over six days, against the 12 agreed for maintenance.

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { choose } from './choose.js';
 import type { Page } from '@playwright/test';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, signIn } from './fixtures.js';
@@ -103,7 +104,7 @@ test('admin adds a personal login and switches it back on with a new password', 
   await add.getByLabel('Username', { exact: true }).fill(username);
   await add.getByLabel('Role', { exact: true }).selectOption({ label: 'Technician' });
   await add.getByRole('button', { name: 'Personal', exact: true }).click();
-  await add.getByLabel('Person', { exact: true }).selectOption({ label: name });
+  await choose(add.getByLabel('Person', { exact: true }), { label: name });
   await add.getByLabel('Temporary password', { exact: true }).fill('a-long-enough-temp-pass');
   await add.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(add).toBeHidden();
