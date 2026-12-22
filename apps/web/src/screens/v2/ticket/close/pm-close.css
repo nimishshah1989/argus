@@ -1,0 +1,69 @@
+/* The PM report form (ADR 0276): a section heading in the form's words, a quiet "Add note" under each point, and the
+   people on the job with their time. Tokens only. */
+.v2-app .v2-pm-section {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-pm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-pm-count {
+  color: var(--color-v2-quiet);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.v2-app .v2-pm-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-pm-row > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+.v2-app .v2-pm-row:has(.v2-close-field) {
+  align-items: flex-end;
+}
+.v2-app .v2-pm-note-btn {
+  flex: none;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 var(--space-v2-inner);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-v2-action);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.v2-app .v2-pm-note-btn:hover {
+  background: var(--color-v2-hover);
+}
+.v2-app .v2-pm-note-btn[data-has='true'] {
+  color: var(--color-v2-good);
+}
+.v2-app .v2-pm-note-btn:focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-app .v2-pm-gaps {
+  margin: 0;
+  padding-left: 1.2em;
+}
+.v2-app .v2-pm-point {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space-v2-inner) / 2);
+}
+.v2-app .v2-pm-person {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}

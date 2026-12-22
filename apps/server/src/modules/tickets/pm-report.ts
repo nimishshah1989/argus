@@ -116,7 +116,7 @@ export function storedReport(
   const index = indexOf(plan, items);
   const undone = [...new Set(input?.undone ?? [])];
   const readings = { ...(input?.readings ?? {}) };
-  const problem = checklistProblem(undone, readings, index);
+  const problem = checklistProblem(undone, readings, index) ?? remarksProblem(input, index.items);
   if (problem) return invalid(problem.message, problem.field);
   const outside = outOfLimit(index.items, readings);
   return {
@@ -129,6 +129,41 @@ export function storedReport(
       doneBy,
       planId: plan.id,
       ...(outside.length > 0 ? { outOfLimit: outside.map((item) => item.id) } : {}),
+      ...remarksOf(input),
+      ...(undone.length > 0 && input?.undoneReason?.trim()
+        ? { undoneReason: input.undoneReason.trim() }
+        : {}),
     },
   };
+}
+
+/** A note on a point that is not on the list, or a comment on a section the form does not have (ADR 0276). */
+function remarksProblem(
+  input: PmReport | undefined,
+  items: readonly PmChecklistItem[],
+): { message: string; field: string } | null {
+  const ids = new Set(items.map((item) => item.id));
+  if (Object.keys(input?.notes ?? {}).some((id) => !ids.has(id)))
+    return { message: 'That note is for a point not on this plan’s checklist', field: 'notes' };
+  const sections = new Set(items.flatMap((item) => (item.section ? [item.section] : [])));
+  if (Object.keys(input?.sectionComments ?? {}).some((name) => !sections.has(name)))
+    return { message: 'That section is not on this plan’s form', field: 'sectionComments' };
+  return null;
+}
+
+/** The notes and section comments that say something; left out when there are none. */
+function remarksOf(input: PmReport | undefined): Pick<PmReport, 'notes' | 'sectionComments'> {
+  const notes = said(input?.notes);
+  const sections = said(input?.sectionComments);
+  return {
+    ...(notes ? { notes } : {}),
+    ...(sections ? { sectionComments: sections } : {}),
+  };
+}
+
+function said(values: Record<string, string> | undefined): Record<string, string> | null {
+  const kept = Object.entries(values ?? {})
+    .map(([key, text]) => [key, text.trim()] as const)
+    .filter(([, text]) => text.length > 0);
+  return kept.length > 0 ? Object.fromEntries(kept) : null;
 }

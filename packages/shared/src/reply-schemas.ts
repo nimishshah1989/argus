@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { plantConfigSchema } from './config.js';
 import { pmPlanForJobSchema } from './pm.js';
+import { pmDraftReplySchema } from './pm-draft.js';
 import { lockoutSchema } from './lockout.js';
 import { handbackSchema, slaPolicySchema, slaProjectionSchema } from './sla.js';
 import { followUpSchema, taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
@@ -121,6 +122,8 @@ export const ticketDetailSchema = z
     report: storedReportSchema.nullable(),
     /** A PM job's effective plan and checklist (49c); null on every other ticket. */
     pmPlan: pmPlanForJobSchema.nullable(),
+    /** An open PM job's report as saved so far (ADR 0276); null when nothing is saved. Optional for hand-built replies. */
+    pmDraft: pmDraftReplySchema.nullable().optional(),
     /**
      * A breakdown's machine's average downtime per breakdown (the engine's MTTR in minutes) over the year before it was
      * reported; null when the ticket is not a breakdown on a machine or the machine has no breakdown to average.

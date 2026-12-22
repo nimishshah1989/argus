@@ -148,6 +148,15 @@ export const machineStoppedSchema = z.object({
 });
 export type MachineStoppedBody = z.infer<typeof machineStoppedSchema>;
 
+/** A note against one point of the checklist, by its item id (ADR 0276). */
+export const pmNotesSchema = z
+  .record(z.string().min(1).max(200), z.string().max(500))
+  .refine((notes) => Object.keys(notes).length <= 300, 'Too many notes');
+/** A comment for one section of the plant's form, by the section's name (ADR 0276). */
+export const pmSectionCommentsSchema = z
+  .record(z.string().min(1).max(60), z.string().max(1000))
+  .refine((comments) => Object.keys(comments).length <= 20, 'Too many section comments');
+
 /**
  * The data of a PM job's report (D17: the ticked checklist and readings are the ticket's report data, not a
  * table). `total` is what the plan asked for, `undone` the points the technician could not tick, `readings`
@@ -171,6 +180,11 @@ export const pmReportSchema = z
     outOfLimit: z.array(z.string().min(1).max(200)).max(500).optional(),
     followUpTicketId: z.guid().optional(),
     followUpRef: z.string().min(1).max(40).optional(),
+    /** ADR 0276: a note per point (by checklist item id) and a comment per section of the form; absent when none. */
+    notes: pmNotesSchema.optional(),
+    sectionComments: pmSectionCommentsSchema.optional(),
+    /** Why the points on `undone` were not done; kept only when some point is (ADR 0276). */
+    undoneReason: z.string().max(1000).optional(),
   })
   .strict();
 export type PmReport = z.infer<typeof pmReportSchema>;

@@ -269,7 +269,11 @@ function Report({
       </Panel>
     );
   return detail.report?.pmReport ? (
-    <PmReportCard report={detail.report.pmReport} names={names} />
+    <PmReportCard
+      report={detail.report.pmReport}
+      names={names}
+      checklist={detail.pmPlan?.checklist ?? []}
+    />
   ) : null;
 }
 

@@ -1,5 +1,6 @@
 import { PLANNER_REPLY_SCHEMAS } from './planner.js';
 import { z } from 'zod';
+import { pmDraftReplySchema } from './pm-draft.js';
 import {
   setupApplySchema,
   setupDocumentResultSchema,
@@ -221,6 +222,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema.nullable(),
   [`PUT ${P}/tickets/:id/why-why`]: whyWhyPayloadSchema,
   [`PUT ${P}/tickets/:id/oem-cause`]: oemCausePayloadSchema,
+  [`PUT ${P}/tickets/:id/pm-draft`]: pmDraftReplySchema,
   [`PUT ${P}/tickets/:id/report`]: commandReplySchema,
   [`GET ${P}/tickets/:id/photos`]: ticketPhotosReplySchema,
   [`POST ${P}/tickets/:id/photos`]: ticketPhotoReplySchema,
