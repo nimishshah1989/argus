@@ -2,21 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix blank scroll on PM page" · **Branch:** claude/project-thread-kvbile
+**Updated:** 2026-12-22 · **By:** project thread "Tidy the annual report layout" · **Branch:** claude/project-thread-henhin
 
-## This PR: no long blank scroll under scrolling tables
+## This PR: bar lists keep off the card edges, figures beside the bar
 
-- Nimish (22 Dec): /analytics/pm on Cosmos had a long blank scroll below the page. Measured live: document 4,126 px,
-  content 2,631 px.
-- Cause: `.v2-table-scroll` (kit table.css) clips its rows with `overflow: auto`, but was not a containing block. The
-  `.v2-sr` screen-reader spans in each row are `position: absolute`, so they escaped the clip and sat at the table's
-  full unscrolled height (2,124 px of rows), stretching the page. The phone media query already had the fix.
-- Fix: `position: relative` moved from the phone rule to the base `.v2-table-scroll` rule, so it holds on every
-  screen. Checked live by setting it in the browser: 4,126 -> 2,631 px.
-- Test: apps/web/src/ui/v2/table-scroll-clip.test.ts (fails without the fix).
-- Other pages checked live (Today, Machines, Spares, PM dates, Manpower): no extra height. Breakdowns had 57 px extra,
-  likely the same cause, fixed by the same rule.
+- Nimish (screenshot, /analytics/reports?screen=annual-report): month bars touched the card's edges and each
+  "h · breakdowns" figure sat on its own line under the bar, doubling the height.
+- Cause 1: the annual report's three bar cards and heat-matrix RowTotals were bare `.v2-card` (no `.v2-pad`).
+  Now `v2-card v2-pad`.
+- Cause 2 (kit, ranked-bars.css): rows were a 2-column grid with the figures forced to column 2 of a second line.
+  Now the list is a 3-column grid (label fit-content(33%), bar, figures max-content) and rows use subgrid, so bars
+  line up. Narrow card (container < 560 px): old two-line layout. Phone (< 560 px): one column, as before.
+- Test: apps/web/src/ui/v2/ranked-bars-edges.test.ts (new). Before/after: /mnt/project-files/annual-report-edges/.
 
 ## Next
 
-- After deploy, recheck /analytics/pm on Cosmos: page ends at the "How the jobs were judged" table.
+- Machines chart: top five and the tail under "Show" are two lists; both use `data-even` (fixed 1:3:1 columns) and
+  one scale (the costliest machine), so they line up. Test: annual-report/machines-tail.test.ts.
+- Sandbox: tools/answer-key, pii, pseudonymise, no-utility-guess tests need private data (fail on main too).

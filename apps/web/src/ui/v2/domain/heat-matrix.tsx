@@ -59,7 +59,7 @@ function RowTotals({ matrix }: { matrix: HeatMatrixData }) {
     };
   });
   return (
-    <section className="v2-card" aria-label={matrix.title}>
+    <section className="v2-card v2-pad" aria-label={matrix.title}>
       <RankedBars rows={ranked} label={matrix.title} />
     </section>
   );
