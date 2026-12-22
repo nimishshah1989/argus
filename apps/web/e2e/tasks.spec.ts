@@ -103,35 +103,35 @@ async function expectTasksTab(page: Page, ref: string): Promise<void> {
   expect(axe.violations).toEqual([]);
 }
 
-/** Mark done: the task says where it came from, and the sheet asks the machine-stopped minutes. */
+/**
+ * Start then Mark done (Bhaven's note D10): Start asks whether the machine is stopped; Done asks what was done and takes
+ * the machine-stopped minutes from the clock, so the sheet has no minutes box to type in.
+ */
 async function markTaskDone(page: Page, task: MadeTask, machineCode: string, parentRef: string) {
   await page.goto(`/desk/${task.id}`);
   await expect(page.getByRole('region', { name: 'Follow-up task' })).toContainText(
     `Left from ${parentRef}`,
   );
+  await page.getByRole('button', { name: 'Start work', exact: true }).click();
+  const start = page.getByRole('form', { name: `Start task: ${machineCode}` });
+  const go = start.getByRole('button', { name: 'Start', exact: true });
+  await expect(go).toBeDisabled();
+  await start.getByRole('button', { name: 'Yes, stopped', exact: true }).click();
+  await go.click();
+  await expect(page.locator('header').getByText('In progress', { exact: true })).toBeVisible();
+
   await page.getByRole('button', { name: 'Mark done', exact: true }).click();
   const sheet = page.getByRole('form', { name: `Done: ${machineCode}` });
+  await expect(sheet.getByLabel('Machine-stopped minutes')).toHaveCount(0);
+  await expect(
+    sheet.getByText(/^Follow-up downtime \d+ min: machine stopped since /),
+  ).toBeVisible();
   await sheet.getByLabel('What was done?').fill('Bearing replaced');
-  // A typo queued offline is refused on replay and jams every command behind it: the sheet holds Send.
-  const minutes = sheet.getByLabel('Machine-stopped minutes');
-  const submit = sheet.getByRole('button', { name: 'Mark done', exact: true });
-  const invalid = 'Machine-stopped minutes must be a whole number from 0 to 1440.';
-  for (const typo of ['abc', '-5', '2000']) {
-    await minutes.fill(typo);
-    await expect(submit).toBeDisabled();
-    await expect(sheet.getByText(invalid, { exact: true })).toBeVisible();
-  }
-  for (const edge of ['0', '1440']) {
-    await minutes.fill(edge);
-    await expect(submit).toBeEnabled();
-    await expect(sheet.getByText(invalid, { exact: true })).toHaveCount(0);
-  }
-  await minutes.fill('45');
-  await submit.click();
+  await sheet.getByRole('button', { name: 'Mark done', exact: true }).click();
   await expect(page.locator('header').getByText('Closed', { exact: true })).toBeVisible();
 }
 
-test('a task left at close shows on the parent, in the Tasks tab, and is marked done with minutes', async ({
+test('a task left at close shows on the parent, in the Tasks tab, and is timed by the clock when done', async ({
   page,
 }, testInfo) => {
   const machine = machineFor('desk', testInfo.project.name);
@@ -154,11 +154,14 @@ test('a task left at close shows on the parent, in the Tasks tab, and is marked 
     await asha(),
     `/api/v1/tickets/${ticket.id}`,
   );
-  expect(done.tasks[0]).toMatchObject({ state: 'done', taskDownMin: 45 });
+  // Started and finished within the test: the clock gives a whole number of minutes, under a few.
+  expect(done.tasks[0]).toMatchObject({ state: 'done' });
+  expect(done.tasks[0]!.taskDownMin).toBeGreaterThanOrEqual(0);
+  expect(done.tasks[0]!.taskDownMin).toBeLessThan(5);
   await page.goto(`/desk/${ticket.id}`);
   const panel = page.getByRole('region', { name: 'Follow-up tasks' });
   await expect(panel.getByText('Done', { exact: true }).first()).toBeVisible();
-  await expect(panel).toContainText('45 min machine-stopped');
+  await expect(panel).toContainText(/\d+ min machine-stopped/);
 });
 
 test('reporting a machine that has a pending task warns the operator', async ({
