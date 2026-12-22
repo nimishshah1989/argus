@@ -134,9 +134,17 @@
 /* Figures side by side, and label-left value-right facts. */
 .v2-minute-tiles {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
   gap: 8px;
   margin: 0;
+}
+/* Four figures on a phone: two by two, so each number stays on one line. */
+@media (max-width: 760px) {
+  .v2-minute-tiles:has(> div:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
 }
 .v2-minute-tiles > div {
   display: flex;
@@ -173,6 +181,38 @@
   margin: 0;
   text-align: right;
   font-weight: 600;
+}
+
+/* The close screen's timeline: each moment with its time, and the stretch after it on a rail between them. */
+.v2-stretch-line {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-stretch-mark {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 600;
+}
+.v2-stretch-gap {
+  margin: 4px 0 4px 6px;
+  padding: 4px 0 4px 14px;
+  border-left: 3px solid var(--color-v2-line);
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-stretch-gap[data-state='working'] {
+  border-left-color: var(--color-v2-plan-fill);
+}
+.v2-stretch-gap[data-state='paused'],
+.v2-stretch-gap[data-state='pickup'] {
+  border-left-color: var(--color-v2-risk-fill);
+}
+.v2-stretch-gap[data-state='running'] {
+  border-left-color: var(--color-v2-gain-fill);
 }
 
 /* A hint over the screen's one primary button, pinned to the foot of the page. */

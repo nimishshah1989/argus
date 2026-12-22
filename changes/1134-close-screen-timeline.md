@@ -1,0 +1,1 @@
+Close screen: a timeline from the report to the finish with the minutes between each step, and Response, Repair and Downtime rounded together so they add up. Work started shows the first start, not the pickup after a transfer. The ticket shows Waiting for production as its own figure; the history says Task done and puts production's answer in words.
