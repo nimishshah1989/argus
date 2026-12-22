@@ -9,7 +9,14 @@ import type { Ticket } from '../ticket.js';
 import type { EscalationLevel } from '../escalation.js';
 
 export type Command =
-  | { type: 'start'; personId: string; at?: Date; pickup?: boolean }
+  | {
+      type: 'start';
+      personId: string;
+      at?: Date;
+      pickup?: boolean;
+      /** A follow-up task only: the machine is stopped while the task is worked (note D10). */
+      machineStopped?: boolean;
+    }
   | { type: 'pause'; personId: string; reason: string; note?: string; assignToPersonId?: string }
   | { type: 'resume'; personId: string; note?: string }
   | { type: 'transfer'; personId: string; toPersonId?: string; toShift?: string; note: string }
@@ -29,6 +36,8 @@ export type Command =
       taskDownMin?: number;
       /** The ticket is a follow-up task: it may be closed straight from open (the start is recorded at the close, by the same person). */
       isTask?: boolean;
+      /** A task maintenance kept internal (Bhaven's note D9): production is not asked for its OK. */
+      keptInternal?: boolean;
     }
   | { type: 'cancel'; personId: string; reason: string }
   | { type: 'join'; personId: string; role: 'primary' | 'support' }

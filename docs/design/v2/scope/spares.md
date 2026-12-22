@@ -21,3 +21,13 @@ survive (`/mnt/project-files/spares/`). v2: `screens/v2/spares/`, live at `/spar
 | Remove a line (not once sent to the stores)                     | ADR §7            | same   | Picker: Remove on each unsent line                                                   |
 | Spares on a closed job (a forgotten spare)                      | ADR §9; shot      | same   | Ticket page: the same card under the breakdown report                                |
 | Spares on the menu                                              | first build       | same   | Rail entry Spares, between PM and Team, opens `/spares`                              |
+
+## Stock file refusals (bug sweep, 22 Dec 2026)
+
+- When a code is on two rows the server refuses the whole file, so "Load N rows" now reads "Load 0 rows" and is off; the rows already say to add them up and upload again.
+- A refusal on any spares tab shows the server's own sentence, not "ApiError validation 422 ..."; a lost connection shows "Could not reach the server".
+
+| Item                                  | Source           | v2   | Where in v2                     |
+| ------------------------------------- | ---------------- | ---- | ------------------------------- |
+| Load count honest when a code repeats | bug sweep 22 Dec | same | SAP files: Load button          |
+| Refusals in plain words               | bug sweep 22 Dec | same | every spares tab's error notice |

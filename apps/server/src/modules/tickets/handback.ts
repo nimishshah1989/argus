@@ -3,6 +3,7 @@ import { apiError } from '@uptimo/shared';
 import { handbackOwnOnly, type Role } from '@uptimo/domain';
 import type { Outcome, Tx } from './mapper.js';
 import { openTicketOn } from './repo/list.js';
+import { raiserOf } from './repo/signoff.js';
 
 /** The cell the machine was in when the ticket was reported; what the old machine row says now may have moved on. */
 function cellAtReport(row: Record<string, unknown>): string | null {
@@ -18,6 +19,24 @@ const ownOnly = (tx: Tx): boolean =>
 export function loginInTicketCell(tx: Tx, row: Record<string, unknown>): boolean {
   const cell = cellAtReport(row);
   return cell !== null && ownOnly(tx) && tx.auth.cell === cell;
+}
+
+/**
+ * A follow-up task asks production for its OK when done (Bhaven's 22 Dec note D11). Production of the machine is
+ * whoever raised the breakdown the task was left behind: they may answer for it as they answer for their own ticket.
+ */
+export async function raisedParentOf(
+  client: PoolClient,
+  tx: Tx,
+  row: Record<string, unknown>,
+): Promise<boolean> {
+  if (!row.parent_id) return false;
+  const raised = await raiserOf(client, tx.tenantId, row.parent_id as string);
+  if (!raised) return false;
+  return (
+    raised.raised_login_id === tx.auth.loginId ||
+    (tx.actingPersonId !== null && raised.reported_by_person_id === tx.actingPersonId)
+  );
 }
 
 /**

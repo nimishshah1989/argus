@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { choose } from '../choose.js';
 import { machineLinkGoesToPage, onMachinePage } from './machine-link.js';
 
 const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -51,9 +52,9 @@ test('the four status tabs, the type filter and the search narrow the list; an e
   page,
 }) => {
   await open(page, 1440);
-  await page.getByLabel('Type', { exact: true }).selectOption('recur');
+  await choose(page.getByLabel('Type', { exact: true }), 'recur');
   await expect(nudges(page).getByText('Rows: 1')).toBeVisible();
-  await page.getByLabel('Type', { exact: true }).selectOption('');
+  await choose(page.getByLabel('Type', { exact: true }), '');
   await nudges(page).getByRole('searchbox').fill('vc-14');
   await expect(nudges(page).getByText('Rows: 1')).toBeVisible();
   await nudges(page).getByRole('searchbox').fill('');
@@ -157,7 +158,7 @@ test('the priority chips count the rows they open, under the tab and the type', 
     })
     .toBe(26);
   await expect(nudges(page).getByText('Rows: 26')).toBeVisible();
-  await page.getByLabel('Type', { exact: true }).selectOption('freq');
+  await choose(page.getByLabel('Type', { exact: true }), 'freq');
   await expect(nudges(page).getByRole('button', { name: /^Medium \d+$/ })).toBeVisible();
   await tabs(page)
     .getByRole('button', { name: /^Acknowledged/ })

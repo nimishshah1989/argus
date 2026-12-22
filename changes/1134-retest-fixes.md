@@ -1,0 +1,2 @@
+- A breakdown closed after midnight in a night shift is dated by the day the shift started, as the server's production-date rule says (DOMAIN §5); before, the close form sent the calendar day.
+- The WhatsApp message and the ticket PDF show production's answer on a follow-up task ("Production OK on the task", by whom, when); history dates read "expected 24 Dec", and "Task done" no longer repeats the expected date.

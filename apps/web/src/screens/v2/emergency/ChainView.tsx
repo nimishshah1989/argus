@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- setting keys and class names only; every visible word goes through t() */
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
@@ -8,6 +8,7 @@ import {
   type EmergencySettings,
 } from '@uptimo/shared';
 import { Button } from '../../../ui/v2/button.js';
+import { ChoiceControl } from '../../../ui/v2/choice-control.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { CHAIN_KEY, getChain, saveChain } from './api.js';
@@ -40,6 +41,7 @@ function People(p: {
   onChange: (ids: string[]) => void;
   t: Words;
 }) {
+  const addId = useId();
   const name = (id: string) => p.people.find((x) => x.id === id)?.name ?? id;
   return (
     <div className="v2-crud-field">
@@ -52,20 +54,16 @@ function People(p: {
           </button>
         ))}
       </div>
-      <select
-        aria-label={`${p.label}: ${p.t('emergency.chain.add')}`}
+      <ChoiceControl
+        id={addId}
+        ariaLabel={`${p.label}: ${p.t('emergency.chain.add')}`}
         value=""
-        onChange={(e) => e.target.value && p.onChange([...p.ids, e.target.value])}
-      >
-        <option value="">{p.t('emergency.chain.add')}</option>
-        {p.people
+        options={p.people
           .filter((x) => !p.ids.includes(x.id))
-          .map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.name} · {x.role}
-            </option>
-          ))}
-      </select>
+          .map((x) => ({ value: x.id, label: `${x.name} · ${x.role}` }))}
+        empty={p.t('emergency.chain.add')}
+        onChange={(id) => id && p.onChange([...p.ids, id])}
+      />
     </div>
   );
 }

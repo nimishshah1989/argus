@@ -2,14 +2,13 @@
 import type { ReactNode } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CriticalReply, Spare } from '@uptimo/shared';
-import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import * as api from './api.js';
-import { qty } from './model.js';
+import { qty, refusalOf } from './model.js';
 import { StatePill } from './StockTab.js';
 import { useWords } from './words.js';
 
@@ -153,7 +152,7 @@ export function CriticalTab({ canManage }: { canManage: boolean }) {
         sub={t('spares.critical.listSub')}
         empty={t('spares.critical.none')}
       />
-      {decide.error ? <ErrorNotice error={describeFailure(decide.error)} /> : null}
+      {decide.error ? <ErrorNotice error={refusalOf(decide.error, t)} /> : null}
     </>
   );
 }

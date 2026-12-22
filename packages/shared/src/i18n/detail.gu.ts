@@ -20,6 +20,8 @@ export const detailGu = gujarati(detailEn, {
   'detail.fact.downtime': 'મશીન ડાઉનટાઇમ',
   'detail.fact.productionWait': 'પ્રોડક્શનની રાહ',
   'detail.timeline.taskDone': 'બાકી કામ પૂરું',
+  'detail.timeline.taskOk': 'ઉત્પાદને બાકી કામ મંજૂર કર્યું',
+  'detail.timeline.taskNotDone': 'ઉત્પાદને કહ્યું કે બાકી કામ પૂરું નથી',
   'detail.timeline.handbackConfirm': 'પ્રોડક્શને રિપેર માન્ય કર્યું',
   'detail.timeline.handbackDispute': 'પ્રોડક્શને કહ્યું ઠીક નથી થયું',
   'detail.by': '{{time}}, {{name}} દ્વારા',

@@ -45,7 +45,16 @@ export async function selectTicketPage(
       `(lead_person_id = ${ph} OR EXISTS (SELECT 1 FROM crew_member cm WHERE cm.ticket_id = ticket.id AND cm.person_id = ${ph} AND cm.left_at IS NULL))`,
     );
   }
-  if (filters.raisedBy) where.push(`reported_by_person_id = ${place(filters.raisedBy)}`);
+  if (filters.raisedBy) {
+    // My complaints (Bhaven's 22 Dec note D11): what this person reported, and the follow-up tasks left behind it once
+    // they are done and wait for this person's OK, so production answers them where it answers its own tickets.
+    const ph = place(filters.raisedBy);
+    where.push(`(reported_by_person_id = ${ph} OR (parent_id IS NOT NULL
+      AND EXISTS (SELECT 1 FROM ticket p WHERE p.tenant_id = ticket.tenant_id AND p.id = ticket.parent_id
+        AND p.reported_by_person_id = ${ph})
+      AND EXISTS (SELECT 1 FROM ticket_event c WHERE c.tenant_id = ticket.tenant_id AND c.ticket_id = ticket.id
+        AND c.type = 'close' AND c.payload->>'handbackRequested' = 'true')))`);
+  }
   if (filters.from) where.push(`reported_at >= ${place(filters.from)}::timestamptz`);
   if (filters.to) where.push(`reported_at < ${place(filters.to)}::timestamptz`);
   if (filters.since) {

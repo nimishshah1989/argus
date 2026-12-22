@@ -10,6 +10,7 @@ const BUILDERS: Record<CommandAction, Builder> = {
     personId,
     at: body.at as Date | undefined,
     pickup: ticket.handedOver,
+    machineStopped: body.machineStopped as boolean | undefined,
   }),
   join: (body, personId) => ({ type: 'join', personId, role: body.role as 'primary' | 'support' }),
   leave: (body, personId) => ({ type: 'leave', personId, reason: body.reason as string }),
@@ -39,7 +40,7 @@ const BUILDERS: Record<CommandAction, Builder> = {
     personId,
     at: body.at as Date | undefined,
   }),
-  close: (body, personId, { row }) => ({
+  close: (body, personId, { row, keptInternal }) => ({
     type: 'close',
     personId,
     kind: body.kind as 'report' | 'no_report' | 'done',
@@ -47,6 +48,7 @@ const BUILDERS: Record<CommandAction, Builder> = {
     note: body.note as string | undefined,
     taskDownMin: body.taskDownMin as number | undefined,
     isTask: row.parent_id != null,
+    keptInternal: keptInternal === true,
   }),
   report: (_body, personId) => ({ type: 'lateReport', personId }),
   cancel: (body, personId) => ({ type: 'cancel', personId, reason: body.reason as string }),

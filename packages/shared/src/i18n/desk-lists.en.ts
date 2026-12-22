@@ -29,6 +29,7 @@ export const deskListsEn = {
   'deskLists.fillReport': 'Fill report',
   'deskLists.closedBy': 'Closed {{at}} by {{who}}',
   'deskLists.closed': 'Closed {{at}}',
+  'deskLists.repair': 'Repair {{time}}',
   'deskLists.reportedBy': 'Reported {{at}} by {{who}}',
   'deskLists.reported': 'Reported {{at}}',
   'deskLists.time.down': 'Down {{time}}',

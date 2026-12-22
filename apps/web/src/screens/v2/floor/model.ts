@@ -88,6 +88,8 @@ export type ProblemModel = {
   kind: 'stopped' | 'support';
   /** Support → stopped: the old problem shown instead of the box; nothing typed, Send enabled. */
   upgradeText: string | null;
+  /** A report the ended sign-in cut off, filled in again for the same person to check and send. */
+  kept: { title: string; text: string } | null;
   label: string;
   placeholder: string;
   problem: string;

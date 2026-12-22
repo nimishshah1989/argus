@@ -251,7 +251,8 @@ function MineList({ data, side }: { data: FloorData; side?: boolean }) {
   // The ask's refusal note stays quiet while the Not fixed sheet shows it.
   const answer_ =
     answered && sheet?.kind !== DISPUTE ? { ...answered, pending: command.pending } : null;
-  const ctx = { ...list.ctx, me: data.me, machines: data.config.machines, answer: answer_ };
+  const { machines, timeZone } = data.config;
+  const ctx = { ...list.ctx, me: data.me, machines, timeZone, answer: answer_ };
   return (
     <>
       <MineView

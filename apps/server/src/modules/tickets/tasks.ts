@@ -1,5 +1,12 @@
 import type { PoolClient } from 'pg';
-import { apiError, summariseTasks, taskState, type TaskInput, type TaskRow } from '@uptimo/shared';
+import {
+  apiError,
+  summariseTasks,
+  taskState,
+  type FollowUp,
+  type TaskInput,
+  type TaskRow,
+} from '@uptimo/shared';
 import * as tm from './mapper.js';
 import * as repo from './repo/tasks.js';
 import { tenantInfo } from '../identity/index.js';
@@ -65,7 +72,7 @@ export async function afterClose(
   client: PoolClient,
   tx: tm.Tx,
   loaded: tm.LoadedCtx,
-  ticket: { lastEventSeq: number; closedAt: Date | null },
+  ticket: { lastEventSeq: number; closedAt: Date | null; taskDownMin?: number | null },
 ): Promise<{ task?: { id: string; ref: string } }> {
   if (tx.action !== 'close') return {};
   const at = ticket.closedAt ?? new Date();
@@ -89,7 +96,7 @@ export async function afterClose(
         ref: loaded.row.ref,
         stage: 'done',
         expectedOn: loaded.ticket.taskExpectedOn,
-        downMin: (tx.body.taskDownMin as number | undefined) ?? null,
+        downMin: ticket.taskDownMin ?? (tx.body.taskDownMin as number | undefined) ?? null,
       },
     });
   }
@@ -128,6 +135,18 @@ async function movePmPlan(
  * What a ticket's detail says about tasks: the Tasks tab and its rollup (judged against today in the plant's time
  * zone), and the breakdown this ticket was itself left from, if any.
  */
+/** Production's OK on a done task (Bhaven's 22 Dec note D11), from the latest close that asked and its answer. */
+export function productionOk(row: Row): TaskRow['production'] {
+  if (!row.signoff_asked) return null;
+  const answer = row.signoff_answer as string | null;
+  if (!answer) return { state: 'waiting', byPersonId: null, at: null };
+  return {
+    state: answer === 'handback_confirm' ? 'confirmed' : 'disputed',
+    byPersonId: (row.signoff_by as string | null) ?? null,
+    at: new Date(row.signoff_at as string | number | Date).toISOString(),
+  };
+}
+
 export async function taskParts(client: PoolClient, tenantId: string, row: Row) {
   const parentId = row.id as string;
   const today = await repo.plantToday(client, (await tenantInfo(client, tenantId)).time_zone);
@@ -148,6 +167,7 @@ export async function taskParts(client: PoolClient, tenantId: string, row: Row) 
         ? new Date(row.closed_at as string | number | Date).toISOString()
         : null,
       closedByPersonId: (row.closed_by_person_id as string | null) ?? null,
+      production: productionOk(row),
     };
   });
   return {
@@ -155,4 +175,42 @@ export async function taskParts(client: PoolClient, tenantId: string, row: Row) 
     taskSummary: summariseTasks(tasks.map((task) => task.state)),
     parent: await repo.parentOf(client, tenantId, (row.parent_id as string | null) ?? null),
   };
+}
+
+/** Production's logins on the floor: an internal task is kept from them (Bhaven's note D9). */
+const PRODUCTION_ROLES = new Set(['operator', 'board']);
+
+const iso = (value: unknown): string => new Date(value as string | number | Date).toISOString();
+
+/**
+ * Each listed ticket's follow-up tasks, by parent id (Bhaven's note D9): the floor phone shows them under the
+ * complaint, the Desk tags the card. One read for the whole page; internal tasks only for maintenance and managers.
+ */
+export async function followUpsByParent(
+  client: PoolClient,
+  tenantId: string,
+  parentIds: string[],
+  role: string,
+): Promise<Map<string, FollowUp[]>> {
+  const rows = await repo.followUpRowsOf(client, tenantId, parentIds);
+  const byParent = new Map<string, FollowUp[]>();
+  if (rows.length === 0) return byParent;
+  const today = await repo.plantToday(client, (await tenantInfo(client, tenantId)).time_zone);
+  for (const row of rows) {
+    if (row.internal === true && PRODUCTION_ROLES.has(role)) continue;
+    const taskExpectedOn = (row.task_expected_on as string | null) ?? null;
+    const parentId = row.parent_id as string;
+    const list = byParent.get(parentId) ?? [];
+    list.push({
+      id: row.id as string,
+      ref: row.ref as string,
+      text: row.problem as string,
+      state: taskState({ status: row.status as string, taskExpectedOn }, today),
+      leftAt: iso(row.reported_at),
+      closedAt: row.closed_at ? iso(row.closed_at) : null,
+      internal: row.internal === true,
+    });
+    byParent.set(parentId, list);
+  }
+  return byParent;
 }

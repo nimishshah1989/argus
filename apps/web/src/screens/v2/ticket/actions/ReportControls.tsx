@@ -1,7 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- prop values only; every visible string goes through t() */
 import { useTranslation } from 'react-i18next';
 import { canLateReport, type ActionCrewMember, type ActorContext } from '@uptimo/domain';
-import type { CommandAction, CommandBody, Config, Ticket } from '../../../../api.js';
+import type { CommandAction, CommandBody, Config, Ticket, TicketEvent } from '../../../../api.js';
 import { Button } from '../../../../ui/v2/button.js';
 import { ActionBar } from './ActionBar.js';
 
@@ -14,6 +14,8 @@ interface Props {
   command: (action: CommandAction, body: CommandBody) => Promise<boolean>;
   pending: boolean;
   error: string | null;
+  /** The ticket's log, for a follow-up task's clock (Bhaven's note D10). */
+  events?: TicketEvent[];
   /** Opens the close flow's full screens: the report close, or the late report. */
   onFlow: (mode: 'close' | 'late') => void;
 }
@@ -38,6 +40,7 @@ export function ReportControls({
   command,
   pending,
   error,
+  events,
   onFlow,
 }: Props) {
   const { t } = useTranslation();
@@ -60,6 +63,7 @@ export function ReportControls({
         crew={crew}
         error={error}
         pending={pending}
+        events={events}
         onRun={command}
         onWriteReport={() => onFlow('close')}
       />

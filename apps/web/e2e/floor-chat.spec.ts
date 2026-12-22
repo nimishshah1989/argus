@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { choose } from './choose.js';
 import { floorMachine, signIn } from './fixtures.js';
 
 /**
@@ -15,7 +16,7 @@ test('an operator raises a ticket from a machine chat message on the floor', asy
   await page.goto('/floor');
   await page.getByRole('navigation', { name: 'Floor' }).getByRole('link', { name: 'Chat' }).click();
   await expect(page).toHaveURL(/\/floor\/chat$/);
-  await page.getByLabel('About a machine', { exact: true }).selectOption({ label: machine.code });
+  await choose(page.getByLabel('About a machine', { exact: true }), { label: machine.code });
   await page
     .getByLabel('Message · type @ to mention', { exact: true })
     .fill('Coolant leaking under the bed');

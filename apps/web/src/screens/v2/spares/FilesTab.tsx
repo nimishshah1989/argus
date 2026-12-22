@@ -7,7 +7,6 @@ import type {
   StockPreviewReply,
   StockUploadReply,
 } from '@uptimo/shared';
-import { describeFailure } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
@@ -16,7 +15,15 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import * as api from './api.js';
-import { asOfIso, cleanMapping, loadable, mappingReady, ROW_TONE, when } from './model.js';
+import {
+  asOfIso,
+  cleanMapping,
+  loadable,
+  mappingReady,
+  refusalOf,
+  ROW_TONE,
+  when,
+} from './model.js';
 import { useWords } from './words.js';
 
 const FIELDS = ['code', 'name', 'stock', 'unit', 'minQty', 'unitCost'] as const;
@@ -230,7 +237,7 @@ function StockFile({ stockAsOf }: { stockAsOf: string | null }) {
         />
       )}
       {f.preview ? <Preview preview={f.preview} /> : null}
-      {failed ? <ErrorNotice error={describeFailure(failed)} /> : null}
+      {failed ? <ErrorNotice error={refusalOf(failed, t)} /> : null}
       <Steps f={f} />
     </Panel>
   );
@@ -288,7 +295,7 @@ function Consumption() {
         </Button>
       </div>
       {(make.error ?? again.error) ? (
-        <ErrorNotice error={describeFailure(make.error ?? again.error)} />
+        <ErrorNotice error={refusalOf(make.error ?? again.error, t)} />
       ) : null}
       {reply.data && reply.data.files.length > 0 ? (
         <DataTable

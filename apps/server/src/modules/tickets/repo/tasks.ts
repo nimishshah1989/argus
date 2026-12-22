@@ -77,9 +77,23 @@ export async function appendParentEvent(
 export async function taskRowsOf(tx: Db, tenantId: string, parentId: string): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT id, ref, status, problem, task_reason, task_expected_on::text AS task_expected_on, task_down_min,
-              lead_person_id, closed_at, closed_by_person_id
-         FROM ticket WHERE tenant_id = $1 AND parent_id = $2 AND status <> 'cancelled' ORDER BY ref`,
+      `SELECT t.id, t.ref, t.status, t.problem, t.task_reason, t.task_expected_on::text AS task_expected_on,
+              t.task_down_min, t.lead_person_id, t.closed_at, t.closed_by_person_id,
+              asked.seq IS NOT NULL AS signoff_asked, answer.type AS signoff_answer,
+              answer.acting_person_id AS signoff_by, answer.at AS signoff_at
+         FROM ticket t
+         -- production's OK on a done task (D11): the latest close that asked, and the first answer after it
+         LEFT JOIN LATERAL (
+           SELECT c.seq FROM ticket_event c
+            WHERE c.tenant_id = t.tenant_id AND c.ticket_id = t.id AND c.type = 'close'
+              AND c.payload->>'handbackRequested' = 'true'
+            ORDER BY c.seq DESC LIMIT 1) asked ON true
+         LEFT JOIN LATERAL (
+           SELECT a.type, a.acting_person_id, a.at FROM ticket_event a
+            WHERE a.tenant_id = t.tenant_id AND a.ticket_id = t.id AND a.seq > asked.seq
+              AND a.type IN ('handback_confirm', 'handback_dispute')
+            ORDER BY a.seq LIMIT 1) answer ON true
+         WHERE t.tenant_id = $1 AND t.parent_id = $2 AND t.status <> 'cancelled' ORDER BY t.ref`,
       [tenantId, parentId],
     )
   ).rows;
@@ -98,4 +112,37 @@ export async function parentOf(
     ])
   ).rows[0];
   return row ? { id: row.id as string, ref: row.ref as string } : null;
+}
+
+/** Whether a task was kept internal: read from the line its parent got when it was left (Bhaven's note D9). */
+const INTERNAL = `EXISTS (SELECT 1 FROM ticket_event e
+   WHERE e.tenant_id = t.tenant_id AND e.ticket_id = t.parent_id AND e.type = 'task'
+     AND e.payload->'task'->>'id' = t.id::text AND e.payload->'task'->>'internal' = 'true')`;
+
+/** Whether this task was kept internal by maintenance when it was left (Bhaven's note D9). */
+export async function isInternalTask(tx: Db, tenantId: string, taskId: string): Promise<boolean> {
+  const res = await tx.query(
+    `SELECT ${INTERNAL} AS internal FROM ticket t WHERE t.tenant_id = $1 AND t.id = $2`,
+    [tenantId, taskId],
+  );
+  return (res.rows[0] as { internal?: boolean } | undefined)?.internal === true;
+}
+
+/** The follow-up tasks left on any of `parentIds`, oldest first, cancelled ones left out; for list rows. */
+export async function followUpRowsOf(
+  tx: Db,
+  tenantId: string,
+  parentIds: string[],
+): Promise<Row[]> {
+  if (parentIds.length === 0) return [];
+  return (
+    await tx.query(
+      `SELECT t.id, t.ref, t.parent_id, t.status, t.problem, t.task_expected_on::text AS task_expected_on,
+              t.reported_at, t.closed_at, ${INTERNAL} AS internal
+         FROM ticket t
+        WHERE t.tenant_id = $1 AND t.parent_id = ANY($2::uuid[]) AND t.status <> 'cancelled'
+        ORDER BY t.reported_at, t.ref`,
+      [tenantId, parentIds],
+    )
+  ).rows;
 }

@@ -169,4 +169,5 @@ export const sparesEn = {
   'spares.reason.received_not_posted': 'Received, not posted in SAP',
   'spares.reason.count_wrong': 'The count is wrong',
   'spares.reason.borrowed': 'Borrowed',
+  'spares.failed': 'Could not reach the server. Check the connection and try again.',
 } as const;

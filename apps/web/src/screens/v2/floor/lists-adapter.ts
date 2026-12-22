@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { REASON_MAX_LENGTH } from '@uptimo/shared/ticket';
 import type { Machine, Me, Ticket } from '../../../api.js';
-import { formatMinutes, machineLabel } from '../../../components/format.js';
+import { formatDateTime, formatMinutes, machineLabel } from '../../../components/format.js';
 import {
   formatLimit,
   signoffLimitMin,
@@ -17,11 +17,13 @@ import {
   longestWaiting,
   mayCancel,
   oldestPmJob,
+  pendingDays,
   reasonReady,
   signoffShows,
   type CancelModel,
   type ComplaintCard,
   type DisputeModel,
+  type FollowUpLine,
   type ListTakeaway,
   type Longest,
   type MineModel,
@@ -35,6 +37,8 @@ export type ListsContext = {
   me: Me;
   machines: readonly Machine[];
   nowIso: string;
+  /** The plant's time zone, for the date a task was completed; absent = the phone's. */
+  timeZone?: string;
   /** From `viewState({ online, hasData, isEmpty, error })`. */
   state: ViewState;
   /** The list query's paging: whether another page exists and whether it is being fetched. */
@@ -101,15 +105,33 @@ function signoffOf(ticket: Ticket, ctx: ListsContext, t: TFunction): SignoffMode
   if (shows !== 'ask') return null;
   const answer = ctx.answer?.ticketId === ticket.id ? ctx.answer : null;
   const closed = timeOf(ticket.closedAt);
+  // a follow-up task is asked about as a task: "Is this task done?" (D11)
+  const words = ticket.parentId ? 'tasks.signoff' : 'signoff';
   return {
     kind: 'ask',
-    title: t('signoff.ask'),
-    body: closed ? t('signoff.askBody', { time: closed }) : null,
-    yes: t('signoff.yes'),
-    no: t('signoff.no'),
+    title: t(`${words}.ask`),
+    body: closed ? t(`${words}.askBody`, { time: closed }) : null,
+    yes: t(`${words}.yes`),
+    no: t(`${words}.no`),
     error: refusalText(answer?.refusal ?? null, t),
     busy: answer?.pending ?? false,
   };
+}
+
+const pendingLine = (days: number, t: TFunction): string =>
+  days === 0 ? t('tasks.floor.today') : t('tasks.floor.pending', { count: days });
+
+/** The tasks under a complaint: "Task pending · N days" until done, then "Task completed · date" (Bhaven's note D9). */
+function followUpsOf(ticket: Ticket, ctx: ListsContext, t: TFunction): FollowUpLine[] {
+  return (ticket.followUps ?? []).map((task) => ({
+    id: task.id,
+    state: task.state,
+    text: task.text,
+    line:
+      task.state === 'done' && task.closedAt
+        ? t('tasks.floor.done', { date: formatDateTime(task.closedAt, ctx.timeZone) })
+        : pendingLine(pendingDays(task.leftAt, ctx.nowIso), t),
+  }));
 }
 
 function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard {
@@ -118,13 +140,15 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     ref: ticket.ref,
     place: complaintPlace(ticket, ctx.machines),
     pill: complaintPill(ticket),
-    kindLine: `${t(KIND[ticket.kind])} · ${ticket.ref}`,
+    // a follow-up task left behind a breakdown says so (D11), not "Work request"
+    kindLine: `${t(ticket.parentId ? 'tasks.followUpKind' : KIND[ticket.kind])} · ${ticket.ref}`,
     stopped: ticket.kind === 'stopped',
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,
     reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
     cancel: mayCancel(ticket, ctx.me) ? t('action.cancel') : null,
     signoff: signoffOf(ticket, ctx, t),
+    tasks: followUpsOf(ticket, ctx, t),
   };
 }
 

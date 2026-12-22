@@ -1,3 +1,4 @@
+import { clockMinutes, countsOnClock } from '@uptimo/domain';
 import type { TicketDetail } from '../api.js';
 import { finishFigures, type FinishFigures } from './closeFinish.js';
 
@@ -107,7 +108,11 @@ function stepsOf(marks: Mark[]): TimelineStep[] {
       running,
     });
   });
-  const shares = shareMinutes(steps.map((step) => step.minutes ?? 0));
+  const finish = marks[marks.length - 1] as Mark;
+  // From the clock rule on (D6), each stretch is the difference of the clock minutes beside it, as the domain counts.
+  const shares = countsOnClock({ now: finish.at })
+    ? steps.map((step, index) => clockMinutes(step.at, (steps[index + 1] ?? step).at))
+    : shareMinutes(steps.map((step) => step.minutes ?? 0));
   return steps.map((step, index) =>
     step.minutes === null ? step : { ...step, minutes: shares[index] ?? 0 },
   );
