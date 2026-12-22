@@ -94,3 +94,53 @@ export async function upsertCategoryChecklists(
   }
   return counts;
 }
+
+export interface MachineChecklistCounts {
+  /** Machines whose active plan took the list. */
+  updated: number;
+  /** Machines whose active plans already held exactly this list. */
+  unchanged: number;
+  /** Machines in the list that have no active plan of their own: they keep their type's list, or none. */
+  noPlan: string[];
+}
+
+/**
+ * Writes a checklist on each machine's own active plans (ADR 0275), in the caller's tenant transaction: the plant's
+ * form is per machine type, and a machine's type on the form is the plant's word, not `machine.category`, so the
+ * list goes where ADR 0097 reads it first. `lists` maps a machine id to its list. A second run changes nothing.
+ */
+export async function setMachineChecklists(
+  tx: Db,
+  tenantId: string,
+  lists: ReadonlyMap<string, { code: string; items: readonly unknown[] }>,
+): Promise<MachineChecklistCounts> {
+  const counts: MachineChecklistCounts = { updated: 0, unchanged: 0, noPlan: [] };
+  for (const [machineId, entry] of lists) {
+    const changed = await tx.query(
+      `UPDATE pm_plan SET checklist = $3::jsonb, updated_at = now()
+        WHERE tenant_id = $1 AND machine_id = $2 AND active AND checklist IS DISTINCT FROM $3::jsonb`,
+      [tenantId, machineId, JSON.stringify(entry.items)],
+    );
+    if ((changed.rowCount ?? 0) > 0) {
+      counts.updated += 1;
+      continue;
+    }
+    const held = await tx.query(
+      'SELECT 1 FROM pm_plan WHERE tenant_id = $1 AND machine_id = $2 AND active LIMIT 1',
+      [tenantId, machineId],
+    );
+    if (held.rowCount) counts.unchanged += 1;
+    else counts.noPlan.push(entry.code);
+  }
+  return counts;
+}
+
+/** The codes of the machines with an active PM plan of their own, in code order. */
+export async function plannedMachineCodes(tx: Db, tenantId: string): Promise<string[]> {
+  const rows = await tx.query<{ code: string }>(
+    `SELECT DISTINCT m.code FROM pm_plan p JOIN machine m ON m.tenant_id = p.tenant_id AND m.id = p.machine_id
+      WHERE p.tenant_id = $1 AND p.active ORDER BY m.code`,
+    [tenantId],
+  );
+  return rows.rows.map((r) => r.code);
+}

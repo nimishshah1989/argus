@@ -1,5 +1,6 @@
 import type { ListSeed, MachineSeed, PersonSeed, SeedResult } from './cosmos-data.js';
 import type { MappedPmPlan } from './pm-plans.js';
+import { PM_FORMS, type PmFormCode } from './pm-forms.js';
 
 /**
  * The demo company: an invented plant for showing Argus to a prospect. Nothing here comes from a customer.
@@ -56,6 +57,8 @@ interface Fleet {
   cell: string;
   location: string;
   pmDays: number;
+  /** The plant's PM form for this type (pm-forms.json, ADR 0275); a type the plant has no form for has none. */
+  form?: PmFormCode;
 }
 
 const FLEETS: readonly Fleet[] = [
@@ -67,6 +70,7 @@ const FLEETS: readonly Fleet[] = [
     cell: 'Cell A',
     location: 'Bay 1',
     pmDays: 90,
+    form: 'TC',
   },
   {
     prefix: 'VC',
@@ -76,6 +80,7 @@ const FLEETS: readonly Fleet[] = [
     cell: 'Cell B',
     location: 'Bay 1',
     pmDays: 90,
+    form: 'VC',
   },
   {
     prefix: 'HC',
@@ -85,6 +90,7 @@ const FLEETS: readonly Fleet[] = [
     cell: 'Cell B',
     location: 'Bay 1',
     pmDays: 90,
+    form: 'HMC',
   },
   {
     prefix: 'LT',
@@ -103,6 +109,7 @@ const FLEETS: readonly Fleet[] = [
     cell: 'Cell C',
     location: 'Bay 2',
     pmDays: 180,
+    form: 'GRD',
   },
   {
     prefix: 'WS',
@@ -277,12 +284,15 @@ export const DEMO_SHIFTS: SeedResult['shifts'] = [
   { code: '2', name: 'Shift 2', startsAt: '18:29', endsAt: '05:00', crossesMidnight: true },
 ];
 
-/** What a CNC machine's PM measures, in millimetres: the backlash of two axes and the spindle run-out. */
-const CNC_READINGS: MappedPmPlan['checklist'] = [
-  { id: '5.bx', kind: 'reading', point: 5, metric: 'bx', label: 'Backlash X', unit: 'mm' },
-  { id: '6.bz', kind: 'reading', point: 6, metric: 'bz', label: 'Backlash Z', unit: 'mm' },
-  { id: '9.sr', kind: 'reading', point: 9, metric: 'sr', label: 'Spindle run out', unit: 'mm' },
-];
+/** The plant's own form for a type (ADR 0275); a type it has none for gets twelve numbered points to tick. */
+function checklistOf(fleet: Fleet): MappedPmPlan['checklist'] {
+  if (fleet.form) return PM_FORMS[fleet.form].items;
+  return Array.from({ length: 12 }, (_unused, point) => ({
+    id: String(point + 1),
+    kind: 'tick' as const,
+    point: point + 1,
+  }));
+}
 
 /** One PM plan per machine. The last visit is spread so that a few plans are due and a few are late on any day. */
 export function demoPmPlans(asOf: string, times = 1): MappedPmPlan[] {
@@ -296,14 +306,7 @@ export function demoPmPlans(asOf: string, times = 1): MappedPmPlan[] {
         intervalDays: fleet.pmDays,
         lastDoneOn,
         anchorOn: lastDoneOn,
-        checklist: [
-          ...Array.from({ length: 12 }, (_unused, point) => ({
-            id: String(point + 1),
-            kind: 'tick' as const,
-            point: point + 1,
-          })),
-          ...(fleet.segment === 'CNC' ? CNC_READINGS : []),
-        ],
+        checklist: checklistOf(fleet),
       };
     }),
   );
