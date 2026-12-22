@@ -129,10 +129,7 @@ export function storedReport(
       doneBy,
       planId: plan.id,
       ...(outside.length > 0 ? { outOfLimit: outside.map((item) => item.id) } : {}),
-      ...remarksOf(input),
-      ...(undone.length > 0 && input?.undoneReason?.trim()
-        ? { undoneReason: input.undoneReason.trim() }
-        : {}),
+      ...remarksOf(input, undone),
     },
   };
 }
@@ -151,13 +148,21 @@ function remarksProblem(
   return null;
 }
 
-/** The notes and section comments that say something; left out when there are none. */
-function remarksOf(input: PmReport | undefined): Pick<PmReport, 'notes' | 'sectionComments'> {
+/**
+ * The notes and section comments that say something, and the reason points were not done (kept only when one is);
+ * each left out when empty.
+ */
+function remarksOf(
+  input: PmReport | undefined,
+  undone: readonly string[],
+): Pick<PmReport, 'notes' | 'sectionComments' | 'undoneReason'> {
   const notes = said(input?.notes);
   const sections = said(input?.sectionComments);
+  const reason = undone.length > 0 ? input?.undoneReason?.trim() : undefined;
   return {
     ...(notes ? { notes } : {}),
     ...(sections ? { sectionComments: sections } : {}),
+    ...(reason ? { undoneReason: reason } : {}),
   };
 }
 

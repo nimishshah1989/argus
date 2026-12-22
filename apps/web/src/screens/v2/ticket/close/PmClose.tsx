@@ -14,8 +14,8 @@ import {
   pmReady,
   type PmDraft,
 } from '../../../../components/pmDraft.js';
-import { Checklist, Comments, People, Readings, SaveLine } from './pm-close-parts.js';
-import { useDraftSave } from './pm-draft-save.js';
+import { Checklist, Comments, People, Readings, SaveLine, type Draft } from './pm-close-parts.js';
+import { useDraftSave, type SaveState } from './pm-draft-save.js';
 import { FinishCheck } from './pm-finish-check.js';
 import './pm-close.css';
 
@@ -39,6 +39,53 @@ function Heading(props: { detail: TicketDetail; config: Config }) {
   );
 }
 
+/** The form itself: heading, save line, people, checklist, readings, comment and Finish. */
+function PmForm(
+  props: PmCloseProps & {
+    draft: PmDraft;
+    onChange: Draft;
+    saveState: SaveState;
+    ready: boolean;
+    onFinish: () => void;
+  },
+) {
+  const { t } = useTranslation();
+  const plan = props.detail.pmPlan;
+  const { ticks, readings, meter } = planItems(plan);
+  const empty = ticks.length === 0 && readings.length === 0;
+  const timeZone = props.config.timeZone;
+  return (
+    <form
+      aria-label={t('pm.close.title')}
+      className="flex flex-col gap-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onFinish();
+      }}
+    >
+      <CloseHead title={t('pm.close.title')} onBack={props.onExit} />
+      <Heading detail={props.detail} config={props.config} />
+      <SaveLine state={props.saveState} timeZone={timeZone} />
+      <People detail={props.detail} names={peopleNames(props.config.people)} timeZone={timeZone} />
+      {plan ? null : (
+        <Notice tone="plan" title={t('pm.close.noPlan')}>
+          {t('pm.close.noPlanHint')}
+        </Notice>
+      )}
+      {plan && empty ? <Notice tone="plan" title={t('pm.close.noChecklist')} /> : null}
+      <Checklist ticks={ticks} draft={props.draft} onChange={props.onChange} />
+      <Readings readings={readings} meter={meter} draft={props.draft} onChange={props.onChange} />
+      <Comments draft={props.draft} onChange={props.onChange} />
+      {props.error ? <Notice tone="loss" title={props.error} /> : null}
+      <ScreenFooter hint={t('pm.close.hint')}>
+        <button type="submit" className="v2-btn v2-btn-primary" disabled={!props.ready}>
+          {props.pending ? t('common.saving') : t('pm.close.submit')}
+        </button>
+      </ScreenFooter>
+    </form>
+  );
+}
+
 /**
  * The PM report (ticket 49c; ADR 0275, 0276): the plant's form with its sections, a note per point and a comment per
  * section, the readings with their units, the machine meter, one closing comment and who did it. It is saved as it is
@@ -46,7 +93,6 @@ function Heading(props: { detail: TicketDetail; config: Config }) {
  * queue as every other close, and the server derives the totals and moves the plan.
  */
 export function PmClose(props: PmCloseProps) {
-  const { t } = useTranslation();
   const plan = props.detail.pmPlan;
   const saved = props.detail.pmDraft ?? null;
   const [draft, setDraft] = useState<PmDraft>(() => draftFromSaved(saved, plan));
@@ -56,12 +102,8 @@ export function PmClose(props: PmCloseProps) {
     pmDraftBody(plan, draft),
     saved?.savedAt ?? null,
   );
-  const { ticks, readings, meter } = planItems(plan);
   const ready = pmReady(plan, draft, props.pending);
-  const empty = ticks.length === 0 && readings.length === 0;
-
   const gaps = finishGaps(plan, draft);
-  const timeZone = props.config.timeZone;
 
   async function file(): Promise<void> {
     if (!ready) return;
@@ -84,7 +126,7 @@ export function PmClose(props: PmCloseProps) {
     return (
       <FinishCheck
         {...gaps}
-        total={ticks.length}
+        total={planItems(plan).ticks.length}
         draft={draft}
         onChange={setDraft}
         pending={props.pending}
@@ -95,33 +137,13 @@ export function PmClose(props: PmCloseProps) {
     );
 
   return (
-    <form
-      aria-label={t('pm.close.title')}
-      className="flex flex-col gap-4"
-      onSubmit={(event) => {
-        event.preventDefault();
-        finish();
-      }}
-    >
-      <CloseHead title={t('pm.close.title')} onBack={props.onExit} />
-      <Heading detail={props.detail} config={props.config} />
-      <SaveLine state={saveState} timeZone={timeZone} />
-      <People detail={props.detail} names={peopleNames(props.config.people)} timeZone={timeZone} />
-      {plan ? null : (
-        <Notice tone="plan" title={t('pm.close.noPlan')}>
-          {t('pm.close.noPlanHint')}
-        </Notice>
-      )}
-      {plan && empty ? <Notice tone="plan" title={t('pm.close.noChecklist')} /> : null}
-      <Checklist ticks={ticks} draft={draft} onChange={setDraft} />
-      <Readings readings={readings} meter={meter} draft={draft} onChange={setDraft} />
-      <Comments draft={draft} onChange={setDraft} />
-      {props.error ? <Notice tone="loss" title={props.error} /> : null}
-      <ScreenFooter hint={t('pm.close.hint')}>
-        <button type="submit" className="v2-btn v2-btn-primary" disabled={!ready}>
-          {props.pending ? t('common.saving') : t('pm.close.submit')}
-        </button>
-      </ScreenFooter>
-    </form>
+    <PmForm
+      {...props}
+      draft={draft}
+      onChange={setDraft}
+      saveState={saveState}
+      ready={ready}
+      onFinish={finish}
+    />
   );
 }
