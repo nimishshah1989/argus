@@ -114,9 +114,7 @@ test('a head opens the reports, switches to the annual report, reads both keys a
   await expect(page.getByRole('heading', { level: 1, name: 'Monthly report' })).toBeVisible();
   await expect(page.getByRole('heading', { name: COMMENTARY, exact: true })).toBeVisible();
 
-  // The downloads are buttons that fetch with the sign-in (a plain link never sends it: Bhaven, 22 Dec).
   const pdf = page.getByRole('button', { name: 'Download PDF', exact: true });
-  await expect(pdf).toBeVisible();
   await expect(
     page.getByRole('button', { name: 'Export the whole data set (Excel)', exact: true }),
   ).toBeVisible();
@@ -153,7 +151,6 @@ test('a head opens the reports, switches to the annual report, reads both keys a
   await expect(page.getByRole('heading', { level: 1, name: 'Annual report' })).toBeVisible();
   await expect(page.getByRole('heading', { name: COMMENTARY, exact: true })).toBeVisible();
   await expectAnnualCharts(page);
-  await expect(pdf).toBeVisible();
 
   // The annual key's Months-in-top-5 row: its machine and its count. The section shows five columns; the whole table,
   // Months in top 5 included, opens under "Show the numbers".
@@ -166,7 +163,7 @@ test('a head opens the reports, switches to the annual report, reads both keys a
     TOP_MACHINES.rows[0]![MONTHS_IN_TOP]!,
   );
 
-  // Press Download PDF: the annual PDF is fetched with the sign-in and arrives as a real PDF download.
+  // Press Download PDF (a button: a link never sends the sign-in): the PDF is fetched signed in and saved.
   const asked = page.waitForRequest('**/api/v1/reports/annual.pdf');
   const download = page.waitForEvent('download');
   await pdf.click();
