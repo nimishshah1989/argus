@@ -34,6 +34,7 @@ import {
   closingFacts,
 } from './adapter-facts.js';
 import { peopleOf, historyOf } from './adapter-history.js';
+import { shownRef } from '../ticket-ref.js';
 
 const chip = (ref: StatusRef, t: TFunction): TicketChip => ({
   ...ref,
@@ -234,8 +235,8 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
   const rows = peopleOf(c, detail);
   return {
     back: { to: '/desk', label: t('detail.back') },
-    title: general ? ticket.ref : machine,
-    ref: general ? null : ticket.ref,
+    title: general ? shownRef(ticket.ref) : machine,
+    ref: general ? null : shownRef(ticket.ref),
     chips: chipsOf(detail, t),
     machineLine: machineLineOf(ticket, config),
     problem: ticket.problem,

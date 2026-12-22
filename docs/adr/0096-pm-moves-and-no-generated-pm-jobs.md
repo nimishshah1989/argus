@@ -32,3 +32,16 @@ for every PM (PM7: the old WR-51479), and nobody knows what "Move to date" does 
   0095 point 6), and a drag of a plan's projection (a plan with no planned date, which no Cosmos machine has after the
   21 Dec load). PM8 moves the job number to the filed report and removes both.
 - The 22 old `WR-` jobs raised by the generator before 15 Dec stay open until an admin cancels them.
+
+## Addendum (22 Dec 2026, demo test of a locked PM's move)
+
+The first build of point 1 still took the people off a moved date (the old ADR 0095 rule), and the date's "Due on"
+followed it to the new day. Both are fixed:
+
+- A move to another day keeps the people on the date, as point 1 says. A person kept on it who is not free on the
+  new day (on another confirmed or locked PM that day, or away on the roster) is marked "not free that day" on the
+  PM dates list and page; nobody is taken off by the system. Maintenance changes the people once production agrees
+  the new day.
+- The day it moved from becomes its target day (ADR 0099 `target_on`) unless it already has one, and the calendar's
+  "Due on" reads the target day. So a moved PM still shows the day it was due, and its tolerance window stays where
+  the plan put it instead of moving with every drag.

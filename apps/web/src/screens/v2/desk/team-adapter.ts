@@ -30,6 +30,7 @@ import type {
   WorkingRow,
 } from './team-model.js';
 import { waitingFirst } from './team-model.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** v1 `ClosedSection.monthLabel`: `2026-11` as "November 2026", read as UTC. */
 const monthLabel = (month: string): string =>
@@ -52,7 +53,7 @@ function row(
   detail?: string,
 ): TicketRowItem {
   const machine = machineLabel(ticket, machines);
-  return { id: ticket.id, ref: ticket.ref, machine, detail: detail ?? machine, time };
+  return { id: ticket.id, ref: shownRef(ticket.ref), machine, detail: detail ?? machine, time };
 }
 
 /**
@@ -193,7 +194,11 @@ function workingRows(
     const stateText = paused
       ? t('deskLists.pausedFor', { reason: waitText(ticket, config) })
       : t('status.working');
-    const base = { ticketId: ticket.id, ref: ticket.ref, machine: machineLabel(ticket, machines) };
+    const base = {
+      ticketId: ticket.id,
+      ref: shownRef(ticket.ref),
+      machine: machineLabel(ticket, machines),
+    };
     // A paused job nobody holds (handed over, not picked up) still shows, without a person.
     if (people.length === 0)
       return paused

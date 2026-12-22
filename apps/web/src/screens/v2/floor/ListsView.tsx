@@ -25,6 +25,7 @@ import type {
   PmModel,
   SignoffModel,
 } from './lists-model.js';
+import { shownRef } from '../ticket-ref.js';
 
 /**
  * Draws the floor lists inside #767's `FloorFrame` (tabs, Account, Drafts). Page order is pinned by
@@ -156,7 +157,7 @@ export function PmJobsView(p: {
                 <Link to={card.href}>
                   <MachineCard
                     code={card.code}
-                    detail={card.ref}
+                    detail={shownRef(card.ref)}
                     status={<Pill pill={card.pill} />}
                   >
                     <Line>{card.title}</Line>
