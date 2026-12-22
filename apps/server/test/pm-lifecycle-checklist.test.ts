@@ -73,18 +73,20 @@ describe('a planned PM date whose checklist has a mandatory point', () => {
   let id = '';
   let ticketId = '';
 
-  it('goes to locked and gets its job from the daily run', async () => {
+  it('goes to locked and gets its job when a person starts it (ADR 0276)', async () => {
     const created = await ok(
       f.call('POST', BASE, f.tokens.head!, { machineId: M_FREE, plannedOn: today }),
     );
     id = created.id as string;
     expect(created).toMatchObject({ planId, state: 'proposed' });
     // The day is already inside the notice window: the run tells production, who confirms.
-    expect(await advance()).toMatchObject({ notified: 1, raised: 0 });
+    expect(await advance()).toMatchObject({ notified: 1, due: 0 });
     expect(await ok(act(id, 'confirm', 'plant_head'))).toMatchObject({ state: 'confirmed' });
     expect(await ok(act(id, 'lock', 'head'))).toMatchObject({ state: 'locked', stage: 'locked' });
 
-    expect(await advance()).toMatchObject({ raised: 1 });
+    // The day has come: the run raises no job; the head starts it.
+    expect(await advance()).toMatchObject({ due: 0 });
+    await ok(act(id, 'start', 'head'));
     const row = await get(id);
     expect(row).toMatchObject({ state: 'locked', stage: 'in_progress' });
     ticketId = (row.ticket as { id: string }).id;
@@ -110,7 +112,7 @@ describe('a planned PM date whose checklist has a mandatory point', () => {
       [planId],
     );
     expect(plan.rows[0].day).toBe('2026-01-01');
-    expect(await advance()).toMatchObject({ raised: 0, missed: 0 });
+    expect(await advance()).toMatchObject({ due: 0, missed: 0 });
   });
 
   it('is done by the complete close', async () => {

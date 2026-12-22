@@ -11,6 +11,7 @@ import { audit } from '../ops/index.js';
 import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../plant/index.js';
 import { pmTicketFacts } from '../tickets/index.js';
 import { PM_ENTITY, toleranceOf } from './core.js';
+import { notFreeOnDay } from './clashes.js';
 import { assignmentsOf } from './repo/assignments.js';
 import { lastDoneByMachine, type OccurrenceRow } from './repo/occurrences.js';
 
@@ -49,6 +50,13 @@ export async function pmContext(
   };
 }
 
+/** The assignments of each date, by its id. */
+function byOccurrence<T extends { occurrenceId: string }>(list: readonly T[]): Map<string, T[]> {
+  const out = new Map<string, T[]>();
+  for (const one of list) out.set(one.occurrenceId, [...(out.get(one.occurrenceId) ?? []), one]);
+  return out;
+}
+
 /**
  * The dates as the API returns them: machine code and cell, plan title, state and stage, the people planned on
  * each and its job. One read per table for the whole list, never one per date.
@@ -69,12 +77,8 @@ export async function occurrenceReplies(
   const names = new Map(people.map((person) => [person.id, person.name]));
   const tickets = await pmTicketFacts(client, tenantId, unique(rows.map((r) => r.ticketId)));
   const doneOn = await lastDoneByMachine(client, tenantId, [...machines.keys()]);
-  const byDate = new Map<string, typeof assignments>();
-  for (const one of assignments) {
-    const list = byDate.get(one.occurrenceId);
-    if (list) list.push(one);
-    else byDate.set(one.occurrenceId, [one]);
-  }
+  const notFree = await notFreeOnDay(client, tenantId, rows, assignments);
+  const byDate = byOccurrence(assignments);
   return rows.map((row) => {
     const mine = byDate.get(row.id) ?? [];
     const machine = machines.get(row.machineId);
@@ -105,6 +109,7 @@ export async function occurrenceReplies(
         personId: a.personId,
         name: names.get(a.personId) ?? '',
         role: a.role,
+        ...(notFree.has(`${row.id}:${a.personId}`) ? { notFree: true } : {}),
       })),
       ticket:
         row.ticketId && ticket

@@ -137,7 +137,15 @@ export const pmOccurrenceReplySchema = z
     /** Bhavin's Routine flag, as his sheet gives it. */
     routine: z.boolean().optional(),
     assignments: z.array(
-      z.object({ personId: id, name: z.string(), role: z.enum(PM_ASSIGNMENT_ROLES) }).strict(),
+      z
+        .object({
+          personId: id,
+          name: z.string(),
+          role: z.enum(PM_ASSIGNMENT_ROLES),
+          /** ADR 0096: kept on a moved date but not free that day (another PM, or away on the roster). */
+          notFree: z.literal(true).optional(),
+        })
+        .strict(),
     ),
     ticket: z.object({ id, ref: z.string(), status: z.string() }).strict().nullable(),
   })

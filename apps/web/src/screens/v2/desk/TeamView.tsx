@@ -5,6 +5,7 @@ import { Skeleton } from '../../../ui/v2/screen-states.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { ListCard, PlainRow } from './parts.js';
 import type { TeamModel, TicketRowItem, WindowBlock } from './team-model.js';
+import { shownRef } from '../ticket-ref.js';
 
 export type TeamViewProps = { model: TeamModel };
 
@@ -16,7 +17,7 @@ function Rows({ rows, empty }: { rows: TicketRowItem[]; empty: string }) {
         <PlainRow
           key={row.id}
           id={row.id}
-          title={row.ref}
+          title={shownRef(row.ref)}
           lines={[row.machine, row.detail]}
           time={row.time}
         />
@@ -48,7 +49,7 @@ function WorkingNow({ model }: TeamViewProps) {
         <PlainRow
           key={row.key}
           id={row.ticketId}
-          title={row.ref}
+          title={shownRef(row.ref)}
           lines={[row.machine, `${row.name} · ${row.role}`]}
           status={
             <span className={`v2-pill ${row.paused ? 'v2-pill-risk' : 'v2-pill-plan'}`}>

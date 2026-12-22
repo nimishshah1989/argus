@@ -290,7 +290,9 @@ describe('a reading out of limit (ADR 0097)', () => {
     });
     expect(after.tasks.map((row: { id: string }) => row.id)).toEqual([task.id]);
     const taskDetail = (await detail(task.id as string)).json();
-    expect(taskDetail.parent).toEqual({ id: job.id, ref: job.ref });
+    // ADR 0276: the close filed the report, so the job now has its PM number.
+    expect(after.ticket.ref).toMatch(/^PM-\d+$/);
+    expect(taskDetail.parent).toEqual({ id: job.id, ref: after.ticket.ref });
 
     // The job's history says a task was left, once.
     const lines = await f.admin.query(
