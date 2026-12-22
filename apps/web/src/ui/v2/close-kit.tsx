@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
+import { ChoiceControl } from './choice-control.js';
 
 /** The pieces of the ticket's close screens on the kit (styles in close.css). */
 
@@ -81,7 +82,7 @@ export function Field({ id, label, children }: { id: string; label: string; chil
   );
 }
 
-/** A labelled choice: an empty first option, then the options. */
+/** A labelled choice: an empty first option, then the options; a long list is searchable (ADR 0296). */
 export function ChoiceField(props: {
   id: string;
   label: string;
@@ -93,18 +94,13 @@ export function ChoiceField(props: {
 }) {
   return (
     <Field id={props.id} label={props.label}>
-      <select
+      <ChoiceControl
         id={props.id}
         value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
-      >
-        <option value="">{props.empty}</option>
-        {props.options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        options={props.options}
+        empty={props.empty}
+        onChange={props.onChange}
+      />
     </Field>
   );
 }
@@ -164,8 +160,9 @@ export function pickerGroups(
 }
 
 /**
- * A coded list as a searchable pick (S29): type to narrow the list, then pick; the codes this login used last sit
- * on top. The choice is the plant's list, as before: nothing outside it can be picked.
+ * A coded list as one field (S29, Bhaven's demo note D7): the codes this login used last on top, then the rest; a long
+ * list narrows as you type in the field itself (ADR 0296). The choice is the plant's list, as before: nothing outside it
+ * can be picked.
  */
 export function CodePicker(props: {
   id: string;
@@ -177,45 +174,25 @@ export function CodePicker(props: {
   onChange: (value: string) => void;
   /** The empty option's words ("Select"). */
   empty: string;
-  /** The search box's words ("Type to search"). */
-  search: string;
   /** The heading over the recent codes ("Used last"). */
   recentLabel: string;
   /** The heading over the rest ("All codes"). */
   allLabel: string;
 }) {
-  const [query, setQuery] = useState('');
-  const groups = pickerGroups(props.options, props.recent, query, props.value);
-  const option = (o: CodeOption) => (
-    <option key={o.value} value={o.value}>
-      {o.label}
-    </option>
-  );
+  const groups = pickerGroups(props.options, props.recent, '', props.value);
   return (
     <Field id={props.id} label={props.label}>
-      <input
-        type="search"
-        aria-label={props.search}
-        aria-controls={props.id}
-        placeholder={props.search}
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      <select
+      <ChoiceControl
         id={props.id}
         value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
-      >
-        <option value="">{props.empty}</option>
-        {groups.recent.length > 0 ? (
-          <>
-            <optgroup label={props.recentLabel}>{groups.recent.map(option)}</optgroup>
-            <optgroup label={props.allLabel}>{groups.rest.map(option)}</optgroup>
-          </>
-        ) : (
-          groups.rest.map(option)
-        )}
-      </select>
+        options={props.options}
+        groups={[
+          { label: props.recentLabel, options: groups.recent },
+          { label: props.allLabel, options: groups.rest },
+        ]}
+        empty={props.empty}
+        onChange={props.onChange}
+      />
     </Field>
   );
 }

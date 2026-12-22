@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChoiceControl } from '../../../../ui/v2/choice-control.js';
 import type { TFunction } from 'i18next';
 import type { CommandAction, CommandBody, Config } from '../../../../api.js';
 
@@ -133,17 +134,14 @@ function FormFields({ fields, values, onChange }: FieldsProps) {
             {field.required ? <span aria-hidden="true"> *</span> : null}
           </span>
           {field.type === 'select' ? (
-            <select
+            <ChoiceControl
+              id={`action-${field.name}`}
+              ariaLabel={field.label}
               value={values[field.name] ?? ''}
-              onChange={(event) => onChange(field.name, event.target.value)}
-            >
-              <option value="">{t('common.choose')}</option>
-              {(field.options ?? []).map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={field.options ?? []}
+              empty={t('common.choose')}
+              onChange={(value) => onChange(field.name, value)}
+            />
           ) : (
             <textarea
               value={values[field.name] ?? ''}

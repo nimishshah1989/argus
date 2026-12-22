@@ -200,7 +200,6 @@ export function Coded(props: {
       {...props}
       recent={props.recent ?? []}
       empty={t('closes.form.select')}
-      search={t('closes.form.searchCodes')}
       recentLabel={t('closes.form.usedLast')}
       allLabel={t('closes.form.allCodes')}
     />
