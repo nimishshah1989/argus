@@ -5,6 +5,7 @@ import { DrillAction } from '../../../ui/v2/drill-action.js';
 import { Button, downloadIcon, PageActions } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
+import { shareOrSavePdf } from '../desk/pdf.js';
 import type { MonthlyReportModel, ReportLink } from './model.js';
 
 type HeadModel = Pick<MonthlyReportModel, 'period' | 'drill' | 'links' | 'verdict' | 'words'>;
@@ -33,8 +34,11 @@ export function ReportDownload({ link }: { link: ReportLink }) {
   const save = async () => {
     setBusy(true);
     setFailed(false);
+    const file = reportFileName(link.href);
     try {
-      await downloadFile(link.href, reportFileName(link.href));
+      // A PDF goes the day report's way: a phone opens its share sheet (save to Files, WhatsApp), a computer saves.
+      if (icon === 'sheet') await downloadFile(link.href, file);
+      else if (!(await shareOrSavePdf(link.href, file))) setFailed(true);
     } catch {
       setFailed(true);
     } finally {
