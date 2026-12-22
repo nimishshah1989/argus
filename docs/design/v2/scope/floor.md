@@ -182,6 +182,14 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | ----------------------------------------------- | ------ | ------ | ----------------------------------------------------------- |
 | Other work: "Where?" menu + "Or type the place" | Step 1 | better | one field: type to filter the places, or use what you typed |
 
+## Follow-up tasks under my complaints (Bhaven's note D9, 22 Dec 2026)
+
+| Item                                             | Source           | v2  | Where in v2                                                       |
+| ------------------------------------------------ | ---------------- | --- | ----------------------------------------------------------------- |
+| Follow-up task left on a complaint               | Bhaven's note D9 | new | My complaints card: a "Follow-up task" pill under the complaint   |
+| How long the task has been pending, or when done | Bhaven's note D9 | new | the same card: "Task pending · N days" or "Task completed · date" |
+| A task maintenance keeps internal                | Bhaven's note D9 | new | never shown to operators or the board login                       |
+
 ## Report kept when sign-in ends (bug sweep, 22 Dec 2026)
 
 - Before Send, the report (machine, stopped or running, problem, start-now, the request key) is kept on the phone for the same login and acting person (`faces/floor/kept-report.ts`). A 401 sends the phone to sign-in as before; any other answer, or success, drops the copy.

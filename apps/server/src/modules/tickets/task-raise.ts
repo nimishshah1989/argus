@@ -26,6 +26,8 @@ export interface LeftTask {
   text: string;
   reasonCode: string | null;
   expectedOn?: string;
+  /** Kept from production's logins (Bhaven's note D9); production sees a task unless this is set. */
+  internal?: boolean;
 }
 
 /** Raises the child ticket (a `WR-` work request of type "Pending task") and points it at the root breakdown. */
@@ -110,6 +112,7 @@ export async function leaveTask(
       stage: 'left',
       expectedOn: task.expectedOn ?? null,
       downMin: null,
+      ...(task.internal ? { internal: true } : {}),
     },
   });
   if (created.parentId === tx.ticketId) ticket.lastEventSeq = seq;

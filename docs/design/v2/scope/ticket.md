@@ -215,3 +215,9 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Item                                                          | Source            | v2     | Where in v2                                                                                                               |
 | ------------------------------------------------------------- | ----------------- | ------ | ------------------------------------------------------------------------------------------------------------------------- |
 | Same Response / Repair / Downtime on close screen, facts, PDF | Bhaven D6, tester | better | tickets closed from the rule date store and show minutes read at the clock minute; figures add up; past records unchanged |
+
+## Who sees a follow-up task (Bhaven's note D9, 22 Dec 2026)
+
+| Item                           | Source           | v2  | Where in v2                                                    |
+| ------------------------------ | ---------------- | --- | -------------------------------------------------------------- |
+| Keep a follow-up task internal | Bhaven's note D9 | new | close forms' Follow-up task block: "Who sees this task" choice |

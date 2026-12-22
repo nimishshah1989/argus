@@ -11,7 +11,7 @@ import * as tm from './mapper.js';
 import * as sql from './repo/ticket.js';
 import * as report from './repo/report.js';
 import { lockoutsOf, lockoutOf } from './lockout.js';
-import { taskParts } from './tasks.js';
+import { followUpsByParent, taskParts } from './tasks.js';
 import { pmPlanForJob } from './pm-close.js';
 import { machineDowntimeReports } from './repo/desk-reads.js';
 import {
@@ -113,11 +113,19 @@ async function queryList(
     tenantId,
     page.filter((row) => row.status === 'closed').map((row) => row.id as string),
   );
+  const followUps = await followUpsByParent(
+    client,
+    tenantId,
+    page.map((row) => row.id as string),
+    actor.role,
+  );
   for (const item of items) {
     const lockout = lockouts.get(item.id as string);
     if (lockout) item.lockout = lockout;
     const work = done.get(item.id as string);
     if (work) item.workDone = work;
+    const tasks = followUps.get(item.id as string);
+    if (tasks) item.followUps = tasks;
   }
   let nextCursor: string | null = null;
   if (rows.length > filters.limit) {
