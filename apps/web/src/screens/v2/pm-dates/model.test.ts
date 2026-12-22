@@ -43,7 +43,8 @@ describe('who may press what (ADR 0095 point 11)', () => {
       'start',
       'cancel',
     ]);
-    expect(movesFor(asked, who('head'), TODAY)).toEqual(['move', 'cancel']);
+    // The maintenance head may confirm a date too (Bhaven PM12, ADR 0276 rule 7).
+    expect(movesFor(asked, who('head'), TODAY)).toEqual(['confirm', 'move', 'cancel']);
   });
   it('a technician only starts, and not long before the day', () => {
     const far = pmDate({ state: 'locked', stage: 'locked', plannedOn: '2027-01-30' });
