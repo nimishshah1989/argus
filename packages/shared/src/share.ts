@@ -2,6 +2,13 @@
  * WhatsApp share text (SPEC 1.8): one pure function produces the short and full ticket messages.
  * No DOM and no i18n here — callers pass the tenant config (time zone, machines, name).
  */
+import {
+  cutHistory,
+  historyLineText,
+  shareDuration as duration,
+  shareTimestamp as timestamp,
+  type HistoryLine,
+} from './ticket-history.js';
 
 export type ShareMode = 'short' | 'full';
 
@@ -42,11 +49,26 @@ export interface ShareTicket {
   figures?: ShareFigures | null;
 }
 
+/** The whole story for the full message (Bhaven's note D1): what the ticket page shows, in the other app's shape. */
+export interface ShareStory {
+  history: HistoryLine[];
+  /** Everyone who worked on it: name, role words and their minutes. */
+  people?: { name: string; role?: string | null; minutes: number }[];
+  /** The breakdown report once filed, as label and value. */
+  report?: { label: string; value: string | null | undefined }[];
+  /** The time the message is written. */
+  now?: string;
+}
+
 export interface ShareConfig {
   tenantName?: string;
   timeZone?: string;
   machines?: ShareMachine[];
+  story?: ShareStory;
 }
+
+/** WhatsApp cuts a very long message; the other app kept to this many characters. */
+const MAX_FULL = 3500;
 
 function machineFor(ticket: ShareTicket, config: ShareConfig): ShareMachine | null {
   const snapshot: NonNullable<ShareTicket['machineSnapshot']> = ticket.machineSnapshot ?? {};
@@ -89,28 +111,6 @@ function statusLabel(ticket: ShareTicket): string {
   return 'MACHINE STOPPED';
 }
 
-/** Durations read as `n min`, `h h mm min`, `d d h h` (DOMAIN.md §5). */
-function duration(minutes: number): string {
-  const total = Math.max(0, Math.round(minutes));
-  if (total < 60) return `${total} min`;
-  const hours = Math.floor(total / 60);
-  if (hours < 24) return `${hours} h ${total % 60} min`;
-  return `${Math.floor(hours / 24)} d ${hours % 24} h`;
-}
-
-function timestamp(iso: string | null | undefined, timeZone?: string): string | null {
-  if (!iso) return null;
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone,
-  }).format(date);
-}
-
 function shortText(ticket: ShareTicket, config: ShareConfig): string {
   const where = whereText(ticket, config);
   const head = `${ticket.ref || 'Ticket'} · ${statusLabel(ticket)}${where ? `: ${where}` : ''}`;
@@ -144,14 +144,38 @@ function figureLines(
   return lines;
 }
 
+/** The report, who worked and every step, each part after a blank line, as the other app wrote them. */
+function storyLines(story: ShareStory, timeZone?: string): string[] {
+  const lines: string[] = [];
+  const report = (story.report ?? []).filter((row) => row.value && row.value.trim());
+  if (report.length)
+    lines.push('', '*Report*', ...report.map((row) => `${row.label}: ${row.value}`));
+  const people = story.people ?? [];
+  if (people.length) {
+    const who = people.map(
+      (p) => `${p.name}${p.role ? ` (${p.role})` : ''} ${duration(p.minutes)}`,
+    );
+    lines.push('', `Who worked: ${who.join(', ')}`);
+  }
+  if (story.history.length) {
+    const steps = story.history.map((line) => `• ${historyLineText(line)}`);
+    lines.push('', '*History*', ...cutHistory(steps));
+  }
+  const now = timestamp(story.now, timeZone);
+  if (now) lines.push('', `As of ${now}`);
+  return lines;
+}
+
 function fullText(ticket: ShareTicket, config: ShareConfig): string {
   const lines = [
     shortText(ticket, config),
     ...timeLines(ticket, config.timeZone),
     ...figureLines(ticket.figures, ticket.kind),
+    ...(config.story ? storyLines(config.story, config.timeZone) : []),
   ];
   if (config.tenantName) lines.push(`— ${config.tenantName}`);
-  return lines.join('\n');
+  const text = lines.join('\n');
+  return text.length > MAX_FULL ? `${text.slice(0, MAX_FULL - 20)}\n…` : text;
 }
 
 /** The short or full WhatsApp text for a ticket. */

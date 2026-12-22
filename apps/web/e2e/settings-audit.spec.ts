@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from './test.js';
 import { apiFetch, apiLogin, signIn } from './fixtures.js';
+import { choose } from './choose.js';
 
 async function adminCall(path: string, method: string, body?: unknown): Promise<void> {
   const token = await apiLogin('admin');
@@ -42,13 +43,13 @@ test('an admin filters the audit trail by area, person and day, and exports it',
   await expect(page.getByText('Retired at the end of the shift', { exact: false })).toBeVisible();
 
   // By area: the ticket area hides the person line.
-  await page.getByLabel('Area', { exact: true }).selectOption({ label: 'Tickets' });
+  await choose(page.getByLabel('Area', { exact: true }), { label: 'Tickets' });
   await expect(page.getByText('Person switch off', { exact: true })).toHaveCount(0);
-  await page.getByLabel('Area', { exact: true }).selectOption({ label: 'All areas' });
+  await choose(page.getByLabel('Area', { exact: true }), { label: 'All areas' });
   await expect(page.getByText('Person switch off', { exact: true })).toBeVisible();
 
   // By person: only that person's line remains.
-  await page.getByLabel('Person', { exact: true }).selectOption({ label: name });
+  await choose(page.getByLabel('Person', { exact: true }), { label: name });
   await expect(page.getByText('Person switch off', { exact: true })).toBeVisible();
 
   // By day: a future range has nothing.

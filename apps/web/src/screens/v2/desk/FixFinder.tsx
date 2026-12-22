@@ -2,6 +2,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { ChoiceControl } from '../../../ui/v2/choice-control.js';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { fixSearchReplySchema, type FixSearchCase } from '@uptimo/shared/fix-search';
 import { getConfig, getMe, type Machine } from '../../../api.js';
@@ -94,17 +95,19 @@ function FixForm(p: {
           onChange={(event) => setWords(event.target.value)}
         />
       </label>
-      <label className="v2-fix-field">
-        <span>{t('fixFind.machine')}</span>
-        <select value={machine} onChange={(event) => go({ machineId: event.target.value })}>
-          <option value="">{t('fixFind.anyMachine')}</option>
-          {machines.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.category ? `${item.code} · ${item.category}` : item.code}
-            </option>
-          ))}
-        </select>
-      </label>
+      <div className="v2-fix-field">
+        <label htmlFor="fix-machine">{t('fixFind.machine')}</label>
+        <ChoiceControl
+          id="fix-machine"
+          value={machine}
+          options={machines.map((item) => ({
+            value: item.id,
+            label: item.category ? `${item.code} · ${item.category}` : item.code,
+          }))}
+          empty={t('fixFind.anyMachine')}
+          onChange={(machineId) => go({ machineId })}
+        />
+      </div>
       <button type="submit" className={tierClass('primary')}>
         {t('fixFind.search')}
       </button>

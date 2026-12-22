@@ -140,6 +140,10 @@ export const ticketEventSchema = z
     task: taskEventSchema.nullable().optional(),
     /** On an `assign` (ADR 0162): who was asked to take the ticket. */
     toPersonId: z.string().nullable().optional(),
+    /** On an `update`: the spare it named (ADR 0297, for the history in the message and the PDF). */
+    spare: z.string().nullable().optional(),
+    /** On an `update` or a `pause`: the day the machine is expected back, `YYYY-MM-DD`. */
+    expectedOn: z.string().nullable().optional(),
     /** On a `start` of a follow-up task (Bhaven's note D10): whether the machine is stopped for the work. */
     machineStopped: z.boolean().nullable().optional(),
   })

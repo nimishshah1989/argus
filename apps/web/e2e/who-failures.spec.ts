@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { choose } from './choose.js';
 import { expect, test } from './test.js';
 
 /**
@@ -26,7 +27,7 @@ test('a server failure while choosing says "Could not send" and keeps the step o
         })
       : route.fallback(),
   );
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   const cont = page.getByRole('button', { name: 'Continue', exact: true });
   await cont.click();
   await expect(
@@ -42,7 +43,7 @@ test('a dropped connection while choosing says "Could not send" too', async ({ p
   await page.route(/\/api\/v1\/auth\/acting$/, (route) =>
     route.request().method() === 'POST' ? route.abort('internetdisconnected') : route.fallback(),
   );
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await expect(
     page.getByRole('alert').filter({ hasText: 'Could not send. Try again.' }),
@@ -51,7 +52,7 @@ test('a dropped connection while choosing says "Could not send" too', async ({ p
 
 test('offline, the step says it needs a connection and Continue stays off', async ({ page }) => {
   await openWho(page);
-  await page.getByLabel('Your name').selectOption({ label: 'Omi' });
+  await choose(page.getByLabel('Your name'), { label: 'Omi' });
   await page.context().setOffline(true);
   try {
     await expect(page.getByText('You are offline. Connect to send this.')).toBeVisible();

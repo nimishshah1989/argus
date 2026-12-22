@@ -1,6 +1,8 @@
 /** The generated settings patterns (crud-page): selection, bulk actions and the reason a switch-off asks for. */
 export const crudEn = {
   'kit.crud.select': 'Select',
+  'kit.search.noMatch': 'Nothing matches. Check the spelling.',
+  'kit.search.use': 'Use “{{text}}”',
   'kit.crud.selectRow': 'Select {{name}}',
   'kit.crud.bulk': 'Bulk actions',
   'kit.crud.selected': '{{count}} selected',

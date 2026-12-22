@@ -52,6 +52,7 @@ export const liveBoardGu = gujarati(liveBoardEn, {
   'live.fleet.otherSegment': 'અન્ય મશીન',
   'live.fleet.workRequests': 'કામની વિનંતીઓ (મશીન નહીં): {{count}} ખુલ્લી',
   'live.attending': 'કામ પર: {{people}}',
+  'live.attendingRole': '{{name}} ({{role}})',
   'live.summary.notStarted': 'કોઈએ શરૂ નથી કર્યું',
   'live.summary.notStarted.sub': 'બંધ, હજી કોઈ કામ પર નથી',
   'live.summary.progress': 'કામ ચાલુ',

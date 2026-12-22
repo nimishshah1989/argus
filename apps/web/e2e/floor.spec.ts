@@ -153,7 +153,11 @@ test('a stopped report on a machine with a support ticket upgrades that ticket',
 test('other work sends a work request with its number', async ({ page, t, uiLanguage }) => {
   await openFloor(page, t, uiLanguage, 'op');
   await page.getByRole('button', { name: startsWith(t('reportFloor.other')) }).click();
-  await page.getByLabel(t('reportFloor.typePlace')).fill('Store room');
+  // One place field (ADR 0296): pick a place, or type one the list lacks and use it.
+  const place = page.getByRole('combobox', { name: t('floor.where') });
+  await place.fill('Store room');
+  await page.getByRole('option', { name: t('kit.search.use', { text: 'Store room' }) }).click();
+  await expect(place).toHaveValue('Store room');
   await page.getByLabel(t('reportFloor.workType')).selectOption({ label: 'Preventive' });
   await page.getByLabel(t('reportFloor.needed')).fill('Fix the tube light');
   await expect(
