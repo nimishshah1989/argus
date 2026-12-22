@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { choose } from './choose.js';
 import { readFile } from 'node:fs/promises';
 import type { Locator, Page } from '@playwright/test';
 import type { FiguresReply } from '@uptimo/shared/analytics';
@@ -272,7 +273,7 @@ async function filterLog(page: Page): Promise<void> {
   const log = logRegion(page);
   await log.getByLabel('Date', { exact: true }).selectOption('07-11-2026');
   await log.getByLabel('Shift', { exact: true }).selectOption('2');
-  await log.getByLabel('Machine', { exact: true }).selectOption('VC-15');
+  await choose(log.getByLabel('Machine', { exact: true }), 'VC-15');
   await log.getByLabel('Code', { exact: true }).selectOption('ATC');
   await expect(log.getByText('Rows: 1', { exact: true })).toBeVisible();
   await expect(

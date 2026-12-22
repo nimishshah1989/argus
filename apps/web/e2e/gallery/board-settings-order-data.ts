@@ -211,7 +211,7 @@ const PHONE_LISTS: [string, string[]][] = [
       ...SHELL,
       'a: Settings',
       'h2: Audit trail',
-      'select: Area',
+      'input: Area',
       'select: Person',
       'input: ',
       'input: ',

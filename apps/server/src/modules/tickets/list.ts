@@ -11,7 +11,7 @@ import * as tm from './mapper.js';
 import * as sql from './repo/ticket.js';
 import * as report from './repo/report.js';
 import { lockoutsOf, lockoutOf } from './lockout.js';
-import { taskParts } from './tasks.js';
+import { followUpsByParent, taskParts } from './tasks.js';
 import { pmPlanForJob } from './pm-close.js';
 import { machineDowntimeReports } from './repo/desk-reads.js';
 import {
@@ -108,9 +108,24 @@ async function queryList(
       workType: (row.work_type as string | null) ?? null,
     })),
   );
+  const done = await report.workDoneOf(
+    client,
+    tenantId,
+    page.filter((row) => row.status === 'closed').map((row) => row.id as string),
+  );
+  const followUps = await followUpsByParent(
+    client,
+    tenantId,
+    page.map((row) => row.id as string),
+    actor.role,
+  );
   for (const item of items) {
     const lockout = lockouts.get(item.id as string);
     if (lockout) item.lockout = lockout;
+    const work = done.get(item.id as string);
+    if (work) item.workDone = work;
+    const tasks = followUps.get(item.id as string);
+    if (tasks) item.followUps = tasks;
   }
   let nextCursor: string | null = null;
   if (rows.length > filters.limit) {
@@ -270,6 +285,24 @@ async function machineAverageOf(
 
 type LoadedEvent = Awaited<ReturnType<typeof sql.loadEvents>>[number];
 
+/** A follow-up task's "is the machine stopped?" answer, on the start that gave it (Bhaven's note D10). */
+function machineStoppedOf(event: LoadedEvent): { machineStopped?: boolean } {
+  const answer = event.payload?.machineStopped;
+  return typeof answer === 'boolean' ? { machineStopped: answer } : {};
+}
+
+/** Who an assign or a transfer named (ADR 0162; Bhaven's demo note D4), or null. */
+const toPersonOf = (event: LoadedEvent): string | null =>
+  event.type === 'assign' || event.type === 'transfer'
+    ? ((event.payload?.toPersonId as string | undefined) ?? null)
+    : null;
+
+/** The spare and the day back an update or a pause named (ADR 0297). */
+const spareAndDayOf = (event: LoadedEvent) => ({
+  spare: (event.payload?.spare as string | undefined) ?? null,
+  expectedOn: (event.payload?.expectedOn as string | undefined) ?? null,
+});
+
 /** One event of a ticket's detail reply. */
 function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEscalationStep>>) {
   return {
@@ -286,8 +319,9 @@ function eventReply(event: LoadedEvent, told: Awaited<ReturnType<typeof toldByEs
         ? ((event.payload?.level as string | undefined) ?? null)
         : null,
     task: (event.payload?.task as object | undefined) ?? null,
-    toPersonId:
-      event.type === 'assign' ? ((event.payload?.toPersonId as string | undefined) ?? null) : null,
+    toPersonId: toPersonOf(event),
+    ...spareAndDayOf(event),
+    ...machineStoppedOf(event),
     actingPersonId: event.actingPersonId,
     loginId: event.loginId,
   };

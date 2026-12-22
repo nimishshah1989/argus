@@ -11,6 +11,7 @@ import {
 import { statusMeaning, type StatusRef } from '../../../ui/meaning.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import { tagOf } from '../insight.js';
+import { shareStoryOf } from './adapter-share.js';
 import {
   reportState,
   type MinuteFigure,
@@ -31,9 +32,11 @@ import {
   minutesFacts,
   openingFacts,
   productionWaitFact,
+  followUpFact,
   closingFacts,
 } from './adapter-facts.js';
 import { peopleOf, historyOf } from './adapter-history.js';
+import { shownRef } from '../ticket-ref.js';
 
 const chip = (ref: StatusRef, t: TFunction): TicketChip => ({
   ...ref,
@@ -234,8 +237,8 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
   const rows = peopleOf(c, detail);
   return {
     back: { to: '/desk', label: t('detail.back') },
-    title: general ? ticket.ref : machine,
-    ref: general ? null : ticket.ref,
+    title: general ? shownRef(ticket.ref) : machine,
+    ref: general ? null : shownRef(ticket.ref),
     chips: chipsOf(detail, t),
     machineLine: machineLineOf(ticket, config),
     problem: ticket.problem,
@@ -243,13 +246,20 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
     facts: [
       ...openingFacts(c, ticket, detail.events),
       ...minutesFacts(c, ticket),
+      ...followUpFact(c, detail.tasks),
       ...closingFacts(c, ticket),
       ...productionWaitFact(c, ticket),
     ],
     report: reportCardOf(c, detail.report),
     share: {
       label: t('share.send'),
-      href: waMeUrl(shareText(ticket, { ...config, tenantName: brand }, 'full')),
+      href: waMeUrl(
+        shareText(
+          ticket,
+          { ...config, tenantName: brand, story: shareStoryOf(c, detail, rows) },
+          'full',
+        ),
+      ),
     },
     minutes,
     people: { heading: t('detail.people'), rows, empty: t('ticket.peopleEmpty') },

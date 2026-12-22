@@ -54,6 +54,7 @@ export const liveBoardEn = {
   'live.fleet.otherSegment': 'Other machines',
   'live.fleet.workRequests': 'Work requests (not machines): {{count}} open',
   'live.attending': 'On it: {{people}}',
+  'live.attendingRole': '{{name}} ({{role}})',
   'live.summary.notStarted': 'Nobody started',
   'live.summary.notStarted.sub': 'Stopped, nobody on it yet',
   'live.summary.progress': 'In progress',

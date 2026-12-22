@@ -9,7 +9,14 @@ import type { Ticket } from '../ticket.js';
 import type { EscalationLevel } from '../escalation.js';
 
 export type Command =
-  | { type: 'start'; personId: string; at?: Date; pickup?: boolean }
+  | {
+      type: 'start';
+      personId: string;
+      at?: Date;
+      pickup?: boolean;
+      /** A follow-up task only: the machine is stopped while the task is worked (note D10). */
+      machineStopped?: boolean;
+    }
   | { type: 'pause'; personId: string; reason: string; note?: string; assignToPersonId?: string }
   | { type: 'resume'; personId: string; note?: string }
   | { type: 'transfer'; personId: string; toPersonId?: string; toShift?: string; note: string }

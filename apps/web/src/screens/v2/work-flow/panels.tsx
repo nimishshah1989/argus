@@ -10,6 +10,7 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { factsOf } from './facts.js';
 import { anatomyShares, attention, hourLevels, nameMap } from './model.js';
 import { quietFacts } from './quiet.js';
+import { shownRef } from '../ticket-ref.js';
 
 /** One line naming the figures left out because nobody logged work yet. */
 function QuietNote({ labels }: { labels: string[] }) {
@@ -98,7 +99,7 @@ function NowList({ title, rows }: { title: string; rows: NowRow[] }) {
       <ul className="v2-wf-list">
         {rows.map((r) => (
           <li key={r.ticketId}>
-            <a href={`/desk/${r.ticketId}`}>{r.ref}</a> <span>{r.place}</span>
+            <a href={`/desk/${r.ticketId}`}>{shownRef(r.ref)}</a> <span>{r.place}</span>
             <span className="v2-sub"> {r.line}</span>
           </li>
         ))}

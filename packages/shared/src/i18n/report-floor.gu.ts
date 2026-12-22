@@ -3,6 +3,7 @@ import { reportFloorEn } from './report-floor.en.js';
 
 export const reportFloorGu = gujarati(reportFloorEn, {
   'reportFloor.hint': 'મશીન લખો, અથવા નીચે તેનું ગ્રુપ ટેપ કરો.',
+  'reportFloor.hintNoGroups': 'મશીનનો કોડ અથવા નંબર લખો.',
   'reportFloor.find': 'મશીન શોધો',
   'reportFloor.findPlaceholder': 'દા.ત. VC-17 અથવા ફક્ત 17',
   'reportFloor.recent': 'તમારાં તાજેતરનાં:',
@@ -63,4 +64,7 @@ export const reportFloorGu = gujarati(reportFloorEn, {
   'floor.lists.mineOf': '{{n}} માંથી હજી હાથ પર લીધી નથી',
   'floor.lists.pmOldest': '{{place}} સૌથી જૂનું ખુલ્લું PM કામ છે: {{wait}} થી ખુલ્લું.',
   'floor.lists.pmOf': '{{n}} ખુલ્લા PM કામમાંથી',
+  'reportFloor.keptTitle': 'હજી મોકલ્યું નથી',
+  'reportFloor.keptText':
+    '{{time}} વાગ્યે લખ્યું. તે જાય તે પહેલાં તમારું સાઇન ઇન પૂરું થઈ ગયું. મશીન હજી બંધ હોય તો તપાસીને મોકલો દબાવો.',
 });

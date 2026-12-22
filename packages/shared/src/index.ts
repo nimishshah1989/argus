@@ -8,6 +8,7 @@ export * from './ticket.js';
 export * from './channel.js';
 export * from './tasks.js';
 export * from './share.js';
+export * from './ticket-history.js';
 export * from './sla.js';
 export * from './ai.js';
 export * from './speech.js';

@@ -1,0 +1,1 @@
+- Technician machine page shows what was done, by whom and the downtime on past breakdowns (it showed dashes); a head can pick people on the duty roster and escalation ladder; Monthly report machine links open the machine; the floor stops pointing at groups a plant does not have.

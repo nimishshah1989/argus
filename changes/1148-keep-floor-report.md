@@ -1,0 +1,1 @@
+- Floor: a report sent just as the sign-in ended is no longer lost. After signing in again, the same person finds it filled in on Step 3 with "Not sent yet" and taps Send; it never sends itself and cannot make a second ticket.

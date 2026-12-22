@@ -25,6 +25,12 @@ export const closesEn = {
   'closes.gap.paused': '{{time}} paused',
   'closes.gap.pickup': '{{time}} waiting for pickup',
   'closes.gap.running': '{{time}} machine running',
+  'closes.why.running':
+    'The machine ran again before the finish, so repair ends there and the time is not split into waiting.',
+  'closes.why.irregular':
+    'This ticket was cancelled, disputed or changed kind, so these are the stored figures, not split into waiting.',
+  'closes.why.overridden':
+    "Someone set this ticket's minutes by hand, so these are those minutes, not split into waiting.",
   'closes.sum':
     'Downtime {{downtime}} = response {{response}} + waiting {{waiting}} + repair {{repair}}',
   'closes.waitingSum': 'Waiting {{waiting}} = {{parts}}',

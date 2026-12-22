@@ -1,0 +1,1 @@
+Tickets closed from the rule date count minutes one way everywhere: each time is read at its clock minute, so the close screen, ticket facts, WhatsApp, PDF, breakdown log, Excel and MTTR show the same Response, Repair and Downtime, and Response + Repair = Downtime. Tickets closed before keep their minutes.

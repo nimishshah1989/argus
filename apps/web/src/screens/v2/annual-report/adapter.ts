@@ -177,7 +177,8 @@ function addedLine(table: PageTable | undefined, say: Say): TakeawayData | null 
   const total = table.rows.find((row) => cell(row, 0) === 'Total');
   const categories = { ...table, rows: table.rows.filter((row) => cell(row, 0) !== 'Total') };
   const most = topRow(categories, 'Added');
-  if (!total || !most) return null;
+  // Nothing added this year: no sentence, rather than "0 machines were added; X added the most (0)".
+  if (!total || !most || numberValue(cell(total, added)) <= 0) return null;
   const values = { n: cell(total, added), category: cell(most, 0), most: cell(most, added) };
   return say('annual-report.added', values, 'neutral');
 }

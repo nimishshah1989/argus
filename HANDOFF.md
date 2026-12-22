@@ -2,30 +2,21 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-22 · **By:** project thread "Fix everything in Bhaven's review notes" · **Branch:** claude/project-thread-n6xplc
+**Updated:** 2026-12-22 · **By:** project thread "Rebuild the Desk per Bhaven's review" · **Branch:** claude/project-thread-fjdzs1
 
-## This PR: "This year" means this year (Bhaven's 22 Dec notes, row 17)
+## This PR: Bhaven's demo notes D5, D8, D7, D1, D2 + bug-sweep people lists (ADRs 0295–0298)
 
-- Seed `plan/review-thisyear-seed`: ADR 0228.
-- Engine (`packages/domain/src/analytics/engine.ts`): with a data-from date set and no span named, the default read
-  starts at the later of that date and 1 January of the run's year. No data-from date: unchanged (many-years tests).
-- Cosmos (data-from 2026-01-01 since the history load): no headline changes in 2026; from 1 Jan 2027 the default
-  reads 2027. Demo (data-from = its first day, Dec 2025): Today 555 → 534 breakdowns.
-- Annual report (tester): headline sums only the report year's months of the chart (ADR 0064 chart keeps every
-  year); period "1 January to <date> <year>"; Reports question "How the month and the year went" (seed pins 4 tests).
-- Tested: domain 1,408 pass (new default-read-this-year.test.ts fails without the fix), history-load + analytics
-  figures + board-today server tests 53 pass.
-- Unverified: Cosmos's stored data-from date read directly (inferred from infra/STAGING.md and the DB copy).
-
-## Before this
-
-- PR 1128 (3cbf8f86): Settings lists for the factory setup (row 36, ADR 0227), Today's year note (row 17).
+- D8: `team-adapter.ts` `row()` defaulted the second line to the machine (Mine/Team Closed, Team Cancelled); now the problem (+ "Repair <time>" when closed).
+- D5: Working now = one card per ticket (`jobsOf()` in `team-model.ts`), people "Name · Role · minutes"; Live board "On it: Asha (Lead), …" (`board/attend.ts`).
+- D7: kit `ui/v2/search-select.tsx` (`SearchSelect`) + `choice-control.tsx` (≤12 native menu, 13+ searchable); CodePicker's search box removed; floor Other work "Where?" is one field; phone: list kept above the keyboard (`useRoom`, `lift()`).
+- D1/D2: `packages/shared/src/ticket-history.ts` (history words + `historyLines`) feeds `shareText(…,'full')` `config.story` and the PDF "Work timeline" (`reports/pdf-template.ts`, tickets `ticketStory()`); resume note stored as text; update/pause `spare`, `expectedOn` in payload and reply.
+- ADR 0298: Hand to / pause hand-over / assign only to maintenance or vendor people who don't sign in only as operator, board or plant head (server 422, `tickets/targets.ts`); Done By / Supported By list repair teams; Done By starts with lead, else the closer who worked it.
+- Seed chain `plan/d5-d8-seed` → `plan/d7-search-select-seed` → `plan/d1-d2-history-seed` (main merged in, tip 5edfbb9).
 
 ## Next
 
-- Refresh `/mnt/project-files/bhaven-review/bhaven-review-status.xlsx` once this is live.
+- PR 1145 (clock-minute figures) is on hold for Nimish; if it changes `ticket.figures`, the message and PDF need no change.
 
-## Also in this PR (22 Dec, coordinator: one PR with the calendar fix)
+## Note
 
-- Monthly report and PM dates calendars keep all seven weekday columns (kit `HeatMatrixData.calendar`, seed plan/calendar-weekdays-seed merged into plan/review-thisyear-seed).
-- Demo seed fills machine categories (tag = kind code) and DG capacities, so Add machine pickers are not empty after the nightly reset.
+- `tools/*` vitest files need private data locally (`pnpm private-data:pull`, ADR 0241); CI has it.

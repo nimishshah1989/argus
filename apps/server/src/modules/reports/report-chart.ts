@@ -148,12 +148,12 @@ function linePath(style: SeriesStyle, scale: Frame, max: number): string {
 function xLabels(labels: ReportChart['labels'], scale: Frame): string {
   const rotate = labels.length > 10;
   return labels
-    .map(
-      (label, index) =>
-        `<text x="${scale.x(index).toFixed(1)}" y="${HEIGHT - BOTTOM + 18}" text-anchor="${
-          rotate ? 'end' : 'middle'
-        }" class="xlabel"${rotate ? ' transform="rotate(-40)"' : ''}>${esc(String(label))}</text>`,
-    )
+    .map((label, index) => {
+      // A slanted label turns about its own anchor point; a bare rotate() turns it about the corner of the chart.
+      const [x, y] = [scale.x(index).toFixed(1), HEIGHT - BOTTOM + 18];
+      const turn = rotate ? ` transform="rotate(-40 ${x} ${y})"` : '';
+      return `<text x="${x}" y="${y}" text-anchor="${rotate ? 'end' : 'middle'}" class="xlabel"${turn}>${esc(String(label))}</text>`;
+    })
     .join('');
 }
 

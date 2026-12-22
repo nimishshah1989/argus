@@ -1,4 +1,5 @@
 import { expect, test } from './test.js';
+import { choose } from './choose.js';
 import { floorMachine, signIn } from './fixtures.js';
 
 /**
@@ -12,7 +13,7 @@ test('the chat mic puts the spoken words in the message box', async ({ page }, t
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page, 'op');
   await page.goto('/floor/chat');
-  await page.getByLabel('About a machine', { exact: true }).selectOption({ label: machine.code });
+  await choose(page.getByLabel('About a machine', { exact: true }), { label: machine.code });
   const box = page.getByLabel('Message · type @ to mention', { exact: true });
   await box.fill('Spindle');
   await page.getByRole('button', { name: 'Speak', exact: true }).click();

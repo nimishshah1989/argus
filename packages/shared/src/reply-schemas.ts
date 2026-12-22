@@ -3,7 +3,7 @@ import { plantConfigSchema } from './config.js';
 import { pmPlanForJobSchema } from './pm.js';
 import { lockoutSchema } from './lockout.js';
 import { handbackSchema, slaPolicySchema, slaProjectionSchema } from './sla.js';
-import { taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
+import { followUpSchema, taskParentSchema, taskRowSchema, taskSummarySchema } from './tasks.js';
 import {
   escalationStateSchema,
   isoDateTimeSchema,
@@ -77,6 +77,17 @@ export const ticketReplySchema = ticketSchema
     /** Optional so a client that builds a reply by hand may leave it out; the server always sends it. */
     escalation: escalationStateSchema.optional(),
     lockout: lockoutSchema.nullable().optional(),
+    /** On a ticket list, a closed ticket with a breakdown report: what the report says was done, by whom, and its downtime. */
+    workDone: z
+      .object({
+        correctiveAction: z.string().nullable(),
+        doneByPersonIds: z.array(z.string()),
+        downtimeMin: z.number().int().nullable(),
+      })
+      .strict()
+      .optional(),
+    /** On a list row: the follow-up tasks left on this ticket that this login may see (Bhaven's note D9). */
+    followUps: z.array(followUpSchema).optional(),
   })
   .strict();
 export const stateReplySchema = z
