@@ -331,12 +331,7 @@ describe('who may act', () => {
   const who = (can: (ctx: ActorContext) => boolean) => ROLES.filter((role) => can(actor(role)));
 
   it('production answers, maintenance plans, a technician may start', () => {
-    expect(who((ctx) => canAnswerPm(ctx, 'Cell 1'))).toEqual([
-      'supervisor',
-      'head',
-      'plant_head',
-      'admin',
-    ]);
+    expect(who((ctx) => canAnswerPm(ctx, 'Cell 1'))).toEqual(['supervisor', 'plant_head', 'admin']);
     expect(who(canPlanPm)).toEqual(['head', 'admin']);
     expect(who(canStartPm)).toEqual(['technician', 'head', 'admin']);
     expect(who(canReadPmOccurrences)).toEqual([

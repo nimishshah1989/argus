@@ -89,5 +89,6 @@ a handover signed by production, and a PDF like form CE-MTN-F-10, as a draft bef
   by maintenance · Not handed over to production · Not reviewed"). A job not yet numbered prints "PM, not numbered
   yet", never its provisional reference. Who may print: anyone who reads the PM dates (`pm.view`). No drawn
   signature: the plant tool's signature pad is replaced by the signer's own login.
-- **Rule 7 (PM12).** `pm.answer` now includes the maintenance head; the date already records who confirmed it and
-  when.
+- **Rule 7 (PM12).** The maintenance head (anyone who plans PMs) may confirm a date; the date records who confirmed it
+  and when. Proposing another date stays production's (maintenance moves a date instead), and the head's PM list does
+  not ask them to confirm: it is a right, not a duty. `pm.answer` itself is unchanged.

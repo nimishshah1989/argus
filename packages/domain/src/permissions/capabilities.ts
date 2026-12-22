@@ -170,7 +170,7 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'ai.settings': ['admin'],
   'dashboards.use': ALL_ROLES,
   'pm.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
-  'pm.answer': ['supervisor', 'head', 'plant_head', 'admin'],
+  'pm.answer': ['supervisor', 'plant_head', 'admin'],
   'pm.plan': ['head', 'admin'],
   'pm.start': ['technician', 'head', 'admin'],
   'actions.mine': ALL_ROLES,
