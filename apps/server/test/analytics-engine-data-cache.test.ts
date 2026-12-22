@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { compareReplySchema, fixSearchReplySchema } from '@uptimo/shared';
+import { compareReplySchema, fixSearchReplySchema, STALE_OK_HEADER } from '@uptimo/shared';
 import { withTenant } from '../src/kernel/index.js';
 import { plantToday } from '../src/modules/plant/index.js';
 import { engineDataLoads } from '../src/modules/analytics/engine-data-cache.js';
@@ -62,7 +62,15 @@ describe('engineDataNow', () => {
 
   it('Compare answers from the kept load after a write, and the new load follows behind it', async () => {
     const compare = async () => {
-      const reply = await f.call('GET', '/api/v1/analytics/compare', f.tokens.plant_head!);
+      const reply = await f.app.inject({
+        method: 'GET',
+        url: '/api/v1/analytics/compare',
+        headers: {
+          host: 'plant-a.localhost',
+          authorization: `Bearer ${f.tokens.plant_head!}`,
+          [STALE_OK_HEADER]: '1',
+        },
+      });
       expect(reply.statusCode).toBe(200);
       return compareReplySchema.parse(reply.json());
     };
@@ -77,6 +85,18 @@ describe('engineDataNow', () => {
     expect((await compare()).stale).toBeUndefined();
     expect(engineDataLoads()).toBe(before + 1);
     expect((await search()).cases).toHaveLength(3);
+    expect(engineDataLoads()).toBe(before + 1);
+  });
+
+  it('an app that does not say it can take a stale answer gets the fresh one, loaded in the request', async () => {
+    const plain = async () =>
+      compareReplySchema.parse(
+        (await f.call('GET', '/api/v1/analytics/compare', f.tokens.plant_head!)).json(),
+      );
+    await plain();
+    const before = engineDataLoads();
+    await seedBreakdown('Chuck not gripping');
+    expect((await plain()).stale).toBeUndefined();
     expect(engineDataLoads()).toBe(before + 1);
   });
 });

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
-import { compareQuerySchema, type CompareReply } from '@uptimo/shared';
+import { compareQuerySchema, STALE_OK_HEADER, type CompareReply } from '@uptimo/shared';
 import { canAnalytics, canMoney, comparePair } from '@uptimo/domain';
 import { contract, refuse, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
@@ -101,9 +101,10 @@ export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
       if (checked.problem) return reply.code(checked.problem.status).send(checked.problem.body);
       const { a, b, asOf: asked } = checked.query;
       const money = canMoney(actor);
+      const staleOk = request.headers[STALE_OK_HEADER] === '1';
       const out = await withTenant(pool, ctx.tenantId, async (tx) => {
         const asOf = asked ?? (await plantToday(tx, ctx.tenantId));
-        const { data, stale } = await engineDataRecent(pool, tx, ctx.tenantId);
+        const { data, stale } = await engineDataRecent(pool, tx, ctx.tenantId, staleOk);
         const profile = await readProfile(tx, ctx.tenantId);
         return {
           asOf,

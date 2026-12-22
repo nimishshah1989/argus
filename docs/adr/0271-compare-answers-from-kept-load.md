@@ -16,6 +16,9 @@ now, that load answers at once and a new one starts behind the reply in its own 
 a failure only waits for the next read). The next read finds the new load kept. A plant with no kept load (after a
 restart) still waits for one.
 
+Only an app that says it can take such an answer gets one: it sends `x-uptimo-stale-ok: 1` (`STALE_OK_HEADER`). Any
+other caller, such as a browser still on an older app whose reply schema is strict, waits for the fresh load as before.
+
 The reply says so: `stale: true` (only when it is; `compareReplySchema`). The web app does not keep a stale answer as
 fresh, and the Compare page reads again after 2 s, up to five times, so the new numbers replace the old ones within
 seconds without a reload.
@@ -30,4 +33,4 @@ Fix Finder keeps `engineDataNow`: a technician searches right after closing a ti
 - Test: `analytics-engine-data-cache.test.ts` (Compare after a write loads nothing in the request and is marked stale;
   the load follows; the next answer is fresh). Checked in a browser with the API role alone: stale answer, re-read 2 s
   later, fresh.
-- A browser still on an app older than this change rejects a stale reply (its schema is strict) until it updates.
+- A browser still on an older app never gets a stale reply: it sends no header, so it waits for the fresh load.

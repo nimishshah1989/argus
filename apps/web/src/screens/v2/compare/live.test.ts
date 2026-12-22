@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
-import type { CompareReply } from '@uptimo/shared/compare-pair';
+import { STALE_OK_HEADER, type CompareReply } from '@uptimo/shared/compare-pair';
 import { NotComputed } from '../figures/live-error.js';
 import { answerKey, realT } from '../printed-page/test-support.js';
 import { compareQuery, liveCompare } from './live.js';
@@ -83,9 +83,11 @@ describe('compareQuery', () => {
     const query = compareQuery({ a: 'VC-28', b: 'VC 22' });
     expect(query.queryKey).toEqual(['analytics-compare', 'VC-28', 'VC 22']);
     expect(await query.queryFn()).toEqual(REPLY);
-    expect(http).toHaveBeenLastCalledWith('/api/v1/analytics/compare?a=VC-28&b=VC%2022');
+    // Each read says the app can take a stale answer (ADR 0271).
+    const staleOk = { headers: { [STALE_OK_HEADER]: '1' } };
+    expect(http).toHaveBeenLastCalledWith('/api/v1/analytics/compare?a=VC-28&b=VC%2022', staleOk);
     await compareQuery({ a: '', b: '' }).queryFn();
-    expect(http).toHaveBeenLastCalledWith('/api/v1/analytics/compare');
+    expect(http).toHaveBeenLastCalledWith('/api/v1/analytics/compare', staleOk);
   });
 });
 
