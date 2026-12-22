@@ -184,6 +184,13 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Finish time of a task                             | Bhaven's note D10 | new    | Done sheet: the close screen's 5 min earlier / Now / 5 min later                          |
 | Follow-up downtime                                | Bhaven's note D10 | new    | ticket facts of the breakdown, its own line apart from the repair downtime                |
 
+## Bhaven's note D10, the task clock (22 Dec 2026)
+
+| Item                                                       | Source          | v2   | Where in v2                                                     |
+| ---------------------------------------------------------- | --------------- | ---- | --------------------------------------------------------------- |
+| Typed machine-stopped minutes on a task started before D10 | task Done sheet | same | kept only for those tasks; every new task is timed by the clock |
+| A task's own machine-stopped minutes                       | Follow-up card  | same | the task's Follow-up card, as before                            |
+
 ## Close screen on corrected tickets (demo test of PR 1137, 22 Dec 2026)
 
 | Item                                   | Source            | v2     | Where in v2                  |
