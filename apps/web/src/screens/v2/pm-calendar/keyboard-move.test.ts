@@ -48,7 +48,7 @@ const table = (items: PmCalendarItem[], canMove = true) =>
   renderToStaticMarkup(h(JobsTable, { model: model(items, canMove), onChoose: () => {} }));
 
 describe('the PM jobs list', () => {
-  it('gives every movable job a Move to date button named for its machine', () => {
+  it('gives every movable job a Move to another day button named for its machine', () => {
     const page = table([job('PMC-1'), job('PMC-22', { status: 'open' })]);
     expect(page).toContain('data-job-button="PMC-1"');
     expect(page).toContain('data-job-button="PMC-22"');
@@ -56,7 +56,7 @@ describe('the PM jobs list', () => {
     expect(page).toContain('Planned');
   });
 
-  it('offers Move to date on no job the server would refuse to move, and to nobody but a head or an admin', () => {
+  it('offers Move to another day on no job the server would refuse to move, and to nobody but a head or an admin', () => {
     expect(table([job('PMC-3', { movable: false })])).not.toContain('data-job-button');
     expect(table([job('PMC-1')], false)).not.toContain('data-job-button');
     // Every job of the month is still listed for a reader, with its state.

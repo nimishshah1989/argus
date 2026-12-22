@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { ActorContext } from '@uptimo/domain';
 import {
   countsOf,
+  CARDS,
+  cardRowsOf,
   figuresOf,
   loadMatrix,
   firstView,
@@ -82,16 +84,20 @@ describe('the lists', () => {
 describe('the figures and the load grid', () => {
   const t = (key: string, v?: Record<string, string | number>) =>
     `${key}${v ? JSON.stringify(v) : ''}`;
-  it('gives four tiles, number first, each opening its list', () => {
+  it('gives four tiles, number first, each opening exactly its own rows (Bhaven PM2)', () => {
     const tiles = figuresOf(SAMPLE, t);
     expect(tiles.map((f) => f.value)).toEqual(['3', '1', '1', '1']);
     expect(tiles.map((f) => f.link?.href)).toEqual([
-      '/analytics/pm-dates?view=locked',
-      '/analytics/pm-dates?view=waiting',
-      '/analytics/pm-dates?view=agreed',
-      '/analytics/pm-dates?view=closed',
+      '/analytics/pm-dates?card=soon#pm-list',
+      '/analytics/pm-dates?card=unanswered#pm-list',
+      '/analytics/pm-dates?card=noPeople#pm-list',
+      '/analytics/pm-dates?card=missed#pm-list',
     ]);
     expect(tiles[3]?.status).toBe('bad');
+    for (const card of CARDS)
+      expect(cardRowsOf(SAMPLE.items, card, TODAY, SAMPLE.noticeDays)).toHaveLength(
+        Number(tiles[CARDS.indexOf(card)]?.value),
+      );
   });
   it('lays six weeks from this Monday, Monday to Saturday, open dates only', () => {
     const m = loadMatrix(SAMPLE.items, TODAY, t, (d) => d);

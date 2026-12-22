@@ -105,8 +105,9 @@ describe('the calendar reads the planned PM dates (ADR 0148)', () => {
     ['proposed', true],
     ['notified', true],
     ['confirmed', true],
-    ['locked', false],
-    ['assigned', false],
+    // Bhaven PM10: a locked date with no job drags too; the move unlocks it.
+    ['locked', true],
+    ['assigned', true],
     ['in_progress', false],
     ['done', false],
     ['missed', false],
