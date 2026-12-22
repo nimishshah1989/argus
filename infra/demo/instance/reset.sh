@@ -4,6 +4,8 @@
 # The nightly run also stops and deletes prospects' trials that are past their last day (infra/DEMO.md, "Prospect trials"). Trials, by hand:
 #   sudo /opt/demo/reset.sh trial new "Acme Forgings" [--days 3] [--slug acme]   prints the address and the logins
 #   sudo /opt/demo/reset.sh trial extend <address> [--days N]  |  trial end <address>  |  trial list
+#   sudo /opt/demo/reset.sh release    (what update.sh runs on every deploy) migrates and restarts on the new release but
+#                                      KEEPS the demo company, its tickets and everyone's sign-ins; only the nightly reset rebuilds.
 # Only ever touches the demo database on this machine.
 set -euo pipefail
 cd /opt/demo
@@ -68,18 +70,31 @@ if [ "${1:-}" = trial ]; then
   exit 0
 fi
 
+healthy() {
+  for _ in $(seq 1 30); do
+    docker compose exec -T server wget -qO- http://localhost:3001/api/v1/health >/dev/null 2>&1 && { echo "demo $1: ok"; exit 0; }
+    sleep 2
+  done
+  echo "demo $1: server did not become healthy" >&2; exit 1
+}
+
 docker compose stop server worker
 # Whatever fails below, put the server and its worker back so the demo is not left offline.
 trap 'docker compose up -d server worker >/dev/null 2>&1 || true' ERR
 run scripts/migrate.ts
+
+# A release must not rebuild the company: that deletes every sign-in and gives every ticket a new id, so whoever is
+# using the demo (a presenter mid-demo, a prospect on a trial) is signed out and their open pages break (22 Dec 2026).
+if [ "${1:-}" = release ]; then
+  addresses || echo "demo release: trial addresses not refreshed" >&2
+  docker compose up -d
+  healthy release
+fi
+
 # demo:reset refuses a database holding any other company, so a wrong database changes nothing.
 run tools/demo-company.ts reset --allow-remote
 # Trials past their last day: logins stop the night after it, the company is deleted the night after that.
 run tools/demo-trial.ts sweep --allow-remote || echo "demo reset: the trial sweep failed" >&2
 addresses || echo "demo reset: trial addresses not refreshed" >&2
 docker compose up -d
-for _ in $(seq 1 30); do
-  docker compose exec -T server wget -qO- http://localhost:3001/api/v1/health >/dev/null 2>&1 && { echo "demo reset: ok"; exit 0; }
-  sleep 2
-done
-echo "demo reset: server did not become healthy" >&2; exit 1
+healthy reset
