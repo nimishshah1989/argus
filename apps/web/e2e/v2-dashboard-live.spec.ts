@@ -51,7 +51,7 @@ test('the Dashboard opens at its v1 address with the engine’s figures; a machi
   );
   await signIn(page, 'head');
   await expect(page).toHaveURL(/\/analytics\/today$/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   const reply = unpackIds((await (await response).json()) as FiguresReply);
 
   // The engine sends every number figure; Today cards the headline ones; the strip is built from the desk's own state.

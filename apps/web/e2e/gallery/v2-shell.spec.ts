@@ -10,7 +10,7 @@ const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', e
 async function open(page: Page, width = 1440, theme = 'light') {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(`/gallery?view=v2-dashboard&theme=${theme}`);
-  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('November is')).toBeVisible(); // the figures are in: the shell is the final one
   await expect(search(page)).toBeVisible();
 }

@@ -20,7 +20,7 @@ async function open(page: Page, url = PAGE) {
   // The pointer starts at the page's top left corner, over the slim rail, which then slides open over the page's edge
   // (Bhaven's review row 23); a person reading the page has it over the page.
   await page.mouse.move(720, 450);
-  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('November is')).toBeVisible();
 }
 const closed = async (page: Page) => {
@@ -38,7 +38,7 @@ test('a machine chip is a link to that machine’s page and opens no drawer; Bac
   await machineLinkGoesToPage(page, machine(decision(page), 'VC-67'), 'VC-67');
   await closed(page);
   expect(params(page).get('view')).toBe('v2-dashboard');
-  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await page.goForward();
   await onMachinePage(page, 'VC-67');
   await page.goBack();
@@ -68,7 +68,7 @@ test('a person chip opens that person; Back closes it and the page is as before;
   await expect(drawer(page).getByText('Senior technician')).toBeVisible();
   await page.goBack();
   await closed(page);
-  await expect(page.getByRole('heading', { level: 1, name: 'Today', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await page.goForward();
   await expect(drawer(page)).toHaveAttribute('aria-label', 'Arjun V');
 });
