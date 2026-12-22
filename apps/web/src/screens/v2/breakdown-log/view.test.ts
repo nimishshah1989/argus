@@ -36,6 +36,11 @@ const markup = draw(model);
 const asked = (query: Partial<LogQuery>) =>
   draw(logFromFigures(workbookLog, { ...EMPTY_QUERY, ...query }, realT)!);
 
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** A filter's option: a menu `<option>`, or a row of the searchable box a long list gets (ADR 0296). */
+const option = (value: string, label = '') =>
+  new RegExp(`(<option value="${escape(value)}"|data-value="${escape(value)}"[^>]*)>${escape(label)}`);
+
 describe('the Breakdown Log as the reader sees it', () => {
   it('reads each date filter option the way the column prints it, and filters by the day the engine printed', () => {
     const printed = model.options.date[0]!;
@@ -55,12 +60,10 @@ describe('the Breakdown Log as the reader sees it', () => {
       'Nov',
       'Dec',
     ];
-    expect(markup).toContain(
-      `<option value="${printed}">${d}-${months[Number(m) - 1]}-${y}</option>`,
-    );
+    expect(markup).toMatch(option(printed, `${d}-${months[Number(m) - 1]}-${y}`));
     // The other filters keep the engine's own text for value and label.
     const shift = model.options.shift[0]!;
-    expect(markup).toContain(`<option value="${shift}">${shift}</option>`);
+    expect(markup).toMatch(option(shift, shift));
   });
 
   it('opens a row’s own ticket through the router, not by reloading the app', () => {
@@ -88,14 +91,12 @@ describe('the Breakdown Log as the reader sees it', () => {
       'Nov',
       'Dec',
     ];
-    expect(markup).toContain(
-      `<option value="${newest}">${names[Number(month) - 1]} ${year}</option>`,
-    );
-    expect(markup).toContain(`<option value="${model.options.person[0]}">`);
+    expect(markup).toMatch(option(newest!, `${names[Number(month) - 1]} ${year}`));
+    expect(markup).toMatch(option(model.options.person[0]!));
   });
 
   it('reads a code with what it means in the Code filter, and its badge says it too', () => {
-    expect(markup).toContain('<option value="E">E — Electronics/Electrical</option>');
+    expect(markup).toMatch(option('E', 'E — Electronics/Electrical'));
     const row = asked({ filters: { ...EMPTY_QUERY.filters, code: 'E' } });
     expect(row).toContain('title="E: Electronics/Electrical"');
     expect(row).toContain('<span class="v2-sr">: Electronics/Electrical</span>');

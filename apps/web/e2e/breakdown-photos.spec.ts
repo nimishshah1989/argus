@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { MACHINES, signIn } from './fixtures.js';
+import { choose } from './choose.js';
 
 /** A tiny real PNG (1 × 1 pixel), so the browser can draw it and the server knows it as a photo. */
 const PNG = Buffer.from(
@@ -20,13 +21,13 @@ test('photos picked on the add form show on the ticket', async ({ page }, testIn
   await signIn(page, 'admin');
   await page.goto('/analytics/breakdowns/new');
   const form = page.getByRole('form', { name: 'Add a breakdown' });
-  await form.getByLabel('Machine ID').selectOption({ label: machine.code });
+  await choose(form.getByLabel('Machine ID'), { label: machine.code });
   await form.getByLabel('Date').fill('2026-03-13');
   await form.getByLabel('Time it stopped').fill(`${hour}:${minute}`);
   await form.getByLabel('Problem description').fill(`Chip conveyor jam ${hour}${minute}`);
   await form.getByLabel('Machine downtime (min)').fill('20');
-  await form.getByLabel('Breakdown Category').selectOption({ index: 1 });
-  await form.getByLabel('Maintenance Code').selectOption({ index: 1 });
+  await choose(form.getByLabel('Breakdown Category'), { index: 1 });
+  await choose(form.getByLabel('Maintenance Code'), { index: 1 });
   await form
     .getByLabel('Choose from gallery')
     .setInputFiles({ name: 'conveyor.png', mimeType: 'image/png', buffer: PNG });
@@ -55,13 +56,13 @@ test('a row of the Breakdown log opens its breakdown', async ({ page }, testInfo
   await signIn(page, 'admin');
   await page.goto('/analytics/breakdowns/new');
   const form = page.getByRole('form', { name: 'Add a breakdown' });
-  await form.getByLabel('Machine ID').selectOption({ label: machine.code });
+  await choose(form.getByLabel('Machine ID'), { label: machine.code });
   await form.getByLabel('Date').fill('2026-03-14');
   await form.getByLabel('Time it stopped').fill(`${hour}:${minute}`);
   await form.getByLabel('Problem description').fill(problem);
   await form.getByLabel('Machine downtime (min)').fill('25');
-  await form.getByLabel('Breakdown Category').selectOption({ index: 1 });
-  await form.getByLabel('Maintenance Code').selectOption({ index: 1 });
+  await choose(form.getByLabel('Breakdown Category'), { index: 1 });
+  await choose(form.getByLabel('Maintenance Code'), { index: 1 });
   await form.getByRole('button', { name: 'Save breakdown', exact: true }).click();
   await expect(page).toHaveURL(/\/desk\/[0-9a-f-]{36}$/);
   const ticketUrl = page.url();

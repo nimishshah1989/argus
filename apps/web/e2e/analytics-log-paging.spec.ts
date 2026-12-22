@@ -3,6 +3,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { expect, test } from './test.js';
 import { signIn } from './fixtures.js';
 import { FIGURES_READ } from './figures-route.js';
+import { choose } from './choose.js';
 
 /**
  * Ticket 87 and 91: the Breakdown Log opens on one page of rows. The figures reply is stubbed with the plant's
@@ -145,7 +146,7 @@ test('the Breakdown Log opens on its newest rows of 1,343 and brings older ones 
   await expect(rows.nth(PAGE).getByRole('cell').first()).toHaveText('1333');
 
   // A filter starts the list again, and the count of the whole log stays in sight.
-  await log(page).getByLabel('Machine', { exact: true }).selectOption('VC-2');
+  await choose(log(page).getByLabel('Machine', { exact: true }), 'VC-2');
   await expect(page.getByText(/^1,343 rows · Records to 11-Nov-2026$/)).toBeVisible();
   await expect(page.getByText(/The log holds 1,343 entries/)).toBeVisible();
   await expect(log(page).getByText('Rows: 34', { exact: true })).toBeVisible();
@@ -190,7 +191,7 @@ test('a sorted log keeps each ticket link right, puts dashes last and keeps its 
   );
 
   // A filter keeps the sort, and the dashes of the narrowed log are at its end.
-  await log(page).getByLabel('Machine', { exact: true }).selectOption('VC-2');
+  await choose(log(page).getByLabel('Machine', { exact: true }), 'VC-2');
   await expect(downtime).toHaveAttribute('aria-sort', 'ascending');
   await expect(log(page).getByText('Rows: 34', { exact: true })).toBeVisible();
   await expect(rows.first().locator('td:nth-child(8)')).not.toHaveText('—');
