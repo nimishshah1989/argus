@@ -149,6 +149,9 @@ async function listItems(pool: Pool, request: FastifyRequest, reply: FastifyRepl
   reply.send(rows);
 }
 
+/** The longest list code, matching `code` in the plant-settings contracts. */
+const LIST_CODE_MAX = 40;
+
 async function upsertListItem(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return;
@@ -158,7 +161,13 @@ async function upsertListItem(pool: Pool, request: FastifyRequest, reply: Fastif
     reply.code(404).send(apiError('not_found', 'Unknown list'));
     return;
   }
+  // The code comes from the path, so the body contract never sees it: hold it to the list code's own limit
+  // (1-40 characters, as the settings lists route and every reply say), or a 41st character is stored for good.
   const parsed = listUpsertSchema.safeParse(request.body);
+  if (code.trim() === '' || code.length > LIST_CODE_MAX) {
+    reply.code(422).send(apiError('validation', 'Invalid list item', 'code'));
+    return;
+  }
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path.join('.');
     reply.code(422).send(apiError('validation', 'Invalid list item', field));
