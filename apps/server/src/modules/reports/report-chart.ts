@@ -55,7 +55,7 @@ function seriesMax(series: readonly ReportChartSeries[]): number {
       if (value !== null && Number.isFinite(value) && value > max) max = value;
     }
   }
-  return niceMax(max > 0 ? max : 1);
+  return max > 0 ? max : 1;
 }
 
 /**
@@ -68,14 +68,6 @@ export function niceMax(max: number): number {
   const steps = power >= 10 ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
   const step = Math.max(1, (steps.find((m) => m * power >= raw - 1e-9) ?? 10) * power);
   return step * 4;
-}
-
-/** A round top for an axis: 1, 2, 5 or 10 times a power of ten, so the gridlines read as whole numbers. */
-function niceMax(value: number): number {
-  const power = 10 ** Math.floor(Math.log10(value));
-  const fraction = value / power;
-  const step = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10;
-  return step * power;
 }
 
 const LEFT = 34;
