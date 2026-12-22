@@ -16,7 +16,9 @@ What the demo database showed (read-only, 22 Dec 16:08Z, `ai_suggestion` feature
 What changed:
 - `voice-note.ts`: records at 48 kbit/s where the phone obeys, in 1 s slices, and stops a note at 90% of the limit.
 - `speak-state.ts`: one failed note asks for the note again; only two failures in a row move to the phone's
-  recogniser, with a message (`speak.status.notePhone`).
+  recogniser, with a message (`speak.status.notePhone`). While the backup is in use the sheet keeps a line above
+  box 1 (`speak.backup`): "Backup in use: this phone's own voice typing, not the plant's voice service...", and the
+  English box says it was made from the word list. Closing and reopening the sheet tries the service again.
 - `data/speech.ts`: the speech status is retried twice.
 - `sarvam.ts`: when the English leg fails, the heard words are translated as text (`sarvam-translate:v1`), with one
   more try on 429. Measured 22 Dec: 6 of 96 English legs came back 429 when notes were read back to back.

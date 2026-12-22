@@ -110,6 +110,7 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
   const { state } = p.speak;
   return (
     <>
+      {p.speak.onBackup ? <BackupNote /> : null}
       <label className="v2-floor-label" htmlFor="speak-said">
         {t('speak.said', { language: p.language })}
       </label>
@@ -137,6 +138,16 @@ function SaidBox(p: { lang: SpeechLang; language: string; speak: Speak }) {
         <Button onClick={p.speak.fresh}>{t('speak.fresh')}</Button>
       </div>
     </>
+  );
+}
+
+/** Shown while the phone's own recogniser stands in for the plant's voice service, so nobody mistakes it for it. */
+function BackupNote() {
+  const { t } = useTranslation();
+  return (
+    <p className="v2-speak-status" role="note" data-backup="true">
+      {t('speak.backup')}
+    </p>
   );
 }
 

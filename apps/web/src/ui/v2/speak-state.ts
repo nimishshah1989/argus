@@ -89,7 +89,11 @@ function useVoiceNote(o: { service: SpeakService | undefined; lang: SpeechLang; 
     return heard;
   };
   const reset = () => (noteId.current = undefined);
-  return { on, begin, finish, noteId, reset };
+  /** True when the plant reads notes on the server but this sheet gave up on it: the backup is in use. */
+  const onBackup = () => Boolean(o.service?.server) && gaveUp();
+  /** A sheet opened again tries the server again. */
+  const tryServerAgain = () => (failures.current = 0);
+  return { on, begin, finish, noteId, reset, onBackup, tryServerAgain };
 }
 
 interface Listen {
@@ -194,8 +198,13 @@ export function useSpeak(o: SpeakOptions) {
 
   // Closing the sheet or changing the language ends the session and clears both boxes.
   useEffect(() => fresh, [open, lang]);
+  useEffect(() => {
+    if (!open) note.tryServerAgain();
+  }, [open]);
   return {
     state,
+    /** The phone's own recogniser is standing in for the plant's voice service; the sheet says so while it is. */
+    onBackup: note.onBackup(),
     setSaid,
     setEnglish: (english: string) =>
       patch({
