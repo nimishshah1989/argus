@@ -198,6 +198,17 @@ export async function shiftsOf(tx: Db, tenantId: string): Promise<Record<string,
   ).rows;
 }
 
+/** How long each working shift of the plant is, in minutes; a shift switched off is left out. */
+export async function shiftLengths(tx: Db, tenantId: string): Promise<number[]> {
+  const rows = await tx.query(
+    `SELECT (EXTRACT(EPOCH FROM (ends_at - starts_at)) / 60)::int
+              + CASE WHEN ends_at <= starts_at THEN 1440 ELSE 0 END AS minutes
+       FROM shift WHERE tenant_id = $1 AND active ORDER BY code`,
+    [tenantId],
+  );
+  return rows.rows.map((row) => row.minutes as number);
+}
+
 export interface MachineFamily {
   machine: {
     id: string;

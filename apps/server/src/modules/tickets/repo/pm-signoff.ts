@@ -122,3 +122,26 @@ export async function pmTicketsAwaitingSignature(
   ).rows as { ticket_id: string }[];
   return new Set(rows.map((row) => row.ticket_id));
 }
+
+/**
+ * The signatures on the filed PM reports of these jobs, by job. A job with no report, or with one filed before
+ * sign-off was in the app, is absent: nobody signs it (ADR 0276 rule 5).
+ */
+export async function pmSignoffsOf(
+  tx: Db,
+  tenantId: string,
+  ticketIds: readonly string[],
+): Promise<Map<string, PmSignoffs>> {
+  if (ticketIds.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT ON (r.ticket_id) r.ticket_id, r.pm_report->'signoffs' AS signoffs
+         FROM breakdown_report r JOIN ticket t ON t.tenant_id = r.tenant_id AND t.id = r.ticket_id
+        WHERE r.tenant_id = $1 AND r.ticket_id = ANY($2::uuid[]) AND r.pm_report IS NOT NULL
+          AND t.raised_channel = 'pm' AND t.status = 'closed'
+        ORDER BY r.ticket_id, r.submitted_at DESC`,
+      [tenantId, ticketIds],
+    )
+  ).rows as { ticket_id: string; signoffs: PmSignoffs | null }[];
+  return new Map(rows.flatMap((row) => (row.signoffs ? [[row.ticket_id, row.signoffs]] : [])));
+}

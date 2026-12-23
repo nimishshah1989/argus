@@ -34,3 +34,19 @@ job's checklist and answers it; the answer shows on the PM report.
 
 - Nobody is notified when a request or an answer is written; both are read where the work is done.
 - Carrying an unanswered request to the next PM, or turning one into a ticket.
+
+## Addendum, 23 Dec 2026: taking the machine back from the Floor
+
+ADR 0276 lets an operator sign the PM report for production from their own login, but nothing on the Floor led there.
+
+- The same list shows every PM finished in the last 14 days, and one whose machine production has not taken back for up
+  to 90 days. A machine that waits for production stands first, under "Ready to take back".
+- "Take the machine back" signs the production place on the report, with optional remarks. Who may sign and in which
+  order stay ADR 0276's: maintenance first, never the same person for both, never from a shared phone. A shared phone
+  is told to use one's own login.
+- A PM that is being worked on stands before the coming ones.
+- Agreeing or moving a PM date stays with the production supervisor, plant head and admin.
+- A shared floor or repair phone lists the people who do the work there: not the admin's or the live board's seat, and
+  not the plant head. A supervisor's or head's shared phone still lists the plant head. Whoever is listed can be chosen,
+  and nobody else can. A phone already being used by someone now left off keeps them until it is next asked.
+- The demo company has one shared floor phone, sign-in `floor`, so this can be shown.

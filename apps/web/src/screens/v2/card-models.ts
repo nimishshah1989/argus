@@ -19,6 +19,8 @@ import { cellLogModel } from './cell-change-log/adapter.js';
 import { capacityTiles } from './capacity/model.js';
 import { CAPACITY_SAMPLE } from './capacity/sample.js';
 import { pmAnalysisTiles } from './pm-analysis/model.js';
+import { dayTiles } from './pm-day/model.js';
+import { PM_DAY_SAMPLE } from './pm-day/sample.js';
 import { PM_ANALYSIS_SAMPLE } from './pm-analysis/sample.js';
 import { compareFixture } from './compare/fixture.js';
 import { COMPARABLE } from './compare/fixture-rows.js';
@@ -95,6 +97,7 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
     capacity: () => capacityTiles(CAPACITY_SAMPLE, t),
     'pm-analysis': () => pmAnalysisTiles(PM_ANALYSIS_SAMPLE, t),
+    'pm-day': () => dayTiles(PM_DAY_SAMPLE, t),
     'category-cell': () => categoryCellFromReply(reply),
     'cell-change-log': () => cellLog(reply, t),
     compare: () => compareFixture({ a: COMPARABLE[0] ?? '', b: COMPARABLE[1] ?? '' }),

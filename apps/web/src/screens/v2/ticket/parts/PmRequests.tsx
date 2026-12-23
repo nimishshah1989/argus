@@ -24,7 +24,9 @@ export const waitingIn = (item: Pick<PmRequestItem, 'requests'> | null | undefin
   item?.requests.filter((request) => request.answer === null).length ?? 0;
 
 /** One box of words and its button. A refused or failed send keeps the words and says why. */
-function WordsForm(props: {
+export function WordsForm(props: {
+  /** The words may be left empty (remarks beside a signature). */
+  optional?: boolean;
   words: { label: string; placeholder: string; send: string };
   start?: string;
   send: (text: string) => Promise<unknown>;
@@ -57,7 +59,7 @@ function WordsForm(props: {
       <div className="v2-pmr-buttons">
         <Button
           primary
-          disabled={save.isPending || text.trim() === ''}
+          disabled={save.isPending || (!props.optional && text.trim() === '')}
           onClick={() => save.mutate()}
         >
           {save.isPending ? t('common.saving') : props.words.send}

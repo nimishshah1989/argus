@@ -94,6 +94,7 @@ const TodayDrillRoute = page(() => import('./screens/v2/analytics-routes.js'), '
 const PlannerRoute = page(() => import('./screens/v2/planner/View.js'), 'PlannerRoute');
 const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'WorkFlowRoute');
 const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
+const PmDayRoute = page(() => import('./screens/v2/pm-day/View.js'), 'PmDayRoute');
 const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDatesRoute');
 const PmAnalysisRoute = page(() => import('./screens/v2/pm-analysis/View.js'), 'PmAnalysisRoute');
 const CapacityRoute = page(() => import('./screens/v2/capacity/View.js'), 'CapacityRoute');
@@ -123,6 +124,15 @@ function GalleryRoute() {
     </main>
   );
 }
+
+/** The pages beside the PM calendar. */
+const PM_ROUTES = (
+  <>
+    <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
+    <Route path="/analytics/pm-day/:day" element={<PmDayRoute />} />
+    <Route path="/analytics/pm-analytics" element={<PmAnalysisRoute />} />
+  </>
+);
 
 export function App() {
   const location = useLocation();
@@ -164,8 +174,7 @@ export function App() {
           <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
           <Route path="/analytics/park" element={<ParkRoute />} />
           <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
-          <Route path="/analytics/pm-dates" element={<PmDatesRoute />} />
-          <Route path="/analytics/pm-analytics" element={<PmAnalysisRoute />} />
+          {PM_ROUTES}
           <Route path="/analytics/capacity" element={<CapacityRoute />} />
           <Route path="/analytics/capacity/models/:key" element={<ModelRoute />} />
           <Route path="/chat" element={<ChatRoute />} />

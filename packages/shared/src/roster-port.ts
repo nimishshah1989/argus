@@ -22,6 +22,8 @@ export type RosterAvailabilityPort = (
     day: string;
     available: boolean;
     shiftCode: string | null;
+    /** The length of the person's planned work that day; absent when the roster cannot say. */
+    minutes?: number | null;
     reason: 'off' | 'leave' | 'not_rostered' | null;
   }>
 >;

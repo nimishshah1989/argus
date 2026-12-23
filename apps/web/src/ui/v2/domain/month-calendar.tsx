@@ -7,6 +7,7 @@ import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import '@fullcalendar/react/themes/classic/palette.css';
 import type { EventDisplayInfo, EventDropInfo } from '@fullcalendar/react';
+import { fill } from '../../../i18n/fill.js';
 import { Icon } from '../icons.js';
 import {
   gridRange,
@@ -36,7 +37,15 @@ export type MonthCalendarProps = {
   onRange: (range: CalendarRange) => void;
   /** A chip was pressed: the screen opens that machine. */
   onOpen: (code: string) => void;
+  /** A day was pressed, by its number (a link, so the keyboard reaches it) or by its empty space. */
+  onOpenDay?: (day: string) => void;
 };
+
+/** The plant day of a grid cell: the calendar hands over midnight on the reader's clock. */
+const dayOfCell = (at: Date): string =>
+  [at.getFullYear(), at.getMonth() + 1, at.getDate()]
+    .map((n) => String(n).padStart(2, '0'))
+    .join('-');
 
 /** A chip's state as an icon, so colour never carries it alone. */
 const ICON = { planned: 'wrench', open: 'clock', done: 'check', missed: 'close' } as const;
@@ -64,7 +73,7 @@ function Chip({ info }: { info: EventDisplayInfo }) {
 }
 
 export default function MonthCalendar(props: MonthCalendarProps) {
-  const { events, editable, initialDate, words, onMove, onRange, onOpen } = props;
+  const { events, editable, initialDate, words, onMove, onRange, onOpen, onOpenDay } = props;
   const drop = async (info: EventDropInfo): Promise<void> => {
     try {
       await onMove(info.event.id, info.event.startStr.slice(0, 10));
@@ -87,6 +96,14 @@ export default function MonthCalendar(props: MonthCalendarProps) {
         now={initialDate}
         dayCellClass={(day) => (day.isToday ? 'v2-cal-today' : day.isPast ? 'v2-cal-past' : '')}
         dayMaxEvents={false}
+        {...(onOpenDay
+          ? {
+              navLinks: true,
+              navLinkHint: (date: string) => fill(words.openDay ?? '{date}', { date }),
+              navLinkDayClick: (at: Date) => onOpenDay(dayOfCell(at)),
+              dateClick: (info: { dateStr: string }) => onOpenDay(info.dateStr.slice(0, 10)),
+            }
+          : {})}
         events={events.map((e) => ({
           id: e.id,
           title: e.code,

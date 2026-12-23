@@ -210,6 +210,9 @@ const PEOPLE: readonly Row[] = [
   ['Demo Admin', 'admin', 'admin', 'maintenance', 'Administrator', null],
   ['Shop Floor Board', 'board', 'board', 'production', 'Live board', null],
 ];
+/** The floor's one phone, used by every operator: it asks who is using it, as a plant's own shared phones do. */
+export const DEMO_FLOOR_PHONE = { username: 'floor', role: 'operator' } as const;
+
 /** The technicians rostered on a shift, by the roster itself. */
 export const crewOn = (shift: string): string[] =>
   PEOPLE.filter(([, , role, , , on]) => role === 'technician' && on === shift).map(

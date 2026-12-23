@@ -20,6 +20,15 @@ const TEAMS_BY_ROLE: Record<string, readonly string[]> = {
  */
 export const actingTeams = (role: string): readonly string[] => TEAMS_BY_ROLE[role] ?? [];
 
+const SEATS = ['admin', 'board'] as const;
+/**
+ * Whose own sign-in is a seat nobody stands behind on this phone: the admin's and the live board's on every phone,
+ * and the plant head's on a floor or a maintenance phone, which is for the people who do the work there. Someone with
+ * no sign-in of their own, or with another one too, is always listed.
+ */
+const seatsOffPhone = (role: string): readonly string[] =>
+  role === 'operator' || role === 'technician' ? [...SEATS, 'plant_head'] : SEATS;
+
 export interface ActingChoice {
   id: string;
   name: string;
@@ -33,7 +42,7 @@ const CELL_KEY = (column: string) =>
   `NULLIF(ltrim(regexp_replace(regexp_replace(lower(${column}), '^\\s*cell', ''), '[^a-z0-9]', '', 'g'), '0'), '')`;
 
 /**
- * The people a shared phone of this role may choose: active, of its teams. Names and teams only. A phone with a cell
+ * The people a shared phone of this role may choose: active, of its teams, no office seat (`seatsOffPhone`). Names and teams only. A phone with a cell
  * lists the people of that cell first, then everyone else it may choose: a fitter covering another cell still signs in.
  */
 export async function listActingChoices(
@@ -44,13 +53,26 @@ export async function listActingChoices(
 ): Promise<ActingChoice[]> {
   const result = await withTenant(pool, tenantId, (client) =>
     client.query(
-      `SELECT id, name, team, (${CELL_KEY('cell')} = ${CELL_KEY('$2::text')}) IS TRUE AS "inCell"
-         FROM person WHERE active AND team = ANY($1::text[])
-        ORDER BY "inCell" DESC, name`,
-      [actingTeams(role), cell],
+      `SELECT p.id, p.name, p.team, (${CELL_KEY('p.cell')} = ${CELL_KEY('$2::text')}) IS TRUE AS "inCell"
+         FROM person p WHERE active AND team = ANY($1::text[])
+          AND (NOT EXISTS (SELECT 1 FROM login l WHERE l.person_id = p.id AND NOT l.shared)
+               OR EXISTS (SELECT 1 FROM login l WHERE l.person_id = p.id AND NOT l.shared
+                             AND NOT (l.role = ANY($3::text[]))))
+        ORDER BY "inCell" DESC, p.name`,
+      [actingTeams(role), cell, seatsOffPhone(role)],
     ),
   );
   return result.rows;
+}
+
+/** Whether the phone may choose this person: whoever is listed can be chosen, and nobody else can. */
+export async function mayChoose(
+  pool: Pool,
+  phone: { tenantId: string; role: string },
+  personId: string,
+): Promise<boolean> {
+  const choices = await listActingChoices(pool, phone.tenantId, phone.role);
+  return choices.some((person) => person.id === personId.toLowerCase());
 }
 
 /**

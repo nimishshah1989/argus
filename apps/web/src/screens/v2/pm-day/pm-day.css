@@ -1,0 +1,70 @@
+/* One day of planned PMs (ADR 0317). Tokens only; type size, weight and colour come from kit classes. */
+.v2-pday {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+}
+.v2-pday-people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-v2-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-pday-person {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-v2-inner);
+}
+.v2-pday-person > .v2-btn {
+  align-self: flex-start;
+}
+.v2-pday-line,
+.v2-pday-who,
+.v2-pday-put {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-pday-line {
+  justify-content: space-between;
+}
+.v2-pday-over {
+  color: var(--color-v2-loss);
+}
+.v2-pday-bar {
+  display: flex;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-chip);
+  background: var(--color-v2-gain-tint);
+}
+.v2-pday-part {
+  background: var(--color-v2-plan-fill);
+  border-inline-end: 2px solid var(--color-v2-panel);
+}
+/* No standard time: how much of the day it takes is not known, so it never looks like a measured block. */
+.v2-pday-untimed {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-v2-plan-fill) 0 4px,
+    var(--color-v2-plan-tint) 4px 10px
+  );
+}
+.v2-pday-forms {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-v2-gap);
+}
+.v2-pday-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-v2-inner);
+}
+.v2-pday-form > .v2-crud-field {
+  width: 100%;
+}

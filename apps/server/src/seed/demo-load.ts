@@ -7,6 +7,7 @@ import {
   deleteTenantBySlug,
   hashPassword,
   insertPeople,
+  insertSharedLogin,
   insertTenant,
   lockTenantBySlug,
 } from '../modules/identity/index.js';
@@ -28,7 +29,14 @@ import { demoBreakdowns, type HistorySize } from './demo-breakdowns.js';
 import { settingsFor } from './cosmos.js';
 import { phoneExport } from './cutover-phone.js';
 import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
-import { DEMO_NAME, DEMO_SLUG, DEMO_TIME_ZONE, TRIAL_PLAN, demoPlant } from './demo-data.js';
+import {
+  DEMO_FLOOR_PHONE,
+  DEMO_NAME,
+  DEMO_SLUG,
+  DEMO_TIME_ZONE,
+  TRIAL_PLAN,
+  demoPlant,
+} from './demo-data.js';
 import { demoModels } from './demo-specs.js';
 
 /**
@@ -163,10 +171,9 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     await client.query("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
     const segmentIds = await insertSegments(client, tenantId, SEGMENT_CODES);
     await insertMachines(client, tenantId, segmentIds, plant.machines);
-    await insertPeople(client, tenantId, plant.people, {
-      passwordHash,
-      mustChangePassword: !options.company,
-    });
+    const login = { passwordHash, mustChangePassword: !options.company };
+    await insertPeople(client, tenantId, plant.people, login);
+    await insertSharedLogin(client, tenantId, { ...DEMO_FLOOR_PHONE, ...login });
     if (carried.length > 0) await restoreReports(client, tenantId, carried);
     await insertListItems(client, tenantId, plant.lists);
     await insertShifts(client, tenantId, plant.shifts);
