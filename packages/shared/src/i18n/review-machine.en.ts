@@ -33,6 +33,8 @@ export const reviewMachineEn = {
   'review.upkeep.legal.title': 'Legal compliance (tests and calibrations)',
   'review.upkeep.legal.none': 'No test or calibration is recorded for this machine.',
   'review.upkeep.col.planDate': 'Plan date',
+  'review.upkeep.col.report': 'PM report',
+  'review.upkeep.pdf': 'PDF',
   'review.upkeep.col.source': 'Source',
   'review.upkeep.col.recordId': 'Record ID',
   'review.upkeep.col.doneDate': 'Done date',

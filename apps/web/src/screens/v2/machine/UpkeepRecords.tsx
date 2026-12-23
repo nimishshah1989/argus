@@ -19,7 +19,8 @@ import { listPmPlans, PLANS_KEY } from '../pm-dates/api.js';
 import { PmDateDetail } from '../pm-dates/Detail.js';
 import { actorOf } from '../pm-dates/model.js';
 import { PmPlanning } from './PmPlanning.js';
-import { amcTable, legalTable, pmPlanTable } from './upkeep-records.js';
+import { downloadPmPdf } from '../ticket/parts/PmSignoff.js';
+import { amcTable, legalTable, PDF_ACTION, pmPlanTable } from './upkeep-records.js';
 
 /**
  * The machine's PM plan, and its AMC, extended warranty and legal compliance records, on the machine page (Bhaven's
@@ -162,7 +163,12 @@ export function MachinePmPlan({
           file={`${code}-pm-plan`}
           doc={PM_DOC}
           none={t('review.upkeep.pm.none')}
-          onAction={openDate}
+          onAction={(id) => {
+            if (!id.startsWith(PDF_ACTION)) return openDate(id);
+            const ticketId = id.slice(PDF_ACTION.length);
+            const ref = reply.data?.items.find((item) => item.ticket?.id === ticketId)?.ticket?.ref;
+            void downloadPmPdf({ id: ticketId, ref: ref ?? null });
+          }}
         />
       </div>
     </Panel>

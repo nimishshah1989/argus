@@ -7,6 +7,7 @@ import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
 import { shownRef } from '../ticket-ref.js';
+import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
 
 /** A stage's pill: colour only for meaning, and always with its word. */
 export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
@@ -164,7 +165,11 @@ function Row({
       </td>
       <td>
         {item.ticket ? (
-          <TicketLink id={item.ticket.id}>{shownRef(item.ticket.ref)}</TicketLink>
+          <span className="v2-pmd-stack">
+            <TicketLink id={item.ticket.id}>{shownRef(item.ticket.ref)}</TicketLink>
+            {/* a done PM's report, straight from the list (Bhaven PM24) */}
+            {item.stage === 'done' ? <PmPdfButton ticket={item.ticket} /> : null}
+          </span>
         ) : null}
       </td>
       <td>

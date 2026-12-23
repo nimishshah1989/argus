@@ -61,7 +61,11 @@ const PM_COLS = [
   'shift',
   'routine',
   'stage',
+  'report',
 ];
+
+/** A done date's PM report: a button that downloads its PDF (Bhaven PM24); the action id names the job. */
+export const PDF_ACTION = 'pdf:';
 
 /** The PM plan: every planned date, oldest first, with the day it must be done by (plan day plus tolerance). */
 export function pmPlanTable(
@@ -82,6 +86,9 @@ export function pmPlanTable(
       text(item.source === 'move' ? ctx.t('review.upkeep.shifted') : null),
       text(item.planTitle),
       text(ctx.t(`pmdates.stage.${item.stage}`)),
+      item.stage === 'done' && item.ticket
+        ? { text: ctx.t('review.upkeep.pdf'), sort: 1, action: `${PDF_ACTION}${item.ticket.id}` }
+        : text(null),
     ]);
   return table('pm', PM_COLS, rows, ctx);
 }
