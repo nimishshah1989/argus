@@ -1,4 +1,9 @@
-# Handoff: design rhythm, round 4 (PR 1183)
+# Handoff: design rhythm, after round 4 (PR 1183)
+
+- Round 4 (PR 1183) merged as f5795cd4. Follow-up on the same branch: `--v2-short-table: 100%` (rhythm.css) lets a page make
+  its short tables fill; the PM day page uses it, because its other cards all run the full width.
+
+## Round 4 notes
 
 ## Where this session stopped (23 Dec 2026, thread "Set one design rhythm for every page", round 4)
 

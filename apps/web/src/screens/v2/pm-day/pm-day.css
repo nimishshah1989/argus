@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-v2-gap);
+  --v2-short-table: 100%;
 }
 .v2-pday-people {
   display: grid;
