@@ -65,7 +65,8 @@ test('an admin sees a failed job with its error and a count on the Settings entr
 
   const retry = row.getByRole('button', { name: t('jobs.retryJob', { kind: KIND }) });
   const box = await retry.boundingBox();
-  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  // A desk with a mouse draws a button in a card at 32 px (ADR 0310); the phone test below keeps 44 px.
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(32);
   await retry.focus();
   await page.keyboard.press('Enter');
 

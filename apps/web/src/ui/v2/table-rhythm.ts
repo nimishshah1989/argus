@@ -148,3 +148,14 @@ export const cellMarks = (rhythm: Rhythm, key: string) => ({
   'data-short': rhythm.short?.has(key) || undefined,
   'data-wide': rhythm.wide?.has(key) || undefined,
 });
+
+/**
+ * A change cell the engine printed as "▲ 4.3" or "▼ −2": every report change is of a loss (breakdowns, hours lost,
+ * repair hours), so up reads as loss and down as gain (Nimish, 23 Dec: colour says good or bad, not up or down). Any
+ * other text has no tone.
+ */
+export function deltaTone(text: string): 'loss' | 'gain' | null {
+  if (text.startsWith('▲')) return 'loss';
+  if (text.startsWith('▼')) return 'gain';
+  return null;
+}

@@ -192,7 +192,12 @@ export function TicketRow({
       </NavLink>
       <span className="v2-desk-quick">
         {quick ? (
-          <Button disabled={pending} onClick={() => onQuick(ticket, quick.action)}>
+          // ADR 0150 tiers: the row waiting longest gets the one filled button, every other row the key-action tier.
+          <Button
+            tier={longest ? 'primary' : 'secondary'}
+            disabled={pending}
+            onClick={() => onQuick(ticket, quick.action)}
+          >
             {t(quick.label)}
           </Button>
         ) : null}
