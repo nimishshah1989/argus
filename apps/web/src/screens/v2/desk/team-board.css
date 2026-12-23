@@ -1,0 +1,121 @@
+/* The Team tab's jobs as cards in three columns (Nimish, 23 Dec). Tokens only; the PM board's column look. */
+.v2-app .tmb-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.v2-app .tmb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-v2-line);
+  border-top: 3px solid var(--color-v2-line);
+  border-radius: var(--radius-card);
+  background: var(--color-v2-well);
+}
+.v2-app .tmb-col[data-tone='plan'] {
+  border-top-color: var(--color-v2-plan);
+}
+.v2-app .tmb-col[data-tone='risk'] {
+  border-top-color: var(--color-v2-risk);
+}
+.v2-app .tmb-col-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 6px;
+}
+.v2-app .tmb-col-head .v2-h3 {
+  margin: 0;
+  font-size: var(--text-v2-body);
+}
+.v2-app .tmb-col-sub {
+  grid-column: 1 / -1;
+  font-size: var(--text-v2-label);
+}
+.v2-app .tmb-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-v2-panel);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.v2-app .tmb-empty {
+  margin: 0;
+  padding: 4px 2px;
+}
+.v2-app .tmb-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-app .tmb-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+}
+.v2-app .tmb-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 2px 8px;
+  min-width: 0;
+  height: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-v2-line-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-v2-panel);
+  box-shadow: var(--shadow-v2-rest);
+  color: var(--color-v2-ink);
+  text-decoration: none;
+}
+.v2-app .tmb-link:hover {
+  background: var(--color-v2-hover);
+}
+.v2-app .tmb-link > * {
+  grid-column: 1 / -1;
+}
+.v2-app .tmb-link > .v2-h3 {
+  grid-column: 1;
+  margin: 0;
+}
+.v2-app .tmb-link > .tmb-time {
+  grid-row: 1;
+  grid-column: 2;
+  align-self: baseline;
+}
+.v2-app .tmb-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.v2-app .tmb-link > .tmb-reason {
+  justify-self: start;
+}
+.v2-app .tmb-line {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.v2-app .tmb-person {
+  font-size: var(--text-v2-label);
+}
+
+@media (max-width: 900px) {
+  .v2-app .tmb-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A planned maintenance job keeps its place on Team, marked PM beside its ref. */
+.tmb-pm {
+  margin-inline-start: 6px;
+  vertical-align: middle;
+}

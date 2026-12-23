@@ -27,6 +27,7 @@ import { BoardPage } from '../board/Page.js';
 import { looksLikeRef, TicketByRef } from './by-ref.js';
 import { TicketPage } from '../ticket/Page.js';
 import { openModel } from './adapter.js';
+import { ParkedTickets } from '../dashboard/MovedFromToday.js';
 import { DeskFrame, NotAvailable } from './Frame.js';
 import { MineView } from './MineView.js';
 import { MyActions } from './my-actions.js';
@@ -39,6 +40,9 @@ import { TeamView } from './TeamView.js';
 import { shareOrSavePdf } from './pdf.js';
 import { DayReportButton, dayReportFile } from './day-report-button.js';
 import { OpenView } from './View.js';
+
+/** Who sees the tickets past their clock on the Open tab: those Park for later was for. */
+const PAST_CLOCK_ROLES = new Set(['admin', 'head']);
 
 const roleLabel = (role: string, t: (key: string) => string): string =>
   t(`account.role.${role === 'plant_head' ? 'plantHead' : role}`);
@@ -102,7 +106,13 @@ export function DeskOpenPage({ ticketId }: { ticketId?: string }): ReactNode {
         onFilter={setFilter}
         onSegment={setSegment}
         onQuick={onQuick}
-        signoff={<SignoffCard now={state.data.now} />}
+        signoff={
+          <>
+            <SignoffCard now={state.data.now} />
+            {/* Moved from Park for later (Nimish, 23 Dec): the admin's and the head's, as on Park. */}
+            {user && PAST_CLOCK_ROLES.has(user.role) ? <ParkedTickets /> : null}
+          </>
+        }
       />
     );
   else if (state.error) body = <ErrorState onRetry={() => void state.refetch()} />;
