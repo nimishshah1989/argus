@@ -1,5 +1,6 @@
 import { FAULT_READER_VERSION, readFault, type ReadCode } from '@uptimo/domain/fault-codes';
 import type { Glossary } from '@uptimo/domain/glossary';
+import type { PoolClient } from 'pg';
 
 /**
  * The part and fault codes the app stores for a report's words (ADR 0330): only the codes the reader is sure of,
@@ -50,4 +51,50 @@ export function readingCodeValues(reading: StoredReading): (string | number | nu
     reading.source,
     reading.version,
   ];
+}
+
+/** A report the fill command reads: its id and the two texts the codes come from. */
+export interface ReadingRow {
+  id: string;
+  problem: string;
+  corrective_action: string | null;
+}
+
+const PAGE_SQL = `SELECT id, problem, corrective_action FROM breakdown_report
+  WHERE tenant_id = $1 AND code_source IS DISTINCT FROM 'person'
+    AND (code_read_version IS NULL OR code_read_version < $2)
+    AND ($3::uuid IS NULL OR id > $3::uuid)
+  ORDER BY id LIMIT $4`;
+
+/** One page of reports not read by this reader and not coded by a person, in id order after `after`. */
+export async function readingPage(
+  client: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  page: { version: number; after: string | null; limit: number },
+): Promise<ReadingRow[]> {
+  const result = await client.query<ReadingRow>(PAGE_SQL, [
+    tenantId,
+    page.version,
+    page.after,
+    page.limit,
+  ]);
+  return result.rows;
+}
+
+// The guard repeats the page's condition, so a person who confirms codes between the read and the write wins.
+const WRITE_SQL = `UPDATE breakdown_report
+  SET code_system = $3, code_part = $4, code_fault = $5, code_action = $6, code_source = $7,
+      code_read_version = $8, updated_at = now()
+  WHERE tenant_id = $1 AND id = $2 AND code_source IS DISTINCT FROM 'person'
+    AND (code_read_version IS NULL OR code_read_version < $8)`;
+
+/** Stores one reading; 0 when a person coded the report meanwhile or this reader already read it. */
+export async function writeReading(
+  client: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  id: string,
+  reading: StoredReading,
+): Promise<number> {
+  const result = await client.query(WRITE_SQL, [tenantId, id, ...readingCodeValues(reading)]);
+  return result.rowCount ?? 0;
 }

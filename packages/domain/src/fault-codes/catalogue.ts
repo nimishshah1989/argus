@@ -18,8 +18,11 @@ export interface CodeEntry {
 }
 
 /** A `~` before a word marks it loose. */
-const entry = (code: string, label: string, words: string): CodeEntry => {
-  const listed = words.split('|').map((word) => word.trim());
+const entry = (code: string, label: string, ...words: string[]): CodeEntry => {
+  const listed = words
+    .join('|')
+    .split('|')
+    .map((word) => word.trim());
   return {
     code,
     label,
@@ -72,12 +75,18 @@ export const SYSTEMS: readonly CodeEntry[] = [
   entry(
     'ELE',
     'Electrical power and panel',
-    '~panel|relay|contactor|fuse|mccb|mcb|stabilizer|~phase|~voltage|~volt|~fluctuation|~power|ssr|transformer|~emergency|~cooling fan|~fan',
+    // Words that place a fault on a machine's own electrics; nothing here hides or groups machines by name.
+    '~panel|relay|contactor|fuse|mccb|mcb|~phase|~voltage|~volt|~fluctuation|~power|ssr|~emergency',
+    'stabilizer',
+    'transformer',
+    '~cooling fan|~fan',
   ),
   entry(
     'OTH',
     'Other (bar feeder, pumps, utilities)',
-    'kmt|water jet|bar feeder|ber feeder|compressor|chiller|~dg|hoist|crane',
+    'kmt|water jet|bar feeder|ber feeder|~dg|hoist|crane',
+    'compressor',
+    'chiller',
   ),
 ];
 

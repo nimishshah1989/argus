@@ -1,7 +1,9 @@
 import type { PoolClient } from 'pg';
 import { FAULT_READER_VERSION } from '@uptimo/domain/fault-codes';
 import { plantGlossary } from '../plant/index.js';
-import { storedReading, type StoredReading } from './repo/fault-reading.js';
+import { readingPage, storedReading, writeReading, type ReadingRow } from './repo/fault-reading.js';
+
+const PAGE = 500;
 
 /**
  * Fills the part and fault codes on reports the app has not read yet, or read with an older reader (ADR 0330). Only
@@ -26,27 +28,6 @@ export interface FaultRereadResult {
   written: number;
 }
 
-interface Row {
-  id: string;
-  problem: string;
-  corrective_action: string | null;
-}
-
-const PAGE = 500;
-
-const PAGE_SQL = `SELECT id, problem, corrective_action FROM breakdown_report
-  WHERE tenant_id = $1 AND code_source IS DISTINCT FROM 'person'
-    AND (code_read_version IS NULL OR code_read_version < $2)
-    AND ($3::uuid IS NULL OR id > $3::uuid)
-  ORDER BY id LIMIT $4`;
-
-// The version guard repeats the page's condition, so a person who confirms codes between the read and the write wins.
-const WRITE_SQL = `UPDATE breakdown_report
-  SET code_system = $3, code_part = $4, code_fault = $5, code_action = $6, code_source = $7,
-      code_read_version = $8, updated_at = now()
-  WHERE tenant_id = $1 AND id = $2 AND code_source IS DISTINCT FROM 'person'
-    AND (code_read_version IS NULL OR code_read_version < $8)`;
-
 function tally(counts: Map<string, number>, code: string | null): void {
   if (code !== null) counts.set(code, (counts.get(code) ?? 0) + 1);
 }
@@ -55,25 +36,6 @@ const ranked = (counts: Map<string, number>): CodeCount[] =>
   [...counts]
     .map(([code, reports]) => ({ code, reports }))
     .sort((a, b) => b.reports - a.reports || a.code.localeCompare(b.code));
-
-async function write(
-  client: PoolClient,
-  tenantId: string,
-  id: string,
-  reading: StoredReading,
-): Promise<number> {
-  const result = await client.query(WRITE_SQL, [
-    tenantId,
-    id,
-    reading.system,
-    reading.part,
-    reading.fault,
-    reading.action,
-    reading.source,
-    reading.version,
-  ]);
-  return result.rowCount ?? 0;
-}
 
 export async function rereadFaultCodes(
   client: PoolClient,
@@ -93,23 +55,22 @@ export async function rereadFaultCodes(
   };
   let after: string | null = null;
   for (;;) {
-    const page: { rows: Row[] } = await client.query<Row>(PAGE_SQL, [
-      tenantId,
-      FAULT_READER_VERSION,
+    const page: ReadingRow[] = await readingPage(client, tenantId, {
+      version: FAULT_READER_VERSION,
       after,
-      PAGE,
-    ]);
-    if (page.rows.length === 0) break;
-    for (const row of page.rows) {
+      limit: PAGE,
+    });
+    if (page.length === 0) break;
+    for (const row of page) {
       const reading = storedReading(row.problem, row.corrective_action, glossary);
       result.toRead += 1;
       if (reading.source !== null) result.coded += 1;
       tally(counts.systems, reading.system);
       tally(counts.parts, reading.part);
       tally(counts.faults, reading.fault);
-      if (options.apply) result.written += await write(client, tenantId, row.id, reading);
+      if (options.apply) result.written += await writeReading(client, tenantId, row.id, reading);
     }
-    after = (page.rows.at(-1) as Row).id;
+    after = (page.at(-1) as ReadingRow).id;
   }
   result.systems = ranked(counts.systems);
   result.parts = ranked(counts.parts);
