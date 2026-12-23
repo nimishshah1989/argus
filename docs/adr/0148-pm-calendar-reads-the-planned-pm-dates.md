@@ -41,3 +41,9 @@ ADR 0095 made a planned PM date (`pm_occurrence`) walk from proposed to done wit
   dates, its overdue list and a date's own page read "Machine down" as the calendar does.
 - A frequency's steps are whole months of 30 days (90 days is every 3 months); a plan a day or two off a step of a
   month or more reads as that step.
+
+## Addendum, 23 Dec 2026, later: "Machine down" leaves PM (Nimish)
+
+- Nimish: "in PM; machine down doesn't make sense, we can remove that". The two "Machine down" rules above are
+  withdrawn. A PM always shows its own stage, and red means late or missed only. `machineDown` leaves the calendar and
+  date replies. A breakdown shows on the Live board, the Desk's Open tab, the Breakdown log and the machine's page.

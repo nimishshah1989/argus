@@ -218,7 +218,7 @@ export function PmDateDetail({
         <StagePill
           stage={item.stage}
           late={pastAllowed(item.plannedOn, item.toleranceDays, reply.today)}
-          down={item.machineDown}
+          job={item.ticket?.status}
         />
       </div>
       <NextStep item={item} />

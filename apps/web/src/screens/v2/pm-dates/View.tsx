@@ -100,7 +100,6 @@ export function PmDatesView({
         <PmResults
           today={reply.today}
           canOpen={(id) => reply.items.some((item) => item.id === id)}
-          downOf={(id) => reply.items.find((item) => item.id === id)?.machineDown}
           onOpen={onOpen}
         />
       ) : null}
