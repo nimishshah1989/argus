@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { canAnswerPmRequest, canAskOnPm, canReadPmRequests } from '@uptimo/domain/pm-requests';
 import type { PoolClient } from 'pg';
 import type { ActorContext } from '@uptimo/domain';
 import {
@@ -17,6 +18,7 @@ import {
   type Refusal,
 } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
+import { FORBIDDEN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
 import { parsed, pmActor, send } from './http.js';
 import { addRequest, answerRequest, requestItemFor, upcomingFor } from './requests.js';
@@ -43,15 +45,29 @@ const inPlant = <T>(
     return run({ client, tenantId: ctx.tenantId, actor: pmActor(ctx) }, env);
   });
 
-/** Every login of the plant reads the coming PMs, as it reads the live state: machine, day and the requests. */
-async function upcoming(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+/** The sign-in, or null once it has been refused: nobody signed in, or a role that may not do this at all. */
+async function allowed(
+  config: AppConfig,
+  request: FastifyRequest,
+  reply: FastifyReply,
+  may: (actor: ActorContext) => boolean,
+): Promise<AuthContext | null> {
   const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return null;
+  if (may(pmActor(ctx))) return ctx;
+  send(reply, FORBIDDEN);
+  return null;
+}
+
+/** Every role of the plant reads the coming PMs, as it reads the live state: machine, day and the requests. */
+async function upcoming(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await allowed(config, request, reply, canReadPmRequests);
   if (!ctx) return;
   reply.send(await inPlant(config, ctx, (reader, env) => upcomingFor(reader, env)));
 }
 
 async function requests(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
-  const ctx = await requireAuth(config.pool, request, reply);
+  const ctx = await allowed(config, request, reply, canReadPmRequests);
   if (!ctx) return;
   const query = parsed(pmRequestsQuerySchema, request.query, reply);
   if (!query) return;
@@ -73,7 +89,9 @@ async function write(
 }
 
 async function ask(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
-  const ctx = await requireAuth(config.pool, request, reply);
+  const ctx = await allowed(config, request, reply, (actor) =>
+    canAskOnPm(actor, actor.cell ?? null),
+  );
   if (!ctx) return;
   const { id } = request.params as { id: string };
   if (!idOrNotFound(reply, id, 'PM date')) return;
@@ -85,7 +103,7 @@ async function ask(config: AppConfig, request: FastifyRequest, reply: FastifyRep
 }
 
 async function answer(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
-  const ctx = await requireAuth(config.pool, request, reply);
+  const ctx = await allowed(config, request, reply, canAnswerPmRequest);
   if (!ctx) return;
   const { id, requestId } = request.params as { id: string; requestId: string };
   if (!idOrNotFound(reply, id, 'PM date') || !idOrNotFound(reply, requestId, 'request')) return;

@@ -13,6 +13,14 @@ const ENDED: ReadonlySet<PmOccurrenceStage> = new Set(['done', 'missed', 'cancel
 export const pmStillOpen = (stage: PmOccurrenceStage): boolean => !ENDED.has(stage);
 
 /**
+ * Who reads the coming PMs and their requests: everyone who reads the PM dates, may raise a complaint, or watches the
+ * live board. That is every role of a plant as it comes; a role the plant has emptied reads nothing (ADR 0130).
+ */
+export function canReadPmRequests(ctx: ActorContext): boolean {
+  return has(ctx, 'pm.view') || has(ctx, 'tickets.raise') || has(ctx, 'board.view');
+}
+
+/**
  * Production's side: whoever reports problems but does not repair them (the operator), and whoever answers a PM date
  * for production (supervisor, plant head, admin). A login with a cell asks only for machines of that cell.
  */
