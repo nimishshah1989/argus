@@ -7,3 +7,4 @@
 - Checked locally on the demo company at 1440, 1280, 1100, 1024, 800, 390, 360 px: no sideways scroll, header fits. Pictures: /mnt/project-files/today-top-search/.
 - Separate from PR 1149 (solid header colour), which touches tokens.css only.
 - Not checked: dark mode by eye, real phones, Gujarati label length.
+- Screens: S01-dashboard (Today and the shell header; loop-guard wants it because today.css sits outside the kit).
