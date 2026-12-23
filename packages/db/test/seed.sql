@@ -199,3 +199,6 @@ INSERT INTO emergency (id, tenant_id, kind, raised_by_login_id, raised_by_person
 INSERT INTO machine_model (id, tenant_id, model_key, name, envelope, specs) VALUES
   ('10000000-0000-0000-0000-000000000070', '10000000-0000-0000-0000-000000000001', 'VX1100', 'VX-1100', 'table', '{"xTravel": {"value": 1100, "by": null, "at": "2026-12-22T00:00:00Z", "fileName": null, "page": null}}'),
   ('20000000-0000-0000-0000-000000000070', '20000000-0000-0000-0000-000000000001', 'VX1100', 'VX-1100', 'table', '{}');
+INSERT INTO feedback_report (id, tenant_id, kind, description, role, client_key) VALUES
+  ('10000000-0000-0000-0000-000000000071', '10000000-0000-0000-0000-000000000001', 'bug', 'The PM page does not scroll', 'supervisor', 'seed-report-a'),
+  ('20000000-0000-0000-0000-000000000071', '20000000-0000-0000-0000-000000000001', 'feature', 'Show spares on the machine page', 'admin', 'seed-report-b');

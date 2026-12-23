@@ -109,6 +109,7 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM pg_constraint WHERE conname = 'asset_register_owner_tenant_fk')
     AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'intervention_decider_tenant_fk') AS installed`,
   '0125_machine_model.sql': `SELECT to_regclass('public.machine_model') IS NOT NULL AS installed`,
+  '0130_feedback_report.sql': `SELECT to_regclass('public.feedback_report') IS NOT NULL AS installed`,
   '0095_emergency.sql': `SELECT to_regclass('public.emergency') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_emergency') AS installed`,
   // 0060 already made file_content_kinds; 0080's version is the one that names 'voice'.

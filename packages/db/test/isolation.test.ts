@@ -25,6 +25,8 @@ const DATED_TABLES: Record<string, string> = {
     'ADR 0165, 15 Dec 2026: questions asked of machine manuals (Nimish, thread card 15 Dec)',
   machine_model:
     'ADR 0280, 22 Dec 2026: maker specs kept once per machine model (Nimish, thread "Show machine capacity by size", 22 Dec)',
+  feedback_report:
+    'ADR 0285, 22 Dec 2026: reports from inside the app, kept until GitHub has them (Nimish, thread "Add report-a-bug button", 22 Dec)',
 };
 
 const ROUTER_TABLES =
