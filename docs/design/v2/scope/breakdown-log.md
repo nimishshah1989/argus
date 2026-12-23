@@ -131,6 +131,8 @@ Everything the page had stays where it was; the log's cells keep their exact tex
 | Delete, Import from PDF, Support requests tab | old log         | needs decision | Not in v2 before; listed for Nimish in ADR 0216                       |
 | Photos on a breakdown                         | Bhaven's row 83 | new            | + Add breakdown form, Edit, ticket page (ADR 0215)                    |
 
+The form's photo buttons go once Save is pressed (PR 1183): a photo picked while the ticket opened was lost with the form.
+
 ## Bhaven's review row 51 (20 Dec 2026, ADR 0217)
 
 | Item                                         | Source                       | v2  | Where in v2                                                          |

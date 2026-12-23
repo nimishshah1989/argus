@@ -50,7 +50,8 @@ function AddForm({ config }: { config: Config }) {
     <form onSubmit={submit} aria-label={t('bdReview.add.title')} className="v2-stack v2-ticket-gap">
       <p className="v2-sub">{t('bdReview.add.sub')}</p>
       <BreakdownForm values={values} update={update} config={config} />
-      <PendingPhotos files={photos} onChange={setPhotos} />
+      {/* Once Save is pressed the photos are on their way: one added now would be lost with the form. */}
+      {pending ? null : <PendingPhotos files={photos} onChange={setPhotos} />}
       {error ? <Notice tone="loss" title={error} /> : null}
       {ready ? null : <p className="v2-sub">{t('bdReview.add.needs')}</p>}
       <div className="v2-ticket-buttons">
