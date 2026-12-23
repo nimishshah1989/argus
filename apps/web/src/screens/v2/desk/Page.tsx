@@ -46,6 +46,7 @@ const roleLabel = (role: string, t: (key: string) => string): string =>
 const LIST_ROUTE: Record<DeskView, string> = {
   open: '/desk',
   mine: '/desk/mine',
+  pm: '/desk/pm',
   team: '/desk/team',
 };
 /** The browser Live board: its stop rows open their ticket beside it too. */

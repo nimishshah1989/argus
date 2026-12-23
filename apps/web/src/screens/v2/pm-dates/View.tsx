@@ -108,7 +108,7 @@ export function PmDatesView({
 }
 
 /** The drawer for the open date, once the list and the login are known. */
-function useDateDrawer(
+export function useDateDrawer(
   openId: string | null,
   close: () => void,
   reply: PmOccurrenceListReply | undefined,

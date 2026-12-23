@@ -86,8 +86,10 @@ export function mineModel(input: MineInput, t: TFunction): MineModel {
     machine: machineLabel(ticket, machines),
     quick: actor ? quickSpec(ticket, actor) : null,
   });
-  const inProgress = mine.items.filter((x) => x.status === 'working').map(card);
-  const waiting = mine.items.filter((x) => x.status === 'waiting').map(card);
+  // PM jobs live on the Desk's PM tab (Nimish, 23 Dec): each job shows in one place.
+  const items = mine.items.filter((x) => x.raisedChannel !== 'pm');
+  const inProgress = items.filter((x) => x.status === 'working').map(card);
+  const waiting = items.filter((x) => x.status === 'waiting').map(card);
   const date = todayDate(new Date(now));
   return {
     state: mine.loading && mine.items.length === 0 ? 'loading' : mine.error ? 'error' : 'ready',
@@ -96,7 +98,7 @@ export function mineModel(input: MineInput, t: TFunction): MineModel {
     names: peopleNames(config?.people),
     inProgress,
     waiting,
-    closed: closedLast30Days(mine.items, now).map((x) =>
+    closed: closedLast30Days(items, now).map((x) =>
       row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now), closedLine(x, t)),
     ),
     empty: inProgress.length === 0 && waiting.length === 0 ? t('desk.mineEmpty') : null,
