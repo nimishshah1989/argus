@@ -294,11 +294,17 @@ function trendOf(worse: Year, better: Year, asOf: string, t: Words): TrendData {
  * pair's 12-week hours, both high-is-worse. Shared by the live model and the gallery fixture.
  */
 export function compareTakeaways(
-  { causes, series }: { causes: Item[]; series: Item[] },
+  { causes, series, worse }: { causes: Item[]; series: Item[]; worse?: string },
   t: Words,
 ): Takeaways {
+  // The rows list both machines' causes, the note only the worse one's: say whose ("2 of HC-02's 7 causes make up
+  // 67% of its hours"), so its count never reads as the rows' count (demo check, 23 Dec).
+  const own: Words = (key, values) =>
+    key === 'insight.concentration' && worse
+      ? t('v2cmp.concentration', { ...values, machine: worse })
+      : t(key, values);
   return {
-    differences: takeawayFor(causes, { worse: 'high', additive: true }, t),
+    differences: takeawayFor(causes, { worse: 'high', additive: true }, own),
     trend: takeawayFor(series, { worse: 'high' }, t),
   };
 }
@@ -369,7 +375,7 @@ export function compareModel(
   });
   const words = pageWords(tf, 'v2cmp.source');
   const takeaways = compareTakeaways(
-    { causes: causeItems(worse, t), series: reply.years.map(weeksItem) },
+    { causes: causeItems(worse, t), series: reply.years.map(weeksItem), worse: worse.code },
     t,
   );
   const points = codes.map((code) => differencePoint(worse, better, code, t));
@@ -387,7 +393,12 @@ export function compareModel(
       done: false,
     },
     trend: trendOf(worse, better, reply.asOf, t),
-    tables: { items: tablesOf(page.tables, words), words: words.table },
+    // The cards count 1 January to the date (pairYear); the engine's tables count every year of records (periodOf).
+    tables: {
+      items: tablesOf(page.tables, words),
+      words: words.table,
+      note: t('v2cmp.tablesNote'),
+    },
     source: t('v2cmp.source', { date: shortDate(reply.asOf) }),
     words: { why: t('v2cmp.why'), pickA: t('v2cmp.pickA'), pickB: t('v2cmp.pickB') },
   };
