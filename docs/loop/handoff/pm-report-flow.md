@@ -64,3 +64,10 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
   board the Desk thread builds next. It owns desk/pm-tab and team-adapter from this merge on.
 - "Breakdowns after PM" 43.6% on the demo checked with separate SQL: 34 of 78. A random day gives 42.3%.
 - "Machine down" removed from PM at Nimish's word (07:07Z, ADR 0148 addendum): no `machineDown` on PM replies.
+
+## 23 Dec, year plan Excel (PM25/PM26, ADR 0277)
+
+- "Year plan (Excel)" on the PM calendar: screens/v2/pm-calendar/YearPlan.tsx + year-plan.ts; writer
+  packages/shared/src/xlsx-table.ts (one styled Excel table). Tentative dates are projected in the browser, never saved.
+- Not built: PM26's "Plan next year action" that saves the year's dates; ask Bhaven before building.
+- Next: PM types (PM30/31, migrations 0121-0124, ADR 0278), then the day view (PM32).

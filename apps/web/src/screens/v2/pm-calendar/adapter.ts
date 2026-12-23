@@ -54,8 +54,8 @@ export const REPLY_FIELDS = {
       'crowded',
       'suggestedOn',
     ],
-    // `signoffPending` is read by the Desk's PM tab, not by this page.
-    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId', 'signoffPending'],
+    // `signoffPending` is read by the Desk's PM tab, and `intervalDays` by the year plan's Excel (ADR 0277).
+    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId', 'signoffPending', 'intervalDays'],
   },
 } as const;
 

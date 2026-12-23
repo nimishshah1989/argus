@@ -22,6 +22,7 @@ import { MovePanel, useRestoreFocus } from './move-panel.js';
 import type { Judged, PmCalendarModel, PmJob, PmMoveRequest } from './model.js';
 import { leave, settleMove } from './settle.js';
 import { pmSheets } from './sweep.js';
+import { YearPlan } from './YearPlan.js';
 import { JobsTable, SpreadTable } from './tables.js';
 
 /** The calendar library is reached only through this `import()`: its chunk loads when a calendar is on screen. */
@@ -180,6 +181,24 @@ function Figures({ figures }: { figures: PmCalendarModel['figures'] }) {
  * compliance was judged, the crowded days with their nearest free day, and every job of the month with a keyboard
  * "Move to another day". A machine chip opens it in the drawer, which lives in the URL.
  */
+/** The PM plan's ISO number and title bar (PM1); absent in the gallery: no bar, the default number. */
+type PmDoc = { bar: React.ReactNode; formNo: string; title: string };
+
+/** The page's action slot: the drill, the month's Excel and, on the live page, the year plan (PM25/PM26). */
+function Actions({ model, doc }: { model: PmCalendarModel; doc: PmDoc | undefined }) {
+  return (
+    <PageActions>
+      {model.drill ? <DrillAction drill={model.drill} bare /> : null}
+      <DownloadExcel
+        file="pm-calendar"
+        sheets={pmSheets(model)}
+        docRef={doc?.formNo ?? DOC_REF.pm}
+      />
+      {doc ? <YearPlan doc={doc} /> : null}
+    </PageActions>
+  );
+}
+
 export function PmCalendarView({
   model,
   loading,
@@ -195,8 +214,7 @@ export function PmCalendarView({
   title: string;
   onRange: (range: CalendarRange) => void;
   onMove: (request: PmMoveRequest) => Promise<string>;
-  /** The PM plan's ISO number and title bar (PM1); absent in the gallery: no bar, the default number. */
-  doc?: { bar: React.ReactNode; formNo: string };
+  doc?: PmDoc;
 }) {
   const [chosen, setChosen] = useState<PmJob | null>(null);
   const remember = useRestoreFocus(chosen);
@@ -209,14 +227,7 @@ export function PmCalendarView({
   return (
     <EntityShell nav={nav} title={title}>
       {doc?.bar}
-      <PageActions>
-        {model.drill ? <DrillAction drill={model.drill} bare /> : null}
-        <DownloadExcel
-          file="pm-calendar"
-          sheets={pmSheets(model)}
-          docRef={doc?.formNo ?? DOC_REF.pm}
-        />
-      </PageActions>
+      <Actions model={model} doc={doc} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <Figures figures={model.figures} />
       <Notes note={ownRefusal(note, chosen) ? null : note} />
