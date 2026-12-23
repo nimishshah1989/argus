@@ -4,6 +4,7 @@ import { KIND_TONE } from '../../../ui/v2/domain/decision-row.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
+import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import type { ActionRow, ActionStatus, Load, PersonLoad, TeamFocusWords } from './model.js';
 
 type Opener = { selected?: string; onOpen: (id: string) => void };
@@ -97,7 +98,12 @@ export function ActionTable({
   words,
   selected,
   onOpen,
-}: { actions: ActionRow[]; words: TeamFocusWords['actions'] } & Opener) {
+  takeaway,
+}: {
+  actions: ActionRow[];
+  words: TeamFocusWords['actions'];
+  takeaway?: TakeawayData | null;
+} & Opener) {
   const filters: FilterChip<ActionRow>[] = [
     { key: 'all', label: words.filters.all },
     {
@@ -122,6 +128,7 @@ export function ActionTable({
         `${a.title} ${a.kindLabel} ${a.chips.map((c) => c.label).join(' ')} ${a.owner?.label ?? ''}`
       }
       words={words}
+      takeaway={takeaway ?? undefined}
       initialSort={{ key: 'hours', dir: 'desc' }}
       selected={selected}
       onOpen={(a) => a.chips[0] && onOpen(a.chips[0].id)}

@@ -6,7 +6,7 @@ import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
-import type { Meaning } from '../takeaway.js';
+import type { Meaning, TakeawayData } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
 
 /** One printed cell: what it says, what it sorts by, and the thing it names when it names one. */
@@ -180,6 +180,7 @@ export function withRunning<R extends { id: string; cells: { sort: number | stri
         <span
           className="v2-running-cell"
           data-running={value === undefined ? undefined : `${Math.round(value * 100)}%`}
+          data-running-word={value === undefined ? undefined : label}
           title={value === undefined ? undefined : label}
         >
           {target.cell(r)}
@@ -237,6 +238,7 @@ export function EngineTable({
   onAction,
   aside,
   headed = false,
+  takeaway,
 }: {
   table: TableModel;
   onAction?: (id: string) => void;
@@ -244,6 +246,8 @@ export function EngineTable({
   aside?: ReactNode;
   /** The card around it already draws a heading: the table keeps its title as its label only. */
   headed?: boolean;
+  /** The section's own line, drawn in the card under its title (23 Dec). */
+  takeaway?: TakeawayData | null;
 }) {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
@@ -275,7 +279,7 @@ export function EngineTable({
       headed={headed}
       cut={cut}
       cutNote={t('elevate.cutNote')}
-      takeaway={printedTakeaway(table, t) ?? undefined}
+      takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
       onOpen={
         named
           ? (row) => {

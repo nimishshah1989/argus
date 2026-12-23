@@ -105,8 +105,12 @@ function Section({
   const compact: PrintedTable = { ...opened, rows: opened.rows.slice(0, DEFAULT) };
   return (
     <>
-      {takeaway ? <Takeaway data={takeaway} /> : null}
-      <PrintedDataTable table={compact} words={model.words.table} selected={selected} />
+      <PrintedDataTable
+        table={compact}
+        words={model.words.table}
+        selected={selected}
+        takeaway={takeaway}
+      />
       {more > 0 || table.header.length > opened.header.length ? (
         <ShowDetail label={more > 0 ? fill(t('monthly-report.more'), { n: more }) : undefined}>
           <PrintedDataTable

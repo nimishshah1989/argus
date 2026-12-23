@@ -213,6 +213,7 @@ export function LookCell<R>({
   if (!column.numeric || !scaled(look) || !bare) return content;
   const top = looks.ranked === column.key && looks.top.has(row) ? '' : undefined;
   const share = barOf(numberOf(column, row), looks.largest[column.key] ?? 0);
+  const flag = column.flag?.(row);
   if (looks.tint)
     return (
       <span
@@ -226,7 +227,14 @@ export function LookCell<R>({
     );
   return (
     <span className="v2-cellbar" data-tone={look} data-top={top}>
-      {content}
+      {flag ? (
+        <span className="v2-num-tag">
+          {flag}
+          {content}
+        </span>
+      ) : (
+        content
+      )}
       <span className="v2-cellbar-track" aria-hidden="true">
         <span style={{ width: `${(share * 100).toFixed(1)}%` }} />
       </span>

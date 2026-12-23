@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- the file name is an id, not a visible word; every visible word comes from the model */
-import { useContext, type ReactNode } from 'react';
+import { useContext, type ComponentProps, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, PageActions } from '../../../ui/v2/button.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
@@ -62,6 +62,26 @@ function AssignFailed() {
   );
 }
 
+/** The people and their load, with the engine's proposal beside them when someone is over the line. */
+function People({
+  model,
+  act,
+  person,
+}: {
+  model: TeamFocusModel;
+  act: Acts;
+  person: Pick<ComponentProps<typeof PeopleTable>, 'selected' | 'onOpen'>;
+}) {
+  const table = <PeopleTable people={model.people} words={model.words.people} {...person} />;
+  if (!model.rebalance) return table;
+  return (
+    <Row wide>
+      {table}
+      <RebalanceCard model={model} act={act} />
+    </Row>
+  );
+}
+
 /** The page under the header, top to bottom; a decision, a person, a machine or a row opens its detail in the drawer. */
 function Body({
   model,
@@ -109,17 +129,14 @@ function Body({
         </Panel>
       )}
       <Line data={model.takeaways?.people} />
-      {model.rebalance ? (
-        <Row wide>
-          <PeopleTable people={model.people} words={words.people} {...person} />
-          <RebalanceCard model={model} act={act} />
-        </Row>
-      ) : (
-        <PeopleTable people={model.people} words={words.people} {...person} />
-      )}
+      <People model={model} act={act} person={person} />
       {after}
-      <Line data={model.takeaways?.actions} />
-      <ActionTable actions={model.actions} words={words.actions} {...machine} />
+      <ActionTable
+        actions={model.actions}
+        words={words.actions}
+        takeaway={model.takeaways?.actions}
+        {...machine}
+      />
       <SourceLine text={model.source} />
     </>
   );

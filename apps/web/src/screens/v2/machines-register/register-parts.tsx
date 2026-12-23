@@ -2,7 +2,6 @@ import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
-import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
 import { Button } from '../../../ui/v2/button.js';
@@ -82,9 +81,6 @@ export function RegisterNumbers({
         <TileSet items={page.kpis.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
         {page.tables.map((table, i) => (
           <Fragment key={`${page.id}-${table.id}`}>
-            {model.takeaways?.[`${page.id}-${table.id}`] ? (
-              <Takeaway data={model.takeaways[`${page.id}-${table.id}`]!} />
-            ) : null}
             {i === 0 ? (
               <DownloadExcel
                 file={`machines-register-${new Date().toISOString().slice(0, 10)}`}
@@ -92,7 +88,7 @@ export function RegisterNumbers({
                 docRef={DOC_REF.machines}
               />
             ) : null}
-            <EngineTable table={table} />
+            <EngineTable table={table} takeaway={model.takeaways?.[`${page.id}-${table.id}`]} />
           </Fragment>
         ))}
         {model.plant ? <PlantWide plant={model.plant} /> : null}

@@ -37,8 +37,13 @@ const itemsOf = (rows: Rows, name: number, at: number): Item[] =>
 export function takeawaysOf(page: RegisterPage, t: Translate): Takeaways {
   const { controllers, makes } = splitKpis(page);
   const out: Takeaways = {};
-  const say = (id: string, rows: Rows, columns: [number, number], meaning: Meaning) => {
-    out[`${page.id}-${id}`] = takeawayFor(itemsOf(rows, ...columns), meaning, t);
+  const say = (
+    id: string,
+    rows: Rows,
+    columns: [number, number],
+    { measure, ...meaning }: Meaning & { measure?: string },
+  ) => {
+    out[`${page.id}-${id}`] = takeawayFor(itemsOf(rows, ...columns), meaning, t, measure);
   };
   const adds: Meaning = { worse: 'high', additive: true };
   for (const [id, kpis] of [
@@ -56,7 +61,10 @@ export function takeawaysOf(page: RegisterPage, t: Translate): Takeaways {
     const { header } = table;
     const id = header.includes('DG ID') ? 'DG ID' : 'Machine ID';
     if (header.includes(id))
-      say('list', table.rows, [header.indexOf(id), header.indexOf('Age')], { worse: 'high' });
+      say('list', table.rows, [header.indexOf(id), header.indexOf('Age')], {
+        worse: 'high',
+        measure: 'Age',
+      });
     else if (header[1] === 'Machines') say(`table-${at}`, table.rows, [0, 1], adds);
   });
   return out;

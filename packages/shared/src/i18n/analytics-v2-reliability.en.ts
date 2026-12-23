@@ -114,6 +114,7 @@ export const analyticsV2ReliabilityEn = {
   'v2r.mp.source':
     'Source: the breakdown reports and the people who did them, PM kept apart. Records to {date}.',
   'v2r.mp.headline': '{person} handled the most breakdowns: {count} of {total} ({share}).',
+  'v2r.mp.byCategory': 'Breakdowns handled by category',
   'v2r.mp.hours': '{person} put in the most hours on breakdowns: {hours} hrs.',
   'v2r.mp.team': '{n} team members tracked ({sub}), {hours} breakdown hours in all.',
   // Why-Why.

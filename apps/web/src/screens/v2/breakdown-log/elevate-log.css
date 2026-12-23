@@ -47,7 +47,7 @@
 }
 .v2-log-hardest-name {
   grid-area: name;
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-v2-body);
 }
 .v2-log-hardest-figures {
@@ -66,15 +66,17 @@
   );
 }
 
-/* A new day's line under its date: that day's breakdowns and hours on the whole log. Row look is the kit's. */
-.v2-log-date[data-day-sum]::after {
-  content: attr(data-day-sum);
-  display: block;
-  margin-top: 2px;
-  font-size: var(--text-v2-label);
-  font-weight: 600;
-  color: var(--color-v2-loss);
-  white-space: nowrap;
+/* A new day's breakdowns and hours: a hover line with a mouse; a touch screen has no hover, so it keeps them under the
+   date, wrapped so they never set the column's width. */
+@media (hover: none) {
+  .v2-log-date[data-day-sum]::after {
+    content: attr(data-day-sum);
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-v2-label);
+    color: var(--color-v2-ink-2);
+    white-space: normal;
+  }
 }
 
 /* Planned work says so before its problem (the chips above the table show it alone or leave it out). */
@@ -90,10 +92,17 @@
   border: 1px solid var(--color-v2-plan);
 }
 
-/* The code says what it means, under the badge. */
+/* The code and its type on one line; what the code means under them, only when it says more than the code. */
+.v2-log-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+}
 .v2-log-code[data-meaning]::after {
   content: attr(data-meaning);
   display: block;
+  flex-basis: 100%;
   max-width: 16ch;
   margin-top: 2px;
   overflow: hidden;
@@ -101,4 +110,10 @@
   white-space: nowrap;
   font-size: var(--text-v2-label);
   color: var(--color-v2-ink-2);
+}
+
+/* "Supported by" and the helper's name stay on one line, so a row stays one or two lines high. */
+.v2-log-support {
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }

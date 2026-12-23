@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { AuditForms, DocHead as Head } from '@uptimo/shared';
 import { getConfig, getMe } from '../../../api.js';
 import { holds, http } from '../../../data/index.js';
-import { Button } from '../../../ui/v2/button.js';
+import { Button, tierClass } from '../../../ui/v2/button.js';
 import { DocHeadBar } from './DocHeadBar.js';
 import { SaveNote } from '../settings/save-note.js';
 import { headOf, mergedForms } from './model.js';
@@ -38,12 +38,21 @@ export function DocHead({
   const mayEdit = holds(role, 'settings.lists');
   return (
     <div className="v2-stack v2-gap-12">
-      <DocHeadBar head={head}>
-        {mayEdit && !editing ? (
-          <Button tier="secondary" small onClick={() => setEditing(true)}>
-            {t('review.doc.edit')}
-          </Button>
-        ) : null}
+      <DocHeadBar
+        head={head}
+        edit={
+          mayEdit && !editing ? (
+            <button
+              type="button"
+              className={`${tierClass('ghost', true)} v2-doc-head-edit`}
+              aria-label={t('review.doc.edit')}
+              onClick={() => setEditing(true)}
+            >
+              {t('kit.crud.edit')}
+            </button>
+          ) : null
+        }
+      >
         {children}
       </DocHeadBar>
       {editing ? (

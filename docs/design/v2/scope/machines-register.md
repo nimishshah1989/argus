@@ -118,3 +118,9 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 
 - 22 Dec sweep: `/analytics/machines?add=machine` opens Add machine (the address Settings > Machines links to); closing it takes the parameter off the address.
 - 23 Dec (design rhythm round 3): a register's figures, its note and its table sit 12 px apart (the note no longer touches the boxes); the row's open button is the arrow alone on this 12-column table so every column fits at 1440 px.
+
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards. The age line reads "Age: TC-03 has 14y, 1.7× the average of the others". Cell, serial and
+  model stay on the left even when they are digits. "Edit document details" is a small "Edit" beside the document number.

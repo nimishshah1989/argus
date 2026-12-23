@@ -38,6 +38,8 @@ export type Column<R> = {
   /** Sortable when given: what the column sorts by. */
   sortBy?: (row: R) => number | string;
   cell: (row: R) => ReactNode;
+  /** A mark drawn before a number column's value, inside its bar (an exception's icon), so every row keeps one look. */
+  flag?: (row: R) => ReactNode;
   /**
    * The table's measure (ticket 620, at most one column has it): what its number is and what it means. The table then
    * ranks worst first, marks the worst row, draws the number as a bar and folds the tail.

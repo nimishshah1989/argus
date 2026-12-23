@@ -57,3 +57,8 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R17 ReasonChips               | not applicable | ADR 0041                                                   |
 | R4 PeriodToggle               | not applicable | ADR 0041                                                   |
 | R5 ReviewMarker               | not applicable | ADR 0041                                                   |
+
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards.
