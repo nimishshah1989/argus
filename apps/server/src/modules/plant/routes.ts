@@ -33,6 +33,7 @@ import { actorOf, forbidden } from './actor.js';
 import { registerCompanyRoutes } from './company-routes.js';
 import { registerMachineFileRoutes } from './machine-files.js';
 import { registerMachineModelRoutes } from './machine-models.js';
+import { registerMachinePmTypeRoutes } from './machine-pm-types.js';
 import { registerMachineProductionRoute } from './machine-production.js';
 import { registerPlantSettingsRoutes } from './settings-routes.js';
 
@@ -250,5 +251,6 @@ export function registerPlantRoutes(app: FastifyInstance, config: AppConfig): vo
   registerMachineProductionRoute(app, pool);
   registerMachineFileRoutes(app, pool);
   registerMachineModelRoutes(app, pool);
+  registerMachinePmTypeRoutes(app, pool);
   registerCompanyRoutes(app, config);
 }

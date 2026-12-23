@@ -77,3 +77,18 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - `movePmDate(…, 'start')` in pm-dates/api.ts also starts the work (`beginWork`); every start button goes through it.
 - `pmPlannedPeople` on a PM job's detail comes from the pm module through `setPmPlannedPeople` (tickets/ports.ts).
 - Left as is: a technician may start a date that is agreed but not locked (ADR 0095).
+
+## 23 Dec, PM types (PM30/PM31, ADR 0278)
+
+- Table `pm_type` + `pm_plan.pm_type_id` (migration 0121). Rules: packages/domain/src/pm-rounds.ts. Server: plant
+  `settings-pm-types.ts`, `machine-pm-types.ts`, pm `type-dates.ts` (nightly dates). Web: screens/v2/pm-types/.
+- A row with no type is the full PM. Figures, year plan and one-a-day read the full PM only.
+- A check (operator, or more often than every 7 days) has no dates and no job yet: ticking it is the next PR
+  (migration 0122). Until then the calendar only counts checks.
+- No types are set up on Cosmos or the demo: Bhaven gives the real list (PM31).
+
+## 23 Dec, checks ticked at the machine (ADR 0278 addendum)
+
+- Table `pm_check` (migration 0122), rule `canTickPmCheck` (packages/domain/src/pm-checks.ts), server pm/checks.ts, Floor
+  screens/v2/floor/Checks.tsx. The calendar counts with `pmDayChecks(plans, range, ticksOf)`.
+- Not built: a reminder when a check is left undone, and an Excel of the ticks. Ask Bhaven if he wants either.

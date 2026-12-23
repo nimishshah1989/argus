@@ -21,14 +21,14 @@ export interface OccurrenceRow extends PmOccurrenceFacts {
   routine: boolean;
 }
 
-const COLUMNS = `id, pm_plan_id, machine_id, planned_on::text AS planned_on, source, state, notified_at,
+export const COLUMNS = `id, pm_plan_id, machine_id, planned_on::text AS planned_on, source, state, notified_at,
   confirmed_at, confirmed_by_person_id, locked_at, done_on::text AS done_on, ticket_id, target_on::text AS target_on,
   machine_shift, routine`;
 
 const date = (value: unknown): Date | null =>
   value == null ? null : new Date(value as string | number | Date);
 
-function toRow(row: Record<string, unknown>): OccurrenceRow {
+export function toRow(row: Record<string, unknown>): OccurrenceRow {
   return {
     id: row.id as string,
     planId: row.pm_plan_id as string,
@@ -191,18 +191,23 @@ export async function openOccurrencesBefore(
   return rowsOf(rows);
 }
 
-/** The machines among `machineIds` that have an open planned PM date: `pm.generate` leaves them alone. */
+/**
+ * The machines among `machineIds` that have an open planned date of the full PM: `pm.generate` leaves them alone.
+ * `otherPlans` are the plans of the other PM types (ADR 0278), whose dates do not count.
+ */
 export async function machinesWithOpenOccurrence(
   tx: Db,
   tenantId: string,
   machineIds: readonly string[],
+  otherPlans: readonly string[] = [],
 ): Promise<Set<string>> {
   if (machineIds.length === 0) return new Set();
   const rows = (
     await tx.query(
       `SELECT DISTINCT machine_id FROM pm_occurrence
-        WHERE tenant_id = $1 AND state = ANY($2::text[]) AND machine_id = ANY($3::uuid[])`,
-      [tenantId, PM_OCCURRENCE_OPEN_STATES, machineIds],
+        WHERE tenant_id = $1 AND state = ANY($2::text[]) AND machine_id = ANY($3::uuid[])
+          AND NOT (pm_plan_id = ANY($4::uuid[]))`,
+      [tenantId, PM_OCCURRENCE_OPEN_STATES, machineIds, otherPlans],
     )
   ).rows;
   return new Set(rows.map((row) => row.machine_id as string));
@@ -235,19 +240,21 @@ export async function pmDatesForEngine(tx: Db): Promise<PmDateRow[]> {
   }));
 }
 
-/** Each machine's newest done PM date among `machineIds`; a machine with none is absent. */
+/** Each machine's newest done date of the full PM among `machineIds`; a machine with none is absent. */
 export async function lastDoneByMachine(
   tx: Db,
   tenantId: string,
   machineIds: readonly string[],
+  otherPlans: readonly string[] = [],
 ): Promise<Map<string, string>> {
   if (machineIds.length === 0) return new Map();
   const rows = (
     await tx.query(
       `SELECT machine_id, max(done_on)::text AS done_on FROM pm_occurrence
         WHERE tenant_id = $1 AND state = 'done' AND done_on IS NOT NULL AND machine_id = ANY($2::uuid[])
+          AND NOT (pm_plan_id = ANY($3::uuid[]))
         GROUP BY machine_id`,
-      [tenantId, machineIds],
+      [tenantId, machineIds, otherPlans],
     )
   ).rows;
   return new Map(rows.map((row) => [row.machine_id as string, row.done_on as string]));
@@ -273,15 +280,30 @@ export async function ticketsWithDate(
 export async function insertOccurrence(
   tx: Db,
   tenantId: string,
-  input: { planId: string; machineId: string; plannedOn: string; source: PmOccurrenceSource },
+  input: {
+    planId: string;
+    machineId: string;
+    plannedOn: string;
+    source: PmOccurrenceSource;
+    /** A PM type production is not asked about (ADR 0278): its date is agreed and locked as it is made. */
+    agreed?: boolean;
+  },
 ): Promise<OccurrenceRow | null> {
   const rows = (
     await tx.query(
-      `INSERT INTO pm_occurrence (tenant_id, pm_plan_id, machine_id, planned_on, source)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO pm_occurrence (tenant_id, pm_plan_id, machine_id, planned_on, source, state, confirmed_at, locked_at)
+       VALUES ($1, $2, $3, $4, $5, CASE WHEN $6 THEN 'locked' ELSE 'proposed' END,
+               CASE WHEN $6 THEN now() END, CASE WHEN $6 THEN now() END)
        ON CONFLICT ON CONSTRAINT pm_occurrence_plan_machine_day_unique DO NOTHING
        RETURNING ${COLUMNS}`,
-      [tenantId, input.planId, input.machineId, input.plannedOn, input.source],
+      [
+        tenantId,
+        input.planId,
+        input.machineId,
+        input.plannedOn,
+        input.source,
+        input.agreed === true,
+      ],
     )
   ).rows;
   return rowsOf(rows)[0] ?? null;
@@ -358,35 +380,4 @@ export async function saveOccurrenceDay(
   }
   await tx.query('RELEASE SAVEPOINT pm_occurrence_day');
   return true;
-}
-
-/** The planned date a PM job belongs to, without a lock; null for a job raised with no PM date. */
-export async function occurrenceIdOfTicket(
-  tx: Db,
-  tenantId: string,
-  ticketId: string,
-): Promise<string | null> {
-  const rows = (
-    await tx.query('SELECT id FROM pm_occurrence WHERE tenant_id = $1 AND ticket_id = $2', [
-      tenantId,
-      ticketId,
-    ])
-  ).rows as { id: string }[];
-  return rows[0]?.id ?? null;
-}
-
-/** The day a PM job was planned for, as its form prints it ("Plan Date"); null for a job with no PM date. */
-export async function plannedOnOfTicket(
-  tx: Db,
-  tenantId: string,
-  ticketId: string,
-): Promise<string | null> {
-  const row = (
-    await tx.query(
-      `SELECT planned_on::text AS planned_on FROM pm_occurrence
-       WHERE tenant_id = $1 AND ticket_id = $2 ORDER BY planned_on DESC LIMIT 1`,
-      [tenantId, ticketId],
-    )
-  ).rows[0] as { planned_on: string } | undefined;
-  return row?.planned_on ?? null;
 }

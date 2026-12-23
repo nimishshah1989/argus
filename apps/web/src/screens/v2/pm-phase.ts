@@ -84,7 +84,7 @@ export function pastAllowed(plannedOn: string, toleranceDays: number, today: str
 
 /**
  * The phase of a calendar entry: a stored date by its stage; a plan's projection (no date yet) waits like a proposed
- * date; an open PM job no date holds is agreed work. Either is late once past its last allowed day.
+ * date, or stands as agreed when production is not asked about its type; an open PM job no date holds is agreed work. Either is late once past its last allowed day.
  */
 export function calendarPhase(
   item: {
@@ -93,10 +93,11 @@ export function calendarPhase(
     scheduledOn: string;
     toleranceDays: number;
     jobStatus?: string | undefined;
+    direct?: true | undefined;
   },
   today: string,
 ): PmPhase | null {
   const overdue = pastAllowed(item.scheduledOn, item.toleranceDays, today);
   if (item.stage !== null) return pmPhase(item.stage, overdue, item.jobStatus);
-  return pmPhase(item.status === 'open' ? 'assigned' : 'proposed', overdue);
+  return pmPhase(item.status === 'open' || item.direct ? 'assigned' : 'proposed', overdue);
 }

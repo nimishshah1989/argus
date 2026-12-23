@@ -89,6 +89,8 @@ export const pmRequestItemSchema = z
     machineCode: z.string(),
     cell: z.string().nullable(),
     planTitle: z.string(),
+    /** The PM type's name (ADR 0278); absent on the full PM. */
+    typeName: z.string().optional(),
     plannedOn: calendarDay,
     doneOn: calendarDay.nullable(),
     stage: z.enum(PM_OCCURRENCE_STAGES),

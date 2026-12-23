@@ -1,25 +1,18 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { PmUpcomingReply } from '@uptimo/shared';
 import { useOnline } from '../../../data/index.js';
 import { viewState } from '../../../patterns/view-state.js';
 import { Button } from '../../../ui/v2/button.js';
-import {
-  Actions,
-  FieldLabel,
-  FloorPanel,
-  FloorStates,
-  Line,
-  MachineCard,
-  SelectBox,
-} from '../../../ui/v2/floor-kit.js';
+import { Actions, FloorPanel, FloorStates, Line, MachineCard } from '../../../ui/v2/floor-kit.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { PHASE_ICON, PHASE_TONE, pmPhase, pmStageKey } from '../pm-phase.js';
 import { AskForm, RequestList } from '../ticket/parts/PmRequests.js';
 import { getUpcomingPm, UPCOMING_KEY } from '../ticket/parts/pm-requests-api.js';
+import { CellPick } from './CellPick.js';
 import { TakeBack } from './TakeBack.js';
-import { cellsOf, dueWords, inCell, splitUpcoming, type UpcomingPm } from './upcoming-model.js';
+import { dueWords, inCell, splitUpcoming, type UpcomingPm } from './upcoming-model.js';
 
 /** How many PMs show before "Show more": the finished ones under them stay in reach. */
 const PAGE = 10;
@@ -45,7 +38,7 @@ function PmCard({ item, today, ...on }: Phone & { item: UpcomingPm; today: strin
   return (
     <MachineCard
       code={item.machineCode}
-      detail={[item.cell ?? t('pmreq.noCell'), words].join(' · ')}
+      detail={[item.typeName, item.cell ?? t('pmreq.noCell'), words].filter(Boolean).join(' · ')}
       status={<KeyPill text={t(pmStageKey(item.stage, item.jobStatus))} {...pill} />}
     >
       <TakeBack handover={item.handover} {...on} />
@@ -83,27 +76,15 @@ interface UpcomingProps extends Phone {
 export function UpcomingView(props: UpcomingProps): ReactNode {
   const { t } = useTranslation();
   const { reply } = props;
-  const id = useId();
   const [cell, setCell] = useState('');
   const [shown, setShown] = useState(PAGE);
-  const cells = reply.cell === null ? cellsOf(reply.items) : [];
   const asks = reply.items.some((item) => item.canAsk);
   const { take, ahead, ended } = splitUpcoming(inCell(reply.items, cell));
   return (
     <div className="flex flex-col gap-3">
       <Line quiet>{t(asks ? 'pmreq.sub' : 'pmreq.sub.read', { n: reply.days })}</Line>
-      {cells.length > 1 ? (
-        <div className="v2-floor-field-group">
-          <FieldLabel htmlFor={id}>{t('pmreq.cell')}</FieldLabel>
-          <SelectBox id={id} value={cell} onChange={(event) => setCell(event.target.value)}>
-            <option value="">{t('pmreq.allCells')}</option>
-            {cells.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </SelectBox>
-        </div>
+      {reply.cell === null ? (
+        <CellPick items={reply.items} value={cell} onChange={setCell} />
       ) : null}
       {take.length > 0 ? (
         <>

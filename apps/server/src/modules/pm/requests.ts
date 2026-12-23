@@ -1,3 +1,4 @@
+import type { PmPlan } from '../plant/index.js';
 import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import type { ActorContext } from '@uptimo/domain';
@@ -27,12 +28,8 @@ import { pmSignable, pmSignoffsOf, pmTicketFacts } from '../tickets/index.js';
 import { FORBIDDEN, UNKNOWN } from './commands.js';
 import { auditPm, type PmEnv } from './core.js';
 import { assignmentsOf } from './repo/assignments.js';
-import {
-  occurrenceById,
-  occurrenceIdOfTicket,
-  occurrencesByIds,
-  type OccurrenceRow,
-} from './repo/occurrences.js';
+import { occurrenceById, occurrencesByIds, type OccurrenceRow } from './repo/occurrences.js';
+import { occurrenceIdOfTicket } from './repo/job-date.js';
 import { requestsByOccurrence, saveRequests, upcomingIds } from './repo/requests.js';
 import { pmContext } from './view.js';
 
@@ -114,6 +111,12 @@ function handoverOf(ticketId: string, signoffs: PmSignoffs, signer: Reader['sign
   };
 }
 
+/** The plan's title, and its PM type's name beside it when it has one (ADR 0278). */
+const planWords = (plan: PmPlan | undefined): Pick<PmRequestItem, 'planTitle' | 'typeName'> => ({
+  planTitle: plan?.title ?? '',
+  ...(plan?.type ? { typeName: plan.type.name } : {}),
+});
+
 /** The dates with their requests, and what this login may write on each. One read per table for the whole list. */
 async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<PmRequestItem[]> {
   if (rows.length === 0) return [];
@@ -131,6 +134,7 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
   const signed = await pmSignoffsOf(client, tenantId, jobs);
   return rows.map((row) => {
     const machine = machines.get(row.machineId);
+    const plan = plans.get(row.planId);
     const { stage, ...job } = stages.get(row.id)!;
     const mine = requests.get(row.id) ?? [];
     const cell = machine?.cell ?? null;
@@ -140,7 +144,7 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
       machineId: row.machineId,
       machineCode: machine?.code ?? '',
       cell,
-      planTitle: plans.get(row.planId)?.title ?? '',
+      ...planWords(plan),
       plannedOn: row.plannedOn,
       doneOn: row.doneOn,
       stage,

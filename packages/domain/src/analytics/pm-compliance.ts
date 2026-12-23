@@ -220,7 +220,10 @@ export function judgedInWindow(data: EngineData, options: PmComplianceOptions): 
   const { from, to, asOf } = options;
   const dates = data.pmDates ?? [];
   const planTolerance = toleranceByPlan(data);
-  const held = new Set(dates.flatMap((date) => (date.ticketId ? [date.ticketId] : [])));
+  const held = new Set([
+    ...dates.flatMap((date) => (date.ticketId ? [date.ticketId] : [])),
+    ...(data.otherPmTickets ?? []),
+  ]);
   const judged: JudgedRow[] = [];
   for (const date of dates) {
     if (date.plannedOn < from || date.plannedOn > to) continue;

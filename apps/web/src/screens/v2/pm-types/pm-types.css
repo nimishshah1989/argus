@@ -1,0 +1,33 @@
+/* PM types (ADR 0278): the form's groups, and one machine's PMs. Tokens only. */
+.v2-ptype-form {
+  max-width: 640px;
+}
+.v2-ptype-form .v2-select-field {
+  flex-direction: column;
+  align-items: stretch;
+  font-size: var(--text-v2-secondary);
+}
+.v2-ptype-form .v2-select-field select {
+  min-height: 44px;
+}
+.v2-ptype-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-v2-inner);
+}
+.v2-ptype-set {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.v2-ptype-set legend {
+  padding: 0;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-ptype-ticks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  column-gap: var(--space-v2-gap);
+}

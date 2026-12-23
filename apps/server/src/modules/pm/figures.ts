@@ -9,7 +9,7 @@ import {
 } from '@uptimo/domain/pm-figures';
 import { addDays, plantDayOf, type PmFiguresQuery, type PmFiguresReply } from '@uptimo/shared';
 import { tenantInfo } from '../identity/index.js';
-import { machinesByIds } from '../plant/index.js';
+import { machinesByIds, typedPmPlanIds } from '../plant/index.js';
 import { breakdownsReportedBetween, pmTicketsClosedBetween } from '../tickets/index.js';
 import { toleranceOf } from './core.js';
 import { assignmentsOf } from './repo/assignments.js';
@@ -128,8 +128,11 @@ export async function pmFiguresFor(
 ): Promise<PmFiguresReply> {
   const { time_zone: timeZone } = await tenantInfo(client, tenantId);
   const today = plantDayOf(now.toISOString(), timeZone);
-  const periodRows = await occurrencesPlannedBetween(client, tenantId, query);
-  const openRows = await openOccurrencesBefore(client, tenantId, today);
+  // These are the full PM's figures: a weekly check of ten minutes would drown them (ADR 0278).
+  const other = new Set(await typedPmPlanIds(client, tenantId));
+  const full = (rows: OccurrenceRow[]) => rows.filter((row) => !other.has(row.planId));
+  const periodRows = full(await occurrencesPlannedBetween(client, tenantId, query));
+  const openRows = full(await openOccurrencesBefore(client, tenantId, today));
   const context = await pmContext(client, tenantId, [...periodRows, ...openRows]);
   // A PM job closed with no planned date (history from before ADR 0095) is a done PM too; it has no day to be on
   // time against, so it counts only towards the breakdowns after PM (demo check, 23 Dec).

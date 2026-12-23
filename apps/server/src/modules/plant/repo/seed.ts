@@ -321,7 +321,7 @@ export async function insertMissingPmPlans(
       (
         await tx.query(
           `SELECT DISTINCT m.id FROM machine m
-             JOIN pm_plan p ON p.tenant_id = m.tenant_id
+             JOIN pm_plan p ON p.tenant_id = m.tenant_id AND p.pm_type_id IS NULL
                AND (p.machine_id = m.id OR (p.machine_id IS NULL AND p.category = m.category))
             WHERE m.tenant_id = $1`,
           [tenantId],

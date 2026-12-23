@@ -63,11 +63,13 @@ import {
   settingsPage,
   shiftReplySchema,
 } from './plant-settings.js';
+import { PM_TYPE_REPLIES, pmTypeReplySchema } from './pm-types.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { pmAnalysisReplySchema } from './pm-analysis.js';
 import { pmFiguresReplySchema } from './pm-figures.js';
 import { PM_OCCURRENCE_REPLIES } from './pm-occurrence.js';
 import { PM_REQUEST_REPLIES } from './pm-requests.js';
+import { PM_CHECK_REPLIES } from './pm-checks.js';
 import { pmDayReplySchema } from './pm-day.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
@@ -189,10 +191,13 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ),
   ...settingsResource('settings/glossary', glossaryReplySchema),
   ...settingsResource('settings/pm-plans', pmPlanReplySchema),
+  ...settingsResource('settings/pm-types', pmTypeReplySchema),
+  ...PM_TYPE_REPLIES,
   [`GET ${P}/pm/calendar`]: pmCalendarReplySchema,
   [`POST ${P}/pm/reschedule`]: pmRescheduleReplySchema,
   ...PM_OCCURRENCE_REPLIES,
   ...PM_REQUEST_REPLIES,
+  ...PM_CHECK_REPLIES,
   'GET /api/v1/pm/day': pmDayReplySchema,
   [`GET ${P}/pm/figures`]: pmFiguresReplySchema,
   [`GET ${P}/pm/analysis`]: pmAnalysisReplySchema,

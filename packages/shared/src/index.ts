@@ -24,6 +24,8 @@ export * from './form.js';
 export * from './plant-settings.js';
 export * from './pm.js';
 export * from './pm-occurrence.js';
+export * from './pm-types.js';
+export * from './pm-checks.js';
 export * from './pm-draft.js';
 export * from './pm-signoff.js';
 export * from './pm-figures.js';

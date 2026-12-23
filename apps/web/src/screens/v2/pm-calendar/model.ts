@@ -22,6 +22,16 @@ export type JobHandle = {
 /** One day, as it prints (`DD-MMM-YYYY`), as the server's `YYYY-MM-DD` and as a number that sorts. */
 export type Day = { shown: string; iso: string; value: number };
 
+/** One check on one day, and how many machines have it. */
+export type PmCheckRow = {
+  id: string;
+  day: Day;
+  name: string;
+  machines: number;
+  done?: number;
+  notOk?: number;
+};
+
 /** One machine's PM, as the engine placed it. Every printed value is the engine's own. */
 export type PmJob = {
   id: string;
@@ -92,6 +102,9 @@ export type PmCalendarWords = {
     /** Why a job stays on its day, by stage. */
     fixed: { started: string; done: string; missed: string; other: string };
   };
+  checks: TableWords & {
+    columns: { day: string; name: string; machines: string; done: string; notOk: string };
+  };
   move: {
     /** `{machine}`. */
     title: string;
@@ -130,6 +143,8 @@ export type PmCalendarModel = {
   spread: PmJob[];
   /** The ones a head can move, in the shown month: the keyboard way to move them. */
   monthJobs: PmJob[];
+  /** The shown month's checks (ADR 0278): ticked on the spot, so they are counted per day and never dated or moved. */
+  checks?: PmCheckRow[];
   /** True for head and admin only; the server refuses everyone else whatever the screen hides. */
   canMove: boolean;
   /** One line under the calendar's title: how many PM jobs on how many days, and whether a drag works. */

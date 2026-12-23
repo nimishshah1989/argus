@@ -11,6 +11,7 @@ import {
 } from '@uptimo/shared';
 import { clock, machines, SEGMENT_OFF } from './settings-machine.js';
 import { pmPlans } from './settings-pm.js';
+import { pmTypes } from './settings-pm-types.js';
 import { registers } from './settings-registers.js';
 import {
   exists,
@@ -211,5 +212,6 @@ export const RESOURCES: readonly Resource[] = [
   groups,
   shifts,
   pmPlans,
+  pmTypes,
   registers,
 ];

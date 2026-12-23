@@ -16,6 +16,7 @@ import {
   segmentIsOn,
   type Row,
 } from './repo/plant-settings.js';
+import { syncPmTypePlans } from './repo/pm-types.js';
 import { plantToday } from './repo/reads.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -200,4 +201,8 @@ export const machines: Resource = {
   check: checkMachine,
   actionFor: machineAction,
   afterEdit: recordMove,
+  // A new machine, or one that changed category, takes the PM types of its category (ADR 0278).
+  afterSave: async (tx, tenantId) => {
+    await syncPmTypePlans(tx, tenantId);
+  },
 };

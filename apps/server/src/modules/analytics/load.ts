@@ -6,14 +6,13 @@ import type {
   ListRow,
   MachineRow,
   PersonRow,
-  PmPlanRow,
   ReportRow,
   ShiftRow,
   TaskRow,
   TicketRow,
   WhyWhyRow,
 } from '@uptimo/domain';
-import { pmDatesForEngine } from '../pm/index.js';
+import { loadPm } from './load-pm.js';
 import {
   isBreakdownChannel,
   resolveFailureCode,
@@ -35,7 +34,6 @@ import {
   listsForEngine,
   machinesForEngine,
   movesForEngine,
-  pmPlansForEngine,
   shiftsForEngine,
 } from '../plant/index.js';
 import {
@@ -111,17 +109,6 @@ const ticket = (row: Row): TicketRow => ({
 });
 
 /** One PM plan as the engine reads it (50b): the recurrence's target, interval and clock anchor. */
-const pmPlan = (row: Row): PmPlanRow => ({
-  id: row.id as string,
-  machineId: text(row.machine_id),
-  category: text(row.category),
-  intervalDays: row.interval_days as number | null,
-  createdAt: iso(row.created_at)!,
-  lastDoneOn: text(row.last_done_on),
-  active: row.active as boolean,
-  updatedAt: iso(row.updated_at)!,
-});
-
 const move = (row: Row): EngineData['moves'][number] => ({
   id: row.id as string,
   machineId: row.machine_id as string,
@@ -350,8 +337,7 @@ export async function loadEngineData(tx: Db, tenantId: string, redact = true): P
       .map((row) => registerLegal(row, clean)),
     lists: plantLists,
     // Ticket 50b: every plan, so the engine resolves each machine's own or its category's and reads the tolerance.
-    pmPlans: (await pmPlansForEngine(tx)).map(pmPlan),
-    pmDates: await pmDatesForEngine(tx),
+    ...(await loadPm(tx)),
     whyWhy: savedWhyWhy.flatMap((row) => {
       const record = whyWhyRow(row);
       return record ? [record] : [];

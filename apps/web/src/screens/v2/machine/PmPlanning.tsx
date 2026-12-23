@@ -154,7 +154,8 @@ function Suggestions({
     intervalDays,
     today: dates.today,
     lastDoneOn: plans.own?.lastDoneOn ?? null,
-    dates: dates.items,
+    // The full PM's own dates: another PM type's rounds never stand in for one (ADR 0278).
+    dates: dates.items.filter((date) => !date.typeName),
   });
   return (
     <div className="v2-stack v2-gap-8">

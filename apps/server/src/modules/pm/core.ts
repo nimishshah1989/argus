@@ -74,7 +74,14 @@ export const DAY_TAKEN = refuse(
   'plannedOn',
 );
 
-export interface MoveExtra extends Pick<PmMoveInput, 'newDate' | 'ticketId' | 'byJob' | 'doneOn'> {
+/** Whether a date of this plan starts without production's agreement: a PM type that says so (ADR 0278). */
+export const isDirect = (plan: PmPlan | undefined): boolean =>
+  plan?.type ? !plan.type.askProduction : false;
+
+export interface MoveExtra extends Pick<
+  PmMoveInput,
+  'newDate' | 'ticketId' | 'byJob' | 'doneOn' | 'direct'
+> {
   /** The person's own words; kept in the audit entry only. */
   reason?: string;
   toleranceDays: number;
@@ -89,6 +96,7 @@ const moveInput = (env: PmEnv, extra: MoveExtra): PmMoveInput => ({
   newDate: extra.newDate,
   ticketId: extra.ticketId,
   byJob: extra.byJob,
+  direct: extra.direct,
   doneOn: extra.doneOn,
 });
 

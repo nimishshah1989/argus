@@ -138,6 +138,8 @@ const planFields = {
   lastMeterReading: reading,
   lastDoneOn: nullableDay,
   checklist: pmChecklistSchema,
+  /** How long the full PM of this machine takes (Bhaven's PM30). */
+  standardMinutes: num(z.number().int().positive().max(10_080).nullable()),
 };
 
 /** A plan always has an interval: the meter is an additional trigger, never the only one (R6). */
@@ -165,6 +167,8 @@ export const pmPlanReplySchema = z
     lastMeterReading: z.number().nullable(),
     lastDoneOn: calendarDay.nullable(),
     checklist: z.array(pmChecklistItemSchema),
+    /** How long this PM takes, in minutes; absent when nobody has said (ADR 0278). */
+    standardMinutes: z.number().int().positive().optional(),
     active: z.boolean(),
     /** The plan's clock anchor, not its insertion time; an imported plan may start in the future (R2). */
     createdAt: z.string().datetime(),
@@ -173,7 +177,11 @@ export const pmPlanReplySchema = z
 export type PmPlanReply = z.infer<typeof pmPlanReplySchema>;
 
 /** What a ticket's detail carries for a PM job: the effective plan (R3) and its checklist. */
-export const pmPlanForJobSchema = pmPlanReplySchema.omit({ createdAt: true });
+export const pmPlanForJobSchema = pmPlanReplySchema
+  .omit({ createdAt: true })
+  // The PM type's name, on a job of one (ADR 0278); absent on the full PM.
+  .extend({ typeName: z.string().optional() })
+  .strict();
 export type PmPlanForJob = z.infer<typeof pmPlanForJobSchema>;
 
 /** The `pm.generate` job payload (49b): tenant-agnostic, so one daily schedule serves every plant. */
@@ -265,6 +273,10 @@ export const pmCalendarItemSchema = z
     signoffPending: z.literal(true).optional(),
     /** The plan's frequency in days, on a plan's own next due (no stored date): the year plan fills the year with it. */
     intervalDays: z.number().int().positive().optional(),
+    /** The PM type's name (ADR 0278); absent on the full PM. */
+    typeName: z.string().optional(),
+    /** On a round no date holds yet: production is not asked about this type, so it waits for nobody. */
+    direct: z.literal(true).optional(),
   })
   .strict();
 export type PmCalendarItem = z.infer<typeof pmCalendarItemSchema>;
@@ -276,6 +288,22 @@ export const pmCalendarReplySchema = z
     today: calendarDay,
     cap: z.number().int().positive(),
     items: z.array(pmCalendarItemSchema),
+    /** Checks per day and type (ADR 0278): how many machines have one. Absent when the plant has no such type. */
+    checks: z
+      .array(
+        z
+          .object({
+            typeId: z.guid(),
+            name: z.string(),
+            day: calendarDay,
+            machines: z.number().int().positive(),
+            /** On a day behind or today: how many were ticked, and in how many a point was not OK. */
+            done: z.number().int().nonnegative().optional(),
+            notOk: z.number().int().nonnegative().optional(),
+          })
+          .strict(),
+      )
+      .optional(),
   })
   .strict();
 export type PmCalendarReply = z.infer<typeof pmCalendarReplySchema>;

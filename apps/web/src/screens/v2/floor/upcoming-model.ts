@@ -28,12 +28,12 @@ export function splitUpcoming(items: readonly UpcomingPm[]): {
 }
 
 /** The cells the list has, in reading order ("Cell 2" before "Cell 10"). */
-export const cellsOf = (items: readonly UpcomingPm[]): string[] =>
+export const cellsOf = (items: readonly { cell: string | null }[]): string[] =>
   [...new Set(items.flatMap((item) => (item.cell ? [item.cell] : [])))].sort((a, b) =>
     a.localeCompare(b, undefined, { numeric: true }),
   );
 
-export const inCell = (items: readonly UpcomingPm[], cell: string): UpcomingPm[] =>
+export const inCell = <T extends { cell: string | null }>(items: readonly T[], cell: string): T[] =>
   items.filter((item) => cell === '' || item.cell === cell);
 
 /** When the PM is, seen from today: today, tomorrow, in N days, past its day, or the day it was done. */

@@ -28,10 +28,15 @@ export async function startPm(
   plan: PmPlan | undefined,
   options: { byJob: boolean; reason?: string },
 ): Promise<OccurrenceRow | Refusal> {
-  const extra = { toleranceDays: toleranceOf(plan), byJob: options.byJob, reason: options.reason };
+  const extra = {
+    toleranceDays: toleranceOf(plan),
+    byJob: options.byJob,
+    reason: options.reason,
+  };
   const refusal = moveRefusal(env, occ, 'start', { ...extra, ticketId: 'pending' });
   if (refusal) return refusal;
-  const open = await openJobWithoutDate(env, occ.machineId);
+  // A job no date holds is the full PM's: a date of another type raises its own (ADR 0278).
+  const open = plan?.type ? null : await openJobWithoutDate(env, occ.machineId);
   if (open) return movePm(env, occ, 'start', { ...extra, ticketId: open });
   try {
     const ticket = await raisePlannedTicket(env.client, {

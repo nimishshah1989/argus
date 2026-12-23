@@ -10,14 +10,14 @@ import * as domain from '@uptimo/domain';
 import { withTenant } from '@uptimo/db';
 import { withTicketParts, type TicketActor } from '../../kernel/index.js';
 import { requireAuth, tenantInfo } from '../identity/index.js';
-import { pmChecklistFor, pmPlanForMachine } from '../plant/index.js';
+import { pmChecklistFor } from '../plant/index.js';
 import { toldByEscalationStep } from '../notifications/index.js';
 import * as tm from './mapper.js';
 import * as sql from './repo/ticket.js';
 import * as report from './repo/report.js';
 import { lockoutsOf, lockoutOf } from './lockout.js';
 import { followUpsByParent, taskParts } from './tasks.js';
-import { pmPlanForJob } from './pm-close.js';
+import { planOfJob, pmPlanForJob } from './pm-close.js';
 import { loadPmDraft } from './repo/pm-draft.js';
 import { pmSignable } from './pm-signoff.js';
 import { plannedOnPm } from './ports.js';
@@ -274,7 +274,7 @@ async function pmPlanForTicket(
 ): Promise<ReturnType<typeof pmPlanForJob> | null> {
   const machineId = row.machine_id as string | null;
   if (row.raised_channel !== 'pm' || !machineId) return null;
-  const plan = await pmPlanForMachine(client, tenantId, machineId);
+  const plan = await planOfJob(client, tenantId, { ticketId: row.id as string, machineId });
   if (!plan) return null;
   return pmPlanForJob(plan, await pmChecklistFor(client, tenantId, machineId, plan));
 }

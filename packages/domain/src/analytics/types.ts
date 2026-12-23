@@ -324,16 +324,14 @@ export interface EngineData {
   amc?: readonly AmcLine[];
   /** The legal test and calibration lines (ticket 44's reminder rule); empty until the register lands. */
   legal?: readonly LegalLine[];
-  /**
-   * Every PM plan of the plant, switched-off ones too (ticket 50b): the effective plan decides a PM job's tolerance
-   * and the workbook's next-due row. Optional, so a fixture with no plans reads every PM ticket at the default ±15.
-   */
+  /** Every PM plan of the full PM, switched-off ones too (ticket 50b); with none a PM ticket is read at ±15 days. */
   pmPlans?: readonly PmPlanRow[];
   /**
-   * The plant's planned PM dates (ADR 0148): the compliance figure judges these, and a PM job one of them holds is
-   * judged through its date, never twice. Optional, so a fixture with none judges every PM job on its own (ticket 50).
+   * The full PM's planned dates (ADR 0148), which the compliance figure judges: a PM job one of them holds is judged
+   * through its date, never twice. `otherPmTickets` are the other PM types' jobs (ADR 0278), which it leaves out.
    */
   pmDates?: readonly PmDateRow[];
+  otherPmTickets?: readonly string[];
   /**
    * The span the run was asked for (ticket 76), set by the engine only when a span was named. A figure that reads the
    * span gets the plant cut to it: its reports, machines and moves end at `period.to`, its tickets are all kept. Only

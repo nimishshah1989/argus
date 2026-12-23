@@ -10,6 +10,7 @@ import { tellDue, tellProductionNotice, tellUnconfirmed } from './notices.js';
 import { assignmentsOf } from './repo/assignments.js';
 import { openOccurrencesThrough, type OccurrenceRow } from './repo/occurrences.js';
 import { settleWithTicket } from './ticket-listener.js';
+import { planTypeDates } from './type-dates.js';
 import { pmContext, type PmContext } from './view.js';
 
 export const PM_ADVANCE_QUEUE = 'pm.advance';
@@ -33,10 +34,19 @@ export interface PmAdvanceResult {
   /** Locked dates whose day came: their people were told; no job is raised until one of them starts it (ADR 0276). */
   due: number;
   unconfirmed: number;
+  /** The next dates of the other PM types put on the calendar (ADR 0278). */
+  planned: number;
 }
 
 type Counts = Omit<PmAdvanceResult, 'tenants'>;
-const zero = (): Counts => ({ settled: 0, missed: 0, notified: 0, due: 0, unconfirmed: 0 });
+const zero = (): Counts => ({
+  settled: 0,
+  missed: 0,
+  notified: 0,
+  due: 0,
+  unconfirmed: 0,
+  planned: 0,
+});
 
 /** A date with a job: done when the job closed, given back when it was cancelled, otherwise left to the job. */
 async function settle(
@@ -125,6 +135,7 @@ async function advanceTenant(
   const counts = zero();
   // Before the rows are locked, in the order every start takes the two: see `startPm`.
   await lockPmSchedule(client, tenantId);
+  counts.planned = await planTypeDates(env);
   const rows = await openOccurrencesThrough(client, tenantId, addDays(env.today, env.noticeDays));
   if (rows.length === 0) return counts;
   const context = await pmContext(client, tenantId, rows);

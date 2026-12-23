@@ -94,6 +94,7 @@ import { elevateWorkEn } from './elevate-work.en.js';
 import { lastTimeEn } from './last-time.en.js';
 import { deskAppEn } from './desk-app.en.js';
 import { pmBoardEn } from './pm-board.en.js';
+import { pmTypesEn } from './pm-types.en.js';
 import { teamReviewEn } from './team-review.en.js';
 import { breakdownReviewEn } from './breakdown-review.en.js';
 /** The English catalogues by namespace; each key lives in exactly one. */
@@ -179,6 +180,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'last-time': lastTimeEn,
   'desk-app': deskAppEn,
   'pm-board': pmBoardEn,
+  'pm-types': pmTypesEn,
   'team-review': teamReviewEn,
   'breakdown-review': breakdownReviewEn,
   'log-pulse': logPulseEn,
@@ -281,6 +283,7 @@ export const en = {
   ...lastTimeEn,
   ...deskAppEn,
   ...pmBoardEn,
+  ...pmTypesEn,
   ...teamReviewEn,
   ...breakdownReviewEn,
   ...logPulseEn,

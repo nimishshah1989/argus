@@ -75,9 +75,12 @@ export interface Scope {
 const beforeLock = (item: PmDate): boolean =>
   item.state === 'proposed' || item.state === 'notified' || item.state === 'confirmed';
 
+/** Production has not agreed the day yet. */
+const unagreed = (item: PmDate): boolean => beforeLock(item) && item.state !== 'confirmed';
+
 /** Production's answer: agree the day, or name another (ADR 0095 point 2). */
 function productionMoves(item: PmDate, actor: ActorContext): Move[] {
-  if (!beforeLock(item)) return [];
+  if (!beforeLock(item) || item.direct) return [];
   // The maintenance head may confirm a date too (Bhaven PM12); they move a date rather than propose one.
   if (!canAnswerPm(actor, item.cell))
     return canPlanPm(actor) && item.state !== 'confirmed' ? ['confirm'] : [];
@@ -90,8 +93,9 @@ function planMoves(item: PmDate, actor: ActorContext): Move[] {
   const moves: Move[] = [];
   if (item.state === 'confirmed') moves.push('lock');
   if (item.state === 'confirmed' || item.state === 'locked') moves.push('people');
-  if (beforeLock(item)) moves.push('move');
-  if (item.state === 'locked' && !item.ticket) moves.push('unlock');
+  // Production is not asked about this PM type (ADR 0278): its date moves while locked, and there is nothing to unlock.
+  if (beforeLock(item) || (item.direct && !item.ticket)) moves.push('move');
+  if (item.state === 'locked' && !item.ticket && !item.direct) moves.push('unlock');
   return moves;
 }
 
@@ -129,7 +133,7 @@ export function needsMe(item: PmDate, scope: Scope): boolean {
   if (answers && (item.state === 'notified' || ahead <= scope.noticeDays)) return true;
   if (moves.includes('lock')) return true;
   if (moves.includes('people') && item.assignments.length === 0) return true;
-  if (moves.includes('move') && item.state !== 'confirmed' && ahead <= 2) return true;
+  if (moves.includes('move') && unagreed(item) && ahead <= 2) return true;
   return moves.includes('start') && item.plannedOn <= scope.today;
 }
 

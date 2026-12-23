@@ -14,11 +14,8 @@ export { pmCalendarFor } from './calendar.js';
 export { plannedPeopleOfTicket, pmBlocks } from './repo/assignments.js';
 export { pmThreadFacts, type PmThreadFacts } from './thread-facts.js';
 export { requestsOfTicket } from './requests.js';
-export {
-  machinesWithOpenOccurrence,
-  plannedOnOfTicket,
-  pmDatesForEngine,
-} from './repo/occurrences.js';
+export { machinesWithOpenOccurrence, pmDatesForEngine } from './repo/occurrences.js';
+export { plannedOnOfTicket, planOfTicket } from './repo/job-date.js';
 
 /**
  * The PM workflow (ADR 0095): a planned PM date walks from proposed to done with production's agreement. The module

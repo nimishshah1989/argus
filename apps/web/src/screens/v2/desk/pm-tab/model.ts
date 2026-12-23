@@ -18,7 +18,8 @@ export type PmStep = 'fill' | 'begin' | 'job' | 'start' | 'confirm' | 'report' |
 export type PmRowItem = Pick<
   PmDate,
   'id' | 'machineId' | 'machineCode' | 'cell' | 'planTitle' | 'stage' | 'plannedOn' | 'doneOn'
-> & { ticket: { id: string; status: string } | null };
+> &
+  Partial<Pick<PmDate, 'typeName'>> & { ticket: { id: string; status: string } | null };
 
 export interface PmRow {
   item: PmRowItem;

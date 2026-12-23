@@ -7,10 +7,10 @@ export type Row = Record<string, unknown>;
 export type SettingsTable =
   'machine' | 'segment' | 'machine_group' | 'shift' | 'list_item' | 'glossary_term' | 'pm_plan';
 
-/** One table holding several lists: a resource reads and writes only the rows with this column value. */
+/** One table holding several lists: a resource reads and writes only the rows with this column value (null: unset). */
 export interface Scope {
   column: string;
-  value: string;
+  value: string | null;
 }
 
 export async function selectAll(
@@ -19,7 +19,7 @@ export async function selectAll(
   order: string,
   scope?: Scope,
 ): Promise<Row[]> {
-  const where = scope ? `WHERE ${scope.column} = $1` : '';
+  const where = scope ? `WHERE ${scope.column} IS NOT DISTINCT FROM $1` : '';
   return (
     await tx.query(`SELECT * FROM ${table} ${where} ORDER BY ${order}`, scope ? [scope.value] : [])
   ).rows;
@@ -32,7 +32,7 @@ export async function selectOne(
   id: string,
   scope?: Scope,
 ): Promise<Row | undefined> {
-  const where = scope ? `AND ${scope.column} = $2` : '';
+  const where = scope ? `AND ${scope.column} IS NOT DISTINCT FROM $2` : '';
   const params = scope ? [id, scope.value] : [id];
   return (await tx.query(`SELECT * FROM ${table} WHERE id = $1 ${where} FOR UPDATE`, params))
     .rows[0];

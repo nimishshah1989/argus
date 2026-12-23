@@ -62,6 +62,8 @@ export interface PmMoveInput {
   ticketId?: string;
   /** `start`: true for the daily job, which raises only a locked date on or after its day. */
   byJob?: boolean;
+  /** `move`: a PM type production is not asked about (ADR 0278) stays agreed on its new day. */
+  direct?: boolean;
   /** `done`: the plant day the job closed on. */
   doneOn?: string;
 }
@@ -159,6 +161,7 @@ function startMove(occ: PmOccurrenceFacts, input: PmMoveInput): PmMoveResult {
   return moved({
     ...occ,
     state: 'locked',
+    confirmedAt: occ.confirmedAt ?? input.now,
     lockedAt: occ.lockedAt ?? input.now,
     ticketId: input.ticketId,
   });
@@ -170,6 +173,7 @@ function dateMove(occ: PmOccurrenceFacts, action: PmAction, input: PmMoveInput):
   const problem = newDateProblem(occ, action, input);
   if (problem) return refused('bad_date', problem);
   const plannedOn = input.newDate as string;
+  if (action === 'move' && input.direct) return moved({ ...occ, plannedOn });
   // Production has agreed to the date it names; a date maintenance picks is asked again from the start.
   return action === 'propose_date'
     ? moved({
@@ -293,6 +297,11 @@ export function canReadPmFigures(ctx: ActorContext): boolean {
 /** Maintenance's planning moves (add, move, lock, unlock, cancel, assign people): the head and the admin. */
 export function canPlanPm(ctx: ActorContext): boolean {
   return has(ctx, 'pm.plan');
+}
+
+/** The company's own list of PM types (ADR 0278, Bhaven's PM31 "Admin only"): the admin, who plans PMs for all. */
+export function canSetPmTypes(ctx: ActorContext): boolean {
+  return has(ctx, 'pm.plan') && has(ctx, 'people.manage');
 }
 
 /** Starting the job of a planned PM by hand: the technician, the head and the admin. */

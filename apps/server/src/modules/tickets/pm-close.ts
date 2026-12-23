@@ -9,6 +9,7 @@ import { followUpText, hasMandatory } from '@uptimo/domain/pm-checklist';
 import { pmChecklistFor, pmPlanById, pmPlanForMachine, type PmPlan } from '../plant/index.js';
 import type { CommandAction } from '@uptimo/shared';
 import type { LoadedCtx, Outcome, Tx } from './mapper.js';
+import { pmJobPlanOf } from './ports.js';
 import { invalid, storedReport } from './pm-report.js';
 import { leaveTask } from './task-raise.js';
 import { clearPmDraft } from './repo/pm-draft.js';
@@ -47,7 +48,23 @@ export function pmPlanForJob(plan: PmPlan, checklist: readonly unknown[]): PmPla
     lastDoneOn: plan.lastDoneOn,
     checklist: checklist as PmChecklistItem[],
     active: plan.active,
+    ...(plan.standardMinutes === null ? {} : { standardMinutes: plan.standardMinutes }),
+    ...(plan.type ? { typeName: plan.type.name } : {}),
   };
+}
+
+/**
+ * The plan a PM job runs under: its own PM type's when it was raised for one (ADR 0278), whatever has happened to the
+ * type since, else the machine's full PM (R3).
+ */
+export async function planOfJob(
+  client: PoolClient,
+  tenantId: string,
+  job: { ticketId: string; machineId: string },
+): Promise<PmPlan | null> {
+  const datedId = await pmJobPlanOf(client, tenantId, job.ticketId);
+  const dated = datedId === null ? null : await pmPlanById(client, tenantId, datedId);
+  return dated?.type ? dated : pmPlanForMachine(client, tenantId, job.machineId);
 }
 
 /** The close's report body, when the command carries one. */
@@ -73,7 +90,9 @@ async function acceptedPlan(
   requestedId: string | undefined,
 ): Promise<{ plan: PmPlan | null } | Outcome> {
   const machineId = loaded.ticket.machineId;
-  const effective = machineId ? await pmPlanForMachine(client, tx.tenantId, machineId) : null;
+  const effective = machineId
+    ? await planOfJob(client, tx.tenantId, { ticketId: loaded.ticket.id, machineId })
+    : null;
   if (requestedId === undefined) return { plan: effective };
   const requested = await pmPlanById(client, tx.tenantId, requestedId);
   // A plan row that is gone (or another plant's) closes to an empty checklist only when the machine has no

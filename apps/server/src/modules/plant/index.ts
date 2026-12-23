@@ -94,10 +94,17 @@ export {
   type AssetRegisterRow,
   type PmPlan,
   type PmPlanDraftInput,
+  type PmPlanType,
   type PmScheduledPlan,
 } from './repo/records.js';
 
 export { pmChecklistFor } from './repo/pm-checklists.js';
+export {
+  syncPmTypePlans,
+  typedPmPlanIds,
+  typedPmPlans,
+  type MachineTypedPlan,
+} from './repo/pm-types.js';
 export {
   machineModelByKey,
   machineModels,

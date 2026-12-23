@@ -28,6 +28,7 @@ import {
   type SheetActions,
 } from './ListsView.js';
 import { spokenWithCodes, withMachineCodes } from './spoken-codes.js';
+import { ChecksPanel } from './Checks.js';
 import { UpcomingPmPanel } from './UpcomingPm.js';
 import { FloorFrame, FloorWaitingView, OtherWorkView, ReportView } from './View.js';
 
@@ -317,7 +318,7 @@ export function FloorMinePage(): ReactNode {
   );
 }
 
-/** `/floor/pm`: for maintenance the open PM jobs, each a link to its ticket; for everyone the upcoming PMs (ADR 0316). */
+/** `/floor/pm`: for maintenance the open PM jobs, each a link to its ticket; for everyone today's checks and the upcoming PMs (ADR 0278, 0316). */
 export function FloorPmPage(): ReactNode {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -329,6 +330,7 @@ export function FloorPmPage(): ReactNode {
       {data ? (
         <>
           {data.maintenance ? <PmList data={data} /> : null}
+          <ChecksPanel timeZone={data.config.timeZone} />
           <UpcomingPmPanel
             timeZone={data.config.timeZone}
             shared={data.me.shared}
