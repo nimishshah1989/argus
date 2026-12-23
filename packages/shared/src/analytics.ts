@@ -227,6 +227,8 @@ export const figuresReplySchema = z
       .optional(),
     /** The calendar years the plant has records in, oldest first: the year picker's choices (ADR 0063). */
     years: z.array(z.number().int()).optional(),
+    /** The plant day of the first record (ADR 0321): a month chart marks the month it starts in as a part month. */
+    firstDay: calendarDay.optional(),
     /** A read in parts (ADR 0262): each list of counted ids once, which figures name by index. */
     idSets: z.array(z.array(id)).optional(),
     /** A light read (ADR 0262): the data checklist's records to fix, which the header shows without the checklist. */

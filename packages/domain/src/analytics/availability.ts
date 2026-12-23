@@ -131,6 +131,21 @@ export function recordedYears(data: EngineData, asOf: string): number[] {
   );
 }
 
+/**
+ * The plant day of the first report, ticket or task up to `asOf`; undefined when there is none. A month chart marks the
+ * month it falls in as a part month when it is not that month's first day (ADR 0321).
+ */
+export function firstRecordDay(data: EngineData, asOf: string): string | undefined {
+  let first: string | undefined;
+  const see = (day: string) => {
+    if (day <= asOf && (first === undefined || day < first)) first = day;
+  };
+  for (const { date } of data.reports) see(date);
+  for (const { reportedAt } of [...data.tickets, ...data.tasks])
+    see(plantDay(reportedAt, data.timeZone));
+  return first;
+}
+
 /** 1 January of the first record's year to `asOf`: the window a figure that learns from all history reads. */
 export function historyOf(data: EngineData, asOf: string): Period {
   const first = [...recordedMonths(data, asOf)].sort()[0];

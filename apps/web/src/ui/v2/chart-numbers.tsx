@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
+import { MonthDaysContext } from '../chart/chart-months.js';
 import { useTranslation } from 'react-i18next';
 import { tableView } from '../chart/chart-table.js';
 import type { ChartSpec } from '../chart/use-chart.js';
@@ -10,7 +11,7 @@ const shown = (value: string | number | undefined): string =>
 
 /** The numbers a chart plots, categories down and series across: the table v1's "Show the numbers" opened. */
 export function NumbersTable({ spec }: { spec: ChartSpec }) {
-  const table = tableView(spec);
+  const table = tableView(spec, useContext(MonthDaysContext));
   return (
     <div className="v2-table-scroll">
       <table className="v2-table v2-chart-numbers">
@@ -50,7 +51,8 @@ export function ChartNumbers({ spec }: { spec: ChartSpec }) {
   const [open, setOpen] = useState(false);
   return (
     <details className="v2-numbers" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>{t('kit.chart.table')}</summary>
+      {/* The kit's small button (Nimish, 23 Dec 2026): it reads as a control, not a line of text. */}
+      <summary className="v2-btn v2-btn-ghost v2-btn-small">{t('kit.chart.table')}</summary>
       {open ? <NumbersTable spec={spec} /> : null}
     </details>
   );
