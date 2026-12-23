@@ -1,0 +1,1 @@
+An open emergency now beeps on every person's phone that has Uptimo open, and the alert push also reaches everyone on the roster for the shift running now, even if they had not opened the app since their last shift.
