@@ -27,3 +27,6 @@ source, `public/app.js`). v2: `screens/v2/chat/`, live at `/chat`, on the conver
 | Chat on the floor phone; raise a ticket from a message | Nimish 15 Dec        | new     | A Chat tab on the floor phone; "About a machine" starts a machine chat; "Raise ticket" under a message raises it as stopped or needing support and opens its chat (ADR 0163)               |
 | Speak a message (Gujarati, Hindi, English)             | Nimish 15 Dec        | new     | "Speak" under the message box opens the floor's speak sheet; the person's own words go into the box, ready to send (ADR 0164)                                                              |
 | Forwarding, multi-photo                                | roadmap              | MISSING | Later steps, listed in ADR 0126 Nimish said yes: 2026-12-15                                                                                                                                |
+
+- 23 Dec: the "New chat" person and machine fields appear once their lists have loaded, so a tap never opens an empty
+  list. Nothing was removed.

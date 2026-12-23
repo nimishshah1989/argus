@@ -75,6 +75,8 @@ export const pmRequestItemSchema = z
     plannedOn: calendarDay,
     doneOn: calendarDay.nullable(),
     stage: z.enum(PM_OCCURRENCE_STAGES),
+    /** Its job's status, once a job is raised: a raised job nobody has started still reads as scheduled. */
+    jobStatus: z.string().optional(),
     /** This login may write a request on it now. */
     canAsk: z.boolean(),
     requests: z.array(pmRequestSchema),

@@ -256,6 +256,8 @@ export const pmCalendarItemSchema = z
     toleranceDays: z.number().int().min(1).max(3650),
     ticketId: z.guid().nullable(),
     status: z.enum(['planned', 'open']),
+    /** The status of a planned date's job, once raised: one nobody has started still reads as scheduled. */
+    jobStatus: z.string().optional(),
     movable: z.boolean(),
     crowded: z.boolean(),
     suggestedOn: calendarDay.nullable(),

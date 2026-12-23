@@ -20,6 +20,7 @@ import { followUpsByParent, taskParts } from './tasks.js';
 import { pmPlanForJob } from './pm-close.js';
 import { loadPmDraft } from './repo/pm-draft.js';
 import { pmSignable } from './pm-signoff.js';
+import { plannedOnPm } from './ports.js';
 import { machineDowntimeReports } from './repo/desk-reads.js';
 import {
   needReportRows,
@@ -383,6 +384,7 @@ export async function detail(
       intervals: intervalRows(segments),
       ...(await reportParts(client, ctx, row as Record<string, unknown>)),
       pmPlan: await pmPlanForTicket(client, ctx.tenantId, row as Record<string, unknown>),
+      ...(await plannedOnPm(client, ctx.tenantId, row as Record<string, unknown>)),
       pmDraft: await loadPmDraft(client, ctx.tenantId, ticketId),
       machineAverage: await machineAverageOf(client, ctx.tenantId, ticket),
     };

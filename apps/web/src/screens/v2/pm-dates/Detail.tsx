@@ -16,8 +16,8 @@ import { Checklist, History, PeoplePicker } from './detail-parts.js';
 import { DayPicker } from './DayPicker.js';
 import { movesFor, type Move, type PmDate } from './model.js';
 import { StagePill, useDayWords } from './Table.js';
-import { pastAllowed } from '../pm-phase.js';
-import { shownRef } from '../ticket-ref.js';
+import { pastAllowed, pmStageKey } from '../pm-phase.js';
+import { isUnnumberedPm, shownRef } from '../ticket-ref.js';
 import { TicketLink } from './TicketLink.js';
 import { PmRequestsCard } from '../ticket/parts/PmRequests.js';
 import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
@@ -75,7 +75,7 @@ function Facts({ item }: { item: PmDate }) {
           {
             id: 'job',
             label: t('pmdates.col.job'),
-            value: `${shownRef(item.ticket.ref)} · ${item.ticket.status}`,
+            value: `${shownRef(item.ticket.ref)} · ${t(pmStageKey(item.stage, item.ticket.status))}`,
           },
         ]
       : []),
@@ -105,7 +105,9 @@ function JobLink({ item }: { item: PmDate }) {
   return (
     <div className="v2-row v2-gap-6">
       <TicketLink id={item.ticket.id} className={tierClass('secondary', true)}>
-        {t('pmdates.openJob', { ref: shownRef(item.ticket.ref) })}
+        {isUnnumberedPm(item.ticket.ref)
+          ? t('deskPm.step.job')
+          : t('pmdates.openJob', { ref: item.ticket.ref })}
       </TicketLink>
       {/* a done date's report, on its own page as in the list (23 Dec check) */}
       {item.stage === 'done' ? <PmPdfButton ticket={item.ticket} /> : null}

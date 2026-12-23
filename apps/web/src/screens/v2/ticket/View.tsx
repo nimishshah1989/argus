@@ -6,6 +6,7 @@ import { actorFrom, crewFrom } from '../../../components/actionSpecs.js';
 import { peopleNames } from '../../../components/format.js';
 import { holds } from '../../../data/index.js';
 import { readsAnalytics } from '../../../roles.js';
+import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { fixPageHref } from '../desk/fix-model.js';
 import { editPath } from '../breakdown-edit/api.js';
@@ -66,6 +67,7 @@ function Head({ model, lockout }: { model: TicketModel; lockout: boolean }) {
       </section>
       {lede ? <Takeaway data={lede} /> : null}
       <div className="v2-ticket-chips">
+        {model.stage ? <KeyPill {...model.stage} /> : null}
         {model.chips.map((chip) => (
           <StatusTag key={`${chip.group}.${chip.id}`} status={chip} />
         ))}

@@ -4,6 +4,7 @@ import { canAnswerPm, canPlanPm, canStartPm } from '@uptimo/domain/pm-lifecycle'
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import { levelOf, type HeatMatrixData } from '../../../ui/v2/domain/heat-matrix.js';
 import type { Translate } from '../figures/read.js';
+import { pmStageKey } from '../pm-phase.js';
 
 /**
  * The PM dates screen as pure rules (ADR 0095 on screen): which list a date sits in, what the signed-in login may do
@@ -306,7 +307,7 @@ export function loadMatrix(
               .map((i) =>
                 t('pmdates.load.machine', {
                   machine: i.machineCode,
-                  stage: t(`pmdates.stage.${i.stage}`),
+                  stage: t(pmStageKey(i.stage, i.ticket?.status)),
                 }),
               ),
           ].join('\n'),

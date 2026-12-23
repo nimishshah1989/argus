@@ -5,7 +5,7 @@ import { RowOpenButton } from '../../../ui/v2/paged-table.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
+import { PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase, pmStageKey } from '../pm-phase.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
 import { shownRef } from '../ticket-ref.js';
@@ -15,15 +15,6 @@ import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
  * A stage's pill: the colour and icon of its phase (waiting, agreed, being worked, done, late), the same as the PM
  * calendar's, and always the stage's own word. A date past its last allowed day and not done reads late.
  */
-/** The words for a stage. A job nobody has started reads as it does on its own page and in the lists. */
-const stageKey = (stage: PmOccurrenceStage, job: string | undefined) => {
-  if (stage !== 'in_progress' || job === undefined) return `pmdates.stage.${stage}` as const;
-  if (job === 'open') return 'pmdates.stage.job_not_started' as const;
-  return job === 'waiting'
-    ? ('pmdates.stage.job_paused' as const)
-    : ('pmdates.stage.job_started' as const);
-};
-
 export function StagePill({
   stage,
   late = false,
@@ -31,12 +22,12 @@ export function StagePill({
 }: {
   stage: PmOccurrenceStage;
   late?: boolean;
-  /** The status of the date's job: a raised job reads "Not started" until somebody starts the work. */
+  /** The status of the date's job: a raised job stays "Scheduled" until somebody starts the work. */
   job?: string | undefined;
 }) {
   const { t } = useTranslation();
-  const phase = pmPhase(stage, late);
-  const text = t(stageKey(stage, job));
+  const phase = pmPhase(stage, late, job);
+  const text = t(pmStageKey(stage, job));
   if (phase === null) return <KeyPill text={text} tone="neutral" />;
   return (
     <KeyPill

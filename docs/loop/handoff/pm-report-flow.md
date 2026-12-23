@@ -71,3 +71,9 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
   packages/shared/src/xlsx-table.ts (one styled Excel table). Tentative dates are projected in the browser, never saved.
 - Not built: PM26's "Plan next year action" that saves the year's dates; ask Bhaven before building.
 - Next: PM types (PM30/31, migrations 0121-0124, ADR 0278), then the day view (PM32).
+
+## 23 Dec, check of every role
+
+- `movePmDate(…, 'start')` in pm-dates/api.ts also starts the work (`beginWork`); every start button goes through it.
+- `pmPlannedPeople` on a PM job's detail comes from the pm module through `setPmPlannedPeople` (tickets/ports.ts).
+- Left as is: a technician may start a date that is agreed but not locked (ADR 0095).

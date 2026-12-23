@@ -161,12 +161,15 @@ describe('liveCompare', () => {
     expect(plain(money!.delta.text)).toBe('+₹ 0.16 lakh');
   });
 
-  it('lists the three codes the two differ on most, and opens Team Focus', () => {
+  // 23 Dec: every cause either machine has (the takeaway counts them), the worse machine's hours first; each row puts
+  // the machine with more hours on that cause first, in red, so LIK and SPN lead with VC-22.
+  it('lists every cause either machine has, the one with more hours on it first, and opens Team Focus', () => {
     const d = model().differences;
     expect(d.points.map(said)).toEqual([
       'ATC: 4 breakdowns, 12.0 h on VC-28 against 1 breakdown, 2.0 h on VC-22',
+      'LIK: 2 breakdowns, 6.0 h on VC-22 against 2 breakdowns, 5.0 h on VC-28',
       'No code: 2 breakdowns, 3.0 h on VC-28 against 0 breakdowns, 0.0 h on VC-22',
-      'SPN: 0 breakdowns, 0.0 h on VC-28 against 1 breakdown, 2.0 h on VC-22',
+      'SPN: 1 breakdown, 2.0 h on VC-22 against 0 breakdowns, 0.0 h on VC-28',
     ]);
     expect(d).toMatchObject({ title: 'What is different', action: 'Open Team Focus', done: false });
   });

@@ -15,7 +15,7 @@ import {
   SelectBox,
 } from '../../../ui/v2/floor-kit.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { PHASE_ICON, PHASE_TONE, pmPhase } from '../pm-phase.js';
+import { PHASE_ICON, PHASE_TONE, pmPhase, pmStageKey } from '../pm-phase.js';
 import { AskForm, RequestList } from '../ticket/parts/PmRequests.js';
 import { getUpcomingPm, UPCOMING_KEY } from '../ticket/parts/pm-requests-api.js';
 import { cellsOf, dueWords, inCell, splitUpcoming, type UpcomingPm } from './upcoming-model.js';
@@ -24,7 +24,6 @@ import { cellsOf, dueWords, inCell, splitUpcoming, type UpcomingPm } from './upc
 const PAGE = 10;
 
 const QUIET = 'neutral' as const;
-const CALLED_OFF = 'cancelled';
 
 /** "Fri, 25 Dec": the day first, as the plant writes it. A plant day, so it is read in UTC. */
 const dayText = (day: string, language: string): string =>
@@ -39,14 +38,14 @@ const dayText = (day: string, language: string): string =>
 function PmCard({ item, today, timeZone }: { item: UpcomingPm; today: string; timeZone?: string }) {
   const { t, i18n } = useTranslation();
   const due = dueWords(item, today);
-  const phase = pmPhase(item.stage);
+  const phase = pmPhase(item.stage, false, item.jobStatus);
   const pill = phase ? { tone: PHASE_TONE[phase], icon: PHASE_ICON[phase] } : { tone: QUIET };
   const words = t(due.key, { day: dayText(due.day, i18n.language), n: due.n });
   return (
     <MachineCard
       code={item.machineCode}
       detail={[item.cell ?? t('pmreq.noCell'), words].join(' · ')}
-      status={<KeyPill text={t(`pmreq.stage.${phase ?? CALLED_OFF}`)} {...pill} />}
+      status={<KeyPill text={t(pmStageKey(item.stage, item.jobStatus))} {...pill} />}
     >
       <RequestList item={item} timeZone={timeZone} />
       <AskForm item={item} />
