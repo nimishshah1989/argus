@@ -3,6 +3,7 @@ import type { MouseEvent, ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FreshStamp } from './sync-status.js';
 import { Icon } from './icons.js';
+import './header-search.css';
 
 /**
  * A page the header links to beside the search (ADR 0072 decision 5, wireframe S01): the Data checklist as its

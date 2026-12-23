@@ -321,6 +321,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Tiles in a row share one height, so a shorter tile's way in sits at its foot, level with its neighbours', instead of
+   leaving an empty band under it (Nimish, 23 Dec). */
+.v2-tile-set > .v2-kpi {
+  display: flex;
+  flex-direction: column;
+}
+.v2-tile-set > .v2-kpi > .v2-kpi-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding-top: 6px;
+}
 /* Every tile is zero: one quiet line instead of a row of zeros. */
 .v2-zero-line {
   grid-column: 1 / -1;

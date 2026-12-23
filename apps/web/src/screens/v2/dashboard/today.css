@@ -32,8 +32,61 @@
 }
 .v2-app .today-top {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-v2-gap);
+}
+/* Each of the three holds one count, so it is one short row (Nimish, 23 Dec: the boxes were too big): the count, then
+   the card's name over what it counts, then Open at the right edge. The whole card stays the link. */
+.v2-app .today-top > .v2-kpi {
+  display: grid;
+  grid-template-areas:
+    'value label link'
+    'value meaning link';
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-v2-inner);
+  row-gap: 2px;
+  padding: 12px var(--space-v2-pad);
+}
+.v2-app .today-top .v2-kpi-label {
+  grid-area: label;
+  align-self: end;
+  min-width: 0;
+  color: var(--color-v2-ink-2);
+  font-weight: 600;
+}
+.v2-app .today-top .v2-kpi-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+.v2-app .today-top .v2-kpi-row {
+  grid-area: value;
+  min-width: 2ch;
+  margin: 0;
+}
+.v2-app .today-top .v2-kpi-value {
+  min-width: 2ch;
+  margin: 0;
+}
+.v2-app .today-top .v2-kpi-meaning {
+  grid-area: meaning;
+  align-self: start;
+  margin: 0;
+  padding-left: 30px;
+}
+.v2-app .today-top .v2-kpi-link {
+  grid-area: link;
+}
+/* The longer line stays for a screen reader; on a one-line card it would only make the card jump on hover. */
+.v2-app .today-top .v2-kpi-more {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .v2-app .today-live {
   display: inline-flex;
