@@ -1,5 +1,6 @@
 import { expect, test } from './test.js';
 import { TENANT_WEB_URL, signIn } from './fixtures.js';
+import { openProfile } from './profile.js';
 
 /**
  * My dashboard (ADR 0120, ADR 0122) on the real stack: a head opens the role's own cards, makes a copy, adds a card
@@ -19,10 +20,15 @@ test('a head builds a dashboard, it survives a reload, and a shared copy hides a
   await expect(cards.first()).toBeVisible();
   const standard = await cards.count();
   expect(standard).toBeGreaterThan(3);
-  // Bhaven's review row 3: My dashboard waits on Park for later, out of Today's tab row.
-  await expect(page.getByRole('group', { name: /What was taken off/ })).toContainText(
-    'My dashboard',
+  // Bhaven's review row 3 took My dashboard out of Today's tab row; since Park for later left the menu it opens from
+  // the profile menu (ADR 0320).
+  const profile = await openProfile(page);
+  await expect(profile.getByRole('link', { name: 'My dashboard', exact: true })).toHaveAttribute(
+    'href',
+    '/analytics/today/dashboards',
   );
+  await page.keyboard.press('Escape');
+  await expect(profile).toBeHidden();
   // The role's dashboard is not the person's to change: a copy is.
   await page.getByRole('button', { name: 'Make a copy', exact: true }).click();
   await page.getByLabel('Name', { exact: true }).fill('Cell watch');
