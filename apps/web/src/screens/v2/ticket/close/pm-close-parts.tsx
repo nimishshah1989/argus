@@ -285,6 +285,12 @@ export function peopleOnJob(detail: TicketDetail): OnJob[] {
   return [...out.values()];
 }
 
+/** The people put on this PM's planned date who are not on the job: the report says so, with no time against them. */
+export function plannedOnly(detail: TicketDetail): string[] {
+  const on = new Set(peopleOnJob(detail).map((member) => member.personId));
+  return (detail.pmPlannedPeople ?? []).filter((id) => !on.has(id));
+}
+
 /** Who did the PM: the job's people from its lead, join and leave records, with their time on it (ADR 0276). */
 export function People(props: {
   detail: TicketDetail;
@@ -310,6 +316,12 @@ export function People(props: {
                 ? ` · ${t('pm.close.left', { at: formatTime(member.leftAt, props.timeZone) })}`
                 : ''}
             </span>
+          </li>
+        ))}
+        {plannedOnly(props.detail).map((id) => (
+          <li key={id} className="v2-pm-person">
+            <span>{props.names[id] ?? t('pm.close.someone')}</span>
+            <span className="v2-sub">{t('pm.close.plannedOnly')}</span>
           </li>
         ))}
       </ul>

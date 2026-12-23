@@ -1,5 +1,6 @@
 import type { PoolClient, QueryResult } from 'pg';
 import { seesAllNeedReport, type Role } from '@uptimo/domain';
+import { PLANNED_CHANNELS } from '@uptimo/shared';
 import { TICKET_COLUMNS } from './ticket.js';
 
 type Db = Pick<PoolClient, 'query'>;
@@ -48,7 +49,9 @@ export async function selectTicketPage(
   if (filters.raisedBy) {
     // My complaints (Bhaven's 22 Dec note D11): what this person reported, and the follow-up tasks left behind it once
     // they are done and wait for this person's OK, so production answers them where it answers its own tickets.
+    // Planned work is not a complaint: whoever starts a PM is written as its reporter, and it has its own list.
     const ph = place(filters.raisedBy);
+    where.push(`raised_channel <> ALL(${place([...PLANNED_CHANNELS])})`);
     where.push(`(reported_by_person_id = ${ph} OR (parent_id IS NOT NULL
       AND EXISTS (SELECT 1 FROM ticket p WHERE p.tenant_id = ticket.tenant_id AND p.id = ticket.parent_id
         AND p.reported_by_person_id = ${ph})

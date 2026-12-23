@@ -8,7 +8,8 @@ import type {
   PmPlanReply,
   PmFiguresReply,
 } from '@uptimo/shared';
-import { http } from '../../../data/index.js';
+import { getMe } from '../../../api.js';
+import { http, runCommand } from '../../../data/index.js';
 
 /** The planned PM dates (ADR 0095): the server merged in PR 954; this screen only reads and moves them. */
 const P = '/api/v1/pm/occurrences';
@@ -31,12 +32,35 @@ export const getNextBest = (id: string): Promise<PmNextBestReply> => http(`${P}/
 
 export const getPmDate = (id: string): Promise<PmOccurrenceDetailReply> => http(`${P}/${id}`);
 
+/**
+ * "Start the job now" is one press: the job is raised, and the work on it starts for whoever pressed, so it opens on its
+ * ticks. When other people were put on the date the press is for them: the job waits for one of them to start it. A
+ * start of work the server refuses (a lockout to confirm first, a role that does no repair work) leaves the job raised,
+ * and its page says what is needed.
+ */
+async function beginWork(started: PmOccurrenceReply): Promise<void> {
+  const { ticket, assignments } = started;
+  if (ticket?.status !== 'open') return;
+  try {
+    const { user } = await getMe();
+    if (assignments.length > 0 && !assignments.some((a) => a.personId === user.actingPersonId))
+      return;
+    await runCommand(ticket.id, 'start', {});
+  } catch {
+    // The job is raised either way; its own page offers "Start work" with the reason.
+  }
+}
+
 /** One move; the reply is the date as it now is, or the server's refusal as an `ApiError`. */
-export const movePmDate = (
+export async function movePmDate(
   id: string,
   command: PmOccurrenceCommand,
   body: { plannedOn?: string; reason?: string },
-): Promise<PmOccurrenceReply> => http(`${P}/${id}/${command}`, json('POST', body));
+): Promise<PmOccurrenceReply> {
+  const moved = await http<PmOccurrenceReply>(`${P}/${id}/${command}`, json('POST', body));
+  if (command === 'start') await beginWork(moved);
+  return moved;
+}
 
 export const putPmPeople = (
   id: string,

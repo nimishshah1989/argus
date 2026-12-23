@@ -77,11 +77,11 @@ const shown = (
       : null,
 });
 
-/** The stage of each date, as every PM screen names it. */
+/** The stage of each date, as every PM screen names it, with its job's status: a raised job may not be started yet. */
 async function stagesOf(
   { client, tenantId }: Reader,
   rows: readonly OccurrenceRow[],
-): Promise<Map<string, PmOccurrenceStage>> {
+): Promise<Map<string, { stage: PmOccurrenceStage; jobStatus?: string }>> {
   const planned = await assignmentsOf(
     client,
     tenantId,
@@ -92,7 +92,8 @@ async function stagesOf(
   return new Map(
     rows.map((row) => {
       const people = planned.filter((one) => one.occurrenceId === row.id).length;
-      return [row.id, pmStage(row, people, tickets.get(row.ticketId ?? '')?.status)];
+      const jobStatus = tickets.get(row.ticketId ?? '')?.status;
+      return [row.id, { stage: pmStage(row, people, jobStatus), ...(jobStatus && { jobStatus }) }];
     }),
   );
 }
@@ -112,7 +113,7 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
   const answers = canAnswerPmRequest(actor);
   return rows.map((row) => {
     const machine = machines.get(row.machineId);
-    const stage = stages.get(row.id)!;
+    const { stage, ...job } = stages.get(row.id)!;
     const mine = requests.get(row.id) ?? [];
     const cell = machine?.cell ?? null;
     return {
@@ -124,6 +125,7 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
       plannedOn: row.plannedOn,
       doneOn: row.doneOn,
       stage,
+      ...job,
       canAsk: canAskOnPm(actor, cell) && pmTakesRequests(stage, mine.length),
       requests: mine.map((request) => ({
         ...shown(request, names),
@@ -187,7 +189,7 @@ async function lockedDate(reader: Reader, id: string) {
   return {
     row,
     cell: machines.get(row.machineId)?.cell ?? null,
-    stage: (await stagesOf(reader, [row])).get(row.id)!,
+    stage: (await stagesOf(reader, [row])).get(row.id)!.stage,
     requests: (await requestsByOccurrence(client, tenantId, [row.id])).get(row.id) ?? [],
   };
 }

@@ -18,6 +18,32 @@ const unwired: PmCalendarPort = () =>
 
 let calendar: PmCalendarPort = unwired;
 
+/** The people put on the planned date a PM job was raised from, which the pm module keeps; none for a job without one. */
+export type PmPlannedPeoplePort = (
+  client: PoolClient,
+  tenantId: string,
+  ticketId: string,
+) => Promise<string[]>;
+
+const nobody: PmPlannedPeoplePort = () => Promise.resolve([]);
+let plannedPeople: PmPlannedPeoplePort = nobody;
+
+/** Called once, where the modules are registered. Passing nothing takes it away again (a test does). */
+export function setPmPlannedPeople(port?: PmPlannedPeoplePort): void {
+  plannedPeople = port ?? nobody;
+}
+
+/** The people put on a PM job's planned date, worked on it or not; absent on any other ticket and when nobody was. */
+export async function plannedOnPm(
+  client: PoolClient,
+  tenantId: string,
+  row: Record<string, unknown>,
+): Promise<{ pmPlannedPeople?: string[] }> {
+  if (row.raised_channel !== 'pm') return {};
+  const people = await plannedPeople(client, tenantId, row.id as string);
+  return people.length > 0 ? { pmPlannedPeople: people } : {};
+}
+
 /** Called once, where the modules are registered. Passing nothing takes it away again (a test does). */
 export function setPmCalendar(port?: PmCalendarPort): void {
   calendar = port ?? unwired;

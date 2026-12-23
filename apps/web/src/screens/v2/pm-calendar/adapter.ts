@@ -14,7 +14,7 @@ import {
   type PmComplianceView,
 } from '../../analytics/pm-calendar-view.js';
 import { dayValue, machineChip, shortDate } from '../printed-page/printed.js';
-import { calendarPhase, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
+import { calendarPhase, pmStageKey, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
 import type { Day, JobLook, Judged, OutcomeCount, PmCalendarModel, PmJob } from './model.js';
 import { pmCalendarWords } from './words.js';
 
@@ -50,6 +50,7 @@ export const REPLY_FIELDS = {
       'scheduledOn',
       'toleranceDays',
       'status',
+      'jobStatus',
       'movable',
       'crowded',
       'suggestedOn',
@@ -71,7 +72,7 @@ const idOf = (item: PmCalendarItem): string =>
 /** The word for a job's state: the planned date's stage, else planned or open. */
 const statusWordOf = (item: PmCalendarItem, t: TFunction): string =>
   item.stage !== null
-    ? t(`pmdates.stage.${item.stage}`)
+    ? t(pmStageKey(item.stage, item.jobStatus))
     : t(item.status === 'open' ? 'pm.calendar.legend.open' : 'pm.calendar.legend.planned');
 
 /** A date that is over: it prints, with its own icon and colour, and is never dragged. */
