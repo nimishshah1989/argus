@@ -1,0 +1,63 @@
+/* The header's search is the one way to find anything (Bhaven's review row 2): larger, centred and the most prominent
+   control in the header, opened by a press or by Ctrl K or Cmd K. Scoped to the header so it wins over the shell's
+   own rule whichever file loads first. Tokens only. */
+.v2-header .v2-search {
+  flex: 0 1 560px;
+  width: auto;
+  min-width: 200px;
+  min-height: 48px;
+  margin-inline: auto;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-body);
+  gap: 10px;
+}
+.v2-header .v2-search > svg {
+  flex: none;
+  color: var(--color-v2-action);
+}
+.v2-header .v2-search:hover {
+  border-color: var(--color-v2-action);
+  box-shadow: var(--shadow-v2-raised);
+}
+/* The page's name never wraps or gives way to the search. */
+.v2-header .v2-title {
+  flex: none;
+  white-space: nowrap;
+}
+/* The title side and the account side give way to the search, never the other way round. */
+.v2-header .v2-plant,
+.v2-header .v2-fresh {
+  flex-shrink: 2;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* On a phone the search is still a box with its word in it, filling the room between the title and the account,
+   so it reads as a search and not as one more round icon. The shortcut stays hidden: a phone has no keyboard. */
+@media (max-width: 760px) {
+  .v2-header .v2-plant {
+    display: none;
+  }
+  /* The page's name stays whole up to half the bar; the search takes the rest. */
+  .v2-header .v2-title {
+    flex: none;
+    max-width: 50%;
+  }
+  .v2-header .v2-search {
+    flex: 1 1 auto;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: flex-start;
+    margin-inline: 4px 0;
+    padding: 0 12px;
+  }
+  .v2-header .v2-search .v2-search-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
