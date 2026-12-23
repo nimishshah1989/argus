@@ -9,11 +9,25 @@
    3. A day-by-day calendar of figures keeps the day next to its figure: cells sized to their figures on a desk, and the
       whole month fits a phone without scrolling sideways.
    4. On a phone, figure tiles sit two to a row, so a page of eight figures is four rows, not eight screens of cards.
+   5. Controls sized for the pointer (ADR 0310): with a mouse on a desk-sized screen a button is 36 px, 32 px inside a
+      card, and a tab 32 px; a touch screen keeps the 44 px finger target. Controls that set their own larger size
+      (floor, sign-in, speak) keep it.
    Loaded by sheets.ts after the base sheet; `.v2-app` lifts each rule over the base rule it refines. */
 
 /* 1. Table columns. `data-short` (table-rhythm columnWidths) marks a column whose every value is short. */
 .v2-app .v2-table td[data-short]:not(:first-child) {
   width: 1%;
+}
+/* A table with no free-text column hugs its content, and its card hugs the table: a machine's name stays next to
+   its numbers. A table that needs the room still fills its card. */
+.v2-app .v2-table:not(:has(td[data-wide])) {
+  width: auto;
+  min-width: min(100%, 640px);
+}
+.v2-app .v2-table-card:not(:has(td[data-wide])) {
+  width: fit-content;
+  min-width: min(100%, 640px);
+  max-width: 100%;
 }
 
 /* 2. Tab rows. */
@@ -87,4 +101,43 @@
     border-radius: 8px;
     white-space: normal;
   }
+}
+
+/* 5. Controls by pointer (ADR 0310). A control that sets its own larger size (the speak button, a target, sign-in,
+   Fix Finder, the floor's paired buttons) is left out by name, so it keeps that size whatever order the sheets load. */
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-app
+    .v2-btn:not(.v2-speak-open):not(.v2-target):not(
+      :where(.v2-auth-card, .v2-fix-form, .v2-floor-pair) *
+    ) {
+    min-height: 36px;
+    padding: 0 14px;
+  }
+  .v2-app
+    :is(.v2-card, .v2-table-card)
+    .v2-btn:not(.v2-speak-open):not(.v2-target):not(
+      :where(.v2-auth-card, .v2-fix-form, .v2-floor-pair) *
+    ) {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: var(--text-v2-secondary);
+  }
+  .v2-app .v2-segmented > button {
+    min-height: 32px;
+  }
+}
+
+/* 6. A figure tile never grows when the pointer rests on it (Nimish, 23 Dec: the Breakdown overview cards were tall
+   with empty space at the foot). The longer line under a tile was shown on hover by growing the tile, which grew the
+   whole row and left every other tile in it with an empty foot. It stays for screen readers, as on Today's top cards
+   (PR 1161); the tile's drill-down shows the detail. */
+.v2-app .v2-tile-set > .v2-kpi .v2-kpi-more {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  max-height: none;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
