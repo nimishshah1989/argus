@@ -30,3 +30,14 @@ ADR 0095 made a planned PM date (`pm_occurrence`) walk from proposed to done wit
   an open job no date holds is agreed. The calendar carries a key with each colour, icon and word.
 - **Machine down.** A PM that is due (its allowed window has opened) or late, on a machine with an open breakdown,
   shows red with a stop icon and "Machine down (BD-…)". The calendar reply names that breakdown (`machineDown`).
+
+## Addendum, 23 Dec 2026: one PM compliance figure, machine down everywhere
+
+- PM compliance is the engine's `pm-compliance` figure on every page. PM dates reads it with the calendar's own
+  query (same key, same years of data), so the two pages never show two numbers at one moment. The "How PM went"
+  section no longer prints its own on-time rate (it counted only stored dates, so a plant whose PMs were closed as
+  jobs read 0 %); its first tile counts the missed dates instead.
+- Every PM date reply carries `machineDown` by the calendar's rule (due or late, not done, open breakdown), so PM
+  dates, its overdue list and a date's own page read "Machine down" as the calendar does.
+- A frequency's steps are whole months of 30 days (90 days is every 3 months); a plan a day or two off a step of a
+  month or more reads as that step.

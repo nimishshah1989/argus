@@ -86,4 +86,18 @@ describe('the PM calendar names an open breakdown on a due or late PM', () => {
     expect(byId.get(ids.far)?.machineDown).toBeUndefined();
     expect(byId.get(ids.running)?.machineDown).toBeUndefined();
   });
+
+  it('says the same on the PM dates list, so every PM page agrees (23 Dec check)', async () => {
+    const res = await f.call(
+      'GET',
+      `/api/v1/pm/occurrences?from=${addDays(today, -20)}&to=${addDays(today, 45)}`,
+      f.tokens.head!,
+    );
+    expect(res.statusCode, res.body).toBe(200);
+    const items = res.json().items as { id: string; machineDown?: unknown }[];
+    const byId = new Map(items.map((item) => [item.id, item]));
+    expect(byId.get(ids.late)?.machineDown).toEqual({ ticketId: bd, ref: 'BD-9101' });
+    expect(byId.get(ids.far)?.machineDown).toBeUndefined();
+    expect(byId.get(ids.running)?.machineDown).toBeUndefined();
+  });
 });

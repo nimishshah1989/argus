@@ -77,7 +77,7 @@ describe('PM results on the PM dates page', () => {
   it('draws three tiles that each open their list on this page', () => {
     const tiles = resultTiles(reply(), t);
     expect(tiles.map((tile) => tile.id)).toEqual([
-      'pm-dates.onTime',
+      'pm-dates.missed',
       'pm-dates.overdue',
       'pm-dates.after',
     ]);
@@ -87,7 +87,7 @@ describe('PM results on the PM dates page', () => {
     expect(tiles[2]!.sub).toContain('"days":14');
   });
 
-  it('says none yet when nothing is decided, and marks overdue past its window as bad', () => {
+  it('counts the missed dates instead of a second on-time rate, and marks overdue past its window as bad', () => {
     const none = reply({
       onTime: {
         onTime: 0,
@@ -115,9 +115,9 @@ describe('PM results on the PM dates page', () => {
         },
       ],
     });
-    const [onTime, overdue] = resultTiles(none, t);
-    expect(onTime!.value).toBe('pmdates.res.none');
-    expect(onTime!.status).toBe('neutral');
+    const [missed, overdue] = resultTiles(none, t);
+    expect(missed!.value).toBe('0');
+    expect(missed!.status).toBe('good');
     expect(overdue!.status).toBe('bad');
   });
 });

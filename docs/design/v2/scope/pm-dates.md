@@ -32,3 +32,6 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 - 23 Dec: the status pill of a date reads by phase in the same colours as the PM calendar: waiting for approval
   (amber, clock), agreed (blue), in progress (blue, wrench), done (green, tick), late (red, alert). A late date
   says so in words ("Confirmed, late"). A date with a job links to it ("Open the job PM-…").
+- 23 Dec (check of 1163): one PM compliance figure (the calendar's); "How PM went" counts Missed PM in place of a
+  second on-time rate; "Machine down (BD-…)" on the status pill of a held-up date, its overdue row and its page; a
+  done date's page has the PM report PDF; the page keeps to a phone's width (wide tables scroll inside their card).
