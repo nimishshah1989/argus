@@ -113,7 +113,7 @@ describe('S27-B PM jobs renders what the e2e specs find', () => {
     for (const text of [
       'CMP-01',
       'WR-PM-0001',
-      realT('status.floor.booked'),
+      realT('pmdates.stage.job_not_started'),
       'Monthly oil and filter',
     ])
       expect(link).toContain(text);

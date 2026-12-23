@@ -6,13 +6,13 @@ describe('shownRef (ADR 0276)', () => {
   beforeAll(async () => {
     await i18n.init({
       lng: 'en',
-      resources: { en: { translation: { 'pm.unnumbered': 'PM, not numbered yet' } } },
+      resources: { en: { translation: { 'pm.unnumbered': 'PM job' } } },
     });
   });
 
   it('hides a PM job’s provisional reference and shows every real one as it is', () => {
     expect(isUnnumberedPm('PMD-0007')).toBe(true);
-    expect(shownRef('PMD-0007')).toBe('PM, not numbered yet');
+    expect(shownRef('PMD-0007')).toBe('PM job');
     expect(['PM-0003', 'WR-51457', 'BD-0626'].map(shownRef)).toEqual([
       'PM-0003',
       'WR-51457',
