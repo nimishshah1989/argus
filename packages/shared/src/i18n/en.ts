@@ -83,6 +83,7 @@ import { todayDrillEn } from './today-drill.en.js';
 import { todayDrillPagesEn } from './today-drill-pages.en.js';
 import { capacityEn } from './capacity.en.js';
 import { capacityModelEn } from './capacity-model.en.js';
+import { factoryMapEn } from './factory-map.en.js';
 import { workClockEn } from './work-clock.en.js';
 import { feedbackEn } from './feedback.en.js';
 import { dashboardsEn } from './dashboards.en.js';
@@ -188,6 +189,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'today-drill-pages': todayDrillPagesEn,
   capacity: capacityEn,
   'capacity-model': capacityModelEn,
+  'factory-map': factoryMapEn,
   'work-clock': workClockEn,
   feedback: feedbackEn,
 };
@@ -287,6 +289,7 @@ export const en = {
   ...todayDrillPagesEn,
   ...capacityEn,
   ...capacityModelEn,
+  ...factoryMapEn,
   ...workClockEn,
   ...feedbackEn,
 };

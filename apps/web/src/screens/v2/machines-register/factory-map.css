@@ -1,10 +1,11 @@
-/* Bhaven's review row 38: the factory map as a tree that reads like a flowchart. The company on top, each level
-   indented under it with a line joining it to its parent, so 160 machines stay readable: cells close by default and
-   a cell's machines wrap as chips. Tokens only. */
+/* The factory map (Bhaven's review row 38, redrawn 23 Dec): each location a block, its cells smaller blocks inside it,
+   each machine a tile in its kind's colour (ADR 0150; the kind's two colours come from `[data-mkind]` in the chip
+   kit). A breakdown open rings a tile in the loss colour and adds a glyph, so colour is never the only sign. Grouping
+   only, never floor positions. Tokens only. */
 .v2-map-bar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-v2-inner);
 }
@@ -14,79 +15,252 @@
   align-items: center;
   gap: 8px;
 }
-.v2-map {
-  padding: var(--space-v2-pad);
+
+/* The key: one group per register, its kinds as toggles in their own colour. */
+.v2-fmap-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
 }
-.v2-map-node {
+.v2-fmap-key-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.v2-fmap-key-register {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.v2-app .v2-fmap-key-kind {
   display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
-  min-height: 36px;
-  padding: 6px 12px;
-  border: 1px solid var(--color-v2-line);
-  border-radius: 10px;
+  align-items: center;
+  gap: 6px;
+  border-color: var(--v2-kind);
+  background: var(--v2-kind-tint);
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-fmap-key-kind[aria-pressed='false'] {
+  border-style: dashed;
+  border-color: var(--color-v2-line);
   background: var(--color-v2-panel);
+  color: var(--color-v2-ink-3);
+  text-decoration: line-through;
+}
+.v2-app .v2-fmap-key-kind[aria-pressed='false'] .v2-mkind {
+  color: var(--color-v2-ink-3);
+}
+.v2-app .v2-fmap-down-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-loss);
+}
+.v2-app .v2-fmap-down-toggle[aria-pressed='true'] {
+  border-color: var(--color-v2-loss-fill);
+  background: var(--color-v2-loss-tint);
+}
+.v2-app .v2-fmap-down-toggle:disabled {
+  color: var(--color-v2-ink-3);
+}
+
+.v2-fmap-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--color-v2-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.v2-fmap-summary strong {
+  color: var(--color-v2-ink);
+}
+
+/* Locations wrap side by side, each as wide as its cells ask (`--cells`), so small ones share a row; each holds its
+   cells, which wrap and grow to fill it. */
+.v2-fmap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-v2-inner);
+}
+.v2-fmap-location {
+  flex: var(--cells, 1) 1 calc(var(--cells, 1) * 280px);
+  min-width: min(100%, 300px);
+  padding: 0;
+  overflow: hidden;
+}
+.v2-fmap-location-head {
+  display: grid;
+  grid-template-columns: auto auto auto 1fr;
+  align-items: center;
+  gap: 4px 12px;
+  width: 100%;
+  padding: 12px var(--space-v2-pad);
+  border: 0;
+  background: var(--color-v2-well);
   color: var(--color-v2-ink);
   font: inherit;
-  font-size: var(--text-v2-body);
   text-align: left;
-}
-button.v2-map-node {
   cursor: pointer;
 }
-button.v2-map-node:hover {
-  border-color: var(--color-v2-control-line);
+.v2-fmap-location-head:hover {
+  background: var(--color-v2-hover);
 }
-button.v2-map-node::before {
-  content: '▸';
+.v2-fmap-location-head::before {
+  grid-row: 1;
+  content: '▾';
   color: var(--color-v2-ink-2);
 }
-button.v2-map-node[aria-expanded='true']::before {
-  content: '▾';
+.v2-fmap-location-head[aria-expanded='false']::before {
+  content: '▸';
 }
-.v2-map-root,
-.v2-map-node-strong {
+.v2-fmap-location-head .v2-fmap-mix {
+  grid-column: 1 / -1;
+  height: 6px;
+}
+.v2-fmap-location-name {
+  white-space: nowrap;
+  font-size: var(--text-v2-title);
   font-weight: 600;
 }
-.v2-map-root {
-  background: var(--color-v2-ink);
-  color: var(--color-v2-panel);
-}
-.v2-map-root .v2-map-count {
-  color: var(--color-v2-panel);
-}
-.v2-map-count {
+.v2-fmap-count {
   color: var(--color-v2-ink-2);
   font-family: var(--font-v2-num);
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
 }
-/* Each level hangs under its parent: a line down the left, a short line across to each node. */
-.v2-map-level {
-  margin: 0;
-  margin-left: 18px;
-  padding: 8px 0 0 18px;
-  border-left: 1px solid var(--color-v2-line);
-  list-style: none;
+.v2-fmap-down-count {
+  justify-self: start;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-v2-loss-tint);
+  color: var(--color-v2-loss);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
 }
-.v2-map-location,
-.v2-map-cell {
-  position: relative;
-  padding-top: 8px;
-}
-.v2-map-location::before,
-.v2-map-cell::before {
-  position: absolute;
-  top: 26px;
-  left: -18px;
-  width: 18px;
-  border-top: 1px solid var(--color-v2-line);
-  content: '';
-}
-.v2-map-machines {
+.v2-fmap-cells {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: var(--space-v2-pad);
+}
+.v2-fmap-cell {
+  flex: 1 1 248px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 10px;
+  background: var(--color-v2-panel);
+}
+.v2-fmap-cell[data-size='wide'] {
+  flex-basis: 520px;
+}
+.v2-fmap-cell[data-unrecorded] {
+  border-style: dashed;
+}
+.v2-fmap-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+}
+.v2-fmap-unrecorded {
+  color: var(--color-v2-ink-2);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* The mix: one bar, a stretch per kind in proportion to its machines. */
+.v2-fmap-mix {
+  display: flex;
+  gap: 2px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.v2-fmap-mix > span {
+  flex-basis: 0;
+  background: var(--v2-kind);
+}
+
+/* The tiles: every machine the same size, its code readable, its kind on the left edge and in the glyph. */
+.v2-fmap-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
   gap: 6px;
-  max-width: 960px;
-  margin: 8px 0 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-fmap-tile {
+  position: relative;
+  min-width: 0;
+}
+.v2-app .v2-fmap-tile > .v2-entity {
+  display: flex;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  box-shadow: inset 4px 0 0 var(--v2-kind);
+}
+.v2-app .v2-fmap-tile[data-down] > .v2-entity {
+  outline: 2px solid var(--color-v2-loss-fill);
+  outline-offset: -1px;
+}
+.v2-fmap-down {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--color-v2-loss-fill);
+  color: var(--color-v2-on-fill);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  /* The key and the actions each stay one row on a phone and scroll sideways, so the map starts on screen one. */
+  .v2-fmap-key,
+  .v2-map-actions {
+    flex-wrap: nowrap;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .v2-fmap-key-group {
+    flex-wrap: nowrap;
+  }
+  .v2-fmap-key > *,
+  .v2-fmap-key-group > *,
+  .v2-map-actions > * {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .v2-fmap-cells {
+    padding: 12px;
+  }
+  .v2-fmap-cell,
+  .v2-fmap-cell[data-size='wide'] {
+    flex-basis: 100%;
+  }
+  .v2-fmap-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  }
+  .v2-fmap-location-head {
+    padding: 12px;
+  }
 }
