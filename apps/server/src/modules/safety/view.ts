@@ -80,6 +80,24 @@ export async function lookupFor(
   };
 }
 
+/**
+ * Whether this person's open app rings for it. Everyone a round told; and, while the plant's chain says everyone
+ * (Nimish, 16 Dec: "a red button which beeps on everyone's phone"), every person whose app is open now, even one the
+ * rounds did not count as on site (the 10-hour rule misses a phone locked since yesterday's login). Never the
+ * presser, whose own screen already shows it, nor the wall board, which turns red without sound.
+ */
+function ringsFor(row: EmergencyRow, viewer: Viewer): boolean {
+  const me = viewer.actor.personId;
+  if (me === null) return false;
+  if (row.alerted.includes(me)) return true;
+  return (
+    viewer.chain.everyone &&
+    row.status === 'open' &&
+    viewer.actor.role !== 'board' &&
+    me !== row.raised_by_person_id
+  );
+}
+
 /** What the asking login may do with this emergency now. */
 function mine(row: EmergencyRow, viewer: Viewer, responders: ReadonlyMap<string, string>) {
   const { actor, chain, now } = viewer;
@@ -88,7 +106,7 @@ function mine(row: EmergencyRow, viewer: Viewer, responders: ReadonlyMap<string,
   const mistakeEnds = new Date(row.raised_at.getTime() + EMERGENCY_MISTAKE_SECONDS * 1000);
   const presser = row.raised_by_login_id === actor.loginId;
   return {
-    alerted: me !== null && row.alerted.includes(me),
+    alerted: ringsFor(row, viewer),
     responded: me !== null && responders.has(me),
     mayRespond: open && me !== null && canRespondEmergency(grantee(actor)),
     mayClose: open && mayClose(actor, chain),

@@ -20,3 +20,11 @@
 
 - The 5-minute sweep re-queues a lost SOS push on the ordinary lane (rare; it is 10 min overdue by then).
 - SMS / phone-call fallback for phones that are off, offline, or have push blocked (not built; needs a provider and DLT registration).
+
+## Follow-up: who hears an SOS (coordinator, 23 Dec, against ADR 0185 / Nimish 16 Dec "beeps on everyone's phone")
+
+- An open app now rings for any person while the chain's `everyone` is on (`ringsFor`, safety/view.ts), even if no round counted them as on site. Never the presser, never the board; only the strip when `everyone` is off.
+- "On site" for the rounds = seen in the last 10 h OR on `roster_entry` (any level L1-L4) for the shift running now (`roundRecipients`, safety/chain.ts). Before, a phone locked since the last shift got no push at all.
+- Backup rounds unchanged (every supervisor/head/admin from round 2, at home too): too many alerts is the safer mistake until the plant says otherwise.
+- Still missing: operators are not on the roster and have no shift field, so a locked operator phone is reached only once its app is opened. Needs each operator's shift from the plant (coordinator raising with Nimish).
+- ADR 0185 addendum not written: docs/adr is plan-only from a build branch.
