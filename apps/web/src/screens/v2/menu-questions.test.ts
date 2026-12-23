@@ -197,6 +197,8 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       // PM opens on the loaded PM dates; the calendar is the second tab (Nimish, 15 Dec 2026).
       ['PM dates', '/analytics/pm-dates'],
       ['Planned work', '/analytics/pm'],
+      // ADR 0315: points ticked and time taken (Bhaven's review row PM20).
+      ['PM analytics', '/analytics/pm-analytics'],
     ]);
     expect(tabs('head', 'people')?.map(([, to]) => to)).not.toContain('/analytics/today');
   });
