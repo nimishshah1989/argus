@@ -1,4 +1,6 @@
 import type { PmOccurrenceStage } from '@uptimo/shared';
+import type { IconName } from '../../../ui/v2/icons.js';
+import type { PillTone } from '../../../ui/v2/key-pill.js';
 import type { CalendarEvent, CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
 import type { TableWords } from '../../../ui/v2/data-table.js';
 import type { EntityChipProps } from '../../../ui/v2/entity-chip.js';
@@ -34,6 +36,8 @@ export type PmJob = {
   /** The planned PM date's stage (ADR 0095), or null for a plan's projection or a job no date holds. */
   stage: PmOccurrenceStage | null;
   statusWord: string;
+  /** Where the job stands, as a colour, an icon and a word (Nimish 23 Dec); the chip and the table pill share it. */
+  look?: JobLook;
   crowded: boolean;
   /** A started job is not movable, and nobody but a head or an admin may move one. */
   movable: boolean;
@@ -43,6 +47,8 @@ export type PmJob = {
   moveAria: string;
   handle: JobHandle;
 };
+
+export type JobLook = { tone: PillTone; icon: IconName; word: string };
 
 /** The two compliance figures' counts, as pills: a word and the engine's count. */
 export type OutcomeCount = { id: string; text: string; tone: 'gain' | 'loss' | 'risk' | 'neutral' };
@@ -57,7 +63,14 @@ export type Judged = {
 export type PmCalendarWords = {
   why: string;
   calendar: { title: string; loading: string; empty: string; today: string };
-  legend: { label: string; planned: string; open: string; crowded: string };
+  legend: {
+    label: string;
+    planned: string;
+    open: string;
+    crowded: string;
+    /** The colours a chip takes, each with its icon and word, in the order a PM goes through them. */
+    looks: { id: string; tone: PillTone; icon: IconName; text: string }[];
+  };
   judged: { title: string; sub: string; none: string; noFigure: string };
   spread: TableWords & {
     columns: { machine: string; planned: string; free: string; action: string };

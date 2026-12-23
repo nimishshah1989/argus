@@ -41,6 +41,30 @@ export async function openBreakdownsOfMachine(
   }));
 }
 
+/** The oldest open breakdown of each machine that has one: the calendar marks those machines' PMs "machine down". */
+export async function openBreakdownByMachine(
+  tx: Db,
+  tenantId: string,
+  machineIds: readonly string[],
+): Promise<Map<string, { ticketId: string; ref: string }>> {
+  if (machineIds.length === 0) return new Map();
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT ON (machine_id) machine_id, id, ref FROM ticket
+        WHERE tenant_id = $1 AND machine_id = ANY($2::uuid[]) AND ${BREAKDOWN}
+          AND status IN ('open', 'working', 'waiting')
+        ORDER BY machine_id, reported_at, id`,
+      [tenantId, [...new Set(machineIds)]],
+    )
+  ).rows;
+  return new Map(
+    rows.map((row) => [
+      row.machine_id as string,
+      { ticketId: row.id as string, ref: row.ref as string },
+    ]),
+  );
+}
+
 export interface BreakdownFacts {
   id: string;
   ref: string;

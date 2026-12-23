@@ -5,10 +5,10 @@ import {
   type PmCalendarPlan,
   type PmCalendarTicket,
 } from '@uptimo/domain';
-import { addDays, type PmCalendarReply } from '@uptimo/shared';
+import { addDays, type PmCalendarItem, type PmCalendarReply } from '@uptimo/shared';
 import { tenantInfo } from '../identity/index.js';
 import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
-import { pmTicketsForCalendar } from '../tickets/index.js';
+import { openBreakdownByMachine, pmTicketsForCalendar } from '../tickets/index.js';
 import { listOccurrences, machinesWithOpenOccurrence } from './repo/occurrences.js';
 import { occurrenceReplies } from './view.js';
 
@@ -118,5 +118,33 @@ export async function pmCalendarFor(
   const dates = await datesAround(client, tenantId, range);
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
   const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
-  return { from: range.from, to: range.to, today, cap: calendar.cap, items: calendar.items };
+  const items = await withMachineDown(client, tenantId, calendar.items, today);
+  return { from: range.from, to: range.to, today, cap: calendar.cap, items };
+}
+
+/** No PM is done: done and cancelled dates never show as held up. */
+const ENDED = new Set(['done', 'cancelled']);
+
+/**
+ * A PM that is due (its allowed window has opened) or late, on a machine with an open breakdown, carries that
+ * breakdown: the calendar shows it as "machine down" (Nimish 23 Dec). A PM still far off is left alone.
+ */
+async function withMachineDown(
+  client: PoolClient,
+  tenantId: string,
+  items: PmCalendarItem[],
+  today: string,
+): Promise<PmCalendarItem[]> {
+  const due = (item: PmCalendarItem): boolean =>
+    !(item.stage !== null && ENDED.has(item.stage)) &&
+    addDays(item.scheduledOn, -item.toleranceDays) <= today;
+  const down = await openBreakdownByMachine(
+    client,
+    tenantId,
+    items.filter(due).map((item) => item.machineId),
+  );
+  return items.map((item) => {
+    const breakdown = due(item) ? down.get(item.machineId) : undefined;
+    return breakdown ? { ...item, machineDown: breakdown } : item;
+  });
 }

@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { fill } from '../../../i18n/fill.js';
+import { MACHINE_DOWN, PHASE_ICON, PHASE_TONE, PM_PHASES } from '../pm-phase.js';
 import type { PmCalendarWords } from './model.js';
 
 const tableWords = (t: TFunction, title: string, search: string) => ({
@@ -73,6 +74,15 @@ export function pmCalendarWords(
       planned: t('pm.calendar.legend.planned'),
       open: t('pm.calendar.legend.open'),
       crowded: t('pm.calendar.legend.crowded'),
+      looks: [
+        ...PM_PHASES.map((id) => ({
+          id,
+          tone: PHASE_TONE[id],
+          icon: PHASE_ICON[id],
+          text: t(`pmdates.phase.${id}`),
+        })),
+        { id: 'down', ...MACHINE_DOWN, text: t('pmdates.phase.downKey') },
+      ],
     },
     judged: {
       title: t('v2p.pm.judged.title'),

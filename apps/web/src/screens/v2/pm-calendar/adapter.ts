@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type { PmCalendarItem, PmCalendarReply } from '@uptimo/shared';
 import { fill } from '../../../i18n/fill.js';
 import type { Drill } from '../../../ui/v2/drill.js';
-import type { CalendarEvent } from '../../../ui/v2/domain/calendar-events.js';
+import type { CalendarEvent, CalendarTone } from '../../../ui/v2/domain/calendar-events.js';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import type { Point } from '../../../ui/v2/points.js';
 import type { VerdictData } from '../../../ui/v2/verdict.js';
@@ -14,7 +14,8 @@ import {
   type PmComplianceView,
 } from '../../analytics/pm-calendar-view.js';
 import { dayValue, machineChip, shortDate } from '../printed-page/printed.js';
-import type { Day, Judged, OutcomeCount, PmCalendarModel, PmJob } from './model.js';
+import { calendarPhase, MACHINE_DOWN, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
+import type { Day, JobLook, Judged, OutcomeCount, PmCalendarModel, PmJob } from './model.js';
 import { pmCalendarWords } from './words.js';
 
 /**
@@ -52,6 +53,7 @@ export const REPLY_FIELDS = {
       'movable',
       'crowded',
       'suggestedOn',
+      'machineDown',
     ],
     handle: ['occurrenceId', 'planId', 'machineId', 'ticketId'],
   },
@@ -76,7 +78,29 @@ const statusWordOf = (item: PmCalendarItem, t: TFunction): string =>
 const endedOf = (item: PmCalendarItem): CalendarEvent['ended'] =>
   item.stage === 'done' || item.stage === 'missed' ? item.stage : undefined;
 
-function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string }): PmJob {
+/**
+ * Where the job stands, as one colour, icon and word (Nimish 23 Dec). An open breakdown on a due or late PM's machine
+ * wins: "Machine down (BD-…)" in the late colour. A cancelled date has no phase and keeps the plain planned look.
+ */
+function lookOf(item: PmCalendarItem, today: string, t: TFunction): JobLook {
+  if (item.machineDown)
+    return { ...MACHINE_DOWN, word: t('pmdates.phase.down', { ref: item.machineDown.ref }) };
+  const phase = calendarPhase(item, today);
+  if (phase === null) return { tone: 'plan', icon: 'wrench', word: statusWordOf(item, t) };
+  const stageWord = statusWordOf(item, t);
+  const lateStage = phase === 'late' && item.stage !== 'missed';
+  return {
+    tone: PHASE_TONE[phase],
+    icon: PHASE_ICON[phase],
+    word: lateStage ? t('pmdates.phase.lateStage', { stage: stageWord }) : stageWord,
+  };
+}
+
+function jobOf(
+  item: PmCalendarItem,
+  t: TFunction,
+  words: { tolerance: string; today: string },
+): PmJob & { look: JobLook } {
   const suggested = item.suggestedOn === null ? null : dayOf(item.suggestedOn);
   return {
     id: idOf(item),
@@ -91,6 +115,7 @@ function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string })
     status: item.status,
     stage: item.stage,
     statusWord: statusWordOf(item, t),
+    look: lookOf(item, words.today, t),
     crowded: item.crowded,
     movable: item.movable,
     suggested:
@@ -112,7 +137,11 @@ function jobOf(item: PmCalendarItem, t: TFunction, words: { tolerance: string })
 }
 
 /** A chip's day and state, as a screen reader hears them after the code (colour never carries it alone). */
-function eventOf(item: PmCalendarItem, job: PmJob, t: TFunction): CalendarEvent {
+function eventOf(
+  item: PmCalendarItem,
+  job: PmJob & { look: JobLook },
+  t: TFunction,
+): CalendarEvent {
   const ended = endedOf(item);
   const key = `pm.calendar.aria.${item.status}${item.crowded ? 'Crowded' : ''}`;
   return {
@@ -125,8 +154,9 @@ function eventOf(item: PmCalendarItem, job: PmJob, t: TFunction): CalendarEvent 
     movable: item.movable,
     aria: t('pm.calendar.eventAria', {
       date: job.planned.shown,
-      status: ended ? job.statusWord : t(key),
+      status: ended ? job.look.word : `${job.look.word}, ${t(key)}`,
     }),
+    look: { tone: job.look.tone as CalendarTone, icon: job.look.icon },
   };
 }
 
@@ -287,7 +317,7 @@ export function pmCalendarModel(input: PmCalendarInput, t: TFunction): PmCalenda
   const tolerance = t('v2p.pm.tolerance');
   // Each job and its chip are made from the same occurrence, never paired by their place in a list.
   const built = items.map((item) => {
-    const job = jobOf(item, t, { tolerance });
+    const job = jobOf(item, t, { tolerance, today: calendar.today });
     return { job, event: eventOf(item, job, t) };
   });
   const jobs = built.map((one) => one.job);

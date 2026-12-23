@@ -49,13 +49,12 @@ function Notes({ note }: { note: Note }) {
 function Legend({ model }: { model: PmCalendarModel }) {
   const w = model.words.legend;
   return (
-    <ul aria-label={w.label} className="v2-row v2-gap-6">
-      <li>
-        <KeyPill text={w.planned} tone="plan" icon="check" />
-      </li>
-      <li>
-        <KeyPill text={w.open} tone="neutral" icon="clock" />
-      </li>
+    <ul aria-label={w.label} className="v2-row v2-gap-6 v2-wrap">
+      {w.looks.map((look) => (
+        <li key={look.id}>
+          <KeyPill text={look.text} tone={look.tone} icon={look.icon} />
+        </li>
+      ))}
       <li>
         <KeyPill text={w.crowded} tone="risk" icon="alert" />
       </li>
