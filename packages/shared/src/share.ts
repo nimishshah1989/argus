@@ -2,6 +2,7 @@
  * WhatsApp share text (SPEC 1.8): one pure function produces the short and full ticket messages.
  * No DOM and no i18n here — callers pass the tenant config (time zone, machines, name).
  */
+import { workedLine } from './work-clock.js';
 import {
   cutHistory,
   historyLineText,
@@ -53,7 +54,7 @@ export interface ShareTicket {
 export interface ShareStory {
   history: HistoryLine[];
   /** Everyone who worked on it: name, role words and their minutes. */
-  people?: { name: string; role?: string | null; minutes: number }[];
+  people?: { name: string; role?: string | null; minutes: number; ranOn?: boolean }[];
   /** The breakdown report once filed, as label and value. */
   report?: { label: string; value: string | null | undefined }[];
   /** The time the message is written. */
@@ -152,10 +153,9 @@ function storyLines(story: ShareStory, timeZone?: string): string[] {
     lines.push('', '*Report*', ...report.map((row) => `${row.label}: ${row.value}`));
   const people = story.people ?? [];
   if (people.length) {
-    const who = people.map(
-      (p) => `${p.name}${p.role ? ` (${p.role})` : ''} ${duration(p.minutes)}`,
-    );
-    lines.push('', `Who worked: ${who.join(', ')}`);
+    // One person per line when a clock ran on: the note has a comma of its own.
+    const who = people.map((p) => workedLine(p, duration));
+    lines.push('', `Who worked: ${who.join(people.some((p) => p.ranOn) ? '; ' : ', ')}`);
   }
   if (story.history.length) {
     const steps = story.history.map((line) => `• ${historyLineText(line)}`);

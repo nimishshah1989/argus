@@ -70,6 +70,7 @@ export function peopleOf(c: Ctx, detail: TicketDetail): PersonLine[] {
         ? t('workClock.leftRunning', { time: formatMinutes(minutes) })
         : formatMinutes(minutes),
       minutes,
+      ranOn,
       ...personColumns(c, member, joined),
     };
   });

@@ -1,5 +1,5 @@
 import type { Figures } from '@uptimo/domain';
-import { shareDuration, type HistoryLine } from '@uptimo/shared';
+import { shareDuration, workedLine, type HistoryLine } from '@uptimo/shared';
 import type { StoredReport } from '../tickets/index.js';
 import { esc, machineLabel } from './html.js';
 
@@ -22,7 +22,7 @@ export interface ReportPdfInput {
   /** The work timeline (Bhaven's note D2): every step, and who worked how long. */
   story?: {
     lines: HistoryLine[];
-    people: { name: string; role: string | null; minutes: number }[];
+    people: { name: string; role: string | null; minutes: number; ranOn?: boolean }[];
   };
   generatedAt: Date;
 }
@@ -128,8 +128,8 @@ function figureFacts(input: ReportPdfInput): string {
 /** `Asha Rao (Lead) 1 h 2 min, Bina Shah (Support) 12 min`. */
 function whoWorked(people: NonNullable<ReportPdfInput['story']>['people']): string {
   return people
-    .map((p) => `${p.name}${p.role ? ` (${p.role})` : ''} ${shareDuration(p.minutes)}`)
-    .join(', ');
+    .map((p) => workedLine(p, shareDuration))
+    .join(people.some((p) => p.ranOn) ? '; ' : ', ');
 }
 
 /** Every step with its time and person, as the other app's PDF printed it; the WhatsApp message reads the same lines. */

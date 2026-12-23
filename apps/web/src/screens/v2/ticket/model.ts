@@ -70,6 +70,8 @@ export type PersonLine = {
   /** Their minutes, e.g. "47 min". */
   value: string;
   minutes: number;
+  /** One stretch of their work ran over 12 h: a clock left running (22 Dec sweep). */
+  ranOn?: boolean;
   /** The People table's columns: "Lead", the time they joined and the time they left (null when not known / still on). */
   role: string;
   joined: string | null;

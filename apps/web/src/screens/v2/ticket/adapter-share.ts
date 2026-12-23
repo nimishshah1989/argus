@@ -56,6 +56,7 @@ export function shareStoryOf(c: Ctx, detail: TicketDetail, rows: PersonLine[]): 
       name: row.name,
       role: roleOf(detail, row.key),
       minutes: row.minutes,
+      ranOn: row.ranOn === true,
     })),
     report: reportRows(c, detail),
     now: c.now,
