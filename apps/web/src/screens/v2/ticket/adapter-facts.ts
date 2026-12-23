@@ -117,7 +117,8 @@ export function minutesFacts(c: Ctx, ticket: Ticket): TicketFact[] {
 
 /** Severity with the criticality snapshot it was derived from, e.g. "S1 (A)". */
 function severityOf(ticket: Ticket): string | null {
-  if (!ticket.severity) return null;
+  // A PM is planned work: a severity (S1 to S4) ranks breakdowns and says nothing about a PM.
+  if (!ticket.severity || ticket.raisedChannel === 'pm') return null;
   return ticket.criticalitySnapshot
     ? `${ticket.severity} (${ticket.criticalitySnapshot})`
     : ticket.severity;
@@ -142,7 +143,10 @@ export function openingFacts(c: Ctx, ticket: Ticket, events: TicketEvent[] = [])
   const time = (iso: string | null) => (iso ? formatDateTime(iso, config?.timeZone) : null);
   const reporter = ticket.reportedByPersonId ? c.names[ticket.reportedByPersonId] : undefined;
   return [
-    { label: t('detail.fact.type'), value: t(KIND_KEYS[ticket.kind]) },
+    {
+      label: t('detail.fact.type'),
+      value: ticket.raisedChannel === 'pm' ? t('detail.kind.pm') : t(KIND_KEYS[ticket.kind]),
+    },
     {
       label: t('detail.fact.reported'),
       value: atBy(

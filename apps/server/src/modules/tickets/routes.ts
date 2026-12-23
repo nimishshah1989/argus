@@ -33,6 +33,8 @@ import { refreshSeverity } from './severity.js';
 import { raise } from './raise.js';
 import { registerOemCauseRoutes } from './oem-cause-routes.js';
 import { registerWhyWhyRoutes } from './why-why-routes.js';
+import { registerPmDraftRoutes } from './pm-draft-routes.js';
+import { registerPmSignoffRoutes } from './pm-signoff-routes.js';
 import { registerPmRoutes } from './pm-routes.js';
 import { registerDeskReads } from './desk-reads.js';
 import { isInternalTask } from './repo/tasks.js';
@@ -244,6 +246,8 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
     );
   }
   registerWhyWhyRoutes(app, pool);
+  registerPmDraftRoutes(app, pool);
+  registerPmSignoffRoutes(app, pool);
   registerOemCauseRoutes(app, pool);
   registerReportEditRoutes(app, config);
   registerPhotoRoutes(app, pool);

@@ -11,6 +11,7 @@ export const detailGu = gujarati(detailEn, {
   'detail.kind.stopped': 'મશીન બંધ',
   'detail.kind.support': 'સપોર્ટ જોઈએ',
   'detail.kind.general': 'કામની વિનંતી',
+  'detail.kind.pm': 'નિવારક જાળવણી',
   'detail.fact.type': 'પ્રકાર',
   'detail.fact.reported': 'નોંધાયું',
   'detail.fact.workStarted': 'કામ શરૂ',

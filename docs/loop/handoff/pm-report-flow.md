@@ -14,22 +14,14 @@ once PR 1133 (cell names) has merged (one branch per thread). Seed commit: ADR 0
   PDF CE-MTN-F-10 with status line until handover.
 - (d) Demo samples of a full PM (PM19); PM12 maintenance-side confirm.
 
-## Status
+## Status (22 Dec, 19:20Z)
 
-- Step (a) built and committed locally: seed a81374155 (ADR 0276 + PM test edits), build 681d954a3. Server tests
-  pass: pm-lifecycle*, pm-calendar, pm-generate, pm-checklist-close, m4b-write, demo-company and others (88+56+33).
-  Web: `shownRef()` in apps/web/src/screens/v2/ticket-ref.ts hides `PMD-` on desk, ticket, PM dates, floor,
-  machine, work flow. Numbering: tickets/repo/pm-number.ts, called in executeCommand on a PM close.
-- Not yet: `/pm/reschedule` projection drag still raises a job (now `PMD-`); ADR rule 3 says it should make a date.
-  Do it in step (b) or its own change.
-- Bundle: /mnt/project-files/pm-workflow/pm-report-flow.bundle.
-
-## Added 22 Dec evening: demo-test fixes (same PR)
-
-- A move keeps the people on a PM date (ADR 0096 addendum). `pm/clashes.ts` marks a kept person `notFree` when they
-  are on another confirmed or locked PM that day or away on the roster; PM dates list and page show "not free that
-  day". Nobody is taken off by the system.
-- A move stores the day it left as `target_on` (when empty); the calendar's due day reads `targetOn ?? plannedOn`.
-- The PM date page's checklist and the close form share `screens/v2/pm-points.ts`: section headings, the form's
-  words, readings with their unit ("Taper X (mm)").
-- Not done: the server does not re-check people's roster when production agrees the new day; the mark is the warning.
+- (a) merged as PR 1140 (92621b0), with the demo-test fixes and the unticked start on the old close.
+- (b) and (c) in PR 1153 on `claude/project-thread-8xzjd2`. Seeds (protected files and test changes): step b, step c,
+  review fixes, PM12 rework; `Plan-base:` is the last seed. Waits for Nimish's approval card before merge.
+- As built: number stays on filing; `pm_report.signoffs` {maintenance, production, review}, one person each, own
+  login (shared floor logins refused), production after maintenance, not the same person on both;
+  `GET /tickets/:id/pm-pdf` (pm.view). PM12: confirm allowed to anyone who plans PMs, propose-date stays production's,
+  not in the head's to-do list. Routes 304.
+- Left: (d) demo sample of a full PM (PM19); machine page PM plan (row 44/PM27); PM types (PM30/31); remaining rows.
+- Not verified on Cosmos or the demo. The see-through sticky header is the kit's glass token (another thread).

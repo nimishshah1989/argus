@@ -71,25 +71,36 @@ async function openPmClose(
 }
 
 /**
- * Tick points 1 and 3 (every point starts unticked: a point counts as done only when ticked, Bhaven PM16), record the
- * reading, the meter and a comment, and finish; point 2 is filed as not done.
+ * Tick points 1 and 3 (every point starts unticked, ADR 0276), record the reading, the meter and a comment, and
+ * finish: the step before filing lists point 2 as not done and asks why.
  */
-async function finishPm(form: ReturnType<Page['getByRole']>, t: Translate): Promise<void> {
+async function finishPm(
+  page: Page,
+  form: ReturnType<Page['getByRole']>,
+  t: Translate,
+): Promise<void> {
   await form.getByLabel(t('pm.point', { n: 1 })).check();
   await form.getByLabel(t('pm.point', { n: 3 })).check();
+  await expect(form.getByText(t('pm.close.progress', { done: 2, total: 3 }))).toBeVisible();
   await form.getByLabel('Backlash X').fill('0.01');
   await form.getByLabel(t('pm.close.meter')).fill(String(PM_METER));
   await form.getByLabel(t('pm.close.comment')).fill('Guard refitted');
   await form.getByRole('button', { name: t('pm.close.submit'), exact: true }).click();
+  await expect(page.getByText(t('pm.finish.undone', { n: 1, total: 3 }))).toBeVisible();
+  const finish = page.getByRole('button', { name: t('pm.finish.anyway'), exact: true });
+  await expect(finish).toBeDisabled();
+  await page.getByLabel(t('pm.finish.reason')).fill('Spare not in stock');
+  await finish.click();
 }
 
-/** The closed job's report card: the ticked count, the undone point, the reading, the meter and the comment. */
+/** The closed job's report card: the ticked count, the undone point and why, the reading, the meter, the comment. */
 async function expectReport(page: Page, t: Translate): Promise<void> {
   await expect(fact(page, t('pm.close.checklist'))).toHaveText(
     t('pm.report.points', { done: 2, total: 3 }),
   );
-  await expect(fact(page, t('pm.report.undone'))).toHaveText('2');
-  await expect(fact(page, 'Backlash X')).toHaveText('0.01');
+  await expect(fact(page, t('pm.report.undone'))).toHaveText(t('pm.point', { n: 2 }));
+  await expect(fact(page, t('pm.report.undoneReason'))).toHaveText('Spare not in stock');
+  await expect(fact(page, 'Backlash X \\(mm\\)')).toHaveText('0.01');
   await expect(fact(page, t('pm.report.meter'))).toHaveText(String(PM_METER));
   await expect(fact(page, t('pm.report.comment'))).toHaveText('Guard refitted');
   await expect(fact(page, t('pm.report.doneBy'))).toHaveText('Asha');
@@ -114,7 +125,7 @@ test('the technician ticks the plan, records the readings and finishes the PM', 
     await expect(form.getByLabel(t('pm.point', { n: 1 }))).not.toBeChecked();
     await expect(form.getByLabel(t('pm.point', { n: 3 }))).not.toBeChecked();
     await expect(form.getByLabel('Backlash X')).toHaveValue('');
-    await finishPm(form, t);
+    await finishPm(page, form, t);
     await expect(
       page.locator('header').getByText(t('status.ticket.closed'), { exact: true }),
     ).toBeVisible();

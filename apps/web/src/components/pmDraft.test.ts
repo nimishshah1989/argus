@@ -38,12 +38,19 @@ const PLAN: PmPlanForJob = {
 const AT = new Date('2026-11-19T06:00:00Z');
 
 describe('the PM close draft (49c)', () => {
-  it('starts a fresh report with every point unticked and nothing typed (Bhaven PM16)', () => {
+  it('starts a fresh report with every point unticked and nothing typed (ADR 0276)', () => {
     const draft = freshDraft(PLAN);
     expect(planItems(PLAN).ticks.map((item) => item.id)).toEqual(['1', '2', '3']);
     expect(planItems(PLAN).readings.map((item) => item.id)).toEqual(['4.bx']);
     expect(planItems(PLAN).meter).toBe(true);
-    expect(draft).toEqual({ undone: ['1', '2', '3'], readings: {}, comments: '' });
+    expect(draft).toEqual({
+      undone: ['1', '2', '3'],
+      readings: {},
+      comments: '',
+      notes: {},
+      sectionComments: {},
+      undoneReason: '',
+    });
     expect(isTicked(draft, '2')).toBe(false);
     expect(isTicked(emptyDraft(), '2')).toBe(true);
   });
@@ -85,6 +92,9 @@ describe('the PM close draft (49c)', () => {
       undone: ['2'],
       readings: { '4.bx': '0.01', meter: '1200' },
       comments: '  Guard refitted  ',
+      notes: {},
+      sectionComments: {},
+      undoneReason: '',
     };
     expect(pmCloseBody(PLAN, draft, AT)).toEqual({
       kind: 'report',

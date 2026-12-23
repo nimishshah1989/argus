@@ -22,6 +22,7 @@ import { LockoutCard } from './parts/LockoutCard.js';
 import { LastTimeCard } from './parts/LastTimeCard.js';
 import { wantsLastTime } from './last-time.js';
 import { PmReportCard } from './parts/PmReportCard.js';
+import { PmPdfButton, PmSignoffCard } from './parts/PmSignoff.js';
 import { PILL_TONE, LockoutTag, StatusTag } from './parts/StatusTag.js';
 import { SignoffCard, signoffWaiting } from './parts/SignoffCard.js';
 import { TaskCard } from './parts/TaskCard.js';
@@ -117,7 +118,11 @@ function Actions(props: TicketViewProps) {
         >
           {model.share.label}
         </a>
-        {detail.report ? <DownloadPdfButton ticket={ticket} /> : null}
+        {detail.report?.pmReport ? (
+          <PmPdfButton ticket={ticket} />
+        ) : detail.report ? (
+          <DownloadPdfButton ticket={ticket} />
+        ) : null}
         {editsReport(detail, me) ? (
           <Link className="v2-btn v2-btn-ghost" to={editPath(ticket.id)}>
             {t('bdReview.edit.open')}
@@ -261,16 +266,31 @@ function Report({
   model,
   detail,
   names,
-}: Pick<TicketViewProps, 'model' | 'detail'> & { names: Record<string, string> }) {
+  config,
+}: Pick<TicketViewProps, 'model' | 'detail' | 'config'> & {
+  names: Record<string, string>;
+}) {
   if (model.report)
     return (
       <Panel title={model.report.heading}>
         <Facts rows={model.report.rows} />
       </Panel>
     );
-  return detail.report?.pmReport ? (
-    <PmReportCard report={detail.report.pmReport} names={names} />
-  ) : null;
+  const pm = detail.report?.pmReport;
+  if (!pm) return null;
+  return (
+    <>
+      <PmReportCard report={pm} names={names} checklist={detail.pmPlan?.checklist ?? []} />
+      {detail.pmSignable ? (
+        <PmSignoffCard
+          ticketId={detail.ticket.id}
+          signoffs={pm.signoffs}
+          signable={detail.pmSignable}
+          timeZone={config?.timeZone}
+        />
+      ) : null}
+    </>
+  );
 }
 
 /**
@@ -299,7 +319,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
           <Facts rows={model.facts} />
         </Panel>
         <Minutes model={model} />
-        <Report model={model} detail={detail} names={names} />
+        <Report model={model} detail={detail} names={names} config={config} />
         <TicketPhotos ticketId={ticket.id} canAdd={addsPhotos(me)} />
         <History model={model} />
         {detail.report && !detail.report.pmReport && mayIssueSpares(me) ? (

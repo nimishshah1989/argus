@@ -303,7 +303,10 @@ describe('one planned PM date, from proposed to done', () => {
     const foreign = await f.call('POST', `${BASE}/${id}/confirm`, otherCellToken, {});
     expect(foreign.statusCode, foreign.body).toBe(403);
     expect((await act(id, 'confirm', 'technician')).statusCode).toBe(403);
-    expect((await act(id, 'confirm', 'head')).statusCode).toBe(403);
+    // The maintenance head may confirm (Bhaven PM12, pm-lifecycle-checklist); another date is production's to propose.
+    expect(
+      (await act(id, 'propose-date', 'head', { plannedOn: addDays(today, 30) })).statusCode,
+    ).toBe(403);
     expect((await get(id)).json().state).toBe('notified');
 
     const row = await ok(act(id, 'confirm', 'plant_head'));
