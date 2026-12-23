@@ -76,7 +76,10 @@ describe('Bottleneck insight (ticket 661)', () => {
         h(MemoryRouter, null, h(BottleneckView, { model, nav: [], title: 'Bottleneck' })),
       ),
     );
-    for (const id of SECTIONS)
-      expect(html.includes(model.takeaways?.[id]?.text ?? '∅'), `${id} drawn`).toBe(true);
+    // a line marked quiet (nothing stands out) is not drawn (23 Dec); every other line is
+    for (const id of SECTIONS) {
+      const line = model.takeaways?.[id];
+      expect(html.includes(line?.text ?? '∅'), `${id} drawn`).toBe(!line?.quiet);
+    }
   });
 });

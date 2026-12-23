@@ -10,7 +10,8 @@ export const tagOf = (tone: TakeawayTone, t: Say) => t(`insight.tag.${tone}`);
 /**
  * The generic "X is N× the others" takeaway: the item furthest from its peers (the biggest when `worse` is 'high', the
  * smallest when 'low'), set against the average of the rest. N is printed to one place. With fewer than two items, or an
- * average of 0, or the outlier under `min`× the others, nothing stands out and the line says so in a neutral tone.
+ * average of 0, or the outlier under `min`× the others, nothing stands out: the line is marked `quiet` and not drawn,
+ * since a line that says nothing only pushes the figures down (23 Dec).
  * Standing out from peers is a fact, not a breach, so the line is neutral too (ADR 0072, UX-RULES rule 60 as amended):
  * a tone is earned only by missing a target (`targetTakeaway`) or a change against the last period (`changeTakeaway`).
  */
@@ -19,7 +20,12 @@ export function outlierTakeaway(
   t: Say,
   { worse = 'high', min = 1.5 }: { worse?: 'high' | 'low'; min?: number } = {},
 ): TakeawayData {
-  const none: TakeawayData = { text: t('insight.none'), tone: 'neutral', tag: tagOf('neutral', t) };
+  const none: TakeawayData = {
+    text: t('insight.none'),
+    tone: 'neutral',
+    tag: tagOf('neutral', t),
+    quiet: true,
+  };
   if (items.length < 2) return none;
   const top = items.reduce((a, b) =>
     (worse === 'high' ? b.value > a.value : b.value < a.value) ? b : a,

@@ -21,9 +21,14 @@ describe('outlierTakeaway', () => {
     expect(got.text).toBe('C is 3.0× the average of the others (30 h).');
   });
 
-  it('says nothing stands out when no one is far enough from the rest', () => {
+  it('marks the line quiet, so it is not drawn, when no one is far enough from the rest', () => {
     const got = outlierTakeaway([item('A', 10), item('B', 11), item('C', 12)], t);
-    expect(got).toEqual({ text: 'Nothing stands out here.', tone: 'neutral', tag: 'Note' });
+    expect(got).toEqual({
+      text: 'Nothing stands out here.',
+      tone: 'neutral',
+      tag: 'Note',
+      quiet: true,
+    });
   });
 
   it('is neutral for one item or an average of zero', () => {
