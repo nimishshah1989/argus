@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { reportCodesSchema } from './report-codes.js';
 import { pmChecklistItemSchema } from './pm-checklist-item.js';
 import { pmSignoffsSchema } from './pm-signoff.js';
 import { BREAKDOWN_CHANNELS, PLANNED_CHANNELS } from './channel.js';
@@ -222,20 +223,8 @@ export const breakdownReportSchema = z.object({
   failureMode: z.string().min(1).max(120).optional(),
   failureCause: z.string().min(1).max(120).optional(),
   failureAction: z.string().min(1).max(120).optional(),
-  /**
-   * Part and fault codes a person picked or confirmed at close-out (ADR 0330). Left out, the server stores only the
-   * codes it is sure of from the words, marked as read by the app. Sent, they are stored as the person's.
-   */
-  codes: z
-    .object({
-      system: z.string().min(1).max(20).optional(),
-      part: z.string().min(1).max(20).optional(),
-      fault: z.string().min(1).max(20).optional(),
-      cause: z.string().min(1).max(20).optional(),
-      action: z.string().min(1).max(20).optional(),
-    })
-    .strict()
-    .optional(),
+  /** Part and fault codes a person picked or confirmed at close-out (ADR 0330). */
+  codes: reportCodesSchema.optional(),
   /** Set on the report a PM job produces; left out by every older caller. */
   pmReport: pmReportSchema.optional(),
   /** The person the report is handed over to. Typed text (`handoverName`) is for imported history; use this. */
