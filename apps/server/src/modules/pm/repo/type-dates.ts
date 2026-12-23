@@ -53,3 +53,36 @@ export async function typeDates(
   }
   return known;
 }
+
+/** The days that hold an open full PM of any machine. */
+export async function fullPmDays(
+  tx: Db,
+  tenantId: string,
+  typedPlanIds: readonly string[],
+): Promise<Set<string>> {
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT planned_on::text AS day FROM pm_occurrence
+        WHERE tenant_id = $1 AND state = ANY($2::text[]) AND NOT (pm_plan_id = ANY($3::uuid[]))`,
+      [tenantId, PM_OCCURRENCE_OPEN_STATES, typedPlanIds],
+    )
+  ).rows;
+  return new Set(rows.map((row) => row.day as string));
+}
+
+/** The first open date of every plan on these machines. */
+export async function firstOpenDates(
+  tx: Db,
+  tenantId: string,
+  machineIds: readonly string[],
+): Promise<OccurrenceRow[]> {
+  const rows = (
+    await tx.query(
+      `SELECT DISTINCT ON (machine_id, pm_plan_id) ${COLUMNS} FROM pm_occurrence
+        WHERE tenant_id = $1 AND state = ANY($2::text[]) AND machine_id = ANY($3::uuid[])
+        ORDER BY machine_id, pm_plan_id, planned_on, id`,
+      [tenantId, PM_OCCURRENCE_OPEN_STATES, machineIds],
+    )
+  ).rows as Record<string, unknown>[];
+  return rows.map(toRow);
+}

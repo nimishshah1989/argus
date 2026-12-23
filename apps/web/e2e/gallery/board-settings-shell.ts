@@ -32,8 +32,8 @@ export const MENU = [
   'a: Shifts',
   'h3: Maintenance',
   'a: PM plans',
-  // The company's PM types beside the full PM (ADR 0278), for the admin.
-  'a: PM types',
+  // The PMs of each kind of machine (ADR 0278), for whoever plans PMs.
+  'a: PM setup',
   'a: Asset regist',
   'a: Duty roster',
   'a: Escalation l',

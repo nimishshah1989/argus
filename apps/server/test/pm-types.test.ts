@@ -181,7 +181,7 @@ describe('one machine’s own figures', () => {
     expect(items[0]).toMatchObject({ name: 'Belt', onlyHere: true, active: true });
     const own = `${url}/${items[0]!.typeId}`;
     await ok(call('PUT', own, 'head', { name: 'Belt and pulley', intervalDays: 60 }));
-    await ok(call('PUT', own, 'head', { active: false }));
+    await ok(call('PUT', own, 'head', { active: false, offReason: 'Not needed here' }));
     expect((await typesOf(one))[0]).toMatchObject({
       name: 'Belt and pulley',
       intervalDays: 60,
@@ -229,7 +229,12 @@ describe('the calendar', () => {
     const made = await type({ name: 'Switched off', categories: ['Off'] });
     await advance();
     expect((await datesOf(one)).map((d) => d.state)).toEqual(['locked']);
-    await ok(call('PUT', `/api/v1/machines/${one}/pm-types/${made.id}`, 'head', { active: false }));
+    await ok(
+      call('PUT', `/api/v1/machines/${one}/pm-types/${made.id}`, 'head', {
+        active: false,
+        offReason: 'Not needed here',
+      }),
+    );
     await advance();
     expect((await datesOf(one)).map((d) => d.state)).toEqual(['cancelled']);
   });

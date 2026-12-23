@@ -77,6 +77,7 @@ export interface MachineTypedPlan extends PmPlan {
   type: NonNullable<PmPlan['type']>;
   /** The machine's own switch; `active` also needs the type's. */
   ownActive: boolean;
+  offReason: string | null;
   onlyHere: boolean;
   standard: { intervalDays: number; standardMinutes: number | null };
 }
@@ -88,6 +89,7 @@ function typedRow(row: Record<string, unknown>): MachineTypedPlan {
     machineId: plan.machineId as string,
     type: plan.type as NonNullable<PmPlan['type']>,
     ownActive: row.own_active === true,
+    offReason: (row.off_reason as string | null) ?? null,
     onlyHere: row.type_machine_id !== null,
     standard: {
       intervalDays: row.type_interval_days as number,
@@ -97,24 +99,24 @@ function typedRow(row: Record<string, unknown>): MachineTypedPlan {
 }
 
 /**
- * The machines' PM types that are switched on and still cover them, by type name then machine code: one machine's when
- * `machineId` is given (its own switched-off ones too, so the page can switch them back on), else the plant's live ones.
+ * The machines' PM types that are switched on and still cover them, by type name then machine code: the plant's live
+ * ones, or those of the machines asked for, whose own switched-off ones come too, so a page can switch them back on.
  */
 export async function typedPmPlans(
   tx: Db,
   tenantId: string,
-  machineId?: string,
+  machineIds?: readonly string[],
 ): Promise<MachineTypedPlan[]> {
   const rows = (
     await tx.query(
-      `SELECT ${PM_PLAN_COLUMNS}, p.active AS own_active, t.machine_id AS type_machine_id,
+      `SELECT ${PM_PLAN_COLUMNS}, p.active AS own_active, p.off_reason, t.machine_id AS type_machine_id,
               t.interval_days AS type_interval_days, t.standard_minutes AS type_standard_minutes
          FROM ${PM_PLAN_FROM}
          JOIN machine m ON m.tenant_id = p.tenant_id AND m.id = p.machine_id
         WHERE p.tenant_id = $1 AND t.id IS NOT NULL AND t.active AND m.status <> 'scrapped' AND ${COVERS}
-          AND CASE WHEN $2::uuid IS NULL THEN p.active ELSE p.machine_id = $2 END
+          AND CASE WHEN $2::uuid[] IS NULL THEN p.active ELSE p.machine_id = ANY($2) END
         ORDER BY lower(t.name), t.id, m.code`,
-      [tenantId, machineId ?? null],
+      [tenantId, machineIds ?? null],
     )
   ).rows;
   return rows.map((row) => typedRow(row as Record<string, unknown>));
@@ -135,6 +137,8 @@ export interface MachineTypeChange {
   intervalDays?: number | null;
   standardMinutes?: number | null;
   active?: boolean;
+  /** Why the machine is left out; taking it in again clears it. */
+  offReason?: string | null;
 }
 
 export async function saveMachineTypeChange(
@@ -146,7 +150,8 @@ export async function saveMachineTypeChange(
     `UPDATE pm_plan SET
        interval_days = CASE WHEN $2 THEN $3::int ELSE interval_days END,
        standard_minutes = CASE WHEN $4 THEN $5::int ELSE standard_minutes END,
-       active = COALESCE($6::boolean, active), updated_at = now()
+       active = COALESCE($6::boolean, active),
+       off_reason = CASE WHEN $6 THEN NULL ELSE COALESCE($7, off_reason) END, updated_at = now()
      WHERE id = $1`,
     [
       planId,
@@ -155,6 +160,7 @@ export async function saveMachineTypeChange(
       change.standardMinutes !== undefined,
       change.standardMinutes ?? null,
       change.active ?? null,
+      change.offReason ?? null,
     ],
   );
 }

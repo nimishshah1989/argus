@@ -5,7 +5,7 @@ import type { MachinePmType } from '@uptimo/shared/pm-types';
 import { useOnline } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
-import { listMachineTypes, machineTypesKey, saveFullMinutes, saveMachineType } from './api.js';
+import { listMachineTypes, machineTypesKey, savePlan, saveMachineType } from './api.js';
 import { EveryField, NumberField, PmTypeForm } from './Form.js';
 import { daysIn, everyText, minutesIn, minutesText } from './model.js';
 import { RowButtons, TypesTable } from './Rows.js';
@@ -20,6 +20,7 @@ type T = ReturnType<typeof useTranslation>['t'];
 /** What this machine does differently from its type, in words. */
 export function differsText(type: MachinePmType, t: T): string {
   if (type.typeId === null) return t('pmtypes.machine.full');
+  if (!type.active && type.offReason) return t('pmsetup.cell.offWhy', { why: type.offReason });
   if (type.onlyHere) return t('pmtypes.machine.onlyHere');
   const usual = type.standard;
   if (!usual) return '';
@@ -103,7 +104,7 @@ function Editor(p: {
   const { open } = p;
   const type = open === 'new' ? null : open;
   const save = async (body: Record<string, unknown>) => {
-    if (type && type.typeId === null) await saveFullMinutes(type.planId, body);
+    if (type && type.typeId === null) await savePlan(type.planId, body);
     else await saveMachineType(p.machineId, type?.typeId ?? null, body);
     await p.refresh();
   };
@@ -135,18 +136,71 @@ function useRefresh() {
   };
 }
 
+/** A PM is switched back on at once; switching it off asks why first. The full PM has no switch. */
+const switchOf = (type: MachinePmType, off: () => void, on: () => void) =>
+  type.typeId === null ? undefined : type.active ? off : on;
+
+/** Why this machine does not have the PM: kept with it, so the next planner knows. */
+function LeaveOut(p: {
+  machineId: string;
+  code: string;
+  type: MachinePmType;
+  refresh: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const online = useOnline();
+  const [why, setWhy] = useState('');
+  const names = { name: p.type.name, code: p.code };
+  const save = useMutation({
+    mutationFn: () =>
+      saveMachineType(p.machineId, p.type.typeId, { active: false, offReason: why.trim() }),
+    onSuccess: async () => {
+      await p.refresh();
+      p.onClose();
+    },
+  });
+  const ready = why.trim() !== '' && online && !save.isPending;
+  return (
+    <form
+      className="v2-crud-form v2-ptype-form"
+      aria-label={t('pmsetup.leave.title', names)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (ready) save.mutate();
+      }}
+    >
+      <h3 className="v2-h3">{t('pmsetup.leave.title', names)}</h3>
+      <label className="v2-crud-field">
+        {t('pmsetup.why')}
+        <input value={why} maxLength={200} onChange={(e) => setWhy(e.target.value)} />
+      </label>
+      <ErrorNotice error={save.error instanceof Error ? save.error.message : ''} />
+      <div className="v2-crud-actions">
+        <button type="button" className="v2-btn v2-btn-ghost" onClick={p.onClose}>
+          {t('action.cancel')}
+        </button>
+        <button type="submit" className="v2-btn v2-btn-primary" disabled={!ready}>
+          {t('kit.crud.switchOff')}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 /** The planner's buttons on one row; the full PM has no switch, and none at all while it is the category's own plan. */
 function PlannerButtons(p: {
   machineId: string;
   type: MachinePmType;
   refresh: () => Promise<void>;
   onEdit: () => void;
+  onLeaveOut: () => void;
   onError: (message: string) => void;
 }) {
   const online = useOnline();
   const { type } = p;
   const flip = useMutation({
-    mutationFn: () => saveMachineType(p.machineId, type.typeId, { active: !type.active }),
+    mutationFn: () => saveMachineType(p.machineId, type.typeId, { active: true }),
     onMutate: () => p.onError(''),
     onSuccess: p.refresh,
     onError: (error) => p.onError(error.message),
@@ -158,7 +212,7 @@ function PlannerButtons(p: {
       active={type.active}
       busy={flip.isPending || !online}
       onEdit={p.onEdit}
-      onSwitch={type.typeId === null ? undefined : () => flip.mutate()}
+      onSwitch={switchOf(type, p.onLeaveOut, () => flip.mutate())}
     />
   );
 }
@@ -168,6 +222,7 @@ type Props = { machineId: string; code: string; canPlan: boolean };
 export function MachinePmTypes({ machineId, code, canPlan }: Props) {
   const { t } = useTranslation();
   const [open, setOpen] = useState<MachinePmType | 'new' | null>(null);
+  const [leaving, setLeaving] = useState<MachinePmType | null>(null);
   const [error, setError] = useState('');
   const refresh = useRefresh();
   const list = useQuery({
@@ -182,10 +237,15 @@ export function MachinePmTypes({ machineId, code, canPlan }: Props) {
     const close = () => setOpen(null);
     return <Editor {...{ machineId, code, open, refresh }} onClose={close} />;
   }
+  if (leaving)
+    return (
+      <LeaveOut {...{ machineId, code, refresh }} type={leaving} onClose={() => setLeaving(null)} />
+    );
   const buttons = (type: MachinePmType) => (
     <PlannerButtons
       {...{ machineId, type, refresh }}
       onEdit={() => setOpen(type)}
+      onLeaveOut={() => setLeaving(type)}
       onError={setError}
     />
   );

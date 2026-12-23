@@ -128,7 +128,7 @@ async function planFor(
   input: { machineId: string; typeId?: string },
 ) {
   if (!input.typeId) return pmPlanForMachine(client, tenantId, input.machineId);
-  const typed = await typedPmPlans(client, tenantId, input.machineId);
+  const typed = await typedPmPlans(client, tenantId, [input.machineId]);
   return typed.find((p) => p.active && p.type.id === input.typeId && !isCheckPlan(p)) ?? null;
 }
 

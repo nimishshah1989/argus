@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { canSetPmTypes } from '@uptimo/domain/pm-lifecycle';
-import { pmTypeCreateSchema, pmTypePatchSchema } from '@uptimo/shared/pm-types';
+import { pmTypeCreateSchema, pmTypePatchSchema, type PmTypeReply } from '@uptimo/shared/pm-types';
 import { exists } from './repo/plant-settings.js';
 import { pmTypeStore, syncPmTypePlans } from './repo/pm-types.js';
 import type { Problem, Resource } from './settings-resources.js';
@@ -10,7 +10,7 @@ import type { Problem, Resource } from './settings-resources.js';
  * the machines it covers their row, so the calendar plans the type at once.
  */
 
-const pmTypeReply = (row: Record<string, unknown>): Record<string, unknown> => ({
+export const pmTypeReply = (row: Record<string, unknown>): Record<string, unknown> => ({
   id: row.id,
   name: row.name,
   categories: (row.categories as string[] | null) ?? [],
@@ -19,6 +19,7 @@ const pmTypeReply = (row: Record<string, unknown>): Record<string, unknown> => (
   standardMinutes: row.standard_minutes ?? null,
   doneBy: row.done_by,
   askProduction: row.ask_production === true,
+  coveredByBigger: row.covered_by_bigger === true,
   checklist: (row.checklist as unknown[] | null) ?? [],
   active: row.active === true,
 });
@@ -36,6 +37,14 @@ async function checkPmType(tx: PoolClient, type: Record<string, unknown>): Promi
   return null;
 }
 
+/** The company's types a kind of machine takes, by name; the ones made for a single machine are left to its page. */
+export async function pmTypesOfKind(tx: PoolClient, category: string): Promise<PmTypeReply[]> {
+  const rows = await pmTypeStore.all(tx);
+  return rows
+    .filter((row) => ((row.categories as string[] | null) ?? []).includes(category))
+    .map((row) => pmTypeReply(row) as PmTypeReply);
+}
+
 export const pmTypes: Resource = {
   path: 'settings/pm-types',
   table: 'pm_type',
@@ -50,6 +59,7 @@ export const pmTypes: Resource = {
     standardMinutes: 'standard_minutes',
     doneBy: 'done_by',
     askProduction: 'ask_production',
+    coveredByBigger: 'covered_by_bigger',
     checklist: 'checklist',
     active: 'active',
   },

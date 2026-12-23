@@ -71,6 +71,7 @@ import { PM_OCCURRENCE_REPLIES } from './pm-occurrence.js';
 import { PM_REQUEST_REPLIES } from './pm-requests.js';
 import { PM_CHECK_REPLIES } from './pm-checks.js';
 import { pmDayReplySchema } from './pm-day.js';
+import { PM_SETUP_REPLIES } from './pm-setup.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
@@ -199,6 +200,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...PM_REQUEST_REPLIES,
   ...PM_CHECK_REPLIES,
   'GET /api/v1/pm/day': pmDayReplySchema,
+  ...PM_SETUP_REPLIES,
   [`GET ${P}/pm/figures`]: pmFiguresReplySchema,
   [`GET ${P}/pm/analysis`]: pmAnalysisReplySchema,
   ...settingsResource('settings/registers', assetRegisterReplySchema),

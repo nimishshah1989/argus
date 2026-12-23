@@ -58,7 +58,9 @@ const typedLine = (plan: MachineTypedPlan): MachinePmType => ({
   doneBy: plan.type.doneBy,
   askProduction: plan.type.askProduction,
   checklist: plan.checklist as PmChecklistItem[],
+  coveredByBigger: plan.type.coveredByBigger,
   active: plan.ownActive,
+  offReason: plan.offReason,
   onlyHere: plan.onlyHere,
 });
 
@@ -79,21 +81,25 @@ async function machineTypes(
           doneBy: 'maintenance',
           askProduction: true,
           checklist: (await pmChecklistFor(tx, tenantId, machineId, full)) as PmChecklistItem[],
+          coveredByBigger: false,
           active: true,
+          offReason: null,
           onlyHere: false,
         },
       ]
     : [];
-  return { items: [...first, ...(await typedPmPlans(tx, tenantId, machineId)).map(typedLine)] };
+  return { items: [...first, ...(await typedPmPlans(tx, tenantId, [machineId])).map(typedLine)] };
 }
 
 const ctxOf = (auth: Auth): Ctx => auth;
 
 /** What an edit asks of the type itself; a shared type is not changed from one machine's page. */
 function typePart(patch: MachinePmTypePatch): Record<string, unknown> {
-  const { name, doneBy, askProduction, checklist } = patch;
+  const { name, doneBy, askProduction, coveredByBigger, checklist } = patch;
   return Object.fromEntries(
-    Object.entries({ name, doneBy, askProduction, checklist }).filter(([, v]) => v !== undefined),
+    Object.entries({ name, doneBy, askProduction, coveredByBigger, checklist }).filter(
+      ([, v]) => v !== undefined,
+    ),
   );
 }
 
@@ -106,7 +112,7 @@ async function editOwn(
 ): Promise<Refusal | null> {
   if (patch.intervalDays === null)
     return refuse(422, 'validation', 'Say how often it comes round', 'intervalDays');
-  const { active: _switch, ...values } = patch;
+  const { active: _switch, offReason: _why, ...values } = patch;
   if (Object.keys(values).length === 0) return null;
   const outcome = await edit(tx, ctxOf(auth), pmTypes, { id: plan.type.id, patch: values });
   return outcome.status < 300 ? null : outcome;
@@ -119,20 +125,25 @@ async function change(
   patch: MachinePmTypePatch,
 ): Promise<Sent> {
   const { machineId, typeId } = target;
-  const plan = (await typedPmPlans(tx, auth.tenantId, machineId)).find((p) => p.type.id === typeId);
+  const plan = (await typedPmPlans(tx, auth.tenantId, [machineId])).find(
+    (p) => p.type.id === typeId,
+  );
   if (!plan) return UNKNOWN_TYPE;
   if (!plan.onlyHere && Object.keys(typePart(patch)).length > 0)
     return refuse(422, 'validation', ITS_TYPES, Object.keys(typePart(patch))[0]);
+  if (patch.active === false && plan.ownActive && !patch.offReason)
+    return refuse(422, 'validation', 'Say why it is not done on this machine', 'offReason');
   if (plan.onlyHere) {
     const refused = await editOwn(tx, auth, plan, patch);
     if (refused) return refused;
   }
   const mine = plan.onlyHere
-    ? { active: patch.active }
+    ? { active: patch.active, offReason: patch.offReason }
     : {
         intervalDays: patch.intervalDays,
         standardMinutes: patch.standardMinutes,
         active: patch.active,
+        offReason: patch.offReason,
       };
   await saveMachineTypeChange(tx, plan.id, mine);
   const after = await machineTypes(tx, auth.tenantId, machineId);
@@ -142,6 +153,7 @@ async function change(
     intervalDays: item?.intervalDays ?? null,
     standardMinutes: item?.standardMinutes ?? null,
     active: item?.active ?? null,
+    offReason: item?.offReason ?? null,
   });
   await audit.record(tx, {
     tenantId: auth.tenantId,

@@ -78,7 +78,7 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   { page: 'groups', key: 'plant.menu.groups', group: 'plant', needs: 'settings.lists' },
   { page: 'shifts', key: 'plant.menu.shifts', group: 'plant', needs: 'settings.lists' },
   { page: 'pm-plans', key: 'pm.menu.plans', group: 'upkeep', needs: 'settings.lists' },
-  { page: 'pm-types', key: 'pmtypes.menu', group: 'upkeep', needs: 'people.manage' },
+  { page: 'pm-types', key: 'pmtypes.menu', group: 'upkeep', needs: 'pm.plan' },
   { page: 'registers', key: 'plant.menu.registers', group: 'upkeep', needs: 'settings.lists' },
   { page: 'roster', key: 'plant.menu.roster', group: 'upkeep', needs: 'settings.sla' },
   { page: 'ladder', key: 'plant.menu.ladder', group: 'upkeep', needs: 'settings.sla' },

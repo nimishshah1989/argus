@@ -11,6 +11,7 @@ import {
   bodyOf,
   categoriesOf,
   daysIn,
+  fullBodyOf,
   draftOf,
   isStep,
   missingIn,
@@ -18,6 +19,7 @@ import {
   type TypeDraft,
   type TypeFacts,
 } from './model.js';
+import { PointsField } from './Points.js';
 import './pm-types.css';
 
 type Change = (patch: Partial<TypeDraft>) => void;
@@ -111,6 +113,15 @@ function CategoryField({ draft, change }: FieldProps) {
   );
 }
 
+function Tick(p: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <label className="v2-target">
+      <input type="checkbox" checked={p.on} onChange={(e) => p.onChange(e.target.checked)} />
+      {p.label}
+    </label>
+  );
+}
+
 function WhoField({ draft, change }: FieldProps) {
   const { t } = useTranslation();
   const check = isPmCheck({ doneBy: draft.doneBy, intervalDays: daysIn(draft.days) });
@@ -129,14 +140,18 @@ function WhoField({ draft, change }: FieldProps) {
         />
       </div>
       {check ? null : (
-        <label className="v2-target">
-          <input
-            type="checkbox"
-            checked={draft.askProduction}
-            onChange={(e) => change({ askProduction: e.target.checked })}
+        <>
+          <Tick
+            label={t('pmtypes.field.askProduction')}
+            on={draft.askProduction}
+            onChange={(askProduction) => change({ askProduction })}
           />
-          {t('pmtypes.field.askProduction')}
-        </label>
+          <Tick
+            label={t('pmtypes.field.covered')}
+            on={draft.coveredByBigger}
+            onChange={(coveredByBigger) => change({ coveredByBigger })}
+          />
+        </>
       )}
       <p className="v2-crud-hint" role="status">
         {t(check ? 'pmtypes.hint.check' : 'pmtypes.hint.job')}
@@ -145,23 +160,13 @@ function WhoField({ draft, change }: FieldProps) {
   );
 }
 
-/** One point on each line; measurements are kept as they are and only counted here. */
-function PointsField({ draft, change, readings }: FieldProps & { readings: number }) {
+function NameField({ draft, change }: FieldProps) {
   const { t } = useTranslation();
   return (
-    <>
-      <label className="v2-crud-field">
-        {t('pmtypes.field.points')}
-        <textarea
-          rows={6}
-          value={draft.points}
-          onChange={(e) => change({ points: e.target.value })}
-        />
-      </label>
-      {readings > 0 ? (
-        <p className="v2-crud-hint">{t('pmtypes.hint.readings', { count: readings })}</p>
-      ) : null}
-    </>
+    <label className="v2-crud-field">
+      {t('pmtypes.field.name')}
+      <input value={draft.name} maxLength={80} onChange={(e) => change({ name: e.target.value })} />
+    </label>
   );
 }
 
@@ -169,8 +174,12 @@ interface FormProps {
   /** The type being changed; null adds one. */
   type: TypeFacts | null;
   title: string;
+  /** What a new type starts with: the machine kind whose setup it is added from. */
+  start?: Partial<TypeDraft>;
   /** Settings picks the machine categories; a machine's own type is for that machine. */
   forCategories: boolean;
+  /** The full PM of a kind: its name and who does it are fixed, production is always asked. */
+  fullPm?: boolean;
   save: (body: Record<string, unknown>) => Promise<unknown>;
   onClose: () => void;
 }
@@ -196,27 +205,19 @@ function useSaving(save: FormProps['save'], onClose: () => void) {
 export function PmTypeForm(p: FormProps): ReactNode {
   const { t } = useTranslation();
   const online = useOnline();
-  const [draft, setDraft] = useState(() => draftOf(p.type));
+  const [draft, setDraft] = useState(() => ({ ...draftOf(p.type), ...p.start }));
   const { busy, error, send } = useSaving(p.save, p.onClose);
   const change: Change = (patch) => setDraft((now) => ({ ...now, ...patch }));
   const missing = missingIn(draft, p.forCategories);
-  const readings = (p.type?.checklist ?? []).filter((item) => item.kind === 'reading').length;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!missing && !busy && online)
-      void send(bodyOf(draft, p.type?.checklist ?? [], p.forCategories));
+      void send(p.fullPm ? fullBodyOf(draft) : bodyOf(draft, p.forCategories));
   };
   return (
     <form className="v2-card v2-crud-form v2-ptype-form" aria-label={p.title} onSubmit={submit}>
       <h3 className="v2-h3">{p.title}</h3>
-      <label className="v2-crud-field">
-        {t('pmtypes.field.name')}
-        <input
-          value={draft.name}
-          maxLength={80}
-          onChange={(e) => change({ name: e.target.value })}
-        />
-      </label>
+      {p.fullPm ? null : <NameField draft={draft} change={change} />}
       {p.forCategories ? <CategoryField draft={draft} change={change} /> : null}
       <EveryField value={draft.days} onChange={(days) => change({ days })} />
       <NumberField
@@ -224,8 +225,16 @@ export function PmTypeForm(p: FormProps): ReactNode {
         value={draft.minutes}
         onChange={(minutes) => change({ minutes })}
       />
-      <WhoField draft={draft} change={change} />
-      <PointsField draft={draft} change={change} readings={readings} />
+      {p.fullPm ? (
+        <p className="v2-crud-hint">{t('pmsetup.fullHint')}</p>
+      ) : (
+        <WhoField draft={draft} change={change} />
+      )}
+      <PointsField
+        points={draft.points}
+        onChange={(points) => change({ points })}
+        check={isPmCheck({ doneBy: draft.doneBy, intervalDays: daysIn(draft.days) })}
+      />
       <ErrorNotice error={error} />
       <p className="v2-crud-hint">
         {missing ? t(missing) : online ? '' : t('kit.form.needsConnection')}
