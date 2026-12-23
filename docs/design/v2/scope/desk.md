@@ -167,3 +167,20 @@ waiting longest, the key-action tier on every other row (it was the neutral Canc
 23-Dec-2026 (ADR 0313, Nimish's card "Approve, PM jobs only here"): a sixth tab, PM (`/desk/pm`), between Mine and
 Team: Add a PM, then Being worked, Due now, Waiting for production, Coming up and Done in the last 14 days, one button
 per row. PM jobs leave the Mine list and its badge; nothing else removed.
+
+## PM flow board and Team job cards (23 Dec 2026, ADR 0299)
+
+| Item                                                           | Source               | v2     | Where in v2                                                                                        |
+| -------------------------------------------------------------- | -------------------- | ------ | -------------------------------------------------------------------------------------------------- |
+| PM tab lists (Being worked, Due now, Waiting, Coming up, Done) | ADR 0313 PM tab      | better | six columns: Waiting for production, Approved, Scheduled, Being worked, Waiting for sign-off, Done |
+| One next step per PM                                           | ADR 0313 `movesFor`  | same   | one button per card                                                                                |
+| Add a PM                                                       | ADR 0313             | same   | under the board                                                                                    |
+| PMs due within 7 days not agreed by production                 | Nimish 23 Dec        | new    | strip above the board, soonest first, Confirm or Open; 5 shown, "Show all"                         |
+| Counts by planned day                                          | Nimish 23 Dec        | new    | tiles Overdue + 15 days, Overdue, Today, Tomorrow, Next 7 days, Next 15 days; filter the board     |
+| PMs after 15 days                                              | ADR 0313 Coming up   | moved  | counted in one line with a link to PM dates                                                        |
+| Team Working now, Waiting, Not started                         | rows above           | better | three columns of job cards; each job once, its time once                                           |
+| Team Cancelled, Closed                                         | rows above           | better | the same cards in a grid                                                                           |
+| PM jobs on Team                                                | Nimish 23 Dec 07:17Z | same   | kept in every Team list, marked "PM"                                                               |
+| Open tickets past their clock                                  | Park for later       | moved  | Open tab under the counts, admin and head                                                          |
+
+Nothing removed.
