@@ -23,6 +23,12 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
   # Voice notes read by Sarvam, as on Cosmos. Optional: without the parameter the phone's own recogniser is used.
   SARVAM="$(param sarvam-api-key 2>/dev/null || true)"
   if [ -n "$SARVAM" ] && [ "$SARVAM" != "None" ]; then echo "SARVAM_API_KEY=${SARVAM}"; fi
+  # Reports from the app (ADR 0285): filed as issues in this private repository. Optional: without both they wait in
+  # the database, and the nightly rebuild carries them over.
+  for p in github-reports-repo:GITHUB_REPORTS_REPO github-reports-token:GITHUB_REPORTS_TOKEN; do
+    v="$(param "${p%%:*}" 2>/dev/null || true)"
+    if [ -n "$v" ] && [ "$v" != "None" ]; then echo "${p##*:}=${v}"; fi
+  done
 } > app.env
 {
   echo "MIGRATION_DATABASE_URL=postgres://demo_owner:${OWNER_PW}@db:5432/demo"

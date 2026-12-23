@@ -7,6 +7,7 @@ import { askWhoIsActing, clearToken, getBrand, getMe, signOut, type Me } from '.
 import { chooseLanguage, GUJARATI_ON, type Language } from '../../i18n/index.js';
 import { disablePush } from '../../push.js';
 import { mayOpenDesk } from '../../roles.js';
+import { reportHref } from '../../screens/v2/report/model.js';
 import {
   ArrowRightLeft,
   BookOpen,
@@ -14,6 +15,7 @@ import {
   Cog,
   CirclePlus,
   KeyRound,
+  LifeBuoy,
   LogOut,
   Menu,
   ShieldCheck,
@@ -176,6 +178,7 @@ function Body({
         <NavRow to="/desk" icon={Menu} label={t('account.desk')} />
       ) : null}
       <LinkRows links={links} />
+      <ReportRow user={user} />
       {GUJARATI_ON ? <LanguageChoice /> : null}
       <AlertsCard personId={user.actingPersonId || undefined} />
       {grant ? null : <NavRow to="/password" icon={KeyRound} label={t('account.changePassword')} />}
@@ -185,6 +188,14 @@ function Body({
       </DangerButton>
     </>
   );
+}
+
+/** ADR 0285: anyone but the wall board (and our support staff) can tell the team about a problem or an idea. */
+function ReportRow({ user }: { user: Me }) {
+  const { t } = useTranslation();
+  const { pathname, search } = useLocation();
+  if (user.role === 'board' || user.supportGrantId) return null;
+  return <NavRow to={reportHref(pathname, search)} icon={LifeBuoy} label={t('feedback.menu')} />;
 }
 
 /** The one sign-out question, asked before the session ends. */

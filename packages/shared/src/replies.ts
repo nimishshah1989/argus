@@ -74,6 +74,7 @@ import { DASHBOARD_REPLIES } from './dashboards.js';
 import { MANUAL_REPLIES } from './manuals.js';
 import { CAPACITY_REPLIES } from './machine-specs.js';
 import { EMERGENCY_REPLIES } from './emergency.js';
+import { FEEDBACK_REPLIES } from './feedback.js';
 import { COMMAND_ACTIONS } from './ticket.js';
 import { whyWhyPayloadSchema } from './why-why.js';
 import {
@@ -170,6 +171,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...MANUAL_REPLIES,
   ...CAPACITY_REPLIES,
   ...EMERGENCY_REPLIES,
+  ...FEEDBACK_REPLIES,
   ...CONVERSATION_REPLIES,
   ...ok(`DELETE ${P}/dashboards/:id`),
   ...settingsResource('machines', machineReplySchema),

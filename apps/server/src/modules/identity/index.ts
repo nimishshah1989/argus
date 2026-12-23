@@ -12,6 +12,8 @@ export {
   insertTenant,
   jobTenantIds,
   lockTenantBySlug,
+  loginsByUsername,
+  usernamesOf,
   listPeople,
   peopleByIds,
   peopleForEngine,

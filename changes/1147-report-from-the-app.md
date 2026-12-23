@@ -1,0 +1,1 @@
+Anyone except the wall board can now report an app problem, a new idea or a change from the account menu ("App problem or idea"), with words and up to 3 pictures. Each report is saved first and filed as an issue in a private GitHub repository once the key is set.

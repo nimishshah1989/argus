@@ -25,4 +25,7 @@ export const OPEN_TO_ANY_SIGN_IN: Readonly<Record<string, string>> = {
   // Judged with the ticket in hand (own report, own cell): an unknown ticket is 404 before any role question.
   'GET /api/v1/tickets/:id/pdf':
     'the breakdown PDF: allowed per ticket, refused in access-map and report tests',
+  // ADR 0285: anyone who uses the app may tell its makers what is wrong; the wall board and support are refused.
+  'POST /api/v1/feedback': 'report an app problem or idea',
+  'GET /api/v1/feedback/mine': 'my own app reports',
 };

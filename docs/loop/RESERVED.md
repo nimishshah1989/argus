@@ -44,6 +44,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Ready2   | Readiness scorecard, second block (code quality)          | none       | 0270–0274                       |
 | T3b      | PM workflow, second block (Bhaven's 22 Dec notes)         | 0120–0124  | 0275–0279                       |
 | Capacity | Machine capacity by size (specs per model)                | 0125       | 0280–0284                       |
+| Report   | Report a problem or idea from the app                     | 0130       | 0285–0289                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

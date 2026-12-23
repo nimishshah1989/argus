@@ -198,3 +198,33 @@ export async function deleteTenantOnPlan(db: Db, slug: string, prefix: string): 
   );
   return (result.rowCount ?? 0) > 0;
 }
+
+/** The sign-in names of a plant's logins, by login id (the demo's rebuild matches people across it by these). */
+export async function usernamesOf(
+  tx: Db,
+  tenantId: string,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  const rows: { id: string; username: string }[] = (
+    await tx.query('SELECT id, username FROM login WHERE tenant_id = $1 AND id = ANY($2::uuid[])', [
+      tenantId,
+      ids,
+    ])
+  ).rows;
+  return new Map(rows.map((r) => [r.id, r.username]));
+}
+
+/** A plant's logins by sign-in name: the login id and its person. */
+export async function loginsByUsername(
+  tx: Db,
+  tenantId: string,
+  usernames: readonly string[],
+): Promise<Map<string, { loginId: string; personId: string | null }>> {
+  const rows: { id: string; username: string; person_id: string | null }[] = (
+    await tx.query(
+      'SELECT id, username, person_id FROM login WHERE tenant_id = $1 AND username = ANY($2::text[])',
+      [tenantId, usernames],
+    )
+  ).rows;
+  return new Map(rows.map((r) => [r.username, { loginId: r.id, personId: r.person_id }]));
+}

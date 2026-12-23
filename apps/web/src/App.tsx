@@ -99,6 +99,7 @@ const ModelRoute = page(() => import('./screens/v2/capacity/ModelPage.js'), 'Mod
 const ChatRoute = page(() => import('./screens/v2/chat/View.js'), 'ChatRoute');
 const SparesRoute = page(() => import('./screens/v2/spares/View.js'), 'SparesRoute');
 const EmergencyRoute = page(() => import('./screens/v2/emergency/LogView.js'), 'EmergencyRoute');
+const ReportRoute = page(() => import('./screens/v2/report/View.js'), 'ReportRoute');
 
 // Decided at build time: in a production build without VITE_GALLERY=on this is `false`, so the
 // bundler drops the gallery (D20).
@@ -164,6 +165,7 @@ export function App() {
           <Route path="/analytics/capacity" element={<CapacityRoute />} />
           <Route path="/analytics/capacity/models/:key" element={<ModelRoute />} />
           <Route path="/chat" element={<ChatRoute />} />
+          <Route path="/report" element={<ReportRoute />} />
           <Route path="/emergency" element={<RaiseView />} />
           <Route path="/emergency/alert" element={<AlertLanding />} />
           <Route path="/analytics/emergencies/:id?" element={<EmergencyRoute />} />
