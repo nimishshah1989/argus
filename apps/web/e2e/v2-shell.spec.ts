@@ -10,7 +10,7 @@ import { openProfile } from './profile.js';
  */
 /**
  * The menu of floor words (ADR 0086) in the approved order (ADR 0230), as the sidebar lists it (ADR 0234): Spares under
- * Machines, Park for later under Reports, then the desk.
+ * Machines, then the desk. Park for later is off the menu (ADR 0320).
  */
 const MENU = [
   'Today',
@@ -20,7 +20,6 @@ const MENU = [
   'PM',
   'Team',
   'Reports',
-  'Park for later',
   'Chat',
   'Desk',
 ];

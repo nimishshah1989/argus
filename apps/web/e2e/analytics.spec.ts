@@ -383,12 +383,16 @@ function checklistPill(reply: FiguresReply): string {
 }
 
 async function expectChecklist(page: Page, reply: FiguresReply) {
-  // Bhaven's review row 26: the records to fix wait on Park for later, not in the header.
+  // Bhaven's review row 26: the records to fix are not in the header. Settings lists them under Records and system
+  // since Park for later left the menu (ADR 0320).
   await expect(
     page.locator('header.v2-header').getByRole('link', { name: checklistPill(reply), exact: true }),
   ).toHaveCount(0);
-  await page.goto('/analytics/park');
-  await page.getByRole('button', { name: 'Data checklist', exact: true }).click();
+  await page.goto('/settings');
+  await page
+    .getByRole('navigation', { name: 'Settings', exact: true })
+    .getByRole('link', { name: 'Data checklist', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/analytics\/today\/checklist$/);
   await expect(
     page.getByRole('heading', { level: 1, name: 'Data checklist', exact: true }),

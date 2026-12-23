@@ -43,6 +43,8 @@ const NINE = [
   'Forecast Lab',
   'Money Matters',
   'OEM analytics',
+  // Shift KPIs joined the row when Park for later left the menu (ADR 0320).
+  'Shift KPIs',
 ];
 
 const rail = (role: string | undefined) => navItems('today', role, (key) => english(key));
@@ -61,10 +63,15 @@ describe('the rail names seven entries in the floor’s words', () => {
       'PM',
       'Team',
       'Reports',
-      'Park for later',
+      // Park for later is off the menu for every role (Nimish, 23 Dec 2026; ADR 0320).
       'Chat',
       'Desk',
     ]);
+    for (const role of ['admin', 'head', 'supervisor', 'plant_head', undefined])
+      expect(
+        rail(role).map((item) => item.id),
+        String(role),
+      ).not.toContain('park');
     expect(
       SECTIONS.filter((section) => !section.header).map((section) => english(section.label)),
     ).toEqual([
@@ -124,6 +131,10 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       ['Inbox', '/analytics/today'],
       ['Nudges', '/analytics/today/action-center'],
       ['Owners', '/analytics/today?screen=team-focus'],
+      // What Park for later held, now drawn under Today with no tab (ADR 0320).
+      ['My dashboard', '/analytics/today/dashboards'],
+      ['Emergencies', '/analytics/emergencies'],
+      ['Data checklist', CHECKLIST_PATH],
     ]);
     const today = sectionsFor('head').find((section) => section.id === 'today');
     expect(today?.tabs.filter((tab) => !tab.hidden).map((tab) => tab.to)).toEqual([
@@ -131,17 +142,18 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it('Park for later: its list, then My dashboard (ADR 0122), Emergencies (ADR 0185) and the Data checklist', () => {
-    expect(tabs('head', 'park')).toEqual([
-      ['Park for later', '/analytics/park'],
-      ['My dashboard', '/analytics/today/dashboards'],
-      ['Emergencies', '/analytics/emergencies'],
-      ['Data checklist', CHECKLIST_PATH],
-    ]);
+  it('Park for later: its list alone, by its address only; its pages found new homes (ADR 0320)', () => {
+    expect(tabs('head', 'park')).toEqual([['Park for later', '/analytics/park']]);
+    expect(SECTIONS.find((section) => section.id === 'park')?.offMenu).toBe(true);
+    const found = searchEntries(sectionsFor('head')).map((entry) => entry.to);
+    expect(found).not.toContain('/analytics/park');
+    expect(found).toContain('/analytics/today/dashboards');
+    expect(found).toContain('/analytics/emergencies');
+    expect(found).toContain('/analytics/breakdowns?screen=shift-kpis');
   });
 
   it('Breakdowns: the log first, then the explorer, Problems, Why-Why and Compare (row 50); Fix Finder moved into the Desk (row 86)', () => {
-    // The explorer's nine items follow it (each draws in its second row, not this one: next test).
+    // The explorer's ten items follow it (each draws in its second row, not this one: next test).
     expect(tabs('head', 'problems')?.filter(([label]) => !NINE.includes(label ?? ''))).toEqual([
       ['Breakdown log', '/analytics/breakdowns'],
       ['Breakdown explorer', '/analytics/breakdowns?screen=a3-mttr-mtbf'],
@@ -151,7 +163,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
     ]);
   });
 
-  it("Breakdown explorer: the old tool's nine pages in Bhaven's order, in a second row (rows 59–65, 87)", () => {
+  it("Breakdown explorer: the old tool's nine pages in Bhaven's order, then Shift KPIs, in a second row (rows 59–65, 87; ADR 0320)", () => {
     const problems = sectionsFor('head').find((section) => section.id === 'problems');
     const row = problems?.tabs
       .filter((tab) => tab.under === '/analytics/breakdowns?screen=a3-mttr-mtbf')
@@ -166,6 +178,7 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       ['Forecast Lab', '/analytics/forecast-scorecard?screen=forecast-lab'],
       ['Money Matters', '/analytics/cost'],
       ['OEM analytics', '/analytics/machines?screen=oem-analytics'],
+      ['Shift KPIs', '/analytics/breakdowns?screen=shift-kpis'],
     ]);
     const supervisor = sectionsFor('supervisor').find((section) => section.id === 'problems');
     expect(supervisor?.tabs.map((tab) => tab.to)).not.toContain('/analytics/cost');
@@ -212,7 +225,6 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/pm-dates',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
-      '/analytics/park',
       '/chat',
       '/desk/mine',
     ]);
@@ -245,9 +257,9 @@ describe('the explorer is one tab for its four routes, and each stays reachable'
     '/analytics/breakdowns?screen=shift-kpis',
   ];
 
-  it('marks the explorer tab from each of them; the shift page is no item of its row (row 59)', () => {
+  it('marks the explorer tab from each of them; the shift page is the last item of its row (ADR 0320)', () => {
     const all = SECTIONS.flatMap((section) => section.tabs.map((tab) => tab.to));
-    expect(all).not.toContain('/analytics/breakdowns?screen=shift-kpis');
+    expect(all).toContain('/analytics/breakdowns?screen=shift-kpis');
     for (const to of [...folded, '/analytics/breakdowns?screen=a2-category-cell&part=cell']) {
       const [path = '', query = ''] = to.split('?');
       expect(place(sectionsFor('head'), path, query).tab?.to, to).toBe(
@@ -334,7 +346,7 @@ describe('the Guide and the Data checklist live in the header', () => {
     expect(recordsToFix(undefined)).toBeNull();
   });
 
-  it('lets the search open the checklist for whoever sees Park for later, not for a login refused the figures', () => {
+  it('lets the search open the checklist for the admin and the head (who had Park for later), not for a login refused the figures', () => {
     expect(searchEntries(sectionsFor('head')).map((e) => e.to)).toContain(CHECKLIST_PATH);
     expect(searchEntries(sectionsFor('plant_head')).map((e) => e.to)).not.toContain(CHECKLIST_PATH);
     expect(searchEntries(sectionsFor('operator')).map((e) => e.to)).toEqual(['/analytics/guide']);

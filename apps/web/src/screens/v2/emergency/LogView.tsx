@@ -1,5 +1,4 @@
 /* eslint-disable i18next/no-literal-string -- routes, class names and data attributes only; every visible word goes through t() */
-import { parkedUnder } from '../../analytics/shell/shell-data.js';
 import type { ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -93,13 +92,13 @@ function Frame({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
-  const nav = useNav(parkedUnder(me?.role), me?.role);
+  const nav = useNav('today', me?.role);
   return (
     <WhoContext.Provider
       value={{
         role: me?.role,
         company: brand || t('analytics.title'),
-        section: parkedUnder(me?.role),
+        section: 'today',
       }}
     >
       <ChromeContext.Provider value={<QuestionTabs pathname={LOG_PATH} />}>

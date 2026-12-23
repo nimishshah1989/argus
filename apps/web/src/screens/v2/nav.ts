@@ -7,7 +7,7 @@ import type { PaletteEntry } from '../../ui/v2/palette-match.js';
 import type { HeaderLink, NavItem } from '../../ui/v2/shell.js';
 import type { ProfileLink } from '../../ui/v2/account-sheet.js';
 import { settingsAccess } from './settings/model.js';
-import { CHECKLIST_PATH, FIGURE_LABELS } from '../analytics/groups.js';
+import { CHECKLIST_PATH, DASHBOARDS_PATH, FIGURE_LABELS } from '../analytics/groups.js';
 import { DRILL_OF_TILE, drillPath } from './today-drill/read.js';
 import { itemsOf } from './data-checklist/adapter.js';
 import { KEY as CHECKLIST_KEY } from './data-checklist/live.js';
@@ -19,6 +19,7 @@ import {
   type SearchEntry,
   type SectionId,
 } from '../analytics/shell/shell-data.js';
+import { keepsDashboard } from '../analytics/shell/from-park.js';
 
 /** Each section's icon; the sections, their names and their first pages are the product's own (the analytics shell). */
 const ICON: Record<SectionId, IconName> = {
@@ -44,7 +45,7 @@ export function navItems(
   t: (key: MessageKey) => string,
 ): NavItem[] {
   const sections = sectionsFor(role)
-    .filter((s) => !s.header)
+    .filter((s) => !s.header && !s.offMenu)
     .map((s) => ({
       id: s.id,
       label: t(s.label),
@@ -70,11 +71,11 @@ export function navItems(
 
 /**
  * The top menu's order and groups (Nimish, 21 Dec; ADR 0230): Today, Breakdowns, Machines, PM, Team, Reports, then
- * Chat and the Desk. Spares opens from Machines and Park for later from Reports, so the bar keeps seven names; each
- * grouped item comes right after its parent, which is where the phone menu lists it.
+ * Chat and the Desk. Spares opens from Machines, so the bar keeps seven names; a grouped item comes right after its
+ * parent, which is where the phone menu lists it. Park for later left the menu on 23 Dec 2026 (ADR 0320).
  */
 const ORDER: SectionId[] = ['today', 'problems', 'machines', 'pm', 'people', 'reports'];
-const GROUPED: Partial<Record<SectionId, SectionId>> = { spares: 'machines', park: 'reports' };
+const GROUPED: Partial<Record<SectionId, SectionId>> = { spares: 'machines' };
 function topMenu(sections: NavItem[]): NavItem[] {
   const rank = (item: NavItem) => {
     const at = ORDER.indexOf((GROUPED[item.id as SectionId] ?? item.id) as SectionId);
@@ -148,7 +149,10 @@ export function headerLinks(
   return [checklist, guide];
 }
 
-/** The profile menu's extra rows (review row 21): the Guide for everyone, Settings for whoever holds a settings right. */
+/**
+ * The profile menu's extra rows (review row 21): My dashboard for the admin and the head (moved from Park for later,
+ * ADR 0320), Settings for whoever holds a settings right, the Guide for everyone.
+ */
 export function profileLinks(
   role: string | undefined,
   t: (key: MessageKey) => string,
@@ -158,8 +162,15 @@ export function profileLinks(
     label: t('review.profile.guide'),
     kind: 'guide',
   };
-  if (role === undefined || settingsAccess(role) !== 'allowed') return [guide];
-  return [{ to: '/settings', label: t('review.profile.settings'), kind: 'settings' }, guide];
+  if (role === undefined) return [guide];
+  const dashboard: ProfileLink[] = keepsDashboard(role)
+    ? [{ to: DASHBOARDS_PATH, label: t('dsh.tab'), kind: 'dashboard' }]
+    : [];
+  const settings: ProfileLink[] =
+    settingsAccess(role) === 'allowed'
+      ? [{ to: '/settings', label: t('review.profile.settings'), kind: 'settings' }]
+      : [];
+  return [...dashboard, ...settings, guide];
 }
 
 /**

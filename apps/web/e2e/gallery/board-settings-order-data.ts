@@ -123,6 +123,8 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Audit trail ',
       'a: Audit pack M',
       'a: Background j',
+      'a: Emergencies',
+      'a: Data checkli',
     ],
   ],
   [

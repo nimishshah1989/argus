@@ -30,3 +30,10 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 ## Bhaven's review row 82 (20 Dec 2026)
 
 "Clicking Company setup does nothing; same for Segments, PM plans and the others." The wide layout drew the whole menu and then the open page below it, so a click changed the page off screen. The wide menu now sits in its own left column (held in view while the page scrolls) and the page opens beside it, as v1's left menu did. The phone home list and the order of every control are unchanged.
+
+## Records and system gains two links (Nimish, 23 Dec 2026; ADR 0320)
+
+| Item           | Source             | v2  | Where in v2                                                               |
+| -------------- | ------------------ | --- | ------------------------------------------------------------------------- |
+| Emergencies    | Park for later tab | yes | Records and system, for `emergency.close`; opens `/analytics/emergencies` |
+| Data checklist | Park for later tab | yes | Records and system; opens `/analytics/today/checklist`                    |

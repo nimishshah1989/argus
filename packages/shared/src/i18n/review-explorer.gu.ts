@@ -13,6 +13,7 @@ export const reviewExplorerGu = gujarati(reviewExplorerEn, {
   'review.explorer.item.forecast': 'આગાહી લેબ',
   'review.explorer.item.money': 'પૈસાની વાત',
   'review.explorer.item.oem': 'ઓઈએમ વિશ્લેષણ',
+  'review.explorer.item.shift': 'શિફ્ટ KPI',
   'review.explorer.oldTitle': '{{page}}, જૂના સૉફ્ટવેર મુજબ',
   'review.explorer.bubbleSub':
     'દરેક ટપકું એક મશીન છે: ઉપર એટલે વધુ બ્રેકડાઉન, જમણે એટલે વધુ બંધ કલાક, મોટું એટલે લાંબું સરેરાશ સમારકામ. આ મશીન રજિસ્ટરનો ચાર્ટ છે, તેથી ઉપર પસંદ કરેલાં વર્ષો તેને બદલતાં નથી.',
