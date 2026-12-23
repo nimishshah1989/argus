@@ -13,6 +13,7 @@
   - rhythm.css 12 to 14: bar track 72 px, cards in a gapless stack get the page gap, "Show the numbers" closer to its chart.
   - breakdown-add/Page.tsx: the photo picker goes while saving. A photo added after Save, before the ticket showed, went to
     the leaving form and was lost; e2e/breakdown-photos.spec.ts:15 caught it (it passed only on retry on main).
+  - chat/Start.tsx: pickers wait for their lists (chat-voice.spec.ts:11 failed when the menu became the search box mid-tap).
 - Pictures: /mnt/project-files/design-rhythm/round4/.
 
 ## Next

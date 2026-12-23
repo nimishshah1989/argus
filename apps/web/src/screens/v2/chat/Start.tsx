@@ -16,7 +16,8 @@ export function Start({
 }) {
   const { t } = useTranslation();
   const [making, setMaking] = useState(false);
-  const people = useQuery({ queryKey: api.PEOPLE_KEY, queryFn: api.getPeople }).data?.people ?? [];
+  const peopleList = useQuery({ queryKey: api.PEOPLE_KEY, queryFn: api.getPeople });
+  const people = peopleList.data?.people ?? [];
   const client = useQueryClient();
   const opened = (thread: { id: string }) => {
     void client.invalidateQueries({ queryKey: api.THREADS_KEY });
@@ -25,27 +26,33 @@ export function Start({
   };
   const direct = useMutation({ mutationFn: api.openDirect, onSuccess: opened });
   // ADR 0163: start talking about a machine from Chat itself (the floor has no machine page).
-  const machines = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.machines ?? [];
+  const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
+  const machines = config.data?.machines ?? [];
   const machine = useMutation({
     mutationFn: (id: string) => api.openWork('machine', id),
     onSuccess: opened,
   });
   return (
     <div className="v2-chat-start">
-      <SelectField
-        label={t('chat.new')}
-        all={t('chat.choosePerson')}
-        value=""
-        options={people.map((p) => ({ key: p.id, label: p.name }))}
-        onChange={(id) => id && direct.mutate(id)}
-      />
-      <SelectField
-        label={t('chat.newMachine')}
-        all={t('chat.chooseMachine')}
-        value=""
-        options={machines.map((m) => ({ key: m.id, label: m.code }))}
-        onChange={(id) => id && machine.mutate(id)}
-      />
+      {/* A picker is drawn once its list is in: an empty one is a menu that turns into the search box under the finger. */}
+      {peopleList.isPending ? null : (
+        <SelectField
+          label={t('chat.new')}
+          all={t('chat.choosePerson')}
+          value=""
+          options={people.map((p) => ({ key: p.id, label: p.name }))}
+          onChange={(id) => id && direct.mutate(id)}
+        />
+      )}
+      {config.isPending ? null : (
+        <SelectField
+          label={t('chat.newMachine')}
+          all={t('chat.chooseMachine')}
+          value=""
+          options={machines.map((m) => ({ key: m.id, label: m.code }))}
+          onChange={(id) => id && machine.mutate(id)}
+        />
+      )}
       {canCreateRoom ? (
         <Button onClick={() => setMaking(!making)}>{t('chat.newRoom')}</Button>
       ) : null}
