@@ -58,6 +58,8 @@ export type Column<R> = {
   group?: (row: R) => string;
   /** Free text: the one kind of column whose cells wrap. Absent: worked out from the sort values. See table-rhythm. */
   prose?: boolean;
+  /** A summary the kit added after the months (a quarter average, ADR 0322): drawn apart from them (`v2-summary`). */
+  summary?: boolean;
 };
 export type FilterChip<R> = { key: string; label: string; test?: (row: R) => boolean };
 export type TableWords = {
@@ -295,6 +297,11 @@ const rowMarks = <R,>(t: TableProps<R>, row: R, worst: boolean, band: number) =>
 });
 
 /** One row, and under it its detail when the reader has opened it. */
+/** A cell's class: the number face for a numeric column, and the summary band for a kit-added summary column. */
+const cellClass = (c: { numeric?: boolean; summary?: boolean }): string | undefined =>
+  [c.numeric ? 'v2-num-cell' : '', c.summary ? 'v2-summary' : ''].filter(Boolean).join(' ') ||
+  undefined;
+
 function DataRow<R>({
   t,
   row,
@@ -328,7 +335,7 @@ function DataRow<R>({
         {t.columns.map((c) => (
           <td
             key={c.key}
-            className={c.numeric ? 'v2-num-cell' : undefined}
+            className={cellClass(c)}
             data-status={c.status?.(row)}
             {...cellMarks(rhythm, c.key)}
           >

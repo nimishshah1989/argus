@@ -11,7 +11,13 @@ import type { TakeawayData } from './takeaway.js';
 import { leadOf, LONG_TEXT, lookOf, numberOf, type Looks } from './table-measure.js';
 
 export type SortState = { key: string; dir: SortDir };
-type HeadColumn = { key: string; label: string; numeric?: boolean; sortBy?: unknown };
+type HeadColumn = {
+  key: string;
+  label: string;
+  numeric?: boolean;
+  summary?: boolean;
+  sortBy?: unknown;
+};
 
 /** The sticky header: a sortable column is a button that says its order; numbers head right. */
 export function TableHead({
@@ -34,7 +40,9 @@ export function TableHead({
               key={c.key}
               scope="col"
               aria-sort={aria}
-              className={c.numeric ? 'v2-num-head' : undefined}
+              className={
+                c.summary ? 'v2-num-head v2-summary' : c.numeric ? 'v2-num-head' : undefined
+              }
               data-wrap={c.label.length > 14 || undefined}
             >
               {c.sortBy ? (

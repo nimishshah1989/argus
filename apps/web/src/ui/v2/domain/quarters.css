@@ -1,0 +1,9 @@
+/* Quarter and whole-read averages after the months (ADR 0322): their own band, a rule before the first, heavier type. */
+.v2-table th.v2-summary,
+.v2-table td.v2-summary {
+  background: var(--color-v2-selected);
+  font-weight: 600;
+}
+.v2-table :not(.v2-summary) + .v2-summary {
+  box-shadow: inset 2px 0 0 var(--color-v2-control-line);
+}
