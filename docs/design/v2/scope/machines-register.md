@@ -119,7 +119,6 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 - 22 Dec sweep: `/analytics/machines?add=machine` opens Add machine (the address Settings > Machines links to); closing it takes the parameter off the address.
 - 23 Dec (design rhythm round 3): a register's figures, its note and its table sit 12 px apart (the note no longer touches the boxes); the row's open button is the arrow alone on this 12-column table so every column fits at 1440 px.
 
-
 ## Factory map in machine type colours (Nimish, 23 Dec)
 
 | Item                                               | Source             | v2      | Where in v2                                                                     |
