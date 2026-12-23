@@ -63,3 +63,4 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - `signoffPending` on occurrence replies and closed calendar jobs (tickets `pmTicketsAwaitingSignature`), for the flow
   board the Desk thread builds next. It owns desk/pm-tab and team-adapter from this merge on.
 - "Breakdowns after PM" 43.6% on the demo checked with separate SQL: 34 of 78. A random day gives 42.3%.
+- "Machine down" removed from PM at Nimish's word (07:07Z, ADR 0148 addendum): no `machineDown` on PM replies.

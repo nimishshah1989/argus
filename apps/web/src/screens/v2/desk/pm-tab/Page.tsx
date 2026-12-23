@@ -122,12 +122,7 @@ function Row({ row, onOpen }: { row: PmRow; onOpen: (id: string) => void }) {
           <span className="v2-sub">{t('deskPm.startFrom', { day: day(row.startFrom) })}</span>
         ) : null}
       </span>
-      <StagePill
-        stage={item.stage}
-        late={row.late}
-        down={item.machineDown}
-        job={item.ticket?.status}
-      />
+      <StagePill stage={item.stage} late={row.late} job={item.ticket?.status} />
       <Step row={row} onOpen={onOpen} />
     </li>
   );

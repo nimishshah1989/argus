@@ -96,8 +96,6 @@ export const pmDatesEn = {
   'pmdates.phase.done': 'Done',
   'pmdates.phase.late': 'Late or missed',
   'pmdates.phase.legend': 'What the colours mean',
-  'pmdates.phase.down': 'Machine down ({{ref}})',
-  'pmdates.phase.downKey': 'Machine down',
   'pmdates.stage.proposed': 'Waiting for approval',
   'pmdates.stage.notified': 'Waiting for approval, production asked',
   'pmdates.stage.confirmed': 'Agreed',

@@ -5,16 +5,11 @@ import {
   type PmOccurrenceHistory,
   type PmOccurrenceReply,
   type PmOccurrenceState,
-  addDays,
 } from '@uptimo/shared';
 import { audit } from '../ops/index.js';
 import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../plant/index.js';
-import { peopleByIds, tenantInfo } from '../identity/index.js';
-import {
-  openBreakdownByMachine,
-  pmTicketFacts,
-  pmTicketsAwaitingSignature,
-} from '../tickets/index.js';
+import { peopleByIds } from '../identity/index.js';
+import { pmTicketFacts, pmTicketsAwaitingSignature } from '../tickets/index.js';
 import { PM_ENTITY, toleranceOf } from './core.js';
 import { notFreeOnDay } from './clashes.js';
 import { assignmentsOf } from './repo/assignments.js';
@@ -97,7 +92,6 @@ export async function occurrenceReplies(
   const doneOn = await lastDoneByMachine(client, tenantId, [...machines.keys()]);
   const notFree = await notFreeOnDay(client, tenantId, rows, assignments);
   const byDate = byOccurrence(assignments);
-  const down = await machinesDown(client, tenantId, rows, plans);
   const replies = rows.map((row): PmOccurrenceReply => {
     const mine = byDate.get(row.id) ?? [];
     const machine = machines.get(row.machineId);
@@ -134,48 +128,9 @@ export async function occurrenceReplies(
         row.ticketId && ticket
           ? { id: row.ticketId, ref: ticket.ref, status: ticket.status }
           : null,
-      ...downOf(down, row.id),
     };
   });
   return withSignoffs(client, tenantId, replies);
-}
-
-const downOf = (down: ReadonlyMap<string, { ticketId: string; ref: string }>, id: string) => {
-  const breakdown = down.get(id);
-  return breakdown ? { machineDown: breakdown } : {};
-};
-
-/** Dates that are over: a done or cancelled date never shows as held up. */
-const ENDED: ReadonlySet<PmOccurrenceState> = new Set(['done', 'cancelled']);
-
-/**
- * The dates held up by an open breakdown (Nimish 23 Dec): due (the window before the day has opened) or late, not
- * done, on a machine with a breakdown still open. The same rule as the calendar, so every PM page agrees.
- */
-async function machinesDown(
-  client: PoolClient,
-  tenantId: string,
-  rows: readonly OccurrenceRow[],
-  plans: ReadonlyMap<string, PmPlan>,
-): Promise<Map<string, { ticketId: string; ref: string }>> {
-  const { time_zone: timeZone } = await tenantInfo(client, tenantId);
-  const today = new Date().toLocaleDateString('en-CA', { timeZone });
-  const due = rows.filter(
-    (row) =>
-      !ENDED.has(row.state) && addDays(row.plannedOn, -toleranceOf(plans.get(row.planId))) <= today,
-  );
-  if (due.length === 0) return new Map();
-  const open = await openBreakdownByMachine(
-    client,
-    tenantId,
-    due.map((row) => row.machineId),
-  );
-  return new Map(
-    due.flatMap((row) => {
-      const breakdown = open.get(row.machineId);
-      return breakdown ? [[row.id, breakdown] as const] : [];
-    }),
-  );
 }
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);

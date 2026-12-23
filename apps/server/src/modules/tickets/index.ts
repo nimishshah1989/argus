@@ -43,7 +43,6 @@ export {
 export {
   breakdownsReportedBetween,
   openBreakdownsOfMachine,
-  openBreakdownByMachine,
   type BreakdownFacts,
   type OpenBreakdownFacts,
 } from './repo/breakdown-facts.js';

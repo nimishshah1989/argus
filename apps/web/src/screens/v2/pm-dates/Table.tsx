@@ -4,7 +4,7 @@ import { TicketLink } from './TicketLink.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { MACHINE_DOWN, PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
+import { PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
 import { shownRef } from '../ticket-ref.js';
@@ -26,18 +26,14 @@ const stageKey = (stage: PmOccurrenceStage, job: string | undefined) => {
 export function StagePill({
   stage,
   late = false,
-  down,
   job,
 }: {
   stage: PmOccurrenceStage;
   late?: boolean;
-  /** The machine's open breakdown: the date reads "Machine down", as on the calendar (Nimish 23 Dec). */
-  down?: { ref: string } | undefined;
   /** The status of the date's job: a raised job reads "Not started" until somebody starts the work. */
   job?: string | undefined;
 }) {
   const { t } = useTranslation();
-  if (down) return <KeyPill text={t('pmdates.phase.down', { ref: down.ref })} {...MACHINE_DOWN} />;
   const phase = pmPhase(stage, late);
   const text = t(stageKey(stage, job));
   if (phase === null) return <KeyPill text={text} tone="neutral" />;
@@ -125,7 +121,7 @@ function StageCell({ item, today }: { item: PmDate; today: string }) {
   const late = pastAllowed(item.plannedOn, item.toleranceDays, today);
   return (
     <span className="v2-pmd-pills">
-      <StagePill stage={item.stage} late={late} down={item.machineDown} job={item.ticket?.status} />
+      <StagePill stage={item.stage} late={late} job={item.ticket?.status} />
       {item.machineShift ? <KeyPill text={t('pmdates.machineShift')} tone="neutral" /> : null}
       {item.routine ? <KeyPill text={t('pmdates.routine')} tone="neutral" /> : null}
     </span>

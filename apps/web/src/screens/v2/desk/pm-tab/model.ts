@@ -17,15 +17,7 @@ export type PmStep = 'fill' | 'begin' | 'job' | 'start' | 'confirm' | 'report' |
 /** What a row prints: a planned date, or a PM job closed without one (its id is the job's). */
 export type PmRowItem = Pick<
   PmDate,
-  | 'id'
-  | 'machineId'
-  | 'machineCode'
-  | 'cell'
-  | 'planTitle'
-  | 'stage'
-  | 'plannedOn'
-  | 'doneOn'
-  | 'machineDown'
+  'id' | 'machineId' | 'machineCode' | 'cell' | 'planTitle' | 'stage' | 'plannedOn' | 'doneOn'
 > & { ticket: { id: string; status: string } | null };
 
 export interface PmRow {

@@ -9,7 +9,6 @@ import { addDays, type PmCalendarItem, type PmCalendarReply } from '@uptimo/shar
 import { tenantInfo } from '../identity/index.js';
 import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
 import {
-  openBreakdownByMachine,
   pmTicketsAwaitingSignature,
   pmTicketsClosedBetween,
   pmTicketsForCalendar,
@@ -128,7 +127,7 @@ export async function pmCalendarFor(
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
   const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
   const closed = await closedJobsWithoutDate(client, tenantId, { ...range, timeZone });
-  const items = await withMachineDown(client, tenantId, [...calendar.items, ...closed], today);
+  const items = [...calendar.items, ...closed];
   return { from: range.from, to: range.to, today, cap: calendar.cap, items };
 }
 
@@ -180,32 +179,5 @@ async function closedJobsWithoutDate(
         ...(unsigned.has(job.ticketId) ? { signoffPending: true as const } : {}),
       },
     ];
-  });
-}
-
-/** No PM is done: done and cancelled dates never show as held up. */
-const ENDED = new Set(['done', 'cancelled']);
-
-/**
- * A PM that is due (its allowed window has opened) or late, on a machine with an open breakdown, carries that
- * breakdown: the calendar shows it as "machine down" (Nimish 23 Dec). A PM still far off is left alone.
- */
-async function withMachineDown(
-  client: PoolClient,
-  tenantId: string,
-  items: PmCalendarItem[],
-  today: string,
-): Promise<PmCalendarItem[]> {
-  const due = (item: PmCalendarItem): boolean =>
-    !(item.stage !== null && ENDED.has(item.stage)) &&
-    addDays(item.scheduledOn, -item.toleranceDays) <= today;
-  const down = await openBreakdownByMachine(
-    client,
-    tenantId,
-    items.filter(due).map((item) => item.machineId),
-  );
-  return items.map((item) => {
-    const breakdown = due(item) ? down.get(item.machineId) : undefined;
-    return breakdown ? { ...item, machineDown: breakdown } : item;
   });
 }
