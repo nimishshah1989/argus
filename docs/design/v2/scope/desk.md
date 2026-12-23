@@ -188,3 +188,5 @@ per row. PM jobs leave the Mine list and its badge; nothing else removed.
 | Open tickets past their clock                                  | Park for later       | moved  | Open tab under the counts, admin and head                                                          |
 
 Nothing removed.
+23-Dec-2026 (follow-up to ADR 0299): the Team and PM board column heads are plain blocks, not page headers, so the
+ticket page's status pill is the only "Waiting" in a header. Nothing added or removed.
