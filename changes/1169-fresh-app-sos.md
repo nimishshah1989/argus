@@ -1,0 +1,1 @@
+After a release, a reload or reopening the app shows the new version by itself (no stuck "Update now"); every box on a Machines register opens only that register's machines; cell names no longer read "Cell Cell C"; the SOS button keeps its own room on the floor and the machine page so it never covers a control.
