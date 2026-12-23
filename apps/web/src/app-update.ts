@@ -41,7 +41,9 @@ export function inChangeover(now: Date, shifts: Shift[], timeZone?: string): boo
 
 /** Asks the waiting worker to take over; the page reloads when it does (`controllerchange`). */
 export function applyUpdate(registration: ServiceWorkerRegistration): void {
-  registration.waiting?.postMessage({ type: 'SKIP_WAITING' });
+  // Another tab may already have let the new version take over: then only this page is left to load it.
+  if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+  else window.location.reload();
 }
 
 /**
@@ -155,6 +157,19 @@ function settleWaiting(
   });
 }
 
+/** Checks the worker that waits now, and each new one once it has installed. */
+function watchRegistration(check: (registration: ServiceWorkerRegistration) => void): void {
+  void navigator.serviceWorker.getRegistration().then((registration) => {
+    if (!registration) return;
+    const follow = () =>
+      registration.installing?.addEventListener('statechange', () => check(registration));
+    check(registration);
+    // One may already be installing when the page starts (a reload right after a release): follow it too.
+    follow();
+    registration.addEventListener('updatefound', follow);
+  });
+}
+
 /**
  * The registration whose new version is installed and waiting, if any, for the banner. A first install has no
  * controller and activates by itself, so only an update to a running app counts. A waiting worker of the page's own
@@ -169,9 +184,17 @@ export function useWaitingUpdate(): ServiceWorkerRegistration | null {
     let typedOn: string | null = null;
     let hiddenAt: number | null = null;
     let current: ServiceWorkerRegistration | null = null;
+    // A takeover this tab did not ask for (another tab reloaded into the new version) reloads this tab too, unless
+    // someone is in the middle of something here: then the banner offers it and nothing is lost.
     const reload = reloadOnUpdate(
       navigator.serviceWorker.controller !== null,
-      () => window.location.reload(),
+      () => {
+        if (!busy(pageState(typedOn))) return window.location.reload();
+        void navigator.serviceWorker.getRegistration().then((registration) => {
+          current = registration ?? null;
+          setWaiting(current);
+        });
+      },
       () => quietSwap,
     );
     const entry = pageEntry(document);
@@ -185,12 +208,6 @@ export function useWaitingUpdate(): ServiceWorkerRegistration | null {
           setWaiting(registration);
         },
       });
-    const watch = (registration: ServiceWorkerRegistration) => {
-      check(registration);
-      registration.addEventListener('updatefound', () => {
-        registration.installing?.addEventListener('statechange', () => check(registration));
-      });
-    };
     const onInput = () => {
       typedOn = window.location.href;
     };
@@ -208,9 +225,7 @@ export function useWaitingUpdate(): ServiceWorkerRegistration | null {
       // Back in the app: look for a release made while it was in the background.
       void navigator.serviceWorker.getRegistration().then((registration) => registration?.update());
     };
-    void navigator.serviceWorker.getRegistration().then((registration) => {
-      if (registration) watch(registration);
-    });
+    watchRegistration(check);
     navigator.serviceWorker.addEventListener('controllerchange', reload);
     document.addEventListener('input', onInput, true);
     document.addEventListener('visibilitychange', onVisibility);
