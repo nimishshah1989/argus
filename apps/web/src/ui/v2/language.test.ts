@@ -30,10 +30,10 @@ describe('v2 type (UX-RULES.md §10)', () => {
       expect(size).toMatch(/^var\(--text-v2-(label|secondary|body|title|kpi)\)/);
   });
 
-  it('uses three families: Inter for text, Geist for numbers, Geist Mono for codes', () => {
+  it('uses one family, Inter, for words, numbers and codes (ADR 0313)', () => {
     expect(tokensCss).toMatch(/--font-v2-text:\s*'Inter'/);
-    expect(tokensCss).toMatch(/--font-v2-num:\s*'Geist'/);
-    expect(tokensCss).toMatch(/--font-v2-mono:\s*'Geist Mono'/);
+    expect(tokensCss).toMatch(/--font-v2-num:\s*var\(--font-v2-text\);/);
+    expect(tokensCss).toMatch(/--font-v2-mono:\s*var\(--font-v2-text\);/);
     for (const family of values('font-family'))
       expect(family).toMatch(/^var\(--font-v2-(text|num|mono)\)/);
   });

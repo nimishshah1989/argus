@@ -56,7 +56,7 @@ const isPlain = (e: MouseEvent) =>
 
 /**
  * Every machine, cell, person or decision a screen names, in text, rows and tables alike: its icon and its name. A
- * machine is its code in Geist Mono behind its kind's icon tile (ADR 0150: own glyph, own colour), and a link to its page. The rest are buttons that open
+ * machine is its code (in the page font, ADR 0313) behind its kind's icon tile (ADR 0150: own glyph, own colour), and a link to its page. The rest are buttons that open
  * the drawer. Either works inside a clickable row: the click opens the chip's thing and goes no further.
  */
 export function EntityChip({ kind, id, label, cat, seg, category, mkind }: EntityChipProps) {

@@ -11,7 +11,7 @@ show layout and behaviour; where they differ from this page on sizes, weights or
 ## Look
 
 - **Canvas.** White page, full width. Content sits in cards: hairline border, soft shadow, 14 px radius. Glass only on what floats (header, drawer, chart tooltip).
-- **Type.** Inter for text, Geist for every number (tabular), Geist Mono for machine codes. Self-hosted woff2 in `ui/v2/fonts` (OFL).
+- **Type.** One family, Inter, for every word, number and code (ADR 0313): numbers take tabular figures so a column lines up; a machine code or ticket ref keeps the font's own spacing, one weight up. Self-hosted woff2 in `ui/v2/fonts` (OFL). `--font-v2-num` and `--font-v2-mono` stay as names, both drawn in Inter.
 - **Sizes.** Five only: 12 labels and tags · 13 secondary · 14 body and table cells · 20 page and drawer title · 24 KPI values.
 - **Weights.** 400 text · 500 numbers · 600 titles, emphasis, pills. Never 700. Emphasis with a colour is a highlight; use it sparingly.
 - **Colour with meaning only.** Loss red, gain green, risk amber, planned blue, decide purple: each has a text colour, a fill and a tint (`--color-v2-*` in `ui/tokens.css`, light and dark). Machine types have fixed colours (`cat-1..5`). Nothing else is coloured.

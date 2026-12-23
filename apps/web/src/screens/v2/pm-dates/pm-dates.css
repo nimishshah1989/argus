@@ -36,6 +36,7 @@
 .v2-pmd-stack {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
 }
 .v2-pmd-late {
   color: var(--color-v2-loss);

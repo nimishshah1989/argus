@@ -38,5 +38,8 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 - 23 Dec (Nimish on the demo): "Start the job now" goes straight to the job, which opens on its checklist; a date
   whose job is under way shows one main button, "Fill in the checklist"; once a date has its job the plan's points
   fold under "See the points" (a preview; they are ticked on the job).
+- 23 Dec (Nimish on the demo, design rhythm round 3, ADR 0313): each row's "Open" is a small blue button with an
+  arrow at the table's right edge, pinned there when the table scrolls (the arrow alone on a phone); the list fills
+  its card; "Open the job" on a date's page is a small button.
 - 23 Dec (Bhaven's review PM1): the same ISO number and title bar as the PM calendar sits at the top. The date
   page's button that picks the crew reads "Choose people", so it no longer shares its name with the People field.
