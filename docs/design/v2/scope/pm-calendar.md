@@ -102,3 +102,8 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 - 23 Dec (Nimish): chips, the key and the job list status are coloured by phase: waiting for approval, agreed,
   being worked, done, late or missed, and "Machine down" for a due or late PM whose machine has an open breakdown.
   Each has its own icon and word, so colour never says it alone.
+
+23-Dec-2026 (ADR 0311, thread "Set one design rhythm for every page"): a week row is sized by its jobs (~82 px on a
+1440 px desk, was 146 px), past days are greyed, today has a ring and a bold date, the month arrows and Today are the
+kit's light secondary buttons (mouse-sized on a desk, ADR 0310), the month name uses the page title size, and on a
+phone a chip puts its icon above its code so the whole machine code shows. Nothing was removed.

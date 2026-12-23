@@ -17,9 +17,10 @@
   --fc-classic-muted: var(--color-v2-subtle);
   --fc-classic-faint: var(--color-v2-subtle);
   --fc-classic-today: var(--color-v2-selected);
-  --fc-classic-button: var(--color-v2-accent);
-  --fc-classic-button-border: var(--color-v2-accent);
-  --fc-classic-button-foreground: var(--color-v2-on-ink);
+  /* the month arrows and Today are the kit's secondary tier (ADR 0150), not a navy slab (ADR 0311) */
+  --fc-classic-button: var(--color-v2-action-tint);
+  --fc-classic-button-border: var(--color-v2-action-line);
+  --fc-classic-button-foreground: var(--color-v2-action);
   font-size: var(--text-v2-secondary);
   overflow-x: auto;
 }
@@ -28,6 +29,46 @@
 .v2-month-calendar button {
   min-height: var(--spacing-target-min);
   min-width: var(--spacing-target-min);
+}
+
+/* With a mouse on a desk-sized screen the controls are mouse-sized, as every kit button is (ADR 0310). */
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-month-calendar button {
+    min-height: 32px;
+    min-width: 32px;
+  }
+}
+
+/*
+ * Where the month stands (ADR 0311): a day already gone is greyed so the eye goes to what is still ahead, and today
+ * carries a ring and a bold date. The chips keep their own colours on a past day, so a missed PM still shows red.
+ */
+.v2-month-calendar .v2-cal-past {
+  background: var(--color-v2-subtle);
+  color: var(--color-v2-ink-3);
+}
+
+.v2-month-calendar .v2-cal-today {
+  box-shadow: inset 0 0 0 2px var(--color-v2-accent);
+  font-weight: 700;
+}
+
+/* The month's name is a heading in the page's scale, not a poster. */
+.v2-month-calendar [role='heading'] {
+  font-size: var(--text-v2-title);
+}
+
+/* A phone day is narrow: the chip puts its icon above the code so the whole code shows instead of "TC…". */
+@media (max-width: 560px) {
+  .v2-cal-event {
+    flex-wrap: wrap;
+    gap: 0;
+  }
+
+  .v2-cal-code {
+    overflow: visible;
+    font-size: var(--text-v2-label);
+  }
 }
 
 .v2-cal-event {

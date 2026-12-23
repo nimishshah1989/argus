@@ -81,6 +81,11 @@ export default function MonthCalendar(props: MonthCalendarProps) {
         firstDay={1}
         locale="en"
         height="auto"
+        // a week row is as tall as its jobs, about 80 px on a desk screen, not the library's 145 px (ADR 0311)
+        aspectRatio={2.4}
+        // past and today are the plant's day from the server, never the browser's clock
+        now={initialDate}
+        dayCellClass={(day) => (day.isToday ? 'v2-cal-today' : day.isPast ? 'v2-cal-past' : '')}
         dayMaxEvents={false}
         events={events.map((e) => ({
           id: e.id,
