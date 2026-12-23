@@ -53,3 +53,7 @@ export const figuresKey = (period: { from: string; to: string }) =>
 /** How PM went over a period (ADR 0098): on time, the overdue list and breakdowns after a PM. */
 export const getPmFigures = (period: { from: string; to: string }): Promise<PmFiguresReply> =>
   http(`/api/v1/pm/figures?${new URLSearchParams(period).toString()}`);
+
+/** `POST /pm/occurrences`: one date by hand on the machine's plan, waiting for production's agreement. */
+export const addPmDate = (machineId: string, plannedOn: string): Promise<PmOccurrenceReply> =>
+  http(P, json('POST', { machineId, plannedOn }));

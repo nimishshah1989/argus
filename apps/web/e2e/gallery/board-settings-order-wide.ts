@@ -9,6 +9,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       // The Desk's phone-app tabs (Bhaven's review row 73).
       'a: Open, 3',
       'a: Mine, 2',
+      'a: PM',
       'a: Team',
       'a: Report',
       'a: Live',

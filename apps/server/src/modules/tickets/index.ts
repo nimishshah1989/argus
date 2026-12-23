@@ -34,6 +34,8 @@ export {
   pmReportsForExport,
   pmTicketFacts,
   pmTicketsForCalendar,
+  pmTicketsClosedBetween,
+  type ClosedPmTicketRow,
   type PmCalendarTicketRow,
   type PmExportReportRow,
   type PmTicketFacts,

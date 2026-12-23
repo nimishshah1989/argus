@@ -8,7 +8,7 @@ import { holdsAny } from '../../../data/index.js';
 import { SETTINGS_RIGHTS } from '../settings/pages.js';
 
 /** The three desk lists. */
-export type DeskView = 'open' | 'mine' | 'team';
+export type DeskView = 'open' | 'mine' | 'pm' | 'team';
 
 /** The Open screen's segments, Breakdowns first. */
 export type Segment = 'breakdowns' | 'tasks' | 'work';

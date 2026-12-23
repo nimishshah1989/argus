@@ -8,8 +8,16 @@ import {
 import { addDays, type PmCalendarItem, type PmCalendarReply } from '@uptimo/shared';
 import { tenantInfo } from '../identity/index.js';
 import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
-import { openBreakdownByMachine, pmTicketsForCalendar } from '../tickets/index.js';
-import { listOccurrences, machinesWithOpenOccurrence } from './repo/occurrences.js';
+import {
+  openBreakdownByMachine,
+  pmTicketsClosedBetween,
+  pmTicketsForCalendar,
+} from '../tickets/index.js';
+import {
+  listOccurrences,
+  machinesWithOpenOccurrence,
+  ticketsWithDate,
+} from './repo/occurrences.js';
 import { occurrenceReplies } from './view.js';
 
 /** The widest tolerance a plan can have (`pmToleranceDays`): a day this far outside the range can still crowd it. */
@@ -118,8 +126,54 @@ export async function pmCalendarFor(
   const dates = await datesAround(client, tenantId, range);
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
   const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
-  const items = await withMachineDown(client, tenantId, calendar.items, today);
+  const closed = await closedJobsWithoutDate(client, tenantId, { ...range, timeZone });
+  const items = await withMachineDown(client, tenantId, [...calendar.items, ...closed], today);
   return { from: range.from, to: range.to, today, cap: calendar.cap, items };
+}
+
+/**
+ * The PM jobs closed in the range that no planned date holds (history from before ADR 0095, a job raised by hand):
+ * each prints as a done PM on the day it was closed, so every completed PM shows green (demo check, 23 Dec). They
+ * hold no slot and never move.
+ */
+async function closedJobsWithoutDate(
+  client: PoolClient,
+  tenantId: string,
+  range: Range & { timeZone: string },
+): Promise<PmCalendarItem[]> {
+  const closed = await pmTicketsClosedBetween(client, tenantId, range);
+  const held = await ticketsWithDate(
+    client,
+    tenantId,
+    closed.map((job) => job.ticketId),
+  );
+  const codes = new Map(
+    (await machinesByIds(client, tenantId, [...new Set(closed.map((job) => job.machineId))])).map(
+      (machine) => [machine.id, machine.code],
+    ),
+  );
+  return closed.flatMap((job) => {
+    const machineCode = codes.get(job.machineId);
+    if (held.has(job.ticketId) || machineCode === undefined) return [];
+    return [
+      {
+        occurrenceId: null,
+        stage: 'done' as const,
+        planId: null,
+        machineId: job.machineId,
+        machineCode,
+        title: job.title,
+        dueOn: job.closedOn,
+        scheduledOn: job.closedOn,
+        toleranceDays: 1,
+        ticketId: job.ticketId,
+        status: 'planned' as const,
+        movable: false,
+        crowded: false,
+        suggestedOn: null,
+      },
+    ];
+  });
 }
 
 /** No PM is done: done and cancelled dates never show as held up. */

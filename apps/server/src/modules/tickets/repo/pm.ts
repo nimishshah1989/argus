@@ -113,6 +113,46 @@ export async function latestPmReadings(
   return readings;
 }
 
+/** A closed PM job: the machine, its reference and title, and the plant day it was closed on. */
+export interface ClosedPmTicketRow {
+  ticketId: string;
+  machineId: string;
+  ref: string;
+  title: string;
+  closedOn: string;
+}
+
+/**
+ * The PM jobs closed on the plant days `from` to `to` (both inclusive, in the plant's time zone), oldest first. The PM
+ * pages show a closed job no planned date holds (history from before ADR 0095, or a job raised by hand) as a done PM
+ * on the day it was closed (demo check, 23 Dec).
+ */
+export async function pmTicketsClosedBetween(
+  tx: Db,
+  tenantId: string,
+  range: { from: string; to: string; timeZone: string },
+): Promise<ClosedPmTicketRow[]> {
+  const rows = (
+    await tx.query(
+      `SELECT id, machine_id, ref, problem,
+              ((closed_at AT TIME ZONE $4)::date)::text AS closed_on
+         FROM ticket
+        WHERE tenant_id = $1 AND raised_channel = 'pm' AND parent_id IS NULL
+          AND status = 'closed' AND closed_at IS NOT NULL
+          AND (closed_at AT TIME ZONE $4)::date BETWEEN $2::date AND $3::date
+        ORDER BY closed_at, id`,
+      [tenantId, range.from, range.to, range.timeZone],
+    )
+  ).rows;
+  return rows.map((row) => ({
+    ticketId: row.id as string,
+    machineId: row.machine_id as string,
+    ref: row.ref as string,
+    title: row.problem as string,
+    closedOn: row.closed_on as string,
+  }));
+}
+
 /** An open PM ticket as the calendar reads it: its scheduled date plus what a move must not touch. */
 export interface PmCalendarTicketRow {
   ticketId: string;

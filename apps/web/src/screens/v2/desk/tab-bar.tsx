@@ -12,11 +12,12 @@ import { mineQuery } from './team-model.js';
 import './phone-app.css';
 
 /** The five places of the phone app's maintenance login, in its order (Bhaven's review row 73). */
-export type DeskTab = 'open' | 'mine' | 'team' | 'report' | 'live';
+export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'report' | 'live';
 
 const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
   { key: 'open', to: '/desk', icon: 'list' },
   { key: 'mine', to: '/desk/mine', icon: 'wrench' },
+  { key: 'pm', to: '/desk/pm', icon: 'clock' },
   { key: 'team', to: '/desk/team', icon: 'people' },
   { key: 'report', to: '/floor', icon: 'alert' },
   { key: 'live', to: '/desk/board', icon: 'cell' },
@@ -33,7 +34,7 @@ function useMineCount(enabled: boolean, me: Parameters<typeof mineQuery>[0]): nu
     enabled,
     staleTime: MINE_POLL_MS,
     refetchInterval: MINE_POLL_MS,
-  }).data?.items.length;
+  }).data?.items.filter((ticket) => ticket.raisedChannel !== 'pm').length;
 }
 
 /**
@@ -54,7 +55,8 @@ export function DeskTabBar({ current }: { current: DeskTab }): ReactNode {
     mine,
   };
   const shown = TABS.filter(
-    ({ key }) => (key !== 'open' && key !== 'mine' && key !== 'team') || mayOpen(key, me.role),
+    ({ key }) =>
+      (key !== 'open' && key !== 'mine' && key !== 'pm' && key !== 'team') || mayOpen(key, me.role),
   );
   return (
     <nav className="v2-desk-tabbar" aria-label={t('deskApp.tabs')}>
