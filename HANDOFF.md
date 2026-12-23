@@ -2,7 +2,7 @@
 
 ## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
-- PR "Subtotal lines keep out of the table's scale" (this branch, ADR 0324, seed plan/quarter-subtotal-seed): DataTable `subtotal(row)` prop (data-subtotal, shaded bold in quarters.css; excluded from looksOf/largest); PrintedDataTable marks QUARTER_LINE rows. Annual months Excel already carried the lines (checked by download). Follows PR 1199.
+- Same PR 1199, second part: subtotal lines keep out of the table's scale (ADR 0324, seed plan/quarter-subtotal-seed; PR Plan-base moved to it): DataTable `subtotal(row)` prop (data-subtotal, shaded bold in quarters.css; excluded from looksOf/largest); PrintedDataTable marks QUARTER_LINE rows. Annual months Excel already carried the lines (checked by download).
 
 - PR "Quarter columns beside their months; annual quarter lines" (this branch, ADR 0323, seed plan/annual-quarter-lines-seed): quarters.ts interleaves each Qn column after its last month (chips/meaning remapped), relabels old "Q1 Avg" to "Q1 avg of the months", new note wording. `withQuarterLines` (packages/shared/src/quarter-rows.ts) adds "Qn total" lines to the annual "Month by month" on the page (adapter) and the PDF (report-pdf pageHtml); sums for counts/hours, rates copied from "Quarter by quarter". engine-table TOTAL_ROW skips the lines in running share and cut; compact worst-months view filters them. Engine tables and answer keys unchanged. Bars and Excel: done in the follow-up PR (ADR 0324).
 - PR 1195 (quarter averages, ADR 0322) merged b6a08603, live 23 Dec.
