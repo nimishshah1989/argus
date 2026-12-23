@@ -67,6 +67,10 @@ function ReasonField(props: { label: string; required: boolean; draft: PmDraft; 
   );
 }
 
+/** The line under the buttons, by the gravest gap: unticked points, empty readings, else unanswered requests. */
+const footerHint = (undone: boolean, empty: boolean): string =>
+  undone ? 'pm.finish.hintReason' : empty ? 'pm.finish.hint' : 'pmreq.finish.hint';
+
 /**
  * The step Finish opens when the report has gaps (ADR 0276): the points left unticked and the readings left empty,
  * listed by the form's words. An unticked point needs a reason before the report is filed: its own note counts, so the
@@ -77,6 +81,8 @@ export function FinishCheck(props: {
   undone: PmChecklistItem[];
   emptyReadings: PmChecklistItem[];
   total: number;
+  /** Production's requests on this PM with no answer yet: a warning, never a stop (ADR 0316). */
+  waiting?: number;
   draft: PmDraft;
   onChange: Draft;
   pending: boolean;
@@ -102,6 +108,11 @@ export function FinishCheck(props: {
         total={props.total}
         notes={props.draft.notes}
       />
+      {props.waiting ? (
+        <Notice tone="plan" title={t('pmreq.finish.waiting', { n: props.waiting })}>
+          {t('pmreq.finish.waitingHint')}
+        </Notice>
+      ) : null}
       {hasUndone ? (
         <ReasonField
           label={needsReason ? label : t('pm.finish.reasonOptional')}
@@ -111,7 +122,7 @@ export function FinishCheck(props: {
         />
       ) : null}
       {props.error ? <Notice tone="loss" title={props.error} /> : null}
-      <ScreenFooter hint={hasUndone ? t('pm.finish.hintReason') : t('pm.finish.hint')}>
+      <ScreenFooter hint={t(footerHint(hasUndone, props.emptyReadings.length > 0))}>
         <button type="button" className="v2-btn v2-btn-secondary" onClick={props.onBack}>
           {t('pm.finish.back')}
         </button>

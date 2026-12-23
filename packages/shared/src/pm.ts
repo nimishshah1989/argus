@@ -259,11 +259,10 @@ export const pmCalendarItemSchema = z
     movable: z.boolean(),
     crowded: z.boolean(),
     suggestedOn: calendarDay.nullable(),
-    /**
-     * The machine's open breakdown, on a PM that is due or late and not done (Nimish 23 Dec): the calendar shows it
-     * as "machine down". Absent when the machine runs or the PM is still far off.
-     */
-    machineDown: z.object({ ticketId: z.guid(), ref: z.string().min(1).max(40) }).optional(),
+    /** On a PM job closed without a planned date: its report still misses a signature (ADR 0276 rule 5). */
+    signoffPending: z.literal(true).optional(),
+    /** The plan's frequency in days, on a plan's own next due (no stored date): the year plan fills the year with it. */
+    intervalDays: z.number().int().positive().optional(),
   })
   .strict();
 export type PmCalendarItem = z.infer<typeof pmCalendarItemSchema>;

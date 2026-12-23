@@ -1,11 +1,11 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import type { z } from 'zod';
-import { canAnalytics, type ActorContext } from '@uptimo/domain';
+import { canAnalytics } from '@uptimo/domain';
 import { canPlanPm, canReadPmFigures, canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
 import {
   PM_OCCURRENCE_COMMANDS,
   pmAssignmentsPutSchema,
   pmCalendarQuerySchema,
+  pmAnalysisQuerySchema,
   pmFiguresQuerySchema,
   pmOccurrenceActionSchema,
   pmOccurrenceCreateSchema,
@@ -15,7 +15,6 @@ import {
 } from '@uptimo/shared';
 import {
   contract,
-  fieldProblem,
   idOrNotFound,
   withTenant,
   type AppConfig,
@@ -29,30 +28,15 @@ import { setAssignments } from './assignments.js';
 import { pmCalendarFor } from './calendar.js';
 import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
+import { pmAnalysisFor } from './analysis.js';
 import { pmFiguresFor } from './figures.js';
+import { parsed, pmActor, send } from './http.js';
 import { pmNextBestFor } from './next-best.js';
+import { registerPmRequestRoutes } from './request-routes.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { occurrenceHistory, occurrenceReplies } from './view.js';
 
 const BASE = '/api/v1/pm/occurrences';
-
-/** The signed-in login as the PM permissions read it: the role, and the login's cell for a supervisor. */
-const pmActor = (ctx: AuthContext): ActorContext => ({ ...actorOf(ctx), cell: ctx.cell });
-
-const send = (reply: FastifyReply, refusal: Refusal): void => {
-  reply.code(refusal.status).send(refusal.body);
-};
-
-function parsed<S extends z.ZodTypeAny>(
-  schema: S,
-  value: unknown,
-  reply: FastifyReply,
-): z.infer<S> | null {
-  const result = schema.safeParse(value ?? {});
-  if (result.success) return result.data as z.infer<S>;
-  send(reply, fieldProblem(result.error));
-  return null;
-}
 
 /** One write in the plant's transaction; the reply is the date as it now is, or the refusal. */
 async function write(
@@ -140,6 +124,20 @@ async function figures(config: AppConfig, request: FastifyRequest, reply: Fastif
   );
 }
 
+/** PM analytics (ADR 0315): read by whoever may read the planned PM dates (`pm.view`); it names no person. */
+async function analysis(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const query = parsed(pmAnalysisQuerySchema, request.query, reply);
+  if (!query) return;
+  reply.send(
+    await withTenant(config.pool, ctx.tenantId, (client) =>
+      pmAnalysisFor(client, ctx.tenantId, query),
+    ),
+  );
+}
+
 async function create(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return;
@@ -212,7 +210,8 @@ async function calendar(config: AppConfig, request: FastifyRequest, reply: Fasti
 
 /**
  * The planned PM dates (ADR 0095): list, one with its history, the next-best days for a refused one (ADR 0098), a
- * manual date, one POST per move, and the people; and the PM figures of a period (ADR 0098).
+ * manual date, one POST per move, and the people; the PM figures of a period (ADR 0098) and its PM analytics (ADR 0315);
+ * production's requests on a date (ADR 0316).
  */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
   app.get('/api/v1/pm/calendar', contract({ query: pmCalendarQuerySchema }), (request, reply) =>
@@ -243,4 +242,8 @@ export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void 
   app.get('/api/v1/pm/figures', contract({ query: pmFiguresQuerySchema }), (request, reply) =>
     figures(config, request, reply),
   );
+  app.get('/api/v1/pm/analysis', contract({ query: pmAnalysisQuerySchema }), (request, reply) =>
+    analysis(config, request, reply),
+  );
+  registerPmRequestRoutes(app, config);
 }

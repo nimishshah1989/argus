@@ -1,0 +1,228 @@
+/*
+ * The Desk's PM flow board (Nimish, 23 Dec): six columns left to right, compact cards, the due-day count tiles and the
+ * "not agreed by production" strip. Tokens only. Wide screens show every column without a sideways scroll at 1440 px;
+ * a phone shows one column, picked by name.
+ */
+.v2-app .pmb {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.v2-app .pmb-windows {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.v2-app .pmb-windows .v2-desk-count {
+  min-height: 0;
+  padding: 8px 12px;
+}
+
+/* The strip production has to answer: its count large, then the machines soonest first. */
+.v2-app .pmb-chase {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-inline-start: 4px solid var(--color-v2-risk);
+  background: var(--color-v2-risk-tint);
+}
+.v2-app .pmb-chase[data-tone='gain'] {
+  margin: 0;
+  border-inline-start-color: var(--color-v2-gain);
+  background: var(--color-v2-gain-tint);
+}
+.v2-app .pmb-chase-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.v2-app .pmb-chase-head .v2-kpi-value {
+  color: var(--color-v2-risk);
+}
+.v2-app .pmb-chase-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-app .pmb-chase-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  padding: 4px 4px 4px 8px;
+  border-radius: var(--radius-control);
+  background: var(--color-v2-panel);
+}
+.v2-app .pmb-chase-row > .pmb-what {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v2-app .pmb-chase-row .pmb-when,
+.v2-app .pmb-chase-row .v2-sub {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-app .pmb > .v2-card > .v2-btn,
+.v2-app .pmb-col > .v2-btn {
+  align-self: flex-start;
+}
+
+/* The six columns: equal shares of the width, never wider than the page. */
+.v2-app .pmb-cols {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  align-items: start;
+}
+.v2-app .pmb-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-v2-line);
+  border-top: 3px solid var(--color-v2-line);
+  border-radius: var(--radius-card);
+  background: var(--color-v2-well);
+}
+.v2-app .pmb-col[data-tone='risk'] {
+  border-top-color: var(--color-v2-risk);
+}
+.v2-app .pmb-col[data-tone='plan'] {
+  border-top-color: var(--color-v2-plan);
+}
+.v2-app .pmb-col[data-tone='decide'] {
+  border-top-color: var(--color-v2-decide);
+}
+.v2-app .pmb-col[data-tone='gain'] {
+  border-top-color: var(--color-v2-gain);
+}
+.v2-app .pmb-col-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 6px;
+}
+.v2-app .pmb-col-head .v2-h3 {
+  margin: 0;
+  font-size: var(--text-v2-body);
+}
+.v2-app .pmb-col-sub {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-app .pmb-col-count {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.v2-app .pmb-empty {
+  margin: 0;
+  padding: 4px 2px;
+}
+.v2-app .pmb-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A card: machine, where, its day, who, its step. Every line one line; long words end in an ellipsis. */
+.v2-app .pmb-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid var(--color-v2-line-soft);
+  border-radius: var(--radius-control);
+  background: var(--color-v2-panel);
+  box-shadow: var(--shadow-v2-rest);
+}
+.v2-app .pmb-card[data-late] {
+  border-inline-start: 3px solid var(--color-v2-loss);
+}
+.v2-app .pmb-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.v2-app .pmb-line {
+  overflow: hidden;
+  font-size: var(--text-v2-label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.v2-app .pmb-when {
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.v2-app .pmb-when[data-late] {
+  color: var(--color-v2-loss);
+}
+.v2-app .pmb-act {
+  display: flex;
+  margin-top: 4px;
+}
+.v2-app .pmb-act > .v2-stack,
+.v2-app .pmb-act > .v2-btn,
+.v2-app .pmb-act > .v2-stack > .v2-btn {
+  width: 100%;
+  justify-content: center;
+}
+.v2-app .pmb-chase-row .pmb-act {
+  margin-top: 0;
+}
+.v2-app .pmb-chase-row .pmb-act > .v2-btn,
+.v2-app .pmb-chase-row .pmb-act > .v2-stack > .v2-btn {
+  width: auto;
+}
+
+/* The phone's column picker: hidden while every column fits. */
+.v2-app .pmb-pick {
+  display: none;
+}
+.v2-app .pmb-pick .v2-btn[aria-pressed='true'] {
+  outline: 2px solid var(--color-v2-accent);
+  outline-offset: -2px;
+  background: var(--color-v2-selected);
+}
+
+@media (max-width: 1100px) {
+  .v2-app .pmb-windows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v2-app .pmb-pick {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+  }
+  .v2-app .pmb-pick .v2-btn {
+    flex: none;
+  }
+  .v2-app .pmb-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .v2-app .pmb-col:not([data-shown]) {
+    display: none;
+  }
+}

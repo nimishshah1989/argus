@@ -5,6 +5,7 @@
  * this machine and CI's fonts, so it is measured in 89b with both tools in one environment. One legitimate list
  * change: the mock answers My complaints by the `raisedBy` person like the real endpoint, so the maintenance login
  * lists its own one complaint. A second: the SOS button (ADR 0185, S73 approved 16 Dec 2026) heads every floor screen.
+ * A third: the PM tab is for every login, with the upcoming PMs under maintenance's PM jobs (ADR 0316, 23 Dec 2026).
  */
 export const BROWSE = [
   'a: Emergency: press to open the red button',
@@ -23,6 +24,7 @@ export const BROWSE = [
   'button: CMPCompressors1 machine',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -40,6 +42,7 @@ export const SEARCH = [
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -58,6 +61,7 @@ export const GROUP = [
   'button: CNC-03CNC lathes · Cell 6Running',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -73,6 +77,7 @@ export const SITUATION = [
   'button: Running, needs supportThe machine can ke',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -88,6 +93,7 @@ export const SITUATION_SUPPORT = [
   'button: Still running, needs supportOpens BD-A1.',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -107,6 +113,7 @@ export const PROBLEM = [
   'button: Send: machine has stopped',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -121,6 +128,7 @@ export const SENT = [
   'button: See my complaints and their status',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -140,6 +148,7 @@ export const OTHER = [
   'button: Send work request',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -155,6 +164,7 @@ export const MINE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 
@@ -170,6 +180,7 @@ export const DISPUTE = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
   'h2: Not fixed',
   'button: Close',
@@ -190,6 +201,7 @@ export const CANCEL = [
   'button: Not fixed',
   'a: Report',
   'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
   'h2: Cancel the ticket',
   'button: Close',
@@ -205,9 +217,26 @@ export const PM = [
   'h2: PM jobs',
   'a: CMP-01BookedBD-C1Monthly oil and filter ',
   'a: CNC-01In progressBD-C2Quarterly spindle ',
+  'h2: Upcoming PM',
+  'button: Answer',
+  'h3: Finished, with requests',
   'a: Report',
   'a: My complaints',
   'a: PM jobs',
+  'a: Chat',
+];
+
+export const UPCOMING = [
+  'a: Emergency: press to open the red button',
+  'button: Account',
+  'h2: Needs attention',
+  'button: Dismiss',
+  'h2: Upcoming PM',
+  'button: Write a request',
+  'h3: Finished, with requests',
+  'a: Report',
+  'a: My complaints',
+  'a: Upcoming PM',
   'a: Chat',
 ];
 

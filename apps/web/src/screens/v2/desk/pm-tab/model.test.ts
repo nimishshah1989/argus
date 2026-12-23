@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { ActorContext } from '@uptimo/domain';
 import type { PmDate } from '../../pm-dates/model.js';
-import { isSunday, pmTabOf } from './model.js';
+import type { PmCalendarReply } from '@uptimo/shared';
+import { closedJobs, isSunday, pmTabOf } from './model.js';
 
 const head: ActorContext = {
   role: 'head',
@@ -82,5 +83,53 @@ describe('the Desk PM tab', () => {
   it('knows Sunday', () => {
     expect(isSunday('2026-12-27')).toBe(true);
     expect(isSunday('2026-12-28')).toBe(false);
+  });
+
+  it('keeps a raised job nobody has started under Due now, with Start work for whoever may start it', () => {
+    const job = date('1', 'in_progress', '2026-12-22', {
+      ticket: { id: 't1', ref: 'PMD-1', status: 'open' },
+    });
+    const tab = pmTabOf([job], head, TODAY);
+    expect(tab.working).toEqual([]);
+    expect(tab.due.map((r) => r.step)).toEqual(['begin']);
+    expect(pmTabOf([job], operator, TODAY).due.map((r) => r.step)).toEqual(['job']);
+  });
+
+  it('says from which day a coming PM may start: its day less its own tolerance', () => {
+    const near = date('1', 'locked', '2026-12-26', { toleranceDays: 2 });
+    const wide = date('2', 'locked', '2026-12-28', { toleranceDays: 7 });
+    const tab = pmTabOf([near, wide], head, TODAY);
+    expect(tab.agreed.map((r) => [r.item.id, r.startFrom])).toEqual([['1', '2026-12-24']]);
+    expect(tab.due.map((r) => [r.item.id, r.startFrom])).toEqual([['2', null]]);
+  });
+
+  it('lists PM jobs closed without a planned date as done, the last 14 days only, newest first', () => {
+    const item = (ticketId: string, scheduledOn: string, extra: object = {}) => ({
+      occurrenceId: null,
+      stage: 'done',
+      planId: null,
+      machineId: `m-${ticketId}`,
+      machineCode: ticketId,
+      title: 'PM',
+      scheduledOn,
+      ticketId,
+      ...extra,
+    });
+    const calendar = {
+      items: [
+        item('j1', '2026-12-15'),
+        item('j2', '2026-12-19'),
+        item('old', '2026-12-01'),
+        item('held', '2026-12-18', { occurrenceId: 'o1' }),
+        item('open', '2026-12-18', { stage: null }),
+      ],
+    } as unknown as PmCalendarReply;
+    const stored = date('5', 'done', '2026-12-18', { doneOn: '2026-12-18' });
+    const tab = pmTabOf([stored], head, TODAY, closedJobs(calendar));
+    expect(tab.done.map((r) => [r.item.id, r.step])).toEqual([
+      ['j2', 'report'],
+      ['5', 'report'],
+      ['j1', 'report'],
+    ]);
   });
 });

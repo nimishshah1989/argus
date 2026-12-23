@@ -1,6 +1,11 @@
 import type { FastifyInstance } from 'fastify';
 import type { Pool } from 'pg';
-import { compareQuerySchema, STALE_OK_HEADER, type CompareReply } from '@uptimo/shared';
+import {
+  compareQuerySchema,
+  KINDS_OK_HEADER,
+  STALE_OK_HEADER,
+  type CompareReply,
+} from '@uptimo/shared';
 import { canAnalytics, canMoney, comparePair } from '@uptimo/domain';
 import { contract, refuse, withTenant } from '../../kernel/index.js';
 import { nameCodes, personNames, requireAuth } from '../identity/index.js';
@@ -23,6 +28,7 @@ import { readProfile } from './profile.js';
  *   `none` → value null, ids [], `pair` null, `options` [], `years` null.
  * - Money (`canMoney`): `rate` = `profile.mmThroughput`; anyone else gets `rate: null` and the "Health checkup" table
  *   without its rows whose first cell starts with "Spares cost" (and its `rowCount` matching).
+ * `kinds` (every machine type and its codes, for the type picker) only when asked with `KINDS_OK_HEADER`.
  * The plant's load is read once per change of its data, not once per request, and after a write the kept load answers
  * while the new one loads behind it, marked `stale: true` (`engineDataRecent`, ADR 0271).
  */
@@ -66,7 +72,7 @@ type Pair = Exclude<ReturnType<typeof comparePair>, { kind: 'unknown' }>;
 /** The reply for a pair (or for a plant with none): the money cut for money roles only, `stale` only when it is (ADR 0271). */
 function replyBody(
   result: Pair,
-  at: { asOf: string; money: boolean; rate: number | null; stale: boolean },
+  at: { asOf: string; money: boolean; rate: number | null; stale: boolean; kinds: boolean },
 ) {
   const page = result.kind === 'page';
   const figure = {
@@ -81,6 +87,7 @@ function replyBody(
     asOf: at.asOf,
     pair: page ? result.pair : null,
     options: page ? result.options : [],
+    ...(at.kinds && { kinds: page ? result.kinds : [] }),
     figure,
     years: page ? result.years : null,
     rate: at.money ? at.rate : null,
@@ -124,7 +131,8 @@ export function registerCompareRoute(app: FastifyInstance, pool: Pool): void {
         );
         return reply.code(status).send(body);
       }
-      const body = replyBody(result, { asOf, money, rate: profile.mmThroughput, stale });
+      const kinds = request.headers[KINDS_OK_HEADER] === '1';
+      const body = replyBody(result, { asOf, money, rate: profile.mmThroughput, stale, kinds });
       reply.send(nameCodes(body, names) as CompareReply);
     },
   );

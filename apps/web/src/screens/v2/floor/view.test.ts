@@ -41,9 +41,11 @@ describe('S27 floor renders (ADR 0045 T1)', () => {
     expect(html).toContain('Which machine?');
     expect(html).toContain('Find a machine');
     expect(html).not.toMatch(/<h1[\s>]/);
-    // An operator's tab bar has no PM jobs link.
+    // An operator's PM tab is the upcoming PMs, never the PM jobs (ADR 0316).
     expect(html).toContain('My complaints');
-    expect(html).not.toContain('href="/floor/pm"');
+    expect(html).toContain('href="/floor/pm"');
+    expect(html).toContain('Upcoming PM');
+    expect(html).not.toContain('PM jobs');
   });
 
   it('/floor/other draws the work request with its Send', () => {

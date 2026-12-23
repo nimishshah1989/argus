@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type ReactElement } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
@@ -8,6 +9,7 @@ import { useKept } from '../kept.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
 import type { CompareModel, CompareParams } from './model.js';
+import { compareKindsQuery, kindsFor } from './live.js';
 import { CompareView } from './View.js';
 
 /** Where Compare lives in the v2 shell: the Machines group, at v1's address `/analytics/machines?screen=compare`. */
@@ -32,7 +34,9 @@ export function ComparePage(): ReactElement {
   const navigate = useNavigate();
   const a = params.get('a') ?? '';
   const b = params.get('b') ?? '';
-  const pair = useMemo<CompareParams>(() => ({ a, b }), [a, b]);
+  // `?a=` alone (from a machine's page): the engine's own pair loads, and the picker starts with that machine.
+  const pair = useMemo<CompareParams>(() => (a && b ? { a, b } : { a: '', b: '' }), [a, b]);
+  const start = a && !b ? a : undefined;
   const loaded = useScreenModel('compare', pair);
   useRefreshOnFigures(loaded.retry);
   const model = useKept(loaded);
@@ -44,6 +48,7 @@ export function ComparePage(): ReactElement {
       loaded={loaded}
       model={model}
       onPick={onPick}
+      start={start}
       onAddFocus={() => navigate(TEAM_FOCUS_PATH)}
     />
   );
@@ -79,14 +84,17 @@ function CompareFrame({
   loaded,
   model,
   onPick,
+  start,
   onAddFocus,
 }: {
   loaded: Loaded<CompareModel>;
   model: CompareModel | undefined;
   onPick: (pair: CompareParams) => void;
+  start?: string;
   onAddFocus: () => void;
 }): ReactElement {
   const { t } = useTranslation();
+  const kinds = useQuery({ ...compareKindsQuery(), enabled: model !== undefined });
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
   const stale = loaded.state === 'error' || loaded.state === 'offline';
   const title = t('analytics.screen.compare');
@@ -102,6 +110,8 @@ function CompareFrame({
             nav={nav}
             title={title}
             onPick={onPick}
+            start={start}
+            kinds={kindsFor(model, kinds.data)}
             onAddFocus={onAddFocus}
           />
         ) : (

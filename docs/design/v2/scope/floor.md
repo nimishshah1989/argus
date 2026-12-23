@@ -206,3 +206,13 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | ------------------------------------------ | ---------- | --- | ------------------------------------------------------------------ |
 | Done follow-up task asks production for OK | Bhaven D11 | new | reporter's My complaints card: "Is this task done?" Yes / Not done |
 | Task's OK state on the breakdown           | Bhaven D11 | new | Follow-up tasks card: waiting, or OK / not done by whom and when   |
+
+## Upcoming PM and production's requests (Bhaven PM11, 23 Dec 2026, ADR 0316)
+
+| Item                                                         | Source      | v2   | Where in v2                                                                |
+| ------------------------------------------------------------ | ----------- | ---- | -------------------------------------------------------------------------- |
+| PMs of the next 30 days: machine, cell, day, where it stands | Bhaven PM11 | new  | "Upcoming PM" tab for production; under PM jobs for maintenance            |
+| Choose a cell, when the login has none of its own            | Bhaven PM11 | new  | Above the list                                                             |
+| "Write a request" on an open PM                              | Bhaven PM11 | new  | On the PM's card, production only                                          |
+| The request with who and when, and maintenance's answer      | Bhaven PM11 | new  | On the PM's card; a finished PM with requests stays 14 days under the list |
+| PM jobs for maintenance                                      | v1 floor    | same | Top of the same tab                                                        |

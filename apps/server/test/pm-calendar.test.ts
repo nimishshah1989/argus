@@ -382,6 +382,8 @@ describe('GET /api/v1/pm/calendar (R2)', () => {
         movable: true,
         crowded: true,
         suggestedOn: null,
+        // ADR 0277: the plan's frequency, for the year plan.
+        intervalDays: 182,
       },
     ]);
     expect(one(items, 'VC-2')).toHaveLength(1);
@@ -407,6 +409,8 @@ describe('GET /api/v1/pm/calendar (R2)', () => {
         movable: true,
         crowded: false,
         suggestedOn: null,
+        // ADR 0277: the plan's frequency, for the year plan.
+        intervalDays: 182,
       },
     ]);
     // No `task_expected_on` reads at the plant day of `reported_at`.
@@ -570,6 +574,8 @@ describe('POST /api/v1/pm/reschedule materialises a job (R3/R12)', () => {
         movable: true,
         crowded: false,
         suggestedOn: null,
+        // ADR 0277: the plan's frequency, for the year plan.
+        intervalDays: 182,
       },
     ]);
   });

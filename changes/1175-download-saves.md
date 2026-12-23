@@ -1,0 +1,1 @@
+Download buttons (report PDFs, desk day reports) save the file straight away on every browser; only the app installed on an iPhone home screen opens the share sheet, because a download does nothing there.

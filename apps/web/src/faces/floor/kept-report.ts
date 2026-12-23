@@ -56,6 +56,12 @@ export function keptReportFor(now: Who | null, nowMs: number): KeptReport | null
   return fresh && isMine(kept.who, now) ? kept : null;
 }
 
+/** Whether any fresh report is kept on this phone, whoever sent it: a reload must not land on top of it. */
+export function anyKeptReport(nowMs: number): boolean {
+  const kept = readKept();
+  return kept !== null && nowMs - kept.at >= 0 && nowMs - kept.at < KEPT_FOR_MS;
+}
+
 /** The key for this send: the kept one when the body is the very same, else a new one (a changed body is a new request). */
 export function keyFor(
   kept: KeptReport | null,

@@ -413,6 +413,20 @@
   display: flex;
   justify-content: flex-end;
 }
+/* On a phone the SOS button stays at the top-left while the page scrolls; this row stays with it, opaque, so the
+   button sits on the row and never on a card or a control scrolled under it. */
+@media (max-width: 1023px) {
+  .v2-floor .v2-account-row-top {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    align-items: center;
+    min-height: calc(max(10px, env(safe-area-inset-top)) + 62px);
+    margin: calc(-1 * var(--space-v2-pad)) calc(-1 * var(--space-v2-pad)) 0;
+    padding: max(10px, env(safe-area-inset-top)) var(--space-v2-pad) 10px;
+    background: var(--color-v2-page);
+  }
+}
 .v2-btn.v2-account-btn {
   border-radius: 999px;
 }

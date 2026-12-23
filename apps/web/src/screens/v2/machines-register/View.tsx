@@ -102,7 +102,7 @@ function RegisterList({
   docNo: string;
 }) {
   return (
-    <div className="v2-stack">
+    <div className="v2-stack v2-gap-12">
       <SectionHead title={model.words.count[page.id] ?? page.label} />
       <SeeMachines drill={page.drill ?? model.drill} />
       {page.kpis.length > 0 ? (

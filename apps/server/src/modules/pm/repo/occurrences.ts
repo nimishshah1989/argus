@@ -84,6 +84,23 @@ export async function occurrenceOfTicket(
   return rowsOf(rows)[0] ?? null;
 }
 
+/** The dates with these ids, without a lock, by planned day. */
+export async function occurrencesByIds(
+  tx: Db,
+  tenantId: string,
+  ids: readonly string[],
+): Promise<OccurrenceRow[]> {
+  if (ids.length === 0) return [];
+  const rows = (
+    await tx.query(
+      `SELECT ${COLUMNS} FROM pm_occurrence
+        WHERE tenant_id = $1 AND id = ANY($2::uuid[]) ORDER BY planned_on, id`,
+      [tenantId, ids],
+    )
+  ).rows;
+  return rowsOf(rows);
+}
+
 export interface OccurrenceFilter {
   from?: string;
   to?: string;
@@ -341,6 +358,21 @@ export async function saveOccurrenceDay(
   }
   await tx.query('RELEASE SAVEPOINT pm_occurrence_day');
   return true;
+}
+
+/** The planned date a PM job belongs to, without a lock; null for a job raised with no PM date. */
+export async function occurrenceIdOfTicket(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+): Promise<string | null> {
+  const rows = (
+    await tx.query('SELECT id FROM pm_occurrence WHERE tenant_id = $1 AND ticket_id = $2', [
+      tenantId,
+      ticketId,
+    ])
+  ).rows as { id: string }[];
+  return rows[0]?.id ?? null;
 }
 
 /** The day a PM job was planned for, as its form prints it ("Plan Date"); null for a job with no PM date. */

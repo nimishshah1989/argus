@@ -5,7 +5,7 @@ import { apiError, isUuid, type PmChecklistItem } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { peopleByIds, requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, pmChecklistFor, pmPlanById } from '../plant/index.js';
-import { plannedOnOfTicket } from '../pm/index.js';
+import { plannedOnOfTicket, requestsOfTicket } from '../pm/index.js';
 import { loadReport, pdfTicketRow, pmJobPeople } from '../tickets/index.js';
 import { withMachines } from './machines.js';
 import { renderPdf } from './pdf.js';
@@ -47,6 +47,7 @@ async function pmPdfInput(
     doneOn: stored.date,
     items,
     report,
+    requests: await requestsOfTicket(client, tenantId, ticketId),
     doneBy: ids.map((id) => names.get(id) ?? id),
     generatedAt: new Date(),
   };

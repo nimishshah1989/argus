@@ -1,4 +1,4 @@
-import type { PmChecklistItem, PmReport, PmSignature, PmSignSlot } from '@uptimo/shared';
+import type { PmChecklistItem, PmReport, PmRequest, PmSignature, PmSignSlot } from '@uptimo/shared';
 import { pmMissingSignatures } from '@uptimo/shared';
 import { esc } from './html.js';
 
@@ -14,6 +14,8 @@ export interface PmPdfInput {
   doneOn: string | null;
   items: readonly PmChecklistItem[];
   report: PmReport;
+  /** Production's requests on this PM with maintenance's answers (ADR 0316); a sheet without any has no block. */
+  requests?: readonly Omit<PmRequest, 'canAnswer'>[];
   doneBy: string[];
   generatedAt: Date;
 }
@@ -163,6 +165,24 @@ function checklist(input: PmPdfInput): string {
     .join('');
 }
 
+/** What production asked for on this PM, and what maintenance answered, each with who and when. */
+function requests(input: PmPdfInput): string {
+  if (!input.requests?.length) return '';
+  const who = (name: string, at: string) =>
+    `<div class="who">${esc(name)}, ${esc(timeText(at, input.tenant.timeZone))}</div>`;
+  const rows = input.requests
+    .map(
+      (request, i) =>
+        `<tr><td class="sr">${i + 1}</td><td>${esc(request.text)}${who(request.by, request.at)}</td><td>${
+          request.answer
+            ? `${esc(request.answer.text)}${who(request.answer.by, request.answer.at)}`
+            : 'Not answered'
+        }</td></tr>`,
+    )
+    .join('');
+  return `<table class="requests"><thead><tr><th class="sr">Sr</th><th>Request from production</th><th>Maintenance's answer</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 function remarks(report: PmReport): string {
   const meter = report.readings.meter;
   const parts = [
@@ -225,6 +245,9 @@ td { border-bottom: 1px solid #e5e7eb; padding: 1.5mm 2mm; vertical-align: top; 
 .note { font-size: 8pt; color: #1d4ed8; margin-top: 0.5mm; }
 .comment { background: #fafafc; padding: 2mm 3mm; margin-top: 2mm; white-space: pre-wrap; }
 .signs { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 8mm; margin-top: 6mm; border-top: 1px solid #d8dbe0; padding-top: 4mm; page-break-inside: avoid; }
+.who { font-size: 8pt; color: #6b7280; }
+.requests th, .requests td { width: 50%; }
+.requests .sr { width: 10mm; }
 .when { font-size: 8pt; color: #6b7280; }
 footer { margin-top: 6mm; border-top: 1px solid #e5e7eb; padding-top: 2mm; font-size: 8pt; color: #8b909a; }
 `;
@@ -237,6 +260,7 @@ export function renderPmReportHtml(input: PmPdfInput): string {
 <body>
 ${header(input)}
 ${checklist(input)}
+${requests(input)}
 ${remarks(input.report)}
 ${signatures(input)}
 <footer>Report generated ${esc(timeText(input.generatedAt, input.tenant.timeZone))} · ${PM_FORM_NO}</footer>

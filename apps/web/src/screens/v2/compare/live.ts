@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import {
   compareReplySchema,
+  KINDS_OK_HEADER,
   STALE_OK_HEADER,
   type CompareReply,
 } from '@uptimo/shared/compare-pair';
@@ -8,7 +9,7 @@ import { http } from '../../../data/index.js';
 import { NotComputed } from '../figures/live-error.js';
 import { pageOf } from '../printed-page/printed.js';
 import { compareModel } from './adapter.js';
-import type { CompareModel, CompareParams } from './model.js';
+import type { CompareKind, CompareModel, CompareParams } from './model.js';
 
 /**
  * Compare's live read (ticket 587, ADR 0021): `GET /api/v1/analytics/compare` for the asked pair, parsed with
@@ -27,6 +28,41 @@ export function compareQuery({ a, b }: CompareParams): {
     queryFn: async () =>
       compareReplySchema.parse(await http<unknown>(url, { headers: { [STALE_OK_HEADER]: '1' } })),
   };
+}
+
+/**
+ * Every machine type with its machines, for the type picker (Bhavin, 23 Dec): the engine's own pair asked for with
+ * `KINDS_OK_HEADER`. Its own read, kept for the session, so the pair's read stays as it was. Query key:
+ * `['analytics-compare-kinds']`.
+ */
+export function compareKindsQuery(): {
+  queryKey: readonly ['analytics-compare-kinds'];
+  queryFn: () => Promise<CompareKind[]>;
+  staleTime: number;
+} {
+  return {
+    queryKey: ['analytics-compare-kinds'],
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const reply = compareReplySchema.parse(
+        await http<unknown>('/api/v1/analytics/compare', {
+          headers: { [STALE_OK_HEADER]: '1', [KINDS_OK_HEADER]: '1' },
+        }),
+      );
+      return reply.kinds ?? [];
+    },
+  };
+}
+
+/**
+ * The types the picker offers: every type once they have loaded, else the shown pair's own type and its machines.
+ */
+export function kindsFor(
+  model: CompareModel,
+  kinds: readonly CompareKind[] | undefined,
+): CompareKind[] {
+  if (kinds && kinds.some((kind) => kind.codes.includes(model.pick.a))) return [...kinds];
+  return [{ name: '', codes: model.pick.options.map((option) => option.key) }];
 }
 
 /**

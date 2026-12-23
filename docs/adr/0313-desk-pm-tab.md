@@ -19,7 +19,8 @@ as a separate tab; all PM work / workflow would initiate from that place". Appro
    checklist), Due now (Start the job now), Waiting for production (Confirm), Coming up (Open the date: lock,
    people, move, cancel) and Done in the last 14 days (Open the report: sign-off and PDF). Each row has one button,
    picked by the PM dates rules (`movesFor`); a row's date opens as a full page with every other move.
-2. PM jobs show only there: the Mine list and its badge leave them out. Open never listed them.
+2. The Mine list and its badge leave PM jobs out. Open never listed them. Team keeps them (Nimish, 23 Dec: "dont
+   remove anything from Team - like dont remove PM from team"): the same job shows in both tabs and opens the same page.
 3. A PM job closed with no planned date prints on the calendar as a done PM on its plant close day (not movable,
    no slot), and counts as a done PM for "Breakdowns after PM". PM on time still judges stored dates only.
 4. The PM menu entry keeps the calendar, PM dates and compliance; its start buttons lead to the same job.

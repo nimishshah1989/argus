@@ -117,17 +117,17 @@ describe('Mine: the names the e2e specs find', () => {
 });
 
 describe('Team keeps v1’s control order', () => {
+  // ADR 0299 (Nimish, 23 Dec): job cards, each job once. A paused job sits under Waiting only; a card reads ref,
+  // machine, reason or problem, people, then its one time.
   it('Working now, Waiting (kept), Not started, Cancelled, Closed with the Monthly totals h3', () => {
     expectOrder(team(), [
       /^h2: Working now$/,
-      /^a: TKT-0409\s*LT-08\s*In progress\s*Tech A · Lead/,
-      /^a: TKT-0414\s*CNC-02\s*In progress\s*Tech B · Lead.*Tech A · Support/,
+      /^a: TKT-0409\s*LT-08\s*Tech A · Lead\s*2 h 24 min$/,
+      /^a: TKT-0414\s*CNC-02\s*Tech B · Lead\s*Tech A · Support\s*2 h 0 min$/,
       /^a: TKT-0412\s*VC-03/,
+      /^h2: Waiting$/,
       /^a: TKT-0395\s*VC-17\s*Paused · vendor_visit\s*Tech B · Lead/,
       /^a: TKT-0390\s*GRD-07\s*Paused · Spare part/,
-      /^h2: Waiting$/,
-      /^a: TKT-0395\s*VC-17/,
-      /^a: TKT-0390\s*GRD-07/,
       /^h2: Not started$/,
       /^a: TKT-0415\s*Civil/,
       /^a: TKT-0413\s*HMC-11/,
