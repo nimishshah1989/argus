@@ -50,7 +50,7 @@ export { pmSignoffsOf, pmTicketsAwaitingSignature, redatePmSignoffs } from './re
 export { pmSignable } from './pm-signoff.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { cancelOldPmJobs, type PmJobCleanupLine } from './cleanup.js';
-export { setPmCalendar, type PmCalendarPort } from './ports.js';
+export { setPmCalendar, setPmPlannedPeople, type PmCalendarPort } from './ports.js';
 export { activeTicketRefsOfPerson } from './repo/people.js';
 export { ticketAlertFacts, type AlertFacts } from './repo/alerts.js';
 export {

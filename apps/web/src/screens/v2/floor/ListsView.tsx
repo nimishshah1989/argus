@@ -13,6 +13,7 @@ import {
   MachineCard,
   TextArea,
 } from '../../../ui/v2/floor-kit.js';
+import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import './floor-tasks.css';
@@ -166,7 +167,7 @@ export function PmJobsView(p: {
                   <MachineCard
                     code={card.code}
                     detail={shownRef(card.ref)}
-                    status={<Pill pill={card.pill} />}
+                    status={<KeyPill {...card.stage} />}
                   >
                     <Line>{card.title}</Line>
                     <Line quiet>{card.reported}</Line>

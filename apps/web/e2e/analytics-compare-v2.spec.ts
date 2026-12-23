@@ -65,10 +65,9 @@ test('a head compares two machines, picks another, reads the six tables and open
   await expect(page.getByText('Extra money lost', { exact: true })).toBeVisible();
   for (const title of ['Health scorecard (0–10, adjusted for age)', 'Health checkup', 'By shift'])
     await expect(page.getByRole('region', { name: title, exact: true })).toBeVisible();
-  await page
-    .getByRole('group', { name: 'Second machine', exact: true })
-    .getByRole('button', { name: 'VC-18', exact: true })
-    .click();
+  // One row (Bhavin, 23 Dec): swap the second machine by removing its chip and adding another from the same field.
+  await page.getByRole('button', { name: 'Remove VC-22', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Add a machine', exact: true }).selectOption('VC-18');
   await expect(page).toHaveURL(/[?&]a=VC-28&b=VC-18/);
   await expect.poll(() => asked.at(-1)).toMatch(/a=VC-28&b=VC-18$/);
   await page.getByRole('button', { name: 'Open Team Focus', exact: true }).click();

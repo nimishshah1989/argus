@@ -36,6 +36,7 @@ import {
   closingFacts,
 } from './adapter-facts.js';
 import { peopleOf, historyOf } from './adapter-history.js';
+import { jobStagePill } from '../pm-phase.js';
 import { shownRef } from '../ticket-ref.js';
 
 const chip = (ref: StatusRef, t: TFunction): TicketChip => ({
@@ -60,6 +61,10 @@ function statusRef(ticket: Ticket): StatusRef {
   }
 }
 
+/** A PM job not over yet says its stage in the PM flow board's words, not a breakdown's. */
+const pmUnderWay = (ticket: Ticket): boolean =>
+  ticket.raisedChannel === 'pm' && LIVE.includes(ticket.status);
+
 function chipsOf(detail: TicketDetail, t: TFunction): TicketChip[] {
   const { ticket } = detail;
   const report = reportState(detail);
@@ -67,7 +72,7 @@ function chipsOf(detail: TicketDetail, t: TFunction): TicketChip[] {
     ...(LIVE.includes(ticket.status) && ticket.kind !== 'general'
       ? [chip({ group: 'ticket', id: ticket.kind }, t)]
       : []),
-    chip(statusRef(ticket), t),
+    ...(pmUnderWay(ticket) ? [] : [chip(statusRef(ticket), t)]),
     ...(report
       ? [chip({ group: 'report', id: report === 'with' ? 'with_report' : 'needs_report' }, t)]
       : []),
@@ -223,6 +228,14 @@ function acknowledgedBy(c: Ctx, events: TicketEvent[]): string | null {
   });
 }
 
+/** What the page is called: the machine on a breakdown; a PM job by its machine too, with its number once it has one. */
+function titleOf(ticket: TicketDetail['ticket'], machine: string): string {
+  if (ticket.kind !== 'general') return machine;
+  return ticket.raisedChannel === 'pm'
+    ? `${machine} · ${shownRef(ticket.ref)}`
+    : shownRef(ticket.ref);
+}
+
 /**
  * The `/tickets/:id` reply (+ config, login, clock, brand) → the read part of the ticket page. Pure: same input, same
  * model. Facts and figures through v1's pure helpers (`liveDowntime.ts`, `escalation-history.ts`, `format.ts`).
@@ -237,9 +250,10 @@ export function ticketModel(input: TicketInput, t: TFunction): TicketModel {
   const rows = peopleOf(c, detail);
   return {
     back: { to: '/desk', label: t('detail.back') },
-    title: general ? shownRef(ticket.ref) : machine,
+    title: titleOf(ticket, machine),
     ref: general ? null : shownRef(ticket.ref),
     chips: chipsOf(detail, t),
+    ...(pmUnderWay(ticket) ? { stage: jobStagePill(ticket.status, t) } : {}),
     machineLine: machineLineOf(ticket, config),
     problem: ticket.problem,
     acknowledgedBy: acknowledgedBy(c, detail.events),

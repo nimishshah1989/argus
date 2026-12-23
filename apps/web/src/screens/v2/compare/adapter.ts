@@ -22,7 +22,10 @@ export type ComparedReply = CompareReply & {
 };
 
 type Year = ComparedReply['years'][0];
-type Words = (key: string, values?: Record<string, unknown>) => string;
+/** The page's words; `codes` names each cause code ("E" → "Electrical") where the plant's lists have the name. */
+type Words = ((key: string, values?: Record<string, unknown>) => string) & {
+  codes?: Readonly<Record<string, string>>;
+};
 
 const SAME = 1.05;
 const NB = ' ';
@@ -129,7 +132,12 @@ function topCodes(worse: Year, better: Year, n = 3): string[] {
   return codes.sort((x, y) => gap(y) - gap(x)).slice(0, n);
 }
 
-const codeName = (code: string, t: Words) => (code === '—' ? t('v2cmp.noCode') : code);
+/** A cause as the platform writes it, "ATC (Automatic Tool Changer)"; the bare code when the plant's lists have no name. */
+const codeName = (code: string, t: Words) => {
+  if (code === '—') return t('v2cmp.noCode');
+  const name = t.codes?.[code]?.trim();
+  return name && name !== code ? `${code} (${name})` : code;
+};
 const causeText = (y: Year, code: string, t: Words) => {
   const c = causeOf(y, code);
   return t('v2cmp.causeText', { count: c.count, hours: c.hours.toFixed(1) });
@@ -295,9 +303,36 @@ export function compareTakeaways(
   };
 }
 
-/** One year's causes as takeaway items: named as the box prints them, valued and shown in hours. */
+/**
+ * Every cause either machine has, the worse machine's hours first (then the gap between the two): the rows of "What is
+ * different". The takeaway's "k of n" counts the worse machine's causes, which lead the rows in the same order.
+ */
+function causeCodes(worse: Year, better: Year): string[] {
+  const codes = [...new Set([...worse.causes, ...better.causes].map((c) => c.code))];
+  const gap = (c: string) => Math.abs(causeOf(worse, c).hours - causeOf(better, c).hours);
+  return codes.sort((x, y) => causeOf(worse, y).hours - causeOf(worse, x).hours || gap(y) - gap(x));
+}
+
+/** One year's causes as takeaway items: named as the rows print them, valued and shown in hours. */
 const causeItems = (y: Year, t: Words): Item[] =>
   y.causes.map((c) => ({ name: codeName(c.code, t), value: c.hours, shown: h1(c.hours) }));
+
+/**
+ * One cause's row: the machine with more hours on it is red, the other green, whichever is worse overall (TC-02's
+ * 15.1 h of E against TC-04's 10.5 h makes TC-02 red on that row); the same hours on both are plain.
+ */
+function differencePoint(worse: Year, better: Year, code: string, t: Words): Point {
+  const [hi, lo] =
+    causeOf(better, code).hours > causeOf(worse, code).hours ? [better, worse] : [worse, better];
+  const same = causeOf(hi, code).hours === causeOf(lo, code).hours;
+  return say(t('v2cmp.say.difference'), {
+    cause: strong(codeName(code, t)),
+    worseText: same ? strong(causeText(hi, code, t)) : loss(causeText(hi, code, t)),
+    worse: chip(hi.code),
+    betterText: same ? strong(causeText(lo, code, t)) : gain(causeText(lo, code, t)),
+    better: chip(lo.code),
+  });
+}
 
 /** One year's 12 weeks of hours as a takeaway item, named by its machine. */
 const weeksItem = (y: Year): Item => {
@@ -310,10 +345,19 @@ const weeksItem = (y: Year): Item => {
  * "What is different", the weekly chart, v1's six tables and the source line, from the pair's years so far and the
  * engine's page. The rules are the ticket's "How it must behave"; every word is a `v2cmp.*` catalogue key.
  */
-export function compareModel(reply: ComparedReply, page: Page, tf: TFunction): CompareModel {
-  const t: Words = (key, values) => tf(key, { ...values }) as string;
+export function compareModel(
+  reply: ComparedReply,
+  page: Page,
+  tf: TFunction,
+  labels: Readonly<Record<string, string>> = {},
+): CompareModel {
+  const t: Words = Object.assign(
+    (key: string, values?: Record<string, unknown>) => tf(key, { ...values }) as string,
+    { codes: labels },
+  );
   const [a, b] = reply.years;
   const [worse, better] = a.hours >= b.hours ? [a, b] : [b, a];
+  const codes = causeCodes(worse, better);
   const [fa, fb] = figures(reply.years, reply.rate, t);
   const box = (y: Year, figs: CompareFigure[]) => ({
     chip: machineChip(y.code),
@@ -328,15 +372,7 @@ export function compareModel(reply: ComparedReply, page: Page, tf: TFunction): C
     { causes: causeItems(worse, t), series: reply.years.map(weeksItem) },
     t,
   );
-  const points = topCodes(worse, better).map((code) =>
-    say(t('v2cmp.say.difference'), {
-      cause: strong(codeName(code, t)),
-      worseText: loss(causeText(worse, code, t)),
-      worse: chip(worse.code),
-      betterText: gain(causeText(better, code, t)),
-      better: chip(better.code),
-    }),
-  );
+  const points = codes.map((code) => differencePoint(worse, better, code, t));
   return {
     verdict: verdictOf(worse, better, reply.asOf, t),
     takeaways,

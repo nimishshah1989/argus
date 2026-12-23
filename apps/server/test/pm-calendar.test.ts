@@ -447,10 +447,12 @@ describe('GET /api/v1/pm/calendar (R2)', () => {
     expect(lone.suggestedOn).toBeNull();
   });
 
-  it('answers a technician and an anonymous caller with 403 and 401', async () => {
-    const forbidden = await get(`/api/v1/pm/calendar?from=${RANGE_FROM}&to=${RANGE_TO}`, techToken);
-    expect(forbidden.statusCode).toBe(403);
-    expect(forbidden.json().error.code).toBe('forbidden');
+  it('is read by a technician, who sees the PM dates too, and refuses an anonymous caller', async () => {
+    const technician = await get(
+      `/api/v1/pm/calendar?from=${RANGE_FROM}&to=${RANGE_TO}`,
+      techToken,
+    );
+    expect(technician.statusCode).toBe(200);
     const anonymous = await app.inject({
       method: 'GET',
       url: `/api/v1/pm/calendar?from=${RANGE_FROM}&to=${RANGE_TO}`,

@@ -5,6 +5,7 @@ import { tableWorkbookBytes } from '@uptimo/shared/xlsx-table';
 import { getConfig } from '../../../api.js';
 import { http } from '../../../data/index.js';
 import { Icon } from '../../../ui/v2/icons.js';
+import { pmStageKey } from '../pm-phase.js';
 import { yearPlanSheet, type YearPlanOther, type YearPlanWords } from './year-plan.js';
 
 /** A calendar PM no date holds: a closed job, an open job, or the plan's next due. */
@@ -54,7 +55,7 @@ function useWords(year: number, doc: { formNo: string; title: string }) {
     planned: (n) => t('pm.year.planned', { n }),
     due: (n) => t('pm.year.due', { n }),
     status: (n) => t('pm.year.status', { n }),
-    stage: (stage) => t(`pmdates.stage.${stage}`),
+    stage: (stage, job) => t(pmStageKey(stage, job)),
     tentative: t('pm.year.tentative'),
     sheet: t('pm.year.sheet', { year }),
   });

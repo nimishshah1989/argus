@@ -3,6 +3,7 @@ import { readPmCompliance } from '../../analytics/pm-calendar-view.js';
 import { complianceTiles, PLANNED_WORK_HREF } from './compliance.js';
 import { loadMatrix } from './model.js';
 import { SAMPLE } from './sample.js';
+import { pmStageKey } from '../pm-phase.js';
 
 const t = (key: string, values?: Record<string, unknown>) =>
   values ? `${key} ${Object.values(values).join(' ')}` : key;
@@ -39,6 +40,9 @@ describe('the PM page top line (Bhaven PM4, PM5)', () => {
     const lines = tuesday.split('\n');
     expect(lines).toHaveLength(2);
     const date = SAMPLE.items.find((i) => i.plannedOn === '2026-12-15');
-    expect(lines[1]).toBe(`pmdates.load.machine ${date?.machineCode} pmdates.stage.${date?.stage}`);
+    // its job is under way, and the word says so
+    const words = date && pmStageKey(date.stage, date.ticket?.status);
+    expect(words).toBe('pmdates.stage.job_started');
+    expect(lines[1]).toBe(`pmdates.load.machine ${date?.machineCode} ${words}`);
   });
 });

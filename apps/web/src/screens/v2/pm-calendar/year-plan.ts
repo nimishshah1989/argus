@@ -23,7 +23,7 @@ export type YearPlanWords = {
   planned: (n: number) => string;
   due: (n: number) => string;
   status: (n: number) => string;
-  stage: (stage: PmOccurrenceReply['stage']) => string;
+  stage: (stage: PmOccurrenceReply['stage'], job?: string) => string;
   tentative: string;
   /** The tab's name. */
   sheet: string;
@@ -146,7 +146,7 @@ function linesOf(input: Input, words: YearPlanWords): Line[] {
   const inYear = (day: string) => day.startsWith(`${input.year}-`);
   const stored = input.items
     .filter((item) => kept(item) && inYear(item.plannedOn))
-    .map((item) => ({ item, status: words.stage(item.stage) }));
+    .map((item) => ({ item, status: words.stage(item.stage, item.ticket?.status) }));
   const all = [...stored, ...projected(input, words), ...othersOf(input, words)].sort((a, b) =>
     a.item.plannedOn.localeCompare(b.item.plannedOn),
   );

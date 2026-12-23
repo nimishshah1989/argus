@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Button } from '../../../ui/v2/button.js';
 import { CompareBox } from '../../../ui/v2/domain/compare-box.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
@@ -38,6 +39,32 @@ function Differences({ model, onAddFocus }: { model: CompareModel; onAddFocus: (
   );
 }
 
+/** Everything below the picker, for the pair on screen. */
+function Figures({ model, onAddFocus }: { model: CompareModel; onAddFocus: () => void }) {
+  return (
+    <>
+      {/* The tiles are gaps with no number in them: n is NaN so the all-zero line never replaces them. */}
+      <TileSet items={model.kpis.map((kpi) => ({ kpi, n: Number.NaN }))} />
+      <Row>
+        <CompareBox box={model.boxes[0]} />
+        <CompareBox box={model.boxes[1]} />
+      </Row>
+      <Row wide>
+        <Differences model={model} onAddFocus={onAddFocus} />
+        <div className="v2-stack v2-gap-12">
+          {model.takeaways?.trend ? <Takeaway data={model.takeaways.trend} /> : null}
+          <TrendChart data={model.trend} />
+        </div>
+      </Row>
+      {/* Ticket 586: v1's six tables, whole; a gallery model without them draws none */}
+      {model.tables?.items.map((table, at) => (
+        <PrintedDataTable key={`${table.title}-${at}`} table={table} words={model.tables!.words} />
+      ))}
+      <SourceLine text={model.source} />
+    </>
+  );
+}
+
 /**
  * The decision-first Compare: the verdict, which two machines, how far apart they are, their figures in two aligned
  * boxes with the biggest difference first, what differs beneath, and the weeks side by side. Every machine and cell
@@ -61,9 +88,11 @@ export function CompareView({
   start?: string;
 } & CompareActions) {
   const { pick } = model;
+  // While the picker has fewer than two machines, the old pair's figures would read as the new type's: hide them.
+  const [pending, setPending] = useState(false);
   return (
     <EntityShell nav={nav} title={title}>
-      <Verdict verdict={model.verdict} whyLabel={model.words.why} />
+      {pending ? null : <Verdict verdict={model.verdict} whyLabel={model.words.why} />}
       <ComparePicker
         // A new pair, a new start or the type list arriving starts the row again.
         key={`${pick.a}|${pick.b}|${start ?? ''}|${(kinds ?? []).map((kind) => kind.name).join()}`}
@@ -71,25 +100,9 @@ export function CompareView({
         pair={{ a: pick.a, b: pick.b }}
         start={start}
         onPick={onPick}
+        onPending={setPending}
       />
-      {/* The tiles are gaps with no number in them: n is NaN so the all-zero line never replaces them. */}
-      <TileSet items={model.kpis.map((kpi) => ({ kpi, n: Number.NaN }))} />
-      <Row>
-        <CompareBox box={model.boxes[0]} />
-        <CompareBox box={model.boxes[1]} />
-      </Row>
-      <Row wide>
-        <Differences model={model} onAddFocus={onAddFocus} />
-        <div className="v2-stack v2-gap-12">
-          {model.takeaways?.trend ? <Takeaway data={model.takeaways.trend} /> : null}
-          <TrendChart data={model.trend} />
-        </div>
-      </Row>
-      {/* Ticket 586: v1's six tables, whole; a gallery model without them draws none */}
-      {model.tables?.items.map((table, at) => (
-        <PrintedDataTable key={`${table.title}-${at}`} table={table} words={model.tables!.words} />
-      ))}
-      <SourceLine text={model.source} />
+      {pending ? null : <Figures model={model} onAddFocus={onAddFocus} />}
     </EntityShell>
   );
 }

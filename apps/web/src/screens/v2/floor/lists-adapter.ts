@@ -8,7 +8,7 @@ import {
   signoffState,
   type Refusal,
 } from '../../../components/signoff.js';
-import { floorStatus } from '../../../faces/floor/machines.js';
+import { jobStagePill } from '../pm-phase.js';
 import { clock } from '../../../faces/floor/use-floor.js';
 import type { ViewState } from '../../../patterns/view-state.js';
 import {
@@ -219,7 +219,7 @@ export function pmModel(rows: readonly Ticket[], ctx: ListsContext, t: TFunction
           href: `/desk/${ticket.id}`,
           code: machineLabel(ticket, machines),
           ref: ticket.ref,
-          pill: floorStatus(ticket),
+          stage: jobStagePill(ticket.status, t),
           title: ticket.problem,
           reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
         }))

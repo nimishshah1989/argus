@@ -39,10 +39,9 @@ test('Compare: picking another machine changes the pair, and the fix is added in
   page,
 }) => {
   await open(page);
-  await page
-    .getByRole('group', { name: 'Second machine' })
-    .getByRole('button', { name: 'VC-94' })
-    .click();
+  // One row (Bhavin, 23 Dec): the picked machines are chips; remove one, then add another from the same field.
+  await page.getByRole('button', { name: 'Remove VC-18', exact: true }).click();
+  await page.getByRole('combobox', { name: 'Add a machine', exact: true }).selectOption('VC-94');
   await expect(page).toHaveURL(/b=VC-94/);
   await expect(page.locator('section.v2-compare').nth(1)).toHaveAttribute('aria-label', 'VC-94');
   await page.getByRole('button', { name: 'Add the fix to Team Focus' }).click();
