@@ -117,3 +117,8 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
   row per machine, biggest category first, every PM of the year, dates not yet stored marked Tentative. Nothing removed.
 - 23 Dec (demo check): the stage words are the PM flow board's own, and a raised job nobody has started reads
   "Scheduled", not "Being worked".
+- 23 Dec (ADR 0278): a chip of a PM type prints the type's name under the machine; a chip without one is the full PM.
+  Short checks have no chip: "Checks at the machine" under the calendar counts them per type and working day. The year
+  plan Excel, the compliance figures and "one PM a day" stay the full PM's alone, and say so once a type exists.
+- 23 Dec (ADR 0278 addendum): "Checks this month" also says how many were done and how many had a point not OK, for today
+  and the days behind.

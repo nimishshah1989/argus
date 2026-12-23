@@ -232,6 +232,8 @@ export const UPCOMING = [
   'button: Account',
   'h2: Needs attention',
   'button: Dismiss',
+  'h2: Checks today',
+  'button: Do the check',
   'h2: Upcoming PM',
   'h3: Ready to take back',
   'button: Take the machine back',

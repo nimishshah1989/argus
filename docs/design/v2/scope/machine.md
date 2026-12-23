@@ -89,3 +89,7 @@ Adds one button and its drawer form; every row above is unchanged.
   checklist; a PM being worked shows "Fill in the checklist". Nothing was removed.
 - 23 Dec (demo check): the PM plan's report number column stays empty while a job has no number yet; it printed the
   stored provisional one. PM jobs in the task list read the PM flow board's stage words.
+- 23 Dec (Bhaven PM30, ADR 0278): "PMs of this machine" lists the full PM and every PM type of its category: how often,
+  time, who does it, and whether the machine differs from the type. Whoever plans PMs edits this machine's own frequency
+  and time, switches a type off here, or adds one for this machine alone; everyone else reads. The next step names the
+  type when it is not the full PM. Nothing was removed.

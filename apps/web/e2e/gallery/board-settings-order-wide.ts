@@ -191,4 +191,5 @@ export const WIDE_LISTS: [string, string[]][] = [
   ['/settings/registers', [...SHELL, ...MENU, 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
   ['/settings/pm-plans', [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan']],
+  ['/settings/pm-types', [...SHELL, ...MENU, 'h2: PM types', 'button: Add a PM typ']],
 ];

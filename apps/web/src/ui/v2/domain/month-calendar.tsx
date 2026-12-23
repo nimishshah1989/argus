@@ -54,6 +54,7 @@ const ICON = { planned: 'wrench', open: 'clock', done: 'check', missed: 'close' 
 function Chip({ info }: { info: EventDisplayInfo }) {
   const event = info.event.extendedProps as CalendarEvent;
   const name = <span className="v2-cal-code">{event.code}</span>; // ui-allow: entity-code a drag chip cannot hold a button
+  const kind = event.kind ? <span className="v2-cal-kind">{event.kind}</span> : null;
   return (
     <span
       className="v2-cal-event"
@@ -67,6 +68,7 @@ function Chip({ info }: { info: EventDisplayInfo }) {
       />
       {event.crowded ? <Icon name="alert" size={12} /> : null}
       {name}
+      {kind}
       <span className="v2-sr">{` — ${event.aria}`}</span>
     </span>
   );
