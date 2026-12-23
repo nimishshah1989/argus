@@ -114,7 +114,6 @@ export const pmEn = {
   'pm.close.addNote': 'Note',
   'pm.close.noteWritten': 'Note ✓',
   'pm.close.noteOn': 'Add a note, no. {{n}}',
-  'pm.close.noteOnReading': 'Add a note, no. {{n}}, {{label}}',
   'pm.close.progress': '{{done}} of {{total}} ticked',
   'pm.close.tickAll': 'Tick all',
   'pm.close.untickAll': 'Untick all',

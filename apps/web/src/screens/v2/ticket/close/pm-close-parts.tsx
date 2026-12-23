@@ -46,21 +46,25 @@ function NoteButton(props: {
   onOpen: () => void;
 }) {
   const { t } = useTranslation();
+  // A measured point has one row per axis, so the button is described by the axis it is for ("Backlash X"); the
+  // description, not the name, carries it, so the reading box stays the only control labelled with those words.
+  const describe = props.item.kind === 'reading' ? `pm-note-for-${props.item.id}` : undefined;
   return (
     <button
       type="button"
       className="v2-pm-note-btn"
       data-has={props.has}
       aria-expanded={props.open}
-      // a measured point has one row per axis: the axis names which box the note is for
-      aria-label={
-        props.item.kind === 'reading'
-          ? t('pm.close.noteOnReading', { n: props.item.point, label: props.item.label })
-          : t('pm.close.noteOn', { n: props.item.point })
-      }
+      aria-label={t('pm.close.noteOn', { n: props.item.point })}
+      aria-describedby={describe}
       onClick={props.onOpen}
     >
       {props.has ? t('pm.close.noteWritten') : t('pm.close.addNote')}
+      {describe ? (
+        <span id={describe} className="v2-sr">
+          {props.item.label}
+        </span>
+      ) : null}
     </button>
   );
 }
