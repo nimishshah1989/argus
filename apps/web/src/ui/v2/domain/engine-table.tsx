@@ -121,7 +121,8 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
 const ADDS_UP = /\bhours?\b|\bhrs\b|downtime|breakdowns|\bbd\b|cost|₹|entries|times/i;
 const NOT_ADDS = /mttr|mtbf|avg|average|%|\/|\bper\b|rate|share/i;
 /** A total or sub-total row the engine prints at the foot: it is the sum of the rows, not one of them. */
-const TOTAL_ROW = /^(plant )?total\b/i;
+// A quarter's total line under the annual months (ADR 0323) is a total too: it never counts in a share or a cut.
+const TOTAL_ROW = /^(plant )?total\b|^Q[1-4] total\b/i;
 
 /**
  * The column whose top rows make half of a loss: the table's own additive measure, else the first loss column whose

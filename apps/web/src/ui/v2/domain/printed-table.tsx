@@ -63,6 +63,7 @@ function useQuartered(table: PrintedTable): PrintedTable {
   const words: QuarterWords = {
     quarter: (n, yy) => t(yy ? 'elevate.quarterYear' : 'elevate.quarter', { n, yy }),
     soFar: (label) => t('elevate.soFar', { label }),
+    ofMonths: (head) => t('elevate.ofMonths', { head }),
     whole: (years) => t(years > 1 ? 'elevate.periodAvg' : 'elevate.yearAvg'),
     note: t('elevate.quarterNote'),
   };

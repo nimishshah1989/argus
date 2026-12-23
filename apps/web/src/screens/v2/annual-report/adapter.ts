@@ -1,3 +1,4 @@
+import { withQuarterLinesIn } from '@uptimo/shared/quarter-rows';
 import type { TFunction } from 'i18next';
 import { fill } from '../../../i18n/fill.js';
 import type { TakeawayData, TakeawayTone, Takeaways } from '../../../ui/v2/takeaway.js';
@@ -268,7 +269,8 @@ export function annualReportModel(reply: FiguresPart, t: TFunction): AnnualRepor
     ),
     figures: figuresOf(page.kpis),
     charts: page.charts.map((spec) => chartOf(spec, words)),
-    tables: tables.flatMap((table) =>
+    // The month table shows each quarter's total line (ADR 0323); the verdict and takeaways read the months alone.
+    tables: withQuarterLinesIn(tables).flatMap((table) =>
       table.title === caption
         ? [
             printedTable(
