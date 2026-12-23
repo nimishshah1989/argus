@@ -1,18 +1,24 @@
 /* eslint-disable i18next/no-literal-string -- column keys, entity kinds and tones only; every visible word goes through t() */
 import { useNavigate } from 'react-router-dom';
+import { doneElsewhere } from '@uptimo/domain/pm-day';
 import type { PmDayItem, PmDayReply } from '@uptimo/shared/pm-day';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
-import { StagePill } from '../pm-dates/Table.js';
+import { StagePill, useDayWords } from '../pm-dates/Table.js';
 import { pastAllowed } from '../pm-phase.js';
 import { hoursText, type T } from './model.js';
 
 /** The day's PMs: machine, type, who does it, how long it should take, and where it stands. */
 
 function People({ item, t }: { item: PmDayItem; t: T }) {
-  if (item.people.length === 0) return <span className="v2-sub">{t('pmday.nobody')}</span>;
+  if (item.people.length === 0)
+    return (
+      <span className="v2-sub">
+        {t(item.stage === 'done' ? 'pmday.nobody.done' : 'pmday.nobody')}
+      </span>
+    );
   return (
     <span className="v2-row v2-gap-6 v2-wrap">
       {item.people.map((one) => (
@@ -24,13 +30,19 @@ function People({ item, t }: { item: PmDayItem; t: T }) {
 
 /** A stored date by its stage; else an open job no date holds, or the plan's next due day that is no date yet. */
 function Stage({ item, reply, t }: { item: PmDayItem; reply: PmDayReply; t: T }) {
+  const dayText = useDayWords();
   if (item.stage !== null)
     return (
-      <StagePill
-        stage={item.stage}
-        job={item.jobStatus}
-        late={pastAllowed(reply.day, item.toleranceDays, reply.today)}
-      />
+      <span className="v2-row v2-gap-6 v2-wrap">
+        <StagePill
+          stage={item.stage}
+          job={item.jobStatus}
+          late={pastAllowed(reply.day, item.toleranceDays, reply.today)}
+        />
+        {item.doneOn && doneElsewhere(item, reply.day) ? (
+          <span className="v2-sub">{t('pmday.stage.doneOn', { day: dayText(item.doneOn) })}</span>
+        ) : null}
+      </span>
     );
   return (
     <KeyPill text={t(item.ticketId ? 'pmday.stage.job' : 'pmday.stage.next')} tone="neutral" />

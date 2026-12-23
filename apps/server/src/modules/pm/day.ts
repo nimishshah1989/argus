@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { pmDayLoad, type PmDayPerson } from '@uptimo/domain/pm-day';
+import { pmDayLoad, takesTime, type PmDayPerson } from '@uptimo/domain/pm-day';
 import { pmWorkingDay } from '@uptimo/domain/pm-lifecycle';
 import type {
   PmCalendarItem,
@@ -14,6 +14,15 @@ import { pmCalendarFor } from './calendar.js';
 import { rosterAvailability } from './ports.js';
 import { listOccurrences } from './repo/occurrences.js';
 import { occurrenceReplies } from './view.js';
+
+/** What only the stored date knows: its standard time, its people, and the day it was closed. */
+const ofDate = (
+  date: PmOccurrenceReply | undefined,
+): Pick<PmDayItem, 'standardMinutes' | 'people' | 'doneOn'> => ({
+  standardMinutes: date?.standardMinutes ?? null,
+  people: date?.assignments ?? [],
+  ...(date?.doneOn ? { doneOn: date.doneOn } : {}),
+});
 
 function itemOf(
   one: PmCalendarItem,
@@ -30,11 +39,10 @@ function itemOf(
     cell,
     title: one.title,
     ...(typeName === undefined ? {} : { typeName }),
-    standardMinutes: date?.standardMinutes ?? null,
     stage: one.stage,
     ...(one.jobStatus === undefined ? {} : { jobStatus: one.jobStatus }),
     toleranceDays: one.toleranceDays,
-    people: date?.assignments ?? [],
+    ...ofDate(date),
   };
 }
 
@@ -102,7 +110,8 @@ const rank = (person: PmDayPersonReply): number =>
 
 /**
  * One day of planned PMs (ADR 0317, PM32): the calendar's own PMs of the day, and each maintenance person's hours
- * against them. A missed PM took nobody's time, so it is listed and not counted. Nothing is written.
+ * against them. A missed PM, and one done on another day, took
+ * nobody's time that day, so it is listed and not counted. Nothing is written.
  */
 export async function pmDayFor(
   client: PoolClient,
@@ -114,7 +123,7 @@ export async function pmDayFor(
   const load = pmDayLoad(
     people,
     items
-      .filter((item) => item.stage !== 'missed')
+      .filter((item) => takesTime(item, day))
       .map((item) => ({
         id: item.key,
         minutes: item.standardMinutes,
