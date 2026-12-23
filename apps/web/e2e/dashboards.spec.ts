@@ -20,13 +20,10 @@ test('a head builds a dashboard, it survives a reload, and a shared copy hides a
   await expect(cards.first()).toBeVisible();
   const standard = await cards.count();
   expect(standard).toBeGreaterThan(3);
-  // Bhaven's review row 3 took My dashboard out of Today's tab row; since Park for later left the menu it opens from
-  // the profile menu (ADR 0320).
+  // Bhaven's row 3: My dashboard is off Today's tabs and, since ADR 0320, opens from the profile menu.
   const profile = await openProfile(page);
-  await expect(profile.getByRole('link', { name: 'My dashboard', exact: true })).toHaveAttribute(
-    'href',
-    '/analytics/today/dashboards',
-  );
+  const myDashboard = profile.getByRole('link', { name: 'My dashboard', exact: true });
+  await expect(myDashboard).toHaveAttribute('href', '/analytics/today/dashboards');
   await page.keyboard.press('Escape');
   await expect(profile).toBeHidden();
   // The role's dashboard is not the person's to change: a copy is.
