@@ -1,0 +1,169 @@
+/* S75 Report a problem or idea (ADR 0285). Tokens only. */
+.v2-report-page {
+  gap: var(--space-v2-gap);
+  max-width: 760px;
+}
+.v2-report-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.v2-report-done-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-v2-gain-tint);
+  color: var(--color-v2-gain);
+}
+.v2-report-lede {
+  margin: 0;
+}
+.v2-report-gap {
+  gap: 8px;
+}
+.v2-report-kinds {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.v2-report-kinds legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+.v2-report-kind {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-v2-inner);
+  min-height: 44px;
+  padding: var(--space-v2-inner);
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  cursor: pointer;
+}
+.v2-report-kind[data-on] {
+  border-color: var(--color-v2-accent);
+  background: var(--color-v2-selected);
+}
+.v2-report-kind input {
+  margin-top: 3px;
+  accent-color: var(--color-v2-accent);
+}
+.v2-report-kind:has(input:focus-visible) {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}
+.v2-report-kind-words {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.v2-report-kind-name {
+  color: var(--color-v2-ink);
+  font-weight: 600;
+}
+.v2-report-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 8px 8px 0 0;
+  list-style: none;
+}
+.v2-report-shots li {
+  position: relative;
+}
+.v2-report-shots img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 9px;
+  object-fit: cover;
+}
+/* A small round button on the corner, so the picture stays visible; ::before widens the tap area to 44px (gloves). */
+.v2-report-shot-remove {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 50%;
+  background: var(--color-v2-panel);
+}
+.v2-report-shot-remove::before {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  content: '';
+}
+.v2-report-facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: var(--space-v2-inner);
+  border-radius: 9px;
+  background: var(--color-v2-well);
+  font-size: var(--text-v2-secondary);
+}
+.v2-report-facts div {
+  display: grid;
+  grid-template-columns: minmax(120px, 30%) 1fr;
+  gap: var(--space-v2-inner);
+}
+.v2-report-facts dt {
+  color: var(--color-v2-ink-2);
+}
+.v2-report-facts dd {
+  margin: 0;
+  color: var(--color-v2-ink);
+  overflow-wrap: anywhere;
+}
+.v2-report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v2-report-mine {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-report-mine li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  padding: 10px 0;
+  border-top: 1px solid var(--color-v2-line);
+}
+.v2-report-mine li:first-child {
+  border-top: 0;
+}
+.v2-report-mine-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+@media (max-width: 560px) {
+  .v2-report-facts div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .v2-report-mine li {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

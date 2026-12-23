@@ -4,7 +4,8 @@
  * queue name, a job id, a plant id and a short error message, never a payload.
  */
 
-export type JobAlarm = 'job-failed' | 'timer-late';
+/** `reports-stuck`: app reports have waited over an hour although a GitHub key is set (feedback module). */
+export type JobAlarm = 'job-failed' | 'timer-late' | 'reports-stuck';
 
 const MAX_ERROR = 300;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

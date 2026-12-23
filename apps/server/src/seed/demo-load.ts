@@ -22,6 +22,7 @@ import {
   saveMachineModel,
 } from '../modules/plant/seed.js';
 import { initRefCounters } from '../modules/tickets/index.js';
+import { restoreReports, unsentReports, type CarriedReport } from '../modules/feedback/index.js';
 import { breakdownLogExport } from './breakdown-log-export.js';
 import { demoBreakdowns, type HistorySize } from './demo-breakdowns.js';
 import { settingsFor } from './cosmos.js';
@@ -107,7 +108,11 @@ export function assertDemoAllowed(env: { APP_ENV?: string }, options: DemoOption
  * A database for the demo holds the demo and prospects' trials of it, nothing else. The demo and its trials are all
  * the same invented plant, so they may sit together; a real customer never may.
  */
-async function assertDemoOnly(client: PoolClient, slug: string, reset: boolean): Promise<void> {
+async function assertDemoOnly(
+  client: PoolClient,
+  slug: string,
+  reset: boolean,
+): Promise<CarriedReport[]> {
   const others = await countOtherTenants(client, [DEMO_SLUG, slug], TRIAL_PLAN);
   if (others > 0)
     throw new Error(
@@ -115,14 +120,19 @@ async function assertDemoOnly(client: PoolClient, slug: string, reset: boolean):
         'The demo company lives in a database of its own.',
     );
   const existing = await lockTenantBySlug(client, slug);
-  if (!existing) return;
+  if (!existing) return [];
   if (!reset)
     throw new Error(
       slug === DEMO_SLUG
         ? 'demo: the demo company already exists; nothing was changed. Run demo:reset to rebuild it.'
         : `demo: a company at "${slug}" already exists; nothing was changed. Choose another address.`,
     );
+  // ADR 0285: reports from the app that have not reached the team yet outlive the rebuild (Bhaven reports from the
+  // demo, and it is rebuilt every night). Read under the old company's id, written back under the new one.
+  await client.query("SELECT set_config('app.tenant_id', $1, true)", [existing.id]);
+  const carried = await unsentReports(client, existing.id);
   await deleteTenantBySlug(client, slug);
+  return carried;
 }
 
 const companyOf = (options: DemoOptions): { slug: string; name: string; plan?: string } =>
@@ -141,7 +151,7 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
   const client = await owner.connect();
   try {
     await client.query('BEGIN');
-    await assertDemoOnly(client, company.slug, options.reset);
+    const carried = await assertDemoOnly(client, company.slug, options.reset);
     const tenantId = await insertTenant(client, {
       slug: company.slug,
       name: company.name,
@@ -157,6 +167,7 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
       passwordHash,
       mustChangePassword: !options.company,
     });
+    if (carried.length > 0) await restoreReports(client, tenantId, carried);
     await insertListItems(client, tenantId, plant.lists);
     await insertShifts(client, tenantId, plant.shifts);
     const settings = settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>

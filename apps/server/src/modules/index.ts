@@ -4,6 +4,7 @@ import { aiModule } from './ai/index.js';
 import { analyticsModule } from './analytics/index.js';
 import { conversationModule } from './conversation/index.js';
 import { dashboardsModule } from './dashboards/index.js';
+import { feedbackModule } from './feedback/index.js';
 import { filesModule } from './files/index.js';
 import { identityModule } from './identity/index.js';
 import { importsModule } from './imports/index.js';
@@ -44,4 +45,5 @@ export const modules: readonly ModuleDefinition[] = [
   sparesModule,
   rosterModule,
   safetyModule,
+  feedbackModule,
 ];

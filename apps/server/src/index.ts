@@ -32,6 +32,7 @@ import { startNotifyJobs, startRegisterJobs } from './modules/notifications/inde
 import { machinesWithOpenOccurrence, startPmAdvanceJobs } from './modules/pm/index.js';
 import { startPmJobs } from './modules/tickets/index.js';
 import { startSafetyJobs } from './modules/safety/index.js';
+import { feedbackConfigFromEnv, startFeedbackJobs } from './modules/feedback/index.js';
 import { startRetentionJobs } from './retention.js';
 import type { PgBoss } from 'pg-boss';
 
@@ -82,6 +83,8 @@ await startEngineJobs(jobs.boss, { pool }, role);
 await startRetentionJobs(jobs.boss, { pool }, role);
 await startJobWatch(jobs.boss, { pool });
 await startSafetyJobs(jobs.boss, { pool }, role);
+// Reports from inside the app go to GitHub from here, never from a request (ADR 0285).
+await startFeedbackJobs(jobs.boss, { pool, config: feedbackConfigFromEnv(process.env) }, role);
 
 if (role === 'worker') {
   console.log('SLA worker started (no HTTP listener)');
