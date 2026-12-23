@@ -82,3 +82,5 @@ Adds one button and its drawer form; every row above is unchanged.
 | Plan dates and done dates, target date, machine shift, routine, stage                              | CE-MTN-F-02      | same    | PM plan table in the card                                                          |
 | Plan or move a date without the PM page                                                            | Bhaven PM27      | new     | press a plan date: the date opens as a full page with its moves and next best days |
 | "Plan or move PM dates" link to the PM page                                                        | row 44           | renamed | "All machines on the PM page"                                                      |
+
+- PM24 (Bhaven 22 Dec): a done PM date in the PM plan table has a "PDF" button under "PM report" that downloads that PM's report (form CE-MTN-F-10). The PM page's list shows the same download beside the job number of a done PM.

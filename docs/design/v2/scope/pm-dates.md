@@ -27,3 +27,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 | PM compliance and Schedule compliance at the top of the PM page      | Bhaven PM4 | new  | First two tiles in the tile row, before Due soon; each opens Planned work          |
 | Crowded PM days and PM jobs in view                                  | Bhaven PM4 | same | Stay on Planned work                                                               |
 | PM load chart hover: the machines with a PM that day and their stage | Bhaven PM5 | new  | Hover on a day of "Where the PM load piles up": the count line, then one line each |
+
+- PM24 (Bhaven 22 Dec): a done date's row shows "Download PM report (PDF)" under its job number.

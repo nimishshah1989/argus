@@ -80,6 +80,7 @@ describe("a machine's PM plan, AMC and legal compliance (review rows 44, 45)", (
       'review.upkeep.col.shift',
       'review.upkeep.col.routine',
       'review.upkeep.col.stage',
+      'review.upkeep.col.report',
     ]);
     expect(texts(table.rows)).toEqual([
       [
@@ -91,6 +92,7 @@ describe("a machine's PM plan, AMC and legal compliance (review rows 44, 45)", (
         '—',
         'CNC lathe quarterly',
         'pmdates.stage.done',
+        'review.upkeep.pdf',
       ],
       [
         '2026-05-10',
@@ -101,7 +103,26 @@ describe("a machine's PM plan, AMC and legal compliance (review rows 44, 45)", (
         'review.upkeep.shifted',
         'CNC lathe quarterly',
         'pmdates.stage.proposed',
+        '—',
       ],
+    ]);
+  });
+
+  it("gives a done date's PM report a PDF button naming its job, and nothing to a date not done (PM24)", () => {
+    const table = pmPlanTable(
+      [
+        occurrence({
+          doneOn: '2026-02-12',
+          stage: 'done',
+          ticket: { id: '00000000-0000-4000-8000-0000000000d1', ref: 'PM-7', status: 'closed' },
+        }),
+        occurrence({ plannedOn: '2026-05-10' }),
+      ],
+      ctx,
+    );
+    expect(table.rows.map((row) => row.at(-1)?.action)).toEqual([
+      'pdf:00000000-0000-4000-8000-0000000000d1',
+      undefined,
     ]);
   });
 
