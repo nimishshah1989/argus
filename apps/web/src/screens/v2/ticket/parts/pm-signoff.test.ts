@@ -33,7 +33,7 @@ function card(signoffs: PmSignoffs | undefined, signable: PmSignSlot[]): string 
 
 describe('the PM report sign-off card', () => {
   it('names every place still to sign and offers only the places this login may sign', () => {
-    const html = card(undefined, ['maintenance', 'review']);
+    const html = card({}, ['maintenance', 'review']);
     expect(html).toContain('Still to sign: maintenance, production handover, review');
     expect(html).toContain('Sign as maintenance');
     expect(html).toContain('Review');
@@ -49,5 +49,12 @@ describe('the PM report sign-off card', () => {
     expect(html).toContain('12:00');
     expect(html).toContain('Way covers worn');
     expect(html).not.toContain('Not signed yet');
+  });
+
+  it('says in one quiet line that a report filed before sign-off has no signatures here', () => {
+    const html = card(undefined, []);
+    expect(html).toContain('Filed before sign-off was in the app');
+    expect(html).not.toContain('Not signed yet');
+    expect(html).not.toContain('Still to sign');
   });
 });

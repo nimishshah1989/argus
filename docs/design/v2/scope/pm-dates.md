@@ -29,3 +29,6 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 | PM load chart hover: the machines with a PM that day and their stage | Bhaven PM5 | new  | Hover on a day of "Where the PM load piles up": the count line, then one line each |
 
 - PM24 (Bhaven 22 Dec): a done date's row shows "Download PM report (PDF)" under its job number.
+- 23 Dec: the status pill of a date reads by phase in the same colours as the PM calendar: waiting for approval
+  (amber, clock), agreed (blue), in progress (blue, wrench), done (green, tick), late (red, alert). A late date
+  says so in words ("Confirmed, late"). A date with a job links to it ("Open the job PM-…").

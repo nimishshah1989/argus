@@ -158,10 +158,12 @@ async function filedJob() {
 describe('signing a filed PM report (ADR 0276 rule 5)', () => {
   it('takes maintenance, then production, then the review, each once, and shows what this login may sign', async () => {
     const job = await filedJob();
-    expect((await detail(job.id)).json().pmSignable).toEqual(['maintenance', 'review']);
+    // The head may sign maintenance; the review waits until production has taken the machine back.
+    expect((await detail(job.id)).json().pmSignable).toEqual(['maintenance']);
 
     const early = await sign(job.id, 'operator', { as: 'production' });
     expect(early.statusCode, early.body).toBe(409);
+    expect((await sign(job.id, 'plant_head', { as: 'review' })).statusCode).toBe(409);
 
     const maint = await sign(job.id, 'supervisor', { as: 'maintenance' });
     expect(maint.statusCode, maint.body).toBe(200);
@@ -173,6 +175,7 @@ describe('signing a filed PM report (ADR 0276 rule 5)', () => {
     // A shared floor phone is many people under one name: it cannot sign, though an operator's own login can.
     expect((await sign(job.id, 'shared-operator', { as: 'production' })).statusCode).toBe(403);
     expect((await sign(job.id, 'operator', { as: 'production' })).statusCode).toBe(200);
+    expect((await detail(job.id)).json().pmSignable).toEqual(['review']);
     const review = await sign(job.id, 'plant_head', {
       as: 'review',
       remarks: ' Watch the way covers ',
@@ -219,7 +222,26 @@ describe('signing a filed PM report (ADR 0276 rule 5)', () => {
       }),
     );
     expect(closed.statusCode, closed.body).toBe(200);
-    expect(await stored(smuggled.id)).not.toHaveProperty('signoffs');
+    expect(await stored(smuggled.id)).toMatchObject({ signoffs: {} });
+  });
+
+  it('never lets the one who signed for maintenance review it; the plant head or the admin reviews instead', async () => {
+    const job = await filedJob();
+    expect((await sign(job.id, 'head', { as: 'maintenance' })).statusCode).toBe(200);
+    expect((await sign(job.id, 'operator', { as: 'production' })).statusCode).toBe(200);
+    expect((await detail(job.id)).json().pmSignable).toEqual([]);
+    expect((await sign(job.id, 'head', { as: 'review' })).statusCode).toBe(409);
+    expect((await sign(job.id, 'plant_head', { as: 'review' })).statusCode).toBe(200);
+  });
+
+  it('leaves a report filed before sign-off was in the app unsigned, with no places to sign', async () => {
+    const job = await filedJob();
+    await f.admin.query(
+      "UPDATE breakdown_report SET pm_report = pm_report - 'signoffs' WHERE ticket_id = $1",
+      [job.id],
+    );
+    expect((await detail(job.id)).json().pmSignable).toEqual([]);
+    expect((await sign(job.id, 'supervisor', { as: 'maintenance' })).statusCode).toBe(409);
   });
 });
 

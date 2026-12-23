@@ -79,9 +79,11 @@ describe('the PM report sheet', () => {
   });
 
   it('carries a status line naming every missing signature, and none once all three have signed', () => {
-    expect(renderPmReportHtml(input())).toContain(
+    expect(renderPmReportHtml(input({ signoffs: {} }))).toContain(
       'Draft: Not signed by maintenance · Not handed over to production · Not reviewed',
     );
+    // filed before sign-off was in the app: no draft line
+    expect(renderPmReportHtml(input())).not.toContain('Draft:');
     const half = renderPmReportHtml(input({ signoffs: { maintenance: SIGNER } }));
     expect(half).toContain('Draft: Not handed over to production · Not reviewed');
     const all = renderPmReportHtml(
