@@ -2,6 +2,7 @@
    are drawn from data-kind, so the words stay in the catalogue. */
 
 .v2-em-page {
+  font-family: var(--font-v2-text);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -177,6 +178,35 @@
 .v2-sos[data-place='desk'] {
   right: 20px;
   bottom: max(20px, env(safe-area-inset-bottom));
+}
+/* A machine's page keeps room for the button, so it never sits on a control (the card actions are on the right):
+   a gutter on the right on a wide screen, an opaque band along the bottom on a narrow one. */
+html[data-sos='desk'] .v2-content {
+  padding-right: 92px;
+}
+@media (max-width: 760px) {
+  html[data-sos='desk'] .v2-content {
+    padding-right: 16px;
+    padding-bottom: calc(max(20px, env(safe-area-inset-bottom)) + 72px);
+  }
+  html[data-sos='desk'] .v2-drawer-scroll {
+    padding-bottom: calc(max(20px, env(safe-area-inset-bottom)) + 72px);
+  }
+  html[data-sos='desk'] body::after {
+    content: '';
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 14;
+    height: calc(max(20px, env(safe-area-inset-bottom)) + 64px);
+    border-top: 1px solid var(--color-v2-line);
+    background: var(--color-v2-page);
+  }
+  .v2-sos[data-place='desk'] {
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
 }
 .v2-sos:focus-visible {
   outline: 3px solid var(--color-v2-ink);

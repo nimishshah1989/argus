@@ -148,14 +148,8 @@ export const pmOccurrenceReplySchema = z
         .strict(),
     ),
     ticket: z.object({ id, ref: z.string(), status: z.string() }).strict().nullable(),
-    /**
-     * The machine's open breakdown, on a date that is due (its window has opened) or late and not done (Nimish 23
-     * Dec): every PM page shows it as "Machine down". Absent when the machine runs or the date is still far off.
-     */
-    machineDown: z
-      .object({ ticketId: id, ref: z.string().min(1).max(40) })
-      .strict()
-      .optional(),
+    /** On a done date: its filed report still misses a signature (ADR 0276 rule 5). Absent when all three signed. */
+    signoffPending: z.literal(true).optional(),
   })
   .strict();
 export type PmOccurrenceReply = z.infer<typeof pmOccurrenceReplySchema>;

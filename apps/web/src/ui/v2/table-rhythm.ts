@@ -44,8 +44,12 @@ export function tightColumns<R>(columns: readonly Col<R>[], rows: readonly R[]):
 /** The day a date column's sort value names: an ISO date's first 10 characters, or a timestamp's UTC day. */
 function dayOf(value: number | string): string {
   if (typeof value === 'number') {
+    // The day the reader sees (local time), not the UTC day: a ticket raised at 02:00 IST is on the 21st in its Date
+    // cell, and a UTC key put it in the 20th's band, so a log's grey and white stopped following its dates.
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toISOString().slice(0, 10);
+    if (Number.isNaN(date.getTime())) return String(value);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
   return /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : value;
 }

@@ -24,7 +24,7 @@ export const KIT_GROUPS: { key: KitGroup; title: string }[] = [
 const TABLE = `
 foundations | Design tokens | ../tokens.css | Every colour, size, font, gap, shadow and timing as --*-v2-* variables
 foundations | Base styles | v2.css | The .v2-app page base, focus ring and shared text classes
-foundations | Fonts | fonts/fonts.css | Self-hosted Inter (text), Geist (numbers) and Geist Mono (machine codes)
+foundations | Fonts | fonts/fonts.css | Self-hosted Inter: one family for words, numbers and codes (ADR 0313)
 foundations | Motion | motion.ts | The only animation: grow, draw, lift, reflow and ticking figures (with motion.css)
 foundations | Palette | palette.tsx | The Ctrl/Cmd K search dialog over the app's pages (not colours)
 foundations | Table looks | table-look.ts | How a column colours itself: meaning bars and top marks, category pills, no raw floats

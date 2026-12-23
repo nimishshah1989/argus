@@ -341,12 +341,14 @@
   --shadow-v2-rest: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
   --shadow-v2-raised: 0 6px 16px -4px rgb(16 24 40 / 0.1), 0 1px 3px rgb(16 24 40 / 0.06);
   --shadow-v2-overlay: 0 24px 48px -12px rgb(16 24 40 / 0.18);
-  /* v2 type: three families and five sizes, nothing else (LANGUAGE.md). Weight 400 text, 500 numbers, 600 titles. */
+  /* v2 type: one family and five sizes, nothing else (LANGUAGE.md, ADR 0313). Weight 400 text, 500 numbers, 600 titles.
+     Numbers and machine codes keep their own names but draw in Inter, numbers with tabular figures, so a row reads
+     as one hand (Nimish, 23 Dec: Geist numbers and Geist Mono codes beside Inter words looked like three fonts). */
   --font-v2-text:
     'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Noto Sans Gujarati',
     sans-serif;
-  --font-v2-num: 'Geist', 'Inter', -apple-system, system-ui, 'Noto Sans Gujarati', sans-serif;
-  --font-v2-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-v2-num: var(--font-v2-text);
+  --font-v2-mono: var(--font-v2-text);
   --text-v2-label: 12px;
   --text-v2-secondary: 13px;
   --text-v2-body: 14px;

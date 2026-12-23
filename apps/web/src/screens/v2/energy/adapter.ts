@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { TFunction } from 'i18next';
 import type { ChartSpec } from '../../../ui/chart/use-chart.js';
 import { fill } from '../../../i18n/fill.js';
@@ -341,7 +342,9 @@ export function energyModel(reply: FiguresPart, t: TFunction): EnergyModel | nul
   if (content?.kind !== 'energy') return null;
   const names: Names3 = {
     cell: (tile) =>
-      tile.key === '—' ? t('analytics.energy.noCell') : fill(t('v2m.reg.cell'), { n: tile.key }),
+      tile.key === '—'
+        ? t('analytics.energy.noCell')
+        : fill(t('v2m.reg.cell'), { n: bareCell(tile.key) }),
     place: (tile) => `${t('analytics.energy.axisLocation')} ${tile.key}`,
   };
   const cells = content.byCell.tiles;

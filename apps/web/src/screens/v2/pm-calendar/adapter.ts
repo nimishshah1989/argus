@@ -14,7 +14,7 @@ import {
   type PmComplianceView,
 } from '../../analytics/pm-calendar-view.js';
 import { dayValue, machineChip, shortDate } from '../printed-page/printed.js';
-import { calendarPhase, MACHINE_DOWN, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
+import { calendarPhase, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
 import type { Day, JobLook, Judged, OutcomeCount, PmCalendarModel, PmJob } from './model.js';
 import { pmCalendarWords } from './words.js';
 
@@ -53,9 +53,9 @@ export const REPLY_FIELDS = {
       'movable',
       'crowded',
       'suggestedOn',
-      'machineDown',
     ],
-    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId'],
+    // `signoffPending` is read by the Desk's PM tab, not by this page.
+    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId', 'signoffPending'],
   },
 } as const;
 
@@ -79,12 +79,9 @@ const endedOf = (item: PmCalendarItem): CalendarEvent['ended'] =>
   item.stage === 'done' || item.stage === 'missed' ? item.stage : undefined;
 
 /**
- * Where the job stands, as one colour, icon and word (Nimish 23 Dec). An open breakdown on a due or late PM's machine
- * wins: "Machine down (BD-…)" in the late colour. A cancelled date has no phase and keeps the plain planned look.
+ * Where the job stands, as one colour, icon and word (Nimish 23 Dec); red is only late or missed. A cancelled date has no phase and keeps the plain planned look.
  */
 function lookOf(item: PmCalendarItem, today: string, t: TFunction): JobLook {
-  if (item.machineDown)
-    return { ...MACHINE_DOWN, word: t('pmdates.phase.down', { ref: item.machineDown.ref }) };
   const phase = calendarPhase(item, today);
   if (phase === null) return { tone: 'plan', icon: 'wrench', word: statusWordOf(item, t) };
   const stageWord = statusWordOf(item, t);

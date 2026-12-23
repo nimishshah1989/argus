@@ -1,6 +1,7 @@
 import type { DrillReply, DrillReplyRow } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { EntityChipProps } from '../entity-chip.js';
+import { bareCell } from '../../../screens/v2/cell-name.js';
 import type { RowCell, RowsBehindColumn, RowsBehindModel, RowsBehindRow } from './rows-behind.js';
 
 type MachineRow = Extract<DrillReplyRow, { code: string }>;
@@ -144,7 +145,8 @@ function machineCell(ctx: Ctx, id: string): RowCell {
 
 function cellCell(ctx: Ctx, cell: string | null): RowCell {
   if (cell === null) return text(ctx.words.none);
-  const label = fill(ctx.words.cell, { n: cell });
+  // "Cell {{n}}" around a stored name that already says "Cell A" read "Cell Cell A"; the chip id stays the stored name.
+  const label = fill(ctx.words.cell, { n: bareCell(cell) });
   return { text: label, chip: { kind: 'cell', id: cell, label } };
 }
 

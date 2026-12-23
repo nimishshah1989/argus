@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
@@ -47,7 +48,7 @@ function tableOf(table: RegisterTable, c: CommonWords, t: Translate): TableModel
   const cellChip = (cell: string): Cell => ({
     text: cell,
     sort: Number(cell) || cell,
-    chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: cell }) },
+    chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: bareCell(cell) }) },
   });
   const machine = (cell: string): Cell => ({
     text: cell,

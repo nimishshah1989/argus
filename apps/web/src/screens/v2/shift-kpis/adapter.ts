@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { TFunction } from 'i18next';
 import { fill } from '../../../i18n/fill.js';
 import { levelOf, type HeatMatrixData, type HeatRow } from '../../../ui/v2/domain/heat-matrix.js';
@@ -85,7 +86,7 @@ function heatMatrix(
       first === 'Machine' && head !== ''
         ? machineChip(head)
         : first === 'Cell' && /^\d+$/.test(head)
-          ? cellChip(fill(t('v2r.cell'), { n: head }))
+          ? cellChip(fill(t('v2r.cell'), { n: bareCell(head) }))
           : undefined;
     return {
       head: chip ? chip.label : head,
