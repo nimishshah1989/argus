@@ -26,3 +26,9 @@ for on 14 Dec: a person chooses the cards. Wireframe `design/wireframes/S70-my-d
 | Item                         | Source   | v2  | Where in v2                                                      |
 | ---------------------------- | -------- | --- | ---------------------------------------------------------------- |
 | My dashboard tab under Today | ADR 0122 | yes | Moved to Park for later (`/analytics/park`), same page and route |
+
+## Park for later off the menu (23 Dec 2026; ADR 0320)
+
+| Item                | Source         | v2  | Where in v2                                                             |
+| ------------------- | -------------- | --- | ----------------------------------------------------------------------- |
+| My dashboard way in | Park for later | yes | Profile menu, first row (admin, head); same page and route; marks Today |

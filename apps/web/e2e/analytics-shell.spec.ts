@@ -13,7 +13,8 @@ const REPORTS_ROW = 'Screens in How the month and the year went';
  */
 /**
  * The menu of floor words (ADR 0086) in the approved order (ADR 0230): seven sections, Spares listed under Machines and
- * Park for later under Reports, then the desk. The sidebar (ADR 0234) and the phone menu list the same links.
+ * nothing else grouped (Park for later left the menu, ADR 0320), then the desk. The sidebar (ADR 0234) and the phone
+ * menu list the same links.
  */
 const MENU = [
   'Today',
@@ -23,7 +24,6 @@ const MENU = [
   'PM',
   'Team',
   'Reports',
-  'Park for later',
   'Chat',
   'Desk',
 ];

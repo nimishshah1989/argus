@@ -40,7 +40,8 @@ const entry = (group: LiveEntry['group'], screen: string) => {
 describe('the one tab row of a question page', () => {
   it('marks the Breakdown explorer on each of its routes, in Why machines stop’s row (the log first)', () => {
     const main = ['Breakdown log', '[Breakdown explorer]', 'Problems', 'Why-Why', 'Compare'];
-    // The explorer's second row (Bhaven's review row 59): the old tool's nine pages, the page's own pressed.
+    // The explorer's second row (Bhaven's review row 59): the old tool's nine pages, then Shift KPIs (ADR 0320), the
+    // page's own pressed.
     const nine = (pressed: string) =>
       [
         'BD % and PM split',
@@ -52,6 +53,7 @@ describe('the one tab row of a question page', () => {
         'Forecast Lab',
         'Money Matters',
         'OEM analytics',
+        'Shift KPIs',
       ].map((name) => (name === pressed ? `[${name}]` : name));
     for (const [screen, pressed] of [
       ['a3-mttr-mtbf', 'MTTR and MTBF'],
@@ -71,8 +73,8 @@ describe('the one tab row of a question page', () => {
       ...nine('Bottleneck analysis'),
     ]);
     expect(entry('machines', 'oem-analytics').tabs).toEqual([...main, ...nine('OEM analytics')]);
-    // The shift page is no item of the row: the explorer is marked, and no second row is drawn.
-    expect(entry('breakdowns', 'shift-kpis').tabs).toEqual(main);
+    // Shift KPIs is the row's last item since Park for later left the menu (ADR 0320).
+    expect(entry('breakdowns', 'shift-kpis').tabs).toEqual([...main, ...nine('Shift KPIs')]);
   });
 
   it('gives Manpower the team’s tabs and the PM calendar no row (ADR 0086, ADR 0100)', () => {
@@ -98,13 +100,10 @@ describe('the one tab row of a question page', () => {
     }
   });
 
-  it('gives My dashboard Park for later’s row', () => {
-    expect(row('/analytics/today/dashboards').tabs).toEqual([
-      'Park for later',
-      '[My dashboard]',
-      'Emergencies',
-      'Data checklist',
-    ]);
+  it('draws no row on My dashboard, which opens from the profile menu since Park for later left the menu (ADR 0320)', () => {
+    const r = row('/analytics/today/dashboards');
+    expect(r.label).toBeNull();
+    expect(r.tabs).toEqual([]);
   });
 
   it('puts Money Matters in the Breakdown explorer for a money role, and draws no row for a login it is withheld from', () => {

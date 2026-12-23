@@ -47,7 +47,7 @@ describe('the rail', () => {
 
   it('marks the section you are on, and names the entries in the floor’s words, then the desk', () => {
     // ADR 0086: seven floor words; the Guide is not on the rail. ADR 0230: the top menu's order, each grouped item
-    // (Spares under Machines, Park for later under Reports) right after its parent.
+    // (Spares under Machines) right after its parent. Park for later is off the menu (ADR 0320).
     const items = rail('head');
     expect(items.filter((item) => item.current).map((item) => item.id)).toEqual(['machines']);
     expect(items.map((item) => item.label)).toEqual([
@@ -58,13 +58,11 @@ describe('the rail', () => {
       'PM',
       'Team',
       'Reports',
-      'Park for later',
       'Chat',
       'Desk',
     ]);
     expect(items.filter((item) => item.under).map((item) => [item.id, item.under])).toEqual([
       ['spares', 'machines'],
-      ['park', 'reports'],
     ]);
   });
 });
