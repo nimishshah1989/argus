@@ -6,7 +6,7 @@ import type { ChartSpec } from '../../../ui/chart/chart-spec.js';
 import type { TableModel } from '../../../ui/v2/domain/engine-table.js';
 import { readable } from '../../../ui/v2/format.js';
 import type { RankedRow } from '../../../ui/v2/ranked-bars.js';
-import { lookOfHeader } from '../../../ui/v2/table-look.js';
+import { isLabelHead, lookOfHeader } from '../../../ui/v2/table-look.js';
 import { screenHref } from '../destinations.js';
 import { numberIn, type Translate } from '../figures/read.js';
 import { commonWords, tableWords } from '../figures/words.js';
@@ -85,8 +85,9 @@ function tableOf(
     title,
     // Each column colours itself as on the figure's own page (ADR 0061), read from the engine's heading.
     header: grid.header.map((label, column) => {
-      const look = lookOfHeader(label, numeric(grid, column), title);
-      return { label, numeric: numeric(grid, column), ...(look ? { look } : {}) };
+      const figures = numeric(grid, column) && !isLabelHead(label);
+      const look = lookOfHeader(label, figures, title);
+      return { label, numeric: figures, ...(look ? { look } : {}) };
     }),
     rows: kept.map((row) =>
       row.map((cell, column) => ({

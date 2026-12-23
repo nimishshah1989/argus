@@ -89,6 +89,22 @@ const columnsOf = (table: PrintedTable, end: number, recorded = false) =>
     .slice(1, table.header.length - end)
     .filter((at) => !recorded || table.rows.some((row) => /\d/.test(row[at]?.text ?? '')));
 
+/** What a section's line counts, in the page's own words, so its figure never stands without a name (23 Dec). */
+function measureOf(id: string, table: PrintedTable, t: TFunction): string {
+  if (id === 'people') return table.header[COL.hours]?.label ?? '';
+  if (id === 'specialization') return t('v2r.mp.byCategory');
+  return table.title.split(/ [—·] /).at(-1) ?? table.title;
+}
+
+/**
+ * Work a person did is not a loss: the page's tables draw their bars and totals in the neutral colour, and carry no
+ * running total (the table prints each person's share itself). Red stays for a problem (Nimish, 23 Dec).
+ */
+const asWork = (table: PrintedTable): PrintedTable => ({
+  ...table,
+  header: table.header.map((h) => (h.look === 'loss' ? { ...h, look: 'neutral' } : h)),
+});
+
 /** One kit line per section, over every row of its table (ADR 0035); null when the engine printed no such table. */
 function takeawaysOf(tables: PrintedTable[], halves: readonly string[], t: TFunction): Takeaways {
   const say_ = (key: string) => t(key) as string;
@@ -104,7 +120,14 @@ function takeawaysOf(tables: PrintedTable[], halves: readonly string[], t: TFunc
     Object.entries(items).map(([id, itemsOf]) => {
       const table = tables.find((candidate) => sectionOf(candidate.title, halves) === id);
       const meaning: Meaning = id.startsWith('monthly') ? { worse: 'high' } : MEANING;
-      return [id, table ? takeawayFor(itemsOf(table), meaning, say_) : null];
+      if (!table) return [id, null];
+      const all = itemsOf(table);
+      const line = takeawayFor(all, meaning, say_, measureOf(id, table, t));
+      // One person against "the others" is a fair line only among people who did some: three office logins at 0 h
+      // pulled the average down and made an ordinary month read 1.8 times the rest (23 Dec).
+      if (line.outlier === undefined) return [id, line];
+      const did = all.filter((item) => item.value > 0);
+      return [id, takeawayFor(did, meaning, say_, measureOf(id, table, t))];
     }),
   );
 }
@@ -274,7 +297,7 @@ export function manpowerModel(reply: FiguresPart, t: TFunction): ManpowerModel |
   const source = fill(words.source, { date: shortDate(reply.asOf) });
   const tables = tablesOf(page.tables, words, (t) =>
     t.title === TABLE ? chipsOf(t, COL.type, TYPE_CHIPS, words.all) : [],
-  );
+  ).map(asWork);
   const issues = issuesOf(page, tables, words.pair.fallback, t);
   return {
     verdict: verdictOfPage(page, issues.verdict, source, t),

@@ -90,3 +90,11 @@ The page becomes four layers: verdict, Fix first, one chart with switches, "All 
 | Item                                        | Source      | v2    | Where in v2                                           |
 | ------------------------------------------- | ----------- | ----- | ----------------------------------------------------- |
 | Specialization "By Fault Code" (codeMatrix) | old page a4 | built | the Specialization toggle's second form, engine table |
+
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards. It names its measure and puts the figure beside its owner ("BD Hours (Done): X has
+  88.08, 1.8× the average of the others"), and compares a person only with people who did some work. The tables' bars and
+  totals are neutral, since work done is not a loss; the unlabelled running share left the table, which prints
+  each person's "% of Total" itself.

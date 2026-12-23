@@ -13,7 +13,6 @@ import { Panel } from '../../../ui/v2/panel.js';
 import { Row } from '../../../ui/v2/row.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
-import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
@@ -112,14 +111,17 @@ function OldPage({ model }: { model: ManpowerModel }) {
         {model.tables.map((table, at) => {
           // The code form is drawn inside the Specialization card, not as a table of its own.
           if (table.title === SPECIALIZATION_BY_CODE) return null;
-          const drawn = (
-            <PrintedDataTable table={table} words={model.words.table} selected={selected} />
-          );
           const id = sectionOf(table.title, model.words.pair.fallback);
-          const takeaway = id === undefined ? null : (model.takeaways?.[id] ?? null);
+          const drawn = (
+            <PrintedDataTable
+              table={table}
+              words={model.words.table}
+              selected={selected}
+              takeaway={id === undefined ? null : model.takeaways?.[id]}
+            />
+          );
           return (
             <Fragment key={`${table.title}-${at}`}>
-              {takeaway ? <Takeaway data={takeaway} /> : null}
               {table.title === model.specialization.table ? (
                 <SpecializationCard
                   words={model.specialization}

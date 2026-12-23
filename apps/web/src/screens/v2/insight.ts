@@ -14,11 +14,17 @@ export const tagOf = (tone: TakeawayTone, t: Say) => t(`insight.tag.${tone}`);
  * since a line that says nothing only pushes the figures down (23 Dec).
  * Standing out from peers is a fact, not a breach, so the line is neutral too (ADR 0072, UX-RULES rule 60 as amended):
  * a tone is earned only by missing a target (`targetTakeaway`) or a change against the last period (`changeTakeaway`).
+ * With `measure` (the column's own heading) the line opens with it and puts the value beside the name it belongs to, so
+ * the figure cannot be read as the average (Nimish, 23 Dec).
  */
 export function outlierTakeaway(
   items: Item[],
   t: Say,
-  { worse = 'high', min = 1.5 }: { worse?: 'high' | 'low'; min?: number } = {},
+  {
+    worse = 'high',
+    min = 1.5,
+    measure,
+  }: { worse?: 'high' | 'low'; min?: number; measure?: string } = {},
 ): TakeawayData {
   const none: TakeawayData = {
     text: t('insight.none'),
@@ -35,7 +41,12 @@ export function outlierTakeaway(
   const n = worse === 'high' ? top.value / avg : avg / top.value;
   if (!Number.isFinite(n) || n < min) return none;
   return {
-    text: fill(t('insight.outlier'), { name: top.name, n: n.toFixed(1), value: top.shown }),
+    text: fill(t(measure === undefined ? 'insight.outlier' : 'insight.outlier.measure'), {
+      name: top.name,
+      n: n.toFixed(1),
+      value: top.shown,
+      measure: measure ?? '',
+    }),
     tone: 'neutral',
     tag: tagOf('neutral', t),
     outlier: top.name,
@@ -85,7 +96,11 @@ export function targetTakeaway(
  * items that make up at least half the total, when they are no more than a third of the items: "K of N make up P%
  * of the total" (P rounded to a whole percent), neutral, a fact and not a breach (ADR 0072). Otherwise null.
  */
-export function concentrationTakeaway(items: Item[], t: Say): TakeawayData | null {
+export function concentrationTakeaway(
+  items: Item[],
+  t: Say,
+  measure?: string,
+): TakeawayData | null {
   const n = items.length;
   const values = items
     .map((i) => i.value)
@@ -98,7 +113,15 @@ export function concentrationTakeaway(items: Item[], t: Say): TakeawayData | nul
   while (sum * 2 < total) sum += values[k++]!;
   if (k * 3 > n) return null;
   return {
-    text: fill(t('insight.concentration'), { k, n, pct: Math.round((sum / total) * 100) }),
+    text: fill(
+      t(measure === undefined ? 'insight.concentration' : 'insight.concentration.measure'),
+      {
+        k,
+        n,
+        pct: Math.round((sum / total) * 100),
+        measure: measure ?? '',
+      },
+    ),
     tone: 'neutral',
     tag: tagOf('neutral', t),
   };
@@ -135,13 +158,18 @@ export function changeTakeaway(
  * The one line a section opens with, picked from what its measure means, first that applies: target, change,
  * concentration (additive measures where high is worse), outlier. Never null: `outlierTakeaway` says when nothing stands out.
  */
-export function takeawayFor(items: Item[], meaning: Meaning, t: Say): TakeawayData {
+export function takeawayFor(
+  items: Item[],
+  meaning: Meaning,
+  t: Say,
+  measure?: string,
+): TakeawayData {
   const { worse, target, change, additive } = meaning;
   return (
     (target && targetTakeaway(items, target, t, { worse })) ||
     (change && changeTakeaway(change, t, { worse })) ||
-    (additive && worse === 'high' ? concentrationTakeaway(items, t) : null) ||
-    outlierTakeaway(items, t, { worse })
+    (additive && worse === 'high' ? concentrationTakeaway(items, t, measure) : null) ||
+    outlierTakeaway(items, t, { worse, measure })
   );
 }
 

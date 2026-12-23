@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router-dom';
-import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
+import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import { EngineTable, type TableModel } from '../../../ui/v2/domain/engine-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
@@ -72,9 +72,9 @@ export function TableWithDownload({
   const open = useContext(SplitOpen);
   return (
     <div className="v2-stack v2-gap-12">
-      {takeaway ? <Takeaway data={takeaway} /> : null}
       <EngineTable
         table={table}
+        takeaway={takeaway}
         onAction={open}
         aside={
           <DownloadExcel

@@ -66,9 +66,13 @@ function Section({
   const takeaway = model.takeaways[id];
   return (
     <div data-section={id}>
-      {takeaway ? <Takeaway data={takeaway} /> : null}
       {lead}
-      <PrintedDataTable table={compact} words={model.words.table} selected={selected} />
+      <PrintedDataTable
+        table={compact}
+        words={model.words.table}
+        selected={selected}
+        takeaway={takeaway}
+      />
       {table.rows.length > DEFAULT || table.header.length > DEFAULT ? (
         <Numbers table={table} selected={selected} />
       ) : null}

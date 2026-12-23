@@ -7,7 +7,6 @@ import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { SavedCopyNotice } from '../../../ui/v2/screen-states.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
-import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { fill } from '../../../i18n/fill.js';
@@ -142,8 +141,11 @@ export function CellLogView({
         </Panel>
       ) : (
         <>
-          {model.takeaways?.moves ? <Takeaway data={model.takeaways.moves} /> : null}
-          <EngineTable table={model.table} onAction={setCorrecting} />
+          <EngineTable
+            table={model.table}
+            onAction={setCorrecting}
+            takeaway={model.takeaways?.moves}
+          />
         </>
       )}
       <SourceLine text={model.source} />

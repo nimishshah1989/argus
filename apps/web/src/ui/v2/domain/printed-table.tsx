@@ -8,7 +8,7 @@ import {
   type TableWords,
 } from '../../../ui/v2/data-table.js';
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
-import type { Meaning } from '../takeaway.js';
+import type { Meaning, TakeawayData } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
 import { DownloadExcel } from '../download-excel.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
@@ -62,10 +62,13 @@ export function PrintedDataTable({
   table,
   words,
   selected,
+  takeaway,
 }: {
   table: PrintedTable;
   words: TableWords;
   selected?: string;
+  /** The section's own line, drawn in the card under its title (Nimish, 23 Dec: never loose between two cards). */
+  takeaway?: TakeawayData | null;
 }) {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
@@ -108,7 +111,7 @@ export function PrintedDataTable({
       }
       cut={cut}
       cutNote={t('elevate.cutNote')}
-      takeaway={printedTakeaway(table, t) ?? undefined}
+      takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
       onOpen={(r) => {
         const first = r.cells.flatMap((c) => c.chips)[0];
         if (first) open(first);

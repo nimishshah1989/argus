@@ -71,3 +71,8 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | Each table's opening line                                                                  | `takeawaysOf`       | changed | the same line, always in the neutral tone (UX-RULES 8a and rule 60 as amended): alarms live only in Fix first                                          |
 | "See the rows"                                                                             | `seeRowsFor`        | same    | the section's action inside All the numbers                                                                                                            |
 | BD % per cell against the plant                                                            | By Cell — Detail    | better  | a Fix-first card when a cell is 2× the plant's BD % or worse than its last 3 months                                                                    |
+
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards.
