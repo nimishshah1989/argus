@@ -1,0 +1,1 @@
+Every page: table columns are as wide as their values (the name column takes the spare room), tab rows are as wide as their tabs, the day-by-day figure calendar fits a phone, and figure tiles sit two to a row on a phone.

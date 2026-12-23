@@ -1,0 +1,90 @@
+/* One rhythm for every page (Nimish, 23 Dec 2026: "oversized boxes and columns look ridiculous; some rhythm, so it
+   looks consistent and professional"). Measured on every page of the demo company at 1440 and 390 px; each rule below
+   fixes a pattern that showed on many pages, in the kit, so no page code changes. Sizes come from the tokens.
+
+   The rules:
+   1. A table's label column takes the spare width; every other short column (a code, a delta, a date) is as wide as
+      its longest value. A 4-column table no longer spreads "▲ 4.3" across 600 px of empty cell.
+   2. A tab row is as wide as its tabs, not a grey slab across the page; on a phone it stays one line and scrolls.
+   3. A day-by-day calendar of figures keeps the day next to its figure: cells sized to their figures on a desk, and the
+      whole month fits a phone without scrolling sideways.
+   4. On a phone, figure tiles sit two to a row, so a page of eight figures is four rows, not eight screens of cards.
+   Loaded by sheets.ts after the base sheet; `.v2-app` lifts each rule over the base rule it refines. */
+
+/* 1. Table columns. `data-short` (table-rhythm columnWidths) marks a column whose every value is short. */
+.v2-app .v2-table td[data-short]:not(:first-child) {
+  width: 1%;
+}
+
+/* 2. Tab rows. */
+.v2-app .v2-page-tabs .v2-segmented {
+  width: fit-content;
+  max-width: 100%;
+}
+@media (max-width: 560px) {
+  .v2-app .v2-page-tabs .v2-segmented {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .v2-app .v2-page-tabs .v2-segmented > button {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+
+/* 3. Calendars of figures (a heat table whose cells carry the day in their corner). */
+.v2-app .v2-heat:has(td[data-corner]) {
+  width: auto;
+  min-width: min(100%, 560px);
+}
+.v2-app .v2-heat:has(td[data-corner]) td {
+  min-width: 72px;
+}
+@media (max-width: 560px) {
+  .v2-app .v2-heat:has(td[data-corner]) {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .v2-app .v2-heat:has(td[data-corner]) :is(th, td) {
+    min-width: 0;
+    padding-inline: 4px;
+  }
+  .v2-app .v2-heat td[data-corner] {
+    height: 44px;
+    font-size: var(--text-v2-secondary);
+  }
+  .v2-app .v2-heat-corner {
+    left: 4px;
+  }
+}
+
+/* 4. Figure tiles on a phone. */
+@media (max-width: 560px) {
+  .v2-app .v2-tile-set,
+  .v2-app .v2-tile-set > .v2-show-detail[open] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .v2-app .v2-tile-set > .v2-kpi {
+    padding: var(--space-v2-inner);
+  }
+  .v2-app .v2-tile-set .v2-kpi-value {
+    font-size: var(--text-v2-title);
+    overflow-wrap: anywhere;
+  }
+  .v2-app .v2-tile-set .v2-kpi-row {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 560px) {
+  .v2-app .v2-tile-set .v2-kpi :has(> .v2-delta) {
+    flex-wrap: wrap;
+  }
+  .v2-app .v2-tile-set .v2-kpi .v2-delta {
+    max-width: 100%;
+    border-radius: 8px;
+    white-space: normal;
+  }
+}
