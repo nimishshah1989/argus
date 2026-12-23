@@ -164,3 +164,6 @@ Bhaven's review rows 73-79 (20 Dec, ADR 0201): the Desk is the phone app. Nothin
 23-Dec-2026 (PR 1162, one design rhythm): a row's quick button wears the ADR 0150 tiers: filled (primary) on the row
 waiting longest, the key-action tier on every other row (it was the neutral Cancel/Back tier). Late clocks read red
 (`[data-late]` lifted in `ui/v2/rhythm.css`) and an empty list is one line. Nothing added or removed.
+23-Dec-2026 (ADR 0313, Nimish's card "Approve, PM jobs only here"): a sixth tab, PM (`/desk/pm`), between Mine and
+Team: Add a PM, then Being worked, Due now, Waiting for production, Coming up and Done in the last 14 days, one button
+per row. PM jobs leave the Mine list and its badge; nothing else removed.
