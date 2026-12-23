@@ -135,7 +135,7 @@ export const analyticsV2MachinesEn = {
   'v2m.rows.kind.stopped': 'Machine stopped',
   'v2m.rows.kind.support': 'Support',
   'v2m.rows.kind.general': 'General work',
-  'v2m.rows.machine.active': 'Running',
+  'v2m.rows.machine.active': 'In service',
   'v2m.rows.machine.idle': 'Idle',
   'v2m.rows.machine.scrapped': 'Scrapped',
 };

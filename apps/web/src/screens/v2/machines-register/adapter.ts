@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
@@ -86,7 +87,7 @@ function listTable(
       : {
           text: cell,
           sort: Number(cell) || cell,
-          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: cell }) },
+          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: bareCell(cell) }) },
         };
   return engineTable(
     { ...table, rows: byCategorySize(table.rows, table.header) },
@@ -207,16 +208,29 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
       : null,
   ].filter((table): table is TableModel => table !== null);
   const printed = printedTables(page, c, t);
+  // Every box on a register counts that register's machines, so each opens that register's machines, never every
+  // register's (Nimish, 23 Dec): a link to the same drawer "See the N machines" opens, not a drill of the box's own
+  // figure (drill-equals-figure: a box opens no rows its own number does not count).
+  const { drill } = pageDrill(page, t);
+  const link = drill
+    ? {
+        href: `?register=${page.id}&drawer=figure:${encodeURIComponent(drill.figure)}`,
+        label: drill.label,
+      }
+    : undefined;
   return {
     id: page.id,
     label,
     verdict,
-    kpis: summary.map((kpi, i) => kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source)),
+    kpis: summary.map((kpi, i) => {
+      const card = kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source);
+      return link ? { ...card, link } : card;
+    }),
     tables: [...splits, ...printed],
     ...viewsOf(splits, printed),
     ...(fix.page ? { fix: fix.page } : {}),
     ...(glance ? { glance } : {}),
-    ...pageDrill(page, t),
+    ...(drill ? { drill } : {}),
   };
 }
 

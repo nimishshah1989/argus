@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import type { Machine, Person } from '@uptimo/shared/config';
 import type { Ticket } from '@uptimo/shared/replies';
@@ -78,7 +79,7 @@ function cellData(facts: EntityFacts, name: string, t: Translate): CellDetailDat
   const down = rows.filter((row) => row.state === 'down').length;
   const total = rows.reduce((sum, row) => sum + row.hours.value, 0);
   return {
-    name: fill(t('v2m.reg.cell'), { n: name }),
+    name: fill(t('v2m.reg.cell'), { n: bareCell(name) }),
     machineCount: fill(t('v2m.entity.machines'), { n: inCell.length }),
     mix: [
       ...(down > 0
