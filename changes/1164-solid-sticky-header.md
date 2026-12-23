@@ -1,0 +1,1 @@
+- Sticky page header is now near-solid, so text no longer shows through it when you scroll.

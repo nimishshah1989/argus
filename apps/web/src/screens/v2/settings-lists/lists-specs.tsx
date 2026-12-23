@@ -116,7 +116,8 @@ function extraFields(p: ListSpecInput) {
 /** What a row says under its label: a failure code's old codes, a category's register, else its flags. */
 function lookOf(p: ListSpecInput): CrudSpec<ListItemReply>['look'] {
   if (p.aliases) return (row) => ({ title: row.label, sub: aliasesOf(row) });
-  if (p.register) return (row, c) => ({ title: row.label, sub: registerOf(row, c) });
+  // A category's register has its own column; under the label too, every row printed it twice (live demo, 23 Dec).
+  if (p.register) return (row) => ({ title: row.label });
   return (row, c) => ({ title: row.label, sub: flagsOf(row, c, p.flags) });
 }
 
