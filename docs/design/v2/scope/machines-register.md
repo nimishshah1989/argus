@@ -103,6 +103,12 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | "Broken down now", hours this month, breakdowns in 90 days        | not in the reply the register loads      | not used (wireframe shows them): later, with a figure  |
 | Reliability advice and PM drift cards and rows                    | PR #892 (`reliabilityAdvice`, `pmDrift`) | not on this base: they join the same signal list later |
 
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards. The age line reads "Age: TC-03 has 14y, 1.7× the average of the others". Cell, serial and
+  model stay on the left even when they are digits. "Edit document details" is a small "Edit" beside the document number.
+
 ## Bhaven's review, 19 Dec (rows 25, 29, 32, 37, 50; ADR 0207)
 
 | Item                                                                       | Source             | v2      | Where in v2                                              |

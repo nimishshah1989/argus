@@ -3,8 +3,8 @@ import type { PgBoss } from 'pg-boss';
 import { withTenant } from '../../kernel/index.js';
 import { isPushEndpoint } from './endpoint.js';
 import { pushPayload } from './kinds.js';
-import { queueSends } from './notify.js';
-import { sendPush, type PushResult } from './push.js';
+import { isUrgent, queueSends, sendQueueOf } from './notify.js';
+import { sendPush, URGENT_PUSH, type PushResult } from './push.js';
 import {
   deleteSubscription,
   lockPendingNotification,
@@ -22,6 +22,8 @@ const FIRST_WAIT_MS = 60_000;
 /** A job that wakes before the app's clock says the row is due waits at least this long before looking again. */
 const RECHECK_MS = 1_000;
 const GROWTH = 4;
+/** An emergency push that failed is tried again within seconds; its next round follows a minute later anyway. */
+const URGENT_RETRY_MS = 10_000;
 
 /** Wait after failed try number `attempt` (1-based): 1, 4, 16 then 64 minutes. */
 export function backoffMs(attempt: number): number {
@@ -50,7 +52,9 @@ function failure(row: PendingNotification, code: string, now: Date, retryable: b
   return {
     status: 'pending',
     attempts,
-    nextAttemptAt: new Date(now.getTime() + backoffMs(attempts)),
+    nextAttemptAt: new Date(
+      now.getTime() + (isUrgent(row.kind) ? URGENT_RETRY_MS : backoffMs(attempts)),
+    ),
     lastError: code,
   };
 }
@@ -68,7 +72,8 @@ async function attemptPush(
   if (phones.length === 0)
     return { outcome: failure(row, 'no_subscription', now, false), delivered: 0 };
   const payload = pushPayload(row.kind, row.ticketId);
-  const results: PushResult[] = await Promise.all(phones.map((p) => sendPush(p, payload)));
+  const urgency = isUrgent(row.kind) ? URGENT_PUSH : undefined;
+  const results: PushResult[] = await Promise.all(phones.map((p) => sendPush(p, payload, urgency)));
   const failed: { code: string; gone: boolean }[] = [];
   for (const [i, result] of results.entries()) {
     if (result.ok) continue;
@@ -100,12 +105,10 @@ export async function processNotification(
     if (row.nextAttemptAt > deps.now) {
       const wake = Math.max(row.nextAttemptAt.getTime(), deps.now.getTime() + RECHECK_MS);
       if (deps.boss)
-        await queueSends(
-          tx,
-          deps.boss,
-          [{ tenantId, notificationId, attempt: row.attempts }],
-          new Date(wake),
-        );
+        await queueSends(tx, deps.boss, [{ tenantId, notificationId, attempt: row.attempts }], {
+          startAfter: new Date(wake),
+          queue: sendQueueOf(row.kind),
+        });
       return { outcome: 'skipped', delivered: 0 };
     }
     const { outcome, delivered } =
@@ -114,12 +117,10 @@ export async function processNotification(
         : { outcome: failure(row, 'no_sender', deps.now, false), delivered: 0 };
     await recordOutcome(tx, { tenantId, id: notificationId, now: deps.now }, outcome);
     if (outcome.status === 'pending' && deps.boss)
-      await queueSends(
-        tx,
-        deps.boss,
-        [{ tenantId, notificationId, attempt: outcome.attempts }],
-        outcome.nextAttemptAt,
-      );
+      await queueSends(tx, deps.boss, [{ tenantId, notificationId, attempt: outcome.attempts }], {
+        startAfter: outcome.nextAttemptAt,
+        queue: sendQueueOf(row.kind),
+      });
     return { outcome: outcome.status === 'pending' ? 'retry' : outcome.status, delivered };
   });
 }

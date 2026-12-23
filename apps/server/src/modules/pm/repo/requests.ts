@@ -44,21 +44,22 @@ export async function saveRequests(
 }
 
 /**
- * The PMs the Floor lists, by id: every open date planned up to `through` (a late one too), and each ended date that
- * holds a request and changed on or after `since`, so production still reads the answer.
+ * The PMs the Floor may list, by id: every open date planned up to `through` (a late one too), every PM done on or
+ * after `doneSince`, and each missed or cancelled date that holds a request and changed on or after `changedSince`.
  */
 export async function upcomingIds(
   tx: Db,
   tenantId: string,
-  range: { through: string; since: Date },
+  range: { through: string; doneSince: string; changedSince: Date },
 ): Promise<string[]> {
   const rows = (
     await tx.query(
       `SELECT id FROM pm_occurrence
         WHERE tenant_id = $1
           AND ((state = ANY($2::text[]) AND planned_on <= $3::date)
-            OR (state <> ALL($2::text[]) AND requests <> '[]'::jsonb AND updated_at >= $4))`,
-      [tenantId, PM_OCCURRENCE_OPEN_STATES, range.through, range.since],
+            OR (state = 'done' AND done_on >= $4::date)
+            OR (state IN ('missed', 'cancelled') AND requests <> '[]'::jsonb AND updated_at >= $5))`,
+      [tenantId, PM_OCCURRENCE_OPEN_STATES, range.through, range.doneSince, range.changedSince],
     )
   ).rows as { id: string }[];
   return rows.map((row) => row.id);

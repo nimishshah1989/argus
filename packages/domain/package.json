@@ -21,6 +21,7 @@
     "./pm-figures": "./src/pm-figures.ts",
     "./pm-analysis": "./src/pm-analysis.ts",
     "./pm-requests": "./src/pm-requests.ts",
+    "./pm-day": "./src/pm-day.ts",
     "./capacity": "./src/capacity/index.ts"
   },
   "dependencies": {

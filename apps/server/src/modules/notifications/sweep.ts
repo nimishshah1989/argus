@@ -43,7 +43,7 @@ export async function sweepNotifications(deps: {
           tx,
           boss,
           rows.map((r) => ({ tenantId, notificationId: r.id, attempt })),
-          now,
+          { startAfter: now },
         );
       result.requeued += lost.length;
     });

@@ -1,4 +1,4 @@
-import { Fragment, type ReactElement, type ReactNode } from 'react';
+import { Fragment, type ComponentProps, type ReactElement, type ReactNode } from 'react';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { PrintedDataTable, type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
@@ -38,7 +38,10 @@ export function PageBody({
   /** Drawn right under the figure tiles (a Show detail for the figures that do not fit above the fold). */
   fold?: ReactNode;
   /** A screen's own frame for one table (Manpower's Specialization toggle); it is handed the table as drawn. */
-  around?: (table: PrintedTable, drawn: ReactElement) => ReactElement;
+  around?: (
+    table: PrintedTable,
+    drawn: ReactElement<ComponentProps<typeof PrintedDataTable>>,
+  ) => ReactElement;
 }) {
   const { current } = useEntityParam();
   const selected = current?.kind === 'machine' ? current.id : undefined;

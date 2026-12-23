@@ -5,7 +5,16 @@ import { PageActions } from '../../../ui/v2/button.js';
 import './doc-head.css';
 
 /** The bar itself, with no reads: the number and title, then the page's actions. */
-export function DocHeadBar({ head, children }: { head: Required<Head>; children?: ReactNode }) {
+export function DocHeadBar({
+  head,
+  edit,
+  children,
+}: {
+  head: Required<Head>;
+  /** A quiet edit beside the number it changes (Nimish, 23 Dec: not a big button alone at the far right). */
+  edit?: ReactNode;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   return (
     <PageActions
@@ -14,6 +23,7 @@ export function DocHeadBar({ head, children }: { head: Required<Head>; children?
           <strong className="v2-doc-head-title">{head.title}</strong>
           <span className="v2-doc-head-no">
             {t('review.doc.number')} <strong>{head.formNo}</strong>
+            {edit}
           </span>
         </div>
       }

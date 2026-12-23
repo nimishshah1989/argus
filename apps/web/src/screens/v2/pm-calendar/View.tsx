@@ -1,5 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- entity kinds, role names and typed unions only; every visible word comes from the model */
 import { lazy, Suspense, useContext, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { PageActions } from '../../../ui/v2/button.js';
 import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
@@ -17,6 +19,7 @@ import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { pmDayHref } from '../pm-day/model.js';
 import { MoveFailed } from './move.js';
 import { MovePanel, useRestoreFocus } from './move-panel.js';
 import type { Judged, PmCalendarModel, PmJob, PmMoveRequest } from './model.js';
@@ -101,19 +104,26 @@ function CalendarPanel({
   onDrop: (id: string, day: string) => Promise<void>;
 }) {
   const open = useContext(EntityOpenContext);
+  const navigate = useNavigate();
+  const { t } = useTranslation();
   const w = model.words.calendar;
   return (
-    <Panel title={w.title} sub={model.calendarSub} aside={<Legend model={model} />}>
+    <Panel
+      title={w.title}
+      sub={`${model.calendarSub} ${t('pmday.calendarHint')}`}
+      aside={<Legend model={model} />}
+    >
       <div aria-busy={loading}>
         <Suspense fallback={<Skeleton blocks={2} />}>
           <MonthCalendar
             events={model.events}
             editable={model.canMove && !busy}
             initialDate={model.today}
-            words={{ label: w.title, today: w.today }}
+            words={{ label: w.title, today: w.today, openDay: t('pmday.openDay') }}
             onMove={onDrop}
             onRange={onRange}
             onOpen={(code) => open({ kind: 'machine', id: code })}
+            onOpenDay={(day) => navigate(pmDayHref(day))}
           />
         </Suspense>
         {model.jobs.length === 0 && !loading ? <p className="v2-sub">{w.empty}</p> : null}

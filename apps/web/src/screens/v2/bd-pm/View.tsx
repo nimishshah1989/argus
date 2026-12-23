@@ -1,5 +1,5 @@
 import { FIRST_FIGURES, MoreFigures } from '../printed-page/more-figures.js';
-import { Takeaway } from '../../../ui/v2/takeaway.js';
+import { cloneElement } from 'react';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { PageBody } from '../printed-page/PageBody.js';
 import { sectionOf } from './adapter.js';
@@ -27,14 +27,7 @@ export function BdPmView({
       around={(table, drawn) => {
         const id = sectionOf(table.title);
         const takeaway = id === undefined ? null : (model.takeaways?.[id] ?? null);
-        return takeaway ? (
-          <>
-            <Takeaway data={takeaway} />
-            {drawn}
-          </>
-        ) : (
-          drawn
-        );
+        return takeaway ? cloneElement(drawn, { takeaway }) : drawn;
       }}
     />
   );

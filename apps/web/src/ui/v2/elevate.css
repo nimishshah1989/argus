@@ -116,10 +116,12 @@
 }
 .v2-running-cell[data-running]::after {
   /* Drawn, not written: the share is a reading aid, so the cell's text and its name stay the engine's own number. */
-  content: attr(data-running) / '';
+  content: attr(data-running) ' ' attr(data-running-word) / '';
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
   font-weight: 400;
+  text-transform: lowercase;
+  white-space: nowrap;
 }
 
 /* A month grid read as heat (withHeat): the whole cell takes the kit's neutral heat step, as HeatMatrix cells do. */
@@ -219,11 +221,8 @@
 .v2-app .v2-table :is(th, td).v2-row-action {
   border-left: 0;
 }
-/* 3. A heading sits over its values: a number column's sort mark goes before the word, so the word's end lines up with
-      the digits' end; a short heading never breaks onto two lines. */
-.v2-app .v2-table th.v2-num-head .v2-sort {
-  flex-direction: row-reverse;
-}
+/* 3. A heading sits over its values (right-aligned over numbers); its sort mark comes after the word in every column,
+      number or not, so a row of headings reads one way (Nimish, 23 Dec); a short heading never breaks onto two lines. */
 .v2-app .v2-table th:not([data-wrap]) {
   white-space: nowrap;
 }
