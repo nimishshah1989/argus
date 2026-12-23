@@ -11,6 +11,7 @@ import {
 const words: QuarterWords = {
   quarter: (n, yy) => (yy ? `Q${n} ${yy} avg/month` : `Q${n} avg/month`),
   soFar: (label) => `${label} (so far)`,
+  ofMonths: (head) => `${head} avg of the months`,
   whole: (years) => (years > 1 ? 'Period avg/month' : 'Year avg/month'),
   note: 'per month',
 };
@@ -50,7 +51,7 @@ const labels = (t: PrintedTable) => t.header.map((h) => h.label);
 const row = (t: PrintedTable) => t.rows[0]!.map((c) => c.text);
 
 describe('quarter averages on month tables (ADR 0322)', () => {
-  it('a full year: each quarter is the average per month of its three months, then the year', () => {
+  it("a full year: each quarter sits after its three months, the year after the table's own columns", () => {
     const given = table(
       'Month-on-Month — PM Hours by Cell (2025)',
       MONTHS,
@@ -62,16 +63,33 @@ describe('quarter averages on month tables (ADR 0322)', () => {
       { asOf: '2025-12-31', firstDay: '2025-01-01', year: 2025 },
       words,
     );
-    expect(labels(out).slice(-5)).toEqual([
+    expect(labels(out)).toEqual([
+      'Cell',
+      'Jan',
+      'Feb',
+      'Mar',
       'Q1 avg/month',
+      'Apr',
+      'May',
+      'Jun',
       'Q2 avg/month',
+      'Jul',
+      'Aug',
+      'Sep',
       'Q3 avg/month',
+      'Oct',
+      'Nov',
+      'Dec',
       'Q4 avg/month',
+      'Total',
       'Year avg/month',
     ]);
     // 3+6+9 = 18 / 3; dashes are zeros; (18+6+0+60) / 12 = 7.
-    expect(row(out).slice(-5)).toEqual(['6', '2', '0', '20', '7']);
-    expect(out.header.slice(-5).every((h) => h.summary && h.numeric)).toBe(true);
+    const summary = out.header.flatMap((h, at) => (h.summary ? [at] : []));
+    expect(summary.map((at) => out.rows[0]![at]!.text)).toEqual(['6', '2', '0', '20', '7']);
+    expect(summary.every((at) => out.header[at]!.numeric)).toBe(true);
+    // The engine's own cells keep their values in their new places.
+    expect(out.rows[0]![5]!.text).toBe('1');
     expect(out.note).toBe('per month');
   });
 
@@ -98,6 +116,7 @@ describe('quarter averages on month tables (ADR 0322)', () => {
     // Only Nov and Dec count: one quarter, (4 + 0) / 2 = 2.
     expect(labels(out).slice(-2)).toEqual(['Q4 avg/month (so far)', 'Year avg/month (so far)']);
     expect(row(out).slice(-2)).toEqual(['2', '2']);
+    expect(out.note).toBe('per month');
   });
 
   it('averages print with a decimal when the months do', () => {
@@ -132,12 +151,16 @@ describe('quarter averages on month tables (ADR 0322)', () => {
       { asOf: '2026-02-20', firstDay: '2025-11-03', year: 2026 },
       words,
     );
-    expect(labels(out).slice(-3)).toEqual([
+    expect(labels(out).slice(1)).toEqual([
+      'Nov 25',
+      'Dec 25',
       'Q4 25 avg/month',
+      'Jan 26',
+      'Feb 26',
       'Q1 26 avg/month (so far)',
       'Period avg/month (so far)',
     ]);
-    expect(row(out).slice(-3)).toEqual(['3', '6', '4.5']);
+    expect(row(out).slice(1)).toEqual(['2', '4', '3', '5', '7', '6', '4.5']);
   });
 
   it("leaves rate tables, stock tables and the old software's own quarters alone", () => {
@@ -149,8 +172,14 @@ describe('quarter averages on month tables (ADR 0322)', () => {
       'Machines added month by month',
     ])
       expect(takesQuarters(table(title, MONTHS, twelve), days.year)).toBe(false);
-    const old = table('Month-on-Month', MONTHS, twelve, ['Q1 Avg']);
-    expect(withQuarters(old, days, words)).toBe(old);
+    const old = table('Month-on-Month', MONTHS, twelve, ['Q1 Avg', 'Q2 25 Avg']);
+    const relabelled = withQuarters(old, days, words);
+    // The old software's quarters keep their numbers and say they are plain averages of the months.
+    expect(labels(relabelled).slice(-2)).toEqual([
+      'Q1 avg of the months',
+      'Q2 25 avg of the months',
+    ]);
+    expect(relabelled.rows).toBe(old.rows);
   });
 
   it("gives no quarters without the read's days, or with fewer than three months", () => {
@@ -161,6 +190,22 @@ describe('quarter averages on month tables (ADR 0322)', () => {
     );
     expect(withQuarters(given, null, words)).toBe(given);
     expect(takesQuarters(table('PM hours', ['Jan', 'Feb'], ['1', '2']), 2025)).toBe(false);
+  });
+
+  it('moves filter chips and the measure with their columns', () => {
+    const given: PrintedTable = {
+      ...table('PM hours', MONTHS.slice(0, 4), ['1', '2', '3', '4'], ['Total']),
+      chips: [{ key: 'x', label: 'x', match: { column: 4, value: '4' } }],
+      meaning: { column: 5 } as PrintedTable['meaning'],
+    };
+    const out = withQuarters(
+      given,
+      { asOf: '2025-04-30', firstDay: '2025-01-01', year: 2025 },
+      words,
+    );
+    expect(labels(out)[5]).toBe('Apr');
+    expect(out.chips[0]!.match!.column).toBe(5);
+    expect(out.meaning!.column).toBe(labels(out).indexOf('Total'));
   });
 
   it('reads cells: a dash is zero, no records and blanks are nothing', () => {

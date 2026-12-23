@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { withQuarterLinesIn } from '@uptimo/shared/quarter-rows';
 import '../../../i18n/index.js';
 import { answerKey, keyPage, realT } from '../printed-page/test-support.js';
 import { annualReportModel, FIGURE } from './adapter.js';
@@ -16,7 +17,12 @@ const line = (id: string) => model().takeaways[id]?.text ?? '';
 
 describe('S24 Annual Report from the engine reply', () => {
   it('keeps all 12 tables whole (the View sorts and collapses; the model keeps every row)', () => {
-    expect(model().tables.map((t) => t.rows.length)).toEqual(page.tables.map((t) => t.rows.length));
+    // The month table also carries a total line after each quarter (ADR 0323).
+    expect(model().tables.map((t) => t.rows.length)).toEqual(
+      withQuarterLinesIn(page.tables).map((t) => t.rows.length),
+    );
+    const months = model().tables.find((t) => t.title === 'Month by month')!;
+    expect(months.rows.filter((row) => /^Q[1-4] total/.test(row[0]?.text ?? ''))).toHaveLength(4);
   });
 
   it('captions the untitled table as the commentary form', () => {
