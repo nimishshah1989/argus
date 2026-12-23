@@ -1,4 +1,3 @@
-/* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
 import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
 import { ChoiceControl } from './choice-control.js';
 import { SEARCH_FROM } from './search-select.js';
@@ -7,9 +6,9 @@ import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
 import { Takeaway, type TakeawayData } from './takeaway.js';
 import { isSmall } from './table-rules.js';
-import { Icon } from './icons.js';
 import {
   ExpandButton,
+  RowOpenButton,
   LookCell,
   MeasureCell,
   looksOf,
@@ -145,14 +144,11 @@ function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
                     onToggle={() => toggle(key)}
                   />
                 ) : null}
-                <button
-                  type="button"
-                  className="v2-icon-btn"
-                  aria-label={`${t.words.open} ${t.rowLabel?.(row) ?? key}`}
-                  onClick={(e) => (e.stopPropagation(), t.onOpen(row))}
-                >
-                  <Icon name="chevronRight" />
-                </button>
+                <RowOpenButton
+                  word={t.words.open}
+                  name={t.rowLabel?.(row) ?? key}
+                  onOpen={() => t.onOpen(row)}
+                />
               </td>
             </tr>
             {t.expand && opened.includes(key) ? (

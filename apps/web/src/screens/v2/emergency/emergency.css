@@ -2,6 +2,7 @@
    are drawn from data-kind, so the words stay in the catalogue. */
 
 .v2-em-page {
+  font-family: var(--font-v2-text);
   display: flex;
   flex-direction: column;
   align-items: center;

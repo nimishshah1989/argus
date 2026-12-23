@@ -18,15 +18,16 @@
 .v2-app .v2-table td[data-short]:not(:first-child) {
   width: 1%;
 }
-/* A table with no free-text column hugs its content, and its card hugs the table: a machine's name stays next to
-   its numbers. A table that needs the room still fills its card. */
-.v2-app .v2-table:not(:has(td[data-wide])) {
+/* A table fills its card (Nimish, 23 Dec: a table that stops partway "looks incomplete"); the spare width goes to its
+   word columns, since the short ones are as wide as their longest value. Only a short table of three columns or
+   fewer hugs its content, with its card hugging it, so a machine's name stays next to its numbers. */
+.v2-app .v2-table:not(:has(th:nth-child(4))) {
   width: auto;
-  min-width: min(100%, 640px);
+  min-width: min(100%, 480px);
 }
-.v2-app .v2-table-card:not(:has(td[data-wide])) {
+.v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))) {
   width: fit-content;
-  min-width: min(100%, 640px);
+  min-width: min(100%, 480px);
   max-width: 100%;
 }
 /* A stacked page (crud.css lines its blocks up at the left) never grows past the screen: a hugging table inside one
@@ -201,4 +202,60 @@
   .v2-app .v2-table td[data-short] {
     white-space: nowrap;
   }
+}
+
+/* 10. A row's open button (Nimish, 23 Dec: "not a proper open button"): a small secondary button, full strength on
+   every row, at the right edge of every table (table-parts RowOpenButton). Its column is as wide as the button. On a
+   phone the word folds away and the arrow stays a bordered 36 px button. */
+/* A wide table that scrolls sideways keeps the button in view: its column is pinned to the card's right edge, on the
+   row's own background, with a hairline where the scrolled columns pass under it. */
+.v2-app .v2-table :is(th, td).v2-row-action {
+  position: sticky;
+  right: 0;
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+.v2-app .v2-table tbody td.v2-row-action {
+  z-index: 1;
+  border-left: 1px solid var(--color-v2-line);
+  background: var(--color-v2-panel);
+}
+.v2-app .v2-table th.v2-row-action {
+  z-index: 3;
+}
+.v2-app .v2-table :is(th, td).v2-row-action:not(:first-child) {
+  padding-inline: 8px;
+}
+.v2-app
+  .v2-table
+  tbody
+  tr:is(:hover, [data-band='1'], [data-selected='true'], [data-worst='true'], [data-cut])
+  > td.v2-row-action {
+  background: inherit;
+}
+.v2-app .v2-row-open {
+  gap: 4px;
+  padding-inline: 10px 6px;
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .v2-app .v2-row-open {
+    width: 36px;
+    padding: 0;
+  }
+  .v2-app .v2-row-open-word {
+    display: none;
+  }
+}
+
+/* 11. One font (Nimish, 23 Dec: "Open" and the Problem column looked like another font): every control takes the
+   page's family, so a button, a field or a list never falls back to the browser's own. */
+.v2-app :is(button, input, select, textarea) {
+  font-family: var(--font-v2-text);
+}
+/* A code (a machine's TC-12, a ticket's BD-0543) is a name, not a figure in a column: Inter's even-width figures would
+   pad its dash and digits apart, so a code keeps the font's own spacing. */
+.v2-app :is(.v2-code, .v2-ref) {
+  font-variant-numeric: normal;
 }
