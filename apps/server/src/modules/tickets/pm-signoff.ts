@@ -25,14 +25,34 @@ export function pmSignProblem(
     return { status: 403, message: 'This place on the PM report is not yours to sign' };
   if (signoffs[slot])
     return { status: 409, message: 'This place on the PM report is already signed' };
-  if (slot === 'production' && !signoffs.maintenance)
-    return { status: 409, message: 'Maintenance signs the PM report before production takes it' };
-  const other =
-    slot === 'production' ? 'maintenance' : slot === 'maintenance' ? 'production' : null;
-  if (other && signoffs[other]?.personId === signer.personId)
-    return { status: 409, message: 'One person cannot sign for both maintenance and production' };
+  const before = BEFORE[slot];
+  if (before && !signoffs[before]) return { status: 409, message: ORDER_MESSAGE[slot] };
+  const twice = APART[slot].find((other) => signoffs[other]?.personId === signer.personId);
+  if (twice)
+    return { status: 409, message: `One person cannot sign for both ${slot} and ${twice}` };
   return null;
 }
+
+/** The order the form is signed in: maintenance, then production takes the machine back, then the review. */
+const BEFORE: Record<PmSignSlot, PmSignSlot | null> = {
+  maintenance: null,
+  production: 'maintenance',
+  review: 'production',
+};
+const ORDER_MESSAGE: Record<PmSignSlot, string> = {
+  maintenance: '',
+  production: 'Maintenance signs the PM report before production takes it',
+  review: 'Production takes the machine back before the PM report is reviewed',
+};
+/**
+ * The places one person may not both sign: whoever signs the work for maintenance neither hands the machine back for
+ * production nor reviews their own work. A review is never stuck by this: the plant head and the admin may review too.
+ */
+const APART: Record<PmSignSlot, readonly PmSignSlot[]> = {
+  maintenance: ['production', 'review'],
+  production: ['maintenance'],
+  review: ['maintenance'],
+};
 
 /** The places this person may sign now, in the form's order (the job's detail shows a button for each). */
 export function pmSignable(

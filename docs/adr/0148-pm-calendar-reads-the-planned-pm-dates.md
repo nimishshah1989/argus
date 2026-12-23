@@ -21,3 +21,12 @@ ADR 0095 made a planned PM date (`pm_occurrence`) walk from proposed to done wit
 - The calendar's chips gain two states in the kit (`CalendarEvent.ended`: done in the gain colour with a tick, missed in the loss colour with a cross); a planned chip's icon becomes a wrench so the tick means done only.
 - Existing tests that build a calendar item, a move or a date reply gain the new fields; no assertion about behaviour changed.
 - The engine's figure changes with the code, and the data stamp carries the build, so every plant's figures recompute on deploy.
+
+## Addendum, 23 Dec 2026: colours by where a PM stands (Nimish)
+
+- Every PM chip, the job list's status and the PM dates list read one phase: waiting for approval (amber, clock:
+  proposed or notified), agreed (blue, flag: confirmed, locked, assigned), being worked (blue, wrench), done (green,
+  tick), late or missed (red, alert: missed, or past its last allowed day and not done). A plan's projection waits;
+  an open job no date holds is agreed. The calendar carries a key with each colour, icon and word.
+- **Machine down.** A PM that is due (its allowed window has opened) or late, on a machine with an open breakdown,
+  shows red with a stop icon and "Machine down (BD-…)". The calendar reply names that breakdown (`machineDown`).

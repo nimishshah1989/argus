@@ -92,3 +92,15 @@ a handover signed by production, and a PDF like form CE-MTN-F-10, as a draft bef
 - **Rule 7 (PM12).** The maintenance head (anyone who plans PMs) may confirm a date; the date records who confirmed it
   and when. Proposing another date stays production's (maintenance moves a date instead), and the head's PM list does
   not ask them to confirm: it is a right, not a duty. `pm.answer` itself is unchanged.
+
+## Addendum, 23 Dec 2026 (live demo check of PR 1153)
+
+- **Sign order.** Maintenance signs first, then production takes the machine back, then the review. A place signed
+  out of order is refused with 409 and says which place must sign first.
+- **No self-review.** The person who signed maintenance cannot review the same report, and the reviewer cannot be
+  the maintenance signer. When the head signs maintenance, the plant head or an admin reviews, so no report is
+  left without a possible reviewer.
+- **Reports filed before sign-off existed.** A report filed before PR 1153 has no sign-off record at all. It shows
+  one quiet line, "Filed before sign-off was in the app, so it has no signatures here", offers no place to sign
+  (signing gives 409), and its PDF prints no draft status line. A report filed from now on starts with an empty
+  sign-off record.

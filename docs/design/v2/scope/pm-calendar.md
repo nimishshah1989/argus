@@ -98,3 +98,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | A drag moves the date itself (production is asked again)    | ADR 0148 point 3             | built   | drag and "Move date" send the date's own move; a plan's projection keeps the old move and its rules        |
 | PM and schedule compliance from the dates                   | ADR 0148 point 5             | built   | the two compliance tiles and the judged panel                                                              |
 | A planned chip's icon                                       | ADR 0148                     | changed | wrench (was a tick), so a tick means done only                                                             |
+
+- 23 Dec (Nimish): chips, the key and the job list status are coloured by phase: waiting for approval, agreed,
+  being worked, done, late or missed, and "Machine down" for a due or late PM whose machine has an open breakdown.
+  Each has its own icon and word, so colour never says it alone.

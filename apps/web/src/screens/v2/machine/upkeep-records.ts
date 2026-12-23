@@ -61,14 +61,23 @@ const PM_COLS = [
   'shift',
   'routine',
   'stage',
+  'report',
 ];
 
+/** A done date's PM report: a button that downloads its PDF (Bhaven PM24); the action id names the job. */
+export const PDF_ACTION = 'pdf:';
+
 /** The PM plan: every planned date, oldest first, with the day it must be done by (plan day plus tolerance). */
-export function pmPlanTable(items: readonly PmOccurrenceReply[], ctx: Ctx): TableModel {
+export function pmPlanTable(
+  items: readonly PmOccurrenceReply[],
+  ctx: Ctx,
+  opens = false,
+): TableModel {
   const rows = [...items]
     .sort((a, b) => a.plannedOn.localeCompare(b.plannedOn))
     .map((item) => [
-      text(item.plannedOn),
+      // a planner's press on the day opens that date as a full page, with its moves (PM27)
+      opens ? { ...text(item.plannedOn), action: item.id } : text(item.plannedOn),
       text(ctx.t(`review.upkeep.source.${item.source}`)),
       text(item.ticket?.ref),
       text(item.doneOn),
@@ -77,6 +86,9 @@ export function pmPlanTable(items: readonly PmOccurrenceReply[], ctx: Ctx): Tabl
       text(item.source === 'move' ? ctx.t('review.upkeep.shifted') : null),
       text(item.planTitle),
       text(ctx.t(`pmdates.stage.${item.stage}`)),
+      item.stage === 'done' && item.ticket
+        ? { text: ctx.t('review.upkeep.pdf'), sort: 1, action: `${PDF_ACTION}${item.ticket.id}` }
+        : text(null),
     ]);
   return table('pm', PM_COLS, rows, ctx);
 }

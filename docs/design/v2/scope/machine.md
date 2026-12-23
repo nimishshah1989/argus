@@ -72,3 +72,15 @@ Adds one button and its drawer form; every row above is unchanged.
 | Chat about this machine: messages, photos, files, mentions, ticks, typing                               | `PUT /conversation/work/machine/:id` (ADR 0156) | new | "Talk about this machine" card after open work; "Open the chat" joins it; the page alone writes nothing |
 
 - 22 Dec sweep: "People who worked on it" says "{time}, includes a clock left running over 12 h" for a person with over 12 h on one breakdown. The stored minutes are not changed.
+
+## PM planning on the machine page (Bhaven's 22 Dec PM27 and row 44)
+
+| Item                                                                                               | Source           | v2      | Where in v2                                                                        |
+| -------------------------------------------------------------------------------------------------- | ---------------- | ------- | ---------------------------------------------------------------------------------- |
+| How often: Default (the category's plan), 2 times a week to once a year, custom every N days; Save | old machine card | new     | PM planning card, head and admin only; saves the machine's own PM plan             |
+| Next PM dates from the frequency, Monday to Saturday, a year ahead, each with Add to plan          | old machine card | new     | PM planning card under How often, head and admin only                              |
+| Plan dates and done dates, target date, machine shift, routine, stage                              | CE-MTN-F-02      | same    | PM plan table in the card                                                          |
+| Plan or move a date without the PM page                                                            | Bhaven PM27      | new     | press a plan date: the date opens as a full page with its moves and next best days |
+| "Plan or move PM dates" link to the PM page                                                        | row 44           | renamed | "All machines on the PM page"                                                      |
+
+- PM24 (Bhaven 22 Dec): a done PM date in the PM plan table has a "PDF" button under "PM report" that downloads that PM's report (form CE-MTN-F-10). The PM page's list shows the same download beside the job number of a done PM.

@@ -10,7 +10,7 @@ export interface PmSignTarget {
 }
 
 /** Why a PM report cannot be signed: no such job, not a PM job, or not filed yet. */
-export type PmSignMiss = 'missing' | 'not-pm' | 'not-filed';
+export type PmSignMiss = 'missing' | 'not-pm' | 'not-filed' | 'before-signoff';
 
 /**
  * Locks the job's latest report row and reads its signatures (ADR 0276 rule 5). Only a closed PM job with a stored PM
@@ -39,6 +39,7 @@ export async function pmSignTarget(
     )
   ).rows[0] as { id: string; signoffs: PmSignoffs | null } | undefined;
   if (!report) return 'not-filed';
+  if (report.signoffs === null) return 'before-signoff';
   return { reportId: report.id, signoffs: report.signoffs ?? {} };
 }
 

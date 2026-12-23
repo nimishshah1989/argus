@@ -135,6 +135,7 @@ export const pmEn = {
   'pm.sign.missing': 'Still to sign: {{list}}',
   'pm.sign.allSigned': 'Signed, handed over and reviewed',
   'pm.sign.notYet': 'Not signed yet',
+  'pm.sign.before': 'Filed before sign-off was in the app, so it has no signatures here.',
   'pm.sign.slot.maintenance': 'Maint. supervisor',
   'pm.sign.slot.production': 'Prod. supervisor (handover taken)',
   'pm.sign.slot.review': 'Reviewed by',

@@ -50,8 +50,12 @@ function Chip({ info }: { info: EventDisplayInfo }) {
       className="v2-cal-event"
       data-crowded={event.crowded ? 'true' : undefined}
       data-ended={event.ended}
+      data-tone={event.look?.tone}
     >
-      <Icon name={ICON[event.ended ?? (event.open ? 'open' : 'planned')]} size={12} />
+      <Icon
+        name={event.look?.icon ?? ICON[event.ended ?? (event.open ? 'open' : 'planned')]}
+        size={12}
+      />
       {event.crowded ? <Icon name="alert" size={12} /> : null}
       {name}
       <span className="v2-sr">{` — ${event.aria}`}</span>
@@ -86,6 +90,8 @@ export default function MonthCalendar(props: MonthCalendarProps) {
           startEditable: e.movable,
           durationEditable: false,
           extendedProps: e,
+          // the chip's colour is set on the library's own event box, from the tokens (month-skin.css)
+          ...(e.look ? { className: `v2-cal-tone-${e.look.tone}` } : {}),
         }))}
         editable={editable}
         eventStartEditable={editable}

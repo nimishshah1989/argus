@@ -261,7 +261,9 @@ async function reportParts(
   const stored = await report.loadReport(client, row.id as string);
   if (row.raised_channel !== 'pm' || row.status !== 'closed' || !stored?.pmReport)
     return { report: stored };
-  return { report: stored, pmSignable: pmSignable(stored.pmReport.signoffs ?? {}, ctx) };
+  // a report filed before sign-off was in the app has no places to sign (ADR 0276 rule 5)
+  const signoffs = stored.pmReport.signoffs;
+  return { report: stored, pmSignable: signoffs ? pmSignable(signoffs, ctx) : [] };
 }
 
 async function pmPlanForTicket(

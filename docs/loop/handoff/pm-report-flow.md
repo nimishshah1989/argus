@@ -14,14 +14,11 @@ once PR 1133 (cell names) has merged (one branch per thread). Seed commit: ADR 0
   PDF CE-MTN-F-10 with status line until handover.
 - (d) Demo samples of a full PM (PM19); PM12 maintenance-side confirm.
 
-## Status (22 Dec, 19:20Z)
+## Status (23 Dec, 01:30Z)
 
-- (a) merged as PR 1140 (92621b0), with the demo-test fixes and the unticked start on the old close.
-- (b) and (c) in PR 1153 on `claude/project-thread-8xzjd2`. Seeds (protected files and test changes): step b, step c,
-  review fixes, PM12 rework; `Plan-base:` is the last seed. Waits for Nimish's approval card before merge.
-- As built: number stays on filing; `pm_report.signoffs` {maintenance, production, review}, one person each, own
-  login (shared floor logins refused), production after maintenance, not the same person on both;
-  `GET /tickets/:id/pm-pdf` (pm.view). PM12: confirm allowed to anyone who plans PMs, propose-date stays production's,
-  not in the head's to-do list. Routes 304.
-- Left: (d) demo sample of a full PM (PM19); machine page PM plan (row 44/PM27); PM types (PM30/31); remaining rows.
-- Not verified on Cosmos or the demo. The see-through sticky header is the kit's glass token (another thread).
+- (a) PR 1140 and (b)+(c) PR 1153 merged (f815549, 23 Dec ~01:25Z, Nimish approved).
+- PR 1163: machine page PM planning (PM27, row 44), compliance tiles (PM4), load hover (PM5), PDF per done PM
+  (PM24), demo PM sample with sign-offs (PM19). Frequency saves the machine's own pm_plan (PUT/POST
+  /settings/pm-plans); next dates are web-side (machine/pm-frequency.ts).
+- Next: PM calendar coloured by stage (Nimish 23 Dec 01:18Z), yearly calendar Excel (PM25/26), PM types (PM30/31),
+  day view (PM32), floor Upcoming PM (PM11), ISO number (PM1), analytics (PM20/21). PM18/PM22/PM29 wait on Bhaven.

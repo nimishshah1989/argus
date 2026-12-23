@@ -120,9 +120,9 @@ function statusCell(job: PmJob, words: PmCalendarWords['legend']) {
   return (
     <div className="v2-row v2-gap-6">
       <KeyPill
-        text={job.statusWord}
-        tone={job.status === 'open' ? 'neutral' : 'plan'}
-        icon={job.status === 'open' ? 'clock' : 'check'}
+        text={job.look?.word ?? job.statusWord}
+        tone={job.look?.tone ?? 'plan'}
+        icon={job.look?.icon ?? 'wrench'}
       />
       {job.crowded ? <KeyPill text={words.crowded} tone="risk" icon="alert" /> : null}
     </div>

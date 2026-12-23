@@ -98,12 +98,66 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
           undone: missed ? [skipped] : [],
           readings,
           comments: missed ? 'One point left for the next visit: part not in stores.' : null,
+          ...reportNotes(roll, visit.checklist, missed),
         },
       },
     });
+    await signVisit(client, url, ctx.asOf, visit.on);
     done += 1;
   }
   return done;
+}
+
+/** Sample notes on the report (ADR 0276): one point's note, the first section's comment, and why a point was left. */
+function reportNotes(
+  roll: Dice,
+  checklist: readonly PmChecklistItem[],
+  missed: boolean,
+): {
+  notes?: Record<string, string>;
+  sectionComments?: Record<string, string>;
+  undoneReason?: string;
+} {
+  const ticks = checklist.filter((item) => item.kind === 'tick');
+  const noted = roll.next() < 0.6 ? roll.pick(ticks) : null;
+  const section = checklist.find((item) => item.section)?.section;
+  return {
+    ...(noted ? { notes: { [noted.id]: roll.pick(POINT_NOTES) } } : {}),
+    ...(section && roll.next() < 0.4
+      ? { sectionComments: { [section]: roll.pick(SECTION_COMMENTS) } }
+      : {}),
+    ...(missed
+      ? { undoneReason: 'Part not in stores; ordered, to be done at the next visit.' }
+      : {}),
+  };
+}
+
+const POINT_NOTES = [
+  'Slight wear seen, adjusted and tightened.',
+  'Topped up to the mark.',
+  'Cleaned; filter to be changed at the next visit.',
+  'Minor leak at the joint, sealed.',
+];
+const SECTION_COMMENTS = [
+  'Way covers worn: replace at the next PM.',
+  'All checks normal.',
+  'Coolant tank cleaned and refilled.',
+];
+
+/**
+ * The sign-offs a filed report collects (ADR 0276 rule 5), from each signer's own login: the maintenance supervisor,
+ * production taking the machine back, and the maintenance head's review. The last week's reports are left part way,
+ * so the demo shows a report waiting for production and one waiting for review.
+ */
+async function signVisit(client: LiveClient, url: string, asOf: string, on: string): Promise<void> {
+  const age = (Date.parse(asOf) - Date.parse(on)) / 86_400_000;
+  const sign = (who: string, as: string, remarks?: string) =>
+    client.call(who, 'POST', `${url}/pm-signoff`, { as, ...(remarks ? { remarks } : {}) });
+  await sign('navya', 'maintenance');
+  if (age <= 2) return;
+  await sign(age % 2 < 1 ? 'vihaan' : 'aarush', 'production');
+  if (age <= 6) return;
+  await sign('tarak', 'review', 'Reviewed. Readings within the usual range.');
 }
 
 /** Every reading of the form, a few thousandths of a millimetre each: sample values, not the plant's limits. */

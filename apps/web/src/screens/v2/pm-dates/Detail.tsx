@@ -14,7 +14,9 @@ import { Checklist, History, PeoplePicker } from './detail-parts.js';
 import { DayPicker } from './DayPicker.js';
 import { movesFor, type Move, type PmDate } from './model.js';
 import { StagePill, useDayWords } from './Table.js';
+import { pastAllowed } from '../pm-phase.js';
 import { shownRef } from '../ticket-ref.js';
+import { TicketLink } from './TicketLink.js';
 
 /** The moves that need no more than a press (and an optional reason). */
 const PLAIN: readonly PmOccurrenceCommand[] = ['confirm', 'lock', 'unlock', 'start'];
@@ -76,6 +78,17 @@ function Facts({ item }: { item: PmDate }) {
     ...(item.doneOn ? [{ id: 'done', label: t('pmdates.doneOn'), value: day(item.doneOn) }] : []),
   ];
   return <FactList facts={facts} />;
+}
+
+/** The job itself, one press away (the 23 Dec demo check found it as plain text). */
+function JobLink({ item }: { item: PmDate }) {
+  const { t } = useTranslation();
+  if (!item.ticket) return null;
+  return (
+    <TicketLink id={item.ticket.id}>
+      {t('pmdates.openJob', { ref: shownRef(item.ticket.ref) })}
+    </TicketLink>
+  );
 }
 
 type Open = 'propose-date' | 'move' | 'people' | 'cancel' | null;
@@ -177,10 +190,14 @@ export function PmDateDetail({
   return (
     <div className="v2-pmd-detail">
       <div className="v2-pmd-pills">
-        <StagePill stage={item.stage} />
+        <StagePill
+          stage={item.stage}
+          late={pastAllowed(item.plannedOn, item.toleranceDays, reply.today)}
+        />
       </div>
       <NextStep item={item} />
       <Facts item={item} />
+      <JobLink item={item} />
       <Moves moves={movesFor(item, actor, reply.today)} busy={run.isPending} press={press} />
       <ErrorNotice error={run.error instanceof Error ? run.error.message : ''} />
       <MoveForm

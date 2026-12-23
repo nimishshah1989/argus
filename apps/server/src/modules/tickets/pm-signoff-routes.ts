@@ -11,6 +11,11 @@ const MISSES: Record<PmSignMiss, Refusal> = {
   missing: refuse(404, 'not_found', 'Unknown ticket'),
   'not-pm': refuse(409, 'conflict', 'Only a PM job has a PM report to sign'),
   'not-filed': refuse(409, 'conflict', 'This PM report is not filed yet'),
+  'before-signoff': refuse(
+    409,
+    'conflict',
+    'This PM report was filed before sign-off was in the app',
+  ),
 };
 
 type Auth = NonNullable<Awaited<ReturnType<typeof requireAuth>>>;

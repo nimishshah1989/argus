@@ -44,12 +44,18 @@ function timeText(value: Date | string, timeZone: string): string {
   }).format(new Date(value));
 }
 
+/** A cell as the plant says it: "Cell 7", never "Cell Cell A" when the stored name already says Cell. */
+const cellText = (cell: string): string =>
+  /^cell\b/i.test(cell.trim()) ? cell.trim() : `Cell ${cell.trim()}`;
+
 function meta(label: string, value: string | null): string {
   return `<div class="meta"><div class="label">${esc(label)}</div><div class="value">${esc(value || '—')}</div></div>`;
 }
 
 /** The sheet's status line: what is still missing; absent once maintenance, production and the review have signed. */
 function statusLine(report: PmReport): string {
+  // filed before sign-off was in the app: no draft line, the signature boxes stay blank as on paper
+  if (report.signoffs === undefined) return '';
   const missing = pmMissingSignatures(report.signoffs);
   if (missing.length === 0) return '';
   return `<div class="status">Draft: ${esc(missing.map((slot) => SLOT_WORDS[slot]).join(' · '))}</div>`;
@@ -68,7 +74,7 @@ function header(input: PmPdfInput): string {
     ${meta('M/c no', input.machine.code)}
     ${meta('Plan date', dayText(input.plannedOn))}
     ${meta('Actual date', dayText(input.doneOn))}
-    ${meta('Category / cell', [category, input.machine.cell ? `Cell ${input.machine.cell}` : ''].filter(Boolean).join(' / '))}
+    ${meta('Category / cell', [category, input.machine.cell ? cellText(input.machine.cell) : ''].filter(Boolean).join(' / '))}
   </section>`;
 }
 

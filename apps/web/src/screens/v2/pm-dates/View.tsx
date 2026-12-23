@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- class names, keys and route ids only; every visible word goes through t() */
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
@@ -12,6 +12,10 @@ import { ChromeContext, EntityShell, WhoContext } from '../entity/EntityShell.js
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
+import { readPmCompliance, type PmComplianceView } from '../../analytics/pm-calendar-view.js';
+import { liveReply } from '../figures/live.js';
+import { figureOf } from '../printed-page/printed.js';
+import { complianceTiles } from './compliance.js';
 import { PmDateDetail } from './Detail.js';
 import { canReadPmFigures } from '@uptimo/domain/pm-lifecycle';
 import { PmResults } from './Results.js';
@@ -19,21 +23,36 @@ import { DateLists, useInPageLinks } from './Lists.js';
 import { useDayWords } from './Table.js';
 import type { Translate } from '../figures/read.js';
 import { actorOf, countsOf, figuresOf, loadMatrix } from './model.js';
-import type { ActorContext } from '@uptimo/domain';
+import { canAnalytics, type ActorContext } from '@uptimo/domain';
 import type { PmOccurrenceListReply } from '@uptimo/shared';
 import './pm-dates.css';
 
 export const PM_DATES_PATH = '/analytics/pm-dates';
 
-/** The numbers first (four tiles that open their list), then where the load piles up over six weeks. */
+/** The engine's PM compliance figure, for a login that reads the figures; nothing for anyone else. */
+function useCompliance(actor: ActorContext | null): PmComplianceView | null {
+  const client = useQueryClient();
+  const reply = useQuery({
+    queryKey: ['pm-dates', 'compliance'],
+    queryFn: () => liveReply(client),
+    enabled: actor !== null && canAnalytics(actor),
+    retry: false,
+  });
+  const figure = reply.data ? figureOf(reply.data, 'pm-compliance') : undefined;
+  return figure ? readPmCompliance(figure.value) : null;
+}
+
+/** The numbers first (two compliance tiles, then four tiles that open their list), then where the load piles up over six weeks. */
 function Headline({ reply }: { reply: PmOccurrenceListReply }) {
   const { t } = useTranslation();
   const day = useDayWords();
   const tr = t as unknown as Translate;
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const compliance = useCompliance(useMemo(() => (me ? actorOf(me) : null), [me]));
   return (
     <>
       <div className="v2-tile-set">
-        {figuresOf(reply, tr).map((figure) => (
+        {[...complianceTiles(compliance, tr), ...figuresOf(reply, tr)].map((figure) => (
           <FigureTile key={figure.id} figure={figure} />
         ))}
       </div>

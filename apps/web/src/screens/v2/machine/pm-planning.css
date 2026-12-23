@@ -1,0 +1,27 @@
+/* PM planning on the machine page (review PM27): how often, then the next dates with an Add button each. */
+.v2-pm-freq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-v2-inner);
+}
+
+.v2-pm-freq .v2-sub {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.v2-pm-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.v2-pm-next li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}

@@ -242,6 +242,7 @@ describe('a reading out of limit (ADR 0097)', () => {
       doneBy: expect.any(String),
       planId: job.planId,
       outOfLimit: ['3.bx'],
+      signoffs: {},
     });
     expect(await children(job.id)).toEqual([]);
     expect((await detail(job.id)).json().report.pmReport.outOfLimit).toEqual(['3.bx']);

@@ -250,3 +250,7 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Sign-off: Maint. supervisor, production taking the machine back, review with remarks        | Bhaven PM17 | new   | Ticket page after the PM report                                  |
 | PM report PDF in the form CE-MTN-F-10 order, with a status line until all three have signed | Bhaven PM17 | new   | Ticket page header, "PM report PDF" (replaces the breakdown PDF) |
 | Breakdown PDF button on a PM job                                                            | ticket page | moved | the PM report PDF above takes its place on a PM job              |
+
+- 23 Dec (demo check of 1153): sign-off goes in order (maintenance, production, review); the maintenance signer
+  cannot also review; a report filed before sign-off existed shows one quiet line instead of three "Not signed yet".
+  On the Finish PM form, each reading's note button names its axis ("Add a note, no. 27, X").
