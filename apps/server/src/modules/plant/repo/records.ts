@@ -39,6 +39,8 @@ export interface PmPlan {
   type: PmPlanType | null;
   /** How long this PM takes, in minutes: the machine's own figure, else its type's; null when nobody has said. */
   standardMinutes: number | null;
+  /** The first date somebody gave this machine's full PM; set, the nightly run keeps its next date coming. */
+  startsOn: string | null;
 }
 
 /** What a plan takes from its PM type besides its frequency, time and checklist (ADR 0278). */
@@ -48,6 +50,8 @@ export interface PmPlanType {
   doneBy: PmDoneBy;
   /** Production agrees the day first, as for the full PM (ADR 0095). */
   askProduction: boolean;
+  /** A bigger PM done on the machine counts as this one too. */
+  coveredByBigger: boolean;
 }
 
 export interface AssetRegisterInput {
@@ -90,7 +94,8 @@ export const PM_PLAN_COLUMNS = `p.id, p.machine_id, p.category, COALESCE(t.name,
   CASE WHEN t.id IS NOT NULL AND p.checklist = '[]'::jsonb THEN t.checklist ELSE p.checklist END AS checklist,
   p.active AND COALESCE(t.active, true) AS active, p.created_at, p.updated_at,
   COALESCE(p.standard_minutes, t.standard_minutes) AS standard_minutes,
-  t.id AS type_id, t.name AS type_name, t.done_by AS type_done_by, t.ask_production AS type_ask_production`;
+  t.id AS type_id, t.name AS type_name, t.done_by AS type_done_by, t.ask_production AS type_ask_production,
+  t.covered_by_bigger AS type_covered_by_bigger, p.starts_on::text AS starts_on`;
 export const PM_PLAN_FROM =
   'pm_plan p LEFT JOIN pm_type t ON t.tenant_id = p.tenant_id AND t.id = p.pm_type_id';
 
@@ -119,9 +124,11 @@ export function pmPlanRow(row: Record<string, unknown>): PmPlan {
           name: row.type_name as string,
           doneBy: row.type_done_by as PmDoneBy,
           askProduction: row.type_ask_production === true,
+          coveredByBigger: row.type_covered_by_bigger === true,
         }
       : null,
     standardMinutes: (row.standard_minutes as number | null) ?? null,
+    startsOn: (row.starts_on as string | null) ?? null,
   };
 }
 
@@ -232,10 +239,16 @@ export async function activePlanForMachine(
 export interface PmScheduledPlan extends Omit<PmPlan, 'machineId'> {
   /** The machine the effective plan is for: its own machine plan, else the category plan covering it (R3). */
   machineId: string;
+  /** Whether it is the machine's own plan, not its category's. */
+  ownPlan: boolean;
 }
 
 function scheduledPlanRow(row: Record<string, unknown>): PmScheduledPlan {
-  return { ...pmPlanRow(row), machineId: row.target_machine_id as string };
+  return {
+    ...pmPlanRow(row),
+    machineId: row.target_machine_id as string,
+    ownPlan: row.machine_id !== null,
+  };
 }
 
 /**

@@ -98,3 +98,12 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - `pm_report.asked` = {title, items}, written by `storedReport` (tickets/pm-report.ts) on filing. `pmPlanForTicket` and
   `askedOn` (reports/pm-pdf.ts) prefer it; older reports have none and read today's list.
 - Next: the PM setup page per kind of machine (branch `pm-setup`, migration 0123).
+
+## 23 Dec, PM setup per kind of machine (ADR 0278, second addendum)
+
+- Server: pm/setup.ts (GET /pm/setup, PUT /pm/setup/:typeId|full; a refusal throws `SetupRefused` so nothing is half
+  saved), plant/repo/pm-setup.ts, pm/type-dates.ts (`planFullDates` for full PMs with `starts_on`, `moveCovered`).
+- Web: screens/v2/pm-types/ (View = the page, Who = machines and dates, Points, setup-model). `noValidate` on the
+  machines form is needed: the kit's date field is `required`, and an empty "First date" would block every save.
+- Left as is: turning a tablet across 1024 px redraws every Settings page, so a half-filled form there starts again.
+- Next: Bhaven's real list of PMs per kind (PM31); a button to save next year's dates (PM26); a reminder for undone checks.

@@ -1,7 +1,15 @@
 import type { TFunction } from 'i18next';
 import type { PmChecklistItem } from '@uptimo/shared';
-import type { PmDoneBy } from '@uptimo/shared/pm-types';
+import { isPmCheck, type PmDoneBy } from '@uptimo/shared/pm-types';
 import { FREQUENCIES } from '../machine/pm-frequency.js';
+import {
+  checklistOf,
+  newPoint,
+  pointDraft,
+  pointNeed,
+  type PointDraft,
+  type PointNeed,
+} from './points-model.js';
 
 /**
  * The words and the form of a PM type (ADR 0278). Pure: Settings > PM types and the machine page draw from here, so a
@@ -42,8 +50,8 @@ export interface TypeDraft {
   minutes: string;
   doneBy: PmDoneBy;
   askProduction: boolean;
-  /** The points to tick, one per line. */
-  points: string;
+  coveredByBigger: boolean;
+  points: PointDraft[];
 }
 
 export interface TypeFacts {
@@ -53,10 +61,9 @@ export interface TypeFacts {
   standardMinutes: number | null;
   doneBy: PmDoneBy;
   askProduction: boolean;
+  coveredByBigger?: boolean;
   checklist: readonly PmChecklistItem[];
 }
-
-const labelOf = (item: PmChecklistItem): string => item.label ?? '';
 
 const NEW_TYPE: TypeFacts = {
   name: '',
@@ -77,41 +84,9 @@ export function draftOf(type: TypeFacts | null): TypeDraft {
     minutes: String(from.standardMinutes ?? ''),
     doneBy: from.doneBy,
     askProduction: from.askProduction,
-    points: from.checklist
-      .filter((item) => item.kind === 'tick')
-      .map(labelOf)
-      .join('\n'),
+    coveredByBigger: from.coveredByBigger === true,
+    points: type ? from.checklist.map(pointDraft) : [newPoint('tick', [])],
   };
-}
-
-/**
- * The checklist the lines stand for. A line that was there before keeps its point's id, so a job already being filled in
- * keeps its ticks; measurements are not edited here and stay as they were, after the ticks.
- */
-export function checklistOf(
-  text: string,
-  before: readonly PmChecklistItem[] = [],
-): PmChecklistItem[] {
-  const lines = text
-    .split('\n')
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const old = before.filter((item) => item.kind === 'tick');
-  const used = new Set(before.map((item) => item.id));
-  const kept = new Set<string>();
-  let next = 0;
-  const freshId = (): string => {
-    do next += 1;
-    while (used.has(`p${next}`));
-    return `p${next}`;
-  };
-  const ticks = lines.map((label, i): PmChecklistItem => {
-    const same = old.find((item) => labelOf(item) === label && !kept.has(item.id));
-    if (!same) return { id: freshId(), kind: 'tick', point: i + 1, label };
-    kept.add(same.id);
-    return { ...same, point: i + 1 };
-  });
-  return [...ticks, ...before.filter((item) => item.kind === 'reading')];
 }
 
 const whole = (text: string, max: number): number | null => {
@@ -128,18 +103,14 @@ export function missingIn(draft: TypeDraft, forCategories: boolean): MissingKey 
   if (daysIn(draft.days) === null) return 'pmtypes.need.days';
   if (draft.minutes.trim() !== '' && minutesIn(draft.minutes) === null)
     return 'pmtypes.need.minutes';
-  if (draft.points.split('\n').some((line) => line.trim().length > 200))
-    return 'pmtypes.need.shorter';
-  return null;
+  const need = pointNeed(draft.points);
+  return need ? `pmtypes.need.${need}` : null;
 }
-type MissingKey = `pmtypes.need.${'name' | 'categories' | 'days' | 'minutes' | 'shorter'}`;
+type MissingKey = `pmtypes.need.${'name' | 'categories' | 'days' | 'minutes' | PointNeed}`;
 
 /** What is sent: the whole type, so what the form shows is what is stored. */
-export function bodyOf(
-  draft: TypeDraft,
-  before: readonly PmChecklistItem[],
-  forCategories: boolean,
-): Record<string, unknown> {
+export function bodyOf(draft: TypeDraft, forCategories: boolean): Record<string, unknown> {
+  const job = !isPmCheck({ doneBy: draft.doneBy, intervalDays: daysIn(draft.days) });
   return {
     name: draft.name.trim(),
     ...(forCategories ? { categories: draft.categories } : {}),
@@ -147,9 +118,17 @@ export function bodyOf(
     standardMinutes: minutesIn(draft.minutes),
     doneBy: draft.doneBy,
     askProduction: draft.doneBy === 'maintenance' && draft.askProduction,
-    checklist: checklistOf(draft.points, before),
+    coveredByBigger: job && draft.coveredByBigger,
+    checklist: checklistOf(draft.points),
   };
 }
+
+/** What the full PM of a machine kind sends: its frequency, its time and its points. */
+export const fullBodyOf = (draft: TypeDraft): Record<string, unknown> => ({
+  intervalDays: daysIn(draft.days),
+  standardMinutes: minutesIn(draft.minutes),
+  checklist: checklistOf(draft.points),
+});
 
 /** The machine categories a type can be for: the ones the machines have, and any the type already names. */
 export function categoriesOf(

@@ -206,6 +206,7 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
   { path: '^/api/v1/spare-lines/\\{id\\}', params: { id: 'spare_issue' } },
   { path: '^/api/v1/pm/occurrences/\\{id\\}', params: { id: 'pm_occurrence' } },
   { path: '^/api/v1/settings/pm-plans/\\{id\\}$', params: { id: 'pm_plan' } },
+  { path: '^/api/v1/pm/setup/\\{typeId\\}$', params: { typeId: 'pm_type' } },
   { path: '^/api/v1/settings/pm-types/\\{id\\}$', params: { id: 'pm_type' } },
   { path: '^/api/v1/emergencies/\\{id\\}', params: { id: 'emergency' } },
   { path: '^/api/v1/dashboards/\\{id\\}', params: { id: 'dashboard' } },

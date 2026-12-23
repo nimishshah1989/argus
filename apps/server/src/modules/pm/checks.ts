@@ -46,7 +46,7 @@ async function ticksOf(
   { client, tenantId, actor }: Reader,
   machineId?: string,
 ): Promise<{ plan: MachineTypedPlan; machine: Machine }[]> {
-  const plans = (await typedPmPlans(client, tenantId, machineId)).filter(
+  const plans = (await typedPmPlans(client, tenantId, machineId ? [machineId] : undefined)).filter(
     (plan) =>
       plan.ownActive && isPmCheck({ doneBy: plan.type.doneBy, intervalDays: plan.intervalDays }),
   );

@@ -1,6 +1,6 @@
 /* PM types (ADR 0278): the form's groups, and one machine's PMs. Tokens only. */
 .v2-ptype-form {
-  max-width: 640px;
+  max-width: 800px;
 }
 .v2-ptype-form .v2-select-field {
   flex-direction: column;
@@ -30,4 +30,113 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   column-gap: var(--space-v2-gap);
+}
+/* PM setup: the kinds, the points and the machines of one PM. */
+.v2-ptype-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-gap);
+}
+.v2-ptype-kinds [aria-pressed='true'] {
+  border-color: var(--color-v2-action-line);
+  background: var(--color-v2-action-tint);
+  font-weight: 600;
+}
+.v2-ptype-points,
+.v2-ptype-machines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-ptype-point,
+.v2-ptype-machine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner) var(--space-v2-gap);
+  padding-block: 6px;
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-ptype-point :is(input:not([type='checkbox']), select),
+.v2-ptype-machine input:not([type='checkbox']) {
+  padding: 0 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-ptype-point .v2-btn {
+  margin-left: auto;
+}
+.v2-ptype-point > input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.v2-ptype-point input:not([type='checkbox']),
+.v2-ptype-point select,
+.v2-ptype-machine input:not([type='checkbox']) {
+  min-height: 44px;
+}
+.v2-ptype-limits {
+  display: inline-flex;
+  gap: 8px;
+}
+.v2-ptype-limits input {
+  width: 72px;
+}
+.v2-ptype-machine > :first-child {
+  flex: 0 0 120px;
+}
+.v2-ptype-machine > input[type='text'] {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.v2-ptype-cell {
+  flex: 0 0 72px;
+  color: var(--color-v2-ink-2);
+}
+.v2-ptype-fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-ptype-warn {
+  margin: 0;
+  padding: var(--space-v2-inner);
+  background: var(--color-v2-watch-tint);
+}
+/* The PMs of a kind: a row each, what it is on the left, its machines and buttons on the right. */
+.v2-ptype-pms {
+  align-self: stretch;
+  padding: var(--space-v2-pad);
+}
+.v2-ptype-pms ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-ptype-pms li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px var(--space-v2-gap);
+  padding-block: 12px;
+  border-top: 1px solid var(--color-v2-line);
+}
+.v2-ptype-pms li > :first-child {
+  flex: 1 1 240px;
+}
+.v2-ptype-pms li > :nth-child(2) {
+  flex: 0 0 130px;
+}
+.v2-ptype-pms .v2-crud-row-actions {
+  justify-content: flex-end;
+}
+.v2-ptype-pms .v2-card-head {
+  margin-bottom: 12px;
+}
+.v2-ptype-set > .v2-crud-actions {
+  margin-block: 12px 8px;
 }

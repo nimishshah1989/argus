@@ -35,6 +35,7 @@ import { pmFiguresFor } from './figures.js';
 import { parsed, pmActor, send } from './http.js';
 import { pmNextBestFor } from './next-best.js';
 import { registerPmRequestRoutes } from './request-routes.js';
+import { registerPmSetupRoutes } from './setup.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { occurrenceHistory, occurrenceReplies } from './view.js';
 
@@ -266,4 +267,5 @@ export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void 
     day(config, request, reply),
   );
   registerPmRequestRoutes(app, config);
+  registerPmSetupRoutes(app, config);
 }

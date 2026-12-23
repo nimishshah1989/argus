@@ -26,6 +26,8 @@ export const isPmCheck = (type: { doneBy: PmDoneBy; intervalDays: number | null 
   type.doneBy === 'operator' || (type.intervalDays ?? PM_JOB_MIN_DAYS) < PM_JOB_MIN_DAYS;
 
 const name = z.string().trim().min(1).max(80);
+/** Why a machine is left out of a PM type: asked each time, so next year's planner knows. */
+export const machinePmTypeOffReason = z.string().trim().min(1).max(200);
 const days = num(z.number().int().positive().max(3650));
 /** One minute to a week of round-the-clock work. */
 export const PM_MINUTES_MAX = 10_080;
@@ -43,6 +45,8 @@ const fields = {
   standardMinutes: minutes,
   doneBy: z.enum(PM_DONE_BY),
   askProduction: flag,
+  /** A bigger PM done on the machine counts as this one too: its next day is counted from there. */
+  coveredByBigger: flag,
   checklist: pmChecklistSchema,
 };
 
@@ -68,6 +72,7 @@ export const pmTypeReplySchema = z
     standardMinutes: z.number().int().positive().nullable(),
     doneBy: z.enum(PM_DONE_BY),
     askProduction: z.boolean(),
+    coveredByBigger: z.boolean(),
     checklist: z.array(pmChecklistItemSchema),
     active: z.boolean(),
   })
@@ -94,12 +99,15 @@ export const machinePmTypeSchema = z
       .nullable(),
     doneBy: z.enum(PM_DONE_BY),
     askProduction: z.boolean(),
+    coveredByBigger: z.boolean(),
     checklist: z.array(pmChecklistItemSchema),
     lastDoneOn: calendarDay.nullable(),
     /** The clock the next due day is counted from while the PM has not been done yet. */
     createdAt: z.string().datetime(),
     /** Switched off for this machine only. */
     active: z.boolean(),
+    /** Why it was switched off here; null while it is on, and on one switched off before it was asked. */
+    offReason: z.string().nullable(),
     /** Made for this machine alone, so all of it can be edited here. */
     onlyHere: z.boolean(),
   })
@@ -117,6 +125,7 @@ export const machinePmTypeCreateSchema = z
     standardMinutes: minutes.optional(),
     doneBy: z.enum(PM_DONE_BY).optional(),
     askProduction: flag.optional(),
+    coveredByBigger: flag.optional(),
     checklist: pmChecklistSchema.optional(),
   })
   .strict();
@@ -131,9 +140,11 @@ export const machinePmTypePatchSchema = z
     intervalDays: num(z.number().int().positive().max(3650).nullable()),
     standardMinutes: minutes,
     active: flag,
+    offReason: machinePmTypeOffReason,
     name,
     doneBy: z.enum(PM_DONE_BY),
     askProduction: flag,
+    coveredByBigger: flag,
     checklist: pmChecklistSchema,
   })
   .partial()

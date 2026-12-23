@@ -100,11 +100,14 @@ export {
 
 export { pmChecklistFor } from './repo/pm-checklists.js';
 export {
+  saveMachineTypeChange,
   syncPmTypePlans,
   typedPmPlanIds,
   typedPmPlans,
   type MachineTypedPlan,
 } from './repo/pm-types.js';
+export { categoryPmPlan, machinesOfKind, pmMachineKinds, startFullPm } from './repo/pm-setup.js';
+export { pmTypesOfKind } from './settings-pm-types.js';
 export {
   machineModelByKey,
   machineModels,
