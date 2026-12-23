@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { PmOccurrenceDetailReply } from '@uptimo/shared';
+import type { PmChecklistItem } from '@uptimo/shared/pm';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -71,12 +72,27 @@ export function PeoplePicker({ item, onDone }: { item: PmDate; onDone: () => voi
   );
 }
 
-/** The plan's checklist, as the technician's phone will show it on the job. */
-export function Checklist({ planId }: { planId: string }) {
+/**
+ * The plan's checklist, as a preview of what the job's form asks. Once the date has its job the points fold under
+ * "See the points": they are ticked on the job, which the page's main button opens (Nimish, 23 Dec).
+ */
+export function Checklist({ planId, folded = false }: { planId: string; folded?: boolean }) {
   const { t } = useTranslation();
   const plans = useQuery({ queryKey: PLANS_KEY, queryFn: listPmPlans, retry: false });
   const plan = plans.data?.items.find((p) => p.id === planId);
   if (!plan) return null;
+  if (folded)
+    return (
+      <details className="v2-card v2-pad">
+        <summary className="v2-h3">{t('pmdates.checklist.seePoints')}</summary>
+        <ChecklistPanel plan={plan} />
+      </details>
+    );
+  return <ChecklistPanel plan={plan} />;
+}
+
+function ChecklistPanel({ plan }: { plan: { checklist: PmChecklistItem[] } }) {
+  const { t } = useTranslation();
   return (
     <Panel
       title={t('pmdates.checklist.title')}

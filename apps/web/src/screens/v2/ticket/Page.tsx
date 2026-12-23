@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -12,6 +12,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { ticketModel } from './adapter.js';
 import { CloseFlow } from './close/CloseFlow.js';
 import type { TicketModel } from './model.js';
+import { opensOnChecklist } from './pm-open.js';
 import { TicketView } from './View.js';
 
 /** "← Open tickets" (back to the list it came from) and the sync pill, over the ticket. */
@@ -68,6 +69,15 @@ function TicketBody({ data }: { data: TicketData }): ReactNode {
   const { detail, config, user, model } = data;
   const { run, error, pending } = useCommand();
   const [flow, setFlow] = useState<'close' | 'late' | null>(null);
+  // A PM job being worked opens on its checklist once per visit; Back from the form stays on the job.
+  const [opened, setOpened] = useState<string | null>(null);
+  const autoOpen =
+    detail.data && opensOnChecklist(detail.data, user) ? detail.data.ticket.id : null;
+  useEffect(() => {
+    if (autoOpen === null || autoOpen === opened) return;
+    setOpened(autoOpen);
+    setFlow('close');
+  }, [autoOpen, opened]);
   const personId = user?.actingPersonId;
   if (flow && detail.data && config && personId) {
     const ticketId = detail.data.ticket.id;

@@ -87,6 +87,8 @@ export const pmDatesEn = {
   'pmdates.doneOn': 'Done on',
   'pmdates.drawer': '{{machine}} · {{plan}}',
   'pmdates.openJob': 'Open the job {{ref}}',
+  'pmdates.fillChecklist': 'Fill in the checklist',
+  'pmdates.checklist.seePoints': 'See the points',
   'pmdates.phase.lateStage': '{{stage}}, late',
   'pmdates.phase.waiting': 'Waiting for approval',
   'pmdates.phase.agreed': 'Agreed',

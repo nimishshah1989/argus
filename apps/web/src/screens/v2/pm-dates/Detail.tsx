@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ActorContext } from '@uptimo/domain';
 import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import type { PmOccurrenceCommand, PmOccurrenceListReply } from '@uptimo/shared';
@@ -84,7 +85,21 @@ function Facts({ item }: { item: PmDate }) {
 /** The job itself, one press away (the 23 Dec demo check found it as plain text). */
 function JobLink({ item }: { item: PmDate }) {
   const { t } = useTranslation();
+  const { pathname, search } = useLocation();
   if (!item.ticket) return null;
+  // A job under way is where the checklist is ticked (Nimish, 23 Dec): one clear button to it.
+  if (item.stage === 'in_progress')
+    return (
+      <div className="v2-row v2-gap-6">
+        <Link
+          className="v2-btn v2-btn-primary"
+          to={`/desk/${item.ticket.id}`}
+          state={{ from: `${pathname}${search}` }}
+        >
+          {t('pmdates.fillChecklist')}
+        </Link>
+      </div>
+    );
   return (
     <div className="v2-row v2-gap-6">
       <TicketLink id={item.ticket.id}>
@@ -175,6 +190,8 @@ export function PmDateDetail({
   actor: ActorContext;
 }) {
   const client = useQueryClient();
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
   const [open, setOpen] = useState<Open>(null);
   const detail = useQuery({ queryKey: detailKey(item.id), queryFn: () => getPmDate(item.id) });
   const run = useMutation({
@@ -183,9 +200,12 @@ export function PmDateDetail({
         plannedOn: m.plannedOn,
         reason: m.reason?.trim() || undefined,
       }),
-    onSuccess: async () => {
+    onSuccess: async (moved, m) => {
       setOpen(null);
       await client.invalidateQueries({ queryKey: LIST_KEY });
+      // A start goes straight to its job, which opens on the checklist (Nimish, 23 Dec).
+      if (m.command === 'start' && moved.ticket)
+        navigate(`/desk/${moved.ticket.id}`, { state: { from: `${pathname}${search}` } });
     },
   });
   const press = (move: Move) =>
@@ -213,7 +233,7 @@ export function PmDateDetail({
         run={run.mutate}
         close={() => setOpen(null)}
       />
-      {canPlanPm(actor) ? <Checklist planId={item.planId} /> : null}
+      {canPlanPm(actor) ? <Checklist planId={item.planId} folded={item.ticket !== null} /> : null}
       <History detail={detail.data} loading={detail.isLoading} />
     </div>
   );

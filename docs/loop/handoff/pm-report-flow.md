@@ -28,3 +28,12 @@ once PR 1133 (cell names) has merged (one branch per thread). Seed commit: ADR 0
 Done: the nine faults from the bug thread's check, except two calendar counts (tile vs sub, sentence vs tile rounding)
 that did not reproduce on a fresh demo; both come from one model, and the stale PM dates read is gone. Next: the bug
 thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
+
+## 23 Dec, PM job opens on its checklist
+
+- Nimish saw the checklist as text on the demo. Fix: ticket/pm-open.ts `opensOnChecklist` + Page.tsx auto-opens the
+  close flow once per visit for a working PM job the actor may close; start label `pm.action.startChecklist`; PM dates
+  start navigates to `/desk/<job>`; in-progress date shows "Fill in the checklist"; points fold (`Checklist folded`).
+- Seeds: e2e pm-plans.spec.ts (start opens the form), scope ticket.md + pm-dates.md, ADR 0276 addendum.
+- Parked on local branch pm-rows (stash): closed PM jobs with no date show as done on the calendar and count in
+  breakdowns after PM (tickets `pmTicketsClosedBetween`).

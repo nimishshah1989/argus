@@ -47,6 +47,8 @@ const LABELS: Record<Exclude<ActionSlot, 'cancel'>, MessageKey> = {
 function labelFor(action: ActionSlot, ticket: Ticket): MessageKey {
   if (action === 'cancel') return 'detail.action.cancel';
   if (action === 'start' && ticket.handedOver) return 'action.label.pickUp';
+  // A PM job's form opens as soon as its work starts (Nimish, 23 Dec), so the button says so.
+  if (action === 'start' && ticket.raisedChannel === 'pm') return 'pm.action.startChecklist';
   return LABELS[action];
 }
 
