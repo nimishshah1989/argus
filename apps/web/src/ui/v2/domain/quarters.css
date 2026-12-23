@@ -10,3 +10,7 @@
 .v2-table .v2-summary + :not(.v2-summary) {
   box-shadow: inset 2px 0 0 var(--color-v2-control-line);
 }
+.v2-table tr[data-subtotal] > td {
+  background: var(--color-v2-selected);
+  font-weight: 600;
+}

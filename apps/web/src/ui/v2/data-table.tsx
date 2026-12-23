@@ -108,6 +108,11 @@ type TableProps<R> = {
    */
   total?: ReactNode[];
   /**
+   * A subtotal line inside the body, such as a quarter's total under its months (ADR 0324): drawn in place with
+   * `data-subtotal`, but never counted when the table sizes its bars and tints or marks its top rows.
+   */
+  subtotal?: (row: R) => boolean;
+  /**
    * Dropdown filters (ADR 0036 R16): one `SelectField` per select (first option `insight.filter.all` with {label},
    * options `optionsOf(rows, select)`), then a "Reset filters" button (`insight.filter.reset`) that clears them all,
    * shown only when something is chosen. Rows go through `applyFilters` before search and sort.
@@ -294,6 +299,7 @@ const rowMarks = <R,>(t: TableProps<R>, row: R, worst: boolean, band: number) =>
   'data-cut': t.cut?.has(t.rowKey(row)) || undefined,
   'data-opens': t.onOpen ? '' : undefined,
   'data-band': band,
+  'data-subtotal': t.subtotal?.(row) || undefined,
 });
 
 /** One row, and under it its detail when the reader has opened it. */
@@ -383,8 +389,9 @@ function TableRows<R>({
   sorted?: string;
 }) {
   const m = measureOf(t.columns)?.meaning;
-  const looks = looksOf(t.columns, t.rows, sorted);
-  const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
+  const counted = t.subtotal ? t.rows.filter((row) => !t.subtotal?.(row)) : t.rows;
+  const looks = looksOf(t.columns, counted, sorted);
+  const largest = m ? Math.max(...counted.map(m.value)) : 0;
   const pill = t.takeaway?.tone === 'loss' || t.takeaway?.tone === 'risk' ? t.takeaway : undefined;
   const shown = fold ? rows.slice(0, fold.at) : rows;
   const rhythm = rhythmOf(t.columns, t.rows, shown);
