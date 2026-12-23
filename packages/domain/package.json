@@ -20,6 +20,7 @@
     "./pm-next-best": "./src/pm-next-best.ts",
     "./pm-figures": "./src/pm-figures.ts",
     "./pm-analysis": "./src/pm-analysis.ts",
+    "./pm-requests": "./src/pm-requests.ts",
     "./capacity": "./src/capacity/index.ts"
   },
   "dependencies": {

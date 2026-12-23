@@ -110,6 +110,10 @@ const ARTIFACTS: Record<string, string> = {
     AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'intervention_decider_tenant_fk') AS installed`,
   '0125_machine_model.sql': `SELECT to_regclass('public.machine_model') IS NOT NULL AS installed`,
   '0130_feedback_report.sql': `SELECT to_regclass('public.feedback_report') IS NOT NULL AS installed`,
+  '0135_pm_occurrence_requests.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
   '0120_ticket_pm_draft.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'ticket' AND column_name = 'pm_draft') AS installed`,
@@ -244,7 +248,14 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
-  // 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`: newest first, before all else.
+  // 0135 (ADR 0316), 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`: newest first, before
+  // all else.
+  await pool.query(
+    readFileSync(
+      new URL('../migrations/down/0135_pm_occurrence_requests.down.sql', import.meta.url),
+      'utf8',
+    ),
+  );
   await pool.query(
     readFileSync(new URL('../migrations/down/0095_emergency.down.sql', import.meta.url), 'utf8'),
   );

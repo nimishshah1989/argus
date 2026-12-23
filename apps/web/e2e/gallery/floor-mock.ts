@@ -223,6 +223,30 @@ function seedDraft(): void {
   };
 }
 
+/** `/pm/upcoming`: one coming PM and one finished with an answer; production may ask, maintenance may answer. */
+function upcoming(role: FloorRole) {
+  const asks = role === 'operator';
+  const day = (add: number) => ago(-add * 24 * 60).slice(0, 10);
+  const request = { id: 'r1', text: 'Check the coolant leak', by: 'Operator One', at: ago(60) };
+  const answer = { text: 'Hose changed', by: 'Technician One', at: ago(30) };
+  const pm = { machineId: 'm1', cell: 'Cell 6', planTitle: 'Quarterly service', doneOn: null };
+  return {
+    today: day(0),
+    days: 30,
+    cell: 'Cell 6',
+    items: [
+      {
+        ...{ ...pm, id: 'o1', machineCode: 'CNC-02', plannedOn: day(3), stage: 'confirmed' },
+        ...{ canAsk: asks, requests: [{ ...request, answer: null, canAnswer: !asks }] },
+      },
+      {
+        ...{ ...pm, id: 'o2', machineCode: 'CNC-03', plannedOn: day(-1), doneOn: day(-1) },
+        ...{ stage: 'done', canAsk: false, requests: [{ ...request, answer, canAnswer: false }] },
+      },
+    ],
+  };
+}
+
 /** Answer every /api/v1 call from the invented plant and sign the page in. */
 export async function mockFloor(
   page: Page,
@@ -239,6 +263,7 @@ export async function mockFloor(
     const json = (body: unknown) => route.fulfill({ json: body });
     if (path === '/state') return json({ open: OPEN, needReport: [], now: ago(0) });
     if (path === '/config') return json(CONFIG);
+    if (path === '/pm/upcoming') return json(upcoming(role));
     if (path === '/auth/me') return json(me(role));
     if (path === '/tickets' && route.request().method() === 'POST')
       return json({ ticket: ticket('n1', { machineId: 'm1', problem: 'Spindle alarm' }) });
