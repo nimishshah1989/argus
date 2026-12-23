@@ -199,7 +199,8 @@ async function putAssignments(config: AppConfig, request: FastifyRequest, reply:
 async function calendar(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return;
-  if (!canAnalytics(actorOf(ctx))) return send(reply, FORBIDDEN);
+  if (!canAnalytics(actorOf(ctx)) && !canReadPmOccurrences(pmActor(ctx)))
+    return send(reply, FORBIDDEN);
   const range = parsed(pmCalendarQuerySchema, request.query, reply);
   if (!range) return;
   const body = await withTenant(config.pool, ctx.tenantId, (client) =>

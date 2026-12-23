@@ -45,13 +45,14 @@ const ORDER_MESSAGE: Record<PmSignSlot, string> = {
   review: 'Production takes the machine back before the PM report is reviewed',
 };
 /**
- * The places one person may not both sign: whoever signs the work for maintenance neither hands the machine back for
- * production nor reviews their own work. A review is never stuck by this: the plant head and the admin may review too.
+ * The places one person may not both sign: whoever signs the work for maintenance does not take the machine back for
+ * production, and nobody reviews a report they have signed. A review is never stuck by this: the head, the plant head and
+ * the admin may all review.
  */
 const APART: Record<PmSignSlot, readonly PmSignSlot[]> = {
   maintenance: ['production', 'review'],
   production: ['maintenance'],
-  review: ['maintenance'],
+  review: ['maintenance', 'production'],
 };
 
 /** The places this person may sign now, in the form's order (the job's detail shows a button for each). */

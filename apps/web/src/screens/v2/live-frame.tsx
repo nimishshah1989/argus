@@ -25,6 +25,8 @@ import {
 } from './rows-behind/legacy.js';
 import { recordsToFix, useNav } from './nav.js';
 import { QuestionTabs } from './section-tabs.js';
+import { MonthDaysContext } from '../../ui/chart/chart-months.js';
+import { monthDaysOf } from './month-days.js';
 import { modelToShow } from './refresh.js';
 
 /** Where a live screen sits: its group, its section of the rail and its own name. */
@@ -173,7 +175,9 @@ export function LiveFrame({
             </>
           }
         >
-          {children(nav)}
+          <MonthDaysContext.Provider value={monthDaysOf(figures)}>
+            {children(nav)}
+          </MonthDaysContext.Provider>
         </ChromeContext.Provider>
       </WhoContext.Provider>
     </DestinationScope>

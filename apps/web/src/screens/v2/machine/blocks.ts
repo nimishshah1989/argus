@@ -8,6 +8,7 @@ import { dayText, type Translate } from '../figures/read.js';
 import { engineTable } from '../figures/table.js';
 import { commonWords, tableWords } from '../figures/words.js';
 import { printedTakeaway, tagOf } from '../insight.js';
+import { pmStageKey } from '../pm-phase.js';
 import { drillOf, number } from './format.js';
 import type { Fact, MachinePageModel, TaskRow } from './model.js';
 
@@ -43,7 +44,7 @@ const STATUS_WORD: Record<Ticket['status'], MessageKey> = {
   cancelled: 'status.ticket.cancelled',
 };
 
-function taskOf(row: MachineTaskRow, t: Translate): TaskRow {
+function taskOf(row: MachineTaskRow, t: Translate, word = STATUS_WORD[row.status]): TaskRow {
   return {
     id: row.id,
     ref: row.ref,
@@ -51,7 +52,7 @@ function taskOf(row: MachineTaskRow, t: Translate): TaskRow {
     scheduled:
       row.scheduledOn === null ? null : t('pm.tasks.scheduled', { date: dayText(row.scheduledOn) }),
     overdue: row.overdue ? t('status.pm.overdue') : null,
-    status: t(STATUS_WORD[row.status]),
+    status: t(word),
     href: `/desk/${encodeURIComponent(row.id)}`,
   };
 }
@@ -76,7 +77,7 @@ export function tasksBlock(
     pm: {
       title: t('pm.tasks.pm'),
       empty: t('pm.tasks.pmEmpty'),
-      rows: (tasks?.pm ?? []).map((row) => taskOf(row, t)),
+      rows: (tasks?.pm ?? []).map((row) => taskOf(row, t, pmStageKey('in_progress', row.status))),
     },
   };
 }

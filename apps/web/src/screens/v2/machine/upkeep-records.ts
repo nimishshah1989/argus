@@ -2,6 +2,8 @@ import type { AssetRegisterReply, PmOccurrenceReply } from '@uptimo/shared';
 import type { Translate } from '../figures/read.js';
 import type { Cell, TableModel } from '../figures/table.js';
 import { tableWords, type CommonWords } from '../figures/words.js';
+import { pmStageKey } from '../pm-phase.js';
+import { isUnnumberedPm } from '../ticket-ref.js';
 
 /**
  * A machine's PM plan, AMC / extended warranty and legal compliance, as the old platform's sheets show them
@@ -79,13 +81,14 @@ export function pmPlanTable(
       // a planner's press on the day opens that date as a full page, with its moves (PM27)
       opens ? { ...text(item.plannedOn), action: item.id } : text(item.plannedOn),
       text(ctx.t(`review.upkeep.source.${item.source}`)),
-      text(item.ticket?.ref),
+      // a job under way has no number yet, so the column stays empty rather than print its stored one (ADR 0276)
+      text(item.ticket && !isUnnumberedPm(item.ticket.ref) ? item.ticket.ref : null),
       text(item.doneOn),
       text(addDays(item.plannedOn, item.toleranceDays)),
       // the old sheet's "Machine shift": the date came from moving the machine to another cell
       text(item.source === 'move' ? ctx.t('review.upkeep.shifted') : null),
       text(item.planTitle),
-      text(ctx.t(`pmdates.stage.${item.stage}`)),
+      text(ctx.t(pmStageKey(item.stage, item.ticket?.status))),
       item.stage === 'done' && item.ticket
         ? { text: ctx.t('review.upkeep.pdf'), sort: 1, action: `${PDF_ACTION}${item.ticket.id}` }
         : text(null),

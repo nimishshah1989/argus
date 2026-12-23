@@ -69,13 +69,21 @@ describe('planned PM dates on the calendar', () => {
       item({ occurrenceId: ID(2), stage: 'done', movable: false, scheduledOn: '2026-12-22' }),
       item({ occurrenceId: ID(3), stage: 'confirmed', scheduledOn: '2026-12-23' }),
     ]);
-    expect(shown.jobs.map((j) => j.statusWord)).toEqual(['Missed', 'Done', 'Agreed']);
+    expect(shown.jobs.map((j) => j.statusWord)).toEqual(['Missed', 'Done', 'Approved']);
     expect(shown.events.map((e) => [e.ended, e.movable])).toEqual([
       ['missed', false],
       ['done', false],
       [undefined, true],
     ]);
     expect(shown.events[0]!.aria).toContain('Missed');
+  });
+
+  it('reads a raised job nobody has started as scheduled, and a started one as being worked', () => {
+    const shown = model([
+      item({ occurrenceId: ID(1), stage: 'in_progress', jobStatus: 'open' }),
+      item({ occurrenceId: ID(2), stage: 'in_progress', jobStatus: 'working' }),
+    ]);
+    expect(shown.jobs.map((j) => j.statusWord)).toEqual(['Scheduled', 'Being worked']);
   });
 
   it('keeps the old words for a plan’s projection and a job no date holds', () => {

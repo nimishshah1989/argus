@@ -12,18 +12,25 @@ import { notificationsModule } from './notifications/index.js';
 import { opsModule } from './ops/index.js';
 import { peopleModule } from './people/index.js';
 import { plantModule } from './plant/index.js';
-import { pmCalendarFor, pmModule, setRosterAvailability } from './pm/index.js';
+import {
+  plannedPeopleOfTicket,
+  pmCalendarFor,
+  pmModule,
+  setRosterAvailability,
+} from './pm/index.js';
 import { reportsModule } from './reports/index.js';
 import { safetyModule } from './safety/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule } from './roster/index.js';
-import { setPmCalendar, ticketsModule } from './tickets/index.js';
+import { setPmCalendar, setPmPlannedPeople, ticketsModule } from './tickets/index.js';
 
 // PM assignment asks the planner who is rostered (ADR 0095); this is the one place the two modules meet.
 setRosterAvailability(rosterAvailability);
 // The move of an open PM job asks the pm module's calendar whether its day is full (ADR 0148).
 setPmCalendar(pmCalendarFor);
+// A PM job names the people put on its planned date (Bhaven's roles check, 23 Dec).
+setPmPlannedPeople(plannedPeopleOfTicket);
 
 export const modules: readonly ModuleDefinition[] = [
   opsModule,
