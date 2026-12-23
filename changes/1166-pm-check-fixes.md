@@ -1,0 +1,3 @@
+- PM dates and the PM calendar show one PM compliance figure; "How PM went" counts missed PMs instead of a second on-time rate.
+- PM dates shows "Machine down (BD-…)" like the calendar, keeps to a phone's width, and has the PM report PDF on a done date's own page.
+- Suggested PM dates count on from dates with people on them; 90 days reads "Every 3 months"; demo sign-offs are dated after the visit.
