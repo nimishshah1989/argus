@@ -10,7 +10,11 @@ import {
 import { audit } from '../ops/index.js';
 import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../plant/index.js';
 import { peopleByIds, tenantInfo } from '../identity/index.js';
-import { openBreakdownByMachine, pmTicketFacts } from '../tickets/index.js';
+import {
+  openBreakdownByMachine,
+  pmTicketFacts,
+  pmTicketsAwaitingSignature,
+} from '../tickets/index.js';
 import { PM_ENTITY, toleranceOf } from './core.js';
 import { notFreeOnDay } from './clashes.js';
 import { assignmentsOf } from './repo/assignments.js';
@@ -58,6 +62,19 @@ function byOccurrence<T extends { occurrenceId: string }>(list: readonly T[]): M
   return out;
 }
 
+/** Marks the done dates whose filed report still misses a signature: the Desk's PM tab lists them for sign-off. */
+async function withSignoffs(
+  client: PoolClient,
+  tenantId: string,
+  replies: PmOccurrenceReply[],
+): Promise<PmOccurrenceReply[]> {
+  const done = replies.map((reply) => (reply.state === 'done' ? (reply.ticket?.id ?? null) : null));
+  const unsigned = await pmTicketsAwaitingSignature(client, tenantId, unique(done));
+  return replies.map((reply) =>
+    reply.ticket && unsigned.has(reply.ticket.id) ? { ...reply, signoffPending: true } : reply,
+  );
+}
+
 /**
  * The dates as the API returns them: machine code and cell, plan title, state and stage, the people planned on
  * each and its job. One read per table for the whole list, never one per date.
@@ -81,7 +98,7 @@ export async function occurrenceReplies(
   const notFree = await notFreeOnDay(client, tenantId, rows, assignments);
   const byDate = byOccurrence(assignments);
   const down = await machinesDown(client, tenantId, rows, plans);
-  return rows.map((row) => {
+  const replies = rows.map((row): PmOccurrenceReply => {
     const mine = byDate.get(row.id) ?? [];
     const machine = machines.get(row.machineId);
     const plan = plans.get(row.planId);
@@ -120,6 +137,7 @@ export async function occurrenceReplies(
       ...downOf(down, row.id),
     };
   });
+  return withSignoffs(client, tenantId, replies);
 }
 
 const downOf = (down: ReadonlyMap<string, { ticketId: string; ref: string }>, id: string) => {

@@ -156,6 +156,8 @@ export const pmOccurrenceReplySchema = z
       .object({ ticketId: id, ref: z.string().min(1).max(40) })
       .strict()
       .optional(),
+    /** On a done date: its filed report still misses a signature (ADR 0276 rule 5). Absent when all three signed. */
+    signoffPending: z.literal(true).optional(),
   })
   .strict();
 export type PmOccurrenceReply = z.infer<typeof pmOccurrenceReplySchema>;

@@ -56,3 +56,10 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Next PR, on local branch pm-year: "Year plan (Excel)" (PM25/26). It writes nothing; dates ahead are only projected.
 - Nimish approved four new PM screens on 23 Dec: PM types (PM30/31) then day view (PM32) here; PM analytics (PM20) and
   Floor requests (PM11) in thread "Build PM analysis and floor requests" (migrations 0135-0139, ADRs 0315-0319).
+
+## 23 Dec, PM tab faults (demo check of 1170)
+
+- Done list reads `closedJobs(GET /pm/calendar)`; `notStarted` puts a raised job under Due now; Team lists drop PM jobs.
+- `signoffPending` on occurrence replies and closed calendar jobs (tickets `pmTicketsAwaitingSignature`), for the flow
+  board the Desk thread builds next. It owns desk/pm-tab and team-adapter from this merge on.
+- "Breakdowns after PM" 43.6% on the demo checked with separate SQL: 34 of 78. A random day gives 42.3%.

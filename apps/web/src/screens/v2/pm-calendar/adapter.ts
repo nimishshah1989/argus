@@ -55,7 +55,8 @@ export const REPLY_FIELDS = {
       'suggestedOn',
       'machineDown',
     ],
-    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId'],
+    // `signoffPending` is read by the Desk's PM tab, not by this page.
+    handle: ['occurrenceId', 'planId', 'machineId', 'ticketId', 'signoffPending'],
   },
 } as const;
 

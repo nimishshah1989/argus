@@ -10,6 +10,7 @@ import { tenantInfo } from '../identity/index.js';
 import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
 import {
   openBreakdownByMachine,
+  pmTicketsAwaitingSignature,
   pmTicketsClosedBetween,
   pmTicketsForCalendar,
 } from '../tickets/index.js';
@@ -147,6 +148,11 @@ async function closedJobsWithoutDate(
     tenantId,
     closed.map((job) => job.ticketId),
   );
+  const unsigned = await pmTicketsAwaitingSignature(
+    client,
+    tenantId,
+    closed.map((job) => job.ticketId),
+  );
   const codes = new Map(
     (await machinesByIds(client, tenantId, [...new Set(closed.map((job) => job.machineId))])).map(
       (machine) => [machine.id, machine.code],
@@ -171,6 +177,7 @@ async function closedJobsWithoutDate(
         movable: false,
         crowded: false,
         suggestedOn: null,
+        ...(unsigned.has(job.ticketId) ? { signoffPending: true as const } : {}),
       },
     ];
   });
