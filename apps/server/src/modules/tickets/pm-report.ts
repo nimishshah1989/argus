@@ -133,6 +133,7 @@ export function storedReport(
       // ADR 0276 rule 5: a report filed now waits for its signatures; one with no `signoffs` was filed before
       // sign-off was in the app and says so instead.
       signoffs: {},
+      asked: { title: plan.title, items: [...items] },
     },
   };
 }
