@@ -40,3 +40,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
   fold under "See the points" (a preview; they are ticked on the job).
 - 23 Dec (Bhaven's review PM1): the same ISO number and title bar as the PM calendar sits at the top. The date
   page's button that picks the crew reads "Choose people", so it no longer shares its name with the People field.
+- 23 Dec: a date whose job is raised reads "Not started", "Being worked" or "Paused", the job's own state (was "Job
+  open" for all three).

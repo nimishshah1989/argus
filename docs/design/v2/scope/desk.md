@@ -167,3 +167,7 @@ waiting longest, the key-action tier on every other row (it was the neutral Canc
 23-Dec-2026 (ADR 0313, Nimish's card "Approve, PM jobs only here"): a sixth tab, PM (`/desk/pm`), between Mine and
 Team: Add a PM, then Being worked, Due now, Waiting for production, Coming up and Done in the last 14 days, one button
 per row. PM jobs leave the Mine list and its badge; nothing else removed.
+
+- 23 Dec, after the demo check (ADR 0313): the PM tab's Done list also holds PM jobs closed without a planned date; a
+  job nobody has started sits under Due now as "Not started" with "Start work and open checklist"; a coming PM says
+  "Can start from <day>". The Team tab's job lists leave PM jobs out; Working now still shows who is on one.
