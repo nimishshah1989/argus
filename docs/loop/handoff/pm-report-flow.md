@@ -44,3 +44,6 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Calendar and figures read closed PM jobs with no date (tickets `pmTicketsClosedBetween`); test
   pm-calendar-closed-jobs.test.ts. Server `POST /pm/occurrences` still takes Sundays (existing tests add any day).
 - Next: machine page "Start the job now", PM dates words/dates, then PM1, PM25/26.
+- Same PR: PM dates stage words now match the calendar ("Waiting for approval"); compliance tiles read
+  "1 Jan to 23 Dec 2026". Machine page "Start the job now" is built on local branch machine-start (next PR: needs
+  the machine scope line in a seed).
