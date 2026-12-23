@@ -208,11 +208,16 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
       : null,
   ].filter((table): table is TableModel => table !== null);
   const printed = printedTables(page, c, t);
-  // Every box on a register counts that register's machines, so each opens that register's own list, never every
-  // register's rows (Nimish, 23 Dec). A link, not the rows drawer: a box whose number is not a count of rows never
-  // opens rows (drill-equals-figure); "See the N machines" stays the one control for the rows.
+  // Every box on a register counts that register's machines, so each opens that register's machines, never every
+  // register's (Nimish, 23 Dec): a link to the same drawer "See the N machines" opens, not a drill of the box's own
+  // figure (drill-equals-figure: a box opens no rows its own number does not count).
   const { drill } = pageDrill(page, t);
-  const link = drill ? { href: `?register=${page.id}&show=list`, label: drill.label } : undefined;
+  const link = drill
+    ? {
+        href: `?register=${page.id}&drawer=figure:${encodeURIComponent(drill.figure)}`,
+        label: drill.label,
+      }
+    : undefined;
   return {
     id: page.id,
     label,
