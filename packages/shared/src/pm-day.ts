@@ -29,6 +29,8 @@ export const pmDayItemSchema = z
     /** The PM's standard time; null while nobody has set one. */
     standardMinutes: minutes.nullable(),
     stage: z.enum(PM_OCCURRENCE_STAGES).nullable(),
+    /** The status of the date's job, once raised: until somebody starts it the PM is still scheduled. */
+    jobStatus: z.string().optional(),
     toleranceDays: z.number().int().min(1),
     people: pmOccurrenceReplySchema.shape.assignments,
   })

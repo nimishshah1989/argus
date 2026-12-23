@@ -30,6 +30,7 @@ function itemOf(one: PmCalendarItem, date: TypedDate | undefined, cell: string |
     ...(date?.typeName === undefined ? {} : { typeName: date.typeName }),
     standardMinutes: date?.standardMinutes ?? null,
     stage: one.stage,
+    ...(one.jobStatus === undefined ? {} : { jobStatus: one.jobStatus }),
     toleranceDays: one.toleranceDays,
     people: date?.assignments ?? [],
   };

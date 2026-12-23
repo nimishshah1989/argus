@@ -28,6 +28,7 @@ function Stage({ item, reply, t }: { item: PmDayItem; reply: PmDayReply; t: T })
     return (
       <StagePill
         stage={item.stage}
+        job={item.jobStatus}
         late={pastAllowed(reply.day, item.toleranceDays, reply.today)}
       />
     );
