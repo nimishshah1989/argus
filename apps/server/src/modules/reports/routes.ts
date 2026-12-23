@@ -144,6 +144,7 @@ function storyFor(context: PdfContext): NonNullable<ReportPdfInput['story']> {
       name: people[person.personId] ?? person.personId,
       role: person.role ? (ROLE_WORDS[person.role] ?? null) : null,
       minutes: person.minutes,
+      ranOn: person.ranOn,
     })),
   };
 }

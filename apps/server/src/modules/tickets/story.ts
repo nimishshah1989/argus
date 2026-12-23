@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { personMinutes } from '@uptimo/domain';
-import { withTaskAnswers, type HistoryEvent } from '@uptimo/shared';
+import { longClock, withTaskAnswers, type HistoryEvent } from '@uptimo/shared';
 import { leadPersonOf } from './repo/history.js';
 import { loadCrew, loadEvents, loadSegments } from './repo/ticket.js';
 import { taskRowsOf } from './repo/tasks.js';
@@ -11,6 +11,8 @@ export interface StoryPerson {
   personId: string;
   role: string | null;
   minutes: number;
+  /** One stretch ran over 12 h: a clock left running; the minutes stay as stored (22 Dec sweep). */
+  ranOn: boolean;
 }
 
 export interface TicketStory {
@@ -41,13 +43,20 @@ export async function ticketStory(
     await loadSegments(client, ticketId),
     await leadPersonOf(client, ticketId),
   ];
-  const minutes = personMinutes(segments, new Date());
+  const now = new Date();
+  const minutes = personMinutes(segments, now);
+  const ranOn = new Set(
+    segments
+      .filter((s) => longClock(((s.endedAt ?? now).getTime() - s.startedAt.getTime()) / 60000))
+      .map((s) => s.personId),
+  );
   const ids = [...new Set([...(lead ? [lead] : []), ...crew.map((m) => m.personId)])];
   const people = ids
     .map((personId) => ({
       personId,
       role: personId === lead ? 'lead' : (crew.find((m) => m.personId === personId)?.role ?? null),
       minutes: minutes[personId] ?? 0,
+      ranOn: ranOn.has(personId),
     }))
     .sort((a, b) => Number(b.role === 'lead') - Number(a.role === 'lead') || b.minutes - a.minutes);
   const lines: HistoryEvent[] = events.map((event) => ({
