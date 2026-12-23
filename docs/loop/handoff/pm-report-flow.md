@@ -37,3 +37,14 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Seeds: e2e pm-plans.spec.ts (start opens the form), scope ticket.md + pm-dates.md, ADR 0276 addendum.
 - Parked on local branch pm-rows (stash): closed PM jobs with no date show as done on the calendar and count in
   breakdowns after PM (tickets `pmTicketsClosedBetween`).
+
+## 23 Dec, Desk PM tab (ADR 0313) and closed PM jobs as done PMs
+
+- Nimish approved the PM tab on his card ("Approve, PM jobs only here"). `/desk/pm` = screens/v2/desk/pm-tab
+  (model.ts `pmTabOf`, Page.tsx). Mine list and badge leave PM jobs out (team-adapter, tab-bar).
+- Calendar and figures read closed PM jobs with no date (tickets `pmTicketsClosedBetween`); test
+  pm-calendar-closed-jobs.test.ts. Server `POST /pm/occurrences` still takes Sundays (existing tests add any day).
+- Next: machine page "Start the job now", PM dates words/dates, then PM1, PM25/26.
+- Same PR: PM dates stage words now match the calendar ("Waiting for approval"); compliance tiles read
+  "1 Jan to 23 Dec 2026". Machine page "Start the job now" is built on local branch machine-start (next PR: needs
+  the machine scope line in a seed).

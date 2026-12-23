@@ -5,6 +5,7 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 // The desk, its settings and the plant settings stay in the first download: the desk is a desktop's first screen,
 // and these are the pages kept usable offline (read-only Settings, frozen ticket timers).
 import { DeskMinePage, DeskRoute, DeskTeamPage } from './screens/v2/desk/Page.js';
+import { DeskPmPage } from './screens/v2/desk/pm-tab/Page.js';
 import { DeskSettingsView } from './screens/v2/desk-settings/View.js';
 import { SettingsView } from './screens/v2/settings/View.js';
 import { PasswordView } from './screens/v2/password/View.js';
@@ -142,6 +143,7 @@ export function App() {
           <Route path="/floor/pm" element={<FloorPmPage />} />
           <Route path="/floor/chat" element={<FloorChatPage />} />
           <Route path="/desk/mine" element={<DeskMinePage />} />
+          <Route path="/desk/pm" element={<DeskPmPage />} />
           <Route path="/desk/team" element={<DeskTeamPage />} />
           <Route path="/desk/board" element={<BoardPage />} />
           <Route path="/desk/fix" element={<DeskFixPage />} />
