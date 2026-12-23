@@ -22,19 +22,30 @@ export async function loadChain(tx: PoolClient, tenantId: string): Promise<Emerg
 const sameCell = (a: string | null, b: string | null): boolean =>
   a !== null && b !== null && a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/** Every roster level: anyone on the roster for the shift running now is at work, whatever their level. */
+const LEVELS = ['L1', 'L2', 'L3', 'L4'] as const;
+
 /**
- * Who round 1 tells (ADR 0185, decision 2), as a pure rule over the plant's people: everyone on site (seen lately,
- * not the board login) when `everyone` is on, the named safety officers, the plant head, the supervisor on shift (`onShift`, the L2 roster line; when that is empty, every supervisor seen
+ * Who round 1 tells (ADR 0185, decision 2), as a pure rule over the plant's people: everyone on site (seen lately, or
+ * on the roster for the shift running now (`rostered`), not the board login) when `everyone` is on, the named safety officers, the plant head, the supervisor on shift (`onShift`, the L2 roster line; when that is empty, every supervisor seen
  * lately), the cell's own supervisor, and the people of that cell seen lately.
  */
 export function firstRound(
   chain: EmergencyChain,
   people: readonly AlertPerson[],
-  where: { cell: string | null; onShift: readonly string[]; now: Date },
+  where: {
+    cell: string | null;
+    onShift: readonly string[];
+    now: Date;
+    /** 23 Dec: a phone locked since the last shift is not "seen", but its owner is at work if rostered now. */
+    rostered?: readonly string[];
+  },
 ): Set<string> {
   const known = new Set(people.map((p) => p.id));
+  const rostered = new Set(where.rostered ?? []);
   const seen = (p: AlertPerson): boolean =>
-    p.seenAt !== null && where.now.getTime() - p.seenAt.getTime() <= SEEN_WITHIN_MS;
+    rostered.has(p.id) ||
+    (p.seenAt !== null && where.now.getTime() - p.seenAt.getTime() <= SEEN_WITHIN_MS);
   const out = new Set<string>(chain.safetyOfficers.filter((id) => known.has(id)));
   const pick = (rule: boolean, test: (p: AlertPerson) => boolean) => {
     if (rule) for (const p of people) if (test(p)) out.add(p.id);
@@ -48,9 +59,12 @@ export function firstRound(
     (p) =>
       (p.role === 'operator' || p.role === 'technician') && sameCell(p.cell, where.cell) && seen(p),
   );
-  const rostered = where.onShift.filter((id) => known.has(id));
-  for (const id of chain.shiftSupervisor ? rostered : []) out.add(id);
-  pick(chain.shiftSupervisor && rostered.length === 0, (p) => p.role === 'supervisor' && seen(p));
+  const supervisors = where.onShift.filter((id) => known.has(id));
+  for (const id of chain.shiftSupervisor ? supervisors : []) out.add(id);
+  pick(
+    chain.shiftSupervisor && supervisors.length === 0,
+    (p) => p.role === 'supervisor' && seen(p),
+  );
   return out;
 }
 
@@ -71,8 +85,15 @@ export async function roundRecipients(
   where: { cell: string | null; round: number; now: Date },
 ): Promise<Set<string>> {
   const people = await alertPeople(tx, tenantId);
+  const rostered: string[] = [];
+  for (const level of LEVELS) rostered.push(...(await onDutyAt(tx, tenantId, level, where.now)));
   const onShift = chain.shiftSupervisor ? await onDutyAt(tx, tenantId, 'L2', where.now) : [];
-  const first = firstRound(chain, people, { cell: where.cell, onShift, now: where.now });
+  const first = firstRound(chain, people, {
+    cell: where.cell,
+    onShift,
+    now: where.now,
+    rostered,
+  });
   if (where.round <= 1) return first;
   for (const id of backupRound(chain, people)) first.add(id);
   return first;

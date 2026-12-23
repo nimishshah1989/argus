@@ -11,8 +11,9 @@ import { startTestDb, type TestDb } from './harness.js';
 /**
  * An open app rings for an open emergency (ADR 0185; 23 Dec: a test SOS reached the other phone minutes late). The
  * rounds push only to people seen in the last 10 hours, so a phone signed in yesterday and locked since is told by no
- * round. Once its owner opens the app it must ring like everyone else's while the chain says everyone: never for the
- * presser, never on the wall board, and only the strip when the plant switched "everyone" off.
+ * round, unless its owner is on the roster for the shift running now. Once its owner opens the app it must ring like
+ * everyone else's while the chain says everyone: never for the presser, never on the wall board, and only the strip
+ * when the plant switched "everyone" off.
  */
 type App = Awaited<ReturnType<typeof buildApp>>;
 
@@ -22,7 +23,9 @@ const PEOPLE: Record<string, [string, string]> = {
   presser: ['34000000-0000-4000-8000-000000000020', 'operator'],
   sleeper: ['34000000-0000-4000-8000-000000000021', 'operator'],
   board: ['34000000-0000-4000-8000-000000000022', 'board'],
+  rostered: ['34000000-0000-4000-8000-000000000023', 'technician'],
 };
+const SHIFT = '34000000-0000-4000-8000-000000000090';
 
 let db: TestDb;
 let app: App;
@@ -88,10 +91,21 @@ beforeAll(async () => {
     expect(res.statusCode, res.body).toBe(200);
     tokens[username] = res.json().token as string;
   }
-  // Signed in yesterday, phone locked since: not "on site" by the 10-hour rule.
+  // Both signed in yesterday, phones locked since: not "on site" by the 10-hour rule alone.
   await db.admin.query(
     `UPDATE session SET last_seen_at = now() - interval '1 day'
-      WHERE login_id = (SELECT id FROM login WHERE username = 'sleeper')`,
+      WHERE login_id IN (SELECT id FROM login WHERE username IN ('sleeper', 'rostered'))`,
+  );
+  // One shift all day long, and the technician is on its roster today.
+  await db.admin.query(
+    `INSERT INTO shift (id, tenant_id, code, name, starts_at, ends_at, crosses_midnight)
+     VALUES ($1, $2, 'D', 'Day', '00:00', '00:00', true)`,
+    [SHIFT, PLANT],
+  );
+  await db.admin.query(
+    `INSERT INTO roster_entry (tenant_id, date, shift_id, person_id, level)
+     VALUES ($1, (now() AT TIME ZONE 'Asia/Kolkata')::date, $2, $3, 'L1')`,
+    [PLANT, SHIFT, PEOPLE.rostered![0]],
   );
   await setEveryone(true);
 }, 240_000);
@@ -102,7 +116,7 @@ afterAll(async () => {
 });
 
 describe('an open app', () => {
-  it('rings for someone no round told, once their app is open', async () => {
+  it('pushes to someone on the roster for the shift running now, though their phone was locked', async () => {
     const res = await call('POST', '/api/v1/emergencies', 'presser', {
       clientKey: 'open-app-0001',
       cell: '4',
@@ -113,7 +127,12 @@ describe('an open app', () => {
       `SELECT person_id FROM notification WHERE dedupe_key LIKE $1`,
       [`emergency:${emergency.id}:r1:%`],
     );
-    expect(rows.map((r) => r.person_id)).not.toContain(PEOPLE.sleeper![0]);
+    const told = rows.map((r) => r.person_id);
+    expect(told).toContain(PEOPLE.rostered![0]);
+    expect(told).not.toContain(PEOPLE.sleeper![0]);
+  });
+
+  it('rings for someone no round told, once their app is open', async () => {
     expect(await rings('sleeper')).toBe(true);
   });
 
