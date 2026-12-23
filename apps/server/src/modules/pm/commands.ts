@@ -25,9 +25,14 @@ const ACTION: Record<PmOccurrenceCommand, PmAction> = {
   cancel: 'cancel',
 };
 
-/** Who may make each move: production answers, maintenance plans, and a technician may start (ADR 0095). */
+/**
+ * Who may make each move: production answers, maintenance plans, and a technician may start (ADR 0095). The
+ * maintenance head may confirm a date too (Bhaven PM12, ADR 0276 rule 7); another date is production's to propose,
+ * as maintenance moves a date instead.
+ */
 function allowed(command: PmOccurrenceCommand, actor: ActorContext, cell: string | null): boolean {
-  if (command === 'confirm' || command === 'propose-date') return canAnswerPm(actor, cell);
+  if (command === 'confirm') return canAnswerPm(actor, cell) || canPlanPm(actor);
+  if (command === 'propose-date') return canAnswerPm(actor, cell);
   if (command === 'start') return canStartPm(actor);
   return canPlanPm(actor);
 }

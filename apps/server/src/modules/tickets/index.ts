@@ -15,6 +15,7 @@ export { purgeIdempotencyKeys } from './repo/idempotency.js';
 export { ticketStory, type StoryPerson, type TicketStory } from './story.js';
 export { loadEvents, lockRefCounter, reviveCorrection } from './repo/ticket.js';
 export { loadReport, type StoredReport } from './repo/report.js';
+export { pmJobPeople } from './repo/pm-signoff.js';
 export {
   raisePlannedTicket,
   PlannedRaiseError,

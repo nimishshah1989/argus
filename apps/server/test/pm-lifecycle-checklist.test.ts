@@ -81,7 +81,8 @@ describe('a planned PM date whose checklist has a mandatory point', () => {
     expect(created).toMatchObject({ planId, state: 'proposed' });
     // The day is already inside the notice window: the run tells production, who confirms.
     expect(await advance()).toMatchObject({ notified: 1, due: 0 });
-    expect(await ok(act(id, 'confirm', 'plant_head'))).toMatchObject({ state: 'confirmed' });
+    // The maintenance head may confirm a date too (Bhaven PM12, ADR 0276 rule 7).
+    expect(await ok(act(id, 'confirm', 'head'))).toMatchObject({ state: 'confirmed' });
     expect(await ok(act(id, 'lock', 'head'))).toMatchObject({ state: 'locked', stage: 'locked' });
 
     // The day has come: the run raises no job; the head starts it.

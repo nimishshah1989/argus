@@ -1,0 +1,38 @@
+/* The signatures on a filed PM report (ADR 0276 rule 5): one row per place on the form, its signer and remarks, and
+   the button for a place this login may sign. Tokens only. */
+.v2-app .v2-pm-sign {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) 1fr;
+  gap: var(--space-v2-inner);
+  padding: var(--space-v2-inner) 0;
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .v2-pm-sign-label {
+  color: var(--color-v2-quiet);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+.v2-app .v2-pm-sign-when {
+  color: var(--color-v2-quiet);
+  font-size: var(--text-v2-secondary);
+}
+.v2-app .v2-pm-sign-remarks {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.v2-app .v2-pm-sign-missing {
+  color: var(--color-v2-loss);
+  font-weight: 600;
+}
+.v2-app .v2-pm-sign-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding-bottom: var(--space-v2-inner);
+}
+@media (max-width: 600px) {
+  .v2-app .v2-pm-sign {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

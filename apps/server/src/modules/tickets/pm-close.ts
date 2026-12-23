@@ -11,6 +11,7 @@ import type { CommandAction } from '@uptimo/shared';
 import type { LoadedCtx, Outcome, Tx } from './mapper.js';
 import { invalid, storedReport } from './pm-report.js';
 import { leaveTask } from './task-raise.js';
+import { clearPmDraft } from './repo/pm-draft.js';
 import { numberPmJob } from './repo/pm-number.js';
 
 /**
@@ -196,5 +197,7 @@ export async function numberFiledPm(
   ref: string,
 ): Promise<string> {
   if (tx.action !== 'close' || loaded.extras.raisedChannel !== PM_CHANNEL) return ref;
+  // The finished report is stored now: the draft it was filled from has done its job (ADR 0276 rule 4).
+  await clearPmDraft(client, tx.tenantId, tx.ticketId);
   return numberPmJob(client, tx.tenantId, tx.ticketId, ref);
 }

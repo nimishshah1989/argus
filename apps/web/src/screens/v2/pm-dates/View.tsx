@@ -13,6 +13,7 @@ import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
 import { PmDateDetail } from './Detail.js';
+import { canReadPmFigures } from '@uptimo/domain/pm-lifecycle';
 import { PmResults } from './Results.js';
 import { DateLists, useInPageLinks } from './Lists.js';
 import { useDayWords } from './Table.js';
@@ -74,11 +75,13 @@ export function PmDatesView({
         openId={openId}
         onOpen={onOpen}
       />
-      <PmResults
-        today={reply.today}
-        canOpen={(id) => reply.items.some((item) => item.id === id)}
-        onOpen={onOpen}
-      />
+      {canReadPmFigures(actor) ? (
+        <PmResults
+          today={reply.today}
+          canOpen={(id) => reply.items.some((item) => item.id === id)}
+          onOpen={onOpen}
+        />
+      ) : null}
     </div>
   );
 }

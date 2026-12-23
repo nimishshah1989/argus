@@ -41,3 +41,54 @@ a handover signed by production, and a PDF like form CE-MTN-F-10, as a draft bef
 - No limits and no mandatory points until the plant gives them (PM18).
 - Built in steps: (a) numbers and no auto-raise, (b) the report form and draft saves, (c) review, handover, PDF,
   (d) demo samples of a full PM (PM19).
+
+## Step b as built (22 Dec 2026)
+
+- The draft is `ticket.pm_draft` (migration 0120), a column and not a table: one per open PM job, never queried
+  across jobs. `PUT /api/v1/tickets/:id/pm-draft` writes the whole draft (points not done, readings, a note per point,
+  a comment per section, the closing comment) with the server's time and person, for any login that works on jobs,
+  on an open PM job only. It is not checked against the plan; the close is. The close clears it.
+- The finished report (`pm_report`) gains `notes` (by checklist item id) and `sectionComments` (by section name),
+  each left out when empty. A note on a point not on the checklist, or a comment on a section the form does not
+  have, refuses the close.
+- The form saves a moment after each change and retries on its own when the network fails; it opens with what was
+  saved, so leaving the page or changing phone loses nothing. "Who did it" lists the job's lead, everyone who
+  joined, and anyone with time on it, with their minutes.
+- Every point starts unticked, as on the plant's own tool (Bhaven: "tick each checkpoint"); the list shows "n of N
+  ticked" and each section has Tick all. Until now the PM close started every point ticked, so a Finish on an
+  untouched form recorded every check as done; that default is gone.
+- Finish files a complete report at once. A report with gaps first opens "Before you finish": the unticked points
+  and the empty readings by their words. Unticked points need a reason (`pm_report.undoneReason`, kept only when a
+  point is not done); empty readings are a warning. The phone asks; the server stores the reason and does not
+  require it, so an older phone still closes.
+- Times on the form are the plant's (its time zone), not the phone's.
+- The submit is still the close (the job takes its `PM-` number on it) until step c adds review and handover.
+
+## Step c as built (22 Dec 2026)
+
+- **The number stays on filing.** Rule 2 said the number comes at handover; as built the job takes its `PM-` number
+  when its report is filed (the close), as Bhaven's PM8 says ("only then does the PM get its ticket number"). The
+  handover is a signature on the filed report, not a second close, so time on the job stops when the work ends and
+  the Desk never holds a finished PM open waiting for production.
+- **Signatures, not stages in a column.** A filed report carries `pm_report.signoffs` with three places, as on the
+  plant's form: `maintenance` (Maint. supervisor), `production` (Prod. supervisor, the person taking the handover)
+  and `review` (Reviewed by, the maintenance head or works manager, with remarks). Each is one person from their own
+  login, signed once, with the time and their name as it was then; remarks are optional on every place.
+  `POST /api/v1/tickets/:id/pm-signoff` writes one place; a close cannot carry signatures. The stage is derived:
+  `handed_over` once production has signed, `reviewed` once reviewed, else `submitted`.
+- **Who signs where.** Maintenance: supervisor, head, admin. Production: operator (as themself), supervisor, plant
+  head, admin. Review: head, plant head, admin. Production signs only after maintenance, and the same person cannot
+  sign both. The roles do not split production from maintenance supervisors, so this is the closest honest rule
+  until they do; Bhaven to confirm.
+- **A filed report that is filed again** (a late report) starts its signatures again: the signed sheet has changed.
+- **PDF.** `GET /api/v1/tickets/:id/pm-pdf` prints the filed report in the order of form CE-MTN-F-10: header with
+  doc no, machine, plan date (the PM date), actual date, category and cell; points by section with their notes and
+  Done marks; readings with units, out-of-limit ones marked; comments per section; meter, why points were not done,
+  remarks; then Attended / done by (lead, everyone who joined, anyone with time), Reviewed by, Prod. supervisor and
+  Maint. supervisor. Until all three have signed it carries a status line naming what is missing ("Draft: Not signed
+  by maintenance · Not handed over to production · Not reviewed"). A job not yet numbered prints "PM, not numbered
+  yet", never its provisional reference. Who may print: anyone who reads the PM dates (`pm.view`). No drawn
+  signature: the plant tool's signature pad is replaced by the signer's own login.
+- **Rule 7 (PM12).** The maintenance head (anyone who plans PMs) may confirm a date; the date records who confirmed it
+  and when. Proposing another date stays production's (maintenance moves a date instead), and the head's PM list does
+  not ask them to confirm: it is a right, not a duty. `pm.answer` itself is unchanged.

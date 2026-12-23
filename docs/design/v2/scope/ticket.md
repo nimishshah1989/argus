@@ -238,3 +238,15 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Report date of a night-shift close          | re-test, DOMAIN §5 | better | the close form starts on the shift's start day, as the server's rule says |
 
 - 22 Dec sweep: in "Who worked on it", a person with one stretch of work over 12 h without a pause shows "{time}, includes a clock left running over 12 h". The stored minutes are not changed.
+
+## Bhaven's 22 Dec PM notes (PM8, PM12 to PM17; ADR 0276 steps b and c)
+
+| Item                                                                                        | Source      | v2    | Where in v2                                                      |
+| ------------------------------------------------------------------------------------------- | ----------- | ----- | ---------------------------------------------------------------- |
+| PM report form: every point starts unticked, progress per form, Tick all per section        | Bhaven PM16 | new   | Close on a PM job                                                |
+| A note on each point, a comment on each section, who did it with their minutes              | Bhaven PM16 | new   | Close on a PM job                                                |
+| The report saves itself as it is filled and opens with what was saved                       | Bhaven PM16 | new   | Close on a PM job, "Saved at" line                               |
+| Before you finish: unticked points need a reason, empty readings are named                  | Bhaven PM16 | new   | Close on a PM job, Finish                                        |
+| Sign-off: Maint. supervisor, production taking the machine back, review with remarks        | Bhaven PM17 | new   | Ticket page after the PM report                                  |
+| PM report PDF in the form CE-MTN-F-10 order, with a status line until all three have signed | Bhaven PM17 | new   | Ticket page header, "PM report PDF" (replaces the breakdown PDF) |
+| Breakdown PDF button on a PM job                                                            | ticket page | moved | the PM report PDF above takes its place on a PM job              |
