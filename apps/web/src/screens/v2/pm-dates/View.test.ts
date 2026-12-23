@@ -29,7 +29,8 @@ describe('PM dates screen', () => {
     expect(html).toContain('Where the PM load piles up');
     expect(html).toContain('Needs you (1)');
     expect(html).toContain('VMC-01');
-    expect(html).not.toContain('TC-07');
+    // the load chart's hover names every machine that day (PM5); the lists show only what needs the login
+    expect(html.replace(/(title|aria-label)="[^"]*"/g, '')).not.toContain('TC-07');
   });
   it('gives production its two answers in the drawer', () => {
     const detail = wrap(
