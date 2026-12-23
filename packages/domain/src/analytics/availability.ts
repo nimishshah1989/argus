@@ -141,7 +141,8 @@ export function firstRecordDay(data: EngineData, asOf: string): string | undefin
     if (day <= asOf && (first === undefined || day < first)) first = day;
   };
   for (const { date } of data.reports) see(date);
-  for (const { reportedAt } of [...data.tickets, ...data.tasks]) see(plantDay(reportedAt, data.timeZone));
+  for (const { reportedAt } of [...data.tickets, ...data.tasks])
+    see(plantDay(reportedAt, data.timeZone));
   return first;
 }
 
