@@ -100,6 +100,7 @@ export const pmEn = {
   'pm.readingUnit': '{{what}} ({{unit}})',
   'pm.close.title': 'Finish PM',
   'pm.close.action': 'Finish PM',
+  'pm.doc.title': 'Preventive maintenance plan',
   'pm.action.startChecklist': 'Start work and open checklist',
   'pm.close.checklist': 'Checklist',
   'pm.close.readings': 'Readings',
