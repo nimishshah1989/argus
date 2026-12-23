@@ -5,7 +5,7 @@ Built from v1 `screens/settings/plant-specs.tsx` and `machine-production.tsx` (d
 | Item                                                                           | Source                   | v2      | Where in v2                                                                                                                                  |
 | ------------------------------------------------------------------------------ | ------------------------ | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | Machines list: code, type, segment, cell, criticality, status, production data | `machinesSpec`           | changed | kit `CrudPage`; Code / Type / Criticality / Status first, every other v1 column kept on the page (the wireframe's per-row fold is not built) |
-| Add / edit / switch off a machine                                              | `machinesSpec`           | same    | kit form sheet                                                                                                                               |
+| Add / edit / switch off a machine                                              | `machinesSpec`           | changed | edit and switch off stay; **Add** is the Machines register's form (link `?add=machine`)                                                      |
 | "Not counted in production data" switch                                        | `machine-production.tsx` | same    | same route; "Not counted" tag on the row                                                                                                     |
 | Machines takeaway "9 of 126 have no criticality; 3 not counted"                | wireframe                | new     | `machinesTakeaway`                                                                                                                           |
 | Segments and groups: code, name, order, shown on board                         | `groupsSpec`             | same    | kit `CrudPage`, Segment and group / Machines / Shown first                                                                                   |
@@ -18,3 +18,5 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - Q2: shift hours (24) vs the profile's production hours (16): both numbers shown, nothing decided.
 - Q4: counts the page did not show before (no criticality, not counted) are computed from the list the page already loads.
+
+- 22 Dec sweep (Nimish, "fix all pending points"): the page kept a second, older Add machine form (free-text type, no category or capacity). Its Add machine button now opens the Machines register with its Add machine already open, so the plant has one form. Nothing is lost: editing and switching off stay here.

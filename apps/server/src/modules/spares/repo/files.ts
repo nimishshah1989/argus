@@ -70,7 +70,9 @@ export interface StockWrite {
 
 /**
  * Loads the checked rows of one stock file: new codes become spares, known ones take the new figure and its date. A
- * blank unit, minimum or price never erases what is saved. A spare the file names is switched on again.
+ * blank minimum or price never erases what is saved. A known spare keeps its own unit: SAP's "EA" or "L" must not
+ * quietly replace the plant's "nos" or "litre" (22 Dec sweep); the file's unit only names a new spare's. A spare the
+ * file names is switched on again.
  */
 export async function writeStockRows(
   tx: Db,
@@ -79,7 +81,7 @@ export async function writeStockRows(
   const shape = `x(id uuid, code text, name text, unit text, "minQty" numeric, "unitCost" numeric, stock numeric)`;
   const rows = JSON.stringify(input.rows);
   await tx.query(
-    `UPDATE spare s SET name = x.name, unit = COALESCE(x.unit, s.unit), min_qty = COALESCE(x."minQty", s.min_qty),
+    `UPDATE spare s SET name = x.name, min_qty = COALESCE(x."minQty", s.min_qty),
             unit_cost = COALESCE(x."unitCost", s.unit_cost), stock_qty = x.stock, stock_as_of = $2,
             stock_batch_id = $3, active = s.active OR s.merged_into_id IS NULL, updated_at = now()
        FROM jsonb_to_recordset($1::jsonb) AS ${shape}

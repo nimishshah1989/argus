@@ -236,3 +236,5 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 | Production's OK on a task in WhatsApp / PDF | re-test of D11     | better | a "Production OK on the task" line after "Task done", with who and when   |
 | Expected dates in history lines             | re-test of D9-D11  | better | "expected 24 Dec" (year shown only when it differs); "Task done" omits it |
 | Report date of a night-shift close          | re-test, DOMAIN §5 | better | the close form starts on the shift's start day, as the server's rule says |
+
+- 22 Dec sweep: in "Who worked on it", a person with one stretch of work over 12 h without a pause shows "{time}, includes a clock left running over 12 h". The stored minutes are not changed.

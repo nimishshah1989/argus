@@ -1,10 +1,14 @@
 /* eslint-disable i18next/no-literal-string -- query keys and typed unions only; every visible word goes through t() */
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GroupReply, MachineReply, ShiftReply } from '@uptimo/shared/plant-settings';
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
+import { useNavigate } from 'react-router-dom';
+import { Button } from '../../../ui/v2/button.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
+import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
 import { groupsSpec, machinesSpec, shiftsSpec } from './plant-specs.js';
 import { groupsTakeaway, machinesTakeaway, shiftsTakeaway } from './model.js';
@@ -18,19 +22,43 @@ function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
 function Page<Row extends CrudRow>({
   spec,
   lead,
+  action,
 }: {
   spec: CrudSpec<Row>;
   lead: TakeawayData | null;
+  action?: ReactNode;
 }) {
-  return <CrudPage spec={spec} lead={lead ? <Takeaway data={lead} /> : null} />;
+  const takeaway = lead ? <Takeaway data={lead} /> : null;
+  return (
+    <CrudPage
+      spec={spec}
+      lead={
+        action ? (
+          <div className="flex flex-col items-start gap-3">
+            {takeaway}
+            {action}
+          </div>
+        ) : (
+          takeaway
+        )
+      }
+    />
+  );
 }
 
 export function MachinesView() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const lead = machinesTakeaway(useRows<MachineReply>(machinesSpec));
   return (
     <Page
       spec={machinesSpec}
+      action={
+        // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
+        <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
+          {t('plant.machines.add')}
+        </Button>
+      }
       lead={
         lead && {
           text: t('plant.machines.takeaway', lead),

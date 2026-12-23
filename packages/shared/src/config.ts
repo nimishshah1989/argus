@@ -153,6 +153,8 @@ export const personSchema = z
     title: nstr,
     active: z.boolean(),
     phone: nstr.optional(),
+    /** Only a live board or admin sign-in: kept out of every picker of people who work or are told (22 Dec sweep). */
+    systemOnly: z.boolean().optional(),
   })
   .strict();
 export type Person = z.infer<typeof personSchema>;
@@ -163,8 +165,13 @@ export const isRepairTeam = (team: string | null | undefined): boolean =>
   (REPAIR_TEAMS as readonly string[]).includes(team ?? '');
 
 /** Active people of the repair teams: who a ticket may be handed to, and who did or supported a repair. */
-export const repairPeople = <P extends Pick<Person, 'team' | 'active'>>(list: readonly P[]): P[] =>
-  list.filter((person) => person.active !== false && isRepairTeam(person.team));
+export const repairPeople = <P extends Pick<Person, 'team' | 'active' | 'systemOnly'>>(
+  list: readonly P[],
+): P[] => list.filter((person) => isPickable(person) && isRepairTeam(person.team));
+
+/** Someone a picker may offer: active, and a person rather than the live board's or the admin's seat. */
+export const isPickable = (person: Pick<Person, 'active' | 'systemOnly'>): boolean =>
+  person.active !== false && person.systemOnly !== true;
 
 export const shiftSchema = z
   .object({

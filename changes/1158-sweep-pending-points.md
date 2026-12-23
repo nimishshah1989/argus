@@ -1,0 +1,1 @@
+Bug sweep: Shop Floor Board and Demo Admin no longer show in people pickers; a work clock left running over 12 h is named on the ticket and machine pages; Settings > Machines adds through the Machines register's form; a stock file no longer changes a known spare's unit.
