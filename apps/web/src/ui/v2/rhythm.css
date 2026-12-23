@@ -141,3 +141,28 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 7. A late clock reads red wherever it sits (Nimish, 23 Dec): `[data-late]` (desk.css) lost to the value and
+   secondary text colours, so "10 h 33 min overdue" printed black on the Desk. */
+.v2-app [data-late] {
+  color: var(--color-v2-loss);
+}
+
+/* 8. An empty Desk list is one short line, not a card of empty space: its title, its note and "Nothing here." run
+   together and the card drops to its padding. */
+.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-v2-inner);
+  padding-block: 10px;
+}
+.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) .v2-card-head {
+  display: contents;
+}
+.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) .v2-card-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-v2-inner);
+}

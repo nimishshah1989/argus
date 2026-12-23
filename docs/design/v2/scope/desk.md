@@ -160,3 +160,7 @@ Bhaven's review rows 73-79 (20 Dec, ADR 0201): the Desk is the phone app. Nothin
 | Working now: one row per person     | Team now (S28) | better  | one card per ticket: machine, state, minutes; each person with role, minutes               |
 | Live board "On it" names            | review row 88  | better  | each name with its role: "Asha (Lead), Vikram (Support)"                                   |
 | Closed / Cancelled card second line | Mine, Team     | changed | the problem and the repair time (closed) or the problem (cancelled), not the machine again |
+
+23-Dec-2026 (PR 1162, one design rhythm): a row's quick button wears the ADR 0150 tiers: filled (primary) on the row
+waiting longest, the key-action tier on every other row (it was the neutral Cancel/Back tier). Late clocks read red
+(`[data-late]` lifted in `ui/v2/rhythm.css`) and an empty list is one line. Nothing added or removed.

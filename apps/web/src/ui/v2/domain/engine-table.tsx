@@ -1,6 +1,7 @@
 import { Fragment, useContext, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cumulativeCut, runningShare } from '../cumulative-cut.js';
+import { deltaTone } from '../table-rhythm.js';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
@@ -102,7 +103,10 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
             {cell.text}
           </a>
         );
-      if (!cell.chip) return cell.text;
+      if (!cell.chip) {
+        const tone = deltaTone(cell.text);
+        return tone ? <span className={`v2-seg v2-seg-${tone}`}>{cell.text}</span> : cell.text;
+      }
       return (
         <>
           <EntityChip {...cell.chip} />

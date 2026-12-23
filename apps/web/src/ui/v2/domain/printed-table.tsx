@@ -13,6 +13,7 @@ import type { ColumnLook } from '../table-look.js';
 import { DownloadExcel } from '../download-excel.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
 import { fileOf, printedSheet } from './printed-sheet.js';
+import { deltaTone } from '../table-rhythm.js';
 
 /** One cell of an engine table: what to print, what orders it, and the chips it holds (a machine, the people who did it). */
 export type PrintedCell = { text: string; sort: number | string; chips: EntityChipProps[] };
@@ -39,7 +40,10 @@ export type PrintedTable = {
 type Row = { id: string; cells: PrintedCell[] };
 
 function content(cell: PrintedCell) {
-  if (cell.chips.length === 0) return cell.text;
+  if (cell.chips.length === 0) {
+    const tone = deltaTone(cell.text);
+    return tone ? <span className={`v2-seg v2-seg-${tone}`}>{cell.text}</span> : cell.text;
+  }
   return (
     <div className="v2-row v2-gap-6">
       {cell.chips.map((chip) => (
