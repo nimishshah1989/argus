@@ -111,3 +111,5 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
 - 23 Dec (Bhaven's review PM1): the page carries the PM plan's ISO number and title at the top (the shared document
   bar, set in place by the plant head or admin; until then CE-MTN-F-02, "Preventive maintenance plan"), and the
   Excel takes the same number. Nothing was removed.
+- 23 Dec, later (Nimish): "Machine down" is removed from the chips, the key and the job list. A PM shows its own stage;
+  red is late or missed only. Breakdowns stay on the Live board, the Desk, the Breakdown log and the machine page.

@@ -42,3 +42,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
   page's button that picks the crew reads "Choose people", so it no longer shares its name with the People field.
 - 23 Dec: a date whose job is raised reads "Not started", "Being worked" or "Paused", the job's own state (was "Job
   open" for all three).
+- 23 Dec, later (Nimish): "Machine down" is removed from the status pill, the overdue list and a date's page. An overdue
+  row past its last allowed day reads its stage with "late", in red.
