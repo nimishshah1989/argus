@@ -1,6 +1,12 @@
 import type { PortTx } from '@uptimo/shared';
 import type { PoolClient } from 'pg';
-import { freeIn, shiftsOfPeople, whoIsOn, type RosterBoard } from '@uptimo/domain/roster';
+import {
+  freeIn,
+  minutesInShift,
+  shiftsOfPeople,
+  whoIsOn,
+  type RosterBoard,
+} from '@uptimo/domain/roster';
 import { loadBoard } from './board.js';
 import { placementsOf, stillPlaceable } from './plans.js';
 import { lockedPlansBetween } from './repo/plans.js';
@@ -95,6 +101,8 @@ export interface RosterAvailability {
   available: boolean;
   /** The person's first roster shift of the day. */
   shiftCode: string | null;
+  /** How long that shift is planned for the person; null when they stand in none. */
+  minutes: number | null;
   /** The planner knows one reason only: the person stands nowhere on that day's plan. Leave is not kept here. */
   reason: 'off' | 'leave' | 'not_rostered' | null;
 }
@@ -123,6 +131,7 @@ export async function rosterAvailability(
         day,
         available: code !== null,
         shiftCode: code,
+        minutes: code === null ? null : minutesInShift(board, person.id, code),
         reason: code === null ? 'not_rostered' : null,
       });
     }
