@@ -91,4 +91,14 @@ export const analyticsCompareEn = {
   'v2cmp.why': 'Why?',
   'v2cmp.pickA': 'First machine',
   'v2cmp.pickB': 'Second machine',
+  'v2cmp.kind': 'Machine type',
+  'v2cmp.kindOption': '{{kind}} · {{count}} machines',
+  'v2cmp.machines': 'Machines',
+  'v2cmp.add': 'Add a machine',
+  'v2cmp.remove': 'Remove {{code}}',
+  'v2cmp.pickTwo': 'Pick two {{kind}} machines to compare them.',
+  'v2cmp.pickOne': 'Pick one more {{kind}} machine.',
+  'v2cmp.showing': 'Below: {{a}} and {{b}} until then.',
+  'v2cmp.oneOnly':
+    'The plant has only one {{kind}} machine ({{code}}), so there is nothing of its type to compare it with.',
 };
