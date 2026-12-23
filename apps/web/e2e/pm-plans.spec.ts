@@ -63,8 +63,8 @@ async function openPmClose(
   await expect(job).toContainText('WR-PM');
   await job.click();
   await expect(page).toHaveURL(/\/desk\/.+/);
-  await page.getByRole('button', { name: t('action.label.start'), exact: true }).click();
-  await page.getByRole('button', { name: t('pm.close.action'), exact: true }).click();
+  // Starting a PM job opens its checklist by itself (Nimish, 23 Dec).
+  await page.getByRole('button', { name: t('pm.action.startChecklist'), exact: true }).click();
   const form = page.getByRole('form', { name: t('pm.close.title') });
   await expect(form).toBeVisible();
   return form;
