@@ -113,3 +113,5 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
   Excel takes the same number. Nothing was removed.
 - 23 Dec, later (Nimish): "Machine down" is removed from the chips, the key and the job list. A PM shows its own stage;
   red is late or missed only. Breakdowns stay on the Live board, the Desk, the Breakdown log and the machine page.
+- 23 Dec (Bhaven's review PM25/PM26, ADR 0277): "Year plan (Excel)" beside Download Excel, for this year or next: one
+  row per machine, biggest category first, every PM of the year, dates not yet stored marked Tentative. Nothing removed.
