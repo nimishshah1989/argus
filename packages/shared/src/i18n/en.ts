@@ -42,6 +42,8 @@ import { accessEn } from './access.en.js';
 import { sparesEn } from './spares.en.js';
 import { workFlowEn } from './work-flow.en.js';
 import { pmDatesEn } from './pm-dates.en.js';
+import { pmAnalysisEn } from './pm-analysis.en.js';
+import { pmRequestsEn } from './pm-requests.en.js';
 import { emergencyEn } from './emergency.en.js';
 import { setupEn } from './setup.en.js';
 import { plannerEn } from './planner.en.js';
@@ -81,6 +83,7 @@ import { todayDrillEn } from './today-drill.en.js';
 import { todayDrillPagesEn } from './today-drill-pages.en.js';
 import { capacityEn } from './capacity.en.js';
 import { capacityModelEn } from './capacity-model.en.js';
+import { factoryMapEn } from './factory-map.en.js';
 import { workClockEn } from './work-clock.en.js';
 import { feedbackEn } from './feedback.en.js';
 import { dashboardsEn } from './dashboards.en.js';
@@ -89,6 +92,7 @@ import { logPulseEn } from './log-pulse.en.js';
 import { elevateWorkEn } from './elevate-work.en.js';
 import { lastTimeEn } from './last-time.en.js';
 import { deskAppEn } from './desk-app.en.js';
+import { pmBoardEn } from './pm-board.en.js';
 import { teamReviewEn } from './team-review.en.js';
 import { breakdownReviewEn } from './breakdown-review.en.js';
 /** The English catalogues by namespace; each key lives in exactly one. */
@@ -135,6 +139,8 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   spares: sparesEn,
   workFlow: workFlowEn,
   pmDates: pmDatesEn,
+  pmAnalysis: pmAnalysisEn,
+  pmRequests: pmRequestsEn,
   emergency: emergencyEn,
   setup: setupEn,
   planner: plannerEn,
@@ -170,6 +176,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'elevate-work': elevateWorkEn,
   'last-time': lastTimeEn,
   'desk-app': deskAppEn,
+  'pm-board': pmBoardEn,
   'team-review': teamReviewEn,
   'breakdown-review': breakdownReviewEn,
   'log-pulse': logPulseEn,
@@ -184,6 +191,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'today-drill-pages': todayDrillPagesEn,
   capacity: capacityEn,
   'capacity-model': capacityModelEn,
+  'factory-map': factoryMapEn,
   'work-clock': workClockEn,
   feedback: feedbackEn,
 };
@@ -231,6 +239,8 @@ export const en = {
   ...sparesEn,
   ...workFlowEn,
   ...pmDatesEn,
+  ...pmAnalysisEn,
+  ...pmRequestsEn,
   ...emergencyEn,
   ...setupEn,
   ...plannerEn,
@@ -267,6 +277,7 @@ export const en = {
   ...elevateWorkEn,
   ...lastTimeEn,
   ...deskAppEn,
+  ...pmBoardEn,
   ...teamReviewEn,
   ...breakdownReviewEn,
   ...logPulseEn,
@@ -281,6 +292,7 @@ export const en = {
   ...todayDrillPagesEn,
   ...capacityEn,
   ...capacityModelEn,
+  ...factoryMapEn,
   ...workClockEn,
   ...feedbackEn,
 };

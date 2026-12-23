@@ -28,6 +28,7 @@ import {
   type SheetActions,
 } from './ListsView.js';
 import { spokenWithCodes, withMachineCodes } from './spoken-codes.js';
+import { UpcomingPmPanel } from './UpcomingPm.js';
 import { FloorFrame, FloorWaitingView, OtherWorkView, ReportView } from './View.js';
 
 /**
@@ -316,7 +317,7 @@ export function FloorMinePage(): ReactNode {
   );
 }
 
-/** `/floor/pm`: the open PM jobs, each a link to its ticket. */
+/** `/floor/pm`: for maintenance the open PM jobs, each a link to its ticket; for everyone the upcoming PMs (ADR 0316). */
 export function FloorPmPage(): ReactNode {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -326,10 +327,13 @@ export function FloorPmPage(): ReactNode {
   return (
     <FloorFrame tabs={tabsModel(data?.maintenance, pathname, t)}>
       {data ? (
-        <PmList data={data} />
+        <>
+          {data.maintenance ? <PmList data={data} /> : null}
+          <UpcomingPmPanel timeZone={data.config.timeZone} second={data.maintenance} />
+        </>
       ) : (
         <FloorWaitingView
-          title={t('pm.jobs.title')}
+          title={t('pmreq.upcoming')}
           state={floorWaiting(load.error, online)}
           onRetry={load.retry}
         />

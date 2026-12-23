@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import { fill } from '../../../i18n/fill.js';
-import { MACHINE_DOWN, PHASE_ICON, PHASE_TONE, PM_PHASES } from '../pm-phase.js';
+import { PHASE_ICON, PHASE_TONE, PM_PHASES } from '../pm-phase.js';
 import type { PmCalendarWords } from './model.js';
 
 const tableWords = (t: TFunction, title: string, search: string) => ({
@@ -81,7 +81,6 @@ export function pmCalendarWords(
           icon: PHASE_ICON[id],
           text: t(`pmdates.phase.${id}`),
         })),
-        { id: 'down', ...MACHINE_DOWN, text: t('pmdates.phase.downKey') },
       ],
     },
     judged: {

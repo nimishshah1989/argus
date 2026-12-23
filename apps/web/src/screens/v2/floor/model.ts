@@ -172,11 +172,14 @@ export type OtherWorkModel = {
 /** What the screen shows before the floor data is in: its shape, or why it failed and Try again. */
 export type FloorWaiting = 'loading' | 'error' | 'offline';
 
-/** The tabs a login gets: Report and My complaints; PM jobs only when `maintenance` is true (not while loading). */
+/**
+ * The tabs a login gets once it is known: Report, My complaints, the PM tab and Chat. The PM tab opens the PM jobs with
+ * the upcoming PMs under them for maintenance, and the upcoming PMs alone for production (ADR 0316).
+ */
 export function floorTabKeys(maintenance: boolean | undefined): FloorTabKey[] {
   // Chat (ADR 0163) for everyone on the floor once the login is known: talk about a machine, raise from a message.
   if (maintenance === undefined) return ['report', 'mine'];
-  return maintenance ? ['report', 'mine', 'pm', 'chat'] : ['report', 'mine', 'chat'];
+  return ['report', 'mine', 'pm', 'chat'];
 }
 
 /** The tab a path lights: `/floor/mine` → mine, `/floor/pm` → pm, `/floor/chat` → chat, anything else → report. */

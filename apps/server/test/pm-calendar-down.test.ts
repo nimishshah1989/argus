@@ -1,5 +1,5 @@
-// Nimish 23 Dec: a PM that is due or late on a machine with an open breakdown shows as "machine down" on the PM
-// calendar. The calendar reply names that breakdown; a PM far off, a done PM and a running machine carry nothing.
+// Nimish 23 Dec, 07:07Z: "in PM; machine down doesn't make sense, we can remove that". A PM on a machine with an open
+// breakdown shows its own stage on every PM page, and the replies name no breakdown.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { addDays } from '@uptimo/shared';
 import { A, SEG_A, startFixture, type Fixture } from './plant-settings-fixture.js';
@@ -14,7 +14,8 @@ const working = (day: string): string =>
 type Item = {
   occurrenceId: string | null;
   machineCode: string;
-  machineDown?: { ticketId: string; ref: string };
+  stage: string | null;
+  machineDown?: unknown;
 };
 
 async function machine(code: string): Promise<string> {
@@ -53,7 +54,6 @@ async function breakdown(ref: string, machineId: string, status: string): Promis
 }
 
 const ids = {} as Record<'done' | 'late' | 'far' | 'running', string>;
-let bd = '';
 
 beforeAll(async () => {
   f = await startFixture();
@@ -63,7 +63,7 @@ beforeAll(async () => {
   ids.done = await date(downPlan, down, addDays(today, -12), 'done');
   ids.late = await date(downPlan, down, addDays(today, -3));
   ids.far = await date(downPlan, down, working(addDays(today, 40)));
-  bd = await breakdown('BD-9101', down, 'waiting');
+  await breakdown('BD-9101', down, 'waiting');
   const running = await machine('DWN-02');
   ids.running = await date(await plan(running), running, addDays(today, -3));
   await breakdown('BD-9102', running, 'closed');
@@ -71,33 +71,25 @@ beforeAll(async () => {
 
 afterAll(async () => f.stop());
 
-describe('the PM calendar names an open breakdown on a due or late PM', () => {
-  it('marks the late PM of a machine that is down, and not its done or far-off PM, nor a running machine', async () => {
-    const res = await f.call(
-      'GET',
-      `/api/v1/pm/calendar?from=${addDays(today, -20)}&to=${addDays(today, 45)}`,
-      f.tokens.head!,
-    );
+describe('a PM on a machine with an open breakdown shows its own stage only', () => {
+  const range = () => `from=${addDays(today, -20)}&to=${addDays(today, 45)}`;
+
+  it('on the PM calendar', async () => {
+    const res = await f.call('GET', `/api/v1/pm/calendar?${range()}`, f.tokens.head!);
     expect(res.statusCode, res.body).toBe(200);
     const items = res.json().items as Item[];
     const byId = new Map(items.map((item) => [item.occurrenceId, item]));
-    expect(byId.get(ids.late)?.machineDown).toEqual({ ticketId: bd, ref: 'BD-9101' });
-    expect(byId.get(ids.done)?.machineDown).toBeUndefined();
-    expect(byId.get(ids.far)?.machineDown).toBeUndefined();
-    expect(byId.get(ids.running)?.machineDown).toBeUndefined();
+    expect(byId.get(ids.late)?.stage).toBe('proposed');
+    expect(byId.get(ids.running)?.stage).toBe('proposed');
+    expect(byId.get(ids.done)?.stage).toBe('done');
+    expect(items.filter((item) => 'machineDown' in item)).toEqual([]);
   });
 
-  it('says the same on the PM dates list, so every PM page agrees (23 Dec check)', async () => {
-    const res = await f.call(
-      'GET',
-      `/api/v1/pm/occurrences?from=${addDays(today, -20)}&to=${addDays(today, 45)}`,
-      f.tokens.head!,
-    );
+  it('on the PM dates list', async () => {
+    const res = await f.call('GET', `/api/v1/pm/occurrences?${range()}`, f.tokens.head!);
     expect(res.statusCode, res.body).toBe(200);
-    const items = res.json().items as { id: string; machineDown?: unknown }[];
-    const byId = new Map(items.map((item) => [item.id, item]));
-    expect(byId.get(ids.late)?.machineDown).toEqual({ ticketId: bd, ref: 'BD-9101' });
-    expect(byId.get(ids.far)?.machineDown).toBeUndefined();
-    expect(byId.get(ids.running)?.machineDown).toBeUndefined();
+    const items = res.json().items as (Item & { id: string })[];
+    expect(items.find((item) => item.id === ids.late)?.stage).toBe('proposed');
+    expect(items.filter((item) => 'machineDown' in item)).toEqual([]);
   });
 });

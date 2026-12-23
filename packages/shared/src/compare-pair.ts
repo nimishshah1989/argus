@@ -57,11 +57,24 @@ export type PairYearReply = z.infer<typeof pairYearSchema>;
  */
 export const STALE_OK_HEADER = 'x-uptimo-stale-ok';
 
+/**
+ * The request header an app sends when it draws the machine-type picker (Bhavin, 23 Dec). Without it the reply has no
+ * `kinds`, so an app from before that change, whose reply schema is strict, never sees the field.
+ */
+export const KINDS_OK_HEADER = 'x-uptimo-compare-kinds';
+
+/** One machine type the picker offers: its name and its machines' codes, worst age-adjusted health first. */
+export const compareKindSchema = z
+  .object({ name: z.string(), codes: z.array(z.string()) })
+  .strict();
+
 export const compareReplySchema = z
   .object({
     asOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     pair: z.object({ a: z.string(), b: z.string() }).strict().nullable(),
     options: z.array(z.string()),
+    /** Every machine type with its machines, for the type picker; only when asked with `KINDS_OK_HEADER`. */
+    kinds: z.array(compareKindSchema).optional(),
     figure: figureReplySchema,
     years: z.tuple([pairYearSchema, pairYearSchema]).nullable(),
     rate: z.number().nullable(),

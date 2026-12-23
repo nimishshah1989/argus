@@ -1,0 +1,26 @@
+/** The factory map's colour key and blocks (Machines > Factory map): kinds named as their chips draw them (ADR 0150). */
+export const factoryMapEn = {
+  'fmap.sub':
+    'Every machine grouped by the Location and Cell recorded on it, in its machine type colour. Grouping only, not where machines stand on the floor.',
+  'fmap.key': 'Machine types: tap one to show or hide it',
+  'fmap.kind.turning': 'Turning',
+  'fmap.kind.vmc': 'VMC',
+  'fmap.kind.hmc': 'HMC',
+  'fmap.kind.grinding': 'Grinding',
+  'fmap.kind.conventional': 'Conventional',
+  'fmap.kind.process': 'Process',
+  'fmap.kind.utility': 'Utility',
+  'fmap.kind.dg': 'DG',
+  'fmap.kind.robot': 'Robot',
+  'fmap.kind.other': 'Other',
+  'fmap.down': 'Breakdown open: {{count}}',
+  'fmap.downNone': 'No breakdown open',
+  'fmap.downTile': '{{code}}, breakdown open',
+  'fmap.summary': 'Locations: {{locations}} · Cells: {{cells}} · Machines: {{machines}}',
+  'fmap.noLocation': 'No location recorded',
+  'fmap.noCell': 'No cell recorded',
+  'fmap.mix': 'Mix: {{mix}}',
+  'fmap.openAll': 'Open every location',
+  'fmap.closeAll': 'Close every location',
+  'fmap.none': 'No machine of the types shown. Turn a type on above.',
+};

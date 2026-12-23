@@ -42,6 +42,8 @@ import { accessGu } from './access.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { pmDatesGu } from './pm-dates.gu.js';
+import { pmAnalysisGu } from './pm-analysis.gu.js';
+import { pmRequestsGu } from './pm-requests.gu.js';
 import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
 import { plannerGu } from './planner.gu.js';
@@ -78,6 +80,7 @@ import { todayDrillGu } from './today-drill.gu.js';
 import { todayDrillPagesGu } from './today-drill-pages.gu.js';
 import { capacityGu } from './capacity.gu.js';
 import { capacityModelGu } from './capacity-model.gu.js';
+import { factoryMapGu } from './factory-map.gu.js';
 import { workClockGu } from './work-clock.gu.js';
 import { feedbackGu } from './feedback.gu.js';
 import { dashboardsGu } from './dashboards.gu.js';
@@ -89,6 +92,7 @@ import { chatGu } from './chat.gu.js';
 import { elevateWorkGu } from './elevate-work.gu.js';
 import { lastTimeGu } from './last-time.gu.js';
 import { deskAppGu } from './desk-app.gu.js';
+import { pmBoardGu } from './pm-board.gu.js';
 import { teamReviewGu } from './team-review.gu.js';
 import { breakdownReviewGu } from './breakdown-review.gu.js';
 
@@ -135,6 +139,8 @@ export const gu = {
   ...sparesGu,
   ...workFlowGu,
   ...pmDatesGu,
+  ...pmAnalysisGu,
+  ...pmRequestsGu,
   ...emergencyGu,
   ...setupGu,
   ...plannerGu,
@@ -171,6 +177,7 @@ export const gu = {
   ...elevateWorkGu,
   ...lastTimeGu,
   ...deskAppGu,
+  ...pmBoardGu,
   ...teamReviewGu,
   ...breakdownReviewGu,
   ...logPulseGu,
@@ -185,6 +192,7 @@ export const gu = {
   ...todayDrillPagesGu,
   ...capacityGu,
   ...capacityModelGu,
+  ...factoryMapGu,
   ...workClockGu,
   ...feedbackGu,
 };

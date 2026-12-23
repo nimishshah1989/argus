@@ -16,6 +16,8 @@ const SCOPE: Record<string, string> = {
   'action-center': 'action-center',
   age: 'a8-age',
   'audit-pack': 'audit-pack',
+  // ADR 0315: its figures lead to the lists of its own page.
+  'pm-analysis': 'pm-analysis',
   'pm-dates': 'pm-dates',
   'bd-pm': 'a1-bd-pm',
   'breakdown-log': 'breakdown-log',

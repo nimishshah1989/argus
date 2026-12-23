@@ -16,9 +16,10 @@ import { EMPTY_OTHER_WORK, floorTabKeys, otherWorkReady, sendReady } from './mod
 /** ADR 0045 T1 (S27-A): the report flow's data, permissions and rules, as v1 had them (decision 6). */
 const machine = (code: string) => FLOOR_OPERATOR.config.machines.find((m) => m.code === code)!;
 
-describe('S27 floor tabs: PM jobs is maintenance only', () => {
-  it('an operator gets Report, My complaints and Chat; maintenance also gets PM jobs (ADR 0163)', () => {
-    expect(floorTabKeys(false)).toEqual(['report', 'mine', 'chat']);
+describe('S27 floor tabs: the PM tab is for everyone (ADR 0316)', () => {
+  it('every known login gets Report, My complaints, the PM tab and Chat; none of the last two while loading', () => {
+    expect(floorTabKeys(undefined)).toEqual(['report', 'mine']);
+    expect(floorTabKeys(false)).toEqual(['report', 'mine', 'pm', 'chat']);
     expect(floorTabKeys(true)).toEqual(['report', 'mine', 'pm', 'chat']);
   });
 

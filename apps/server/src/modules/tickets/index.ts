@@ -43,11 +43,10 @@ export {
 export {
   breakdownsReportedBetween,
   openBreakdownsOfMachine,
-  openBreakdownByMachine,
   type BreakdownFacts,
   type OpenBreakdownFacts,
 } from './repo/breakdown-facts.js';
-export { redatePmSignoffs } from './repo/pm-signoff.js';
+export { pmTicketsAwaitingSignature, redatePmSignoffs } from './repo/pm-signoff.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { cancelOldPmJobs, type PmJobCleanupLine } from './cleanup.js';
 export { setPmCalendar, type PmCalendarPort } from './ports.js';
@@ -140,6 +139,7 @@ export {
   ticketStatusByRef,
 } from './repo/imported.js';
 export { machineTicketCounts, searchTickets, type TicketSearchRow } from './repo/search.js';
+export { pmResultsBetween, type PmResultRow } from './repo/pm-results.js';
 export { ticketChatHeads, type TicketChatHead } from './repo/chat-heads.js';
 export { countTickets, initRefCounters } from './repo/seed.js';
 export { importTickets, type ImportedTicketRow } from './import.js';

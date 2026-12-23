@@ -117,3 +117,16 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | "Which machines hurt" line                                                 | Machines entry     | removed | the entry has no question line (row 37 asks for it gone) |
 
 - 22 Dec sweep: `/analytics/machines?add=machine` opens Add machine (the address Settings > Machines links to); closing it takes the parameter off the address.
+- 23 Dec (design rhythm round 3): a register's figures, its note and its table sit 12 px apart (the note no longer touches the boxes); the row's open button is the arrow alone on this 12-column table so every column fits at 1440 px.
+
+## Factory map in machine type colours (Nimish, 23 Dec)
+
+| Item                                               | Source             | v2      | Where in v2                                                                     |
+| -------------------------------------------------- | ------------------ | ------- | ------------------------------------------------------------------------------- |
+| Company, locations, cells, machines (row 38)       | Bhaven row 38      | changed | `show=map`: locations as blocks, cells inside, machines as tiles                |
+| Machines in their type's colour and icon           | Nimish 23 Dec      | new     | each tile wears its kind (ADR 0150), sorted by kind in the cell                 |
+| Pick the registers to show                         | Bhaven row 38      | changed | the key groups kinds under each register; each kind toggles                     |
+| A cell's machine count and register split (22 Dec) | Bhaven row 38      | changed | the count on the cell, its mix as a bar in kind colours (words on hover/reader) |
+| Open or close every level                          | Bhaven row 38      | changed | Open/Close every location; cells always show their machines                     |
+| Machines with a breakdown open                     | Coordinator 23 Dec | new     | red ring and alert glyph on the tile; count on the location; filter button      |
+| Download Excel of the tree as shown                | Bhaven row 38      | kept    | same sheet, follows the type filter                                             |

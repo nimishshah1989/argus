@@ -1,10 +1,11 @@
 /* eslint-disable i18next/no-literal-string -- entity kinds and tone keys only; every visible word goes through t() */
 import { useTranslation } from 'react-i18next';
 import { TicketLink } from './TicketLink.js';
+import { RowOpenButton } from '../../../ui/v2/paged-table.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { MACHINE_DOWN, PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
+import { PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
 import { shownRef } from '../ticket-ref.js';
@@ -14,20 +15,28 @@ import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
  * A stage's pill: the colour and icon of its phase (waiting, agreed, being worked, done, late), the same as the PM
  * calendar's, and always the stage's own word. A date past its last allowed day and not done reads late.
  */
+/** The words for a stage. A job nobody has started reads as it does on its own page and in the lists. */
+const stageKey = (stage: PmOccurrenceStage, job: string | undefined) => {
+  if (stage !== 'in_progress' || job === undefined) return `pmdates.stage.${stage}` as const;
+  if (job === 'open') return 'pmdates.stage.job_not_started' as const;
+  return job === 'waiting'
+    ? ('pmdates.stage.job_paused' as const)
+    : ('pmdates.stage.job_started' as const);
+};
+
 export function StagePill({
   stage,
   late = false,
-  down,
+  job,
 }: {
   stage: PmOccurrenceStage;
   late?: boolean;
-  /** The machine's open breakdown: the date reads "Machine down", as on the calendar (Nimish 23 Dec). */
-  down?: { ref: string } | undefined;
+  /** The status of the date's job: a raised job reads "Not started" until somebody starts the work. */
+  job?: string | undefined;
 }) {
   const { t } = useTranslation();
-  if (down) return <KeyPill text={t('pmdates.phase.down', { ref: down.ref })} {...MACHINE_DOWN} />;
   const phase = pmPhase(stage, late);
-  const text = t(`pmdates.stage.${stage}`);
+  const text = t(stageKey(stage, job));
   if (phase === null) return <KeyPill text={text} tone="neutral" />;
   return (
     <KeyPill
@@ -113,7 +122,7 @@ function StageCell({ item, today }: { item: PmDate; today: string }) {
   const late = pastAllowed(item.plannedOn, item.toleranceDays, today);
   return (
     <span className="v2-pmd-pills">
-      <StagePill stage={item.stage} late={late} down={item.machineDown} />
+      <StagePill stage={item.stage} late={late} job={item.ticket?.status} />
       {item.machineShift ? <KeyPill text={t('pmdates.machineShift')} tone="neutral" /> : null}
       {item.routine ? <KeyPill text={t('pmdates.routine')} tone="neutral" /> : null}
     </span>
@@ -188,10 +197,12 @@ function Row({
           </span>
         ) : null}
       </td>
-      <td>
-        <button type="button" className="v2-row-action" onClick={() => onOpen(item.id)}>
-          {t('pmdates.open')}
-        </button>
+      <td className="v2-row-action">
+        <RowOpenButton
+          word={t('pmdates.open')}
+          name={item.machineCode}
+          onOpen={() => onOpen(item.id)}
+        />
       </td>
     </tr>
   );
@@ -230,7 +241,7 @@ export function DatesTable({
                 <th scope="col">{t('pmdates.col.stage')}</th>
                 <th scope="col">{t('pmdates.col.people')}</th>
                 <th scope="col">{t('pmdates.col.job')}</th>
-                <th scope="col">
+                <th scope="col" className="v2-row-action">
                   <span className="v2-sr">{t('pmdates.open')}</span>
                 </th>
               </tr>

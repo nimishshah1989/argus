@@ -35,6 +35,8 @@ export type TicketRowItem = {
   detail: string;
   /** "2 h 24 min ago", "45 min"; "—" when the figure is unknown, never "0 min". */
   time: string;
+  /** A planned maintenance job (raised from a PM date): the card is marked PM. */
+  pm?: true;
 };
 
 /** A section filled by its own `/tickets` window: loading, its error, or its rows (empty → `empty`). */
@@ -77,7 +79,7 @@ export type MineModel = {
     closed: string;
     none: string;
     dayReport: string;
-    /** "PDF · share on WhatsApp or save" under the button. */
+    /** "PDF · saved to your downloads" under the button. */
     dayReportSub: string;
     dayReportError: string;
   };
@@ -100,6 +102,7 @@ export type WorkingRow = {
   minutes: string;
   /** The job's own hands-on minutes, all hands together (the job card's time, D5). */
   jobMinutes?: string;
+  pm?: true;
 };
 
 /** One job in "Working now" (Bhaven's demo note D5): once, with everyone on it and their role. */
@@ -184,3 +187,58 @@ export type TeamModel = {
     nobody: string;
   };
 };
+
+/** A job on the Team tab's board: its time once, at the top, and everyone on it by name and role. */
+export type TeamCard = {
+  id: string;
+  ref: string;
+  machine: string;
+  /** "Paused · Spare part" on a paused job; the problem on a job nobody started. */
+  detail: string;
+  /** Hands-on time (working), time waited (paused) or time since reported (not started). */
+  time: string;
+  people: { name: string; role: string }[];
+  pm?: true;
+};
+
+export type TeamBoard = { working: TeamCard[]; paused: TeamCard[]; notStarted: TeamCard[] };
+
+/** People rows folded into one card per job, in the rows' order; a row for a job nobody holds adds no person. */
+function cardsOf(rows: readonly WorkingRow[], time: (row: WorkingRow) => string): TeamCard[] {
+  const cards = new Map<string, TeamCard>();
+  for (const row of rows) {
+    const card = cards.get(row.ticketId) ?? {
+      id: row.ticketId,
+      ref: row.ref,
+      machine: row.machine,
+      detail: row.paused ? row.state : '',
+      time: time(row),
+      people: [],
+      ...(row.pm ? { pm: true as const } : {}),
+    };
+    if (row.key !== row.ticketId) card.people.push({ name: row.name, role: row.role });
+    cards.set(row.ticketId, card);
+  }
+  return [...cards.values()];
+}
+
+/**
+ * The Team tab as three columns of job cards (Nimish, 23 Dec): Working now, Paused with its reason, Not started. Each
+ * job once (a paused job no longer shows twice, under Working now and again under Waiting), its time once.
+ */
+export function teamBoardOf(model: TeamModel): TeamBoard {
+  const waited = new Map(model.waiting.map((row) => [row.id, row.time]));
+  return {
+    working: cardsOf(model.working, (row) => row.jobMinutes ?? row.minutes),
+    paused: cardsOf(model.paused, (row) => waited.get(row.ticketId) ?? '—'),
+    notStarted: model.notStarted.map((row) => ({
+      id: row.id,
+      ref: row.ref,
+      machine: row.machine,
+      detail: row.detail,
+      time: row.time,
+      people: [],
+      ...(row.pm ? { pm: true as const } : {}),
+    })),
+  };
+}

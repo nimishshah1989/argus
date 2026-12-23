@@ -1,13 +1,14 @@
 /* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
 import { Fragment, useEffect, useId, useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChoiceControl } from './choice-control.js';
 import { SEARCH_FROM } from './search-select.js';
 import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
 import { Takeaway, type TakeawayData } from './takeaway.js';
-import { isSmall } from './table-rules.js';
 import { Icon } from './icons.js';
+import { isSmall } from './table-rules.js';
 import {
   ExpandButton,
   LookCell,
@@ -119,7 +120,8 @@ function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
   // The server pages the rows: bars scale to the page, and no row is marked top, since the page is not the whole list.
   const looks = { ...looksOf(t.columns, t.rows, t.sort?.key), top: new Set<R>() };
-  const rhythm = rhythmOf(t.columns, t.rows);
+  // Bands follow the rows as drawn (the page), so grey and white flip where the shown date changes.
+  const rhythm = rhythmOf(t.columns, t.rows, rows);
   const toggle = (key: string) =>
     setOpened((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   return (
@@ -145,14 +147,11 @@ function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
                     onToggle={() => toggle(key)}
                   />
                 ) : null}
-                <button
-                  type="button"
-                  className="v2-icon-btn"
-                  aria-label={`${t.words.open} ${t.rowLabel?.(row) ?? key}`}
-                  onClick={(e) => (e.stopPropagation(), t.onOpen(row))}
-                >
-                  <Icon name="chevronRight" />
-                </button>
+                <RowOpenButton
+                  word={t.words.open}
+                  name={t.rowLabel?.(row) ?? key}
+                  onOpen={() => t.onOpen(row)}
+                />
               </td>
             </tr>
             {t.expand && opened.includes(key) ? (
@@ -315,5 +314,35 @@ export function PagedTable<R>(props: Props<R>) {
       <TableCount text={countOf(props)} />
       {props.foot}
     </section>
+  );
+}
+
+/** A row's open button (Nimish, 23 Dec: "the open button is not a proper open button"): a small secondary button
+    with its word and an arrow, always shown, at the row's right edge, the same on every table. The accessible name
+    keeps the row's name ("Open TC-12"); on a phone the word folds away and the arrow stays a bordered button. */
+export function RowOpenButton({
+  word,
+  name,
+  onOpen,
+}: {
+  /** The table's own word for opening; the kit's "Open" when it has none. */
+  word: string | undefined;
+  name: string;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const shown = word ?? t('v2m.open');
+  return (
+    <button
+      type="button"
+      className="v2-btn v2-btn-secondary v2-btn-small v2-row-open"
+      aria-label={`${shown} ${name}`}
+      onClick={(e) => (e.stopPropagation(), onOpen())}
+    >
+      <span className="v2-row-open-word" aria-hidden="true">
+        {shown}
+      </span>
+      <Icon name="chevronRight" />
+    </button>
   );
 }

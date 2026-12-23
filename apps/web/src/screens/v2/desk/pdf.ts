@@ -33,14 +33,28 @@ export async function downloadPdf(href: string, file: string): Promise<boolean> 
 }
 
 /**
- * The phone app's report button: a phone that can share files opens its share sheet (WhatsApp, Drive, save) with
- * the PDF; a computer, or a phone that cannot, saves it. Closing the share sheet without picking is not a failure.
+ * True only in the app installed on an iPhone or iPad home screen (`navigator.standalone`, Apple's own field). There a
+ * saved file goes nowhere (WebKit bug 209407: the download attribute does nothing in a home-screen app), so the share
+ * sheet, whose "Save to Files" works, is the only way to keep the PDF.
+ */
+export function iosHomeScreenApp(nav: Navigator = navigator): boolean {
+  return (nav as Navigator & { standalone?: boolean }).standalone === true;
+}
+
+/**
+ * A "Download" button's PDF: saved straight away, in every browser, on a computer and a phone (Nimish, 23 Dec: a Mac
+ * opened the share sheet with AirDrop and Messages instead). Only the installed iPhone app, which cannot save a file,
+ * opens the share sheet; closing it without picking is not a failure.
  */
 export async function shareOrSavePdf(href: string, file: string): Promise<boolean> {
   const blob = await fetchPdf(href);
   if (!blob) return false;
   const pdf = new File([blob], file, { type: 'application/pdf' });
-  if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [pdf] })) {
+  if (
+    iosHomeScreenApp() &&
+    typeof navigator.canShare === 'function' &&
+    navigator.canShare({ files: [pdf] })
+  ) {
     try {
       await navigator.share({ files: [pdf], title: file });
       return true;

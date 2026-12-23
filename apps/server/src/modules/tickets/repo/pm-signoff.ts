@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import type { PmSignature, PmSignoffs, PmSignSlot } from '@uptimo/shared';
+import { PM_SIGN_SLOTS, type PmSignature, type PmSignoffs, type PmSignSlot } from '@uptimo/shared';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -97,4 +97,28 @@ export async function redatePmSignoffs(
       WHERE tenant_id = $1 AND ticket_id = $2 AND pm_report ? 'signoffs'`,
     [tenantId, ticketId, at.maintenance, at.production, at.review],
   );
+}
+
+/**
+ * Which of these filed PM jobs still miss a signature (ADR 0276 rule 5), by the latest report of each. A report filed
+ * before the sign-off existed holds no `signoffs` and waits for nobody.
+ */
+export async function pmTicketsAwaitingSignature(
+  tx: Db,
+  tenantId: string,
+  ticketIds: readonly string[],
+): Promise<Set<string>> {
+  if (ticketIds.length === 0) return new Set();
+  const rows = (
+    await tx.query(
+      `SELECT ticket_id FROM (
+         SELECT DISTINCT ON (ticket_id) ticket_id, pm_report->'signoffs' AS signoffs
+           FROM breakdown_report
+          WHERE tenant_id = $1 AND ticket_id = ANY($2::uuid[]) AND pm_report IS NOT NULL
+          ORDER BY ticket_id, submitted_at DESC) latest
+        WHERE signoffs IS NOT NULL AND NOT signoffs ?& $3::text[]`,
+      [tenantId, ticketIds, [...PM_SIGN_SLOTS]],
+    )
+  ).rows as { ticket_id: string }[];
+  return new Set(rows.map((row) => row.ticket_id));
 }

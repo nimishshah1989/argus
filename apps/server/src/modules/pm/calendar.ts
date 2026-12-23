@@ -9,7 +9,7 @@ import { addDays, type PmCalendarItem, type PmCalendarReply } from '@uptimo/shar
 import { tenantInfo } from '../identity/index.js';
 import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
 import {
-  openBreakdownByMachine,
+  pmTicketsAwaitingSignature,
   pmTicketsClosedBetween,
   pmTicketsForCalendar,
 } from '../tickets/index.js';
@@ -127,7 +127,7 @@ export async function pmCalendarFor(
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
   const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
   const closed = await closedJobsWithoutDate(client, tenantId, { ...range, timeZone });
-  const items = await withMachineDown(client, tenantId, [...calendar.items, ...closed], today);
+  const items = [...withFrequency(calendar.items, plans), ...closed];
   return { from: range.from, to: range.to, today, cap: calendar.cap, items };
 }
 
@@ -143,6 +143,11 @@ async function closedJobsWithoutDate(
 ): Promise<PmCalendarItem[]> {
   const closed = await pmTicketsClosedBetween(client, tenantId, range);
   const held = await ticketsWithDate(
+    client,
+    tenantId,
+    closed.map((job) => job.ticketId),
+  );
+  const unsigned = await pmTicketsAwaitingSignature(
     client,
     tenantId,
     closed.map((job) => job.ticketId),
@@ -171,34 +176,18 @@ async function closedJobsWithoutDate(
         movable: false,
         crowded: false,
         suggestedOn: null,
+        ...(unsigned.has(job.ticketId) ? { signoffPending: true as const } : {}),
       },
     ];
   });
 }
 
-/** No PM is done: done and cancelled dates never show as held up. */
-const ENDED = new Set(['done', 'cancelled']);
-
-/**
- * A PM that is due (its allowed window has opened) or late, on a machine with an open breakdown, carries that
- * breakdown: the calendar shows it as "machine down" (Nimish 23 Dec). A PM still far off is left alone.
- */
-async function withMachineDown(
-  client: PoolClient,
-  tenantId: string,
-  items: PmCalendarItem[],
-  today: string,
-): Promise<PmCalendarItem[]> {
-  const due = (item: PmCalendarItem): boolean =>
-    !(item.stage !== null && ENDED.has(item.stage)) &&
-    addDays(item.scheduledOn, -item.toleranceDays) <= today;
-  const down = await openBreakdownByMachine(
-    client,
-    tenantId,
-    items.filter(due).map((item) => item.machineId),
-  );
+/** A plan's own next due carries the plan's frequency, so the year plan can fill the year from it (ADR 0277). */
+function withFrequency(items: PmCalendarItem[], plans: PmCalendarPlan[]): PmCalendarItem[] {
+  const days = new Map(plans.map((plan) => [plan.planId + plan.machineId, plan.intervalDays]));
   return items.map((item) => {
-    const breakdown = due(item) ? down.get(item.machineId) : undefined;
-    return breakdown ? { ...item, machineDown: breakdown } : item;
+    if (item.occurrenceId !== null) return item;
+    const intervalDays = days.get(`${item.planId}${item.machineId}`);
+    return intervalDays ? { ...item, intervalDays } : item;
   });
 }

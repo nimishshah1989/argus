@@ -18,6 +18,8 @@ import { categoryCellFromReply } from './category-cell/live.js';
 import { cellLogModel } from './cell-change-log/adapter.js';
 import { capacityTiles } from './capacity/model.js';
 import { CAPACITY_SAMPLE } from './capacity/sample.js';
+import { pmAnalysisTiles } from './pm-analysis/model.js';
+import { PM_ANALYSIS_SAMPLE } from './pm-analysis/sample.js';
 import { compareFixture } from './compare/fixture.js';
 import { COMPARABLE } from './compare/fixture-rows.js';
 import { dashboardModel } from './dashboard/adapter.js';
@@ -55,6 +57,15 @@ const cellLog = (
   t: Parameters<typeof cellLogModel>[1],
 ) => cellLogModel(reply, t, { codeOf: () => null, role: 'head', today: reply.asOf });
 
+/** The frozen plant's machines, as the screens read them. */
+const machinesOf = () =>
+  ENGINE_DATA.machines.map((m) => ({
+    id: m.id,
+    code: m.code,
+    category: m.category ?? null,
+    cell: m.cell ?? null,
+  }));
+
 /**
  * Every v2 screen that draws a KPI card, a figure tile or a chart card, built from the frozen 11 November engine reply
  * or the screen's own fixture: what the destinations guard (`destinations.test.ts`) walks. Test-only.
@@ -65,12 +76,7 @@ const todayDrills = (reply: ReturnType<typeof realReply>) =>
 
 export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
   const reply = realReply();
-  const machines = ENGINE_DATA.machines.map((m) => ({
-    id: m.id,
-    code: m.code,
-    category: m.category ?? null,
-    cell: m.cell ?? null,
-  }));
+  const machines = machinesOf();
   const t = catalogue;
   // ADR 0078: what moved off Today is drawn on its question page, so its cards are walked there.
   const moved = movedModel({ reply, machines }, t);
@@ -88,6 +94,7 @@ export function cardModels(): Record<string, () => Promise<unknown> | unknown> {
     'breakdown-log': () => logPulseCards(t),
     bottleneck: () => bottleneckFromReply(reply, (id: string) => codeOfUuid(id) ?? id),
     capacity: () => capacityTiles(CAPACITY_SAMPLE, t),
+    'pm-analysis': () => pmAnalysisTiles(PM_ANALYSIS_SAMPLE, t),
     'category-cell': () => categoryCellFromReply(reply),
     'cell-change-log': () => cellLog(reply, t),
     compare: () => compareFixture({ a: COMPARABLE[0] ?? '', b: COMPARABLE[1] ?? '' }),
