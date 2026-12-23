@@ -151,7 +151,7 @@ function ListPage({
   );
 }
 
-/** My day report with the sign-in token: the phone's share sheet (WhatsApp), or saved as `day-report-{date}.pdf`. */
+/** My day report with the sign-in token, saved as `day-report-{date}.pdf`. */
 const downloadDayReport = () => {
   const { href, file } = dayReportFile(false);
   return shareOrSavePdf(href, file);

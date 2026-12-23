@@ -36,7 +36,7 @@ export function ReportDownload({ link }: { link: ReportLink }) {
     setFailed(false);
     const file = reportFileName(link.href);
     try {
-      // A PDF goes the day report's way: a phone opens its share sheet (save to Files, WhatsApp), a computer saves.
+      // Download saves the file; only the installed iPhone app, which cannot save one, opens the share sheet.
       if (icon === 'sheet') await downloadFile(link.href, file);
       else if (!(await shareOrSavePdf(link.href, file))) setFailed(true);
     } catch {
