@@ -13,6 +13,7 @@ export { setRosterAvailability } from './ports.js';
 export { pmCalendarFor } from './calendar.js';
 export { pmBlocks } from './repo/assignments.js';
 export { pmThreadFacts, type PmThreadFacts } from './thread-facts.js';
+export { requestsOfTicket } from './requests.js';
 export {
   machinesWithOpenOccurrence,
   plannedOnOfTicket,

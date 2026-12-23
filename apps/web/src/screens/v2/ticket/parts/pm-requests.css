@@ -1,0 +1,41 @@
+/* Production's requests on a PM (ADR 0316): the words, who and when, then maintenance's answer set in under them. */
+.v2-app .v2-pmr-list {
+  display: grid;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-app .v2-pmr-list > li {
+  display: grid;
+  gap: 4px;
+  padding-top: var(--space-v2-inner);
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .v2-pmr-list p {
+  margin: 0;
+}
+.v2-app .v2-pmr-words {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.v2-app .v2-pmr-answer {
+  display: grid;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-v2-gain);
+}
+.v2-app .v2-pmr-waiting {
+  color: var(--color-v2-risk);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+}
+.v2-app .v2-pmr-form {
+  display: grid;
+  gap: 8px;
+}
+.v2-app .v2-pmr-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

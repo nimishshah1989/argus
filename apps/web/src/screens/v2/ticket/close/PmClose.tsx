@@ -17,6 +17,7 @@ import {
 import { Checklist, Comments, People, Readings, SaveLine, type Draft } from './pm-close-parts.js';
 import { useDraftSave, type SaveState } from './pm-draft-save.js';
 import { FinishCheck } from './pm-finish-check.js';
+import { PmRequestsCard } from '../parts/PmRequests.js';
 import './pm-close.css';
 
 export interface PmCloseProps {
@@ -47,6 +48,7 @@ function PmForm(
     saveState: SaveState;
     ready: boolean;
     onFinish: () => void;
+    onWaiting: (count: number) => void;
   },
 ) {
   const { t } = useTranslation();
@@ -67,6 +69,14 @@ function PmForm(
       <Heading detail={props.detail} config={props.config} />
       <SaveLine state={props.saveState} timeZone={timeZone} />
       <People detail={props.detail} names={peopleNames(props.config.people)} timeZone={timeZone} />
+      {props.detail.ticket.raisedChannel === 'pm' ? (
+        <PmRequestsCard
+          of={{ ticketId: props.detail.ticket.id }}
+          timeZone={timeZone}
+          open
+          onWaiting={props.onWaiting}
+        />
+      ) : null}
       {plan ? null : (
         <Notice tone="plan" title={t('pm.close.noPlan')}>
           {t('pm.close.noPlanHint')}
@@ -97,6 +107,7 @@ export function PmClose(props: PmCloseProps) {
   const saved = props.detail.pmDraft ?? null;
   const [draft, setDraft] = useState<PmDraft>(() => draftFromSaved(saved, plan));
   const [checking, setChecking] = useState(false);
+  const [waiting, setWaiting] = useState(0);
   const saveState = useDraftSave(
     props.detail.ticket.id,
     pmDraftBody(plan, draft),
@@ -114,7 +125,7 @@ export function PmClose(props: PmCloseProps) {
   /** Finish files a complete report at once; a report with gaps first opens the step that lists them. */
   function finish(): void {
     if (!ready) return;
-    if (gaps.undone.length > 0 || gaps.emptyReadings.length > 0) {
+    if (gaps.undone.length > 0 || gaps.emptyReadings.length > 0 || waiting > 0) {
       setChecking(true);
       window.scrollTo(0, 0);
       return;
@@ -126,6 +137,7 @@ export function PmClose(props: PmCloseProps) {
     return (
       <FinishCheck
         {...gaps}
+        waiting={waiting}
         total={planItems(plan).ticks.length}
         draft={draft}
         onChange={setDraft}
@@ -144,6 +156,7 @@ export function PmClose(props: PmCloseProps) {
       saveState={saveState}
       ready={ready}
       onFinish={finish}
+      onWaiting={setWaiting}
     />
   );
 }
