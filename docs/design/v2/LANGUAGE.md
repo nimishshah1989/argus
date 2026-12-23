@@ -16,7 +16,7 @@ show layout and behaviour; where they differ from this page on sizes, weights or
 - **Weights.** 400 text · 500 numbers · 600 titles, emphasis, pills. Never 700. Emphasis with a colour is a highlight; use it sparingly.
 - **Colour with meaning only.** Loss red, gain green, risk amber, planned blue, decide purple: each has a text colour, a fill and a tint (`--color-v2-*` in `ui/tokens.css`, light and dark). Machine types have fixed colours (`cat-1..5`). Nothing else is coloured.
 - **Spacing.** 16 px between cards and inside a card's edge, 12 px between things in a card. Cards side by side share one grid: same top edge, equal height.
-- **Accessibility floor.** Text 4.5:1 and fills 3:1 in both themes (tested). Every target 44 px; pills and tiles stay smaller to the eye and keep a 44 px hit area. Colour never alone: a word or an icon too. A focus ring on everything. Charts are `role="img"` with a sentence for screen readers.
+- **Accessibility floor.** Text 4.5:1 and fills 3:1 in both themes (tested). Every touch target 44 px; pills and tiles stay smaller to the eye and keep a 44 px hit area. With a mouse on a desk-sized screen (fine pointer, 1025 px or wider) a button is 36 px tall and 32 px inside a card, and a tab 32 px (ADR 0310); a touch screen of any size keeps 44 px. Colour never alone: a word or an icon too. A focus ring on everything. Charts are `role="img"` with a sentence for screen readers.
 
 ## Behaviour
 
