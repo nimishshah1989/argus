@@ -2,10 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   RESUME_AFTER_MS,
   busy,
+  controllerHolds,
+  pageIsNewer,
   pageEntry,
   reloadOnUpdate,
   updateOnResume,
-  workerHasEntry,
 } from './app-update.js';
 
 const idle = { keptReport: false, typedHere: false, dialogOpen: false };
@@ -20,15 +21,26 @@ describe('a new release after a reload or a return to the app', () => {
     expect(pageEntry({ querySelector: () => null } as never)).toBe('');
   });
 
-  it('asks the waiting worker whether it holds that script, and takes no answer as no', async () => {
-    const answering = {
+  it('asks the running worker whether the page is its version; only a "yes" keeps the banner', async () => {
+    const running = {
       postMessage: (message: { entry: string }, [port]: MessagePort[]) =>
-        port?.postMessage(message.entry === 'assets/index-new.js'),
+        port?.postMessage(message.entry === 'assets/index-old.js'),
     };
-    await expect(workerHasEntry(answering as never, 'assets/index-new.js')).resolves.toBe(true);
-    await expect(workerHasEntry(answering as never, 'assets/index-old.js')).resolves.toBe(false);
-    await expect(workerHasEntry({ postMessage: () => undefined }, 'x', 20)).resolves.toBe(false);
-    await expect(workerHasEntry(answering as never, '')).resolves.toBe(false);
+    await expect(controllerHolds(running, 'assets/index-old.js')).resolves.toBe('yes');
+    await expect(controllerHolds(running, 'assets/index-new.js')).resolves.toBe('no');
+    // A worker built before the question was asked: the page that asks it is newer.
+    await expect(controllerHolds({ postMessage: () => undefined }, 'x', 20)).resolves.toBe(
+      'silent',
+    );
+    await expect(controllerHolds({}, 'x')).resolves.toBe('unknown');
+    await expect(controllerHolds(null, 'x')).resolves.toBe('unknown');
+    await expect(controllerHolds(running, '')).resolves.toBe('unknown');
+    expect((['yes', 'no', 'silent', 'unknown'] as const).map(pageIsNewer)).toEqual([
+      false,
+      true,
+      true,
+      false,
+    ]);
   });
 
   it('does not reload when the page let a worker of its own version take over', () => {

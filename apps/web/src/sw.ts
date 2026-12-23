@@ -81,8 +81,8 @@ worker.addEventListener('message', (event) => {
   const message = event as SwMessageEvent;
   if (!fromThisSite(message.source?.url)) return;
   if (message.data?.type === 'SKIP_WAITING') void worker.skipWaiting();
-  // "Is my page's own script one of yours?" Yes means the page already runs this version (it was loaded from the
-  // network after this worker was built), so the page can let this worker take over without a reload.
+  // "Is my page's own script one of yours?", asked of the running worker. No means the page came from the network
+  // after a release and is newer than this worker, so the waiting one can take over without a reload.
   if (message.data?.type === 'HAS_ENTRY') {
     message.ports?.[0]?.postMessage(SHELL.includes(message.data.entry ?? ''));
   }

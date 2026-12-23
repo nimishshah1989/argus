@@ -85,27 +85,36 @@ interface AskableWorker {
   postMessage(message: unknown, transfer: Transferable[]): void;
 }
 
+/** What the running worker answered about the page's own script. */
+export type Holds = 'yes' | 'no' | 'silent' | 'unknown';
+
 /**
- * Asks the waiting worker whether it was built with this page's script. A reload or a fresh start loads the page
- * from the network, so the page is already the new version while the worker that came with it waits; then the
- * worker can take over with no reload and no banner. A worker that does not answer (an older build) counts as no.
+ * Asks the running worker (the page's controller, which a message wakes) whether its precache holds the page's own
+ * script. "yes": the page is the running worker's version, so a waiting worker is newer and waits for the banner.
+ * "no": the page came from the network after a release and is already the new version. "silent": a worker built
+ * before this question existed, so the page, which asks it, is newer. "unknown": nothing to ask (no worker, no
+ * script name), so nothing is assumed.
  */
-export function workerHasEntry(
-  worker: AskableWorker,
+export function controllerHolds(
+  controller: { postMessage?: unknown } | null,
   entry: string,
   timeoutMs = 3000,
-): Promise<boolean> {
-  if (!entry) return Promise.resolve(false);
+): Promise<Holds> {
+  if (!entry || typeof controller?.postMessage !== 'function') return Promise.resolve('unknown');
+  const worker = controller as AskableWorker;
   return new Promise((resolve) => {
     const channel = new MessageChannel();
-    const timer = setTimeout(() => resolve(false), timeoutMs);
+    const timer = setTimeout(() => resolve('silent'), timeoutMs);
     channel.port1.onmessage = (event: MessageEvent) => {
       clearTimeout(timer);
-      resolve(event.data === true);
+      resolve(event.data === true ? 'yes' : 'no');
     };
     worker.postMessage({ type: 'HAS_ENTRY', entry }, [channel.port2]);
   });
 }
+
+/** The page is already newer than the running worker: the waiting one can take over with no reload. */
+export const pageIsNewer = (holds: Holds): boolean => holds === 'no' || holds === 'silent';
 
 /** Away from the app this long, coming back counts as opening it again: a waiting update is applied then. */
 export const RESUME_AFTER_MS = 10 * 60_000;
@@ -139,7 +148,7 @@ function pageState(typedOn: string | null): PageState {
 }
 
 /**
- * A waiting worker of the page's own version takes over at once, quietly (`quiet` runs first, so the reload that
+ * A waiting worker takes over at once, quietly, when the page is already newer than the running one (`quiet` runs first, so the reload that
  * follows a takeover is skipped); any other waits for the banner (`show`).
  */
 function settleWaiting(
@@ -149,9 +158,9 @@ function settleWaiting(
 ): void {
   const worker = registration.waiting;
   if (!worker || !navigator.serviceWorker.controller) return;
-  void workerHasEntry(worker, entry).then((same) => {
+  void controllerHolds(navigator.serviceWorker.controller, entry).then((holds) => {
     if (registration.waiting !== worker) return;
-    if (!same) return on.show();
+    if (!pageIsNewer(holds)) return on.show();
     on.quiet();
     worker.postMessage({ type: 'SKIP_WAITING' });
   });
