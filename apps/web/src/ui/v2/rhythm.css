@@ -29,6 +29,18 @@
   min-width: min(100%, 640px);
   max-width: 100%;
 }
+/* A stacked page (crud.css lines its blocks up at the left) never grows past the screen: a hugging table inside one
+   of its blocks has no width to hug against, so the block is capped and the table scrolls inside its own card. */
+.v2-app .v2-crud > * {
+  max-width: 100%;
+}
+/* On a phone a pill that holds a whole sentence wraps inside the screen instead of pushing the page sideways. */
+@media (max-width: 560px) {
+  .v2-app .v2-pill {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
 
 /* 2. Tab rows. */
 .v2-app .v2-page-tabs .v2-segmented {
@@ -54,6 +66,11 @@
 }
 .v2-app .v2-heat:has(td[data-corner]) td {
   min-width: 72px;
+}
+/* The calendar's card hugs the month too, so no empty half-card sits beside it on a desk. */
+.v2-app .v2-card:has(.v2-heat td[data-corner]) {
+  width: fit-content;
+  max-width: 100%;
 }
 @media (max-width: 560px) {
   .v2-app .v2-heat:has(td[data-corner]) {
@@ -92,15 +109,17 @@
     flex-wrap: wrap;
   }
 }
-@media (max-width: 560px) {
-  .v2-app .v2-tile-set .v2-kpi :has(> .v2-delta) {
-    flex-wrap: wrap;
-  }
-  .v2-app .v2-tile-set .v2-kpi .v2-delta {
-    max-width: 100%;
-    border-radius: 8px;
-    white-space: normal;
-  }
+/* A tile's change line wraps inside its tile at any width: a long "better by 166.7 against ..." stays in the tile. */
+.v2-app .v2-tile-set .v2-kpi-row {
+  flex-wrap: wrap;
+}
+.v2-app .v2-tile-set .v2-kpi :has(> .v2-delta) {
+  flex-wrap: wrap;
+}
+.v2-app .v2-tile-set .v2-kpi .v2-delta {
+  max-width: 100%;
+  border-radius: 8px;
+  white-space: normal;
 }
 
 /* 5. Controls by pointer (ADR 0310). A control that sets its own larger size (the speak button, a target, sign-in,
@@ -165,4 +184,18 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px var(--space-v2-inner);
+}
+
+/* 9. A settings row whose grey line under the name only repeats its own columns (crud-page `data-repeats`): a wide
+   table already shows those columns, so the line is hidden there and the row is one line high, not 190 px. A phone,
+   where the columns scroll out of sight, keeps it. */
+@media (min-width: 1025px) {
+  .v2-app .v2-table .v2-crud-sub[data-repeats] {
+    display: none;
+  }
+  /* the row's name and its short values stay on one line, so the row stays one line high */
+  .v2-app .v2-table td:has(> .v2-crud-sub[data-repeats]) > strong,
+  .v2-app .v2-table td[data-short] {
+    white-space: nowrap;
+  }
 }

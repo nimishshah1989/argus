@@ -109,3 +109,28 @@
   outline: 2px solid var(--color-v2-focus);
   outline-offset: 2px;
 }
+
+/* The averages (3 tiles) and the downtime already saved (1 tile) on one row of the page's 4-tile grid, each section
+   under its own heading; the headings share a row height (subgrid) so the tiles line up. Narrower screens stack them. */
+.v2-app .today-pair {
+  display: grid;
+  gap: var(--space-v2-gap);
+}
+@media (min-width: 1181px) {
+  .v2-app .today-pair {
+    grid-template-columns: calc(75% - var(--space-v2-gap) / 4) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    row-gap: 12px;
+  }
+  .v2-app .today-pair > section {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .v2-app .today-pair > section:first-child .v2-tile-set {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .v2-app .today-pair > section:last-child .v2-tile-set {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

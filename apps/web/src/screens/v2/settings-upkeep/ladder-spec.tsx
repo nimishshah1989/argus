@@ -95,6 +95,7 @@ export const ladderSpec: CrudSpec<RuleReply> = {
   ],
   look: (row, c) => ({
     title: triggerText(row.trigger, c),
+    subRepeats: true,
     sub: [
       severityText(row.severityMin, c),
       levelText(row.level, c),

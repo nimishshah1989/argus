@@ -22,6 +22,12 @@ export type TodayReads = {
   response: ResponseRead;
 };
 
+/**
+ * The averages (3 tiles) and the downtime already saved (1 tile) share one row on a desk, each under its own heading,
+ * so the page loses a row of empty space and keeps Bhaven's order (rows 8 and 9).
+ */
+const PAIRED = new Set(['averages', 'saved']);
+
 const NOTHING_READ: TodayReads = { response: { failed: false } };
 
 /**
@@ -46,10 +52,17 @@ function Body({ model, reads }: { model: DashboardModel; reads: TodayReads }) {
       <TopCards counts={{ ...model.counts, pm: reads.pm }} pm={reads.pm !== undefined} />
       <LiveLink />
       {sections
-        .filter((section) => section.id !== 'free')
+        .filter((section) => section.id !== 'free' && !PAIRED.has(section.id))
         .map((section) => (
           <Cards key={section.id} section={section} />
         ))}
+      <div className="today-pair">
+        {sections
+          .filter((section) => PAIRED.has(section.id))
+          .map((section) => (
+            <Cards key={section.id} section={section} />
+          ))}
+      </div>
       <ResponseCards read={reads.response} />
       {free.map((section) => (
         <Cards key={section.id} section={section} />

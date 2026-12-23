@@ -14,3 +14,5 @@ Built from v1 `screens/settings/People.tsx` and `people-specs.tsx` (deleted by S
 Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - Q4: the two counts come from the lists the pages already load; no new data.
+
+- 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeated the row's own columns, is hidden, so a row is one line high (People rows 190 px to 57 px). The phone keeps the line. Nothing removed.

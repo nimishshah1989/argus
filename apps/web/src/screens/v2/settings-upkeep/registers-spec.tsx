@@ -116,6 +116,7 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
     const owner = ownerName(c, row.ownerPersonId);
     return {
       title: `${kindText(row.kind, c)} · ${machineText(row, c)}`,
+      subRepeats: true,
       sub: [
         watch ?? c.t('plant.registers.watchNone'),
         owner ?? c.t('plant.registers.ownerNone'),

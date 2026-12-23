@@ -210,3 +210,5 @@ Nimish, 20 Dec: work through Bhaven's review notes one by one. Today is rebuilt 
 | Team load (row 16)                                                          | `side-cards.ts` `teamLoadOf`                  | moved  | Team Focus, under the people table                                                               |
 | Years of data (row 17)                                                      | `YearsChoice`                                 | moved  | on Today above the cards (was in the header row); other pages unchanged                          |
 | Where the time goes on the Breakdown explorer                               | `cards.ts` group `time`                       | same   | keeps PM hours and plant events; the four cards above show once, on Today                        |
+
+- 23 Dec (design rhythm, upgrade 5): the averages (3 tiles) and the downtime already saved (1 tile) share one row on a desk, each under its own heading, in Bhaven's order; the page is about 240 px shorter. Narrower screens stack them as before. Nothing removed.
