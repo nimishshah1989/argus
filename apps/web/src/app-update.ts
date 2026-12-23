@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Shift } from './api.js';
+import { anyKeptReport } from './faces/floor/kept-report.js';
 
 /**
  * People are handing over around a shift's start and end, so an update prompt waits this many minutes
@@ -47,9 +48,14 @@ export function applyUpdate(registration: ServiceWorkerRegistration): void {
  * The `controllerchange` handler: reloads once when an update takes over. The first install also takes control of
  * the open page (`clients.claim()`), a few seconds after a first visit; that is not an update, and reloading then
  * threw away whatever the person was doing, such as a voice note being recorded. So a page that had no worker when
- * it loaded only notes that it has one now.
+ * it loaded only notes that it has one now. `quiet()` is true when the page itself let a worker of its own version
+ * take over (see `useWaitingUpdate`): nothing changes for the page, so nothing reloads.
  */
-export function reloadOnUpdate(hadWorker: boolean, reload: () => void): () => void {
+export function reloadOnUpdate(
+  hadWorker: boolean,
+  reload: () => void,
+  quiet: () => boolean = () => false,
+): () => void {
   let controlled = hadWorker;
   let reloading = false;
   return () => {
@@ -57,37 +63,162 @@ export function reloadOnUpdate(hadWorker: boolean, reload: () => void): () => vo
       controlled = true;
       return;
     }
-    if (reloading) return;
+    if (reloading || quiet()) return;
     reloading = true;
     reload();
   };
 }
 
+/** The page's own script, as the worker's precache list names it (`assets/index-<hash>.js`). */
+export function pageEntry(doc: Pick<Document, 'querySelector'>): string {
+  const src = doc.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src ?? '';
+  try {
+    return new URL(src).pathname.replace(/^\//, '');
+  } catch {
+    return '';
+  }
+}
+
+interface AskableWorker {
+  postMessage(message: unknown, transfer: Transferable[]): void;
+}
+
 /**
- * The registration whose new version is installed and waiting, if any. A first install has no
- * controller and activates by itself, so only an update to a running app counts.
+ * Asks the waiting worker whether it was built with this page's script. A reload or a fresh start loads the page
+ * from the network, so the page is already the new version while the worker that came with it waits; then the
+ * worker can take over with no reload and no banner. A worker that does not answer (an older build) counts as no.
+ */
+export function workerHasEntry(
+  worker: AskableWorker,
+  entry: string,
+  timeoutMs = 3000,
+): Promise<boolean> {
+  if (!entry) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => resolve(false), timeoutMs);
+    channel.port1.onmessage = (event: MessageEvent) => {
+      clearTimeout(timer);
+      resolve(event.data === true);
+    };
+    worker.postMessage({ type: 'HAS_ENTRY', entry }, [channel.port2]);
+  });
+}
+
+/** Away from the app this long, coming back counts as opening it again: a waiting update is applied then. */
+export const RESUME_AFTER_MS = 10 * 60_000;
+
+export interface PageState {
+  /** A floor report is kept on the phone, not yet sent. */
+  keptReport: boolean;
+  /** Something was typed on the page now showing. */
+  typedHere: boolean;
+  /** A sheet or dialog is open (a voice note, a form, a confirmation). */
+  dialogOpen: boolean;
+}
+
+/** Someone is in the middle of something: never reload under them. */
+export function busy(state: PageState): boolean {
+  return state.keptReport || state.typedHere || state.dialogOpen;
+}
+
+/** Coming back to the app after `RESUME_AFTER_MS` with nothing in hand picks up a waiting update by itself. */
+export function updateOnResume(awayMs: number, state: PageState): boolean {
+  return awayMs >= RESUME_AFTER_MS && !busy(state);
+}
+
+/** The page as it is now: the inputs for `busy`. `typedOn` is the address the last typing happened on. */
+function pageState(typedOn: string | null): PageState {
+  return {
+    keptReport: anyKeptReport(Date.now()),
+    typedHere: typedOn === window.location.href,
+    dialogOpen: document.querySelector('dialog[open], [aria-modal="true"]') !== null,
+  };
+}
+
+/**
+ * A waiting worker of the page's own version takes over at once, quietly (`quiet` runs first, so the reload that
+ * follows a takeover is skipped); any other waits for the banner (`show`).
+ */
+function settleWaiting(
+  registration: ServiceWorkerRegistration,
+  entry: string,
+  on: { quiet: () => void; show: () => void },
+): void {
+  const worker = registration.waiting;
+  if (!worker || !navigator.serviceWorker.controller) return;
+  void workerHasEntry(worker, entry).then((same) => {
+    if (registration.waiting !== worker) return;
+    if (!same) return on.show();
+    on.quiet();
+    worker.postMessage({ type: 'SKIP_WAITING' });
+  });
+}
+
+/**
+ * The registration whose new version is installed and waiting, if any, for the banner. A first install has no
+ * controller and activates by itself, so only an update to a running app counts. A waiting worker of the page's own
+ * version (after a reload or a fresh start) takes over quietly and is never shown. A tab that stays open keeps the
+ * banner, and picks the update up by itself when someone comes back to it after a while with nothing in hand.
  */
 export function useWaitingUpdate(): ServiceWorkerRegistration | null {
   const [waiting, setWaiting] = useState<ServiceWorkerRegistration | null>(null);
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
-    const reload = reloadOnUpdate(navigator.serviceWorker.controller !== null, () =>
-      window.location.reload(),
+    let quietSwap = false;
+    let typedOn: string | null = null;
+    let hiddenAt: number | null = null;
+    let current: ServiceWorkerRegistration | null = null;
+    const reload = reloadOnUpdate(
+      navigator.serviceWorker.controller !== null,
+      () => window.location.reload(),
+      () => quietSwap,
     );
-    const watch = (registration: ServiceWorkerRegistration) => {
-      const check = () => {
-        if (registration.waiting && navigator.serviceWorker.controller) setWaiting(registration);
-      };
-      check();
-      registration.addEventListener('updatefound', () => {
-        registration.installing?.addEventListener('statechange', check);
+    const entry = pageEntry(document);
+    const check = (registration: ServiceWorkerRegistration) =>
+      settleWaiting(registration, entry, {
+        quiet: () => {
+          quietSwap = true;
+        },
+        show: () => {
+          current = registration;
+          setWaiting(registration);
+        },
       });
+    const watch = (registration: ServiceWorkerRegistration) => {
+      check(registration);
+      registration.addEventListener('updatefound', () => {
+        registration.installing?.addEventListener('statechange', () => check(registration));
+      });
+    };
+    const onInput = () => {
+      typedOn = window.location.href;
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now();
+        return;
+      }
+      const away = hiddenAt === null ? 0 : Date.now() - hiddenAt;
+      hiddenAt = null;
+      if (current && updateOnResume(away, pageState(typedOn))) {
+        applyUpdate(current);
+        return;
+      }
+      // Back in the app: look for a release made while it was in the background.
+      void navigator.serviceWorker.getRegistration().then((registration) => registration?.update());
     };
     void navigator.serviceWorker.getRegistration().then((registration) => {
       if (registration) watch(registration);
     });
     navigator.serviceWorker.addEventListener('controllerchange', reload);
-    return () => navigator.serviceWorker.removeEventListener('controllerchange', reload);
+    document.addEventListener('input', onInput, true);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', reload);
+      document.removeEventListener('input', onInput, true);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
   return waiting;
 }

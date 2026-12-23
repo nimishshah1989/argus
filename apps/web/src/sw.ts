@@ -23,7 +23,9 @@ interface SwFetchEvent extends SwEvent {
 }
 
 interface SwMessageEvent extends SwEvent {
-  data?: { type?: string };
+  data?: { type?: string; entry?: string };
+  /** A reply channel, when the page asks a question (`HAS_ENTRY`). */
+  ports?: readonly { postMessage(message: unknown): void }[];
   /** The page that sent the message; only this site's own pages may steer the worker. */
   source?: { url?: string } | null;
 }
@@ -79,6 +81,11 @@ worker.addEventListener('message', (event) => {
   const message = event as SwMessageEvent;
   if (!fromThisSite(message.source?.url)) return;
   if (message.data?.type === 'SKIP_WAITING') void worker.skipWaiting();
+  // "Is my page's own script one of yours?" Yes means the page already runs this version (it was loaded from the
+  // network after this worker was built), so the page can let this worker take over without a reload.
+  if (message.data?.type === 'HAS_ENTRY') {
+    message.ports?.[0]?.postMessage(SHELL.includes(message.data.entry ?? ''));
+  }
 });
 
 function fromThisSite(url: string | undefined): boolean {

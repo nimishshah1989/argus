@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { ChartSpec } from '../../../ui/chart/use-chart.js';
 import type { TableWords } from '../../../ui/v2/data-table.js';
 import type { Drill } from '../../../ui/v2/drill.js';
@@ -130,7 +131,7 @@ export function cellsNamed(table: PageTable, words: PageWords): PageTable {
   return {
     ...table,
     rows: table.rows.map((row) =>
-      row.map((cell, i) => (i === at ? fill(words.cell, { n: cell }) : cell)),
+      row.map((cell, i) => (i === at ? fill(words.cell, { n: bareCell(cell) }) : cell)),
     ),
   };
 }

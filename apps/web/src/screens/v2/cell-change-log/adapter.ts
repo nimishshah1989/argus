@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { Cell, TableModel } from '../../../ui/v2/domain/engine-table.js';
@@ -19,7 +20,7 @@ export type CellLogReader = {
 
 const ROLE_THAT_CORRECTS = new Set(['head', 'admin']);
 const cellChip = (id: string, t: Translate) =>
-  ({ kind: 'cell', id, label: fill(t('v2m.reg.cell'), { n: id }) }) as const;
+  ({ kind: 'cell', id, label: fill(t('v2m.reg.cell'), { n: bareCell(id) }) }) as const;
 
 /** "4 → 2" with each cell a chip when both are known; when one is not, the known one in words and a dash for the other ("— → Cell 2"). */
 function changeCell(from: string | null, to: string | null, t: Translate): Cell {

@@ -1,8 +1,9 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { REGISTER_TABS } from '../../analytics/machine-values.js';
-import { kpiCard, sentence, verdictOf } from '../figures/point.js';
+import { kpiCard, sentence, verdictOf, withDrill } from '../figures/point.js';
 import {
   machineChip,
   pagesOf,
@@ -86,7 +87,7 @@ function listTable(
       : {
           text: cell,
           sort: Number(cell) || cell,
-          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: cell }) },
+          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: bareCell(cell) }) },
         };
   return engineTable(
     { ...table, rows: byCategorySize(table.rows, table.header) },
@@ -207,16 +208,20 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
       : null,
   ].filter((table): table is TableModel => table !== null);
   const printed = printedTables(page, c, t);
+  // Every box on a register counts that register's machines, so each opens that register's rows, never all of them.
+  const { drill } = pageDrill(page, t);
   return {
     id: page.id,
     label,
     verdict,
-    kpis: summary.map((kpi, i) => kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source)),
+    kpis: summary.map((kpi, i) =>
+      withDrill(kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source), drill),
+    ),
     tables: [...splits, ...printed],
     ...viewsOf(splits, printed),
     ...(fix.page ? { fix: fix.page } : {}),
     ...(glance ? { glance } : {}),
-    ...pageDrill(page, t),
+    ...(drill ? { drill } : {}),
   };
 }
 
