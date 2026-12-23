@@ -2,6 +2,18 @@ import type { FigureData } from '../../../ui/v2/figure-tile.js';
 import { rateText, type PmComplianceView } from '../../analytics/pm-calendar-view.js';
 import type { Translate } from '../figures/read.js';
 
+const dayOf = (day: string, options: Intl.DateTimeFormatOptions): string =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' }).format(
+    new Date(`${day}T00:00:00Z`),
+  );
+const longDay = (day: string): string =>
+  dayOf(day, { day: 'numeric', month: 'short', year: 'numeric' });
+/** The window's first day: its year only when the last day falls in another year. */
+const shortDay = (day: string, last: string): string =>
+  day.slice(0, 4) === last.slice(0, 4)
+    ? dayOf(day, { day: 'numeric', month: 'short' })
+    : longDay(day);
+
 /** The Planned work page, where both figures are worked out and their rows sit. */
 export const PLANNED_WORK_HREF = '/analytics/pm';
 
@@ -13,7 +25,8 @@ export const PLANNED_WORK_HREF = '/analytics/pm';
 export function complianceTiles(view: PmComplianceView | null, t: Translate): FigureData[] {
   if (view === null) return [];
   const link = { href: PLANNED_WORK_HREF, label: t('pmdates.compliance.open') };
-  const window = { from: view.from, to: view.to };
+  // "1 Jan to 23 Dec 2026", never the ISO days (23 Dec demo check).
+  const window = { from: shortDay(view.from, view.to), to: longDay(view.to) };
   return [
     {
       id: 'pm-dates.pmCompliance',
