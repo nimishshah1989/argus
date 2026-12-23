@@ -103,6 +103,7 @@ export async function pmHistory(ctx: LiveContext): Promise<number> {
       },
     });
     await signVisit(client, url, ctx.asOf, visit.on);
+    await datedSignatures(ctx, id, closedAt);
     done += 1;
   }
   return done;
@@ -158,6 +159,26 @@ async function signVisit(client: LiveClient, url: string, asOf: string, on: stri
   await sign(age % 2 < 1 ? 'vihaan' : 'aarush', 'production');
   if (age <= 6) return;
   await sign('tarak', 'review', 'Reviewed. Readings within the usual range.');
+}
+
+/**
+ * The server stamps a signature with the moment it is given, which in a demo is the moment it is built (23 Dec
+ * check: every sign-off read 23 Dec 07:47). A visit's signatures are dated as the plant would give them: maintenance
+ * half an hour after the close, production the next morning, the review three days on.
+ */
+async function datedSignatures(ctx: LiveContext, ticketId: string, closedAt: Date): Promise<void> {
+  const after = (hours: number) => new Date(closedAt.getTime() + hours * HOUR).toISOString();
+  await withTenant(ctx.pool, ctx.tenantId, (tx) =>
+    tx.query(
+      `UPDATE breakdown_report
+          SET pm_report = jsonb_set(pm_report, '{signoffs}', (
+            SELECT coalesce(jsonb_object_agg(slot, entry || jsonb_build_object('at',
+                     CASE slot WHEN 'maintenance' THEN $3 WHEN 'production' THEN $4 ELSE $5 END)), '{}'::jsonb)
+              FROM jsonb_each(pm_report->'signoffs') AS signed(slot, entry)))
+        WHERE tenant_id = $1 AND ticket_id = $2 AND pm_report ? 'signoffs'`,
+      [ctx.tenantId, ticketId, after(0.5), after(20), after(72)],
+    ),
+  );
 }
 
 /** Every reading of the form, a few thousandths of a millimetre each: sample values, not the plant's limits. */

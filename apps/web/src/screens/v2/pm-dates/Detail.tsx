@@ -17,6 +17,7 @@ import { StagePill, useDayWords } from './Table.js';
 import { pastAllowed } from '../pm-phase.js';
 import { shownRef } from '../ticket-ref.js';
 import { TicketLink } from './TicketLink.js';
+import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
 
 /** The moves that need no more than a press (and an optional reason). */
 const PLAIN: readonly PmOccurrenceCommand[] = ['confirm', 'lock', 'unlock', 'start'];
@@ -85,9 +86,13 @@ function JobLink({ item }: { item: PmDate }) {
   const { t } = useTranslation();
   if (!item.ticket) return null;
   return (
-    <TicketLink id={item.ticket.id}>
-      {t('pmdates.openJob', { ref: shownRef(item.ticket.ref) })}
-    </TicketLink>
+    <div className="v2-row v2-gap-6">
+      <TicketLink id={item.ticket.id}>
+        {t('pmdates.openJob', { ref: shownRef(item.ticket.ref) })}
+      </TicketLink>
+      {/* a done date's report, on its own page as in the list (23 Dec check) */}
+      {item.stage === 'done' ? <PmPdfButton ticket={item.ticket} /> : null}
+    </div>
   );
 }
 
@@ -193,6 +198,7 @@ export function PmDateDetail({
         <StagePill
           stage={item.stage}
           late={pastAllowed(item.plannedOn, item.toleranceDays, reply.today)}
+          down={item.machineDown}
         />
       </div>
       <NextStep item={item} />

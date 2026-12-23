@@ -166,8 +166,9 @@ export const pmDatesEn = {
   'pmdates.res.lead': 'PM dates planned from {{from}} to {{to}}. The overdue list is as of today.',
   'pmdates.res.none': 'None yet',
   'pmdates.res.pct': '{{n}}%',
-  'pmdates.res.onTime': 'PM on time',
-  'pmdates.res.onTime.sub': '{{n}} of {{of}} finished dates done inside their window',
+  'pmdates.res.missed': 'Missed PM',
+  'pmdates.res.missed.sub':
+    'Dates that passed without the PM done. PM compliance is at the top of the page.',
   'pmdates.res.overdue': 'Overdue PM',
   'pmdates.res.overdue.sub': '{{n}} already past their window',
   'pmdates.res.after': 'Breakdowns after PM',
