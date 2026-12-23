@@ -15,17 +15,20 @@
    Loaded by sheets.ts after the base sheet; `.v2-app` lifts each rule over the base rule it refines. */
 
 /* 1. Table columns. `data-short` (table-rhythm columnWidths) marks a column whose every value is short. */
-.v2-app .v2-table td[data-short]:not(:first-child) {
+.v2-app .v2-table td:is([data-short], [data-tight]):not(:first-child) {
   width: 1%;
 }
 /* A table fills its card (Nimish, 23 Dec: a table that stops partway "looks incomplete"); the spare width goes to its
-   word columns, since the short ones are as wide as their longest value. Only a short table of three columns or
-   fewer hugs its content, with its card hugging it, so a machine's name stays next to its numbers. */
-.v2-app .v2-table:not(:has(th:nth-child(4))) {
+   word columns, since the short ones are as wide as their longest value. A short table hugs its content, with its
+   card hugging it, so a machine's name stays next to its numbers: three columns or fewer, or up to six with no
+   free-text column (a ranked list: name, hours, against target, breakdowns, open). */
+.v2-app .v2-table:not(:has(th:nth-child(4))),
+.v2-app .v2-table:not(:has(td[data-wide], th:nth-child(7))) {
   width: auto;
   min-width: min(100%, 480px);
 }
-.v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))) {
+.v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))),
+.v2-app .v2-table-card:not(:has(.v2-table td[data-wide], .v2-table th:nth-child(7))) {
   width: fit-content;
   min-width: min(100%, 480px);
   max-width: 100%;
@@ -238,6 +241,18 @@
   gap: 4px;
   padding-inline: 10px 6px;
   font-weight: 600;
+}
+/* A table of ten columns or more (its open column counted) has no width to spare on a laptop: its cells pad 10 px a side instead of 14, and its
+   button is the bordered arrow alone, so every column fits at 1440 px instead of one hiding under the pinned button. */
+.v2-app .v2-table:has(thead th:nth-child(10)) :is(th, td):not(.v2-row-action) {
+  padding-inline: 10px;
+}
+.v2-app .v2-table:has(thead th:nth-child(10)) .v2-row-open {
+  width: 36px;
+  padding: 0;
+}
+.v2-app .v2-table:has(thead th:nth-child(10)) .v2-row-open-word {
+  display: none;
 }
 @media (max-width: 560px) {
   .v2-app .v2-row-open {

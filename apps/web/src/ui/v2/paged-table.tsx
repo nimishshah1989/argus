@@ -118,7 +118,8 @@ function PageRows<R>({ t, rows }: { t: Props<R>; rows: R[] }) {
   const largest = m ? Math.max(...t.rows.map(m.value)) : 0;
   // The server pages the rows: bars scale to the page, and no row is marked top, since the page is not the whole list.
   const looks = { ...looksOf(t.columns, t.rows, t.sort?.key), top: new Set<R>() };
-  const rhythm = rhythmOf(t.columns, t.rows);
+  // Bands follow the rows as drawn (the page), so grey and white flip where the shown date changes.
+  const rhythm = rhythmOf(t.columns, t.rows, rows);
   const toggle = (key: string) =>
     setOpened((o) => (o.includes(key) ? o.filter((k) => k !== key) : [...o, key]));
   return (
