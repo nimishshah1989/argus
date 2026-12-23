@@ -5,6 +5,11 @@ import type { NotifyKind } from './kinds.js';
 import { insertNotifications, notificationIdsByKey, type Channel } from './repo.js';
 
 export const NOTIFY_SEND_QUEUE = 'notify.send';
+/**
+ * The fast lane (23 Dec: a test SOS reached the other phone 5-6 minutes late). An emergency push never waits behind
+ * ticket or chat pushes, and its worker takes the whole round at once instead of one phone every two seconds.
+ */
+export const NOTIFY_URGENT_QUEUE = 'notify.urgent';
 export const NOTIFY_SEND_VERSION = 1;
 export const SEND_QUEUE = {
   policy: 'standard',
@@ -12,10 +17,21 @@ export const SEND_QUEUE = {
   retryDelay: 30,
   expireInSeconds: 120,
 } as const;
+/** A round to a whole site is many sends in one job batch, so a batch may run longer than an ordinary send. */
+export const URGENT_QUEUE = { ...SEND_QUEUE, retryDelay: 5, expireInSeconds: 600 } as const;
+
+/** Kinds that take the fast lane and go to the push service as high urgency with a short life. */
+export const isUrgent = (kind: string): boolean => kind.startsWith('emergency.');
+export const sendQueueOf = (kind: string): string =>
+  isUrgent(kind) ? NOTIFY_URGENT_QUEUE : NOTIFY_SEND_QUEUE;
+const QUEUE_OPTIONS: Record<string, typeof SEND_QUEUE | typeof URGENT_QUEUE> = {
+  [NOTIFY_SEND_QUEUE]: SEND_QUEUE,
+  [NOTIFY_URGENT_QUEUE]: URGENT_QUEUE,
+};
 /** The table caps a key at 200; `:`, a 36-character person id, `:` and a channel (at most 8) are added to the caller's key. */
 const MAX_CALLER_KEY = 200 - (1 + 36 + 1 + 8);
 const PERSON_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const queueReady = new WeakSet<PgBoss>();
+const queueReady = new WeakMap<PgBoss, Set<string>>();
 
 export interface NotifyInput {
   tenantId: string;
@@ -83,7 +99,7 @@ export async function notify(
       tx,
       boss,
       [...created.values()].map((notificationId) => ({ tenantId, notificationId, attempt: 0 })),
-      now,
+      { startAfter: now, queue: sendQueueOf(input.kind) },
     );
   const known = rows.filter((r) => !created.has(r.dedupeKey)).map((r) => r.dedupeKey);
   const existing = known.length > 0 ? await notificationIdsByKey(tx, tenantId, known) : new Map();
@@ -118,27 +134,27 @@ function canonicalPerson(id: string): string {
 }
 
 /** Startup made the queue; later sends need not look for it, so none runs `createQueue` inside a ticket write. */
-export function markQueueReady(boss: PgBoss): void {
-  queueReady.add(boss);
+export function markQueueReady(boss: PgBoss, queue: string = NOTIFY_SEND_QUEUE): void {
+  queueReady.set(boss, new Set([...(queueReady.get(boss) ?? []), queue]));
 }
 
-/** Queues sends on the caller's transaction, all to start at `startAfter`, in one statement. */
+/** Queues sends on the caller's transaction, all to start at `startAfter`, in one statement (default lane: ordinary). */
 export async function queueSends(
   tx: PoolClient,
   boss: PgBoss,
   jobs: Omit<SendJob, 'v'>[],
-  startAfter: Date,
+  when: { startAfter: Date; queue?: string },
 ): Promise<void> {
+  const { startAfter, queue = NOTIFY_SEND_QUEUE } = when;
   if (jobs.length === 0) return;
-  if (!queueReady.has(boss)) {
-    if (!(await boss.getQueue(NOTIFY_SEND_QUEUE)))
-      await boss.createQueue(NOTIFY_SEND_QUEUE, SEND_QUEUE);
-    queueReady.add(boss);
+  if (!queueReady.get(boss)?.has(queue)) {
+    if (!(await boss.getQueue(queue))) await boss.createQueue(queue, QUEUE_OPTIONS[queue]!);
+    markQueueReady(boss, queue);
   }
   // No singleton key: pg-boss's standard policy would not enforce it, and `processNotification` already
   // ignores a row that is no longer pending, so a duplicate job does nothing.
   await boss.insert(
-    NOTIFY_SEND_QUEUE,
+    queue,
     jobs.map((job) => ({ data: { v: NOTIFY_SEND_VERSION, ...job } satisfies SendJob, startAfter })),
     { db: jobDb(tx) },
   );
