@@ -78,8 +78,9 @@ const html = (search: string) =>
 describe('PM results on the PM dates page', () => {
   it('shows the three figures and opens on the overdue list', () => {
     const page = html('');
-    expect(page).toContain('PM on time');
-    expect(page).toContain('80%');
+    // one PM compliance figure on the page (at the top); this section counts the missed dates instead
+    expect(page).not.toContain('PM on time');
+    expect(page).toContain('Missed PM');
     expect(page).toContain('Overdue PM');
     expect(page).toContain('Breakdowns after PM');
     expect(page).toContain('VMC-01');

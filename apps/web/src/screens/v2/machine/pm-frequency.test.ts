@@ -22,7 +22,11 @@ const plan = (over: Partial<PmPlanReply>): PmPlanReply =>
 
 describe("a machine's PM frequency (review PM27)", () => {
   it('names the old options and calls any other number custom', () => {
+    expect(frequencyOf(90, null)).toBe('threeMonths');
+    // a plan loaded a day or two off a step still reads as that step (23 Dec check: 90 read "Custom")
     expect(frequencyOf(91, null)).toBe('threeMonths');
+    expect(frequencyOf(182, null)).toBe('sixMonths');
+    expect(frequencyOf(8, null)).toBe('custom');
     expect(frequencyOf(7, null)).toBe('week');
     expect(frequencyOf(45, null)).toBe('custom');
     expect(frequencyOf(null, 91)).toBe('default');
@@ -66,6 +70,20 @@ describe("a machine's PM frequency (review PM27)", () => {
     });
     // 2027-01-10 is a Sunday: the PM goes to Monday
     expect(sunday).toEqual(['2027-01-11']);
+  });
+
+  it('counts on from a date that already has people on it or is being worked (23 Dec check)', () => {
+    for (const stage of ['assigned', 'in_progress'] as const) {
+      const dates = suggestDates({
+        intervalDays: 30,
+        today: '2026-12-23',
+        lastDoneOn: '2026-11-25',
+        dates: [{ plannedOn: '2026-12-25', doneOn: null, stage }],
+        limit: 1,
+      });
+      // from 25 Dec, not from the last PM done: 25 Dec + 30 = 24 Jan 2027 (a Sunday), so Monday 25 Jan
+      expect(dates).toEqual(['2027-01-25']);
+    }
   });
 
   it('offers nothing near a date already planned, and nothing on or before today', () => {

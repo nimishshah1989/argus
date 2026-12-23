@@ -46,18 +46,19 @@ const hrefOf = (result: Result) => `${PM_DATES_HREF}?result=${result}#${RESULTS_
 
 /** The three result tiles, number first; each opens the list behind it in the section below. */
 export function resultTiles(reply: PmFiguresReply, t: Translate): FigureData[] {
-  const o = reply.onTime;
   const after = reply.breakdownsAfter;
   const pastWindow = reply.overdue.filter((row) => row.pastTolerance).length;
   const pct = (n: number | null) =>
     n === null ? t('pmdates.res.none') : t('pmdates.res.pct', { n });
   return [
+    // No second on-time rate here: PM compliance at the top of the page is the plant's one figure (23 Dec check),
+    // so this tile counts the missed dates behind it instead.
     {
-      id: 'pm-dates.onTime',
-      label: t('pmdates.res.onTime'),
-      value: pct(o.pct),
-      sub: t('pmdates.res.onTime.sub', { n: o.onTime, of: decidedOf(o) }),
-      status: o.pct === null ? 'neutral' : o.missed + o.pastTolerance > 0 ? 'watch' : 'good',
+      id: 'pm-dates.missed',
+      label: t('pmdates.res.missed'),
+      value: String(reply.missed.length),
+      sub: t('pmdates.res.missed.sub'),
+      status: reply.missed.length > 0 ? 'watch' : 'good',
       link: { href: hrefOf('missed'), label: t('pmdates.res.list.missed.name') },
     },
     {
