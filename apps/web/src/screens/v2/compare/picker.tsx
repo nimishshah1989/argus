@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { ChoiceControl } from '../../../ui/v2/choice-control.js';
@@ -59,12 +59,7 @@ export function pairOf(state: PickState): CompareParams | null {
 }
 
 /** The line under the row: what is left to do, or why the type cannot be compared. */
-function hintOf(
-  state: PickState,
-  kind: CompareKind | undefined,
-  shown: CompareParams,
-  t: TFunction,
-): string | null {
+function hintOf(state: PickState, kind: CompareKind | undefined, t: TFunction): string | null {
   if (kind && kind.codes.length < 2)
     return t('v2cmp.oneOnly', { kind: kind.name, code: kind.codes[0] ?? '' });
   if (state.picks.length >= PICKS) return null;
@@ -73,7 +68,7 @@ function hintOf(
       ? t('v2cmp.pickTwo', { kind: state.kind })
       : t('v2cmp.pickOne', { kind: state.kind });
   // A type not yet known (the list still loading) leaves a gap where its name goes.
-  return `${left} ${t('v2cmp.showing', { a: shown.a, b: shown.b })}`.replace(/\s+/g, ' ');
+  return left.replace(/\s+/g, ' ');
 }
 
 function Chips({
@@ -153,12 +148,15 @@ export function ComparePicker({
   pair,
   start,
   onPick,
+  onPending,
 }: {
   kinds: readonly CompareKind[];
   pair: CompareParams;
   /** One machine asked for alone (`?a=` with no `b`): the row starts with it picked. */
   start?: string;
   onPick: (pair: CompareParams) => void;
+  /** True while fewer than two machines are picked: the page hides the old pair's figures until the new pair opens. */
+  onPending?: (pending: boolean) => void;
 }): ReactNode {
   const { t } = useTranslation();
   const kindId = useId();
@@ -169,7 +167,9 @@ export function ComparePicker({
     const open = pairOf(next);
     if (open && (open.a !== pair.a || open.b !== pair.b)) onPick(open);
   };
-  const hint = hintOf(state, kind, pair, t);
+  const hint = hintOf(state, kind, t);
+  const pending = state.picks.length < PICKS;
+  useEffect(() => onPending?.(pending), [pending, onPending]);
   return (
     <div className="v2-stack v2-gap-8">
       <div className="v2-row v2-gap-12">

@@ -2,6 +2,9 @@
 
 ## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
+- PR "Format the menu e2e specs" (this branch, seed plan/e2e-format-seed): prettier on the three e2e specs PR 1177 left unformatted (loop-tests was red on every PR). Formatting only.
+- PR 1177 (Park for later off the menu, ADR 0320) merged by Nimish 23 Dec ~08:15Z.
+
 - PR "Park for later off the menu" (this branch, ADR 0320, seed plan/park-off-the-menu-seed): the `park` section is `offMenu` (no menu entry, no search hit; `/analytics/park` still opens for admin and head). My dashboard is in the profile menu (account-sheet kind `dashboard`), Emergencies and the Data checklist are in Settings › Records and system (settings/View.tsx `linksOf`), Shift KPIs is the explorer row's last item, and the three ex-Park tabs are hidden tabs of Today (tab-level `roles` keeps the dashboard and checklist to admin and head).
 - "Open tickets past their clock" (ParkedTickets) goes to the Desk's Open tab in the Desk thread's redesign PR; until then it is on the Park page.
 - Quarterly averages: nothing was removed. They are in MTTR and MTBF › "as in the old software" › By cell or By age.

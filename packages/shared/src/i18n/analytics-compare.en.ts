@@ -98,7 +98,6 @@ export const analyticsCompareEn = {
   'v2cmp.remove': 'Remove {{code}}',
   'v2cmp.pickTwo': 'Pick two {{kind}} machines to compare them.',
   'v2cmp.pickOne': 'Pick one more {{kind}} machine.',
-  'v2cmp.showing': 'Below: {{a}} and {{b}} until then.',
   'v2cmp.oneOnly':
     'The plant has only one {{kind}} machine ({{code}}), so there is nothing of its type to compare it with.',
 };
