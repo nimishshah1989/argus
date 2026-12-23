@@ -162,6 +162,23 @@ const FAULT_WEIGHT = FAULTS.map((fault) => {
   return share / FAULTS.filter((other) => other.code === fault.code).length;
 });
 
+/**
+ * About one breakdown in 33 runs past a day's shift, 12 to 48 hours, as the real plant's do (it has about 3% over
+ * 12 hours a year). Without them the Why-Why page, which lists breakdowns past its 12-hour limit, has nothing to show.
+ * The same draw `u` decides it, so the demo's other numbers and its ticket count stay as they were.
+ */
+const LONG_FROM = 0.97;
+const LONG_MIN = { from: 12 * 60 + 15, to: 48 * 60 };
+
+function downMinutes(u: number, fault: Fault): number {
+  if (u > LONG_FROM) {
+    const share = (u - LONG_FROM) / (1 - LONG_FROM);
+    return Math.round(LONG_MIN.from + share * (LONG_MIN.to - LONG_MIN.from));
+  }
+  const typical = fromQuantiles(DOWN, u) * (fault.down / MEDIAN_DOWN) ** 0.5;
+  return Math.max(10, Math.round(typical));
+}
+
 function pickFault(roll: Dice): Fault {
   let at = roll.next() * FAULT_WEIGHT.reduce((a, b) => a + b, 0);
   for (const [i, weight] of FAULT_WEIGHT.entries()) {
@@ -203,8 +220,7 @@ function breakdownRow(
   const doneBy = roll.pick(crew);
   const helper = roll.next() < 0.3 ? roll.pick(crew.filter((name) => name !== doneBy)) : '';
   // Real durations (long right tail), leaning towards what this kind of fault takes.
-  const typical = fromQuantiles(DOWN, roll.next()) * (fault.down / MEDIAN_DOWN) ** 0.5;
-  const downMin = Math.max(10, Math.round(typical));
+  const downMin = downMinutes(roll.next(), fault);
   const responseMin = Math.max(
     1,
     Math.min(downMin - 5, Math.round(fromQuantiles(RESPONSE, roll.next()))),
