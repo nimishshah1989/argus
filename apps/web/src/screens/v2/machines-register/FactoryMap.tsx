@@ -1,248 +1,328 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { getBrand } from '../../../api.js';
+import { getBrand, getState, type Ticket } from '../../../api.js';
 import { Button } from '../../../ui/v2/button.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
+import { Icon, type IconName } from '../../../ui/v2/icons.js';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
+import { MACHINE_KINDS, type MachineKind } from '../../../ui/v2/segment.js';
+import { statusOf } from '../board/fleet.js';
 import { machineChip, type Translate } from '../figures/read.js';
 import { allRegisterMachines, type MachineDrillRow } from '../rows-behind/live.js';
 import {
-  cellCounts,
   factoryMap,
+  keptMachines,
+  kindMix,
+  kindOfMachine,
+  mapKinds,
   mapSegments,
   mapSheet,
+  NOT_RECORDED,
   type FactoryMap as Tree,
+  type KindCount,
   type MapCell,
   type MapLocation,
+  type RegisterKinds,
 } from './factory-map.js';
 import './factory-map.css';
 
-type Open = Record<string, boolean>;
+type Folded = Record<string, boolean>;
 
-const keyOf = (...parts: string[]) => parts.join(' / ');
+const ALERT: IconName = 'alert';
+/** A kind's glyph: its own, or the plain gear for `other` (as on the chips). */
+const glyphOf = (kind: MachineKind): IconName => (kind === 'other' ? 'machines' : kind);
+const cellChip = (name: string) => ({ kind: 'cell', id: name, label: name }) as const;
+type Words = { t: Translate; down: ReadonlySet<string> };
 
-/** "6 machines", or "6 machines · CNC 4 · Process 2" when the cell holds more than one register. */
-function cellWords(cell: MapCell, t: Translate): string {
-  const total = t('review.map.cellMachines', { count: cell.machines.length });
-  const split = cellCounts(cell);
-  if (split.length < 2) return total;
-  return [total, ...split.map((s) => `${s.name} ${s.count}`)].join(' · ');
+const kindName = (kind: MachineKind, t: Translate) => t(`fmap.kind.${kind}`);
+const mixWords = (mix: readonly KindCount[], t: Translate) =>
+  t('fmap.mix', { mix: mix.map((k) => `${kindName(k.kind, t)} ${k.count}`).join(', ') });
+
+/** A cell's or a location's machines by kind as one thin bar in the kinds' colours; the words say the same. */
+function MixBar({ mix, t }: { mix: readonly KindCount[]; t: Translate }) {
+  return (
+    <span className="v2-fmap-mix" role="img" aria-label={mixWords(mix, t)} title={mixWords(mix, t)}>
+      {mix.map((k) => (
+        <span key={k.kind} data-mkind={k.kind} style={{ flexGrow: k.count }} />
+      ))}
+    </span>
+  );
 }
 
-/** One cell: its name and count; open, its machines as chips in their kind's colour. */
-function CellBox({
-  location,
-  cell,
-  open,
-  toggle,
-  t,
-}: {
-  location: string;
-  cell: MapCell;
-  open: Open;
-  toggle: (key: string, was: boolean) => void;
-  t: Translate;
-}) {
-  const key = keyOf(location, cell.name);
-  const isOpen = open[key] ?? false;
+/** One machine: its code behind its kind's icon and colour, a link to its page; a breakdown open rings it red. */
+function MachineTile({ m, words }: { m: MachineDrillRow; words: Words }) {
+  const isDown = words.down.has(m.id);
   return (
-    <li className="v2-map-cell">
-      <button
-        type="button"
-        className="v2-map-node"
-        aria-expanded={isOpen}
-        onClick={() => toggle(key, isOpen)}
-      >
-        <span className="v2-map-name">{cell.name}</span>
-        <span className="v2-map-count">{cellWords(cell, t)}</span>
-      </button>
-      {isOpen ? (
-        <div className="v2-map-machines">
-          {cell.machines.map((m) => (
-            <EntityChip key={m.id} {...machineChip(m.code, m.category ?? undefined)} />
-          ))}
-        </div>
+    <li
+      className="v2-fmap-tile"
+      data-down={isDown || undefined}
+      title={isDown ? words.t('fmap.downTile', { code: m.code }) : undefined}
+    >
+      <EntityChip {...machineChip(m.code, m.category ?? undefined)} mkind={kindOfMachine(m)} />
+      {isDown ? (
+        <span className="v2-fmap-down" aria-label={words.t('fmap.downTile', { code: m.code })}>
+          <Icon name={ALERT} size={12} />
+        </span>
       ) : null}
     </li>
   );
 }
 
-/** One location: its name, cells and machines counted; open, its cells. */
-function LocationBox({
+/** A cell's machines by kind, in the key's order, then by code (the tree already holds them by code). */
+const byKind = (machines: readonly MachineDrillRow[]) =>
+  [...machines].sort(
+    (a, b) => MACHINE_KINDS.indexOf(kindOfMachine(a)) - MACHINE_KINDS.indexOf(kindOfMachine(b)),
+  );
+
+/** One cell: its name (opens the cell's page), its count and mix, then its machines as tiles. */
+function CellBlock({ cell, words }: { cell: MapCell; words: Words }) {
+  const { t } = words;
+  const known = cell.name !== NOT_RECORDED;
+  const size = cell.machines.length > 16 ? 'wide' : undefined;
+  return (
+    <section className="v2-fmap-cell" data-size={size} data-unrecorded={!known || undefined}>
+      <header className="v2-fmap-cell-head">
+        {known ? (
+          <EntityChip {...cellChip(cell.name)} />
+        ) : (
+          <span className="v2-fmap-unrecorded">{t('fmap.noCell')}</span>
+        )}
+        <span className="v2-fmap-count">{cell.machines.length}</span>
+      </header>
+      <MixBar mix={kindMix(cell.machines)} t={t} />
+      <ul className="v2-fmap-tiles">
+        {byKind(cell.machines).map((m) => (
+          <MachineTile key={m.id} m={m} words={words} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** One location: a block with its counts and mix, its cells inside it; folded, only its head. */
+function LocationBlock({
   location,
-  open,
-  toggle,
-  t,
+  folded,
+  fold,
+  words,
 }: {
   location: MapLocation;
-  open: Open;
-  toggle: (key: string, was: boolean) => void;
-  t: Translate;
+  folded: boolean;
+  fold: () => void;
+  words: Words;
 }) {
-  const isOpen = open[location.name] ?? true;
+  const { t } = words;
+  const machines = location.cells.flatMap((c) => c.machines);
+  const down = machines.filter((m) => words.down.has(m.id)).length;
+  const name = location.name === NOT_RECORDED ? t('fmap.noLocation') : location.name;
   return (
-    <li className="v2-map-location">
+    <section
+      className="v2-card v2-fmap-location"
+      style={{ '--cells': Math.min(location.cells.length, 4) } as CSSProperties}
+    >
       <button
         type="button"
-        className="v2-map-node v2-map-node-strong"
-        aria-expanded={isOpen}
-        onClick={() => toggle(location.name, isOpen)}
+        className="v2-fmap-location-head"
+        aria-expanded={!folded}
+        onClick={fold}
       >
-        <span className="v2-map-name">{location.name}</span>
-        <span className="v2-map-count">
+        <span className="v2-fmap-location-name">{name}</span>
+        <span className="v2-fmap-count">
           {t('review.map.counts', { cells: location.cells.length, machines: location.count })}
         </span>
+        {down > 0 ? (
+          <span className="v2-fmap-down-count">{t('fmap.down', { count: down })}</span>
+        ) : null}
+        <MixBar mix={kindMix(machines)} t={t} />
       </button>
-      {isOpen ? (
-        <ul className="v2-map-level">
+      {folded ? null : (
+        <div className="v2-fmap-cells">
           {location.cells.map((cell) => (
-            <CellBox
-              key={cell.name}
-              location={location.name}
-              cell={cell}
-              open={open}
-              toggle={toggle}
-              t={t}
-            />
+            <CellBlock key={cell.name} cell={cell} words={words} />
           ))}
-        </ul>
-      ) : null}
-    </li>
+        </div>
+      )}
+    </section>
   );
 }
 
-/** Every location and cell open, or every one closed but the locations. */
-function allOpen(tree: Tree, open: boolean): Open {
-  const out: Open = {};
-  for (const location of tree.locations) {
-    out[location.name] = true;
-    for (const cell of location.cells) out[keyOf(location.name, cell.name)] = open;
-  }
-  return out;
-}
-
-/** The show and hide toggles, one per register, each with its machine count. */
-function SegmentToggles({
-  machines,
+/** The colour key, one group per register: each kind a toggle with its icon, colour and count. */
+function KindKey({
+  registers,
   hidden,
   flip,
+  t,
 }: {
-  machines: readonly MachineDrillRow[];
-  hidden: readonly string[];
-  flip: (name: string) => void;
+  registers: readonly RegisterKinds[];
+  hidden: readonly MachineKind[];
+  flip: (kinds: readonly MachineKind[]) => void;
+  t: Translate;
 }) {
   return (
-    <div className="v2-chips">
-      {mapSegments(machines).map((segment) => (
-        <button
-          key={segment.name}
-          type="button"
-          className="v2-chip"
-          aria-pressed={!hidden.includes(segment.name)}
-          onClick={() => flip(segment.name)}
-        >
-          {`${segment.name} · ${segment.count}`}
-        </button>
+    <div className="v2-fmap-key" role="group" aria-label={t('fmap.key')}>
+      {registers.map((register) => (
+        <div key={register.name} className="v2-fmap-key-group">
+          <span className="v2-fmap-key-register">{register.name}</span>
+          {register.kinds.map((k) => (
+            <button
+              key={k.kind}
+              type="button"
+              className="v2-chip v2-fmap-key-kind"
+              data-mkind={k.kind}
+              aria-pressed={!hidden.includes(k.kind)}
+              onClick={() => flip([k.kind])}
+            >
+              <span className="v2-mkind" aria-hidden="true">
+                <Icon name={glyphOf(k.kind)} size={14} />
+              </span>
+              {`${kindName(k.kind, t)} · ${k.count}`}
+            </button>
+          ))}
+        </div>
       ))}
     </div>
   );
 }
 
-/** The tree itself: the company, then its locations, open or closed. */
-function MapTree({
+/** The hidden kinds after a key press: shows the kinds when all were hidden, else hides them. */
+const flipped = (hidden: readonly MachineKind[], kinds: readonly MachineKind[]) =>
+  kinds.every((k) => hidden.includes(k))
+    ? hidden.filter((h) => !kinds.includes(h))
+    : [...hidden, ...kinds];
+
+const cellsIn = (tree: Tree) => tree.locations.reduce((n, l) => n + l.cells.length, 0);
+
+/** The map's own controls: the down filter, fold all, and the download of what is shown. */
+function MapActions({
   tree,
+  downCount,
+  downOnly,
+  setDownOnly,
+  setFolded,
   company,
-  open,
-  toggle,
+  docNo,
   t,
 }: {
   tree: Tree;
+  downCount: number;
+  downOnly: boolean;
+  setDownOnly: (on: boolean) => void;
+  setFolded: (folded: Folded) => void;
   company: string;
-  open: Open;
-  toggle: (key: string, was: boolean) => void;
+  docNo: string;
   t: Translate;
 }) {
+  const all = (fold: boolean) =>
+    setFolded(Object.fromEntries(tree.locations.map((l) => [l.name, fold])));
   return (
-    <div className="v2-card v2-map">
-      <div className="v2-map-node v2-map-root">
-        <span className="v2-map-name">{company || t('review.map.company')}</span>
-        <span className="v2-map-count">
-          {t('review.map.rootCounts', { locations: tree.locations.length, machines: tree.count })}
-        </span>
-      </div>
-      {tree.count === 0 ? (
-        <p className="v2-sub">{t('review.map.none')}</p>
-      ) : (
-        <ul className="v2-map-level">
-          {tree.locations.map((location) => (
-            <LocationBox
-              key={location.name}
-              location={location}
-              open={open}
-              toggle={toggle}
-              t={t}
-            />
-          ))}
-        </ul>
-      )}
+    <div className="v2-map-actions">
+      <button
+        type="button"
+        className="v2-chip v2-fmap-down-toggle"
+        aria-pressed={downOnly}
+        disabled={downCount === 0 && !downOnly}
+        onClick={() => setDownOnly(!downOnly)}
+      >
+        <Icon name={ALERT} size={14} />
+        {downCount === 0 ? t('fmap.downNone') : t('fmap.down', { count: downCount })}
+      </button>
+      <Button small onClick={() => all(false)}>
+        {t('fmap.openAll')}
+      </Button>
+      <Button small onClick={() => all(true)}>
+        {t('fmap.closeAll')}
+      </Button>
+      <DownloadExcel
+        file={`factory-map-${new Date().toISOString().slice(0, 10)}`}
+        sheets={[mapSheet(tree, t, company)]}
+        docRef={docNo}
+      />
     </div>
   );
 }
 
 /**
- * The factory map, drawn (Bhaven's review row 38): the company at the top, its locations, their cells and the cells'
- * machines, each level opened and closed by a click; the registers shown are picked with the toggles; the download
- * writes the same tree as it stands.
+ * The factory map (Bhaven's review row 38, redrawn 23 Dec): each location a block, its cells smaller blocks inside it,
+ * each machine a tile in its kind's colour and icon (ADR 0150). The key is the filter, kind by kind; a machine with a
+ * breakdown open is ringed red and marked, its kind colour kept. It groups by the recorded Location and Cell; it is not
+ * a floor plan. The download writes the tree as shown.
  */
 export function FactoryMapView({
   machines,
   company,
   docNo,
+  down = new Set(),
 }: {
   machines: readonly MachineDrillRow[];
   company: string;
   docNo: string;
+  /** Machine ids with a breakdown open (the machine not running again yet). */
+  down?: ReadonlySet<string>;
 }) {
   const { t: i18n } = useTranslation();
   const t: Translate = (key, values) => (values ? i18n(key, values) : i18n(key));
-  const [hidden, setHidden] = useKeptState<string[]>([], 'factory-map-hidden');
-  const [open, setOpen] = useKeptState<Open>({}, 'factory-map-open');
-  const shown = new Set(
-    mapSegments(machines)
-      .map((s) => s.name)
-      .filter((name) => !hidden.includes(name)),
-  );
-  const tree = factoryMap(machines, shown);
-  const flip = (name: string) =>
-    setHidden(hidden.includes(name) ? hidden.filter((h) => h !== name) : [...hidden, name]);
-  const toggle = (key: string, isOpen: boolean) => setOpen((was) => ({ ...was, [key]: !isOpen }));
+  const [hidden, setHidden] = useKeptState<MachineKind[]>([], 'factory-map-hidden-kinds');
+  const [folded, setFolded] = useKeptState<Folded>({}, 'factory-map-folded');
+  const [downOnly, setDownOnly] = useState(false);
+  const kept = keptMachines(machines, hidden, downOnly ? down : null);
+  const tree = factoryMap(kept, new Set(mapSegments(kept).map((s) => s.name)));
+  const downCount = machines.filter((m) => down.has(m.id)).length;
+  const flip = (kinds: readonly MachineKind[]) => setHidden(flipped(hidden, kinds));
+  const words: Words = { t, down };
   return (
     <div className="v2-stack">
-      <SectionHead title={t('review.map.title')} sub={t('review.map.sub')} />
+      <SectionHead title={t('review.map.title')} sub={t('fmap.sub')} />
       <div className="v2-map-bar">
-        <SegmentToggles machines={machines} hidden={hidden} flip={flip} />
-        <div className="v2-map-actions">
-          <Button small onClick={() => setOpen(allOpen(tree, true))}>
-            {t('review.map.openAll')}
-          </Button>
-          <Button small onClick={() => setOpen(allOpen(tree, false))}>
-            {t('review.map.closeAll')}
-          </Button>
-          <DownloadExcel
-            file={`factory-map-${new Date().toISOString().slice(0, 10)}`}
-            sheets={[mapSheet(tree, t, company)]}
-            docRef={docNo}
-          />
-        </div>
+        <KindKey registers={mapKinds(machines)} hidden={hidden} flip={flip} t={t} />
+        <MapActions {...{ tree, downCount, downOnly, setDownOnly, setFolded, company, docNo, t }} />
       </div>
-      <MapTree tree={tree} company={company} open={open} toggle={toggle} t={t} />
+      <p className="v2-fmap-summary">
+        <strong>{company || t('review.map.company')}</strong>
+        {t('fmap.summary', {
+          locations: tree.locations.length,
+          cells: cellsIn(tree),
+          machines: tree.count,
+        })}
+      </p>
+      {tree.count === 0 ? (
+        <p className="v2-sub">{t('fmap.none')}</p>
+      ) : (
+        <div className="v2-fmap">
+          {tree.locations.map((location) => (
+            <LocationBlock
+              key={location.name}
+              location={location}
+              folded={folded[location.name] ?? false}
+              fold={() => setFolded((was) => ({ ...was, [location.name]: !was[location.name] }))}
+              words={words}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
-/** The live factory map: every machine of every register, and the company's name. */
+/** Machine ids with a breakdown open and the machine not running again, from the open tickets (as the Live board). */
+export function downMachines(
+  open: readonly Ticket[],
+  machines: readonly MachineDrillRow[],
+): Set<string> {
+  const byCode = new Map(machines.map((m) => [m.code, m.id]));
+  const out = new Set<string>();
+  for (const ticket of open) {
+    const status = statusOf(ticket);
+    if (status !== 'stopped' && status !== 'progress' && status !== 'waiting') continue;
+    const id = ticket.machineId ?? byCode.get(ticket.machineSnapshot?.code ?? '');
+    if (id) out.add(id);
+  }
+  return out;
+}
+
+/** The live factory map: every machine of every register, the company's name, and the breakdowns open now. */
 export function LiveFactoryMap({ docNo }: { docNo: string }) {
   const { t } = useTranslation();
   const client = useQueryClient();
@@ -251,6 +331,9 @@ export function LiveFactoryMap({ docNo }: { docNo: string }) {
     queryKey: ['factory-map'],
     queryFn: () => allRegisterMachines(client),
   });
+  // A refused or failed read of the open tickets only leaves the map without its red rings.
+  const state = useQuery({ queryKey: ['state'], queryFn: getState });
   if (!read.data) return <p className="v2-sub">{t('review.drill.loading')}</p>;
-  return <FactoryMapView machines={read.data} company={company} docNo={docNo} />;
+  const down = downMachines(state.data?.open ?? [], read.data);
+  return <FactoryMapView machines={read.data} company={company} docNo={docNo} down={down} />;
 }
