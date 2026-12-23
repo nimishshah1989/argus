@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { withQuarterLinesIn } from '@uptimo/shared/quarter-rows';
 import { annualReport, canAnalytics, monthlyReport, type FigureValue } from '@uptimo/domain';
 import { z } from 'zod';
 import { apiError, figuresDay } from '@uptimo/shared';
@@ -128,7 +129,9 @@ function chartHtml(chart: ReportChart): string {
   return `<section class="chart-block"><h2>${esc(title)}</h2>${chartSvg(chart)}</section>`;
 }
 
-function pageHtml(page: ReportPage): string {
+function pageHtml(given: ReportPage): string {
+  // The annual month table prints each quarter's total line, as on the screen (ADR 0323).
+  const page = { ...given, tables: withQuarterLinesIn(given.tables) };
   return [
     '<h2 class="page-title">' + esc(page.title) + '</h2>',
     ...page.tables.map((table, at) => tableHtml(table, page.tables[at - 1])),

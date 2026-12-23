@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { QUARTER_LINE } from '@uptimo/shared/quarter-rows';
 import { MonthDaysContext } from '../../chart/chart-months.js';
 import { useTranslation } from 'react-i18next';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
@@ -63,6 +64,7 @@ function useQuartered(table: PrintedTable): PrintedTable {
   const words: QuarterWords = {
     quarter: (n, yy) => t(yy ? 'elevate.quarterYear' : 'elevate.quarter', { n, yy }),
     soFar: (label) => t('elevate.soFar', { label }),
+    ofMonths: (head) => t('elevate.ofMonths', { head }),
     whole: (years) => t(years > 1 ? 'elevate.periodAvg' : 'elevate.yearAvg'),
     note: t('elevate.quarterNote'),
   };
@@ -131,6 +133,7 @@ export function PrintedDataTable({
         ) : undefined
       }
       cut={cut}
+      subtotal={(r) => QUARTER_LINE.test(r.cells[0]?.text ?? '')}
       cutNote={t('elevate.cutNote')}
       takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
       onOpen={(r) => {

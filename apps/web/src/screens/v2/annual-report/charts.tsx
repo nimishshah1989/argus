@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { QUARTER_LINE } from '@uptimo/shared/quarter-rows';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
@@ -143,12 +144,16 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
 const columnOf = (table: PrintedTable, label: string): number =>
   table.header.findIndex((h) => h.label.trim().toLowerCase() === label.toLowerCase());
 
-/** The rows with the most `label` first (the engine's tables of months and quarters print in calendar order). */
+/**
+ * The rows with the most `label` first (the engine's tables of months and quarters print in calendar order). A
+ * quarter's total line under the months is not a month, so it never ranks among them.
+ */
 export const worstFirst = (table: PrintedTable, label: string): PrintedTable => {
   const at = columnOf(table, label);
+  const rows = table.rows.filter((row) => !QUARTER_LINE.test(row[0]?.text ?? ''));
   return at < 0
     ? table
-    : { ...table, rows: [...table.rows].sort((a, b) => Number(b[at]?.sort) - Number(a[at]?.sort)) };
+    : { ...table, rows: rows.sort((a, b) => Number(b[at]?.sort) - Number(a[at]?.sort)) };
 };
 
 export const HOURS = 'Downtime hrs';
