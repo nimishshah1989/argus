@@ -76,11 +76,11 @@ export function TeamBoardView({
     <div className="tmb-cols" aria-label={t('teamBoard.columns')}>
       {COLUMNS.map((c) => (
         <section key={c} className="tmb-col" data-tone={TONE[c]} aria-label={title[c]}>
-          <header className="tmb-col-head">
+          <div className="tmb-col-head">
             <h2 className="v2-h3">{title[c]}</h2>
             <span className="tmb-count">{board[c].length}</span>
             <span className="v2-sub tmb-col-sub">{t(`teamBoard.col.${c}.sub`)}</span>
-          </header>
+          </div>
           {board[c].length === 0 ? (
             <p className="v2-sub tmb-empty">{c === 'working' ? words.nobody : words.none}</p>
           ) : (

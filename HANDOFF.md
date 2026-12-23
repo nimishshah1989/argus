@@ -6,6 +6,12 @@
 - "Open tickets past their clock" (ParkedTickets) goes to the Desk's Open tab in the Desk thread's redesign PR; until then it is on the Park page.
 - Quarterly averages: nothing was removed. They are in MTTR and MTBF › "as in the old software" › By cell or By age.
 
+## Since
+
+- PR 1182 merged by Nimish 07:58Z, live on Cosmos + demo (e6aa94e). Its Team and PM column heads were `<header>`
+  elements; desk.spec.ts reads the ticket's status pill from `header`, so "Waiting" matched twice once Team was
+  mounted under the ticket page. Follow-up PR makes those heads plain `div`s (no test change).
+
 ## Next
 
 - After merge: live check on Cosmos and the demo (menu, profile menu, Settings › Records, explorer row).
