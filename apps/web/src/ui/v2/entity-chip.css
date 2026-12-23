@@ -31,10 +31,10 @@
   position: absolute;
   inset: -11px -2px;
 }
-/* A machine is its code, in Geist Mono and its type's colour. */
+/* A machine is its code, in the page's font, a step heavier, and its type's colour (ADR 0313). */
 .v2-code {
   font-family: var(--font-v2-mono);
-  font-weight: 400;
+  font-weight: 500;
 }
 /* A machine wears its kind (ADR 0150): the kind's own glyph in the kind's colour, on the kind's tint. The code stays in
    ink, so it reads at full contrast whatever the kind. */
