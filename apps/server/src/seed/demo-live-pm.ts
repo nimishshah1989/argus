@@ -1,7 +1,7 @@
 import { withTenant } from '@uptimo/db';
 import type { PmChecklistItem } from '@uptimo/shared/pm';
 import { runPmAdvance } from '../modules/pm/index.js';
-import { raisePlannedTicket } from '../modules/tickets/index.js';
+import { raisePlannedTicket, redatePmSignoffs } from '../modules/tickets/index.js';
 import { SEED, dayPlus, demoPmPlans, dice, type Dice } from './demo-data.js';
 import type { LiveClient, LiveContext } from './demo-live-client.js';
 
@@ -169,15 +169,11 @@ async function signVisit(client: LiveClient, url: string, asOf: string, on: stri
 async function datedSignatures(ctx: LiveContext, ticketId: string, closedAt: Date): Promise<void> {
   const after = (hours: number) => new Date(closedAt.getTime() + hours * HOUR).toISOString();
   await withTenant(ctx.pool, ctx.tenantId, (tx) =>
-    tx.query(
-      `UPDATE breakdown_report
-          SET pm_report = jsonb_set(pm_report, '{signoffs}', (
-            SELECT coalesce(jsonb_object_agg(slot, entry || jsonb_build_object('at',
-                     CASE slot WHEN 'maintenance' THEN $3 WHEN 'production' THEN $4 ELSE $5 END)), '{}'::jsonb)
-              FROM jsonb_each(pm_report->'signoffs') AS signed(slot, entry)))
-        WHERE tenant_id = $1 AND ticket_id = $2 AND pm_report ? 'signoffs'`,
-      [ctx.tenantId, ticketId, after(0.5), after(20), after(72)],
-    ),
+    redatePmSignoffs(tx, ctx.tenantId, ticketId, {
+      maintenance: after(0.5),
+      production: after(20),
+      review: after(72),
+    }),
   );
 }
 
