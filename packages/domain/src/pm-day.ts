@@ -12,6 +12,18 @@ export interface PmDayPerson {
   minutes: number | null;
 }
 
+/** A done PM that was closed on another day: it stays on the day it was planned for, and takes nobody's time there. */
+export const doneElsewhere = (
+  pm: { stage: string | null; doneOn?: string | undefined },
+  day: string,
+): boolean => pm.stage === 'done' && pm.doneOn !== undefined && pm.doneOn !== day;
+
+/** Whether a PM of the day still takes, or took, its people's time that day: not a missed one, nor one done elsewhere. */
+export const takesTime = (
+  pm: { stage: string | null; doneOn?: string | undefined },
+  day: string,
+): boolean => pm.stage !== 'missed' && !doneElsewhere(pm, day);
+
 /** A PM of the day that still takes, or took, its people's time. */
 export interface PmDayWork {
   id: string;

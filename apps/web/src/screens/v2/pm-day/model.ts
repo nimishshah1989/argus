@@ -1,4 +1,5 @@
 import type { ActorContext } from '@uptimo/domain';
+import { doneElsewhere, takesTime } from '@uptimo/domain/pm-day';
 import { addDays } from '@uptimo/shared';
 import type { PmDayItem, PmDayPersonReply, PmDayReply } from '@uptimo/shared/pm-day';
 import type { FigureData } from '../../../ui/v2/figure-tile.js';
@@ -39,22 +40,27 @@ export function hoursText(minutes: number): string {
 /** Whether anything can still be planned on the day: not when it is over, and not on a Sunday. */
 export const isOpen = (reply: PmDayReply): boolean => reply.workingDay && reply.day >= reply.today;
 
-/** The PMs that still take, or took, somebody's time: a missed one is listed and not counted. */
+/** The PMs that still take, or took, somebody's time that day: a missed one, or one done on another day, is listed only. */
 const counted = (reply: PmDayReply): PmDayItem[] =>
-  reply.items.filter((item) => item.stage !== 'missed');
+  reply.items.filter((item) => takesTime(item, reply.day));
+
+/** What the day's PMs still need: people, nothing, or, once none is left to do, how they went. */
+function pmsNeed(reply: PmDayReply, t: T): Pick<FigureData, 'sub' | 'status'> {
+  const waiting = counted(reply).filter((item) => item.stage !== 'done');
+  const empty = waiting.filter((item) => item.people.length === 0).length;
+  if (!isOpen(reply) || waiting.length === 0) return { sub: t('pmday.fig.pms.closed') };
+  return empty > 0
+    ? { sub: t('pmday.fig.pms.sub', { n: empty }), status: 'watch' }
+    : { sub: t('pmday.fig.pms.staffed') };
+}
 
 function pmsTile(reply: PmDayReply, t: T): Pick<FigureData, 'value' | 'sub' | 'status'> {
-  const waiting = counted(reply).filter((item) => item.stage !== 'done');
-  const empty = isOpen(reply) ? waiting.filter((item) => item.people.length === 0).length : 0;
-  if (reply.items.length === 0) return { value: '0', sub: t('pmday.fig.pms.none') };
-  if (!isOpen(reply)) return { value: String(reply.items.length), sub: t('pmday.fig.pms.closed') };
-  return empty > 0
-    ? {
-        value: String(reply.items.length),
-        sub: t('pmday.fig.pms.sub', { n: empty }),
-        status: 'watch',
-      }
-    : { value: String(reply.items.length), sub: t('pmday.fig.pms.staffed') };
+  const away = reply.items.filter((item) => doneElsewhere(item, reply.day)).length;
+  const here = reply.items.length - away;
+  const moved = t('pmday.fig.pms.elsewhere', { n: away });
+  if (here === 0) return { value: '0', sub: away > 0 ? moved : t('pmday.fig.pms.none') };
+  const need = pmsNeed(reply, t);
+  return { ...need, value: String(here), sub: away > 0 ? `${need.sub}. ${moved}` : need.sub };
 }
 
 /** The standard times together. A PM without one is named, never added as zero. */
@@ -62,7 +68,7 @@ function timeTile(reply: PmDayReply, t: T): Pick<FigureData, 'value' | 'sub'> {
   const items = counted(reply);
   const timed = items.flatMap((i) => (i.standardMinutes === null ? [] : [i.standardMinutes]));
   const untimed = items.length - timed.length;
-  if (items.length === 0) return { value: NOTHING, sub: t('pmday.fig.pms.none') };
+  if (items.length === 0) return { value: NOTHING, sub: t('pmday.fig.time.nothing') };
   if (timed.length === 0) return { value: NOTHING, sub: t('pmday.fig.time.none') };
   return {
     value: hoursText(timed.reduce((sum, one) => sum + one, 0)),

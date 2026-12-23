@@ -12,3 +12,6 @@ of the PM calendar, whose tab stays marked.
 | Free hours, per person and for the team          | Bhaven PM32 | new   | Beside each bar; tile "Free hours, team"                                  |
 | Add or move a PM into the free space             | Bhaven PM32 | new   | "Put a PM on this day"; "Put on a PM" beside a free person                |
 | Hours per person                                 | Bhaven 68   | waits | Not given yet: the roster's shift, else the plant's, and the page says so |
+
+- 23 Dec (live demo check): a PM closed on another day stays in the list, because the plan is measured against that day,
+  and shows the day it was done. It no longer counts in the four tiles, and the people who were on it read as free.

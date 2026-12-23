@@ -32,6 +32,8 @@ export const pmDayItemSchema = z
     /** The status of the date's job, once raised: until somebody starts it the PM is still scheduled. */
     jobStatus: z.string().optional(),
     toleranceDays: z.number().int().min(1),
+    /** The plant day a done PM was closed: done on another day than this one, it takes none of this day's time. */
+    doneOn: calendarDay.optional(),
     people: pmOccurrenceReplySchema.shape.assignments,
   })
   .strict();
