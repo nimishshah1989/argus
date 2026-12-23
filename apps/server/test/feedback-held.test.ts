@@ -35,11 +35,12 @@ function alarms(): { lines: Record<string, unknown>[]; stop: () => void } {
 
 beforeAll(async () => {
   f = await startFixture();
-  // One report made two hours ago that never went.
+  // One report made two hours before the runs below that never went. Its times are on the runs' own clock, not the
+  // wall clock: with now() the report stopped being due once the wall clock passed 03:00:30Z on 23 Dec 2026.
   await f.admin.query(
     `INSERT INTO feedback_report (tenant_id, client_key, kind, description, role, created_at, next_attempt_at)
-      VALUES ($1, 'held-old', 'bug', 'The PM page is blank', 'operator', now() - interval '2 hours', now())`,
-    [A],
+      VALUES ($1, 'held-old', 'bug', 'The PM page is blank', 'operator', $2, $2)`,
+    [A, '2026-12-23T01:00:30Z'],
   );
 }, 240_000);
 

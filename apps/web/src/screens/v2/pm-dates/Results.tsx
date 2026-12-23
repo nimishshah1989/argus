@@ -79,10 +79,13 @@ function ResultTable({ heads, children }: { heads: string[]; children: React.Rea
 function OverdueList({
   reply,
   canOpen,
+  downOf,
   onOpen,
 }: {
   reply: PmFiguresReply;
   canOpen: (id: string) => boolean;
+  /** The open breakdown holding a date up, from the date list ("Machine down", as on the calendar). */
+  downOf?: (id: string) => { ref: string } | undefined;
   onOpen: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -111,7 +114,7 @@ function OverdueList({
             </span>
           </td>
           <td>
-            <StagePill stage={row.stage} />
+            <StagePill stage={row.stage} down={downOf?.(row.id)} />
           </td>
           <td>
             {canOpen(row.id) ? (
@@ -194,10 +197,13 @@ function AfterList({ reply }: { reply: PmFiguresReply }) {
 export function ResultsBody({
   reply,
   canOpen,
+  downOf,
   onOpen,
 }: {
   reply: PmFiguresReply;
   canOpen: (id: string) => boolean;
+  /** The open breakdown holding a date up, from the date list ("Machine down", as on the calendar). */
+  downOf?: (id: string) => { ref: string } | undefined;
   onOpen: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -232,7 +238,7 @@ export function ResultsBody({
         {t(`pmdates.res.list.${result}.sub`, { days: reply.breakdownsAfter.windowDays })}
       </p>
       {result === 'overdue' ? (
-        <OverdueList reply={reply} canOpen={canOpen} onOpen={onOpen} />
+        <OverdueList reply={reply} canOpen={canOpen} downOf={downOf} onOpen={onOpen} />
       ) : null}
       {result === 'missed' ? <MissedList reply={reply} /> : null}
       {result === 'after' ? <AfterList reply={reply} /> : null}
@@ -247,10 +253,13 @@ export function ResultsBody({
 export function PmResults({
   today,
   canOpen,
+  downOf,
   onOpen,
 }: {
   today: string;
   canOpen: (id: string) => boolean;
+  /** The open breakdown holding a date up, from the date list ("Machine down", as on the calendar). */
+  downOf?: (id: string) => { ref: string } | undefined;
   onOpen: (id: string) => void;
 }) {
   const { t } = useTranslation();
@@ -273,7 +282,7 @@ export function PmResults({
   let body = <Skeleton blocks={2} />;
   if (figures.isError) body = <ErrorState onRetry={() => void figures.refetch()} />;
   else if (figures.data)
-    body = <ResultsBody reply={figures.data} canOpen={canOpen} onOpen={onOpen} />;
+    body = <ResultsBody reply={figures.data} canOpen={canOpen} downOf={downOf} onOpen={onOpen} />;
   return (
     <section
       ref={ref}

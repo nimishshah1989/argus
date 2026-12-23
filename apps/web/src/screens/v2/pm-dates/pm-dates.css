@@ -85,3 +85,13 @@
 .v2-pmd-flash {
   outline-color: var(--color-v2-focus);
 }
+/* Nothing on the page is wider than the screen (23 Dec check: 927 px on a 412 px phone). Each block keeps to the
+   page's width, and a wide table scrolls inside its own card instead of the page scrolling sideways. */
+.v2-pmd > * {
+  min-width: 0;
+  max-width: 100%;
+}
+.v2-pmd > .v2-pmd-list,
+.v2-pmd > .v2-pmd-head {
+  align-self: stretch;
+}

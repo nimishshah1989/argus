@@ -77,3 +77,24 @@ export async function pmJobPeople(tx: Db, tenantId: string, ticketId: string): P
   ).rows as { person_id: string }[];
   return rows.map((row) => row.person_id);
 }
+
+/**
+ * Dates a filed PM report's signatures for a demo built in one go (the server stamps a signature with the moment it
+ * is given): each place already signed takes the time given for it. Only the demo seed calls this.
+ */
+export async function redatePmSignoffs(
+  tx: Pick<PoolClient, 'query'>,
+  tenantId: string,
+  ticketId: string,
+  at: { maintenance: string; production: string; review: string },
+): Promise<void> {
+  await tx.query(
+    `UPDATE breakdown_report
+        SET pm_report = jsonb_set(pm_report, '{signoffs}', (
+          SELECT coalesce(jsonb_object_agg(slot, entry || jsonb_build_object('at',
+                   CASE slot WHEN 'maintenance' THEN $3 WHEN 'production' THEN $4 ELSE $5 END)), '{}'::jsonb)
+            FROM jsonb_each(pm_report->'signoffs') AS signed(slot, entry)))
+      WHERE tenant_id = $1 AND ticket_id = $2 AND pm_report ? 'signoffs'`,
+    [tenantId, ticketId, at.maintenance, at.production, at.review],
+  );
+}

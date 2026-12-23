@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- class names, keys and route ids only; every visible word goes through t() */
 import { useMemo, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
@@ -13,7 +13,7 @@ import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
 import { readPmCompliance, type PmComplianceView } from '../../analytics/pm-calendar-view.js';
-import { liveReply } from '../figures/live.js';
+import { analyticsFiguresQuery } from '../../../analytics-figures.js';
 import { figureOf } from '../printed-page/printed.js';
 import { complianceTiles } from './compliance.js';
 import { PmDateDetail } from './Detail.js';
@@ -31,10 +31,11 @@ export const PM_DATES_PATH = '/analytics/pm-dates';
 
 /** The engine's PM compliance figure, for a login that reads the figures; nothing for anyone else. */
 function useCompliance(actor: ActorContext | null): PmComplianceView | null {
-  const client = useQueryClient();
+  // The very read the PM calendar makes (same key, same years of data), so both pages show one number at one moment
+  // (23 Dec check: a cache of its own let this page lag the calendar).
   const reply = useQuery({
-    queryKey: ['pm-dates', 'compliance'],
-    queryFn: () => liveReply(client),
+    queryKey: analyticsFiguresQuery.queryKey,
+    queryFn: analyticsFiguresQuery.queryFn,
     enabled: actor !== null && canAnalytics(actor),
     retry: false,
   });
@@ -98,6 +99,7 @@ export function PmDatesView({
         <PmResults
           today={reply.today}
           canOpen={(id) => reply.items.some((item) => item.id === id)}
+          downOf={(id) => reply.items.find((item) => item.id === id)?.machineDown}
           onOpen={onOpen}
         />
       ) : null}

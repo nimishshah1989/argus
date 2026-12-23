@@ -4,17 +4,19 @@ import { addDays } from './upkeep-records.js';
 /**
  * How often a machine has its PM, as the old platform's machine card offered it (Bhaven's review PM27), and the next
  * dates that follow from it. Pure: the machine page hands in the plan and its dates. The plan keeps whole days
- * (`pm_plan.interval_days`), so a month is 30 days and twice a week is every 3 days and a half, kept as 3.
+ * (`pm_plan.interval_days`), so a month is 30 days (the plant's own "Quarterly, every 90 d") and twice a week is every
+ * 3 days and a half, kept as 3. A plan loaded from the plant's file a day or two off a step (91, 182) still reads as
+ * that step.
  */
 export const FREQUENCIES = [
   { key: 'twiceWeek', days: 3 },
   { key: 'week', days: 7 },
   { key: 'twoWeeks', days: 14 },
   { key: 'month', days: 30 },
-  { key: 'twoMonths', days: 61 },
-  { key: 'threeMonths', days: 91 },
-  { key: 'fourMonths', days: 122 },
-  { key: 'sixMonths', days: 182 },
+  { key: 'twoMonths', days: 60 },
+  { key: 'threeMonths', days: 90 },
+  { key: 'fourMonths', days: 120 },
+  { key: 'sixMonths', days: 180 },
   { key: 'year', days: 365 },
 ] as const;
 
@@ -23,7 +25,10 @@ export type FrequencyKey = (typeof FREQUENCIES)[number]['key'] | 'default' | 'cu
 /** The choice a number of days stands for; a number none of the old options gives is "custom". */
 export function frequencyOf(days: number | null, defaultDays: number | null): FrequencyKey {
   if (days === null) return defaultDays === null ? 'custom' : 'default';
-  return FREQUENCIES.find((f) => f.days === days)?.key ?? 'custom';
+  const exact = FREQUENCIES.find((f) => f.days === days);
+  if (exact) return exact.key;
+  // only the steps of a month or more have a loose day either side; a week is a week
+  return FREQUENCIES.find((f) => f.days >= 30 && Math.abs(f.days - days) <= 2)?.key ?? 'custom';
 }
 
 /** The days a choice means: the category's own plan for "default", the typed number for "custom". */
@@ -55,7 +60,15 @@ export function plansOf(
   };
 }
 
-const OPEN: ReadonlySet<string> = new Set(['proposed', 'notified', 'confirmed', 'locked']);
+/** Every date still to be done, whoever is on it or working it (23 Dec check: a locked date with people was skipped). */
+const OPEN: ReadonlySet<string> = new Set([
+  'proposed',
+  'notified',
+  'confirmed',
+  'locked',
+  'assigned',
+  'in_progress',
+]);
 
 /** A plant day's weekday, Sunday 0; the plant works Monday to Saturday. */
 const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();

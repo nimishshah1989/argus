@@ -22,3 +22,9 @@ once PR 1133 (cell names) has merged (one branch per thread). Seed commit: ADR 0
   /settings/pm-plans); next dates are web-side (machine/pm-frequency.ts).
 - Next: PM calendar coloured by stage (Nimish 23 Dec 01:18Z), yearly calendar Excel (PM25/26), PM types (PM30/31),
   day view (PM32), floor Upcoming PM (PM11), ISO number (PM1), analytics (PM20/21). PM18/PM22/PM29 wait on Bhaven.
+
+## 23 Dec, PR 1166 (check of 1163)
+
+Done: the nine faults from the bug thread's check, except two calendar counts (tile vs sub, sentence vs tile rounding)
+that did not reproduce on a fresh demo; both come from one model, and the stale PM dates read is gone. Next: the bug
+thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
