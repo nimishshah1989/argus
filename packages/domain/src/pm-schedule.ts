@@ -34,6 +34,8 @@ export interface PmCalendarDate {
   toleranceDays: number;
   stage: PmOccurrenceStage;
   ticketId: string | null;
+  /** Its job's status: a raised job nobody has started still reads as scheduled. */
+  jobStatus?: string;
 }
 export interface PmCalendarOptions {
   from: string;
@@ -56,6 +58,8 @@ export interface PmOccurrence {
   scheduledOn: string;
   toleranceDays: number;
   ticketId: string | null;
+  /** The status of a planned date's job, once one is raised. */
+  jobStatus?: string;
   status: 'planned' | 'open';
   movable: boolean;
   crowded: boolean;
@@ -164,6 +168,7 @@ function dateOccurrence(date: PmCalendarDate): PmOccurrence {
     scheduledOn: date.plannedOn,
     toleranceDays: date.toleranceDays,
     ticketId: date.ticketId,
+    ...(date.jobStatus ? { jobStatus: date.jobStatus } : {}),
     status: date.stage === 'in_progress' ? 'open' : 'planned',
     movable: MOVABLE_STAGES.has(date.stage),
     crowded: false,

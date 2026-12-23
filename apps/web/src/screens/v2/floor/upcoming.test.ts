@@ -84,6 +84,14 @@ describe('the Upcoming PM list', () => {
     expect(html).toContain('Write what maintenance should also look at');
   });
 
+  it('words the stage as the PM flow board does', () => {
+    const words = (over: Partial<UpcomingPm>) => draw({ items: [pm(over)] });
+    expect(words({ stage: 'notified' })).toContain('Waiting for production');
+    expect(words({ stage: 'confirmed' })).toContain('Approved');
+    expect(words({ stage: 'in_progress', jobStatus: 'open' })).toContain('Scheduled');
+    expect(words({ stage: 'in_progress', jobStatus: 'working' })).toContain('Being worked');
+  });
+
   it('a login that cannot ask gets no button and is not told to write', () => {
     const html = draw({ items: [pm({ canAsk: false })] });
     expect(html).not.toContain('Write a request');

@@ -49,3 +49,8 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
   row past its last allowed day reads its stage with "late", in red.
 - 23 Dec (Bhaven PM11, ADR 0316): a date's page shows "Requests from production" with their answers, and production can
   write one there too, as on the Floor.
+- 23 Dec (roles check): "Start the job now" also starts the work for the person who pressed it, unless other people were
+  put on the date. Nothing was removed.
+- 23 Dec (demo check): the stage words are the PM flow board's own columns, on every PM screen: "Waiting for production",
+  "Approved", "Scheduled", "Being worked", "Paused", "Done", "Missed". This replaces "Waiting for approval", "Agreed",
+  "Locked" and "Not started"; a raised job nobody has started reads "Scheduled". Tiles and lists follow.

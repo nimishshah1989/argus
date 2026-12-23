@@ -5,6 +5,7 @@ import { canAskHandback, signoffState } from '../../../components/signoff.js';
 import { floorStatus } from '../../../faces/floor/machines.js';
 import type { ViewState } from '../../../patterns/view-state.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
+import type { StagePillData } from '../pm-phase.js';
 
 /**
  * S27-B floor lists (ADR 0045 T2): My complaints (`/floor/mine`) and PM jobs (`/floor/pm`). Pure rules only; the
@@ -105,7 +106,8 @@ export type PmJobCard = {
   href: string;
   code: string;
   ref: string;
-  pill: ListPill;
+  /** The stage in the flow board's own words, so a PM reads the same on the Floor and on the Desk. */
+  stage: StagePillData;
   title: string;
   reported: string;
 };

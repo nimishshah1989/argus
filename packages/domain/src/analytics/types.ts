@@ -394,6 +394,6 @@ export interface EngineResult {
   figures: FigureResult[];
   /** The span the figures were computed for, with its gap months; absent when the run named no span. */
   period?: Period;
-  /** The calendar years the plant has records in up to the run date, oldest first, before any data-from cut (ADR 0063); a run kept before it has none. */
-  years?: number[];
+  years?: number[]; // years with records up to the run date, oldest first, before any data-from cut (ADR 0063)
+  firstDay?: string; // the first record's plant day (ADR 0321); none on an older kept run
 }

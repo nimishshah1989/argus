@@ -234,6 +234,15 @@ describe('signing a filed PM report (ADR 0276 rule 5)', () => {
     expect((await sign(job.id, 'plant_head', { as: 'review' })).statusCode).toBe(200);
   });
 
+  it('never lets the one who took the machine back review it (roles check, 23 Dec)', async () => {
+    const job = await filedJob();
+    expect((await sign(job.id, 'supervisor', { as: 'maintenance' })).statusCode).toBe(200);
+    expect((await sign(job.id, 'plant_head', { as: 'production' })).statusCode).toBe(200);
+    const own = await sign(job.id, 'plant_head', { as: 'review' });
+    expect(own.statusCode).toBe(409);
+    expect((await sign(job.id, 'head', { as: 'review' })).statusCode).toBe(200);
+  });
+
   it('leaves a report filed before sign-off was in the app unsigned, with no places to sign', async () => {
     const job = await filedJob();
     await f.admin.query(

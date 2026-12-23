@@ -259,18 +259,27 @@
   min-width: 40px;
 }
 
-/* "Show the numbers" under a chart (chart-numbers.tsx): a quiet disclosure; its table sits flat inside the card. */
+/*
+ * "Show the numbers" under a chart (chart-numbers.tsx): the kit's small button, close under the chart; its table sits
+ * flat inside the card. A padded card already spaces its parts, so the disclosure adds no margin of its own there.
+ */
 .v2-numbers {
   margin-top: var(--space-v2-inner);
 }
+.v2-pad > .v2-numbers {
+  margin-top: calc(var(--space-v2-inner) * -0.5);
+}
 .v2-numbers > summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: var(--color-v2-ink-2);
-  font-size: var(--text-v2-secondary);
-  font-weight: 600;
-  cursor: pointer;
+  width: fit-content;
+  list-style: none;
+}
+.v2-numbers > summary::-webkit-details-marker {
+  display: none;
+}
+.v2-numbers[open] > summary {
+  margin-bottom: var(--space-v2-inner);
 }
 .v2-table.v2-chart-numbers th {
   position: static;

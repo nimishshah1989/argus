@@ -14,6 +14,15 @@ import { say, strong } from '../printed-page/segs.js';
 import { pageWords } from '../printed-page/words.js';
 import type { CompareModel } from './model.js';
 import { moneyText } from './sweep.js';
+import {
+  causeCodes,
+  causeItems,
+  causeOf,
+  causeText,
+  codeName,
+  differencePoint,
+  topCodes,
+} from './causes.js';
 
 /** A reply with a comparison in it. */
 export type ComparedReply = CompareReply & {
@@ -121,27 +130,6 @@ function figures(
   rows.sort((p, q) => q.r - p.r);
   return [rows.map((x) => x.pair[0]), rows.map((x) => x.pair[1])];
 }
-
-const causeOf = (y: Year, code: string) =>
-  y.causes.find((c) => c.code === code) ?? { count: 0, hours: 0 };
-
-/** The codes the pair differs most on, biggest gap in hours first. */
-function topCodes(worse: Year, better: Year, n = 3): string[] {
-  const codes = [...new Set([...worse.causes, ...better.causes].map((c) => c.code))];
-  const gap = (c: string) => Math.abs(causeOf(worse, c).hours - causeOf(better, c).hours);
-  return codes.sort((x, y) => gap(y) - gap(x)).slice(0, n);
-}
-
-/** A cause as the platform writes it, "ATC (Automatic Tool Changer)"; the bare code when the plant's lists have no name. */
-const codeName = (code: string, t: Words) => {
-  if (code === '—') return t('v2cmp.noCode');
-  const name = t.codes?.[code]?.trim();
-  return name && name !== code ? `${code} (${name})` : code;
-};
-const causeText = (y: Year, code: string, t: Words) => {
-  const c = causeOf(y, code);
-  return t('v2cmp.causeText', { count: c.count, hours: c.hours.toFixed(1) });
-};
 
 function headlineOf(worse: Year, better: Year, t: Words): Point {
   const [w, b] = [chip(worse.code), chip(better.code)];
@@ -294,44 +282,19 @@ function trendOf(worse: Year, better: Year, asOf: string, t: Words): TrendData {
  * pair's 12-week hours, both high-is-worse. Shared by the live model and the gallery fixture.
  */
 export function compareTakeaways(
-  { causes, series }: { causes: Item[]; series: Item[] },
+  { causes, series, worse }: { causes: Item[]; series: Item[]; worse?: string },
   t: Words,
 ): Takeaways {
+  // The rows list both machines' causes, the note only the worse one's: say whose ("2 of HC-02's 7 causes make up
+  // 67% of its hours"), so its count never reads as the rows' count (demo check, 23 Dec).
+  const own: Words = (key, values) =>
+    key === 'insight.concentration' && worse
+      ? t('v2cmp.concentration', { ...values, machine: worse })
+      : t(key, values);
   return {
-    differences: takeawayFor(causes, { worse: 'high', additive: true }, t),
+    differences: takeawayFor(causes, { worse: 'high', additive: true }, own),
     trend: takeawayFor(series, { worse: 'high' }, t),
   };
-}
-
-/**
- * Every cause either machine has, the worse machine's hours first (then the gap between the two): the rows of "What is
- * different". The takeaway's "k of n" counts the worse machine's causes, which lead the rows in the same order.
- */
-function causeCodes(worse: Year, better: Year): string[] {
-  const codes = [...new Set([...worse.causes, ...better.causes].map((c) => c.code))];
-  const gap = (c: string) => Math.abs(causeOf(worse, c).hours - causeOf(better, c).hours);
-  return codes.sort((x, y) => causeOf(worse, y).hours - causeOf(worse, x).hours || gap(y) - gap(x));
-}
-
-/** One year's causes as takeaway items: named as the rows print them, valued and shown in hours. */
-const causeItems = (y: Year, t: Words): Item[] =>
-  y.causes.map((c) => ({ name: codeName(c.code, t), value: c.hours, shown: h1(c.hours) }));
-
-/**
- * One cause's row: the machine with more hours on it is red, the other green, whichever is worse overall (TC-02's
- * 15.1 h of E against TC-04's 10.5 h makes TC-02 red on that row); the same hours on both are plain.
- */
-function differencePoint(worse: Year, better: Year, code: string, t: Words): Point {
-  const [hi, lo] =
-    causeOf(better, code).hours > causeOf(worse, code).hours ? [better, worse] : [worse, better];
-  const same = causeOf(hi, code).hours === causeOf(lo, code).hours;
-  return say(t('v2cmp.say.difference'), {
-    cause: strong(codeName(code, t)),
-    worseText: same ? strong(causeText(hi, code, t)) : loss(causeText(hi, code, t)),
-    worse: chip(hi.code),
-    betterText: same ? strong(causeText(lo, code, t)) : gain(causeText(lo, code, t)),
-    better: chip(lo.code),
-  });
 }
 
 /** One year's 12 weeks of hours as a takeaway item, named by its machine. */
@@ -369,7 +332,7 @@ export function compareModel(
   });
   const words = pageWords(tf, 'v2cmp.source');
   const takeaways = compareTakeaways(
-    { causes: causeItems(worse, t), series: reply.years.map(weeksItem) },
+    { causes: causeItems(worse, t), series: reply.years.map(weeksItem), worse: worse.code },
     t,
   );
   const points = codes.map((code) => differencePoint(worse, better, code, t));
@@ -387,7 +350,12 @@ export function compareModel(
       done: false,
     },
     trend: trendOf(worse, better, reply.asOf, t),
-    tables: { items: tablesOf(page.tables, words), words: words.table },
+    // The cards count 1 January to the date (pairYear); the engine's tables count every year of records (periodOf).
+    tables: {
+      items: tablesOf(page.tables, words),
+      words: words.table,
+      note: t('v2cmp.tablesNote'),
+    },
     source: t('v2cmp.source', { date: shortDate(reply.asOf) }),
     words: { why: t('v2cmp.why'), pickA: t('v2cmp.pickA'), pickB: t('v2cmp.pickB') },
   };

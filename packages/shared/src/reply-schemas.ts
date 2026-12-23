@@ -127,6 +127,8 @@ export const ticketDetailSchema = z
     pmDraft: pmDraftReplySchema.nullable().optional(),
     /** The places on a filed PM report this login may sign now (ADR 0276 rule 5); absent on any other ticket. */
     pmSignable: z.array(pmSignSlotSchema).optional(),
+    /** A PM job: the people put on its planned date, whether or not they have worked on it. */
+    pmPlannedPeople: z.array(z.guid()).optional(),
     /**
      * A breakdown's machine's average downtime per breakdown (the engine's MTTR in minutes) over the year before it was
      * reported; null when the ticket is not a breakdown on a machine or the machine has no breakdown to average.

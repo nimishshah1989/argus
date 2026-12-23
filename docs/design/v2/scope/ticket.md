@@ -262,3 +262,6 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
   each with who wrote it and an answer box for maintenance. "Before you finish" names how many have no answer and lets
   the PM finish. After filing the card stays by the PM report; an answer already given is then fixed. The PM report PDF
   prints the requests and answers after the readings. A PM without requests shows nothing new.
+- 23 Dec (demo check): a PM job's page is titled by its machine, "TC-1 · PM job", and by "TC-1 · PM-0003" once the
+  report is handed over (was "PM, not numbered yet"). A PM job not over yet shows its stage in the PM flow
+  board's words ("Scheduled", "Being worked", "Paused") in place of "Booked" and "In progress".
