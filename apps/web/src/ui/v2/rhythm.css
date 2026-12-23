@@ -208,7 +208,7 @@
 }
 
 /* 10. A row's open button (Nimish, 23 Dec: "not a proper open button"): a small secondary button, full strength on
-   every row, at the right edge of every table (row-open-button.tsx). Its column is as wide as the button. On a
+   every row, at the right edge of every table (paged-table RowOpenButton). Its column is as wide as the button. On a
    phone the word folds away and the arrow stays a bordered 36 px button. */
 /* A wide table that scrolls sideways keeps the button in view: its column is pinned to the card's right edge, on the
    row's own background, with a hairline where the scrolled columns pass under it. */

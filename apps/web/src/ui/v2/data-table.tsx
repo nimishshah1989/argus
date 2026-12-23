@@ -19,7 +19,7 @@ import {
   measureOf,
   type SortState,
 } from './table-parts.js';
-import { RowOpenButton } from './row-open-button.js';
+import { RowOpenButton } from './paged-table.js';
 import { isSmall } from './table-rules.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
 import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';
