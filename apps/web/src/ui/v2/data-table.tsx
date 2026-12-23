@@ -7,7 +7,6 @@ import { entityOfRow } from './row-entity.js';
 import { MOTION } from './motion.js';
 import {
   ExpandButton,
-  RowOpenButton,
   FoldRow,
   LookCell,
   MeasureCell,
@@ -20,6 +19,7 @@ import {
   measureOf,
   type SortState,
 } from './table-parts.js';
+import { RowOpenButton } from './row-open-button.js';
 import { isSmall } from './table-rules.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
 import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';

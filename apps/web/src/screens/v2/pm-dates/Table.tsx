@@ -1,7 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- entity kinds and tone keys only; every visible word goes through t() */
 import { useTranslation } from 'react-i18next';
 import { TicketLink } from './TicketLink.js';
-import { RowOpenButton } from '../../../ui/v2/table-parts.js';
+import { RowOpenButton } from '../../../ui/v2/row-open-button.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';

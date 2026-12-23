@@ -5,10 +5,10 @@ import { cellMarks, rhythmOf, type Rhythm } from './table-rhythm.js';
 import { fill } from '../../i18n/fill.js';
 import type { Column, FilterChip, TableWords } from './data-table.js';
 import { Takeaway, type TakeawayData } from './takeaway.js';
+import { RowOpenButton } from './row-open-button.js';
 import { isSmall } from './table-rules.js';
 import {
   ExpandButton,
-  RowOpenButton,
   LookCell,
   MeasureCell,
   looksOf,
