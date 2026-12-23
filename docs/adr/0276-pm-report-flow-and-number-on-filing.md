@@ -112,3 +112,20 @@ work", and the PM date page printed the points as a list. Now a PM job being wor
 form for anyone the action rules let file it, wherever the job is opened from; Back keeps the job page. A PM job's
 start button reads "Start work and open checklist", and "Start the job now" on a PM date goes to the job. The form,
 its draft saving, the finish check, the not-done reason and the sign-off order are unchanged.
+
+## Addendum, 23 Dec: the check of every role
+
+- **Nobody reviews a PM they signed.** The person who took the machine back for production cannot review the same report,
+  as already held for the maintenance signer. The head, the plant head and the admin may all review, so one is left.
+- **"Start the job now" is one press.** It raises the job and starts the work for whoever pressed, so the job opens on
+  its ticks. When other people were put on the date, the job is raised and waits for one of them. A start of work the
+  server refuses leaves the job raised.
+- **"Who did it" names everyone put on the date.** Someone with no time on the job reads "Put on this PM, no time
+  logged". The PDF's "Attended / done by" still names only the people who were on the job: it is a signed record.
+- **The PM calendar read is open to everyone who reads the PM dates** (`pm.view`), so a technician's PM tab lists the
+  PMs done without a planned date too.
+- **One set of stage words.** The flow board Nimish approved names the stages: Waiting for production, Approved,
+  Scheduled, Being worked, Paused, Done, Missed. The Floor, the PM dates, the calendar, the year plan and the machine page
+  read the same words from one place. A raised job nobody has started is still Scheduled.
+- **A PM is not a complaint.** Whoever starts a PM is stored as its reporter; "My complaints" leaves planned work out.
+- **A job without a number is called "PM job"** beside its machine. The PDF keeps its own line saying it has no number.

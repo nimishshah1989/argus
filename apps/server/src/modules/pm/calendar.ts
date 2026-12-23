@@ -46,6 +46,7 @@ async function datesAround(
     toleranceDays: date.toleranceDays,
     stage: date.stage,
     ticketId: date.ticket?.id ?? null,
+    ...(date.ticket ? { jobStatus: date.ticket.status } : {}),
   }));
 }
 

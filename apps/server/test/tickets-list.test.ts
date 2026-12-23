@@ -360,6 +360,21 @@ describe('ticket list', () => {
     ]);
   });
 
+  it('leaves planned work out of raisedBy: whoever starts a PM is its reporter, but it is no complaint', async () => {
+    const channelOf = (channel: string) =>
+      admin.query(`UPDATE ticket SET raised_channel = $1 WHERE ref = 'LIST-D'`, [channel]);
+    const refs = async () =>
+      (await get(`/api/v1/tickets?raisedBy=${ASHA}&limit=200`, ashaToken))
+        .json()
+        .items.map((t: { ref: string }) => t.ref);
+    for (const planned of ['pm', 'inspection']) {
+      await channelOf(planned);
+      expect(await refs()).toEqual(['LIST-F', 'LIST-C', 'LIST-A']);
+    }
+    await channelOf('floor');
+    expect(await refs()).toEqual(['LIST-F', 'LIST-D', 'LIST-C', 'LIST-A']);
+  });
+
   it('populates figures.perPerson on the list, matching the detail', async () => {
     await admin.query(
       `INSERT INTO work_segment (tenant_id, ticket_id, person_id, role, started_at, ended_at) VALUES

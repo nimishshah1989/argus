@@ -9,6 +9,7 @@ import { lockoutView, type LockoutView } from '../../../components/lockout.js';
 import type { StatusRef } from '../../../ui/meaning.js';
 import type { Tone } from '../../../ui/status/index.js';
 import type { TakeawayData, Takeaways } from '../../../ui/v2/takeaway.js';
+import type { StagePillData } from '../pm-phase.js';
 
 /**
  * S29 Ticket (ADR 0045 ticket 5): the read part of `/desk/:id` as data. The action components (ActionBar, ActionForm,
@@ -100,6 +101,8 @@ export type TicketModel = {
   ref: string | null;
   /** Kind (live only), status, report (closed breakdown/support only), lockout, in that order. */
   chips: TicketChip[];
+  /** A PM job under way: its stage as every PM screen words it, in place of the status chip. */
+  stage?: StagePillData;
   /** "category · cell", snapshot first; null when neither is known. */
   machineLine: string | null;
   problem: string;

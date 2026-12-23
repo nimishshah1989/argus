@@ -440,6 +440,12 @@ describe('one planned PM date, from proposed to done', () => {
     expect(row).toMatchObject({ state: 'locked', stage: 'in_progress' });
     expect(row.ticket).toMatchObject({ id: ticketId, status: 'open' });
     expect(row.ticket.ref).toMatch(/^PMD-/);
+    // The job names the people put on its date, though none of them has worked on it yet.
+    const job = (await f.call('GET', `/api/v1/tickets/${ticketId}`, f.tokens.head!)).json();
+    expect(job.pmPlannedPeople).toEqual(
+      row.assignments.map((a: { personId: string }) => a.personId),
+    );
+    expect(job.pmPlannedPeople.length).toBeGreaterThan(0);
 
     expect(await advance(new Date())).toMatchObject({ due: 0 });
     expect(await generate()).toMatchObject({ raised: 0 });

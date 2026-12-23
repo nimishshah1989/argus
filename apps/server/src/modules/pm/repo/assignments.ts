@@ -31,6 +31,24 @@ export async function assignmentsOf(
   }));
 }
 
+/** The people put on the planned date a PM job was raised from, primary first; none for a job without one. */
+export async function plannedPeopleOfTicket(
+  tx: Db,
+  tenantId: string,
+  ticketId: string,
+): Promise<string[]> {
+  const rows = (
+    await tx.query(
+      `SELECT a.person_id FROM pm_assignment a
+         JOIN pm_occurrence o ON o.tenant_id = a.tenant_id AND o.id = a.pm_occurrence_id
+        WHERE a.tenant_id = $1 AND o.ticket_id = $2
+        ORDER BY a.role, a.created_at, a.person_id`,
+      [tenantId, ticketId],
+    )
+  ).rows;
+  return rows.map((row) => row.person_id as string);
+}
+
 /**
  * One writer at a time per plant day: two requests putting the same person on two PMs of one day cannot both pass
  * the check below. Held to the end of the transaction.

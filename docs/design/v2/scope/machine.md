@@ -87,3 +87,5 @@ Adds one button and its drawer form; every row above is unchanged.
 - 23 Dec (Nimish: "where can he start the PM on machine from?"): the PM plan section opens with the next step. A due
   PM agreed with production shows "PM due <day>" and "Start the job now", which starts the job and opens it on its
   checklist; a PM being worked shows "Fill in the checklist". Nothing was removed.
+- 23 Dec (demo check): the PM plan's report number column stays empty while a job has no number yet; it printed the
+  stored provisional one. PM jobs in the task list read the PM flow board's stage words.
