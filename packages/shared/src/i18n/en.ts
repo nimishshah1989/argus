@@ -90,6 +90,7 @@ import { logPulseEn } from './log-pulse.en.js';
 import { elevateWorkEn } from './elevate-work.en.js';
 import { lastTimeEn } from './last-time.en.js';
 import { deskAppEn } from './desk-app.en.js';
+import { pmBoardEn } from './pm-board.en.js';
 import { teamReviewEn } from './team-review.en.js';
 import { breakdownReviewEn } from './breakdown-review.en.js';
 /** The English catalogues by namespace; each key lives in exactly one. */
@@ -172,6 +173,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   'elevate-work': elevateWorkEn,
   'last-time': lastTimeEn,
   'desk-app': deskAppEn,
+  'pm-board': pmBoardEn,
   'team-review': teamReviewEn,
   'breakdown-review': breakdownReviewEn,
   'log-pulse': logPulseEn,
@@ -270,6 +272,7 @@ export const en = {
   ...elevateWorkEn,
   ...lastTimeEn,
   ...deskAppEn,
+  ...pmBoardEn,
   ...teamReviewEn,
   ...breakdownReviewEn,
   ...logPulseEn,
