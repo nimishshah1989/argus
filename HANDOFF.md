@@ -2,7 +2,9 @@
 
 ## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
-- PR "Format the menu e2e specs" (this branch, seed plan/e2e-format-seed): prettier on the three e2e specs PR 1177 left unformatted (loop-tests was red on every PR). Formatting only.
+- PR "Month charts start at the first month with data" (this branch, ADR 0321, seed plan/month-axis-seed): kit `fitMonths` (ui/chart/chart-months.ts) trims leading/trailing empty months and months before the reply's new `firstDay`; marks "(part)" / "(so far)"; live-frame provides MonthDaysContext; "Show the numbers" is the kit small ghost button. Report PDFs unchanged. PR 1190.
+- PR 1186 (main green: e2e formatting, dashboards spec, Desk column heads, Compare tests) merged by Nimish 23 Dec 09:04Z.
+- Quarter averages next: table list in /mnt/project-files/bhaven-review/quarter-averages-inventory-23dec.md.
 - PR 1177 (Park for later off the menu, ADR 0320) merged by Nimish 23 Dec ~08:15Z.
 
 - PR "Park for later off the menu" (this branch, ADR 0320, seed plan/park-off-the-menu-seed): the `park` section is `offMenu` (no menu entry, no search hit; `/analytics/park` still opens for admin and head). My dashboard is in the profile menu (account-sheet kind `dashboard`), Emergencies and the Data checklist are in Settings › Records and system (settings/View.tsx `linksOf`), Shift KPIs is the explorer row's last item, and the three ex-Park tabs are hidden tabs of Today (tab-level `roles` keeps the dashboard and checklist to admin and head).

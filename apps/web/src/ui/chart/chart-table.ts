@@ -1,3 +1,4 @@
+import { fitMonths, type MonthDays } from './chart-months.js';
 import { paretoRows, pointName, type ChartSpec } from './chart-spec.js';
 
 export interface TableView {
@@ -11,7 +12,9 @@ function laneOf(ticks: string[] | undefined, y: number): string | number {
 }
 
 /** The one table every kind shares ("Show the numbers"): categories down, series across. */
-export function tableView(spec: ChartSpec): TableView {
+export function tableView(drawn: ChartSpec, days?: MonthDays | null): TableView {
+  // The numbers list the months the chart draws, named as it names them (ADR 0321).
+  const spec = fitMonths(drawn, days);
   switch (spec.kind) {
     case 'scatter':
       return {
