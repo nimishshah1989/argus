@@ -187,6 +187,7 @@ export function PmCalendarView({
   title,
   onRange,
   onMove,
+  doc,
 }: {
   model: PmCalendarModel;
   loading: boolean;
@@ -194,6 +195,8 @@ export function PmCalendarView({
   title: string;
   onRange: (range: CalendarRange) => void;
   onMove: (request: PmMoveRequest) => Promise<string>;
+  /** The PM plan's ISO number and title bar (PM1); absent in the gallery: no bar, the default number. */
+  doc?: { bar: React.ReactNode; formNo: string };
 }) {
   const [chosen, setChosen] = useState<PmJob | null>(null);
   const remember = useRestoreFocus(chosen);
@@ -205,9 +208,14 @@ export function PmCalendarView({
   };
   return (
     <EntityShell nav={nav} title={title}>
+      {doc?.bar}
       <PageActions>
         {model.drill ? <DrillAction drill={model.drill} bare /> : null}
-        <DownloadExcel file="pm-calendar" sheets={pmSheets(model)} docRef={DOC_REF.pm} />
+        <DownloadExcel
+          file="pm-calendar"
+          sheets={pmSheets(model)}
+          docRef={doc?.formNo ?? DOC_REF.pm}
+        />
       </PageActions>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       <Figures figures={model.figures} />

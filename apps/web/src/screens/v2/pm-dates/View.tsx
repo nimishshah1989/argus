@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
+import { usePmDoc } from '../pm-calendar/doc.js';
 import { HeatMatrix } from '../../../ui/v2/domain/heat-matrix.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { Notice } from '../../../ui/v2/notice.js';
@@ -136,6 +137,7 @@ export function PmDatesRoute() {
   const actor = useMemo(() => (me ? actorOf(me) : null), [me]);
   const reply = list.data;
   const drawer = useDateDrawer(openId, () => setOpenId(null), reply, actor);
+  const doc = usePmDoc();
   let body = <Skeleton blocks={4} />;
   if (list.isError) body = <ErrorState onRetry={() => void list.refetch()} />;
   else if (reply && actor)
@@ -153,6 +155,7 @@ export function PmDatesRoute() {
     >
       <ChromeContext.Provider value={<QuestionTabs pathname={PM_DATES_PATH} />}>
         <EntityShell nav={nav} title={t('pmdates.title')} drawer={drawer}>
+          {doc.bar}
           {body}
         </EntityShell>
       </ChromeContext.Provider>

@@ -20,6 +20,8 @@ export const reviewMachineEn = {
   'review.upkeep.freq.save': 'Save',
   'review.upkeep.freq.now': 'This machine has its PM every {{days}} days.',
   'review.upkeep.freq.notSet': 'No frequency is set for this machine yet.',
+  'review.upkeep.pm.due': 'PM due {{day}}: agreed with production.',
+  'review.upkeep.pm.working': 'PM of {{day}} is being worked.',
   'review.upkeep.next.title': 'Next PM dates',
   'review.upkeep.next.sub':
     'Every {{days}} days from the last PM done or planned, Monday to Saturday. Add one and it goes to production to agree.',
