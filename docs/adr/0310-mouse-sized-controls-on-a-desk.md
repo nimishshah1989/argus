@@ -16,7 +16,8 @@ Date: 23 Dec 2026 · Thread "Set one design rhythm for every page". Decided by N
    button (`.v2-btn`) is 36 px tall, 32 px inside a card or table card, and a segmented tab 32 px.
 2. A touch screen of any size, and any screen narrower than 1025 px, keeps 44 px.
 3. Controls that set their own larger size (floor buttons, the speak button, sign-in, Fix Finder, targets) keep it:
-   the rule is written at the lowest weight (`:where(.v2-app)`) so any more specific rule wins.
+   they are left out of the rule by name (`:not(...)`). The rule carries `.v2-app` weight because `v2.css` loads after
+   the other kit sheets and an equal-weight rule would lose to it.
 4. Lives in `apps/web/src/ui/v2/rhythm.css`.
 
 ## Consequences
