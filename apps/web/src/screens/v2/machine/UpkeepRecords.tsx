@@ -1,4 +1,7 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import type { ActorContext } from '@uptimo/domain';
+import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { AssetRegisterReply, PmOccurrenceListReply } from '@uptimo/shared';
@@ -11,6 +14,11 @@ import { commonWords } from '../figures/words.js';
 import type { Translate } from '../figures/read.js';
 import type { TableModel } from '../figures/table.js';
 import { sheetsOf } from '../machines-register/sweep.js';
+import type { DrawerSpec } from '../../../ui/v2/drawer.js';
+import { listPmPlans, PLANS_KEY } from '../pm-dates/api.js';
+import { PmDateDetail } from '../pm-dates/Detail.js';
+import { actorOf } from '../pm-dates/model.js';
+import { PmPlanning } from './PmPlanning.js';
 import { amcTable, legalTable, pmPlanTable } from './upkeep-records.js';
 
 /**
@@ -34,11 +42,13 @@ function Block({
   file,
   doc,
   none,
+  onAction,
 }: {
   table: TableModel;
   file: string;
   doc: string;
   none: string;
+  onAction?: (id: string) => void;
 }) {
   if (table.rows.length === 0)
     return (
@@ -50,6 +60,7 @@ function Block({
   return (
     <EngineTable
       table={table}
+      onAction={onAction}
       aside={
         <DownloadExcel
           file={`${file}-${new Date().toISOString().slice(0, 10)}`}
@@ -61,15 +72,72 @@ function Block({
   );
 }
 
-export function MachinePmPlan({ machineId, code }: { machineId: string; code: string }) {
-  const t = useT();
-  const reply = useQuery({
+/** The planned date open as a full page, kept in step with the list so a move shows at once. */
+function useOpenDate(
+  reply: PmOccurrenceListReply | undefined,
+  actor: ActorContext | null,
+  onDrawer: ((drawer: DrawerSpec | null) => void) | undefined,
+): (id: string) => void {
+  const { t } = useTranslation();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = openId ? reply?.items.find((item) => item.id === openId) : undefined;
+  useEffect(() => {
+    if (!onDrawer) return;
+    if (!open || !reply || !actor) {
+      onDrawer(null);
+      return;
+    }
+    onDrawer({
+      id: `pm-date:${open.id}`,
+      label: t('pmdates.drawer', { machine: open.machineCode, plan: open.planTitle }),
+      onClose: () => setOpenId(null),
+      content: <PmDateDetail item={open} reply={reply} actor={actor} />,
+    });
+  }, [open, reply, actor, onDrawer, t]);
+  return setOpenId;
+}
+
+const useMachineDates = (machineId: string) =>
+  useQuery({
     queryKey: ['pm-dates', 'machine', machineId],
     queryFn: (): Promise<PmOccurrenceListReply> =>
       http(`/api/v1/pm/occurrences?machineId=${encodeURIComponent(machineId)}`),
   });
+
+/** The login, and the PM plans when it plans PMs: only a planner (head, admin) reads them, the rest would get a 403. */
+function usePlanner() {
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
+  const actor = useMemo(() => (me ? actorOf(me) : null), [me]);
+  const plans = useQuery({
+    queryKey: PLANS_KEY,
+    queryFn: listPmPlans,
+    enabled: actor !== null && canPlanPm(actor),
+    retry: false,
+  });
+  return { actor, plans };
+}
+
+export function MachinePmPlan({
+  machineId,
+  code,
+  category,
+  onDrawer,
+}: {
+  machineId: string;
+  code: string;
+  category: string;
+  onDrawer?: (drawer: DrawerSpec | null) => void;
+}) {
+  const t = useT();
+  const { actor, plans } = usePlanner();
+  const reply = useMachineDates(machineId);
+  const openDate = useOpenDate(reply.data, actor, onDrawer);
   if (!reply.data) return null;
-  const table = pmPlanTable(reply.data.items, { t, c: commonWords(t) });
+  const table = pmPlanTable(
+    reply.data.items,
+    { t, c: commonWords(t) },
+    actor !== null && !!onDrawer,
+  );
   return (
     <Panel
       title={t('review.upkeep.pm.panel')}
@@ -80,12 +148,23 @@ export function MachinePmPlan({ machineId, code }: { machineId: string; code: st
         </Link>
       }
     >
-      <Block
-        table={table}
-        file={`${code}-pm-plan`}
-        doc={PM_DOC}
-        none={t('review.upkeep.pm.none')}
-      />
+      <div className="v2-stack v2-gap-12">
+        {plans.data ? (
+          <PmPlanning
+            machineId={machineId}
+            category={category}
+            dates={reply.data}
+            plans={plans.data.items}
+          />
+        ) : null}
+        <Block
+          table={table}
+          file={`${code}-pm-plan`}
+          doc={PM_DOC}
+          none={t('review.upkeep.pm.none')}
+          onAction={openDate}
+        />
+      </div>
     </Panel>
   );
 }

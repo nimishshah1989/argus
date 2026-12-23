@@ -34,13 +34,18 @@ export function MachinePage({ id, nav }: { id: string; nav: NavItem[] }) {
         title={model.machine.code}
         canRecordChange={recordsChanges(me.data?.user)}
         chat={<WorkChat kind={MACHINE_CHAT} workId={model.machine.id} />}
-        records={
+        records={(onDrawer) => (
           <>
-            <MachinePmPlan machineId={model.machine.id} code={model.machine.code} />
+            <MachinePmPlan
+              machineId={model.machine.id}
+              code={model.machine.code}
+              category={model.machine.type}
+              onDrawer={onDrawer}
+            />
             <MachineRecords machineId={model.machine.id} code={model.machine.code} />
             <MachineDocuments machineId={model.machine.id} />
           </>
-        }
+        )}
       />
     );
   return (

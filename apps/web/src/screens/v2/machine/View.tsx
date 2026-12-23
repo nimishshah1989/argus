@@ -120,8 +120,14 @@ type MachineViewProps = {
   /** The machine's chat (ADR 0156), between its open work and its history. */
   chat?: React.ReactNode;
   /** Its PM plan, AMC, warranty and legal compliance (Bhaven's review rows 44 and 45), above the parts it uses. */
-  records?: React.ReactNode;
+  records?: React.ReactNode | ((onDrawer: (drawer: DrawerSpec | null) => void) => React.ReactNode);
 };
+
+/** The records block, handed the page's full-page opener when it asks for one (a PM date opens over the machine). */
+const recordsOf = (
+  records: MachineViewProps['records'],
+  onDrawer: (drawer: DrawerSpec | null) => void,
+): React.ReactNode => (typeof records === 'function' ? records(onDrawer) : records);
 
 /** Where Back goes when the machine page was opened from a link with no page behind it. */
 const REGISTER_PATH = '/analytics/machines?screen=registers';
@@ -161,7 +167,7 @@ export function MachineView({
         />
       ) : null}
       {full ? <Nameplate model={full} /> : null}
-      {records}
+      {recordsOf(records, setDrawer)}
       {full ? <Upkeep model={full} /> : null}
       {parked === PARK_TASKS ? <OpenTasks model={model} /> : null}
       {full && parked === PARK_RELIABILITY ? <Reliability model={full} /> : null}
