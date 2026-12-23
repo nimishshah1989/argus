@@ -16,7 +16,7 @@ export function dayReportFile(team: boolean, date: string = todayDate()) {
 
 /**
  * The phone app's "Download my day report" / "Download team day report" button (Bhaven's review rows 78, 79): first
- * on the page, the PDF opened in the phone's share sheet (WhatsApp) or saved.
+ * on the page, the PDF saved (the installed iPhone app opens the share sheet, its only way to keep a file).
  */
 export function DayReportButton({ team }: { team: boolean }): ReactNode {
   const { t } = useTranslation();
