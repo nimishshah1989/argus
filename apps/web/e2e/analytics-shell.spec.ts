@@ -16,17 +16,7 @@ const REPORTS_ROW = 'Screens in How the month and the year went';
  * nothing else grouped (Park for later left the menu, ADR 0320), then the desk. The sidebar (ADR 0234) and the phone
  * menu list the same links.
  */
-const MENU = [
-  'Today',
-  'Breakdowns',
-  'Machines',
-  'Spares',
-  'PM',
-  'Team',
-  'Reports',
-  'Chat',
-  'Desk',
-];
+const MENU = ['Today', 'Breakdowns', 'Machines', 'Spares', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
 
 test('a head sees the menu in the floor’s words, the Guide in the header, and tabs inside a section', async ({
   page,
