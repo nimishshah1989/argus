@@ -14,13 +14,16 @@ test('a PM added on a machine page stays there, and its check is ticked on the F
   const name = 'Daily look-over';
   await signIn(page, 'admin');
   await page.goto('/settings/pm-types');
-  await expect(page.getByRole('heading', { name: t('pmtypes.title'), exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: t('pmsetup.title'), exact: true })).toBeVisible();
 
   await page.goto(`/analytics/machines/${machine.code}`);
   await page.getByRole('button', { name: t('pmtypes.machine.add') }).click();
   const form = page.locator('.v2-ptype-form');
   await form.getByLabel(t('pmtypes.field.name'), { exact: true }).fill(name);
-  await form.getByLabel(t('pmtypes.field.points')).fill('Oil level\nNo loose cable');
+  // Two points: one typed, one more row for the other.
+  await form.getByLabel(t('pmtypes.point.of', { n: 1 }), { exact: true }).fill('Oil level');
+  await form.getByRole('button', { name: t('pmtypes.point.addTick') }).click();
+  await form.getByLabel(t('pmtypes.point.of', { n: 2 }), { exact: true }).fill('No loose cable');
   await form.getByLabel(t('pmtypes.field.every')).selectOption('1');
   await form.getByRole('button', { name: t('kit.crud.save') }).click();
   await expect(form).toBeHidden();
@@ -48,4 +51,38 @@ test('a PM added on a machine page stays there, and its check is ticked on the F
     'href',
     `/floor?m=${machine.code}`,
   );
+});
+
+/** A Monday about ten months on: a working day no other spec's calendar shows. */
+function farMonday(): string {
+  const day = new Date();
+  day.setUTCDate(day.getUTCDate() + 300);
+  day.setUTCDate(day.getUTCDate() + ((8 - day.getUTCDay()) % 7));
+  return day.toISOString().slice(0, 10);
+}
+
+/** PM setup (ADR 0278, second addendum): one page per kind of machine, and the day a PM comes next on each of them. */
+test('the head sets the day the full PM comes next on one machine of a kind', async ({
+  page,
+  t,
+}, testInfo) => {
+  const machine = pmSettingsMachine(testInfo.project.name);
+  await signIn(page, 'head');
+  await page.goto('/settings/pm-types');
+  await page
+    .getByRole('group', { name: t('pmsetup.kind') })
+    .getByRole('button', { name: machine.category })
+    .click();
+  const full = page.getByRole('listitem').filter({ hasText: t('pmtypes.machine.full') });
+  // The PMs themselves are the admin's; a head sets machines and dates.
+  await expect(page.getByRole('button', { name: t('pmtypes.add') })).toHaveCount(0);
+  await full.getByRole('button', { name: t('pmsetup.who.open') }).click();
+
+  const save = page.getByRole('button', { name: t('pmsetup.save_one', { count: 1 }) });
+  await expect(save).toHaveCount(0);
+  await page.getByLabel(t('pmsetup.nextOf', { name: machine.code })).fill(farMonday());
+  await save.click();
+  const row = page.getByRole('row').filter({ hasText: machine.code });
+  await expect(row).toContainText(farMonday().slice(0, 4));
+  await expect(row).not.toContainText(t('pmsetup.cell.about', { day: '|' }).split('|')[1]!);
 });

@@ -51,3 +51,24 @@ approved the new screens on the card "Approve all four" (23 Dec).
 5. The calendar's "Checks this month" says for today and the days behind how many machines had the check, how many were
    done and how many had a point not OK. The days behind are counted with the frequency of today: changing how often a
    type comes round also changes what its past days say.
+
+## Second addendum, 23 Dec: PM setup, one page per kind of machine
+
+Nimish, 23 Dec: PM should be a configuration. A company says, for a kind of machine, which PMs it gets, how often and
+with which checklist; every machine of that kind has them, some machines are left out, and one first date fills the
+calendar.
+
+1. Settings > "PM types" becomes **PM setup**: pick a kind, see its full PM and its other PMs, which machines have each,
+   and the day each comes next on every machine. The admin keeps the PMs; whoever plans PMs sets machines and dates.
+2. **Leaving a machine out needs a reason** (`pm_plan.off_reason`, migration 0123). An exception nobody can explain is
+   how a machine silently stops getting its PM. Machines left out before this have none and stay as they are.
+3. **The next date is firm, the later ones follow it.** Only the next one is stored; the calendar works out the rest from
+   it, so moving one moves those behind it. First dates are typed per machine, or filled for all: on one day, or spread
+   over the round. A day that asks too much is named before the save; it is a warning, not a refusal.
+4. **The full PM plans itself only on machines that were given a date here** (`pm_plan.starts_on`). Machines on the
+   plant's loaded plan keep their dates and nothing appears on them by itself. It still takes one free working day each.
+5. **"The bigger PM covers it"** is a tick per PM (`pm_type.covered_by_bigger`), off by default and never for a check.
+   With it, a smaller PM due near a longer one on the same machine is counted as done by it and moves on a round.
+6. **A point can be a measurement** with a unit and limits, and any point can be one that must be done before the PM is
+   closed. The server already kept both; the page now writes them.
+7. A save is all or none: one refused machine leaves every machine as it was, and the answer names it.

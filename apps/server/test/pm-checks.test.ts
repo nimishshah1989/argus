@@ -114,7 +114,12 @@ describe('a check at the machine', () => {
     expect(await listed('technician', one)).toEqual([]);
     expect((await tick('technician', one, job.id)).statusCode).toBe(404);
     const type = await daily('Not here', { name: 'Off' });
-    await ok(call('PUT', `/api/v1/machines/${one}/pm-types/${type.id}`, 'head', { active: false }));
+    await ok(
+      call('PUT', `/api/v1/machines/${one}/pm-types/${type.id}`, 'head', {
+        active: false,
+        offReason: 'Not needed here',
+      }),
+    );
     expect(await listed('operator', one)).toEqual([]);
     const theirs = await f.call('GET', CHECKS, f.tokens['b-admin']!);
     expect((theirs.json() as PmChecksReply).items).toEqual([]);

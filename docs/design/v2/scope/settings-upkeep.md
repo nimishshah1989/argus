@@ -32,3 +32,19 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | "Ask production for the day"                              | PM11, ADR 0278    | new | A tick on the form, off by default                                 |
 | Switch a type off and on                                  | ADR 0278          | new | Button on the row; nothing is deleted                              |
 | Minutes the full PM takes                                 | Bhaven PM30, PM32 | new | "Minutes it takes" on Settings > PM plans, and on the machine page |
+
+## PM setup (Nimish, 23 Dec 2026; ADR 0278, second addendum). The same page, renamed from "PM types"
+
+| Item                                                      | Source                    | v2    | Where in v2                                                       |
+| --------------------------------------------------------- | ------------------------- | ----- | ----------------------------------------------------------------- |
+| The list of PM types, add, edit, switch off and on        | PM types                  | moved | "PMs of <kind>", for the kind picked at the top; the admin's      |
+| Machine categories a type is for                          | PM types                  | same  | Tick boxes on the form; the picked kind is ticked first           |
+| How often, minutes, who does it, ask production           | PM types                  | same  | The same form                                                     |
+| Points to check                                           | PM types, a text box      | same  | One row a point; pasting a list still makes a point of every line |
+| Measurements with unit and limits; "Must be done"         | Nimish, 23 Dec            | new   | On each point                                                     |
+| The kind's full PM beside its other PMs                   | Nimish, 23 Dec            | new   | First row; also still on Settings > PM plans                      |
+| Which machines have a PM, and why one is left out         | Nimish, 23 Dec            | new   | "Machines and dates" on each PM; head and admin                   |
+| The next date of a PM on each machine, typed or filled in | Nimish, 23 Dec            | new   | The same list: one day for all, or spread over the round          |
+| Days that ask too much                                    | ADR 0278, second addendum | new   | Named above the list before the save                              |
+| What comes next on each machine                           | Nimish, 23 Dec            | new   | Table under the PMs                                               |
+| The bigger PM covers a smaller one                        | Nimish, 23 Dec            | new   | A tick on the form                                                |

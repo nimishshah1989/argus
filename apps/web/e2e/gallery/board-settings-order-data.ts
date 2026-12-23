@@ -106,7 +106,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Shifts Busin',
       'h3: Maintenance',
       'a: PM plans Int',
-      'a: PM types Dai',
+      'a: PM setup The',
       'a: Asset regist',
       'a: Duty roster ',
       'a: Escalation l',
@@ -239,7 +239,27 @@ const PHONE_LISTS: [string, string[]][] = [
   ['/settings/registers', [...SHELL, 'a: Settings', 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
   ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan']],
-  ['/settings/pm-types', [...SHELL, 'a: Settings', 'h2: PM types', 'button: Add a PM typ']],
+  [
+    '/settings/pm-types',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: PM setup',
+      'button: Lathe (1)',
+      'h2: PMs of Lathe',
+      'button: Add a PM typ',
+      'button: Full PM: mac',
+      'button: Edit Full PM',
+      'button: Daily check:',
+      'button: Edit Daily c',
+      'button: Switch off D',
+      'h2: What comes n',
+      'button: Machine',
+      'button: Full PM',
+      'button: Daily check',
+      'a: CNC-01',
+    ],
+  ],
 ];
 
 /** A phone has no rail pin: the header menu button opens the rail there. */

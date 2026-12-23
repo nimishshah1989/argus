@@ -111,6 +111,8 @@ const ARTIFACTS: Record<string, string> = {
   '0121_pm_type.sql': `SELECT to_regclass('public.pm_type') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pm_plan_type_tenant_fk') AS installed`,
   '0122_pm_check.sql': `SELECT to_regclass('public.pm_check') IS NOT NULL AS installed`,
+  '0123_pm_setup.sql': `SELECT count(*) = 3 AS installed FROM information_schema.columns
+    WHERE (table_name, column_name) IN (('pm_type', 'covered_by_bigger'), ('pm_plan', 'off_reason'), ('pm_plan', 'starts_on'))`,
   '0125_machine_model.sql': `SELECT to_regclass('public.machine_model') IS NOT NULL AS installed`,
   '0130_feedback_report.sql': `SELECT to_regclass('public.feedback_report') IS NOT NULL AS installed`,
   '0135_pm_occurrence_requests.sql': `SELECT EXISTS (

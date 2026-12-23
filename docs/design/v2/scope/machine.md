@@ -93,3 +93,5 @@ Adds one button and its drawer form; every row above is unchanged.
   time, who does it, and whether the machine differs from the type. Whoever plans PMs edits this machine's own frequency
   and time, switches a type off here, or adds one for this machine alone; everyone else reads. The next step names the
   type when it is not the full PM. Nothing was removed.
+- 23 Dec (Nimish, ADR 0278 second addendum): switching a PM off on this machine asks why, and the row says the reason.
+  Points are one row each, with measurements, limits and "Must be done". Nothing was removed.

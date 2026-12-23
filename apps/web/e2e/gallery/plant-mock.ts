@@ -115,6 +115,32 @@ const LISTS: Record<string, unknown[]> = {
   '/shifts': SHIFTS,
 };
 
+/** PM setup of one invented kind: its full PM, a daily check, and one machine that has both. */
+const PM_LINE = { active: true, offReason: null, ownDays: null };
+const PM_SETUP = {
+  today: '2026-12-23',
+  category: 'Lathe',
+  kinds: [{ name: 'Lathe', machines: 1 }],
+  full: { planId: 'pl1', intervalDays: 90, standardMinutes: 240, checklist: [] },
+  types: [
+    {
+      ...{ id: 'pt1', name: 'Daily check', categories: ['Lathe'], machineId: null },
+      ...{ intervalDays: 1, standardMinutes: 15, doneBy: 'operator', askProduction: false },
+      ...{ coveredByBigger: false, checklist: [], active: true },
+    },
+  ],
+  machines: [
+    {
+      ...{ id: 'm1', code: 'CNC-01', cell: '6' },
+      pms: [
+        { ...PM_LINE, typeId: null, nextOn: '2027-01-04', planned: true },
+        { ...PM_LINE, typeId: 'pt1', nextOn: null, planned: false },
+      ],
+    },
+  ],
+  canEditTypes: true,
+};
+
 /** The fixed replies of the invented plant, by path. */
 function fixed(path: string): unknown {
   const now = new Date().toISOString();
@@ -140,6 +166,7 @@ function fixed(path: string): unknown {
     },
     '/board/today': { ...day, ...score, repairCount: 4, repairClosed: 2 },
     '/jobs/failed': { items: [{ ...job, createdAt: now, failedAt: now }] },
+    '/pm/setup': PM_SETUP,
     '/brand': { company: 'Sample Works', logo: null },
     '/settings': [
       { key: 'company_name', value: 'Sample Works' },
