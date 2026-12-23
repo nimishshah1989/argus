@@ -187,3 +187,35 @@ export const ACTIONS: readonly CodeEntry[] = [
   entry('ADJUST', 'Set or adjusted', 'set|adjust|align|alignment|geometry'),
   entry('RESET', 'Reset or restarted', 'reset|restart|power off|on off|release|recovery|manually'),
 ];
+
+/**
+ * Why it happened. Never read from the words (a cause is written plainly in about 7% of old reports); only a person
+ * picks one at close-out, so these carry no words.
+ */
+export const CAUSES: readonly CodeEntry[] = [
+  entry('WEAR', 'Worn out or old'),
+  entry('DIRT', 'Dirt, chips or dust'),
+  entry('LOOSE', 'Loose connection or fitting'),
+  entry('LOWFLUID', 'Low oil, air or coolant'),
+  entry('SETTING', 'Setting or adjustment drifted'),
+  entry('OPERATOR', 'Operator or program mistake'),
+  entry('CRASH', 'Crash damage'),
+  entry('ELECTRIC', 'Short, burnt or cut wire'),
+  entry('SUPPLY', 'Power or air supply'),
+  entry('UNKNOWN', 'Not known'),
+];
+
+/** One list per code a report carries, by the name the report and the API use. */
+export const CODE_LISTS = {
+  system: SYSTEMS,
+  part: ITEMS,
+  fault: FAULTS,
+  cause: CAUSES,
+  action: ACTIONS,
+} as const;
+export type CodeKind = keyof typeof CODE_LISTS;
+
+/** Whether `code` is one of the codes of that kind. */
+export function isCode(kind: CodeKind, code: string): boolean {
+  return CODE_LISTS[kind].some((entry) => entry.code === code);
+}

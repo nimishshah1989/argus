@@ -122,6 +122,7 @@ async function reportValues(
     failureCause: codes.failureCause,
     failureAction: codes.failureAction,
     pmReport: b.pmReport ? JSON.stringify(b.pmReport) : null,
+    personCodes: b.codes ?? null,
     // One truth: a person link replaces the typed text, which stays only for imported history.
     handoverPersonId: n(b.handoverPersonId),
     handoverName: b.handoverPersonId ? null : n(b.handoverName),

@@ -1,7 +1,15 @@
 import type { PoolClient, QueryResult } from 'pg';
+import type { Glossary } from '@uptimo/domain/glossary';
 import { plantGlossary } from '../../plant/index.js';
 import { failureCodeField, NOT_A_FAILURE_CODE, ReportValidationError } from './failure-code.js';
-import { readingCodeValues, storedReading } from './fault-reading.js';
+import {
+  personReading,
+  readingCodeValues,
+  storedReading,
+  UnknownCodeError,
+  type PersonCodes,
+  type StoredReading,
+} from './fault-reading.js';
 import { readingValues } from './reading.js';
 
 export interface ReportValues {
@@ -25,8 +33,29 @@ export interface ReportValues {
   failureCause: string | null;
   failureAction: string | null;
   pmReport: string | null;
+  /** Part and fault codes a person picked or confirmed (ADR 0330); null when the app should read the words. */
+  personCodes: PersonCodes | null;
   handoverPersonId: string | null;
   handoverName: string | null;
+}
+
+/**
+ * A person's codes when they sent any (checked against the lists), else the codes the app is sure of from the words.
+ * A person who sent an empty set still gets the app's reading: nothing was picked.
+ */
+function codesFor(
+  values: ReportValues,
+  glossary: Glossary,
+): StoredReading & { cause: string | null } {
+  try {
+    const person = values.personCodes ? personReading(values.personCodes) : null;
+    if (person?.source === 'person') return person;
+  } catch (error) {
+    if (error instanceof UnknownCodeError)
+      throw new ReportValidationError(error.field, error.message);
+    throw error;
+  }
+  return { ...storedReading(values.problem, values.correctiveAction, glossary), cause: null };
 }
 
 const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
@@ -36,14 +65,14 @@ const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
    failure_component, failure_mode, failure_cause, failure_action, pm_report,
    problem_norm, problem_terms, action_norm, action_terms, cause_norm, cause_terms,
    problem_lang, corrective_action_lang,
-   code_system, code_part, code_fault, code_action, code_source, code_read_version)
+   code_system, code_part, code_fault, code_action, code_source, code_read_version, code_cause)
   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
     $24,$25,$26,$27,$28,$29,
     -- what the technician spoke on the report, else the words the floor worker approved on the ticket when the
     -- report keeps the ticket's problem as it is
     COALESCE($30::text, (SELECT t.problem_lang FROM ticket t
                           WHERE t.tenant_id = $1 AND t.id = $2 AND t.problem = $6)),
-    $31, $32, $33, $34, $35, $36, $37)
+    $31, $32, $33, $34, $35, $36, $37, $38)
   RETURNING id, submitted_at`;
 
 export interface ReportRowOwner {
@@ -63,6 +92,7 @@ export async function insertReportRow(
   values: ReportValues,
 ): Promise<QueryResult> {
   const glossary = await plantGlossary(client, input.tenantId);
+  const codes = codesFor(values, glossary);
   try {
     return await client.query(INSERT_REPORT_SQL, [
       input.tenantId,
@@ -93,7 +123,8 @@ export async function insertReportRow(
       ...readingValues(values.rootCause, glossary),
       values.problemLang,
       values.correctiveActionLang,
-      ...readingCodeValues(storedReading(values.problem, values.correctiveAction, glossary)),
+      ...readingCodeValues(codes),
+      codes.cause,
     ]);
   } catch (error) {
     // The list is the database's (`breakdown_report_check_failure_codes`): map its refusal, never re-check it here.

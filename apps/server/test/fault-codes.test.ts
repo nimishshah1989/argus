@@ -155,6 +155,56 @@ describe('a close report', () => {
   });
 });
 
+describe("a person's codes at close-out", () => {
+  async function closeWith(machine: number, codes: Record<string, string>) {
+    const raised = await post('/api/v1/tickets', {
+      machineId: machineOf(PLANT, machine),
+      problem: 'Machine stopped',
+      startNow: true,
+    });
+    expect(raised.statusCode, raised.body).toBe(201);
+    const id = raised.json().ticket.id as string;
+    const closed = await post(`/api/v1/tickets/${id}/close`, {
+      personId: ASHA,
+      kind: 'report',
+      report: {
+        problem: 'Machine stopped',
+        correctiveAction: 'Fixed',
+        failureComponent: 'M',
+        codes,
+      },
+    });
+    return { id, closed };
+  }
+
+  it("stores what the person picked, the cause included, as the person's", async () => {
+    const { id, closed } = await closeWith(2, {
+      system: 'ATC',
+      part: 'SENSOR',
+      fault: 'POS',
+      cause: 'SETTING',
+      action: 'ADJUST',
+    });
+    expect(closed.statusCode, closed.body).toBe(200);
+    expect(await codesOf('ticket_id', id)).toEqual({
+      code_system: 'ATC',
+      code_part: 'SENSOR',
+      code_fault: 'POS',
+      code_cause: 'SETTING',
+      code_action: 'ADJUST',
+      code_source: 'person',
+      code_read_version: null,
+    });
+  });
+
+  it('refuses a code that is not on its list and names the field', async () => {
+    const { closed } = await closeWith(3, { system: 'ATC', part: 'GEARBOX' });
+    expect(closed.statusCode).toBeGreaterThanOrEqual(400);
+    expect(closed.statusCode).toBeLessThan(500);
+    expect(closed.body).toContain('codes.part');
+  });
+});
+
 describe('filling old reports', () => {
   let clear = '';
   let vague = '';

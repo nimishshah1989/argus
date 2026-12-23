@@ -1,4 +1,10 @@
-import { FAULT_READER_VERSION, readFault, type ReadCode } from '@uptimo/domain/fault-codes';
+import {
+  FAULT_READER_VERSION,
+  isCode,
+  readFault,
+  type CodeKind,
+  type ReadCode,
+} from '@uptimo/domain/fault-codes';
 import type { Glossary } from '@uptimo/domain/glossary';
 import type { PoolClient } from 'pg';
 
@@ -12,8 +18,20 @@ export interface StoredReading {
   part: string | null;
   fault: string | null;
   action: string | null;
-  source: 'read' | null;
-  version: number;
+  source: 'read' | 'person' | null;
+  version: number | null;
+}
+
+/** What a person picked or confirmed at close-out (`report.codes`). */
+export type PersonCodes = Partial<Record<CodeKind, string>>;
+
+/** The report field a code a person sent names when it is not one of its list's codes. */
+export class UnknownCodeError extends Error {
+  field: string;
+  constructor(kind: CodeKind) {
+    super(`Not a ${kind} code`);
+    this.field = `codes.${kind}`;
+  }
 }
 
 const sure = (code: ReadCode | null): string | null => (code?.sure ? code.code : null);
@@ -41,8 +59,31 @@ export function storedReading(
   };
 }
 
+/**
+ * The codes a person sent, checked against the lists, as the person's (no reader version: a re-read never touches
+ * them). A person may leave any of them out, the cause included.
+ */
+export function personReading(codes: PersonCodes): StoredReading & { cause: string | null } {
+  const pick = (kind: CodeKind): string | null => {
+    const code = codes[kind]?.trim();
+    if (!code) return null;
+    if (!isCode(kind, code)) throw new UnknownCodeError(kind);
+    return code;
+  };
+  const reading = {
+    system: pick('system'),
+    part: pick('part'),
+    fault: pick('fault'),
+    cause: pick('cause'),
+    action: pick('action'),
+  };
+  const any = Object.values(reading).some((code) => code !== null);
+  return { ...reading, source: any ? 'person' : null, version: null };
+}
+
 /** The six insert values, in the order `code_system, code_part, code_fault, code_action, code_source, code_read_version`. */
 export function readingCodeValues(reading: StoredReading): (string | number | null)[] {
+  // code_system, code_part, code_fault, code_action, code_source, code_read_version
   return [
     reading.system,
     reading.part,
