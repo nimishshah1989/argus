@@ -219,6 +219,37 @@ describe('a mandatory point (ADR 0097)', () => {
   });
 });
 
+describe('the points a report was filed on', () => {
+  it('stay as they were when the checklist changes later, and are never taken from a client', async () => {
+    const job = await jobWith();
+    const smuggled = { title: 'Mine', items: [{ id: '9', kind: 'tick', point: 9 }] };
+    const closed = await close(
+      job.id,
+      pmBody({ readings: { '3.bx': 0.01, '3.sr': 0.005 }, asked: smuggled }),
+    );
+    expect(closed.statusCode, closed.body).toBe(200);
+    const reworded = [{ id: '1', kind: 'tick', point: 1, label: 'Something else' }];
+    await f.admin.query('UPDATE pm_plan SET checklist = $2, title = $3 WHERE id = $1', [
+      job.planId,
+      JSON.stringify(reworded),
+      'Renamed',
+    ]);
+    const filed = (await detail(job.id)).json();
+    expect(filed.pmPlan).toMatchObject({ title: 'Preventive maintenance', checklist: CHECKLIST });
+    expect(filed.report.pmReport.asked.items).toEqual(CHECKLIST);
+
+    // a report from before the points were kept with it still reads the list as it is now
+    await f.admin.query(
+      "UPDATE breakdown_report SET pm_report = pm_report - 'asked' WHERE ticket_id = $1",
+      [job.id],
+    );
+    expect((await detail(job.id)).json().pmPlan).toMatchObject({
+      title: 'Renamed',
+      checklist: reworded,
+    });
+  });
+});
+
 describe('a reading out of limit (ADR 0097)', () => {
   it('is recorded on the report by the server, and raises nothing unless asked', async () => {
     const job = await jobWith();
@@ -243,6 +274,7 @@ describe('a reading out of limit (ADR 0097)', () => {
       planId: job.planId,
       outOfLimit: ['3.bx'],
       signoffs: {},
+      asked: { title: 'Preventive maintenance', items: CHECKLIST },
     });
     expect(await children(job.id)).toEqual([]);
     expect((await detail(job.id)).json().report.pmReport.outOfLimit).toEqual(['3.bx']);

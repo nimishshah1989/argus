@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { pmChecklistItemSchema } from './pm-checklist-item.js';
 import { pmSignoffsSchema } from './pm-signoff.js';
 import { BREAKDOWN_CHANNELS, PLANNED_CHANNELS } from './channel.js';
 import { calendarDay } from './plant-settings.js';
@@ -188,6 +189,11 @@ export const pmReportSchema = z
     undoneReason: z.string().max(1000).optional(),
     /** ADR 0276 rule 5: the server's, written by `POST /tickets/:id/pm-signoff` after the report is filed. */
     signoffs: pmSignoffsSchema.optional(),
+    /** The server's: the title and points as they were asked, so a later change to the list rewrites no old report. */
+    asked: z
+      .object({ title: z.string(), items: z.array(pmChecklistItemSchema) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type PmReport = z.infer<typeof pmReportSchema>;

@@ -276,7 +276,10 @@ async function pmPlanForTicket(
   if (row.raised_channel !== 'pm' || !machineId) return null;
   const plan = await planOfJob(client, tenantId, { ticketId: row.id as string, machineId });
   if (!plan) return null;
-  return pmPlanForJob(plan, await pmChecklistFor(client, tenantId, machineId, plan));
+  // A filed report is read with the points it was filed on, whatever the list says now.
+  const asked = (await report.loadReport(client, row.id as string))?.pmReport?.asked;
+  const items = asked?.items ?? (await pmChecklistFor(client, tenantId, machineId, plan));
+  return { ...pmPlanForJob(plan, items), ...(asked ? { title: asked.title } : {}) };
 }
 
 /** The crew's work intervals as the detail reply names them. */

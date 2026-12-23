@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { PoolClient } from 'pg';
 import { canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
-import { apiError, isUuid, type PmChecklistItem } from '@uptimo/shared';
+import { apiError, isUuid, type PmChecklistItem, type PmReport } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { peopleByIds, requireAuth, tenantInfo } from '../identity/index.js';
 import { actorOf, pmChecklistFor, pmPlanById } from '../plant/index.js';
@@ -13,6 +13,19 @@ import { renderOrBusy, sendBytes, type PdfDeps } from './pdf-send.js';
 import { renderPmReportHtml, type PmPdfInput } from './pm-pdf-template.js';
 
 type Row = Record<string, unknown>;
+
+/** The title and points a report was filed on; one from before they were kept with it prints the list as it is now. */
+async function askedOn(
+  client: PoolClient,
+  tenantId: string,
+  machineId: string | null,
+  report: PmReport,
+): Promise<{ title: string | null; items: readonly PmChecklistItem[] }> {
+  if (report.asked) return report.asked;
+  const plan = report.planId ? await pmPlanById(client, tenantId, report.planId) : null;
+  const items = (await pmChecklistFor(client, tenantId, machineId, plan)) as PmChecklistItem[];
+  return { title: plan?.title ?? null, items };
+}
 
 /** A filed PM report's sheet as it stands now, or why there is none. */
 async function pmPdfInput(
@@ -27,8 +40,7 @@ async function pmPdfInput(
   const report = stored?.pmReport;
   if (!stored || !report) return 'no-report';
   const machineId = (row.machine_id as string | null) ?? null;
-  const plan = report.planId ? await pmPlanById(client, tenantId, report.planId) : null;
-  const items = (await pmChecklistFor(client, tenantId, machineId, plan)) as PmChecklistItem[];
+  const asked = await askedOn(client, tenantId, machineId, report);
   const ids = await pmJobPeople(client, tenantId, ticketId);
   const names = new Map((await peopleByIds(client, tenantId, ids)).map((p) => [p.id, p.name]));
   const tenant = await tenantInfo(client, tenantId);
@@ -42,10 +54,10 @@ async function pmPdfInput(
       category: (row.machine_category as string | null) ?? null,
       cell: (row.machine_cell as string | null) ?? null,
     },
-    planTitle: plan?.title ?? null,
+    planTitle: asked.title,
     plannedOn: await plannedOnOfTicket(client, tenantId, ticketId),
     doneOn: stored.date,
-    items,
+    items: asked.items,
     report,
     requests: await requestsOfTicket(client, tenantId, ticketId),
     doneBy: ids.map((id) => names.get(id) ?? id),

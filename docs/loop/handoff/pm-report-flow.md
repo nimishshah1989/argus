@@ -92,3 +92,9 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Table `pm_check` (migration 0122), rule `canTickPmCheck` (packages/domain/src/pm-checks.ts), server pm/checks.ts, Floor
   screens/v2/floor/Checks.tsx. The calendar counts with `pmDayChecks(plans, range, ticksOf)`.
 - Not built: a reminder when a check is left undone, and an Excel of the ticks. Ask Bhaven if he wants either.
+
+## 23 Dec, a filed report keeps its wording (ADR 0276)
+
+- `pm_report.asked` = {title, items}, written by `storedReport` (tickets/pm-report.ts) on filing. `pmPlanForTicket` and
+  `askedOn` (reports/pm-pdf.ts) prefer it; older reports have none and read today's list.
+- Next: the PM setup page per kind of machine (branch `pm-setup`, migration 0123).
