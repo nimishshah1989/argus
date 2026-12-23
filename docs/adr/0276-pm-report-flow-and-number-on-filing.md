@@ -104,3 +104,11 @@ a handover signed by production, and a PDF like form CE-MTN-F-10, as a draft bef
   one quiet line, "Filed before sign-off was in the app, so it has no signatures here", offers no place to sign
   (signing gives 409), and its PDF prints no draft status line. A report filed from now on starts with an empty
   sign-off record.
+
+## Addendum, 23 Dec: a PM job opens on its checklist
+
+Nimish found the checklist only as text on the demo: the tickable form opened only from "Finish PM" after "Start
+work", and the PM date page printed the points as a list. Now a PM job being worked opens straight on its Finish PM
+form for anyone the action rules let file it, wherever the job is opened from; Back keeps the job page. A PM job's
+start button reads "Start work and open checklist", and "Start the job now" on a PM date goes to the job. The form,
+its draft saving, the finish check, the not-done reason and the sign-off order are unchanged.

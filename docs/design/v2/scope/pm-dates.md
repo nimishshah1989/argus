@@ -35,3 +35,6 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 - 23 Dec (check of 1163): one PM compliance figure (the calendar's); "How PM went" counts Missed PM in place of a
   second on-time rate; "Machine down (BD-…)" on the status pill of a held-up date, its overdue row and its page; a
   done date's page has the PM report PDF; the page keeps to a phone's width (wide tables scroll inside their card).
+- 23 Dec (Nimish on the demo): "Start the job now" goes straight to the job, which opens on its checklist; a date
+  whose job is under way shows one main button, "Fill in the checklist"; once a date has its job the plan's points
+  fold under "See the points" (a preview; they are ticked on the job).

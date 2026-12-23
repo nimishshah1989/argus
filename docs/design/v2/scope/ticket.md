@@ -254,3 +254,7 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 - 23 Dec (demo check of 1153): sign-off goes in order (maintenance, production, review); the maintenance signer
   cannot also review; a report filed before sign-off existed shows one quiet line instead of three "Not signed yet".
   On the Finish PM form, each reading's note button names its axis ("Add a note, no. 27, X").
+- 23 Dec (Nimish on the demo: "the checklist is not coming out as a checklist"): a PM job being worked opens on its
+  Finish PM form (the tickable checklist, saved as it is filled) for anyone who may file it, from Desk, Floor > PM
+  jobs, the PM date page or a link; Back stays on the job. Before work starts the main button reads "Start work and
+  open checklist" and the form opens once the start lands. Filing, not-done reasons and sign-off are unchanged.
