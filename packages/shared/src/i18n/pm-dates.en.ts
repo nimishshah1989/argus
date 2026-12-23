@@ -124,7 +124,7 @@ export const pmDatesEn = {
   'pmdates.move.unlock': 'Unlock',
   'pmdates.move.start': 'Start the job now',
   'pmdates.move.cancel': 'Cancel this date',
-  'pmdates.move.people': 'People',
+  'pmdates.move.people': 'Choose people',
   'pmdates.propose-date.title': 'Name another day',
   'pmdates.propose-date.sub': 'The day you name is your agreement. Maintenance is told.',
   'pmdates.propose-date.send': 'Agree {{day}} instead',

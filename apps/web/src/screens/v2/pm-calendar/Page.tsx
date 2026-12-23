@@ -14,6 +14,7 @@ import { createMover } from './move.js';
 import { sendPmMove } from './send.js';
 import type { PmCalendarModel, PmMoveRequest } from './model.js';
 import { PmCalendarView } from './View.js';
+import { usePmDoc } from './doc.js';
 
 export const PM_CALENDAR_ENTRY: LiveEntry = {
   group: 'pm',
@@ -83,6 +84,7 @@ export function PmCalendarFrame({
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
   const stale = loaded.state === 'error' || loaded.state === 'offline';
   const title = t('pm.screen.calendar');
+  const doc = usePmDoc();
   return (
     <LiveFrame
       notice={model && stale ? <SavedCopyNotice text={t('v2a.saved')} /> : null}
@@ -97,6 +99,7 @@ export function PmCalendarFrame({
             title={title}
             onRange={onRange}
             onMove={onMove}
+            doc={doc}
           />
         ) : (
           <EntityShell nav={nav} title={title}>

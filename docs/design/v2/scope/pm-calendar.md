@@ -107,3 +107,7 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 1440 px desk, was 146 px), past days are greyed, today has a ring and a bold date, the month arrows and Today are the
 kit's light secondary buttons (mouse-sized on a desk, ADR 0310), the month name uses the page title size, and on a
 phone a chip puts its icon above its code so the whole machine code shows. Nothing was removed.
+
+- 23 Dec (Bhaven's review PM1): the page carries the PM plan's ISO number and title at the top (the shared document
+  bar, set in place by the plant head or admin; until then CE-MTN-F-02, "Preventive maintenance plan"), and the
+  Excel takes the same number. Nothing was removed.

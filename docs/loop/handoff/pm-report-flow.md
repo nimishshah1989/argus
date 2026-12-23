@@ -48,3 +48,11 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Same PR: PM dates stage words now match the calendar ("Waiting for approval"); compliance tiles read
   "1 Jan to 23 Dec 2026". Machine page "Start the job now" is built on local branch machine-start (next PR: needs
   the machine scope line in a seed).
+
+## 23 Dec, machine page next step + ISO number (PM1)
+
+- 1170 merged (19eb4f25). This PR: machine page PM section opens with `PmNextStep` (screens/v2/machine/pm-next-step.tsx,
+  uses `pmTabOf`), and `usePmDoc` (screens/v2/pm-calendar/doc.tsx) puts the ISO number bar on the PM calendar and PM dates.
+- Next PR, on local branch pm-year: "Year plan (Excel)" (PM25/26). It writes nothing; dates ahead are only projected.
+- Nimish approved four new PM screens on 23 Dec: PM types (PM30/31) then day view (PM32) here; PM analytics (PM20) and
+  Floor requests (PM11) in thread "Build PM analysis and floor requests" (migrations 0135-0139, ADRs 0315-0319).
