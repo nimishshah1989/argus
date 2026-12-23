@@ -21,15 +21,16 @@
 /* A table fills its card (Nimish, 23 Dec: a table that stops partway "looks incomplete"); the spare width goes to its
    word columns, since the short ones are as wide as their longest value. A short table hugs its content, with its
    card hugging it and at least 720 px wide so the narrow cards on a page line up, and a machine's name stays next to its numbers: three columns or fewer, or up to six with no
-   free-text column (a ranked list: name, hours, against target, breakdowns, open). */
+   free-text column (a ranked list: name, hours, against target, breakdowns, open). A page whose other cards all run the
+   full width sets `--v2-short-table: 100%`, so its short table lines up with them (pm-day.css). */
 .v2-app .v2-table:not(:has(th:nth-child(4))),
 .v2-app .v2-table:not(:has(td[data-wide], th:nth-child(7))) {
-  width: auto;
+  width: var(--v2-short-table, auto);
   min-width: min(100%, 720px);
 }
 .v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))),
 .v2-app .v2-table-card:not(:has(.v2-table td[data-wide], .v2-table th:nth-child(7))) {
-  width: fit-content;
+  width: var(--v2-short-table, fit-content);
   min-width: min(100%, 720px);
   max-width: 100%;
 }
