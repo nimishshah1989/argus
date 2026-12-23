@@ -1,12 +1,21 @@
-# Handoff: one design rhythm for every page (23 Dec 2026)
+# Handoff: design rhythm, round 4 (PR 1183)
 
-- Ask (Nimish, 23 Dec 06:28 IST): oversized boxes and columns look ridiculous; one rhythm on every page; icons/colours that help; every look change must do a job in a factory.
-- Audit: local demo company, ~80 pages crawled at 1440 px and 390 px, each page measured for boxes with mostly empty space, table columns over 1.8x their widest value, rows over 70 px, controls over 56 px. Findings and the ranked upgrade list: /mnt/project-files/design-rhythm/AUDIT.md.
-- Built (CSS only, new kit sheet `apps/web/src/ui/v2/rhythm.css`, loaded by sheets.ts' glob): short non-first table columns hug their values; page tab rows fit their tabs and scroll on one line on a phone; the corner-day heat calendar caps cell width on a desk and fits a 390 px phone; phone tile sets two to a row; mouse-sized buttons on a desk (ADR 0310, seed plan/mouse-sized-controls-seed b9abff35, Nimish chose it on a card 23 Dec 01:17Z).
-- Before/after pictures: /mnt/project-files/design-rhythm/*.jpg. No sideways scroll at 390 px on Today, Monthly report, Breakdown log.
-- Not checked: dark mode by eye, Gujarati, real phones, gallery visual baselines (CI).
-- Also in 1162 (coordinator asks, 23 Dec 01:19Z/01:22Z): a table with no free-text column (no `td[data-wide]`) is width auto and its `.v2-table-card` fit-content, min 640 px; a tile set's `.v2-kpi-more` hover line is screen-reader only (it grew the hovered tile and so the whole row: Breakdown overview 240 -> 195 px under the pointer).
-- Trap: in dev the kit sheets load with v2.css AFTER the others, so a rhythm.css rule at the same weight as a v2.css rule loses. Button rule excludes larger controls by name (.v2-speak-open, .v2-target, .v2-auth-card/.v2-fix-form/.v2-floor-pair descendants).
-- Items 1-3 of the upgrade list (coordinator OK 23 Dec): report change cells "▲/▼" toned loss/gain (`deltaTone` in ui/v2/table-rhythm.ts, used by printed-table.tsx and engine-table.tsx; every engine change is of a loss); `.v2-app [data-late]` red (it lost to .v2-fact-value/.v2-sub colours); Desk quick button primary on the longest row, secondary on others (ticket-rows.tsx, scope desk.md note); empty Desk list cards one line (rhythm.css rule 8).
-- Next (not started): PM calendar row height / dim past days / ring today / kit arrow buttons (PM thread handed it to us; month-skin.css + month-calendar.tsx are protected, need a seed). PM thread owns stage chip colours (screens/v2/pm-phase.ts).
-- Trap hit: check_pr.py reads `^Plan-base:\s*<sha>\s*$`, so the sha must sit alone on its line in the PR body; text after it on the same line drops the Plan-base and loop-guard flags the seed files as build-branch edits.
+## Where this session stopped (23 Dec 2026, thread "Set one design rhythm for every page", round 4)
+
+- Round 3 (PR 1171, ADR 0313) merged as b108df58: row "Open" button, full-width tables, one font. `RowOpenButton` lives in
+  ui/v2/paged-table.tsx (the ADR says table-parts.tsx; correct it on the next seed).
+- Round 4, branch claude/project-thread-6tlkrk, no protected file touched:
+  - Breakdown log: even rows, code once, day total on hover (printed on touch), bars of one length (breakdown-log/Cells.tsx).
+  - `isLabelHead` (ui/v2/table-look.ts): cell, serial, Sr No, model... stay left even when their values are digits.
+  - DocHead: small "Edit" beside the document number (accessible name unchanged).
+  - `PrintedDataTable` and `EngineTable` take `takeaway`: a section's note is drawn in its table's card.
+  - `outlierTakeaway`/`takeawayFor` take an optional `measure`; Manpower and the Machines age line use it.
+  - rhythm.css 12 to 14: bar track 72 px, cards in a gapless stack get the page gap, "Show the numbers" closer to its chart.
+- Pictures: /mnt/project-files/design-rhythm/round4/.
+
+## Next
+
+- CI green, merge, live check on Cosmos and the demo.
+- Next seed: the older wording "X is N× the average of the others (value)" on the screens that pass no measure (pinned by
+  insight.test.ts and shift-kpis/insight.test.ts); ADR 0313's file name.
+- Park list scrolls about 75 px at 1440 (its Clock column holds a sentence).

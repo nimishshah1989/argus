@@ -1,21 +1,20 @@
 # HANDOFF
 
-## Where this session stopped (23 Dec 2026, thread "Set one design rhythm for every page", round 4)
+## Where this session stopped (23 Dec 2026, thread "Set one design rhythm for every page", round 3)
 
-- Round 3 (PR 1171, ADR 0313) merged as b108df58: row "Open" button, full-width tables, one font. `RowOpenButton` lives in
-  ui/v2/paged-table.tsx (the ADR says table-parts.tsx; correct it on the next seed).
-- Round 4, branch claude/project-thread-6tlkrk, no protected file touched:
-  - Breakdown log: even rows, code once, day total on hover (printed on touch), bars of one length (breakdown-log/Cells.tsx).
-  - `isLabelHead` (ui/v2/table-look.ts): cell, serial, Sr No, model... stay left even when their values are digits.
-  - DocHead: small "Edit" beside the document number (accessible name unchanged).
-  - `PrintedDataTable` and `EngineTable` take `takeaway`: a section's note is drawn in its table's card.
-  - `outlierTakeaway`/`takeawayFor` take an optional `measure`; Manpower and the Machines age line use it.
-  - rhythm.css 12 to 14: bar track 72 px, cards in a gapless stack get the page gap, "Show the numbers" closer to its chart.
-- Pictures: /mnt/project-files/design-rhythm/round4/.
+- Branch claude/project-thread-6tlkrk on seed plan/one-font-row-buttons-seed (ADR 0313): row "Open" is a kit
+  button (`RowOpenButton`, ui/v2/paged-table.tsx) pinned to the table's right edge; tables fill their card (only
+  <=3-column tables hug, rhythm.css section 1); one font (tokens `--font-v2-num`/`--font-v2-mono` -> Inter); PM date
+  page "Open the job" is a small secondary button; emergency page font; rows-behind "Cell Cell A" fixed (bareCell).
+- Coordinator's 4 fixes in: >=10-column tables pad 10 px and show the arrow-only button (Machines, Breakdown log fit
+  at 1440); PM dates chip hugs; Machines register stack gap 12; PagedTable bands from the drawn rows (log bands
+  follow the shown dates).
+- Seed holds the protected lines (tokens.css, entity-chip.css, language.test.ts, LANGUAGE.md, ADR 0313,
+  rows-behind-adapter.ts); Nimish said yes on the card 23 Dec 06:23Z; seed pushed.
+- Pictures: /mnt/project-files/design-rhythm/round3/.
 
 ## Next
 
-- CI green, merge, live check on Cosmos and the demo.
-- Next seed: the older wording "X is N× the average of the others (value)" on the screens that pass no measure (pinned by
-  insight.test.ts and shift-kpis/insight.test.ts); ADR 0313's file name.
-- Park list scrolls about 75 px at 1440 (its Clock column holds a sentence).
+- After the yes: push the seed, PR with `Plan-base:` the seed sha, CI green, merge in turn with the PM thread, live
+  check on Cosmos and the demo.
+- Later cleanup: Geist woff2 files in ui/v2/fonts are unused.
