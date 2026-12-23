@@ -20,17 +20,17 @@
 }
 /* A table fills its card (Nimish, 23 Dec: a table that stops partway "looks incomplete"); the spare width goes to its
    word columns, since the short ones are as wide as their longest value. A short table hugs its content, with its
-   card hugging it, so a machine's name stays next to its numbers: three columns or fewer, or up to six with no
+   card hugging it and at least 720 px wide so the narrow cards on a page line up, and a machine's name stays next to its numbers: three columns or fewer, or up to six with no
    free-text column (a ranked list: name, hours, against target, breakdowns, open). */
 .v2-app .v2-table:not(:has(th:nth-child(4))),
 .v2-app .v2-table:not(:has(td[data-wide], th:nth-child(7))) {
   width: auto;
-  min-width: min(100%, 480px);
+  min-width: min(100%, 720px);
 }
 .v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))),
 .v2-app .v2-table-card:not(:has(.v2-table td[data-wide], .v2-table th:nth-child(7))) {
   width: fit-content;
-  min-width: min(100%, 480px);
+  min-width: min(100%, 720px);
   max-width: 100%;
 }
 /* A stacked page (crud.css lines its blocks up at the left) never grows past the screen: a hugging table inside one
@@ -220,12 +220,9 @@
   text-align: right;
 }
 .v2-app .v2-table tbody td.v2-row-action {
-  z-index: 1;
+  z-index: 0;
   border-left: 1px solid var(--color-v2-line);
   background: var(--color-v2-panel);
-}
-.v2-app .v2-table th.v2-row-action {
-  z-index: 3;
 }
 .v2-app .v2-table :is(th, td).v2-row-action:not(:first-child) {
   padding-inline: 8px;
