@@ -1,8 +1,9 @@
 /* eslint-disable i18next/no-literal-string -- class names, keys and route ids only; every visible word goes through t() */
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getBrand, getMe } from '../../../api.js';
+import { holds } from '../../../data/index.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { HeatMatrix } from '../../../ui/v2/domain/heat-matrix.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
@@ -12,6 +13,10 @@ import { ChromeContext, EntityShell, WhoContext } from '../entity/EntityShell.js
 import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { LIST_KEY, listPmDates } from './api.js';
+import { readPmCompliance, type PmComplianceView } from '../../analytics/pm-calendar-view.js';
+import { liveReply } from '../figures/live.js';
+import { figureOf } from '../printed-page/printed.js';
+import { complianceTiles } from './compliance.js';
 import { PmDateDetail } from './Detail.js';
 import { canReadPmFigures } from '@uptimo/domain/pm-lifecycle';
 import { PmResults } from './Results.js';
@@ -25,15 +30,30 @@ import './pm-dates.css';
 
 export const PM_DATES_PATH = '/analytics/pm-dates';
 
-/** The numbers first (four tiles that open their list), then where the load piles up over six weeks. */
+/** The engine's PM compliance figure, for a login that reads the figures; nothing for anyone else. */
+function useCompliance(role: string | undefined): PmComplianceView | null {
+  const client = useQueryClient();
+  const reply = useQuery({
+    queryKey: ['pm-dates', 'compliance'],
+    queryFn: () => liveReply(client),
+    enabled: holds(role, 'analytics.view'),
+    retry: false,
+  });
+  const figure = reply.data ? figureOf(reply.data, 'pm-compliance') : undefined;
+  return figure ? readPmCompliance(figure.value) : null;
+}
+
+/** The numbers first (two compliance tiles, then four tiles that open their list), then where the load piles up over six weeks. */
 function Headline({ reply }: { reply: PmOccurrenceListReply }) {
   const { t } = useTranslation();
   const day = useDayWords();
   const tr = t as unknown as Translate;
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  const compliance = useCompliance(role);
   return (
     <>
       <div className="v2-tile-set">
-        {figuresOf(reply, tr).map((figure) => (
+        {[...complianceTiles(compliance, tr), ...figuresOf(reply, tr)].map((figure) => (
           <FigureTile key={figure.id} figure={figure} />
         ))}
       </div>

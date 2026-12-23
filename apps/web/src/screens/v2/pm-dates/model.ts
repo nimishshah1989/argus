@@ -298,7 +298,18 @@ export function loadMatrix(
         return {
           text: here.length ? String(here.length) : '–',
           level: here.length ? levelOf(here.length, 0, max) : null,
-          name: t('pmdates.load.cell', { day: dayWords(day), n: here.length, waiting }),
+          // the hover names the machines that day, each with where its date stands (Bhaven PM5)
+          name: [
+            t('pmdates.load.cell', { day: dayWords(day), n: here.length, waiting }),
+            ...[...here]
+              .sort((a, b) => a.machineCode.localeCompare(b.machineCode))
+              .map((i) =>
+                t('pmdates.load.machine', {
+                  machine: i.machineCode,
+                  stage: t(`pmdates.stage.${i.stage}`),
+                }),
+              ),
+          ].join('\n'),
         };
       }),
       plain: [String(week.length), String(week.filter((i) => listOf(i) === 'waiting').length)],

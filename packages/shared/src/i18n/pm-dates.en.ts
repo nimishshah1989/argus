@@ -14,6 +14,12 @@ export const pmDatesEn = {
   'pmdates.load.weekOf': 'Week of',
   'pmdates.load.week': '{{day}}',
   'pmdates.load.cell': '{{day}}: {{n}} PMs, {{waiting}} not agreed',
+  'pmdates.load.machine': '{{machine}}: {{stage}}',
+  'pmdates.compliance.open': 'Open Planned work',
+  'pmdates.compliance.pmSub': 'PM jobs closed inside their tolerance, {{from}} to {{to}}',
+  'pmdates.compliance.scheduleSub':
+    'Planned jobs closed by the Sunday of their week, {{from}} to {{to}}',
+  'pmdates.compliance.none': 'No PM job has been judged yet',
   'pmdates.load.wd0': 'Mon',
   'pmdates.load.wd1': 'Tue',
   'pmdates.load.wd2': 'Wed',
