@@ -32,12 +32,6 @@ import type {
 import { waitingFirst } from './team-model.js';
 import { shownRef } from '../ticket-ref.js';
 
-/**
- * PM jobs live on the Desk's PM tab (Nimish, 23 Dec): the job lists of Mine and Team leave them out. A person working
- * on a PM still shows under Working now, and its hours still count in the month's totals.
- */
-const notPm = (ticket: Ticket): boolean => ticket.raisedChannel !== 'pm';
-
 /** v1 `ClosedSection.monthLabel`: `2026-11` as "November 2026", read as UTC. */
 const monthLabel = (month: string): string =>
   new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
@@ -92,7 +86,8 @@ export function mineModel(input: MineInput, t: TFunction): MineModel {
     machine: machineLabel(ticket, machines),
     quick: actor ? quickSpec(ticket, actor) : null,
   });
-  const items = mine.items.filter(notPm);
+  // PM jobs live on the Desk's PM tab (Nimish, 23 Dec): each job shows in one place.
+  const items = mine.items.filter((x) => x.raisedChannel !== 'pm');
   const inProgress = items.filter((x) => x.status === 'working').map(card);
   const waiting = items.filter((x) => x.status === 'waiting').map(card);
   const date = todayDate(new Date(now));
@@ -253,7 +248,7 @@ function workingRows(
   };
   return {
     working: active.flatMap((x) => rowsOf(x, false)),
-    paused: waitingFirst(state.open.filter(notPm)).flatMap((x) => rowsOf(x, true)),
+    paused: waitingFirst(state.open).flatMap((x) => rowsOf(x, true)),
   };
 }
 
@@ -268,31 +263,28 @@ export function teamModel(input: TeamInput, t: TFunction): TeamModel {
   const names = peopleNames(config?.people);
   const who = (personId: string) => names[personId] ?? t('common.teamMember');
   const none = t('desk.view.none');
-  const open = state.open.filter(notPm);
   const closedRows = closedLast30Days(closed.items, now);
   const closedBlock = block(
     closed,
     () =>
-      closedRows
-        .filter(notPm)
-        .map((x) =>
-          row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now), closedLine(x, t)),
-        ),
+      closedRows.map((x) =>
+        row(x, machines, elapsedLabel(x.closedAt ?? x.reportedAt, now), closedLine(x, t)),
+      ),
     none,
   );
   const months = closedBlock.state === 'ready' ? monthBlocks(closedRows, who) : [];
   return {
     ...workingRows(input, who, t),
-    waiting: waitingFirst(open).map((x) =>
+    waiting: waitingFirst(state.open).map((x) =>
       row(x, machines, formatMinutes(x.figures?.waitMin), waitText(x, config)),
     ),
-    notStarted: open
+    notStarted: state.open
       .filter((x) => x.status === 'open')
       .map((x) => row(x, machines, elapsedLabel(x.reportedAt, now), x.problem)),
     cancelled: block(
       cancelled,
       () =>
-        cancelledLast24h(cancelled.items.filter(notPm), now).map((x) =>
+        cancelledLast24h(cancelled.items, now).map((x) =>
           row(x, machines, elapsedLabel(new Date(ticketTime(x)).toISOString(), now)),
         ),
       none,

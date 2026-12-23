@@ -59,7 +59,7 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 
 ## 23 Dec, PM tab faults (demo check of 1170)
 
-- Done list reads `closedJobs(GET /pm/calendar)`; `notStarted` puts a raised job under Due now; Team lists drop PM jobs.
+- Done list reads `closedJobs(GET /pm/calendar)`; `notStarted` puts a raised job under Due now; Team keeps PM jobs (Nimish).
 - `signoffPending` on occurrence replies and closed calendar jobs (tickets `pmTicketsAwaitingSignature`), for the flow
   board the Desk thread builds next. It owns desk/pm-tab and team-adapter from this merge on.
 - "Breakdowns after PM" 43.6% on the demo checked with separate SQL: 34 of 78. A random day gives 42.3%.
