@@ -13,20 +13,27 @@ export interface CodeEntry {
   readonly code: string;
   readonly label: string;
   readonly words: readonly string[];
+  /** Words that point here only loosely ("clamp", "display"): a code read from one is a suggestion, never sure. */
+  readonly loose: ReadonlySet<string>;
 }
 
-const entry = (code: string, label: string, words: string): CodeEntry => ({
-  code,
-  label,
-  words: words.split('|').map((word) => word.trim()),
-});
+/** A `~` before a word marks it loose. */
+const entry = (code: string, label: string, words: string): CodeEntry => {
+  const listed = words.split('|').map((word) => word.trim());
+  return {
+    code,
+    label,
+    words: listed.map((word) => word.replace(/^~/, '')),
+    loose: new Set(listed.filter((word) => word.startsWith('~')).map((word) => word.slice(1))),
+  };
+};
 
 /** Where on the machine. Specific assemblies first; electrical, controls and "other" last. */
 export const SYSTEMS: readonly CodeEntry[] = [
   entry(
     'ATC',
     'Tool changer (arm, magazine, tool clamp)',
-    'atc|arm|magazine|pot|tool change|tool clamp|tool declamp|tool unclamp|tool de clamp|tool stuck|tool pot|tool pocket|drawbar|draw bar|m6|m06',
+    'atc|arm|magazine|~pot|tool change|tool clamp|tool declamp|tool unclamp|tool de clamp|tool stuck|tool pot|tool pocket|drawbar|draw bar|~m6|~m06',
   ),
   entry('APC', 'Pallet changer', 'apc|pallet'),
   entry(
@@ -37,40 +44,40 @@ export const SYSTEMS: readonly CodeEntry[] = [
   entry(
     'RT',
     'Rotary table, 4th axis, angular head',
-    'angular hand|angle hand|angle head|rotary unit|rotary table|rotary clamp|rotary enable|rotary installation|rotary issue|rotary not|rotary checking|4th|fourth|angular head|tilting|b axis|rotary',
+    'angular hand|angle hand|angle head|rotary unit|rotary table|rotary clamp|rotary enable|rotary installation|rotary issue|rotary not|rotary checking|4th|fourth|angular head|tilting|~b axis|rotary',
   ),
   entry(
     'CHK',
     'Chuck, tailstock and work clamping',
-    'chuck|collet|jaw|tailstock|tail stock|quill|fixture|foot switch|foot pedal',
+    'chuck|collet|jaw|tailstock|tail stock|quill|~fixture|foot switch|foot pedal',
   ),
   entry('SPN', 'Spindle', 'spindle|work head'),
-  entry('COO', 'Coolant and through-coolant', 'coolant|cts|through coolant|nozzle|kmt|water'),
-  entry('LUB', 'Lubrication', 'lubrication|lube|lub|grease|spindle oil|oil flow'),
+  entry('COO', 'Coolant and through-coolant', 'coolant|cts|through coolant|~nozzle|~water'),
+  entry('LUB', 'Lubrication', 'lubrication|lube|lub|grease|spindle oil|~oil flow'),
   entry('HYD', 'Hydraulics', 'hydraulic|hyd'),
   entry('PNU', 'Air and pneumatics', 'air|pneumatic|frl'),
   entry('CHP', 'Chip conveyor and chips', 'conveyor|convery|convrey|chip|screw conveyor'),
   entry(
     'AX',
     'Axes, slides and geometry',
-    'x axis|y axis|z axis|x-axis|y-axis|z-axis|axis|servo|ball screw|ballscrew|overtravel|over travel|geometry|taper|backlash|home position|reference|homing|fssb',
+    'x axis|y axis|z axis|x-axis|y-axis|z-axis|~axis|servo|ball screw|ballscrew|overtravel|over travel|geometry|taper|backlash|~home position|~reference|~homing|fssb',
   ),
-  entry('DOOR', 'Doors, guards and covers', 'door|guard|guarding|cover|bellow|glass'),
-  entry('LGT', 'Lights', 'light|lamp|tube light|led'),
+  entry('DOOR', 'Doors, guards and covers', 'door|guard|guarding|~cover|bellow|~glass'),
+  entry('LGT', 'Lights', 'light|lamp|tube light|~led'),
   entry(
     'CNC',
     'Controller, panel buttons and program',
-    'display|screen|mpg|hand wheel|handle wheel|push button|key switch|feed switch|parameter|program|plc|m code|m-code|machine lock|cycle start|mode selection|feedrate|feed rate|feed button|data protect',
+    '~display|~screen|mpg|hand wheel|handle wheel|push button|key switch|feed switch|~parameter|~program|~plc|~m code|~m-code|machine lock|cycle start|mode selection|feedrate|feed rate|feed button|data protect',
   ),
   entry(
     'ELE',
     'Electrical power and panel',
-    'panel|relay|contactor|fuse|mccb|mcb|stabilizer|phase|voltage|volt|fluctuation|power|ssr|transformer|emergency|cooling fan|fan',
+    '~panel|relay|contactor|fuse|mccb|mcb|stabilizer|~phase|~voltage|~volt|~fluctuation|~power|ssr|transformer|~emergency|~cooling fan|~fan',
   ),
   entry(
     'OTH',
     'Other (bar feeder, pumps, utilities)',
-    'bar feeder|ber feeder|compressor|chiller|dg|hoist|crane',
+    'kmt|water jet|bar feeder|ber feeder|compressor|chiller|~dg|hoist|crane',
   ),
 ];
 
@@ -84,13 +91,13 @@ export const ITEMS: readonly CodeEntry[] = [
   entry('COUPLING', 'Coupling', 'coupling'),
   entry('ENCODER', 'Encoder', 'encoder'),
   entry('FAN', 'Fan', 'fan'),
-  entry('DRIVE', 'Drive or amplifier', 'drive|amplifier|power module'),
+  entry('DRIVE', 'Drive or amplifier', '~drive|amplifier|power module'),
   entry(
     'SENSOR',
     'Sensor, proximity or limit switch',
-    'proximity|prox|sensor|limit switch|pressure switch|reed switch|readswitch|dog|dogs',
+    'proximity|~prox|sensor|limit switch|pressure switch|reed switch|readswitch|~dog|~dogs',
   ),
-  entry('VALVE', 'Valve or solenoid coil', 'solenoid|valve|coil|nrv'),
+  entry('VALVE', 'Valve or solenoid coil', 'solenoid|valve|~coil|nrv'),
   entry('CYL', 'Cylinder', 'cylinder'),
   entry('SEAL', 'Seal or O-ring', 'seal|o-ring|oring|o ring|dabi'),
   entry('PUMP', 'Pump', 'pump'),
@@ -98,18 +105,18 @@ export const ITEMS: readonly CodeEntry[] = [
   entry('RELAY', 'Relay or contactor', 'relay|contactor|ssr'),
   entry('FUSE', 'Fuse or MCB', 'fuse|mccb|mcb'),
   entry('GAUGE', 'Gauge', 'gauge'),
-  entry('PIPE', 'Pipe, hose or fitting', 'pipe|hose|fitting|connector|union|rotary joint'),
+  entry('PIPE', 'Pipe, hose or fitting', 'pipe|hose|~fitting|~connector|~union|~rotary joint'),
   entry(
     'SWITCH',
     'Button, switch or hand wheel',
-    'push button|button|key switch|feed switch|switch|mpg|hand wheel|handle wheel',
+    'push button|~button|key switch|feed switch|~switch|mpg|hand wheel|handle wheel',
   ),
-  entry('CABLE', 'Cable or wire', 'cable|wire|wiring'),
-  entry('LAMP', 'Lamp', 'lamp|light'),
+  entry('CABLE', 'Cable or wire', 'cable|~wire|wiring'),
+  entry('LAMP', 'Lamp', 'lamp|~light'),
   entry('MOTOR', 'Motor', 'motor'),
-  entry('BOLT', 'Bolt, nut or mounting', 'bolt|nut|mounting'),
-  entry('ARM', 'Tool-change arm', 'arm'),
-  entry('PARAM', 'Parameter or program', 'parameter|program|m code|m-code|plc'),
+  entry('BOLT', 'Bolt, nut or mounting', 'bolt|~nut|~mounting'),
+  entry('ARM', 'Tool-change arm', '~arm'),
+  entry('PARAM', 'Parameter or program', 'parameter|program|~m code|~m-code|~plc'),
 ];
 
 /**
@@ -129,28 +136,28 @@ export const FAULTS: readonly CodeEntry[] = [
   entry(
     'ACCUR',
     'Accuracy, taper or geometry off',
-    'taper|tapper|teppar|runout|run out|repeatability|geometry|accuracy|centre right|center right|centre height|center height|backlash|dimension',
+    'taper|tapper|teppar|runout|run out|repeatability|geometry|accuracy|centre right|center right|centre height|center height|backlash|~dimension',
   ),
-  entry('HEAT', 'Overheating', 'heating|overheat|high temperature|temperature|thermal|hot'),
-  entry('NOISE', 'Noise or vibration', 'noise|vibration|sound|humming'),
+  entry('HEAT', 'Overheating', 'heating|overheat|high temperature|~temperature|~thermal|~hot'),
+  entry('NOISE', 'Noise or vibration', 'noise|vibration|~sound|humming'),
   entry('STUCK', 'Stuck, jammed or will not clamp', 'stuck|jammed|jam|time out|timeout|out time'),
   entry(
     'LOWP',
     'Low pressure, level or flow',
-    'pressure low|low pressure|pressure down|pressure alarm|pressure|low level|empty|not comes|not coming|no flow|flow',
+    'pressure low|low pressure|pressure down|pressure alarm|~pressure|low level|empty|not comes|not coming|no flow|~flow',
   ),
-  entry('BROKEN', 'Broken or damaged', 'broken|break|damage|demage|short|cut|burnt|burn|worn'),
-  entry('LOOSE', 'Loose or fallen off', 'loose|fallen|came out'),
-  entry('STUCK', 'Stuck, jammed or will not clamp', 'clamp|declamp|unclamp|lock'),
+  entry('BROKEN', 'Broken or damaged', 'broken|~break|damage|demage|~short|~cut|burnt|~burn|~worn'),
+  entry('LOOSE', 'Loose or fallen off', 'loose|fallen|~came out'),
+  entry('STUCK', 'Stuck, jammed or will not clamp', '~clamp|~declamp|~unclamp|~lock'),
   entry(
     'POS',
     'Position, homing or indexing lost',
-    'position|disturb|droop|droup|home|homing|origin|index|reference|overtravel|over travel|not reach|not in',
+    '~position|~disturb|droop|droup|~home|homing|~origin|~index|~reference|overtravel|over travel|~not reach|~not in',
   ),
   entry(
     'NOWORK',
     'Stopped, alarm or not working',
-    'not working|not work|stop|stopped|trip|overload|over load|faulty|abnormal|not on|off|failure|fail|problem|issue|not|alarm|error|err',
+    'not working|not work|stop|stopped|trip|~overload|~over load|~faulty|~abnormal|not on|~off|~failure|~fail|~problem|~issue|~not|~alarm|~error|~err',
   ),
 ];
 

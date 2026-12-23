@@ -6,6 +6,12 @@ export interface ReadCode {
   readonly code: string;
   readonly word: string;
   readonly from: 'problem' | 'action';
+  /**
+   * True only when the word points to this code alone: not a loose word, and no other code of the same list is
+   * named in the same text (a generic "stopped" aside). Old records keep only sure codes; a close-out may suggest
+   * an unsure one for the technician to confirm.
+   */
+  readonly sure: boolean;
 }
 
 /** What the reader made of one breakdown. A null field is left blank: the text did not say. */
@@ -56,12 +62,20 @@ function first(
   only?: ReadonlySet<string>,
 ): ReadCode | null {
   if (text === '') return null;
+  let found: { entry: CodeEntry; word: string } | null = null;
+  const others = new Set<string>();
   for (const entry of list) {
     if (only !== undefined && !only.has(entry.code)) continue;
     const hit = testsOf(entry).find(({ test }) => test.test(text));
-    if (hit !== undefined) return { code: entry.code, word: hit.word, from };
+    if (hit === undefined) continue;
+    if (found === null) found = { entry, word: hit.word };
+    else if (entry.code !== found.entry.code && !GENERIC.has(entry.code)) others.add(entry.code);
   }
-  return null;
+  if (found === null) return null;
+  // "Stopped / not working" says nothing about the part, so it is only ever a suggestion.
+  const sure =
+    !found.entry.loose.has(found.word) && others.size === 0 && !GENERIC.has(found.entry.code);
+  return { code: found.entry.code, word: found.word, from, sure };
 }
 
 /** The text as the reader sees it: glossary terms in place of the floor's spellings, one space between words. */
@@ -87,7 +101,9 @@ export function readFault(
   const said = prepare(problem, glossary);
   const done = prepare(action, glossary);
   const system =
-    first(SYSTEMS, said, 'problem') ?? first(SYSTEMS, done, 'action') ?? clampingSystem(said, hint);
+    first(SYSTEMS, said, 'problem') ??
+    unsure(first(SYSTEMS, done, 'action')) ??
+    clampingSystem(said, hint);
   const item = first(ITEMS, done, 'action') ?? first(ITEMS, said, 'problem');
   const fault = faultOf(said, done);
   const plannedWork = fault?.code === 'PM';
@@ -99,15 +115,25 @@ export function readFault(
   };
 }
 
+/** A code read only from the technician's action: a good suggestion, never sure on its own. */
+function unsure(code: ReadCode | null): ReadCode | null {
+  return code === null ? null : { ...code, sure: false };
+}
+
 function faultOf(said: string, done: string): ReadCode | null {
   const fault = first(FAULTS, said, 'problem');
   if (fault !== null && !GENERIC.has(fault.code)) return fault;
-  return first(FAULTS, done, 'action', TELLING) ?? fault;
+  return unsure(first(FAULTS, done, 'action', TELLING)) ?? fault;
 }
 
 function clampingSystem(said: string, hint: ReadHint): ReadCode | null {
   if (hint.turning === undefined) return null;
   const hit = CLAMPING.exec(said);
   if (hit === null) return null;
-  return { code: hint.turning ? 'CHK' : 'ATC', word: hit[1] ?? 'clamp', from: 'problem' };
+  return {
+    code: hint.turning ? 'CHK' : 'ATC',
+    word: hit[1] ?? 'clamp',
+    from: 'problem',
+    sure: false,
+  };
 }

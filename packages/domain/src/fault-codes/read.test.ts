@@ -70,9 +70,25 @@ describe('readFault', () => {
   });
 
   it('says which word it read each code from, so a person can see why', () => {
-    const read = readFault('ATC arm stuck', 'Arm proximity set');
-    expect(read.system).toEqual({ code: 'ATC', word: 'atc', from: 'problem' });
-    expect(read.item).toEqual({ code: 'SENSOR', word: 'proximity', from: 'action' });
+    const read = readFault('ATC arm stuck', 'Proximity sensor set');
+    expect(read.system).toEqual({ code: 'ATC', word: 'atc', from: 'problem', sure: true });
+    expect(read.item).toEqual({ code: 'SENSOR', word: 'proximity', from: 'action', sure: true });
+  });
+
+  it('is sure only when one code is named plainly, so old records keep only what is clear', () => {
+    const sure = (problem: string, action: string) => {
+      const read = readFault(problem, action);
+      return [read.system?.sure, read.item?.sure, read.fault?.sure];
+    };
+    // Plain words, one code each: sure.
+    expect(sure('Coolant leakage', 'Changed the coolant pipe')).toEqual([true, true, true]);
+    // Two places named in the problem, or a loose word ("display", "clamp"): only a suggestion.
+    expect(sure('ATC and APC not ready', '')[0]).toBe(false);
+    expect(sure('Display not on', 'Replaced relay')[0]).toBe(false);
+    expect(sure('Rotary clamp declamp', '')[2]).toBe(false);
+    // Read only from the action, or a bare "not working": a suggestion for the technician to confirm.
+    expect(sure('Machine stopped', 'Spindle belt changed')[0]).toBe(false);
+    expect(sure('Conveyor not working', '')[2]).toBe(false);
   });
 
   it('lists each code under one label, though a code may appear twice to let some words win early', () => {
