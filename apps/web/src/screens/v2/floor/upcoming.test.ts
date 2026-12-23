@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
-import type { PmRequest, PmUpcomingReply } from '@uptimo/shared';
+import type { PmHandover, PmRequest, PmUpcomingReply } from '@uptimo/shared';
 import '../../../i18n/index.js';
 import { waitingIn } from '../ticket/parts/PmRequests.js';
 import { UpcomingView } from './UpcomingPm.js';
@@ -14,7 +14,8 @@ import { cellsOf, dueWords, inCell, splitUpcoming, type UpcomingPm } from './upc
 const TODAY = '2026-12-23';
 const pm = (over: Partial<UpcomingPm> = {}): UpcomingPm => ({
   ...{ id: 'o1', machineId: 'm1', machineCode: 'TC-1', cell: 'Cell 2', planTitle: 'Quarterly PM' },
-  ...{ plannedOn: '2026-12-26', doneOn: null, stage: 'confirmed', canAsk: true, requests: [] },
+  ...{ plannedOn: '2026-12-26', doneOn: null, stage: 'confirmed', canAsk: true },
+  ...{ handover: null, requests: [] },
   ...over,
 });
 const request = (over: Partial<PmRequest> = {}): PmRequest => ({
@@ -23,7 +24,11 @@ const request = (over: Partial<PmRequest> = {}): PmRequest => ({
   ...over,
 });
 const answer = { text: 'Hose changed', by: 'Tech One', at: '2026-12-23T07:00:00.000Z' };
-const draw = (over: Partial<PmUpcomingReply>) =>
+const back = (over: Partial<PmHandover> = {}): PmHandover => ({
+  ...{ ticketId: 't1', waitsFor: 'production', taken: null, canTake: true },
+  ...over,
+});
+const draw = (over: Partial<PmUpcomingReply>, shared = false) =>
   renderToStaticMarkup(
     h(
       QueryClientProvider,
@@ -34,20 +39,24 @@ const draw = (over: Partial<PmUpcomingReply>) =>
         h(UpcomingView, {
           reply: { today: TODAY, days: 30, cell: null, items: [pm()], ...over },
           timeZone: 'Asia/Kolkata',
+          shared,
         }),
       ),
     ),
   );
 
 describe('upcoming PM rules', () => {
-  it('keeps the coming PMs in order and lists the finished ones newest first', () => {
-    const { ahead, ended } = splitUpcoming([
+  it('puts the machines to take back and the PM under way first, and the finished ones newest first', () => {
+    const { take, ahead, ended } = splitUpcoming([
       pm({ id: 'late', plannedOn: '2026-12-20' }),
       pm({ id: 'old', stage: 'done', plannedOn: '2026-12-22', doneOn: '2026-12-15' }),
       pm({ id: 'next' }),
+      pm({ id: 'now', stage: 'in_progress' }),
+      pm({ id: 'back', stage: 'done', doneOn: TODAY, handover: back() }),
       pm({ id: 'new', stage: 'missed', plannedOn: '2026-12-21' }),
     ]);
-    expect(ahead.map((item) => item.id)).toEqual(['late', 'next']);
+    expect(ahead.map((item) => item.id)).toEqual(['now', 'late', 'next']);
+    expect(take.map((item) => item.id)).toEqual(['back']);
     expect(ended.map((item) => item.id)).toEqual(['new', 'old']);
   });
 
@@ -97,10 +106,28 @@ describe('the Upcoming PM list', () => {
     const done = draw({
       items: [pm({ stage: 'done', doneOn: TODAY, canAsk: false, requests: [request({ answer })] })],
     });
-    expect(done).toContain('Finished, with requests');
+    expect(done).toContain('Finished');
     expect(done).toContain('Hose changed');
     expect(done).toContain('Tech One');
     expect(done).not.toContain('Not answered');
+  });
+
+  it('offers production the signature that takes the machine back, once maintenance has signed', () => {
+    const done = (handover: PmHandover, shared = false) =>
+      draw({ items: [pm({ stage: 'done', doneOn: TODAY, canAsk: false, handover })] }, shared);
+    expect(done(back())).toContain('Ready to take back');
+    expect(done(back())).toMatch(/<button[^>]*>Take the machine back/);
+    expect(done(back({ waitsFor: 'maintenance', canTake: false }))).toContain(
+      'Waiting for maintenance to sign the report',
+    );
+    const phone = done(back({ canTake: false }), true);
+    expect(phone).toContain('Sign in with your own login to take it back.');
+    expect(phone).not.toContain('<button');
+    expect(done(back({ canTake: false }))).toContain('Waiting for production to take it back');
+    const taken = { by: 'Operator One', at: '2026-12-23T08:00:00.000Z' };
+    expect(done(back({ waitsFor: null, canTake: false, taken }))).toContain(
+      'Taken back by Operator One, 23 Dec, 13:30',
+    );
   });
 
   it('offers a cell to choose only to a login without its own', () => {

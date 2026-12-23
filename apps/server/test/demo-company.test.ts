@@ -85,7 +85,13 @@ describe('the demo company in a database of its own', () => {
     });
     expect(await count('SELECT count(*) AS n FROM tenant')).toBe(1);
     expect(await count('SELECT count(*) AS n FROM machine')).toBe(36);
-    expect(await count('SELECT count(*) AS n FROM login')).toBe(19);
+    // one each, and the floor's shared phone, which belongs to nobody and asks who is using it
+    expect(await count('SELECT count(*) AS n FROM login WHERE NOT shared')).toBe(19);
+    expect(
+      await count(
+        "SELECT count(*) AS n FROM login WHERE shared AND person_id IS NULL AND role = 'operator'",
+      ),
+    ).toBe(1);
     expect(await count('SELECT count(*) AS n FROM pm_plan')).toBe(36);
     expect(await count("SELECT count(*) AS n FROM ticket WHERE status = 'closed'")).toBe(534);
     expect(await count('SELECT count(*) AS n FROM breakdown_report WHERE response_min > 0')).toBe(
