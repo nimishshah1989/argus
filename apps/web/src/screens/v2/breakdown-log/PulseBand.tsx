@@ -26,7 +26,7 @@ function Hardest({ pulse, onMachine }: { pulse: LogPulse; onMachine: (machine: s
                 title={t('logPulse.hardest.show', { machine: hit.machine })}
                 onClick={() => onMachine(hit.machine)}
               >
-                <span className="v2-log-hardest-name v2-num">{hit.machine}</span>
+                <span className="v2-log-hardest-name">{hit.machine}</span>
                 <span className="v2-log-hardest-figures">
                   {hit.count === 1
                     ? t('logPulse.hardest.lineOne', { hours: hoursText(hit.hours) })

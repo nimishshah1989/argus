@@ -38,6 +38,14 @@ const toneIn = (words: string): ColumnTone | undefined =>
           : undefined;
 
 /**
+ * A heading that names a thing, not a quantity: its values sit on the left even when every one is digits. Cosmos calls
+ * its cells "2" and "7", so reading the values alone put its Cell column on the right (Nimish, 23 Dec).
+ */
+const LABEL_HEAD =
+  /^(?:sr\.?\s*no\.?|serial(?:\s*no\.?)?|cell|(?:from|to|old|new)\s+cell|location|machine(?:\s*id)?|model|make|ticket(?:\s*no\.?)?|shift|code|name)$/i;
+export const isLabelHead = (label: string): boolean => LABEL_HEAD.test(label.trim());
+
+/**
  * The look an engine column declares by its own header (the engine prints English headers; they are data, read as
  * `kindOf` reads them). A number column whose header says nothing (a month, a quarter) takes the meaning of the
  * table's title ("BD Hours by Cell"); one neither names is `undefined`, and the table-look guard lists it.

@@ -401,14 +401,36 @@ describe('saved plans', () => {
       }),
     );
     expect(days).toEqual([
-      { personId: person.fitter, day: '2026-12-27', available: true, shiftCode: '1', reason: null },
-      { personId: person.op2, day: '2026-12-27', available: true, shiftCode: '3', reason: null },
-      { personId: person.fitter, day: '2026-12-28', available: true, shiftCode: '1', reason: null },
+      {
+        personId: person.fitter,
+        day: '2026-12-27',
+        available: true,
+        shiftCode: '1',
+        minutes: 720,
+        reason: null,
+      },
+      {
+        personId: person.op2,
+        day: '2026-12-27',
+        available: true,
+        shiftCode: '3',
+        minutes: 510,
+        reason: null,
+      },
+      {
+        personId: person.fitter,
+        day: '2026-12-28',
+        available: true,
+        shiftCode: '1',
+        minutes: 720,
+        reason: null,
+      },
       {
         personId: person.op2,
         day: '2026-12-28',
         available: false,
         shiftCode: null,
+        minutes: null,
         reason: 'not_rostered',
       },
     ]);

@@ -11,6 +11,7 @@ export {
 export { KINDS, type NotifyKind } from './kinds.js';
 export {
   NOTIFY_SEND_QUEUE,
+  NOTIFY_URGENT_QUEUE,
   notify,
   type Notified,
   type NotifyInput,

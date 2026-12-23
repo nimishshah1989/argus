@@ -229,7 +229,14 @@ function upcoming(role: FloorRole) {
   const day = (add: number) => ago(-add * 24 * 60).slice(0, 10);
   const request = { id: 'r1', text: 'Check the coolant leak', by: 'Operator One', at: ago(60) };
   const answer = { text: 'Hose changed', by: 'Technician One', at: ago(30) };
-  const pm = { machineId: 'm1', cell: 'Cell 6', planTitle: 'Quarterly service', doneOn: null };
+  const pm = {
+    machineId: 'm1',
+    cell: 'Cell 6',
+    planTitle: 'Quarterly service',
+    doneOn: null,
+    handover: null,
+  };
+  const back = { ticketId: 't9', waitsFor: 'production', taken: null, canTake: asks };
   return {
     today: day(0),
     days: 30,
@@ -241,7 +248,12 @@ function upcoming(role: FloorRole) {
       },
       {
         ...{ ...pm, id: 'o2', machineCode: 'CNC-03', plannedOn: day(-1), doneOn: day(-1) },
-        ...{ stage: 'done', canAsk: false, requests: [{ ...request, answer, canAnswer: false }] },
+        ...{
+          stage: 'done',
+          canAsk: false,
+          handover: back,
+          requests: [{ ...request, answer, canAnswer: false }],
+        },
       },
     ],
   };

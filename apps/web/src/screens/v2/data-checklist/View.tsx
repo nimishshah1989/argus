@@ -138,7 +138,6 @@ function Body({
           ))}
         </>
       )}
-      {line(model.takeaways?.records)}
       <DataTable
         rows={model.records}
         rowKey={(r) => r.id}
@@ -146,6 +145,7 @@ function Body({
         filters={recordFilters(model.records, words.records)}
         text={(r) => `${r.entity.label} ${r.what} ${r.area.label} ${r.owner.label}`}
         words={words.records}
+        takeaway={model.takeaways?.records ?? undefined}
         initialSort={{ key: 'open', dir: 'desc' }}
         onOpen={(r) => {
           if (r.entity.kind !== 'decision') open({ kind: r.entity.kind, id: r.entity.id });

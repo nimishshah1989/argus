@@ -26,6 +26,7 @@ export {
   productionDateAt,
   setting,
   shiftCodeAt,
+  shiftLengths,
   shiftNowAt,
   shiftsOf,
   shiftWindows,

@@ -86,6 +86,19 @@ export async function insertPeople(
   }
 }
 
+/** A phone several people use: a sign-in with no person of its own, which asks who is using it. */
+export async function insertSharedLogin(
+  tx: Db,
+  tenantId: string,
+  login: { username: string; role: string; passwordHash: string; mustChangePassword: boolean },
+): Promise<void> {
+  await tx.query(
+    `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, must_change_password)
+     VALUES ($1, NULL, $2, $3, $4, true, $5)`,
+    [tenantId, login.username, login.passwordHash, login.role, login.mustChangePassword],
+  );
+}
+
 export async function peopleByIds(
   tx: Db,
   tenantId: string,
@@ -119,6 +132,27 @@ export async function activePeople(
   return (
     await tx.query(
       'SELECT id, name, team FROM person WHERE tenant_id = $1 AND active ORDER BY name',
+      [tenantId],
+    )
+  ).rows;
+}
+
+/**
+ * The maintenance people who do planned work: the active team without its seats at a desk. A head, a plant head, the
+ * admin and the live board's login plan or watch the work, so their hours are nobody's to fill.
+ */
+export async function maintenanceCrew(
+  tx: Db,
+  tenantId: string,
+): Promise<{ id: string; name: string }[]> {
+  return (
+    await tx.query(
+      `SELECT p.id, p.name FROM person p
+        WHERE p.tenant_id = $1 AND p.active AND NOT p.pending AND p.team = 'maintenance'
+          AND (NOT EXISTS (SELECT 1 FROM login l WHERE l.tenant_id = p.tenant_id AND l.person_id = p.id)
+               OR EXISTS (SELECT 1 FROM login l WHERE l.tenant_id = p.tenant_id AND l.person_id = p.id
+                             AND l.role NOT IN ('head', 'plant_head', 'admin', 'board')))
+        ORDER BY p.name, p.id`,
       [tenantId],
     )
   ).rows;

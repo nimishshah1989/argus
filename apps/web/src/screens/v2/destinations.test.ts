@@ -18,6 +18,8 @@ const SCOPE: Record<string, string> = {
   'audit-pack': 'audit-pack',
   // ADR 0315: its figures lead to the lists of its own page.
   'pm-analysis': 'pm-analysis',
+  // ADR 0317: its figures lead to the lists of its own page.
+  'pm-day': 'pm-day',
   'pm-dates': 'pm-dates',
   'bd-pm': 'a1-bd-pm',
   'breakdown-log': 'breakdown-log',

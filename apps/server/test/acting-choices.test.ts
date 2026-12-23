@@ -152,6 +152,46 @@ describe('who a shared phone may choose', () => {
     },
   );
 
+  it('leaves out office seats: the admin and the board everywhere, the plant head on a floor or repair phone', async () => {
+    const seats = ['seat-plant_head', 'seat-board', 'seat-admin'];
+    const added: Record<string, string> = {};
+    for (const username of seats) {
+      added[username] = randomUUID();
+      await admin.query(
+        "INSERT INTO person (id, tenant_id, name, team) VALUES ($1, $2, $3, 'production')",
+        [added[username], TENANT, username],
+      );
+      await admin.query(
+        `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared)
+         SELECT tenant_id, $2, $3, password_hash, $4, false FROM login WHERE tenant_id = $1 AND username = 'asha'`,
+        [TENANT, added[username], username, username.replace('seat-', '')],
+      );
+    }
+    try {
+      for (const [role, seen] of [
+        ['operator', []],
+        ['supervisor', ['seat-plant_head']],
+      ] as const) {
+        const token = (await signIn(`phone-${role}`)).json().token as string;
+        const names = (await listed(token)).map((p) => p.name).filter((n) => n.startsWith('seat-'));
+        expect(names, role).toEqual(seen);
+        for (const username of seats) {
+          const may = (seen as readonly string[]).includes(username) ? 200 : 422;
+          const body = { actingPersonId: added[username] };
+          const chosen = await call('POST', '/api/v1/auth/acting', token, body);
+          expect(chosen.statusCode, `${role} choosing ${username}`).toBe(may);
+          const signedIn = await signIn(`phone-${role}`, added[username]);
+          expect(signedIn.statusCode, `${role} as ${username}`).toBe(may);
+        }
+      }
+    } finally {
+      const ids = Object.values(added);
+      await admin.query('DELETE FROM session WHERE acting_person_id = ANY($1::uuid[])', [ids]);
+      await admin.query('DELETE FROM login WHERE person_id = ANY($1::uuid[])', [ids]);
+      await admin.query('DELETE FROM person WHERE id = ANY($1::uuid[])', [ids]);
+    }
+  });
+
   it('refuses a choice the phone is not allowed and leaves who is using it unchanged', async () => {
     const token = (await signIn('phone-operator', people.floor)).json().token as string;
     const refused = await call('POST', '/api/v1/auth/acting', token, {

@@ -11,9 +11,11 @@ import { isoDateTimeSchema } from './ticket-reply.js';
 
 const id = z.guid();
 
-/** The PMs the Floor lists ahead, in days from today; and how long an ended PM with requests stays, to show answers. */
+/** The PMs the Floor lists ahead, in days from today; and how long a finished PM stays, to show answers. */
 export const PM_UPCOMING_DAYS = 30;
-export const PM_ANSWERED_DAYS = 14;
+export const PM_FINISHED_DAYS = 14;
+/** A finished PM whose machine production has not taken back stays longer, up to this many days. */
+export const PM_HANDOVER_DAYS = 90;
 /** The most requests one PM holds. */
 export const PM_REQUESTS_MAX = 20;
 export const PM_REQUEST_TEXT_MAX = 500;
@@ -64,6 +66,21 @@ export const pmRequestSchema = z
   .strict();
 export type PmRequest = z.infer<typeof pmRequestSchema>;
 
+/**
+ * Where the machine stands after its PM (ADR 0276 rule 5): maintenance has still to sign the report, production has
+ * still to take the machine back, or it is taken back, by whom and when.
+ */
+export const pmHandoverSchema = z
+  .object({
+    ticketId: id,
+    waitsFor: z.enum(['maintenance', 'production']).nullable(),
+    taken: z.object({ by: z.string(), at: isoDateTimeSchema }).strict().nullable(),
+    /** This login may sign for production now. */
+    canTake: z.boolean(),
+  })
+  .strict();
+export type PmHandover = z.infer<typeof pmHandoverSchema>;
+
 /** One planned PM with its requests, as the Floor, the PM job and the PM date page read it. */
 export const pmRequestItemSchema = z
   .object({
@@ -79,12 +96,17 @@ export const pmRequestItemSchema = z
     jobStatus: z.string().optional(),
     /** This login may write a request on it now. */
     canAsk: z.boolean(),
+    /** Null until its report is filed, and for a report filed before sign-off was in the app. */
+    handover: pmHandoverSchema.nullable(),
     requests: z.array(pmRequestSchema),
   })
   .strict();
 export type PmRequestItem = z.infer<typeof pmRequestItemSchema>;
 
-/** `GET /pm/upcoming`: the open PMs of the next days, late ones too, and the lately ended ones with requests, by day. */
+/**
+ * `GET /pm/upcoming`: the open PMs of the next days, late ones too, the lately finished ones, and the finished ones
+ * whose machine production has not taken back, by day.
+ */
 export const pmUpcomingReplySchema = z
   .object({
     today: calendarDay,

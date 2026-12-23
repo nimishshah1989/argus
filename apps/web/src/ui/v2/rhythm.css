@@ -47,6 +47,10 @@
 }
 
 /* 2. Tab rows. */
+:where(.v2-app) .v2-segmented {
+  width: fit-content;
+  max-width: 100%;
+}
 .v2-app .v2-page-tabs .v2-segmented {
   width: fit-content;
   max-width: 100%;
@@ -270,4 +274,39 @@
    pad its dash and digits apart, so a code keeps the font's own spacing. */
 .v2-app :is(.v2-code, .v2-ref) {
   font-variant-numeric: normal;
+}
+
+/* 12. The bar under a number has one length on every row, so two bars compare whatever sits on the line above them
+   (a long stop's tag made its own row's track three times longer). */
+.v2-app .v2-cellbar-track {
+  width: 72px;
+}
+
+/* 13. Cards and notes stacked with no gap of their own keep the page's normal gap, so none touch (Team > Manpower). */
+:where(.v2-app)
+  .v2-stack:where(:not([class*='v2-gap'], .v2-card):has(> .v2-card + *, > .v2-takeaway + *)) {
+  gap: var(--space-v2-gap);
+}
+
+/* 14. "Show the numbers" sits right under its chart: the card's own gap is enough, and a mouse needs no 44 px row. */
+.v2-app .v2-card > .v2-numbers {
+  margin-top: calc(-1 * var(--space-v2-inner) / 2);
+}
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-app .v2-card > .v2-numbers {
+    margin-block: calc(-1 * var(--space-v2-inner) / 2);
+  }
+  .v2-app .v2-card > .v2-numbers > summary {
+    min-height: 32px;
+  }
+}
+
+/* 15. A note inside a table's card has room above and below and lines up with the title; one that opens a Settings
+   page, or cards inside an opened detail, keep the page's gap. */
+.v2-app .v2-table-card > .v2-takeaway {
+  padding: 10px 14px;
+}
+.v2-app .v2-settings-page > .v2-takeaway,
+.v2-app .v2-show-detail > .v2-card:has(+ .v2-card) {
+  margin-bottom: var(--space-v2-gap);
 }

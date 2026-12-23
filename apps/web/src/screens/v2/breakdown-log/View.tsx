@@ -1,5 +1,4 @@
 /* eslint-disable i18next/no-literal-string -- sort keys, entity kinds and typed unions only; every visible word comes from the model */
-import { tidyCell } from '../../../ui/v2/table-look.js';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useContext, type ReactNode } from 'react';
@@ -11,7 +10,6 @@ import type { Column } from '../../../ui/v2/data-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { EntityChip, EntityOpenContext } from '../../../ui/v2/entity-chip.js';
-import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { PagedTable, type SelectFilter } from '../../../ui/v2/paged-table.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
@@ -19,6 +17,7 @@ import { shortDate } from '../printed-page/printed.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useEntityParam } from '../entity/url.js';
 import { AddBreakdownLink } from '../breakdown-add/AddLink.js';
+import { CodeBadge, DoneBy, SeverityMark } from './Cells.js';
 import { GroupChoice } from './GroupChoice.js';
 import { LogPulseBand } from './PulseBand.js';
 import { hoursText } from './pulse-cards.js';
@@ -70,67 +69,6 @@ function TicketLink({ row, label }: { row: LogRow; label: string }) {
   );
 }
 
-const chips = (people: LogRow['doneBy']) => (
-  <div className="v2-row v2-gap-6">
-    {people.map((p) => (
-      <EntityChip key={p.id} {...p} />
-    ))}
-  </div>
-);
-
-/** Who did the job; under them, when anyone did, who supported it (Bhavin's 11 Nov detail view). */
-function DoneBy({ row, words }: { row: LogRow; words: LogModel['words'] }) {
-  return (
-    <>
-      {row.doneBy.length === 0 ? <span className="v2-sub">{words.nobody}</span> : chips(row.doneBy)}
-      {row.supportedBy.length === 0 ? null : (
-        <div className="v2-row v2-gap-6">
-          <span className="v2-sub">{words.supportedBy}</span>
-          {chips(row.supportedBy)}
-        </div>
-      )}
-    </>
-  );
-}
-
-/** The hours as printed; only the exceptions carry a tag, with an icon and a word (never colour alone). */
-function Hours({ row, words }: { row: LogRow; words: LogModel['words'] }) {
-  if (row.severity === null) return <>{tidyCell(row.hours, 'hours')}</>;
-  return (
-    <span className="v2-num-tag" data-severity={row.severity}>
-      <KeyPill
-        text={row.severity === 'long' ? words.long : words.watch}
-        tone={row.severity === 'long' ? 'loss' : 'risk'}
-        icon={row.severity === 'long' ? 'alert' : 'clock'}
-      />
-      {tidyCell(row.hours, 'hours')}
-    </span>
-  );
-}
-
-/** The code as a badge that says what it means; PM is its own planned-work tag. Its type (E, M, E/M) sits under it. */
-function CodeBadge({ row, words }: { row: LogRow; words: LogModel['words'] }) {
-  if (row.code === '—') return <>—</>;
-  const meaning = row.codeLabel ?? '';
-  const named = meaning === '' ? row.code : `${row.code}: ${meaning}`;
-  const cat = row.code === 'PM' ? undefined : FAMILY_CAT[row.family ?? ''];
-  return (
-    <div title={named} className="v2-log-code" data-meaning={meaning === '' ? undefined : meaning}>
-      <KeyPill
-        text={row.code}
-        tone={row.code === 'PM' ? 'plan' : 'neutral'}
-        icon={row.code === 'PM' ? 'wrench' : undefined}
-        cat={cat}
-      />
-      {meaning === '' ? null : <span className="v2-sr">{`: ${meaning}`}</span>}
-      {row.type === '' ? null : <div className="v2-sub">{`${words.type} ${row.type}`}</div>}
-    </div>
-  );
-}
-
-/** A code's colour is its family, from the row's own type: electrical, mechanical, or both. Never good or bad. */
-const FAMILY_CAT: Record<string, number | undefined> = { E: 1, M: 2, EM: 3 };
-
 /** What the table needs beside the model to draw its day lines and planned rows. */
 type Marks = {
   /** The rows that open a new day on this page (only while the log is in date order). */
@@ -165,12 +103,18 @@ function firstOfDay(model: LogModel): Set<string> {
   return out;
 }
 
-/** The date, with its day's line when the row opens a new day (drawn from attributes, so the cell text stays the date). */
+/** The date; a new day's breakdowns and hours ride on its first date: on hover with a mouse, under the date on a
+    touch screen, which has no hover (Nimish, 23 Dec: drawn on every desk they widened the column). */
 function DateCell({ row, marks }: { row: LogRow; marks: Marks }) {
   const first = marks.firstOfDay.has(row.id);
   const sum = first && row.day !== undefined ? marks.daySum(row.day) : undefined;
   return (
-    <span className="v2-log-date" data-day-first={first || undefined} data-day-sum={sum}>
+    <span
+      className="v2-log-date"
+      data-day-first={first || undefined}
+      data-day-sum={sum}
+      title={sum}
+    >
       {row.date}
     </span>
   );
@@ -189,7 +133,8 @@ function columns(model: LogModel, marks: Marks): Column<LogRow>[] {
   const c = model.words.columns;
   const sortable = (key: LogSortKey) => ({ key, label: c[key], sortBy: () => 0 });
   return [
-    { ...sortable('srNo'), numeric: true, look: 'plain', cell: (r) => r.srNo },
+    // Sr No is the row's label, not a quantity: left, narrow, like the Ticket beside it.
+    { ...sortable('srNo'), look: 'plain', cell: (r) => r.srNo },
     { ...sortable('ticket'), cell: (r) => <TicketLink row={r} label={model.words.openTicket} /> },
     { ...sortable('date'), group: (r) => r.date, cell: (r) => <DateCell row={r} marks={marks} /> },
     { ...sortable('shift'), look: 'category', cell: (r) => r.shift },
@@ -208,7 +153,8 @@ function columns(model: LogModel, marks: Marks): Column<LogRow>[] {
       unit: 'hours',
       // The value scales the hours bar; the server still does the sorting.
       sortBy: (r) => Number(r.hours),
-      cell: (r) => (r.severity === null ? r.hours : <Hours row={r} words={model.words} />),
+      cell: (r) => r.hours,
+      flag: (r) => <SeverityMark row={r} words={model.words} />,
     },
     { ...sortable('code'), cell: (r) => <CodeBadge row={r} words={model.words} /> },
   ];

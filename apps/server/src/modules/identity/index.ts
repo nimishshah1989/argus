@@ -3,12 +3,14 @@ import { registerIdentityRoutes } from './routes.js';
 
 export {
   activePeople,
+  maintenanceCrew,
   activePerson,
   countOtherTenants,
   deleteTenantBySlug,
   deleteTenantOnPlan,
   ensurePendingPerson,
   insertPeople,
+  insertSharedLogin,
   insertTenant,
   jobTenantIds,
   lockTenantBySlug,

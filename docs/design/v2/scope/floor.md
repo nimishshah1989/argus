@@ -217,6 +217,9 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 | The request with who and when, and maintenance's answer      | Bhaven PM11 | new  | On the PM's card; a finished PM with requests stays 14 days under the list |
 | PM jobs for maintenance                                      | v1 floor    | same | Top of the same tab                                                        |
 
+- 23 Dec (Nimish: "operator profile doesnt show PM?"): the same tab lists the PMs finished in the last 14 days, and
+  first the machines that wait for production, with "Take the machine back" (the production signature of the PM report,
+  ADR 0276). A shared phone reads "Sign in with your own login to take it back." A PM being worked on heads the list.
 - 23 Dec (demo check): PM and inspection jobs no longer show in My complaints, nor their Cancel button: whoever starts a
   PM is stored as its reporter, but it is no complaint. They stay under PM jobs. A PM job's and an upcoming PM's pill
   now read the PM flow board's words ("Waiting for production", "Approved", "Scheduled", "Being worked").

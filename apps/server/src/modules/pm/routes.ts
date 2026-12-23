@@ -6,6 +6,7 @@ import {
   pmAssignmentsPutSchema,
   pmCalendarQuerySchema,
   pmAnalysisQuerySchema,
+  pmDayQuerySchema,
   pmFiguresQuerySchema,
   pmOccurrenceActionSchema,
   pmOccurrenceCreateSchema,
@@ -29,6 +30,7 @@ import { pmCalendarFor } from './calendar.js';
 import { createPmOccurrence, FORBIDDEN, runPmCommand, UNKNOWN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
 import { pmAnalysisFor } from './analysis.js';
+import { pmDayFor } from './day.js';
 import { pmFiguresFor } from './figures.js';
 import { parsed, pmActor, send } from './http.js';
 import { pmNextBestFor } from './next-best.js';
@@ -138,6 +140,20 @@ async function analysis(config: AppConfig, request: FastifyRequest, reply: Fasti
   );
 }
 
+/** One day of planned PMs with each person's hours (ADR 0317), for whoever reads the planned PM dates. */
+async function day(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return;
+  if (!canReadPmOccurrences(pmActor(ctx))) return send(reply, FORBIDDEN);
+  const query = parsed(pmDayQuerySchema, request.query, reply);
+  if (!query) return;
+  reply.send(
+    await withTenant(config.pool, ctx.tenantId, (client) =>
+      pmDayFor(client, ctx.tenantId, query.day),
+    ),
+  );
+}
+
 async function create(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(config.pool, request, reply);
   if (!ctx) return;
@@ -212,7 +228,7 @@ async function calendar(config: AppConfig, request: FastifyRequest, reply: Fasti
 /**
  * The planned PM dates (ADR 0095): list, one with its history, the next-best days for a refused one (ADR 0098), a
  * manual date, one POST per move, and the people; the PM figures of a period (ADR 0098) and its PM analytics (ADR 0315);
- * production's requests on a date (ADR 0316).
+ * production's requests on a date (ADR 0316); one day with its people's hours (ADR 0317).
  */
 export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void {
   app.get('/api/v1/pm/calendar', contract({ query: pmCalendarQuerySchema }), (request, reply) =>
@@ -245,6 +261,9 @@ export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void 
   );
   app.get('/api/v1/pm/analysis', contract({ query: pmAnalysisQuerySchema }), (request, reply) =>
     analysis(config, request, reply),
+  );
+  app.get('/api/v1/pm/day', contract({ query: pmDayQuerySchema }), (request, reply) =>
+    day(config, request, reply),
   );
   registerPmRequestRoutes(app, config);
 }

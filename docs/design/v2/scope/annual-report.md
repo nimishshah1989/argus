@@ -51,3 +51,8 @@ Nothing is MISSING or DROPPED. The wireframe's own coverage panel agrees: "Nothi
 | ------------- | -------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | Download PDF, Export Excel and the rows behind moved from links beside the period line; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                                                    |
+
+## Notes inside their card (23 Dec 2026)
+
+- 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
+  under the title, not loose between two cards.

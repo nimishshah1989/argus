@@ -4,7 +4,7 @@ import type {
   PrintedTable,
 } from '../../../ui/v2/domain/printed-table.js';
 export type { PrintedCell, PrintedChip, PrintedTable };
-import { lookOfHeader } from '../../../ui/v2/table-look.js';
+import { isLabelHead, lookOfHeader } from '../../../ui/v2/table-look.js';
 import type { PageTable } from '../../analytics/page-content.js';
 import { cellChip, dayValue, machineChip, numberValue, personChips, shortDate } from './printed.js';
 
@@ -48,7 +48,9 @@ export function printedTable(
     const empty = cells.every((cell) => cell.trim() === '');
     if (empty && !keep.includes(at)) return [];
     const numeric =
-      cells.length > 0 && cells.every((c) => c === DASH || c === '' || NUMBER.test(c));
+      !isLabelHead(label) &&
+      cells.length > 0 &&
+      cells.every((c) => c === DASH || c === '' || NUMBER.test(c));
     return [{ at, label, numeric, kind: kindOf(label) }];
   });
   return {

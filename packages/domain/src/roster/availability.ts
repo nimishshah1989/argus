@@ -1,5 +1,5 @@
 import { indexBoard } from './board.js';
-import type { Placement, RosterBoard } from './types.js';
+import { STANDARD_HOURS, type Placement, type RosterBoard } from './types.js';
 
 /** Who stands on the machine, in every shift or in one. */
 export function whoIsOn(board: RosterBoard, machineId: string, shiftCode?: string): Placement[] {
@@ -33,4 +33,23 @@ export function shiftsOfPeople(board: RosterBoard): Map<string, string[]> {
     if (codes.length) out.set(p.id, codes);
   }
   return out;
+}
+
+/**
+ * How long a person is planned to work in one shift: the shift's own length, or the stretched hours when one of their
+ * placements in it was stretched. Null for a shift the plant does not have.
+ */
+export function minutesInShift(
+  board: RosterBoard,
+  personId: string,
+  shiftCode: string,
+): number | null {
+  const ix = indexBoard(board);
+  const span = ix.spans.find((s) => s.code === shiftCode);
+  if (!span) return null;
+  const stretched = ix
+    .of(personId)
+    .filter((p) => p.shiftCode === shiftCode)
+    .flatMap((p) => (p.hours === null || p.hours === STANDARD_HOURS ? [] : [p.hours * 60]));
+  return Math.max(...(stretched.length > 0 ? stretched : [span.length]));
 }
