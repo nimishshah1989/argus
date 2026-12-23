@@ -297,17 +297,29 @@ export async function savePmSetup(
 
 const FORBIDDEN = refuse(403, 'forbidden', 'You do not have permission for this action');
 
-/** Signs in, asks that the login plans PMs, and runs the work in the plant's transaction. */
-async function asPlanner(
+type Planner = { ctx: NonNullable<Awaited<ReturnType<typeof requireAuth>>>; actor: ActorContext };
+
+/** Who is asking, when the login plans PMs; else the refusal is sent. Asked before the request's own fields are read. */
+async function plannerOf(
   config: AppConfig,
   request: FastifyRequest,
   reply: FastifyReply,
+): Promise<Planner | undefined> {
+  const ctx = await requireAuth(config.pool, request, reply);
+  if (!ctx) return undefined;
+  const actor = pmActor(ctx);
+  if (canPlanPm(actor)) return { ctx, actor };
+  send(reply, FORBIDDEN);
+  return undefined;
+}
+
+/** Runs the work in the plant's transaction; a refused save rolls all of it back. */
+async function run(
+  config: AppConfig,
+  { ctx, actor }: Planner,
+  reply: FastifyReply,
   work: (env: PmEnv, actor: ActorContext) => Promise<object>,
 ): Promise<void> {
-  const ctx = await requireAuth(config.pool, request, reply);
-  if (!ctx) return;
-  const actor = pmActor(ctx);
-  if (!canPlanPm(actor)) return send(reply, FORBIDDEN);
   try {
     const body = await withTenant(config.pool, ctx.tenantId, async (client) =>
       work(
@@ -334,19 +346,18 @@ async function asPlanner(
 export function registerPmSetupRoutes(app: FastifyInstance, config: AppConfig): void {
   const PATH = '/api/v1/pm/setup';
   app.get(PATH, contract({ query: pmSetupQuerySchema }), async (request, reply) => {
-    const query = parsed(pmSetupQuerySchema, request.query, reply);
+    const planner = await plannerOf(config, request, reply);
+    const query = planner && parsed(pmSetupQuerySchema, request.query, reply);
     if (query)
-      await asPlanner(config, request, reply, (env, actor) =>
-        pmSetupFor(env, actor, query.category),
-      );
+      await run(config, planner, reply, (env, actor) => pmSetupFor(env, actor, query.category));
   });
   app.put(`${PATH}/:typeId`, contract({ body: pmSetupPutSchema }), async (request, reply) => {
+    const planner = await plannerOf(config, request, reply);
+    if (!planner) return;
     const { typeId } = request.params as { typeId: string };
     if (typeId !== PM_SETUP_FULL && !idOrNotFound(reply, typeId, 'PM type')) return;
     const body = parsed(pmSetupPutSchema, request.body, reply);
     if (body)
-      await asPlanner(config, request, reply, (env, actor) =>
-        savePmSetup(env, actor, typeId, body),
-      );
+      await run(config, planner, reply, (env, actor) => savePmSetup(env, actor, typeId, body));
   });
 }
