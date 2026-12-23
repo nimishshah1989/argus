@@ -100,6 +100,16 @@ describe('quarter averages on month tables (ADR 0322)', () => {
     expect(row(out).slice(-2)).toEqual(['2', '2']);
   });
 
+  it('averages print with a decimal when the months do', () => {
+    const given = table('PM hours', MONTHS.slice(0, 3), ['10.0', '20.5', '9.5']);
+    const out = withQuarters(
+      given,
+      { asOf: '2025-03-31', firstDay: '2025-01-01', year: 2025 },
+      words,
+    );
+    expect(row(out).slice(-2)).toEqual(['13.3', '13.3']);
+  });
+
   it('a month with no records is left out, not counted as zero', () => {
     const given = table('Month-on-Month — BD Hours Handled', MONTHS.slice(0, 3), [
       '10',
@@ -158,6 +168,8 @@ describe('quarter averages on month tables (ADR 0322)', () => {
     expect(cellValue(num('no records'))).toBeNull();
     expect(cellValue(num(''))).toBeNull();
     expect(cellValue(num('1,234.5'))).toBe(1234.5);
+    // The BD hours table glues each month's share of the year to its hours: the hours are the value.
+    expect(cellValue({ text: '11.8 (0.4%)', sort: 11.8, chips: [] })).toBe(11.8);
     expect(averageOf([null, null])).toBeNull();
   });
 });
