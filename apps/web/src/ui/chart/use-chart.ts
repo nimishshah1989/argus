@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { chartOption } from './chart-option.js';
 import { BASE_HEIGHT, chartRoom } from './chart-labels.js';
 import { frameOption } from './chart-parts.js';
 import { readPalette } from './chart-palette.js';
 import type { ChartSpec, ChartState } from './chart-spec.js';
+import { fitMonths, MonthDaysContext } from './chart-months.js';
 
 export { chartOption } from './chart-option.js';
 export { readPalette, type Palette } from './chart-palette.js';
@@ -159,10 +160,12 @@ function optionFor(el: HTMLElement, key: string, first: boolean): () => unknown 
  * animation, so a live data update never replays the draw. If reduced motion is asked for while it lives, its
  * animation is switched off at once.
  */
-export function useChart(spec: ChartSpec): {
+export function useChart(given: ChartSpec): {
   ref: RefObject<HTMLDivElement | null>;
   state: ChartState;
 } {
+  // A month axis runs from the first month with data to the last, its part months named (ADR 0321).
+  const spec = fitMonths(given, useContext(MonthDaysContext));
   const ref = useRef<HTMLDivElement | null>(null);
   const chart = useRef<Instance | null>(null);
   const [state, setState] = useState<ChartState>('loading');

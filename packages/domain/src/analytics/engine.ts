@@ -5,6 +5,7 @@ import {
   historyOf,
   recordedMonths,
   recordedYears,
+  firstRecordDay,
   type Period,
 } from './availability.js';
 import { canonicalOrder } from './canonical-order.js';
@@ -202,6 +203,7 @@ export function runWith(
     figures,
     ...(views.period ? { period: views.period } : {}),
     years: recordedYears(asOfData, asOf),
+    ...firstDayOf(asOfData, asOf),
   };
 }
 
@@ -216,4 +218,10 @@ export function run(
   span?: Span,
 ): EngineResult {
   return runWith(COMPUTERS, { data, asOf, profile, span });
+}
+
+/** The first record's plant day, when the plant has one (ADR 0321): month charts mark the part month it starts in. */
+function firstDayOf(data: EngineData, asOf: string): { firstDay?: string } {
+  const day = firstRecordDay(data, asOf);
+  return day === undefined ? {} : { firstDay: day };
 }
