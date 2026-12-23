@@ -11,6 +11,7 @@ export {
   type RereadResult,
   type RereadTerm,
 } from './reread.js';
+export { faultRereadLines, rereadFaultCodes, type FaultRereadResult } from './fault-reread.js';
 export { purgeIdempotencyKeys } from './repo/idempotency.js';
 export { ticketStory, type StoryPerson, type TicketStory } from './story.js';
 export { loadEvents, lockRefCounter, reviveCorrection } from './repo/ticket.js';

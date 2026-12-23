@@ -1,6 +1,12 @@
 import { DEFAULT_GLOSSARY, normaliseText, type Glossary } from '../glossary/normalise.js';
 import { ACTIONS, FAULTS, ITEMS, SYSTEMS, type CodeEntry } from './catalogue.js';
 
+/**
+ * The reader's version, stored on every row it reads (`code_read_version`). Bump it whenever the word lists or the
+ * rules change what a text reads as; `pnpm codes:read` then re-reads only the rows the app wrote.
+ */
+export const FAULT_READER_VERSION = 1;
+
 /** One code the reader found, and the word in the text that made it. */
 export interface ReadCode {
   readonly code: string;
