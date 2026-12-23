@@ -69,6 +69,14 @@ function useQuartered(table: PrintedTable): PrintedTable {
   return withQuarters(table, useContext(MonthDaysContext), words);
 }
 
+/** The table's filter chips as the kit's: a chip keeps the rows whose column holds its value. */
+const filtersOf = (table: PrintedTable): FilterChip<Row>[] =>
+  table.chips.map((c) => ({
+    key: c.key,
+    label: c.label,
+    test: c.match ? (r) => r.cells[c.match!.column]?.text === c.match!.value : undefined,
+  }));
+
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
@@ -104,17 +112,12 @@ export function PrintedDataTable({
     cell: (r) => (r.cells[at] ? content(r.cells[at]) : null),
   }));
   const cut = cutOf(table, rows);
-  const filters: FilterChip<Row>[] = table.chips.map((c) => ({
-    key: c.key,
-    label: c.label,
-    test: c.match ? (r) => r.cells[c.match!.column]?.text === c.match!.value : undefined,
-  }));
   return (
     <DataTable
       rows={rows}
       rowKey={(r) => r.id}
       columns={withHeat(withRunning(columns, table, rows, t('elevate.running')), table, rows)}
-      filters={filters}
+      filters={filtersOf(table)}
       text={(r) => r.cells.map((c) => c.text).join(' ')}
       words={{
         ...words,
