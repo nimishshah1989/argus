@@ -177,9 +177,10 @@ export const SECTIONS: readonly ShellSection[] = [
     question: 'ashell.question.planned',
     tabs: [
       // The planned PM dates (ADR 0095) come first, so the PM entry opens on them (Nimish, 15 Dec 2026): production
-      // agrees, maintenance locks and staffs them. The calendar is the second tab until it reads those dates too.
+      // agrees, maintenance locks and staffs them. The calendar is second; PM analytics (ADR 0315) third.
       { to: '/analytics/pm-dates', label: 'ashell.tab.pmDates', needs: 'pm.view' },
       { to: '/analytics/pm', label: 'ashell.tab.plannedWork', aka: 'pm.screen.calendar' },
+      { to: '/analytics/pm-analytics', label: 'ashell.tab.pmAnalysis', needs: 'pm.view' },
     ],
   },
   // Spares (S72, ADR 0090): one page with its own tabs (stock, names, used, critical, SAP files), for `spares.view`.
