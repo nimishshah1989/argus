@@ -129,3 +129,6 @@ its draft saving, the finish check, the not-done reason and the sign-off order a
   read the same words from one place. A raised job nobody has started is still Scheduled.
 - **A PM is not a complaint.** Whoever starts a PM is stored as its reporter; "My complaints" leaves planned work out.
 - **A job without a number is called "PM job"** beside its machine. The PDF keeps its own line saying it has no number.
+- **A filed report keeps the points it was filed on.** Since PM types let anyone who plans PMs reword a checklist, the
+  server stores the title and the points with the report when it is filed. The ticket page and the PDF print those. A
+  report filed before this has none stored, and reads today's list as it did.

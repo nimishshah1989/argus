@@ -217,6 +217,8 @@ describe('a PM close builds the stored report before the store (R8)', () => {
       planId,
       // a report filed now waits for its signatures (ADR 0276 rule 5)
       signoffs: {},
+      // and keeps the points it was asked, in their own words (ADR 0278, 23 Dec)
+      asked: { title: 'Preventive maintenance', items: CHECKLIST },
     });
     // A PM close carries no failure code and asks no sign-off (Q32/49 R8).
     expect(report?.failure_component).toBeNull();
