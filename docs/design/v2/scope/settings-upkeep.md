@@ -20,4 +20,4 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - 22 Dec sweep: the duty roster, escalation ladder and asset register pickers leave out sign-in seats (a person whose only login is the live board or the admin, `systemOnly` on `/config` people).
 
-- 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeated the row's own columns, is hidden, so a row is one line high (People rows 190 px to 57 px). The phone keeps the line. Nothing removed.
+- 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeats the row's own columns, is cut to one line, so a row is two lines high (People rows 190 px to 57 px). The phone keeps the whole line. Nothing removed.

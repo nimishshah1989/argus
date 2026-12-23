@@ -187,13 +187,16 @@
 }
 
 /* 9. A settings row whose grey line under the name only repeats its own columns (crud-page `data-repeats`): a wide
-   table already shows those columns, so the line is hidden there and the row is one line high, not 190 px. A phone,
-   where the columns scroll out of sight, keeps it. */
+   table already shows those columns, so the line is cut to one line there and the row is about 75 px, not 190 px. A
+   phone, where the columns scroll out of sight, keeps it whole. */
 @media (min-width: 1025px) {
   .v2-app .v2-table .v2-crud-sub[data-repeats] {
-    display: none;
+    max-width: 28ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
-  /* the row's name and its short values stay on one line, so the row stays one line high */
+  /* the row's name and its short values stay on one line, so the row stays two lines high */
   .v2-app .v2-table td:has(> .v2-crud-sub[data-repeats]) > strong,
   .v2-app .v2-table td[data-short] {
     white-space: nowrap;
