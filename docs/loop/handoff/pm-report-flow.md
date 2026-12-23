@@ -37,6 +37,7 @@ thread re-checks; then the yearly PM Excel (PM25/26) and the remaining PM rows.
 - Seeds: e2e pm-plans.spec.ts (start opens the form), scope ticket.md + pm-dates.md, ADR 0276 addendum.
 - Parked on local branch pm-rows (stash): closed PM jobs with no date show as done on the calendar and count in
   breakdowns after PM (tickets `pmTicketsClosedBetween`).
+
 ## 23 Dec, Desk PM tab (ADR 0313) and closed PM jobs as done PMs
 
 - Nimish approved the PM tab on his card ("Approve, PM jobs only here"). `/desk/pm` = screens/v2/desk/pm-tab
