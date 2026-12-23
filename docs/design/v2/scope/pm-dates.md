@@ -47,3 +47,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
   open" for all three).
 - 23 Dec, later (Nimish): "Machine down" is removed from the status pill, the overdue list and a date's page. An overdue
   row past its last allowed day reads its stage with "late", in red.
+- 23 Dec (Bhaven PM11, ADR 0316): a date's page shows "Requests from production" with their answers, and production can
+  write one there too, as on the Floor.

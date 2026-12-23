@@ -123,7 +123,7 @@ describe('tenancy of the eleven tables', () => {
     );
     for (const row of policies.rows)
       expect(row.names, row.tablename).toEqual(
-        row.tablename === 'message' || row.tablename === 'thread'
+        ['message', 'thread', 'pm_occurrence'].includes(row.tablename)
           ? ['backup_read', 'router_definer', 'tenant_isolation']
           : ['backup_read', 'tenant_isolation'],
       );

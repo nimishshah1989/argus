@@ -16,6 +16,7 @@ import {
   SENT,
   SITUATION,
   SITUATION_SUPPORT,
+  UPCOMING,
 } from './floor-order-lists.js';
 
 /**
@@ -71,6 +72,11 @@ for (const scheme of ['light', 'dark'] as const) {
       await page.keyboard.press('Escape');
       await page.getByRole('button', { name: 'Cancel' }).first().click();
       await settled(page, CANCEL, 'cancel sheet');
+    });
+
+    test('production sees the upcoming PMs and can write a request', async ({ page }) => {
+      await mockFloor(page, { draft: true });
+      await open(page, '/floor/pm', UPCOMING);
     });
 
     test('maintenance sees the PM jobs tab and the start-now box', async ({ page }) => {
