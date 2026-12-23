@@ -42,6 +42,7 @@ import { accessGu } from './access.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { pmDatesGu } from './pm-dates.gu.js';
+import { pmAnalysisGu } from './pm-analysis.gu.js';
 import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
 import { plannerGu } from './planner.gu.js';
@@ -135,6 +136,7 @@ export const gu = {
   ...sparesGu,
   ...workFlowGu,
   ...pmDatesGu,
+  ...pmAnalysisGu,
   ...emergencyGu,
   ...setupGu,
   ...plannerGu,

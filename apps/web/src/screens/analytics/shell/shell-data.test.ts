@@ -56,7 +56,11 @@ describe('which sections a login sees', () => {
       '/analytics/planner',
       '/analytics/work-flow',
     ]);
-    expect(tabsOf('supervisor', 'pm')).toEqual(['/analytics/pm-dates', '/analytics/pm']);
+    expect(tabsOf('supervisor', 'pm')).toEqual([
+      '/analytics/pm-dates',
+      '/analytics/pm',
+      '/analytics/pm-analytics',
+    ]);
     // Money moved into the Breakdown explorer's row (Bhaven's review row 65), still for money roles only.
     expect(tabsOf('supervisor', 'problems')).not.toContain('/analytics/cost');
     expect(tabsOf('head', 'problems')).toContain('/analytics/cost');
