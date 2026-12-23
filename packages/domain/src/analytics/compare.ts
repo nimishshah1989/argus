@@ -27,6 +27,13 @@ import type { ComputeInput, Computer, FigureValue } from './types.js';
 export type ComparePair = { a: string; b: string };
 
 /**
+ * One machine type the picker offers (Bhavin, 23 Dec: "how do they choose other types of machines?"): its name and
+ * its compare machines in the engine's order (worst age-adjusted health first, then code). A type with one machine is
+ * listed too, so the page can say plainly that it has nothing to compare against.
+ */
+export type CompareKind = { name: string; codes: string[] };
+
+/**
  * The page for one pair (ticket 584): `page` — the pair, the codes the picker offers (machine A's category in the
  * engine's order: worst age-adjusted health first, then code), the page value `compareFigure` prints for that pair with
  * A as the first machine everywhere, its drill ids `[A's id, B's id]`, and each machine's year so far; `none` — the
@@ -38,6 +45,7 @@ export type ComparePairResult =
       kind: 'page';
       pair: ComparePair;
       options: string[];
+      kinds: CompareKind[];
       value: FigureValue;
       drillIds: string[];
       years: [PairYear, PairYear];
@@ -82,10 +90,23 @@ export function comparePair(input: ComputeInput, pair?: ComparePair): ComparePai
     kind: 'page',
     pair: { a: a.machine.code, b: b.machine.code },
     options: ordered.map((row) => row.machine.code),
+    kinds: kindsOf(scored),
     value: { screen: 'compare', asOf, pages: [page] } as unknown as FigureValue,
     drillIds: [a.machine.id, b.machine.id],
     years: [yearOf(a), yearOf(b)],
   };
+}
+
+/** Every type with a compare machine, most machines first, then by name; each type's codes in the engine's order. */
+function kindsOf(scored: readonly Compared[]): CompareKind[] {
+  const names = new Set<string>();
+  for (const row of scored) if (row.machine.category) names.add(row.machine.category);
+  return [...names]
+    .map((name) => ({ name, codes: orderedOf(scored, name).map((row) => row.machine.code) }))
+    .sort(
+      (left, right) =>
+        right.codes.length - left.codes.length || left.name.localeCompare(right.name),
+    );
 }
 
 /** Machine A is a compare machine by code; B another of A's category. */

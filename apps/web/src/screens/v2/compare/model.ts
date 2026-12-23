@@ -10,6 +10,9 @@ import type { VerdictData } from '../../../ui/v2/verdict.js';
 /** The two machines asked for, by code. */
 export type CompareParams = { a: string; b: string };
 
+/** One machine type the picker offers, with its machines' codes (worst health first). */
+export type CompareKind = { name: string; codes: string[] };
+
 /**
  * Everything Compare prints, and the contract the API fills: two machines of the same kind, side by side. Every
  * figure and word arrives ready to print. The boxes carry the same figures in the same order, the biggest
