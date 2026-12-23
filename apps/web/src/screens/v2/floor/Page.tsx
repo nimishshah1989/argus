@@ -329,7 +329,11 @@ export function FloorPmPage(): ReactNode {
       {data ? (
         <>
           {data.maintenance ? <PmList data={data} /> : null}
-          <UpcomingPmPanel timeZone={data.config.timeZone} second={data.maintenance} />
+          <UpcomingPmPanel
+            timeZone={data.config.timeZone}
+            shared={data.me.shared}
+            second={data.maintenance}
+          />
         </>
       ) : (
         <FloorWaitingView

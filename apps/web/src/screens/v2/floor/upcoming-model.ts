@@ -6,16 +6,24 @@ export type UpcomingPm = PmRequestItem;
 const ENDED: readonly string[] = ['done', 'missed', 'cancelled'];
 const DAY_MS = 86_400_000;
 
-/** The PMs still ahead or under way, soonest first, and the finished ones that hold requests, newest first. */
+/**
+ * The machines production has to take back, newest first; the PMs under way, then those ahead, soonest first; and the
+ * other finished ones, newest first.
+ */
 export function splitUpcoming(items: readonly UpcomingPm[]): {
+  take: UpcomingPm[];
   ahead: UpcomingPm[];
   ended: UpcomingPm[];
 } {
   const over = (item: UpcomingPm) => ENDED.includes(item.stage);
   const lastDay = (item: UpcomingPm) => item.doneOn ?? item.plannedOn;
+  const waits = (item: UpcomingPm) => item.handover?.waitsFor === 'production';
+  const idle = (item: UpcomingPm) => Number(item.stage !== 'in_progress');
+  const ended = items.filter(over).sort((a, b) => lastDay(b).localeCompare(lastDay(a)));
   return {
-    ahead: items.filter((item) => !over(item)),
-    ended: items.filter(over).sort((a, b) => lastDay(b).localeCompare(lastDay(a))),
+    take: ended.filter(waits),
+    ahead: items.filter((item) => !over(item)).sort((a, b) => idle(a) - idle(b)),
+    ended: ended.filter((item) => !waits(item)),
   };
 }
 

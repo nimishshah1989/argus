@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { fill } from '../../../i18n/fill.js';
 import { getBrand, getState, type Ticket } from '../../../api.js';
 import { Button } from '../../../ui/v2/button.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
@@ -10,6 +11,7 @@ import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { MACHINE_KINDS, type MachineKind } from '../../../ui/v2/segment.js';
 import { statusOf } from '../board/fleet.js';
+import { bareCell } from '../cell-name.js';
 import { machineChip, type Translate } from '../figures/read.js';
 import { allRegisterMachines, type MachineDrillRow } from '../rows-behind/live.js';
 import {
@@ -34,7 +36,9 @@ type Folded = Record<string, boolean>;
 const ALERT: IconName = 'alert';
 /** A kind's glyph: its own, or the plain gear for `other` (as on the chips). */
 const glyphOf = (kind: MachineKind): IconName => (kind === 'other' ? 'machines' : kind);
-const cellChip = (name: string) => ({ kind: 'cell', id: name, label: name }) as const;
+/** A cell chip reads "Cell 6" whether the register says "6", "Cell 6" or "cell6" (one rule, `bareCell`). */
+const cellChip = (name: string, t: Translate) =>
+  ({ kind: 'cell', id: name, label: fill(t('v2m.reg.cell'), { n: bareCell(name) }) }) as const;
 type Words = { t: Translate; down: ReadonlySet<string> };
 
 const kindName = (kind: MachineKind, t: Translate) => t(`fmap.kind.${kind}`);
@@ -86,7 +90,7 @@ function CellBlock({ cell, words }: { cell: MapCell; words: Words }) {
     <section className="v2-fmap-cell" data-size={size} data-unrecorded={!known || undefined}>
       <header className="v2-fmap-cell-head">
         {known ? (
-          <EntityChip {...cellChip(cell.name)} />
+          <EntityChip {...cellChip(cell.name, t)} />
         ) : (
           <span className="v2-fmap-unrecorded">{t('fmap.noCell')}</span>
         )}

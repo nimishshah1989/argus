@@ -136,3 +136,5 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Open or close every level                          | Bhaven row 38      | changed | Open/Close every location; cells always show their machines                     |
 | Machines with a breakdown open                     | Coordinator 23 Dec | new     | red ring and alert glyph on the tile; count on the location; filter button      |
 | Download Excel of the tree as shown                | Bhaven row 38      | kept    | same sheet, follows the type filter                                             |
+
+- 23 Dec: a cell on the map reads "Cell 6" when the register names it "6" (`bareCell`, as every other page).

@@ -118,11 +118,17 @@ beforeAll(async () => {
 afterAll(() => f?.stop());
 
 describe('the coming PMs on the Floor', () => {
-  it('lists open PMs of the next 30 days and late ones by day; not later, cancelled or done ones', async () => {
+  it('lists open PMs of the next 30 days, late ones and lately finished ones by day; not later or cancelled ones', async () => {
     const reply = await upcoming();
     expect(reply).toMatchObject({ today, days: 30, cell: null });
-    expect(reply.items.map((one) => one.machineCode)).toEqual(['RQ-LATE', 'RQ-SOON', 'RQ-OTHER']);
-    expect(reply.items[1]).toMatchObject({
+    expect(reply.items.map((one) => one.machineCode)).toEqual([
+      'RQ-DONE',
+      'RQ-LATE',
+      'RQ-SOON',
+      'RQ-OTHER',
+    ]);
+    expect(reply.items[0]).toMatchObject({ stage: 'done', canAsk: false, handover: null });
+    expect(reply.items[2]).toMatchObject({
       cell: 'Cell 1',
       planTitle: 'Six-monthly PM',
       plannedOn: addDays(today, 5),

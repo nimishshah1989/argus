@@ -46,7 +46,8 @@ export {
   type BreakdownFacts,
   type OpenBreakdownFacts,
 } from './repo/breakdown-facts.js';
-export { pmTicketsAwaitingSignature, redatePmSignoffs } from './repo/pm-signoff.js';
+export { pmSignoffsOf, pmTicketsAwaitingSignature, redatePmSignoffs } from './repo/pm-signoff.js';
+export { pmSignable } from './pm-signoff.js';
 export { startPmJobs, type PmJobDeps } from './pm-jobs.js';
 export { cancelOldPmJobs, type PmJobCleanupLine } from './cleanup.js';
 export { setPmCalendar, setPmPlannedPeople, type PmCalendarPort } from './ports.js';
