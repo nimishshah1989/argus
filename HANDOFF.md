@@ -2,10 +2,12 @@
 
 ## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
-- PR "Machine category row names its register once" (this branch): lists-specs.tsx `lookOf` gives a register list its label only; the Register column keeps the register. Test settings-lists/register-once.test.ts.
-- Checked and left as is: the annual team table's "<name> Team" is the old platform's printed type (domain annual-report-tables.ts teamTable; pinned by many-years-annual-report.test.ts against the answer key), not a label fault.
-- Bhaven's live demo was checked by the coordinator 23 Dec ~00:45Z: Settings > Lists, Add machine pickers and the annual report pass.
+- PR "Park for later off the menu" (this branch, ADR 0320, seed plan/park-off-the-menu-seed): the `park` section is `offMenu` (no menu entry, no search hit; `/analytics/park` still opens for admin and head). My dashboard is in the profile menu (account-sheet kind `dashboard`), Emergencies and the Data checklist are in Settings › Records and system (settings/View.tsx `linksOf`), Shift KPIs is the explorer row's last item, and the three ex-Park tabs are hidden tabs of Today (tab-level `roles` keeps the dashboard and checklist to admin and head).
+- "Open tickets past their clock" (ParkedTickets) goes to the Desk's Open tab in the Desk thread's redesign PR; until then it is on the Park page.
+- Quarterly averages: nothing was removed. They are in MTTR and MTBF › "as in the old software" › By cell or By age.
 
 ## Next
 
-- After merge: live check on Cosmos and the demo.
+- After merge: live check on Cosmos and the demo (menu, profile menu, Settings › Records, explorer row).
+- Then: month charts start at the first month with data and end at the last, part months are marked, and "Show the numbers" becomes a small button (coordinator, 23 Dec 07:11Z).
+- Then: quarter averages in every month-by-month table as one shared feature (coordinator, 23 Dec 07:09Z).

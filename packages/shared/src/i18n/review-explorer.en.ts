@@ -10,6 +10,7 @@ export const reviewExplorerEn = {
   'review.explorer.item.forecast': 'Forecast Lab',
   'review.explorer.item.money': 'Money Matters',
   'review.explorer.item.oem': 'OEM analytics',
+  'review.explorer.item.shift': 'Shift KPIs',
   'review.explorer.oldTitle': '{{page}}, as in the old software',
   'review.explorer.bubbleSub':
     'Each dot is a machine: higher is more breakdowns, further right is more downtime hours, bigger is a longer average repair. It is the Machines register chart, so the years picked above do not change it.',

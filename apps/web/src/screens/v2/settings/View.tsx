@@ -8,7 +8,16 @@ import { useWide } from '../../../patterns/wide.js';
 import { Icon } from '../../../ui/v2/icons.js';
 import { canSetUpCompany } from '../../settings/jobs-access.js';
 import { canSeeJobs, countLabel, useFailedCount } from './jobs.js';
-import { PLANT_GROUPS, PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
+import type { MessageKey } from '@uptimo/shared/i18n';
+import { readsAnalytics } from '../../../roles.js';
+import { CHECKLIST_PATH } from '../../analytics/groups.js';
+import {
+  PLANT_GROUPS,
+  PLANT_PAGES,
+  type PlantGroup,
+  type PlantPage,
+  type PlantPageSpec,
+} from './pages.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { settingsAccess } from './model.js';
@@ -52,13 +61,46 @@ function PageLink({
   );
 }
 
-/** Severity and SLA (`/desk/settings`), moved here from the Desk (Bhaven's review row 74), listed under Maintenance. */
-function SlaLink() {
-  const { t } = useTranslation();
+/** What this login may open beyond the plant pages: each adds a link under its heading. */
+export interface MenuRights {
+  /** `settings.sla`: Severity and SLA under Maintenance. */
+  sla: boolean;
+  /** `emergency.close`: the Emergencies log under Records and system. */
+  emergencies: boolean;
+  /** Reads the figures: the Data checklist (the records to fix) under Records and system. */
+  checklist: boolean;
+}
+
+/**
+ * Pages that live elsewhere but are listed here: Severity and SLA (`/desk/settings`, moved from the Desk by Bhaven's
+ * review row 74), and Emergencies and the Data checklist, which left Park for later on 23 Dec 2026 (ADR 0320).
+ */
+export function linksOf(group: PlantGroup, rights: MenuRights): { to: string; key: MessageKey }[] {
+  if (group === 'upkeep')
+    return rights.sla ? [{ to: '/desk/settings', key: 'deskApp.severitySla' }] : [];
+  if (group !== 'records') return [];
+  return [
+    ...(rights.emergencies
+      ? [{ to: '/analytics/emergencies', key: 'ashell.tab.emergencies' as const }]
+      : []),
+    ...(rights.checklist
+      ? [{ to: CHECKLIST_PATH, key: 'analytics.screen.data-checklist' as const }]
+      : []),
+  ];
+}
+
+/** The rights `linksOf` reads, from the login's role. */
+const rightsOf = (role: string | undefined): MenuRights => ({
+  sla: holds(role, 'settings.sla'),
+  emergencies: holds(role, 'emergency.close'),
+  checklist: role !== undefined && readsAnalytics(role),
+});
+
+function OutLink({ to, label }: { to: string; label: string }) {
   return (
     <li>
-      <Link to="/desk/settings" className="v2-link">
-        {t('deskApp.severitySla')}
+      <Link to={to} className="v2-link">
+        {label}
       </Link>
     </li>
   );
@@ -74,22 +116,21 @@ function Menu({
   failed,
   page,
   phone,
-  sla,
+  rights,
 }: {
   pages: readonly PlantPageSpec[];
   failed: number;
   page: PlantPage;
   phone: boolean;
-  /** Who holds `settings.sla` sees Severity and SLA under Maintenance. */
-  sla: boolean;
+  rights: MenuRights;
 }) {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('plant.menu')} className="v2-settings-groups">
       {PLANT_GROUPS.map((group) => {
         const mine = pages.filter((p) => p.group === group);
-        const withSla = group === 'upkeep' && sla;
-        if (mine.length === 0 && !withSla) return null;
+        const out = linksOf(group, rights);
+        if (mine.length === 0 && out.length === 0) return null;
         return (
           <section key={group}>
             <h3>{t(`review.settings.group.${group}`)}</h3>
@@ -97,7 +138,9 @@ function Menu({
               {mine.map((spec) => (
                 <PageLink key={spec.page} spec={spec} failed={failed} page={page} phone={phone} />
               ))}
-              {withSla ? <SlaLink /> : null}
+              {out.map((link) => (
+                <OutLink key={link.to} to={link.to} label={t(link.key)} />
+              ))}
             </ul>
           </section>
         );
@@ -138,7 +181,7 @@ function Allowed(props: {
   wide: boolean;
   pages: readonly PlantPageSpec[];
   failed: number;
-  sla: boolean;
+  rights: MenuRights;
 }) {
   const { t } = useTranslation();
   const { page, wide, pages, failed } = props;
@@ -147,7 +190,7 @@ function Allowed(props: {
     return (
       <div className="v2-settings">
         <div className="v2-settings-menu">
-          <Menu pages={pages} failed={failed} page={page} phone={false} sla={props.sla} />
+          <Menu pages={pages} failed={failed} page={page} phone={false} rights={props.rights} />
         </div>
         <div className="v2-settings-page">
           <PageBody page={page} />
@@ -157,7 +200,7 @@ function Allowed(props: {
   return (
     <>
       {phoneMenu ? (
-        <Menu pages={pages} failed={failed} page={page} phone sla={props.sla} />
+        <Menu pages={pages} failed={failed} page={page} phone rights={props.rights} />
       ) : (
         <Link to="/settings" className="v2-link">
           {t('plant.title')}
@@ -195,7 +238,7 @@ export function SettingsView({ page }: { page: PlantPage }) {
           wide={wide}
           pages={visiblePages(user)}
           failed={failed}
-          sla={holds(user?.role, 'settings.sla')}
+          rights={rightsOf(user?.role)}
         />
       ) : null}
     </EntityShell>

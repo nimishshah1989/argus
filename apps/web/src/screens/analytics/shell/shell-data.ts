@@ -1,14 +1,8 @@
 import { readsAnalytics } from '../../../roles.js';
 import type { MessageKey } from '@uptimo/shared/i18n';
-import {
-  ACTION_CENTER_PATH,
-  CHECKLIST_PATH,
-  DASHBOARDS_PATH,
-  SCREEN_LABELS,
-  groupFor,
-  type GroupId,
-} from '../groups.js';
+import { ACTION_CENTER_PATH, SCREEN_LABELS, groupFor, type GroupId } from '../groups.js';
 import { mayReadMoney } from '../../v2/figures/read.js';
+import { FROM_PARK, PARK_ROLES } from './from-park.js';
 
 /** Team Focus's route (`dashboard/banners.ts` holds the same string; the shell does not import a screen). */
 const TEAM_FOCUS_PATH = '/analytics/today?screen=team-focus';
@@ -45,6 +39,8 @@ export interface ShellTab {
    * it draws no tab in the entry's row, marks that tab, and draws in the row under it.
    */
   under?: string;
+  /** Only these roles have the page in their map and search (what Park for later held: the admin and the head). */
+  roles?: readonly string[];
 }
 
 export interface ShellSection {
@@ -58,17 +54,12 @@ export interface ShellSection {
   header?: boolean;
   /** Only these roles see the entry (Park for later: the admin and the maintenance head, never a guest's login). */
   roles?: readonly string[];
+  /** Kept off the menu and the search (Park for later, Nimish 23 Dec 2026): its page still opens by its address. */
+  offMenu?: boolean;
 }
 
 /** Where Park for later opens (Bhaven's review, rows 3, 15, 22, 26 and the rest): everything taken off the main screens. */
 export const PARK_PATH = '/analytics/park';
-
-/** Who sees Park for later: the admin and the maintenance head; never a login shown to auditors or customers. */
-const PARK_ROLES: readonly string[] = ['admin', 'head'];
-
-/** The section a parked page marks: Park for later for whoever sees it, else Today, where the page came from. */
-export const parkedUnder = (role: string | undefined): SectionId =>
-  role === undefined || PARK_ROLES.includes(role) ? 'park' : 'today';
 
 const BREAKDOWNS = '/analytics/breakdowns';
 const MACHINES = '/analytics/machines';
@@ -80,7 +71,7 @@ const screenTab = (path: string, screen: string, label?: MessageKey): ShellTab =
   ...(label ? { aka: SCREEN_LABELS[screen]! } : {}),
 });
 
-/** The Breakdown explorer's second row (Bhaven's review rows 59–65, 87): nine of the old tool's pages, in his order. */
+/** The Breakdown explorer's second row (Bhaven's review rows 59–65, 87): the old tool's pages in his order, then Shift KPIs. */
 const item = (tab: ShellTab): ShellTab => ({ ...tab, hidden: true, under: EXPLORER });
 const EXPLORER_ITEMS: readonly ShellTab[] = [
   item(screenTab(BREAKDOWNS, 'a1-bd-pm', 'review.explorer.item.bdPm')),
@@ -104,6 +95,8 @@ const EXPLORER_ITEMS: readonly ShellTab[] = [
     aka: 'analytics.screen.money-matters',
   }),
   item(screenTab(MACHINES, 'oem-analytics', 'review.explorer.item.oem')),
+  // Shift KPIs left Park for later for the explorer's row (Nimish, 23 Dec 2026; ADR 0320).
+  item(screenTab(BREAKDOWNS, 'shift-kpis', 'review.explorer.item.shift')),
 ];
 
 /** ADR 0086: the seven entries in the floor's order; the tab names are ADR 0078's. */
@@ -113,7 +106,7 @@ export const SECTIONS: readonly ShellSection[] = [
     label: 'ashell.section.today',
     question: 'ashell.question.now',
     // Bhaven's review row 3: no tab row on Today. The Action Center and Team Focus open from Today's cards (and stay
-    // under Today by their routes); My dashboard and Emergencies wait on Park for later.
+    // under Today by their routes), as do the pages that left Park for later (ADR 0320).
     tabs: [
       { to: '/analytics/today', label: 'ashell.tab.inbox', aka: 'analytics.screen.dashboard' },
       {
@@ -128,6 +121,7 @@ export const SECTIONS: readonly ShellSection[] = [
         aka: 'analytics.screen.team-focus',
         hidden: true,
       },
+      ...FROM_PARK,
     ],
   },
   {
@@ -161,7 +155,7 @@ export const SECTIONS: readonly ShellSection[] = [
       { to: BREAKDOWNS, label: 'analytics.screen.breakdown-log', group: 'breakdowns' },
       // The Breakdown explorer opens where MTTR and MTBF is (wireframe S09). Its second row holds the old tool's
       // analytics pages in Bhaven's order (review rows 59–65); the shift page still marks the explorer itself.
-      { to: EXPLORER, label: 'ashell.tab.explorer', also: ['shift-kpis'] },
+      { to: EXPLORER, label: 'ashell.tab.explorer' },
       ...EXPLORER_ITEMS,
       screenTab(BREAKDOWNS, 'a10-problems', 'ashell.tab.problems'),
       screenTab(BREAKDOWNS, 'a6-why-why'),
@@ -220,21 +214,14 @@ export const SECTIONS: readonly ShellSection[] = [
       // Money Matters and the Forecast Lab moved into the Breakdown explorer's row (Bhaven's review row 65).
     ],
   },
-  // Bhaven's review: what came off the main screens, kept unchanged until each gets a new home. Nothing is deleted.
+  // Bhaven's review: what came off the main screens; off the menu since 23 Dec 2026, open by address (ADR 0320).
   {
     id: 'park',
     label: 'review.park.title',
     question: 'review.park.question',
     roles: PARK_ROLES,
-    tabs: [
-      { to: PARK_PATH, label: 'review.park.title' },
-      // The cards a person chose to watch (ADR 0122).
-      { to: DASHBOARDS_PATH, label: 'dsh.tab' },
-      // Every press of the red button (ADR 0185): for whoever may close one.
-      { to: '/analytics/emergencies', label: 'ashell.tab.emergencies', needs: 'emergency.close' },
-      // The records to fix (row 26): off the top bar, since auditors and customers see the main screens.
-      { to: CHECKLIST_PATH, label: 'analytics.screen.data-checklist' },
-    ],
+    offMenu: true,
+    tabs: [{ to: PARK_PATH, label: 'review.park.title' }],
   },
   {
     id: 'guide',
@@ -262,7 +249,10 @@ export function sectionsFor(
     .map((section) => ({
       ...section,
       tabs: section.tabs.filter(
-        (tab) => (money || !tab.money) && (!tab.needs || !grants || grants.includes(tab.needs)),
+        (tab) =>
+          (money || !tab.money) &&
+          (!tab.needs || !grants || grants.includes(tab.needs)) &&
+          (!tab.roles || role === undefined || tab.roles.includes(role)),
       ),
     }))
     .filter((section) => section.tabs.length > 0);
@@ -354,9 +344,10 @@ export interface SearchEntry {
 export function searchEntries(sections: readonly ShellSection[]): SearchEntry[] {
   const out: SearchEntry[] = [];
   const seen = new Set<string>();
+  const listed = sections.filter((section) => !section.offMenu);
   const entries = [
-    ...sections.flatMap(sectionEntries),
-    ...sections.flatMap((section) => section.tabs.flatMap((tab) => screenEntries(sections, tab))),
+    ...listed.flatMap(sectionEntries),
+    ...listed.flatMap((section) => section.tabs.flatMap((tab) => screenEntries(sections, tab))),
   ];
   for (const entry of entries) {
     const id = `${entry.to} ${entry.name}`;
