@@ -14,14 +14,15 @@ const model = registersModel(realReply(), t)!;
 
 /** Nimish, 23 Dec: the "26" box on CNC opened all 36 machines of every register. */
 describe('the boxes on a register page', () => {
-  it('each open that register’s own machines, never every register’s', () => {
+  it('each open that register’s own list of machines, never every register’s rows', () => {
     const listing = model.pages.filter((page) => page.drill);
     expect(listing.length).toBeGreaterThan(1);
     for (const page of listing) {
+      expect(parseRegister(page.drill?.figure ?? ''), page.id).toBe(page.id);
       expect(page.kpis.length, page.id).toBeGreaterThan(0);
       for (const kpi of page.kpis) {
-        expect(kpi.drill?.figure, `${page.id} ${kpi.label}`).toBe(page.drill?.figure);
-        expect(parseRegister(kpi.drill?.figure ?? ''), kpi.label).toBe(page.id);
+        expect(kpi.drill, `${page.id} ${kpi.label}`).toBeUndefined();
+        expect(kpi.link?.href, `${page.id} ${kpi.label}`).toBe(`?register=${page.id}&show=list`);
       }
     }
   });

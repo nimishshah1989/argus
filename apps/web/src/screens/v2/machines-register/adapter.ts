@@ -3,7 +3,7 @@ import type { FiguresReply } from '@uptimo/shared/analytics';
 import { fill } from '../../../i18n/fill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { REGISTER_TABS } from '../../analytics/machine-values.js';
-import { kpiCard, sentence, verdictOf, withDrill } from '../figures/point.js';
+import { kpiCard, sentence, verdictOf } from '../figures/point.js';
 import {
   machineChip,
   pagesOf,
@@ -208,15 +208,19 @@ function pageModel(page: RegisterPage, label: string, ctx: Ctx): RegisterPageMod
       : null,
   ].filter((table): table is TableModel => table !== null);
   const printed = printedTables(page, c, t);
-  // Every box on a register counts that register's machines, so each opens that register's rows, never all of them.
+  // Every box on a register counts that register's machines, so each opens that register's own list, never every
+  // register's rows (Nimish, 23 Dec). A link, not the rows drawer: a box whose number is not a count of rows never
+  // opens rows (drill-equals-figure); "See the N machines" stays the one control for the rows.
   const { drill } = pageDrill(page, t);
+  const link = drill ? { href: `?register=${page.id}&show=list`, label: drill.label } : undefined;
   return {
     id: page.id,
     label,
     verdict,
-    kpis: summary.map((kpi, i) =>
-      withDrill(kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source), drill),
-    ),
+    kpis: summary.map((kpi, i) => {
+      const card = kpiCard(`${page.id}-${i}`, ICONS[i] ?? 'list', kpi, source);
+      return link ? { ...card, link } : card;
+    }),
     tables: [...splits, ...printed],
     ...viewsOf(splits, printed),
     ...(fix.page ? { fix: fix.page } : {}),
