@@ -1,10 +1,8 @@
-/* eslint-disable i18next/no-literal-string -- icon names and typed unions only; every visible word comes in as a prop or t() */
 // lean-allow: the v2 kit table owns search, filters, sort, paging and the row drawer in one place; splitting it is its own change.
 import { useContext, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
 import { EntityOpenContext } from './entity-chip.js';
-import { Icon } from './icons.js';
 import { entityOfRow } from './row-entity.js';
 import { MOTION } from './motion.js';
 import {
@@ -21,6 +19,7 @@ import {
   measureOf,
   type SortState,
 } from './table-parts.js';
+import { RowOpenButton } from './paged-table.js';
 import { isSmall } from './table-rules.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
 import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';
@@ -278,14 +277,7 @@ function RowActions<R>({
     <td className="v2-row-action">
       {t.expand ? <ExpandButton name={name} open={open} onToggle={onToggle} /> : null}
       {t.onOpen ? (
-        <button
-          type="button"
-          className="v2-icon-btn"
-          aria-label={`${t.words.open} ${name}`}
-          onClick={(e) => (e.stopPropagation(), t.onOpen?.(row))}
-        >
-          <Icon name="chevronRight" />
-        </button>
+        <RowOpenButton word={t.words.open} name={name} onOpen={() => t.onOpen?.(row)} />
       ) : null}
     </td>
   );

@@ -1,3 +1,4 @@
+import { bareCell } from '../cell-name.js';
 import type { FiguresReply } from '@uptimo/shared/analytics';
 import {
   fixFirstBreaches,
@@ -228,7 +229,7 @@ function worstTable(machines: Machine[], { c, t }: Ctx): TableModel {
       : {
           text: cell,
           sort: Number(cell) || cell,
-          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: cell }) },
+          chip: { kind: 'cell', id: cell, label: fill(t('v2m.reg.cell'), { n: bareCell(cell) }) },
         };
   return engineTable(
     { title, header: Object.values(head), rows },

@@ -15,18 +15,22 @@
    Loaded by sheets.ts after the base sheet; `.v2-app` lifts each rule over the base rule it refines. */
 
 /* 1. Table columns. `data-short` (table-rhythm columnWidths) marks a column whose every value is short. */
-.v2-app .v2-table td[data-short]:not(:first-child) {
+.v2-app .v2-table td:is([data-short], [data-tight]):not(:first-child) {
   width: 1%;
 }
-/* A table with no free-text column hugs its content, and its card hugs the table: a machine's name stays next to
-   its numbers. A table that needs the room still fills its card. */
-.v2-app .v2-table:not(:has(td[data-wide])) {
+/* A table fills its card (Nimish, 23 Dec: a table that stops partway "looks incomplete"); the spare width goes to its
+   word columns, since the short ones are as wide as their longest value. A short table hugs its content, with its
+   card hugging it and at least 720 px wide so the narrow cards on a page line up, and a machine's name stays next to its numbers: three columns or fewer, or up to six with no
+   free-text column (a ranked list: name, hours, against target, breakdowns, open). */
+.v2-app .v2-table:not(:has(th:nth-child(4))),
+.v2-app .v2-table:not(:has(td[data-wide], th:nth-child(7))) {
   width: auto;
-  min-width: min(100%, 640px);
+  min-width: min(100%, 720px);
 }
-.v2-app .v2-table-card:not(:has(td[data-wide])) {
+.v2-app .v2-table-card:not(:has(.v2-table th:nth-child(4))),
+.v2-app .v2-table-card:not(:has(.v2-table td[data-wide], .v2-table th:nth-child(7))) {
   width: fit-content;
-  min-width: min(100%, 640px);
+  min-width: min(100%, 720px);
   max-width: 100%;
 }
 /* A stacked page (crud.css lines its blocks up at the left) never grows past the screen: a hugging table inside one
@@ -201,4 +205,69 @@
   .v2-app .v2-table td[data-short] {
     white-space: nowrap;
   }
+}
+
+/* 10. A row's open button (Nimish, 23 Dec: "not a proper open button"): a small secondary button, full strength on
+   every row, at the right edge of every table (paged-table RowOpenButton). Its column is as wide as the button. On a
+   phone the word folds away and the arrow stays a bordered 36 px button. */
+/* A wide table that scrolls sideways keeps the button in view: its column is pinned to the card's right edge, on the
+   row's own background, with a hairline where the scrolled columns pass under it. */
+.v2-app .v2-table :is(th, td).v2-row-action {
+  position: sticky;
+  right: 0;
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+.v2-app .v2-table tbody td.v2-row-action {
+  z-index: 0;
+  border-left: 1px solid var(--color-v2-line);
+  background: var(--color-v2-panel);
+}
+.v2-app .v2-table :is(th, td).v2-row-action:not(:first-child) {
+  padding-inline: 8px;
+}
+.v2-app
+  .v2-table
+  tbody
+  tr:is(:hover, [data-band='1'], [data-selected='true'], [data-worst='true'], [data-cut])
+  > td.v2-row-action {
+  background: inherit;
+}
+.v2-app .v2-row-open {
+  gap: 4px;
+  padding-inline: 10px 6px;
+  font-weight: 600;
+}
+/* A table of ten columns or more (its open column counted) has no width to spare on a laptop: its cells pad 10 px a side instead of 14, and its
+   button is the bordered arrow alone, so every column fits at 1440 px instead of one hiding under the pinned button. */
+.v2-app .v2-table:has(thead th:nth-child(10)) :is(th, td):not(.v2-row-action) {
+  padding-inline: 10px;
+}
+.v2-app .v2-table:has(thead th:nth-child(10)) .v2-row-open {
+  width: 36px;
+  padding: 0;
+}
+.v2-app .v2-table:has(thead th:nth-child(10)) .v2-row-open-word {
+  display: none;
+}
+@media (max-width: 560px) {
+  .v2-app .v2-row-open {
+    width: 36px;
+    padding: 0;
+  }
+  .v2-app .v2-row-open-word {
+    display: none;
+  }
+}
+
+/* 11. One font (Nimish, 23 Dec: "Open" and the Problem column looked like another font): every control takes the
+   page's family, so a button, a field or a list never falls back to the browser's own. */
+.v2-app :is(button, input, select, textarea) {
+  font-family: var(--font-v2-text);
+}
+/* A code (a machine's TC-12, a ticket's BD-0543) is a name, not a figure in a column: Inter's even-width figures would
+   pad its dash and digits apart, so a code keeps the font's own spacing. */
+.v2-app :is(.v2-code, .v2-ref) {
+  font-variant-numeric: normal;
 }

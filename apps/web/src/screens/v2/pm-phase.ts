@@ -53,9 +53,6 @@ export function pastAllowed(plannedOn: string, toleranceDays: number, today: str
   return last.toISOString().slice(0, 10) < today;
 }
 
-/** A PM held up by an open breakdown on its machine (Nimish 23 Dec): the late colour, with its own icon and words. */
-export const MACHINE_DOWN = { tone: 'loss', icon: 'stop' } as const;
-
 /**
  * The phase of a calendar entry: a stored date by its stage; a plan's projection (no date yet) waits like a proposed
  * date; an open PM job no date holds is agreed work. Either is late once past its last allowed day.

@@ -33,13 +33,16 @@ function SosButton({ pathname }: { pathname: string }) {
   const { t } = useTranslation();
   const machine = MACHINE_PAGE.exec(pathname)?.[1];
   const to = machine ? `${RAISE_PATH}?machine=${encodeURIComponent(machine)}` : RAISE_PATH;
+  const place = machine ? 'desk' : 'floor';
+  // The page keeps room for the button while it shows (emergency.css), so it never sits on a control.
+  useEffect(() => {
+    document.documentElement.dataset.sos = place;
+    return () => {
+      delete document.documentElement.dataset.sos;
+    };
+  }, [place]);
   return (
-    <Link
-      to={to}
-      className="v2-sos"
-      data-place={machine ? 'desk' : 'floor'}
-      aria-label={t('emergency.sos.label')}
-    >
+    <Link to={to} className="v2-sos" data-place={place} aria-label={t('emergency.sos.label')}>
       {t('emergency.sos')}
     </Link>
   );

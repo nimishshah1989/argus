@@ -5,7 +5,10 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import type { ActorContext } from '@uptimo/domain';
+import type { PmCalendarReply } from '@uptimo/shared';
+import { addDays } from '@uptimo/shared';
 import { getConfig, getMe } from '../../../../api.js';
+import { http, useCommand } from '../../../../data/index.js';
 import { Button } from '../../../../ui/v2/button.js';
 import { EntityChip } from '../../../../ui/v2/entity-chip.js';
 import { ErrorNotice } from '../../../../ui/v2/notice.js';
@@ -16,10 +19,39 @@ import { StagePill, useDayWords } from '../../pm-dates/Table.js';
 import { useDateDrawer } from '../../pm-dates/View.js';
 import { DeskFrame } from '../Frame.js';
 import { ListCard } from '../parts.js';
-import { isSunday, PM_SECTIONS, pmTabOf, type PmRow, type PmSection } from './model.js';
+import {
+  closedJobs,
+  DONE_DAYS,
+  isSunday,
+  PM_SECTIONS,
+  pmTabOf,
+  type PmRow,
+  type PmSection,
+} from './model.js';
 
 const FROM = { from: '/desk/pm' };
 const message = (error: unknown): string => (error instanceof Error ? error.message : '');
+
+/** A raised job nobody has started: one press starts the work and opens the job, which shows its checklist. */
+function BeginStep({ jobId }: { jobId: string }) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const navigate = useNavigate();
+  const { run, error, pending } = useCommand();
+  const begin = async () => {
+    if (!(await run(jobId, 'start', {}))) return;
+    void client.invalidateQueries({ queryKey: LIST_KEY });
+    navigate(`/desk/${jobId}`, { state: FROM });
+  };
+  return (
+    <span className="v2-stack v2-gap-4">
+      <Button primary small disabled={pending} onClick={() => void begin()}>
+        {t('deskPm.step.begin')}
+      </Button>
+      <ErrorNotice error={error ?? ''} />
+    </span>
+  );
+}
 
 /** The row's one button: fill the checklist, start, confirm, the report, or the date's own page. */
 function Step({ row, onOpen }: { row: PmRow; onOpen: (id: string) => void }) {
@@ -35,7 +67,8 @@ function Step({ row, onOpen }: { row: PmRow; onOpen: (id: string) => void }) {
     },
   });
   const job = row.item.ticket;
-  if ((row.step === 'fill' || row.step === 'report') && job)
+  if (row.step === 'begin' && job) return <BeginStep jobId={job.id} />;
+  if ((row.step === 'fill' || row.step === 'report' || row.step === 'job') && job)
     return (
       <Link
         className={`v2-btn ${row.step === 'fill' ? 'v2-btn-primary' : ''}`}
@@ -85,8 +118,11 @@ function Row({ row, onOpen }: { row: PmRow; onOpen: (id: string) => void }) {
         </span>
         <span className="v2-sub">{[item.cell, item.planTitle].filter(Boolean).join(' · ')}</span>
         <span className="v2-sub">{when}</span>
+        {row.startFrom ? (
+          <span className="v2-sub">{t('deskPm.startFrom', { day: day(row.startFrom) })}</span>
+        ) : null}
       </span>
-      <StagePill stage={item.stage} late={row.late} down={item.machineDown} />
+      <StagePill stage={item.stage} late={row.late} job={item.ticket?.status} />
       <Step row={row} onOpen={onOpen} />
     </li>
   );
@@ -193,11 +229,24 @@ function AddPm({ today }: { today: string }) {
 
 function Body({ actor, onOpen }: { actor: ActorContext; onOpen: (id: string) => void }) {
   const reply = useQuery({ queryKey: LIST_KEY, queryFn: listPmDates });
+  const today = reply.data?.today;
+  // PM jobs closed with no planned date are done PMs too, as on the calendar. The key sits under the PM dates' own,
+  // so every change that refreshes the dates refreshes these.
+  const closed = useQuery({
+    queryKey: [...LIST_KEY, 'closed-jobs', today],
+    queryFn: () =>
+      http<PmCalendarReply>(
+        `/api/v1/pm/calendar?from=${addDays(today ?? '', -DONE_DAYS)}&to=${today}`,
+      ),
+    enabled: today !== undefined,
+  });
   if (!reply.data) return reply.error ? <ErrorNotice error={message(reply.error)} /> : <Skeleton />;
-  const sections = pmTabOf(reply.data.items, actor, reply.data.today);
+  const jobs = closed.data ? closedJobs(closed.data) : [];
+  const sections = pmTabOf(reply.data.items, actor, reply.data.today, jobs);
   return (
     <>
       {canPlanPm(actor) ? <AddPm today={reply.data.today} /> : null}
+      <ErrorNotice error={message(closed.error)} />
       {PM_SECTIONS.map((id) => (
         <Section key={id} id={id} rows={sections[id]} onOpen={onOpen} />
       ))}

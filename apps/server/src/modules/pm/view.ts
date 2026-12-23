@@ -5,12 +5,11 @@ import {
   type PmOccurrenceHistory,
   type PmOccurrenceReply,
   type PmOccurrenceState,
-  addDays,
 } from '@uptimo/shared';
 import { audit } from '../ops/index.js';
 import { machinesByIds, pmPlansByIds, type MachineRow, type PmPlan } from '../plant/index.js';
-import { peopleByIds, tenantInfo } from '../identity/index.js';
-import { openBreakdownByMachine, pmTicketFacts } from '../tickets/index.js';
+import { peopleByIds } from '../identity/index.js';
+import { pmTicketFacts, pmTicketsAwaitingSignature } from '../tickets/index.js';
 import { PM_ENTITY, toleranceOf } from './core.js';
 import { notFreeOnDay } from './clashes.js';
 import { assignmentsOf } from './repo/assignments.js';
@@ -58,6 +57,19 @@ function byOccurrence<T extends { occurrenceId: string }>(list: readonly T[]): M
   return out;
 }
 
+/** Marks the done dates whose filed report still misses a signature: the Desk's PM tab lists them for sign-off. */
+async function withSignoffs(
+  client: PoolClient,
+  tenantId: string,
+  replies: PmOccurrenceReply[],
+): Promise<PmOccurrenceReply[]> {
+  const done = replies.map((reply) => (reply.state === 'done' ? (reply.ticket?.id ?? null) : null));
+  const unsigned = await pmTicketsAwaitingSignature(client, tenantId, unique(done));
+  return replies.map((reply) =>
+    reply.ticket && unsigned.has(reply.ticket.id) ? { ...reply, signoffPending: true } : reply,
+  );
+}
+
 /**
  * The dates as the API returns them: machine code and cell, plan title, state and stage, the people planned on
  * each and its job. One read per table for the whole list, never one per date.
@@ -80,8 +92,7 @@ export async function occurrenceReplies(
   const doneOn = await lastDoneByMachine(client, tenantId, [...machines.keys()]);
   const notFree = await notFreeOnDay(client, tenantId, rows, assignments);
   const byDate = byOccurrence(assignments);
-  const down = await machinesDown(client, tenantId, rows, plans);
-  return rows.map((row) => {
+  const replies = rows.map((row): PmOccurrenceReply => {
     const mine = byDate.get(row.id) ?? [];
     const machine = machines.get(row.machineId);
     const plan = plans.get(row.planId);
@@ -117,47 +128,9 @@ export async function occurrenceReplies(
         row.ticketId && ticket
           ? { id: row.ticketId, ref: ticket.ref, status: ticket.status }
           : null,
-      ...downOf(down, row.id),
     };
   });
-}
-
-const downOf = (down: ReadonlyMap<string, { ticketId: string; ref: string }>, id: string) => {
-  const breakdown = down.get(id);
-  return breakdown ? { machineDown: breakdown } : {};
-};
-
-/** Dates that are over: a done or cancelled date never shows as held up. */
-const ENDED: ReadonlySet<PmOccurrenceState> = new Set(['done', 'cancelled']);
-
-/**
- * The dates held up by an open breakdown (Nimish 23 Dec): due (the window before the day has opened) or late, not
- * done, on a machine with a breakdown still open. The same rule as the calendar, so every PM page agrees.
- */
-async function machinesDown(
-  client: PoolClient,
-  tenantId: string,
-  rows: readonly OccurrenceRow[],
-  plans: ReadonlyMap<string, PmPlan>,
-): Promise<Map<string, { ticketId: string; ref: string }>> {
-  const { time_zone: timeZone } = await tenantInfo(client, tenantId);
-  const today = new Date().toLocaleDateString('en-CA', { timeZone });
-  const due = rows.filter(
-    (row) =>
-      !ENDED.has(row.state) && addDays(row.plannedOn, -toleranceOf(plans.get(row.planId))) <= today,
-  );
-  if (due.length === 0) return new Map();
-  const open = await openBreakdownByMachine(
-    client,
-    tenantId,
-    due.map((row) => row.machineId),
-  );
-  return new Map(
-    due.flatMap((row) => {
-      const breakdown = open.get(row.machineId);
-      return breakdown ? [[row.id, breakdown] as const] : [];
-    }),
-  );
+  return withSignoffs(client, tenantId, replies);
 }
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null);

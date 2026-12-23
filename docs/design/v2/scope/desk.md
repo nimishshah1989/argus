@@ -168,6 +168,10 @@ waiting longest, the key-action tier on every other row (it was the neutral Canc
 Team: Add a PM, then Being worked, Due now, Waiting for production, Coming up and Done in the last 14 days, one button
 per row. PM jobs leave the Mine list and its badge; nothing else removed.
 
+- 23 Dec, after the demo check (ADR 0313): the PM tab's Done list also holds PM jobs closed without a planned date; a
+  job nobody has started sits under Due now as "Not started" with "Start work and open checklist"; a coming PM says
+  "Can start from <day>". Team keeps every PM job in its lists (Nimish: "dont remove PM from team").
+
 ## PM flow board and Team job cards (23 Dec 2026, ADR 0299)
 
 | Item                                                           | Source               | v2     | Where in v2                                                                                        |

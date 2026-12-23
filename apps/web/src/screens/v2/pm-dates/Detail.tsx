@@ -6,7 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ActorContext } from '@uptimo/domain';
 import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import type { PmOccurrenceCommand, PmOccurrenceListReply } from '@uptimo/shared';
-import { Button } from '../../../ui/v2/button.js';
+import { Button, tierClass } from '../../../ui/v2/button.js';
 import { FactList } from '../../../ui/v2/domain/fact-list.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -102,7 +102,7 @@ function JobLink({ item }: { item: PmDate }) {
     );
   return (
     <div className="v2-row v2-gap-6">
-      <TicketLink id={item.ticket.id}>
+      <TicketLink id={item.ticket.id} className={tierClass('secondary', true)}>
         {t('pmdates.openJob', { ref: shownRef(item.ticket.ref) })}
       </TicketLink>
       {/* a done date's report, on its own page as in the list (23 Dec check) */}
@@ -218,7 +218,7 @@ export function PmDateDetail({
         <StagePill
           stage={item.stage}
           late={pastAllowed(item.plannedOn, item.toleranceDays, reply.today)}
-          down={item.machineDown}
+          job={item.ticket?.status}
         />
       </div>
       <NextStep item={item} />
