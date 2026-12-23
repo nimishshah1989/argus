@@ -2,6 +2,13 @@
 export const elevateEn = {
   'elevate.cutNote': 'Shaded rows together make half of the total.',
   'elevate.running': 'Running share',
+  'elevate.quarter': 'Q{{n}} avg/month',
+  'elevate.quarterYear': 'Q{{n}} {{yy}} avg/month',
+  'elevate.soFar': '{{label}} (so far)',
+  'elevate.yearAvg': 'Year avg/month',
+  'elevate.periodAvg': 'Period avg/month',
+  'elevate.quarterNote':
+    'The shaded columns are the average per month: a quarter is its months added and divided by how many it has. A month with no records is left out; a dash is a zero.',
   'elevate.oemCause.title': 'Hours by make and model, by cause',
   'elevate.oemCause.sub': 'Whose side the hours on young machines fall on, model by model.',
   'elevate.oemCause.aria':

@@ -1,4 +1,5 @@
 import { useContext } from 'react';
+import { MonthDaysContext } from '../../chart/chart-months.js';
 import { useTranslation } from 'react-i18next';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import {
@@ -14,6 +15,8 @@ import { DownloadExcel } from '../download-excel.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
 import { fileOf, printedSheet } from './printed-sheet.js';
 import { deltaTone } from '../table-rhythm.js';
+import { withQuarters, type QuarterWords } from './quarters.js';
+import './quarters.css';
 
 /** One cell of an engine table: what to print, what orders it, and the chips it holds (a machine, the people who did it). */
 export type PrintedCell = { text: string; sort: number | string; chips: EntityChipProps[] };
@@ -25,7 +28,8 @@ export type PrintedChip = { key: string; label: string; match?: { column: number
 export type PrintedTable = {
   title: string;
   /** `look`: how the column colours itself (ADR 0061), read from the engine's header by `lookOfHeader`. */
-  header: { label: string; numeric: boolean; look?: ColumnLook }[];
+  /** `summary`: a column the kit added after the engine's own, such as a quarter average (ADR 0322). */
+  header: { label: string; numeric: boolean; look?: ColumnLook; summary?: boolean }[];
   rows: PrintedCell[][];
   chips: PrintedChip[];
   /** What the table counts and how to read it, in the platform's own words: one quiet line under its title. */
@@ -53,13 +57,25 @@ function content(cell: PrintedCell) {
   );
 }
 
+/** The table with its quarter averages when it is a month-by-month table of counts or hours (ADR 0322). */
+function useQuartered(table: PrintedTable): PrintedTable {
+  const { t } = useTranslation();
+  const words: QuarterWords = {
+    quarter: (n, yy) => t(yy ? 'elevate.quarterYear' : 'elevate.quarter', { n, yy }),
+    soFar: (label) => t('elevate.soFar', { label }),
+    whole: (years) => t(years > 1 ? 'elevate.periodAvg' : 'elevate.yearAvg'),
+    note: t('elevate.quarterNote'),
+  };
+  return withQuarters(table, useContext(MonthDaysContext), words);
+}
+
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
  * machine it names, or the first person. Its own Download Excel sits by its title (Bhaven's review row 66).
  */
 export function PrintedDataTable({
-  table,
+  table: given,
   words,
   selected,
 }: {
@@ -69,6 +85,7 @@ export function PrintedDataTable({
 }) {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
+  const table = useQuartered(given);
   const rows: Row[] = table.rows.map((cells, at) => ({ id: String(at), cells }));
   const { meaning } = table;
   const columns: Column<Row>[] = table.header.map((h, at) => ({
@@ -76,6 +93,7 @@ export function PrintedDataTable({
     label: h.label,
     numeric: h.numeric,
     look: h.look,
+    summary: h.summary,
     sortBy: h.label === '' ? undefined : (r) => r.cells[at]?.sort ?? '',
     ...(meaning?.column === at
       ? { meaning: { ...meaning, value: (r: Row) => Number(r.cells[at]?.sort) } }

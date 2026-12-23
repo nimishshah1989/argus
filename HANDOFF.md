@@ -2,6 +2,7 @@
 
 ## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
+- PR "Quarter averages on month tables" (this branch, ADR 0322, seed plan/quarter-averages-seed): kit `withQuarters` (ui/v2/domain/quarters.ts) in PrintedDataTable adds Q1–Q4 + Year avg/month columns (class v2-summary) to month tables of counts/hours; rate, stock and old-software-quarter tables skipped. Checked: 270 quarter cells on A1/A4 against SQL, 0 mismatches. Follow-ups: rate tables from engine quarter totals, report PDFs, annual month rows, chart 'Show the numbers' tables.
 - PR "Month charts start at the first month with data" (this branch, ADR 0321, seed plan/month-axis-seed): kit `fitMonths` (ui/chart/chart-months.ts) trims leading/trailing empty months and months before the reply's new `firstDay`; marks "(part)" / "(so far)"; live-frame provides MonthDaysContext; "Show the numbers" is the kit small ghost button. Report PDFs unchanged. PR 1190.
 - PR 1186 (main green: e2e formatting, dashboards spec, Desk column heads, Compare tests) merged by Nimish 23 Dec 09:04Z.
 - Quarter averages next: table list in /mnt/project-files/bhaven-review/quarter-averages-inventory-23dec.md.
