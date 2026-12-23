@@ -3,6 +3,8 @@
  * the one file that names the calendar library and is only ever reached through a lazy `import()` (ADR 0009 R1).
  */
 
+import type { IconName } from '../icons.js';
+
 /** One all-day job on the grid: the code it prints, its plant day and what a screen reader hears. */
 export type CalendarEvent = {
   id: string;
@@ -20,7 +22,15 @@ export type CalendarEvent = {
   movable: boolean;
   /** `date, status` said after the code, for a screen reader. */
   aria: string;
+  /**
+   * The chip's colour by where the job stands (Nimish 23 Dec: waiting, agreed, done, late), with its own icon so
+   * colour never says it alone. Absent: the plain planned look, and the icon from `open` and `ended`.
+   */
+  look?: { tone: CalendarTone; icon: IconName };
 };
+
+/** The tones a chip may take: the v2 meaning colours. */
+export type CalendarTone = 'risk' | 'plan' | 'gain' | 'loss';
 
 /** The grid's six weeks, both ends inclusive plant days. */
 export type CalendarRange = { from: string; to: string };

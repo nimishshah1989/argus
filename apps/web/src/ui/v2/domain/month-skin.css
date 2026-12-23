@@ -58,3 +58,31 @@
 .v2-cal-event[data-ended='missed'] {
   color: var(--color-v2-loss);
 }
+
+/*
+ * A chip coloured by where its job stands (Nimish 23 Dec): the event box takes the tone's tint and its edge and text
+ * the tone itself. The chip's icon says the same thing, so colour is never the only sign.
+ */
+.v2-month-calendar .v2-cal-tone-risk {
+  --fc-classic-event: var(--color-v2-risk-tint);
+  --fc-classic-event-contrast: var(--color-v2-risk);
+}
+
+.v2-month-calendar .v2-cal-tone-plan {
+  --fc-classic-event: var(--color-v2-plan-tint);
+  --fc-classic-event-contrast: var(--color-v2-plan);
+}
+
+.v2-month-calendar .v2-cal-tone-gain {
+  --fc-classic-event: var(--color-v2-gain-tint);
+  --fc-classic-event-contrast: var(--color-v2-gain);
+}
+
+.v2-month-calendar .v2-cal-tone-loss {
+  --fc-classic-event: var(--color-v2-loss-tint);
+  --fc-classic-event-contrast: var(--color-v2-loss);
+}
+
+.v2-cal-event[data-tone] {
+  color: var(--fc-classic-event-contrast);
+}
