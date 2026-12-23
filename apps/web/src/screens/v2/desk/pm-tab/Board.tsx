@@ -104,7 +104,7 @@ function Column({
       data-shown={shown || undefined}
       aria-labelledby={`pmb-${id}`}
     >
-      <header className="pmb-col-head">
+      <div className="pmb-col-head">
         <h3 id={`pmb-${id}`} className="v2-h3">
           {t(`pmBoard.col.${id}`)}
         </h3>
@@ -114,7 +114,7 @@ function Column({
         <span className="v2-sub pmb-col-sub" title={t(`pmBoard.col.${id}.sub`)}>
           {t(`pmBoard.col.${id}.sub`)}
         </span>
-      </header>
+      </div>
       {cards.length === 0 ? (
         <p className="v2-sub pmb-empty">{t('pmBoard.empty')}</p>
       ) : (
@@ -179,7 +179,7 @@ function Chase({ board, step }: { board: Board; step: StepOf }) {
   const shown = all ? rows : rows.slice(0, CHASE_CAP);
   return (
     <section className="v2-card pmb-chase" data-tone="risk" aria-labelledby="pmb-chase">
-      <header className="pmb-chase-head">
+      <div className="pmb-chase-head">
         <span className="v2-kpi-value">{rows.length}</span>
         <span className="v2-stack v2-gap-4">
           <h2 id="pmb-chase" className="v2-h3">
@@ -187,7 +187,7 @@ function Chase({ board, step }: { board: Board; step: StepOf }) {
           </h2>
           <span className="v2-sub">{t('pmBoard.chase.sub')}</span>
         </span>
-      </header>
+      </div>
       <ul className="pmb-chase-list">
         {shown.map((card) => (
           <li key={card.item.id} className="pmb-chase-row">
