@@ -130,6 +130,9 @@ export function storedReport(
       planId: plan.id,
       ...(outside.length > 0 ? { outOfLimit: outside.map((item) => item.id) } : {}),
       ...remarksOf(input, undone),
+      // ADR 0276 rule 5: a report filed now waits for its signatures; one with no `signoffs` was filed before
+      // sign-off was in the app and says so instead.
+      signoffs: {},
     },
   };
 }

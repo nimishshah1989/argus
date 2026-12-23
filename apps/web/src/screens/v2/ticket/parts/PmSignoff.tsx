@@ -156,6 +156,13 @@ export function PmSignoffCard(props: {
       )
       .finally(() => setBusy(false));
   };
+  // A report filed before sign-off was in the app was signed on paper, if at all: one quiet line, no empty places.
+  if (props.signoffs === undefined)
+    return (
+      <Panel title={t('pm.sign.title')} sub={t('pm.sign.before')}>
+        {null}
+      </Panel>
+    );
   return (
     <Panel title={t('pm.sign.title')} sub={sub}>
       {PM_SIGN_SLOTS.map((slot) => (

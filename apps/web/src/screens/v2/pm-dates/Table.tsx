@@ -3,28 +3,33 @@ import { useTranslation } from 'react-i18next';
 import { TicketLink } from './TicketLink.js';
 import type { PmOccurrenceStage } from '@uptimo/shared';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
-import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
+import { KeyPill } from '../../../ui/v2/key-pill.js';
+import { PHASE_ICON, PHASE_TONE, pastAllowed, pmPhase } from '../pm-phase.js';
 import { daysBetween, dueIn, oftenOf, type PmDate } from './model.js';
 import { bareCell } from '../cell-name.js';
 import { shownRef } from '../ticket-ref.js';
 import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
 
-/** A stage's pill: colour only for meaning, and always with its word. */
-export const STAGE_TONE: Record<PmOccurrenceStage, PillTone> = {
-  proposed: 'neutral',
-  notified: 'risk',
-  confirmed: 'plan',
-  locked: 'decide',
-  assigned: 'gain',
-  in_progress: 'plan',
-  done: 'gain',
-  missed: 'loss',
-  cancelled: 'neutral',
-};
-
-export function StagePill({ stage }: { stage: PmOccurrenceStage }) {
+/**
+ * A stage's pill: the colour and icon of its phase (waiting, agreed, being worked, done, late), the same as the PM
+ * calendar's, and always the stage's own word. A date past its last allowed day and not done reads late.
+ */
+export function StagePill({ stage, late = false }: { stage: PmOccurrenceStage; late?: boolean }) {
   const { t } = useTranslation();
-  return <KeyPill text={t(`pmdates.stage.${stage}`)} tone={STAGE_TONE[stage]} />;
+  const phase = pmPhase(stage, late);
+  const text = t(`pmdates.stage.${stage}`);
+  if (phase === null) return <KeyPill text={text} tone="neutral" />;
+  return (
+    <KeyPill
+      text={
+        phase === 'late' && stage !== 'missed'
+          ? t('pmdates.phase.lateStage', { stage: text })
+          : text
+      }
+      tone={PHASE_TONE[phase]}
+      icon={PHASE_ICON[phase]}
+    />
+  );
 }
 
 /** "Tue 22 Dec" in the reader's language; the day string is a plant day, so it is read in UTC. */
@@ -93,11 +98,12 @@ function LastDone({ day, today }: { day: string | null; today: string }) {
 }
 
 /** The date's stage, then Bhavin's Machine shift and Routine marks when the date has them (ADR 0099). */
-function StageCell({ item }: { item: PmDate }) {
+function StageCell({ item, today }: { item: PmDate; today: string }) {
   const { t } = useTranslation();
+  const late = pastAllowed(item.plannedOn, item.toleranceDays, today);
   return (
     <span className="v2-pmd-pills">
-      <StagePill stage={item.stage} />
+      <StagePill stage={item.stage} late={late} />
       {item.machineShift ? <KeyPill text={t('pmdates.machineShift')} tone="neutral" /> : null}
       {item.routine ? <KeyPill text={t('pmdates.routine')} tone="neutral" /> : null}
     </span>
@@ -158,7 +164,7 @@ function Row({
         <LastDone day={item.lastDoneOn} today={today} />
       </td>
       <td>
-        <StageCell item={item} />
+        <StageCell item={item} today={today} />
       </td>
       <td>
         <PeopleCell item={item} />

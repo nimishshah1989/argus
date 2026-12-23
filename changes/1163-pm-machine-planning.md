@@ -1,1 +1,3 @@
 - Machine page: choose how often a machine has its PM, add the next PM dates with one press, and open any date there to move it. The PM page leads with PM and schedule compliance, and the PM load hover names each machine. A done PM's report downloads as a PDF from the machine page and the PM list. The demo shows PM reports signed off end to end.
+- PM sign-off goes in order (maintenance, production, review) and the maintenance signer cannot also review; reports filed before sign-off show one quiet line, not three "Not signed yet".
+- PM dates: the status pill reads by phase (waiting, agreed, in progress, done, late) and links to the job; the PDF no longer prints "Cell Cell A"; each reading's note button names its axis.

@@ -52,7 +52,12 @@ function NoteButton(props: {
       className="v2-pm-note-btn"
       data-has={props.has}
       aria-expanded={props.open}
-      aria-label={t('pm.close.noteOn', { n: props.item.point })}
+      // a measured point has one row per axis: the axis names which box the note is for
+      aria-label={
+        props.item.kind === 'reading'
+          ? t('pm.close.noteOnReading', { n: props.item.point, label: props.item.label })
+          : t('pm.close.noteOn', { n: props.item.point })
+      }
       onClick={props.onOpen}
     >
       {props.has ? t('pm.close.noteWritten') : t('pm.close.addNote')}
