@@ -69,9 +69,30 @@ export function kindsFor(
  * The Compare model from the reply: `NotComputed` when the plant has no comparison (`figure.value` null, `years` null
  * or the figure's page unreadable through `pageOf`), else `compareModel(reply, page, t)`.
  */
-export function liveCompare(reply: CompareReply, t: TFunction): CompareModel {
+export function liveCompare(
+  reply: CompareReply,
+  t: TFunction,
+  labels: Readonly<Record<string, string>> = {},
+): CompareModel {
   const page = pageOf(reply.figure, t);
   if (page === null || reply.pair === null || reply.years === null) throw new NotComputed();
-  const model = compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t);
+  const model = compareModel({ ...reply, pair: reply.pair, years: reply.years }, page, t, labels);
   return reply.stale ? { ...model, stale: true } : model;
+}
+
+/**
+ * Each cause code's name from the plant's own lists ("E" → "Electrical"), maintenance codes and failure codes, switched
+ * off ones too (old breakdowns still carry them). Empty when the lists can't be read: the rows then show bare codes.
+ */
+export function codeLabels(
+  lists: Readonly<Record<string, readonly { code: string; label: string }[]>>,
+) {
+  const labels: Record<string, string> = {};
+  // Failure codes carry the names ("Automatic Tool Changer"); a maintenance code's label is often the code itself.
+  for (const list of ['failure_code', 'maint_code'])
+    for (const item of lists[list] ?? []) {
+      const label = item.label.split('—')[0]!.trim();
+      if (label && label.toLowerCase() !== item.code.toLowerCase()) labels[item.code] ??= label;
+    }
+  return labels;
 }
