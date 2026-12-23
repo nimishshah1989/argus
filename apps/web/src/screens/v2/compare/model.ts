@@ -35,7 +35,12 @@ export type CompareModel = {
    * each machine's longest breakdowns, by shift — drawn under the weekly chart, each sortable and searchable. The live
    * model always has them; the gallery fixture has none.
    */
-  tables?: { items: PrintedTable[]; words: TableWords };
+  tables?: {
+    items: PrintedTable[];
+    words: TableWords;
+    /** Which period the tables count against the cards' (this year so far against every year of records). */
+    note?: string;
+  };
   /** Where the figures came from and how fresh they are (DD-MMM-YYYY, IST). */
   source: string;
   words: CompareWords;

@@ -56,6 +56,7 @@ function Figures({ model, onAddFocus }: { model: CompareModel; onAddFocus: () =>
           <TrendChart data={model.trend} />
         </div>
       </Row>
+      {model.tables?.note ? <p className="v2-sub">{model.tables.note}</p> : null}
       {/* Ticket 586: v1's six tables, whole; a gallery model without them draws none */}
       {model.tables?.items.map((table, at) => (
         <PrintedDataTable key={`${table.title}-${at}`} table={table} words={model.tables!.words} />
