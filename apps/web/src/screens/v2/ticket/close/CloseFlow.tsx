@@ -17,6 +17,7 @@ import { CloseHead } from './CloseHead.js';
 import { NO_TASK, TaskLeaveCard, taskInput, taskReady, type TaskDraft } from './FollowUpTask.js';
 import { PmClose } from './PmClose.js';
 import { Classification, WhatHappened, WhoDidIt } from './ReportSections.js';
+import { FaultCodeCard } from './FaultCodes.js';
 import { StatusBadge } from './StatusBadge.js';
 import {
   buildReportBody,
@@ -168,6 +169,7 @@ function ReportStep(
         </Notice>
       ) : null}
       <WhatHappened {...fields} machineCode={machineCode} />
+      <FaultCodeCard {...fields} />
       <WhoDidIt {...fields} />
       <Classification {...fields} ticketId={props.detail.ticket.id} />
       {late ? null : (

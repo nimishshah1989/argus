@@ -9,6 +9,7 @@ import type {
 } from '../api.js';
 import { repairPeople } from '@uptimo/shared';
 import type { FinishFigures } from './closeFinish.js';
+import { EMPTY_DRAFT, codesBody, readingOf, type CodesDraft } from './faultCodes.js';
 
 /** One report is Done By x3 (the first is required) and Supported By x1, as v3's form (design lock, slice 2). */
 export const DONE_SLOTS = 3;
@@ -32,6 +33,8 @@ export interface ReportValues {
   handoverName: string;
   date: string;
   shiftCode: string;
+  /** Part and fault codes at close-out (ADR 0330); left out, nothing was checked. */
+  codes?: CodesDraft;
 }
 
 function minutesText(value: number | null | undefined): string {
@@ -158,6 +161,10 @@ export function buildReportBody(values: ReportValues): BreakdownReportBody {
     handoverName: text(values.handoverName),
     date: text(values.date),
     shiftCode: text(values.shiftCode),
+    codes: codesBody(
+      values.codes ?? EMPTY_DRAFT,
+      readingOf(values.problem, values.correctiveAction),
+    ),
   };
 }
 
