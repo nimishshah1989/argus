@@ -13,6 +13,8 @@ export type TakeawayData = {
   tag: string;
   /** The key of the row or cell the line names, so the screen marks that one with the tone tag (rule 61). */
   outlier?: string;
+  /** Nothing stands out: the line would say nothing, so it is not drawn (Nimish 23 Dec, every look change functional). */
+  quiet?: true;
 };
 
 /**
@@ -42,6 +44,7 @@ const ICON: Record<TakeawayTone, IconName> = {
 
 /** The one-line insight at the top of a table, chart or section: a tone pill (icon and word) then the sentence. */
 export function Takeaway({ data }: { data: TakeawayData }) {
+  if (data.quiet) return null;
   return (
     <p className="v2-takeaway" data-tone={data.tone}>
       <KeyPill text={data.tag} tone={data.tone} icon={ICON[data.tone]} />

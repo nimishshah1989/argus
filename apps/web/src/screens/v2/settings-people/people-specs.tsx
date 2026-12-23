@@ -129,6 +129,7 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
   ],
   look: (row, c) => ({
     title: row.name,
+    subRepeats: true,
     sub: [
       row.title,
       teamOf(row, c),
@@ -247,6 +248,7 @@ export const loginsSpec: CrudSpec<LoginAdmin> = {
   ],
   look: (row, c) => ({
     title: row.username,
+    subRepeats: true,
     sub: [loginRoleText(row, c), row.shared ? cellText(row.cell, c) : personName(c, row.personId)]
       .filter(Boolean)
       .join(' · '),

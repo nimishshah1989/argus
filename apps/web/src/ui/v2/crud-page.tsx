@@ -82,7 +82,11 @@ function FirstCell(p: { look?: CrudLook; text: string }) {
     <>
       {look.lead}
       <strong>{look.title}</strong>
-      {look.sub ? <span className="v2-crud-sub">{look.sub}</span> : null}
+      {look.sub ? (
+        <span className="v2-crud-sub" data-repeats={look.subRepeats ? '' : undefined}>
+          {look.sub}
+        </span>
+      ) : null}
       {look.chip}
       {look.tag}
     </>

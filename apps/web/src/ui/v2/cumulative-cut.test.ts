@@ -37,7 +37,12 @@ describe('the rows that make half of a loss', () => {
   });
 
   it('puts rows of one size in together, or out together', () => {
-    expect(cut([30, 30, 30, 10])).toEqual(['r0', 'r1', 'r2']);
+    expect(cut([40, 20, 20, 10, 5, 5])).toEqual(['r0', 'r1', 'r2']);
+  });
+
+  it('shades nothing when half the rows or more are needed to reach half the total (the loss is spread out)', () => {
+    expect(cut([30, 30, 30, 10])).toEqual([]);
+    expect(cut([30, 25, 25, 20])).toEqual([]);
   });
 
   it('ignores dashes and non-numbers', () => {

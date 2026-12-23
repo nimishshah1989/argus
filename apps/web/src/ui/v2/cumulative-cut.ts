@@ -25,7 +25,9 @@ export function cumulativeCut<R>(
     running += r.v;
     last = r.v;
   }
-  return cut.size < ranked.length ? cut : new Set();
+  // Shading says something only when it picks out a few rows: when half the rows or more are needed to reach half the
+  // total, the loss is spread out and the table is not shaded (23 Dec, "4 of 5 rows shaded says nothing").
+  return cut.size * 2 <= ranked.length ? cut : new Set();
 }
 
 /**

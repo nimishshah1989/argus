@@ -160,6 +160,7 @@ export const machinesSpec: CrudSpec<MachineReply> = {
   note: moveNote,
   look: (row, c) => ({
     title: row.code,
+    subRepeats: true,
     sub: [row.category, cellOf(row, c)].filter(Boolean).join(' · '),
     tag: <ProductionTag row={row} />,
   }),

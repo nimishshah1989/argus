@@ -43,6 +43,12 @@ export interface CrudField {
 export interface CrudLook {
   title: string;
   sub?: string;
+  /**
+   * The sub line only repeats the table's own columns (role, team, shift...). A wide table already shows them, so it
+   * cuts the line to one line there and a row stays two lines high; the phone keeps it whole (23 Dec, People rows were
+   * 190 px).
+   */
+  subRepeats?: true;
   lead?: ReactNode;
   chip?: ReactNode;
   /** A tag under the row's sub line (icon and word), shown on the phone row and in the table's first column. */
