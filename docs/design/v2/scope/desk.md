@@ -170,4 +170,4 @@ per row. PM jobs leave the Mine list and its badge; nothing else removed.
 
 - 23 Dec, after the demo check (ADR 0313): the PM tab's Done list also holds PM jobs closed without a planned date; a
   job nobody has started sits under Due now as "Not started" with "Start work and open checklist"; a coming PM says
-  "Can start from <day>". The Team tab's job lists leave PM jobs out; Working now still shows who is on one.
+  "Can start from <day>". Team keeps every PM job in its lists (Nimish: "dont remove PM from team").
