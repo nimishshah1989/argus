@@ -30,7 +30,7 @@ import { registerDeviceRoutes } from './devices.js';
 import { createLoginGuard } from './login-guard.js';
 import { registerSupportRoutes } from './support.js';
 import { registerAccessRoutes } from './access.js';
-import { actingTeams, listActingChoices } from './repo/acting.js';
+import { actingTeams, listActingChoices, mayChoose } from './repo/acting.js';
 import { tenantLogoId } from './repo/profile.js';
 import {
   accessRoleOf,
@@ -170,8 +170,8 @@ async function actingPerson(
 ) {
   const id = row.shared ? chosen : row.person_id;
   if (!id) return row.shared ? null : undefined;
+  if (row.shared && !(await mayChoose(pool, { tenantId, role: row.role }, id))) return undefined;
   const person = await findPerson(pool, tenantId, id);
-  if (row.shared && person && !actingTeams(row.role).includes(person.team)) return undefined;
   return person?.active ? person : undefined;
 }
 
@@ -228,6 +228,7 @@ async function chooseActing(pool: Pool, request: FastifyRequest, reply: FastifyR
   const parsed = actingPersonSchema.safeParse(request.body);
   const chosen =
     parsed.success &&
+    (await mayChoose(pool, ctx, parsed.data.actingPersonId)) &&
     (await setActingPerson(pool, {
       tenantId: ctx.tenantId,
       tokenHash: hashToken(ctx.token),

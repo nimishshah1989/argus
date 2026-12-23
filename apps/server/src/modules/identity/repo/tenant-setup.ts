@@ -86,6 +86,19 @@ export async function insertPeople(
   }
 }
 
+/** A phone several people use: a sign-in with no person of its own, which asks who is using it. */
+export async function insertSharedLogin(
+  tx: Db,
+  tenantId: string,
+  login: { username: string; role: string; passwordHash: string; mustChangePassword: boolean },
+): Promise<void> {
+  await tx.query(
+    `INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared, must_change_password)
+     VALUES ($1, NULL, $2, $3, $4, true, $5)`,
+    [tenantId, login.username, login.passwordHash, login.role, login.mustChangePassword],
+  );
+}
+
 export async function peopleByIds(
   tx: Db,
   tenantId: string,

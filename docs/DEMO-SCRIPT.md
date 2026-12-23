@@ -5,15 +5,16 @@ Same path every time. Reset first (`infra/DEMO.md`): the company is then exactly
 
 ## Logins (one password, `/argus-demo/demo-password`)
 
-| Who                   | Login    | Role       | Use for                              |
-| --------------------- | -------- | ---------- | ------------------------------------ |
-| Operator on the floor | `aarush` | operator   | raise a breakdown (phone, by voice)  |
-| Maintenance head      | `tarak`  | head       | the Desk, assigning, the audit pack  |
-| Supervisor            | `navya`  | supervisor | the board, assigning to a technician |
-| Technician            | `ojas`   | technician | acting on and closing a ticket       |
-| Plant head            | `saanvi` | plant head | the figures and dashboards           |
-| Administrator         | `admin`  | admin      | access map, setup                    |
-| Wall screen           | `board`  | live board | the shop-floor board                 |
+| Who                   | Login    | Role       | Use for                                       |
+| --------------------- | -------- | ---------- | --------------------------------------------- |
+| Operator on the floor | `aarush` | operator   | raise a breakdown (phone, by voice)           |
+| Shared floor phone    | `floor`  | operator   | asks who is using it, then raises a breakdown |
+| Maintenance head      | `tarak`  | head       | the Desk, assigning, the audit pack           |
+| Supervisor            | `navya`  | supervisor | the board, assigning to a technician          |
+| Technician            | `ojas`   | technician | acting on and closing a ticket                |
+| Plant head            | `saanvi` | plant head | the figures and dashboards                    |
+| Administrator         | `admin`  | admin      | access map, setup                             |
+| Wall screen           | `board`  | live board | the shop-floor board                          |
 
 ## The path
 

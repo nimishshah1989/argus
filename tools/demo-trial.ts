@@ -3,7 +3,7 @@ import { buildApp } from '../apps/server/src/app.js';
 import { createPool } from '../apps/server/src/kernel/index.js';
 import { assertAppApiRole } from '../apps/server/src/modules/imports/index.js';
 import { assertLocalUrl } from '../apps/server/src/seed/legacy-load.js';
-import { demoPeople } from '../apps/server/src/seed/demo-data.js';
+import { DEMO_FLOOR_PHONE, demoPeople } from '../apps/server/src/seed/demo-data.js';
 import {
   assertDemoAllowed,
   createDemo,
@@ -101,7 +101,8 @@ export function loginLines(password: string): string[] {
     const person = people.find((p) => p.login?.role === role);
     return person ? [`  ${person.login?.username.padEnd(8)} ${person.title ?? role}`] : [];
   });
-  return ['logins (all with the same password):', ...lines, `password: ${password}`];
+  const phone = `  ${DEMO_FLOOR_PHONE.username.padEnd(8)} Shared floor phone (asks who is using it)`;
+  return ['logins (all with the same password):', ...lines, phone, `password: ${password}`];
 }
 
 function remoteChecked(url: string, name: string, allowRemote: boolean): string {

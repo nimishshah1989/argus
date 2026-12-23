@@ -10,17 +10,20 @@ import {
 } from '@uptimo/domain/pm-requests';
 import {
   addDays,
-  PM_ANSWERED_DAYS,
+  PM_FINISHED_DAYS,
+  PM_HANDOVER_DAYS,
   PM_UPCOMING_DAYS,
+  type PmHandover,
   type PmOccurrenceStage,
   type PmRequest,
   type PmRequestItem,
+  type PmSignoffs,
   type PmStoredRequest,
   type PmUpcomingReply,
 } from '@uptimo/shared';
 import { refuse, type Refusal } from '../../kernel/index.js';
 import { peopleByIds } from '../identity/index.js';
-import { pmTicketFacts } from '../tickets/index.js';
+import { pmSignable, pmSignoffsOf, pmTicketFacts } from '../tickets/index.js';
 import { FORBIDDEN, UNKNOWN } from './commands.js';
 import { auditPm, type PmEnv } from './core.js';
 import { assignmentsOf } from './repo/assignments.js';
@@ -39,10 +42,12 @@ const ANSWER_CLOSED = refuse(409, 'conflict', 'This PM is over: its answers no l
 const UNKNOWN_REQUEST = refuse(404, 'not_found', 'Unknown request', 'requestId');
 
 /** Who asks, and in which plant's transaction. */
-interface Reader {
+export interface Reader {
   client: PoolClient;
   tenantId: string;
   actor: ActorContext;
+  /** The login as a signer: a shared phone never signs (ADR 0276 rule 5). */
+  signer: { role: string; personId: string | null; shared?: boolean };
 }
 
 const peopleOf = (list: readonly PmStoredRequest[]): string[] =>
@@ -97,6 +102,17 @@ async function stagesOf(
   );
 }
 
+/** Who the machine waits for after its PM, and whether this login may take it back now. */
+function handoverOf(ticketId: string, signoffs: PmSignoffs, signer: Reader['signer']): PmHandover {
+  const { maintenance, production } = signoffs;
+  return {
+    ticketId,
+    waitsFor: production ? null : maintenance ? 'production' : 'maintenance',
+    taken: production ? { by: production.name, at: production.at } : null,
+    canTake: pmSignable(signoffs, signer).includes('production'),
+  };
+}
+
 /** The dates with their requests, and what this login may write on each. One read per table for the whole list. */
 async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<PmRequestItem[]> {
   if (rows.length === 0) return [];
@@ -110,11 +126,14 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
   );
   const names = await namesOf(client, tenantId, [...requests.values()].flat());
   const answers = canAnswerPmRequest(actor);
+  const jobs = rows.flatMap((row) => (row.ticketId ? [row.ticketId] : []));
+  const signed = await pmSignoffsOf(client, tenantId, jobs);
   return rows.map((row) => {
     const machine = machines.get(row.machineId);
     const stage = stages.get(row.id)!;
     const mine = requests.get(row.id) ?? [];
     const cell = machine?.cell ?? null;
+    const signoffs = signed.get(row.ticketId ?? '');
     return {
       id: row.id,
       machineId: row.machineId,
@@ -125,6 +144,7 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
       doneOn: row.doneOn,
       stage,
       canAsk: canAskOnPm(actor, cell) && pmTakesRequests(stage, mine.length),
+      handover: signoffs ? handoverOf(row.ticketId!, signoffs, reader.signer) : null,
       requests: mine.map((request) => ({
         ...shown(request, names),
         canAnswer: answers && pmTakesAnswer(stage, request),
@@ -134,8 +154,8 @@ async function itemsOf(reader: Reader, rows: readonly OccurrenceRow[]): Promise<
 }
 
 /**
- * `GET /pm/upcoming`: the PMs of the next 30 days, the late ones, and the ended ones whose requests changed in the last
- * 14 days, all by planned day. A login with a cell reads only that cell's machines.
+ * `GET /pm/upcoming`: the PMs of the next 30 days, the late ones, those finished in the last 14 days or not taken back
+ * yet, and missed or cancelled ones with requests, by planned day. A login with a cell reads only that cell's machines.
  */
 export async function upcomingFor(
   reader: Reader,
@@ -144,11 +164,17 @@ export async function upcomingFor(
   const { client, tenantId, actor } = reader;
   const ids = await upcomingIds(client, tenantId, {
     through: addDays(at.today, PM_UPCOMING_DAYS),
-    since: new Date(at.now.getTime() - PM_ANSWERED_DAYS * DAY_MS),
+    doneSince: addDays(at.today, -PM_HANDOVER_DAYS),
+    changedSince: new Date(at.now.getTime() - PM_FINISHED_DAYS * DAY_MS),
   });
   const all = await itemsOf(reader, await occurrencesByIds(client, tenantId, ids));
   const cell = actor.cell ?? null;
-  const items = cell === null ? all : all.filter((item) => item.cell === cell);
+  const finishedSince = addDays(at.today, -PM_FINISHED_DAYS);
+  const current = (item: PmRequestItem) =>
+    item.doneOn === null ||
+    item.doneOn >= finishedSince ||
+    (item.handover?.waitsFor ?? null) !== null;
+  const items = all.filter((item) => (cell === null || item.cell === cell) && current(item));
   return { today: at.today, days: PM_UPCOMING_DAYS, cell, items };
 }
 

@@ -7,6 +7,7 @@
 - Production's requests on a PM, ADR 0316: migration 0135 (`pm_occurrence.requests`), rules in domain
   `pm-requests.ts`, server `pm/requests.ts` and `pm/request-routes.ts` (4 routes), Floor `UpcomingPm.tsx`, one card
   `ticket/parts/PmRequests.tsx` for the job, its checklist and the PM date page, and a block on the PM report PDF.
+- Taking the machine back from the Floor (ADR 0316 addendum): `floor/TakeBack.tsx`, `handover` on the PM item.
 
 ## Next
 

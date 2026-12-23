@@ -1,6 +1,5 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { canAnswerPmRequest, canAskOnPm, canReadPmRequests } from '@uptimo/domain/pm-requests';
-import type { PoolClient } from 'pg';
 import type { ActorContext } from '@uptimo/domain';
 import {
   pmRequestAnswerSchema,
@@ -21,19 +20,13 @@ import { requireAuth } from '../identity/index.js';
 import { FORBIDDEN } from './commands.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
 import { parsed, pmActor, send } from './http.js';
-import { addRequest, answerRequest, requestItemFor, upcomingFor } from './requests.js';
-
-interface Scope {
-  client: PoolClient;
-  tenantId: string;
-  actor: ActorContext;
-}
+import { addRequest, answerRequest, requestItemFor, upcomingFor, type Reader } from './requests.js';
 
 /** One transaction in the login's plant, with who asks and the plant's day. */
 const inPlant = <T>(
   config: AppConfig,
   ctx: AuthContext,
-  run: (reader: Scope, env: PmEnv) => Promise<T>,
+  run: (reader: Reader, env: PmEnv) => Promise<T>,
 ): Promise<T> =>
   withTenant(config.pool, ctx.tenantId, async (client) => {
     const env = await pmEnv(client, {
@@ -42,7 +35,7 @@ const inPlant = <T>(
       boss: null,
       actor: { loginId: ctx.loginId, personId: ctx.personId, supportGrantId: ctx.supportGrantId },
     });
-    return run({ client, tenantId: ctx.tenantId, actor: pmActor(ctx) }, env);
+    return run({ client, tenantId: ctx.tenantId, actor: pmActor(ctx), signer: ctx }, env);
   });
 
 /** The sign-in, or null once it has been refused: nobody signed in, or a role that may not do this at all. */
@@ -78,7 +71,7 @@ async function requests(config: AppConfig, request: FastifyRequest, reply: Fasti
 async function write(
   config: AppConfig,
   at: { ctx: AuthContext; reply: FastifyReply },
-  run: (reader: Scope, env: PmEnv, personId: string) => Promise<PmRequestItem | Refusal>,
+  run: (reader: Reader, env: PmEnv, personId: string) => Promise<PmRequestItem | Refusal>,
 ) {
   const { ctx, reply } = at;
   const acting = actingRefusal(ctx, undefined, 'person');

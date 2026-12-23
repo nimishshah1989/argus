@@ -9,6 +9,7 @@ export {
   deleteTenantOnPlan,
   ensurePendingPerson,
   insertPeople,
+  insertSharedLogin,
   insertTenant,
   jobTenantIds,
   lockTenantBySlug,
