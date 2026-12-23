@@ -84,3 +84,6 @@ Adds one button and its drawer form; every row above is unchanged.
 | "Plan or move PM dates" link to the PM page                                                        | row 44           | renamed | "All machines on the PM page"                                                      |
 
 - PM24 (Bhaven 22 Dec): a done PM date in the PM plan table has a "PDF" button under "PM report" that downloads that PM's report (form CE-MTN-F-10). The PM page's list shows the same download beside the job number of a done PM.
+- 23 Dec (Nimish: "where can he start the PM on machine from?"): the PM plan section opens with the next step. A due
+  PM agreed with production shows "PM due <day>" and "Start the job now", which starts the job and opens it on its
+  checklist; a PM being worked shows "Fill in the checklist". Nothing was removed.
