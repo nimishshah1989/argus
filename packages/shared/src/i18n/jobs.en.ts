@@ -32,6 +32,7 @@ export const jobsEn = {
   'jobs.kind.sla.escalate': 'Escalation',
   'jobs.kind.register.due': 'Register due dates',
   'jobs.kind.notify.send': 'Sending an alert',
+  'jobs.kind.notify.urgent': 'Sending an emergency alert',
   'jobs.kind.notify.sweep': 'Alert sweep',
   'jobs.kind.pm.generate': 'Planned maintenance tickets',
   'jobs.kind.pm.advance': 'Planned maintenance dates',

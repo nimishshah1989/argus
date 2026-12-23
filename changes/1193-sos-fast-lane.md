@@ -1,0 +1,1 @@
+SOS pushes now leave the server within seconds for everyone on site (they used to go one phone every two seconds, behind chat and ticket pushes), and go to phones as high urgency so a dozing Android phone rings at once.
