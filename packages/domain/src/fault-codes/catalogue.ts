@@ -149,7 +149,11 @@ export const FAULTS: readonly CodeEntry[] = [
   ),
   entry('HEAT', 'Overheating', 'heating|overheat|high temperature|~temperature|~thermal|~hot'),
   entry('NOISE', 'Noise or vibration', 'noise|vibration|~sound|humming'),
-  entry('STUCK', 'Stuck, jammed or will not clamp', 'stuck|jammed|jam|time out|timeout|out time'),
+  entry(
+    'STUCK',
+    'Stuck, jammed or will not clamp',
+    'stuck|jammed|jam|seized|seize|time out|timeout|out time',
+  ),
   entry(
     'LOWP',
     'Low pressure, level or flow',

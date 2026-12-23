@@ -41,7 +41,11 @@ function CodeField(p: {
       ]
     : undefined;
   const value = shownCode(p.draft, p.reading, p.kind);
-  const fromWords = !p.draft.confirmed && suggested !== null && value === suggested.code;
+  const fromWords =
+    !p.draft.confirmed &&
+    suggested !== null &&
+    value === suggested.code &&
+    suggested.code !== 'NOWORK'; // "not" or "problem" tells the person nothing
   return (
     <div className="flex flex-col gap-1">
       <Field id={id} label={t(`faultCodes.label.${p.kind}`)}>
