@@ -59,6 +59,15 @@ describe('who may press what (ADR 0095 point 11)', () => {
   });
 });
 
+describe('a PM type production is not asked about (ADR 0278)', () => {
+  const date = pmDate({ state: 'locked', stage: 'locked', plannedOn: TODAY, direct: true });
+  it('is moved, given people and started; nobody is asked to agree or unlock it', () => {
+    expect(movesFor(date, who('head'), TODAY)).toEqual(['people', 'move', 'start', 'cancel']);
+    expect(movesFor(date, who('supervisor'), TODAY)).not.toContain('confirm');
+    expect(movesFor(date, who('technician'), TODAY)).toEqual(['start']);
+  });
+});
+
 describe('the lists', () => {
   it('puts each date in one list and counts what needs the login', () => {
     const counts = countsOf(SAMPLE.items, scope(who('supervisor')));

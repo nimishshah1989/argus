@@ -10,6 +10,7 @@ import { GlossaryView, ListsView, ProfileView } from '../settings-lists/View.js'
 import { LoginsView, PeopleView } from '../settings-people/View.js';
 import { GroupsView, MachinesView, ShiftsView } from '../settings-plant/View.js';
 import { LadderView, PmPlansView, RegistersView, RosterView } from '../settings-upkeep/View.js';
+import { PmTypesView } from '../pm-types/View.js';
 
 /**
  * The v2 view of each plant settings page (ADR 0046 d3). Each
@@ -26,6 +27,8 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   shifts: ShiftsView,
   // S26-3
   'pm-plans': PmPlansView,
+  // ADR 0278
+  'pm-types': PmTypesView,
   registers: RegistersView,
   roster: RosterView,
   ladder: LadderView,

@@ -53,6 +53,19 @@ const moveWords = (t: TFunction): PmCalendarWords['move'] => ({
   offline: t('v2p.pm.move.offline'),
 });
 
+/** The month's checks (ADR 0278). */
+const checkWords = (t: TFunction): PmCalendarWords['checks'] => ({
+  ...tableWords(t, t('pmtypes.checks.title'), t('pmtypes.checks.search')),
+  sub: t('pmtypes.checks.sub'),
+  columns: {
+    day: t('pmtypes.checks.day'),
+    name: t('pmtypes.checks.name'),
+    machines: t('pmtypes.checks.machines'),
+    done: t('pmtypes.checks.done'),
+    notOk: t('pmtypes.checks.notOk'),
+  },
+});
+
 /**
  * Every word the PM calendar prints beyond the engine's own text, from the catalogue in the reader's language. The
  * calendar's long-standing words (legend, spread, move) are v1's `pm.*` keys, kept so a word is said one way.
@@ -104,6 +117,7 @@ export function pmCalendarWords(
       noFreeDay: t('pm.calendar.noFreeDay'),
     },
     jobs: jobsWords(t, counts.jobs),
+    checks: checkWords(t),
     move: moveWords(t),
   };
 }

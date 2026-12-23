@@ -16,7 +16,7 @@ function kindOf(item: PmCalendarReply['items'][number]): YearPlanOther['kind'] {
 
 const othersOn = (calendar: PmCalendarReply): YearPlanOther[] =>
   calendar.items
-    .filter((item) => item.occurrenceId === null)
+    .filter((item) => item.occurrenceId === null && !item.typeName)
     .map((item) => ({
       machineId: item.machineId,
       machineCode: item.machineCode,
@@ -27,6 +27,12 @@ const othersOn = (calendar: PmCalendarReply): YearPlanOther[] =>
       kind: kindOf(item),
       intervalDays: item.intervalDays,
     }));
+
+/** CE-MTN-F-02 is the full PM's plan: the other PM types are not on it (ADR 0278). */
+const fullPms = (list: PmOccurrenceListReply, calendar: PmCalendarReply) => ({
+  items: list.items.filter((item) => !item.typeName),
+  others: othersOn(calendar),
+});
 
 const LIST_LIMIT = 2000;
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -85,9 +91,8 @@ export function YearPlan({ doc }: { doc: { formNo: string; title: string } }) {
       ]);
       // The server stops at 2,000 dates: a cut list must never pass for the whole year.
       if (list.items.length >= LIST_LIMIT) throw new Error('too many PM dates');
-      const others = othersOn(calendar);
       const sheet = yearPlanSheet(
-        { items: list.items, others, machines: config.machines, year, today: list.today },
+        { ...fullPms(list, calendar), machines: config.machines, year, today: list.today },
         words(list.today),
       );
       save(tableWorkbookBytes(sheet), `pm-plan-${year}.xlsx`);

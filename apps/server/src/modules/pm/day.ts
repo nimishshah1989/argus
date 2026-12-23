@@ -15,10 +15,12 @@ import { rosterAvailability } from './ports.js';
 import { listOccurrences } from './repo/occurrences.js';
 import { occurrenceReplies } from './view.js';
 
-/** What the PM types add to a planned date when a plant has set them; both are absent otherwise. */
-type TypedDate = PmOccurrenceReply & { typeName?: string; standardMinutes?: number };
-
-function itemOf(one: PmCalendarItem, date: TypedDate | undefined, cell: string | null): PmDayItem {
+function itemOf(
+  one: PmCalendarItem,
+  date: PmOccurrenceReply | undefined,
+  cell: string | null,
+): PmDayItem {
+  const typeName = date?.typeName ?? one.typeName;
   return {
     key: one.occurrenceId ?? one.ticketId ?? one.machineId,
     occurrenceId: one.occurrenceId,
@@ -27,7 +29,7 @@ function itemOf(one: PmCalendarItem, date: TypedDate | undefined, cell: string |
     machineCode: one.machineCode,
     cell,
     title: one.title,
-    ...(date?.typeName === undefined ? {} : { typeName: date.typeName }),
+    ...(typeName === undefined ? {} : { typeName }),
     standardMinutes: date?.standardMinutes ?? null,
     stage: one.stage,
     ...(one.jobStatus === undefined ? {} : { jobStatus: one.jobStatus }),
@@ -45,7 +47,7 @@ async function itemsOf(
   const range = { from: day, to: day };
   const calendar = await pmCalendarFor(client, tenantId, range);
   const rows = await listOccurrences(client, tenantId, range);
-  const dates = new Map<string, TypedDate>(
+  const dates = new Map<string, PmOccurrenceReply>(
     (await occurrenceReplies(client, tenantId, rows)).map((date) => [date.id, date]),
   );
   const machines = await machinesByIds(client, tenantId, [

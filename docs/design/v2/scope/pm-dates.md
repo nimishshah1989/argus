@@ -54,3 +54,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
 - 23 Dec (demo check): the stage words are the PM flow board's own columns, on every PM screen: "Waiting for production",
   "Approved", "Scheduled", "Being worked", "Paused", "Done", "Missed". This replaces "Waiting for approval", "Agreed",
   "Locked" and "Not started"; a raised job nobody has started reads "Scheduled". Tiles and lists follow.
+- 23 Dec (ADR 0278): a date of a PM type that does not ask production has no "Confirm" or "Unlock": it is Scheduled as it
+  is made and "Move" stays offered. Every other date is unchanged.

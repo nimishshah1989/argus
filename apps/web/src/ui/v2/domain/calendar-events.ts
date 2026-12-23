@@ -10,6 +10,8 @@ export type CalendarEvent = {
   id: string;
   /** What the chip prints (a machine code). */
   code: string;
+  /** What is done, where the code alone does not say (a PM of another type than the full one); printed small after it. */
+  kind?: string;
   /** The plant day, `YYYY-MM-DD`. */
   day: string;
   /** An open job (a clock) rather than a planned one (a wrench). */

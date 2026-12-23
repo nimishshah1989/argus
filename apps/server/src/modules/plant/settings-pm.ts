@@ -33,6 +33,7 @@ function pmPlanReply(row: Record<string, unknown>): Record<string, unknown> {
     lastMeterReading: numberOrNull(row.last_meter_reading),
     lastDoneOn: dayOrNull(row.last_done_on),
     checklist: (row.checklist as unknown[] | null) ?? [],
+    ...(row.standard_minutes ? { standardMinutes: row.standard_minutes } : {}),
     active: row.active === true,
     createdAt: new Date(row.created_at as string | number | Date).toISOString(),
   };
@@ -96,7 +97,8 @@ async function checkPmPlan(
   );
 }
 
-const rows = tableStore('pm_plan', 'title');
+/** The full PM's plans; a machine's rows of the other PM types are on the machine's page (ADR 0278). */
+const rows = tableStore('pm_plan', 'title', { column: 'pm_type_id', value: null });
 /** The checklist is a JSON column: the driver would write a list as a Postgres array, so it goes in as text. */
 const withJsonChecklist = (values: Record<string, unknown>): Record<string, unknown> =>
   'checklist' in values ? { ...values, checklist: JSON.stringify(values.checklist ?? []) } : values;
@@ -122,6 +124,7 @@ export const pmPlans: Resource = {
     lastMeterReading: 'last_meter_reading',
     lastDoneOn: 'last_done_on',
     checklist: 'checklist',
+    standardMinutes: 'standard_minutes',
     active: 'active',
   },
   create: pmPlanCreateSchema,

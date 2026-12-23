@@ -2,10 +2,10 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { canAnswerPmRequest, canAskOnPm, canReadPmRequests } from '@uptimo/domain/pm-requests';
 import type { ActorContext } from '@uptimo/domain';
 import {
+  pmCheckTickSchema,
   pmRequestAnswerSchema,
   pmRequestCreateSchema,
   pmRequestsQuerySchema,
-  type PmRequestItem,
 } from '@uptimo/shared';
 import {
   actingRefusal,
@@ -18,6 +18,7 @@ import {
 } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { FORBIDDEN } from './commands.js';
+import { checksFor, tickCheck } from './checks.js';
 import { isRefusal, pmEnv, type PmEnv } from './core.js';
 import { parsed, pmActor, send } from './http.js';
 import { addRequest, answerRequest, requestItemFor, upcomingFor, type Reader } from './requests.js';
@@ -68,10 +69,10 @@ async function requests(config: AppConfig, request: FastifyRequest, reply: Fasti
 }
 
 /** A write by the person acting on this phone; a shared phone with nobody chosen is asked who first. */
-async function write(
+async function write<T extends object>(
   config: AppConfig,
   at: { ctx: AuthContext; reply: FastifyReply },
-  run: (reader: Reader, env: PmEnv, personId: string) => Promise<PmRequestItem | Refusal>,
+  run: (reader: Reader, env: PmEnv, personId: string) => Promise<T | Refusal>,
 ) {
   const { ctx, reply } = at;
   const acting = actingRefusal(ctx, undefined, 'person');
@@ -107,10 +108,34 @@ async function answer(config: AppConfig, request: FastifyRequest, reply: Fastify
   );
 }
 
-/** Production's requests on a planned PM (ADR 0316): the Floor's list, one PM's requests, ask and answer. */
+/** Today's checks this login may tick (ADR 0278); a login that ticks none reads an empty list. */
+async function checks(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await allowed(config, request, reply, canReadPmRequests);
+  if (!ctx) return;
+  reply.send(await inPlant(config, ctx, (reader, env) => checksFor(reader, env.today)));
+}
+
+async function tick(config: AppConfig, request: FastifyRequest, reply: FastifyReply) {
+  const ctx = await allowed(config, request, reply, canReadPmRequests);
+  if (!ctx) return;
+  const body = parsed(pmCheckTickSchema, request.body, reply);
+  if (!body) return;
+  await write(config, { ctx, reply }, (reader, env, personId) =>
+    tickCheck(env, reader, { ...body, personId }),
+  );
+}
+
+/**
+ * What the Floor reads and writes on PMs: production's requests on a planned one (ADR 0316), and the checks ticked at
+ * the machine (ADR 0278).
+ */
 export function registerPmRequestRoutes(app: FastifyInstance, config: AppConfig): void {
   const P = '/api/v1/pm';
   app.get(`${P}/upcoming`, (request, reply) => upcoming(config, request, reply));
+  app.get(`${P}/checks`, (request, reply) => checks(config, request, reply));
+  app.post(`${P}/checks`, contract({ body: pmCheckTickSchema }), (request, reply) =>
+    tick(config, request, reply),
+  );
   app.get(`${P}/requests`, contract({ query: pmRequestsQuerySchema }), (request, reply) =>
     requests(config, request, reply),
   );

@@ -34,6 +34,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'glossary_term',
     'ui_translation',
     'pm_plan',
+    // The types of PM a company runs (ADR 0278).
+    'pm_type',
     'asset_register',
     'intervention',
     // Maker specs per machine model (ADR 0280).
@@ -61,7 +63,7 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   // Migration 0017 (ADR 0082): the tables of the five modules the 14 Dec build adds. Each is listed here before its
   // module folder exists, so the threads that build them never edit the same lines.
   spares: ['spare', 'spare_issue'],
-  pm: ['pm_occurrence', 'pm_assignment'],
+  pm: ['pm_occurrence', 'pm_assignment', 'pm_check'],
   roster: ['position', 'placement', 'plan_snapshot'],
   conversation: ['thread', 'message', 'thread_member'],
   dashboards: ['dashboard'],

@@ -1,4 +1,12 @@
 import { pmNextDue, pmToleranceDays, pmWithinWindow, type PmOccurrenceStage } from '@uptimo/shared';
+import {
+  addDays,
+  dayOfWeek,
+  ENDED_STAGES,
+  PM_WORKING_DAYS,
+  typedOccurrences,
+  type PmTypedCalendarPlan,
+} from './pm-rounds.js';
 // The PM calendar's pure shape (ticket 50a, R2/R5; ADR 0148): the plant's planned PM dates are the truth. A machine
 // with no live date falls back to its effective plan's next due, and an open PM job no date holds shows as itself.
 // An over-cap day is crowded and gets the nearest free working day inside its tolerance, never before today.
@@ -36,6 +44,8 @@ export interface PmCalendarDate {
   ticketId: string | null;
   /** Its job's status: a raised job nobody has started still reads as scheduled. */
   jobStatus?: string;
+  /** The PM type's name (ADR 0278); absent on the full PM. */
+  typeName?: string;
 }
 export interface PmCalendarOptions {
   from: string;
@@ -46,6 +56,8 @@ export interface PmCalendarOptions {
   cap?: number;
   /** Sunday 0; Monday–Saturday is the platform's default (R4). */
   workingDays?: readonly number[];
+  /** The machines' other PM types (ADR 0278), planned round after round. */
+  typed?: readonly PmTypedCalendarPlan[];
 }
 export interface PmOccurrence {
   occurrenceId: string | null;
@@ -64,15 +76,13 @@ export interface PmOccurrence {
   movable: boolean;
   crowded: boolean;
   suggestedOn: string | null;
+  typeName?: string;
+  /** On a round no date holds yet: production is not asked about this type, so it waits for nobody. */
+  direct?: true;
 }
 
-/** The platform's defaults: one PM a day and a Monday–Saturday week (R4/R5). */
+/** The platform's default: one PM a day (R5). */
 export const PM_CAP = 1;
-export const PM_WORKING_DAYS: readonly number[] = [1, 2, 3, 4, 5, 6];
-const DAY = 86_400_000;
-const addDays = (day: string, n: number): string =>
-  new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
-const dayOfWeek = (day: string): number => new Date(`${day}T00:00:00Z`).getUTCDay();
 // Forward first, then backward; inside the tolerance and never before today.
 export function pmSuggestDate(input: {
   scheduledOn: string;
@@ -153,9 +163,6 @@ const MOVABLE_STAGES: ReadonlySet<PmOccurrenceStage> = new Set([
   'locked',
   'assigned',
 ]);
-/** The stages that have ended: they print, but they hold no slot on their day and no machine's next PM. */
-const ENDED_STAGES: ReadonlySet<PmOccurrenceStage> = new Set(['done', 'missed', 'cancelled']);
-
 function dateOccurrence(date: PmCalendarDate): PmOccurrence {
   return {
     occurrenceId: date.occurrenceId,
@@ -173,6 +180,7 @@ function dateOccurrence(date: PmCalendarDate): PmOccurrence {
     movable: MOVABLE_STAGES.has(date.stage),
     crowded: false,
     suggestedOn: null,
+    ...(date.typeName ? { typeName: date.typeName } : {}),
   };
 }
 
@@ -184,8 +192,11 @@ function occurrencesOf(
 ): PmOccurrence[] {
   const shown = dates.filter((date) => date.stage !== 'cancelled');
   // A machine with a live date is planned by its dates; its plan's projection would be a second, invented PM.
+  // A date of another PM type says nothing about the full PM (ADR 0278).
   const dated = new Set(
-    shown.filter((date) => !ENDED_STAGES.has(date.stage)).map((date) => date.machineId),
+    shown
+      .filter((date) => !ENDED_STAGES.has(date.stage) && !date.typeName)
+      .map((date) => date.machineId),
   );
   // A job a date holds prints once, as its date.
   const held = new Set(dates.flatMap((date) => (date.ticketId ? [date.ticketId] : [])));
@@ -211,8 +222,12 @@ function occurrencesOf(
       occurrences.push(ticketOccurrence(planByMachine.get(ticket.machineId), ticket, timeZone));
   return occurrences;
 }
-/** A PM that still needs its day: an ended date prints, but frees its day for another machine. */
-const live = (item: PmOccurrence): boolean => item.stage === null || !ENDED_STAGES.has(item.stage);
+/**
+ * A full PM that still needs its day: an ended date prints, but frees its day for another machine. The plant's one PM a
+ * day is about the full PM, which stops a machine for a shift; a short PM of another type takes no one's day (ADR 0278).
+ */
+const live = (item: PmOccurrence): boolean =>
+  !item.typeName && (item.stage === null || !ENDED_STAGES.has(item.stage));
 
 function markLoad(
   occurrences: readonly PmOccurrence[],
@@ -252,7 +267,10 @@ export function pmCalendar(
 ): { items: PmOccurrence[]; cap: number } {
   const cap = options.cap ?? PM_CAP;
   const workingDays = options.workingDays ?? PM_WORKING_DAYS;
-  const occurrences = occurrencesOf(plans, tickets, dates, options.timeZone);
+  const occurrences = [
+    ...occurrencesOf(plans, tickets, dates, options.timeZone),
+    ...typedOccurrences(options.typed ?? [], dates, { ...options, workingDays }),
+  ];
   markLoad(occurrences, options, cap, workingDays);
   const items = occurrences
     .filter((item) => item.scheduledOn >= options.from && item.scheduledOn <= options.to)

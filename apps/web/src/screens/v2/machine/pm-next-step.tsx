@@ -47,10 +47,13 @@ export function PmNextStep({
   const row = actor ? nextRow(reply, actor) : null;
   if (!row) return null;
   const job = row.item.ticket;
+  const name = row.item.typeName;
+  const said = row.step === 'fill' ? 'working' : 'due';
   return (
     <div className="v2-row v2-gap-12 v2-wrap">
       <p className="v2-lede">
-        {t(row.step === 'fill' ? 'review.upkeep.pm.working' : 'review.upkeep.pm.due', {
+        {t(name ? `pmtypes.machine.${said}` : `review.upkeep.pm.${said}`, {
+          name,
           day: day(row.item.plannedOn),
         })}
       </p>

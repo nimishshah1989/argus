@@ -35,6 +35,15 @@ export {
 } from './escalation.js';
 export { passwordProblem, type PasswordProblem } from './password-rules.js';
 export * from './analytics/index.js';
+export {
+  PM_WORKING_DAYS,
+  pmDayChecks,
+  pmRounds,
+  pmWorkingDayFrom,
+  type PmCheckTicks,
+  type PmDayChecks,
+  type PmTypedCalendarPlan,
+} from './pm-rounds.js';
 export * from './pm-schedule.js';
 export * from './exports/types.js';
 export { workbookSheets } from './exports/workbook.js';

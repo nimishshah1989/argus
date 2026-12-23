@@ -1,0 +1,24 @@
+/* The points of a check (ADR 0278): the words, then OK or Not OK, on one line where they fit. */
+.v2-app .v2-floor-checks {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-app .v2-floor-checks > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--color-v2-line-soft);
+}
+.v2-app .v2-floor-checks > li > span {
+  flex: 1 1 12rem;
+  overflow-wrap: anywhere;
+}
+.v2-app .v2-floor-check-form {
+  display: grid;
+  gap: var(--space-v2-inner);
+}

@@ -3,13 +3,14 @@ import type { ActorContext } from '@uptimo/domain';
 import { canAnswerPm, canPlanPm, canStartPm, type PmAction } from '@uptimo/domain/pm-lifecycle';
 import type { PmOccurrenceCommand } from '@uptimo/shared';
 import { refuse, type Refusal } from '../../kernel/index.js';
-import { machinesByIds, pmPlanForMachine, pmPlansByIds } from '../plant/index.js';
+import { machinesByIds, pmPlanForMachine, pmPlansByIds, typedPmPlans } from '../plant/index.js';
 import { lockPmSchedule, pmTicketFacts } from '../tickets/index.js';
-import { auditPm, isRefusal, movePm, SYSTEM, toleranceOf, type PmEnv } from './core.js';
+import { auditPm, isDirect, isRefusal, movePm, SYSTEM, toleranceOf, type PmEnv } from './core.js';
 import { tellAssigned, tellMaintenance, tellProductionMoved } from './notices.js';
 import { assignmentsOf } from './repo/assignments.js';
 import { insertOccurrence, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { startPm } from './start.js';
+import { isCheckPlan } from './type-dates.js';
 import { settleWithTicket } from './ticket-listener.js';
 
 export const FORBIDDEN = refuse(403, 'forbidden', 'You do not have permission for this action');
@@ -42,13 +43,13 @@ async function tellAfter(
   client: PoolClient,
   env: PmEnv,
   command: PmOccurrenceCommand,
-  moved: { before: OccurrenceRow; after: OccurrenceRow; cell: string | null },
+  moved: { before: OccurrenceRow; after: OccurrenceRow; cell: string | null; direct: boolean },
 ): Promise<void> {
   const { before, after, cell } = moved;
   if (command === 'confirm') await tellMaintenance(client, env, after, 'pm.confirmed');
   if (command === 'propose-date') await tellMaintenance(client, env, after, 'pm.date_proposed');
   // Production is told of a move only when it knew the old date; a date nobody was asked about just moves.
-  if (command === 'move' && (before.notifiedAt || before.confirmedAt))
+  if (command === 'move' && !moved.direct && (before.notifiedAt || before.confirmedAt))
     await tellProductionMoved(client, env, after, cell);
   // A start from confirmed is the lock as well, so the people planned on the date hear of it the same way.
   if (command === 'lock' || (command === 'start' && before.state === 'confirmed')) {
@@ -107,21 +108,38 @@ export async function runPmCommand(
       : await movePm(env, occ, ACTION[input.command], {
           toleranceDays: toleranceOf(plan),
           newDate: input.plannedOn,
+          direct: isDirect(plan),
           reason: input.reason,
         });
   if (isRefusal(moved)) return moved;
-  await tellAfter(client, env, input.command, { before: occ, after: moved, cell });
+  await tellAfter(client, env, input.command, {
+    before: occ,
+    after: moved,
+    cell,
+    direct: isDirect(plan),
+  });
   return moved;
 }
 
+/** The plan a new date is a date of: the PM type asked for (a job, not a check: ADR 0278), else the full PM. */
+async function planFor(
+  client: PoolClient,
+  tenantId: string,
+  input: { machineId: string; typeId?: string },
+) {
+  if (!input.typeId) return pmPlanForMachine(client, tenantId, input.machineId);
+  const typed = await typedPmPlans(client, tenantId, input.machineId);
+  return typed.find((p) => p.active && p.type.id === input.typeId && !isCheckPlan(p)) ?? null;
+}
+
 /**
- * Maintenance adds one date by hand: the machine's effective plan, the day, state `proposed`. The daily run sends
- * production its notice once the day is inside the notice window.
+ * Maintenance adds one date by hand: the machine's effective plan, the day, state `proposed` (locked at once for a PM
+ * type production is not asked about). The daily run sends production its notice once the day is inside the window.
  */
 export async function createPmOccurrence(
   client: PoolClient,
   env: PmEnv,
-  input: { machineId: string; plannedOn: string; reason?: string },
+  input: { machineId: string; plannedOn: string; typeId?: string; reason?: string },
 ): Promise<OccurrenceRow | Refusal> {
   const machine = (await machinesByIds(client, env.tenantId, [input.machineId]))[0];
   if (!machine) return refuse(404, 'not_found', 'Unknown machine', 'machineId');
@@ -129,13 +147,17 @@ export async function createPmOccurrence(
     return refuse(422, 'validation', 'Machine is scrapped', 'machineId');
   if (input.plannedOn < env.today)
     return refuse(422, 'validation', 'The date cannot be in the past', 'plannedOn');
-  const plan = await pmPlanForMachine(client, env.tenantId, input.machineId);
-  if (!plan) return refuse(422, 'validation', 'This machine has no PM plan', 'machineId');
+  const plan = await planFor(client, env.tenantId, input);
+  if (!plan)
+    return input.typeId
+      ? refuse(422, 'validation', 'This machine does not have that PM type', 'typeId')
+      : refuse(422, 'validation', 'This machine has no PM plan', 'machineId');
   const created = await insertOccurrence(client, env.tenantId, {
     planId: plan.id,
     machineId: input.machineId,
     plannedOn: input.plannedOn,
     source: 'manual',
+    agreed: isDirect(plan),
   });
   if (!created)
     return refuse(409, 'conflict', 'This machine already has a PM date on that day', 'plannedOn');

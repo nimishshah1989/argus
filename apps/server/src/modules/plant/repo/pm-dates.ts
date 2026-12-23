@@ -28,7 +28,7 @@ export async function datedPmPlan(
 ): Promise<{ id: string; added: boolean }> {
   const own = (
     await client.query<{ id: string }>(
-      'SELECT id FROM pm_plan WHERE machine_id = $1 AND title = $2 ORDER BY created_at LIMIT 1',
+      'SELECT id FROM pm_plan WHERE machine_id = $1 AND title = $2 AND pm_type_id IS NULL ORDER BY created_at LIMIT 1',
       [input.machineId, PM_DATES_TITLE],
     )
   ).rows[0];
@@ -36,7 +36,7 @@ export async function datedPmPlan(
   const old = (
     await client.query<{ checklist: unknown }>(
       `SELECT checklist FROM pm_plan WHERE machine_id = $1 AND title <> $2
-       ORDER BY active DESC, updated_at DESC LIMIT 1`,
+         AND pm_type_id IS NULL ORDER BY active DESC, updated_at DESC LIMIT 1`,
       [input.machineId, PM_DATES_TITLE],
     )
   ).rows[0];
@@ -57,14 +57,14 @@ export async function datedPmPlan(
   return { id: row.id, added: true };
 }
 
-/** Switches off every active plan but the ones named; returns how many. */
+/** Switches off every active plan of the full PM but the ones named; returns how many. */
 export async function retirePmPlansExcept(
   client: PoolClient,
   keep: readonly string[],
 ): Promise<number> {
   const result = await client.query(
     `UPDATE pm_plan SET active = false, updated_at = now()
-     WHERE active AND NOT (id = ANY($1::uuid[]))`,
+     WHERE active AND pm_type_id IS NULL AND NOT (id = ANY($1::uuid[]))`,
     [keep],
   );
   return result.rowCount ?? 0;

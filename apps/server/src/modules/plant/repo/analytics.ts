@@ -84,7 +84,7 @@ export async function pmPlansForEngine(tx: Db): Promise<Row[]> {
     await tx.query(
       `SELECT id, machine_id, category, interval_days, created_at, last_done_on::text AS last_done_on,
               active, updated_at
-         FROM pm_plan ORDER BY created_at, id`,
+         FROM pm_plan WHERE pm_type_id IS NULL ORDER BY created_at, id`,
     )
   ).rows;
 }
@@ -102,7 +102,8 @@ export async function waitReasonsForInsights(tx: Db): Promise<Row[]> {
 export async function pmPlansForInsights(tx: Db): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT id, machine_id, category, title, interval_days, checklist, active FROM pm_plan ORDER BY created_at, id`,
+      `SELECT id, machine_id, category, title, interval_days, checklist, active FROM pm_plan
+        WHERE pm_type_id IS NULL ORDER BY created_at, id`,
     )
   ).rows;
 }

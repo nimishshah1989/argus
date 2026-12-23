@@ -94,6 +94,7 @@ import { elevateWorkGu } from './elevate-work.gu.js';
 import { lastTimeGu } from './last-time.gu.js';
 import { deskAppGu } from './desk-app.gu.js';
 import { pmBoardGu } from './pm-board.gu.js';
+import { pmTypesGu } from './pm-types.gu.js';
 import { teamReviewGu } from './team-review.gu.js';
 import { breakdownReviewGu } from './breakdown-review.gu.js';
 
@@ -180,6 +181,7 @@ export const gu = {
   ...lastTimeGu,
   ...deskAppGu,
   ...pmBoardGu,
+  ...pmTypesGu,
   ...teamReviewGu,
   ...breakdownReviewGu,
   ...logPulseGu,

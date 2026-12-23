@@ -1,13 +1,21 @@
 import type { PoolClient } from 'pg';
 import {
   pmCalendar,
+  pmDayChecks,
   type PmCalendarDate,
   type PmCalendarPlan,
   type PmCalendarTicket,
+  type PmCheckTicks,
+  type PmTypedCalendarPlan,
 } from '@uptimo/domain';
 import { addDays, type PmCalendarItem, type PmCalendarReply } from '@uptimo/shared';
 import { tenantInfo } from '../identity/index.js';
-import { machinesByIds, pmPlansForScheduling } from '../plant/index.js';
+import {
+  machinesByIds,
+  pmPlansForScheduling,
+  typedPmPlanIds,
+  typedPmPlans,
+} from '../plant/index.js';
 import {
   pmTicketsAwaitingSignature,
   pmTicketsClosedBetween,
@@ -18,6 +26,7 @@ import {
   machinesWithOpenOccurrence,
   ticketsWithDate,
 } from './repo/occurrences.js';
+import { checksBetween, lastChecksBefore } from './repo/checks.js';
 import { occurrenceReplies } from './view.js';
 
 /** The widest tolerance a plan can have (`pmToleranceDays`): a day this far outside the range can still crowd it. */
@@ -47,6 +56,7 @@ async function datesAround(
     stage: date.stage,
     ticketId: date.ticket?.id ?? null,
     ...(date.ticket ? { jobStatus: date.ticket.status } : {}),
+    ...(date.typeName ? { typeName: date.typeName } : {}),
   }));
 }
 
@@ -65,6 +75,7 @@ async function undatedWork(
     client,
     tenantId,
     allPlans.map((plan) => plan.machineId),
+    await typedPmPlanIds(client, tenantId),
   );
   const plans = allPlans.filter((plan) => !dated.has(plan.machineId));
   const tickets = await pmTicketsForCalendar(client, tenantId);
@@ -111,6 +122,49 @@ async function undatedWork(
   };
 }
 
+/** The other PM types of every machine, as the calendar plans them round after round (ADR 0278). */
+async function otherTypes(client: PoolClient, tenantId: string): Promise<PmTypedCalendarPlan[]> {
+  const plans = await typedPmPlans(client, tenantId);
+  const ids = [...new Set(plans.map((plan) => plan.machineId))];
+  const codes = new Map(
+    (await machinesByIds(client, tenantId, ids)).map((machine) => [machine.id, machine.code]),
+  );
+  return plans.map((plan) => ({
+    planId: plan.id,
+    machineId: plan.machineId,
+    machineCode: codes.get(plan.machineId) ?? '',
+    title: plan.type.name,
+    createdAt: plan.createdAt.toISOString(),
+    lastDoneOn: plan.lastDoneOn,
+    intervalDays: plan.intervalDays,
+    typeId: plan.type.id,
+    doneBy: plan.type.doneBy,
+    askProduction: plan.type.askProduction,
+  }));
+}
+
+/** What was ticked at the machines in the range, and the last tick before it, by machine and type (ADR 0278). */
+async function ticksIn(
+  client: PoolClient,
+  tenantId: string,
+  range: Range,
+): Promise<(plan: PmTypedCalendarPlan) => PmCheckTicks> {
+  const found = new Map<string, { days: string[]; notOk: string[] }>();
+  const of = (one: { machineId: string; typeId: string }) => {
+    const key = `${one.machineId} ${one.typeId}`;
+    const ticks = found.get(key) ?? { days: [], notOk: [] };
+    found.set(key, ticks);
+    return ticks;
+  };
+  for (const row of await lastChecksBefore(client, tenantId, range.from))
+    of(row).days.push(row.doneOn);
+  for (const row of await checksBetween(client, tenantId, range)) {
+    of(row).days.push(row.doneOn);
+    if (row.points.some((point) => !point.ok)) of(row).notOk.push(row.doneOn);
+  }
+  return of;
+}
+
 /**
  * The calendar read (ADR 0148, after 50a's R2): the plant's planned PM dates around the range are the truth. A
  * machine with no live date anywhere falls back to its effective plan's next due, and an open PM job that no date
@@ -126,10 +180,20 @@ export async function pmCalendarFor(
   const today = now.toLocaleDateString('en-CA', { timeZone });
   const dates = await datesAround(client, tenantId, range);
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
-  const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
+  const typed = await otherTypes(client, tenantId);
+  const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone, typed }, dates);
+  const ticks = typed.length > 0 ? await ticksIn(client, tenantId, range) : undefined;
+  const checks = pmDayChecks(typed, { ...range, today, timeZone }, ticks);
   const closed = await closedJobsWithoutDate(client, tenantId, { ...range, timeZone });
   const items = [...withFrequency(calendar.items, plans), ...closed];
-  return { from: range.from, to: range.to, today, cap: calendar.cap, items };
+  return {
+    from: range.from,
+    to: range.to,
+    today,
+    cap: calendar.cap,
+    items,
+    ...(checks.length > 0 ? { checks } : {}),
+  };
 }
 
 /**

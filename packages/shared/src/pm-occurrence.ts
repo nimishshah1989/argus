@@ -76,7 +76,13 @@ export type PmOccurrenceQuery = z.infer<typeof pmOccurrenceQuerySchema>;
 
 /** `POST /pm/occurrences`: maintenance adds one date by hand, on the machine's effective plan. */
 export const pmOccurrenceCreateSchema = z
-  .object({ machineId: id, plannedOn: calendarDay, reason })
+  .object({
+    machineId: id,
+    plannedOn: calendarDay,
+    /** One of the machine's other PM types (ADR 0278); left out, the date is the full PM's. */
+    typeId: id.optional(),
+    reason,
+  })
   .strict();
 export type PmOccurrenceCreate = z.infer<typeof pmOccurrenceCreateSchema>;
 
@@ -150,6 +156,12 @@ export const pmOccurrenceReplySchema = z
     ticket: z.object({ id, ref: z.string(), status: z.string() }).strict().nullable(),
     /** On a done date: its filed report still misses a signature (ADR 0276 rule 5). Absent when all three signed. */
     signoffPending: z.literal(true).optional(),
+    /** The PM type's name (ADR 0278); absent on the full PM. */
+    typeName: z.string().optional(),
+    /** How long this PM takes, in minutes; absent when nobody has said. */
+    standardMinutes: z.number().int().positive().optional(),
+    /** This PM type starts from its date: production is not asked to agree the day first (ADR 0278). */
+    direct: z.literal(true).optional(),
   })
   .strict();
 export type PmOccurrenceReply = z.infer<typeof pmOccurrenceReplySchema>;

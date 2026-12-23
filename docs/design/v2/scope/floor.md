@@ -223,3 +223,7 @@ Page order for `gallery/floor-order.spec.ts` is the whole of `apps/web/e2e/galle
 - 23 Dec (demo check): PM and inspection jobs no longer show in My complaints, nor their Cancel button: whoever starts a
   PM is stored as its reporter, but it is no complaint. They stay under PM jobs. A PM job's and an upcoming PM's pill
   now read the PM flow board's words ("Waiting for production", "Approved", "Scheduled", "Being worked").
+- 23 Dec (ADR 0278): an upcoming PM that is not the full one prints its type's name first ("Weekly round").
+- 23 Dec (Bhaven PM30, ADR 0278): "Checks today" on the PM tab, while there are any: a card for each machine's check with
+  its points, OK or Not OK each, "All points OK" and "Save the check". A saved one says who and when, names what was not
+  OK and links to the report on that machine. Under the PM jobs of a maintenance login, first for everyone else.

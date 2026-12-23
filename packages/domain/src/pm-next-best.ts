@@ -1,5 +1,6 @@
 import { addDays, type PmDayBlock } from '@uptimo/shared';
-import { PM_CAP, PM_WORKING_DAYS } from './pm-schedule.js';
+import { PM_WORKING_DAYS } from './pm-rounds.js';
+import { PM_CAP } from './pm-schedule.js';
 
 /**
  * The next-best days for a planned PM whose date production refuses (ADR 0098). The rule is Bhavin's, with three more

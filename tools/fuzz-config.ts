@@ -119,6 +119,12 @@ export const SOURCES: readonly Source[] = [
   { name: 'spare_issue', sql: rows('spare_issue') },
   { name: 'pm_occurrence', sql: rows('pm_occurrence') },
   { name: 'pm_plan', sql: rows('pm_plan') },
+  { name: 'pm_type', sql: rows('pm_type') },
+  ...pair(
+    'machine_pm_type',
+    `SELECT machine_id AS a, pm_type_id AS b FROM pm_plan
+     WHERE tenant_id = $1 AND pm_type_id IS NOT NULL ORDER BY id`,
+  ),
   { name: 'emergency', sql: rows('emergency') },
   {
     name: 'dashboard',
@@ -189,6 +195,10 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
     path: '^/api/v1/machines/\\{id\\}/moves/\\{moveId\\}$',
     params: { id: 'machine', moveId: 'machine_move' },
   },
+  {
+    path: '^/api/v1/machines/\\{id\\}/pm-types/\\{typeId\\}$',
+    params: { id: 'machine_pm_type_a', typeId: 'machine_pm_type_b' },
+  },
   { path: '^/api/v1/machines/\\{id\\}', params: { id: 'machine' } },
   { path: '^/api/v1/(people|planner/people)/\\{id\\}', params: { id: 'person' } },
   { path: '^/api/v1/logins/\\{id\\}$', params: { id: 'login' } },
@@ -196,6 +206,7 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
   { path: '^/api/v1/spare-lines/\\{id\\}', params: { id: 'spare_issue' } },
   { path: '^/api/v1/pm/occurrences/\\{id\\}', params: { id: 'pm_occurrence' } },
   { path: '^/api/v1/settings/pm-plans/\\{id\\}$', params: { id: 'pm_plan' } },
+  { path: '^/api/v1/settings/pm-types/\\{id\\}$', params: { id: 'pm_type' } },
   { path: '^/api/v1/emergencies/\\{id\\}', params: { id: 'emergency' } },
   { path: '^/api/v1/dashboards/\\{id\\}', params: { id: 'dashboard' } },
   {

@@ -17,10 +17,11 @@ export async function pmChecklistFor(
   tx: Db,
   tenantId: string,
   machineId: string | null,
-  plan: { checklist: readonly unknown[] } | null,
+  plan: { checklist: readonly unknown[]; type?: unknown } | null,
 ): Promise<unknown[]> {
   const own = plan?.checklist ?? [];
-  if (own.length > 0 || machineId === null) return effectiveChecklist(own, []);
+  // Another PM type has its own points or none: never the full PM's (ADR 0278).
+  if (own.length > 0 || machineId === null || plan?.type) return effectiveChecklist(own, []);
   // The category plan the resolver itself would take (R3): the most recently updated active one.
   const row = (
     await tx.query(
@@ -118,7 +119,8 @@ export async function setMachineChecklists(
   for (const [machineId, entry] of lists) {
     const changed = await tx.query(
       `UPDATE pm_plan SET checklist = $3::jsonb, updated_at = now()
-        WHERE tenant_id = $1 AND machine_id = $2 AND active AND checklist IS DISTINCT FROM $3::jsonb`,
+        WHERE tenant_id = $1 AND machine_id = $2 AND active AND pm_type_id IS NULL
+          AND checklist IS DISTINCT FROM $3::jsonb`,
       [tenantId, machineId, JSON.stringify(entry.items)],
     );
     if ((changed.rowCount ?? 0) > 0) {
@@ -126,7 +128,7 @@ export async function setMachineChecklists(
       continue;
     }
     const held = await tx.query(
-      'SELECT 1 FROM pm_plan WHERE tenant_id = $1 AND machine_id = $2 AND active LIMIT 1',
+      'SELECT 1 FROM pm_plan WHERE tenant_id = $1 AND machine_id = $2 AND active AND pm_type_id IS NULL LIMIT 1',
       [tenantId, machineId],
     );
     if (held.rowCount) counts.unchanged += 1;
@@ -139,7 +141,7 @@ export async function setMachineChecklists(
 export async function plannedMachineCodes(tx: Db, tenantId: string): Promise<string[]> {
   const rows = await tx.query<{ code: string }>(
     `SELECT DISTINCT m.code FROM pm_plan p JOIN machine m ON m.tenant_id = p.tenant_id AND m.id = p.machine_id
-      WHERE p.tenant_id = $1 AND p.active ORDER BY m.code`,
+      WHERE p.tenant_id = $1 AND p.active AND p.pm_type_id IS NULL ORDER BY m.code`,
     [tenantId],
   );
   return rows.rows.map((r) => r.code);

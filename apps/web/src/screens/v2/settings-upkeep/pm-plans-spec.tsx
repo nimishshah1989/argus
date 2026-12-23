@@ -82,6 +82,7 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
     },
     { name: 'category', labelKey: 'pm.plans.field.category' },
     { name: 'intervalDays', labelKey: 'pm.plans.field.interval', required: true },
+    { name: 'standardMinutes', labelKey: 'pmtypes.field.minutes' },
     { name: 'meterInterval', labelKey: 'pm.plans.field.meterInterval' },
     { name: 'meterTolerance', labelKey: 'pm.plans.field.meterTolerance' },
     { name: 'lastMeterReading', labelKey: 'pm.plans.field.lastMeterReading' },

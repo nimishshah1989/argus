@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import type { PmDoneBy } from '@uptimo/shared/pm-types';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -34,6 +35,19 @@ export interface PmPlan {
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
+  /** The PM type this row is a machine's copy of (ADR 0278); null for the full PM, the first type. */
+  type: PmPlanType | null;
+  /** How long this PM takes, in minutes: the machine's own figure, else its type's; null when nobody has said. */
+  standardMinutes: number | null;
+}
+
+/** What a plan takes from its PM type besides its frequency, time and checklist (ADR 0278). */
+export interface PmPlanType {
+  id: string;
+  name: string;
+  doneBy: PmDoneBy;
+  /** Production agrees the day first, as for the full PM (ADR 0095). */
+  askProduction: boolean;
 }
 
 export interface AssetRegisterInput {
@@ -65,22 +79,26 @@ export interface AssetRegisterRow {
   updatedAt: Date;
 }
 
-const PM_PLAN_COLUMNS = `id, machine_id, category, title, interval_days,
-  meter_interval::float8 AS meter_interval, meter_tolerance::float8 AS meter_tolerance,
-  last_meter_reading::float8 AS last_meter_reading, last_done_on::text AS last_done_on,
-  checklist, active, created_at, updated_at`;
-
-/** The same columns, qualified for the scheduling join over `machine` (both tables have `id`, `category`, ...). */
-const PM_PLAN_SCHEDULE_COLUMNS = `p.id, p.machine_id, p.category, p.title, p.interval_days,
+/**
+ * A plan's columns as its machine runs it (ADR 0278): a row of a PM type takes the type's name, and its frequency, time
+ * and checklist wherever the machine has none of its own. The full PM's rows have no type and read as stored.
+ */
+export const PM_PLAN_COLUMNS = `p.id, p.machine_id, p.category, COALESCE(t.name, p.title) AS title,
+  COALESCE(p.interval_days, t.interval_days) AS interval_days,
   p.meter_interval::float8 AS meter_interval, p.meter_tolerance::float8 AS meter_tolerance,
   p.last_meter_reading::float8 AS last_meter_reading, p.last_done_on::text AS last_done_on,
-  p.checklist, p.active, p.created_at, p.updated_at`;
+  CASE WHEN t.id IS NOT NULL AND p.checklist = '[]'::jsonb THEN t.checklist ELSE p.checklist END AS checklist,
+  p.active AND COALESCE(t.active, true) AS active, p.created_at, p.updated_at,
+  COALESCE(p.standard_minutes, t.standard_minutes) AS standard_minutes,
+  t.id AS type_id, t.name AS type_name, t.done_by AS type_done_by, t.ask_production AS type_ask_production`;
+export const PM_PLAN_FROM =
+  'pm_plan p LEFT JOIN pm_type t ON t.tenant_id = p.tenant_id AND t.id = p.pm_type_id';
 
 export const ASSET_COLUMNS = `id, kind, machine_id, vendor, reference, starts_on::text AS starts_on,
   ends_on::text AS ends_on, due_on::text AS due_on, lead_days, owner_person_id, notes,
   created_at, updated_at`;
 
-function pmPlanRow(row: Record<string, unknown>): PmPlan {
+export function pmPlanRow(row: Record<string, unknown>): PmPlan {
   return {
     id: row.id as string,
     machineId: (row.machine_id as string | null) ?? null,
@@ -95,6 +113,15 @@ function pmPlanRow(row: Record<string, unknown>): PmPlan {
     active: row.active === true,
     createdAt: new Date(row.created_at as string | number | Date),
     updatedAt: new Date(row.updated_at as string | number | Date),
+    type: row.type_id
+      ? {
+          id: row.type_id as string,
+          name: row.type_name as string,
+          doneBy: row.type_done_by as PmDoneBy,
+          askProduction: row.type_ask_production === true,
+        }
+      : null,
+    standardMinutes: (row.standard_minutes as number | null) ?? null,
   };
 }
 
@@ -127,7 +154,9 @@ export async function insertPmPlan(
       `INSERT INTO pm_plan (tenant_id, machine_id, category, title, interval_days, meter_interval,
          meter_tolerance, last_meter_reading, last_done_on, checklist, active, created_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,COALESCE($12, now()))
-       RETURNING ${PM_PLAN_COLUMNS}`,
+       RETURNING id, machine_id, category, title, interval_days, meter_interval::float8 AS meter_interval,
+         meter_tolerance::float8 AS meter_tolerance, last_meter_reading::float8 AS last_meter_reading,
+         last_done_on::text AS last_done_on, checklist, active, created_at, updated_at`,
       [
         tenantId,
         draft.machineId ?? null,
@@ -155,8 +184,8 @@ export async function pmPlanById(
 ): Promise<PmPlan | null> {
   const row = (
     await tx.query(
-      `SELECT ${PM_PLAN_COLUMNS} FROM pm_plan WHERE tenant_id = $1 AND id = $2${
-        lock === 'update' ? ' FOR UPDATE' : ''
+      `SELECT ${PM_PLAN_COLUMNS} FROM ${PM_PLAN_FROM} WHERE p.tenant_id = $1 AND p.id = $2${
+        lock === 'update' ? ' FOR UPDATE OF p' : ''
       }`,
       [tenantId, id],
     )
@@ -173,14 +202,14 @@ export async function pmPlansByIds(
   if (ids.length === 0) return new Map();
   const rows = (
     await tx.query(
-      `SELECT ${PM_PLAN_COLUMNS} FROM pm_plan WHERE tenant_id = $1 AND id = ANY($2::uuid[])`,
+      `SELECT ${PM_PLAN_COLUMNS} FROM ${PM_PLAN_FROM} WHERE p.tenant_id = $1 AND p.id = ANY($2::uuid[])`,
       [tenantId, ids],
     )
   ).rows;
   return new Map(rows.map((row) => [row.id as string, pmPlanRow(row as Record<string, unknown>)]));
 }
 
-/** The machine's one active machine plan (R3): the settings screen refuses a second one with a 409. */
+/** The machine's one active machine plan of the full PM (R3): the settings screen refuses a second one with a 409. */
 export async function activePlanForMachine(
   tx: Db,
   tenantId: string,
@@ -189,10 +218,10 @@ export async function activePlanForMachine(
 ): Promise<PmPlan | null> {
   const row = (
     await tx.query(
-      `SELECT ${PM_PLAN_COLUMNS} FROM pm_plan
-        WHERE tenant_id = $1 AND machine_id = $2 AND active
-          AND ($3::uuid IS NULL OR id <> $3)
-        ORDER BY updated_at DESC LIMIT 1`,
+      `SELECT ${PM_PLAN_COLUMNS} FROM ${PM_PLAN_FROM}
+        WHERE p.tenant_id = $1 AND p.machine_id = $2 AND p.active AND p.pm_type_id IS NULL
+          AND ($3::uuid IS NULL OR p.id <> $3)
+        ORDER BY p.updated_at DESC LIMIT 1`,
       [tenantId, machineId, exceptId ?? null],
     )
   ).rows[0];
@@ -210,16 +239,16 @@ function scheduledPlanRow(row: Record<string, unknown>): PmScheduledPlan {
 }
 
 /**
- * One effective plan per machine (R3): an active machine plan, else the most recently updated active category plan
- * for the machine's category, with scrapped machines left out. `pm.generate` reads this; the settings screen uses
+ * One effective plan of the full PM per machine (R3): an active machine plan, else the most recently updated active category plan
+ * for the machine's category, with scrapped machines left out. The other PM types are `typedPmPlans`' (ADR 0278). `pm.generate` reads this; the settings screen uses
  * `activePlanForMachine` to refuse a duplicate and the ticket detail uses `pmPlanForMachine`.
  */
 export async function pmPlansForScheduling(tx: Db, tenantId: string): Promise<PmScheduledPlan[]> {
   const rows = (
     await tx.query(
-      `SELECT DISTINCT ON (m.id) m.id AS target_machine_id, ${PM_PLAN_SCHEDULE_COLUMNS}
+      `SELECT DISTINCT ON (m.id) m.id AS target_machine_id, ${PM_PLAN_COLUMNS}
          FROM machine m
-         JOIN pm_plan p ON p.tenant_id = m.tenant_id AND p.active
+         JOIN (${PM_PLAN_FROM}) ON p.tenant_id = m.tenant_id AND p.active AND p.pm_type_id IS NULL
            AND (p.machine_id = m.id OR (p.machine_id IS NULL AND p.category = m.category))
         WHERE m.tenant_id = $1 AND m.status <> 'scrapped'
         ORDER BY m.id, (p.machine_id IS NOT NULL) DESC, p.updated_at DESC`,
@@ -230,7 +259,7 @@ export async function pmPlansForScheduling(tx: Db, tenantId: string): Promise<Pm
 }
 
 /**
- * The machine's effective plan (R3): its active machine plan, else the active category plan for its category. The
+ * The machine's effective plan of the full PM (R3): its active machine plan, else the active category plan for its category. The
  * one resolver `pm.generate`, the ticket detail and the close share; a switched-off plan resolves to null.
  */
 export async function pmPlanForMachine(
@@ -241,13 +270,13 @@ export async function pmPlanForMachine(
 ): Promise<PmPlan | null> {
   const row = (
     await tx.query(
-      `SELECT ${PM_PLAN_COLUMNS} FROM pm_plan p
-        WHERE p.tenant_id = $1 AND p.active
+      `SELECT ${PM_PLAN_COLUMNS} FROM ${PM_PLAN_FROM}
+        WHERE p.tenant_id = $1 AND p.active AND p.pm_type_id IS NULL
           AND (p.machine_id = $2
             OR (p.machine_id IS NULL
               AND p.category = (SELECT category FROM machine WHERE tenant_id = $1 AND id = $2)))
         ORDER BY (p.machine_id IS NOT NULL) DESC, p.updated_at DESC
-        LIMIT 1${lock === 'update' ? ' FOR UPDATE' : ''}`,
+        LIMIT 1${lock === 'update' ? ' FOR UPDATE OF p' : ''}`,
       [tenantId, machineId],
     )
   ).rows[0];

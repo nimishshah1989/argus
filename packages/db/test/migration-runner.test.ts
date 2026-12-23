@@ -108,6 +108,9 @@ const ARTIFACTS: Record<string, string> = {
   '0115_same_company_links.sql': `SELECT EXISTS (
       SELECT 1 FROM pg_constraint WHERE conname = 'asset_register_owner_tenant_fk')
     AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'intervention_decider_tenant_fk') AS installed`,
+  '0121_pm_type.sql': `SELECT to_regclass('public.pm_type') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'pm_plan_type_tenant_fk') AS installed`,
+  '0122_pm_check.sql': `SELECT to_regclass('public.pm_check') IS NOT NULL AS installed`,
   '0125_machine_model.sql': `SELECT to_regclass('public.machine_model') IS NOT NULL AS installed`,
   '0130_feedback_report.sql': `SELECT to_regclass('public.feedback_report') IS NOT NULL AS installed`,
   '0135_pm_occurrence_requests.sql': `SELECT EXISTS (

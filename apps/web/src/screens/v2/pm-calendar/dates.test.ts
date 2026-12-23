@@ -163,3 +163,47 @@ describe('the calendar’s write, by what the chip is', () => {
     );
   });
 });
+
+describe('the other PM types on the calendar (ADR 0278)', () => {
+  const weekly = (day: string) =>
+    item({
+      occurrenceId: null,
+      stage: null,
+      planId: ID(60),
+      title: 'Weekly round',
+      typeName: 'Weekly round',
+      scheduledOn: day,
+      movable: false,
+    });
+
+  it('keys each round of one plan apart, names it on the chip, and leaves the full PM’s chip as it was', () => {
+    const shown = model([weekly('2026-12-16'), weekly('2026-12-23'), item({})]);
+    expect(new Set(shown.events.map((e) => e.id)).size).toBe(3);
+    expect(shown.events.map((e) => e.kind)).toEqual(['Weekly round', 'Weekly round', undefined]);
+  });
+
+  it('waits for nobody when production is not asked', () => {
+    const [asked, direct] = model([
+      weekly('2026-12-16'),
+      { ...weekly('2026-12-23'), direct: true },
+    ]).events;
+    expect([asked!.look?.icon, direct!.look?.icon]).toEqual(['clock', 'decision']);
+  });
+
+  it('counts the shown month’s checks per day, and has no table without them', () => {
+    const check = (day: string) => ({ typeId: ID(70), name: 'Daily check', day, machines: 12 });
+    const shown = pmCalendarModel(
+      {
+        calendar: { ...GRID, items: [], checks: [check('2026-12-16'), check('2027-01-02')] },
+        compliance: undefined,
+        asOf: '2026-12-15',
+        canMove: true,
+      },
+      t,
+    );
+    expect(shown.checks).toMatchObject([
+      { name: 'Daily check', machines: 12, day: { iso: '2026-12-16' } },
+    ]);
+    expect(model([]).checks).toEqual([]);
+  });
+});

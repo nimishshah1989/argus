@@ -21,3 +21,14 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 - 22 Dec sweep: the duty roster, escalation ladder and asset register pickers leave out sign-in seats (a person whose only login is the live board or the admin, `systemOnly` on `/config` people).
 
 - 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeats the row's own columns, is cut to one line, so a row is two lines high (People rows 190 px to 57 px). The phone keeps the whole line. Nothing removed.
+
+## PM types (Bhaven PM30 and PM31, 23 Dec 2026; ADR 0278; Nimish approved the screen on the card "Approve all four")
+
+| Item                                                      | Source            | v2  | Where in v2                                                        |
+| --------------------------------------------------------- | ----------------- | --- | ------------------------------------------------------------------ |
+| The list of PM types, kept by the admin                   | Bhaven PM31       | new | Settings > PM types, one row a type                                |
+| Machine categories a type is for                          | Bhaven PM31       | new | Tick boxes on the type's form                                      |
+| How often, minutes it takes, who does it, points to check | Bhaven PM30       | new | The same form                                                      |
+| "Ask production for the day"                              | PM11, ADR 0278    | new | A tick on the form, off by default                                 |
+| Switch a type off and on                                  | ADR 0278          | new | Button on the row; nothing is deleted                              |
+| Minutes the full PM takes                                 | Bhaven PM30, PM32 | new | "Minutes it takes" on Settings > PM plans, and on the machine page |

@@ -7,6 +7,7 @@ export type PlantPage =
   | 'groups'
   | 'shifts'
   | 'pm-plans'
+  | 'pm-types'
   | 'registers'
   | 'roster'
   | 'ladder'
@@ -27,6 +28,7 @@ type Key =
   | 'plant.menu.groups'
   | 'plant.menu.shifts'
   | 'pm.menu.plans'
+  | 'pmtypes.menu'
   | 'plant.menu.registers'
   | 'plant.menu.roster'
   | 'plant.menu.ladder'
@@ -76,6 +78,7 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   { page: 'groups', key: 'plant.menu.groups', group: 'plant', needs: 'settings.lists' },
   { page: 'shifts', key: 'plant.menu.shifts', group: 'plant', needs: 'settings.lists' },
   { page: 'pm-plans', key: 'pm.menu.plans', group: 'upkeep', needs: 'settings.lists' },
+  { page: 'pm-types', key: 'pmtypes.menu', group: 'upkeep', needs: 'people.manage' },
   { page: 'registers', key: 'plant.menu.registers', group: 'upkeep', needs: 'settings.lists' },
   { page: 'roster', key: 'plant.menu.roster', group: 'upkeep', needs: 'settings.sla' },
   { page: 'ladder', key: 'plant.menu.ladder', group: 'upkeep', needs: 'settings.sla' },

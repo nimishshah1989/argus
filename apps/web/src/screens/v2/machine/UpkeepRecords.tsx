@@ -18,6 +18,7 @@ import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { listPmPlans, PLANS_KEY } from '../pm-dates/api.js';
 import { PmDateDetail } from '../pm-dates/Detail.js';
 import { actorOf } from '../pm-dates/model.js';
+import { MachinePmTypes } from '../pm-types/MachineTypes.js';
 import { PmPlanning } from './PmPlanning.js';
 import { PmNextStep } from './pm-next-step.js';
 import { downloadPmPdf } from '../ticket/parts/PmSignoff.js';
@@ -110,13 +111,14 @@ const useMachineDates = (machineId: string) =>
 function usePlanner() {
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const actor = useMemo(() => (me ? actorOf(me) : null), [me]);
+  const canPlan = actor !== null && canPlanPm(actor);
   const plans = useQuery({
     queryKey: PLANS_KEY,
     queryFn: listPmPlans,
-    enabled: actor !== null && canPlanPm(actor),
+    enabled: canPlan,
     retry: false,
   });
-  return { actor, plans };
+  return { actor, plans, canPlan };
 }
 
 export function MachinePmPlan({
@@ -131,7 +133,7 @@ export function MachinePmPlan({
   onDrawer?: (drawer: DrawerSpec | null) => void;
 }) {
   const t = useT();
-  const { actor, plans } = usePlanner();
+  const { actor, plans, canPlan } = usePlanner();
   const reply = useMachineDates(machineId);
   const openDate = useOpenDate(reply.data, actor, onDrawer);
   if (!reply.data) return null;
@@ -152,6 +154,7 @@ export function MachinePmPlan({
     >
       <div className="v2-stack v2-gap-12">
         <PmNextStep reply={reply.data} actor={actor} />
+        <MachinePmTypes {...{ machineId, code, canPlan }} />
         {plans.data ? (
           <PmPlanning
             machineId={machineId}

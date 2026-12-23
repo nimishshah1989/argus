@@ -26,7 +26,7 @@ import type { Judged, PmCalendarModel, PmJob, PmMoveRequest } from './model.js';
 import { leave, settleMove } from './settle.js';
 import { pmSheets } from './sweep.js';
 import { YearPlan } from './YearPlan.js';
-import { JobsTable, SpreadTable } from './tables.js';
+import { ChecksTable, JobsTable, SpreadTable } from './tables.js';
 
 /** The calendar library is reached only through this `import()`: its chunk loads when a calendar is on screen. */
 const MonthCalendar = lazy(() => import('../../../ui/v2/domain/month-calendar.js'));
@@ -259,6 +259,7 @@ export function PmCalendarView({
         />
       ) : null}
       <JobsTable model={model} onChoose={choose} />
+      <ChecksTable model={model} />
       <SourceLine text={model.source} />
     </EntityShell>
   );

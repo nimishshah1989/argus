@@ -259,6 +259,17 @@ function upcoming(role: FloorRole) {
   };
 }
 
+/** `/pm/checks`: the operator has one check to do today; maintenance has none, so its page has no such list. */
+function checks(role: FloorRole) {
+  const today = ago(0).slice(0, 10);
+  const check = {
+    ...{ machineId: 'm1', machineCode: 'CNC-02', cell: 'Cell 6', typeId: 't1', dueOn: today },
+    ...{ name: 'Daily check', doneBy: 'operator', standardMinutes: 15, done: null },
+    points: [{ id: '1', label: 'Oil level' }],
+  };
+  return { today, cell: 'Cell 6', items: role === 'operator' ? [check] : [] };
+}
+
 /** Answer every /api/v1 call from the invented plant and sign the page in. */
 export async function mockFloor(
   page: Page,
@@ -276,6 +287,7 @@ export async function mockFloor(
     if (path === '/state') return json({ open: OPEN, needReport: [], now: ago(0) });
     if (path === '/config') return json(CONFIG);
     if (path === '/pm/upcoming') return json(upcoming(role));
+    if (path === '/pm/checks') return json(checks(role));
     if (path === '/auth/me') return json(me(role));
     if (path === '/tickets' && route.request().method() === 'POST')
       return json({ ticket: ticket('n1', { machineId: 'm1', problem: 'Spindle alarm' }) });

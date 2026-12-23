@@ -49,5 +49,26 @@ export function setPmCalendar(port?: PmCalendarPort): void {
   calendar = port ?? unwired;
 }
 
+/**
+ * The plan a PM job was raised under: its planned date knows it, and the dates are the pm module's (ADR 0278). Null for a
+ * job no date holds; such a job is always the full PM.
+ */
+export type PmJobPlanPort = (
+  client: PoolClient,
+  tenantId: string,
+  ticketId: string,
+) => Promise<string | null>;
+
+const noDate: PmJobPlanPort = () => Promise.resolve(null);
+let jobPlan: PmJobPlanPort = noDate;
+
+/** Called once, where the modules are registered. Passing nothing takes it away again (a test does). */
+export function setPmJobPlan(port?: PmJobPlanPort): void {
+  jobPlan = port ?? noDate;
+}
+
+export const pmJobPlanOf: PmJobPlanPort = (client, tenantId, ticketId) =>
+  jobPlan(client, tenantId, ticketId);
+
 export const pmCalendarOf: PmCalendarPort = (client, tenantId, range, now) =>
   calendar(client, tenantId, range, now);

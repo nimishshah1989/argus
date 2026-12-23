@@ -15,7 +15,15 @@ import {
 } from '../../analytics/pm-calendar-view.js';
 import { dayValue, machineChip, shortDate } from '../printed-page/printed.js';
 import { calendarPhase, pmStageKey, PHASE_ICON, PHASE_TONE } from '../pm-phase.js';
-import type { Day, JobLook, Judged, OutcomeCount, PmCalendarModel, PmJob } from './model.js';
+import type {
+  Day,
+  JobLook,
+  Judged,
+  OutcomeCount,
+  PmCalendarModel,
+  PmCheckRow,
+  PmJob,
+} from './model.js';
 import { pmCalendarWords } from './words.js';
 
 /**
@@ -38,13 +46,15 @@ export type PmCalendarInput = {
  */
 export const REPLY_FIELDS = {
   reply: {
-    shown: ['from', 'to', 'today', 'cap', 'items'],
+    shown: ['from', 'to', 'today', 'cap', 'items', 'checks'],
     handle: [],
   },
   item: {
     shown: [
       'machineCode',
       'title',
+      'typeName',
+      'direct',
       'stage',
       'dueOn',
       'scheduledOn',
@@ -64,10 +74,13 @@ const dayOf = (iso: string): Day => ({ shown: shortDate(iso), iso, value: dayVal
 const count = (n: number): string => n.toLocaleString('en-IN');
 /**
  * A job's own key, never printed: the planned date's id, else the job's, else the machine's code (a machine has at
- * most one projected next due). A machine can hold several dates in six weeks, so its code alone is not a key.
+ * most one projected next due of its full PM). A machine can hold several dates in six weeks, so its code alone is not
+ * a key, and another PM type comes round several times in them, so its rounds are keyed by plan and day (ADR 0278).
  */
 const idOf = (item: PmCalendarItem): string =>
-  item.occurrenceId ?? item.ticketId ?? item.machineCode;
+  item.occurrenceId ??
+  item.ticketId ??
+  (item.typeName ? `${item.planId}:${item.scheduledOn}` : item.machineCode);
 
 /** The word for a job's state: the planned date's stage, else planned or open. */
 const statusWordOf = (item: PmCalendarItem, t: TFunction): string =>
@@ -103,7 +116,7 @@ function jobOf(
   return {
     id: idOf(item),
     machine: machineChip(item.machineCode),
-    title: item.title,
+    title: item.typeName ?? item.title,
     planned: dayOf(item.scheduledOn),
     due: dayOf(item.dueOn),
     tolerance: {
@@ -145,6 +158,7 @@ function eventOf(
   return {
     id: job.id,
     code: item.machineCode,
+    ...(item.typeName ? { kind: item.typeName } : {}),
     day: item.scheduledOn,
     open: item.status === 'open',
     ...(ended ? { ended } : {}),
@@ -157,6 +171,12 @@ function eventOf(
     look: { tone: job.look.tone as CalendarTone, icon: job.look.icon },
   };
 }
+
+/** The month's checks, a row per day and check, in day order as the server sends them. */
+const checksOf = (calendar: PmCalendarReply, month: string): PmCheckRow[] =>
+  (calendar.checks ?? [])
+    .filter((check) => check.day.startsWith(month))
+    .map((check) => ({ ...check, id: `${check.typeId}:${check.day}`, day: dayOf(check.day) }));
 
 const tone = (id: string): OutcomeCount['tone'] =>
   id === 'onTime' || id === 'done'
@@ -254,7 +274,14 @@ function verdictOf(
 
 function figuresOf(
   view: PmComplianceView | null,
-  load: { jobs: number; days: number; crowded: number; crowdedDays: number; cap: number },
+  load: {
+    jobs: number;
+    days: number;
+    crowded: number;
+    crowdedDays: number;
+    cap: number;
+    otherTypes: boolean;
+  },
   t: TFunction,
 ): FigureData[] {
   const tile = (id: string, label: string, pct: number | null, sub: string): FigureData => ({
@@ -288,14 +315,14 @@ function figuresOf(
       value: count(load.crowded),
       sub:
         load.crowded === 0
-          ? t('v2p.pm.calmSub')
+          ? t(load.otherTypes ? 'pmtypes.calendar.calm' : 'v2p.pm.calmSub')
           : fill(t('v2p.pm.crowdedSub'), { days: count(load.crowdedDays) }),
     },
     {
       id: 'jobs',
       label: t('v2p.pm.jobsFigure'),
       value: count(load.jobs),
-      sub: t('pm.calendar.cap', { cap: load.cap }),
+      sub: t(load.otherTypes ? 'pmtypes.calendar.cap' : 'pm.calendar.cap', { cap: load.cap }),
     },
   ];
 }
@@ -339,6 +366,8 @@ export function pmCalendarModel(input: PmCalendarInput, t: TFunction): PmCalenda
         crowded: crowdedItems.length,
         crowdedDays,
         cap: calendar.cap,
+        // One PM a day is the full PM's rule: with other types about, the words say so (ADR 0278).
+        otherTypes: items.some((item) => item.typeName),
       },
       t,
     ),
@@ -350,6 +379,7 @@ export function pmCalendarModel(input: PmCalendarInput, t: TFunction): PmCalenda
     jobs,
     spread: jobs.filter((job) => job.crowded),
     monthJobs: jobs.filter((job) => job.planned.iso.startsWith(month)),
+    checks: checksOf(calendar, month),
     canMove,
     drill: input.drill ?? null,
     calendarSub: fill(t(canMove ? 'v2p.pm.cal.sub' : 'v2p.pm.cal.subRead'), {

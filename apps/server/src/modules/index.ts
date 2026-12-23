@@ -14,6 +14,7 @@ import { peopleModule } from './people/index.js';
 import { plantModule } from './plant/index.js';
 import {
   plannedPeopleOfTicket,
+  planOfTicket,
   pmCalendarFor,
   pmModule,
   setRosterAvailability,
@@ -23,7 +24,7 @@ import { safetyModule } from './safety/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule } from './roster/index.js';
-import { setPmCalendar, setPmPlannedPeople, ticketsModule } from './tickets/index.js';
+import { setPmCalendar, setPmJobPlan, setPmPlannedPeople, ticketsModule } from './tickets/index.js';
 
 // PM assignment asks the planner who is rostered (ADR 0095); this is the one place the two modules meet.
 setRosterAvailability(rosterAvailability);
@@ -31,6 +32,8 @@ setRosterAvailability(rosterAvailability);
 setPmCalendar(pmCalendarFor);
 // A PM job names the people put on its planned date (Bhaven's roles check, 23 Dec).
 setPmPlannedPeople(plannedPeopleOfTicket);
+// A PM job's checklist is its own PM type's, which its planned date knows (ADR 0278).
+setPmJobPlan(planOfTicket);
 
 export const modules: readonly ModuleDefinition[] = [
   opsModule,

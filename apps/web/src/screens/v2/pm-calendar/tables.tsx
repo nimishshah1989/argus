@@ -4,7 +4,7 @@ import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { EntityChip, EntityOpenContext } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import type { PmCalendarModel, PmCalendarWords, PmJob } from './model.js';
+import type { PmCalendarModel, PmCalendarWords, PmCheckRow, PmJob } from './model.js';
 
 /** A control inside a table row: pressing it must not also open the row's machine. */
 function Own({ children }: { children: ReactNode }) {
@@ -178,6 +178,22 @@ function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Col
 }
 
 /**
+ * A row's key: its machine, and a number from its second PM of the month on. Not the job's id: a move gives a planned
+ * round a date of its own, and the row must stay the same one for the focus to come back to its button.
+ */
+function rowKeys(jobs: readonly PmJob[]): Map<PmJob, string> {
+  const seen = new Map<string, number>();
+  return new Map(
+    jobs.map((job) => {
+      const { label } = job.machine;
+      const n = (seen.get(label) ?? 0) + 1;
+      seen.set(label, n);
+      return [job, n === 1 ? label : `${label}:${n}`];
+    }),
+  );
+}
+
+/**
  * Every PM job of the shown month, with its plan and tolerance. A head or an admin gets "Move to another day" on each job
  * that can still move: the keyboard way to do what a drag does, which has no keyboard.
  */
@@ -197,11 +213,13 @@ export function JobsTable({
     { key: 'planned', label: words.filters.planned, test: (r) => r.status === 'planned' },
   ];
   // The table's own heading shows `words.sub` (demo check 22 Dec: a second copy above it read twice).
+  const keys = rowKeys(model.monthJobs);
   return (
     <>
       <DataTable
         rows={model.monthJobs}
-        rowKey={(r) => r.machine.label}
+        rowKey={(r) => keys.get(r)!}
+        rowLabel={(r) => r.machine.label}
         columns={jobColumns(model, onChoose)}
         filters={filters}
         text={(r) => `${r.machine.label} ${r.title} ${r.planned.shown} ${r.statusWord}`}
@@ -210,5 +228,35 @@ export function JobsTable({
         onOpen={(r) => open(r.machine)}
       />
     </>
+  );
+}
+
+/** The month's checks per day (ADR 0278); nothing at all on a plant with no such PM type. */
+export function ChecksTable({ model }: { model: PmCalendarModel }) {
+  const words = model.words.checks;
+  const c = words.columns;
+  if (!model.checks?.length) return null;
+  const columns: Column<PmCheckRow>[] = [
+    { key: 'day', label: c.day, sortBy: (r) => r.day.value, cell: (r) => r.day.shown },
+    { key: 'name', label: c.name, sortBy: (r) => r.name, cell: (r) => r.name },
+    ...(['machines', 'done', 'notOk'] as const).map((key): Column<PmCheckRow> => ({
+      key,
+      label: c[key],
+      numeric: true,
+      look: 'plain',
+      sortBy: (r) => r[key] ?? -1,
+      cell: (r) => r[key] ?? '—',
+    })),
+  ];
+  return (
+    <DataTable
+      rows={model.checks}
+      rowKey={(r) => r.id}
+      columns={columns}
+      filters={[]}
+      text={(r) => `${r.day.shown} ${r.name}`}
+      words={words}
+      initialSort={{ key: 'day', dir: 'asc' }}
+    />
   );
 }
