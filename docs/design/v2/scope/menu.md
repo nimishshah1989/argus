@@ -74,3 +74,12 @@ route is unchanged, and the search still finds each page by its old name (`aka`)
 `shell-data.test.ts` still fails if any analytics route sits under no entry.
 
 Bhaven's review (19 Dec 2026): Today keeps one tab; Action Center and Team Focus stay under Today without a tab; My dashboard, Emergencies and the Data checklist moved to Park for later (`/analytics/park`, admin and head).
+
+## Park for later off the menu (Nimish, 23 Dec 2026; ADR 0320)
+
+| Item                   | Source        | v2  | Where in v2                                                 |
+| ---------------------- | ------------- | --- | ----------------------------------------------------------- |
+| Park for later entry   | review row 3  | yes | Off the menu and search; `/analytics/park` opens by address |
+| My dashboard           | ADR 0122      | yes | Profile menu (admin, head)                                  |
+| Emergencies, checklist | ADR 0185, r26 | yes | Settings, Records and system                                |
+| Shift KPIs             | review row 59 | yes | Breakdown explorer's second row, last                       |

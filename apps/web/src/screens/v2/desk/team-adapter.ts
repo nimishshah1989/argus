@@ -32,6 +32,9 @@ import type {
 import { waitingFirst } from './team-model.js';
 import { shownRef } from '../ticket-ref.js';
 
+/** A job raised from a PM date: Team keeps it in every list and marks its card PM (ADR 0299). */
+const isPm = (ticket: Ticket): boolean => ticket.raisedChannel === 'pm';
+
 /** v1 `ClosedSection.monthLabel`: `2026-11` as "November 2026", read as UTC. */
 const monthLabel = (month: string): string =>
   new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
@@ -62,6 +65,7 @@ function row(
     machine,
     detail: detail ?? ticket.problem,
     time,
+    ...(isPm(ticket) ? { pm: true as const } : {}),
   };
 }
 
@@ -217,6 +221,7 @@ function workingRows(
       ref: shownRef(ticket.ref),
       machine: machineLabel(ticket, machines),
       jobMinutes: formatMinutes(ticket.figures?.activeMin),
+      ...(isPm(ticket) ? { pm: true as const } : {}),
     };
     // A paused job nobody holds (handed over, not picked up) still shows, without a person.
     if (people.length === 0)

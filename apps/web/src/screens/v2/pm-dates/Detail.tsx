@@ -7,6 +7,7 @@ import type { ActorContext } from '@uptimo/domain';
 import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import type { PmOccurrenceCommand, PmOccurrenceListReply } from '@uptimo/shared';
 import { Button, tierClass } from '../../../ui/v2/button.js';
+import { getConfig } from '../../../api.js';
 import { FactList } from '../../../ui/v2/domain/fact-list.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -18,6 +19,7 @@ import { StagePill, useDayWords } from './Table.js';
 import { pastAllowed } from '../pm-phase.js';
 import { shownRef } from '../ticket-ref.js';
 import { TicketLink } from './TicketLink.js';
+import { PmRequestsCard } from '../ticket/parts/PmRequests.js';
 import { PmPdfButton } from '../ticket/parts/PmSignoff.js';
 
 /** The moves that need no more than a press (and an optional reason). */
@@ -179,6 +181,12 @@ function Moves({ moves, busy, press }: { moves: Move[]; busy: boolean; press: (m
   );
 }
 
+/** Production's requests on this date, with their times on the plant's clock. */
+function DateRequests({ id }: { id: string }) {
+  const config = useQuery({ queryKey: ['config'], queryFn: getConfig });
+  return <PmRequestsCard of={{ occurrenceId: id }} timeZone={config.data?.timeZone} asks />;
+}
+
 /** One planned PM date in the drawer: where it stands, the moves this login may make, its checklist and history. */
 export function PmDateDetail({
   item,
@@ -233,6 +241,7 @@ export function PmDateDetail({
         run={run.mutate}
         close={() => setOpen(null)}
       />
+      <DateRequests id={item.id} />
       {canPlanPm(actor) ? <Checklist planId={item.planId} folded={item.ticket !== null} /> : null}
       <History detail={detail.data} loading={detail.isLoading} />
     </div>

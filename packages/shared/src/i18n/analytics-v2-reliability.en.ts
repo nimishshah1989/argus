@@ -124,6 +124,10 @@ export const analyticsV2ReliabilityEn = {
   'v2r.ww.tableTitle': 'Breakdowns that ran past the Why-Why limit',
   'v2r.ww.headline':
     '{n} breakdowns ran past the Why-Why limit: {done} have a Why-Why, {todo} are waiting.',
+  'v2r.ww.none':
+    'No breakdown in this period ran longer than the Why-Why limit of {hours} hours, so none is waiting for a Why-Why. The limit is set in Settings.',
+  'v2r.ww.noneNoLimit':
+    'No breakdown in this period ran longer than the Why-Why limit set in Settings, so none is waiting for a Why-Why.',
   'v2r.ww.worst': 'The longest was {machine} on {date}, {hours} hrs down. {problem}',
   'v2r.ww.down': 'Down',
   'v2r.ww.status': 'Status',

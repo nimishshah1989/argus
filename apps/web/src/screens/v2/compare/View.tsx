@@ -6,49 +6,16 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { Points } from '../../../ui/v2/points.js';
 import { Row } from '../../../ui/v2/row.js';
-import { Segmented } from '../../../ui/v2/segmented.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { TrendChart } from '../../../ui/v2/trend-chart.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
 import { EntityShell } from '../entity/EntityShell.js';
-import type { CompareActions, CompareModel } from './model.js';
+import type { CompareActions, CompareKind, CompareModel } from './model.js';
+import { ComparePicker } from './picker.js';
 
 const ignore = () => {};
-
-/** Which two machines: one choice for each side; picking the other side's machine swaps them. */
-function Pickers({
-  model,
-  onPick,
-}: {
-  model: CompareModel;
-  onPick: Required<CompareActions>['onPick'];
-}) {
-  const { pick, words } = model;
-  return (
-    <div className="v2-row v2-gap-12">
-      <div className="v2-row v2-gap-8">
-        <span className="v2-sub">{words.pickA}</span>
-        <Segmented
-          label={words.pickA}
-          options={pick.options}
-          value={pick.a}
-          onChange={(a) => onPick(a === pick.b ? { a, b: pick.a } : { a, b: pick.b })}
-        />
-      </div>
-      <div className="v2-row v2-gap-8">
-        <span className="v2-sub">{words.pickB}</span>
-        <Segmented
-          label={words.pickB}
-          options={pick.options}
-          value={pick.b}
-          onChange={(b) => onPick(b === pick.a ? { a: pick.b, b } : { a: pick.a, b })}
-        />
-      </div>
-    </div>
-  );
-}
 
 /** What differs beneath the figures, ending in the one action that closes the gap. */
 function Differences({ model, onAddFocus }: { model: CompareModel; onAddFocus: () => void }) {
@@ -82,11 +49,29 @@ export function CompareView({
   title,
   onPick = ignore,
   onAddFocus = ignore,
-}: { model: CompareModel; nav: NavItem[]; title: string } & CompareActions) {
+  start,
+  kinds,
+}: {
+  model: CompareModel;
+  nav: NavItem[];
+  title: string;
+  /** Every machine type with its machines; without them, the shown pair's machines alone. */
+  kinds?: CompareKind[];
+  /** One machine asked for alone (`?a=` with no `b`): the picker starts with it. */
+  start?: string;
+} & CompareActions) {
+  const { pick } = model;
   return (
     <EntityShell nav={nav} title={title}>
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
-      <Pickers model={model} onPick={onPick} />
+      <ComparePicker
+        // A new pair, a new start or the type list arriving starts the row again.
+        key={`${pick.a}|${pick.b}|${start ?? ''}|${(kinds ?? []).map((kind) => kind.name).join()}`}
+        kinds={kinds ?? [{ name: '', codes: pick.options.map((option) => option.key) }]}
+        pair={{ a: pick.a, b: pick.b }}
+        start={start}
+        onPick={onPick}
+      />
       {/* The tiles are gaps with no number in them: n is NaN so the all-zero line never replaces them. */}
       <TileSet items={model.kpis.map((kpi) => ({ kpi, n: Number.NaN }))} />
       <Row>

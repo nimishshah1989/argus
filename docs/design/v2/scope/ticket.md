@@ -258,3 +258,7 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
   Finish PM form (the tickable checklist, saved as it is filled) for anyone who may file it, from Desk, Floor > PM
   jobs, the PM date page or a link; Back stays on the job. Before work starts the main button reads "Start work and
   open checklist" and the form opens once the start lands. Filing, not-done reasons and sign-off are unchanged.
+- 23 Dec (Bhaven PM11, ADR 0316): "Requests from production" on a PM job's page and above the points of its checklist,
+  each with who wrote it and an answer box for maintenance. "Before you finish" names how many have no answer and lets
+  the PM finish. After filing the card stays by the PM report; an answer already given is then fixed. The PM report PDF
+  prints the requests and answers after the readings. A PM without requests shows nothing new.

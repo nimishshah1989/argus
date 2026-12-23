@@ -22,6 +22,7 @@ import { LockoutCard } from './parts/LockoutCard.js';
 import { LastTimeCard } from './parts/LastTimeCard.js';
 import { wantsLastTime } from './last-time.js';
 import { PmReportCard } from './parts/PmReportCard.js';
+import { PmRequestsCard } from './parts/PmRequests.js';
 import { PmPdfButton, PmSignoffCard } from './parts/PmSignoff.js';
 import { PILL_TONE, LockoutTag, StatusTag } from './parts/StatusTag.js';
 import { SignoffCard, signoffWaiting } from './parts/SignoffCard.js';
@@ -261,6 +262,12 @@ function History({ model }: { model: TicketModel }) {
   );
 }
 
+/** Production's requests on a PM job before its report is filed; afterwards they stand under the report. */
+function OpenPmRequests({ detail, config }: Pick<TicketViewProps, 'detail' | 'config'>) {
+  if (detail.ticket.raisedChannel !== 'pm' || detail.report) return null;
+  return <PmRequestsCard of={{ ticketId: detail.ticket.id }} timeZone={config?.timeZone} />;
+}
+
 /** The breakdown report's rows, or the PM job's report. */
 function Report({
   model,
@@ -281,6 +288,7 @@ function Report({
   return (
     <>
       <PmReportCard report={pm} names={names} checklist={detail.pmPlan?.checklist ?? []} />
+      <PmRequestsCard of={{ ticketId: detail.ticket.id }} timeZone={config?.timeZone} />
       {detail.pmSignable ? (
         <PmSignoffCard
           ticketId={detail.ticket.id}
@@ -313,6 +321,7 @@ export function TicketView(props: TicketViewProps): ReactNode {
         {signoffFirst ? <SignoffCard ticket={ticket} config={config} /> : null}
         <Head model={model} lockout={Boolean(ticket.lockout)} />
         <Actions {...props} />
+        <OpenPmRequests detail={detail} config={config} />
         {wantsLastTime(ticket) ? <LastTimeCard ticket={ticket} config={config} /> : null}
         {params.get('sla') === '1' ? <SlaTimers ticket={ticket} detailed config={config} /> : null}
         <Panel title={t('ticket.facts')}>

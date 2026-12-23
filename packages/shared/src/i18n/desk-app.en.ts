@@ -10,7 +10,7 @@ export const deskAppEn = {
   'deskApp.tab.count': '{{label}}, {{count}}',
   'deskApp.myReport': 'Download my day report',
   'deskApp.teamReport': 'Download team day report',
-  'deskApp.reportSub': 'PDF · share on WhatsApp or save',
+  'deskApp.reportSub': 'PDF · saved to your downloads',
   'deskApp.reportBusy': 'Making the report…',
   'deskApp.reportFailed': 'Could not make the report. Try again.',
   'deskApp.severitySla': 'Severity and SLA',

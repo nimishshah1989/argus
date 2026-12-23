@@ -20,7 +20,7 @@ const SHEET_NAME_MAX = 31;
 const encoder = new TextEncoder();
 
 /** Escape XML text and drop the control characters XML 1.0 forbids (tab, newline, carriage return stay). */
-function escapeXml(text: string): string {
+export function escapeXml(text: string): string {
   let clean = '';
   for (const char of text) {
     const code = char.codePointAt(0) ?? 0;
@@ -42,7 +42,7 @@ function crc32(data: Uint8Array): number {
 }
 
 /** A stored (method 0) zip: local headers and bodies, then the central directory and its end record. */
-function zip(files: readonly { path: string; text: string }[]): Uint8Array<ArrayBuffer> {
+export function zip(files: readonly { path: string; text: string }[]): Uint8Array<ArrayBuffer> {
   const entries: Entry[] = files.map(({ path, text }) => {
     const body = encoder.encode(text);
     return { name: encoder.encode(path), body, crc: crc32(body) };

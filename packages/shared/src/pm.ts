@@ -261,6 +261,8 @@ export const pmCalendarItemSchema = z
     suggestedOn: calendarDay.nullable(),
     /** On a PM job closed without a planned date: its report still misses a signature (ADR 0276 rule 5). */
     signoffPending: z.literal(true).optional(),
+    /** The plan's frequency in days, on a plan's own next due (no stored date): the year plan fills the year with it. */
+    intervalDays: z.number().int().positive().optional(),
   })
   .strict();
 export type PmCalendarItem = z.infer<typeof pmCalendarItemSchema>;

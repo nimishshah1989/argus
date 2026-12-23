@@ -68,18 +68,42 @@ function ticketOf(ids: readonly string[] | undefined, at: number): string | null
   return id === undefined || id === '' ? null : id;
 }
 
+/** The reply, with the limit the engine used when the server sent its profile. */
+type WhyWhyReply = FiguresPart & { profile?: { whyWhyThresholdHours?: number } };
+
+/**
+ * The page when the engine computed Why-Why and found no breakdown past the limit: it says so, with the limit, and
+ * an empty table, so "nothing ran that long" never reads as "not computed".
+ */
+function noneModel(
+  reply: WhyWhyReply,
+  t: TFunction,
+  words: WhyWhyWords,
+  source: string,
+): WhyWhyModel {
+  const hours = reply.profile?.whyWhyThresholdHours;
+  const headline =
+    hours === undefined
+      ? say(t('v2r.ww.noneNoLimit'), {})
+      : say(t('v2r.ww.none'), { hours: strong(String(hours)) });
+  return { verdict: verdictOf(headline, [], source), rows: [], source, words };
+}
+
 /**
  * The Why-Why model from the engine's reply: the page of the `a6-why-why` figure, whole. Its one table keeps every
  * row and the engine's own status word, worst first as the engine ordered it. Each row carries the ticket the engine
- * printed beside it, so Start and View act on that row's own ticket (the platform's action cell is not printed). Null
- * when the engine has no candidates.
+ * printed beside it, so Start and View act on that row's own ticket (the platform's action cell is not printed). A
+ * computed figure with no candidates gives the page with no rows; null only when the engine has not computed it.
  */
-export function whyWhyModel(reply: FiguresPart, t: TFunction): WhyWhyModel | null {
-  const page = pageOf(figureOf(reply, FIGURE), t);
-  const table = page?.tables[0];
-  if (!page || !table) return null;
+export function whyWhyModel(reply: WhyWhyReply, t: TFunction): WhyWhyModel | null {
+  const figure = figureOf(reply, FIGURE);
   const words = wordsOf(t);
   const source = fill(words.source, { date: shortDate(reply.asOf) });
+  if (figure?.status === 'ready' && figure.value === null)
+    return noneModel(reply, t, words, source);
+  const page = pageOf(figure, t);
+  const table = page?.tables[0];
+  if (!page || !table) return null;
   const rows: WhyWhyRow[] = table.rows.map((row, at) => ({
     id: String(at),
     machine: machineChip(row[COL.machine] ?? ''),

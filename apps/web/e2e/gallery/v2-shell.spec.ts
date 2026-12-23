@@ -19,8 +19,8 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
   await open(page);
   const links = rail(page).getByRole('link');
   // ADR 0230's seven sections in the sidebar (ADR 0234): Today, Breakdowns, Machines with Spares under it, PM, Team,
-  // Reports with Park for later (Bhaven's review row 26) under it, Chat (ADR 0126), then the desk. The Guide sits in
-  // the profile menu, the Data checklist under Park for later (rows 21, 23).
+  // Reports, Chat (ADR 0126), then the desk. Park for later is off the menu (ADR 0320). The Guide sits in the profile
+  // menu, the Data checklist under Settings, Records and system (rows 21, 23).
   await expect(links).toHaveText([
     'Today',
     'Breakdowns',
@@ -29,7 +29,6 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
     'PM',
     'Team',
     'Reports',
-    'Park for later',
     'Chat',
     'Desk',
   ]);
@@ -40,9 +39,7 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
     'aria-current',
     'page',
   );
-  await expect(
-    rail(page).getByRole('link', { name: 'Park for later', exact: true }),
-  ).toHaveAttribute('href', '/analytics/park');
+  await expect(rail(page).getByRole('link', { name: 'Park for later', exact: true })).toHaveCount(0);
   await expect(rail(page).getByRole('link', { name: 'Spares', exact: true })).toBeVisible();
   const header = page.locator('header.v2-header');
   await expect(header.getByRole('link')).toHaveCount(0);

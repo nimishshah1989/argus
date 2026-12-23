@@ -28,6 +28,7 @@ export * from './pm-draft.js';
 export * from './pm-signoff.js';
 export * from './pm-figures.js';
 export * from './pm-analysis.js';
+export * from './pm-requests.js';
 export * from './roster-port.js';
 export * from './audit-pack.js';
 export * from './spares.js';

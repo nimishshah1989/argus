@@ -22,8 +22,11 @@ describe('the shell menu', () => {
       const found = locate(`/analytics/${group.id}`, '');
       expect(found, group.id).not.toBeNull();
     }
-    // Bhaven's review row 26: the Data checklist left the header for Park for later.
-    expect(locate('/analytics/today/checklist', '')?.section.id).toBe('park');
+    // Bhaven's review row 26 sent the Data checklist to Park for later; it marks Today since Park left the menu
+    // (ADR 0320), and Settings, Records lists it.
+    expect(locate('/analytics/today/checklist', '')?.section.id).toBe('today');
+    expect(locate('/analytics/today/dashboards', '')?.section.id).toBe('today');
+    expect(locate('/analytics/emergencies', '')?.section.id).toBe('today');
     expect(locate('/analytics/park', '')?.section.id).toBe('park');
     expect(locate('/analytics/today/action-center', '')?.section.id).toBe('today');
     expect(locate('/analytics/machines/abc', '')?.section.id).toBe('machines');

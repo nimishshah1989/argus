@@ -7,7 +7,6 @@ export const SHELL = [
   'a: PM',
   'a: Team',
   'a: Reports',
-  'a: Park for lat',
   'a: Chat',
   'a: Desk',
   'button: Fold the men',
@@ -22,7 +21,7 @@ export const PIN = 'button: Fold the men';
 export const BOARD_SHELL = SHELL.map((c) => (c === 'h1: Settings' ? 'h1: Live board' : c));
 /**
  * Bhaven's review row 81: the wide menu lists the pages under five headings (no Desk group); Severity and SLA (row 74)
- * sits under Maintenance.
+ * sits under Maintenance; Emergencies and the Data checklist under Records and system (ADR 0320).
  */
 export const MENU = [
   'h3: Plant',
@@ -50,4 +49,7 @@ export const MENU = [
   'a: Audit trail',
   'a: Audit pack',
   'a: Background j',
+  // Park for later left the menu (ADR 0320): Emergencies and the records to fix are listed here.
+  'a: Emergencies',
+  'a: Data checkli',
 ];

@@ -15,6 +15,7 @@ import {
   Cog,
   CirclePlus,
   KeyRound,
+  LayoutGrid,
   LifeBuoy,
   LogOut,
   Menu,
@@ -121,20 +122,24 @@ function NavRow({ to, icon: RowIcon, label }: { to: string; icon: IconComponent;
 
 const NO_LINKS: readonly ProfileLink[] = [];
 
-/** The frame's rows: Settings, then the Guide. */
+/** The frame's rows: My dashboard, Settings, then the Guide. */
 function LinkRows({ links }: { links: readonly ProfileLink[] }) {
   return links.map((link) => (
-    <NavRow
-      key={link.to}
-      to={link.to}
-      icon={link.kind === 'guide' ? BookOpen : Cog}
-      label={link.label}
-    />
+    <NavRow key={link.to} to={link.to} icon={ICON_OF[link.kind]} label={link.label} />
   ));
 }
 
-/** A row the frame adds to the sheet: the Guide and Settings sit here, beside the person's own settings (review row 21). */
-export type ProfileLink = { to: string; label: string; kind: 'guide' | 'settings' };
+/**
+ * A row the frame adds to the sheet: My dashboard, Settings and the Guide sit here, beside the person's own settings
+ * (review row 21; My dashboard since ADR 0320).
+ */
+export type ProfileLink = { to: string; label: string; kind: 'guide' | 'settings' | 'dashboard' };
+
+const ICON_OF: Record<ProfileLink['kind'], IconComponent> = {
+  guide: BookOpen,
+  settings: Cog,
+  dashboard: LayoutGrid,
+};
 
 function Body({
   user,

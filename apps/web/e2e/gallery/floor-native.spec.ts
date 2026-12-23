@@ -25,6 +25,7 @@ const SCREENS: {
   { name: 'other work', path: '/floor/other' },
   { name: 'my complaints', path: '/floor/mine' },
   { name: 'PM jobs', path: '/floor/pm', role: 'technician' },
+  { name: 'upcoming PM', path: '/floor/pm' },
 ];
 
 /** Run in the page: taps under 44 px, fields under 16 px (iOS zooms the page into them) and sideways scroll. */

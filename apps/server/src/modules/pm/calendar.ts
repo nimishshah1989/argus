@@ -127,7 +127,7 @@ export async function pmCalendarFor(
   const { plans, tickets } = await undatedWork(client, tenantId, timeZone);
   const calendar = pmCalendar(plans, tickets, { ...range, today, timeZone }, dates);
   const closed = await closedJobsWithoutDate(client, tenantId, { ...range, timeZone });
-  const items = [...calendar.items, ...closed];
+  const items = [...withFrequency(calendar.items, plans), ...closed];
   return { from: range.from, to: range.to, today, cap: calendar.cap, items };
 }
 
@@ -179,5 +179,15 @@ async function closedJobsWithoutDate(
         ...(unsigned.has(job.ticketId) ? { signoffPending: true as const } : {}),
       },
     ];
+  });
+}
+
+/** A plan's own next due carries the plan's frequency, so the year plan can fill the year from it (ADR 0277). */
+function withFrequency(items: PmCalendarItem[], plans: PmCalendarPlan[]): PmCalendarItem[] {
+  const days = new Map(plans.map((plan) => [plan.planId + plan.machineId, plan.intervalDays]));
+  return items.map((item) => {
+    if (item.occurrenceId !== null) return item;
+    const intervalDays = days.get(`${item.planId}${item.machineId}`);
+    return intervalDays ? { ...item, intervalDays } : item;
   });
 }

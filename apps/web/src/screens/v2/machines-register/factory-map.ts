@@ -1,6 +1,12 @@
 import type { Sheet } from '@uptimo/shared/xlsx';
 import type { Translate } from '../figures/read.js';
 import type { MachineDrillRow } from '../rows-behind/live.js';
+import {
+  MACHINE_KINDS,
+  machineKind,
+  segmentKey,
+  type MachineKind,
+} from '../../../ui/v2/segment.js';
 
 /**
  * The factory map (Bhaven's review row 38): the company, its locations, each location's cells and each cell's
@@ -68,6 +74,42 @@ export function factoryMap(
  */
 export function cellCounts(cell: MapCell): MapSegment[] {
   return mapSegments(cell.machines);
+}
+
+/** A machine's kind (ADR 0150): the same icon and colour it wears on every chip. */
+export const kindOfMachine = (m: MachineDrillRow): MachineKind =>
+  machineKind({ category: m.category, seg: segmentKey(m.segment), code: m.code });
+
+export type KindCount = { kind: MachineKind; count: number };
+export type RegisterKinds = { name: string; count: number; kinds: KindCount[] };
+
+/** How many machines of each kind, in the kinds' fixed order: a cell's or a location's mix. */
+export function kindMix(machines: readonly MachineDrillRow[]): KindCount[] {
+  const counts = new Map<MachineKind, number>();
+  for (const m of machines) counts.set(kindOfMachine(m), (counts.get(kindOfMachine(m)) ?? 0) + 1);
+  return MACHINE_KINDS.filter((kind) => counts.has(kind)).map((kind) => ({
+    kind,
+    count: counts.get(kind)!,
+  }));
+}
+
+/** The colour key: each register in the register's order, with the kinds of its machines and their counts. */
+export function mapKinds(machines: readonly MachineDrillRow[]): RegisterKinds[] {
+  return mapSegments(machines).map((segment) => ({
+    ...segment,
+    kinds: kindMix(machines.filter((m) => segmentOf(m) === segment.name)),
+  }));
+}
+
+/** The machines of the kinds shown, and only those with a breakdown open when `downOnly`. */
+export function keptMachines(
+  machines: readonly MachineDrillRow[],
+  hidden: readonly MachineKind[],
+  down: ReadonlySet<string> | null,
+): MachineDrillRow[] {
+  return machines.filter(
+    (m) => !hidden.includes(kindOfMachine(m)) && (down === null || down.has(m.id)),
+  );
 }
 
 const cellText = (raw: string | null | undefined) => text(raw);

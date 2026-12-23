@@ -1,20 +1,13 @@
 # HANDOFF
 
-## Where this session stopped (23 Dec 2026, thread "Set one design rhythm for every page", round 3)
+## Where this session stopped (23 Dec 2026, thread "Fix everything in Bhaven's review notes")
 
-- Branch claude/project-thread-6tlkrk on seed plan/one-font-row-buttons-seed (ADR 0313): row "Open" is a kit
-  button (`RowOpenButton`, ui/v2/paged-table.tsx) pinned to the table's right edge; tables fill their card (only
-  <=3-column tables hug, rhythm.css section 1); one font (tokens `--font-v2-num`/`--font-v2-mono` -> Inter); PM date
-  page "Open the job" is a small secondary button; emergency page font; rows-behind "Cell Cell A" fixed (bareCell).
-- Coordinator's 4 fixes in: >=10-column tables pad 10 px and show the arrow-only button (Machines, Breakdown log fit
-  at 1440); PM dates chip hugs; Machines register stack gap 12; PagedTable bands from the drawn rows (log bands
-  follow the shown dates).
-- Seed holds the protected lines (tokens.css, entity-chip.css, language.test.ts, LANGUAGE.md, ADR 0313,
-  rows-behind-adapter.ts); Nimish said yes on the card 23 Dec 06:23Z; seed pushed.
-- Pictures: /mnt/project-files/design-rhythm/round3/.
+- PR "Park for later off the menu" (this branch, ADR 0320, seed plan/park-off-the-menu-seed): the `park` section is `offMenu` (no menu entry, no search hit; `/analytics/park` still opens for admin and head). My dashboard is in the profile menu (account-sheet kind `dashboard`), Emergencies and the Data checklist are in Settings › Records and system (settings/View.tsx `linksOf`), Shift KPIs is the explorer row's last item, and the three ex-Park tabs are hidden tabs of Today (tab-level `roles` keeps the dashboard and checklist to admin and head).
+- "Open tickets past their clock" (ParkedTickets) goes to the Desk's Open tab in the Desk thread's redesign PR; until then it is on the Park page.
+- Quarterly averages: nothing was removed. They are in MTTR and MTBF › "as in the old software" › By cell or By age.
 
 ## Next
 
-- After the yes: push the seed, PR with `Plan-base:` the seed sha, CI green, merge in turn with the PM thread, live
-  check on Cosmos and the demo.
-- Later cleanup: Geist woff2 files in ui/v2/fonts are unused.
+- After merge: live check on Cosmos and the demo (menu, profile menu, Settings › Records, explorer row).
+- Then: month charts start at the first month with data and end at the last, part months are marked, and "Show the numbers" becomes a small button (coordinator, 23 Dec 07:11Z).
+- Then: quarter averages in every month-by-month table as one shared feature (coordinator, 23 Dec 07:09Z).
