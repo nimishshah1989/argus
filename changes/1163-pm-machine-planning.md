@@ -1,0 +1,1 @@
+- Machine page: choose how often a machine has its PM, add the next PM dates with one press, and open any date there to move it. The PM page leads with PM and schedule compliance, and the PM load hover names each machine. A done PM's report downloads as a PDF from the machine page and the PM list. The demo shows PM reports signed off end to end.
