@@ -119,6 +119,10 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
+  '0140_fault_codes.sql': `SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'breakdown_report' AND column_name = 'code_source')
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'report_codes_follow_words') AS installed`,
   '0120_ticket_pm_draft.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'ticket' AND column_name = 'pm_draft') AS installed`,
