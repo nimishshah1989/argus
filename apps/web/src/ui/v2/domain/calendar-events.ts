@@ -46,4 +46,6 @@ export type CalendarWords = {
   label: string;
   /** The button that goes back to the plant's today. */
   today: string;
+  /** What a day's number does when it can be pressed; `{date}` is the day. */
+  openDay?: string;
 };
