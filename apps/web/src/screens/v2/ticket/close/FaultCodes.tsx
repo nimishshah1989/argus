@@ -1,14 +1,18 @@
+/* eslint-disable i18next/no-literal-string -- prop values only; every visible string goes through t() */
 import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FaultReading } from '@uptimo/domain/fault-codes';
 import { ChoiceControl } from '../../../../ui/v2/choice-control.js';
 import { Field } from '../../../../ui/v2/close-kit.js';
+import { StatusPill } from '../../../../ui/v2/status-pill.js';
+import { usePlantRules } from '../../../../api-fault-codes.js';
 import {
   EMPTY_DRAFT,
   SHOWN_KINDS,
   choose,
   codesOfKind,
   confirmAll,
+  fieldState,
   readingOf,
   shownCode,
   suggestion,
@@ -58,16 +62,20 @@ function CodeField(p: {
           onChange={(code) => p.onChange(choose(p.draft, p.reading, p.kind, code))}
         />
       </Field>
-      {fromWords ? (
-        <p className="v2-crud-hint">{t('faultCodes.fromWord', { word: suggested.word })}</p>
-      ) : null}
+      <div className="flex flex-wrap items-center gap-2" data-testid={`code-state-${p.kind}`}>
+        <StatusPill group="codes" id={fieldState(p.draft, p.reading, p.kind)} />
+        {fromWords ? (
+          <span className="v2-crud-hint">{t('faultCodes.fromWord', { word: suggested.word })}</span>
+        ) : null}
+      </div>
     </div>
   );
 }
 
 /**
  * Part and fault at close-out (ADR 0330): where on the machine, which part and what went wrong, filled from the
- * technician's own words as they type, and why it happened, which only they can say. "Looks right" or changing any
+ * technician's own words as they type (the plant's approved words first, ADR 0331), and why it happened, which only
+ * they can say. Each field says in colour and words who stands behind it: checked, sure, suggestion or blank. "Looks right" or changing any
  * field makes the codes theirs; closing without checking keeps only what the app is sure of.
  */
 export function FaultCodeCard({
@@ -79,7 +87,11 @@ export function FaultCodeCard({
 }): ReactNode {
   const { t } = useTranslation();
   const { problem, correctiveAction } = values;
-  const reading = useMemo(() => readingOf(problem, correctiveAction), [problem, correctiveAction]);
+  const rules = usePlantRules().data?.rules;
+  const reading = useMemo(
+    () => readingOf(problem, correctiveAction, rules),
+    [problem, correctiveAction, rules],
+  );
   const draft = values.codes ?? EMPTY_DRAFT;
   const onChange = (next: CodesDraft) => update({ codes: next });
   return (

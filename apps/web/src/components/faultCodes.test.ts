@@ -5,6 +5,7 @@ import {
   codesBody,
   codesOfKind,
   confirmAll,
+  fieldState,
   readingOf,
   shownCode,
   suggestion,
@@ -43,5 +44,22 @@ describe('close-out part and fault codes', () => {
     const faults = codesOfKind('fault');
     expect(new Set(faults).size).toBe(faults.length);
     expect(faults).toContain('STUCK');
+  });
+
+  it('says who stands behind each field: sure, suggestion, blank, then checked', () => {
+    const coolant = readingOf('Coolant leakage', 'Changed the coolant pipe');
+    expect(fieldState(EMPTY_DRAFT, coolant, 'system')).toBe('sure');
+    expect(fieldState(EMPTY_DRAFT, readingOf('Machine stopped', ''), 'fault')).toBe('suggestion');
+    expect(fieldState(EMPTY_DRAFT, coolant, 'cause')).toBe('blank');
+    const checked = confirmAll(EMPTY_DRAFT, coolant);
+    expect(fieldState(checked, coolant, 'system')).toBe('checked');
+    expect(fieldState(checked, coolant, 'cause')).toBe('blank');
+  });
+
+  it("uses the plant's approved words first", () => {
+    const rules = [{ kind: 'part' as const, word: 'hand wheel', code: 'ENCODER' }];
+    const read = readingOf('Hand wheel not responding', '', rules);
+    expect(suggestion(read, 'part')).toEqual({ code: 'ENCODER', word: 'hand wheel' });
+    expect(fieldState(EMPTY_DRAFT, read, 'part')).toBe('sure');
   });
 });

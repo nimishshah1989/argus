@@ -3,6 +3,7 @@ import {
   readFault,
   type CodeKind,
   type FaultReading,
+  type PlantRule,
 } from '@uptimo/domain/fault-codes';
 import type { ReportCodesBody } from '@uptimo/shared';
 
@@ -34,9 +35,26 @@ export function suggestion(
   return read ? { code: read.code, word: read.word } : null;
 }
 
-/** The suggestions for the report's words as they are now. Planned maintenance is never coded here. */
-export function readingOf(problem: string, action: string): FaultReading {
-  return readFault(problem, action);
+/**
+ * The suggestions for the report's words as they are now, with the plant's approved words first (ADR 0331).
+ * Planned maintenance is never coded here.
+ */
+export function readingOf(
+  problem: string,
+  action: string,
+  rules: readonly PlantRule[] = [],
+): FaultReading {
+  return readFault(problem, action, { rules });
+}
+
+/** Who stands behind one field (ADR 0330 point 7): the colour and word the card shows beside it. */
+export type FieldState = 'checked' | 'sure' | 'suggestion' | 'blank';
+
+export function fieldState(draft: CodesDraft, reading: FaultReading, kind: ShownKind): FieldState {
+  if (shownCode(draft, reading, kind) === '') return 'blank';
+  if (draft.confirmed) return 'checked';
+  if (kind === 'cause') return 'suggestion';
+  return reading[READ_KEY[kind]]?.sure ? 'sure' : 'suggestion';
 }
 
 /** What a field shows: the person's choice once they made one, else the app's suggestion. */
@@ -50,6 +68,8 @@ export function confirmAll(draft: CodesDraft, reading: FaultReading): CodesDraft
   for (const kind of SHOWN_KINDS) {
     codes[kind] = shownCode(draft, reading, kind);
   }
+  // What was done is read from the action, never asked; it is kept with the check so the report sends it.
+  if (reading.action) codes.action = reading.action.code;
   return { codes, confirmed: true };
 }
 
@@ -75,7 +95,7 @@ export function codesBody(draft: CodesDraft, reading: FaultReading): ReportCodes
     Object.entries(draft.codes).filter(([, code]) => code !== ''),
   );
   if (Object.keys(body).length === 0) return undefined;
-  if (reading.action) body.action = reading.action.code;
+  if (body.action === undefined && reading.action) body.action = reading.action.code;
   return body;
 }
 
