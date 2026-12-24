@@ -52,35 +52,45 @@
   line-height: 20px;
   text-align: center;
 }
-/* The day report: the phone app's big button, first on Mine and Team. */
-.v2-app .v2-desk-report {
+/* The page's own actions, the day report first. A phone stacks them as the phone app does, the report as its big button;
+   a wide screen shows normal buttons at the page's top right (Nimish, 24 Dec), on the tabs' line where there is room. */
+.v2-app .v2-desk-tools {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 60px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--color-v2-accent);
-  color: var(--color-v2-on-ink);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.v2-app .v2-desk-report:disabled {
-  opacity: 0.7;
-  cursor: progress;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
 }
 .v2-app .v2-desk-report > span {
   display: flex;
   flex-direction: column;
 }
-.v2-app .v2-desk-report b {
-  font-size: 17px;
+@media (max-width: 1023px) {
+  .v2-app .v2-desk-tools .v2-btn.v2-desk-report {
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--color-v2-accent);
+    color: var(--color-v2-on-ink);
+    text-align: left;
+  }
+  .v2-app .v2-desk-tools > .v2-btn {
+    align-self: stretch;
+  }
+  .v2-app .v2-desk-report b {
+    font-size: 17px;
+    font-weight: 700;
+  }
+  .v2-app .v2-desk-report small {
+    font-weight: 400;
+    opacity: 0.85;
+  }
 }
-.v2-app .v2-desk-report small {
-  opacity: 0.85;
+.v2-app .v2-desk-tools .v2-btn.v2-desk-report:disabled {
+  opacity: 0.7;
+  cursor: progress;
 }
 /* A phone: the tabs sit along the bottom of the screen, as in the phone app; the page keeps room above them. */
 @media (max-width: 760px) {
@@ -156,8 +166,38 @@
   .v2-app .v2-desk-tabbar .v2-desk-tabicon {
     margin-right: 10px;
   }
-  .v2-app .v2-desk-report {
-    max-width: 420px;
+  .v2-app .v2-desk-app {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .v2-app .v2-desk-app > * {
+    flex: 1 1 100%;
+    order: 2;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .v2-app .v2-desk-app > .v2-desk-head {
+    order: 0;
+  }
+  .v2-app .v2-desk-app > :is(.v2-desk-tabbar, .v2-desk-tools) {
+    flex: 0 0 auto;
+    order: 1;
+  }
+  .v2-app .v2-desk-tools {
+    flex-direction: row;
+    gap: var(--space-v2-inner);
+    margin-left: auto;
+  }
+  .v2-app .v2-desk-report > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .v2-app .v2-desk-report b {
+    font-weight: inherit;
+  }
+  /* "PDF, saved to your downloads" is the button's tooltip here; only "Preparing" is worth a second line. */
+  .v2-app .v2-desk-report:not([data-busy]) small {
+    display: none;
   }
 }
 

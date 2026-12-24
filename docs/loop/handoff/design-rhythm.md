@@ -1,4 +1,9 @@
-# Handoff: design rhythm, after round 4 (PR 1183)
+# Handoff: design rhythm, after round 5 (Desk buttons)
+
+- Round 5 (24 Dec, branch claude/project-thread-6tlkrk): rhythm.css 16 to 18 (from 1024 px a button in a column is as wide
+  as its words; Desk list heads have no empty band; stacked Settings cards are padded), `.v2-desk-tools` (phone-app.css) puts
+  the Desk's report and "Find a fix" at the top right, Find a fix is a one-line search with cards side by side, and
+  `momentText` (ticket-rows.tsx) dates a time that is not today. Pictures: /mnt/project-files/design-rhythm/round5/.
 
 - Round 4 (PR 1183) merged as f5795cd4. Follow-up on the same branch: `--v2-short-table: 100%` (rhythm.css) lets a page make
   its short tables fill; the PM day page uses it, because its other cards all run the full width.

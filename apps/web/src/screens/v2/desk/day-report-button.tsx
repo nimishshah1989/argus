@@ -15,8 +15,8 @@ export function dayReportFile(team: boolean, date: string = todayDate()) {
 }
 
 /**
- * The phone app's "Download my day report" / "Download team day report" button (Bhaven's review rows 78, 79): first
- * on the page, the PDF saved (the installed iPhone app opens the share sheet, its only way to keep a file).
+ * The phone app's "Download my day report" / "Download team day report" button (Bhaven's review rows 78, 79): big and
+ * first on a phone's page, a normal button at the top right on a desk; the PDF saved (the installed iPhone app opens the share sheet, its only way to keep a file).
  */
 export function DayReportButton({ team }: { team: boolean }): ReactNode {
   const { t } = useTranslation();
@@ -33,15 +33,24 @@ export function DayReportButton({ team }: { team: boolean }): ReactNode {
     });
   };
   return (
-    <div className="v2-stack">
-      <button type="button" className="v2-desk-report" onClick={press} disabled={busy}>
-        <Icon name="download" size={24} />
-        <span>
-          <b>{label}</b>
-          <small>{busy ? t('deskApp.reportBusy') : t('deskApp.reportSub')}</small>
-        </span>
-      </button>
+    <>
+      <div className="v2-desk-tools">
+        <button
+          type="button"
+          className="v2-btn v2-btn-secondary v2-desk-report"
+          title={t('deskApp.reportSub')}
+          onClick={press}
+          disabled={busy}
+          data-busy={busy || undefined}
+        >
+          <Icon name="download" size={24} />
+          <span>
+            <b>{label}</b>
+            <small>{busy ? t('deskApp.reportBusy') : t('deskApp.reportSub')}</small>
+          </span>
+        </button>
+      </div>
       {failed ? <Notice tone="loss" title={t('deskApp.reportFailed')} /> : null}
-    </div>
+    </>
   );
 }

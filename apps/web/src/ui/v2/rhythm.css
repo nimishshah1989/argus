@@ -132,10 +132,11 @@
 }
 
 /* 5. Controls by pointer (ADR 0310). A control that sets its own larger size (the speak button, a target, sign-in,
-   Fix Finder, the floor's paired buttons) is left out by name, so it keeps that size whatever order the sheets load. */
+   Fix Finder, the floor's paired buttons and its Send) is left out by name, so it keeps that size whatever order the
+   sheets load. */
 @media (pointer: fine) and (min-width: 1025px) {
   .v2-app
-    .v2-btn:not(.v2-speak-open):not(.v2-target):not(
+    .v2-btn:not(.v2-speak-open):not(.v2-floor-wide):not(.v2-target):not(
       :where(.v2-auth-card, .v2-fix-form, .v2-floor-pair) *
     ) {
     min-height: 36px;
@@ -310,4 +311,33 @@
 .v2-app .v2-settings-page > .v2-takeaway,
 .v2-app .v2-show-detail > .v2-card:has(+ .v2-card) {
   margin-bottom: var(--space-v2-gap);
+}
+
+/* 16. From a desk's width up, a button is as wide as its words (Nimish, 24 Dec: "does it make any design sense to have
+   the whole page width of Find a fix"). A column stretches what it holds, so a button that is one of its blocks says no.
+   A phone keeps the full width: there the whole edge is the thumb's target. */
+@media (min-width: 1024px) {
+  .v2-app :is(.v2-stack, .v2-desk, .v2-card, .v2-speak, .v2-floor-actions) > .v2-btn,
+  .v2-app .v2-btn.v2-floor-wide {
+    align-self: flex-start;
+    justify-self: start;
+    width: fit-content;
+    max-width: 100%;
+  }
+}
+
+/* 17. The Desk's list cards: a heading with no button beside it is as tall as its words, and the first row starts under
+   it, so no empty band sits between "In progress" and its first ticket. */
+.v2-app .v2-desk .v2-card-head:not(:has(a, button, input, select)) {
+  min-height: 0;
+}
+@media (min-width: 761px) {
+  .v2-app .v2-desk .v2-desk-row:first-child {
+    padding-top: 0;
+  }
+}
+
+/* 18. A card that stacks words and buttons keeps them off its own edge, whoever drew it (Settings > Who sees what). */
+.v2-app .v2-settings-page .v2-card.v2-stack:not(.v2-flush, .v2-pad) {
+  padding: var(--space-v2-pad);
 }

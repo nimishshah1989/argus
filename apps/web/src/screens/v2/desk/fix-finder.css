@@ -109,3 +109,26 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
+/* A desk: the search is one line across the page and the past fixes sit side by side; the phone keeps its one column. */
+@media (min-width: 1024px) {
+  .v2-fix {
+    max-width: none;
+    width: 100%;
+  }
+  .v2-fix-form {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .v2-fix-field input,
+  .v2-fix-field select,
+  .v2-fix-form button {
+    min-height: 44px;
+  }
+  .v2-fix-note {
+    text-align: left;
+    padding-inline: 0;
+  }
+  .v2-fix-cards {
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  }
+}

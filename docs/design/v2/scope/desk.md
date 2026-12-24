@@ -190,3 +190,6 @@ per row. PM jobs leave the Mine list and its badge; nothing else removed.
 Nothing removed.
 23-Dec-2026 (follow-up to ADR 0299): the Team and PM board column heads are plain blocks, not page headers, so the
 ticket page's status pill is the only "Waiting" in a header. Nothing added or removed.
+24-Dec-2026 (Nimish on the Desk's Mine tab): from 1024 px wide, "Download my day report", "Download team day report" and
+"Find a fix" are normal buttons at the top right, on the tabs' line; a phone keeps the big buttons. A row's "Reported" and
+"Running since" show the date when it is not today. Nothing added or removed.

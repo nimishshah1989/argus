@@ -17,6 +17,7 @@ import { errorMessage, formatTime } from '../../../components/format.js';
 import { holds, useCommand } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
+import { Icon } from '../../../ui/v2/icons.js';
 import { tierClass } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
@@ -205,6 +206,7 @@ function MineBody({ now }: { now: string }): ReactNode {
         dayReportFailed={failed}
         tools={
           <Link className={tierClass('secondary')} to={fixPageHref()}>
+            <Icon name="search" size={16} />
             {t('fixFind.open')}
           </Link>
         }

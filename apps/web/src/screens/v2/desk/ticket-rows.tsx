@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { TFunction } from 'i18next';
 import { type CommandAction, type Ticket } from '../../../api.js';
 import type { ActionSpec } from '../../../components/actionSpecs.js';
-import { formatMinutes, formatTime } from '../../../components/format.js';
+import { formatDateTime, formatMinutes, formatTime } from '../../../components/format.js';
 import { Button } from '../../../ui/v2/button.js';
 import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { timeLine, typeLine } from '../../desk/openLists.js';
@@ -82,13 +82,20 @@ function TimeCell(p: { ticket: Ticket; now: string; longest?: string; clockMax?:
       <span className="v2-num" data-late={late || undefined}>
         {t(time.key, {
           time: formatMinutes(time.minutes),
-          since: time.since ? formatTime(time.since) : '',
+          since: time.since ? momentText(time.since, p.now) : '',
         })}
       </span>
       {p.clockMax ? <ClockBar minutes={time.minutes} max={p.clockMax} late={late} /> : null}
       {p.longest ? <span className="v2-pill v2-pill-loss">{p.longest}</span> : null}
     </span>
   );
+}
+
+/** A moment on a row: the clock time today, with its date on any other day ("13 Nov, 13:19"). */
+export function momentText(iso: string, now: string): string {
+  const [then, today] = [new Date(iso), new Date(now)];
+  if (then.toDateString() === today.toDateString()) return formatTime(iso);
+  return formatDateTime(iso, undefined, then.getFullYear() !== today.getFullYear());
 }
 
 /** The cells of a ticket row, inside its link. */
@@ -111,7 +118,7 @@ function TicketCells({
   const kind = typeLine(ticket);
   const chip = chipFor(ticket);
   const who = ticket.reportedByPersonId ? names[ticket.reportedByPersonId] : undefined;
-  const at = formatTime(ticket.reportedAt);
+  const at = momentText(ticket.reportedAt, now);
   const escalation = escalationLine(ticket, t);
   return (
     <>
