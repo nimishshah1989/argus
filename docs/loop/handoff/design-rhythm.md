@@ -4,6 +4,8 @@
   as its words; Desk list heads have no empty band; stacked Settings cards are padded), `.v2-desk-tools` (phone-app.css) puts
   the Desk's report and "Find a fix" at the top right, Find a fix is a one-line search with cards side by side, and
   `momentText` (ticket-rows.tsx) dates a time that is not today. Pictures: /mnt/project-files/design-rhythm/round5/.
+- After it: `EngineTable` takes `onLink` (a row that is a ticket opens its link, `rowTarget`) and `printsLonger` lets a
+  sentence that sorts by a code wrap; `.v2-past-clock` (rhythm.css 19) fits Desk > Open's table on a 1280 px laptop.
 
 - Round 4 (PR 1183) merged as f5795cd4. Follow-up on the same branch: `--v2-short-table: 100%` (rhythm.css) lets a page make
   its short tables fill; the PM day page uses it, because its other cards all run the full width.
