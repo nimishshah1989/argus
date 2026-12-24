@@ -29,3 +29,14 @@ export function latestAccuracy(
   for (const row of rows) if (row.month === month) byKind[row.kind] = row.rightFirstTime;
   return { month, byKind };
 }
+
+/** "Dec 2026" for `2026-12`. */
+export function monthName(month: string): string {
+  const [year, m] = month.split('-').map(Number);
+  if (!year || !m) return month;
+  return new Date(Date.UTC(year, m - 1, 1)).toLocaleDateString('en-IN', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}

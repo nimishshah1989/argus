@@ -136,7 +136,7 @@ describe('learning from checks', () => {
     expect(body.canDecide).toBe(true);
     expect(body.drafts).toContainEqual({
       kind: 'part',
-      word: 'wheel',
+      word: 'hand wheel',
       code: 'ENCODER',
       corrections: 3,
       people: 2,
@@ -152,7 +152,7 @@ describe('learning from checks', () => {
     expect((await call('GET', '/api/v1/fault-codes/learning', 'asha')).statusCode).toBe(403);
     const refused = await call('POST', '/api/v1/fault-codes/rules', 'asha', {
       kind: 'part',
-      word: 'wheel',
+      word: 'hand wheel',
       code: 'ENCODER',
       decision: 'approved',
     });
@@ -172,7 +172,7 @@ describe('learning from checks', () => {
   it('an approved word is stored with who and the figures, then read as its code on the next close', async () => {
     const approved = await call('POST', '/api/v1/fault-codes/rules', 'meera', {
       kind: 'part',
-      word: 'wheel',
+      word: 'hand wheel',
       code: 'ENCODER',
       decision: 'approved',
     });
@@ -186,13 +186,15 @@ describe('learning from checks', () => {
     });
     const again = await call('POST', '/api/v1/fault-codes/rules', 'meera', {
       kind: 'part',
-      word: 'wheel',
+      word: 'hand wheel',
       code: 'ENCODER',
       decision: 'rejected',
     });
     expect(again.statusCode).toBe(409);
     const rules = await call('GET', '/api/v1/fault-codes/rules', 'asha');
-    expect(rules.json()).toEqual({ rules: [{ kind: 'part', word: 'wheel', code: 'ENCODER' }] });
+    expect(rules.json()).toEqual({
+      rules: [{ kind: 'part', word: 'hand wheel', code: 'ENCODER' }],
+    });
     const id = await close('asha', ASHA, 'Hand wheel stuck');
     const row = await admin.query(
       'SELECT code_part, code_source FROM breakdown_report WHERE ticket_id = $1',
@@ -200,7 +202,7 @@ describe('learning from checks', () => {
     );
     expect(row.rows[0]).toEqual({ code_part: 'ENCODER', code_source: 'read' });
     const learning = (await call('GET', '/api/v1/fault-codes/learning', 'meera')).json();
-    expect(learning.drafts.some((d: { word: string }) => d.word === 'wheel')).toBe(false);
+    expect(learning.drafts.some((d: { word: string }) => d.word === 'hand wheel')).toBe(false);
     expect(learning.decisions).toHaveLength(1);
   });
 

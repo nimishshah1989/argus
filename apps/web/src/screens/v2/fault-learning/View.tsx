@@ -11,7 +11,14 @@ import { viewState } from '../../../patterns/view-state.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ScreenStates } from '../../../ui/v2/screen-states.js';
-import { codeName, draftTitle, latestAccuracy, percent, type Translate } from './model.js';
+import {
+  codeName,
+  draftTitle,
+  latestAccuracy,
+  monthName,
+  percent,
+  type Translate,
+} from './model.js';
 
 type Draft = FaultLearning['drafts'][number];
 type Decision = FaultLearning['decisions'][number];
@@ -27,7 +34,7 @@ function DraftCard({ draft, canDecide }: { draft: Draft; canDecide: boolean }) {
     onSettled: () => client.invalidateQueries({ queryKey: faultLearningQuery.queryKey }),
   });
   return (
-    <li className="v2-card v2-stack v2-gap-6" data-testid="rule-draft">
+    <li className="v2-card v2-pad v2-stack v2-gap-6" data-testid="rule-draft">
       <strong>{draftTitle(t as unknown as Translate, draft)}</strong>
       <p>
         {t('faultCodes.learn.evidence', {
@@ -101,7 +108,7 @@ function DecisionRow({ row, name, timeZone }: { row: Decision; name: string; tim
 /** The accuracy table's columns: month, field, kept, changed, filled a blank, right first time. */
 function accuracyColumns(t: Translate): Column<Accuracy>[] {
   return [
-    { key: 'month', label: t('faultCodes.learn.col.month'), cell: (r) => r.month },
+    { key: 'month', label: t('faultCodes.learn.col.month'), cell: (r) => monthName(r.month) },
     {
       key: 'field',
       label: t('faultCodes.learn.col.field'),
@@ -145,12 +152,11 @@ function AccuracyTable({ rows }: { rows: Accuracy[] }) {
       columns={accuracyColumns(t as unknown as Translate)}
       filters={[]}
       text={(r) => `${r.month} ${r.kind}`}
-      headed
       takeaway={
         latest
           ? {
               tone: 'neutral',
-              tag: latest.month,
+              tag: monthName(latest.month),
               text: ['system', 'part', 'fault']
                 .map(
                   (kind) =>

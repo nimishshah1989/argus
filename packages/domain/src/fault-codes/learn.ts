@@ -1,5 +1,5 @@
 import { DEFAULT_GLOSSARY, normaliseText, type Glossary } from '../glossary/normalise.js';
-import { CODE_LISTS } from './catalogue.js';
+import { ACTIONS, CODE_LISTS, FAULTS, ITEMS, SYSTEMS } from './catalogue.js';
 import type { PlantRule } from './read.js';
 
 /** The codes a person checks at close-out and the reader can learn: what was done is never asked, a cause never read. */
@@ -62,6 +62,22 @@ const FILLER = new Set(
   ),
 );
 
+/**
+ * Words that say what was done ("cleaned", "replaced"), unless the lists also use them for a place, part or fault:
+ * they come with every kind of repair, so they never mean a place or a part.
+ */
+const DOING = (() => {
+  const named = new Set(
+    [...SYSTEMS, ...ITEMS, ...FAULTS].flatMap((entry) => entry.words.map((w) => w.toLowerCase())),
+  );
+  const doing = new Set<string>();
+  for (const word of ACTIONS.flatMap((entry) => entry.words.map((w) => w.toLowerCase()))) {
+    if (word.includes(' ') || named.has(word)) continue;
+    for (const end of ['', 's', 'd', 'ed', 'ing']) doing.add(word + end);
+  }
+  return doing;
+})();
+
 /** The words and two-word phrases of a text as the reader sees it; filler, numbers and short words left out. */
 export function phrasesOf(text: string | null, glossary: Glossary = DEFAULT_GLOSSARY): Set<string> {
   const found = new Set<string>();
@@ -70,7 +86,8 @@ export function phrasesOf(text: string | null, glossary: Glossary = DEFAULT_GLOS
     .normalised.toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word !== '');
-  const keep = (word: string) => word.length >= 3 && !FILLER.has(word) && !/^\p{N}+$/u.test(word);
+  const keep = (word: string) =>
+    word.length >= 3 && !FILLER.has(word) && !DOING.has(word) && !/^\p{N}+$/u.test(word);
   words.forEach((word, i) => {
     if (keep(word)) found.add(word);
     const next = words[i + 1];
@@ -158,17 +175,30 @@ export interface Decided {
   readonly decision: 'approved' | 'rejected';
 }
 
+const overlaps = (a: string, b: string): boolean => {
+  const words = new Set(a.split(' '));
+  return b.split(' ').some((w) => words.has(w));
+};
+
+/**
+ * Decided before: the same word and code either way, the word approved for another code, or a word that shares a
+ * word with an approved one for the same code ("hand" once "hand wheel" is approved: the checks behind it are read
+ * right already).
+ */
 function isDecided(decided: readonly Decided[], kind: LearnKind, word: string, code: string) {
   return decided.some(
-    (d) => d.kind === kind && d.word === word && (d.code === code || d.decision === 'approved'),
+    (d) =>
+      d.kind === kind &&
+      ((d.word === word && (d.code === code || d.decision === 'approved')) ||
+        (d.decision === 'approved' && d.code === code && overlaps(d.word, word))),
   );
 }
 
 /**
  * The drafts the checks support (ADR 0331): at least 3 corrections from at least 2 people, 80% of the weighted
  * evidence for the word on one code, not already a word of that code in the lists, not decided before, and fixing
- * more than it breaks on the checks already made. A two-word draft is dropped when one of its words is a draft for
- * the same code. Most fixes first.
+ * more than it breaks on the checks already made.
+ * One draft per idea (`withoutTwins`). Most fixes first.
  */
 export function draftRules(
   checks: readonly CodeCheck[],
@@ -195,7 +225,7 @@ export function draftRules(
       if (replay.fixes > replay.breaks) drafts.push({ ...draft, replay });
     }
   }
-  return withoutLongerTwins(drafts).sort(
+  return withoutTwins(drafts).sort(
     (a, b) => b.replay.fixes - a.replay.fixes || a.word.localeCompare(b.word),
   );
 }
@@ -217,16 +247,22 @@ const supported = (d: Omit<RuleDraft, 'replay'>): boolean =>
   d.people >= DRAFT_RULES.minPeople &&
   d.share >= DRAFT_RULES.minShare;
 
-/** "Hand wheel" goes when "wheel" is already a draft for the same code. */
-function withoutLongerTwins(drafts: RuleDraft[]): RuleDraft[] {
-  const single = new Set(
-    drafts.filter((d) => !d.word.includes(' ')).map((d) => `${d.kind}|${d.code}|${d.word}`),
-  );
-  return drafts.filter(
-    (d) =>
-      !d.word.includes(' ') ||
-      !d.word.split(' ').some((w) => single.has(`${d.kind}|${d.code}|${w}`)),
-  );
+/**
+ * One draft per idea: when a two-word phrase has exactly the corrections of its words ("hand wheel" and "hand" and
+ * "wheel" always together), the phrase stays and the single words go, since it says what people meant. Otherwise the
+ * single words stay and the phrase goes.
+ */
+function withoutTwins(drafts: RuleDraft[]): RuleDraft[] {
+  const key = (d: Pick<RuleDraft, 'kind' | 'code'>, word: string) => `${d.kind}|${d.code}|${word}`;
+  const byKey = new Map(drafts.map((d) => [key(d, d.word), d] as const));
+  const drop = new Set<RuleDraft>();
+  for (const phrase of drafts.filter((d) => d.word.includes(' '))) {
+    const parts = phrase.word.split(' ').map((w) => byKey.get(key(phrase, w)));
+    const same = parts.every((d) => d === undefined || d.corrections === phrase.corrections);
+    if (same) parts.forEach((d) => d && drop.add(d));
+    else drop.add(phrase);
+  }
+  return drafts.filter((d) => !drop.has(d));
 }
 
 /** One field in one month, from people's checks. */

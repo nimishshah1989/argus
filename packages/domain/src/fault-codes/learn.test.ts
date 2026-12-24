@@ -37,6 +37,9 @@ describe('learning from checks (ADR 0331)', () => {
     expect(words.has('the')).toBe(false);
     expect(words.has('working')).toBe(false);
     expect(words.has('2')).toBe(false);
+    const done = phrasesOf('Cleaned TSC filter and replaced seal');
+    expect(done.has('tsc')).toBe(true);
+    expect([...done].some((w) => w.includes('clean') || w.includes('replac'))).toBe(false);
   });
 
   it('drafts a rule from 3 corrections by 2 people, tested on the checks', () => {
@@ -118,5 +121,15 @@ describe('learning from checks (ADR 0331)', () => {
       { month: '2026-12', kind: 'part', agreed: 1, corrected: 1, missed: 0, rightFirstTime: 0.5 },
       { month: '2026-12', kind: 'fault', agreed: 0, corrected: 0, missed: 1, rightFirstTime: 0 },
     ]);
+  });
+
+  it('once a phrase is approved, its single words are not offered again', () => {
+    const checks = [check({}), check({ person: 'p2' }), check({ person: 'p3' })];
+    const approved = [
+      { kind: 'part', word: 'hand wheel', code: 'ENCODER', decision: 'approved' as const },
+    ];
+    const words = draftRules(checks, approved).map((d) => d.word);
+    expect(words).not.toContain('hand');
+    expect(words).not.toContain('wheel');
   });
 });
