@@ -6,6 +6,7 @@ export * from './config.js';
 export * from './failure-codes.js';
 export * from './ticket.js';
 export * from './report-codes.js';
+export * from './fault-learning.js';
 export * from './channel.js';
 export * from './tasks.js';
 export * from './share.js';

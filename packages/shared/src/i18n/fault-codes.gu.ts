@@ -14,4 +14,8 @@ export const faultCodesGu = gujarati(faultCodesEn, {
   'faultCodes.all': 'બધા',
   'faultCodes.confirm': 'બરાબર છે',
   'faultCodes.confirmed': 'તમે તપાસ્યું',
+  'faultCodes.state.checked': 'વ્યક્તિએ તપાસ્યું',
+  'faultCodes.state.sure': 'એપને ખાતરી છે',
+  'faultCodes.state.suggestion': 'સૂચન, તપાસો',
+  'faultCodes.state.blank': 'ખાલી',
 });

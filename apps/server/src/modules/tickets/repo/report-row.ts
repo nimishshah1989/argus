@@ -13,6 +13,8 @@ import {
   type StoredReading,
 } from './fault-reading.js';
 import { readingValues } from './reading.js';
+import { approvedRules } from './fault-learning.js';
+import type { PlantRule } from '@uptimo/domain/fault-codes';
 
 export interface ReportValues {
   date: string;
@@ -48,12 +50,13 @@ export interface ReportValues {
 function codesFor(
   values: ReportValues,
   glossary: Glossary,
+  rules: readonly PlantRule[],
 ): StoredReading & { cause: string | null; suggested: Suggestion | null } {
   try {
     const person = values.personCodes ? personReading(values.personCodes) : null;
     if (person?.source === 'person') {
       // Both halves of the check: what the app suggested for these words, beside what the person chose.
-      const suggested = suggestionFor(values.problem, values.correctiveAction, glossary);
+      const suggested = suggestionFor(values.problem, values.correctiveAction, glossary, rules);
       return { ...person, suggested };
     }
   } catch (error) {
@@ -62,7 +65,7 @@ function codesFor(
     throw error;
   }
   return {
-    ...storedReading(values.problem, values.correctiveAction, glossary),
+    ...storedReading(values.problem, values.correctiveAction, glossary, rules),
     cause: null,
     suggested: null,
   };
@@ -103,7 +106,7 @@ export async function insertReportRow(
   values: ReportValues,
 ): Promise<QueryResult> {
   const glossary = await plantGlossary(client, input.tenantId);
-  const codes = codesFor(values, glossary);
+  const codes = codesFor(values, glossary, await approvedRules(client, input.tenantId));
   try {
     return await client.query(INSERT_REPORT_SQL, [
       input.tenantId,

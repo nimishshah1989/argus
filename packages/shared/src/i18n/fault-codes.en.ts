@@ -1,4 +1,4 @@
-/** Part and fault codes at close-out (ADR 0330): the card, and the name of every code. */
+/** Part and fault codes (ADR 0330, 0331): the close-out card, the learning page, and the name of every code. */
 export const faultCodesEn = {
   'faultCodes.title': 'Part and fault',
   'faultCodes.sub': 'Filled from your words. Check each one and change it if it is wrong.',
@@ -14,6 +14,39 @@ export const faultCodesEn = {
   'faultCodes.confirmed': 'Checked by you',
   'faultCodes.notChecked':
     'Not checked yet. If you close without checking, only the codes the app is sure of are kept.',
+  'faultCodes.state.checked': 'Checked by a person',
+  'faultCodes.state.sure': 'App is sure',
+  'faultCodes.state.suggestion': 'Suggestion, please check',
+  'faultCodes.state.blank': 'Blank',
+  'faultCodes.learn.title': 'Part and fault learning',
+  'faultCodes.learn.sub':
+    "The app learns only from people's checks at close-out, and a new word counts only after someone here approves it.",
+  'faultCodes.learn.checks': 'Close-outs checked so far: {{count}}',
+  'faultCodes.learn.drafts': 'Words to approve',
+  'faultCodes.learn.draftsNone':
+    'No word has enough checks yet. A word needs 3 corrections from 2 different people.',
+  'faultCodes.learn.means': '"{{word}}" means {{code}}',
+  'faultCodes.learn.evidence':
+    '{{corrections}} corrections by {{people}} people; {{share}} of checks with this word agree',
+  'faultCodes.learn.replay':
+    'Tried on {{checked}} checked breakdowns: fixes {{fixes}}, breaks {{breaks}}',
+  'faultCodes.learn.approve': 'Approve',
+  'faultCodes.learn.reject': 'Reject',
+  'faultCodes.learn.onlyNamed':
+    'Only a named person who may change the lists can approve or reject, not a shared phone.',
+  'faultCodes.learn.decisions': 'Decided',
+  'faultCodes.learn.decisionsNone': 'Nothing decided yet.',
+  'faultCodes.learn.approved': 'Approved',
+  'faultCodes.learn.rejected': 'Rejected',
+  'faultCodes.learn.decidedBy': '{{name}}, {{date}}',
+  'faultCodes.learn.accuracy': 'Right first time, by month',
+  'faultCodes.learn.accuracyNone': 'No checks yet.',
+  'faultCodes.learn.col.month': 'Month',
+  'faultCodes.learn.col.field': 'Field',
+  'faultCodes.learn.col.agreed': 'Kept',
+  'faultCodes.learn.col.corrected': 'Changed',
+  'faultCodes.learn.col.missed': 'Filled a blank',
+  'faultCodes.learn.col.right': 'Right first time',
   'faultCodes.system.ATC': 'Tool changer (arm, magazine, tool clamp)',
   'faultCodes.system.APC': 'Pallet changer',
   'faultCodes.system.TUR': 'Turret and live tool',

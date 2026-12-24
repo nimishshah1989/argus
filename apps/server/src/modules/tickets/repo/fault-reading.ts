@@ -3,6 +3,7 @@ import {
   isCode,
   readFault,
   type CodeKind,
+  type PlantRule,
   type ReadCode,
 } from '@uptimo/domain/fault-codes';
 import type { Glossary } from '@uptimo/domain/glossary';
@@ -52,8 +53,9 @@ export function suggestionFor(
   problem: string | null,
   correctiveAction: string | null,
   glossary?: Glossary,
+  rules: readonly PlantRule[] = [],
 ): Suggestion {
-  const read = readFault(problem, correctiveAction, {}, glossary);
+  const read = readFault(problem, correctiveAction, { rules }, glossary);
   return {
     version: FAULT_READER_VERSION,
     problem,
@@ -83,8 +85,10 @@ export function storedReading(
   problem: string | null,
   correctiveAction: string | null,
   glossary?: Glossary,
+  rules: readonly PlantRule[] = [],
 ): StoredReading {
-  const read = readFault(problem, correctiveAction, {}, glossary);
+  // The plant's approved words (ADR 0331) come before the reader's own lists.
+  const read = readFault(problem, correctiveAction, { rules }, glossary);
   const system = sure(read.system);
   const part = sure(read.item);
   const fault = sure(read.fault);

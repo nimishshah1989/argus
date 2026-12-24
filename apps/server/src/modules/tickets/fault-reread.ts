@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import { FAULT_READER_VERSION } from '@uptimo/domain/fault-codes';
 import { plantGlossary } from '../plant/index.js';
+import { approvedRules } from './repo/fault-learning.js';
 import { readingPage, storedReading, writeReading, type ReadingRow } from './repo/fault-reading.js';
 
 const PAGE = 500;
@@ -43,6 +44,7 @@ export async function rereadFaultCodes(
   options: { apply: boolean },
 ): Promise<FaultRereadResult> {
   const glossary = await plantGlossary(client, tenantId);
+  const rules = await approvedRules(client, tenantId);
   const counts = { systems: new Map<string, number>(), parts: new Map(), faults: new Map() };
   const result: FaultRereadResult = {
     applied: options.apply,
@@ -62,7 +64,7 @@ export async function rereadFaultCodes(
     });
     if (page.length === 0) break;
     for (const row of page) {
-      const reading = storedReading(row.problem, row.corrective_action, glossary);
+      const reading = storedReading(row.problem, row.corrective_action, glossary, rules);
       result.toRead += 1;
       if (reading.source !== null) result.coded += 1;
       tally(counts.systems, reading.system);

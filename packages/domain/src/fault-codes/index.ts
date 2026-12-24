@@ -16,3 +16,20 @@ export {
   type ReadCode,
   type ReadHint,
 } from './read.js';
+export { type PlantRule } from './read.js';
+export {
+  DRAFT_RULES,
+  LEARN_KINDS,
+  accuracyByMonth,
+  draftRules,
+  outcomeOf,
+  phrasesOf,
+  replayRule,
+  type AccuracyRow,
+  type CheckOutcome,
+  type CodeCheck,
+  type Decided,
+  type LearnKind,
+  type Replay,
+  type RuleDraft,
+} from './learn.js';

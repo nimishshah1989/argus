@@ -55,6 +55,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     'command_idempotency',
     'ref_counter',
     'import_undo',
+    // Word rules a plant approves for the part and fault reader (ADR 0331).
+    'fault_code_rule',
   ],
   imports: ['import_batch', 'import_row'],
   ai: ['ai_suggestion', 'document', 'document_chunk', 'document_question'],
