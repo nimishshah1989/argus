@@ -38,7 +38,7 @@ function call(method: 'GET' | 'POST', url: string, who: string, payload?: unknow
   });
 }
 
-async function person(id: string, name: string, username: string, role: string, shared = false) {
+async function person(id: string, name: string, username: string, role: string) {
   const passwordHash = await hash(PASSWORD, {
     algorithm: 2,
     memoryCost: 19456,
@@ -51,7 +51,7 @@ async function person(id: string, name: string, username: string, role: string, 
   );
   await admin.query(
     'INSERT INTO login (tenant_id, person_id, username, password_hash, role, shared) VALUES ($1, $2, $3, $4, $5, $6)',
-    [PLANT, id, username, passwordHash, role, shared],
+    [PLANT, id, username, passwordHash, role, false],
   );
   const res = await app.inject({
     method: 'POST',
