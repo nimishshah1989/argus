@@ -265,3 +265,10 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
 - 23 Dec (demo check): a PM job's page is titled by its machine, "TC-1 · PM job", and by "TC-1 · PM-0003" once the
   report is handed over (was "PM, not numbered yet"). A PM job not over yet shows its stage in the PM flow
   board's words ("Scheduled", "Being worked", "Paused") in place of "Booked" and "In progress".
+- 24 Dec (part and fault codes, ADR 0330 and 0331): the breakdown close form gains a "Part and fault" card after
+  "What happened". Where on the machine, part and what went wrong are filled from the technician's own words as they
+  type (the plant's approved words first); why it happened is theirs to pick. Each field shows who stands behind it in
+  colour and words: green "Checked by a person", blue "App is sure", amber "Suggestion, please check", grey "Blank",
+  with the word it came from. "Looks right" or changing a field makes the codes the person's; closing without
+  checking keeps only what the app is sure of, marked as read by the app. Nothing on the form is taken away; the
+  maintenance code box stays.
