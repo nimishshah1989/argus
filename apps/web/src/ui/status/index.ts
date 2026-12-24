@@ -1,6 +1,7 @@
 import type { MessageKey } from '@uptimo/shared/i18n';
 import type { IconComponent } from '../icon.js';
 import { clock } from './clock.js';
+import { codes } from './codes.js';
 import { floor } from './floor.js';
 import { forecast } from './forecast.js';
 import { handback } from './handback.js';
@@ -30,6 +31,7 @@ export const STATUS = {
   forecast,
   sync,
   task,
+  codes,
 };
 export type StatusGroup = keyof typeof STATUS;
 export type StatusId<G extends StatusGroup> = keyof (typeof STATUS)[G] & string;
