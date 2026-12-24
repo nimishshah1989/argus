@@ -16,7 +16,8 @@ ALTER TABLE breakdown_report
   DROP COLUMN IF EXISTS code_cause,
   DROP COLUMN IF EXISTS code_action,
   DROP COLUMN IF EXISTS code_source,
-  DROP COLUMN IF EXISTS code_read_version;
+  DROP COLUMN IF EXISTS code_read_version,
+  DROP COLUMN IF EXISTS code_suggested;
 
 DO $$
 BEGIN
