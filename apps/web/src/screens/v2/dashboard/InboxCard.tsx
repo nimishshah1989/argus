@@ -15,6 +15,7 @@ type Status = InboxItem['status'];
 /** The desk's tickets past their clock: the table, or its plain line. Parked for later since Bhaven's review row 15. */
 export function Tickets({ needs, headed = true }: { needs: NeedsModel; headed?: boolean }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   if (needs.state === 'unavailable') return <p role="status">{needs.text}</p>;
   if (!needs.table)
     return (
@@ -24,9 +25,13 @@ export function Tickets({ needs, headed = true }: { needs: NeedsModel; headed?: 
     );
   const title = t('v2d.inbox.tickets');
   return (
-    <div className="v2-stack v2-gap-8">
+    <div className="v2-stack v2-gap-8 v2-past-clock">
       {headed ? <h3 className="v2-h3">{title}</h3> : null}
-      <EngineTable table={{ ...needs.table, words: { ...needs.table.words, title } }} headed />
+      <EngineTable
+        table={{ ...needs.table, words: { ...needs.table.words, title } }}
+        onLink={(href) => void navigate(href)}
+        headed
+      />
     </div>
   );
 }

@@ -58,6 +58,27 @@ type Row = { id: string; cells: Cell[] };
 const firstChip = (row: Row): EntityChipProps | undefined =>
   row.cells.find((c) => c.chip)?.chip ?? row.cells.find((c) => c.chips?.length)?.chips?.[0];
 
+/** What a row opens: the link it prints (its ticket) when the table follows links, else the first thing it names. */
+export function rowTarget(row: Row, follows: boolean): { name: string; href?: string } {
+  const link = follows ? row.cells.find((c) => c.href) : undefined;
+  if (link) return { name: String(link.sort), href: link.href };
+  return { name: firstChip(row)?.id ?? row.id };
+}
+
+/** This many characters on average is a sentence, as table-rhythm's `LONG`. */
+const SENTENCE = 24;
+/**
+ * A column that prints a sentence but sorts by a short code ("both" for "Acknowledge and restore clocks breached"). The
+ * kit reads widths from the sort values, so it would hold the sentence on one line and run it under the Open button.
+ */
+function printsLonger(rows: Cell[][], at: number): boolean {
+  const cells = rows.flatMap((row) => row[at] ?? []).filter((c) => c.text.trim() !== '');
+  if (cells.length === 0 || cells.some((c) => typeof c.sort !== 'string')) return false;
+  const length = (of: (c: Cell) => string) => cells.reduce((sum, c) => sum + of(c).length, 0);
+  const printed = length((c) => c.text);
+  return printed / cells.length >= SENTENCE && printed > length((c) => String(c.sort));
+}
+
 function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<Row>[] {
   const { meaning } = table;
   return table.header.map((h, i) => ({
@@ -65,6 +86,7 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
     label: h.label,
     numeric: h.numeric,
     look: h.look,
+    prose: printsLonger(table.rows, i) || undefined,
     ...(h.fixed ? {} : { sortBy: (row: Row) => row.cells[i]?.sort ?? '' }),
     ...(meaning?.column === i
       ? { meaning: { ...meaning, value: (row: Row) => Number(row.cells[i]?.sort) } }
@@ -237,12 +259,15 @@ export function withHeat<R extends { id: string; cells: { sort: number | string 
 export function EngineTable({
   table,
   onAction,
+  onLink,
   aside,
   headed = false,
   takeaway,
 }: {
   table: TableModel;
   onAction?: (id: string) => void;
+  /** Given when each row is the thing it links to (a ticket): the row opens that link, not the machine it names. */
+  onLink?: (href: string) => void;
   /** Beside the title (the way to the rows behind the table's figure). */
   aside?: ReactNode;
   /** The card around it already draws a heading: the table keeps its title as its label only. */
@@ -267,7 +292,7 @@ export function EngineTable({
     <DataTable
       rows={rows}
       rowKey={(row) => row.id}
-      rowLabel={(row) => firstChip(row)?.id ?? row.id}
+      rowLabel={(row) => rowTarget(row, !!onLink).name}
       columns={withHeat(
         withRunning(columnsOf(table, onAction), table, rows, t('elevate.running')),
         table,
@@ -284,6 +309,8 @@ export function EngineTable({
       onOpen={
         named
           ? (row) => {
+              const { href } = rowTarget(row, !!onLink);
+              if (href) return onLink?.(href);
               const chip = firstChip(row);
               if (chip) open({ kind: chip.kind, id: chip.id });
             }

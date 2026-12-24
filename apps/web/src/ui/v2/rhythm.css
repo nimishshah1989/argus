@@ -341,3 +341,9 @@
 .v2-app .v2-settings-page .v2-card.v2-stack:not(.v2-flush, .v2-pad) {
   padding: var(--space-v2-pad);
 }
+
+/* 19. Tickets past their clock hold two text columns (Problem, Clock): each gives way sooner than a log's, so the row's
+   Open button never covers the Clock on a laptop. */
+.v2-app .v2-past-clock .v2-table td[data-wide] {
+  min-width: 11rem;
+}
