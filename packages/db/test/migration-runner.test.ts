@@ -119,6 +119,7 @@ const ARTIFACTS: Record<string, string> = {
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
+  '0141_fault_code_rule.sql': `SELECT to_regclass('public.fault_code_rule') IS NOT NULL AS installed`,
   '0140_fault_codes.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'breakdown_report' AND column_name = 'code_source')
