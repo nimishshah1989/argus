@@ -7,7 +7,7 @@
 - A person's check keeps both halves: `code_suggested` (jsonb) holds what the app suggested (code, word, sure, version, the two texts) beside the person's codes, so corrections can be told from agreements (ADR 0330 point 8, Nimish 24 Dec: keep learning from human checks).
 - Close-out card (screens/v2/ticket/close/FaultCodes.tsx): suggestions from the words, colour per code (kit status group `codes`), "Looks right", cause picked by the person.
 - Learning (ADR 0331, migration 0141 `fault_code_rule`): `packages/domain/src/fault-codes/learn.ts` (drafts: 3+ corrections from 2+ people, 80% agree, agreement counts half; replay fixes/breaks; accuracy by month); routes GET/POST /api/v1/fault-codes/rules, GET /api/v1/fault-codes/learning (tickets/fault-learning-routes.ts); page Settings > Part and fault learning (screens/v2/fault-learning). Tested end to end on a local demo.
-- HOLD: do not merge until Nimish approves the screens (coordinator, 23 Dec 17:40Z; 24 Dec he asked for colour + learning first).
+- PR 1201 carries all of it. HOLD: do not merge until Nimish approves the screens (coordinator, 23 Dec 17:40Z; 24 Dec he asked for colour + learning first).
 
 ## Next
 
