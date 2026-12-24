@@ -39,6 +39,8 @@ export interface ReportValues {
   pmReport: string | null;
   /** Part and fault codes a person picked or confirmed (ADR 0330); null when the app should read the words. */
   personCodes: PersonCodes | null;
+  /** The fields that person looked at (ADR 0332); null when they sent no list, so all of them count. */
+  personChecked?: readonly string[] | null;
   handoverPersonId: string | null;
   handoverName: string | null;
 }
@@ -57,7 +59,8 @@ function codesFor(
     if (person?.source === 'person') {
       // Both halves of the check: what the app suggested for these words, beside what the person chose.
       const suggested = suggestionFor(values.problem, values.correctiveAction, glossary, rules);
-      return { ...person, suggested };
+      const checked = values.personChecked ? { checked: values.personChecked } : {};
+      return { ...person, suggested: { ...suggested, ...checked } };
     }
   } catch (error) {
     if (error instanceof UnknownCodeError)

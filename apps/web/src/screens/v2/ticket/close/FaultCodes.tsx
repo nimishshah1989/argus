@@ -11,7 +11,9 @@ import {
   SHOWN_KINDS,
   choose,
   codesOfKind,
+  allChecked,
   confirmAll,
+  isChecked,
   fieldState,
   readingOf,
   shownCode,
@@ -46,7 +48,7 @@ function CodeField(p: {
     : undefined;
   const value = shownCode(p.draft, p.reading, p.kind);
   const fromWords =
-    !p.draft.confirmed &&
+    !isChecked(p.draft, p.kind) &&
     suggested !== null &&
     value === suggested.code &&
     suggested.code !== 'NOWORK'; // "not" or "problem" tells the person nothing
@@ -75,8 +77,9 @@ function CodeField(p: {
 /**
  * Part and fault at close-out (ADR 0330): where on the machine, which part and what went wrong, filled from the
  * technician's own words as they type (the plant's approved words first, ADR 0331), and why it happened, which only
- * they can say. Each field says in colour and words who stands behind it: checked, sure, suggestion or blank. "Looks right" or changing any
- * field makes the codes theirs; closing without checking keeps only what the app is sure of.
+ * they can say. Each field says in colour and words who stands behind it: checked, sure, suggestion or blank. "Looks right"
+ * checks every field; changing one checks only that one, and "Looks right" stays for the rest. Closing without
+ * checking keeps only what the app is sure of.
  */
 export function FaultCodeCard({
   values,
@@ -101,13 +104,15 @@ export function FaultCodeCard({
       {SHOWN_KINDS.map((kind) => (
         <CodeField key={kind} kind={kind} reading={reading} draft={draft} onChange={onChange} />
       ))}
-      {draft.confirmed ? (
+      {allChecked(draft) ? (
         <p role="status" className="v2-sub" data-testid="fault-codes-checked">
           {t('faultCodes.confirmed')}
         </p>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="v2-crud-hint">{t('faultCodes.notChecked')}</p>
+          <p className="v2-crud-hint">
+            {t(draft.confirmed ? 'faultCodes.partlyChecked' : 'faultCodes.notChecked')}
+          </p>
           <button
             type="button"
             className="v2-btn v2-btn-secondary"

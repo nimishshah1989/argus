@@ -185,7 +185,13 @@ function DraftsSection({ data }: { data: FaultLearning }) {
         {t('faultCodes.learn.drafts')}
       </h3>
       {data.drafts.length === 0 ? (
-        <p className="v2-sub">{t('faultCodes.learn.draftsNone')}</p>
+        <p className="v2-sub">
+          {t(
+            data.decisions.length > 0
+              ? 'faultCodes.learn.draftsDecided'
+              : 'faultCodes.learn.draftsNone',
+          )}
+        </p>
       ) : (
         <ul className="v2-stack v2-gap-6">
           {data.drafts.map((draft) => (

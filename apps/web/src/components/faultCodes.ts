@@ -11,13 +11,27 @@ import type { ReportCodesBody } from '@uptimo/shared';
 export const SHOWN_KINDS = ['system', 'part', 'fault', 'cause'] as const;
 export type ShownKind = (typeof SHOWN_KINDS)[number];
 
-/** What the card holds: the codes the person set, and whether they checked them. */
+/**
+ * What the card holds: the codes the person set, whether they are sent (`confirmed`: after "Looks right" or any
+ * change), and which fields the person actually looked at (`checked`). Changing one field checks only that one.
+ */
 export interface CodesDraft {
   codes: Partial<Record<CodeKind, string>>;
   confirmed: boolean;
+  checked?: readonly ShownKind[];
 }
 
-export const EMPTY_DRAFT: CodesDraft = { codes: {}, confirmed: false };
+export const EMPTY_DRAFT: CodesDraft = { codes: {}, confirmed: false, checked: [] };
+
+/** Whether the person looked at this field (a draft from before `checked` existed counts every field once sent). */
+export function isChecked(draft: CodesDraft, kind: ShownKind): boolean {
+  return draft.checked ? draft.checked.includes(kind) : draft.confirmed;
+}
+
+/** Every field the person looked at: "Looks right" pressed, or each field changed one by one. */
+export function allChecked(draft: CodesDraft): boolean {
+  return SHOWN_KINDS.every((kind) => isChecked(draft, kind));
+}
 
 const READ_KEY: Record<Exclude<ShownKind, 'cause'>, keyof FaultReading> = {
   system: 'system',
@@ -52,7 +66,7 @@ export type FieldState = 'checked' | 'sure' | 'suggestion' | 'blank';
 
 export function fieldState(draft: CodesDraft, reading: FaultReading, kind: ShownKind): FieldState {
   if (shownCode(draft, reading, kind) === '') return 'blank';
-  if (draft.confirmed) return 'checked';
+  if (isChecked(draft, kind)) return 'checked';
   if (kind === 'cause') return 'suggestion';
   return reading[READ_KEY[kind]]?.sure ? 'sure' : 'suggestion';
 }
@@ -70,10 +84,13 @@ export function confirmAll(draft: CodesDraft, reading: FaultReading): CodesDraft
   }
   // What was done is read from the action, never asked; it is kept with the check so the report sends it.
   if (reading.action) codes.action = reading.action.code;
-  return { codes, confirmed: true };
+  return { codes, confirmed: true, checked: [...SHOWN_KINDS] };
 }
 
-/** One field changed: everything shown so far counts as checked, the changed one as the person set it. */
+/**
+ * One field changed: the codes are sent, the others as shown, but only the changed field counts as checked. The
+ * untouched ones keep their colour until the person changes them too or presses "Looks right".
+ */
 export function choose(
   draft: CodesDraft,
   reading: FaultReading,
@@ -82,7 +99,8 @@ export function choose(
 ): CodesDraft {
   const next = confirmAll(draft, reading);
   next.codes[kind] = code;
-  return next;
+  const before = draft.checked ?? (draft.confirmed ? SHOWN_KINDS : []);
+  return { ...next, checked: SHOWN_KINDS.filter((k) => k === kind || before.includes(k)) };
 }
 
 /**
@@ -96,7 +114,7 @@ export function codesBody(draft: CodesDraft, reading: FaultReading): ReportCodes
   );
   if (Object.keys(body).length === 0) return undefined;
   if (body.action === undefined && reading.action) body.action = reading.action.code;
-  return body;
+  return { ...body, checked: SHOWN_KINDS.filter((kind) => isChecked(draft, kind)) };
 }
 
 /** The codes of one kind, in the list's order, each once. */

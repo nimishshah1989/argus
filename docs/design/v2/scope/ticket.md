@@ -269,6 +269,6 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
   "What happened". Where on the machine, part and what went wrong are filled from the technician's own words as they
   type (the plant's approved words first); why it happened is theirs to pick. Each field shows who stands behind it in
   colour and words: green "Checked by a person", blue "App is sure", amber "Suggestion, please check", grey "Blank",
-  with the word it came from. "Looks right" or changing a field makes the codes the person's; closing without
+  with the word it came from. "Looks right" checks every field; changing one field checks only that one (ADR 0332), the others keep their colour and "Looks right" stays; closing without
   checking keeps only what the app is sure of, marked as read by the app. Nothing on the form is taken away; the
   maintenance code box stays.

@@ -14,6 +14,8 @@ export const faultCodesEn = {
   'faultCodes.confirmed': 'Checked by you',
   'faultCodes.notChecked':
     'Not checked yet. If you close without checking, only the codes the app is sure of are kept.',
+  'faultCodes.partlyChecked':
+    'Only the fields you changed count as checked. Press "Looks right" if the others are right too.',
   'faultCodes.state.checked': 'Checked by a person',
   'faultCodes.state.sure': 'App is sure',
   'faultCodes.state.suggestion': 'Suggestion, please check',
@@ -25,6 +27,8 @@ export const faultCodesEn = {
   'faultCodes.learn.drafts': 'Words to approve',
   'faultCodes.learn.draftsNone':
     'No word has enough checks yet. A word needs 3 corrections from 2 different people.',
+  'faultCodes.learn.draftsDecided':
+    'Nothing new to approve: every word with enough checks has been decided (see below). A new word needs 3 corrections from 2 different people.',
   'faultCodes.learn.means': '"{{word}}" means {{code}}',
   'faultCodes.learn.evidence':
     '{{corrections}} corrections by {{people}} people; {{share}} of checks with this word agree',
