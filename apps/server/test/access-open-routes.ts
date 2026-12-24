@@ -8,6 +8,7 @@ export const OPEN_TO_ANY_SIGN_IN: Readonly<Record<string, string>> = {
   'GET /api/v1/auth/sessions': 'my own devices',
   'DELETE /api/v1/auth/sessions/:id': 'sign one of my own devices out',
   'GET /api/v1/config': 'the plant lists every screen needs to draw itself',
+  'GET /api/v1/fault-codes/rules': "the plant's approved code words, which the close-out card reads with (ADR 0331)",
   'GET /api/v1/push/key': "the server's public push key",
   'POST /api/v1/push/subscribe': 'this phone registers for its own alerts',
   'POST /api/v1/push/unsubscribe': 'this phone stops its own alerts',

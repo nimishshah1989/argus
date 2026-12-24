@@ -47,6 +47,7 @@ export const MENU = [
   'a: Glossary',
   'a: Analytics pr',
   'a: Translations',
+  'a: Part and fau',
   'h3: Records and ',
   'a: Audit trail',
   'a: Audit pack',
