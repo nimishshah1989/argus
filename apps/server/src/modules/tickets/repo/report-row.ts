@@ -6,6 +6,8 @@ import {
   personReading,
   readingCodeValues,
   storedReading,
+  suggestionFor,
+  type Suggestion,
   UnknownCodeError,
   type PersonCodes,
   type StoredReading,
@@ -46,16 +48,24 @@ export interface ReportValues {
 function codesFor(
   values: ReportValues,
   glossary: Glossary,
-): StoredReading & { cause: string | null } {
+): StoredReading & { cause: string | null; suggested: Suggestion | null } {
   try {
     const person = values.personCodes ? personReading(values.personCodes) : null;
-    if (person?.source === 'person') return person;
+    if (person?.source === 'person') {
+      // Both halves of the check: what the app suggested for these words, beside what the person chose.
+      const suggested = suggestionFor(values.problem, values.correctiveAction, glossary);
+      return { ...person, suggested };
+    }
   } catch (error) {
     if (error instanceof UnknownCodeError)
       throw new ReportValidationError(error.field, error.message);
     throw error;
   }
-  return { ...storedReading(values.problem, values.correctiveAction, glossary), cause: null };
+  return {
+    ...storedReading(values.problem, values.correctiveAction, glossary),
+    cause: null,
+    suggested: null,
+  };
 }
 
 const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
@@ -65,14 +75,15 @@ const INSERT_REPORT_SQL = `INSERT INTO breakdown_report
    failure_component, failure_mode, failure_cause, failure_action, pm_report,
    problem_norm, problem_terms, action_norm, action_terms, cause_norm, cause_terms,
    problem_lang, corrective_action_lang,
-   code_system, code_part, code_fault, code_action, code_source, code_read_version, code_cause)
+   code_system, code_part, code_fault, code_action, code_source, code_read_version, code_cause,
+   code_suggested)
   VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,
     $24,$25,$26,$27,$28,$29,
     -- what the technician spoke on the report, else the words the floor worker approved on the ticket when the
     -- report keeps the ticket's problem as it is
     COALESCE($30::text, (SELECT t.problem_lang FROM ticket t
                           WHERE t.tenant_id = $1 AND t.id = $2 AND t.problem = $6)),
-    $31, $32, $33, $34, $35, $36, $37, $38)
+    $31, $32, $33, $34, $35, $36, $37, $38, $39)
   RETURNING id, submitted_at`;
 
 export interface ReportRowOwner {
@@ -125,6 +136,7 @@ export async function insertReportRow(
       values.correctiveActionLang,
       ...readingCodeValues(codes),
       codes.cause,
+      codes.suggested === null ? null : JSON.stringify(codes.suggested),
     ]);
   } catch (error) {
     // The list is the database's (`breakdown_report_check_failure_codes`): map its refusal, never re-check it here.

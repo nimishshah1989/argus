@@ -16,7 +16,14 @@ A breakdown report holds the operator's problem and the technician's corrective 
 4. **Sure or suggestion.** Each code the reader finds is marked sure only when a plain word names it and no other code from the same list appears in the same text. A code read only from the corrective action, a loose word ("display", "clamp") or a bare "not working" is a suggestion. **Old records keep only sure codes.** A close-out shows suggestions for the technician to confirm or change.
 5. **The reader never writes a cause.** The database refuses a cause unless a person gave it.
 6. **The starting lists are ours.** They were written from the plant's own history for CNC machine tools and the utilities around them. Nothing is copied from ISO 14224, which is a paid standard written for oil and gas equipment. "Alarm" and "not working" are one fault code, because people labelling the same records could not tell them apart either.
-7. **Filling old records** is a command, `pnpm codes:read --tenant <slug>`. It runs dry by default and prints counts per code; `--apply` writes. It runs on the demo first. On Cosmos it runs only with Nimish's own yes.
+7. **Colour on the close-out card.** Each code shows who stands behind it, in colour and in words: checked by a person, sure but not checked, only a suggestion, or blank. Colour is never the only sign.
+8. **Learning from people's checks.** Nimish, 24 Dec: the system should keep learning from human validations.
+   - Every check keeps both halves: `code_suggested` holds what the app suggested (code, word, sure, reader version, the two texts), next to the codes the person chose. Without it a correction can never be told from an agreement, so it ships with the first close-out that sends codes.
+   - Per field, a person's code that differs from the suggestion is a **correction** (strong evidence). One that equals it is an **agreement**, counted as weaker evidence because "Looks right" can be tapped without reading. A field the reader left blank and the person filled is a **miss**.
+   - Corrections that repeat (the same word, the same wrong code, the same right code, from more than one person) become a **proposed word rule**. Each proposal is replayed against every checked record and shows how many it would fix and how many it would break. It takes effect only when a named person at the plant approves it, as a new reader version. One wrong tap never changes the reader, and nothing changes silently.
+   - Accuracy per field over time is computed from the checks (corrections and misses against all checks), so the figures in this ADR are replaced by the plant's own.
+   - Bhaven's marked sheet is the first batch of checks. Proposals, replay and the accuracy view are later changes, each shown to Nimish first.
+9. **Filling old records** is a command, `pnpm codes:read --tenant <slug>`. It runs dry by default and prints counts per code; `--apply` writes. It runs on the demo first. On Cosmos it runs only with Nimish's own yes.
 
 ## Measured accuracy (approximate; labels are Claude's, not the plant's)
 

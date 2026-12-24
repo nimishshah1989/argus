@@ -144,6 +144,11 @@ describe('a close report', () => {
       code_source: 'read',
       code_read_version: FAULT_READER_VERSION,
     });
+    const suggested = await admin.query(
+      'SELECT code_suggested FROM breakdown_report WHERE ticket_id = $1',
+      [id],
+    );
+    expect(suggested.rows[0].code_suggested).toBeNull();
     const words = await admin.query(
       'SELECT problem, corrective_action FROM breakdown_report WHERE ticket_id = $1',
       [id],
@@ -194,6 +199,20 @@ describe("a person's codes at close-out", () => {
       code_action: 'ADJUST',
       code_source: 'person',
       code_read_version: null,
+    });
+    // ADR 0330 point 8: what the app suggested is kept beside the person's check, so a correction can be told apart.
+    const kept = await admin.query(
+      'SELECT code_suggested FROM breakdown_report WHERE ticket_id = $1',
+      [id],
+    );
+    expect(kept.rows[0].code_suggested).toEqual({
+      version: FAULT_READER_VERSION,
+      problem: 'Machine stopped',
+      action_text: 'Fixed',
+      system: null,
+      part: null,
+      fault: { code: 'NOWORK', word: 'stop', from: 'problem', sure: false },
+      action: null,
     });
   });
 

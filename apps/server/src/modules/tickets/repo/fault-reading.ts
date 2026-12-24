@@ -22,6 +22,49 @@ export interface StoredReading {
   version: number | null;
 }
 
+/** One code the app suggested, as kept beside a person's check. */
+export interface SuggestedCode {
+  code: string;
+  word: string;
+  from: 'problem' | 'action';
+  sure: boolean;
+}
+
+/**
+ * What the app suggested when a person checked the codes (`code_suggested`, ADR 0330 point 8): every code it found,
+ * sure or not, the reader's version and the two texts it read. Compared with the person's codes it tells a correction
+ * from an agreement, which is what the reader learns from; it cannot be rebuilt once the reader changes.
+ */
+export interface Suggestion {
+  version: number;
+  problem: string | null;
+  action_text: string | null;
+  system: SuggestedCode | null;
+  part: SuggestedCode | null;
+  fault: SuggestedCode | null;
+  action: SuggestedCode | null;
+}
+
+const kept = (code: ReadCode | null): SuggestedCode | null =>
+  code ? { code: code.code, word: code.word, from: code.from, sure: code.sure } : null;
+
+export function suggestionFor(
+  problem: string | null,
+  correctiveAction: string | null,
+  glossary?: Glossary,
+): Suggestion {
+  const read = readFault(problem, correctiveAction, {}, glossary);
+  return {
+    version: FAULT_READER_VERSION,
+    problem,
+    action_text: correctiveAction,
+    system: kept(read.system),
+    part: kept(read.item),
+    fault: kept(read.fault),
+    action: kept(read.action),
+  };
+}
+
 /** What a person picked or confirmed at close-out (`report.codes`). */
 export type PersonCodes = Partial<Record<CodeKind, string>>;
 
