@@ -11,6 +11,7 @@ import { LoginsView, PeopleView } from '../settings-people/View.js';
 import { GroupsView, MachinesView, ShiftsView } from '../settings-plant/View.js';
 import { LadderView, PmPlansView, RegistersView, RosterView } from '../settings-upkeep/View.js';
 import { PmTypesView } from '../pm-types/View.js';
+import { FaultLearningView } from '../fault-learning/View.js';
 
 /**
  * The v2 view of each plant settings page (ADR 0046 d3). Each
@@ -46,6 +47,8 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   'analytics-profile': ProfileView,
   // S26-7
   company: CompanyView,
+  // ADR 0331
+  'fault-learning': FaultLearningView,
   // Lazy: it holds the whole Gujarati catalogue, which no other page start should parse (speed, 21 Dec).
   translations: lazy(() =>
     import('./TranslationsView.js').then((module) => ({ default: module.TranslationsView })),

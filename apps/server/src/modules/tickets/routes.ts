@@ -37,6 +37,7 @@ import { registerPmDraftRoutes } from './pm-draft-routes.js';
 import { registerPmSignoffRoutes } from './pm-signoff-routes.js';
 import { registerPmRoutes } from './pm-routes.js';
 import { registerDeskReads } from './desk-reads.js';
+import { registerFaultLearningRoutes } from './fault-learning-routes.js';
 import { isInternalTask } from './repo/tasks.js';
 type Outcome = tm.Outcome;
 
@@ -253,4 +254,5 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   registerPhotoRoutes(app, pool);
   registerPmRoutes(app, pool);
   registerDeskReads(app, pool);
+  registerFaultLearningRoutes(app, pool);
 }

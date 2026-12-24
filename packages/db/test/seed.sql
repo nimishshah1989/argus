@@ -202,6 +202,9 @@ INSERT INTO machine_model (id, tenant_id, model_key, name, envelope, specs) VALU
 INSERT INTO feedback_report (id, tenant_id, kind, description, role, client_key) VALUES
   ('10000000-0000-0000-0000-000000000071', '10000000-0000-0000-0000-000000000001', 'bug', 'The PM page does not scroll', 'supervisor', 'seed-report-a'),
   ('20000000-0000-0000-0000-000000000071', '20000000-0000-0000-0000-000000000001', 'feature', 'Show spares on the machine page', 'admin', 'seed-report-b');
+INSERT INTO fault_code_rule (id, tenant_id, kind, word, code, decision, decided_by_person_id, corrections, people, replay_fixes, replay_breaks, replay_checked) VALUES
+  ('10000000-0000-0000-0000-000000000074', '10000000-0000-0000-0000-000000000001', 'part', 'hand wheel', 'ENCODER', 'approved', '10000000-0000-0000-0000-000000000002', 3, 2, 3, 0, 3),
+  ('20000000-0000-0000-0000-000000000074', '20000000-0000-0000-0000-000000000001', 'system', 'mist', 'COO', 'rejected', '20000000-0000-0000-0000-000000000002', 4, 2, 2, 1, 5);
 INSERT INTO pm_type (id, tenant_id, name, categories, interval_days, standard_minutes, done_by) VALUES
   ('10000000-0000-0000-0000-000000000072', '10000000-0000-0000-0000-000000000001', 'Daily check', '{VMC}', 1, 15, 'operator'),
   ('20000000-0000-0000-0000-000000000072', '20000000-0000-0000-0000-000000000001', 'Weekly check', '{Press}', 7, NULL, 'maintenance');

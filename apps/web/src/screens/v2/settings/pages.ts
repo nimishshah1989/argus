@@ -21,7 +21,8 @@ export type PlantPage =
   | 'glossary'
   | 'company'
   | 'translations'
-  | 'analytics-profile';
+  | 'analytics-profile'
+  | 'fault-learning';
 type Key =
   | 'setup.menu'
   | 'plant.menu.machines'
@@ -42,7 +43,8 @@ type Key =
   | 'lists.menu.glossary'
   | 'company.menu.company'
   | 'plant.menu.translations'
-  | 'analytics.profile.menu';
+  | 'analytics.profile.menu'
+  | 'faultCodes.learn.title';
 
 /** Settings' five headings, in menu order (Bhaven's review row 81). */
 export const PLANT_GROUPS = ['plant', 'upkeep', 'people', 'words', 'records'] as const;
@@ -103,6 +105,13 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
     needs: 'settings.lists',
   },
   { page: 'translations', key: 'plant.menu.translations', group: 'words', needs: 'settings.lists' },
+  // ADR 0331: the words the part and fault reader learns, approved here.
+  {
+    page: 'fault-learning',
+    key: 'faultCodes.learn.title',
+    group: 'words',
+    needs: 'settings.lists',
+  },
 ];
 
 /** Every right that opens a Settings page: holding one of them opens Settings, on the pages it covers. */

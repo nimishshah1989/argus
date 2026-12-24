@@ -120,6 +120,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Glossary The',
       'a: Analytics pr',
       'a: Translations',
+      'a: Part and fau',
       'h3: Records and ',
       'a: Audit trail ',
       'a: Audit pack M',

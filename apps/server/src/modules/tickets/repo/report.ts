@@ -95,6 +95,11 @@ async function currentShift(client: PoolClient, tenantId: string): Promise<strin
   return shiftAt(client, tenantId, new Date());
 }
 
+/** The codes a person sent at close-out, or null for the app to read the words (ADR 0330). */
+function personCodesOf(b: BreakdownReportBody): Pick<ReportValues, 'personCodes'> {
+  return { personCodes: b.codes ?? null };
+}
+
 async function reportValues(
   client: PoolClient,
   input: ReportStoreInput,
@@ -122,6 +127,7 @@ async function reportValues(
     failureCause: codes.failureCause,
     failureAction: codes.failureAction,
     pmReport: b.pmReport ? JSON.stringify(b.pmReport) : null,
+    ...personCodesOf(b),
     // One truth: a person link replaces the typed text, which stays only for imported history.
     handoverPersonId: n(b.handoverPersonId),
     handoverName: b.handoverPersonId ? null : n(b.handoverName),

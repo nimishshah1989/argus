@@ -1,3 +1,8 @@
+import {
+  faultLearningReplySchema,
+  plantRulesReplySchema,
+  ruleDecisionSchema,
+} from './fault-learning.js';
 import { PLANNER_REPLY_SCHEMAS } from './planner.js';
 import { z } from 'zod';
 import { pmDraftReplySchema } from './pm-draft.js';
@@ -229,6 +234,9 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/state`]: stateReplySchema,
   [`GET ${P}/state/crew`]: crewReplySchema,
   [`GET ${P}/tickets/recent-codes`]: recentCodesReplySchema,
+  [`GET ${P}/fault-codes/rules`]: plantRulesReplySchema,
+  [`GET ${P}/fault-codes/learning`]: faultLearningReplySchema,
+  [`POST ${P}/fault-codes/rules`]: ruleDecisionSchema,
   [`GET ${P}/board/today`]: boardTodayReplySchema,
   [`GET ${P}/board/signoff`]: signoffFeedReplySchema,
   [`GET ${P}/tickets/:id/signoff-qr`]: null,

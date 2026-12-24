@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./insights": "./src/insights/index.ts",
     "./glossary": "./src/glossary/index.ts",
+    "./fault-codes": "./src/fault-codes/index.ts",
     "./availability": "./src/analytics/availability.ts",
     "./machine-facts": "./src/analytics/machine-facts.ts",
     "./pm-compliance": "./src/analytics/pm-compliance.ts",
