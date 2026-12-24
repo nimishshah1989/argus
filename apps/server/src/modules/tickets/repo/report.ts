@@ -96,8 +96,12 @@ async function currentShift(client: PoolClient, tenantId: string): Promise<strin
 }
 
 /** The codes a person sent at close-out, or null for the app to read the words (ADR 0330). */
-function personCodesOf(b: BreakdownReportBody): Pick<ReportValues, 'personCodes'> {
-  return { personCodes: b.codes ?? null };
+function personCodesOf(
+  b: BreakdownReportBody,
+): Pick<ReportValues, 'personCodes' | 'personChecked'> {
+  if (!b.codes) return { personCodes: null, personChecked: null };
+  const { checked, ...codes } = b.codes;
+  return { personCodes: codes, personChecked: checked ?? null };
 }
 
 async function reportValues(

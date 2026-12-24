@@ -44,6 +44,8 @@ export interface Suggestion {
   part: SuggestedCode | null;
   fault: SuggestedCode | null;
   action: SuggestedCode | null;
+  /** The fields the person looked at (ADR 0332); null or absent means all of them (rows before 24 Dec). */
+  checked?: readonly string[] | null;
 }
 
 const kept = (code: ReadCode | null): SuggestedCode | null =>

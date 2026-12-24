@@ -12,6 +12,15 @@ export const reportCodesSchema = z
     fault: z.string().min(1).max(20).optional(),
     cause: z.string().min(1).max(20).optional(),
     action: z.string().min(1).max(20).optional(),
+    /**
+     * The fields the person actually looked at (ADR 0332): every field after "Looks right", only the ones
+     * they changed otherwise. Left out, all of them count (reports sent before 24 Dec). The others are stored with
+     * the report but never count as a person's check when the reader learns or its accuracy is measured.
+     */
+    checked: z
+      .array(z.enum(['system', 'part', 'fault', 'cause']))
+      .max(4)
+      .optional(),
   })
   .strict();
 export type ReportCodesBody = z.infer<typeof reportCodesSchema>;

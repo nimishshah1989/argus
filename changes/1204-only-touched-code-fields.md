@@ -1,0 +1,1 @@
+Close-out codes: changing one field marks only that field "Checked by a person"; the others keep their colour, and only the fields a person touched count when the app learns or measures its accuracy (ADR 0332). The learning page now says when every ready word has been decided.

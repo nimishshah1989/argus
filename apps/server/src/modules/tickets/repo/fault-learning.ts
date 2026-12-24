@@ -29,6 +29,13 @@ const SUGGESTED_KEY: Record<LearnKind, 'system' | 'part' | 'fault'> = {
   fault: 'fault',
 };
 
+/** The fields of one report a person actually looked at: a field left as the app showed it is no check. */
+function lookedAt(suggested: Suggestion): LearnKind[] {
+  const kinds = ['system', 'part', 'fault'] as const;
+  const checked = suggested.checked;
+  return checked ? kinds.filter((kind) => checked.includes(kind)) : [...kinds];
+}
+
 /**
  * Every person's check on this plant's reports, one per field (ADR 0330 point 8): what the app suggested beside
  * what the person chose, with the words it read, who checked and the plant month.
@@ -43,7 +50,7 @@ export async function codeChecks(client: Client, tenantId: string): Promise<Code
     [tenantId],
   );
   return result.rows.flatMap((row) =>
-    (['system', 'part', 'fault'] as const).map((kind) => ({
+    lookedAt(row.suggested).map((kind) => ({
       kind,
       suggested: row.suggested[SUGGESTED_KEY[kind]]?.code ?? null,
       chosen: row[kind],
