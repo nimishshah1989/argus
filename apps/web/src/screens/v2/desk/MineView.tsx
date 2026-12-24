@@ -17,7 +17,7 @@ export type MineViewProps = {
   onDayReport: () => void;
   /** The last download failed: "Could not download the day report." under the link. */
   dayReportFailed: boolean;
-  /** Drawn under the report button: the Page's "Find a fix" (Bhaven's review row 86), a router link. */
+  /** Drawn after the report button: the Page's "Find a fix" (Bhaven's review row 86), a router link. */
   tools?: ReactNode;
 };
 
@@ -92,7 +92,7 @@ export function MineView({
   if (model.state === 'error') return <Notice tone="loss" title={model.error ?? ''} />;
   return (
     <>
-      <section aria-label={words.dayReport} className="v2-stack">
+      <section aria-label={words.dayReport} className="v2-desk-tools">
         <a
           href={model.dayReport.href}
           download
@@ -101,7 +101,8 @@ export function MineView({
             event.preventDefault();
             onDayReport();
           }}
-          className="v2-desk-report"
+          title={words.dayReportSub}
+          className="v2-btn v2-btn-secondary v2-desk-report"
         >
           <Icon name="download" size={24} />
           <span>
@@ -109,9 +110,9 @@ export function MineView({
             <small>{words.dayReportSub}</small>
           </span>
         </a>
-        {dayReportFailed && <Notice tone="loss" title={words.dayReportError} />}
+        {tools}
       </section>
-      {tools}
+      {dayReportFailed && <Notice tone="loss" title={words.dayReportError} />}
       {model.empty && <p className="v2-lede">{model.empty}</p>}
       <div className="v2-desk-queues">
         <ListCard title={words.inProgress}>
