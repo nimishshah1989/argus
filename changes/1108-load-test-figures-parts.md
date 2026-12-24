@@ -1,0 +1,1 @@
+Load test: the page model reads the figures in parts, like the app since PR 1100. Re-run on main d42d4ddf: at 3x a busy plant every page loads under 1 s, also during cold-read bursts and straight after a deploy.
