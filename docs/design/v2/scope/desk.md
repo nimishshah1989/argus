@@ -193,3 +193,5 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 24-Dec-2026 (Nimish on the Desk's Mine tab): from 1024 px wide, "Download my day report", "Download team day report" and
 "Find a fix" are normal buttons at the top right, on the tabs' line; a phone keeps the big buttons. A row's "Reported" and
 "Running since" show the date when it is not today. Nothing added or removed.
+24-Dec-2026: on the Open tab, a row of "Open tickets past their clock" opens its ticket (it opened the machine), and its
+Clock is no longer cut off under the Open button. Nothing added or removed.
