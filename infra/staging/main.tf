@@ -25,6 +25,11 @@ variable "github_repo" {
   default     = "nimishshah1989/argus"
   description = "owner/name of the repository whose main branch may deploy here."
 }
+variable "github_sub_prefix" {
+  type        = string
+  default     = ""
+  description = "The OIDC subject prefix GitHub sends, when the repository customises it (Argus Prod's deploy role uses the same value). Empty: repo:<github_repo>."
+}
 variable "demo_zone" {
   type        = string
   default     = "demo.uptimo.parallaxindia.com"
@@ -62,7 +67,7 @@ resource "aws_iam_role" "deploy" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = {
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub" = "${var.github_sub_prefix != "" ? var.github_sub_prefix : "repo:${var.github_repo}"}:ref:refs/heads/main"
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
         }
       }

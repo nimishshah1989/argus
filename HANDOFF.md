@@ -2,13 +2,10 @@
 
 ## Where this session stopped (25 Dec 2026, thread "Set up clean staging and prod")
 
-- Nimish approved (25 Dec 05:04Z) one Argus AWS organisation with two accounts: **Argus Prod** (067506874684, renamed from "New Project"; Cosmos and every paying company) and **Argus Staging** (241690290339, new; the demo and all prospect trials). Layout, release flow and bring-up steps: `infra/ACCOUNTS.md`.
-- Done in AWS on 25 Dec (from Nimish's Mac): read-only inventory of all accounts; rename to Argus Prod; Argus Staging created (root = Nimish's Gmail plus-address); final dump of the old account's database stored in Argus Prod's backups bucket under `archive/old-account-118167167649/` and restored (6,451 tickets); Nimish's Gmail subscribed to the live alarm topic (it had no subscriber); `billing_email` in the Mac's git-ignored `infra/terraform/terraform.tfvars` switched to his Gmail.
-- This PR: `infra/staging/` (staging account base: GitHub deploy role, the two image repositories, the `demo.uptimo.parallaxindia.com` zone, a cost alert) and `infra/demo` `zone_name` so the demo can live in its own delegated zone. Nothing in Argus Prod changes.
+- Two-account layout is live (infra/ACCOUNTS.md, ADR 0333): demo.uptimo.parallaxindia.com served from Argus Staging (241690290339) since ~07:20Z; Cosmos runs APP_ENV=production in Argus Prod; PR 1205 merged (staging-first deploy.yml).
+- First deploy after 1205 failed at the build job: Argus Staging's deploy role refused GitHub's OIDC token (subject didn't match). This PR adds `github_sub_prefix` to infra/staging, same as infra/terraform, so the staging role can trust the subject the repository actually sends. Nothing reached either account in that failed run.
 
 ## Next
 
-- Apply `infra/staging` and a new `infra/demo` in Argus Staging (ACCOUNTS.md steps 1-4), check the new demo on its sslip.io address, then cut DNS over (step 5) and recreate live trials (step 6).
-- Staging-first `deploy.yml` + ADR on a plan/ seed branch (workflows and ADRs are plan-only), then `AWS_STAGING_ROLE_ARN`.
-- Rename Cosmos's "staging" names to prod (secret, log group, record, docs) at night IST.
-- On Nimish: support plan downgrade to Basic (console only), a phone number for alternate contacts, owner-email change via root sign-in (AWS refuses it by API for these accounts), yes to close the old account.
+- Apply infra/staging with the prod stack's `github_sub_prefix`, re-run deploy, check demo then Cosmos on the new commit.
+- Old demo and old account 118167167649: stopped first; deletion for good after Nimish's yes on the list.
