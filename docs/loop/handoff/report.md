@@ -12,7 +12,9 @@
   While the server holds reports (no key, public repo, GitHub refusing, or the plant's oldest unsent report is
   over 10 min old) the sent card says they are kept and wait. With a key set, a report waiting over an hour writes
   one `reports-stuck` alarm line per plant each hour (`feedback-held.test.ts`).
-- The demo's nightly rebuild carries unsent reports across, matched by login name.
+- The demo's nightly rebuild carries unsent reports across, matched by login name. Proven end to end on a real
+  rebuild by `apps/server/test/demo-reset-keeps-reports.test.ts` (25 Dec). Gap: if a rebuild fails after the new
+  company is committed (history load), `createDemo` deletes the half-built company and the carried reports with it.
 - Checked: server tests with a fake GitHub (`apps/server/test/feedback.test.ts`), local demo screenshots at phone
   and desktop width (`/mnt/project-files/report-a-bug/`).
 
