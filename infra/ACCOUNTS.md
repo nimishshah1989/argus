@@ -61,9 +61,16 @@ the NS record. The old machine is untouched until step 8.
 
 ## Left to do in Argus Prod
 
-- Rename what still calls Cosmos "staging": the secret `uptimo/staging` (copy to `uptimo/prod`, point the server at it,
-  keep the old one two weeks), the log group `/uptimo/staging/server`, the record `cosmos.staging.uptimo`, and the docs.
-  About one minute of restart, done at night in India.
+- **Cosmos runs as `APP_ENV=staging` today** (25 Dec check): the secret holds no `APP_ENV`, and
+  `infra/instance/refresh-env.sh` falls back to the secret's id, which ends `/staging`. Fix: add
+  `APP_ENV=production` to the secret and re-deploy the running tag (one restart). Effects: the sample AI answers stop
+  (production never uses the fake provider; no AI key is set), and the data commands (`import:bhavin`, `pm:dates`,
+  `cutover:import` and the rest) need `--production-confirm` against Cosmos. The commands in `infra/STAGING.md` that pass
+  `APP_ENV=staging` are for the old account and must not be used against Argus Prod.
+- **The secret keeps its name `uptimo/staging`.** Renaming it changes the server's user data, and
+  `user_data_replace_on_change` would replace the Cosmos machine. The name is a label; `APP_ENV` is what counts.
+  Likewise the log group `/uptimo/staging/server` keeps its name (renaming starts an empty one). The record
+  `cosmos.staging.uptimo` goes.
 - The old account 118167167649 (another organisation) still runs the stopped Cosmos stack. Its final database copy is in
   Argus Prod's backups bucket under `archive/old-account-118167167649/` (restored and checked 25 Dec: 6,451 tickets).
   Closing it needs Nimish's yes and its owner's sign-in.
