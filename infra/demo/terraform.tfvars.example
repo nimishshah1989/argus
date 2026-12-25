@@ -3,3 +3,6 @@ billing_email = "you@example.com"
 image_tag     = "<commit sha whose images are in this account's registry>"
 # server_repository = "uptimo-server"
 # web_repository    = "uptimo-web"
+# In Argus Staging (infra/ACCOUNTS.md):
+# zone_name        = "demo.uptimo.parallaxindia.com"
+# deploy_role_name = "argus-staging-deploy"

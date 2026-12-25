@@ -93,15 +93,20 @@ describe('staging deploy', () => {
     expect(wf.on.push.tags).toBeUndefined();
     expect(wf.on.workflow_dispatch.inputs.action.options).toEqual(['deploy', 'rollback']);
     expect(wf.concurrency).toEqual({ group: 'deploy', 'cancel-in-progress': false });
-    const job = wf.jobs.staging;
-    expect(job.if).toBe("github.ref == 'refs/heads/main'");
-    expect(job.steps[0].run).toContain('staging not provisioned yet');
-    expect(job.steps[0].run).toContain('ready=');
-    const builds = job.steps.filter((s: { run?: string }) =>
+    // Staging first (ADR 0333): one build to both registries, the demo, then prod.
+    expect(Object.keys(wf.jobs)).toEqual(['build', 'demo', 'prod']);
+    expect(wf.jobs.demo.needs).toBe('build');
+    expect(wf.jobs.prod.needs).toEqual(['build', 'demo']);
+    expect(wf.jobs.prod.if).toContain("needs.demo.result == 'success'");
+    expect(wf.jobs.prod.if).toContain("== 'rollback'");
+    const build = wf.jobs.build;
+    expect(build.if).toContain("github.ref == 'refs/heads/main'");
+    expect(build.steps[0].run).toContain('DEMO_HOLD');
+    expect(build.steps[0].run).toContain('AWS_STAGING_ROLE_ARN');
+    const builds = build.steps.filter((s: { run?: string }) =>
       s.run?.includes('docker buildx build'),
     );
-    expect(builds.length).toBeGreaterThan(0);
-    for (const step of builds) expect(step.if).toContain("env.ACTION == 'deploy'");
+    expect(builds.length).toBe(2);
     const payload = execSync('tar czf - -C infra docker-compose.yml instance | base64 -w0', {
       cwd: root,
     });
