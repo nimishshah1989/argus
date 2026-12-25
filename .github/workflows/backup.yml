@@ -35,9 +35,9 @@ jobs:
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.gate.outputs.ready == 'true'
-      - uses: aws-actions/configure-aws-credentials@v4
+      - uses: aws-actions/configure-aws-credentials@v6
         if: steps.gate.outputs.ready == 'true'
         with:
           role-to-assume: ${{ env.AWS_ROLE_ARN }}

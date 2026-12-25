@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0 # gitleaks reads every commit
       - name: Semgrep
@@ -39,16 +39,16 @@ jobs:
           trivy fs --scanners vuln --format json -o trivy-fs.json /src
           docker build -q -f infra/server.Dockerfile -t readiness-server .
           trivy image --format json -o trivy-image.json readiness-server
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           queries: security-extended
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
         with:
           output: codeql-out
           upload: never
       - run: cp codeql-out/*.sarif codeql.sarif
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: readiness-code
           path: |
@@ -69,7 +69,7 @@ jobs:
           SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: 'true'
         ports: ['9000:9000']
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Scan and read the results
         run: |
           for _ in $(seq 90); do curl -s localhost:9000/api/system/status | grep -q '"UP"' && break; sleep 5; done
@@ -91,7 +91,7 @@ jobs:
             [ "$(jq '.p * .ps >= .total' p.json)" = true ] && break
           done
           jq -s --argjson dup "$dup" '{duplication: $dup, issues: .}' issues.jsonl > sonar.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: readiness-sonar
           path: sonar.json
@@ -110,11 +110,11 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -131,7 +131,7 @@ jobs:
         env:
           OWNER_URL: postgres://readiness_owner@localhost:5432/argus
           OUT: out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: readiness-stack
@@ -147,7 +147,7 @@ jobs:
           mkdir -p zap && chmod 777 zap
           docker run --rm -v "$PWD/zap:/zap/wrk:rw" zaproxy/zap-stable zap-baseline.py \
             -t https://demo.uptimo.parallaxindia.com -m 3 -J zap.json -I || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: readiness-demo
           path: zap/zap.json
@@ -158,16 +158,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: in
       - name: Score
@@ -177,7 +177,7 @@ jobs:
           cp -r in/readiness-stack/lighthouse out/ 2>/dev/null || true
           pnpm exec tsx tools/readiness/score.ts out
           cat out/readiness.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: readiness
           path: |
@@ -196,11 +196,11 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: readiness
