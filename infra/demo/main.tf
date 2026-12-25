@@ -207,6 +207,11 @@ resource "aws_ssm_parameter" "secrets" {
     "api-password"   = random_password.api.result
     "demo-password"  = random_password.logins.result
   }[each.key]
+  # The value is only the first one. Moving the demo to another account copies the old password across by hand so the
+  # presenter's login keeps working (infra/ACCOUNTS.md); a later apply must not put the random one back.
+  lifecycle {
+    ignore_changes = [value]
+  }
 }
 
 resource "aws_iam_role" "demo" {
