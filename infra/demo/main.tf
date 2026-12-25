@@ -58,6 +58,11 @@ variable "domain" {
   default     = "uptimo.parallaxindia.com"
   description = "Product domain (Route 53 zone in this account, delegated from GoDaddy). The demo answers at demo.<domain> and at its sslip.io address. Empty: sslip.io only."
 }
+variable "zone_name" {
+  type        = string
+  default     = ""
+  description = "The Route 53 zone (in this account) that holds the demo's records. Empty: the zone named by domain. In Argus Staging it is demo.<domain>, a zone of its own delegated from Argus Prod (infra/ACCOUNTS.md)."
+}
 variable "deploy_role_name" {
   type        = string
   default     = "uptimo-deploy"
@@ -97,11 +102,12 @@ locals {
   site_address = var.domain != "" ? "${local.host}, ${local.sslip}" : local.sslip
 }
 
-# The record lives in the zone made by infra/terraform (prod state). It was first added by hand on 16 Dec 2026;
+# In Argus Staging the records live in the demo's own zone (zone_name, made by infra/staging). Before that they lived in
+# the zone made by infra/terraform (prod state). It was first added by hand on 16 Dec 2026;
 # allow_overwrite lets the first apply take it over instead of failing on "already exists".
 data "aws_route53_zone" "product" {
   count = var.domain != "" ? 1 : 0
-  name  = var.domain
+  name  = var.zone_name != "" ? var.zone_name : var.domain
 }
 resource "aws_route53_record" "demo" {
   count           = var.domain != "" ? 1 : 0
