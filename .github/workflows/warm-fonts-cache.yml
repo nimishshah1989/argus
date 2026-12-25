@@ -25,8 +25,8 @@ jobs:
       image: mcr.microsoft.com/playwright:v1.65.0-noble
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
         with:
           path: /tmp/fonts-debs
           key: fonts-debs-${{ hashFiles('tools/install-fonts.sh') }}

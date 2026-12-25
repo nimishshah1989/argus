@@ -35,7 +35,7 @@ jobs:
       gallery: ${{ steps.areas.outputs.gallery }}
       browser_all: ${{ steps.areas.outputs.browser_all }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: areas
@@ -72,13 +72,13 @@ jobs:
       # ADR 0241 interim: no way to fetch the real files yet, so the PII scan and tests that need them skip (loudly).
       ARGUS_PRIVATE_DATA_OPTIONAL: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: pnpm
@@ -123,7 +123,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: paths
@@ -135,11 +135,11 @@ jobs:
             if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         if: steps.paths.outputs.run == 'true'
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.paths.outputs.run == 'true'
         with:
           node-version: 24
@@ -163,7 +163,7 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: paths
@@ -175,11 +175,11 @@ jobs:
             if ! git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Evq '^(docs/|wiki/|changes/|\.claude/|[^/]+\.md$)'; then run=false; fi
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         if: steps.paths.outputs.run == 'true'
         with:
           version: 10.30.3
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.paths.outputs.run == 'true'
         with:
           node-version: 24
@@ -213,7 +213,7 @@ jobs:
     # real failures. Baselines are the same files for every shard. 2-core runners (private repo, 21 Dec) took 9.
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -227,7 +227,7 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
       # The pinned fonts-noto-core 20201225-2 from two checksummed files, not `apt-get update` (234 s of 705). The
       # files come from the Actions cache that warm-fonts-cache.yml fills from main (the mirrors took 61 to 338 s).
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         if: steps.paths.outputs.run == 'true'
         with:
           path: /tmp/fonts-debs
@@ -242,7 +242,7 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         env:
           GALLERY_PROD: 'off'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && steps.paths.outputs.run == 'true'
         with:
           name: gallery-diffs-${{ matrix.shard }}
@@ -258,7 +258,7 @@ jobs:
       options: --ipc=host
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -276,7 +276,7 @@ jobs:
         if: steps.paths.outputs.run == 'true'
         env:
           GALLERY_PROD: only
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure() && steps.paths.outputs.run == 'true'
         with:
           name: gallery-prod-diffs
@@ -286,10 +286,10 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
