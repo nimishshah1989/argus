@@ -53,6 +53,11 @@ class UsageWatchService : Service() {
     private var dndOffLogged = false
     private var scanning = false
     private var lastMode: FloorRules.Mode? = null
+    private var lastResumed: String? = null
+    @Volatile private var cameraBusy = false
+    private var cameraCoverLogged = false
+    private var lastCoverLog = 0L
+    private var lastAlarmSet = 0L
 
     private val tick = object : Runnable {
         override fun run() {
@@ -61,7 +66,7 @@ class UsageWatchService : Service() {
         }
     }
 
-    /** Home screens, keyboards, dialers and the SMS app on this phone: always allowed. */
+    /** Home screens, keyboards and dialers on this phone: always allowed. */
     private val phoneAllowed: Set<String> by lazy {
         val pm = packageManager
         fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
@@ -69,10 +74,29 @@ class UsageWatchService : Service() {
             handlers(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)),
             handlers(Intent(Settings.ACTION_SETTINGS)).toSet())
         val dial = handlers(Intent(Intent.ACTION_DIAL))
-        val sms = if (Prefs(this).allowSms) handlers(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) else emptyList()
         val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
         val keyboards = imm?.enabledInputMethodList?.map { it.packageName } ?: emptyList()
-        (launchers + dial + sms + keyboards).toSet()
+        (launchers + dial + keyboards).toSet() - smsHere
+    }
+
+    /** SMS apps on this phone: open on the floor only while the company allows SMS. */
+    private val smsHere: Set<String> by lazy {
+        FloorRules.smsApps + packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:")), 0).map { it.activityInfo.packageName }
+    }
+
+    /** Dialers and in-call screens: never covered for the camera (video calls). */
+    private val dialers: Set<String> by lazy {
+        packageManager.queryIntentActivities(Intent(Intent.ACTION_DIAL), 0).map { it.activityInfo.packageName }.toSet()
+    }
+
+    /** Allowed apps now: the company list, with SMS apps added or removed by the SMS switch. */
+    private fun allowNow(p: Prefs): Set<String> = FloorRules.allowedNow(p.allow, p.allowSms, smsHere)
+
+    /** Any app opening a camera (Messages' own camera included) shows up here, with no extra permission. */
+    private val cameraWatch = object : android.hardware.camera2.CameraManager.AvailabilityCallback() {
+        override fun onCameraUnavailable(cameraId: String) { cameraBusy = true; handler.post { check() } }
+        override fun onCameraAvailable(cameraId: String) { cameraBusy = false; handler.post { check() } }
     }
 
     /** Camera apps on this phone, including the one that opens over the lock screen. */
@@ -114,6 +138,36 @@ class UsageWatchService : Service() {
         registerReceiver(screenReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
         })
+        try { getSystemService(android.hardware.camera2.CameraManager::class.java)?.registerAvailabilityCallback(cameraWatch, handler) }
+        catch (e: RuntimeException) {}
+        noteHowItStopped()
+    }
+
+    /**
+     * Android sends no message when Floor Mode is killed (the pull-down "Stop", force stop,
+     * a cleaner app). On the way back up, log how long it was off and, on Android 11+, why.
+     */
+    private fun noteHowItStopped() {
+        val p = Prefs(this)
+        val now = System.currentTimeMillis()
+        if (!p.shiftOn) { p.lastAlive = now; return }
+        var why: String? = null
+        if (Build.VERSION.SDK_INT >= 30) try {
+            val am = getSystemService(android.app.ActivityManager::class.java)
+            val exit = am.getHistoricalProcessExitReasons(packageName, 0, 5).firstOrNull { it.timestamp > p.exitCheckedAt }
+            why = when (exit?.reason) {
+                android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "stopped from the pull-down menu or Recents"
+                android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "force stopped"
+                else -> null
+            }
+        } catch (e: RuntimeException) {}
+        p.exitCheckedAt = now
+        val gap = FloorRules.offGapMs(p.lastAlive, now)
+        if (gap != null || why != null) {
+            val secs = gap?.let { " for ${it / 1000} s" } ?: ""
+            p.log("Floor Mode was off$secs during the shift${why?.let { " ($it)" } ?: ""}; back on")
+        }
+        p.lastAlive = now
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -130,6 +184,8 @@ class UsageWatchService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacks(tick)
+        try { getSystemService(android.hardware.camera2.CameraManager::class.java)?.unregisterAvailabilityCallback(cameraWatch) }
+        catch (e: RuntimeException) {}
         hideCover()
         stopScan()
         restoreDnd()
@@ -142,8 +198,10 @@ class UsageWatchService : Service() {
         val now = System.currentTimeMillis()
         val mode = p.mode(now)
         if (mode == FloorRules.Mode.OFF || mode == FloorRules.Mode.SHIFT_ENDED) {
-            hideCover(); stopSelf(); return
+            Watchdog.cancel(this); hideCover(); stopSelf(); return
         }
+        p.lastAlive = now
+        if (now - lastAlarmSet > 20_000) { Watchdog.arm(this); lastAlarmSet = now }
         if (mode != lastMode) {
             if (lastMode != null && (mode == FloorRules.Mode.PHONE_AREA || lastMode == FloorRules.Mode.PHONE_AREA))
                 p.log(if (mode == FloorRules.Mode.PHONE_AREA) "Entered phone area" else "Left phone area")
@@ -151,7 +209,7 @@ class UsageWatchService : Service() {
         }
         visible = currentVisible(now)
         // Leak catch: the camera can open over the lock screen, where no app can draw a cover.
-        val onScreen = FloorRules.packagesOf(visible)
+        val onScreen = FloorRules.onScreen(visible, lastResumed)
         val cam = mode == FloorRules.Mode.BLOCKING && onScreen.any { it in cameraApps } &&
             !(now < p.pickerPassUntil && p.cameraInUptimo)
         if (cam && !cameraLogged) {
@@ -168,7 +226,13 @@ class UsageWatchService : Service() {
             hideCover(); return
         }
         usageMissingLogged = false
-        val block = FloorRules.shouldCover(onScreen, packageName, p.allow, phoneAllowed, pickerApps, p.pickerPassUntil, now)
+        val allow = allowNow(p)
+        val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+        val camCover = FloorRules.coverForCamera(cameraBusy, locked, onScreen, packageName,
+            (allow - dialers) - phoneAllowed, now < p.pickerPassUntil && p.cameraInUptimo)
+        if (camCover && !cameraCoverLogged) { p.log("Camera used inside an allowed app (for example SMS); covered"); cameraCoverLogged = true }
+        else if (!camCover) cameraCoverLogged = false
+        val block = camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now)
         if (block) showCover() else hideCover()
     }
 
@@ -186,6 +250,7 @@ class UsageWatchService : Service() {
                 UsageEvents.Event.ACTIVITY_STOPPED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
             }
         }
+        lastResumed = FloorRules.lastResumed(lastResumed, list)
         return FloorRules.visibleAfter(visible, list)
     }
 
@@ -313,7 +378,10 @@ class UsageWatchService : Service() {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.OPAQUE
         )
-        try { wm.addView(box, lp); cover = box; Prefs(this).log("Cover shown") } catch (e: RuntimeException) { cover = null }
+        try { wm.addView(box, lp); cover = box
+            // One line per 10 minutes at most: 0.3 filled the log with these (emulator, 28 Dec).
+            val t = System.currentTimeMillis()
+            if (t - lastCoverLog > 600_000) { Prefs(this).log("Blocked app covered (shown once per 10 min)"); lastCoverLog = t } } catch (e: RuntimeException) { cover = null }
     }
 
     private fun hideCover() {

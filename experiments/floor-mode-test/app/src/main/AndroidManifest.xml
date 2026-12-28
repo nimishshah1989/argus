@@ -16,6 +16,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- Watchdog alarm that restarts Floor Mode if it is stopped mid-shift. USE_EXACT_ALARM is
+         granted at install on Android 13+; Play allows it only for alarm/calendar apps, so a Play
+         build must switch to SCHEDULE_EXACT_ALARM with a setup step. Test build only. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Phone-area beacon. Android 12+: "Nearby devices", never used for location. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
@@ -78,6 +83,7 @@
                 android:value="Covers apps the employer listed during the worker's shift, at the worker's request." />
         </service>
 
+        <receiver android:name=".WatchdogReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

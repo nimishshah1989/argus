@@ -31,7 +31,7 @@ class SettingsActivity : AppCompatActivity() {
         toggle("Camera allowed inside Uptimo", p.cameraInUptimo) { p.cameraInUptimo = it }
         toggle("Phone area opens by itself (Bluetooth beacon)", p.autoPhoneArea) { p.autoPhoneArea = it }
         val hostsF = field("Other approved web addresses for the locked window (e.g. erp.example.com)", p.webHostsText)
-        val allowF = field("Allowed on the floor (package names). The phone's own dialer, SMS app, home screen and keyboard are always allowed.", p.allowText)
+        val allowF = field("Allowed on the floor (package names). The phone's own dialer, home screen and keyboard are always allowed; SMS apps follow the switch above.", p.allowText)
         val grace = field("Seconds after leaving the phone area before the block returns (10 to 120)", p.graceSeconds.toString(), number = true)
         val rssi = field("Weakest phone-area signal that counts, in dBm (-100 to -40; nearer zero = must stand closer)", p.rssiMin.toString())
         val ib = if (BuildConfig.ACCEPT_IBEACON)

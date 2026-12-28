@@ -24,8 +24,9 @@ class FloorRulesTest {
     @Test fun parsesLists() = assertEquals(listOf("a.b", "c.d"), FloorRules.parsePackages(" a.b, c.d\nc.d "))
 
     private val self = "com.uptimo.floor.test"
-    private fun cover(vararg visible: String, pass: Long = 0, now: Long = 100) = FloorRules.shouldCover(
-        visible.toSet(), self, FloorRules.defaultAllow.toSet(), setOf("com.android.launcher3", "com.vivo.sms"),
+    // SMS switch on (the default): SMS apps join the allowed list through allowedNow.
+    private fun cover(vararg visible: String, pass: Long = 0, now: Long = 100, sms: Boolean = true) = FloorRules.shouldCover(
+        visible.toSet(), self, FloorRules.allowedNow(FloorRules.defaultAllow.toSet(), sms, FloorRules.smsApps), setOf("com.android.launcher3", "com.vivo.sms"),
         setOf("com.android.camera2"), pass, now,
     )
 
@@ -109,5 +110,47 @@ class FloorRulesTest {
         val l = FloorRules.realLaunchers(listOf("com.google.android.apps.nexuslauncher", "com.android.settings", "com.miui.securitycenter"),
             setOf("com.miui.securitycenter"))
         assertEquals(setOf("com.google.android.apps.nexuslauncher"), l)
+    }
+
+    @Test fun secondCopyOfTheSameScreenStaysCovered() {
+        // Calendar opened a second copy of its screen: "new resumed, old stopped", same name (emulator, 28 Dec).
+        val cal = FloorRules.screenKey("com.google.android.calendar", "AllInOne")
+        val ev = FloorRules.Ev.RESUMED; val st = FloorRules.Ev.STOPPED
+        val batch = listOf(cal to ev, cal to st)
+        val v = FloorRules.visibleAfter(setOf(cal), batch)
+        val last = FloorRules.lastResumed(cal, batch)
+        assertEquals(setOf("com.google.android.calendar"), FloorRules.onScreen(v, last))
+        // Leaving for the home screen really clears it.
+        val home = FloorRules.screenKey("com.android.launcher3", "Home")
+        val b2 = listOf(home to ev, cal to st)
+        assertEquals(setOf("com.android.launcher3"),
+            FloorRules.onScreen(FloorRules.visibleAfter(v, b2), FloorRules.lastResumed(last, b2)))
+    }
+
+    @Test fun smsSwitchOffCoversMessages() {
+        assertTrue(cover("com.google.android.apps.messaging", sms = false))
+        assertFalse(cover("com.google.android.apps.messaging", sms = true))
+    }
+
+    @Test fun smsIsNotInTheFixedListSoTheSwitchWorks() {
+        assertTrue(FloorRules.smsApps.none { it in FloorRules.defaultAllow })
+        assertTrue("com.google.android.apps.messaging" in FloorRules.smsApps)
+    }
+
+    @Test fun cameraInsideSmsIsCoveredOnlyWhenUnlocked() {
+        val sms = setOf("com.google.android.apps.messaging")
+        val self = "com.uptimo.floor.test"
+        assertTrue(FloorRules.coverForCamera(true, false, sms, self, sms, false))
+        assertFalse(FloorRules.coverForCamera(false, false, sms, self, sms, false))
+        assertFalse(FloorRules.coverForCamera(true, true, sms, self, sms, false))   // lock screen: can't draw there
+        assertFalse(FloorRules.coverForCamera(true, false, setOf(self), self, sms, false)) // our own scanner
+        assertFalse(FloorRules.coverForCamera(true, false, sms, self, sms, true))  // Uptimo photo pass
+        assertFalse(FloorRules.coverForCamera(true, false, setOf("com.android.launcher3"), self, sms, false))
+    }
+
+    @Test fun offGapIsReportedOnlyWhenLong() {
+        assertEquals(40_000L, FloorRules.offGapMs(1_000, 41_000))
+        assertEquals(null, FloorRules.offGapMs(1_000, 3_000))
+        assertEquals(null, FloorRules.offGapMs(0, 99_000))
     }
 }

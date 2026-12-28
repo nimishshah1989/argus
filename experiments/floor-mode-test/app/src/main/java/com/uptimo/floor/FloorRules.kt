@@ -37,14 +37,26 @@ object FloorRules {
         "com.android.incallui", "com.samsung.android.incallui", "com.android.phone",
         "com.android.server.telecom", "com.android.emergency", "com.google.android.contacts",
         "com.samsung.android.app.contacts", "com.android.contacts",
-        // SMS
-        "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms",
         // alarms ringing
         "com.google.android.deskclock", "com.sec.android.app.clockpackage", "com.android.deskclock",
         // Android's own permission and app-chooser dialogs (Uptimo asks for the microphone)
         "com.google.android.permissioncontroller", "com.android.permissioncontroller",
         "com.android.intentresolver", "android",
     )
+
+    /**
+     * SMS apps of common brands. Allowed only while the company's "SMS allowed" switch is on;
+     * the phone's own default SMS app is added on the phone. Kept out of [defaultAllow] so the
+     * switch really closes them (it didn't in 0.3, found on the emulator 28 Dec).
+     */
+    val smsApps: Set<String> = setOf(
+        "com.google.android.apps.messaging", "com.samsung.android.messaging", "com.android.mms",
+        "com.android.messaging",
+    )
+
+    /** Allowed apps now: the company list, with SMS apps added or taken away by the SMS switch. */
+    fun allowedNow(companyList: Set<String>, smsOn: Boolean, smsHere: Set<String>): Set<String> =
+        if (smsOn) companyList + smsHere else companyList - smsHere
 
     /** Never covered whatever a list says: the status bar, notification shade and Quick Settings. */
     val neverCover: Set<String> = setOf("com.android.systemui")
@@ -99,6 +111,36 @@ object FloorRules {
     }
 
     enum class Ev { RESUMED, STOPPED }
+
+    /**
+     * Packages to judge: every screen still visible plus the screen resumed last. When an app
+     * opens a second copy of the same screen, Android reports "new copy resumed, old copy
+     * stopped" with the same name, which empties the set although the app is still in front
+     * (found on the emulator, 28 Dec: Calendar and Chrome escaped the cover this way).
+     */
+    fun onScreen(visible: Set<String>, lastResumed: String?): Set<String> =
+        packagesOf(if (lastResumed != null) visible + lastResumed else visible)
+
+    /** The screen resumed last in a batch of events, or [previous] if none was. */
+    fun lastResumed(previous: String?, events: List<Pair<String, Ev>>): String? =
+        events.lastOrNull { it.second == Ev.RESUMED }?.first ?: previous
+
+    /**
+     * Whether to cover an allowed app because the camera is in use behind it (photo of a
+     * drawing sent by SMS). Only for SMS apps and company-approved apps: the dialer keeps
+     * video calls, and Uptimo's own scanner or an Uptimo photo pass is not a leak.
+     */
+    fun coverForCamera(
+        cameraBusy: Boolean, locked: Boolean, onScreen: Set<String>, self: String,
+        watched: Set<String>, uptimoCameraPass: Boolean,
+    ): Boolean = cameraBusy && !locked && !uptimoCameraPass && onScreen.any { it != self && it in watched }
+
+    /**
+     * How long Floor Mode was not running, from the last heartbeat it wrote, if longer than
+     * [minGapMs]. Catches the pull-down "Stop" and other kills, which Android doesn't announce.
+     */
+    fun offGapMs(lastAlive: Long, now: Long, minGapMs: Long = 15_000): Long? =
+        if (lastAlive > 0 && now - lastAlive > minGapMs) now - lastAlive else null
 
     fun screenKey(pkg: String, cls: String?) = "$pkg/${cls ?: ""}"
     fun packagesOf(screens: Set<String>): Set<String> = screens.map { it.substringBefore('/') }.toSet()

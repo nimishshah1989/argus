@@ -93,6 +93,15 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("off_logged", false)
         set(v) = sp.edit().putBoolean("off_logged", v).apply()
 
+    /** Heartbeat written every second while Floor Mode runs in a shift. */
+    var lastAlive: Long
+        get() = sp.getLong("last_alive", 0)
+        set(v) = sp.edit().putLong("last_alive", v).apply()
+    /** Android's exit records older than this were already looked at. */
+    var exitCheckedAt: Long
+        get() = sp.getLong("exit_checked", 0)
+        set(v) = sp.edit().putLong("exit_checked", v).apply()
+
     fun state() = FloorRules.State(shiftOn, shiftStartedAt, shiftHours, breakUntil)
 
     fun mode(now: Long = System.currentTimeMillis()) = FloorRules.mode(state(), now, if (autoPhoneArea) lastBeaconAt else 0, graceSeconds * 1000L)

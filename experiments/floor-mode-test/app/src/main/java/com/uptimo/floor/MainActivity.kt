@@ -63,7 +63,8 @@ class MainActivity : AppCompatActivity() {
             "Bluetooth signal is nearby. It does not read your messages, does not keep a list of apps you used, " +
             "does not use your location, and sends nothing anywhere. It keeps a short log on this phone of when " +
             "shifts started and stopped, when the phone area was entered and left, and when Floor Mode was switched off.\n\n" +
-            "How to stop: tap End shift, or uninstall this app. Your supervisor will be able to see that you did."
+            "How to stop: scan the exit code at the gate. If you have to leave without it, tap \"Leave without a code\". " +
+            "In the full version HR sees both, and also sees if the phone goes quiet because the app was stopped or uninstalled."
         )
         ui.button("I agree, continue") {
             prefs.consented = true
@@ -76,6 +77,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private lateinit var setupButtons: List<Pair<android.widget.Button, String>>
+    private lateinit var startButton: android.widget.Button
+    private lateinit var leaveButton: android.widget.Button
 
     private fun build() {
         val ui = Ui(this)
@@ -88,15 +91,20 @@ class MainActivity : AppCompatActivity() {
         serviceLine = ui.body("")
 
         ui.heading("Shift")
-        ui.button("Start shift (tap here, or scan the entry code)") { startShift("by tap") }
+        startButton = ui.button("Start shift (tap here, or scan the entry code)") { startShift("by tap") }
         ui.button("Scan a code: entry, break or exit") { startScan() }
-        ui.button("Leave without a code (HR will see this)") { confirmLeave() }
+        leaveButton = ui.button("Leave without a code (HR will see this)") { confirmLeave() }
 
         ui.heading("Work")
         ui.button("Open Uptimo") { startActivity(Intent(this, WebAppActivity::class.java)) }
 
         ui.heading("Setup, once")
-        val b1 = ui.button("") { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        val b1 = ui.button("") {
+            // Opens this app's own page where the phone supports it, else the full list.
+            try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:$packageName"))) }
+            catch (e: android.content.ActivityNotFoundException) { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+            Toast.makeText(this, "Find \"Uptimo Floor\" in the list and switch it on.", Toast.LENGTH_LONG).show()
+        }
         val b2 = ui.button("") {
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
         }
@@ -114,10 +122,8 @@ class MainActivity : AppCompatActivity() {
         setupButtons = listOf(b1 to "1. Usage access", b2 to "2. Display over other apps",
             b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access")
         ui.body(
-            "Greyed out? This test app was not installed from the Play Store, so Android hides some switches. " +
-            "Open App info, tap the three dots at the top right, choose \"Allow restricted settings\", then try again. " +
-            "On Xiaomi, Redmi and POCO phones also allow \"Display pop-up windows while running in the background\" " +
-            "and Autostart in App info."
+            "Switch greyed out? Open App info, tap ⋮ at the top right, \"Allow restricted settings\". " +
+            "Xiaomi, Redmi, POCO: in App info also turn on Autostart and \"Display pop-up windows while running in the background\"."
         )
         ui.button("Open App info") {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
@@ -151,7 +157,8 @@ class MainActivity : AppCompatActivity() {
         val done = listOf(UsageWatchService.hasUsageAccess(this), Settings.canDrawOverlays(this),
             bluetoothAllowed(), nm.isNotificationPolicyAccessGranted)
         setupButtons.forEachIndexed { i, (btn, label) -> btn.text = if (done[i]) "✓ $label: allowed" else "$label: tap to allow" }
-        serviceLine.text = if (!done[0] || !done[1]) "Setup not finished: steps 1 and 2 are needed before anything is blocked."
+        val missing12 = listOfNotNull(if (!done[0]) "1" else null, if (!done[1]) "2" else null)
+        serviceLine.text = if (missing12.isNotEmpty()) "Setup not finished: step ${missing12.joinToString(" and ")} must be allowed before anything is blocked."
             else if (!done[2] || !done[3]) "Steps 3 and 4 are still off: the phone area won't open by itself, and messages won't be silenced."
             else "Setup complete."
         if (!on && prefs.shiftOn && !prefs.offNoticeLogged) {
@@ -162,7 +169,7 @@ class MainActivity : AppCompatActivity() {
         val time = SimpleDateFormat("HH:mm", Locale.getDefault())
         status.text = when (prefs.mode()) {
             FloorRules.Mode.OFF -> "No shift running. Nothing is blocked."
-            FloorRules.Mode.SHIFT_ENDED -> "Shift time is over. Nothing is blocked. Tap End shift."
+            FloorRules.Mode.SHIFT_ENDED -> "Shift time is over. Nothing is blocked. Scan the exit code to check out."
             FloorRules.Mode.ON_BREAK -> "On a break until ${time.format(Date(prefs.breakUntil))}. Nothing is blocked."
             FloorRules.Mode.PHONE_AREA -> "In the phone area. Nothing is blocked."
             FloorRules.Mode.BLOCKING ->
@@ -174,10 +181,11 @@ class MainActivity : AppCompatActivity() {
             FloorRules.Mode.ON_BREAK, FloorRules.Mode.PHONE_AREA -> android.graphics.Color.rgb(214, 245, 222)
             else -> android.graphics.Color.rgb(232, 236, 241)
         })
+        val running = prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED
+        startButton.visibility = if (running) android.view.View.GONE else android.view.View.VISIBLE
+        leaveButton.visibility = if (prefs.shiftOn) android.view.View.VISIBLE else android.view.View.GONE
         logView.text = prefs.logLines().take(30).joinToString("\n").ifEmpty { "Nothing yet." }
     }
-
-    private fun yes(b: Boolean) = if (b) "on" else "OFF"
 
     private fun startShift(how: String) {
         if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) {
@@ -221,7 +229,10 @@ class MainActivity : AppCompatActivity() {
     private fun onCanteenCode(text: String) {
         val (kind, result) = BreakCode.read(prefs.canteenSecret, text, System.currentTimeMillis())
         when (result) {
-            BreakCode.Result.OK -> when (FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED)) {
+            BreakCode.Result.OK -> when (
+                // After the shift hours run out the shift still needs closing with the exit code.
+                if (kind == BreakCode.Kind.EXIT && prefs.shiftOn) FloorRules.CodeAction.CHECK_OUT
+                else FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED)) {
                 FloorRules.CodeAction.START_SHIFT -> startShift("by entry code")
                 FloorRules.CodeAction.START_BREAK -> {
                     prefs.breakUntil = System.currentTimeMillis() + prefs.breakMinutes * 60_000L
