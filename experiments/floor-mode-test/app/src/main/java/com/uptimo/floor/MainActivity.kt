@@ -1,0 +1,258 @@
+package com.uptimo.floor
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var prefs: Prefs
+    private lateinit var status: TextView
+    private lateinit var serviceLine: TextView
+    private lateinit var logView: TextView
+
+    private val scan = registerForActivityResult(ScanContract()) { result ->
+        val text = result.contents ?: return@registerForActivityResult
+        onCanteenCode(text)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        prefs = Prefs(this)
+        if (!prefs.consented) showConsent() else build()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_SCAN, false) && prefs.consented) startScan()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!prefs.consented) return
+        refresh()
+        if (intent.getBooleanExtra(EXTRA_SCAN, false)) {
+            intent.removeExtra(EXTRA_SCAN)
+            startScan()
+        }
+    }
+
+    /** The in-app notice a person must accept before Floor Mode can be turned on. */
+    private fun showConsent() {
+        val ui = Ui(this)
+        ui.heading("Before you start")
+        ui.body(
+            "This is a test version of Uptimo Floor Mode. Joining is your choice.\n\n" +
+            "What it does: during your shift, on the factory floor, only phone calls, SMS and Uptimo open. " +
+            "Every other app is covered, WhatsApp, browsers and payment apps included, and messages from " +
+            "them stay silent (Do Not Disturb; calls still ring). In the phone area everything opens by itself.\n\n" +
+            "What it can see: which app is on screen, so it knows when to cover it, and whether the phone-area " +
+            "Bluetooth signal is nearby. It does not read your messages, does not keep a list of apps you used, " +
+            "does not use your location, and sends nothing anywhere. It keeps a short log on this phone of when " +
+            "shifts started and stopped, when the phone area was entered and left, and when Floor Mode was switched off.\n\n" +
+            "How to stop: tap End shift, or uninstall this app. Your supervisor will be able to see that you did."
+        )
+        ui.button("I agree, continue") {
+            prefs.consented = true
+            prefs.log("Notice accepted")
+            build()
+            refresh()
+        }
+        ui.button("No thanks") { finish() }
+        setContentView(ui.root)
+    }
+
+    private lateinit var setupButtons: List<Pair<android.widget.Button, String>>
+
+    private fun build() {
+        val ui = Ui(this)
+        ui.heading("Uptimo Floor (test ${BuildConfig.VERSION_NAME})")
+        status = ui.body("").apply {
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(ui.pad, ui.pad, ui.pad, ui.pad)
+        }
+        serviceLine = ui.body("")
+
+        ui.heading("Shift")
+        ui.button("Start shift (tap here, or scan the entry code)") { startShift("by tap") }
+        ui.button("Scan a code: entry, break or exit") { startScan() }
+        ui.button("Leave without a code (HR will see this)") { confirmLeave() }
+
+        ui.heading("Work")
+        ui.button("Open Uptimo") { startActivity(Intent(this, WebAppActivity::class.java)) }
+
+        ui.heading("Setup, once")
+        val b1 = ui.button("") { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) }
+        val b2 = ui.button("") {
+            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
+        }
+        val b3 = ui.button("") {
+            val perms = mutableListOf<String>()
+            if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
+            if (Build.VERSION.SDK_INT >= 31) { perms += Manifest.permission.BLUETOOTH_SCAN; perms += Manifest.permission.BLUETOOTH_ADVERTISE }
+            if (Build.VERSION.SDK_INT < 31 || BuildConfig.ACCEPT_IBEACON) perms += Manifest.permission.ACCESS_FINE_LOCATION
+            requestPermissions(perms.toTypedArray(), 1)
+            if (Build.VERSION.SDK_INT >= 29 && (Build.VERSION.SDK_INT <= 30 || BuildConfig.ACCEPT_IBEACON)) Toast.makeText(this,
+                "Next, set Location for this app to \"Allow all the time\". It is used only to hear the phone-area signal.",
+                Toast.LENGTH_LONG).show()
+        }
+        val b4 = ui.button("") { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+        setupButtons = listOf(b1 to "1. Usage access", b2 to "2. Display over other apps",
+            b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access")
+        ui.body(
+            "Greyed out? This test app was not installed from the Play Store, so Android hides some switches. " +
+            "Open App info, tap the three dots at the top right, choose \"Allow restricted settings\", then try again. " +
+            "On Xiaomi, Redmi and POCO phones also allow \"Display pop-up windows while running in the background\" " +
+            "and Autostart in App info."
+        )
+        ui.button("Open App info") {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+        }
+
+        ui.heading("Test tools")
+        ui.button("Bank and UPI app check (on a break)") { startActivity(Intent(this, BankCheckActivity::class.java)) }
+        ui.button("Make THIS phone the phone-area beacon (not during a shift)") {
+            // Otherwise one worker's phone could open the phone area for everyone nearby.
+            if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) {
+                prefs.log("Tried to turn on beacon mode during a shift")
+                Toast.makeText(this, "Not during a shift.", Toast.LENGTH_LONG).show()
+            } else startActivity(Intent(this, BeaconActivity::class.java))
+        }
+        ui.button("Settings (locked during a shift)") {
+            if (FloorRules.settingsLocked(prefs.mode())) {
+                prefs.log("Tried to open settings during a shift")
+                Toast.makeText(this, "Settings are locked until you scan the exit code.", Toast.LENGTH_LONG).show()
+            } else startActivity(Intent(this, SettingsActivity::class.java))
+        }
+
+        ui.heading("Log on this phone")
+        logView = ui.body("")
+        setContentView(ui.root)
+    }
+
+    private fun refresh() {
+        if (!::status.isInitialized) return
+        val nm = getSystemService(android.app.NotificationManager::class.java)
+        val on = UsageWatchService.hasUsageAccess(this) && Settings.canDrawOverlays(this)
+        val done = listOf(UsageWatchService.hasUsageAccess(this), Settings.canDrawOverlays(this),
+            bluetoothAllowed(), nm.isNotificationPolicyAccessGranted)
+        setupButtons.forEachIndexed { i, (btn, label) -> btn.text = if (done[i]) "✓ $label: allowed" else "$label: tap to allow" }
+        serviceLine.text = if (!done[0] || !done[1]) "Setup not finished: steps 1 and 2 are needed before anything is blocked."
+            else if (!done[2] || !done[3]) "Steps 3 and 4 are still off: the phone area won't open by itself, and messages won't be silenced."
+            else "Setup complete."
+        if (!on && prefs.shiftOn && !prefs.offNoticeLogged) {
+            prefs.log("Floor Mode found OFF during a shift")
+            prefs.offNoticeLogged = true
+        }
+        if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) UsageWatchService.start(this)
+        val time = SimpleDateFormat("HH:mm", Locale.getDefault())
+        status.text = when (prefs.mode()) {
+            FloorRules.Mode.OFF -> "No shift running. Nothing is blocked."
+            FloorRules.Mode.SHIFT_ENDED -> "Shift time is over. Nothing is blocked. Tap End shift."
+            FloorRules.Mode.ON_BREAK -> "On a break until ${time.format(Date(prefs.breakUntil))}. Nothing is blocked."
+            FloorRules.Mode.PHONE_AREA -> "In the phone area. Nothing is blocked."
+            FloorRules.Mode.BLOCKING ->
+                if (on) "On the floor. Only calls, SMS and Uptimo open."
+                else "Shift running, but Floor Mode is off, so nothing is blocked."
+        }
+        status.setBackgroundColor(when (prefs.mode()) {
+            FloorRules.Mode.BLOCKING -> if (on) android.graphics.Color.rgb(255, 224, 224) else android.graphics.Color.rgb(255, 240, 200)
+            FloorRules.Mode.ON_BREAK, FloorRules.Mode.PHONE_AREA -> android.graphics.Color.rgb(214, 245, 222)
+            else -> android.graphics.Color.rgb(232, 236, 241)
+        })
+        logView.text = prefs.logLines().take(30).joinToString("\n").ifEmpty { "Nothing yet." }
+    }
+
+    private fun yes(b: Boolean) = if (b) "on" else "OFF"
+
+    private fun startShift(how: String) {
+        if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) {
+            Toast.makeText(this, "Your shift is already running.", Toast.LENGTH_SHORT).show(); return
+        }
+        prefs.shiftOn = true
+        prefs.shiftStartedAt = System.currentTimeMillis()
+        prefs.breakUntil = 0
+        prefs.offNoticeLogged = false
+        prefs.log("Shift started $how")
+        UsageWatchService.start(this)
+        refresh()
+    }
+
+    private fun confirmLeave() {
+        if (!prefs.shiftOn) { Toast.makeText(this, "No shift is running.", Toast.LENGTH_SHORT).show(); return }
+        AlertDialog.Builder(this)
+            .setMessage("Leaving without the exit code is recorded as \"Exited without a code\" with the time, and HR will see it. Use the exit code at the gate if you can.")
+            .setPositiveButton("Leave anyway") { _, _ -> endShift("Exited without a code") }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun endShift(event: String) {
+        if (prefs.shiftOn) prefs.log(if (prefs.mode() == FloorRules.Mode.SHIFT_ENDED) "Shift time over" else event)
+        prefs.shiftOn = false
+        prefs.breakUntil = 0
+        UsageWatchService.stop(this)
+        refresh()
+    }
+
+    private fun startScan() {
+        scan.launch(
+            ScanOptions()
+                .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                .setPrompt("Point at the code on the gate or phone-area screen")
+                .setBeepEnabled(false)
+                .setOrientationLocked(false)
+        )
+    }
+
+    private fun onCanteenCode(text: String) {
+        val (kind, result) = BreakCode.read(prefs.canteenSecret, text, System.currentTimeMillis())
+        when (result) {
+            BreakCode.Result.OK -> when (FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED)) {
+                FloorRules.CodeAction.START_SHIFT -> startShift("by entry code")
+                FloorRules.CodeAction.START_BREAK -> {
+                    prefs.breakUntil = System.currentTimeMillis() + prefs.breakMinutes * 60_000L
+                    prefs.log("Break started, ${prefs.breakMinutes} min")
+                    Toast.makeText(this, "Break started for ${prefs.breakMinutes} minutes.", Toast.LENGTH_LONG).show()
+                }
+                FloorRules.CodeAction.CHECK_OUT -> {
+                    endShift("Checked out with the exit code")
+                    Toast.makeText(this, "Checked out. Your phone is back to normal.", Toast.LENGTH_LONG).show()
+                }
+                FloorRules.CodeAction.ALREADY_ON -> Toast.makeText(this, "Your shift is already running.", Toast.LENGTH_SHORT).show()
+                FloorRules.CodeAction.NO_SHIFT -> Toast.makeText(this, "No shift is running. Scan the entry code first.", Toast.LENGTH_SHORT).show()
+            }
+            BreakCode.Result.EXPIRED -> {
+                prefs.log("Old code refused")
+                AlertDialog.Builder(this).setMessage(
+                    "That code is too old. Scan the screen directly, not a photo of it."
+                ).setPositiveButton("OK", null).show()
+            }
+            BreakCode.Result.WRONG -> AlertDialog.Builder(this)
+                .setMessage("That is not an Uptimo Floor code.").setPositiveButton("OK", null).show()
+        }
+        refresh()
+    }
+
+    private fun bluetoothAllowed(): Boolean {
+        val p = if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
+        return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    }
+
+    companion object {
+        const val EXTRA_SCAN = "scan"
+    }
+}

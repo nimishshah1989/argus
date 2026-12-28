@@ -1,0 +1,360 @@
+package com.uptimo.floor
+
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
+import android.bluetooth.BluetoothManager
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanFilter
+import android.bluetooth.le.ScanResult
+import android.bluetooth.le.ScanSettings
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ServiceInfo
+import android.graphics.Color
+import android.graphics.PixelFormat
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.os.ParcelUuid
+import android.os.PowerManager
+import android.provider.MediaStore
+import android.provider.Settings
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/**
+ * Floor Mode during a shift. No accessibility service:
+ * - once a second it asks Android which apps are on screen (Usage access) and, if any is not
+ *   on the allowed list, draws a cover over the whole screen (Display over other apps);
+ * - while the screen is on it listens for the phone-area beacon; hearing it opens everything;
+ * - it turns on Do Not Disturb (calls and alarms still ring) so blocked apps can't pop up
+ *   messages or be replied to from the notification shade.
+ */
+class UsageWatchService : Service() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var cover: View? = null
+    private var visible: Set<String> = emptySet()
+    private var lastQuery = 0L
+    private var usageMissingLogged = false
+    private var dndOffLogged = false
+    private var scanning = false
+    private var lastMode: FloorRules.Mode? = null
+
+    private val tick = object : Runnable {
+        override fun run() {
+            check()
+            handler.postDelayed(this, POLL_MS)
+        }
+    }
+
+    /** Home screens, keyboards, dialers and the SMS app on this phone: always allowed. */
+    private val phoneAllowed: Set<String> by lazy {
+        val pm = packageManager
+        fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
+        val launchers = FloorRules.realLaunchers(
+            handlers(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)),
+            handlers(Intent(Settings.ACTION_SETTINGS)).toSet())
+        val dial = handlers(Intent(Intent.ACTION_DIAL))
+        val sms = if (Prefs(this).allowSms) handlers(Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:"))) else emptyList()
+        val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
+        val keyboards = imm?.enabledInputMethodList?.map { it.packageName } ?: emptyList()
+        (launchers + dial + sms + keyboards).toSet()
+    }
+
+    /** Camera apps on this phone, including the one that opens over the lock screen. */
+    private val cameraApps: Set<String> by lazy {
+        val pm = packageManager
+        fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
+        (handlers(Intent(MediaStore.ACTION_IMAGE_CAPTURE)) +
+            handlers(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)) +
+            handlers(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA_SECURE))).toSet() - phoneAllowed
+    }
+    private var cameraLogged = false
+
+    /** File pickers (and the camera, if the company allows it in Uptimo): only right after Uptimo opens one. */
+    private val pickerApps: Set<String> by lazy {
+        val pm = packageManager
+        fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
+        ((if (Prefs(this).cameraInUptimo) cameraApps else emptySet()) +
+            handlers(Intent(Intent.ACTION_GET_CONTENT).setType("*/*")) +
+            listOf("com.google.android.documentsui", "com.android.documentsui",
+                "com.google.android.providers.media.module", "com.android.providers.media.module")).toSet()
+    }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_SCREEN_ON) startScan() else stopScan()
+        }
+    }
+
+    private val scanCallback = object : ScanCallback() {
+        override fun onScanResult(callbackType: Int, result: ScanResult) = onBeacon(result)
+        override fun onBatchScanResults(results: MutableList<ScanResult>) = results.forEach { onBeacon(it) }
+        override fun onScanFailed(errorCode: Int) { Prefs(this@UsageWatchService).log("Bluetooth scan failed ($errorCode)") }
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        registerReceiver(screenReceiver, IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
+        })
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf(); return START_NOT_STICKY
+        }
+        startInForeground()
+        handler.removeCallbacks(tick)
+        lastQuery = System.currentTimeMillis() - 10_000
+        if (getSystemService(PowerManager::class.java)?.isInteractive == true) startScan()
+        handler.post(tick)
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacks(tick)
+        hideCover()
+        stopScan()
+        restoreDnd()
+        try { unregisterReceiver(screenReceiver) } catch (e: RuntimeException) {}
+        super.onDestroy()
+    }
+
+    private fun check() {
+        val p = Prefs(this)
+        val now = System.currentTimeMillis()
+        val mode = p.mode(now)
+        if (mode == FloorRules.Mode.OFF || mode == FloorRules.Mode.SHIFT_ENDED) {
+            hideCover(); stopSelf(); return
+        }
+        if (mode != lastMode) {
+            if (lastMode != null && (mode == FloorRules.Mode.PHONE_AREA || lastMode == FloorRules.Mode.PHONE_AREA))
+                p.log(if (mode == FloorRules.Mode.PHONE_AREA) "Entered phone area" else "Left phone area")
+            lastMode = mode
+        }
+        visible = currentVisible(now)
+        // Leak catch: the camera can open over the lock screen, where no app can draw a cover.
+        val onScreen = FloorRules.packagesOf(visible)
+        val cam = mode == FloorRules.Mode.BLOCKING && onScreen.any { it in cameraApps } &&
+            !(now < p.pickerPassUntil && p.cameraInUptimo)
+        if (cam && !cameraLogged) {
+            val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
+            p.log(if (locked) "Camera opened on the lock screen during the shift" else "Camera opened during the shift")
+            cameraLogged = true
+        } else if (!cam) cameraLogged = false
+        if (mode != FloorRules.Mode.BLOCKING) {
+            hideCover(); restoreDnd(); return
+        }
+        applyDnd(p)
+        if (!hasUsageAccess(this)) {
+            if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true }
+            hideCover(); return
+        }
+        usageMissingLogged = false
+        val block = FloorRules.shouldCover(onScreen, packageName, p.allow, phoneAllowed, pickerApps, p.pickerPassUntil, now)
+        if (block) showCover() else hideCover()
+    }
+
+    /** Apps on screen now, from the usage events since the last look. */
+    private fun currentVisible(now: Long): Set<String> {
+        val usm = getSystemService(UsageStatsManager::class.java) ?: return visible
+        val events = usm.queryEvents(lastQuery, now)
+        lastQuery = now
+        val list = ArrayList<Pair<String, FloorRules.Ev>>()
+        val e = UsageEvents.Event()
+        while (events.hasNextEvent()) {
+            events.getNextEvent(e)
+            when (e.eventType) {
+                UsageEvents.Event.ACTIVITY_RESUMED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.RESUMED)
+                UsageEvents.Event.ACTIVITY_STOPPED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
+            }
+        }
+        return FloorRules.visibleAfter(visible, list)
+    }
+
+    // ---- Phone-area beacon ----
+
+    @SuppressLint("MissingPermission")
+    private fun startScan() {
+        if (scanning) return
+        val scanner = getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner ?: return
+        val filters = mutableListOf(ScanFilter.Builder().setServiceData(ParcelUuid(BeaconCode.SERVICE), null).build())
+        val ib = if (BuildConfig.ACCEPT_IBEACON) BeaconCode.parseUuid(Prefs(this).ibeaconUuid) else null
+        if (ib != null) {
+            val prefix = BeaconCode.ibeaconPrefix(ib)
+            filters += ScanFilter.Builder()
+                .setManufacturerData(BeaconCode.APPLE_ID, prefix, ByteArray(prefix.size) { 0xFF.toByte() }).build()
+        }
+        val settings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
+        try { scanner.startScan(filters, settings, scanCallback); scanning = true }
+        catch (e: SecurityException) { Prefs(this).log("No Bluetooth permission, so the phone area can't be detected") }
+        catch (e: IllegalStateException) { /* Bluetooth is off: stays blocked */ }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun stopScan() {
+        if (!scanning) return
+        scanning = false
+        try { getSystemService(BluetoothManager::class.java)?.adapter?.bluetoothLeScanner?.stopScan(scanCallback) }
+        catch (e: RuntimeException) {}
+    }
+
+    private fun onBeacon(r: ScanResult) {
+        val p = Prefs(this)
+        val now = System.currentTimeMillis()
+        if (r.rssi < p.rssiMin) return
+        val data = r.scanRecord?.getServiceData(ParcelUuid(BeaconCode.SERVICE))
+        val signed = BeaconCode.valid(p.canteenSecret, data, now)
+        val iphone = BuildConfig.ACCEPT_IBEACON &&
+            BeaconCode.isIBeacon(r.scanRecord?.getManufacturerSpecificData(BeaconCode.APPLE_ID), BeaconCode.parseUuid(p.ibeaconUuid))
+        if (!signed && !iphone) return
+        p.lastBeaconAt = now
+        handler.post { check() }
+    }
+
+    // ---- Do Not Disturb: calls and alarms ring, blocked apps' messages stay hidden ----
+
+    private fun applyDnd(p: Prefs) {
+        val nm = getSystemService(NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) return
+        val f = nm.currentInterruptionFilter
+        if (p.savedFilter == -1) {
+            p.savedFilter = f
+            val cats = NotificationManager.Policy.PRIORITY_CATEGORY_CALLS or
+                NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or
+                NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS
+            val any = NotificationManager.Policy.PRIORITY_SENDERS_ANY
+            val policy = if (Build.VERSION.SDK_INT >= 28) NotificationManager.Policy(cats, any, any,
+                NotificationManager.Policy.SUPPRESSED_EFFECT_PEEK or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_STATUS_BAR or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_BADGE or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_NOTIFICATION_LIST or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_FULL_SCREEN_INTENT or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_AMBIENT or
+                    NotificationManager.Policy.SUPPRESSED_EFFECT_LIGHTS)
+            else NotificationManager.Policy(cats, any, any)
+            try { nm.notificationPolicy = policy } catch (e: RuntimeException) {}
+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+            p.log("Do Not Disturb on for the floor (calls still ring)")
+            dndOffLogged = false
+        } else if (f == NotificationManager.INTERRUPTION_FILTER_ALL) {
+            if (!dndOffLogged) { p.log("Do Not Disturb was switched off on the floor; turned back on"); dndOffLogged = true }
+            nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+        }
+    }
+
+    private fun restoreDnd() {
+        val p = Prefs(this)
+        val saved = p.savedFilter
+        if (saved == -1) return
+        val nm = getSystemService(NotificationManager::class.java)
+        if (nm.isNotificationPolicyAccessGranted) nm.setInterruptionFilter(saved)
+        p.savedFilter = -1
+    }
+
+    // ---- Cover ----
+
+    private fun showCover() {
+        if (cover != null || !Settings.canDrawOverlays(this)) return
+        val wm = getSystemService(WindowManager::class.java)
+        val pad = (24 * resources.displayMetrics.density).toInt()
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(Color.rgb(20, 24, 31))
+            setPadding(pad, pad, pad, pad)
+        }
+        box.addView(TextView(this).apply {
+            text = "On the floor, only calls, SMS and Uptimo open."
+            textSize = 22f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        })
+        box.addView(TextView(this).apply {
+            text = "Everything opens again in the phone area. Already there? Wait a few seconds."
+            textSize = 16f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
+            setPadding(0, pad / 2, 0, pad)
+        })
+        box.addView(Button(this).apply {
+            text = "Go to home screen"; isAllCaps = false
+            setOnClickListener {
+                hideCover()
+                startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        })
+        box.addView(Button(this).apply {
+            text = "Phone area not working? Scan the canteen code"; isAllCaps = false
+            setOnClickListener {
+                hideCover()
+                startActivity(Intent(this@UsageWatchService, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_SCAN, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            }
+        })
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            PixelFormat.OPAQUE
+        )
+        try { wm.addView(box, lp); cover = box; Prefs(this).log("Cover shown") } catch (e: RuntimeException) { cover = null }
+    }
+
+    private fun hideCover() {
+        val v = cover ?: return
+        try { getSystemService(WindowManager::class.java).removeView(v) } catch (e: RuntimeException) {}
+        cover = null
+    }
+
+    private fun startInForeground() {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Floor Mode", NotificationManager.IMPORTANCE_LOW))
+        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
+            .setContentTitle("Floor Mode is on for your shift")
+            .setContentText("Calls, SMS and Uptimo only. Everything opens in the phone area.")
+            .setContentIntent(open)
+            .setOngoing(true)
+            .build()
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(1, n)
+        }
+    }
+
+    companion object {
+        private const val POLL_MS = 1000L
+        private const val CHANNEL = "floor"
+        const val ACTION_STOP = "stop"
+
+        fun start(c: Context) = c.startForegroundService(Intent(c, UsageWatchService::class.java))
+        fun stop(c: Context) = c.stopService(Intent(c, UsageWatchService::class.java))
+
+        fun hasUsageAccess(c: Context): Boolean {
+            val ops = c.getSystemService(android.app.AppOpsManager::class.java)
+            val op = android.app.AppOpsManager.OPSTR_GET_USAGE_STATS
+            val uid = android.os.Process.myUid()
+            val mode = if (Build.VERSION.SDK_INT >= 29) ops.unsafeCheckOpNoThrow(op, uid, c.packageName)
+                else @Suppress("DEPRECATION") ops.checkOpNoThrow(op, uid, c.packageName)
+            return mode == android.app.AppOpsManager.MODE_ALLOWED
+        }
+    }
+}
