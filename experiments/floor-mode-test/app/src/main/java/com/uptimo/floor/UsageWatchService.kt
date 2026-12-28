@@ -49,6 +49,7 @@ class UsageWatchService : Service() {
     private var cover: View? = null
     private var visible: Set<String> = emptySet()
     private var lastQuery = 0L
+    private var firstLook = true
     private var usageMissingLogged = false
     private var dndOffLogged = false
     private var scanning = false
@@ -56,7 +57,6 @@ class UsageWatchService : Service() {
     private var lastResumed: String? = null
     @Volatile private var cameraBusy = false
     private var cameraCoverLogged = false
-    private var lastCoverLog = 0L
     private var lastAlarmSet = 0L
 
     private val tick = object : Runnable {
@@ -176,7 +176,9 @@ class UsageWatchService : Service() {
         }
         startInForeground()
         handler.removeCallbacks(tick)
-        lastQuery = System.currentTimeMillis() - 10_000
+        // Look back far enough to see the app already on screen when Floor Mode comes back after
+        // a kill; 10 s missed it and left that app uncovered (emulator, 28 Dec). Only on first start.
+        if (lastQuery == 0L) lastQuery = System.currentTimeMillis() - LOOKBACK_MS
         if (getSystemService(PowerManager::class.java)?.isInteractive == true) startScan()
         handler.post(tick)
         return START_STICKY
@@ -230,7 +232,10 @@ class UsageWatchService : Service() {
         val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
         val camCover = FloorRules.coverForCamera(cameraBusy, locked, onScreen, packageName,
             (allow - dialers) - phoneAllowed, now < p.pickerPassUntil && p.cameraInUptimo)
-        if (camCover && !cameraCoverLogged) { p.log("Camera used inside an allowed app (for example SMS); covered"); cameraCoverLogged = true }
+        if (camCover && !cameraCoverLogged) {
+            p.logAtMostEvery("cam", 600_000, "Camera used inside an allowed app (for example SMS); covered (shown once per 10 min)")
+            cameraCoverLogged = true
+        }
         else if (!camCover) cameraCoverLogged = false
         val block = camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now)
         if (block) showCover() else hideCover()
@@ -251,6 +256,9 @@ class UsageWatchService : Service() {
             }
         }
         lastResumed = FloorRules.lastResumed(lastResumed, list)
+        // First look after a (re)start covers hours of history: trust only the screen resumed
+        // last, so a screen whose "stopped" event went missing can't cover the phone for good.
+        if (firstLook) { firstLook = false; return emptySet() }
         return FloorRules.visibleAfter(visible, list)
     }
 
@@ -380,8 +388,7 @@ class UsageWatchService : Service() {
         )
         try { wm.addView(box, lp); cover = box
             // One line per 10 minutes at most: 0.3 filled the log with these (emulator, 28 Dec).
-            val t = System.currentTimeMillis()
-            if (t - lastCoverLog > 600_000) { Prefs(this).log("Blocked app covered (shown once per 10 min)"); lastCoverLog = t } } catch (e: RuntimeException) { cover = null }
+            Prefs(this).logAtMostEvery("cover", 600_000, "Blocked app covered (shown once per 10 min)") } catch (e: RuntimeException) { cover = null }
     }
 
     private fun hideCover() {
@@ -410,6 +417,7 @@ class UsageWatchService : Service() {
 
     companion object {
         private const val POLL_MS = 1000L
+        private const val LOOKBACK_MS = 6 * 3_600_000L
         private const val CHANNEL = "floor"
         const val ACTION_STOP = "stop"
 

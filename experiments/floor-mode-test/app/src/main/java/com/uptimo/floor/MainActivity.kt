@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
             FloorRules.Mode.ON_BREAK -> "On a break until ${time.format(Date(prefs.breakUntil))}. Nothing is blocked."
             FloorRules.Mode.PHONE_AREA -> "In the phone area. Nothing is blocked."
             FloorRules.Mode.BLOCKING ->
-                if (on) "On the floor. Only calls, SMS and Uptimo open."
+                if (on) (if (prefs.allowSms) "On the floor. Only calls, SMS and Uptimo open." else "On the floor. Only calls and Uptimo open.")
                 else "Shift running, but Floor Mode is off, so nothing is blocked."
         }
         status.setBackgroundColor(when (prefs.mode()) {
@@ -195,6 +195,9 @@ class MainActivity : AppCompatActivity() {
         prefs.shiftStartedAt = System.currentTimeMillis()
         prefs.breakUntil = 0
         prefs.offNoticeLogged = false
+        // A fresh shift: the gap since the last shift is not "Floor Mode was off" (false alarm, emulator 28 Dec).
+        prefs.lastAlive = System.currentTimeMillis()
+        prefs.exitCheckedAt = System.currentTimeMillis()
         prefs.log("Shift started $how")
         UsageWatchService.start(this)
         refresh()

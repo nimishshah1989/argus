@@ -116,6 +116,14 @@ class Prefs(context: Context) {
         sp.edit().putString("log", lines.joinToString("\n")).apply()
     }
 
+    /** Logs [event] unless the same [key] was logged less than [everyMs] ago (kept across restarts). */
+    fun logAtMostEvery(key: String, everyMs: Long, event: String) {
+        val now = System.currentTimeMillis()
+        if (now - sp.getLong("logged_$key", 0) < everyMs) return
+        sp.edit().putLong("logged_$key", now).apply()
+        log(event)
+    }
+
     fun logLines(): List<String> = sp.getString("log", "")!!.lines().filter { it.isNotBlank() }
 
     companion object {
