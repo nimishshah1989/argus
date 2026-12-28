@@ -40,8 +40,14 @@ class MainActivity : AppCompatActivity() {
         if (intent.getBooleanExtra(EXTRA_SCAN, false) && prefs.consented) startScan()
     }
 
+    override fun onPause() {
+        super.onPause()
+        ticker.removeCallbacks(tick)
+    }
+
     override fun onResume() {
         super.onResume()
+        ticker.removeCallbacks(tick); ticker.postDelayed(tick, 10_000)
         if (!prefs.consented) return
         refresh()
         if (intent.getBooleanExtra(EXTRA_SCAN, false)) {
@@ -79,6 +85,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var setupButtons: List<Pair<android.widget.Button, String>>
     private lateinit var startButton: android.widget.Button
     private lateinit var leaveButton: android.widget.Button
+    private lateinit var endBreakButton: android.widget.Button
+    private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
+    private val tick = object : Runnable { override fun run() { refresh(); ticker.postDelayed(this, 10_000) } }
 
     private fun build() {
         val ui = Ui(this)
@@ -92,6 +101,7 @@ class MainActivity : AppCompatActivity() {
 
         ui.heading("Shift")
         startButton = ui.button("Start shift (tap here, or scan the entry code)") { startShift("by tap") }
+        endBreakButton = ui.button("End break now: back to the floor") { endBreak("by tap") }
         ui.button("Scan a code: entry, break or exit") { startScan() }
         leaveButton = ui.button("Leave without a code (HR will see this)") { confirmLeave() }
 
@@ -170,7 +180,11 @@ class MainActivity : AppCompatActivity() {
         status.text = when (prefs.mode()) {
             FloorRules.Mode.OFF -> "No shift running. Nothing is blocked."
             FloorRules.Mode.SHIFT_ENDED -> "Shift time is over. Nothing is blocked. Scan the exit code to check out."
-            FloorRules.Mode.ON_BREAK -> "On a break until ${time.format(Date(prefs.breakUntil))}. Nothing is blocked."
+            FloorRules.Mode.ON_BREAK -> {
+                val left = ((prefs.breakUntil - System.currentTimeMillis() + 59_999) / 60_000).coerceAtLeast(1)
+                "ON A BREAK: $left min left (until ${time.format(Date(prefs.breakUntil))}). All apps open until then. " +
+                    "Back on the floor? Scan the entry code or tap End break now."
+            }
             FloorRules.Mode.PHONE_AREA -> "In the phone area. Nothing is blocked."
             FloorRules.Mode.BLOCKING ->
                 if (on) (if (prefs.allowSms) "On the floor. Only calls, SMS and Uptimo open." else "On the floor. Only calls and Uptimo open.")
@@ -183,6 +197,7 @@ class MainActivity : AppCompatActivity() {
         })
         val running = prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED
         startButton.visibility = if (running) android.view.View.GONE else android.view.View.VISIBLE
+        endBreakButton.visibility = if (prefs.mode() == FloorRules.Mode.ON_BREAK) android.view.View.VISIBLE else android.view.View.GONE
         leaveButton.visibility = if (prefs.shiftOn) android.view.View.VISIBLE else android.view.View.GONE
         logView.text = prefs.logLines().take(30).joinToString("\n").ifEmpty { "Nothing yet." }
     }
@@ -200,6 +215,15 @@ class MainActivity : AppCompatActivity() {
         prefs.exitCheckedAt = System.currentTimeMillis()
         prefs.log("Shift started $how")
         UsageWatchService.start(this)
+        refresh()
+    }
+
+    private fun endBreak(how: String) {
+        if (prefs.mode() != FloorRules.Mode.ON_BREAK) return
+        prefs.breakUntil = 0
+        prefs.log("Break ended $how")
+        UsageWatchService.start(this)
+        Toast.makeText(this, "Break over. Back on the floor: only calls, SMS and Uptimo open.", Toast.LENGTH_LONG).show()
         refresh()
     }
 
@@ -235,12 +259,14 @@ class MainActivity : AppCompatActivity() {
             BreakCode.Result.OK -> when (
                 // After the shift hours run out the shift still needs closing with the exit code.
                 if (kind == BreakCode.Kind.EXIT && prefs.shiftOn) FloorRules.CodeAction.CHECK_OUT
-                else FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED)) {
+                else FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED,
+                    onBreak = prefs.mode() == FloorRules.Mode.ON_BREAK)) {
+                FloorRules.CodeAction.END_BREAK -> endBreak("with the entry code")
                 FloorRules.CodeAction.START_SHIFT -> startShift("by entry code")
                 FloorRules.CodeAction.START_BREAK -> {
                     prefs.breakUntil = System.currentTimeMillis() + prefs.breakMinutes * 60_000L
                     prefs.log("Break started, ${prefs.breakMinutes} min")
-                    Toast.makeText(this, "Break started for ${prefs.breakMinutes} minutes.", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Break: all apps open for ${prefs.breakMinutes} minutes. Back early? Scan the entry code.", Toast.LENGTH_LONG).show()
                 }
                 FloorRules.CodeAction.CHECK_OUT -> {
                     endShift("Checked out with the exit code")

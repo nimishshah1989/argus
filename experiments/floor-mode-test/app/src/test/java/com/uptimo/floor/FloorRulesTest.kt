@@ -74,6 +74,8 @@ class FloorRulesTest {
         assertEquals(FloorRules.CodeAction.NO_SHIFT, FloorRules.onCode(BreakCode.Kind.BREAK, false))
         assertEquals(FloorRules.CodeAction.CHECK_OUT, FloorRules.onCode(BreakCode.Kind.EXIT, true))
         assertEquals(FloorRules.CodeAction.NO_SHIFT, FloorRules.onCode(BreakCode.Kind.EXIT, false))
+        assertEquals(FloorRules.CodeAction.END_BREAK, FloorRules.onCode(BreakCode.Kind.ENTRY, true, onBreak = true))
+        assertEquals(FloorRules.CodeAction.CHECK_OUT, FloorRules.onCode(BreakCode.Kind.EXIT, true, onBreak = true))
     }
 
     @Test fun settingsLockedDuringShiftOnly() {

@@ -152,11 +152,17 @@ object FloorRules {
     fun realLaunchers(homeHandlers: List<String>, settingsApps: Set<String>): Set<String> =
         homeHandlers.filter { it !in settingsApps && it != "com.android.settings" }.toSet()
 
-    enum class CodeAction { START_SHIFT, START_BREAK, CHECK_OUT, ALREADY_ON, NO_SHIFT }
+    enum class CodeAction { START_SHIFT, START_BREAK, END_BREAK, CHECK_OUT, ALREADY_ON, NO_SHIFT }
 
     /** What a valid scanned code does, given whether a shift is running. */
-    fun onCode(kind: BreakCode.Kind, shiftRunning: Boolean): CodeAction = when (kind) {
-        BreakCode.Kind.ENTRY -> if (shiftRunning) CodeAction.ALREADY_ON else CodeAction.START_SHIFT
+    fun onCode(kind: BreakCode.Kind, shiftRunning: Boolean, onBreak: Boolean = false): CodeAction = when (kind) {
+        // The entry code on the way back from a break ends the break at once (first real-phone
+        // test, 28 Dec: it only said "already running" and the break carried on).
+        BreakCode.Kind.ENTRY -> when {
+            !shiftRunning -> CodeAction.START_SHIFT
+            onBreak -> CodeAction.END_BREAK
+            else -> CodeAction.ALREADY_ON
+        }
         BreakCode.Kind.BREAK -> if (shiftRunning) CodeAction.START_BREAK else CodeAction.NO_SHIFT
         BreakCode.Kind.EXIT -> if (shiftRunning) CodeAction.CHECK_OUT else CodeAction.NO_SHIFT
     }
