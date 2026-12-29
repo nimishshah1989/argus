@@ -15,14 +15,22 @@ import {
   BulkBar,
   bulkNote,
   picked,
+  RowButtons,
   useBulk,
   useLookups,
   useSave,
   useSwitch,
 } from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
-import { scopedItems, sheetFields, switchFields, type FormField } from './crud-model.js';
-import { DataTable, type Column, type FilterChip } from './data-table.js';
+import {
+  chipsOf,
+  scopedItems,
+  selectsOf,
+  sheetFields,
+  switchFields,
+  type FormField,
+} from './crud-model.js';
+import { DataTable, type Column } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
 
@@ -89,51 +97,6 @@ function FirstCell(p: { look?: CrudLook; text: string }) {
   );
 }
 
-function RowActions<Row extends CrudRow>(p: PageProps<Row> & { row: Row }) {
-  const { spec, c, row } = p;
-  const { t } = p.ctx;
-  const name = nameIn(p, row);
-  const label = spec.toggle
-    ? t(spec.toggle.labelKey, { name })
-    : t(row.active ? 'kit.crud.switchOffRow' : 'kit.crud.switchOnRow', { name });
-  return (
-    <span className="v2-crud-row-actions">
-      <button
-        type="button"
-        className="v2-btn v2-btn-ghost"
-        aria-label={t('kit.crud.editRow', { name })}
-        onClick={() => c.saving.open(row)}
-      >
-        {t('kit.crud.edit')}
-      </button>
-      {spec.toggle ? (
-        // A spec's own switch stays a real switch (v1's crud-list): its state is read, not guessed from a word.
-        <button
-          type="button"
-          role="switch"
-          className="v2-switch"
-          aria-checked={spec.toggle.inverted ? !row.active : row.active}
-          disabled={c.update.isPending}
-          aria-label={label}
-          onClick={() => void c.toggle(row)}
-        >
-          <span aria-hidden className="v2-switch-track" />
-        </button>
-      ) : spec.toggle === false ? null : (
-        <button
-          type="button"
-          className="v2-btn v2-btn-ghost"
-          disabled={c.update.isPending}
-          aria-label={label}
-          onClick={() => void c.toggle(row)}
-        >
-          {t(row.active ? 'kit.crud.switchOff' : 'kit.crud.switchOn')}
-        </button>
-      )}
-    </span>
-  );
-}
-
 /** The list's columns: ticks (bulk), the name, the spec's columns or fields, the status, the row's buttons. */
 function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
   const { spec, c, ctx } = p;
@@ -143,7 +106,8 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
   if (spec.bulk)
     cols.push({
       key: 'select',
-      label: t('kit.crud.select'),
+      // No word over the ticks (29 Dec): each box names its row ("Select Asha"), so the column is as wide as a box.
+      label: '',
       cell: (r) => (
         <input
           type="checkbox"
@@ -173,9 +137,9 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         sortBy: (r) => textOf(r, f.name),
       }));
   // A list whose rows cannot be switched off (toggle: false, the machines) has no On/Off column: it read as a second
-  // "Status" beside the machine's own (29 Dec sweep).
+  // "Status" beside the machine's own (29 Dec sweep). A list with its own page per row says it in a column of its own.
   const onOff: Column<Row>[] =
-    spec.toggle === false
+    spec.toggle === false || spec.open
       ? []
       : [
           {
@@ -184,38 +148,7 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
             cell: (r) => t(r.active ? 'kit.crud.on' : 'kit.crud.off'),
           },
         ];
-  return [
-    ...cols,
-    ...rest,
-    ...onOff,
-    {
-      key: 'actions',
-      label: t('kit.crud.actions'),
-      cell: (r) => <RowActions {...p} row={r} />,
-    },
-  ];
-}
-
-/** The chips over the list: all, one per filter option, then the flag; each carries its count. */
-function chipsOf<Row extends CrudRow>(spec: CrudSpec<Row>, rows: Row[], ctx: CrudCtx) {
-  if (!spec.filter && !spec.flag && !spec.chips) return [];
-  const count = (test: (r: Row) => boolean) => rows.filter(test).length;
-  const chips: FilterChip<Row>[] = spec.filter
-    ? [{ key: 'all', label: `${ctx.t(spec.filter.allKey)} ${rows.length}` }]
-    : [{ key: 'all', label: String(rows.length) }];
-  for (const o of spec.filter?.options(ctx) ?? []) {
-    const test = (r: Row) => spec.filter!.of(r, ctx) === o.code;
-    chips.push({ key: o.code, label: `${o.name} ${count(test)}`, test });
-  }
-  for (const o of spec.chips?.(ctx) ?? [])
-    chips.push({ key: `more-${o.code}`, label: `${o.name} ${count(o.test)}`, test: o.test });
-  if (spec.flag)
-    chips.push({
-      key: 'flag',
-      label: ctx.t(spec.flag.labelKey, { count: count(spec.flag.test) }),
-      test: spec.flag.test,
-    });
-  return chips;
+  return [...cols, ...rest, ...onOff];
 }
 
 function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
@@ -234,6 +167,18 @@ function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
       columns={columnsOf(p)}
       headed
       filters={chipsOf(spec, c.items, ctx)}
+      selects={spec.selects ? selectsOf(spec, ctx) : undefined}
+      action={(r) => (
+        <RowButtons
+          spec={spec}
+          ctx={ctx}
+          row={r}
+          name={nameIn(p, r)}
+          pending={c.update.isPending}
+          onEdit={() => c.saving.open(r)}
+          onToggle={() => void c.toggle(r)}
+        />
+      )}
       text={(r) => spec.search?.text(r, ctx) ?? textOf(r, spec.fields[0]!.name)}
       words={{
         title: t(spec.titleKey),

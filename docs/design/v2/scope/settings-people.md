@@ -44,3 +44,21 @@ this person" stay listed on the Access page, where an unused one can be deleted.
 | Set level for the ticked people            | S81    | new | bulk bar "Set level"; the confirmation names each person and their level now; no login is refused |
 
 - 29 Dec (ADR 0345/0346, S83): on People, Add person moves into the upload panel beside Download template and Upload, with the template columns and two sample rows; only the admin sees the panel. Nothing removed.
+
+## People table fits a laptop (29 Dec 2026)
+
+Nimish, 29 Dec: the table ran off the right edge, the grey line was cut off and repeated the columns, buttons sat mid-row, headings sat at two heights, 13 chips wrapped, and "No phone" warned on every row.
+
+| Item                     | Source       | v2      | Where in v2                                                                                                                         |
+| ------------------------ | ------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Name and job title       | `peopleSpec` | same    | first column; the grey line is the job title only                                                                                   |
+| Team, Cell               | `peopleSpec` | merged  | one "Team and cell" column, the cell in grey under the team; a missing cell is left out                                             |
+| Shift                    | `peopleSpec` | same    | own column; a missing shift is a quiet dash                                                                                         |
+| Role                     | `peopleSpec` | renamed | "Level" column (a plant-made role by its name, "No login", "Switched off")                                                          |
+| Access (four parts)      | S81          | same    | four fixed places per row; black = all, grey dotted = some (replaces the purple "···"), blank = none; the page's intro line says so |
+| Phone                    | `peopleSpec` | same    | own column ("Phone"); missing = quiet dash, said once in the takeaway above                                                         |
+| Login kind, Last sign-in | `peopleSpec` | moved   | Logins page (same columns there) and the person page                                                                                |
+| Status On/Off            | kit          | moved   | Level says "Switched off"                                                                                                           |
+| Open / Give login, Edit  | S81          | moved   | the action column pinned at the right edge, same place on every row                                                                 |
+| Switch off one person    | kit          | moved   | tick the person, bulk bar "Switch off" (reason asked); a switched-off row shows Switch on                                           |
+| Team chips, level chips  | S81          | changed | two dropdowns beside the search, "All teams" and "All levels"                                                                       |

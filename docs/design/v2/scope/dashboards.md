@@ -32,3 +32,9 @@ for on 14 Dec: a person chooses the cards. Wireframe `design/wireframes/S70-my-d
 | Item                | Source         | v2  | Where in v2                                                             |
 | ------------------- | -------------- | --- | ----------------------------------------------------------------------- |
 | My dashboard way in | Park for later | yes | Profile menu, first row (admin, head); same page and route; marks Today |
+
+## One forgiving search (29 Dec 2026, ADR 0353)
+
+| Item                                                  | Source                     | v2    | Where in v2                                                     |
+| ----------------------------------------------------- | -------------------------- | ----- | --------------------------------------------------------------- |
+| Widget catalogue search forgives word order and typos | Nimish, thread 29 Dec 2026 | Built | "Add a widget" search: best match first, as every Uptimo search |

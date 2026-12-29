@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import { searchRank } from '@uptimo/domain/search';
 
 type Db = Pick<PoolClient, 'query'>;
 
@@ -16,23 +17,32 @@ export interface MachineSearchRow {
 export interface SearchTerms {
   /** Lower-cased, with LIKE's own characters escaped and a `%` either side. */
   like: string;
-  /** Letters and digits only ("vc32" for "VC-32"); empty when the text has none. */
+  /** Letters and digits only, no leading zeros ("vc32" for "VC-032"); empty when the text has none. */
   bare: string;
+  /** Each typed word as a `like`, so words match in any order ("pump hydraulic"). */
+  words: string[];
+  /** The text as typed, trimmed. */
+  text: string;
 }
 
 /** `%`, `_` and `\` typed by a person are text, never a pattern. */
 export function searchTerms(q: string): SearchTerms {
   const lower = q.trim().toLowerCase();
+  const like = (text: string) => `%${text.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   return {
-    like: `%${lower.replace(/[\\%_]/g, (c) => `\\${c}`)}%`,
-    bare: lower.replace(/[^a-z0-9]/g, ''),
+    like: like(lower),
+    bare: lower.replace(/[^a-z0-9]/g, '').replace(/(^|\D)0+(?=\d)/g, '$1'),
+    words: lower.split(/\s+/).filter(Boolean).map(like),
+    text: q.trim(),
   };
 }
 
 /**
- * Machines whose code, make, model, category or cell holds the text. A code is also matched without its punctuation,
- * so "32" and "vc32" both find VC-32. The code that is the text comes first, then codes that start with it, then
- * codes that hold it, then the rest; within each, shorter codes first (VC-2 before VC-10), then in code order. Scrapped machines are found too: their history stays readable.
+ * Machines that match the text the way every Uptimo search does (ADR 0353): the code however it is typed ("vc10",
+ * "VC 010"), make, model, category or cell, words in any order, a small typing mistake in a word allowed. The code
+ * that is the text comes first, then codes that start with it, then codes that hold it, then the rest; within each,
+ * shorter codes first (VC-2 before VC-10), then in code order. A plant has hundreds of machines, not millions, so the
+ * list is read whole and ranked here. Scrapped machines are found too: their history stays readable.
  */
 export async function searchMachines(
   tx: Db,
@@ -40,25 +50,17 @@ export async function searchMachines(
   terms: SearchTerms,
   limit: number,
 ): Promise<MachineSearchRow[]> {
-  return (
+  const rows: MachineSearchRow[] = (
     await tx.query(
-      `WITH m AS (
-         SELECT id, code, make, model, category, cell, status,
-                regexp_replace(lower(code), '[^a-z0-9]', '', 'g') AS bare
-           FROM machine WHERE tenant_id = $1
-       )
-       SELECT id, code, make, model, category, cell, status FROM m
-        WHERE ($3 <> '' AND bare LIKE '%' || $3 || '%')
-           OR lower(concat_ws(' ', code, make, model, category, cell)) LIKE $2 ESCAPE '\\'
-        ORDER BY CASE WHEN $3 <> '' AND bare = $3 THEN 0
-                      WHEN $3 <> '' AND bare LIKE $3 || '%' THEN 1
-                      WHEN $3 <> '' AND bare LIKE '%' || $3 || '%' THEN 2
-                      ELSE 3 END,
-                 length(code), code
-        LIMIT $4`,
-      [tenantId, terms.like, terms.bare, limit],
+      `SELECT id, code, make, model, category, cell, status FROM machine
+        WHERE tenant_id = $1 ORDER BY length(code), code`,
+      [tenantId],
     )
   ).rows;
+  return searchRank(rows, terms.text, (m) => [m.code, m.make, m.model, m.category, m.cell]).slice(
+    0,
+    limit,
+  );
 }
 
 /** The codes of the given machines, for a reply that names a ticket's machine. */

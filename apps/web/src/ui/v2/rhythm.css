@@ -347,3 +347,18 @@
 .v2-app .v2-past-clock .v2-table td[data-wide] {
   min-width: 11rem;
 }
+
+/* 17. Every heading sits on one line across the header row (Nimish, 29 Dec: "the axis is anywhere"): a sortable
+   heading is a 28 px button with its words centred, so a plain heading beside it ("Select", "Access") sat lower. */
+.v2-app .v2-table thead th {
+  vertical-align: middle;
+}
+
+/* 18. A table's dropdown filters sit on the search's line, spaced like the bar's other controls (29 Dec: they sat on
+   a line of their own, touching the bar's divider). An empty chip row takes no gap. */
+.v2-app .v2-table-bar > .v2-table-selects {
+  padding: 0;
+}
+.v2-app .v2-table-bar > .v2-chips:empty {
+  display: none;
+}

@@ -29,3 +29,9 @@ Not verified with the plant: the Gujarati wording, the weekly overtime limits (n
 | Item                                                        | Source                       | v2  | Where in v2                                                                                                |
 | ----------------------------------------------------------- | ---------------------------- | --- | ---------------------------------------------------------------------------------------------------------- |
 | General shift: a fourth shift nobody rotates into or out of | new (Bhaven's review row 67) | new | Planner > Settings: "Add the General shift", "Rotates with the others" per shift; rotation leaves it alone |
+
+## One forgiving search (29 Dec 2026, ADR 0353)
+
+| Item                                              | Source                     | v2    | Where in v2                                                              |
+| ------------------------------------------------- | -------------------------- | ----- | ------------------------------------------------------------------------ |
+| People tab search forgives codes, order and typos | Nimish, thread 29 Dec 2026 | Built | People tab search box: best match first, as every Uptimo search (shared) |
