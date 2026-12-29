@@ -3,7 +3,13 @@ import { useQueries } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { defineResource, idempotencyKey } from '../../data/index.js';
-import type { CrudBulkAction, CrudRow, CrudSpec, Lookups } from '../../patterns/crud-spec.js';
+import type {
+  CrudBulkAction,
+  CrudCtx,
+  CrudRow,
+  CrudSpec,
+  Lookups,
+} from '../../patterns/crud-spec.js';
 import { Button } from './button.js';
 
 /** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
@@ -210,4 +216,18 @@ export function BulkBar<Row extends CrudRow>({
       </div>
     </section>
   );
+}
+
+/** The ticked rows, in the list's order. */
+export const picked = <Row extends CrudRow>(items: Row[], selected: ReadonlySet<string>): Row[] =>
+  items.filter((item) => selected.has(item.id));
+
+/** A bulk confirmation's words: the action's hint, then who it reaches and where they stand now. */
+export function bulkNote<Row extends CrudRow>(
+  action: CrudBulkAction<Row>,
+  rows: Row[],
+  ctx: CrudCtx,
+): string | undefined {
+  const words = [action.hintKey ? ctx.t(action.hintKey) : null, action.preview?.(rows, ctx)];
+  return words.filter(Boolean).join(' ') || undefined;
 }
