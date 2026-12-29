@@ -65,6 +65,10 @@ export interface AssetRegisterInput {
   leadDays?: number;
   ownerPersonId?: string | null;
   notes?: string | null;
+  serviceTypeId?: string | null;
+  months?: number | null;
+  contractId?: string | null;
+  notRenewing?: boolean;
 }
 
 export interface AssetRegisterRow {
@@ -102,6 +106,8 @@ export const PM_PLAN_FROM =
 export const ASSET_COLUMNS = `id, kind, machine_id, vendor, reference, starts_on::text AS starts_on,
   ends_on::text AS ends_on, due_on::text AS due_on, lead_days, owner_person_id, notes,
   created_at, updated_at`;
+/** The register columns plus the line's type, tenure, contract and renewal flag (ADR 0343, migration 0153). */
+export const SERVICE_COLUMNS = `${ASSET_COLUMNS}, service_type_id, months, contract_id, not_renewing`;
 
 export function pmPlanRow(row: Record<string, unknown>): PmPlan {
   return {
@@ -318,6 +324,23 @@ export async function recordPmCompletion(
   );
 }
 
+/** The columns after the kind, in the INSERT's order, empty ones as null. */
+const assetValues = (asset: AssetRegisterInput): unknown[] => [
+  ...[
+    asset.machineId,
+    asset.vendor,
+    asset.reference,
+    asset.startsOn,
+    asset.endsOn,
+    asset.dueOn,
+  ].map((value) => value ?? null),
+  asset.leadDays ?? 0,
+  ...[asset.ownerPersonId, asset.notes, asset.serviceTypeId, asset.months, asset.contractId].map(
+    (value) => value ?? null,
+  ),
+  asset.notRenewing ?? false,
+];
+
 /**
  * The one INSERT into `asset_register`, shared by the published `insertAssetRegister` and the settings store (51a).
  * Returns the raw row so a caller with its own reply shape (the generated screen) reads the same columns.
@@ -330,22 +353,10 @@ export async function insertAssetRow(
   return (
     await tx.query(
       `INSERT INTO asset_register (tenant_id, kind, machine_id, vendor, reference, starts_on,
-         ends_on, due_on, lead_days, owner_person_id, notes)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
-       RETURNING ${ASSET_COLUMNS}`,
-      [
-        tenantId,
-        asset.kind,
-        asset.machineId ?? null,
-        asset.vendor ?? null,
-        asset.reference ?? null,
-        asset.startsOn ?? null,
-        asset.endsOn ?? null,
-        asset.dueOn ?? null,
-        asset.leadDays ?? 0,
-        asset.ownerPersonId ?? null,
-        asset.notes ?? null,
-      ],
+         ends_on, due_on, lead_days, owner_person_id, notes, service_type_id, months, contract_id, not_renewing)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)
+       RETURNING ${SERVICE_COLUMNS}`,
+      [tenantId, asset.kind, ...assetValues(asset)],
     )
   ).rows[0] as Record<string, unknown>;
 }

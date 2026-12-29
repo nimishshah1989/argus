@@ -1,4 +1,4 @@
-import type { AssetRegisterReply, PmOccurrenceReply } from '@uptimo/shared';
+import type { AssetRegisterReply, PmOccurrenceReply, ServiceTypeReply } from '@uptimo/shared';
 import type { Translate } from '../figures/read.js';
 import type { Cell, TableModel } from '../figures/table.js';
 import { tableWords, type CommonWords } from '../figures/words.js';
@@ -101,12 +101,40 @@ const mine = (rows: readonly AssetRegisterReply[], machineId: string, kinds: Rea
     .filter((row) => row.active && row.machineId === machineId && kinds.has(row.kind))
     .sort((a, b) => (a.startsOn ?? '').localeCompare(b.startsOn ?? ''));
 
+/**
+ * What the Services card adds to the two register tables (ADR 0343): the company's types by id, so a line with a type
+ * names it, and `opens`, which gives each line a Change button (the action id is `LINE_ACTION` + the line's id).
+ */
+export interface LineExtras {
+  types?: ReadonlyMap<string, ServiceTypeReply>;
+  opens?: boolean;
+}
+export const LINE_ACTION = 'line:';
+
+const typeOf = (row: AssetRegisterReply, extras: LineExtras): ServiceTypeReply | undefined =>
+  row.serviceTypeId ? extras.types?.get(row.serviceTypeId) : undefined;
+
+/** A Change button cell for a line, when the card lets the reader change lines. */
+const changeCell = (row: AssetRegisterReply, ctx: Ctx): Cell => ({
+  text: ctx.t('review.upkeep.change'),
+  sort: 0,
+  action: `${LINE_ACTION}${row.id}`,
+});
+
 /** The AMC type a note carries (R4: `<type>` or `<type> · not renewing`), or the kind's own word. */
-function amcType(row: AssetRegisterReply, t: Translate): { type: string; noRenew: boolean } {
+function amcType(
+  row: AssetRegisterReply,
+  t: Translate,
+  extras: LineExtras = {},
+): { type: string; noRenew: boolean } {
   const note = row.notes ?? '';
-  const noRenew = note.endsWith(NOT_RENEWING);
-  const type = (noRenew ? note.slice(0, -NOT_RENEWING.length) : note).trim();
-  return { type: type || t(`plant.registers.kind.${row.kind}`), noRenew };
+  const noteFlag = note.endsWith(NOT_RENEWING);
+  const fromNote = (noteFlag ? note.slice(0, -NOT_RENEWING.length) : note).trim();
+  const type = typeOf(row, extras)?.name ?? fromNote;
+  return {
+    type: type || t(`plant.registers.kind.${row.kind}`),
+    noRenew: noteFlag || row.notRenewing === true,
+  };
 }
 
 const AMC_COLS = ['type', 'start', 'tenureMonths', 'end', 'vendor', 'noRenew'];
@@ -116,20 +144,22 @@ export function amcTable(
   rows: readonly AssetRegisterReply[],
   machineId: string,
   ctx: Ctx,
+  extras: LineExtras = {},
 ): TableModel {
   const lines = mine(rows, machineId, AMC_KINDS).map((row) => {
-    const { type, noRenew } = amcType(row, ctx.t);
+    const { type, noRenew } = amcType(row, ctx.t, extras);
     const vendor = [row.vendor, row.reference].filter(Boolean).join(' / ');
     return [
       text(type),
       text(row.startsOn),
-      num(monthsBetween(row.startsOn, row.endsOn)),
+      num(row.months ?? monthsBetween(row.startsOn, row.endsOn)),
       text(row.endsOn),
       text(vendor),
       text(noRenew ? ctx.t('review.upkeep.yes') : null),
+      ...(extras.opens ? [changeCell(row, ctx)] : []),
     ];
   });
-  return table('amc', AMC_COLS, lines, ctx);
+  return table('amc', extras.opens ? [...AMC_COLS, 'change'] : AMC_COLS, lines, ctx);
 }
 
 /** A legal note's first `·` part is the test, the rest its form (R4). */
@@ -147,17 +177,22 @@ export function legalTable(
   rows: readonly AssetRegisterReply[],
   machineId: string,
   ctx: Ctx,
+  extras: LineExtras = {},
 ): TableModel {
   const lines = mine(rows, machineId, LEGAL_KINDS).map((row) => {
-    const { name, form } = legalParts(row.notes);
+    const type = typeOf(row, extras);
+    const { name, form } = type
+      ? { name: type.name, form: type.form ?? '' }
+      : legalParts(row.notes);
     return [
       text(name || ctx.t(`plant.registers.kind.${row.kind}`)),
       text(form),
       text(row.startsOn),
-      num(monthsBetween(row.startsOn, row.dueOn)),
+      num(row.months ?? monthsBetween(row.startsOn, row.dueOn)),
       text(row.dueOn),
       text(row.reference),
+      ...(extras.opens ? [changeCell(row, ctx)] : []),
     ];
   });
-  return table('legal', LEGAL_COLS, lines, ctx);
+  return table('legal', extras.opens ? [...LEGAL_COLS, 'change'] : LEGAL_COLS, lines, ctx);
 }
