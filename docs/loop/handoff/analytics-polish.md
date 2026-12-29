@@ -37,11 +37,22 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Left on purpose (tests pin them and the gain is small): the nudge colon after a machine chip, Team Focus hours with
   two decimals, figure tiles printed as the engine prints them ("2459"), engine dates as dd-mm-yyyy.
 
-## Round 4 (this PR)
+## Round 4 (PR 1270, merged 29 Dec 21:12Z)
 
 - My dashboard: the default card titled "The year, month by month" drew the annual report's by-cell bars (the
   catalogue's chart shape reads table 3). A card drawn from any table but the month table now says which: "The year,
   by cell". Only the title changes; the bars, data and layout are the same.
+
+## Round 5 (this PR, from the second full walk)
+
+- Today drill pages: counts in sentences grouped ("2,942 ÷ 362", "of 2,464", "141 of 174"); the Breakdowns and
+  Downtime drills print total hours with one decimal (6,651.8, as Today does).
+- Breakdown log: the total tiles read "2,942" and "6,652 h".
+- Manpower, PM insight: "break down 1.2 times in 30 days" (was 1.166), and with no machine on mostly late PM the line
+  says so instead of "break down — times".
+- Money Matters: the value-of-one-hour tile no longer says "full value counted" over "full throughput counted".
+- Guide: no code names (prodHrsPerDay, asOfYear, "M5 importer"); the "— bucket" reads the "No cell" row.
+- Park: dropped the internal "(row 88)" and "the code is kept".
 
 ## Handed to the shared-parts thread (kit)
 

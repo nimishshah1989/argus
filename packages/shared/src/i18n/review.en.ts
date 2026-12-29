@@ -110,11 +110,11 @@ export const reviewEn = {
   'review.park.place.deskTicket': 'Desk ticket page',
   'review.park.item.logPulse': 'Breakdown log pulse tiles',
   'review.park.item.logPulse.sub':
-    'Breakdowns and hours on the last day and in the last 7 days, each against the 30-day average or the week before. Replaced by the three totals; the code is kept.',
+    'Breakdowns and hours on the last day and in the last 7 days, each against the 30-day average or the week before. Replaced by the three totals.',
   'review.park.place.breakdownLog': 'Breakdown log, top',
   'review.park.item.liveAgesDay': 'Open breakdowns by age, Response today and Repair today',
   'review.park.item.liveAgesDay.sub':
-    'Taken off the Live board for now (row 88). The wall TV view still shows them; open it here.',
+    'Taken off the Live board for now. The wall TV view still shows them; open it here.',
   'review.park.place.liveBoard': 'Desk, Live board',
   'review.doc.number': 'Document no.',
   'review.doc.title': 'Document title',

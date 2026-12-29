@@ -2,12 +2,13 @@ import type { Translate } from '../figures/read.js';
 import type { MixedSpec } from '../../../ui/chart/chart-spec.js';
 import { formatMinutes } from '../../../ui/v2/format.js';
 import type { KpiData } from '../../../ui/v2/kpi-card.js';
+import { grouped } from '../grouped.js';
 import { shortDate } from '../printed-page/printed.js';
 import { printedDay, type LogPulse, type PulseDay } from './pulse.js';
 
 /** Hours lost as time: minutes under an hour, "5 h 38 min" under a day, whole hours past it ("51 h", never "2 d 3 h"). */
 export const hoursText = (hours: number) =>
-  hours >= 24 ? `${Math.round(hours)} h` : formatMinutes(hours * 60);
+  hours >= 24 ? `${grouped(Math.round(hours))} h` : formatMinutes(hours * 60);
 const one = (value: number) => (Math.round(value * 10) / 10).toString();
 const dayLabel = (day: number) => shortDate(printedDay(day));
 /** `14-Dec` for the chart's axis: the year is in the card's title range, not on every bar. */
@@ -124,7 +125,7 @@ export function totalTiles(p: LogPulse, t: Translate): KpiData[] {
     total(
       'total-count',
       t('bdReview.cards.count'),
-      String(count),
+      grouped(count),
       t('bdReview.cards.countMeaning'),
     ),
     total(

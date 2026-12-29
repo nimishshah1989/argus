@@ -1,3 +1,4 @@
+import { grouped } from '../grouped.js';
 import type { TFunction } from 'i18next';
 import type { Drills } from './read.js';
 import {
@@ -350,8 +351,8 @@ export function dailyPage(d: Drills, t: TFunction): DrillPage {
     note: t('todayDrill.daily.note', {
       from: dmy(days[0]?.date ?? ''),
       to: dmy(days.at(-1)?.date ?? ''),
-      days: n,
-      count,
+      days: grouped(n),
+      count: grouped(count),
       perDay: num(share(count, n)),
       hours: num(hours, 1),
       hoursPerDay: num(share(hours, n)),

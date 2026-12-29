@@ -1,3 +1,4 @@
+import { grouped } from '../grouped.js';
 import type { TFunction } from 'i18next';
 import type { ChartSpec } from '../../../ui/chart/chart-spec.js';
 import type { Entry } from './read.js';
@@ -146,7 +147,7 @@ export function kpisOf(
     kpi(
       'hours',
       t(`todayDrill.${kind}.kpiHours`),
-      t('todayDrill.hrs', { n: num(total) }),
+      t('todayDrill.hrs', { n: num(total, 1) }),
       t(`todayDrill.${kind}.kpiHoursSub`),
     ),
     kpi(
@@ -178,7 +179,10 @@ export function kpisOf(
     kpi(
       'topMachines',
       t('todayDrill.downtime.kpiMachines'),
-      t('todayDrill.ofN', { n: machines.filter((m) => m.top).length, of: machines.length }),
+      t('todayDrill.ofN', {
+        n: grouped(machines.filter((m) => m.top).length),
+        of: grouped(machines.length),
+      }),
       t('todayDrill.downtime.kpiMachinesSub'),
     ),
   ];

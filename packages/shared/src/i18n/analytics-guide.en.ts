@@ -42,7 +42,7 @@ export const analyticsGuideEn = {
   'analytics.guide.available-hours.body3':
     'The shift-calendar basis divides by the plant’s own shift windows instead: the two shifts cover 21 hours a day, so a machine’s year holds 6,300 working hours rather than the platform’s 20 × 300 = 6,000. The platform’s column stays on screen beside it, because that is what the old tool printed, and both columns stay so a reader can see exactly what the new basis changes.',
   'analytics.guide.available-hours.formula':
-    'annual = prodHrsPerDay × workDaysPerYear; fraction = Σ (days covered ÷ days in month) ÷ 12; available = annual × fraction(max(from, purchase), to)',
+    'annual = production hours a day × working days a year; fraction = Σ (days covered ÷ days in month) ÷ 12; available = annual × fraction(max(from, purchase), to)',
   'analytics.guide.dashboard.title': '3. Dashboard',
   'analytics.guide.dashboard.body1':
     'The Dashboard is today at a glance: the fleet count by segment, the breakdown and PM totals, the downtime and the average day, the problems that cost the most hours, the fleet’s availability and the plant’s breakdown percentage.',
@@ -81,7 +81,7 @@ export const analyticsGuideEn = {
   'analytics.guide.age.body2':
     'A machine with no age is in no band; a year-only machine uses the plant date’s year minus its year, never the wall clock.',
   'analytics.guide.age.formula':
-    'age = completed years from purchase date to the plant date; a year-only machine uses asOfYear − year',
+    'age = completed years from purchase date to the plant date; a machine with only a year uses the plant year − that year',
   'analytics.guide.manpower.title': '8. Manpower',
   'analytics.guide.manpower.body1':
     'Manpower counts each person’s attended breakdowns, the hours they handled and their PM visits, from the names on the log’s Done By and Supported By fields. A job shared by two people counts once for each of them, so the team’s shares can add up to more than 100%.',
@@ -91,7 +91,7 @@ export const analyticsGuideEn = {
   'analytics.guide.energy.body1':
     'The Energy Heatmap reads the installed load of every CNC machine — connected kVA from the machine master — and groups it by cell and by location. Running load applies each machine’s own efficiency factor, or the plant’s factor when the machine has none.',
   'analytics.guide.energy.body2':
-    'A machine whose cell Settings does not list sits in the — bucket. The grid is a picture of installed capacity, not of production hours, so machines left out of production data stay in it.',
+    'A machine whose cell Settings does not list sits in the “No cell” row. The grid is a picture of installed capacity, not of production hours, so machines left out of production data stay in it.',
   'analytics.guide.why-why.title': '10. Why-Why analysis',
   'analytics.guide.why-why.body1':
     'Why-Why analysis starts with the breakdowns whose recorded hours pass the plant’s Why-Why threshold, worst first. Each candidate can be opened, studied with the team and saved as a root-cause record, and a saved record marks its entry done.',
@@ -111,7 +111,7 @@ export const analyticsGuideEn = {
   'analytics.guide.excel.body1':
     'The plant’s registers and the reports can be exported as one Excel workbook: a sheet for each register, the full breakdown log, the settings and the analytics sheets, written from the same figures the screens show. The workbook is data only, with the plant name and the record title at the top of each register sheet.',
   'analytics.guide.excel.body2':
-    'The export is not a restore today. Reading a workbook back into the plant is the M5 importer; until it ships, keep the workbook as a record, not as a backup you can load.',
+    'The export is not a restore today. Reading a workbook back into the plant is not built yet; until it is, keep the workbook as a record, not as a backup you can load.',
   'analytics.guide.reports.title': '14. Reports (Monthly and Annual)',
   'analytics.guide.reports.body1':
     'The monthly report covers the calendar month before the plant date, in full. It shows where the month’s time went by machine, cell, category and code, the longest breakdowns, the maintenance team’s work, the machines added and the blank commentary form, with a daily chart and a twelve-month trend.',
