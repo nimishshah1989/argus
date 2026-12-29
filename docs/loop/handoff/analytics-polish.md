@@ -4,7 +4,7 @@ Thread "Polish the analytics and report screens" (design sweep, Nimish 29 Dec: p
 Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md. Before pictures:
 /mnt/project-files/design-sweep/analytics/before/.
 
-## Round 1 (this PR)
+## Round 1 (PR 1254, merged 29 Dec 19:10Z)
 
 - Chart sub-line left out when it only repeats the chart's title ("MTTR by category" under "MTTR by category").
 - Dashboard number cards: the grey line under the value no longer repeats the card's title.
@@ -15,6 +15,20 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Fix-first cards: "2,492.1 breakdown hours" (was 2492.05). Problem Analysis: "Breakdowns studied: 2,459".
 - "What the records also show": counts grouped (1,967; 6,323); with no failure mode or cause on record the line says
   only how many breakdowns carry codes (was "Most often —, caused by —").
+
+## Round 2 (this PR)
+
+- Annual report: the Worst month pill picks the worst month of the report's own year (it named Sep 25 while the
+  summary said October); bar hours print grouped with one decimal; the machines-added legend reads "Fewer added /
+  More added" and is hidden when nothing was added.
+- Printed tables (screen and PDF): bare counts of 4+ digits are grouped (1,585) except under year, code, no. or id
+  headings; a column that is empty in every row is not treated as numbers, so its heading sits left.
+- PDF: tables of 14 rows or fewer are kept whole on one page instead of leaving a heading or two rows behind.
+- Chart sub-line is also left out when its words are only the title's plus a unit ("BD % and PM % by cell"), or
+  when it only lists the series the legend already names (Forecast Lab).
+- Today: on the averages row the shorter heading sits on its tiles; "From 2,463 breakdowns".
+- Inbox bounce-back titles: "the same day as its fix" for 0 days, "1 day" singular.
+- Annual report PM bars: "1 entry", not "1 entries"; the Worst month pill also works for a plant's first year (labels with no year).
 
 ## Handed to the shared-parts thread (kit)
 
@@ -27,3 +41,5 @@ grey text.
 - Engine-printed text (needs a plan seed for pinned tests): tile values "2459" ungrouped (Manpower), action centre dates
   "25-12-2026", "1 days after", Fix Finder "28-12-2026".
 - Dashboard card titled "The year, month by month" showing the by-cell bars.
+- Action Center: the colon after a nudge's leading machine chip ("TC-51 : 36.5 hrs") needs a seed: e2e
+  analytics-action-center.spec.ts finds rows by "VC-3: repairs take ...".

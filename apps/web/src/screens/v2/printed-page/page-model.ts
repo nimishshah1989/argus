@@ -52,6 +52,10 @@ const sizeOf = (spec: ChartSpec): number =>
 
 const axisOf = (spec: ChartSpec): string => (spec.kind === 'scatter' ? '' : spec.categoryLabel);
 
+const UNIT_WORDS = new Set(['hrs', 'hours', 'h', 'min', 'and']);
+const wordsOf = (text: string): string[] =>
+  text.toLocaleLowerCase().match(/[\p{L}\p{N}%]+/gu) ?? [];
+
 /**
  * The chart with the line under it and the sentence for a screen reader; bars, lines and mixed charts alike. Two or more
  * series name themselves in a legend, and a chart of one series with no value-axis title takes its series' name, as in v1.
@@ -64,12 +68,16 @@ export function chartOf(spec: ChartSpec, words: PageWords): PageChart {
     n: sizeOf(spec),
   };
   const sub = fill(words.chart.sub, values);
-  // "MTTR by category" under "MTTR by category" says nothing twice: a line that repeats the title is left out.
-  const same = sub.trim().toLocaleLowerCase() === spec.title.trim().toLocaleLowerCase();
+  // "MTTR by category" under "MTTR by category", or "BD %, PM % by cell" under "BD % and PM % by cell", says nothing
+  // the title does not: a line whose every word is already in the title is left out (units such as "(Hrs)" aside).
+  const title = new Set(wordsOf(spec.title));
+  const same = wordsOf(sub).every((word) => title.has(word) || UNIT_WORDS.has(word));
+  // Two or more series name themselves in the legend just below, so "Actual, Current model, ... by month" repeats it.
+  const legend = names(spec).length >= 2;
   return {
     id: spec.title,
     spec: drawnChart(spec),
-    sub: same ? '' : sub,
+    sub: same || legend ? '' : sub,
     aria: fill(words.chart.aria, values),
   };
 }
