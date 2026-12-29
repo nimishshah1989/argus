@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
 import { looseText } from '../../../ui/v2/table-model.js';
 import { Icon } from '../../../ui/v2/icons.js';
+import { machineKind, segmentKey, type MachineKind } from '../../../ui/v2/segment.js';
 import { NONE, type AreaNode, type TreePick } from './tree-model.js';
 
 /**
@@ -68,18 +69,29 @@ export function matchesMachine(q: string, m: MachineReply): boolean {
   return !want || looseText(`${m.code} ${m.category ?? ''}`).includes(want);
 }
 
-/** One step's cards: name, count, a tick for the whole card, and a warning only when something needs attention. */
+/** The kind most of these machines are (ADR 0150): the card wears its icon and colour, as the machine chips do. */
+export function kindOfMany(machines: readonly MachineReply[]): MachineKind {
+  const counts = new Map<MachineKind, number>();
+  for (const m of machines) {
+    const kind = machineKind({ category: m.category, seg: segmentKey(m.category), code: m.code });
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+  }
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'other';
+}
+
+/** One step's cards: kind icon, name, count, an arrow (it opens), a tick for the whole card, a warning only if needed. */
 function Card(p: {
   name: string;
   count: number;
   unset: number;
+  kind: MachineKind;
   ticked: boolean;
   onOpen: () => void;
   onTick: (on: boolean) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <li className="v2-msteps-card">
+    <li className="v2-msteps-card" data-mkind={p.kind}>
       <input
         type="checkbox"
         aria-label={t('machineSteps.tick', { name: p.name })}
@@ -87,14 +99,20 @@ function Card(p: {
         onChange={(e) => p.onTick(e.target.checked)}
       />
       <button type="button" onClick={p.onOpen}>
-        <strong>{p.name}</strong>
-        <span className="v2-msteps-count">{t('machineSteps.count', { count: p.count })}</span>
-        {p.unset > 0 ? (
-          <span className="v2-msteps-warn">
-            <Icon name="alert" size={14} />
-            {t('machineSteps.unset', { count: p.unset })}
-          </span>
-        ) : null}
+        <span className="v2-msteps-icon" aria-hidden="true">
+          <Icon name={p.kind === 'other' ? 'machines' : p.kind} size={20} />
+        </span>
+        <span className="v2-msteps-text">
+          <strong>{p.name}</strong>
+          <span className="v2-msteps-count">{t('machineSteps.count', { count: p.count })}</span>
+          {p.unset > 0 ? (
+            <span className="v2-msteps-warn">
+              <Icon name="alert" size={14} />
+              {t('machineSteps.unset', { count: p.unset })}
+            </span>
+          ) : null}
+        </span>
+        <Icon name="chevronRight" size={18} />
       </button>
     </li>
   );
@@ -119,6 +137,7 @@ export function AreaCards(p: {
           name={node.area === NONE ? t('machineTree.noArea') : node.name}
           count={node.count}
           unset={unsetIn(p.machines, (m) => areaOf(m) === node.area)}
+          kind={kindOfMany(p.machines.filter((m) => m.active && areaOf(m) === node.area))}
           ticked={p.steps.ticks.includes(areaTick(node.area))}
           onOpen={() => p.go({ pick: { area: node.area } })}
           onTick={(on) => p.go({ ticks: toggle(p.steps.ticks, areaTick(node.area), on) })}
@@ -145,6 +164,9 @@ export function TypeCards(p: {
           name={node.type === NONE ? t('machineTree.noType') : node.type}
           count={node.count}
           unset={unsetIn(p.machines, (m) => areaOf(m) === area && typeOf(m) === node.type)}
+          kind={kindOfMany(
+            p.machines.filter((m) => m.active && areaOf(m) === area && typeOf(m) === node.type),
+          )}
           ticked={p.steps.ticks.includes(typeTick(area, node.type))}
           onOpen={() => p.go({ pick: { area, type: node.type } })}
           onTick={(on) => p.go({ ticks: toggle(p.steps.ticks, typeTick(area, node.type), on) })}

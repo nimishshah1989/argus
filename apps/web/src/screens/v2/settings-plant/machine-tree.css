@@ -77,29 +77,48 @@
   font-size: var(--text-v2-secondary);
 }
 .v2-mtree-summary {
-  padding: var(--space-v2-inner) var(--space-v2-pad);
   border: 1px solid var(--color-v2-line);
   border-radius: var(--radius-xl);
   background: var(--color-v2-panel);
 }
-.v2-mtree-summary h2 {
-  margin: 0 0 8px;
-  font-size: var(--text-v2-body);
+.v2-mtree-summary > summary {
+  min-height: 44px;
+  padding: 12px var(--space-v2-pad);
+  font-weight: 600;
+  cursor: pointer;
+}
+.v2-mtree-summary[open] > summary {
+  border-bottom: 1px solid var(--color-v2-line);
 }
 .v2-mtree-summary table {
   width: 100%;
   border-collapse: collapse;
 }
+/* One row height for every setting, whatever its words. */
+.v2-mtree-summary tr {
+  height: 52px;
+}
 .v2-mtree-summary th,
 .v2-mtree-summary td {
-  padding: 8px;
+  padding: 4px var(--space-v2-pad);
   border-bottom: 1px solid var(--color-v2-line);
   text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
   font-size: var(--text-v2-secondary);
+}
+.v2-mtree-summary tbody tr:last-child > * {
+  border-bottom: 0;
 }
 .v2-mtree-summary th {
   color: var(--color-v2-ink-3);
   font-weight: 600;
+}
+.v2-mtree-summary td:last-child {
+  text-align: right;
+}
+.v2-mtree-bytick {
+  color: var(--color-v2-ink-3);
 }
 @media (max-width: 900px) {
   .v2-mtree-layout {
@@ -121,8 +140,21 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: var(--space-v2-inner);
+}
+.v2-msteps-path {
+  margin-right: auto;
+}
+/* Add machine and Upload from Excel beside the search: the buttons join the row, the upload part opens under it. */
+.v2-msteps-head > .v2-setup-panel {
+  display: contents;
+}
+.v2-msteps-head .v2-setup-actions {
+  display: flex;
+  gap: var(--space-v2-inner);
+}
+.v2-msteps-head .v2-setup-fold {
+  flex-basis: 100%;
 }
 .v2-msteps-path ol {
   display: flex;
@@ -144,11 +176,13 @@
   color: var(--color-v2-ink);
 }
 .v2-table-search.v2-msteps-search {
-  width: min(100%, 380px);
+  flex: 0 1 320px;
+  width: 320px;
+  max-width: 100%;
 }
 .v2-msteps-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: var(--space-v2-inner);
   margin: 0;
   padding: 0;
@@ -157,22 +191,23 @@
 .v2-msteps-card {
   position: relative;
 }
+/* The tick sits at the card's left edge; the rest of the card opens the step. */
 .v2-msteps-card > input {
   position: absolute;
-  top: 14px;
-  right: 14px;
+  top: 50%;
+  left: 14px;
   width: 18px;
   height: 18px;
+  transform: translateY(-50%);
 }
 .v2-msteps-card > button {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   height: 100%;
-  min-height: 96px;
-  padding: 14px 44px 14px var(--space-v2-pad);
+  min-height: 72px;
+  padding: 12px 14px 12px 44px;
   border: 1px solid var(--color-v2-line);
   border-radius: 14px;
   background: var(--color-v2-panel);
@@ -183,6 +218,27 @@
 .v2-msteps-card > button:hover {
   border-color: var(--color-v2-control-line);
   box-shadow: var(--shadow-v2-rest);
+}
+.v2-msteps-card > button > svg {
+  flex: none;
+  color: var(--color-v2-ink-3);
+}
+.v2-msteps-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--v2-kind-tint, var(--color-v2-page));
+  color: var(--v2-kind, var(--color-v2-ink-2));
+}
+.v2-msteps-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 .v2-msteps-card strong {
   font-size: var(--text-v2-body);

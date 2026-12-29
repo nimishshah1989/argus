@@ -467,9 +467,10 @@ function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
   return cut?.size && note ? <p className="v2-sub v2-cut-note">{note}</p> : null;
 }
 
-/** A headed short table with no chips, aside or sub has nothing for its bar: no empty strip above the headings. */
+/** A headed table with no search (short, or none asked), chips, aside or sub has nothing for its bar: no empty strip. */
 function bareBar<R>(p: TableProps<R>, small: boolean): boolean {
-  return Boolean(p.headed && small && !p.filters.length && !p.aside && !p.words.sub);
+  const noSearch = small || !p.words.search;
+  return Boolean(p.headed && noSearch && !p.filters.length && !p.aside && !p.words.sub);
 }
 
 export function DataTable<R>(given: TableProps<R>) {
@@ -492,7 +493,7 @@ export function DataTable<R>(given: TableProps<R>) {
           chips={filters}
           chip={ask.chip}
           onChip={ask.onChip}
-          hideSearch={small}
+          hideSearch={small || !words.search}
         />
       )}
       {props.selects?.length ? (

@@ -100,10 +100,15 @@ export function MachinesView() {
   const tree = useMemo(() => treeOf(machines, segments), [machines, segments]);
   const scope = scopeOf(steps, tree);
   const ticked = machines.filter((m) => m.active && inTicks(steps.ticks, m)).length;
+  // Add machine and Upload from Excel sit beside the one search on every step; the upload part opens under the row.
   const head = (
     <div className="v2-msteps-head">
       <StepPath tree={tree} steps={steps} />
       <StepSearch steps={steps} go={go} />
+      <UploadPanel
+        step="machines"
+        add={{ label: t('plant.machines.add'), open: () => navigate(ADD_MACHINE_HREF) }}
+      />
     </div>
   );
   if (!scope) {
@@ -121,16 +126,7 @@ export function MachinesView() {
       </div>
     );
   }
-  return (
-    <MachineTable
-      machines={machines}
-      scope={scope}
-      steps={steps}
-      head={head}
-      navigate={navigate}
-      t={t}
-    />
-  );
+  return <MachineTable machines={machines} scope={scope} steps={steps} head={head} t={t} />;
 }
 
 function MachineTable(p: {
@@ -138,7 +134,6 @@ function MachineTable(p: {
   scope: (m: MachineReply) => boolean;
   steps: Steps;
   head: ReactNode;
-  navigate: ReturnType<typeof useNavigate>;
   t: ReturnType<typeof useTranslation>['t'];
 }) {
   const { machines, scope, steps, t } = p;
@@ -146,16 +141,25 @@ function MachineTable(p: {
   const spec = useMemo(
     () => ({
       ...machinesSpec,
+      // The step's own search, above, is the only one: it finds machines in every area, not only this step's.
+      search: undefined,
+      // Search results come straight under the box: the switch's note waits for the list itself.
+      ...(steps.q ? { introKey: undefined } : {}),
+      // The "not counted" chip only when it names a machine: never "0 machines not counted".
+      flag: machines.some((m) => m.active && scope(m) && m.excludedFromProduction)
+        ? machinesSpec.flag
+        : undefined,
       scope,
       ...(machinesSpec.bulk && ticks.length > 0
         ? { bulk: { ...machinesSpec.bulk, ticked: (m: MachineReply) => inTicks(ticks, m) } }
         : {}),
     }),
     // A new address is a new step; the scope function changes with it.
-    [steps.q, steps.all, steps.pick.area, steps.pick.type, ticks.join(',')],
+    [steps.q, steps.all, steps.pick.area, steps.pick.type, ticks.join(','), machines],
   );
   const shown = machines.filter((m) => m.active && scope(m));
-  const lead = machinesTakeaway(shown);
+  // Search results come straight under the box: no takeaway line between them.
+  const lead = steps.q ? null : machinesTakeaway(shown);
   const type = steps.pick.type;
   return (
     <div className="v2-msteps">
@@ -164,15 +168,6 @@ function MachineTable(p: {
       <Page
         key={`${steps.q}|${steps.all}|${steps.pick.area}|${type}|${ticks.join(',')}`}
         spec={spec}
-        action={
-          // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
-          <div className="self-stretch">
-            <UploadPanel
-              step="machines"
-              add={{ label: t('plant.machines.add'), open: () => p.navigate(ADD_MACHINE_HREF) }}
-            />
-          </div>
-        }
         lead={
           lead && {
             text: t('plant.machines.takeaway', lead),
