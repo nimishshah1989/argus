@@ -184,7 +184,16 @@ function leftText(line: SetupListProgress, t: TFunction): ReactNode {
   );
 }
 
-function ListRow({ line }: { line: SetupListProgress }) {
+/**
+ * Whether a list's row draws a bar: beside a real figure above 0, and for a company in use only where something is
+ * still missing, so lists that are complete look the same whether or not they have a total (ADR 0361 rule 7).
+ */
+const showsBar = (line: SetupListProgress, inUse: boolean): boolean =>
+  inUse
+    ? line.missing !== '' && (line.percent ?? 0) > 0
+    : line.state === 'not-kept' || (line.percent ?? 0) > 0;
+
+function ListRow({ line, inUse }: { line: SetupListProgress; inUse: boolean }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const name = t(`setup.step.${line.step}`);
@@ -201,9 +210,7 @@ function ListRow({ line }: { line: SetupListProgress }) {
         {sub ? <span className="v2-crud-hint v2-setup-sub">{sub}</span> : null}
       </th>
       <td>
-        {line.state === 'not-kept' || (line.percent ?? 0) > 0 ? (
-          <Bar percent={line.percent ?? 100} tone={barTone(line)} />
-        ) : null}
+        {showsBar(line, inUse) ? <Bar percent={line.percent ?? 100} tone={barTone(line)} /> : null}
       </td>
       <td>{doneText(line, t)}</td>
       <td>{leftText(line, t)}</td>
@@ -352,11 +359,11 @@ export function ProgressTable({ progress }: { progress: SetupWorkbookProgress })
           {section(t(progress.inUse ? 'setupBook.live.must' : 'setupBook.must'))}
           {progress.inUse ? null : <CompanyRow progress={progress} />}
           {must.map((line) => (
-            <ListRow key={line.step} line={line} />
+            <ListRow key={line.step} line={line} inUse={progress.inUse} />
           ))}
           {section(t(progress.inUse ? 'setupBook.live.nice' : 'setupBook.nice'))}
           {nice.map((line) => (
-            <ListRow key={line.step} line={line} />
+            <ListRow key={line.step} line={line} inUse={progress.inUse} />
           ))}
         </tbody>
       </table>
