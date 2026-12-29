@@ -28,7 +28,10 @@ import { TemplateActions } from './Upload.js';
 import { saveTargets } from './workbook-api.js';
 import { WorkbookButtons } from './Workbook.js';
 
-/** A list's share as a bar; the number beside it is the figure, the bar only shows it. */
+/**
+ * A list's share as a bar; the number beside it is the figure, the bar only shows it. No bar for a list with no
+ * figure (no total yet) or nothing in it, so an empty grey track never sits beside "199" (ADR 0361 rule 7).
+ */
 function Bar({ percent, tone }: { percent: number; tone: 'good' | 'part' | 'none' }) {
   return (
     <span className="v2-setup-track" aria-hidden="true">
@@ -69,11 +72,9 @@ function LiveLead({ progress }: { progress: SetupWorkbookProgress }) {
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
-                <RowOpenButton
-                  word={t('setupBook.open')}
-                  name={t(`setup.step.${l.step}`)}
-                  onOpen={() => void navigate(pageOf(l.step))}
-                />
+                <Button tier="secondary" small onClick={() => void navigate(pageOf(l.step))}>
+                  {t('setupBook.openFor', { list: t(`setup.step.${l.step}`) })}
+                </Button>
               </li>
             ))}
           </ul>
@@ -200,7 +201,7 @@ function ListRow({ line }: { line: SetupListProgress }) {
         {sub ? <span className="v2-crud-hint v2-setup-sub">{sub}</span> : null}
       </th>
       <td>
-        {line.state === 'not-kept' || line.percent !== null ? (
+        {line.state === 'not-kept' || (line.percent ?? 0) > 0 ? (
           <Bar percent={line.percent ?? 100} tone={barTone(line)} />
         ) : null}
       </td>
@@ -304,9 +305,7 @@ function CompanyRow({ progress }: { progress: SetupWorkbookProgress }) {
         {t('setupBook.company')}
         <span className="v2-crud-hint v2-setup-sub">{t('setupBook.company.sub')}</span>
       </th>
-      <td>
-        <Bar percent={answered ? 100 : 0} tone={answered ? 'good' : 'none'} />
-      </td>
+      <td>{answered ? <Bar percent={100} tone="good" /> : null}</td>
       <td>{t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}</td>
       <td colSpan={2}>
         {answered ? (
@@ -350,12 +349,12 @@ export function ProgressTable({ progress }: { progress: SetupWorkbookProgress })
           </tr>
         </thead>
         <tbody>
-          {section(t('setupBook.must'))}
+          {section(t(progress.inUse ? 'setupBook.live.must' : 'setupBook.must'))}
           {progress.inUse ? null : <CompanyRow progress={progress} />}
           {must.map((line) => (
             <ListRow key={line.step} line={line} />
           ))}
-          {section(t('setupBook.nice'))}
+          {section(t(progress.inUse ? 'setupBook.live.nice' : 'setupBook.nice'))}
           {nice.map((line) => (
             <ListRow key={line.step} line={line} />
           ))}

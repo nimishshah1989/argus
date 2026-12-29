@@ -7,6 +7,8 @@ export const setupWorkbookEn = {
     'Start with "Your company" below: say how many machines and people you have. The % counts every row against them.',
   'setupBook.gaps': 'Biggest gaps: {{lists}}.',
   'setupBook.live': 'Live',
+  'setupBook.live.must': 'Must have',
+  'setupBook.live.nice': 'Good to have',
   'setupBook.live.lead': 'This company is live in Uptimo.',
   'setupBook.live.held': 'In Uptimo now: {{lists}}.',
   'setupBook.live.gaps': 'Still missing:',

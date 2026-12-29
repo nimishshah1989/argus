@@ -41,14 +41,16 @@ function counted(
   inUse: boolean,
 ): Pick<SetupListProgress, 'total' | 'percent' | 'state' | 'missing'> {
   if (total === null || total === undefined) {
-    if (inUse && done > 0) return { total: null, percent: null, state: 'no-total', missing: '' };
+    if (done === 0)
+      return { total: null, percent: null, state: 'empty', missing: 'Nothing added yet' };
     return {
       total: null,
       percent: null,
-      state: done > 0 ? 'no-total' : 'empty',
+      state: 'no-total',
+      // In use: the count is the answer. New: what is left is known once the total is given at the top of the page.
       missing: inUse
-        ? `No ${noun[1]} in Uptimo yet`
-        : `Say how many ${noun[1]} you have under "Your company"`,
+        ? ''
+        : `Give the number of ${noun[1]} at the top of the page to see what is left`,
     };
   }
   const percent = pct(done, total);
@@ -69,7 +71,10 @@ function pmLine(
   // Counted over the machines the company said it has, or over those held if more: one machine of 40 with a plan
   // is not "1 of 1".
   const total = Math.max(said ?? 0, machines);
-  const percent = total === 0 ? 0 : pct(covered, total);
+  // No machines yet and no total: nothing to count PM plans over, so no "0 of 0".
+  if (total === 0)
+    return { done: 0, total: null, percent: null, state: 'empty', missing: 'Add machines first' };
+  const percent = pct(covered, total);
   const state = total > 0 && percent >= 100 ? 'done' : covered > 0 ? 'partial' : 'empty';
   const left = total - covered;
   const types = typesWithout.length ? ` (${typesWithout.join(', ')})` : '';
