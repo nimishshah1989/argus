@@ -68,6 +68,7 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
   Money Matters, Bottleneck). The seed moves insight.test and shift-kpis/insight.test to the new words.
 - Today drills: total hours rounded in hundredths first, so the Breakdowns drill prints 6,651.8 like Today (a float sum
   printed 6,651.7); the Repair and Response "how it is calculated" note groups its count ("2,464 in all").
+- Manpower: the Team Members Tracked yardstick reads "59% of the 56 are on the team" (was "59% of 56" under 56).
 - Left: "Spare cost is blank on 3514 breakdowns" and "atc" on Team Focus and Action Center are engine text pinned by
   fixtures/answer-key/team-focus.json; "8.13 /day" comes from the kit's meaning units (ui/meaning).
 
