@@ -39,6 +39,7 @@ import { registerPmRoutes } from './pm-routes.js';
 import { registerDeskReads } from './desk-reads.js';
 import { registerFaultLearningRoutes } from './fault-learning-routes.js';
 import { isInternalTask } from './repo/tasks.js';
+import { registerTicketApprovalGates } from './approval-gates.js';
 type Outcome = tm.Outcome;
 
 const COMMAND_SCHEMAS: Record<tm.CommandAction, z.ZodTypeAny> = {
@@ -251,6 +252,7 @@ export function registerTickets(app: FastifyInstance, config: AppConfig): void {
   registerPmSignoffRoutes(app, pool);
   registerOemCauseRoutes(app, pool);
   registerReportEditRoutes(app, config);
+  registerTicketApprovalGates(app);
   registerPhotoRoutes(app, pool);
   registerPmRoutes(app, pool);
   registerDeskReads(app, pool);

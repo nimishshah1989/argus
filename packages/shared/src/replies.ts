@@ -81,6 +81,7 @@ import { PM_SETUP_REPLIES } from './pm-setup.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
+import { APPROVAL_REPLIES } from './approvals.js';
 import { AUDIT_REPLIES } from './audit.js';
 import { searchReplySchema } from './search.js';
 import { CONVERSATION_REPLIES } from './conversation.js';
@@ -181,6 +182,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...PEOPLE_REPLIES,
   ...SUPPORT_ACCESS_REPLIES,
   ...ACCESS_REPLIES,
+  ...APPROVAL_REPLIES,
   ...AUDIT_REPLIES,
   ...DASHBOARD_REPLIES,
   ...MANUAL_REPLIES,

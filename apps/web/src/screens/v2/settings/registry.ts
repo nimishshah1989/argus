@@ -12,6 +12,7 @@ import { GroupsView, MachinesView, ShiftsView } from '../settings-plant/View.js'
 import { LadderView, PmPlansView, RegistersView, RosterView } from '../settings-upkeep/View.js';
 import { PmTypesView } from '../pm-types/View.js';
 import { FaultLearningView } from '../fault-learning/View.js';
+import { ApprovalsView } from '../approvals/View.js';
 
 /**
  * The v2 view of each plant settings page (ADR 0046 d3). Each
@@ -38,6 +39,8 @@ export const V2_VIEWS: Record<Exclude<PlantPage, 'home'>, ComponentType> = {
   logins: LoginsView,
   // S65
   access: AccessView,
+  // S87
+  approvals: ApprovalsView,
   // S26-5
   audit: AuditView,
   'audit-pack': AuditPackView,

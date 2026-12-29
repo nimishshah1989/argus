@@ -30,6 +30,7 @@ import { countStates, runRows } from './run.js';
 import { documentReading, registerDocumentRoutes } from './document-routes.js';
 import { storePreview } from './preview.js';
 import { STEP_RUNNERS } from './steps.js';
+import { registerUploadApprovalGate } from './approval-gates.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
@@ -208,6 +209,7 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     done();
   });
   registerDocumentRoutes(app, config, adminOnly);
+  registerUploadApprovalGate(app);
   app.post('/api/v1/setup/batches/:id/apply', NO_BODY, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (!ctx) return;

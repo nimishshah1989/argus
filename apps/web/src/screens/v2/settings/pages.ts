@@ -14,6 +14,7 @@ export type PlantPage =
   | 'people'
   | 'logins'
   | 'access'
+  | 'approvals'
   | 'audit'
   | 'audit-pack'
   | 'jobs'
@@ -36,6 +37,7 @@ type Key =
   | 'people.menu.people'
   | 'people.menu.logins'
   | 'access.menu'
+  | 'approvals.menu'
   | 'audit.menu'
   | 'auditpack.menu'
   | 'jobs.menu'
@@ -102,6 +104,8 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
     needs: 'people.access_map',
     inMenu: false,
   },
+  // S87: the second-person switches sit with the plant's records of who changed what
+  { page: 'approvals', key: 'approvals.menu', group: 'records', needs: 'people.access_map' },
   { page: 'audit', key: 'audit.menu', group: 'records', needs: 'audit.read' },
   { page: 'audit-pack', key: 'auditpack.menu', group: 'records', needs: 'audit.read' },
   {

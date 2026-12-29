@@ -25,7 +25,7 @@ import {
 } from './kernel/index.js';
 import { modules } from './modules/index.js';
 import { authenticate, supportAuthenticator, viewAs } from './modules/identity/index.js';
-import { passwordChangeEnforced } from './modules/plant/index.js';
+import { passwordChangeEnforced, registerApprovalHook } from './modules/plant/index.js';
 
 /** The app's one error handler: every failure answers in the `apiError` shape. */
 export function replyError(error: unknown, request: FastifyRequest, reply: FastifyReply): void {
@@ -118,6 +118,8 @@ export async function buildApp(config: AppConfig) {
   await registerRateLimits(app, config);
   registerTextGuard(app);
   registerHealth(app, config);
+  // Before any route: a hook reaches only the routes added after it (S87, ADR 0349).
+  registerApprovalHook(app, config.pool);
   for (const mod of modules) mod.register(app, config);
   app.setErrorHandler(replyError);
   return app;
