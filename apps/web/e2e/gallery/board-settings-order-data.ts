@@ -136,6 +136,9 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Machines',
       'button: Add machine',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the M',
       'button: All 3',
       'button: Turning 3',
       'button: 1 machine no',
@@ -239,7 +242,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ['/settings/glossary', [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term']],
   ['/settings/registers', [...SHELL, 'a: Settings', 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
-  ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan']],
+  ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'h3: Upload many ', 'button: Download tem', 'input: Upload the P', 'button: Add PM plan']],
   [
     '/settings/pm-types',
     [
@@ -259,6 +262,9 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the P',
     ],
   ],
 ];

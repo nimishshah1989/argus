@@ -22,3 +22,11 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 - 22 Dec sweep (Nimish, "fix all pending points"): the page kept a second, older Add machine form (free-text type, no category or capacity). Its Add machine button now opens the Machines register with its Add machine already open, so the plant has one form. Nothing is lost: editing and switching off stay here.
 
 - 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeats the row's own columns, is cut to one line, so a row is two lines high (People rows 190 px to 57 px). The phone keeps the whole line. Nothing removed.
+
+## Upload machines on the Machines list (29 Dec 2026; ADR 0345; wireframe S83)
+
+| Item                                                       | Source        | v2  | Where in v2                                  |
+| ---------------------------------------------------------- | ------------- | --- | -------------------------------------------- |
+| Machines: Download template, Upload, preview before saving | S83, ADR 0345 | new | Upload panel above the Machines list (admin) |
+
+Nothing removed. The same template and preview as company setup step 4.
