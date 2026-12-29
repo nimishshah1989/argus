@@ -63,7 +63,9 @@ export function EnergyView({
           {model.takeaways?.[grid.id] ? <Takeaway data={model.takeaways[grid.id]!} /> : null}
           {grid.tiles.length === 0 ? (
             // A map with nothing to draw says so in words, never a key with no tiles above it.
-            <p className="v2-sub">{t('v2e.grid.empty')}</p>
+            <p className="v2-sub">
+              {t(grid.id === 'location' ? 'v2e.grid.noLocations' : 'v2e.grid.empty')}
+            </p>
           ) : (
             <HeatTiles
               title={grid.title}

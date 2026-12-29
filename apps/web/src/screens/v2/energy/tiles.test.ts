@@ -56,7 +56,7 @@ describe('an energy map', () => {
     const empty = cell.tiles[1]!;
     expect(empty.name).toBe('No cell');
     expect(empty.value).toBe('—');
-    expect(empty.lines).toEqual(['No machines']);
+    expect(empty.lines).toEqual(['No CNC machines']);
     expect(empty.drill).toBeUndefined();
     expect(cell.tiles[0]!.drill).toBeDefined();
   });

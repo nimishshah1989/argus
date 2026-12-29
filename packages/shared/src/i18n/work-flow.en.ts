@@ -72,6 +72,7 @@ export const workFlowEn = {
   'wflow.daily.sub': 'Breakdowns raised each day against the hours logged. Press a day to open it.',
   'wflow.daily.raised': 'Breakdowns raised (bars, up to {{max}})',
   'wflow.daily.logged': 'Hours logged (line, up to {{max}} h)',
+  'wflow.daily.none': 'No breakdown was raised and no work was logged this month.',
   'wflow.daily.day': '{{date}}: {{n}} raised, {{h}} h logged',
   'wflow.day.shifts': 'Shifts',
   'wflow.cutNote':
@@ -84,6 +85,7 @@ export const workFlowEn = {
   'wflow.rg.line': '{{n}} breakdowns, median start {{median}}',
   'wflow.hours': 'When complaints come',
   'wflow.hours.sub': 'Breakdowns raised by weekday and hour of the day.',
+  'wflow.hours.none': 'No breakdown was raised this month.',
   'wflow.hours.low': 'Fewer',
   'wflow.hours.high': 'More',
   'wflow.hours.cell': '{{day}} {{hour}}:00, {{n}} raised',

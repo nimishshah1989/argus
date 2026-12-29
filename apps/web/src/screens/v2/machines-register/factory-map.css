@@ -241,6 +241,9 @@
     width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
+    /* The row fades at the right edge, so a cut chip reads as "more this way", not as a broken row (29 Dec polish). */
+    mask-image: linear-gradient(to right, var(--color-v2-ink) calc(100% - 32px), transparent);
+    padding-right: 24px;
   }
   .v2-fmap-key-group {
     flex-wrap: nowrap;

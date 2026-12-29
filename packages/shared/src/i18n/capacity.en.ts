@@ -59,6 +59,9 @@ export const capacityEn = {
   'capacity.size.turning': 'Ø {{diameter}} × {{length}} mm',
   'capacity.size.turningWeight': 'Ø {{diameter}} × {{length}} mm, {{weight}} kg',
   'capacity.kind.none': 'Kind not set',
+  'capacity.fleet.noMachines':
+    'No machines yet. Once machines are in Settings > Machines, their models are listed below to add sizes.',
+  'capacity.models.none': 'Models appear here once machines are in Settings > Machines.',
   'capacity.fleet.none':
     'No machine has a size yet. Open a model below and add its specs from the maker’s sheet.',
 

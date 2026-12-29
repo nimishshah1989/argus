@@ -229,6 +229,13 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 export function ByHour({ flow }: { flow: FlowMonth }) {
   const { t } = useTranslation();
   const levels = hourLevels(flow);
+  // A month with no breakdown raised says so in words, not as a blank grid (29 Dec polish, empty-company walk).
+  if (levels.every((row) => row.every((l) => l === null)))
+    return (
+      <Panel title={t('wflow.hours')} sub={t('wflow.hours.sub')}>
+        <p className="v2-sub">{t('wflow.hours.none')}</p>
+      </Panel>
+    );
   return (
     <Panel title={t('wflow.hours')} sub={t('wflow.hours.sub')}>
       <div className="v2-heat-scroll">

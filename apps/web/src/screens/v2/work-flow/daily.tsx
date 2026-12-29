@@ -40,6 +40,13 @@ export function DayByDay({ flow, onDay }: { flow: FlowMonth; onDay: (date: strin
   const yBar = (n: number) => ((H - PAD) * n) / maxRaised;
   const yLine = (min: number) => H - PAD - ((H - PAD * 2) * min) / maxMin;
   const line = days.map((d, i) => `${x(i).toFixed(1)},${yLine(d.loggedMin).toFixed(1)}`).join(' ');
+  // Nothing raised and nothing logged all month: say so, not a flat line under "up to 1" (29 Dec polish).
+  if (days.every((d) => d.raised === 0 && d.loggedMin === 0))
+    return (
+      <Panel title={t('wflow.daily')} sub={t('wflow.daily.sub')}>
+        <p className="v2-sub">{t('wflow.daily.none')}</p>
+      </Panel>
+    );
   return (
     <Panel title={t('wflow.daily')} sub={t('wflow.daily.sub')}>
       <Legend raised={maxRaised} hours={hours(maxMin)} />

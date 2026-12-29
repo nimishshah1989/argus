@@ -298,3 +298,13 @@
 .v2-wf {
   --v2-short-table: 100%;
 }
+/* On a computer every day of the month fits in "Who was engaged" (it stopped at day 23 and hid the rest in a sideways
+   scroll): day cells and their headings take the room their figure needs (29 Dec polish). */
+@media (min-width: 1025px) {
+  .v2-wf-days td:not([data-total]),
+  .v2-wf-days thead th:nth-child(n + 5) {
+    min-width: 1.75rem;
+    padding-inline: 0;
+    font-size: var(--text-v2-label);
+  }
+}
