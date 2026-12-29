@@ -95,6 +95,22 @@ function TableTitle({ title, sub }: { title: string; sub?: string }) {
 }
 
 /** The table's title, its search and its filter chips (one chosen at a time). */
+/** The table's search box: its prompt is also its name. */
+function SearchBox(p: { words: string; query: string; onQuery: (query: string) => void }) {
+  return (
+    <label className="v2-table-search">
+      <Icon name="search" />
+      <input
+        type="search"
+        aria-label={p.words}
+        placeholder={p.words}
+        value={p.query}
+        onChange={(e) => p.onQuery(e.target.value)}
+      />
+    </label>
+  );
+}
+
 export function TableBar({
   title,
   sub,
@@ -106,6 +122,7 @@ export function TableBar({
   chip,
   onChip,
   hideSearch = false,
+  filters,
   end,
 }: {
   /** Empty when the page above already heads the table. */
@@ -122,6 +139,8 @@ export function TableBar({
   onChip: (key: string) => void;
   /** A list the server cannot search yet has no search box, rather than one that does nothing. */
   hideSearch?: boolean;
+  /** The dropdown filters, on the search's line right after it (29 Dec: they sat on a line of their own). */
+  filters?: ReactNode;
   /** The table's own buttons (add, download): at the bar's far end, never on the table's top line (Nimish, 21 Dec). */
   end?: ReactNode;
 }) {
@@ -129,18 +148,8 @@ export function TableBar({
     <div className="v2-table-bar">
       {title ? <TableTitle title={title} sub={sub} /> : null}
       {aside}
-      {hideSearch ? null : (
-        <label className="v2-table-search">
-          <Icon name="search" />
-          <input
-            type="search"
-            aria-label={search}
-            placeholder={search}
-            value={query}
-            onChange={(e) => onQuery(e.target.value)}
-          />
-        </label>
-      )}
+      {hideSearch ? null : <SearchBox words={search} query={query} onQuery={onQuery} />}
+      {filters}
       <div className="v2-chips">
         {chips.map((f) => (
           <button

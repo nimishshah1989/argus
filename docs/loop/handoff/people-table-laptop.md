@@ -5,3 +5,5 @@
 - Seed: plan/people-table-seed (people-specs.test, level-bulk.test, e2e switch-off via the bulk bar).
 - Watch: under ~1400 px wide (with the Settings side list) the table scrolls sideways again with the buttons pinned; the Settings menu replacing the main menu (settings thread) frees ~270 px.
 - Unverified: e2e suite (Docker) only in CI.
+- Follow-up in this PR (coordinator 10:27Z): every table's dropdown filters now sit on the search's line (`TableBar.filters`, rhythm.css 18); People intro no longer says "Their login is separate".
+- Next PR (not in this one): Access says "Desk (part)" in the row instead of the grey dotted style, then drop the Access sentence; one button per row if the person page can hold the details form.

@@ -493,15 +493,17 @@ export function DataTable<R>(given: TableProps<R>) {
         chip={ask.chip}
         onChip={ask.onChip}
         hideSearch={small}
+        filters={
+          props.selects?.length ? (
+            <Selects
+              selects={props.selects}
+              rows={props.rows}
+              chosen={ask.chosen}
+              onChosen={ask.onChosen}
+            />
+          ) : null
+        }
       />
-      {props.selects?.length ? (
-        <Selects
-          selects={props.selects}
-          rows={props.rows}
-          chosen={ask.chosen}
-          onChosen={ask.onChosen}
-        />
-      ) : null}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       <div className="v2-table-scroll" ref={box}>
         <table className="v2-table">
