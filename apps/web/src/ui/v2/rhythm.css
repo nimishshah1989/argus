@@ -423,8 +423,10 @@
   .v2-app .v2-crud .v2-table {
     min-width: 0;
   }
-  .v2-app .v2-crud .v2-table td {
-    overflow-wrap: anywhere;
+  /* Long words wrap whole ("No acknowledgement" over two lines, never "ackno / wledge / ment"); only a word longer
+     than the column itself breaks. */
+  .v2-app .v2-crud .v2-table :is(td, tbody th) {
+    overflow-wrap: break-word;
   }
 }
 
@@ -463,11 +465,29 @@
 /* 29. The Settings menu keeps its full 264 px on every load (29 Dec sweep: on some first loads its list was squeezed
    to ~140 px and wrapped one word a line): its list always fills the menu, and the menu doesn't animate its width. */
 @media (min-width: 761px) {
-  .v2-app .v2-frame[data-rail='own'] .v2-rail {
+  .v2-app.v2-frame[data-rail='own'] .v2-rail {
     transition-property: none;
   }
   .v2-app .v2-rail-own > :is(nav, .v2-settings-groups) {
     flex: none;
     width: 100%;
+  }
+}
+
+/* 30. A phone header with a long page name ("VC-02 · BD-6364") leaves the search a sliver: it then shows its icon only,
+   never one cut letter of its words (29 Dec sweep). The words stay for a screen reader. */
+@media (max-width: 760px) {
+  .v2-app .v2-header .v2-search {
+    container-type: inline-size;
+  }
+  @container (max-width: 140px) {
+    .v2-app .v2-header .v2-search .v2-search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
   }
 }

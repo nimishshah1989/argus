@@ -97,4 +97,4 @@ export function rememberRecent(machineId: string): void {
 
 /** "09:58" for today, the date otherwise; the floor reads local time. */
 export const clock = (iso: string): string =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });

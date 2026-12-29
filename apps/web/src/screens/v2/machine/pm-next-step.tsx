@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { ActorContext } from '@uptimo/domain';
 import type { PmOccurrenceListReply } from '@uptimo/shared';
+import { plantDay } from '../../../ui/v2/format.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { LIST_KEY, movePmDate } from '../pm-dates/api.js';
@@ -31,7 +32,7 @@ export function PmNextStep({
   reply: PmOccurrenceListReply;
   actor: ActorContext | null;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const day = useDayWords();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -54,7 +55,8 @@ export function PmNextStep({
       <p className="v2-lede">
         {t(name ? `pmtypes.machine.${said}` : `review.upkeep.pm.${said}`, {
           name,
-          day: day(row.item.plannedOn),
+          day:
+            i18n.language === 'en' ? plantDay(row.item.plannedOn, true) : day(row.item.plannedOn),
         })}
       </p>
       {row.step === 'fill' && job ? (

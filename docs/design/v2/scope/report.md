@@ -14,3 +14,5 @@ from the account menu (desk pages) and the floor's account sheet.
 | Becomes a GitHub issue by itself                                  | Nimish 22 Dec             | new | Server worker files it in the private reports repository (no page)       |
 | Page, app version, device, role and plant attached; reporter told | Coordinator brief, 22 Dec | new | "Sent with your report" list                                             |
 | Never lost (GitHub down, no key yet, demo rebuilt at night)       | Coordinator brief, 22 Dec | new | Saved first; "Your reports" says "Saved, on its way" until GitHub has it |
+
+- 29 Dec (design sweep, polish only): times print on the 24-hour clock like the rest of the app ("19:04", not "07:04 pm"). Nothing moved or removed.

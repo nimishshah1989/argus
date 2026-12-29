@@ -83,10 +83,23 @@ function barSeries(spec: BarSpec, p: Palette) {
         show: spec.stacked !== true,
         position: spec.horizontal === true ? ('right' as const) : ('top' as const),
         color: p.axis,
-        ...(unit === '' ? {} : { formatter: `{c}${unit}` }),
+        formatter: (item: { value?: unknown }) => barNumber(item.value, unit),
       },
     };
   });
+}
+
+/**
+ * A bar's printed value with thousands separators, as the axis prints its ticks ("2,463", "1.36%"); a bar coloured
+ * one by one carries its value as `{ value }`. Nothing for a missing bar.
+ */
+function barNumber(raw: unknown, unit = ''): string {
+  const value =
+    typeof raw === 'object' && raw !== null && 'value' in raw
+      ? (raw as { value: unknown }).value
+      : raw;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '';
+  return `${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}${unit}`;
 }
 
 /** Bars, side by side or stacked, vertical or horizontal; two or more series get a legend when stacked. */
@@ -110,7 +123,7 @@ function barTooltip(unit: string | undefined): Option {
   const tooltip = axisTooltip('shadow');
   return unit === undefined
     ? tooltip
-    : { ...tooltip, valueFormatter: (v: unknown) => `${String(v)}${unit}` };
+    : { ...tooltip, valueFormatter: (v: unknown) => barNumber(v, unit) };
 }
 
 /** The plot's margins: room for the legend, for a title under the plot, and beside it for a vertical value title. */

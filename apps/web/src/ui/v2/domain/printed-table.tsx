@@ -9,7 +9,12 @@ import {
   type FilterChip,
   type TableWords,
 } from '../../../ui/v2/data-table.js';
-import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
+import {
+  EntityChip,
+  EntityOpenContext,
+  type EntityChipProps,
+  type EntityRef,
+} from '../entity-chip.js';
 import type { Meaning, TakeawayData } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
 import { DownloadExcel } from '../download-excel.js';
@@ -79,6 +84,17 @@ const filtersOf = (table: PrintedTable): FilterChip<Row>[] =>
     test: c.match ? (r) => r.cells[c.match!.column]?.text === c.match!.value : undefined,
   }));
 
+/** A table whose rows name nothing has no Open buttons (29 Dec sweep: "Open" on rows that opened nothing). */
+function namesSomething(table: PrintedTable): boolean {
+  return table.rows.some((cells) => cells.some((c) => c.chips.length > 0));
+}
+
+/** A row's Open opens the first thing the row names. */
+function openFirstChip(row: Row, open: (ref: EntityRef) => void): void {
+  const first = row.cells.flatMap((c) => c.chips)[0];
+  if (first) open(first);
+}
+
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
@@ -136,10 +152,7 @@ export function PrintedDataTable({
       subtotal={(r) => QUARTER_LINE.test(r.cells[0]?.text ?? '')}
       cutNote={t('elevate.cutNote')}
       takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
-      onOpen={(r) => {
-        const first = r.cells.flatMap((c) => c.chips)[0];
-        if (first) open(first);
-      }}
+      onOpen={namesSomething(table) ? (r) => openFirstChip(r, open) : undefined}
     />
   );
 }

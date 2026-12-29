@@ -4,6 +4,7 @@ import type { Cell, TableModel } from '../figures/table.js';
 import { tableWords, type CommonWords } from '../figures/words.js';
 import { pmStageKey } from '../pm-phase.js';
 import { isUnnumberedPm } from '../ticket-ref.js';
+import { plantDay } from '../../../ui/v2/format.js';
 
 /**
  * A machine's PM plan, AMC / extended warranty and legal compliance, as the old platform's sheets show them
@@ -20,6 +21,9 @@ const LEGAL_KINDS: ReadonlySet<string> = new Set(['legal', 'calibration']);
 
 const text = (value: string | null | undefined): Cell =>
   value ? { text: value, sort: value } : { text: DASH, sort: '' };
+/** A plant day as every table prints it ("10-Feb-2026"), sorting by the day itself. */
+const day = (value: string | null | undefined): Cell =>
+  value ? { text: plantDay(value), sort: value } : { text: DASH, sort: '' };
 const num = (n: number | null): Cell =>
   n === null ? { text: DASH, sort: -1 } : { text: String(n), sort: n };
 
@@ -79,12 +83,12 @@ export function pmPlanTable(
     .sort((a, b) => a.plannedOn.localeCompare(b.plannedOn))
     .map((item) => [
       // a planner's press on the day opens that date as a full page, with its moves (PM27)
-      opens ? { ...text(item.plannedOn), action: item.id } : text(item.plannedOn),
+      opens ? { ...day(item.plannedOn), action: item.id } : day(item.plannedOn),
       text(ctx.t(`review.upkeep.source.${item.source}`)),
       // a job under way has no number yet, so the column stays empty rather than print its stored one (ADR 0276)
       text(item.ticket && !isUnnumberedPm(item.ticket.ref) ? item.ticket.ref : null),
-      text(item.doneOn),
-      text(addDays(item.plannedOn, item.toleranceDays)),
+      day(item.doneOn),
+      day(addDays(item.plannedOn, item.toleranceDays)),
       // the old sheet's "Machine shift": the date came from moving the machine to another cell
       text(item.source === 'move' ? ctx.t('review.upkeep.shifted') : null),
       text(item.planTitle),
