@@ -136,7 +136,13 @@ function longestLine(table: PageTable | undefined, say: Say): TakeawayData | nul
     hours: cell(first, 5),
     times: (numberValue(cell(first, 5)) / numberValue(cell(second, 5))).toFixed(1),
   };
-  return say(second ? 'monthly-report.longest' : 'monthly-report.longestOnly', values, 'loss');
+  // "1.0× the next longest" says nothing: a near tie reads as one (sweep, 29 Dec).
+  const key = !second
+    ? 'monthly-report.longestOnly'
+    : values.times === '1.0'
+      ? 'monthly-report.longestTie'
+      : 'monthly-report.longest';
+  return say(key, values, 'loss');
 }
 
 function teamLine(table: PageTable | undefined, say: Say): TakeawayData | null {

@@ -167,7 +167,12 @@ function longLine(table: PageTable | undefined, say: Say): TakeawayData | null {
     hours: cell(first, hours),
     times: (numberValue(cell(first, hours)) / numberValue(cell(second, hours))).toFixed(1),
   };
-  const key = second ? 'monthly-report.longest' : 'monthly-report.longestOnly';
+  // "1.0× the next longest" says nothing: a near tie reads as one (sweep, 29 Dec).
+  const key = !second
+    ? 'monthly-report.longestOnly'
+    : values.times === '1.0'
+      ? 'monthly-report.longestTie'
+      : 'monthly-report.longest';
   return say(key, values, 'loss');
 }
 
