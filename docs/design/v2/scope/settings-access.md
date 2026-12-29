@@ -26,3 +26,5 @@ contract in `packages/shared/src/access.ts`. v2: `apps/web/src/screens/v2/settin
 ## Design sweep, 29 Dec 2026
 
 Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
+
+Round 2 of the design sweep (29 Dec): phone layout, padding, label alignment and state labels only. Nothing moved, renamed, added or removed.
