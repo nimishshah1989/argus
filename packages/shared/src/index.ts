@@ -19,6 +19,8 @@ export * from './audit.js';
 export * from './dashboards.js';
 export * from './emergency.js';
 export * from './feedback.js';
+export * from './floor.js';
+export * from './floor-replies.js';
 export * from './conversation.js';
 export * from './people.js';
 export * from './access.js';

@@ -25,6 +25,9 @@ export const KINDS = {
   'ticket.assigned': 'You were asked to take a ticket',
   // ADR 0185: an emergency was raised. The lock screen says only that; the app shows where and what on opening.
   'emergency.raised': 'EMERGENCY. Open Uptimo now.',
+  // ADR 0340: a worker's floor phone stopped reporting, was ended without the exit code, or lost its protection. Never
+  // the name on the lock screen; the Floor phones page shows who and what.
+  'floor.alert': 'A floor phone needs a look',
   'push.test': 'Push works',
 } as const;
 

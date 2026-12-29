@@ -15,6 +15,11 @@ export const PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   'GET /api/v1/brand',
   'GET /api/v1/brand/logo',
   'POST /api/v1/auth/login',
+  // Floor Mode phones and gate code screens (ADR 0340) carry a device token, which the floor module checks itself.
+  'POST /api/v1/floor/phone/pair',
+  'GET /api/v1/floor/phone/config',
+  'POST /api/v1/floor/phone/events',
+  'GET /api/v1/floor/screen/codes',
 ]);
 
 /** What a login that still has its temporary password may do: see who it is, change it, sign out. */

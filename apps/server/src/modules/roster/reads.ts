@@ -138,3 +138,43 @@ export async function rosterAvailability(
   }
   return out;
 }
+
+export interface PlannedShift {
+  personId: string;
+  day: string;
+  code: string;
+  /** `HH:MM`, plant-local; `endsAt` before `startsAt` means the next day. */
+  startsAt: string;
+  endsAt: string;
+}
+
+/**
+ * Each person's first planned shift on each day of a period, with its clock times: what Floor Mode (ADR 0340) starts
+ * and ends a worker's locked phone by. A day nobody is planned on answers nobody.
+ */
+export async function plannedShifts(
+  port: PortTx,
+  tenantId: string,
+  q: { from: string; to: string; personIds?: readonly string[] },
+): Promise<PlannedShift[]> {
+  const tx = port as Db;
+  const wanted = q.personIds ? new Set(q.personIds) : null;
+  const out: PlannedShift[] = [];
+  for (const { day, board } of await boardsOf(tx, tenantId, q.from, q.to)) {
+    if (board.placements.length === 0) continue;
+    const byCode = new Map(board.shifts.map((s) => [s.code, s]));
+    for (const [personId, codes] of shiftsOfPeople(board)) {
+      if (wanted && !wanted.has(personId)) continue;
+      const shift = codes[0] ? byCode.get(codes[0]) : undefined;
+      if (shift)
+        out.push({
+          personId,
+          day,
+          code: shift.code,
+          startsAt: shift.startsAt,
+          endsAt: shift.endsAt,
+        });
+    }
+  }
+  return out;
+}

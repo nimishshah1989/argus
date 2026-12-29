@@ -2,6 +2,7 @@ export { withTenant } from '@uptimo/db';
 export type { AuthContext } from './context.js';
 export {
   AUTH_MESSAGES,
+  bearerToken,
   PUBLIC_ROUTES,
   isPublicRoute,
   registerAuthGuard,

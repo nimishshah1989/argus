@@ -18,6 +18,10 @@ export const errorCodeSchema = z.enum([
   'reopen_blocked',
   'other_cell',
   'view_only',
+  // Floor Mode phones (ADR 0340): the factory unlinked this device; a pairing code that is wrong or used, or ran out.
+  'device_unlinked',
+  'pair_code_unknown',
+  'pair_code_expired',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

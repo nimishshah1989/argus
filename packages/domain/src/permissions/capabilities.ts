@@ -67,6 +67,11 @@ export const CAPABILITIES = {
   'emergency.respond': { module: 'emergency', level: 'edit' },
   'emergency.close': { module: 'emergency', level: 'edit' },
   'emergency.settings': { module: 'emergency', level: 'edit' },
+  // Floor Mode phones (ADR 0340): see the live page, a person's log and the Excel; link phones, add notes, code screens;
+  // set the rules and make a new code key
+  'floor.view': { module: 'floor', level: 'view' },
+  'floor.manage': { module: 'floor', level: 'edit' },
+  'floor.settings': { module: 'floor', level: 'edit' },
   // The header search
   'search.use': { module: 'search', level: 'view' },
   // Spares (ADR 0090)
@@ -107,6 +112,7 @@ export const ACCESS_MODULES: readonly AccessModule[] = [
   'voice',
   'manuals',
   'emergency',
+  'floor',
   'search',
   'spares',
   'planner',
@@ -182,6 +188,11 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'emergency.respond': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'emergency.close': ['supervisor', 'head', 'plant_head', 'admin'],
   'emergency.settings': ['plant_head', 'admin'],
+  // Supervisors see who is off, on break or silent, never which apps (the phone sends none); HR and security get these
+  // through a role the plant makes on the Access screen.
+  'floor.view': ['supervisor', 'head', 'plant_head', 'admin'],
+  'floor.manage': ['head', 'plant_head', 'admin'],
+  'floor.settings': ['plant_head', 'admin'],
   'search.use': ALL_ROLES,
   'spares.view': ['technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'spares.issue': ['technician', 'supervisor', 'head', 'admin'],
