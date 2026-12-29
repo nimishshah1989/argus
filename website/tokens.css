@@ -54,7 +54,7 @@
   /* ---- Spotlight, scrims, shadows ---- */
   --spot: var(--go-text); /* hotspot ring and step markers on screenshots: 5.4:1 on white */
   --spot-halo: #ffffff; /* 2px outer halo so the ring reads on dark parts of a screen */
-  --scrim: rgba(12, 23, 22, 0.42); /* dim outside the active hotspot */
+  --scrim: rgba(12, 23, 22, 0.2); /* dim outside the active hotspot */
   --scrim-strong: rgba(12, 23, 22, 0.86); /* lightbox backdrop, mobile menu backdrop */
   --shadow-frame: 0 1px 2px rgba(12, 23, 22, 0.06), 0 16px 40px -12px rgba(12, 23, 22, 0.22);
   --shadow-pop: 0 2px 4px rgba(12, 23, 22, 0.06), 0 12px 28px -6px rgba(12, 23, 22, 0.2);
@@ -110,7 +110,7 @@
   /* ---- Devices ---- */
   --phone-w: min(300px, 80vw); /* phone frame inner width; screens are 390 css wide */
   --phone-bezel: 8px;
-  --phone-radius: 40px;
+  --phone-radius: 24px; /* inner screen corner 16px: the app tab bar labels stay whole */
   --laptop-radius: 12px;
   --laptop-bar: 32px;
 

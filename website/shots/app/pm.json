@@ -159,7 +159,7 @@
  {
   "key": "pmcal",
   "file": "shots/app/pm-pmcal.webp",
-  "section": "see-the-load",
+  "section": "hero",
   "width": 2880,
   "height": 1646,
   "viewport": "1440x823@2",
@@ -185,30 +185,30 @@
   "file": "shots/app/pm-services.webp",
   "section": "dates-that-expire",
   "width": 2880,
-  "height": 2446,
+  "height": 1800,
   "viewport": "1440x1223@2",
-  "alt": "Services in Settings: AMC and warranty, legal test and calibration, each with a reminder a set number of days before the date. All service lines: AMC on TC-08, watch date 19 Jan 2027, and warranty on VC-04, watch date 30 Jun 2027, each with 30 days lead and owner Tarak P. Summary: 2 lines on 2 machines, 1 ends within its reminder, 0 expired.",
+  "alt": "Services in Settings: AMC and warranty, legal test and calibration, each with Remind so many days before it ends or falls due. All service lines: AMC on TC-08, watch date 19 Jan 2027, and warranty on VC-04, watch date 30 Jun 2027, each with 30 days lead and owner Tarak P.",
   "caption": "Services: an AMC on TC-08 and a warranty on VC-04, owner Tarak.",
   "hotspots": [
    {
-    "x": 0.203,
-    "y": 0.16,
-    "w": 0.355,
-    "h": 0.024,
-    "label": "2 lines on 2 machines; 1 ends within its reminder, 0 expired"
+    "x": 0.206,
+    "y": 0.454,
+    "w": 0.763,
+    "h": 0.054,
+    "label": "AMC and warranty, legal test, calibration: each kind has its reminder, so many days before the date"
    },
    {
     "x": 0.203,
-    "y": 0.875,
-    "w": 0.43,
-    "h": 0.092,
+    "y": 0.826,
+    "w": 0.433,
+    "h": 0.129,
     "label": "AMC on TC-08 until 19 Jan 2027; warranty on VC-04 until 30 Jun 2027"
    },
    {
-    "x": 0.64,
-    "y": 0.875,
-    "w": 0.145,
-    "h": 0.092,
+    "x": 0.636,
+    "y": 0.781,
+    "w": 0.146,
+    "h": 0.174,
     "label": "Owner Tarak P, reminded 30 days before each date"
    }
   ],
@@ -245,7 +245,7 @@
  {
   "key": "techpm",
   "file": "shots/app/pm-techpm.webp",
-  "section": "from-the-floor",
+  "section": "hero",
   "width": 1170,
   "height": 2532,
   "viewport": "390x844@3",
@@ -268,9 +268,9 @@
   "hotspots": [
    {
     "x": 0.04,
-    "y": 0.143,
+    "y": 0.133,
     "w": 0.92,
-    "h": 0.055,
+    "h": 0.065,
     "label": "38 of 38 checklist points ticked, readings below"
    },
    {
