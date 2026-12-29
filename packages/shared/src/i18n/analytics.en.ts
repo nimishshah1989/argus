@@ -40,6 +40,8 @@ export const analyticsEn = {
   'analytics.needsNow.title': 'What needs you now',
   'analytics.needsNow.counts': '{{items}} open · {{clocks}} clocks breached',
   'analytics.needsNow.empty': 'Nothing needs you now.',
+  'analytics.needsNow.noClocks':
+    'No ticket can be past its clock yet: no SLA times are set. Set them in Settings > Severity and SLA.',
   'analytics.needsNow.openTicket': 'Open the ticket',
   'analytics.needsNow.ackBreached': 'Acknowledge clock breached',
   'analytics.needsNow.restoreBreached': 'Restore clock breached',

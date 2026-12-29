@@ -12,7 +12,7 @@ import { openProfile } from './profile.js';
  * The menu of floor words (ADR 0086) in the approved order (ADR 0230), as the sidebar lists it (ADR 0234): Spares under
  * Machines, then the desk. Park for later is off the menu (ADR 0320).
  */
-const MENU = ['Today', 'Breakdowns', 'Machines', 'Spares', 'PM', 'Team', 'Reports', 'Chat', 'Desk'];
+const MENU = ['Today', 'Breakdowns', 'Machines', 'Spares', 'PM', 'Team', 'Reports', 'Desk'];
 const rail = (page: Page) => page.getByRole('navigation', { name: 'Analytics', exact: true });
 const searchButton = (page: Page) => page.getByRole('button', { name: /^Search/ });
 
@@ -47,7 +47,8 @@ test('a technician has the way out to the desk on the rail, the Guide in the hea
   page,
 }) => {
   await openMachines(page, 'asha');
-  await expect(rail(page).getByRole('link')).toHaveText(['Chat', 'Desk']);
+  // Chat is in the Desk for a Desk login (ADR 0347).
+  await expect(rail(page).getByRole('link')).toHaveText(['Desk']);
   await expect(await guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 
