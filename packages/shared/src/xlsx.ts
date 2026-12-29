@@ -121,6 +121,7 @@ function sheetXml(rows: readonly (readonly (string | number)[])[]): string {
  *   anything else is an inline string. Text is XML-escaped (& < > " ') and XML-forbidden control characters dropped.
  * - Sheet names are escaped and cut to Excel's 31 characters.
  * - `docRef` → row 1 of every sheet is the single text cell `DOC. NO. <docRef>`; the sheet's rows follow from row 2.
+ *   A blank one (a company that has typed no number) writes no such row.
  * - A sheet with no rows is still written (an empty `<sheetData/>`).
  */
 export function workbookBytes(sheets: Sheet[], docRef?: string): Uint8Array<ArrayBuffer> {
@@ -156,7 +157,7 @@ export function workbookBytes(sheets: Sheet[], docRef?: string): Uint8Array<Arra
     },
     ...sheets.map((sheet, i) => ({
       path: `xl/worksheets/sheet${i + 1}.xml`,
-      text: sheetXml(docRef === undefined ? sheet.rows : [[`DOC. NO. ${docRef}`], ...sheet.rows]),
+      text: sheetXml(docRef?.trim() ? [[`DOC. NO. ${docRef.trim()}`], ...sheet.rows] : sheet.rows),
     })),
   ]);
 }

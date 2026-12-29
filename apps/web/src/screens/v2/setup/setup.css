@@ -59,6 +59,30 @@
   gap: var(--space-v2-gap);
   align-items: center;
 }
+.v2-card.v2-setup-hero-plain {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+.v2-setup-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-gaps {
+  display: grid;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-setup-gaps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
 .v2-setup-ring {
   display: grid;
   place-items: center;
@@ -201,6 +225,11 @@
 .v2-setup-targets input {
   width: 8rem;
 }
+/* Save stands as tall as the two 44 px boxes beside it, on their line; the kit makes a button in a card 32 px on a
+   desktop (rhythm.css 5), so this has to outweigh that rule. */
+.v2-app .v2-card .v2-setup-targets > .v2-btn:not(.v2-speak-open):not(.v2-target) {
+  min-height: 44px;
+}
 /* On a phone each list is a small card of its own: its name and Open on one line, the bar, then the count and what is
    left. No sideways scroll and no cut-off column. */
 @media (max-width: 760px) {
@@ -245,7 +274,8 @@
   .v2-setup-book {
     overflow-x: auto;
   }
-  .v2-card.v2-setup-hero {
+  .v2-card.v2-setup-hero,
+  .v2-card.v2-setup-hero-plain {
     grid-template-columns: 1fr;
     justify-items: start;
   }

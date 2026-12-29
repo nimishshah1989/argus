@@ -3,6 +3,7 @@ import { initReactI18next } from 'react-i18next';
 import { getConfig, getToken } from '../api.js';
 import { en } from '@uptimo/shared/i18n/en';
 import { overlaidGu, type UiOverrides } from '@uptimo/shared/i18n/overrides';
+import { PRODUCT_NAME } from '@uptimo/shared/product';
 
 export const SUPPORTED_LANGUAGES = ['en', 'gu'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
@@ -14,7 +15,8 @@ void i18n.use(initReactI18next).init({
   // compiled catalogue (another caller reads it as the fallback).
   // Gujarati is fetched the first time it is shown (`loadGujarati`): while it is off, a page start never parses it.
   resources: { en: { translation: { ...en } } },
-  interpolation: { escapeValue: false },
+  // `{{product}}` in any string is the product's name (packages/shared/src/product.ts), never typed in a catalogue.
+  interpolation: { escapeValue: false, defaultVariables: { product: PRODUCT_NAME } },
   returnEmptyString: false,
 });
 

@@ -10,7 +10,6 @@ import type { NavItem } from '../../../ui/v2/shell.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
-import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { DocHead } from '@uptimo/shared';
 import { DocHeadBar } from '../doc-head/DocHeadBar.js';
 import { ServerExcel } from '../doc-head/ServerExcel.js';
@@ -36,9 +35,9 @@ const VIEW_PARAM = 'show';
 /** The five register sheets as the old export heads them (Bhaven's review rows 24, 34). */
 const MACHINES_XLSX = '/api/v1/reports/workbook.xlsx?part=machines';
 
-/** The register's number and title when the plant has set none. */
+/** The register's number and title when the plant has set none: no number (a company prints only its own). */
 export const machinesHead = (model: RegistersModel): Required<DocHead> => ({
-  formNo: DOC_REF.machines,
+  formNo: '',
   title: model.words.docTitle,
 });
 
@@ -160,10 +159,12 @@ function BreakdownView({
   page,
   model,
   insights,
+  docNo,
 }: {
   page: RegisterPageModel;
   model: RegistersModel;
   insights?: ReactNode;
+  docNo: string;
 }) {
   const location = useLocation();
   return (
@@ -184,7 +185,7 @@ function BreakdownView({
       ) : null}
       <Expansion tables={page.tables} />
       <PlantInsights words={model.words}>{insights}</PlantInsights>
-      <RegisterNumbers key={page.id} page={page} model={model} />
+      <RegisterNumbers key={page.id} page={page} model={model} docNo={docNo} />
     </>
   );
 }
@@ -321,7 +322,7 @@ export function RegistersView({
     view === MAP && map ? (
       map(head.formNo)
     ) : view === BREAKDOWNS ? (
-      <BreakdownView page={page} model={model} insights={insights} />
+      <BreakdownView page={page} model={model} insights={insights} docNo={head.formNo} />
     ) : (
       <RegisterPages
         model={model}

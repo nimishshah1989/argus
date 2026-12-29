@@ -34,7 +34,12 @@ const served: FiguresReply = {
       : f,
   ),
 };
-const reader = { codeOf: (id: string) => codes.get(id) ?? null, role: 'head', today: '2026-11-11' };
+const reader = {
+  codeOf: (id: string) => codes.get(id) ?? null,
+  role: 'head',
+  today: '2026-11-11',
+  docNo: 'CE-MTN-F-01',
+};
 
 describe('the cell change log export, hidden checks', () => {
   it('the plant really mixes listed and unlisted machines', () => {

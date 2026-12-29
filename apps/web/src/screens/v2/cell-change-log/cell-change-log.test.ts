@@ -36,6 +36,8 @@ const reader = (role: string | undefined) => ({
   codeOf: (id: string) => codes.get(id) ?? null,
   role,
   today: '2026-11-11',
+  // The company's own register number (setting `audit.forms`); a company without one prints no number line.
+  docNo: 'CE-MTN-F-01',
 });
 
 describe('the cell change log, from the engine’s own reply', () => {
@@ -108,6 +110,9 @@ describe('the cell change log, from the engine’s own reply', () => {
     expect(csv.text.split('\n')[0]).toBe('DOC. NO. CE-MTN-F-01');
     expect(csv.text.trim().split('\n')).toHaveLength(engineMoves.length + 4);
     expect(csv.text).toContain(engineMoves[0]!.machineId);
+    const plain = cellLogModel(served, t, { ...reader('head'), docNo: '' })!.csv.text;
+    expect(plain).not.toContain('DOC. NO.');
+    expect(plain.trim().split('\n')).toHaveLength(engineMoves.length + 3);
   });
 
   it('says there is no move yet when the log is empty, and that the engine has not computed it otherwise', () => {

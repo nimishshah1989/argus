@@ -2,7 +2,7 @@ import type { Sheet } from '@uptimo/shared/xlsx';
 import type { TeamFocusModel } from './model.js';
 
 /**
- * Team Focus's "Download Excel" (ADR 0036 R6, ADR 0041; no DOC. NO.: the page is not in `DOC_REF`). Two sheets, each
+ * Team Focus's "Download Excel" (ADR 0036 R6, ADR 0041; no DOC. NO.: the page has no controlled-form number). Two sheets, each
  * its table as the page first shows it, header row first, numbers as numbers (never re-rounded):
  * 1. name `model.words.people.title`; header [person, open, hours, done, load] from `model.words.people.columns`; one
  *    row per `model.people` entry, ordered by `open` largest first (the table's first sort; equal `open` keep the

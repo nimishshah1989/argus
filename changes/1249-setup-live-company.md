@@ -1,0 +1,1 @@
+Company setup no longer shows 0% for a company that is already running. It says the company is live, lists what it holds, and shows only what is really missing. A new company sees no percentage until it says how many machines and people it has.

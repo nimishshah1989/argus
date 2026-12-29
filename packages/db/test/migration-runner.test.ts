@@ -120,6 +120,11 @@ const ARTIFACTS: Record<string, string> = {
        WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
   '0141_fault_code_rule.sql': `SELECT to_regclass('public.fault_code_rule') IS NOT NULL AS installed`,
+  // Data only: Cosmos's own form numbers (ADR 0362). On a database without a Cosmos company it changes nothing.
+  '0162_company_form_numbers.sql': `SELECT EXISTS (
+      SELECT 1 FROM setting s JOIN tenant t ON t.id = s.tenant_id
+       WHERE t.slug = 'cosmos' AND s.key = 'audit.forms'
+         AND s.value #>> '{machines,formNo}' = 'CE-MTN-F-01') AS installed`,
   '0153_service_types.sql': `SELECT to_regclass('public.service_type') IS NOT NULL
     AND EXISTS (
       SELECT 1 FROM information_schema.columns

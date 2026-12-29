@@ -21,8 +21,13 @@ export function DocHeadBar({
       context={
         <div className="v2-doc-head">
           <strong className="v2-doc-head-title">{head.title}</strong>
+          {/* A company that has typed no number shows none; the edit stays for whoever may add one. */}
           <span className="v2-doc-head-no">
-            {t('review.doc.number')} <strong>{head.formNo}</strong>
+            {head.formNo ? (
+              <>
+                {t('review.doc.number')} <strong>{head.formNo}</strong>
+              </>
+            ) : null}
             {edit}
           </span>
         </div>

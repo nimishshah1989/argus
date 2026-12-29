@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useContext, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { Sheet } from '@uptimo/shared/xlsx';
 import { fill } from '../../../i18n/fill.js';
 import type { Column } from '../../../ui/v2/data-table.js';
@@ -332,9 +331,7 @@ export function BreakdownLogView({
           model={model}
           loading={loading}
           onQuery={onQuery}
-          actions={
-            <ExportBar model={model} sheets={sheets} docRef={doc?.formNo ?? DOC_REF.breakdowns} />
-          }
+          actions={<ExportBar model={model} sheets={sheets} docRef={doc?.formNo ?? ''} />}
           pulse={pulse}
         />
       </div>

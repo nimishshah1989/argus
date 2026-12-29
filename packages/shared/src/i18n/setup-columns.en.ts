@@ -5,10 +5,10 @@ export const setupColumnsEn = {
   'setup.columns.found_one': '{{file}} · {{rows}} rows · 1 column found',
   'setup.columns.found_other': '{{file}} · {{rows}} rows · {{count}} columns found',
   'setup.columns.how':
-    'Your own column names are fine. Check what Uptimo reads each column as, change any that are wrong, and leave out the ones you do not need.',
+    'Your own column names are fine. Check what {{product}} reads each column as, change any that are wrong, and leave out the ones you do not need.',
   'setup.columns.theirs': 'Your column',
   'setup.columns.values': 'First values',
-  'setup.columns.reads': 'Uptimo reads it as',
+  'setup.columns.reads': '{{product}} reads it as',
   'setup.columns.readsFor': 'What {{column}} is',
   'setup.columns.leaveOut': 'Leave out',
   'setup.columns.noHeading': 'Column {{letter}} (no heading)',
