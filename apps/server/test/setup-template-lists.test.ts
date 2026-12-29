@@ -52,10 +52,10 @@ describe('the downloaded template', () => {
     expect(grid).toEqual([headings('machines')]);
     expect(text).toContain('state="hidden"');
     expect(text).toMatch(
-      /<dataValidation type="list"[^>]*sqref="C2:C\d+"><formula1>'Argus lists'!/,
+      /<dataValidation type="list"[^>]*sqref="C2:C\d+"><formula1>'Dropdown lists'!/,
     );
     expect(text).toContain('<sheetProtection');
-    const lists = await readSheet(bytes, 'Argus lists');
+    const lists = await readSheet(bytes, 'Dropdown lists');
     const head = lists[0]!.map(String);
     const segment = head.indexOf('Segment code');
     expect(lists.slice(1).map((row) => row[segment])).toContain('CNC');
