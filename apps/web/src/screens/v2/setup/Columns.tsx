@@ -88,7 +88,8 @@ export function ColumnsPanel(p: {
         filters={[]}
         text={(c) => `${c.heading} ${c.values.join(' ')}`}
         words={{
-          title: t('setup.columns.title'),
+          // Not the section's own name: two regions called "Your columns" would be one too many (ADR 0342).
+          title: t('setup.columns.table'),
           search: t('setup.columns.search'),
           showing: t('v2m.showing'),
           noResults: t('v2m.noResults'),
