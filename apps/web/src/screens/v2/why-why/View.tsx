@@ -38,7 +38,7 @@ function columns(words: WhyWhyWords, actions: WhyWhyActions | undefined): Column
       sortBy: (r) => r.status.text,
       cell: (r) => (
         <KeyPill
-          text={r.status.text}
+          text={sentenceCase(r.status.text)}
           tone={r.status.done ? 'gain' : 'neutral'}
           icon={r.status.done ? 'check' : 'clock'}
         />
@@ -104,6 +104,9 @@ function Writes({ words, actions }: { words: WhyWhyWords; actions: WhyWhyActions
     </>
   );
 }
+
+/** The engine's "Not Started" reads "Not started", like the filter beside it; the model and the Excel keep the engine's word. */
+const sentenceCase = (word: string): string => word.charAt(0) + word.slice(1).toLocaleLowerCase();
 
 /**
  * Why-Why: the verdict and the engine's candidate list, every row, with the status as a tag and the machine as a chip.
