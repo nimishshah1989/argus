@@ -11,7 +11,7 @@ import { failed } from './import-cli.js';
 /**
  * A paying company on the shared server (infra/COMPANIES.md).
  *
- *   pnpm company:new <slug> "<Company name>" --admin "<Admin name>" [--phone <mobile>] [--username admin]
+ *   pnpm company:new <slug> "<Company name>" --admin "<Admin name>" [--phone <mobile>] [--username admin|<email>]
  *                    [--language en|gu|hi] [--allow-remote] [--production-confirm]
  *   pnpm company:list [--allow-remote]
  *
@@ -20,7 +20,7 @@ import { failed } from './import-cli.js';
  * `--allow-remote`, and writing anywhere but a local or staging database needs `--production-confirm`.
  */
 const USAGE =
-  'usage: company:new <slug> "<Company name>" --admin "<Admin name>" [--phone <mobile>] [--username admin]\n' +
+  'usage: company:new <slug> "<Company name>" --admin "<Admin name>" [--phone <mobile>] [--username admin|<email>]\n' +
   '                   [--language en|gu|hi] [--allow-remote] [--production-confirm]\n' +
   '       company:list [--allow-remote]\n' +
   'needs MIGRATION_DATABASE_URL (the owner login)';

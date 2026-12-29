@@ -8,6 +8,7 @@ import {
 } from '../modules/identity/index.js';
 import { insertSettings } from '../modules/plant/seed.js';
 import { settingsFor } from './cosmos.js';
+import { USERNAME_PATTERN } from '@uptimo/shared';
 import { trialPassword } from './demo-trials.js';
 
 /**
@@ -53,7 +54,6 @@ const RESERVED = new Set([
   'status',
   'support',
 ]);
-const USERNAME = /^[a-z][a-z0-9._-]{2,39}$/;
 const LANGUAGES = new Set(['en', 'gu', 'hi']);
 
 export function assertCompanySlug(slug: string): void {
@@ -82,16 +82,17 @@ export function checkNewCompany(input: NewCompany): NewCompany {
   const adminName = input.admin.name.trim().replace(/\s+/g, ' ');
   if (adminName.length < 2 || adminName.length > 80)
     throw new Error("company: the admin's name needs 2 to 80 characters");
-  if (!USERNAME.test(input.admin.username))
+  const username = input.admin.username.trim().toLowerCase();
+  if (!USERNAME_PATTERN.test(username))
     throw new Error(
-      'company: the admin username is 3 to 40 small letters, digits, dots, dashes or underscores',
+      'company: the admin username is 3 to 60 small letters, digits, dots, dashes or underscores, or an email',
     );
   return {
     ...input,
     name,
     admin: {
       name: adminName,
-      username: input.admin.username,
+      username,
       phone: input.admin.phone === null ? null : companyPhone(input.admin.phone),
     },
   };
