@@ -10,6 +10,8 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val p = Prefs(context)
         p.log("Phone restarted")
+        Link.record(context, "phone_restarted")
+        Roster.schedule(context)
         val mode = p.mode()
         if (mode != FloorRules.Mode.OFF && mode != FloorRules.Mode.SHIFT_ENDED) {
             UsageWatchService.start(context)

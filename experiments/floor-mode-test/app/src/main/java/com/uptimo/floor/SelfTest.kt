@@ -22,23 +22,23 @@ import android.view.WindowManager
  */
 class SelfTest(private val c: Context) {
 
-    data class Check(val name: String, val ok: Boolean, val fix: String)
+    data class Check(val key: String, val name: String, val ok: Boolean, val fix: String)
 
     fun run(done: (List<Check>) -> Unit) {
         val checks = mutableListOf<Check>()
-        checks += Check("Android ${Build.VERSION.RELEASE} is supported (10 or newer)", Build.VERSION.SDK_INT >= MIN_SDK,
+        checks += Check("android_version", "Android ${Build.VERSION.RELEASE} is supported (10 or newer)", Build.VERSION.SDK_INT >= MIN_SDK,
             "This phone is too old for Floor Mode. Use the locker.")
-        checks += Check("Can see which app is open", seesOwnScreen(),
+        checks += Check("usage_access", "Can see which app is open", seesOwnScreen(),
             "Setup step 1: allow Usage access.")
-        checks += Check("Do Not Disturb works", c.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted,
+        checks += Check("dnd", "Do Not Disturb works", c.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted,
             "Setup step 4: allow Do Not Disturb access.")
-        checks += Check("Battery saver won't stop it", c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName),
+        checks += Check("battery", "Battery saver won't stop it", c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName),
             "Setup step 5: set battery to Unrestricted / Don't optimise.")
         val am = c.getSystemService(AlarmManager::class.java)
-        checks += Check("Restarts itself if stopped", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms(),
+        checks += Check("exact_alarm", "Restarts itself if stopped", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms(),
             "Allow \"Alarms and reminders\" for Uptimo Floor in App info.")
         testCovers { n, total ->
-            checks += Check("Can cover every screen ($n of $total)", total > 0 && n == total,
+            checks += Check("overlay", "Can cover every screen ($n of $total)", total > 0 && n == total,
                 if (!Settings.canDrawOverlays(c)) "Setup step 2: allow Display over other apps."
                 else "A screen refused the cover. This phone needs the locker.")
             done(checks)

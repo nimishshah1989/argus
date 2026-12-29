@@ -86,6 +86,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var startButton: android.widget.Button
     private lateinit var leaveButton: android.widget.Button
     private lateinit var endBreakButton: android.widget.Button
+    private lateinit var notAtWorkButton: android.widget.Button
+    private lateinit var linkLine: TextView
     private val ticker = android.os.Handler(android.os.Looper.getMainLooper())
     private val tick = object : Runnable { override fun run() { refresh(); ticker.postDelayed(this, 10_000) } }
 
@@ -98,11 +100,13 @@ class MainActivity : AppCompatActivity() {
             setPadding(ui.pad, ui.pad, ui.pad, ui.pad)
         }
         serviceLine = ui.body("")
+        linkLine = ui.body("")
 
         ui.heading("Shift")
-        startButton = ui.button("Start shift (tap here, or scan the entry code)") { startShift("by tap") }
+        startButton = ui.button("Start shift (tap here, or scan the entry code)") { startShift("tap") }
         endBreakButton = ui.button("End break now: back to the floor") { endBreak("by tap") }
-        ui.button("Scan a code: entry, break or exit") { startScan() }
+        notAtWorkButton = ui.button("Not at work today (day off, leave)") { notAtWorkToday() }
+        ui.button("Scan a code: entry, break, exit or Link phone") { startScan() }
         leaveButton = ui.button("Leave without a code (HR will see this)") { confirmLeave() }
 
         ui.heading("Work")
@@ -154,12 +158,16 @@ class MainActivity : AppCompatActivity() {
             // Otherwise one worker's phone could open the phone area for everyone nearby.
             if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) {
                 prefs.log("Tried to turn on beacon mode during a shift")
+                Link.record(this, "settings_attempt")
                 Toast.makeText(this, "Not during a shift.", Toast.LENGTH_LONG).show()
             } else startActivity(Intent(this, BeaconActivity::class.java))
         }
         ui.button("Settings (locked during a shift)") {
-            if (FloorRules.settingsLocked(prefs.mode())) {
+            if (prefs.linked) {
+                Toast.makeText(this, "Settings are set by the factory in Uptimo.", Toast.LENGTH_LONG).show()
+            } else if (FloorRules.settingsLocked(prefs.mode())) {
                 prefs.log("Tried to open settings during a shift")
+                Link.record(this, "settings_attempt")
                 Toast.makeText(this, "Settings are locked until you scan the exit code.", Toast.LENGTH_LONG).show()
             } else startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -207,6 +215,14 @@ class MainActivity : AppCompatActivity() {
         })
         val running = prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED
         startButton.visibility = if (running) android.view.View.GONE else android.view.View.VISIBLE
+        val today = Shifts.dayKey(System.currentTimeMillis())
+        notAtWorkButton.visibility = if (prefs.linked && !running && prefs.notAtWorkDay != today &&
+            prefs.rosterStart > 0 && Shifts.dayKey(prefs.rosterStart) == today) android.view.View.VISIBLE else android.view.View.GONE
+        val t = SimpleDateFormat("HH:mm", Locale.getDefault())
+        linkLine.text = if (!prefs.linked) "Not linked to Uptimo yet: HR shows a \"Link phone\" code; scan it with the button below."
+            else "Linked to Uptimo as ${prefs.personName}." +
+                (if (prefs.rosterStart > 0) " Next shift starts ${t.format(Date(prefs.rosterStart))}." else "") +
+                Link.pending(this).let { if (it > 0) " $it record(s) waiting to send." else "" }
         endBreakButton.visibility = if (prefs.mode() == FloorRules.Mode.ON_BREAK) android.view.View.VISIBLE else android.view.View.GONE
         leaveButton.visibility = if (prefs.shiftOn) android.view.View.VISIBLE else android.view.View.GONE
         logView.text = prefs.logLines().take(30).joinToString("\n").ifEmpty { "Nothing yet." }
@@ -216,17 +232,10 @@ class MainActivity : AppCompatActivity() {
         if (prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED) {
             Toast.makeText(this, "Your shift is already running.", Toast.LENGTH_SHORT).show(); return
         }
-        prefs.shiftOn = true
-        prefs.shiftStartedAt = System.currentTimeMillis()
-        prefs.breakUntil = 0
-        prefs.offNoticeLogged = false
-        // A fresh shift: the gap since the last shift is not "Floor Mode was off" (false alarm, emulator 28 Dec).
-        prefs.lastAlive = System.currentTimeMillis()
-        prefs.exitCheckedAt = System.currentTimeMillis()
-        prefs.log("Shift started $how")
+        Shifts.start(this, how)
         val screens = getSystemService(android.hardware.display.DisplayManager::class.java)?.displays?.size ?: 1
         prefs.log("Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, screens: $screens")
-        UsageWatchService.start(this)
+        if (prefs.linked) Link.fetchConfigSoon(this)
         refresh()
         selfTest(announce = false)
     }
@@ -236,6 +245,10 @@ class MainActivity : AppCompatActivity() {
         SelfTest(this).run { checks ->
             val bad = checks.filter { !it.ok }
             prefs.log(if (bad.isEmpty()) "Phone check passed" else "Phone check FAILED: " + bad.joinToString("; ") { it.name })
+            val screens = getSystemService(android.hardware.display.DisplayManager::class.java)?.displays?.size ?: 1
+            Link.record(this, "phone_check", org.json.JSONObject().put("passed", bad.isEmpty())
+                .put("failed", org.json.JSONArray(bad.map { it.key })).put("android", Build.VERSION.RELEASE)
+                .put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("screens", screens))
             if (bad.isEmpty() && !announce) return@run
             AlertDialog.Builder(this)
                 .setTitle(if (bad.isEmpty()) "This phone passed" else "This phone is not protected yet")
@@ -249,6 +262,7 @@ class MainActivity : AppCompatActivity() {
         if (prefs.mode() != FloorRules.Mode.ON_BREAK) return
         prefs.breakUntil = 0
         prefs.log("Break ended $how")
+        Link.record(this, "break_ended", org.json.JSONObject().put("how", if (how == "by tap") "tap" else "entry_code"))
         UsageWatchService.start(this)
         Toast.makeText(this, "Break over. Back on the floor: only calls, SMS and Uptimo open.", Toast.LENGTH_LONG).show()
         refresh()
@@ -258,7 +272,10 @@ class MainActivity : AppCompatActivity() {
         if (!prefs.shiftOn) { Toast.makeText(this, "No shift is running.", Toast.LENGTH_SHORT).show(); return }
         AlertDialog.Builder(this)
             .setMessage("Leaving without the exit code is recorded as \"Exited without a code\" with the time, and HR will see it. Use the exit code at the gate if you can.")
-            .setPositiveButton("Leave anyway") { _, _ -> endShift("Exited without a code") }
+            .setPositiveButton("Leave anyway") { _, _ ->
+                if (prefs.mode() != FloorRules.Mode.SHIFT_ENDED) Link.record(this, "exited_without_code")
+                endShift("Exited without a code")
+            }
             .setNegativeButton("Cancel", null).show()
     }
 
@@ -281,7 +298,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onCanteenCode(text: String) {
-        val (kind, result) = BreakCode.read(prefs.canteenSecret, text, System.currentTimeMillis())
+        Link.parsePairQr(text)?.let { qr -> pairWith(qr); return }
+        val now = System.currentTimeMillis()
+        // The current company secret, or the previous one for a short while after it changes.
+        val reads = prefs.codeSecrets(now).map { BreakCode.read(it, text, now) }
+        val (kind, result) = reads.firstOrNull { it.second == BreakCode.Result.OK }
+            ?: reads.firstOrNull { it.second == BreakCode.Result.EXPIRED } ?: reads.first()
         when (result) {
             BreakCode.Result.OK -> when (
                 // After the shift hours run out the shift still needs closing with the exit code.
@@ -289,13 +311,15 @@ class MainActivity : AppCompatActivity() {
                 else FloorRules.onCode(kind!!, prefs.shiftOn && prefs.mode() != FloorRules.Mode.SHIFT_ENDED,
                     onBreak = prefs.mode() == FloorRules.Mode.ON_BREAK)) {
                 FloorRules.CodeAction.END_BREAK -> endBreak("with the entry code")
-                FloorRules.CodeAction.START_SHIFT -> startShift("by entry code")
+                FloorRules.CodeAction.START_SHIFT -> startShift("entry_code")
                 FloorRules.CodeAction.START_BREAK -> {
                     prefs.breakUntil = System.currentTimeMillis() + prefs.breakMinutes * 60_000L
                     prefs.log("Break started, ${prefs.breakMinutes} min")
+                    Link.record(this, "break_started", org.json.JSONObject().put("minutes", prefs.breakMinutes))
                     Toast.makeText(this, "Break: all apps open for ${prefs.breakMinutes} minutes. Back early? Scan the entry code.", Toast.LENGTH_LONG).show()
                 }
                 FloorRules.CodeAction.CHECK_OUT -> {
+                    Link.record(this, "checked_out", org.json.JSONObject().put("how", "exit_code"))
                     endShift("Checked out with the exit code")
                     Toast.makeText(this, "Checked out. Your phone is back to normal.", Toast.LENGTH_LONG).show()
                 }
@@ -311,6 +335,27 @@ class MainActivity : AppCompatActivity() {
             BreakCode.Result.WRONG -> AlertDialog.Builder(this)
                 .setMessage("That is not an Uptimo Floor code.").setPositiveButton("OK", null).show()
         }
+        refresh()
+    }
+
+    /** Links this phone to a person in Uptimo from HR's "Link phone" QR. */
+    private fun pairWith(qr: Link.PairQr) {
+        Toast.makeText(this, "Linking to Uptimo…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val err = Link.pair(this, qr)
+            runOnUiThread {
+                AlertDialog.Builder(this).setMessage(err ?: "Linked to Uptimo as ${prefs.personName}. Your shifts now start from the roster.")
+                    .setPositiveButton("OK", null).show()
+                refresh()
+            }
+        }.start()
+    }
+
+    private fun notAtWorkToday() {
+        prefs.notAtWorkDay = Shifts.dayKey(System.currentTimeMillis())
+        prefs.log("Not at work today")
+        Link.record(this, "not_at_work_today")
+        Toast.makeText(this, "Noted. Floor Mode stays off today.", Toast.LENGTH_SHORT).show()
         refresh()
     }
 

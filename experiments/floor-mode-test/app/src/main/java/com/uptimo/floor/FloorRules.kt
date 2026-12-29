@@ -8,6 +8,8 @@ object FloorRules {
         val shiftStartedAt: Long,
         val shiftHours: Int,
         val breakUntil: Long,
+        /** Roster end time; 0 = [shiftHours] after the start. */
+        val endsAt: Long = 0,
     )
 
     /**
@@ -19,7 +21,7 @@ object FloorRules {
 
     fun mode(s: State, now: Long, lastBeaconAt: Long = 0, graceMs: Long = 30_000): Mode = when {
         !s.shiftOn -> Mode.OFF
-        now >= s.shiftStartedAt + s.shiftHours * 3_600_000L -> Mode.SHIFT_ENDED
+        now >= (if (s.endsAt > s.shiftStartedAt) s.endsAt else s.shiftStartedAt + s.shiftHours * 3_600_000L) -> Mode.SHIFT_ENDED
         lastBeaconAt > 0 && now - lastBeaconAt in 0 until graceMs -> Mode.PHONE_AREA
         now < s.breakUntil -> Mode.ON_BREAK
         else -> Mode.BLOCKING

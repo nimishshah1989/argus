@@ -102,7 +102,66 @@ class Prefs(context: Context) {
         get() = sp.getLong("exit_checked", 0)
         set(v) = sp.edit().putLong("exit_checked", v).apply()
 
-    fun state() = FloorRules.State(shiftOn, shiftStartedAt, shiftHours, breakUntil)
+    // ---- Uptimo link (contract v1) ----
+    var serverUrl: String
+        get() = sp.getString("server_url", "") ?: ""
+        set(v) = sp.edit().putString("server_url", v).apply()
+    var deviceToken: String
+        get() = sp.getString("device_token", "") ?: ""
+        set(v) = sp.edit().putString("device_token", v).apply()
+    var personName: String
+        get() = sp.getString("person_name", "") ?: ""
+        set(v) = sp.edit().putString("person_name", v).apply()
+    /** New on every install: Uptimo flags a phone that was reinstalled. */
+    val installId: String
+        get() = sp.getString("install_id", null) ?: java.util.UUID.randomUUID().toString().also { sp.edit().putString("install_id", it).apply() }
+    var configVersion: Int
+        get() = sp.getInt("config_version", 0)
+        set(v) = sp.edit().putInt("config_version", v).apply()
+    var previousSecret: String
+        get() = sp.getString("prev_secret", "") ?: ""
+        set(v) = sp.edit().putString("prev_secret", v).apply()
+    var previousSecretUntil: Long
+        get() = sp.getLong("prev_secret_until", 0)
+        set(v) = sp.edit().putLong("prev_secret_until", v).apply()
+    var heartbeatSeconds: Int
+        get() = sp.getInt("heartbeat_s", 300)
+        set(v) = sp.edit().putInt("heartbeat_s", v).apply()
+    var rosterStart: Long
+        get() = sp.getLong("roster_start", 0)
+        set(v) = sp.edit().putLong("roster_start", v).apply()
+    var rosterEnd: Long
+        get() = sp.getLong("roster_end", 0)
+        set(v) = sp.edit().putLong("roster_end", v).apply()
+    var nextRosterStart: Long
+        get() = sp.getLong("next_roster_start", 0)
+        set(v) = sp.edit().putLong("next_roster_start", v).apply()
+    /** End of a roster shift; 0 = use [shiftHours]. */
+    var shiftEndsAt: Long
+        get() = sp.getLong("shift_ends_at", 0)
+        set(v) = sp.edit().putLong("shift_ends_at", v).apply()
+    var notAtWorkDay: String
+        get() = sp.getString("not_at_work", "") ?: ""
+        set(v) = sp.edit().putString("not_at_work", v).apply()
+    var bootId: String
+        get() = sp.getString("boot_id", "") ?: ""
+        set(v) = sp.edit().putString("boot_id", v).apply()
+    var bootAt: Long
+        get() = sp.getLong("boot_at", 0)
+        set(v) = sp.edit().putLong("boot_at", v).apply()
+    var lastSentAt: Long
+        get() = sp.getLong("last_sent", 0)
+        set(v) = sp.edit().putLong("last_sent", v).apply()
+    val linked: Boolean get() = deviceToken.isNotEmpty()
+
+    /** Secrets a scanned code may be made with: the current one, and the previous one until its end. */
+    fun codeSecrets(now: Long = System.currentTimeMillis()): List<String> =
+        listOf(canteenSecret) + (if (previousSecret.isNotEmpty() && now < previousSecretUntil) listOf(previousSecret) else emptyList())
+
+    fun state(): FloorRules.State {
+        val hours = if (shiftEndsAt > shiftStartedAt) 0 else shiftHours
+        return FloorRules.State(shiftOn, shiftStartedAt, hours, breakUntil, shiftEndsAt)
+    }
 
     fun mode(now: Long = System.currentTimeMillis()) = FloorRules.mode(state(), now, if (autoPhoneArea) lastBeaconAt else 0, graceSeconds * 1000L)
 

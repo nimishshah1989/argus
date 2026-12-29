@@ -57,6 +57,9 @@ class UsageWatchService : Service() {
     @Volatile private var cameraBusy = false
     private var cameraCoverLogged = false
     private var lastAlarmSet = 0L
+    private var lastHeartbeat = 0L
+    private var lastConfigAt = System.currentTimeMillis()
+    private var dndAccessOffLogged = false
 
     private val tick = object : Runnable {
         override fun run() {
@@ -118,6 +121,15 @@ class UsageWatchService : Service() {
                 "com.google.android.providers.media.module", "com.android.providers.media.module")).toSet()
     }
 
+    private val shutdownReceiver = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val bm = getSystemService(android.os.BatteryManager::class.java)
+            val battery = bm?.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 0
+            Prefs(c).log("Phone switching off ($battery% battery)")
+            Link.record(c, "switching_off", org.json.JSONObject().put("battery", battery.coerceIn(0, 100)))
+        }
+    }
+
     private val screenReceiver = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.action == Intent.ACTION_SCREEN_ON) startScan() else stopScan()
@@ -137,6 +149,8 @@ class UsageWatchService : Service() {
         registerReceiver(screenReceiver, IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON); addAction(Intent.ACTION_SCREEN_OFF)
         })
+        // Best effort: tells Uptimo the phone was switched off (not the app removed). Queued, sent after boot.
+        registerReceiver(shutdownReceiver, IntentFilter(Intent.ACTION_SHUTDOWN))
         try { getSystemService(android.hardware.camera2.CameraManager::class.java)?.registerAvailabilityCallback(cameraWatch, handler) }
         catch (e: RuntimeException) {}
         noteHowItStopped()
@@ -151,12 +165,20 @@ class UsageWatchService : Service() {
         val now = System.currentTimeMillis()
         if (!p.shiftOn) { p.lastAlive = now; return }
         var why: String? = null
+        var reasonCode: String? = null
         if (Build.VERSION.SDK_INT >= 30) try {
             val am = getSystemService(android.app.ActivityManager::class.java)
             val exit = am.getHistoricalProcessExitReasons(packageName, 0, 5).firstOrNull { it.timestamp > p.exitCheckedAt }
             why = when (exit?.reason) {
                 android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "stopped from the pull-down menu or Recents"
                 android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "force stopped"
+                android.app.ApplicationExitInfo.REASON_CRASH, android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "crashed"
+                else -> null
+            }
+            reasonCode = when (exit?.reason) {
+                android.app.ApplicationExitInfo.REASON_USER_REQUESTED -> "user_requested"
+                android.app.ApplicationExitInfo.REASON_USER_STOPPED -> "force_stopped"
+                android.app.ApplicationExitInfo.REASON_CRASH, android.app.ApplicationExitInfo.REASON_CRASH_NATIVE -> "crash"
                 else -> null
             }
         } catch (e: RuntimeException) {}
@@ -165,6 +187,8 @@ class UsageWatchService : Service() {
         if (gap != null || why != null) {
             val secs = gap?.let { " for ${it / 1000} s" } ?: ""
             p.log("Floor Mode was off$secs during the shift${why?.let { " ($it)" } ?: ""}; back on")
+            Link.record(this, "app_was_off", org.json.JSONObject().put("seconds", (gap ?: 0) / 1000)
+                .put("reason", reasonCode ?: org.json.JSONObject.NULL))
         }
         p.lastAlive = now
     }
@@ -191,6 +215,7 @@ class UsageWatchService : Service() {
         stopScan()
         restoreDnd()
         try { unregisterReceiver(screenReceiver) } catch (e: RuntimeException) {}
+        try { unregisterReceiver(shutdownReceiver) } catch (e: RuntimeException) {}
         super.onDestroy()
     }
 
@@ -203,9 +228,20 @@ class UsageWatchService : Service() {
         }
         p.lastAlive = now
         if (now - lastAlarmSet > 20_000) { Watchdog.arm(this); lastAlarmSet = now }
+        // Heartbeat, then send: the newest event in each upload is "now", so Uptimo can spot a wrong clock.
+        if (p.linked && now - lastHeartbeat >= p.heartbeatSeconds * 1000L) {
+            lastHeartbeat = now
+            if (now - lastConfigAt > 6 * 3_600_000L) { lastConfigAt = now; Link.fetchConfigSoon(this) }
+            Link.heartbeat(this, when (mode) { FloorRules.Mode.ON_BREAK -> "break"; FloorRules.Mode.PHONE_AREA -> "phone_area"; else -> "blocking" })
+        }
         if (mode != lastMode) {
+            // A break that ran out by itself (an ended-by-code break is recorded where it ends).
+            if (lastMode == FloorRules.Mode.ON_BREAK && mode != FloorRules.Mode.ON_BREAK && p.breakUntil in 1..now) {
+                p.log("Break time over"); Link.record(this, "break_ended", org.json.JSONObject().put("how", "timeout")); p.breakUntil = 0
+            }
             if (lastMode != null && (mode == FloorRules.Mode.PHONE_AREA || lastMode == FloorRules.Mode.PHONE_AREA))
                 p.log(if (mode == FloorRules.Mode.PHONE_AREA) "Entered phone area" else "Left phone area")
+                Link.record(this, if (mode == FloorRules.Mode.PHONE_AREA) "phone_area_entered" else "phone_area_left")
             lastMode = mode
         }
         visible = currentVisible(now)
@@ -216,6 +252,7 @@ class UsageWatchService : Service() {
         if (cam && !cameraLogged) {
             val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
             p.log(if (locked) "Camera opened on the lock screen during the shift" else "Camera opened during the shift")
+            if (locked) Link.record(this, "camera_lock_screen")
             cameraLogged = true
         } else if (!cam) cameraLogged = false
         if (mode != FloorRules.Mode.BLOCKING) {
@@ -223,9 +260,11 @@ class UsageWatchService : Service() {
         }
         applyDnd(p)
         if (!hasUsageAccess(this)) {
-            if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true }
+            if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true
+                Link.record(this, "protection_off", org.json.JSONObject().put("what", "usage_access")) }
             hideCover(); return
         }
+        if (usageMissingLogged) Link.record(this, "protection_on", org.json.JSONObject().put("what", "usage_access"))
         usageMissingLogged = false
         val allow = allowNow(p)
         val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
@@ -233,6 +272,7 @@ class UsageWatchService : Service() {
             (allow - dialers) - phoneAllowed, now < p.pickerPassUntil && p.cameraInUptimo)
         if (camCover && !cameraCoverLogged) {
             p.logAtMostEvery("cam", 600_000, "Camera used inside an allowed app (for example SMS); covered (shown once per 10 min)")
+            Link.record(this, "camera_in_allowed_app")
             cameraCoverLogged = true
         }
         else if (!camCover) cameraCoverLogged = false
@@ -308,7 +348,12 @@ class UsageWatchService : Service() {
 
     private fun applyDnd(p: Prefs) {
         val nm = getSystemService(NotificationManager::class.java)
-        if (!nm.isNotificationPolicyAccessGranted) return
+        if (!nm.isNotificationPolicyAccessGranted) {
+            if (!dndAccessOffLogged) { p.log("Do Not Disturb access is OFF"); dndAccessOffLogged = true
+                Link.record(this, "protection_off", org.json.JSONObject().put("what", "dnd_access")) }
+            return
+        }
+        if (dndAccessOffLogged) { dndAccessOffLogged = false; Link.record(this, "protection_on", org.json.JSONObject().put("what", "dnd_access")) }
         val f = nm.currentInterruptionFilter
         if (p.savedFilter == -1) {
             p.savedFilter = f
@@ -330,7 +375,8 @@ class UsageWatchService : Service() {
             p.log("Do Not Disturb on for the floor (calls still ring)")
             dndOffLogged = false
         } else if (f == NotificationManager.INTERRUPTION_FILTER_ALL) {
-            if (!dndOffLogged) { p.log("Do Not Disturb was switched off on the floor; turned back on"); dndOffLogged = true }
+            if (!dndOffLogged) { p.log("Do Not Disturb was switched off on the floor; turned back on"); dndOffLogged = true
+                Link.record(this, "dnd_switched_off") }
             nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         }
     }
@@ -352,9 +398,11 @@ class UsageWatchService : Service() {
 
     private fun showCover() {
         if (!Settings.canDrawOverlays(this)) {
-            if (!overlayMissingLogged) { Prefs(this).log("Display over other apps is OFF, so nothing can be covered"); overlayMissingLogged = true }
+            if (!overlayMissingLogged) { Prefs(this).log("Display over other apps is OFF, so nothing can be covered"); overlayMissingLogged = true
+                Link.record(this, "protection_off", org.json.JSONObject().put("what", "overlay")) }
             return
         }
+        if (overlayMissingLogged) Link.record(this, "protection_on", org.json.JSONObject().put("what", "overlay"))
         overlayMissingLogged = false
         val dm = getSystemService(android.hardware.display.DisplayManager::class.java)
         val displays = dm?.displays?.filter { it.state != android.view.Display.STATE_OFF } ?: emptyList()
