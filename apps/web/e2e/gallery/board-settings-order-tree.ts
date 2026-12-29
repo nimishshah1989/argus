@@ -84,6 +84,7 @@ export const TREE_WIDE: string[] = [
   'a: Translations',
   'a: Part and fau',
   'h3: Records and ',
+  'a: Approvals',
   'a: Audit trail',
   'a: Audit pack',
   'a: Background j',
