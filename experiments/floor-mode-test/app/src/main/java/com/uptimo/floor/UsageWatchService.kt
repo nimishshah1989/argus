@@ -404,7 +404,8 @@ class UsageWatchService : Service() {
         box.addView(Button(ctx).apply {
             text = "Go to home screen"; isAllCaps = false
             setOnClickListener {
-                hideCover()
+                // Keep the cover up: the next check removes it once home is really in front.
+                // Hiding first showed the blocked app for about a second (Bhaven's LG, 29 Dec).
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
