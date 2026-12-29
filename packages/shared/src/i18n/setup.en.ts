@@ -26,6 +26,13 @@ export const setupEn = {
   'setup.step.pm-plans.sub': 'What is maintained, and how often.',
   'setup.step.glossary': 'Floor words',
   'setup.step.glossary.sub': 'The words your people use, and what they mean.',
+  'setup.step.pm-checklists': 'PM checklists',
+  'setup.step.pm-checklists.sub':
+    'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
+  'setup.panel.title': 'Upload many at once',
+  'setup.panel.for': 'Upload {{step}} from a file',
+  'setup.panel.columns':
+    'The template has: {{columns}}. * must be filled. Nothing is saved until you check the rows and press Load.',
   'setup.status.count': '{{n}} saved',
   'setup.status.none': 'Not started',
   'setup.status.link': 'On its own page',

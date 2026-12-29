@@ -1,0 +1,1 @@
+Settings › PM plans, PM setup and Machines: an upload panel (Download template, Upload, row-by-row preview) on the list itself. The PM plans file now covers every PM type and how long a PM takes; a new PM checklist file loads one point a row and never removes a point (S83, ADR 0345).

@@ -40,6 +40,7 @@ export const STEP_NAMES: Record<SetupTemplateStep, string> = {
   people: 'People',
   'pm-plans': 'PM plans',
   glossary: 'Glossary',
+  'pm-checklists': 'PM checklists',
 };
 
 const isZip = (bytes: Buffer): boolean =>

@@ -84,7 +84,7 @@ export async function runRows(
   rows: readonly TableRow[],
 ): Promise<SetupRow[]> {
   const runner = STEP_RUNNERS[step];
-  const resolve = await runner.load(tx);
+  const resolve = await runner.load(tx, ctx);
   const headerOf = new Map(SETUP_TEMPLATES[step].map((column) => [column.key, column.header]));
   const seen = new Map<string, number>();
   const out: SetupRow[] = [];

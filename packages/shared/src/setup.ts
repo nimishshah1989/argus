@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PM_READING_UNITS } from './pm-checklist-item.js';
 
 /**
  * Company setup (ADR 0135): the steps an admin walks through to bring a plant onto the platform, and the
@@ -32,6 +33,7 @@ export const SETUP_TEMPLATE_STEPS = [
   'people',
   'pm-plans',
   'glossary',
+  'pm-checklists',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -40,7 +42,8 @@ export const SETUP_STEPS = [
   'company',
   ...SETUP_TEMPLATE_STEPS.slice(0, 5),
   'access',
-  ...SETUP_TEMPLATE_STEPS.slice(5),
+  'pm-plans',
+  'glossary',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
@@ -142,21 +145,35 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
     text('defaultShift', 'Usual shift', 'A shift code from the Shifts file.'),
   ],
   'pm-plans': [
-    text('title', 'Plan name', 'Such as Quarterly PM.', true),
+    text(
+      'title',
+      'Plan name',
+      'Such as Quarterly PM. Leave empty on a PM type row, or to keep the name a plan already has.',
+    ),
     text('machineCode', 'Machine code', 'One machine. Leave empty to plan a whole machine type.'),
     text('category', 'Machine type', 'Every machine of this type. Fill this or Machine code.'),
+    text(
+      'pmType',
+      'PM type',
+      'Leave empty for the full PM. Otherwise a PM type from PM setup, such as Weekly lubrication, with a Machine code.',
+    ),
     {
       key: 'intervalDays',
       header: 'Every (days)',
       kind: 'number',
-      required: true,
-      help: 'How often the job repeats, in days. 90 is every quarter.',
+      help: 'How often the job repeats, in days. 90 is every quarter. A new full PM needs it; on a PM type row, empty keeps what the type says.',
+    },
+    {
+      key: 'hours',
+      header: 'Hours',
+      kind: 'number',
+      help: 'How long one PM takes, in hours, such as 1.5.',
     },
     {
       key: 'lastDoneOn',
       header: 'Last done on',
       kind: 'day',
-      help: 'A date like 2026-11-14. Leave empty if it was never done.',
+      help: 'A date like 2026-11-14. The next PM is counted from it. Leave empty if it was never done.',
     },
   ],
   glossary: [
@@ -168,6 +185,51 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
       kind: 'choice',
       choices: ['gu', 'gu-Latn', 'en'],
       help: 'gu for Gujarati script, gu-Latn for Gujarati in English letters, en for English.',
+    },
+  ],
+  'pm-checklists': [
+    text(
+      'category',
+      'Machine type',
+      'VMC, HMC, Compressor and so on, as the machines list spells it.',
+      true,
+    ),
+    text(
+      'pmType',
+      'PM type',
+      'Leave empty for the full PM. Otherwise a PM type from PM setup that is set for this machine type.',
+    ),
+    text(
+      'section',
+      'Section',
+      'The part of the form the point sits in, such as Mechanical. Optional.',
+    ),
+    text('point', 'Point', 'What to check or measure, such as Spindle oil level.', true),
+    {
+      key: 'mandatory',
+      header: 'Must do',
+      kind: 'choice',
+      choices: YES_NO,
+      help: 'Yes means the PM cannot be closed without it. Leave empty for No.',
+    },
+    {
+      key: 'unit',
+      header: 'Unit',
+      kind: 'choice',
+      choices: PM_READING_UNITS,
+      help: 'Fill it when the point is a reading, such as mm or bar. Leave empty for a plain tick.',
+    },
+    {
+      key: 'min',
+      header: 'Min',
+      kind: 'number',
+      help: 'The lowest allowed reading. Needs a Unit.',
+    },
+    {
+      key: 'max',
+      header: 'Max',
+      kind: 'number',
+      help: 'The highest allowed reading. Needs a Unit.',
     },
   ],
 };

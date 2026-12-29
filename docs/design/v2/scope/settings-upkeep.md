@@ -49,6 +49,17 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | What comes next on each machine                           | Nimish, 23 Dec            | new   | Table under the PMs                                               |
 | The bigger PM covers a smaller one                        | Nimish, 23 Dec            | new   | A tick on the form                                                |
 
+## Upload PM plans and checklists (29 Dec 2026; ADR 0345; wireframe S83, Nimish approved "Approve, build it")
+
+| Item                                                                  | Source        | v2  | Where in v2                                     |
+| --------------------------------------------------------------------- | ------------- | --- | ----------------------------------------------- |
+| PM plans: Download template, Upload, preview before anything is saved | S83, ADR 0345 | new | Upload panel above the PM plans list (admin)    |
+| PM plans file covers the full PM and every PM type, with Hours        | ADR 0345      | new | Template columns listed on the panel            |
+| PM setup: checklist file, one row a point (must do, unit, min, max)   | S83, ADR 0345 | new | Upload panel on PM setup (admin)                |
+| A file never removes or renumbers a point                             | ADR 0345      | new | Server rule; the preview shows new/changed/same |
+
+Nothing removed. Add one stays the list's own Add button.
+
 - 29 Dec (settings button check): day and minute boxes (PM interval, minutes, meter, lead days, ladder after and repeat)
   take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
   was removed.
