@@ -34,6 +34,7 @@ export const SETUP_TEMPLATE_STEPS = [
   'pm-plans',
   'glossary',
   'pm-checklists',
+  'services',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -44,6 +45,7 @@ export const SETUP_STEPS = [
   'access',
   'pm-plans',
   'glossary',
+  'services',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
@@ -59,6 +61,9 @@ const text = (key: string, header: string, help: string, required = false): Setu
 });
 
 const YES_NO = ['Yes', 'No'] as const;
+
+/** The Kind column of the services file, in the Services page's order (ADR 0343). */
+export const SERVICE_KIND_CHOICES = ['AMC and warranty', 'Legal test', 'Calibration'] as const;
 
 export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> = {
   segments: [
@@ -232,6 +237,40 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
       help: 'The highest allowed reading. Needs a Unit.',
     },
   ],
+  // ADR 0343: one line per machine. Type is one of the company's own types under that kind (Settings > Services).
+  services: [
+    text(
+      'machineCode',
+      'Machine code',
+      'The machine the line is on. Must be on the Machines list.',
+      true,
+    ),
+    {
+      key: 'group',
+      header: 'Kind',
+      kind: 'choice',
+      required: true,
+      choices: SERVICE_KIND_CHOICES,
+      help: 'AMC and warranty, Legal test or Calibration.',
+    },
+    text('typeName', 'Type', 'One of the types set under that kind in Settings > Services.', true),
+    {
+      key: 'startsOn',
+      header: 'Start or last test',
+      kind: 'day',
+      required: true,
+      help: 'When the contract started, or when the test or calibration was last done. A date like 2026-01-01.',
+    },
+    {
+      key: 'months',
+      header: 'Months',
+      kind: 'number',
+      required: true,
+      help: 'How long the contract runs, or how long the test stays valid. 12 is one year.',
+    },
+    text('vendor', 'Vendor', 'Who does the work: the machine maker, an inspector, a lab.'),
+    text('reference', 'Reference', 'Contract or certificate number.'),
+  ],
 };
 
 /** The file name of a step's template: `argus-setup-machines.xlsx`. */
@@ -251,8 +290,10 @@ export const SETUP_MAX_ROWS = 5000;
  * The lists a PDF can be read into (ADR 0136). Never People: names are removed from a document's text before it
  * leaves the server, so a list of people would come back as placeholders.
  */
-export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter((step) => step !== 'people');
-export type SetupDocumentStep = Exclude<SetupTemplateStep, 'people'>;
+export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter(
+  (step) => step !== 'people' && step !== 'services',
+);
+export type SetupDocumentStep = Exclude<SetupTemplateStep, 'people' | 'services'>;
 export const isSetupDocumentStep = (step: string): step is SetupDocumentStep =>
   (SETUP_DOCUMENT_STEPS as readonly string[]).includes(step);
 /** One reading is one model call with a bounded answer, so a document is kept short. */

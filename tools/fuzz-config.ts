@@ -145,6 +145,7 @@ export const SOURCES: readonly Source[] = [
   { name: 'roster_entry', sql: rows('roster_entry') },
   { name: 'glossary_term', sql: rows('glossary_term') },
   { name: 'asset_register', sql: rows('asset_register') },
+  { name: 'service_type', sql: rows('service_type') },
   { name: 'position', sql: rows('position') },
   { name: 'plan_snapshot', sql: rows('plan_snapshot') },
   { name: 'import_batch', sql: rows('import_batch') },
@@ -236,6 +237,8 @@ export const PATH_BINDINGS: readonly PathBinding[] = [
   { path: '^/api/v1/roster/\\{id\\}$', params: { id: 'roster_entry' } },
   { path: '^/api/v1/settings/glossary/\\{id\\}$', params: { id: 'glossary_term' } },
   { path: '^/api/v1/settings/registers/\\{id\\}$', params: { id: 'asset_register' } },
+  { path: '^/api/v1/settings/service-types/\\{id\\}$', params: { id: 'service_type' } },
+  { path: '^/api/v1/settings/services/lines/\\{id\\}$', params: { id: 'asset_register' } },
   { path: '^/api/v1/planner/positions/\\{id\\}$', params: { id: 'position' } },
   { path: '^/api/v1/planner/plans/\\{id\\}', params: { id: 'plan_snapshot' } },
   {

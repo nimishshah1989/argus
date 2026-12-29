@@ -10,7 +10,11 @@ import { UploadPanel } from '../setup/Upload.js';
 
 const PM_PLANS_STEP = 'pm-plans' as const;
 import { ladderSpec } from './ladder-spec.js';
-import { ladderSteps, pmTakeaway, registerTakeaway, rosterGaps } from './model.js';
+import { ladderSteps, pmTakeaway, rosterGaps } from './model.js';
+import { useMayKeepServices, useRemind, useServiceTypes } from '../services/api.js';
+import { ServicesBoard } from '../services/Board.js';
+import { servicesLead } from '../services/model.js';
+import type { SetupTemplateStep } from '@uptimo/shared/setup';
 import { pmPlansSpec, type PmPlanDate } from './pm-plans-spec.js';
 import { registersSpec } from './registers-spec.js';
 import { RosterScreen, rosterSpec, todayIn } from './roster-spec.js';
@@ -92,37 +96,44 @@ export function PmPlansView() {
   );
 }
 
+/** The company setup template the Services page loads lines with (one upload path, ADR 0135). */
+const SERVICES_STEP: SetupTemplateStep = 'services';
+
+/**
+ * Settings > Services (S82, ADR 0343; was Asset register): the three kinds with the company's types and reminders,
+ * the services template and upload, then every line on every machine in the generated list.
+ */
 export function RegistersView() {
   const { t } = useTranslation();
   const today = useToday();
+  const keep = useMayKeepServices();
   const rows = useRows(registersSpec);
-  const machines = useLookup<{ id: string; code: string }>(registersSpec as never, 'machines');
-  const lead = today ? registerTakeaway(rows, today) : null;
-  const name = (w: { machineId: string | null; kind: string }) => ({
-    machine: machines.find((m) => m.id === w.machineId)?.code ?? t('plant.registers.noMachine'),
-    kind: t(`plant.registers.kind.${w.kind}`),
-  });
-  const { soonest, next } = lead ?? {};
-  const data: TakeawayData | null =
-    soonest && lead
-      ? {
-          text: [
-            soonest.days < 0
-              ? t('plant.registers.takeaway.ended', { ...name(soonest), days: -soonest.days })
-              : t('plant.registers.takeaway.ends', { ...name(soonest), days: soonest.days }),
-            next && next.days >= 0
-              ? t('plant.registers.takeaway.then', { ...name(next), days: next.days })
-              : null,
-          ]
-            .filter(Boolean)
-            .join(', '),
-          tone: soonest.days < 0 ? 'loss' : soonest.days <= 30 ? 'risk' : 'neutral',
-          tag: name(soonest).kind,
-        }
-      : null;
+  const types = useServiceTypes(keep.may);
+  const remind = useRemind(keep.may);
+  const lead = today ? servicesLead(rows, today) : null;
+  const data: TakeawayData | null = lead
+    ? {
+        text: t('services.lead', {
+          lines: lead.lines,
+          machines: lead.machines,
+          soon: lead.soon,
+          late: lead.late,
+        }),
+        tone: lead.late > 0 ? 'loss' : lead.soon > 0 ? 'risk' : 'neutral',
+        tag: t('services.title'),
+      }
+    : null;
   return (
     <Page lead={data}>
-      <CrudPage spec={registersSpec} />
+      <div className="v2-stack v2-gap-12">
+        <h2 className="v2-h2">{t('services.title')}</h2>
+        <p className="v2-crud-hint">{t('services.intro')}</p>
+        {types.data && remind.data ? (
+          <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
+        ) : null}
+        <UploadPanel step={SERVICES_STEP} />
+        <CrudPage spec={registersSpec} />
+      </div>
     </Page>
   );
 }
