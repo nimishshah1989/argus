@@ -89,8 +89,12 @@ describe('auth guard', () => {
     expect([...PUBLIC_ROUTES].sort()).toEqual([
       'GET /api/v1/brand',
       'GET /api/v1/brand/logo',
+      'GET /api/v1/floor/phone/config',
+      'GET /api/v1/floor/screen/codes',
       'GET /api/v1/health',
       'POST /api/v1/auth/login',
+      'POST /api/v1/floor/phone/events',
+      'POST /api/v1/floor/phone/pair',
     ]);
     const health = await app.inject({ method: 'GET', url: '/api/v1/health' });
     expect(health.statusCode).toBe(200);
