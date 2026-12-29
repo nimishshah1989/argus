@@ -54,6 +54,13 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Duty roster: "Copy to the next 7 days" is as tall as its date box. Machines: "Show all machines" starts at the edge.
 - Words: "The numbers the figures are worked out from" (was "numbers figures"); "live board" in lower case on Groups.
 
+## Round 7 (CSS only, after the final walk on main 9494616: 14 / 21)
+
+- Settings list on a phone: each row is its name, the grey line under it, and the arrow on the right (was three stacked lines with the arrow alone under them).
+- Audit trail: "Older changes" starts at the card's inner edge under "Rows: 50"; on a phone the four filters line up one a row with full-width boxes; From/To labels match Area/Person.
+- Audit pack on a phone: long gap chips wrap as rounded boxes, not tall pills.
+- Services on a phone: the new-type box is as tall as its Add button (44 px).
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table

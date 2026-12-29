@@ -144,3 +144,10 @@
   flex: 1 1 0;
   min-width: 0;
 }
+
+/* Round 7: on a phone the new type's boxes stand as tall as the Add button beside them. */
+@media (max-width: 760px) {
+  .v2-svc-add > input {
+    min-height: 44px;
+  }
+}

@@ -228,6 +228,10 @@
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
 }
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field > label {
+  color: inherit;
+  font-size: inherit;
+}
 .v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field input {
   min-height: 36px;
   height: 36px;
@@ -245,4 +249,53 @@
 /* A list whose rows have no buttons (the row's name is its link) draws no empty sliver of a button column. */
 .v2-app:has(.v2-settings-groups) .v2-table:not(:has(.v2-row-action :is(button, a))) .v2-row-action {
   display: none;
+}
+
+/* Round 7 (final walk). On a phone the Settings list is the page: each row is its name, its line under it in grey,
+   and the arrow on the right, instead of three stacked lines with the arrow alone under the words. */
+@media (max-width: 760px) {
+  .v2-app .v2-settings-groups li > a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-v2-inner);
+    min-height: 44px;
+    padding-block: 6px;
+  }
+  .v2-app .v2-settings-groups li > a > span:first-child {
+    color: var(--color-v2-ink);
+  }
+  .v2-app .v2-settings-groups li > a > span + span {
+    grid-column: 1;
+    color: var(--color-v2-ink-3);
+    font-size: var(--text-v2-secondary);
+  }
+  .v2-app .v2-settings-groups li > a > svg {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+/* A table card's own button under its rows ("Older changes") starts at the card's inner edge, under "Rows: 50". */
+.v2-app:has(.v2-settings-groups) .v2-table-card > .v2-btn {
+  align-self: flex-start;
+  margin: 0 var(--space-v2-pad) var(--space-v2-pad);
+}
+/* Round 7: on a phone the Audit trail's four filters line up, one a row: words in one column, boxes full width. */
+@media (max-width: 760px) {
+  .v2-app:has(.v2-settings-groups) .v2-crud > .v2-table-selects {
+    padding-inline: 0;
+  }
+  .v2-app:has(.v2-settings-groups) .v2-table-selects > :is(.v2-select-field, .v2-date-field) {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    width: 100%;
+  }
+  .v2-app:has(.v2-settings-groups)
+    .v2-table-selects
+    > :is(.v2-select-field, .v2-date-field)
+    > :is(.v2-ss, input) {
+    width: 100%;
+    min-width: 0;
+  }
 }
