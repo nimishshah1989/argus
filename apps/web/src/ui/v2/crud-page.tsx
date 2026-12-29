@@ -343,10 +343,16 @@ function Sheets<Row extends CrudRow>(p: PageProps<Row> & { add: string }) {
 export function CrudPage<Row extends CrudRow>({
   spec,
   lead,
+  tools,
 }: {
   spec: CrudSpec<Row>;
   /** The page's takeaway, drawn under its heading. */
   lead?: ReactNode;
+  /**
+   * Drawn in place of the Add button (S83): the page's own row of actions, given the Add form's opener, so Add one
+   * sits beside Download template and Upload. Without it the page has its plain Add button.
+   */
+  tools?: (add: { label: string; open: () => void }) => ReactNode;
 }): ReactNode {
   const { t } = useTranslation();
   const c = useCrud(spec);
@@ -361,7 +367,9 @@ export function CrudPage<Row extends CrudRow>({
       <h2 className="v2-h2">{t(spec.titleKey)}</h2>
       {lead}
       {spec.introKey ? <p className="v2-crud-hint">{t(spec.introKey)}</p> : null}
-      {spec.addable !== false ? (
+      {tools ? (
+        tools({ label: add, open: () => c.saving.open(null) })
+      ) : spec.addable !== false ? (
         <button type="button" className="v2-btn v2-btn-primary" onClick={() => c.saving.open(null)}>
           {add}
         </button>

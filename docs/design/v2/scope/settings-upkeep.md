@@ -63,3 +63,5 @@ Nothing removed. Add one stays the list's own Add button.
 - 29 Dec (settings button check): day and minute boxes (PM interval, minutes, meter, lead days, ladder after and repeat)
   take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
   was removed.
+
+- 29 Dec (ADR 0345, S83, second PR): on PM plans, Add PM plan moves into the upload panel beside Download template and Upload, with the template's columns and two sample rows under them. Nothing removed.
