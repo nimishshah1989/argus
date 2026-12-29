@@ -24,13 +24,3 @@ class LinkTest {
     }
 }
 
-class MediaKindTest {
-    @Test fun names() {
-        assertEquals("screenshot", FloorRules.mediaKind("Pictures/Screenshots/", false))
-        assertEquals("screenshot", FloorRules.mediaKind("DCIM/Screenshots/", false))
-        assertEquals("photo", FloorRules.mediaKind("DCIM/Camera/", false))
-        assertEquals("screen recording", FloorRules.mediaKind("Movies/ScreenRecordings/", true))
-        assertEquals("video", FloorRules.mediaKind("DCIM/Camera/", true))
-        assertEquals("picture", FloorRules.mediaKind("Pictures/WhatsApp/", false))
-    }
-}

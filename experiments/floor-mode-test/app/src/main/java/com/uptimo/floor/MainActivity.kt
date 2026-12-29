@@ -124,9 +124,7 @@ class MainActivity : AppCompatActivity() {
         }
         val b3 = ui.button("") {
             val perms = mutableListOf<String>()
-            if (Build.VERSION.SDK_INT >= 33) { perms += Manifest.permission.POST_NOTIFICATIONS
-                perms += Manifest.permission.READ_MEDIA_IMAGES; perms += Manifest.permission.READ_MEDIA_VIDEO }
-            else perms += Manifest.permission.READ_EXTERNAL_STORAGE
+            if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
             if (Build.VERSION.SDK_INT >= 31) { perms += Manifest.permission.BLUETOOTH_SCAN; perms += Manifest.permission.BLUETOOTH_ADVERTISE }
             if (Build.VERSION.SDK_INT < 31 || BuildConfig.ACCEPT_IBEACON) perms += Manifest.permission.ACCESS_FINE_LOCATION
             requestPermissions(perms.toTypedArray(), 1)
@@ -148,7 +146,7 @@ class MainActivity : AppCompatActivity() {
         }
         ui.button("Check this phone (runs by itself at shift start)") { selfTest(announce = true) }
         setupButtons = listOf(b1 to "1. Usage access", b2 to "2. Display over other apps",
-            b3 to "3. Notifications, Nearby devices, Photos and videos", b4 to "4. Do Not Disturb access",
+            b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access",
             b5 to "5. Battery: don't optimise", b6 to "6. Notification access")
         ui.body(
             "Switch greyed out? Open App info, tap ⋮ at the top right, \"Allow restricted settings\". " +
@@ -368,7 +366,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun bluetoothAllowed(): Boolean {
         val p = if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
-        return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED && SelfTest.mediaAllowed(this)
+        return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED
     }
 
     companion object {

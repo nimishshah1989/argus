@@ -60,17 +60,6 @@ object FloorRules {
     fun allowedNow(companyList: Set<String>, smsOn: Boolean, smsHere: Set<String>): Set<String> =
         if (smsOn) companyList + smsHere else companyList - smsHere
 
-    /** What a newly saved picture or video is, from its folder. Names vary by brand, so match loosely. */
-    fun mediaKind(path: String, video: Boolean): String {
-        val p = path.lowercase()
-        return when {
-            "screenshot" in p || "screen_shot" in p || "screencapture" in p -> "screenshot"
-            video && ("screenrecord" in p || "screen record" in p || "screen_record" in p || "screen-record" in p) -> "screen recording"
-            "dcim" in p || "camera" in p -> if (video) "video" else "photo"
-            else -> if (video) "video" else "picture"
-        }
-    }
-
     /** Never covered whatever a list says: the status bar, notification shade and Quick Settings. */
     val neverCover: Set<String> = setOf("com.android.systemui")
 

@@ -158,46 +158,43 @@ class UsageWatchService : Service() {
         watchMedia()
     }
 
-    // ---- Screenshots, photos and screen recordings saved during the shift ----
-    // Android lets no ordinary app block a screenshot of another app. What it does allow is seeing
-    // that a new picture or video was saved, and where (Screenshots, Camera, ScreenRecordings).
-    // Only the folder and time are used; the picture is never opened.
-    private var mediaObserver: android.database.ContentObserver? = null
-    private var mediaSince = System.currentTimeMillis() / 1000
+    // ---- Pictures and videos saved while blocking is on ----
+    // Android lets no ordinary app block a screenshot of another app. It does tell any app that a new
+    // picture or video was added to the phone's media store. We use only that signal: no photo
+    // permission, so Uptimo can't open, list or read anyone's pictures, or even see their names.
+    // A new picture while blocked is a screenshot or a lock-screen photo (the camera app is covered).
+    private var imageObserver: android.database.ContentObserver? = null
+    private var videoObserver: android.database.ContentObserver? = null
+    private val seenMedia = LinkedHashSet<String>()
 
     private fun watchMedia() {
-        val obs = object : android.database.ContentObserver(handler) {
-            override fun onChange(selfChange: Boolean) { checkNewMedia() }
+        fun observer(video: Boolean) = object : android.database.ContentObserver(handler) {
+            override fun onChange(selfChange: Boolean, uris: Collection<android.net.Uri>, flags: Int) {
+                if (flags and android.content.ContentResolver.NOTIFY_INSERT != 0) uris.forEach { newMedia(it, video) }
+            }
+            override fun onChange(selfChange: Boolean, uri: android.net.Uri?) {
+                if (Build.VERSION.SDK_INT < 30 && uri != null) newMedia(uri, video)
+            }
         }
         try {
-            contentResolver.registerContentObserver(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, obs)
-            contentResolver.registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, obs)
-            mediaObserver = obs
-        } catch (e: RuntimeException) {}
+            val i = observer(false); val v = observer(true)
+            contentResolver.registerContentObserver(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, i)
+            contentResolver.registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, v)
+            imageObserver = i; videoObserver = v
+        } catch (e: RuntimeException) {
+            Prefs(this).log("Can't watch for screenshots on this phone")
+        }
     }
 
-    private fun checkNewMedia() {
+    private fun newMedia(uri: android.net.Uri, video: Boolean) {
+        val id = uri.lastPathSegment?.takeIf { s -> s.all { it.isDigit() } } ?: return
+        if (!seenMedia.add((if (video) "v" else "i") + id)) return
+        while (seenMedia.size > 200) seenMedia.remove(seenMedia.first())
         val p = Prefs(this)
-        val mode = p.mode()
-        if (mode == FloorRules.Mode.OFF || mode == FloorRules.Mode.SHIFT_ENDED) return
-        for ((uri, video) in listOf(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false,
-                android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI to true)) try {
-            val pathCol = if (Build.VERSION.SDK_INT >= 29) android.provider.MediaStore.MediaColumns.RELATIVE_PATH
-                else @Suppress("DEPRECATION") android.provider.MediaStore.MediaColumns.DATA
-            contentResolver.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DATE_ADDED, pathCol),
-                "${android.provider.MediaStore.MediaColumns.DATE_ADDED} > ?", arrayOf(mediaSince.toString()), null)?.use { cur ->
-                while (cur.moveToNext()) {
-                    mediaSince = maxOf(mediaSince, cur.getLong(0))
-                    val kind = FloorRules.mediaKind(cur.getString(1) ?: "", video)
-                    val where = if (mode == FloorRules.Mode.BLOCKING) "on the floor" else "on a break or in the phone area"
-                    p.log("${kind.replaceFirstChar { it.uppercase() }} saved $where")
-                    Link.record(this, "media_saved", org.json.JSONObject().put("kind", kind)
-                        .put("mode", if (mode == FloorRules.Mode.BLOCKING) "blocking" else if (mode == FloorRules.Mode.ON_BREAK) "break" else "phone_area"))
-                }
-            }
-        } catch (e: SecurityException) {
-            p.logAtMostEvery("mediaperm", 3_600_000, "Photos and videos access is OFF, so screenshots can't be noticed")
-        } catch (e: RuntimeException) {}
+        if (p.mode() != FloorRules.Mode.BLOCKING) return
+        val kind = if (video) "video" else "picture"
+        p.log(if (video) "Video saved on the floor (screen recording or camera)" else "Picture saved on the floor (screenshot or photo)")
+        Link.record(this, "media_saved", org.json.JSONObject().put("kind", kind).put("mode", "blocking"))
     }
 
     /** Music or videos playing in the background on the floor: take audio focus so they pause. */
@@ -271,7 +268,7 @@ class UsageWatchService : Service() {
         restoreDnd()
         try { unregisterReceiver(screenReceiver) } catch (e: RuntimeException) {}
         try { unregisterReceiver(shutdownReceiver) } catch (e: RuntimeException) {}
-        mediaObserver?.let { try { contentResolver.unregisterContentObserver(it) } catch (e: RuntimeException) {} }
+        listOfNotNull(imageObserver, videoObserver).forEach { try { contentResolver.unregisterContentObserver(it) } catch (e: RuntimeException) {} }
         super.onDestroy()
     }
 

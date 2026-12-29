@@ -39,8 +39,6 @@ class SelfTest(private val c: Context) {
             "Allow \"Alarms and reminders\" for Uptimo Floor in App info.")
         checks += Check("notification_access", "Holds back notifications from blocked apps", FloorNotifications.granted(c),
             "Setup step 6: allow Notification access.")
-        checks += Check("media_access", "Notices screenshots and photos", mediaAllowed(c),
-            "Setup step 3: allow Photos and videos (all, not selected ones).")
         val spaces = (c.getSystemService(android.os.UserManager::class.java)?.userProfiles?.size ?: 1)
         checks += Check("second_app_space", "No second app space (dual apps, clone, secure folder, work profile)", spaces <= 1,
             "This phone has a second app space. Apps there can't be blocked; remove it or use the locker.")
@@ -89,10 +87,6 @@ class SelfTest(private val c: Context) {
     }
 
     companion object {
-        /** Full access to photos and videos: Android 14's "selected photos only" hides new screenshots. */
-        fun mediaAllowed(c: Context): Boolean = if (Build.VERSION.SDK_INT >= 33)
-            c.checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        else c.checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
         /** Android 10: first version that reports when a screen stops, which blocking relies on. */
         const val MIN_SDK = 29
