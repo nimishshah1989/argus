@@ -14,7 +14,6 @@ const RAIL = [
   'a: PM',
   'a: Team',
   'a: Reports',
-  'a: Chat',
   'a: Desk',
   'button: Fold the men',
   'button: Menu',
