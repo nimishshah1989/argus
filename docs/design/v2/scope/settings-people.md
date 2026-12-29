@@ -16,3 +16,22 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 - Q4: the two counts come from the lists the pages already load; no new data.
 
 - 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeats the row's own columns, is cut to one line, so a row is two lines high (People rows 190 px to 57 px). The phone keeps the whole line. Nothing removed.
+
+## One People page for people, levels, logins and access (S81, Bhaven's call 29 Dec 2026)
+
+| Item                                                                                  | Source          | v2       | Where in v2                                                                                       |
+| ------------------------------------------------------------------------------------- | --------------- | -------- | ------------------------------------------------------------------------------------------------- |
+| Level per person (Operator to Admin, plus Engineer)                                   | S81             | new      | Access column + person page; Engineer = plant-made role (base supervisor + all Analytics)         |
+| Four access switches Floor, Desk, Analytics, Settings with sub-rights                 | S81             | new      | `areas.ts` maps every capability once; master on/off, sub-right ticks, "Part" when mixed          |
+| A person opens as a full page                                                         | S81, ADR 0170   | new      | `?person=<id>` on People, kit `Drawer` full page, Back                                            |
+| Change a level for everyone, or only this person, with the names listed before saving | S81             | new      | person page "Who does this change?"; "only" reuses or makes a plant-made role                     |
+| Give login, new temporary password, switch login off / on                             | `loginsSpec`    | same     | person page login box (same `/api/v1/logins` calls)                                               |
+| Logins page (usernames, shared phones, roles)                                         | `loginsSpec`    | same     | page kept at `/settings/logins`, off the menu; linked from "Shared floor phones" at People's foot |
+| Who sees what (full map, view as, change log)                                         | settings-access | same     | page kept at `/settings/access`, off the menu; linked from People's foot                          |
+| Job title column                                                                      | `peopleSpec`    | moved    | in the grey line under each name and in the form                                                  |
+| Search name                                                                           | `peopleSpec`    | extended | searches phone too                                                                                |
+
+Notes: built-in roles are not changed by shipping this; every switch shows what the role holds at the plant today. The
+wireframe's "Lands on: Today (Analytics is on)" is shown as the real landing, which follows the base role (supervisor
+and Engineer land on the Desk); landing was not changed (Desk is the default, per the same call). The wireframe's level filter chips are not built yet; sorting by the Role column groups people by level. Rights of their own made with "Only
+this person" stay listed on the Access page, where an unused one can be deleted.

@@ -128,7 +128,7 @@ function Menu({
   return (
     <nav aria-label={t('plant.menu')} className="v2-settings-groups">
       {PLANT_GROUPS.map((group) => {
-        const mine = pages.filter((p) => p.group === group);
+        const mine = pages.filter((p) => p.group === group && p.inMenu !== false);
         const out = linksOf(group, rights);
         if (mine.length === 0 && out.length === 0) return null;
         return (
