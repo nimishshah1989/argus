@@ -242,7 +242,18 @@ const PHONE_LISTS: [string, string[]][] = [
   ['/settings/glossary', [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term']],
   ['/settings/registers', [...SHELL, 'a: Settings', 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
-  ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'h3: Upload many ', 'button: Download tem', 'input: Upload the P', 'button: Add PM plan']],
+  [
+    '/settings/pm-plans',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: PM plans',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the P',
+      'button: Add PM plan',
+    ],
+  ],
   [
     '/settings/pm-types',
     [

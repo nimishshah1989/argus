@@ -193,7 +193,18 @@ export const WIDE_LISTS: [string, string[]][] = [
   ['/settings/glossary', [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term']],
   ['/settings/registers', [...SHELL, ...MENU, 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
-  ['/settings/pm-plans', [...SHELL, ...MENU, 'h2: PM plans', 'h3: Upload many ', 'button: Download tem', 'input: Upload the P', 'button: Add PM plan']],
+  [
+    '/settings/pm-plans',
+    [
+      ...SHELL,
+      ...MENU,
+      'h2: PM plans',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the P',
+      'button: Add PM plan',
+    ],
+  ],
   [
     '/settings/pm-types',
     [

@@ -172,7 +172,7 @@ describe('PM files', () => {
 
   it('says why a checklist row cannot load', async () => {
     const shown = await preview('pm-checklists', POINT, [
-      ['Compressor', '', '', 'Drain the tank', '', '', '', ''],
+      ['Compressor', '', '', 'Drain the water', '', '', '', ''],
       ['Mill', '', '', 'Anything', '', '', '', ''],
       ['Lathe', '', '', 'Tail stock', '', '', 1, ''],
       ['Lathe', '', '', 'Belt', '', 'mm', 5, 2],
