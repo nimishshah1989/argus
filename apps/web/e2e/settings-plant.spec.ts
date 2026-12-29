@@ -14,8 +14,16 @@ test('admin moves a machine to another cell and sets its criticality', async ({
   const wide = testInfo.project.name === 'chromium';
   if (wide) await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
+<<<<<<< HEAD
   await page.goto('/settings/machines?all=1');
   await expect(page.getByRole('heading', { name: 'Machines', exact: true })).toBeVisible();
+=======
+  await page.goto('/settings/machines');
+  // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: 'Machines', exact: true }),
+  ).toBeVisible();
+>>>>>>> plan/settings-menu-seed
   if (wide) {
     await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
     // The upload panel above the list shows the template's columns too (S83): look in the list's own table.
