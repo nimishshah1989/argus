@@ -1,4 +1,15 @@
-# Upload or add one on every list (S83, ADR 0345), PR 1 of 4
+# Upload or add one on every list (S83, ADR 0345)
+
+## PR 2 (S83 layout on every list with a template)
+
+- `CrudPage` takes `tools` (seed): the page's own row in place of its Add button. `UploadPanel` puts the list's Add
+  first, then Download template and Upload, then the template's columns (help on hover) and two sample rows
+  (`SETUP_SAMPLES` in `@uptimo/shared/setup`, checked by `packages/shared/test/setup-samples.test.ts`).
+- On PM plans, Machines, Segments and groups (Groups file), Shifts and Glossary. Not yet on People: the People page
+  was being rebuilt in parallel (PR 1214); add it there next. Segments has a template but no panel of its own yet.
+- Non-admins see only the Add button, as before.
+
+## PR 1
 
 ## Done in this PR
 
