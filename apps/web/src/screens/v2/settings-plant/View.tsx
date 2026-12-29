@@ -2,11 +2,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { GroupReply, MachineReply, ShiftReply } from '@uptimo/shared/plant-settings';
+import type { SetupTemplateStep } from '@uptimo/shared/setup';
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
 import { useNavigate } from 'react-router-dom';
-import { Button } from '../../../ui/v2/button.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
@@ -24,15 +24,19 @@ function Page<Row extends CrudRow>({
   spec,
   lead,
   action,
+  step,
 }: {
   spec: CrudSpec<Row>;
   lead: TakeawayData | null;
   action?: ReactNode;
+  /** The setup template of this list: its Add sits on the upload panel (S83). */
+  step?: SetupTemplateStep;
 }) {
   const takeaway = lead ? <Takeaway data={lead} /> : null;
   return (
     <CrudPage
       spec={spec}
+      tools={step ? (add) => <UploadPanel step={step} add={add} /> : undefined}
       lead={
         action ? (
           <div className="flex flex-col items-start gap-3">
@@ -56,14 +60,12 @@ export function MachinesView() {
       spec={machinesSpec}
       action={
         // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
-        <>
-          <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
-            {t('plant.machines.add')}
-          </Button>
-          <div className="self-stretch">
-            <UploadPanel step="machines" />
-          </div>
-        </>
+        <div className="self-stretch">
+          <UploadPanel
+            step="machines"
+            add={{ label: t('plant.machines.add'), open: () => navigate(ADD_MACHINE_HREF) }}
+          />
+        </div>
       }
       lead={
         lead && {
@@ -84,6 +86,7 @@ export function GroupsView() {
   return (
     <Page
       spec={groupsSpec}
+      step="groups"
       lead={
         lead && {
           text: t(lead.hidden ? 'plant.groups.takeawayHidden' : 'plant.groups.takeaway', {
@@ -109,6 +112,7 @@ export function ShiftsView() {
   return (
     <Page
       spec={shiftsSpec}
+      step="shifts"
       lead={
         lead && {
           text: t(

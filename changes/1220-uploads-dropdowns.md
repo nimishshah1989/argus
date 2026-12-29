@@ -1,0 +1,1 @@
+Downloaded templates now offer dropdowns from the plant's own lists (machine types, segments, groups, PM types, shifts), and the PM plans template lists every machine with its code locked; a machine row left empty is skipped.

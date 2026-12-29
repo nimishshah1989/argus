@@ -91,7 +91,10 @@ export function PmPlansView() {
         : null;
   return (
     <Page lead={data}>
-      <CrudPage spec={pmPlansSpec} lead={<UploadPanel step={PM_PLANS_STEP} />} />
+      <CrudPage
+        spec={pmPlansSpec}
+        tools={(add) => <UploadPanel step={PM_PLANS_STEP} add={add} />}
+      />
     </Page>
   );
 }

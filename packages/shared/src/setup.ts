@@ -273,6 +273,8 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
   ],
 };
 
+export { SETUP_SAMPLES } from './setup-samples.js';
+
 /** The file name of a step's template: `argus-setup-machines.xlsx`. */
 export const setupTemplateFile = (step: SetupTemplateStep): string => `argus-setup-${step}.xlsx`;
 

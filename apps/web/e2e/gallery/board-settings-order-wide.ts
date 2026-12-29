@@ -88,7 +88,6 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: Machines',
       'button: Add machine',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the M',
       'button: All 3',
@@ -115,6 +114,8 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: Shifts',
       'button: Add shift',
+      'button: Download tem',
+      'input: Upload the S',
       'button: Code',
       'button: Starts at',
       'button: Hours',
@@ -124,7 +125,17 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Switch off E',
     ],
   ],
-  ['/settings/groups', [...SHELL, ...MENU, 'h2: Segments and', 'button: Add group']],
+  [
+    '/settings/groups',
+    [
+      ...SHELL,
+      ...MENU,
+      'h2: Segments and',
+      'button: Add group',
+      'button: Download tem',
+      'input: Upload the G',
+    ],
+  ],
   [
     '/settings/lists',
     [
@@ -203,7 +214,17 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Copy to the ',
     ],
   ],
-  ['/settings/glossary', [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term']],
+  [
+    '/settings/glossary',
+    [
+      ...SHELL,
+      ...MENU,
+      'h2: Glossary',
+      'button: Add term',
+      'button: Download tem',
+      'input: Upload the F',
+    ],
+  ],
   [
     '/settings/registers',
     [
@@ -228,7 +249,6 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Add',
       'input: Remind',
       'button: Save',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the S',
       'h2: All service ',
@@ -242,10 +262,9 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...SHELL,
       ...MENU,
       'h2: PM plans',
-      'h3: Upload many ',
+      'button: Add PM plan',
       'button: Download tem',
       'input: Upload the P',
-      'button: Add PM plan',
     ],
   ],
   [
@@ -267,7 +286,6 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the P',
     ],
