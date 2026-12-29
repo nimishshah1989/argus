@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SETUP_TEMPLATES } from '@uptimo/shared';
+import { SETUP_TEMPLATES, type SetupPreview } from '@uptimo/shared';
+import { workbookBytes } from '@uptimo/shared/xlsx';
 import { PASSWORD, startFixture, type Fixture } from './plant-settings-fixture.js';
 
 /**
@@ -60,6 +61,41 @@ describe('a "Setup only" login', () => {
       base: 'admin',
     });
     expect(role.statusCode).toBe(403);
+  });
+
+  it('cannot read, preview or load a logins file, so it never hands out a first password', async () => {
+    const loginsFile = (token: string) =>
+      f.app.inject({
+        method: 'POST',
+        url: '/api/v1/setup/logins/preview',
+        headers: {
+          host: 'plant-a.localhost',
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/octet-stream',
+          'x-file-name': 'logins.xlsx',
+        },
+        payload: Buffer.from(
+          workbookBytes([
+            {
+              name: 'Sheet1',
+              rows: [
+                SETUP_TEMPLATES.logins.map((c) => c.header),
+                ['Test Sneaky', 'test.sneaky', 'Admin'],
+              ],
+            },
+          ]),
+        ),
+      });
+    expect((await loginsFile(setupOnly)).statusCode).toBe(403);
+    const byAdmin = await loginsFile(f.tokens['admin']!);
+    expect(byAdmin.statusCode, byAdmin.body).toBe(200);
+    const { batchId } = byAdmin.json() as SetupPreview;
+    const applied = await f.call('POST', `/api/v1/setup/batches/${batchId}/apply`, setupOnly);
+    expect(applied.statusCode, applied.body).toBe(403);
+    const logins = (await f.call('GET', '/api/v1/logins', f.tokens['admin']!)).json() as {
+      items: { username: string }[];
+    };
+    expect(logins.items.map((l) => l.username)).not.toContain('test.sneaky');
   });
 
   it('is not open to a shared phone', async () => {
