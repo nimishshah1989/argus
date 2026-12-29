@@ -120,6 +120,9 @@ const ARTIFACTS: Record<string, string> = {
        WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
   '0141_fault_code_rule.sql': `SELECT to_regclass('public.fault_code_rule') IS NOT NULL AS installed`,
+  '0150_floor_phones.sql': `SELECT to_regclass('public.floor_phone') IS NOT NULL
+    AND to_regclass('public.floor_log') IS NOT NULL AND to_regclass('public.floor_key') IS NOT NULL
+    AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_floor_log') AS installed`,
   '0140_fault_codes.sql': `SELECT EXISTS (
       SELECT 1 FROM information_schema.columns
        WHERE table_schema = 'public' AND table_name = 'breakdown_report' AND column_name = 'code_source')
@@ -258,8 +261,11 @@ async function ledger(pool: Pool): Promise<string[]> {
  * next run applies them again.
  */
 async function revertBatch1(pool: Pool): Promise<void> {
-  // 0135 (ADR 0316), 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`: newest first, before
-  // all else.
+  // 0150 (ADR 0340), 0135 (ADR 0316), 0095 (ADR 0185) and 0085 (ADR 0165) hang triggers on `person.erasure_hash`:
+  // newest first, before all else.
+  await pool.query(
+    readFileSync(new URL('../migrations/down/0150_floor_phones.down.sql', import.meta.url), 'utf8'),
+  );
   await pool.query(
     readFileSync(
       new URL('../migrations/down/0135_pm_occurrence_requests.down.sql', import.meta.url),

@@ -81,6 +81,21 @@ export function canSetEmergencyChain(ctx: Pick<ActorContext, 'role' | 'grants'>)
   return has(ctx, 'emergency.settings');
 }
 
+/** Floor Mode (ADR 0340): the live page, a person's log and the Excel. */
+export function canViewFloorPhones(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'floor.view');
+}
+
+/** Floor Mode: link and unlink phones, add notes, make code screens. */
+export function canManageFloorPhones(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'floor.manage');
+}
+
+/** Floor Mode: the rules and the code key. */
+export function canSetFloorRules(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
+  return has(ctx, 'floor.settings');
+}
+
 /** What a login's header search looks through. */
 export interface SearchScope {
   machines: boolean;

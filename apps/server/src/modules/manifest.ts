@@ -73,6 +73,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
   safety: ['emergency'],
   // Reports from inside the app (ADR 0285).
   feedback: ['feedback_report'],
+  // Floor Mode phones, their append-only log and the gate-code key (ADR 0340).
+  floor: ['floor_phone', 'floor_log', 'floor_key'],
 };
 
 /** Which modules each module may call (through their index.ts). Acyclic, bottom-up. */
@@ -97,6 +99,7 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   dashboards: ['analytics', 'identity', 'ops'],
   safety: ['accountability', 'identity', 'plant', 'notifications', 'ops'],
   feedback: ['identity', 'files', 'ops'],
+  floor: ['roster', 'identity', 'plant', 'notifications', 'ops'],
 };
 
 /** A call outside CALLS that stays until its ticket removes it; `file` is repo-relative. */

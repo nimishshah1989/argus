@@ -33,10 +33,16 @@ const DATED_TABLES: Record<string, string> = {
     'ADR 0285, 22 Dec 2026: reports from inside the app, kept until GitHub has them (Nimish, thread "Add report-a-bug button", 22 Dec)',
   fault_code_rule:
     'ADR 0331, 24 Dec 2026: word rules a plant approves for the part and fault reader (Nimish, thread "Build part and fault codes", 24 Dec)',
+  floor_phone:
+    'ADR 0340, 29 Dec 2026: phones and code screens linked for Floor Mode (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
+  floor_log:
+    'ADR 0340, 29 Dec 2026: the append-only Floor Mode log (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
+  floor_key:
+    'ADR 0340, 29 Dec 2026: the gate-code key no login may read (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
 };
 
 const ROUTER_TABLES =
-  'person login session push_subscription ticket ticket_event work_segment crew_member breakdown_report breakdown_report_person file import_batch import_row audit_log command_idempotency sla_policy ai_suggestion setting message thread emergency document_question pm_occurrence'.split(
+  'person login session push_subscription ticket ticket_event work_segment crew_member breakdown_report breakdown_report_person file import_batch import_row audit_log command_idempotency sla_policy ai_suggestion setting message thread emergency document_question pm_occurrence floor_log'.split(
     ' ',
   );
 

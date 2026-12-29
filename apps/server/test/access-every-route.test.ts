@@ -19,6 +19,11 @@ const PUBLIC = new Set([
   'GET /api/v1/brand',
   'GET /api/v1/brand/logo',
   'POST /api/v1/auth/login',
+  // ADR 0340: Floor Mode phones and code screens carry a device token, never a sign-in.
+  'POST /api/v1/floor/phone/pair',
+  'GET /api/v1/floor/phone/config',
+  'POST /api/v1/floor/phone/events',
+  'GET /api/v1/floor/screen/codes',
 ]);
 
 /** A real setting and a real list, so the answer is about the role and not about a name nobody knows. */

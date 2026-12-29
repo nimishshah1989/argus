@@ -24,7 +24,8 @@
     "./pm-requests": "./src/pm-requests.ts",
     "./pm-checks": "./src/pm-checks.ts",
     "./pm-day": "./src/pm-day.ts",
-    "./capacity": "./src/capacity/index.ts"
+    "./capacity": "./src/capacity/index.ts",
+    "./floor": "./src/floor/index.ts"
   },
   "dependencies": {
     "@uptimo/shared": "workspace:*"

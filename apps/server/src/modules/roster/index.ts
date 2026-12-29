@@ -6,6 +6,8 @@ export {
   rosterAvailability,
   whoIsFree,
   whoIsOnMachine,
+  plannedShifts,
+  type PlannedShift,
   type OnMachine,
   type RosterAvailability,
 } from './reads.js';

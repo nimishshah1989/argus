@@ -21,6 +21,7 @@ import {
 } from './pm/index.js';
 import { reportsModule } from './reports/index.js';
 import { safetyModule } from './safety/index.js';
+import { floorModule } from './floor/index.js';
 import { searchModule } from './search/index.js';
 import { sparesModule } from './spares/index.js';
 import { rosterAvailability, rosterModule } from './roster/index.js';
@@ -55,5 +56,6 @@ export const modules: readonly ModuleDefinition[] = [
   sparesModule,
   rosterModule,
   safetyModule,
+  floorModule,
   feedbackModule,
 ];
