@@ -58,12 +58,14 @@ export async function plantLists(
 }
 
 /** The hidden sheet holding the dropdowns' lists; a file that has it came from this template. */
-const LISTS = 'Argus lists';
+/** The hidden sheet the dropdowns read. Files downloaded before 29 Dec call it by its old name, still accepted. */
+const LISTS = 'Dropdown lists';
+const TEMPLATE_SHEETS = [LISTS, 'Argus lists'];
 
 /** Whether an uploaded workbook is a downloaded template (it still has the hidden lists sheet). */
 export async function isPlantTemplate(bytes: Buffer): Promise<boolean> {
   try {
-    return (await readXlsxFile(bytes)).some((sheet) => sheet.sheet === LISTS);
+    return (await readXlsxFile(bytes)).some((sheet) => TEMPLATE_SHEETS.includes(sheet.sheet));
   } catch {
     return false;
   }

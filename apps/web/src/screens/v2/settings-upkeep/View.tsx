@@ -174,6 +174,8 @@ export function RosterView() {
   );
 }
 
+const LADDER_STEP = 'escalation-ladder' as const;
+
 export function LadderView() {
   const { t } = useTranslation();
   const steps = ladderSteps(useRows(ladderSpec));
@@ -192,7 +194,7 @@ export function LadderView() {
     : null;
   return (
     <Page lead={data}>
-      <CrudPage spec={ladderSpec} />
+      <CrudPage spec={ladderSpec} tools={(add) => <UploadPanel step={LADDER_STEP} add={add} />} />
     </Page>
   );
 }
