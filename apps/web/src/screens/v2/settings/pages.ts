@@ -92,7 +92,6 @@ export interface PlantPageSpec {
 
 export type EntryKey =
   | 'settingsMenu.entry.company'
-  | 'settingsMenu.entry.machines'
   | 'settingsMenu.entry.pm'
   | 'settingsMenu.entry.words'
   | 'settingsMenu.entry.people'
@@ -101,7 +100,6 @@ export type EntryKey =
 export type TabKey =
   | 'settingsMenu.tab.details'
   | 'settingsMenu.tab.figures'
-  | 'settingsMenu.tab.machines'
   | 'settingsMenu.tab.areas'
   | 'settingsMenu.tab.pmTypes'
   | 'settingsMenu.tab.ownWords'
@@ -143,8 +141,7 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
     key: 'plant.menu.machines',
     group: 'machines',
     needs: 'settings.lists',
-    entryKey: 'settingsMenu.entry.machines',
-    tabKey: 'settingsMenu.tab.machines',
+    // Its menu name and tab are its own name, so a translation of it reaches both (settings-translations.spec).
   },
   // S85 (ADR 0348): areas and types are the Machines tree now; areas and groups is its second tab
   {

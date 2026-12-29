@@ -4,7 +4,6 @@
  */
 export const settingsMenuEn = {
   'settingsMenu.entry.company': 'Company details',
-  'settingsMenu.entry.machines': 'Machines',
   'settingsMenu.entry.pm': 'PM types and plans',
   'settingsMenu.entry.words': 'Part and fault words',
   'settingsMenu.entry.people': 'People and access',
@@ -12,7 +11,6 @@ export const settingsMenuEn = {
   'settingsMenu.entry.audit': 'Audit trail and audit pack',
   'settingsMenu.tab.details': 'Name, logo and time zone',
   'settingsMenu.tab.figures': 'Figures and targets',
-  'settingsMenu.tab.machines': 'Machines',
   'settingsMenu.tab.areas': 'Areas and groups',
   'settingsMenu.tab.pmTypes': 'PMs per machine type',
   'settingsMenu.tab.ownWords': "The plant's own words",
