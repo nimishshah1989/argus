@@ -19,6 +19,12 @@
 - Gallery `board-settings-order` (both sizes, light and dark): 6 pass with the panel's three controls added to
   Machines, PM plans and PM setup (seed). Screenshots on the invented gallery plant in the project files.
 
+## Over existing plans
+
+- A file over plans or checklists that already exist is previewed row by row before anything is saved: new,
+  changed (the columns that change), already there (skipped), cannot load (why). Load writes only what the preview
+  showed; the test loads the same file twice (all "same") and a corrected file ("change" on Max only).
+
 ## Next
 
 - PR 2: on every other list with a template, the panel in the S83 layout (Add one beside Download and Upload, the
