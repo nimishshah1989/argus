@@ -39,7 +39,9 @@ describe('the product name', () => {
         /Uptimo|Argus/.test(
           withoutComments(readFileSync(join(root, p), 'utf8'))
             .replace(FROZEN, '')
-            .replace(PINNED, ''),
+            .replace(PINNED, '')
+            // Keys are code, never shown: only the text people read must say {{product}}.
+            .replace(/'[\w.]+'\s*:/g, ''),
         ),
       );
     expect(typed).toEqual([]);
