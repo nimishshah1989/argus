@@ -108,6 +108,8 @@ export const approvalsReplySchema = z
     on: z.array(z.enum(APPROVAL_KINDS)),
     /** Whether the reader may switch them (the admin's right over the access map). */
     canSwitch: z.boolean(),
+    /** The plant has fewer than two admins, so "access" cannot be turned on: nobody could approve. */
+    oneAdmin: z.boolean(),
     changes: z.array(approvalChangeSchema),
   })
   .strict();

@@ -14,6 +14,48 @@ function who(kind: ApprovalKind): string {
   return kind === 'access' ? 'approvals.who.access' : `approvals.who.${APPROVER[kind]}`;
 }
 
+/** "Access" cannot be turned on while the plant has one admin (nobody could approve); once on, it can be turned off. */
+const lockedOff = (data: ApprovalsReply, kind: ApprovalKind): boolean =>
+  kind === 'access' && data.oneAdmin && !data.on.includes('access');
+
+function SwitchRow(props: {
+  kind: ApprovalKind;
+  on: boolean;
+  disabled: boolean;
+  locked: boolean;
+  onFlip: () => void;
+}) {
+  const { t } = useTranslation();
+  const { kind } = props;
+  return (
+    <tr>
+      <td>
+        {t(`approvals.kind.${kind}`)}
+        {props.locked ? (
+          <span className="v2-sub approvals-note">{t('approvals.oneAdmin')}</span>
+        ) : null}
+      </td>
+      <td className="v2-sub">{t(`approvals.why.${kind}`)}</td>
+      <td>
+        <span className="v2-pill v2-pill-neutral">{t(who(kind))}</span>
+      </td>
+      <td>
+        <button
+          type="button"
+          role="switch"
+          className="v2-switch"
+          aria-checked={props.on}
+          disabled={props.disabled}
+          aria-label={t('approvals.switch', { change: t(`approvals.kind.${kind}`) })}
+          onClick={props.onFlip}
+        >
+          <span aria-hidden className="v2-switch-track" />
+        </button>
+      </td>
+    </tr>
+  );
+}
+
 function Switches({ data }: { data: ApprovalsReply }) {
   const { t } = useTranslation();
   const save = useSwitches();
@@ -40,26 +82,14 @@ function Switches({ data }: { data: ApprovalsReply }) {
         </thead>
         <tbody>
           {APPROVAL_KINDS.map((kind) => (
-            <tr key={kind}>
-              <td>{t(`approvals.kind.${kind}`)}</td>
-              <td className="v2-sub">{t(`approvals.why.${kind}`)}</td>
-              <td>
-                <span className="v2-pill v2-pill-neutral">{t(who(kind))}</span>
-              </td>
-              <td>
-                <button
-                  type="button"
-                  role="switch"
-                  className="v2-switch"
-                  aria-checked={on.includes(kind)}
-                  disabled={!data.canSwitch || save.isPending}
-                  aria-label={t('approvals.switch', { change: t(`approvals.kind.${kind}`) })}
-                  onClick={() => flip(kind)}
-                >
-                  <span aria-hidden className="v2-switch-track" />
-                </button>
-              </td>
-            </tr>
+            <SwitchRow
+              key={kind}
+              kind={kind}
+              on={on.includes(kind)}
+              disabled={!data.canSwitch || save.isPending || lockedOff(data, kind)}
+              locked={lockedOff(data, kind)}
+              onFlip={() => flip(kind)}
+            />
           ))}
         </tbody>
       </table>

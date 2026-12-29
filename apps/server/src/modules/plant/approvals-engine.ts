@@ -92,6 +92,11 @@ async function toReply(
   };
 }
 
+/** Fewer than two admins on a personal login that is on: "another admin" cannot exist, so "access" stays off. */
+export async function oneAdmin(tx: Db, tenantId: string): Promise<boolean> {
+  return (await peopleInRoles(tx, tenantId, ['admin'])).length < 2;
+}
+
 /** What the reader sees: a head, plant head or admin sees every change; anyone else their own. */
 export async function approvalsReply(tx: Db, auth: AuthContext): Promise<ApprovalsReply> {
   const now = Date.now();
@@ -103,6 +108,7 @@ export async function approvalsReply(tx: Db, auth: AuthContext): Promise<Approva
   return {
     on: await readSwitches(tx),
     canSwitch: auth.grants.includes('people.access_map') && !auth.viewingAs,
+    oneAdmin: await oneAdmin(tx, auth.tenantId),
     changes,
   };
 }

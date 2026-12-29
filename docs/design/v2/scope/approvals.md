@@ -10,3 +10,10 @@ New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approval
 | Decided in the last 30 days         | 0349   | new   | Below the waiting list, with who decided and when                                             |
 | Built-in approvals (six, no switch) | S87    | new   | "Always on, built in (no switch)"                                                             |
 | Page explanation box (S84)          | S84    | later | Its three lines ship here; the Settings frame draws them once PR 1219 is merged               |
+
+## Follow-up (29 Dec 2026)
+
+| Item                         | Source              | v2  | Where in v2                                                                                     |
+| ---------------------------- | ------------------- | --- | ----------------------------------------------------------------------------------------------- |
+| Access switch with one admin | coordinator, 29 Dec | new | Switch stays off and says why ("Needs a second admin…") while the plant has one admin           |
+| Spares stock file            | ADR 0349            | new | "Upload that replaces existing rows" also holds a stock file that changes a known spare's stock |
