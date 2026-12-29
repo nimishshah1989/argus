@@ -62,3 +62,10 @@ Nothing is MISSING or DROPPED. The wireframe's own coverage panel agrees: "Nothi
 | Item                              | Source                               | v2   | Where in v2                                                                  |
 | --------------------------------- | ------------------------------------ | ---- | ---------------------------------------------------------------------------- |
 | Words and number formats in place | design sweep checklist (polish only) | same | nothing moved, renamed or removed; only how numbers and one-day labels print |
+
+## Polish only (29 Dec 2026, analytics sweep round 2)
+
+| Item                        | Source                               | v2   | Where in v2                                                                             |
+| --------------------------- | ------------------------------------ | ---- | --------------------------------------------------------------------------------------- |
+| Worst month pill, bar hours | design sweep checklist (polish only) | same | the pill names the report year's own worst month; hours print with one decimal, grouped |
+| Machines-added legend       | design sweep checklist (polish only) | same | reads "Fewer added / More added"; hidden when no machine was added                      |

@@ -53,6 +53,8 @@ export const analyticsReportEn = {
   'annual-report.monthBar': '{hours} h · {n} breakdowns',
   'annual-report.toDate': 'to date',
   'annual-report.worst': 'Worst month',
+  'annual-report.addedLow': 'Fewer added',
+  'annual-report.addedHigh': 'More added',
   'annual-report.costliest': 'Costliest',
   'annual-report.machineBar': '{hours} h · {share}',
   'annual-report.tail':

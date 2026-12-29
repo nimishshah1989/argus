@@ -94,18 +94,33 @@ function numberColumns(table: ReportTable): boolean[] {
   });
 }
 
+/** Columns whose whole numbers are names, not amounts (a year, a code, a rank): never grouped. */
+const NAMED_NUMBERS = /year|code|\bno\b|#|\bid\b/i;
+
+/** A bare "1585" in a number column prints grouped like "3,695" beside it (Indian grouping, as the app prints). */
+const groupedText = (value: string): string =>
+  /^\d{4,}$/.test(value) ? Number(value).toLocaleString('en-IN') : value;
+
 function cellsHtml(
   cells: readonly string[],
   cell: 'td' | 'th',
   numbers: readonly boolean[],
+  header: readonly string[] = [],
 ): string {
   return cells
     .map((value, at) => {
       const numeric = numbers[at] || (cell === 'td' && NUMERIC.test(value)) ? ' class="num"' : '';
-      return `<${cell}${numeric}>${esc(value)}</${cell}>`;
+      const shown =
+        cell === 'td' && numbers[at] && !NAMED_NUMBERS.test(header[at] ?? '')
+          ? groupedText(value)
+          : value;
+      return `<${cell}${numeric}>${esc(shown)}</${cell}>`;
     })
     .join('');
 }
+
+/** A table this short stays on one page instead of leaving its heading and first row alone at a page's foot. */
+const KEEP_TOGETHER = 14;
 
 /** One table; a table sharing the previous one's title keeps one heading, and an empty one says so. */
 function tableHtml(table: ReportTable, previous: ReportTable | undefined): string {
@@ -116,8 +131,9 @@ function tableHtml(table: ReportTable, previous: ReportTable | undefined): strin
   const empty = table.rows.length === 0 && table.title !== '';
   const rows = empty
     ? `<tr><td class="none" colspan="${table.header.length}">None in this period.</td></tr>`
-    : table.rows.map((row) => `<tr>${cellsHtml(row, 'td', numbers)}</tr>`).join('');
-  return `<section class="table-block">${heading}<table><thead><tr>${cellsHtml(
+    : table.rows.map((row) => `<tr>${cellsHtml(row, 'td', numbers, table.header)}</tr>`).join('');
+  const block = table.rows.length <= KEEP_TOGETHER ? 'table-block keep' : 'table-block';
+  return `<section class="${block}">${heading}<table><thead><tr>${cellsHtml(
     table.header,
     'th',
     numbers,
@@ -190,6 +206,7 @@ td.none { color: #8b909a; font-style: italic; }
 h2 { break-after: avoid; }
 thead { display: table-header-group; }
 .chart-block { break-inside: avoid; }
+.table-block.keep { break-inside: avoid; }
 tr { break-inside: avoid; }
 .empty { color: #8b909a; font-style: italic; }
 svg.chart { width: 100%; height: auto; margin-top: 1mm; }

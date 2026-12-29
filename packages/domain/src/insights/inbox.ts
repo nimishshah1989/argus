@@ -40,7 +40,11 @@ function bounceItems(source: FirstFix, input: InsightInput): InboxItem[] {
       kind: 'bounce-back',
       tone: 'loss',
       entities: [{ kind: 'machine', id: b.machineId, label: b.machineCode }],
-      title: `${b.machineCode} broke again ${b.days} days after its ${b.fault} fix`,
+      // "0 days after" and "1 days after" read as typos: the same day, and one day.
+      title:
+        b.days === 0
+          ? `${b.machineCode} broke again the same day as its ${b.fault} fix`
+          : `${b.machineCode} broke again ${b.days} day${b.days === 1 ? '' : 's'} after its ${b.fault} fix`,
       why: `Fixed on ${dmyOf(b.firstDate)}, down again on ${dmyOf(b.repeatDate)} for the same fault.`,
       size: {
         hoursMonth: b.repeatDowntimeHours,
