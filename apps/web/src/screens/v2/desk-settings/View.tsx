@@ -20,6 +20,9 @@ import { useSettingsRail } from '../settings/rail.js';
 import { useWide } from '../../../patterns/wide.js';
 import { useNav } from '../nav.js';
 import { SlaSections } from './SlaSection.js';
+import { UploadPanel } from '../setup/Upload.js';
+
+const SLA_STEP = 'sla' as const;
 import './desk-settings.css';
 import { cellValue, criticalityTakeaway, HIGH, MATRIX_CELLS, type MatrixCell } from './model.js';
 import { holds } from '../../../data/index.js';
@@ -237,6 +240,7 @@ function Editor({
         saving={saving}
         onSave={() => void saveMatrix()}
       />
+      <UploadPanel step={SLA_STEP} />
       <SlaSections online={online} />
       <CriticalitySummary machines={machines} />
     </>
