@@ -274,6 +274,26 @@
     show(0);
     // auto-play only where every step keeps one stage height; on narrower screens steps differ in height and would move the page
     if (auto && !reduce && matchMedia('(min-width: 1024px)').matches) {
+      // hold the stage at its tallest step, so content below never moves between steps
+      const stage = $('.tour-stage', root);
+      const wide = matchMedia('(min-width: 1024px)');
+      const fit = () => {
+        stage.style.minHeight = '';
+        if (!wide.matches) return;
+        const shown = panels.map((p) => p.hidden);
+        let tallest = 0;
+        panels.forEach((p, j) => {
+          panels.forEach((q, k) => (q.hidden = k !== j));
+          tallest = Math.max(tallest, stage.offsetHeight);
+        });
+        panels.forEach((p, j) => (p.hidden = shown[j]));
+        stage.style.minHeight = tallest + 'px';
+      };
+      if (stage) {
+        fit();
+        addEventListener('resize', fit);
+        document.fonts?.ready.then(fit);
+      }
       whenSeen(root, play);
       root.addEventListener('pointerenter', () => playing && stop());
       root.addEventListener('focusin', (e) => e.target !== pause && playing && stop());
@@ -281,6 +301,12 @@
   }
   $$('[data-tabs]').forEach((r) => setupTabs(r, false));
   $$('[data-tour]').forEach((r) => setupTabs(r, true));
+  // a tab row fades at its right edge only when it really scrolls sideways (site.css: .is-scrollable)
+  const tabRows = $$('.tour-tabs, .role-tabs');
+  const markScroll = () => tabRows.forEach((el) => el.classList.toggle('is-scrollable', el.scrollWidth > el.clientWidth + 1));
+  markScroll();
+  addEventListener('resize', markScroll);
+  document.fonts?.ready.then(markScroll);
 
   /* ---------- hero: phone report, Desk lights up, chips move along the rail ---------- */
   $$('[data-hero]').forEach((hero) => {

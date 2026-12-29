@@ -6,7 +6,7 @@
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Find a fix searched for coolant: 40 past fixes. First, VC-07's own repair: coolant filter choked, cleaned, coolant topped up, done by Ojas M, 8 min. Then coolant pump repairs on TC-03, VC-06, VC-03, TC-08 and VC-05, each with what was done, spares, who and repair time.",
+  "alt": "Find a fix searched for coolant after BD-0561 is closed. First result: Ojas M's repair on VC-07, coolant filter choked, cleaned, coolant topped up. Then coolant pump repairs on TC-03, VC-06, VC-03, TC-08 and VC-05, each with what was done, spares, who and repair time.",
   "caption": "Find a fix, searched for coolant.",
   "hotspots": [
    {
@@ -14,7 +14,7 @@
     "y": 0.337,
     "w": 0.276,
     "h": 0.36,
-    "label": "VC-07's repair: what was done, spares, who, repair time"
+    "label": "Ojas's repair on VC-07, now the first result: what was done, the spares and who did it"
    }
   ],
   "file1440": "shots/app/maintenance-fix-1440.webp"

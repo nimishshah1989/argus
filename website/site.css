@@ -1927,13 +1927,17 @@ html:not(.js) .role-tabs {
     --pair-phone: 272px;
   }
 }
-/* tab rows that scroll sideways fade at the right edge, so the cut tab reads as more to scroll */
+/* tab rows that scroll sideways fade at the right edge, so the cut tab reads as more to scroll;
+   site.js adds .is-scrollable only when the row really overflows, so a row that fits is never faded */
 @media (max-width: 1023px) {
   .tour-tabs,
   .role-tabs {
+    scroll-padding-inline: var(--s-4);
+  }
+  .tour-tabs.is-scrollable,
+  .role-tabs.is-scrollable {
     -webkit-mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent);
     mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent);
-    scroll-padding-inline: var(--s-4);
   }
 }
 /* the whole screen in a tile, scaled to the tile's width */

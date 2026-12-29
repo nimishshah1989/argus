@@ -68,84 +68,84 @@
  },
  {
   "key": "hours-priced",
-  "file": "shots/app/management-hours-priced-v2.webp",
+  "file": "shots/app/management-hours-priced-v3.webp",
   "section": "hours-priced",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Money Matters, scrolled to the price of an hour: 1,800 rupees per machine-hour, the same on all 26 machines; below, money lost by problem as a bar chart, tool-change error the largest, then door and limit switch, push button and cable, coolant pressure and flow.",
+  "alt": "Money Matters, scrolled to the price of an hour: 1,800 rupees per machine-hour, the same on all 26 machines; below, money lost by problem as a bar chart, tool-change error the largest at 3.71 lakh, then door and limit switch, push button and cable, coolant pressure and flow.",
   "caption": "Hours lost by problem, priced. Demo company; the figures are made up.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.3,
-    "w": 0.418,
-    "h": 0.176,
+    "y": 0.191,
+    "w": 0.417,
+    "h": 0.198,
     "label": "The price of an hour"
    },
    {
     "x": 0.136,
-    "y": 0.516,
-    "w": 0.845,
-    "h": 0.466,
+    "y": 0.431,
+    "w": 0.844,
+    "h": 0.467,
     "label": "Where the money was lost"
    }
   ],
-  "file1440": "shots/app/management-hours-priced-v2-1440.webp"
+  "file1440": "shots/app/management-hours-priced-v3-1440.webp"
  },
  {
   "key": "response-who",
-  "file": "shots/app/management-response-named.webp",
+  "file": "shots/app/management-response-lead.webp",
   "section": "times-with-names",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Average response time, scrolled to By shift and to every timed breakdown, sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 1 minute; BD-0561 on VC-07 led by Ojas M, 3 minutes; BD-0558 on TC-08 led by Ojas M, 11 minutes; older demo records below with no lead named.",
-  "caption": "Response time, every breakdown sorted by who led the work. Demo company; its older records were loaded without a lead, so they show a dash.",
+  "alt": "Average response time, scrolled to By who led the work: Ojas M, 2 breakdowns, 7 minutes on average; Shaurya N, 1 breakdown, 1 minute; older demo records with nobody named, 362. Below, by shift, then every timed breakdown: BD-0561 on VC-07, led by Ojas M, 3 minutes.",
+  "caption": "Response time, split by who led the work. Demo company; its older records were loaded without a lead, so they count as Nobody named.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.091,
-    "w": 0.5,
-    "h": 0.216,
-    "label": "By shift"
+    "y": 0.087,
+    "w": 0.538,
+    "h": 0.269,
+    "label": "By who led the work"
    },
    {
-    "x": 0.137,
-    "y": 0.441,
+    "x": 0.136,
+    "y": 0.727,
     "w": 0.843,
-    "h": 0.157,
-    "label": "Sorted by who led the work"
+    "h": 0.052,
+    "label": "BD-0561 on VC-07, led by Ojas M"
    }
   ],
-  "file1440": "shots/app/management-response-named-1440.webp"
+  "file1440": "shots/app/management-response-lead-1440.webp"
  },
  {
   "key": "repair-who",
-  "file": "shots/app/management-repair-named.webp",
+  "file": "shots/app/management-repair-lead.webp",
   "section": "times-with-names",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Average hands-on repair time, scrolled the same way: by shift, then every timed breakdown sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 4 minutes; BD-0561 on VC-07 led by Ojas M, 9 minutes; BD-0558 on TC-08 led by Ojas M, 41 minutes; older demo records below with no lead named.",
-  "caption": "Repair time, sorted the same way. Demo company; its older records were loaded without a lead, so they show a dash.",
+  "alt": "Average hands-on repair time, scrolled to By who led the work: Ojas M, 2 breakdowns, 25 minutes on average; Shaurya N, 1 breakdown, 4 minutes; older demo records with nobody named. Below, by shift, then every timed breakdown: BD-0561 on VC-07, led by Ojas M, 9 minutes.",
+  "caption": "Repair time, split the same way. Demo company; its older records were loaded without a lead, so they count as Nobody named.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.091,
-    "w": 0.5,
-    "h": 0.216,
-    "label": "By shift"
+    "y": 0.087,
+    "w": 0.538,
+    "h": 0.269,
+    "label": "By who led the work"
    },
    {
-    "x": 0.137,
-    "y": 0.441,
+    "x": 0.136,
+    "y": 0.727,
     "w": 0.843,
-    "h": 0.157,
-    "label": "Sorted by who led the work"
+    "h": 0.052,
+    "label": "BD-0561 on VC-07, led by Ojas M"
    }
   ],
-  "file1440": "shots/app/management-repair-named-1440.webp"
+  "file1440": "shots/app/management-repair-lead-1440.webp"
  },
  {
   "key": "monthly",
