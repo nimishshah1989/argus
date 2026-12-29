@@ -7,8 +7,7 @@
  * Shifts (ticket 789, ADR 0054) list the table's sort headers, then each row's own column controls before its Edit and
  * switch buttons, and a list under 10 rows has no search box (ADR 0036 R13); no other control is dropped. S26-8
  * (ticket 795) puts /desk/settings in the shell too: each machine code becomes an EntityChip button, and the read-only
- * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: a machine's name is a link to its page, so
- * each machine chip on the board and on /desk/settings reads `a:` where it read `button:`; no control moved.
+ * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: machine names are links (`a:`), not buttons.
  */
 import { BOARD_SHELL, PIN, SHELL } from './board-settings-shell.js';
 import { framed } from './board-settings-order-frame.js';
