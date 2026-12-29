@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { getMe, getState, listTickets, type TicketListQuery } from '../../../api.js';
+import { holdsAny } from '../../../data/index.js';
 import { mayOpenDesk } from '../../../roles.js';
 import { Icon, type IconName } from '../../../ui/v2/icons.js';
 import { breakdownCount } from '../../desk/openLists.js';
@@ -13,7 +14,7 @@ import { DESK_CHAT_PATH, useChatUnread } from './chat-tab.js';
 import './phone-app.css';
 
 /** The five places of the phone app's maintenance login, in its order (Bhaven's review row 73). */
-export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'chat' | 'report' | 'live';
+export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'chat' | 'actions' | 'report' | 'live';
 
 const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
   { key: 'open', to: '/desk', icon: 'list' },
@@ -21,6 +22,8 @@ const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
   { key: 'pm', to: '/desk/pm', icon: 'clock' },
   { key: 'team', to: '/desk/team', icon: 'people' },
   { key: 'chat', to: DESK_CHAT_PATH, icon: 'inbox' },
+  // The Actions board (ADR 0350): for its own right or Analytics.
+  { key: 'actions', to: '/desk/actions', icon: 'decision' },
   { key: 'report', to: '/floor', icon: 'alert' },
   { key: 'live', to: '/desk/board', icon: 'cell' },
 ];
@@ -59,9 +62,11 @@ export function DeskTabBar({ current }: { current: DeskTab }): ReactNode {
     mine,
     chat,
   };
-  const shown = TABS.filter(
-    ({ key }) =>
-      (key !== 'open' && key !== 'mine' && key !== 'pm' && key !== 'team') || mayOpen(key, me.role),
+  const shown = TABS.filter(({ key }) =>
+    key === 'actions'
+      ? holdsAny(me.role, ['actions.board', `analytics.view`])
+      : (key !== 'open' && key !== 'mine' && key !== 'pm' && key !== 'team') ||
+        mayOpen(key, me.role),
   );
   return (
     <nav className="v2-desk-tabbar" aria-label={t('deskApp.tabs')}>

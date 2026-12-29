@@ -70,6 +70,7 @@ function usePrefetchPages(): void {
 }
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
 const DeskChatPage = page(() => import('./screens/v2/desk/chat-page.js'), 'DeskChatPage');
+const DeskActionsPage = page(() => import('./screens/v2/desk/actions/Page.js'), 'DeskActionsPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
@@ -152,6 +153,7 @@ const CHAT_ROUTES = (
   <>
     <Route path="/chat" element={<ChatRoute />} />
     <Route path="/desk/chat" element={<DeskChatPage />} />
+    <Route path="/desk/actions" element={<DeskActionsPage />} />
   </>
 );
 

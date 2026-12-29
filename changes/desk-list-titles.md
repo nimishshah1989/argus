@@ -1,0 +1,1 @@
+Desk Open tab: Breakdowns, Tasks and Work each open with a coloured title band (red, amber, blue), and rows in the narrow columns line up (clock and Longest tag on one line, task reason under the task).

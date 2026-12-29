@@ -194,3 +194,13 @@ ticket page's status pill is the only "Waiting" in a header. Nothing added or re
 24-Dec-2026 (Nimish on the Desk's Mine tab): from 1024 px wide, "Download my day report", "Download team day report" and
 "Find a fix" are normal buttons at the top right, on the tabs' line; a phone keeps the big buttons. A row's "Reported" and
 "Running since" show the date when it is not today. Nothing added or removed.
+
+## Actions board (29 Dec 2026, ADR 0350, wireframe S88)
+
+| Item                                 | Source                      | v2  | Where in v2                                                                                      |
+| ------------------------------------ | --------------------------- | --- | ------------------------------------------------------------------------------------------------ |
+| Actions tab                          | Nimish, 29 Dec (card)       | new | Desk tab after Chat, for the Actions right or Analytics                                          |
+| Counts                               | S88                         | new | Open for you, Nobody has it, Waiting on you, Given to you                                        |
+| Columns                              | S88                         | new | Waiting on you, Given to you, Fix now, Check soon, Decide, Plan ahead; an empty column is hidden |
+| Give to someone                      | Action Center assign (0111) | new | On each card nobody has: owner, due date, note; nudges and Team Focus actions                    |
+| Plant trends, risk scores, good news | Action Center               | —   | Stay on Analytics' Action Center, not on the board                                               |

@@ -24,6 +24,7 @@
 .v2-setup-panel {
   align-self: stretch;
 }
+<<<<<<< HEAD
 /* What "Upload from Excel" opens: the template buttons, the sample table and a chosen file's preview. */
 .v2-setup-fold {
   display: flex;
@@ -39,6 +40,14 @@
   align-items: center;
   gap: var(--space-v2-inner);
 }
+=======
+/* The file picker is a kit button on the buttons' line; the browser's box inside it is never drawn. */
+.v2-setup-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+>>>>>>> origin/main
 .v2-setup-file label {
   cursor: pointer;
 }
