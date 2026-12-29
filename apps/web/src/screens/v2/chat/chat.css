@@ -260,6 +260,42 @@
   align-items: flex-end;
   gap: 8px;
 }
+/* 29 Dec polish: "New chat" and "About a machine" as one form, labels in one column, pickers one width and height,
+   the New room button under them on the pickers' left edge. */
+.v2-app .v2-chat-start {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+}
+.v2-app .v2-chat-start > .v2-select-field {
+  display: contents;
+}
+.v2-app .v2-chat-start > .v2-select-field > label {
+  white-space: nowrap;
+}
+.v2-app .v2-chat-start > .v2-select-field > :not(label) {
+  width: 100%;
+  max-width: none;
+  min-height: 36px;
+}
+.v2-app .v2-chat-start > :not(.v2-select-field) {
+  grid-column: 2;
+  justify-self: start;
+}
+.v2-app .v2-chat-start > .v2-chat-newroom {
+  grid-column: 1 / -1;
+}
+/* The five filters stay on one line in the list's width; each takes its share. */
+.v2-app .v2-chat-tools .v2-segmented {
+  flex-wrap: nowrap;
+}
+.v2-app .v2-chat-tools .v2-segmented > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
 .v2-chat-back {
   display: none;
 }

@@ -124,3 +124,41 @@
     min-height: 88px;
   }
 }
+
+/* 29 Dec polish: an empty Tasks or Work list keeps its coloured band like Breakdowns (the kit's one-line empty card
+   had dropped the band, so the three lists side by side looked like three different things). Its "Nothing here" line
+   sits under the band. */
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button)) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-v2-inner);
+  padding-block: 0 var(--space-v2-inner);
+}
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button))
+  > .v2-card-head {
+  display: flex;
+}
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button))
+  > .v2-card-head
+  > div {
+  display: block;
+}
+
+/* 29 Dec polish: a form's card on a Desk page (Edit breakdown) is not an empty list. The one-line empty-list rule ran
+   its title and fields together, so each card's fields started at a different place. Form cards stack: title, then
+   fields, all on one left edge. */
+.v2-app .v2-desk form .v2-card.v2-pad.v2-stack:has(input, select, textarea) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  padding-block: var(--space-v2-pad);
+}

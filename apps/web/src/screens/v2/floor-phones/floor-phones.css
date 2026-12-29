@@ -281,3 +281,19 @@
 .v2-fp-rule .v2-fp-why {
   max-width: 52ch;
 }
+
+/* 29 Dec polish: the person is the row's header for screen readers, not a column head. The kit's head look (sticky,
+   grey, small) put the name at the bottom of its row in small type; it reads in the row's own look, centred like the
+   rest. A cell name keeps to one line. */
+.v2-app .v2-fp-table th[scope='row'] {
+  position: static;
+  background: none;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+  vertical-align: middle;
+}
+.v2-app .v2-fp-table td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
