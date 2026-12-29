@@ -20,3 +20,14 @@
   align-items: flex-end;
   gap: var(--space-v2-inner);
 }
+/* A list's upload panel (S83): fills its column; the sample table scrolls inside it on a narrow screen. */
+.v2-setup-panel {
+  align-self: stretch;
+}
+.v2-setup-look {
+  overflow-x: auto;
+}
+/* The kit's sticky table head floats down inside a scrolling box (pm-dates.css has the same fix): here it stays put. */
+.v2-setup-look .v2-table th {
+  position: static;
+}
