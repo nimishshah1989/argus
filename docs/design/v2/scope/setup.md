@@ -23,3 +23,10 @@ What the page shows, top to bottom:
 Not built in the first pull request, by ADR 0135: reading PDFs (second pull request), a Google Drive folder, spares, document numbers.
 
 29 Dec 2026 (ADR 0345): the card's upload is now one shared panel, also shown on PM plans, PM setup and Machines. The PM plans template gains PM type and Hours. A PM checklist file exists, but its upload sits on PM setup, not on this page's checklist.
+
+## Services step (29 Dec 2026; S82, ADR 0343)
+
+| Item                                       | Source         | v2  | Where in v2                                                                                    |
+| ------------------------------------------ | -------------- | --- | ---------------------------------------------------------------------------------------------- |
+| Services template and upload               | Nimish, 29 Dec | new | Last step of company setup and on Settings > Services: machine code, kind, type, start, months |
+| A row for a machine and type already there | ADR 0343       | new | Renews that line in place (counts as a change), so a yearly file does not double the lines     |
