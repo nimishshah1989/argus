@@ -50,7 +50,32 @@ describe('level filter and Set level', () => {
     expect(level.allKey).toBe('people.levelAll');
     expect(level.value(person('a', 'A'), ctx)).toBe('people.role.technician');
     expect(level.value(person('c', 'C'), ctx)).toBe('people.login.none');
-    expect(spec.chips).toBeUndefined();
+  });
+
+  // 29 Dec, second pass: who can sign in, who has no login and who is switched off, as chips with counts.
+  it('adds chips for can sign in, no login and switched off', () => {
+    const chips = spec.chips!(ctx);
+    expect(chips.map((chip) => chip.code)).toEqual(['login', 'none', 'off']);
+    const rows = [person('a', 'A'), person('c', 'C'), { ...person('b', 'B'), active: false }];
+    expect(chips.map((chip) => rows.filter(chip.test).map((row) => row.id))).toEqual([
+      ['a'],
+      ['c'],
+      ['b'],
+    ]);
+  });
+
+  it('orders people by team, then heads first and no login last, switched-off people at the end', () => {
+    const team = spec.columns![0]!;
+    const rows = [
+      { ...person('c', 'Chirag'), team: 'maintenance' },
+      { ...person('b', 'Bina'), team: 'production' },
+      { ...person('a', 'Asha'), team: 'maintenance' },
+      { ...person('d', 'Dev'), team: 'maintenance', active: false },
+    ] as PersonAdmin[];
+    const sorted = [...rows].sort((x, y) =>
+      String(team.sortKey!(x, ctx)).localeCompare(String(team.sortKey!(y, ctx))),
+    );
+    expect(sorted.map((row) => row.name)).toEqual(['Asha', 'Chirag', 'Bina', 'Dev']);
   });
 
   it('puts Set level first, names everyone and their level now, and refuses a person with no login by name', async () => {

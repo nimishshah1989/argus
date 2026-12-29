@@ -70,3 +70,18 @@ Nimish, 29 Dec: the table ran off the right edge, the grey line was cut off and 
 | Edit a person's details | kit    | moved   | person page, "Edit details" (same form and fields)                                 |
 | Switch off one person   | kit    | moved   | person page, "Switch off" with the reason and its hint; bulk bar keeps it for many |
 | Some of a part          | S81    | changed | "(part)" written under the part's name; the intro's legend sentence is gone        |
+
+## Colour per level, Access in words, sorted by team (29 Dec 2026, second pass)
+
+| Item                   | Source       | v2      | Where in v2                                                                                       |
+| ---------------------- | ------------ | ------- | ------------------------------------------------------------------------------------------------- |
+| Level                  | S81          | changed | coloured pill per level, word always inside; No login amber with icon; Switched off grey, row dim |
+| Last sign-in           | `peopleSpec` | changed | grey line under the level ("Signed in 29 Dec" / "Never signed in")                                |
+| Access (four parts)    | S81          | changed | one column per part (Floor, Desk, Analytics, Settings): "✓ Full", "Some", or a dash for none      |
+| Shift                  | `peopleSpec` | moved   | grey line under the team, with the cell                                                           |
+| Phone                  | `peopleSpec` | moved   | grey line under the name when there is one; missing phones still counted in the takeaway          |
+| Order                  | S81          | changed | by team, heads first, no login after logins, switched-off people last; every heading still sorts  |
+| Status chips           | S81          | added   | Everyone, Can sign in, No login, Switched off, each with its count                                |
+| Upload People / Logins | S83          | changed | one "Upload from Excel" button opens both files, one under the other                              |
+| Erased-name flag       | S81          | changed | amber tag "Check: same name as a removed person"                                                  |
+| Phone (390 px)         | kit          | changed | name, level and the row's button only; team via the Team filter                                   |

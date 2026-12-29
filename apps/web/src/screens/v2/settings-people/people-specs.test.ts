@@ -70,14 +70,29 @@ const column = (key: string) => peopleSpec.columns!.find((c) => c.labelKey === k
 const html = (node: unknown) => renderToStaticMarkup(createElement(Fragment, null, node as never));
 
 describe('the people list fits a laptop and says each thing once (29 Dec)', () => {
-  it('has seven short columns: name, team and cell, shift, level, access, phone (ticks and buttons apart)', () => {
+  // 29 Dec, second pass: the shift sits under the team, the mostly-empty Phone column is gone (the phone sits under the
+  // name), and each of the four parts has its own column saying Full, Some or a dash.
+  it('has the name, team, level and one column per part of the app (ticks and buttons apart)', () => {
     expect(peopleSpec.columns!.map((c) => c.labelKey)).toEqual([
       'people.teamCell',
-      'people.shift',
       'people.level',
-      'people.access',
-      'people.phoneShort',
+      'people.area.floor',
+      'people.area.desk',
+      'people.area.analytics',
+      'people.area.settings',
     ]);
+  });
+
+  it('opens sorted by team, with a band per team', () => {
+    expect(column('people.teamCell').initialSort).toBe('asc');
+    expect(column('people.teamCell').group!(asha, ctxWith([]))).toBe('maintenance');
+    expect(column('people.teamCell').group!({ ...asha, active: false }, ctxWith([]))).toBe('off');
+  });
+
+  it('puts a phone under the name when there is one, and says plainly when a name matches a removed person', () => {
+    const look = peopleSpec.look!({ ...asha, phone: '+919876543210', pending: true }, ctxWith([]));
+    expect(look.sub).toBe('Technician · +919876543210');
+    expect(html(look.tag)).toContain('people.pending');
   });
 
   it("keeps only the job title under the name, never the row's own columns again", () => {
@@ -99,8 +114,10 @@ describe('the people list fits a laptop and says each thing once (29 Dec)', () =
     expect(row).not.toContain('people.phone.none');
   });
 
-  it('shows the shift by its code', () => {
-    expect(html(column('people.shift').cell(asha, ctxWith([])))).toContain('people.shiftCode:A');
+  it('shows the cell and the shift by its code under the team', () => {
+    const cell = html(column('people.teamCell').cell(asha, ctxWith([])));
+    expect(cell).toContain('people.cellN:4');
+    expect(cell).toContain('people.shiftCode:A');
   });
 
   it("opens the person from the row's own button: Open with a login, Give login without", () => {
