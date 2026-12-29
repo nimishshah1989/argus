@@ -155,4 +155,11 @@ export const peopleEn = {
   'people.phones.manage': 'Add or change floor phones',
   'people.accessMap': 'Full access map, view as, change log',
   'people.personPage': '{{name}}',
+  'people.level.own': 'Own rights',
+  'people.bulk.level': 'Set level',
+  'people.bulk.level.title': 'Set the level of {{count}} people',
+  'people.bulk.level.hint':
+    'Each person moves onto the level as it stands; their switches follow it.',
+  'people.bulk.level.who': 'Now: {{list}}.',
+  'people.bulk.level.noLogin': '{{name}} has no login yet; give one on their page first',
 };

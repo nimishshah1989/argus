@@ -1,0 +1,77 @@
+import type { QueryClient } from '@tanstack/react-query';
+import type { TFunction } from 'i18next';
+import type { AccessRole } from '@uptimo/shared/access';
+import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
+import type { CrudBulkAction, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
+import { personalLogin } from './access-cell.js';
+import { levelMover } from './access-save.js';
+import { LEVELS, standingOf, type Level } from './levels.js';
+
+type Access = { roles: AccessRole[]; logins: LoginAdmin[] };
+
+/** Where a person stands: a level, rights of their own, or no login yet. */
+export function levelKey(person: PersonAdmin, access: Access): Level | 'own' | 'none' {
+  const login = personalLogin(access.logins, person.id);
+  if (!login) return 'none';
+  return standingOf(login, access.roles).level ?? 'own';
+}
+
+const levelWord = (key: Level | 'own' | 'none', c: CrudCtx) => {
+  if (key === 'engineer') return c.t('people.level.engineer');
+  if (key === 'own') return c.t('people.level.own');
+  if (key === 'none') return c.t('people.login.none');
+  return c.t(`people.role.${key}`);
+};
+
+/** The level chips (S81): one per level, then rights of their own and no login, beside the team chips. */
+const levelChips = (access: Access) => (c: CrudCtx) =>
+  [...LEVELS, 'own' as const, 'none' as const].map((key) => ({
+    code: `level-${key}`,
+    name: levelWord(key, c),
+    test: (row: PersonAdmin) => levelKey(row, access) === key,
+  }));
+
+/**
+ * "Set level" over the ticked people (S81): the confirmation names each person and the level they are on now. A
+ * person with no login is refused by name, so nobody is skipped silently; give them a login first.
+ */
+function setLevel(access: Access, client: QueryClient, t: TFunction): CrudBulkAction<PersonAdmin> {
+  const move = levelMover(access.roles);
+  return {
+    id: 'level',
+    labelKey: 'people.bulk.level',
+    titleKey: 'people.bulk.level.title',
+    hintKey: 'people.bulk.level.hint',
+    field: {
+      name: 'level',
+      labelKey: 'people.level',
+      choices: (c) => LEVELS.map((key) => ({ value: key, label: levelWord(key, c) })),
+    },
+    preview: (rows, c) =>
+      c.t('people.bulk.level.who', {
+        list: rows.map((row) => `${row.name} (${levelWord(levelKey(row, access), c)})`).join(', '),
+      }),
+    run: async (row, values) => {
+      const login = personalLogin(access.logins, row.id);
+      if (!login) throw new Error(t('people.bulk.level.noLogin', { name: row.name }));
+      await move(login, values.level as Level);
+      await Promise.all(
+        ['logins', 'access'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+      );
+    },
+  };
+}
+
+/** The People spec with the level chips and "Set level" added, drawn from this plant's access map. */
+export function withLevels(
+  spec: CrudSpec<PersonAdmin>,
+  access: Access,
+  client: QueryClient,
+  t: TFunction,
+): CrudSpec<PersonAdmin> {
+  return {
+    ...spec,
+    chips: levelChips(access),
+    bulk: { actions: [setLevel(access, client, t), ...(spec.bulk?.actions ?? [])] },
+  };
+}
