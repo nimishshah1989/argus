@@ -5,7 +5,6 @@ import { missingColumns } from '@uptimo/shared/setup-columns';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Notice } from '../../../ui/v2/notice.js';
-import { SelectField } from '../../../ui/v2/select-field.js';
 import { columnLetter, type FileColumn } from './column-match.js';
 
 /** The table's three columns: their heading, a few values, and the reading to change. */
@@ -26,13 +25,21 @@ function useColumnTable(step: SetupTemplateStep, choose: (at: number, key: strin
       key: 'reads',
       label: t('setup.columns.reads'),
       cell: (c) => (
-        <SelectField
-          label={t('setup.columns.readsFor', { column: name(c) })}
-          all={t('setup.columns.leaveOut')}
-          value={c.key ?? ''}
-          options={options}
-          onChange={(key) => choose(c.at, key)}
-        />
+        // Always the plain list, even for a template of many columns: one choice a row, read at a glance.
+        <label className="v2-select-field">
+          <select
+            aria-label={t('setup.columns.readsFor', { column: name(c) })}
+            value={c.key ?? ''}
+            onChange={(e) => choose(c.at, e.target.value)}
+          >
+            <option value="">{t('setup.columns.leaveOut')}</option>
+            {options.map((o) => (
+              <option key={o.key} value={o.key}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
       ),
     },
   ];
