@@ -61,6 +61,12 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Audit pack on a phone: long gap chips wrap as rounded boxes, not tall pills.
 - Services on a phone: the new-type box is as tall as its Add button (44 px).
 
+## Round 8 (after the round 7 re-walk)
+
+- Phone Settings list: the rows that open another page (Data checklist, Severity and SLA, Emergencies) get the same arrow and dark name as the others (settings/menu.tsx, seed plan/settings-polish-8-seed).
+- Audit trail at 1440: the filter row starts at the page's left edge, like the heading and Export CSV.
+- Not changed, on purpose: tables whose last row is cut at the bottom of the card. That's the kit's scrolling table box (it scrolls inside), so it belongs to the shared parts. The PM plans phone gap between the title and Edit is handled by the shared thread's PR 1284.
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table

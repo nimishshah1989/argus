@@ -272,6 +272,9 @@
   }
   .v2-app .v2-settings-groups li > a > svg {
     grid-column: 2;
+    grid-row: 1;
+  }
+  .v2-app .v2-settings-groups li > a:has(> span + span) > svg {
     grid-row: 1 / span 2;
   }
 }
@@ -281,10 +284,11 @@
   margin: 0 var(--space-v2-pad) var(--space-v2-pad);
 }
 /* Round 7: on a phone the Audit trail's four filters line up, one a row: words in one column, boxes full width. */
+/* The Audit trail's filters start at the page's left edge, under its heading and beside Export CSV. */
+.v2-app:has(.v2-settings-groups) .v2-crud > .v2-table-selects {
+  padding-inline: 0;
+}
 @media (max-width: 760px) {
-  .v2-app:has(.v2-settings-groups) .v2-crud > .v2-table-selects {
-    padding-inline: 0;
-  }
   .v2-app:has(.v2-settings-groups) .v2-table-selects > :is(.v2-select-field, .v2-date-field) {
     display: grid;
     grid-template-columns: 56px 1fr;
