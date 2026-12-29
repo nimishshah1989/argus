@@ -70,7 +70,15 @@ class UsageWatchService : Service() {
     }
 
     /** Home screens and keyboards on this phone, plus dialers: always allowed. See [PhoneApps]. */
-    private val phoneAllowed: Set<String> get() = PhoneApps.get(this).let { it.homeAndKeyboards + it.dialers - it.sms }
+    private val phoneAllowed: Set<String> get() = PhoneApps.get(this).let {
+        it.homeAndKeyboards + it.dialers + listOfNotNull(it.callOnlyDialer?.takeIf { callRingingOrOn() }) - it.sms
+    }
+
+    /** A real phone call is ringing or on (not a WhatsApp-style internet call). Needs no permission. */
+    private fun callRingingOrOn(): Boolean {
+        val mode = getSystemService(android.media.AudioManager::class.java)?.mode
+        return mode == android.media.AudioManager.MODE_RINGTONE || mode == android.media.AudioManager.MODE_IN_CALL
+    }
 
     /** SMS apps on this phone: open on the floor only while the company allows SMS. */
     private val smsHere: Set<String> get() = PhoneApps.get(this).sms

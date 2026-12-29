@@ -70,7 +70,30 @@ object FloorRules {
     fun trustedApps(
         known: Set<String>, defaults: List<String>, handlers: List<String>,
         isSystem: (String) -> Boolean, systemHandlersToo: Boolean = true,
-    ): Set<String> = known + defaults + (if (systemHandlersToo) handlers.filter(isSystem) else emptyList())
+    ): Set<String> = known + defaults + (if (systemHandlersToo) handlers.filter(isSystem) else emptyList()) - neverTrust
+
+    /** Chat, social and video apps: never trusted as a phone app, even if preinstalled by the maker or set as a default. */
+    val neverTrust: Set<String> = setOf(
+        "com.whatsapp", "com.whatsapp.w4b", "com.facebook.katana", "com.facebook.lite", "com.facebook.orca",
+        "com.facebook.mlite", "com.instagram.android", "com.instagram.lite", "org.telegram.messenger",
+        "org.thunderdog.challegram", "com.snapchat.android", "com.google.android.youtube", "com.zhiliaoapp.musically",
+        "com.sharechat.app", "in.mohalla.sharechat", "in.mohalla.video", "com.eterno.shortvideos", "com.josh.app",
+        "com.twitter.android", "com.linkedin.android", "com.google.android.apps.youtube.music", "com.jio.jiochat",
+        "org.thoughtcrime.securesms", "jp.naver.line.android", "com.viber.voip", "com.imo.android.imoim",
+        "com.android.chrome", "com.UCMobile.intl", "com.opera.browser", "com.opera.mini.native",
+    )
+
+    /**
+     * Calling apps. The phone maker's own dialer is always open. A Play Store dialer chosen as the
+     * phone's calling app (Truecaller is common in India) opens only while a call rings or is on,
+     * so calls still work but its feeds and payments stay covered; outgoing calls use the phone's
+     * own Phone app. Returns (always open, open only during a call).
+     */
+    fun dialerRoles(defaultDialer: String?, systemDialer: String?, isSystem: (String) -> Boolean): Pair<Set<String>, String?> {
+        val always = knownDialers + listOfNotNull(systemDialer, defaultDialer).filter { isSystem(it) } - neverTrust
+        val callOnly = defaultDialer?.takeIf { it !in always && it !in neverTrust }
+        return always to callOnly
+    }
 
     /** Allowed apps now: the company list, with SMS apps added or taken away by the SMS switch. */
     fun allowedNow(companyList: Set<String>, smsOn: Boolean, smsHere: Set<String>): Set<String> =

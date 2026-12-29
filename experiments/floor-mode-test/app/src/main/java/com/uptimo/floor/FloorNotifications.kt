@@ -23,6 +23,9 @@ class FloorNotifications : NotificationListenerService() {
         if (p.mode() != FloorRules.Mode.BLOCKING) return false
         val pkg = sbn.packageName
         if (pkg == packageName || pkg == "android" || pkg in FloorRules.neverCover) return false
+        // A Play Store calling app (e.g. Truecaller): its call and missed-call notices stay, the rest wait.
+        val callOnly = PhoneApps.get(this).callOnlyDialer
+        if (pkg == callOnly) return sbn.notification.category !in setOf(android.app.Notification.CATEGORY_CALL, "missed_call")
         return pkg !in allowedHere(p)
     }
 

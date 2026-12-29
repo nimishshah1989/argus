@@ -16,6 +16,8 @@ import android.provider.Settings
 class PhoneApps(
     val sms: Set<String>,
     val dialers: Set<String>,
+    /** A Play Store calling app set as default (e.g. Truecaller): open only while a call rings or is on. */
+    val callOnlyDialer: String?,
     val homeAndKeyboards: Set<String>,
     /** Defaults that are NOT the phone maker's own app (e.g. a Play Store dialer set as default). */
     val outsideDefaults: List<String>,
@@ -45,20 +47,19 @@ class PhoneApps(
             val defaultSms = try { android.provider.Telephony.Sms.getDefaultSmsPackage(c) } catch (e: Exception) { null }
             val home = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             val defaultHome = defaultFor(home)
-            val defaultIme = Settings.Secure.getString(c.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-                ?.substringBefore('/')
             val imm = c.getSystemService(android.view.inputmethod.InputMethodManager::class.java)
             val keyboards = imm?.enabledInputMethodList?.map { it.packageName } ?: emptyList()
 
             val sms = FloorRules.trustedApps(FloorRules.smsApps, listOfNotNull(defaultSms), emptyList(), ::isSystem)
-            val dialers = FloorRules.trustedApps(FloorRules.knownDialers, listOfNotNull(defaultDialer, systemDialer),
-                handlers(Intent(Intent.ACTION_DIAL)), ::isSystem, systemHandlersToo = false)
+            val (dialers, callOnly) = FloorRules.dialerRoles(defaultDialer, systemDialer, ::isSystem)
             val launchers = FloorRules.realLaunchers(
                 FloorRules.trustedApps(emptySet(), listOfNotNull(defaultHome), handlers(home), ::isSystem).toList(),
                 handlers(Intent(Settings.ACTION_SETTINGS)).toSet())
-            val kb = FloorRules.trustedApps(emptySet(), listOfNotNull(defaultIme), keyboards, ::isSystem)
-            val outside = listOfNotNull(defaultDialer, defaultSms, defaultHome, defaultIme).distinct().filter { !isSystem(it) }
-            return PhoneApps(sms, dialers, (launchers + kb) - sms, outside)
+            // The keyboard itself is never covered (it isn't a screen of its own). Only the maker's
+            // own keyboard apps may open their settings screens; a Play Store keyboard's screens are covered.
+            val kb = FloorRules.trustedApps(emptySet(), emptyList(), keyboards, ::isSystem)
+            val outside = listOfNotNull(defaultSms, defaultHome).distinct().filter { !isSystem(it) }
+            return PhoneApps(sms, dialers, callOnly, (launchers + kb) - sms, outside)
         }
 
         /** Phone maker's own apps among [pkgs] (file pickers, the camera Uptimo opens). */
