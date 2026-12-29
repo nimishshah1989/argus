@@ -296,9 +296,10 @@ async function exportLog(page: Page): Promise<void> {
   // The workbook is a stored (uncompressed) zip, so the sheet's XML reads as text.
   const xml = await readFile(path as string, 'utf8');
   const cells = [...xml.matchAll(/<t xml:space="preserve">([^<]*)<\/t>/g)].map((m) => m[1]);
-  expect(cells[0]).toBe('DOC. NO. CE-MTN-F-04');
+  // No DOC. NO. row: this company has typed no number for its breakdown log (migration 0162).
+  expect(cells).not.toContain('DOC. NO. CE-MTN-F-04');
   // The engine's nine columns, then Supported By (so a row listed for the Team member filter shows why).
-  expect(cells.slice(1, 11)).toEqual([
+  expect(cells.slice(0, 10)).toEqual([
     'Sr No',
     'Ticket No.',
     'Date',
@@ -310,8 +311,8 @@ async function exportLog(page: Page): Promise<void> {
     'Code',
     'Supported by',
   ]);
-  expect(xml.match(/<row /g)).toHaveLength(3);
-  const row = cells.slice(11).join(',');
+  expect(xml.match(/<row /g)).toHaveLength(2);
+  const row = cells.slice(10).join(',');
   expect(row).toContain('VC-15');
   expect(row).toContain('ATC trouble Machine Stop');
 }

@@ -24,7 +24,7 @@ export const analyticsGuideEn = {
     'This feature is not in this build yet. When it ships, this entry will explain its rule and open the screens it uses.',
   'analytics.guide.how.title': 'How this platform works',
   'analytics.guide.how.body1':
-    'Argus reads the plant’s own records — machines, breakdowns, PM visits, cell moves and the corrections people save — and works out a figure when it is opened. No number on a screen is a stored total: it is computed from the same rows for the plant date shown, so two screens that share a rule always agree.',
+    '{{product}} reads the plant’s own records — machines, breakdowns, PM visits, cell moves and the corrections people save — and works out a figure when it is opened. No number on a screen is a stored total: it is computed from the same rows for the plant date shown, so two screens that share a rule always agree.',
   'analytics.guide.how.body2':
     'The menu groups the work into Today, Machines, Breakdowns, Forecast & scorecard, PM, Cost, Reports and this Guide. Every figure opens the rows behind it, and every entry here explains the rule it follows.',
   'analytics.guide.ground-rules.title': '1. Ground rules used everywhere',

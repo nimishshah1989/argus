@@ -6,11 +6,24 @@ export const setupWorkbookEn = {
   'setupBook.needTotals':
     'Start with "Your company" below: say how many machines and people you have. The % counts every row against them.',
   'setupBook.gaps': 'Biggest gaps: {{lists}}.',
+  'setupBook.live': 'Live',
+  'setupBook.live.must': 'Must have',
+  'setupBook.live.nice': 'Good to have',
+  'setupBook.live.lead': 'This company is live in {{product}}.',
+  'setupBook.live.held': 'In {{product}} now: {{lists}}.',
+  'setupBook.live.gaps': 'Still missing:',
+  'setupBook.live.none': 'Nothing is missing from the must-have lists.',
+  'setupBook.start.lead': 'Not live yet.',
+  'setupBook.start.held': 'In {{product}} so far: {{lists}}.',
+  'setupBook.start.empty': 'Nothing is in {{product}} yet.',
+  'setupBook.start.next':
+    'Next step: say how many machines and people the company has. The % then counts every row against them.',
+  'setupBook.company.above': 'Give the two totals at the top of this page.',
   'setupBook.toFix_one': '{{count}} row in the last loads needs a fix.',
   'setupBook.toFix_other': '{{count}} rows in the last loads need a fix.',
   'setupBook.percentAria': 'Setup {{n}}% done',
   'setupBook.how':
-    'Fill the whole company in one Excel workbook: a tab per list, help and an example on every tab. Load it here as often as you like; rows already in Uptimo are left alone and nothing is ever deleted.',
+    'Fill the whole company in one Excel workbook: a tab per list, help and an example on every tab. Load it here as often as you like; rows already in {{product}} are left alone and nothing is ever deleted.',
   'setupBook.download': 'Download the whole workbook',
   'setupBook.load': 'Load a filled workbook',
   'setupBook.loadFor': 'Choose the filled setup workbook',
@@ -29,7 +42,7 @@ export const setupWorkbookEn = {
     'Say how many machines and people you have: the percentages count against these.',
   'setupBook.company.notYet': 'Not answered',
   'setupBook.company.machines': 'Machines in all',
-  'setupBook.company.people': 'People using Uptimo',
+  'setupBook.company.people': 'People using {{product}}',
   'setupBook.company.save': 'Save',
   'setupBook.company.saved': 'Saved.',
   'setupBook.youSaid': 'you said {{n}}',
@@ -59,8 +72,9 @@ export const setupWorkbookEn = {
   'setupBook.skipped_one': 'The row to fix is skipped. Fix it in the file and load it again.',
   'setupBook.skipped_other':
     'The {{count}} rows to fix are skipped. Fix them in the file and load it again.',
-  'setupBook.copy': 'Download it with Uptimo’s notes on every row',
+  'setupBook.copy': 'Download it with {{product}}’s notes on every row',
   'setupBook.cancel': 'Cancel',
-  'setupBook.nothingNew': 'Nothing new to load: every row is already in Uptimo or needs a fix.',
+  'setupBook.nothingNew':
+    'Nothing new to load: every row is already in {{product}} or needs a fix.',
   'setupBook.done': 'Loaded. The progress above is up to date.',
 } as const;

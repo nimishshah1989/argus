@@ -7,6 +7,8 @@
  * classic service worker script; registration stays in main.tsx (`/sw.js`).
  */
 
+import { PRODUCT_NAME } from '@uptimo/shared/product';
+
 declare global {
   interface Window {
     __WB_MANIFEST?: { url: string; revision?: string | null }[];
@@ -164,7 +166,7 @@ const EMERGENCY_OPTIONS = {
 worker.addEventListener('push', (event) => {
   const payload = parsePush(event.data);
   event.waitUntil(
-    worker.registration.showNotification(payload.title ?? 'Uptimo', {
+    worker.registration.showNotification(payload.title ?? PRODUCT_NAME, {
       body: payload.body ?? 'A ticket changed.',
       icon: '/icon-192.png',
       badge: '/icon-192.png',

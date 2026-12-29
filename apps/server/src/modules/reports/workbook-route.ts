@@ -1,7 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { canAnalytics, workbookSheets, type ExportSheet } from '@uptimo/domain';
 import { apiError, figuresDay } from '@uptimo/shared';
-import { DOC_REF } from '@uptimo/shared/doc-ref';
 import { withTenant } from '@uptimo/db';
 import {
   nameCodes,
@@ -55,19 +54,22 @@ const MACHINES_TITLE = 'LIST OF MACHINERY & UTILITIES';
 /**
  * The machines list as the old platform's export heads each sheet (Bhaven's review rows 24, 34): the company, the
  * document title, `DOC. NO.- <number>`, then the sheet's own title, its column row and its machines. The number and
- * title are the plant's own (setting `audit.forms`, register `machines`) when set.
+ * title are the plant's own (setting `audit.forms`, register `machines`) when set; without a number there is no
+ * number line.
  */
 export function machineSheets(
   sheets: readonly ExportSheet[],
   head: { formNo?: string; title?: string } | undefined,
 ): ExportSheet[] {
-  const docNo = head?.formNo ?? DOC_REF.machines;
+  const docNo = head?.formNo?.trim();
   const docTitle = head?.title ?? MACHINES_TITLE;
   return sheets
     .filter((sheet) => REGISTER_SHEETS.has(sheet.name))
     .map((sheet) => {
       const [company, ...rest] = sheet.rows;
-      return { ...sheet, rows: [company ?? [], [docTitle], [`DOC. NO.- ${docNo}`], ...rest] };
+      // A company that has typed no number for the register prints no number line (migration 0162).
+      const number = docNo ? [[`DOC. NO.- ${docNo}`]] : [];
+      return { ...sheet, rows: [company ?? [], [docTitle], ...number, ...rest] };
     });
 }
 

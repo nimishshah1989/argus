@@ -94,11 +94,13 @@ export const personAdminSchema = z
   .strict();
 export type PersonAdmin = z.infer<typeof personAdminSchema>;
 
+/** A sign-in name: 3 to 60 small letters, digits, dots, dashes or underscores, or an email address. */
+export const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._@+-]{2,59}$/;
 const username = z
   .string()
   .regex(
-    /^[a-z0-9][a-z0-9._-]{2,59}$/,
-    'Use 3 to 60 lowercase letters, digits, dots, dashes or underscores',
+    USERNAME_PATTERN,
+    'Use 3 to 60 lowercase letters, digits, dots, dashes or underscores, or an email address',
   );
 const temporaryPassword = z.string().min(1).max(200);
 const role = z.enum(LOGIN_ROLES);

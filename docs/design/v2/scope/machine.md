@@ -103,3 +103,6 @@ Adds one button and its drawer form; every row above is unchanged.
   one?". All: the type's plan takes the new interval, with this machine and every machine on the type's interval; the
   machines with their own setting are named and keep it. Only this one: this machine's own plan, as before. Nothing
   was removed.
+- 29 Dec (ADR 0362): the PM and records panels show a document number only when this company has typed one. A
+  machine's first PM plan is titled "Preventive maintenance", with the company's own PM form number in brackets when it
+  has one (Cosmos: CE-MTN-F-02, unchanged). Nothing was removed.

@@ -77,3 +77,12 @@ New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to 
 | Opens straight on the sheet                        | Yes: signs in to the Segments tab                                                                                             |
 | Sees the sheet and the progress page, nothing else | Yes: its Settings menu lists Company setup alone; Open on a list goes to that list's tab; the server refuses every other page |
 | Switched off on go-live day                        | On People and access, like any login (no timer)                                                                               |
+
+## Company in use, and no 0% without totals (29 Dec 2026, S89 change, ADR 0361 rule 7)
+
+| S89 item                | Built                                                                                                                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ring with the overall % | Only when the company is new and gave both totals. A company in use shows "Live", what it holds, and its real gaps, each with an Open button. A new company without totals sees what it holds so far and the totals form as the next step |
+| "Your company" row      | Hidden for a company in use; for a new company, points to the totals at the top until they are given                                                                                                                                      |
+| Bars                    | Only beside a real figure: no empty grey track beside a count with no total, or beside an empty list                                                                                                                                      |
+| Biggest gaps            | Never names a list that has rows but no total (199 machines is not a gap)                                                                                                                                                                 |

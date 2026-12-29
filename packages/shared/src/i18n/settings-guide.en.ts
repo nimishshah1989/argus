@@ -12,16 +12,16 @@ export const settingsGuideEn = {
   'settings.guide.show': 'What this page does',
 
   'settings.guide.setup.what':
-    'Download one workbook, fill it, load it, and watch the % go up. The table shows what is done and what is left, list by list.',
+    'Everything a company needs in {{product}}, list by list: what is in, and what is still missing. Fill it from one Excel workbook, or type straight into each list.',
   'settings.guide.setup.changes':
     'It fills the other Settings pages. Anything loaded here can still be changed one by one on its own page.',
   'settings.guide.setup.example':
-    'Download the whole workbook, fill the Machines tab, and load it: every machine appears on the Machines page, and the % goes up.',
+    'Download the whole workbook, fill the Machines tab, and load it: every machine appears on the Machines page, and the table counts it.',
 
   'settings.guide.setupSheet.what':
     'Each list of the company as a tab you fill like Excel: type, or paste rows copied from any Excel.',
   'settings.guide.setupSheet.changes':
-    'A row is saved into Uptimo when you leave it, and "Uptimo says" tells you if it was saved or what to fix. Rows not finished wait here, on your company’s own server.',
+    'A row is saved into {{product}} when you leave it, and "{{product}} says" tells you if it was saved or what to fix. Rows not finished wait here, on your company’s own server.',
   'settings.guide.setupSheet.example':
     'On the Machines tab, type VC-11 and CNC, then click the next row: it says Saved, and VC-11 is on the Machines page.',
 

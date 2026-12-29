@@ -3,7 +3,7 @@ export const capacityEn = {
   'capacity.tab': 'Capacity by size',
   'capacity.title': 'Capacity by size',
   'capacity.sub':
-    'What each size of machine can take, from the makers’ specs, and how much of it breakdowns and PM took. Spare capacity needs your production plan, which Uptimo does not have yet.',
+    'What each size of machine can take, from the makers’ specs, and how much of it breakdowns and PM took. Spare capacity needs your production plan, which {{product}} does not have yet.',
   'capacity.months': 'Hours lost over',
   'capacity.months.1': 'Last month',
   'capacity.months.3': 'Last 3 months',

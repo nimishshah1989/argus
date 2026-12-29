@@ -224,5 +224,7 @@ export function cellLogCsv(
     move.fromLocation ?? '',
     move.toLocation ?? '',
   ]);
-  return `${toCsv([[labels.docNo], [labels.title], [], head, ...rows])}\n`;
+  // A company that has typed no register number gets no number line (migration 0162).
+  const top = labels.docNo ? [[labels.docNo], [labels.title]] : [[labels.title]];
+  return `${toCsv([...top, [], head, ...rows])}\n`;
 }
