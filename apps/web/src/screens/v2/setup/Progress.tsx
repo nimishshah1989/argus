@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- icon names and prop values only; every visible word goes through t() */
 import { useState, type ReactNode } from 'react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useNavigate } from 'react-router-dom';
@@ -15,7 +15,9 @@ import { Button } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { MoreToggle } from '../../../ui/v2/more-toggle.js';
 import { RowOpenButton } from '../../../ui/v2/paged-table.js';
-import { pageOf, stepCards, type StepCard } from './model.js';
+import { getMe } from '../../../api.js';
+import { stepCards, type StepCard } from './model.js';
+import { openPath } from './open-list.js';
 import { barTone, biggestGaps, progressGroups, rowsToFix } from './progress-model.js';
 import { TemplateActions } from './Upload.js';
 import { saveTargets } from './workbook-api.js';
@@ -93,6 +95,7 @@ function leftText(line: SetupListProgress, t: TFunction): ReactNode {
 }
 
 function ListRow({ line }: { line: SetupListProgress }) {
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const name = t(`setup.step.${line.step}`);
@@ -117,7 +120,7 @@ function ListRow({ line }: { line: SetupListProgress }) {
         <RowOpenButton
           word={t('setupBook.open')}
           name={name}
-          onOpen={() => void navigate(pageOf(line.step))}
+          onOpen={() => void navigate(openPath(line.step, role))}
         />
       </td>
     </tr>

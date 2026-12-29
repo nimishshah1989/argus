@@ -16,7 +16,9 @@ import { Button, tierClass } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
+import { getMe } from '../../../api.js';
 import { pageOf } from './model.js';
+import { opensListPage } from './open-list.js';
 import { getSetupSheet, saveSetupSheet } from './sheet-api.js';
 import { afterSave, gridRows, pasteInto, setCell, withSpare, type GridRow } from './sheet-model.js';
 import { getSetupProgress } from './workbook-api.js';
@@ -275,15 +277,18 @@ function SheetGrid({ step, sheet }: { step: SetupTemplateStep; sheet: SetupSheet
  */
 function Elsewhere({ step, sheet }: { step: SetupTemplateStep; sheet: SetupSheet }) {
   const { t } = useTranslation();
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const saved = sheet.rows.filter((row) => row.state === 'saved').length;
   const count = sheet.inUptimo - saved;
   if (count <= 0) return null;
   return (
     <p className="v2-crud-hint">
       {t('setupSheet.elsewhere', { count })}{' '}
-      <Link to={pageOf(step)} className="v2-link">
-        {t('setupSheet.seeThem')}
-      </Link>
+      {opensListPage(step, role) ? (
+        <Link to={pageOf(step)} className="v2-link">
+          {t('setupSheet.seeThem')}
+        </Link>
+      ) : null}
     </p>
   );
 }

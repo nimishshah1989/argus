@@ -64,3 +64,11 @@ describe('the "Setup only" role (ADR 0365)', () => {
     expect(onSetupOnly(logins, r).map((l) => l.username)).toEqual(['asha']);
   });
 });
+
+describe('where a list opens (ADR 0365)', () => {
+  it('opens its own page for whoever may open it, else its tab of the setup sheet', async () => {
+    const { openPath } = await import('./open-list.js');
+    expect(openPath('machines', 'admin')).toBe('/settings/machines');
+    expect(openPath('machines', 'operator')).toBe('/settings/setup?sheet=machines');
+  });
+});
