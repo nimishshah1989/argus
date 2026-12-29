@@ -1,0 +1,59 @@
+<!-- Wireframe DRAFT for Nimish's approval. S89 "Company setup": the setup page becomes one progress page.
+From Nimish's 29 Dec ask: a new company is set up by a non-technical person filling one workbook; a "profile complete"
+table shows what is done and what is left, and each line opens the list. Replaces the S70 step cards' layout; every
+step card's action (open the list, download its template, upload its file) stays, inside the list's line. Invented data. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S89 Company setup</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>
+.hero{display:grid;grid-template-columns:120px 1fr auto;gap:22px;align-items:center;padding:20px 24px}
+.ring{width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--color-v2-good) 0 62%,var(--color-v2-line) 62% 100%);display:grid;place-items:center}
+.ring div{width:80px;height:80px;border-radius:50%;background:var(--color-v2-panel);display:grid;place-items:center;font-size:24px;font-weight:700}
+.track{height:10px;background:var(--color-v2-line);border-radius:5px;overflow:hidden}.fill{height:100%;background:var(--color-v2-good)}
+.fill.mid{background:var(--color-v2-decide)}.bad{color:var(--color-v2-bad)}
+.sec td{background:var(--color-v2-subtle);font-weight:600;font-size:12px}
+td.n{font-weight:600}
+</style></head><body><div class="frame">
+<div class="rail"><b>Settings</b><br>Company<br>People<br>Machines<br>PM<br>Lists<br><br>Desk</div>
+<div class="sub"><div class="h">Company</div><b>Company setup</b><br>Company profile<br>Logo</div>
+<div class="main">
+<h1>Company setup</h1>
+<div class="card hero">
+  <div class="ring"><div>62%</div></div>
+  <div><b>Ready to go live when the must-have lists reach 100% and no row needs a fix.</b>
+    <p class="muted" style="font-size:14px;margin:6px 0 0">Biggest gaps: People (28%) and Machines (46%). 3 rows in the workbook need a fix.</p></div>
+  <div class="bar" style="margin:0;flex-direction:column;align-items:stretch">
+    <button class="btn p">Open the setup sheet</button>
+    <button class="btn">Download the whole workbook</button>
+    <button class="btn">Load a filled workbook</button>
+  </div>
+</div>
+<p class="muted">The setup sheet works like Excel inside Uptimo: a tab per list, saved as you type, each row says if it loaded. Or fill the workbook in Excel and load it here as often as you like; rows already loaded are left alone.</p>
+
+<h2>What is done, what is left</h2>
+<div class="card"><table>
+<tr><th>List</th><th style="width:30%">Progress</th><th>Done</th><th>What is left</th><th></th></tr>
+<tr class="sec"><td colspan="5">Must have before go-live</td></tr>
+<tr><td class="n">Your company<div class="muted">how many machines and people</div></td><td><div class="track"><div class="fill" style="width:100%"></div></div></td><td>Answered</td><td>Nothing</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">Shifts</td><td><div class="track"><div class="fill" style="width:100%"></div></div></td><td>3 · 100%</td><td>Nothing</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">Segments</td><td><div class="track"><div class="fill" style="width:100%"></div></div></td><td>4 · 100%</td><td>Nothing</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">Machines<div class="muted">you said 120</div></td><td><div class="track"><div class="fill mid" style="width:46%"></div></div></td><td>55 of 120 · 46%</td><td>65 machines still to add · <span class="bad">2 rows to fix</span></td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">People<div class="muted">you said 85</div></td><td><div class="track"><div class="fill mid" style="width:28%"></div></div></td><td>24 of 85 · 28%</td><td>61 people still to add</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">PM plans<div class="muted">machines a full PM covers</div></td><td><div class="track"><div class="fill mid" style="width:50%"></div></div></td><td>27 of 55 · 49%</td><td>No PM plan yet for HMC, Compressor, DG</td><td><button class="btn">Open</button></td></tr>
+<tr class="sec"><td colspan="5">Good to have (not counted in the %)</td></tr>
+<tr><td class="n">Groups</td><td><div class="track"><div class="fill" style="width:100%"></div></div></td><td>6</td><td>Nothing</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">PM checklists</td><td><div class="track"><div class="fill" style="width:0%"></div></div></td><td>0</td><td>Nothing on the PM checklists tab yet</td><td><button class="btn">Open</button></td></tr>
+<tr><td class="n">Services</td><td><div class="track"><div class="fill" style="width:100%"></div></div></td><td>Not kept</td><td>You said you don't keep this list</td><td><button class="btn">Open</button></td></tr>
+</table></div>
+<p class="muted">Open goes to the list's own page, which keeps Add one, Download template and Upload. The last load's rows to fix open under their list, with the row number as Excel shows it.</p>
+
+<h2>After loading a workbook</h2>
+<div class="card open">
+<p><b>shah-setup.xlsx</b> · checked, nothing saved yet</p>
+<table><tr><th>Tab</th><th>New</th><th>Changed</th><th>Already there</th><th>To fix</th></tr>
+<tr><td>Segments</td><td>1</td><td>0</td><td>3</td><td>0</td></tr>
+<tr><td>Machines</td><td>12</td><td>1</td><td>42</td><td class="bad">2 · Row 5: segment "CNCX" is not on the Segments tab · Row 9: "Machine code" is empty</td></tr>
+<tr><td>People</td><td>8</td><td>0</td><td>16</td><td>0</td></tr></table>
+<div class="bar"><button class="btn p">Load 21 rows</button><button class="btn">Cancel</button><span class="muted">The 2 rows to fix are skipped; fix them in the file and load it again.</span></div>
+</div>
+</div></div></body></html>
