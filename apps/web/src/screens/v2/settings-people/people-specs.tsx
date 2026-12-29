@@ -229,13 +229,8 @@ export const loginsSpec: CrudSpec<LoginAdmin> = {
       requiredOnAdd: true,
     },
   ],
-  look: (row, c) => ({
-    title: row.username,
-    subRepeats: true,
-    sub: [loginRoleText(row, c), row.shared ? cellText(row.cell, c) : personName(c, row.personId)]
-      .filter(Boolean)
-      .join(' · '),
-  }),
+  // The name alone: the grey line under it repeated the Role and Used by columns (29 Dec).
+  look: (row) => ({ title: row.username }),
   columns: [
     {
       labelKey: 'people.role',

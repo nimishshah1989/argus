@@ -14,7 +14,7 @@ Seed: `plan/settings-finish-seed` (Settings order pins for `/desk/settings`, the
 - Every Settings table runs full width (`--v2-short-table: 100%` under the Settings menu).
 - Areas and groups: the switch is "Hide" (off = shown); it now carries the word, the On/Off column and the grey line
   that repeated "Shown" are gone, and the name column is headed Group.
-- A grey line that repeats the columns is left out on a wide screen (rhythm.css 9); PM plans puts the machine under the
+- The grey line that repeated the columns is gone on PM plans, Logins and the ladder; PM plans puts the machine under the
   title and the next and last dates in one cell; Logins shows "Used by" in one cell; ladder Repeat reads
   "Every 30 min, 3 times". All three fit at 1280.
 - Services: upload starts closed on every list; the three kinds' Add and Save rows line up. Duty roster copy box padded.
