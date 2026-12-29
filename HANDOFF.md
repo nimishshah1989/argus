@@ -1,11 +1,11 @@
 # HANDOFF
 
-## Where this session stopped (29 Dec 2026, thread "Review and fix every screen's design")
+## Where this session stopped (30 Dec 2026, thread "Review and fix every screen's design")
 
-- Shared polish, round 6 (polish only): on a phone, the first text column of a kit table with pinned row buttons is
-  given the room left of the buttons (`--v2-room`, `data-room`, ui/v2/table-fit.ts) and wraps inside it (rhythm.css
-  34), so the buttons no longer cover the row's name (PM plans, Shifts). Later columns still scroll under them.
-- Rounds 1-5 (PRs 1252, 1259, 1268, 1275, 1282) are merged; see LIST.md for what is live.
+- Shared polish, round 7 (polish only): printed figures tables group bare counts in number columns ("1585" ->
+  "1,585") as they draw (ui/v2/format.ts groupedCount, used by ui/v2/domain/printed-table.tsx). The data, search and
+  Excel keep the engine's text; a four-digit year (1900-2100) is left as it is.
+- Rounds 1-6 (PRs 1252, 1259, 1268, 1275, 1282, 1284) are merged; see LIST.md for what is live and what is left.
 
 ## Next
 

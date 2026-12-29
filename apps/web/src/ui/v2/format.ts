@@ -75,3 +75,14 @@ export function plantDay(day: string, withWeekday = false): string {
   const weekday = WEEKDAYS[new Date(`${found[1]}-${found[2]}-${found[3]}T00:00:00Z`).getUTCDay()];
   return `${weekday} ${text}`;
 }
+
+/**
+ * A bare count in a figures table, grouped like every other number on the page ("1585" → "1,585", 30 Dec sweep).
+ * Anything else stays as printed, and so does a four-digit number that reads as a year (1900-2100).
+ */
+export function groupedCount(text: string): string {
+  if (!/^-?\d{4,}$/.test(text)) return text;
+  const value = Number(text);
+  if (value >= 1900 && value <= 2100) return text;
+  return value.toLocaleString('en-US');
+}
