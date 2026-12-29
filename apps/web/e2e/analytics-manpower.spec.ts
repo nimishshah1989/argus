@@ -347,18 +347,18 @@ async function openA5(page: Page): Promise<void> {
   for (const title of [
     'Load by Cell — Connected & Running',
     'Load by Location — Connected & Running',
-    'Avg Connected KVA per Machine — by Cell',
+    'Avg Connected kVA per Machine — by Cell',
   ])
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
   await expect(page.locator('[data-tile^="cell:"]')).toHaveCount(A5_CELLS.length);
   await expect(page.locator('[data-tile^="location:"]')).toHaveCount(A5_LOCATIONS.length);
   await expect(page.locator('[data-tile^="machine:"]')).toHaveCount(A5_CELLS.length);
   const first = page.locator('[data-tile="cell:1"]');
-  await expect(first).toContainText('Connected KVA');
-  await expect(first).toContainText('Running: 20.0 KVA');
+  await expect(first).toContainText('Connected kVA');
+  await expect(first).toContainText('Running: 20.0 kVA');
   // A tile's tint is never the only sign: it prints its figure and is named by it for a screen reader.
   await expect(first).toHaveAttribute('data-level', /^[1-5]$/);
-  await expect(first).toHaveAttribute('aria-label', /^Cell 1: 100\.0 Connected KVA/);
+  await expect(first).toHaveAttribute('aria-label', /^Cell 1: 100\.0 Connected kVA/);
 }
 
 async function drillEveryCell(page: Page): Promise<void> {

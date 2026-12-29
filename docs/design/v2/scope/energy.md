@@ -76,3 +76,4 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                                 |
 
 - Design sweep, 29 Dec (polish only, nothing moved): a load map with nothing to draw (no locations set up) says so in one line instead of showing a colour key with no tiles, and its chart button is not offered.
+- Design sweep round 3, 29 Dec: the unit reads "kVA" (was "KVA") on the Energy page's tiles, scale, titles and columns.

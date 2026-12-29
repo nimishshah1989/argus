@@ -28,7 +28,7 @@ export const listsEn = {
   'lists.menu.machineCategory': 'Machine categories',
   'lists.menu.machineCategory.sub': 'VMC, turning centre, lathe…, each under its register',
   'lists.menu.machineCapacity': 'DG capacities',
-  'lists.menu.machineCapacity.sub': 'The KVA ratings a DG set picks from',
+  'lists.menu.machineCapacity.sub': 'The kVA ratings a DG set picks from',
   'lists.location.title': 'Locations',
   'lists.location.add': 'Add location',
   'lists.location.empty': 'No locations yet.',
