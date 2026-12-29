@@ -14,6 +14,10 @@
 export const SHELL = ['/api/v1/config', '/api/v1/auth/me', '/api/v1/emergencies/active'];
 
 const MINE = '/api/v1/tickets?personId={person}&status=working%2Cwaiting&limit=200';
+// Since PR 1100 a page reads the figures in parts: meta (names, dates) and light (the small figures most screens show);
+// a heavy part (breakdown log, checklist) only on the page that shows it.
+const META = '/api/v1/analytics/figures?part=meta';
+const LIGHT = '/api/v1/analytics/figures?part=light';
 
 export const PAGES = {
   '/desk': { reads: ['/api/v1/state', '/api/v1/brand', MINE, '/api/v1/board/signoff'] },
@@ -48,10 +52,11 @@ export const PAGES = {
   '/analytics/today': {
     figures: true,
     reads: [
-      '/api/v1/analytics/figures',
+      META,
+      LIGHT,
       '/api/v1/analytics/response-repair',
       '/api/v1/pm/occurrences',
-      '/api/v1/analytics/figures?asOf={monthAgo}',
+      '/api/v1/analytics/figures?part=light&asOf={monthAgo}',
       '/api/v1/state',
       '/api/v1/analytics/action-center',
     ],
@@ -61,39 +66,47 @@ export const PAGES = {
     reads: [
       '/api/v1/analytics/action-center',
       '/api/v1/analytics/insights',
-      '/api/v1/analytics/figures',
-      '/api/v1/analytics/figures?asOf={monthAgo}',
+      LIGHT,
+      '/api/v1/analytics/figures?part=light&asOf={monthAgo}',
       '/api/v1/state',
     ],
   },
   '/analytics/today/checklist': {
     figures: true,
-    reads: ['/api/v1/analytics/figures', '/api/v1/analytics/insights'],
+    reads: [
+      META,
+      LIGHT,
+      '/api/v1/analytics/figures?part=data-checklist',
+      '/api/v1/analytics/figures?part=a10-problems',
+      '/api/v1/analytics/insights',
+    ],
   },
   '/analytics/today/dashboards': {
     figures: true,
     reads: [
-      '/api/v1/analytics/figures',
+      META,
+      LIGHT,
+      '/api/v1/analytics/figures?part=data-checklist',
       '/api/v1/dashboards',
       '/api/v1/analytics/insights',
       '/api/v1/board/today',
-      '/api/v1/analytics/figures?years=all',
-      '/api/v1/analytics/figures?years={year2}',
-      '/api/v1/analytics/figures?years={year1}',
-      '/api/v1/analytics/figures?years={year}',
     ],
   },
-  '/analytics/breakdowns': { figures: true, reads: ['/api/v1/analytics/figures'] },
-  '/analytics/cost': { figures: true, reads: ['/api/v1/analytics/figures'] },
-  '/analytics/reports': { figures: true, reads: ['/api/v1/analytics/figures'] },
+  '/analytics/breakdowns': {
+    figures: true,
+    reads: [META, '/api/v1/analytics/figures?part=breakdown-log'],
+  },
+  '/analytics/cost': { figures: true, reads: [META, LIGHT] },
+  '/analytics/reports': { figures: true, reads: [META, LIGHT] },
   '/analytics/machines': {
     figures: true,
-    reads: ['/api/v1/analytics/figures', '/api/v1/analytics/figures?asOf={monthAgo}'],
+    reads: [META, LIGHT, '/api/v1/analytics/figures?part=light&asOf={monthAgo}'],
   },
   '/analytics/machine': {
     figures: true,
     reads: [
-      '/api/v1/analytics/figures',
+      META,
+      LIGHT,
       '/api/v1/tickets?machineId={machine}&status=open%2Cworking%2Cwaiting&limit=200',
       '/api/v1/tickets?machineId={machine}&limit=200',
       '/api/v1/pm/occurrences?machineId={machine}',
@@ -103,7 +116,7 @@ export const PAGES = {
   },
   '/analytics/pm': {
     figures: true,
-    reads: ['/api/v1/analytics/figures', '/api/v1/pm/calendar?from={monthStart}&to={monthEnd}'],
+    reads: [META, LIGHT, '/api/v1/pm/calendar?from={monthStart}&to={monthEnd}'],
   },
   '/analytics/pm-dates': { reads: ['/api/v1/pm/occurrences'] },
   '/analytics/planner': { reads: ['/api/v1/planner/board'] },
