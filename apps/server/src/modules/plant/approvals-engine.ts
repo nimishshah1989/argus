@@ -10,7 +10,7 @@ import {
   type ApprovalsReply,
 } from '@uptimo/shared';
 import {
-  approvalGateOf,
+  approvalGatesOf,
   approvedReplayOf,
   withTenant,
   type AuthContext,
@@ -176,18 +176,32 @@ async function hold(
  */
 export function registerApprovalHook(app: FastifyInstance, pool: Pool): void {
   app.addHook('preHandler', async (request, reply) => {
-    const gate = approvalGateOf(app, request.method, request.routeOptions.url);
+    const found = approvalGatesOf(app, request.method, request.routeOptions.url);
     const auth = request.auth;
-    if (!gate || !auth || auth.viewingAs || auth.supportGrantId || approvedReplayOf(request))
+    if (
+      !found.length ||
+      !auth ||
+      auth.viewingAs ||
+      auth.supportGrantId ||
+      approvedReplayOf(request)
+    )
       return;
     const held = await withTenant(pool, auth.tenantId, async (tx) => {
-      if (!(await readSwitches(tx)).includes(gate.kind)) return null;
-      const change = await gate.check(tx, request, auth);
-      return change ? hold(tx, { request, auth, kind: gate.kind, change }) : null;
+      const on = await readSwitches(tx);
+      for (const gate of found) {
+        if (!on.includes(gate.kind)) continue;
+        const change = await gate.check(tx, request, auth);
+        if (change)
+          return {
+            kind: gate.kind,
+            id: await hold(tx, { request, auth, kind: gate.kind, change }),
+          };
+      }
+      return null;
     });
     if (held === null) return;
     return reply
       .code(409)
-      .send(apiError('approval_waiting', waitingMessage(gate.kind), undefined, {}));
+      .send(apiError('approval_waiting', waitingMessage(held.kind), undefined, {}));
   });
 }

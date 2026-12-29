@@ -110,4 +110,8 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     { date: '2027-01-04', shiftCode: '1', person: 'Test Fitter', level: 'L1' },
     { date: '2027-01-04', shiftCode: '3', person: 'Test Operator', level: 'L2' },
   ],
+  logins: [
+    { person: 'Test Fitter', username: 'test.fitter', role: 'Technician' },
+    { person: 'Test Operator', username: 'test.operator', role: 'Operator' },
+  ],
 };

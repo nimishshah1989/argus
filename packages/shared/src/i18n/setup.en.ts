@@ -20,6 +20,9 @@ export const setupEn = {
   'setup.step.people': 'People',
   'setup.step.people.sub':
     'Maintenance, production and vendor people. Sign-ins are made on the Logins page: a password never travels in a spreadsheet.',
+  'setup.step.logins': 'Logins',
+  'setup.step.logins.sub':
+    'A sign-in for each person who uses the app. Each gets a one-time password to change at first sign-in.',
   'setup.step.access': 'Who sees what',
   'setup.step.access.sub': 'The role of each sign-in, and what it may see and change.',
   'setup.step.pm-plans': 'PM plans',
@@ -29,6 +32,13 @@ export const setupEn = {
   'setup.step.pm-checklists': 'PM checklists',
   'setup.step.pm-checklists.sub':
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
+  'setup.handout.title': 'First passwords',
+  'setup.handout.once':
+    'Give each person their own line. Each password works once: the person sets their own at the first sign-in. They are shown only now, so download them before you leave this page.',
+  'setup.handout.person': 'Person',
+  'setup.handout.username': 'Username',
+  'setup.handout.password': 'First password',
+  'setup.handout.file': 'first-passwords',
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.open': 'Upload from Excel',
   'setup.panel.openNamed': 'Upload {{step}} from Excel',
