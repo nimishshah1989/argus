@@ -95,3 +95,6 @@ Adds one button and its drawer form; every row above is unchanged.
   type when it is not the full PM. Nothing was removed.
 - 23 Dec (Nimish, ADR 0278 second addendum): switching a PM off on this machine asks why, and the row says the reason.
   Points are one row each, with measurements, limits and "Must be done". Nothing was removed.
+- 29 Dec (Bhaven's call): "Add or change" on the AMC, extended warranty and legal compliance card opens the asset
+  register's Add form with this machine already picked; it used to land on the whole register with nothing open.
+  Nothing was removed.
