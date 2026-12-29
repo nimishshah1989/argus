@@ -19,3 +19,4 @@ New screen, no v1 page: Nimish's parts 1 and 2 (thread "Show machine capacity by
 | Which breakdowns matter most because no other machine that size | Nimish 22 Dec, part 2     | new | Open breakdowns sorted by backups, fewest first                               |
 
 - Design sweep, 29 Dec (polish only, nothing moved): a breakdown's backup list folds after 12 machines behind "+N more", which shows the rest; "Specs by model" fills the page width like the cards above it.
+- 29 Dec (design sweep, polish only): times print on the 24-hour clock like the rest of the app ("19:04", not "07:04 pm"). Nothing moved or removed.

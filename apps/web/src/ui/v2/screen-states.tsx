@@ -69,7 +69,10 @@ export function RefusedState() {
   );
 }
 
-/** The engine has not computed this figure yet: say so, so it is not read as "nothing happened". */
+/**
+ * The engine has not computed this figure yet: say so, so it is not read as "nothing happened", and say when it will
+ * be (29 Dec sweep: a new company with no breakdowns read the bare line as broken).
+ */
 export function NotComputedState() {
   const { t } = useTranslation();
   return (
@@ -78,6 +81,7 @@ export function NotComputedState() {
         <Icon name="clock" size={24} />
       </span>
       <p>{t('analytics.notComputed')}</p>
+      <p className="v2-sub">{t('analytics.notComputed.sub')}</p>
     </div>
   );
 }

@@ -84,22 +84,22 @@ describe("a machine's PM plan, AMC and legal compliance (review rows 44, 45)", (
     ]);
     expect(texts(table.rows)).toEqual([
       [
-        '2026-02-10',
+        '10-Feb-2026',
         'review.upkeep.source.plan',
         'WR-101',
-        '2026-02-12',
-        '2026-02-17',
+        '12-Feb-2026',
+        '17-Feb-2026',
         '—',
         'CNC lathe quarterly',
         'pmdates.stage.done',
         'review.upkeep.pdf',
       ],
       [
-        '2026-05-10',
+        '10-May-2026',
         'review.upkeep.source.move',
         '—',
         '—',
-        '2026-05-17',
+        '17-May-2026',
         'review.upkeep.shifted',
         'CNC lathe quarterly',
         'pmdates.stage.proposed',

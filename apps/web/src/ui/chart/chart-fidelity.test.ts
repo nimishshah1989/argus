@@ -237,10 +237,12 @@ describe('the axis title under tilted names', () => {
 describe('a percent chart', () => {
   it('prints the unit on the bar labels and in the tooltip as well as on the axis', () => {
     const out = view(bar({ unit: '%' })) as View & {
-      series?: { label?: { formatter?: string } }[];
+      series?: { label?: { formatter?: (item: { value?: unknown }) => string } }[];
     } & { tooltip?: { valueFormatter?: (v: unknown) => string } };
-    expect(out.series?.[0]?.label?.formatter).toBe('{c}%');
+    expect(out.series?.[0]?.label?.formatter?.({ value: 1.36 })).toBe('1.36%');
+    expect(out.series?.[0]?.label?.formatter?.({ value: { value: 2463 } })).toBe('2,463%');
     expect(out.tooltip?.valueFormatter?.(1.36)).toBe('1.36%');
+    expect(out.tooltip?.valueFormatter?.(2463)).toBe('2,463%');
   });
 });
 
