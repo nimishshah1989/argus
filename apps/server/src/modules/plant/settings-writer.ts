@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { ListName } from '@uptimo/shared';
-import { fieldProblem, type Refusal } from '../../kernel/index.js';
+import { fieldProblem, refuse, type Refusal } from '../../kernel/index.js';
 import { LIST_RESOURCES } from './settings-lists.js';
 import { RESOURCES, type Resource } from './settings-resources.js';
 import { create, edit, storeOf, type Ctx } from './settings-routes.js';
@@ -36,14 +36,14 @@ export function settingsWriter(path: SettingsPath): SettingsWriter {
   return resourceWriter(resource);
 }
 
-/** The same writer for a settings list another module owns (the duty roster), handed over as its resource. */
+/** The same writer for a settings list another module owns (the duty roster, the ladder, the analytics profile). */
 export function resourceWriter(resource: Resource): SettingsWriter {
-  if (!resource.create)
-    throw new Error(`resourceWriter: ${resource.path} is not a list a file can load`);
   const { create: createSchema, patch: patchSchema } = resource;
   return {
     list: async (tx) => (await storeOf(resource).all(tx, {})).map(resource.reply),
     create: async (tx, ctx, body) => {
+      // A one-row resource (the analytics profile) is only ever edited.
+      if (!createSchema) return refuse(409, 'conflict', 'This list only changes rows it has');
       const parsed = createSchema.safeParse(body);
       return parsed.success ? create(tx, ctx, resource, parsed.data) : fieldProblem(parsed.error);
     },

@@ -32,6 +32,7 @@ import { documentReading, registerDocumentRoutes } from './document-routes.js';
 import { storePreview } from './preview.js';
 import { isPlantTemplate, plantLists, templateWorkbook } from './template-file.js';
 import { takeHandout } from './steps-logins.js';
+import { useJobs } from './steps-rules.js';
 import { STEP_RUNNERS } from './steps.js';
 import { registerLoginsUploadGate, registerUploadApprovalGate } from './approval-gates.js';
 
@@ -181,6 +182,7 @@ const STEP = contract({ params: { step: SETUP_TEMPLATE_STEPS } });
 
 export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
+  useJobs(config.jobBoss);
   app.get('/api/v1/setup', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (ctx) reply.send(await progress(pool, ctx));
@@ -189,11 +191,14 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     const ctx = await adminOnly(pool, request, reply);
     const step = ctx && stepOr404(request, reply);
     if (!ctx || !step) return;
-    const { lists, machines } = await withTenant(pool, ctx.tenantId, plantLists);
+    const { lists, machines, filled } = await withTenant(pool, ctx.tenantId, async (tx) => ({
+      ...(await plantLists(tx)),
+      filled: (await STEP_RUNNERS[step].filled?.(tx, ctx)) ?? [],
+    }));
     reply
       .header('content-type', XLSX_MIME)
       .header('content-disposition', `attachment; filename="${setupTemplateFile(step)}"`)
-      .send(Buffer.from(templateWorkbook(step, lists, machines)));
+      .send(Buffer.from(templateWorkbook(step, lists, machines, filled)));
   });
   // The raw-bytes reader belongs to this route alone: registered on the whole app, it would change what every
   // other route answers to a body of this type (the company logo refuses it with 415).

@@ -49,6 +49,9 @@ export const STEP_NAMES: Record<SetupTemplateStep, string> = {
   'service-types': 'Service types',
   'duty-roster': 'Duty roster',
   logins: 'Logins',
+  'escalation-ladder': 'Escalation ladder',
+  sla: 'Severity and SLA',
+  figures: 'Figures and targets',
 };
 
 const isZip = (bytes: Buffer): boolean =>

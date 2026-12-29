@@ -1,6 +1,7 @@
 import type { PoolClient } from 'pg';
 import readXlsxFile from 'read-excel-file/node';
 import {
+  SETUP_FILLED_STEPS,
   SETUP_LISTS,
   SETUP_PER_MACHINE,
   SETUP_TEMPLATES,
@@ -103,7 +104,12 @@ function pickers(step: SetupTemplateStep, lists: PlantLists): Picker[] {
   });
 }
 
-function mainSheet(step: SetupTemplateStep, machines: readonly MachineRow[], picks: Picker[]) {
+function mainSheet(
+  step: SetupTemplateStep,
+  machines: readonly MachineRow[],
+  picks: Picker[],
+  filled: readonly Record<string, string>[],
+) {
   const columns = SETUP_TEMPLATES[step];
   const per = SETUP_PER_MACHINE[step];
   const head = columns.map((c) => ({ value: c.required ? `${c.header} *` : c.header, style: 0 }));
@@ -116,7 +122,7 @@ function mainSheet(step: SetupTemplateStep, machines: readonly MachineRow[], pic
           return { value: filled, style: per.locked.includes(c.key) ? LOCKED : OPEN };
         }),
       )
-    : [];
+    : filled.map((row) => columns.map((c) => ({ value: row[c.key] ?? '', style: OPEN })));
   const rows = [head, ...listed].map((cells, i) => rowXml(cells, i + 1)).join('');
   const cols = `<cols><col min="1" max="${columns.length}" width="22" style="${OPEN}" customWidth="1"/></cols>`;
   const last = ROOM + listed.length + 1;
@@ -164,6 +170,13 @@ function howToFill(step: SetupTemplateStep, picks: Picker[]): string[][] {
           ],
         ]
       : []),
+    ...(SETUP_FILLED_STEPS.includes(step)
+      ? [
+          [
+            'The rows are what the plant runs now. Change a cell and load the file back; a row left as it is changes nothing.',
+          ],
+        ]
+      : []),
     ['Loading the same file twice is safe: a row that is already there is left alone.'],
     ['An empty cell never erases what is already saved.'],
   ];
@@ -174,6 +187,7 @@ export function templateWorkbook(
   step: SetupTemplateStep,
   lists: PlantLists,
   machines: readonly MachineRow[],
+  filled: readonly Record<string, string>[] = [],
 ): Uint8Array<ArrayBuffer> {
   const picks = pickers(step, lists);
   const depth = Math.max(0, ...picks.map((p) => p.values.length));
@@ -182,7 +196,7 @@ export function templateWorkbook(
     ...Array.from({ length: depth }, (_, r) => picks.map((p) => p.values[r] ?? '')),
   ];
   const sheets = [
-    { name: STEP_NAMES[step], xml: mainSheet(step, machines, picks), hidden: false },
+    { name: STEP_NAMES[step], xml: mainSheet(step, machines, picks, filled), hidden: false },
     { name: 'How to fill', xml: plainSheet(howToFill(step, picks)), hidden: false },
     { name: LISTS, xml: plainSheet(listRows), hidden: true },
   ];

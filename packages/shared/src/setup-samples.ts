@@ -114,4 +114,30 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     { person: 'Test Fitter', username: 'test.fitter', role: 'Technician' },
     { person: 'Test Operator', username: 'test.operator', role: 'Operator' },
   ],
+  'escalation-ladder': [
+    {
+      trigger: 'No acknowledgement',
+      severityMin: 'S2',
+      level: 'L2',
+      notifyRole: 'Supervisor',
+      delayMinutes: '15',
+    },
+    {
+      trigger: 'Critical machine still down',
+      severityMin: 'S1',
+      level: 'L3',
+      person: 'Test Fitter',
+      delayMinutes: '60',
+      repeatMinutes: '30',
+      repeatCap: '3',
+    },
+  ],
+  sla: [
+    { severity: 'S1', ackMinutes: '15', restoreMinutes: '240', businessHoursOnly: 'No' },
+    { severity: 'S2', ackMinutes: '30', restoreMinutes: '480', businessHoursOnly: 'No' },
+  ],
+  figures: [
+    { setting: 'Production hours per day', value: '22' },
+    { setting: 'Working days per year', value: '300' },
+  ],
 };
