@@ -15,3 +15,5 @@
   Cosmos (behaviour, not polish).
 - Checked on the local Cosmos-size copy (195 machines, 111 people) at 1440 and 390 with the page walker; a second reviewer looked
   at every after picture. Unverified: e2e and gallery suites (CI only), 1280 and 1728 pictures not inspected by eye.
+- Trap met: loop-guard reads `Screens:` as approved ids from design/approved.json (S03, S04, S14, S15, S18, S21, S31,
+  S72, S74 here), not folder names. PM dates, PM analytics and Work flow have no id; leave them off the line.
