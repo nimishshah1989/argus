@@ -1,7 +1,15 @@
 import type { PoolClient } from 'pg';
+import { pmPlanTitle } from '@uptimo/shared';
+import { docHeadsOf } from '../service.js';
+import { setting } from './reads.js';
 
-/** The title every plan `pnpm pm:dates` writes carries; a second run finds its own plans by it. */
-export const PM_DATES_TITLE = 'Preventive maintenance (CE-MTN-F-02)';
+/**
+ * The title every plan `pnpm pm:dates` writes carries; a second run finds its own plans by it. It names the company's
+ * own PM form number when it has typed one (Cosmos: "Preventive maintenance (CE-MTN-F-02)"), else none (ADR 0362).
+ */
+export async function pmDatesTitle(client: PoolClient, tenantId: string): Promise<string> {
+  return pmPlanTitle(docHeadsOf(await setting(client, tenantId, 'audit.forms'))?.pm?.formNo);
+}
 
 /** Machine ids by upper-cased code, for the codes given. */
 export async function machineIdsByCode(
@@ -26,10 +34,11 @@ export async function datedPmPlan(
   tenantId: string,
   input: { machineId: string; intervalDays: number | null; lastDoneOn: string | null },
 ): Promise<{ id: string; added: boolean }> {
+  const title = await pmDatesTitle(client, tenantId);
   const own = (
     await client.query<{ id: string }>(
       'SELECT id FROM pm_plan WHERE machine_id = $1 AND title = $2 AND pm_type_id IS NULL ORDER BY created_at LIMIT 1',
-      [input.machineId, PM_DATES_TITLE],
+      [input.machineId, title],
     )
   ).rows[0];
   if (own) return { id: own.id, added: false };
@@ -37,7 +46,7 @@ export async function datedPmPlan(
     await client.query<{ checklist: unknown }>(
       `SELECT checklist FROM pm_plan WHERE machine_id = $1 AND title <> $2
          AND pm_type_id IS NULL ORDER BY active DESC, updated_at DESC LIMIT 1`,
-      [input.machineId, PM_DATES_TITLE],
+      [input.machineId, title],
     )
   ).rows[0];
   const row = (
@@ -47,7 +56,7 @@ export async function datedPmPlan(
       [
         tenantId,
         input.machineId,
-        PM_DATES_TITLE,
+        title,
         input.intervalDays,
         input.lastDoneOn,
         JSON.stringify(old?.checklist ?? []),

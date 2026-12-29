@@ -1,4 +1,4 @@
-// ADR 0276 rule 6: the PM report sheet follows form CE-MTN-F-10 and, until everyone has signed, says what is missing.
+// ADR 0276 rule 6: the PM report sheet follows the plant's own form (its number from `audit.forms`, `pmReport`) and, until everyone has signed, says what is missing.
 // Made-up plant, machine, people and points.
 import { describe, expect, it } from 'vitest';
 import { renderPmReportHtml, type PmPdfInput } from '../src/modules/reports/pm-pdf-template.js';
@@ -61,8 +61,10 @@ function input(patch: Partial<PmPdfInput['report']> = {}): PmPdfInput {
 
 describe('the PM report sheet', () => {
   it('prints the form: doc no, machine, dates, points by section with notes, readings and remarks', () => {
-    const html = renderPmReportHtml(input());
-    expect(html).toContain('CE-MTN-F-10');
+    const html = renderPmReportHtml({ ...input(), formNo: 'QA-PM-10' });
+    expect(html).toContain('Doc no: QA-PM-10');
+    // A company that has typed no number prints none, never another company's.
+    expect(renderPmReportHtml(input())).not.toContain('Doc no');
     expect(html).toContain('P.M report (Turning Center)');
     expect(html).toContain('20-12-2026');
     expect(html).toContain('Check the lubrication oil level');

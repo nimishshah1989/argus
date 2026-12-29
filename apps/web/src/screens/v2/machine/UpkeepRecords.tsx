@@ -10,6 +10,7 @@ import { http } from '../../../data/index.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { Panel } from '../../../ui/v2/panel.js';
+import { useDocHead } from '../doc-head/DocHead.js';
 import { commonWords } from '../figures/words.js';
 import type { Translate } from '../figures/read.js';
 import type { TableModel } from '../figures/table.js';
@@ -35,8 +36,17 @@ import { openLine, useServicesCard, type OpenLine } from '../services/use-card.j
  * that cannot read Services (head and admin only) sees the PM plan alone.
  */
 const PM_PATH = '/analytics/pm-dates';
-const PM_DOC = 'CE-MTN-F-02';
-const REGISTER_DOC = 'CE-MTN-F-01';
+/** No default: a company prints only the numbers it has typed for its PM plan and machine register (migration 0162). */
+const NO_HEAD = { formNo: '', title: '' };
+
+/** The company's own number for a register, and the panel's line for it (none when there is no number). */
+function useDocNo(
+  register: 'pm' | 'machines',
+  t: Translate,
+): { doc: string; sub: string | undefined } {
+  const doc = useDocHead(register, NO_HEAD).formNo;
+  return { doc, sub: doc ? t('review.upkeep.doc', { doc }) : undefined };
+}
 
 function useT(): Translate {
   const { t: i18n } = useTranslation();
@@ -137,6 +147,7 @@ export function MachinePmPlan({
   onDrawer?: (drawer: DrawerSpec | null) => void;
 }) {
   const t = useT();
+  const pmDoc = useDocNo('pm', t);
   const { actor, plans, canPlan } = usePlanner(machineId, category);
   const reply = useMachineDates(machineId);
   const openDate = useOpenDate(reply.data, actor, onDrawer);
@@ -149,7 +160,7 @@ export function MachinePmPlan({
   return (
     <Panel
       title={t('review.upkeep.pm.panel')}
-      sub={t('review.upkeep.doc', { doc: PM_DOC })}
+      sub={pmDoc.sub}
       aside={
         <Link to={PM_PATH} className="v2-btn">
           {t('review.upkeep.pm.change')}
@@ -171,7 +182,7 @@ export function MachinePmPlan({
         <Block
           table={table}
           file={`${code}-pm-plan`}
-          doc={PM_DOC}
+          doc={pmDoc.doc}
           none={t('review.upkeep.pm.none')}
           onAction={(id) => {
             if (!id.startsWith(PDF_ACTION)) return openDate(id);
@@ -225,6 +236,7 @@ function OpenForm(p: {
 
 export function MachineRecords({ machineId, code }: { machineId: string; code: string }) {
   const t = useT();
+  const registerDoc = useDocNo('machines', t);
   const card = useServicesCard(machineId);
   const { lines, today, open } = card;
   if (!lines) return null;
@@ -238,7 +250,7 @@ export function MachineRecords({ machineId, code }: { machineId: string; code: s
   return (
     <Panel
       title={t('review.upkeep.records.title')}
-      sub={t('review.upkeep.doc', { doc: REGISTER_DOC })}
+      sub={registerDoc.sub}
       aside={
         open || !today ? null : (
           <Button tier="secondary" onClick={add}>
@@ -251,14 +263,14 @@ export function MachineRecords({ machineId, code }: { machineId: string; code: s
         <Block
           table={amcTable(lines, machineId, ctx, extras)}
           file={`${code}-amc-warranty`}
-          doc={REGISTER_DOC}
+          doc={registerDoc.doc}
           none={t('review.upkeep.amc.none')}
           onAction={onAction}
         />
         <Block
           table={legalTable(lines, machineId, ctx, extras)}
           file={`${code}-legal-compliance`}
-          doc={REGISTER_DOC}
+          doc={registerDoc.doc}
           none={t('review.upkeep.legal.none')}
           onAction={onAction}
         />

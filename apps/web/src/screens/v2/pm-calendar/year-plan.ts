@@ -192,5 +192,10 @@ export function yearPlanSheet(input: Input, words: YearPlanWords): TableSheet {
     line.tolerance,
     ...line.visits.flatMap((v) => [paperDay(v.plannedOn), paperDay(v.dueOn), v.status]),
   ]);
-  return { name: words.sheet, title: [words.title, words.docLine, words.note], header, rows };
+  return {
+    name: words.sheet,
+    title: [words.title, words.docLine, words.note].filter(Boolean),
+    header,
+    rows,
+  };
 }

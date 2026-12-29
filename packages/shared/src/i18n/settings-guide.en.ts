@@ -21,7 +21,7 @@ export const settingsGuideEn = {
   'settings.guide.setupSheet.what':
     'Each list of the company as a tab you fill like Excel: type, or paste rows copied from any Excel.',
   'settings.guide.setupSheet.changes':
-    'A row is saved into Uptimo when you leave it, and "Uptimo says" tells you if it was saved or what to fix. Rows not finished wait here, on your company’s own server.',
+    'A row is saved into {{product}} when you leave it, and "{{product}} says" tells you if it was saved or what to fix. Rows not finished wait here, on your company’s own server.',
   'settings.guide.setupSheet.example':
     'On the Machines tab, type VC-11 and CNC, then click the next row: it says Saved, and VC-11 is on the Machines page.',
 

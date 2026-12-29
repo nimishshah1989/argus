@@ -47,7 +47,7 @@ export function riskReasons(why: string, labels: readonly string[]): Reason[] {
 }
 
 /**
- * The Action Center's "Download Excel" (ADR 0036 R6, ADR 0041; no DOC. NO.: the page is not in `DOC_REF`). Two sheets,
+ * The Action Center's "Download Excel" (ADR 0036 R6, ADR 0041; no DOC. NO.: the page has no controlled-form number). Two sheets,
  * each its table as the page shows it, header row first, numbers as numbers (never re-rounded):
  * 1. name `model.words.table.title`; header [priority, nudge, type, entries, latest, status] from
  *    `model.words.columns`; one row per `model.nudges` entry in the model's order:

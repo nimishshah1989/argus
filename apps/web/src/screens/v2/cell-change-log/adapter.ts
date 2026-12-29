@@ -16,6 +16,8 @@ export type CellLogReader = {
   role: string | undefined;
   /** The plant's today, for the export's file name. */
   today: string;
+  /** The company's own number for its machine register (setting `audit.forms`); blank prints none. */
+  docNo?: string;
 };
 
 const ROLE_THAT_CORRECTS = new Set(['head', 'admin']);
@@ -87,9 +89,13 @@ function tableOf(
   } satisfies TableModel;
 }
 
+/** The form's number line, as the register's own Excel writes it; nothing for a company that has typed none. */
+const docLine = (docNo: string | undefined): string =>
+  docNo?.trim() ? `DOC. NO. ${docNo.trim()}` : '';
+
 function csvOf(moves: CellMove[], reader: CellLogReader, t: Translate) {
   const labels = {
-    docNo: t('analytics.cellLog.docNo'),
+    docNo: docLine(reader.docNo),
     title: t('analytics.cellLog.title'),
     date: t('analytics.cellLog.date'),
     machine: t('analytics.cellLog.machine'),
@@ -104,12 +110,12 @@ function csvOf(moves: CellMove[], reader: CellLogReader, t: Translate) {
   };
 }
 
-function wordsOf(c: CommonWords, t: Translate, asOf: string): CellLogWords {
+function wordsOf(c: CommonWords, t: Translate, asOf: string, docNo?: string): CellLogWords {
   const on = { date: dayText(asOf) };
   return {
     why: c.why,
     exportTitle: t('v2m.log.exportTitle'),
-    exportSub: t('analytics.cellLog.docNo'),
+    exportSub: docLine(docNo),
     export: t('analytics.cellLog.export'),
     exported: t('v2m.log.exported'),
     correctSub: t('v2m.log.correctSub'),
@@ -228,6 +234,6 @@ export function cellLogModel(
     canCorrect,
     csv: csvOf(moves, reader, t),
     source: ctx.source,
-    words: wordsOf(c, t, reply.asOf),
+    words: wordsOf(c, t, reply.asOf, reader.docNo),
   };
 }
