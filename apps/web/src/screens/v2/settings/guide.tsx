@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { MessageKey } from '@uptimo/shared/i18n';
-import { PageGuide, type PageGuideText } from '../../../ui/v2/page-guide.js';
+import { PageGuide, type PageGuideText } from './page-guide.js';
 import type { PlantPage } from './pages.js';
 
 /** A plant page, or Severity and SLA, which lives under the Desk but is listed with Maintenance. */

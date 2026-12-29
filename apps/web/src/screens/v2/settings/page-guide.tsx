@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { tierClass } from './button.js';
+import { tierClass } from '../../../ui/v2/button.js';
 import './page-guide.css';
 
 /** The words of one page's box (S84, ADR 0348). `related` links the page this one depends on. */

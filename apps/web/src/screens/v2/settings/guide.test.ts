@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { en } from '@uptimo/shared/i18n';
-import { PageGuide } from '../../../ui/v2/page-guide.js';
+import { PageGuide } from './page-guide.js';
 import { guideText, type GuidePage } from './guide.js';
 import { PLANT_PAGES } from './pages.js';
 
