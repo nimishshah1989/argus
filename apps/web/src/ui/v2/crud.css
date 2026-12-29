@@ -170,3 +170,9 @@
 .v2-app .v2-crud-name:hover {
   color: var(--color-v2-accent);
 }
+/* The roster's copy row (29 Dec): the date box and its button are one height. */
+.v2-roster-copy input,
+.v2-roster-copy .v2-btn {
+  min-height: 36px;
+  height: 36px;
+}

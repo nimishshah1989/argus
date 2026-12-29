@@ -13,7 +13,6 @@ import {
   type SeverityMatrix,
 } from '../../../api.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { SeverityRow } from '../../../ui/v2/severity-row.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { SettingsGuide } from '../settings/guide.js';
@@ -22,14 +21,7 @@ import { useWide } from '../../../patterns/wide.js';
 import { useNav } from '../nav.js';
 import { SlaSections } from './SlaSection.js';
 import './desk-settings.css';
-import {
-  cellValue,
-  criticalityTakeaway,
-  highCells,
-  HIGH,
-  MATRIX_CELLS,
-  type MatrixCell,
-} from './model.js';
+import { cellValue, criticalityTakeaway, HIGH, MATRIX_CELLS, type MatrixCell } from './model.js';
 import { holds } from '../../../data/index.js';
 
 const SEVERITIES: Severity[] = ['S1', 'S2', 'S3', 'S4'];
@@ -142,26 +134,6 @@ function MatrixCellField(props: {
   );
 }
 
-/** What to notice in the matrix: how many cells are High, and the cells by severity. */
-function MatrixCounts({ matrix }: { matrix: SeverityMatrix }) {
-  const { t } = useTranslation();
-  const count = (s: Severity) => MATRIX_CELLS.filter((c) => cellValue(matrix, c) === s).length;
-  return (
-    <>
-      <Takeaway
-        data={{
-          text: t('deskSettings.matrix.highCells', { count: highCells(matrix).length }),
-          tone: 'risk',
-          tag: t('insight.severity.high'),
-        }}
-      />
-      <SeverityRow
-        counts={{ high: count('S1'), medium: count('S2'), low: count('S3'), good: count('S4') }}
-      />
-    </>
-  );
-}
-
 function MatrixSection(props: {
   draft: MatrixDraft;
   disabled: boolean;
@@ -183,7 +155,6 @@ function MatrixSection(props: {
     <section className="v2-card">
       <h2 className="v2-h3">{t('settings.matrixTitle')}</h2>
       <p>{t('settings.matrixHelp')}</p>
-      <MatrixCounts matrix={draft.matrix as SeverityMatrix} />
       <div className="v2-dset-matrix">
         {MATRIX_CELLS.map((cell) => (
           <MatrixCellField

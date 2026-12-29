@@ -55,7 +55,7 @@
 }
 .v2-dset fieldset {
   display: grid;
-  grid-template-columns: 40px repeat(2, minmax(0, 1fr)) auto;
+  grid-template-columns: 40px repeat(2, max-content) auto;
   align-items: center;
   gap: var(--space-v2-inner);
   margin: 0;
@@ -78,11 +78,22 @@
 .v2-dset fieldset input[type='number'] {
   width: 6rem;
 }
-.v2-dset fieldset meter {
-  flex: 1;
-  min-width: 48px;
-}
 .v2-dset .v2-card ul {
   margin: 0;
   padding-left: 18px;
+}
+/* With a mouse on a desk-sized screen the controls are the kit's 36 px (rhythm.css 5): `v2-target` keeps the 52 px
+   finger size on a phone only, so Save SLA policies is as tall as Save matrix (29 Dec), as rhythm.css 5 does for card buttons. */
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-app .v2-dset .v2-target {
+    min-height: 36px;
+  }
+  .v2-app .v2-dset .v2-btn.v2-target {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: var(--text-v2-secondary);
+  }
+  .v2-dset fieldset {
+    padding: 4px 0;
+  }
 }

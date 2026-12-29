@@ -83,12 +83,11 @@ function SlaTakeaway({ policies }: { policies: SlaPolicy[] }) {
 function PolicyFieldset(props: {
   severity: Severity;
   draft: PolicyDraft;
-  longest: number;
   disabled: boolean;
   onChange: (severity: Severity, patch: Partial<PolicyDraft>) => void;
 }) {
   const { t } = useTranslation();
-  const { severity, draft, longest, disabled, onChange } = props;
+  const { severity, draft, disabled, onChange } = props;
   const fields: [MinuteField, string][] = [
     ['ackMinutes', t('settings.slaAckMinutes')],
     ['restoreMinutes', t('settings.slaRestoreMinutes')],
@@ -108,12 +107,6 @@ function PolicyFieldset(props: {
             required
             value={draft[field]}
             onChange={(e) => onChange(severity, { [field]: e.target.value })}
-          />
-          <meter
-            aria-hidden
-            min={0}
-            max={Math.max(longest, 1)}
-            value={positiveInteger(draft[field]) ? Number(draft[field]) : 0}
           />
         </label>
       ))}
@@ -163,7 +156,6 @@ function PolicyForm({ policies, online }: { policies: SlaPolicy[]; online: boole
   const { t } = useTranslation();
   const draft = usePolicyDraft(policies);
   const { saving, error, save } = usePolicySave(online, draft);
-  const longest = Math.max(0, ...policies.map((p) => p.restoreMinutes));
   return (
     <section className="v2-card">
       <h2 className="v2-h3">{t('settings.slaTitle')}</h2>
@@ -181,7 +173,6 @@ function PolicyForm({ policies, online }: { policies: SlaPolicy[]; online: boole
             key={severity}
             severity={severity}
             draft={draft.drafts[severity]}
-            longest={longest}
             disabled={!online || saving}
             onChange={draft.change}
           />
