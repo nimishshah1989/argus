@@ -50,6 +50,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Review3  | Bhaven's review, third block (Park, quarters)             | none       | 0320–0324                       |
 | Floor    | Floor Mode phones: HR live page, log, alerts, Excel       | 0150       | 0340                            |
 | Uploads  | Upload or add one on every list, column matching          | 0155–0156  | 0345–0346                       |
+| DeskChat | Chat tab inside the Desk (29 Dec)                         | none       | 0347                            |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

@@ -1,0 +1,1 @@
+Desk › Chat: a Chat tab in the Desk with the unread count, so a technician talks without leaving the Desk. A ticket row with unread chat messages shows "2 new" and opens that ticket's chat; a chat notification tapped while on the Desk opens the Desk's Chat tab (ADR 0347).
