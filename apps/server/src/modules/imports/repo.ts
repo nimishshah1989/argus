@@ -233,3 +233,4 @@ export async function noImportInFlight(tx: Db, tenantId: string): Promise<boolea
 }
 
 export * from './repo/setup.js';
+export * from './repo/setup-progress.js';

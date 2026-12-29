@@ -61,6 +61,7 @@ export * from './setup.js';
 export * from './setup-lists.js';
 export * from './services.js';
 export * from './setup-columns.js';
+export * from './setup-workbook.js';
 export * from './manuals.js';
 export * from './machine-files.js';
 export * from './planner.js';

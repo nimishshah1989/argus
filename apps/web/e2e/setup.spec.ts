@@ -7,7 +7,8 @@ import { E2E_PASSWORD, WEB_PORT } from './fixtures.js';
 import { expect, test } from './test.js';
 
 /**
- * Company setup (S70, ADR 0135): a company that holds nothing but its admin is set up from the templates.
+ * Company setup (S70, ADR 0135; S89, ADR 0361): a company that holds nothing but its admin is set up from the templates.
+ * Each list's own template and upload sit under "Load one list at a time"; the progress table counts what landed.
  * Every name, code and number here is invented. Each test makes its own empty company, so the journey never
  * meets rows another spec seeded.
  */
@@ -51,7 +52,16 @@ async function openSetup(page: Page, company: Company): Promise<void> {
   await page.waitForURL(/\/(floor|desk|analytics\/today)(\/|$|\?)/, { timeout: 15_000 });
   await page.goto(`${company.url}/settings/setup`);
   await expect(page.getByRole('heading', { name: 'Company setup', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Load one list at a time' }).click();
 }
+
+/** A list's row on the progress table (S89); its cells are the bar, the count, what is left and Open. */
+const progressRow = (page: Page, name: string): Locator =>
+  page
+    .getByRole('region', { name: 'What is done, what is left', exact: true })
+    .getByRole('row', { name: new RegExp(`^${name}\\b`) });
+const doneCell = (page: Page, name: string): Locator =>
+  progressRow(page, name).getByRole('cell').nth(1);
 
 /** A workbook of the step: the template's own headings for the keys given, then the rows. */
 function fileOf(step: SetupTemplateStep, keys: string[], rows: Cell[][]) {
@@ -166,10 +176,14 @@ test('a new company is set up from the templates and lands with machines, people
   const company = await newCompany();
   await openSetup(page, company);
   // The admin who signs in is already a person, so People starts at one.
-  await expect(page.getByText('1 of 13 lists have data. Next: Segments.')).toBeVisible();
+  await expect(doneCell(page, 'People')).toHaveText('1');
+  await expect(doneCell(page, 'Segments')).toHaveText('0');
 
   for (const step of COMPANY_FILES) await loadFile(page, step);
-  await expect(page.getByText('6 of 13 lists have data. Next: Lists.')).toBeVisible();
+  await expect(doneCell(page, 'Segments')).toHaveText('2');
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('3');
+  await expect(doneCell(page, 'People')).toHaveText('3');
+  await expect(doneCell(page, 'Floor words')).toHaveText('0');
 
   // The same file again changes nothing: there is nothing to load.
   const shifts = card(page, 'Shifts');
@@ -222,12 +236,12 @@ test("a company's own file shows what each column is read as, then the usual pre
   await expect(columns.getByLabel('What M/c No. is')).toHaveValue('code');
   await expect(columns.getByLabel('What Colour is')).toHaveValue('');
   await expect(columns.getByLabel('What Sr. No. is')).toHaveValue('');
-  await expect(machines.getByText('Not started')).toBeVisible();
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('0');
 
   await columns.getByLabel('What Colour is').selectOption('location');
   await columns.getByRole('button', { name: 'Check 2 rows' }).click();
   await expect(machines.getByRole('button', { name: /^Load / })).toBeVisible();
-  await expect(machines.getByText('Not started')).toBeVisible();
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('0');
 });
 
 test('a file without a column that must be filled cannot be checked until one is chosen', async ({

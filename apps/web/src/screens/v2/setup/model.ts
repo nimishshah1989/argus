@@ -39,6 +39,9 @@ const PAGE: Record<SetupStep, string> = {
   'duty-roster': '/settings/roster',
 };
 
+/** The settings page that lists a step's rows. */
+export const pageOf = (step: SetupStep): string => PAGE[step];
+
 /** The checklist in its fixed order, with what the server counted; a step the reply does not name has nothing yet. */
 export function stepCards(progress: Pick<SetupProgress, 'steps'> | undefined): StepCard[] {
   const byStep = new Map(progress?.steps.map((s) => [s.step, s]));

@@ -1,0 +1,41 @@
+<!-- Wireframe DRAFT for Nimish's approval. S90 "Setup sheet": the setup workbook inside Uptimo, for a company with
+no Google or Microsoft account, so its setup data never leaves its own server (Nimish, 29 Dec 15:01Z).
+Works like Excel: a tab per list, type or paste rows from Excel, each row is checked as you leave it and saved the
+moment it is complete; the last column says what happened. A half-typed row is kept as a draft, never loaded.
+A setup-only login opens straight here and sees only this sheet and the progress page. Invented data. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S90 Setup sheet</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>
+.full{padding:18px 24px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--color-v2-line);margin-top:12px}
+.tab{padding:8px 14px;border:1px solid var(--color-v2-line);border-bottom:none;border-radius:8px 8px 0 0;background:var(--color-v2-subtle);font-size:13px}
+.tab.on{background:var(--color-v2-panel);font-weight:700}
+.tab .p{color:var(--color-v2-ink-3);font-weight:400;margin-left:6px}
+.sheet td,.sheet th{border:1px solid var(--color-v2-line);padding:6px 8px;font-size:13px}
+.sheet th.must{background:var(--color-v2-decide-tint)}
+.sheet tr.help td{color:var(--color-v2-ink-3);font-size:12px;background:var(--color-v2-subtle)}
+.sheet tr.ex td{color:var(--color-v2-ink-3);font-style:italic}
+.sheet td.rn{width:34px;text-align:center;color:var(--color-v2-ink-3);background:var(--color-v2-subtle)}
+.sheet td.cur{outline:2px solid var(--color-v2-action)}
+.ok{color:var(--color-v2-good)}.bad{color:var(--color-v2-bad)}.wait{color:var(--color-v2-decide)}
+.dd:after{content:" ▾";color:var(--color-v2-ink-3)}
+</style></head><body><div class="full">
+<div class="top"><div><h1>Setup sheet · Shah Precision</h1><span class="muted">Saved as you type · everything stays on your company's Uptimo server</span></div>
+<div class="bar" style="margin:0"><span class="chip">Setup 62% done</span><button class="btn">See progress</button><button class="btn">Download as Excel</button><button class="btn">Load an Excel file</button></div></div>
+<div class="tabs"><span class="tab">Start here</span><span class="tab">Your company<span class="p">✓</span></span><span class="tab">Segments<span class="p">4</span></span><span class="tab">Groups<span class="p">6</span></span><span class="tab">Shifts<span class="p">3</span></span><span class="tab on">Machines<span class="p">55 of 120</span></span><span class="tab">People<span class="p">24 of 85</span></span><span class="tab">PM plans<span class="p">49%</span></span><span class="tab">PM checklists</span><span class="tab">Services</span><span class="tab">Floor words</span></div>
+<div class="card"><table class="sheet">
+<tr><th></th><th class="must">Machine code *</th><th class="dd">Machine type</th><th class="dd">Segment code</th><th>Cell</th><th class="dd">Criticality</th><th>Make</th><th>Model</th><th>Year</th><th>Uptimo says</th></tr>
+<tr class="help"><td class="rn"></td><td>Painted on the machine</td><td>VMC, HMC, Compressor…</td><td>From the Segments tab</td><td>Floor area</td><td>A stops the plant</td><td>Maker</td><td>Name plate</td><td>Like 2019</td><td></td></tr>
+<tr class="ex"><td class="rn">e.g.</td><td>VC-11</td><td>VMC</td><td>CNC</td><td>2</td><td>A</td><td>BFW</td><td>BMV 45</td><td>2019</td><td>Example, not saved</td></tr>
+<tr><td class="rn">1</td><td>VC-12</td><td>VMC</td><td>CNC</td><td>1</td><td>A</td><td>BFW</td><td>BMV 45</td><td>2018</td><td class="ok">✓ Saved</td></tr>
+<tr><td class="rn">2</td><td>VC-13</td><td>VMC</td><td>CNC</td><td>1</td><td>B</td><td>BFW</td><td>BMV 51</td><td>2021</td><td class="ok">✓ Saved</td></tr>
+<tr><td class="rn">3</td><td>HM-02</td><td>HMC</td><td>CNCX</td><td>2</td><td>A</td><td>Makino</td><td>a51</td><td>2016</td><td class="bad">⚠ Segment "CNCX" is not on the Segments tab. Kept as a draft.</td></tr>
+<tr><td class="rn">4</td><td class="cur">VC-14</td><td>VMC</td><td></td><td></td><td></td><td></td><td></td><td></td><td class="wait">Draft · saved when you leave the row</td></tr>
+<tr><td class="rn">5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</table></div>
+<div class="note">Paste many rows at once from any Excel (Ctrl+V). Deleting a saved row here asks first and only switches the machine off; nothing is ever erased. A draft row stays here until it is complete, even across days.</div>
+<h2>Setup-only login</h2>
+<p class="muted" style="font-size:14px">Settings › People › Add login › role "Setup only": opens straight on this sheet; sees the sheet and the progress page, nothing else; can be switched off on go-live day.</p>
+</div></body></html>
