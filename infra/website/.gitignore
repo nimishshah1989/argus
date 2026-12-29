@@ -1,0 +1,4 @@
+.build/
+backend.hcl
+.terraform/
+.terraform.lock.hcl
