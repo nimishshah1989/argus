@@ -13,7 +13,6 @@ import { withTenant, type AuthContext } from '../../../../kernel/index.js';
 import { pmPlanCoverage, setting } from '../../../plant/index.js';
 import { lastSetupLoads, setupRowsToFix } from '../../repo.js';
 import { STEP_RUNNERS } from '../steps.js';
-import { tabName } from './build.js';
 
 /** What the database says, list by list; everything else is worked out from it by `workOut`. */
 export interface ProgressFacts {
@@ -39,7 +38,7 @@ function counted(
       total: null,
       percent: null,
       state: done > 0 ? 'no-total' : 'empty',
-      missing: `Say how many ${noun[1]} you have on the "Your company" tab`,
+      missing: `Say how many ${noun[1]} you have under "Your company"`,
     };
   const percent = pct(done, total);
   const left = Math.max(0, total - done);
@@ -66,13 +65,13 @@ function pmLine(
   return { done: covered, total: machines, percent, state, missing };
 }
 
-function listLine(step: SetupTemplateStep, done: number, notKept: boolean) {
+function listLine(done: number, notKept: boolean) {
   if (notKept) return { total: null, percent: 100, state: 'not-kept' as const, missing: '' };
   return {
     total: null,
     percent: done > 0 ? 100 : 0,
     state: done > 0 ? ('done' as const) : ('empty' as const),
-    missing: done > 0 ? '' : `Nothing on the ${tabName(step)} tab yet`,
+    missing: done > 0 ? '' : 'Nothing added yet',
   };
 }
 
@@ -92,7 +91,7 @@ function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress 
   if (step === 'people')
     return { ...base, ...counted(done, targets?.people, ['person', 'people']) };
   if (step === 'pm-plans') return { ...base, ...pmLine(facts.pm) };
-  return { ...base, ...listLine(step, done, targets?.notKept.includes(step) ?? false) };
+  return { ...base, ...listLine(done, targets?.notKept.includes(step) ?? false) };
 }
 
 /**

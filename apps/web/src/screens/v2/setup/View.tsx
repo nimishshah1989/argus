@@ -2,61 +2,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { isSetupTemplateStep } from '@uptimo/shared/setup';
-import { formatDateTime } from '../../../components/format.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
-import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { getSetup } from './api.js';
-import { setupLead, stepCards, type StepCard } from './model.js';
-import { TemplateActions } from './Upload.js';
+import { pageOf } from './model.js';
+import { OneList, ProgressHero, ProgressTable } from './Progress.js';
+import { useWorkbook } from './Workbook.js';
+import { getSetupProgress } from './workbook-api.js';
 import './setup.css';
-
-/** What the plant holds for this step: a pill a person can scan down the page. */
-function StatusPill({ card }: { card: StepCard }) {
-  const { t } = useTranslation();
-  if (!card.template) return <KeyPill text={t('setup.status.link')} tone="neutral" />;
-  return card.count ? (
-    <KeyPill text={t('setup.status.count', { n: card.count })} tone="gain" icon="check" />
-  ) : (
-    <KeyPill text={t('setup.status.none')} tone="neutral" />
-  );
-}
-
-function Step({ card, documents }: { card: StepCard; documents: boolean }) {
-  const { t } = useTranslation();
-  const name = t(`setup.step.${card.step}`);
-  return (
-    <li>
-      <section className="v2-card v2-pad v2-setup-step" aria-label={name}>
-        <div className="v2-card-head">
-          <h3 className="v2-h3">
-            {card.n}. {name}
-          </h3>
-          <div className="v2-row v2-gap-12">
-            <StatusPill card={card} />
-            <Link
-              to={card.href}
-              className="v2-link"
-              aria-label={t('setup.open.for', { step: name })}
-            >
-              {t('setup.open')}
-            </Link>
-          </div>
-        </div>
-        <p className="v2-crud-hint">
-          {t(`setup.step.${card.step}.sub`)}
-          {card.lastLoadedAt
-            ? ` ${t('setup.lastLoaded', { when: formatDateTime(card.lastLoadedAt) })}`
-            : ''}
-        </p>
-        {isSetupTemplateStep(card.step) ? (
-          <TemplateActions step={card.step} name={name} documents={documents} />
-        ) : null}
-      </section>
-    </li>
-  );
-}
 
 /** Whether a PDF can be read into a list here, and what is missing when it cannot (ADR 0136). */
 function Documents({ reading }: { reading: { available: boolean; reason: string | null } }) {
@@ -77,27 +30,46 @@ function Documents({ reading }: { reading: { available: boolean; reason: string 
   );
 }
 
-/** Company setup (S70, ADR 0135): the steps a plant is loaded by, each with its template, its upload and its count. */
+/** The pages setup links to but loads no file into: the company's own profile and who sees what. */
+function Links() {
+  const { t } = useTranslation();
+  return (
+    <ul className="v2-setup-actions" aria-label={t('setup.title')}>
+      {(['company', 'access'] as const).map((step) => (
+        <li key={step}>
+          <Link to={pageOf(step)} className="v2-link">
+            {t(`setup.step.${step}`)}
+          </Link>
+          <span className="v2-crud-hint"> {t(`setup.step.${step}.sub`)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Company setup (S89, ADR 0360, 0361): how far the company is, list by list, against its own totals; the whole company
+ * in one workbook; and each list's own template, upload and page, one click away (S70's actions, all kept).
+ */
 export function SetupView() {
   const { t } = useTranslation();
-  const progress = useQuery({ queryKey: ['setup'], queryFn: getSetup });
-  if (progress.isError) return <ErrorState onRetry={() => void progress.refetch()} />;
-  if (!progress.data) return <Skeleton blocks={4} />;
-  const cards = stepCards(progress.data);
-  const lead = setupLead(cards);
-  const text = lead.next
-    ? t('setup.lead', { ...lead, next: t(`setup.step.${lead.next}`) })
-    : t('setup.lead.done', { total: lead.total });
+  const setup = useQuery({ queryKey: ['setup'], queryFn: getSetup });
+  const progress = useQuery({ queryKey: ['setup', 'progress'], queryFn: getSetupProgress });
+  const book = useWorkbook();
+  if (setup.isError || progress.isError)
+    return <ErrorState onRetry={() => void Promise.all([setup.refetch(), progress.refetch()])} />;
+  if (!setup.data || !progress.data) return <Skeleton blocks={4} />;
   return (
     <div className="v2-crud">
       <h2 className="v2-h2">{t('setup.title')}</h2>
-      <Takeaway data={{ text, tone: 'neutral', tag: t('setup.tag') }} />
-      <ol className="v2-setup-list">
-        {cards.map((card) => (
-          <Step key={card.step} card={card} documents={progress.data.documents.available} />
-        ))}
-      </ol>
-      <Documents reading={progress.data.documents} />
+      <ProgressHero progress={progress.data} busy={book.busy} onPick={book.pick} />
+      <p className="v2-crud-hint">{t('setupBook.how')}</p>
+      {book.view}
+      <h3 className="v2-h3">{t('setupBook.table')}</h3>
+      <ProgressTable progress={progress.data} />
+      <OneList progress={progress.data} documents={setup.data.documents.available} />
+      <Links />
+      <Documents reading={setup.data.documents} />
     </div>
   );
 }
