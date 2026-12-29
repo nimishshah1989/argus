@@ -208,7 +208,7 @@ function CompanyForm({ rows }: { rows: SettingRow[] }) {
 
   return (
     <form
-      className="v2-crud"
+      className="v2-crud v2-company"
       aria-label={t('company.title')}
       onSubmit={(event) => void save(event)}
     >

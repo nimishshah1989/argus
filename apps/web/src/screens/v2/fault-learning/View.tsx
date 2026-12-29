@@ -271,7 +271,10 @@ export function FaultLearningView() {
             <DraftsSection data={data} />
             <DecisionsSection data={data} names={names} timeZone={config.data?.timeZone} />
             {data.accuracy.length === 0 ? (
-              <p className="v2-card v2-pad v2-sub">{t('faultCodes.learn.accuracyNone')}</p>
+              <section className="v2-card v2-pad v2-stack v2-gap-6">
+                <h3 className="v2-h3">{t('faultCodes.learn.accuracy')}</h3>
+                <p className="v2-sub">{t('faultCodes.learn.accuracyNone')}</p>
+              </section>
             ) : (
               <AccuracyTable rows={data.accuracy} />
             )}

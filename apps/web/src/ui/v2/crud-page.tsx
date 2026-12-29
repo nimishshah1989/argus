@@ -34,6 +34,7 @@ import {
 import { DataTable, type Column } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
+import { KeyPill } from './key-pill.js';
 
 function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const { t } = useTranslation();
@@ -107,6 +108,14 @@ function FirstCell(p: { look?: CrudLook; text: string; href?: string }) {
   );
 }
 
+/** A row's On or Off as the shared state label, not a bare grey word (design sweep, 29 Dec). */
+function OnOff({ active }: { active: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <KeyPill tone={active ? 'gain' : 'neutral'} text={t(active ? 'kit.crud.on' : 'kit.crud.off')} />
+  );
+}
+
 /** The list's columns: ticks (bulk), the name, the spec's columns or fields, the status, the row's buttons. */
 function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
   const { spec, c, ctx } = p;
@@ -162,7 +171,7 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
           {
             key: 'status',
             label: t('kit.crud.status'),
-            cell: (r) => t(r.active ? 'kit.crud.on' : 'kit.crud.off'),
+            cell: (r) => <OnOff active={r.active} />,
           },
         ];
   return [...cols, ...rest, ...onOff];

@@ -23,7 +23,7 @@ function Change({ change, timeZone }: { change: AccessChange; timeZone?: string 
   const { t } = useTranslation();
   const role = change.roleName ?? t(`people.role.${change.roleKey}`, change.roleKey);
   return (
-    <li className="v2-card v2-stack v2-gap-6">
+    <li className="v2-card v2-pad v2-stack v2-gap-6">
       <div className="v2-row v2-gap-6">
         <strong>{role}</strong>
         <KeyPill text={t(`access.changes.action.${change.action}`)} tone="neutral" />
