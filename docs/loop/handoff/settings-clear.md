@@ -2,7 +2,7 @@
 
 Thread "Make every settings page clear and working" (29 Dec 2026). Nimish approved S84–S87 at 07:24Z ("Approve all four"); seed `plan/settings-clear-seed` holds the wireframes, approvals and ADR 0348.
 
-Seed for this PR: `plan/settings-clear-seed` at 9bb9f81 (`Plan-base`). Any later change to the pinned order or approvals goes on that seed first.
+Seed for this PR: `plan/settings-clear-seed` at af67abb (`Plan-base`). Any later change to the pinned order or approvals goes on that seed first.
 
 ## Done in this PR (S84)
 
