@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { PM_READING_UNITS } from './pm-checklist-item.js';
 import { SETUP_MORE_TEMPLATES } from './setup-more.js';
+import { SETUP_RULE_TEMPLATES } from './setup-rules.js';
 
 export * from './setup-more.js';
+export * from './setup-rules.js';
 
 /**
  * Company setup (ADR 0135): the steps an admin walks through to bring a plant onto the platform, and the
@@ -42,6 +44,10 @@ export const SETUP_TEMPLATE_STEPS = [
   'pm-types',
   'service-types',
   'duty-roster',
+  'logins',
+  'escalation-ladder',
+  'sla',
+  'figures',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -49,6 +55,7 @@ export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 export const SETUP_STEPS = [
   'company',
   ...SETUP_TEMPLATE_STEPS.slice(0, 5),
+  'logins',
   'access',
   'lists',
   'pm-types',
@@ -58,6 +65,9 @@ export const SETUP_STEPS = [
   'service-types',
   'services',
   'duty-roster',
+  'sla',
+  'escalation-ladder',
+  'figures',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
@@ -247,6 +257,7 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
     },
   ],
   ...SETUP_MORE_TEMPLATES,
+  ...SETUP_RULE_TEMPLATES,
 };
 
 export { SETUP_SAMPLES } from './setup-samples.js';
@@ -317,8 +328,19 @@ export const setupPreviewSchema = z
   .strict();
 export type SetupPreview = z.infer<typeof setupPreviewSchema>;
 
+/** A login a logins file made, with its one-time password: shown once after Load, never stored in clear. */
+export const setupHandoutSchema = z
+  .object({ person: z.string(), username: z.string(), password: z.string() })
+  .strict();
+export type SetupHandout = z.infer<typeof setupHandoutSchema>;
+
 export const setupApplySchema = z
-  .object({ batchId: z.guid(), step: z.enum(SETUP_TEMPLATE_STEPS), counts })
+  .object({
+    batchId: z.guid(),
+    step: z.enum(SETUP_TEMPLATE_STEPS),
+    counts,
+    handout: z.array(setupHandoutSchema).optional(),
+  })
   .strict();
 export type SetupApply = z.infer<typeof setupApplySchema>;
 

@@ -20,6 +20,18 @@ export const setupEn = {
   'setup.step.people': 'People',
   'setup.step.people.sub':
     'Maintenance, production and vendor people. Sign-ins are made on the Logins page: a password never travels in a spreadsheet.',
+  'setup.step.logins': 'Logins',
+  'setup.step.logins.sub':
+    'A sign-in for each person who uses the app. Each gets a one-time password to change at first sign-in.',
+  'setup.step.sla': 'Severity and SLA',
+  'setup.step.sla.sub':
+    'How soon each severity must be taken and running again. Downloads with the times set now.',
+  'setup.step.escalation-ladder': 'Escalation ladder',
+  'setup.step.escalation-ladder.sub':
+    'Who is told when a limit is missed, and after how long. Downloads with the ladder as it is now.',
+  'setup.step.figures': 'Figures and targets',
+  'setup.step.figures.sub':
+    'Production hours, working days and the thresholds the analytics read. Downloads with every value filled.',
   'setup.step.access': 'Who sees what',
   'setup.step.access.sub': 'The role of each sign-in, and what it may see and change.',
   'setup.step.pm-plans': 'PM plans',
@@ -29,6 +41,13 @@ export const setupEn = {
   'setup.step.pm-checklists': 'PM checklists',
   'setup.step.pm-checklists.sub':
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
+  'setup.handout.title': 'First passwords',
+  'setup.handout.once':
+    'Give each person their own line. Each password works once: the person sets their own at the first sign-in. They are shown only now, so download them before you leave this page.',
+  'setup.handout.person': 'Person',
+  'setup.handout.username': 'Username',
+  'setup.handout.password': 'First password',
+  'setup.handout.file': 'first-passwords',
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.open': 'Upload from Excel',
   'setup.panel.openNamed': 'Upload {{step}} from Excel',

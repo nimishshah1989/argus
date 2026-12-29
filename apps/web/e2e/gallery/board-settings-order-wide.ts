@@ -55,6 +55,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       'select: Work request',
       'select: Urgent work ',
       'button: Save matrix',
+      'button: Upload from ',
       'h2: SLA policies',
       'input: ',
       'input: ',
@@ -183,7 +184,8 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: People',
       'button: Add person',
-      'button: Upload from ',
+      'button: Upload Peopl',
+      'button: Upload Login',
       // S81: shared floor phones and the two pages that left the menu, at the foot
       'h2: Shared floor',
       'a: Add or chang',
@@ -237,7 +239,10 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Add a line',
     ],
   ],
-  ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
+  [
+    '/settings/ladder',
+    [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule', 'button: Upload from '],
+  ],
   [
     '/settings/pm-plans',
     [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
