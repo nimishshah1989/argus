@@ -1,0 +1,81 @@
+<!-- Wireframe APPROVED by Nimish (decision card in the project thread, 29 Dec 2026 07:24Z: 'Approve all four'). S85-machine-tree Machines as a tree. Settings > Machines: area (today's segments) > type > machine; settings on a type apply to its machines; tick many machines and switch production, live board, services, PM types. Invented names only. -->
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../apps/web/src/ui/tokens.css">
+<style>
+body{font-family:Inter,system-ui,sans-serif;color:var(--color-v2-ink,#1b2330);background:#f5f6f8;margin:0;font-size:14px}
+.frame{width:1440px;background:#fff;display:grid;grid-template-columns:168px 240px 1fr;min-height:900px;margin-bottom:40px;position:relative}
+.rail{background:#f3f4f6;padding:24px 16px;color:#556}.rail div{padding:9px 6px}
+.menu{padding:28px 20px;border-right:1px solid #e4e6ea;color:#2b3646}.menu b{display:block;margin:14px 0 6px;font-weight:500;color:#667}.menu u{display:block;padding:5px 0}
+.main{padding:24px 28px}
+h2{font-size:17px;margin:0 0 6px}h3{font-size:15px;margin:0 0 6px}
+.muted{color:#667085}.small{font-size:12.5px}
+.btn{display:inline-block;border:1px solid #cfd4dc;border-radius:8px;padding:7px 12px;font-weight:600;background:#fff;margin-right:6px}
+.btn.p{background:#243447;color:#fff;border-color:#243447}
+.card{border:1px solid #e4e6ea;border-radius:12px;padding:14px 16px;margin:12px 0;background:#fff}
+.guide{border:1px solid #c9d8ef;background:#f2f7fe;border-radius:12px;padding:12px 16px;margin:10px 0 14px}
+.guide .row{display:grid;grid-template-columns:150px 1fr;gap:8px;padding:3px 0}
+.guide .k{font-weight:600;color:#33507a}
+.tree{display:grid;grid-template-columns:300px 1fr;gap:16px}
+.node{padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between}
+.node.l1{font-weight:600}.node.l2{padding-left:24px}.node.l3{padding-left:44px;color:#445}
+.node.sel{background:#e8eef8;font-weight:600}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;background:#eef0f3;margin-right:4px}
+.pill.own{background:#fff3dc;color:#7a5200}.pill.off{background:#fde8e8;color:#8a1f1f}.pill.on{background:#e6f4ea;color:#1d6b35}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #eceef1;vertical-align:middle}th{font-size:12.5px;color:#667;font-weight:600;background:#fafbfc}
+.sw{display:inline-block;width:34px;height:19px;border-radius:10px;background:#2f7d4a;position:relative;vertical-align:middle}.sw:after{content:"";position:absolute;right:2px;top:2px;width:15px;height:15px;border-radius:50%;background:#fff}
+.sw.x{background:#c4c8cf}.sw.x:after{left:2px;right:auto}
+.bulk{background:#243447;color:#fff;border-radius:10px;padding:10px 14px;display:flex;gap:10px;align-items:center;margin:10px 0}
+.bulk .btn{background:transparent;color:#fff;border-color:#61728a}
+.slot{border:1.5px dashed #b8c0cc;border-radius:10px;padding:10px 14px;color:#667;margin:8px 0}
+.dialog{position:absolute;left:520px;top:150px;width:560px;background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:20px 22px;border:1px solid #dde}
+.shade{position:absolute;inset:0;background:rgba(20,30,45,.35)}
+.radio{border:1px solid #d8dce2;border-radius:10px;padding:10px 12px;margin:8px 0}.radio.sel{border-color:#243447;background:#f4f6fa}
+.note{font-size:12px;color:#8a5a00;background:#fff7e6;border-radius:8px;padding:8px 10px;margin-top:8px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;color:#8a94a6;text-transform:uppercase}
+</style></head><body>
+<!-- FRAME 1: machine tree -->
+<div class="frame" id="f1">
+<div class="rail"><div>Today</div><div>Breakdowns</div><div>Machines</div><div>PM</div><div>Team</div><div>Reports</div><div>Chat</div></div>
+<div class="menu"><b>Plant</b><u>Company setup</u><u>Company</u><u><strong>Machines</strong></u><u>Shifts</u><b>Maintenance</b><u>PM plans</u><u>PM setup</u><u>Services (AMC, legal, calibration)</u><u>Duty roster</u><u>Escalation ladder</u><b>People and access</b><u>People</u><b>Rules</b><u>Approvals</u></div>
+<div class="main">
+ <h2>Machines</h2>
+ <div class="guide"><div class="row"><span class="k">What this page is</span><span>Every machine, grouped the way the plant runs: area, then type, then machine. Settings made on a type apply to every machine of that type.</span></div>
+ <div class="row"><span class="k">What it changes</span><span>Live board, MTTR, MTBF, availability and reports read the two switches. PM dates and service reminders read the type's settings.</span></div>
+ <div class="row"><span class="k">Example</span><span>A spare VMC used only in rush weeks: switch "Counted in production" off. Its breakdowns are still logged and nudged, but they stop pulling down availability.</span></div>
+ <div class="small muted" style="margin-top:4px">Hide this</div></div>
+ <div class="slot">Add one machine · Download template · Upload a file &nbsp;(the shared upload panel from the uploads work sits here)</div>
+ <div class="tree">
+  <div class="card" style="margin:0">
+   <div class="small muted" style="margin-bottom:8px">Search code or type: "tc3" finds TC-03</div>
+   <div class="node l1"><span>CNC</span><span class="muted">26</span></div>
+   <div class="node l2 sel"><span>VMC</span><span>12</span></div>
+   <div class="node l2"><span>Turning centre</span><span class="muted">10</span></div>
+   <div class="node l2"><span>HMC</span><span class="muted">4</span></div>
+   <div class="node l1"><span>Conventional</span><span class="muted">4</span></div>
+   <div class="node l1"><span>Process</span><span class="muted">2</span></div>
+   <div class="node l1"><span>Utilities</span><span class="muted">4</span></div>
+   <div class="node l2"><span>Air compressor</span><span class="muted">3</span></div>
+   <div class="node l2"><span>Diesel generator</span><span class="muted">1</span></div>
+   <div class="small muted" style="margin-top:10px">Areas are today's Segments; the separate Segments and groups page leaves the menu. Live board sections stay as they are.</div>
+  </div>
+  <div>
+   <div class="card" style="margin-top:0">
+    <div style="display:flex;justify-content:space-between"><h3>VMC · 12 machines</h3><span class="btn">Add a VMC</span></div>
+    <table><tr><th>Set on the type</th><th>Value</th><th>Machines that differ</th><th></th></tr>
+    <tr><td>Full PM</td><td>Every 90 days · 120 min</td><td><span class="pill own">2 own setting</span></td><td><u>Change</u></td></tr>
+    <tr><td>Monthly lubrication (PM type)</td><td>Every 30 days</td><td>none</td><td><u>Change</u></td></tr>
+    <tr><td>Service: AMC Comprehensive</td><td>12 months · remind 15 days before</td><td><span class="pill own">1 not on AMC</span></td><td><u>Change</u></td></tr>
+    <tr><td>Criticality</td><td>A</td><td><span class="pill own">3 set to B</span></td><td><u>Change</u></td></tr></table>
+   </div>
+   <div class="bulk"><b>3 ticked</b><span class="btn">Count in production</span><span class="btn">Leave out of production</span><span class="btn">Show on live board</span><span class="btn">Hide from live board</span><span class="btn">Add a service</span><span class="btn">Add a PM type</span></div>
+   <table><tr><th></th><th>Machine</th><th>Cell</th><th>Counted in production</th><th>Show on live board</th><th>Own settings</th><th></th></tr>
+   <tr><td>☑</td><td><b>VC-01</b></td><td>Cell A</td><td><span class="sw"></span></td><td><span class="sw"></span></td><td>none</td><td><span class="btn">Open</span></td></tr>
+   <tr><td>☑</td><td><b>VC-04</b></td><td>Cell A</td><td><span class="sw"></span></td><td><span class="sw"></span></td><td><span class="pill own">PM every 60 days</span></td><td><span class="btn">Open</span></td></tr>
+   <tr><td>☑</td><td><b>VC-07</b></td><td>Cell B</td><td><span class="sw x"></span> <span class="pill off">left out</span></td><td><span class="sw"></span></td><td>none</td><td><span class="btn">Open</span></td></tr>
+   <tr><td>☐</td><td><b>VC-11</b></td><td>Cell B</td><td><span class="sw"></span></td><td><span class="sw x"></span> <span class="pill off">hidden</span></td><td><span class="pill own">not on AMC</span></td><td><span class="btn">Open</span></td></tr>
+   <tr><td>☐</td><td class="muted" colspan="6">8 more VMCs</td></tr></table>
+  </div>
+ </div>
+</div></div>
+
+</body></html>
