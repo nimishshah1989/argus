@@ -52,7 +52,7 @@ function Links() {
 }
 
 /**
- * Company setup (S89, ADR 0360, 0361), or the setup sheet with `?sheet=<list>` (S90, ADR 0362): how far the company is, list by list, against its own totals; the whole company
+ * Company setup (S89, ADR 0360, 0361), or the setup sheet with `?sheet=<list>` (S90, ADR 0364): how far the company is, list by list, against its own totals; the whole company
  * in one workbook; and each list's own template, upload and page, one click away (S70's actions, all kept).
  */
 export function SetupView() {

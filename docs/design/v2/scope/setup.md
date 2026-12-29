@@ -52,7 +52,7 @@ what is done and what is left. Every S70 action is kept:
 
 Not built yet: the setup-only login (S90's second half, its own pull request).
 
-## Setup sheet in the browser (29 Dec 2026; S90, ADR 0362)
+## Setup sheet in the browser (29 Dec 2026; S90, ADR 0364)
 
 New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to it ("Fill it in Uptimo, like Excel").
 

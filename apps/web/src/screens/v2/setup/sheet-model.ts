@@ -124,7 +124,7 @@ export function afterSave(
     if (!sent.includes(r.row)) return r;
     const back = said.get(r.row);
     if (!back) return { ...r, state: 'empty', message: '', saving: false, failed: false };
-    // A saved person keeps no copy here (ADR 0362); the screen shows what was typed until the tab is opened again.
+    // A saved person keeps no copy here (ADR 0364); the screen shows what was typed until the tab is opened again.
     // A row typed into again while it saved keeps what is typed now; it saves again when it is left.
     const cells = r.dirty || !back.cells.length ? r.cells : padded(back.cells, r.cells.length);
     return { ...r, cells, state: back.state, message: back.message, saving: false, failed: false };

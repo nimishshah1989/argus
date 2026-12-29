@@ -3,7 +3,7 @@ import { SETUP_TEMPLATES, type SetupSheet, type SetupSheetSaved } from '@uptimo/
 import { startFixture, type Fixture } from './plant-settings-fixture.js';
 
 /**
- * The setup sheet (S90, ADR 0362): rows typed in Uptimo are kept on the company's server and saved through each list's
+ * The setup sheet (S90, ADR 0364): rows typed in Uptimo are kept on the company's server and saved through each list's
  * own loader as soon as they are complete. Every code here is invented. Plant B starts with segment CNC and machine VC-01.
  */
 let f: Fixture;

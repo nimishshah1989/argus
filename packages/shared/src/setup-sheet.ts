@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { SETUP_TEMPLATE_STEPS } from './setup.js';
 
 /**
- * The setup sheet (S90, ADR 0362): Excel inside Uptimo. A tab per list, its columns the list's own template. Each row is
+ * The setup sheet (S90, ADR 0364): Excel inside Uptimo. A tab per list, its columns the list's own template. Each row is
  * kept on the company's server as it is typed: a row with every must-fill cell is saved through the list's own loader;
  * one that is not complete stays a draft, even across days; one the loader refuses says why and stays to be fixed.
  */

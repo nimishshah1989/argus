@@ -13,7 +13,7 @@ export interface KeptSheetRow {
 const sourceOf = (step: string) => `setup-sheet:${step}`;
 
 /**
- * The setup sheet's tab of one list (ADR 0362): one `import_batch` per company and list, `source` = `setup-sheet:<step>`,
+ * The setup sheet's tab of one list (ADR 0364): one `import_batch` per company and list, `source` = `setup-sheet:<step>`,
  * kept `pending` for as long as the sheet is used, its rows in `import_row`. Not `setup:%`, so no upload replaces it and
  * the upload retention never closes it. Made on first use, under a lock, so two first saves make one.
  */

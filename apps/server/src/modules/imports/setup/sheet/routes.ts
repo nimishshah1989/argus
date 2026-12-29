@@ -18,7 +18,7 @@ type AdminOnly = (
 
 function stepOf(request: FastifyRequest, reply: FastifyReply): SetupTemplateStep | null {
   const { step } = request.params as { step: string };
-  // Logins are left to their own upload, which hands out the one-time passwords (ADR 0362).
+  // Logins are left to their own upload, which hands out the one-time passwords (ADR 0364).
   const found = SETUP_WORKBOOK_STEPS.find((known) => known === step);
   if (found) return found;
   reply.code(404).send(apiError('not_found', 'Unknown setup list', 'step'));
@@ -26,7 +26,7 @@ function stepOf(request: FastifyRequest, reply: FastifyReply): SetupTemplateStep
 }
 
 /**
- * The setup sheet (S90, ADR 0362): a tab's rows as kept, and saving rows as they are typed or pasted. The admin's alone,
+ * The setup sheet (S90, ADR 0364): a tab's rows as kept, and saving rows as they are typed or pasted. The admin's alone,
  * like every other setup load, since a row of People makes a person.
  */
 export function registerSheetRoutes(

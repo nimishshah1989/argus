@@ -16,7 +16,7 @@ export const SETUP_WORKBOOK_FILE = 'uptimo-setup-workbook.xlsx';
 
 /** The lists in the order a company fills them in: a load leans on the lists before it (machines name a segment). */
 /**
- * Lists set up only through their own upload, never the workbook or the setup sheet (ADR 0362): a Logins row makes a
+ * Lists set up only through their own upload, never the workbook or the setup sheet (ADR 0364): a Logins row makes a
  * login with a one-time first password, which only that list's own upload hands to the admin, once. Making logins is
  * also the admin's alone, and the setup sheet may be filled by a login that is not an admin.
  */

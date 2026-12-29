@@ -1,4 +1,4 @@
-/** The setup sheet inside Uptimo (S90, ADR 0362): one tab a list, saved as each row is left. */
+/** The setup sheet inside Uptimo (S90, ADR 0364): one tab a list, saved as each row is left. */
 export const setupSheetEn = {
   'setupSheet.title': 'Setup sheet',
   'setupSheet.lead':

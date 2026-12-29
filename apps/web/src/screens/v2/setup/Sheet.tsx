@@ -289,7 +289,7 @@ function Elsewhere({ step, sheet }: { step: SetupTemplateStep; sheet: SetupSheet
 }
 
 /**
- * The setup sheet (S90, ADR 0362): every setup list as a tab of an Excel-like grid inside Uptimo. Rows are kept on the
+ * The setup sheet (S90, ADR 0364): every setup list as a tab of an Excel-like grid inside Uptimo. Rows are kept on the
  * company's own server; a complete row goes through its list's own loader the moment it is left.
  */
 export function SheetView({
