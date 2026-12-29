@@ -5,9 +5,13 @@ export const deskAppEn = {
   'deskApp.tab.mine': 'Mine',
   'deskApp.tab.pm': 'PM',
   'deskApp.tab.team': 'Team',
+  'deskApp.tab.chat': 'Chat',
   'deskApp.tab.report': 'Report',
   'deskApp.tab.live': 'Live',
   'deskApp.tab.count': '{{label}}, {{count}}',
+  // A ticket row's mark for unread chat messages; a tap opens that ticket's chat in the Desk's Chat tab.
+  'deskApp.rowChat': '{{count}} new',
+  'deskApp.rowChat.label': 'Chat on this ticket: {{count}} new messages',
   'deskApp.myReport': 'Download my day report',
   'deskApp.teamReport': 'Download team day report',
   'deskApp.reportSub': 'PDF · saved to your downloads',

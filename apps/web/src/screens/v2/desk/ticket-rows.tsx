@@ -11,6 +11,7 @@ import { StatusPill } from '../../../ui/v2/status-pill.js';
 import { timeLine, typeLine } from '../../desk/openLists.js';
 import { SlaTimers } from '../ticket/SlaTimers.js';
 import { shownRef } from '../ticket-ref.js';
+import { TicketChatLink } from './chat-tab.js';
 
 /** The desk's ticket and plain rows and the list a row opens beside; `parts.tsx` re-exports them. */
 
@@ -198,6 +199,7 @@ export function TicketRow({
         />
       </NavLink>
       <span className="v2-desk-quick">
+        <TicketChatLink ticketId={ticket.id} />
         {quick ? (
           // ADR 0150 tiers: the row waiting longest gets the one filled button, every other row the key-action tier.
           <Button
