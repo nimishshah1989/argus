@@ -519,3 +519,24 @@
 .v2-app .v2-table.v2-table[data-tight] :is(th, td):not(.v2-row-action) {
   padding-inline: 6px;
 }
+
+/* 34. On a phone the first text column of a table with pinned row buttons wraps inside the room left of them
+   (`--v2-room`, set by ui/v2/table-fit.ts), so the buttons never sit over the row's name. A table cell ignores a
+   max-width, so its contents carry it. */
+@media (max-width: 760px) {
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1),
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) {
+    width: var(--v2-room);
+    white-space: normal;
+  }
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1) > *,
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) > * {
+    max-width: var(--v2-room);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1) > :is(strong, a),
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) > :is(strong, a) {
+    display: inline-block;
+  }
+}
