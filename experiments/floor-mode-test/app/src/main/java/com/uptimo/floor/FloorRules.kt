@@ -147,11 +147,27 @@ object FloorRules {
         for ((pkg, ev) in events) when (ev) {
             Ev.RESUMED -> v.add(pkg)
             Ev.STOPPED -> v.remove(pkg)
+            Ev.PAUSED -> {}
         }
         return v
     }
 
-    enum class Ev { RESUMED, STOPPED }
+    enum class Ev { RESUMED, STOPPED, PAUSED }
+
+    /**
+     * Screens of this phone user that are resumed (in front, taking touches) after [events].
+     * When this is empty for a moment while the phone is unlocked, the screen in front belongs to
+     * another app space (a clone or work profile), whose apps Android hides from us (29 Dec).
+     */
+    fun resumedAfter(start: Set<String>, events: List<Pair<String, Ev>>): Set<String> {
+        val r = start.toMutableSet()
+        for ((k, ev) in events) if (ev == Ev.RESUMED) r.add(k) else r.remove(k)
+        return r
+    }
+
+    /** Cover for a second app space: only if one exists, nothing of ours resumed for [graceMs], unlocked. */
+    fun coverForOtherSpace(spaces: Int, resumedEmptySince: Long, now: Long, locked: Boolean, graceMs: Long = 1500): Boolean =
+        spaces > 1 && !locked && resumedEmptySince > 0 && now - resumedEmptySince >= graceMs
 
     /**
      * Packages to judge: every screen still visible plus the screen resumed last. When an app

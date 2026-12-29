@@ -65,3 +65,21 @@ class TypedCodeTest {
         org.junit.Assert.assertNull(Link.parseTypedCode("K7Q2ABCD3450", "")) // 0 is not in the code alphabet
     }
 }
+
+class OtherSpaceTest {
+    private val R = FloorRules.Ev.RESUMED; private val P = FloorRules.Ev.PAUSED; private val S = FloorRules.Ev.STOPPED
+    @Test fun cloneAppInFrontLeavesNothingOfOursResumed() {
+        val r = FloorRules.resumedAfter(emptySet(), listOf("launcher/Home" to R, "launcher/Home" to P, "launcher/Home" to S))
+        assertTrue(r.isEmpty())
+        assertTrue(FloorRules.coverForOtherSpace(2, 1000, 2600, locked = false))
+        assertFalse(FloorRules.coverForOtherSpace(1, 1000, 9000, locked = false)) // no second space: never
+        assertFalse(FloorRules.coverForOtherSpace(2, 1000, 2000, locked = false)) // normal app switch gap
+        assertFalse(FloorRules.coverForOtherSpace(2, 1000, 9000, locked = true))  // lock screen
+    }
+    @Test fun normalSwitchKeepsSomethingResumed() {
+        val r = FloorRules.resumedAfter(emptySet(), listOf("launcher/Home" to R, "launcher/Home" to P, "chrome/Main" to R, "launcher/Home" to S))
+        org.junit.Assert.assertEquals(setOf("chrome/Main"), r)
+        // paused screens still count as visible for the cover rule (split screen)
+        org.junit.Assert.assertEquals(setOf("a/X"), FloorRules.visibleAfter(emptySet(), listOf("a/X" to R, "a/X" to P)))
+    }
+}

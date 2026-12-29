@@ -185,7 +185,9 @@ class MainActivity : AppCompatActivity() {
     private fun refresh() {
         if (!::status.isInitialized) return
         val nm = getSystemService(android.app.NotificationManager::class.java)
-        val on = UsageWatchService.hasUsageAccess(this) && Settings.canDrawOverlays(this)
+        val supported = Build.VERSION.SDK_INT >= SelfTest.MIN_SDK
+        val on = supported && UsageWatchService.hasUsageAccess(this) && Settings.canDrawOverlays(this)
+        val full = on && FloorNotifications.granted(this)
         val done = listOf(UsageWatchService.hasUsageAccess(this), Settings.canDrawOverlays(this),
             bluetoothAllowed(), nm.isNotificationPolicyAccessGranted,
             getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
@@ -211,11 +213,13 @@ class MainActivity : AppCompatActivity() {
             }
             FloorRules.Mode.PHONE_AREA -> "In the phone area. Nothing is blocked."
             FloorRules.Mode.BLOCKING ->
-                if (on) (if (prefs.allowSms) "On the floor. Only calls, SMS and Uptimo open." else "On the floor. Only calls and Uptimo open.")
-                else "Shift running, but Floor Mode is off, so nothing is blocked."
+                if (!supported) "Shift running, but Android ${Build.VERSION.RELEASE} isn't supported, so nothing is blocked."
+                else if (!on) "Shift running, but Floor Mode is off, so nothing is blocked."
+                else if (!full) "On the floor, but chat messages can still be answered from the pull-down. Allow setup step 6."
+                else if (prefs.allowSms) "On the floor. Only calls, SMS and Uptimo open." else "On the floor. Only calls and Uptimo open."
         }
         status.setBackgroundColor(when (prefs.mode()) {
-            FloorRules.Mode.BLOCKING -> if (on) android.graphics.Color.rgb(255, 224, 224) else android.graphics.Color.rgb(255, 240, 200)
+            FloorRules.Mode.BLOCKING -> if (full) android.graphics.Color.rgb(255, 224, 224) else android.graphics.Color.rgb(255, 240, 200)
             FloorRules.Mode.ON_BREAK, FloorRules.Mode.PHONE_AREA -> android.graphics.Color.rgb(214, 245, 222)
             else -> android.graphics.Color.rgb(232, 236, 241)
         })

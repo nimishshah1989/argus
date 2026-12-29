@@ -54,11 +54,15 @@ class UsageWatchService : Service() {
     private var scanning = false
     private var lastMode: FloorRules.Mode? = null
     private var lastResumed: String? = null
+    private var resumed: Set<String> = emptySet()
+    private var resumedEmptySince = 0L
+    private var otherSpaceLogged = false
     @Volatile private var cameraBusy = false
     private var cameraCoverLogged = false
     private var lastAlarmSet = 0L
     private var lastHeartbeat = 0L
     private var swept = false
+    private var notesMissingLogged = false
     private var callButtonUntil = 0L
     private var lastConfigAt = System.currentTimeMillis()
     private var dndAccessOffLogged = false
@@ -309,6 +313,13 @@ class UsageWatchService : Service() {
         }
         applyDnd(p)
         quietBackgroundAudio(p)
+        val notesOk = FloorNotifications.granted(this)
+        if (!notesOk && !notesMissingLogged) {
+            p.log("Notification access is OFF, so chat messages can still be read and answered from the pull-down")
+            Link.record(this, "protection_off", org.json.JSONObject().put("what", "notifications")); notesMissingLogged = true
+        } else if (notesOk && notesMissingLogged) {
+            Link.record(this, "protection_on", org.json.JSONObject().put("what", "notifications")); notesMissingLogged = false
+        }
         if (lastMode == FloorRules.Mode.BLOCKING && !swept) { FloorNotifications.instance?.sweep(); swept = true }
         if (Build.VERSION.SDK_INT < SelfTest.MIN_SDK) {
             p.logAtMostEvery("oldandroid", 3_600_000, "Android ${Build.VERSION.RELEASE} is not supported yet, so nothing is blocked")
@@ -340,14 +351,19 @@ class UsageWatchService : Service() {
         val callFront = lastResumed?.substringBefore('/')?.let {
             it in dialers || it == "com.android.phone" || (it == callOnlyNow && callRingingOrOn()) } == true
         val callPass = callFront && (callRingingOrOn() || now < callButtonUntil)
-        val block = !callPass && (camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now))
+        val spaces = getSystemService(android.os.UserManager::class.java)?.userProfiles?.size ?: 1
+        val otherSpace = !callRingingOrOn() && FloorRules.coverForOtherSpace(spaces, resumedEmptySince, now, locked)
+        if (otherSpace && !otherSpaceLogged) { p.log("An app from a second app space was opened on the floor"); otherSpaceLogged = true }
+        else if (!otherSpace) otherSpaceLogged = false
+        val block = otherSpace || !callPass && (camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now))
         if (block) showCover() else hideCover()
     }
 
     /** Apps on screen now, from the usage events since the last look. */
     private fun currentVisible(now: Long): Set<String> {
         val usm = getSystemService(UsageStatsManager::class.java) ?: return visible
-        val events = usm.queryEvents(lastQuery, now)
+        // Usage access set to "deny" (not just switched off) makes this throw (emulator, 29 Dec).
+        val events = try { usm.queryEvents(lastQuery, now) } catch (e: SecurityException) { return visible } ?: return visible
         lastQuery = now
         val list = ArrayList<Pair<String, FloorRules.Ev>>()
         val e = UsageEvents.Event()
@@ -356,12 +372,15 @@ class UsageWatchService : Service() {
             when (e.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.RESUMED)
                 UsageEvents.Event.ACTIVITY_STOPPED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
+                UsageEvents.Event.ACTIVITY_PAUSED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.PAUSED)
                 // Android 9 and older have no "stopped" event; "moved to background" is the closest.
                 UsageEvents.Event.MOVE_TO_BACKGROUND -> if (Build.VERSION.SDK_INT < 29)
                     list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
             }
         }
         lastResumed = FloorRules.lastResumed(lastResumed, list)
+        resumed = FloorRules.resumedAfter(resumed, list)
+        if (resumed.isEmpty()) { if (resumedEmptySince == 0L) resumedEmptySince = now } else resumedEmptySince = 0
         // First look after a (re)start covers hours of history: trust only the screen resumed
         // last, so a screen whose "stopped" event went missing can't cover the phone for good.
         if (firstLook) { firstLook = false; return emptySet() }
@@ -549,7 +568,8 @@ class UsageWatchService : Service() {
             var armedAt = 0L
             setOnClickListener {
                 val now = System.currentTimeMillis()
-                if (now - armedAt > 5_000) { armedAt = now; text = "Tap again to leave the shift (HR will see this)" }
+                if (now - armedAt > 5_000) { armedAt = now; text = "Tap again to leave the shift (HR will see this)"
+                    postDelayed({ if (System.currentTimeMillis() - armedAt >= 5_000) text = "Phone stuck? Leave without a code (HR will see this)" }, 5_100) }
                 else { hideCover(); Shifts.leaveWithoutCode(this@UsageWatchService, "from the cover") }
             }
         })
