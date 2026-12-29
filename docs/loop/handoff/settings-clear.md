@@ -2,7 +2,7 @@
 
 Thread "Make every settings page clear and working" (29 Dec 2026). Nimish approved S84–S87 at 07:24Z ("Approve all four"); seed `plan/settings-clear-seed` holds the wireframes, approvals and ADR 0348.
 
-Seed for this PR: `plan/settings-clear-seed` at af67abb (`Plan-base`). Any later change to the pinned order or approvals goes on that seed first.
+PR 1219 (S84 + S85 tree) merged 29 Dec 08:54Z. Seed for the follow-up PR (live-board switch + S86): `plan/settings-board-seed` at 332c5ae (`Plan-base`): route pins 352 to 353, Machines order lists with the Live board column, the 77b journey reading the production switch as on = counted.
 
 ## Done in this PR (S84)
 
@@ -25,8 +25,27 @@ Seed for this PR: `plan/settings-clear-seed` at af67abb (`Plan-base`). Any later
 - Local demo as admin: box on ladder, machines, analytics profile, audit pack and Severity and SLA; Hide survives a reload; phone layout stacks.
 - Unit tests (guide catalogue covers all 22 pages, render, shift rounding), typecheck, lint, ui:check.
 
+## Live-board switch (S85 point 2, follow-up PR)
+
+- Stored in `machine.metadata.hiddenFromBoard` (no migration), saved by `PUT /machines/:id/live-board` (`plant/machine-board.ts`), one audit line `machine.live_board` per change, optional reason. Hiding waits on approval switch 2 when it is on (ADR 0349 said it joins that gate).
+- Read by server `offBoardMachineIds` (tickets board, sign-off feed) and web `screens/board/data.ts` `onBoard` via `/config` `hidden_from_board`. Both replies carry the flag only when true, so every other row reads as before.
+- Settings > Machines: "Live board" column with a switch per row, and bulk "Show on live board" / "Hide from live board".
+
+## All or only this one (S86, same PR)
+
+- Machine page PM planning (`machine/PmPlanning.tsx`, `PmScope.tsx`, `pm-scope.ts`): a new interval asks All machines of type X or Only this one. All = the type's plan (made if none) + this machine's own plan + other machines' plans on the type's interval; machines on another interval are named and keep it. A type with no plan of its own takes its most common interval (plans loaded from a file are one per machine).
+- Saves are one `PUT /settings/pm-plans/:id` each, not one transaction: a failure part-way shows the error and Save again finishes. Changing an interval does not move dates already planned (unchanged behaviour); the wireframe's "next dates move" line was not built.
+
+## Checked (follow-up)
+
+- Local demo: hiding LT-02 removes it from `/desk/board`, switching it back shows it; bulk hide of two lathes with a reason. S86 on TC-14 (14 turning centres, TC-04 at 60 and TC-09 at 30): "11 other machines follow, TC-04 (60 days), TC-09 (30 days) keep"; after Save for all, the other 11 and the type are at 45, TC-04/TC-09 unchanged; Only TC-14 changed TC-14 alone.
+- Unverified locally (no Docker): the new server test `machine-live-board.test.ts`; CI runs it.
+
 ## Next
 
-1. Per-machine "show on live board" switch (machine.metadata, board filters in tickets/board.ts, signoff-feed, web board/data.ts `onBoard`), plus bulk show/hide.
-2. S86 "all or only this one" on the machine page's PM card.
-3. S87 Approvals page moved to the People thread (ADR 0349).
+1. S87 Approvals page moved to the People thread (ADR 0349, merged as 1222).
+2. Desk "Actions" tab (Nimish 08:51Z), see project memory.
+
+## Switch words (Nimish, 29 Dec screenshot)
+
+- The production switch read "Not counted in production data" beside an off switch on every row. Now on = counted, named "Counted in production data: <code>", with "Counted" or "Not counted" beside it; the live-board switch says "Shown" or "Hidden". The intro line names what it is about ("Production data switch: a machine switched off…").
