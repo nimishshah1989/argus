@@ -102,10 +102,13 @@ export function perMachinePage(d: Drills, t: TFunction): DrillPage {
   return {
     title: t('todayDrill.permachine.title'),
     desc: t('todayDrill.permachine.desc'),
+    // The average is every machine's downtime over the CNC machines (the old dashboard's rule), so the sum it
+    // divides is average × machines, not the CNC rows' own total, which the note names apart.
     note: t('todayDrill.permachine.note', {
-      total: num(Math.round(total * 100) / 100, 1),
+      total: num(Math.round(average * rows.length * 100) / 100, 1),
       n: rows.length,
       avg: num(average),
+      cnc: num(Math.round(total * 100) / 100, 1),
     }),
     kpis: [
       kpi(

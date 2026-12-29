@@ -79,11 +79,19 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Monthly and Annual report: when the longest breakdown is a near tie with the next, the line says "about as long as the
   next longest" instead of "1.0× the next longest".
 
-## Round 9 (this PR, seed plan/analytics-polish-r9-seed)
+## Round 9 (PR 1288, merged 29 Dec 23:44Z, seed plan/analytics-polish-r9-seed)
 
 - Guide: the ~50 "Open this figure — <name>" links lost their space after the dash, because `.v2-link` is inline-flex
   and drops a space standing alone between two children. The dash now sits between no-break spaces, which inline-flex keeps; the figure name stays in its own span. The seed adds
   the Guide's scope record (docs/design/v2/scope/guide.md), which it never had.
+
+## Round 10 (this PR): the per-machine drill's sum line
+
+- Today > BD hours per machine printed "total downtime 5,521.8 hrs ÷ 141 CNC machines = 47.18", which doesn't add up.
+  47.18 is every machine's downtime (6,651.8 h, compressors, DG sets, lathes and the rest included) ÷ the CNC machines,
+  as Bhavin's old dashboard counts it (answer key: "Total downtime ÷ CNC machines", 3,060.1 ÷ 126 = 24.29). The
+  5,521.8 was the CNC rows' own total. The note now prints 6,651.8 (average × machines) and names the CNC rows' 5,521.8
+  apart. No figure changes. Whether the average should be CNC-only (39.16) is Bhaven's call, raised via the coordinator.
 
 ## Fourth walk (main bd5d2c1, 30 Dec ~05:00 IST): 14 of 37 pass
 
