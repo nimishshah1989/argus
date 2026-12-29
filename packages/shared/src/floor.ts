@@ -235,6 +235,8 @@ export const floorScreenSchema = z.object({ label: z.string().trim().min(1).max(
 export const floorExportQuerySchema = z.object({
   from: z.iso.date(),
   to: z.iso.date(),
+  /** One person's rows only (the person's page); the whole plant without it. */
+  personId: z.guid().optional(),
 });
 
 export const FLOOR_CODE_KINDS = ['entry', 'break', 'exit'] as const;

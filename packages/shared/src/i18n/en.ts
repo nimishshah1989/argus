@@ -41,6 +41,7 @@ import { auditPackEn } from './audit-pack.en.js';
 import { accessEn } from './access.en.js';
 import { sparesEn } from './spares.en.js';
 import { workFlowEn } from './work-flow.en.js';
+import { floorPhonesEn } from './floor-phones.en.js';
 import { pmDatesEn } from './pm-dates.en.js';
 import { pmAnalysisEn } from './pm-analysis.en.js';
 import { pmRequestsEn } from './pm-requests.en.js';
@@ -141,6 +142,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   access: accessEn,
   spares: sparesEn,
   workFlow: workFlowEn,
+  floorPhones: floorPhonesEn,
   pmDates: pmDatesEn,
   pmAnalysis: pmAnalysisEn,
   pmRequests: pmRequestsEn,
@@ -244,6 +246,7 @@ export const en = {
   ...accessEn,
   ...sparesEn,
   ...workFlowEn,
+  ...floorPhonesEn,
   ...pmDatesEn,
   ...pmAnalysisEn,
   ...pmRequestsEn,

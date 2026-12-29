@@ -9,7 +9,15 @@ import {
 } from '@uptimo/domain/floor';
 import { floorPeople, type FloorPerson } from '../identity/index.js';
 import { liveRow, phoneOut, shiftOut, toLogLine } from './live.js';
-import { installCount, linesBetween, monthCounts, phonesOfPerson, type LineRow } from './repo.js';
+import {
+  installCount,
+  linesBetween,
+  monthCounts,
+  quietMinutes,
+  phonesOfPerson,
+  type LineRow,
+  type PhoneRow,
+} from './repo.js';
 import { loadRules, shiftsOf, timeZoneOf, type PersonShifts } from './service.js';
 
 const DAY_MS = 24 * 3600_000;
@@ -105,6 +113,14 @@ async function phonesPart(tx: PoolClient, tenantId: string, personId: string) {
   };
 }
 
+/** The linked phone, with the name of whoever made its pair code. */
+async function linkedByName(tx: PoolClient, tenantId: string, phone: PhoneRow | null) {
+  const out = phoneOut(phone);
+  if (!out || !phone?.madeByPersonId) return out;
+  const [by] = await floorPeople(tx, tenantId, [phone.madeByPersonId]);
+  return { ...out, linkedBy: by?.name ?? null };
+}
+
 /**
  * One person's Floor Mode page for a plant-local day: what they are now, the shift as a bar and in figures, every line
  * of the day with HR's notes beside it, the phone and the phones before it, and the last 30 days counted.
@@ -142,9 +158,17 @@ export async function personLog(
       shift ? shiftSummary(shift, all.map(toLogLine), now, rules.quietMinutes) : null,
     ),
     ...told,
-    phone: phoneOut(phones.linked),
+    phone: await linkedByName(tx, tenantId, phones.linked),
     phones: phones.list,
     installs: await installCount(tx, tenantId, person.id),
-    month: await monthCounts(tx, tenantId, person.id, new Date(now.getTime() - 30 * DAY_MS)),
+    month: await lastMonth(tx, tenantId, person.id, now),
+  };
+}
+
+async function lastMonth(tx: PoolClient, tenantId: string, personId: string, now: Date) {
+  const since = new Date(now.getTime() - 30 * DAY_MS);
+  return {
+    ...(await monthCounts(tx, tenantId, personId, since)),
+    quietMinutes: await quietMinutes(tx, tenantId, personId, { since, now }),
   };
 }

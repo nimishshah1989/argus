@@ -195,6 +195,8 @@ export const SECTIONS: readonly ShellSection[] = [
       { to: '/analytics/planner', label: 'ashell.tab.planner', needs: 'planner.view' },
       // The Work flow page and a person's day (ADR 0110): supervisors and above, as the server's canAnalytics.
       { to: '/analytics/work-flow', label: 'wflow.tab' },
+      // Floor phones (ADR 0340): workers' own phones in Floor Mode, problems first, for `floor.view`.
+      { to: '/analytics/floor-phones', label: 'fphone.tab', needs: 'floor.view' },
     ],
   },
   {

@@ -16,6 +16,13 @@ export const toLogLine = (l: LineRow): LogLine => ({
   source: l.source,
 });
 
+/** A production person with no linked phone: listed so HR can link one. */
+export interface NoPhone {
+  personId: string;
+  name: string;
+  cell: string | null;
+}
+
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 export interface LiveInput {
@@ -94,7 +101,7 @@ export async function livePeople(
   tenantId: string,
   now: Date,
   rules: FloorRules,
-): Promise<{ rows: FloorLivePerson[]; noPhone: number }> {
+): Promise<{ rows: FloorLivePerson[]; noPhone: number; noPhonePeople: NoPhone[] }> {
   const phones = await linkedPhones(tx, tenantId);
   const everyone = await floorPeople(tx, tenantId);
   const byPhone = new Map(phones.map((p) => [p.personId!, p]));
@@ -123,6 +130,8 @@ export async function livePeople(
     }),
   );
   // Workers without a phone are counted, not listed: production people the plant has not linked yet.
-  const noPhone = everyone.filter((p) => p.team === 'production' && !byPhone.has(p.id)).length;
-  return { rows: sortLive(rows), noPhone };
+  const unlinked = everyone
+    .filter((p) => p.team === 'production' && p.active && !byPhone.has(p.id))
+    .map((p) => ({ personId: p.id, name: p.name, cell: p.cell }));
+  return { rows: sortLive(rows), noPhone: unlinked.length, noPhonePeople: unlinked };
 }

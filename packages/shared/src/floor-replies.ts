@@ -71,6 +71,8 @@ const phoneOut = z
     android: z.string().nullable(),
     appVersion: z.string().nullable(),
     linkedAt: iso.nullable(),
+    /** Who made the pair code, on a person's page only. */
+    linkedBy: z.string().nullable().optional(),
     clockOffsetS: z.number().int().nullable(),
   })
   .nullable();
@@ -99,6 +101,10 @@ export const floorLiveSchema = z.object({
   counts: z.record(z.string(), z.number().int()),
   /** Active people with no linked phone (not listed one by one). */
   noPhone: z.number().int(),
+  /** Those people by name, so HR can link a phone from the list (S76). */
+  noPhonePeople: z.array(
+    z.object({ personId: z.guid(), name: z.string(), cell: z.string().nullable() }),
+  ),
 });
 export type FloorLive = z.infer<typeof floorLiveSchema>;
 
@@ -158,6 +164,7 @@ export const floorPersonLogSchema = z.object({
     daysStarted: z.number().int(),
     leftWithoutCode: z.number().int(),
     quietAlerts: z.number().int(),
+    quietMinutes: z.number().int(),
     protectionOff: z.number().int(),
   }),
 });
