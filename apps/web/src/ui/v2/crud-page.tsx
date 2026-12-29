@@ -21,7 +21,7 @@ import {
   useSwitch,
 } from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
-import { sheetFields, switchFields, type FormField } from './crud-model.js';
+import { scopedItems, sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
@@ -34,7 +34,7 @@ function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const list = resource.useList();
   const create = resource.useCreate();
   const update = resource.useUpdate();
-  const items = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const items = scopedItems(spec, list.data);
   const refresh = () => client.invalidateQueries({ queryKey: [spec.key] });
   const saving = useSave(
     spec,

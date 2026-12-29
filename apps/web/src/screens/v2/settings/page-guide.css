@@ -1,0 +1,60 @@
+/* The box that explains a Settings page (S84, ADR 0348). Tokens only. */
+.v2-guide {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  margin: 0 0 var(--space-v2-gap);
+  padding: var(--space-v2-inner) var(--space-v2-pad);
+  border: 1px solid var(--color-v2-action-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-v2-action-tint);
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+}
+.v2-guide dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v2-guide-row {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  align-items: baseline;
+  gap: var(--space-v2-inner);
+}
+.v2-guide dt {
+  font-weight: 600;
+  color: var(--color-v2-action);
+}
+.v2-guide dd {
+  margin: 0;
+}
+.v2-guide-closed {
+  align-items: center;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.v2-guide-line {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+@media (max-width: 640px) {
+  .v2-guide {
+    flex-direction: column;
+  }
+  .v2-guide-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.v2-guide > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.v2-guide dd .v2-link {
+  min-height: 0;
+  padding: 0;
+}

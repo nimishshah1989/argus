@@ -45,6 +45,8 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Logins        | menu entry | kept | off the menu (`inMenu: false`), same route; linked from the People page foot |
 | Who sees what | menu entry | kept | off the menu, same route; linked from the People page foot                   |
 
+- 29 Dec (S84, ADR 0348): every Settings page opens with a box saying what the page is, what it changes elsewhere, and an example; "Hide this" folds it to one line on that device. Nothing removed.
+
 ## Approvals (29 Dec 2026; S87, ADR 0348 point 4, ADR 0349)
 
 | Item      | Source | v2  | Where in v2                                                                 |

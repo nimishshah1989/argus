@@ -19,6 +19,7 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { SeverityRow } from '../../../ui/v2/severity-row.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { SettingsGuide } from '../settings/guide.js';
 import { useNav } from '../nav.js';
 import { SlaSections } from './SlaSection.js';
 import {
@@ -351,6 +352,7 @@ export function DeskSettingsView() {
       <Link to="/desk" className="v2-link v2-target">
         {t('settings.back')}
       </Link>
+      <SettingsGuide page="sla" />
       {online ? null : (
         <p role="status">
           <KeyPill text={t('settings.offline')} tone="risk" icon="pause" />
