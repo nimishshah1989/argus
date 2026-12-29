@@ -40,6 +40,7 @@ export function TableHead({
               key={c.key}
               scope="col"
               aria-sort={aria}
+              data-key={c.key}
               className={
                 c.summary ? 'v2-num-head v2-summary' : c.numeric ? 'v2-num-head' : undefined
               }

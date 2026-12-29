@@ -97,6 +97,11 @@ type TableProps<R> = {
    * opens that in the drawer (UX rule 18, ADR 0060); a table whose rows name nothing has rows that are not buttons.
    */
   onOpen?: (row: R) => void;
+  /**
+   * The row's own buttons (a settings row's Edit and Open), drawn in the action cell pinned to the right edge, so every
+   * row's buttons line up in one column however wide the table is (Nimish, 29 Dec: "the buttons are anywhere").
+   */
+  action?: (row: R) => ReactNode;
   /** The line the table opens with, under its title (UX rule 60). */
   takeaway?: TakeawayData;
   /** A row's detail, opened in place under it by the row's expand button (UX rule 64). */
@@ -254,7 +259,7 @@ function Selects<R>({
         <SelectField
           key={s.key}
           label={s.label}
-          all={fill(t('insight.filter.all'), { label: s.label })}
+          all={s.all ?? fill(t('insight.filter.all'), { label: s.label })}
           value={chosen[s.key] ?? ''}
           options={optionsOf(rows, s).map((o) => ({ key: o, label: o }))}
           onChange={(v) => onChosen({ ...chosen, [s.key]: v })}
@@ -284,6 +289,7 @@ function RowActions<R>({
   const name = t.rowLabel?.(row) ?? t.rowKey(row);
   return (
     <td className="v2-row-action">
+      {t.action ? <span className="v2-row-buttons">{t.action(row)}</span> : null}
       {t.expand ? <ExpandButton name={name} open={open} onToggle={onToggle} /> : null}
       {t.onOpen ? (
         <RowOpenButton word={t.words.open} name={name} onOpen={() => t.onOpen?.(row)} />

@@ -1,0 +1,1 @@
+Settings > People: the table fits a laptop. Seven short columns (name with job title, team and cell, shift, level, access, phone), Edit and Open together at the right edge of every row, Team and Level as two dropdowns, missing phones said once. Every Settings list now keeps its row buttons in one column at the right edge, and table headings sit on one line.
