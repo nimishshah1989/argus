@@ -1,0 +1,12 @@
+# Settings › Approvals (S87)
+
+New page, nothing in v1 to carry over. Wireframe `design/wireframes/S87-approvals.html`, approved by Nimish on 29 Dec 2026 at 07:24Z ("Approve all four"). Storage and rules are in ADR 0349.
+
+| Item                                | Source | v2    | Where in v2                                                                                   |
+| ----------------------------------- | ------ | ----- | --------------------------------------------------------------------------------------------- |
+| Five switches, all off at start     | S87    | new   | "You can turn these on": change, why, who approves, On switch; only `people.access_map` flips |
+| 2-day rule, withdraw                | S87    | new   | Line under the switches                                                                       |
+| Changes waiting                     | S87    | new   | "Changes waiting for approval", with Approve / Refuse / Withdraw as the reader may            |
+| Decided in the last 30 days         | 0349   | new   | Below the waiting list, with who decided and when                                             |
+| Built-in approvals (six, no switch) | S87    | new   | "Always on, built in (no switch)"                                                             |
+| Page explanation box (S84)          | S84    | later | Its three lines ship here; the Settings frame draws them once PR 1219 is merged               |

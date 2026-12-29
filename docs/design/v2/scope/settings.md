@@ -44,3 +44,9 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | ------------- | ---------- | ---- | ---------------------------------------------------------------------------- |
 | Logins        | menu entry | kept | off the menu (`inMenu: false`), same route; linked from the People page foot |
 | Who sees what | menu entry | kept | off the menu, same route; linked from the People page foot                   |
+
+## Approvals (29 Dec 2026; S87, ADR 0348 point 4, ADR 0349)
+
+| Item      | Source | v2  | Where in v2                                                                 |
+| --------- | ------ | --- | --------------------------------------------------------------------------- |
+| Approvals | S87    | new | Records and system, first entry; for a login that holds `people.access_map` |

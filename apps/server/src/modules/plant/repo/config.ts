@@ -49,7 +49,9 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
  */
 export async function selectSettings(tx: Db): Promise<Rows> {
   return (
-    await tx.query("SELECT key, value FROM setting WHERE key !~ '^(focus|nudge):' ORDER BY key")
+    await tx.query(
+      "SELECT key, value FROM setting WHERE key !~ '^(focus|nudge|approval):' AND key <> 'approvals' ORDER BY key",
+    )
   ).rows;
 }
 

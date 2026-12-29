@@ -39,6 +39,7 @@ import { crudGu } from './crud.gu.js';
 import { auditGu } from './audit.gu.js';
 import { auditPackGu } from './audit-pack.gu.js';
 import { accessGu } from './access.gu.js';
+import { approvalsGu } from './approvals.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { floorPhonesGu } from './floor-phones.gu.js';
@@ -141,6 +142,7 @@ export const gu = {
   ...auditGu,
   ...auditPackGu,
   ...accessGu,
+  ...approvalsGu,
   ...sparesGu,
   ...workFlowGu,
   ...floorPhonesGu,
