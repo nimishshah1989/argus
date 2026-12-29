@@ -1,30 +1,29 @@
-# Settings polish, round 1 (design sweep, 29 Dec 2026)
+# Settings polish (design sweep, 29 Dec 2026)
 
 Thread "Polish the Settings screens". Rule: polish only, nothing moves (Nimish, 29 Dec 23:27 IST).
 Checklist: /mnt/project-files/design-sweep/CHECKLIST.md. Pictures: /mnt/project-files/design-sweep/settings/.
 
-## Done in this PR
+## Round 1 (PR 1253, merged d0d47db)
 
-- Who sees what: the whole map sits in a card; part names are centred on their row and no longer slide under the
-  role heads (the kit's sticky header rule hit `th scope="row"`); every level box is its cell's width; the page
-  heading and intro use the Settings heading look.
-- Audit pack: five figures on one row; each tile says only "better by 88" (the heading names the period); the
-  readiness tag no longer stretches across the card; form headers are three even columns per register, full width.
-- Company details, Audit pack forms: Settings cards run the page width (they stopped at their longest line).
-- Services: the three kinds' Add and Remind rows line up; an empty kind says "No types yet"; the two upload buttons
-  sit side by side (also on PM types).
-- Lists: the list cards' words start at the top. Translations: the progress meter shows (it had shrunk to nothing),
-  keys are quieter than the English.
-- Background jobs, Part and fault learning: headings and intro in the Settings look; learning sections in cards.
-- Duty roster: "14 gaps, the first on Shift 1, Tue 29 Dec" (was "Shift 1 shift Tue 29-Dec").
-- PM plans: dates read "10 Feb 2027", not "2027-02-10".
+Who sees what grid in a card with row names on their rows; Audit pack tiles on one row and form headers in
+columns; Settings cards full width; Services rows aligned and empty kinds explained; Lists cards; Translations meter;
+Background jobs and Part and fault learning headings; Duty roster wording and date; PM plans dates.
 
-## Sent to the shared-parts thread (kit)
+## Round 2 (this PR)
 
-Crud page title is body size with a wide gap to its intro; On/Off status as bare grey words; numbers left-aligned
-in crud tables; a table's last visible row is cut by the scroll box with no edge; Figures and targets' table heading
-names the first field, not the row.
+- Phone: Translations keys become short cards with a full-width Gujarati box; Approvals changes become short cards
+  (the page no longer scrolls sideways); Settings tabs stay on one line; roster and audit pack buttons keep their
+  words on one line; the help box's "Hide this" starts at the text's edge.
+- Who sees what: each part's card and each change in the log have padding.
+- Company details: fields start at the card heading's edge; the language menus have their label above, like the other
+  boxes, at the same height; a switch's help line starts under its words; file picker in the button look.
+- Part and fault learning: the empty "Right first time, by month" card has its heading.
+- Every crud list: On/Off is the shared state label (green On, grey Off), not a bare grey word (`crud-page.tsx`
+  `OnOff`, agreed with the shared-parts thread).
 
-## Next
+## Left, and why
 
-Round 2: phone 390 pictures, head login, forms open, Severity and SLA matrix wrapping, Company language boxes.
+Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
+scroll cutting the last row (low priority), phone crud rows. Severity and SLA (`desk-settings`) was not in this
+thread's folders. Audit pack figures "187 breakdowns" vs "224 have no root cause" use different periods; not changed.
+Translations shows the app's own keys: that is the page's job.

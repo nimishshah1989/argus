@@ -34,3 +34,10 @@ form.v2-ap-forms {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Phone: the two Make buttons keep their words on one line and sit one under the other when they do not fit. */
+.v2-ap .v2-crud-actions {
+  flex-wrap: wrap;
+}
+.v2-ap .v2-crud-actions .v2-btn {
+  white-space: nowrap;
+}

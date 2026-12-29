@@ -49,6 +49,11 @@
     grid-template-columns: 1fr;
     gap: 0;
   }
+  /* "Hide this" starts at the text's left edge, not 13 px in (design sweep, 29 Dec). */
+  .v2-guide > button {
+    align-self: flex-start;
+    padding-left: 0;
+  }
 }
 .v2-guide > button {
   flex-shrink: 0;
