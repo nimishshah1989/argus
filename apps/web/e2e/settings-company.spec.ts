@@ -15,7 +15,10 @@ test('admin edits the company name, language, time zone and features, and upload
     await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
   await page.goto('/settings/company');
-  await expect(page.getByRole('heading', { name: 'Company', exact: true })).toBeVisible();
+  // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: 'Company', exact: true }),
+  ).toBeVisible();
 
   await expect(page.getByLabel('Company name', { exact: true })).toHaveValue('Cosmos');
   await expect(page.getByLabel('Time zone', { exact: true })).toHaveValue('Asia/Kolkata');
