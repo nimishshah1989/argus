@@ -8,7 +8,7 @@ import { expect, test } from './test.js';
 
 /**
  * Company setup (S70, ADR 0135; S89, ADR 0361): a company that holds nothing but its admin is set up from the templates.
- * Each list's own template and upload sit under "Load this list alone"; the progress table counts what landed.
+ * Each list's own template and upload sit under "Load one list at a time"; the progress table counts what landed.
  * Every name, code and number here is invented. Each test makes its own empty company, so the journey never
  * meets rows another spec seeded.
  */
@@ -52,7 +52,7 @@ async function openSetup(page: Page, company: Company): Promise<void> {
   await page.waitForURL(/\/(floor|desk|analytics\/today)(\/|$|\?)/, { timeout: 15_000 });
   await page.goto(`${company.url}/settings/setup`);
   await expect(page.getByRole('heading', { name: 'Company setup', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Load this list alone' }).click();
+  await page.getByRole('button', { name: 'Load one list at a time' }).click();
 }
 
 /** A list's row on the progress table (S89); its cells are the bar, the count, what is left and Open. */
