@@ -17,8 +17,8 @@
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=169b1be9" />
+    <link rel="stylesheet" href="tokens.css?v=c05498ed" />
+    <link rel="stylesheet" href="site.css?v=f77b14e3" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="site.js?v=1791adea" defer></script>
     <style>
@@ -56,6 +56,7 @@
         #setup-from-excel .row-text, #audit-trail .row-text { position: static; max-width: 60ch; }
         #setup-from-excel .row .shot, #audit-trail .row .shot { margin-top: var(--s-6); }
         #setup-from-excel .ticks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        #setup-from-excel .row-text { max-width: none; }
       }
       /* the phone sits centred in its own column beside the text, no blank space to its right */
       @media (min-width: 1024px) {
@@ -189,16 +190,18 @@
             <li class="row">
               <div class="row-text">
                 <h2 id="setup-h">Set up from Excel</h2>
-                <p>Fill in our Excel templates and upload them.</p>
-                <ul class="ticks" data-write aria-label="Excel templates">
-                  <li>Segments</li><li>Groups</li><li>Machines</li><li>Shifts</li><li>People</li><li>PM plans</li><li>Glossary</li><li>PM checklists</li><li>Services</li>
+                <p><b>Setting up a company.</b> The whole company in one Excel workbook: a tab per list, with help and an example on every tab. Fill it, load it, and watch the percentage go up.</p>
+                <ul class="ticks" data-write aria-label="Setting up from one workbook">
+                  <li><b>One workbook.</b> Segments, machines, shifts, people, PM plans, lists, PM checklists, services and more, a tab each. One list can also be loaded on its own.</li>
+                  <li><b>Load it as often as you like.</b> Rows already in Uptimo are left alone, and nothing is ever deleted.</li>
+                  <li><b>Uptimo says.</b> A column in the workbook says, row by row, what was loaded and what needs a fix.</li>
                 </ul>
               </div>
               <figure class="shot frame-laptop">
-                <figcaption class="shot-cap">Setup, with the template list and how far the demo company has got. Demo company.</figcaption>
+                <figcaption class="shot-cap">Company setup. How far the company is, list by list. It is ready to go live when the must-have lists reach 100% and no row needs a fix. Only the must-have lists count in the percentage. Shown: an invented company with 37 of its 40 machines loaded. Demo company.</figcaption>
                 <button class="frame" type="button" aria-label="Open the whole screen">
                   <span class="frame-bar"><span>Uptimo · Demo company</span><b>Settings · Company setup</b></span>
-                  <span class="screen"><img src="shots/app/trust-setup-1440.webp" srcset="shots/app/trust-setup-1440.webp 1440w, shots/app/trust-setup.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Company setup in settings: numbered lists, each with Download template and Upload file: segments (6 saved), groups, machines and utilities (36 saved), shifts (2 saved)." loading="lazy" decoding="async" data-full="shots/app/trust-setup.webp" /></span>
+                  <span class="screen"><img src="shots/app/c-setup-workbook.webp" width="2316" height="1930" alt="Company setup: 88% ready, with Download the whole workbook and Load a filled workbook. A table of what is done and what is left: machines and utilities 37 of 40, people 19 of 25, PM plans 36 of 40; good-to-have lists such as groups, lists and PM checklists are not counted in the percentage." loading="lazy" decoding="async" data-full="shots/app/c-setup-workbook.webp" /></span>
                 </button>
               </figure>
             </li>
@@ -271,9 +274,9 @@
             <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
           </div>
           <ol class="attr-rows" data-write>
-            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
-            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
-            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">01:25</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:28</span> · Acknowledged and started by <b>Ojas M</b> · Response 3 min</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:37</span> · Closed by <b>Ojas M</b> · 11 min from report to close</span></li>
           </ol>
         </div>
       </section>

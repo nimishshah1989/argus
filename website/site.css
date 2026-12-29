@@ -2352,3 +2352,100 @@ a:not([hidden]) + .nolink {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* pages sweep */
+/* .crop marks a readable part of a laptop screen at near real size; it keeps the side-by-side layout */
+/* R1: a laptop screen next to text shrank to ~55% and its words went grey. A step or tab with laptop
+   screens only now puts its words in a row above and gives the screen the whole content width. */
+@media (min-width: 1024px) {
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)),
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) {
+    display: block;
+  }
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .panel-text,
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .role-text {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .panel-text > *,
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .role-text > * {
+    grid-column: 1 / 5;
+    margin-top: 0;
+  }
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .panel-text > * + *,
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .role-text > * + * {
+    margin-top: var(--s-3);
+  }
+  /* the description (and a legend) sit to the right of the heading */
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .panel-text > p:last-child,
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .role-text > :is(ol, ul),
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .role-text:not(:has(> ol, > ul)) > p {
+    grid-column: 5 / 13;
+    grid-row: 1 / span 4;
+    margin-top: 0;
+    max-width: var(--measure);
+  }
+  .panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .shot,
+  .role-panel:has(.frame-laptop:not(.crop)):not(:has(.frame-phone)) .shot {
+    margin-top: var(--s-5);
+  }
+}
+
+/* copy fixes */
+#phone-free .safety-card { max-width: var(--measure); }
+
+/* home sweep */
+/* hero: below 1024px the hall picture takes the full width and the phone sits centred under it */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-stage > .frame-phone {
+    justify-self: center;
+  }
+}
+/* one factory still leads into the cost calculator */
+.band-still {
+  margin-bottom: var(--s-7);
+}
+/* a wide band, not a full-height picture: keep the machine sign, the red light and the technician */
+@media (min-width: 768px) {
+  .band-still img {
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+}
+/* R1 for rows: a laptop-only row puts its heading left and its words right, then the screen at full width */
+@media (min-width: 1024px) {
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) .row-text {
+    grid-column: 1 / 13;
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) .row-text > * {
+    grid-column: 7 / 13;
+    max-width: var(--measure);
+  }
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) .row-text > :first-child {
+    grid-column: 1 / 6;
+    grid-row: 1 / span 12;
+  }
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) .row-text > :nth-child(2) {
+    margin-top: 0;
+  }
+  /* a list in the words keeps the whole width under them, so its own columns do not squeeze */
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) .row-text > :is(ul, ol) {
+    grid-column: 1 / 13;
+    max-width: none;
+  }
+  :not(.rows) > .row:has(> .shot.frame-laptop:not(.crop)):not(:has(.frame-phone)) > .shot {
+    grid-column: 1 / 13;
+    margin-top: var(--s-6);
+  }
+}
