@@ -45,6 +45,10 @@
     max-width: 100%;
     white-space: normal;
   }
+  /* A short pill beside a field or in a table cell stays on one line ("High priority", not "High / priority"). */
+  .v2-app :is(label, td, th) > .v2-pill {
+    white-space: nowrap;
+  }
 }
 
 /* 2. Tab rows. */
@@ -497,5 +501,15 @@
 @media (min-width: 761px) {
   .v2-app .v2-table-bar .v2-table-search {
     width: 280px;
+  }
+}
+
+/* 32. The Floor's top line on a computer (29 Dec sweep): Account and SOS sit on the tabs' centre line (30 px down the
+   61 px bar) instead of 4 px above and 6 px below it. */
+@media (min-width: 1024px) {
+  .v2-floor .v2-account-row-top,
+  html .v2-sos[data-place='floor'] {
+    top: 30px;
+    transform: translateY(-50%);
   }
 }
