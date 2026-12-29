@@ -50,7 +50,7 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
 scroll cutting the last row (low priority), phone crud rows. Severity and SLA (`desk-settings`) was not in this
-thread's folders. 
+thread's folders.
 Translations shows the app's own keys: that is the page's job. PM plans "(11 days)" wording and the overdue row
 mark, Approvals "(no switch)" heading: wording, not polish. Shifts 18:29 vs 18:30 is the demo data. Date boxes show
 mm/dd/yyyy only in an en-US browser (the browser's own date picker follows the phone or PC language).
