@@ -423,8 +423,10 @@
   .v2-app .v2-crud .v2-table {
     min-width: 0;
   }
-  .v2-app .v2-crud .v2-table td {
-    overflow-wrap: anywhere;
+  /* Long words wrap whole ("No acknowledgement" over two lines, never "ackno / wledge / ment"); only a word longer
+     than the column itself breaks. */
+  .v2-app .v2-crud .v2-table :is(td, tbody th) {
+    overflow-wrap: break-word;
   }
 }
 

@@ -12,6 +12,7 @@
   - "Not computed yet" keeps its words and adds when figures appear, for a new company such as Resource before its
     data is in (screen-states.tsx, seed; English + Gujarati).
   - Phone header search shows only its icon when a long title leaves no room (rhythm.css 30).
+  - Phone Settings lists wrap long words whole ("No acknowledgement"), never mid-word (rhythm.css 23).
 
 ## Next
 
