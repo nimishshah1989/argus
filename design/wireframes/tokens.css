@@ -1,0 +1,582 @@
+/* `static`: emit every token even when no class uses it; the gallery and charts read them through var(). */
+@theme static {
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Noto Sans Gujarati', sans-serif;
+
+  /* Accent: deep teal (Nimish, 13 Nov 2026). #0f766e is 5.47:1 on white, so it serves as text, as a fill
+     behind white text and as rings/icons alike. The lighter #0d9488 is only 3.74:1 on white: it fails as text. */
+  --color-accent: #0f766e;
+  --color-accent-strong: #0f766e;
+  /* Text that sits on an accent fill, accent as text, and the soft accent fill behind a tonal button. */
+  --color-accent-ink: #ffffff;
+  --color-accent-text: #0f766e;
+  --color-accent-tint: #e3f2f0;
+  --color-surface: #ffffff;
+  /* Border of anything you can tap or type in: 3.26:1 on white (WCAG non-text 3:1). Card edges stay neutral-200. */
+  --color-control: #8e8e93;
+  /* The fill of a card or row while a finger is on it: 4.54:1 under neutral-600 text and 4.9:1 under accent text
+     (neutral-200 gave 4.15 and 4.48). The press also drops the card's shadow, so it reads as pushed in. */
+  --color-pressed: #f2f2f5;
+
+  /* Neutral scale. */
+  --color-neutral-50: #fafafa;
+  --color-neutral-100: #f5f5f7;
+  --color-neutral-200: #e8e8ed;
+  --color-neutral-300: #d2d2d7;
+  --color-neutral-400: #aeaeb2;
+  --color-neutral-500: #8e8e93;
+  --color-neutral-600: #6e6e73;
+  --color-neutral-700: #48484a;
+  --color-neutral-800: #3a3a3c;
+  --color-neutral-900: #1d1d1f;
+
+  /* Tones (D04). Colour never carries meaning alone: every status has a label and an icon. */
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
+  --color-warning: #b45309;
+  --color-hold: #c2410c;
+  --color-moved: #7c3aed;
+  --color-ok: #15803d;
+  --color-muted: #6e6e73;
+
+  /* Status chips (design lock): ink is the text and icon on the tint behind it. The tones above are kept for
+     borders and icons on white; used as text on a tint they fail 4.5:1 (Stopped 4.23, In progress 4.48, Support
+     4.45, Fixed 4.42, Closed 4.30). The inks below are 5.66 to 7.74:1 on their tints. */
+  --color-danger-ink: #b91c1c;
+  --color-info-ink: #1d4ed8;
+  --color-warning-ink: #92400e;
+  --color-hold-ink: #9a3412;
+  --color-moved-ink: #6d28d9;
+  --color-ok-ink: #166534;
+  --color-muted-ink: #48484a;
+  --color-danger-tint: #fdecec;
+  --color-info-tint: #e8effd;
+  --color-warning-tint: #fbf0dc;
+  --color-hold-tint: #fdeee4;
+  --color-moved-tint: #f1eafd;
+  --color-ok-tint: #e6f4ea;
+  --color-muted-tint: #ececf0;
+
+  /* The four status tones (ticket 81): good, watch, bad, neutral, each with fill (a bar, a dot, a 3 px edge:
+     3:1), ink (text and icon on the tint: 4.5:1) and tint (the soft background). They name the tones above, so
+     the old names (danger, warning, ok, muted) and these can never drift apart, in light or in dark. */
+  --color-good-fill: var(--color-ok);
+  --color-good-ink: var(--color-ok-ink);
+  --color-good-tint: var(--color-ok-tint);
+  --color-watch-fill: var(--color-warning);
+  --color-watch-ink: var(--color-warning-ink);
+  --color-watch-tint: var(--color-warning-tint);
+  --color-bad-fill: var(--color-danger);
+  --color-bad-ink: var(--color-danger-ink);
+  --color-bad-tint: var(--color-danger-tint);
+  --color-neutral-fill: var(--color-muted);
+  --color-neutral-ink: var(--color-muted-ink);
+  --color-neutral-tint: var(--color-muted-tint);
+
+  /* Old status names, kept so existing screens look the same. */
+  --color-stopped: var(--color-danger);
+  --color-in-progress: var(--color-info);
+  --color-support: var(--color-warning);
+  --color-waiting: var(--color-hold);
+  --color-running: var(--color-muted);
+  --color-transferred: var(--color-moved);
+
+  /* Type scale (new names: Tailwind's text-lg and friends stay as they are). */
+  --text-caption: 12px;
+  --text-footnote: 14px;
+  --text-body: 16px;
+  --text-title3: 20px;
+  --text-title2: 24px;
+  --text-title1: 32px;
+  /* The live board on a wall TV only (Nimish, 14 Nov 2026): 32 is title1, 160 is the hero number. */
+  --text-tv-40: 40px;
+  --text-tv-48: 48px;
+  --text-tv-64: 64px;
+  --text-tv-80: 80px;
+  --text-tv-120: 120px;
+  --text-tv-160: 160px;
+
+  /* Gujarati lines carry matras above and below: the lock gives them 1.55 line height (LOCK.md:30).
+     English keeps Tailwind's 1.5, so a paragraph reads exactly as it did before. */
+  --leading-body: 1.5;
+
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-sheet: 20px;
+  /* Roles (DESIGN.md Shapes): the names later tickets use; the sizes above stay for today's screens. */
+  --radius-field: var(--radius-lg);
+  --radius-control: var(--radius-xl);
+  --radius-card: var(--radius-2xl);
+  --radius-tile: var(--radius-2xl);
+  --radius-chip: 9999px;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.1);
+  --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.16);
+  /* A panel on the right edge casts to the left; the scrim behind a sheet or panel stays dark in light and dark. */
+  --shadow-panel: -8px 0 24px rgb(0 0 0 / 0.16);
+  --color-scrim: rgb(0 0 0 / 0.4);
+
+  /* Tap targets: 52 px for primary and secondary buttons and fields; 44 px is the floor for anything smaller. */
+  --spacing-target: 52px;
+  --spacing-target-min: 44px;
+  /* The spacing steps of docs/design/LOCK.md and the status chip's height. */
+  --spacing-step-1: 4px;
+  --spacing-step-2: 8px;
+  --spacing-step-3: 12px;
+  --spacing-step-4: 16px;
+  --spacing-step-5: 24px;
+  --spacing-step-6: 32px;
+  --spacing-chip: 28px;
+}
+
+:root {
+  --motion-fast: 150ms;
+  --motion-slow: 250ms;
+
+  /* Charts (D24): series 1 and 2, axis text, grid lines. Series 2 is also dashed with triangle markers. */
+  --color-chart-1: var(--color-accent);
+  --color-chart-2: var(--color-neutral-600);
+  --color-chart-axis: var(--color-neutral-600);
+  --color-chart-grid: var(--color-neutral-200);
+
+  /* Depth (DESIGN.md Elevation): level 0 is the page, 1 a raised card, 2 a sheet or side panel over a scrim.
+     Levels 1 and 2 are the card and sheet shadows, so a theme that changes them changes the level. */
+  --shadow-depth-0: none;
+  --shadow-depth-1: var(--shadow-card);
+  --shadow-depth-2: var(--shadow-sheet);
+
+  /* Chart palette (ticket 81, read by the chart door as --color-series-N). 8 categorical colours in the hue bands
+     that are no status (never red 345-50, green 90-160 or info-blue 205-235), each 3:1 on the surface and the page.
+     They differ in lightness as well as hue so a colour-vision difference still separates them; tokens.test checks
+     the distance under simulated deuteranopia and protanopia. ramp-seq is light to dark, ramp-div runs
+     teal, light, grey, light, plum. Values match ui/chart-palette.ts (a test keeps them in step). */
+  --color-series-1: #2a9278;
+  --color-series-2: #642b3e;
+  --color-series-3: #78922a;
+  --color-series-4: #6931d8;
+  --color-series-5: #245e7b;
+  --color-series-6: #9469bf;
+  --color-series-7: #7d6f26;
+  --color-series-8: #27206f;
+  --color-ramp-seq-1: #e5fbf9;
+  --color-ramp-seq-2: #b0f2ed;
+  --color-ramp-seq-3: #73e8de;
+  --color-ramp-seq-4: #18958b;
+  --color-ramp-seq-5: #10605a;
+  --color-ramp-div-1: #13726a;
+  --color-ramp-div-2: #7beae0;
+  --color-ramp-div-3: #f8f9fb;
+  --color-ramp-div-4: #d47bea;
+  --color-ramp-div-5: #5f1372;
+
+  /* Identity families (ticket 80u, the analytics showcase): one hue per metric family. fill = a line, bar or 3 px
+     edge (3:1); ink = text (4.5:1); tint = a soft band. Identity never signals a verdict: availability is a
+     lime-leaning green apart from the teal-leaning "good" tone, downtime is terracotta apart from the amber
+     "watch" and red "bad" tones; good and bad are said by a tag with an icon and a word. Repairs reuses info and
+     planned reuses the accent. Values match gallery/directions/family-colours.ts (a test keeps them in step). */
+  --color-family-availability: #5a8f12;
+  --color-family-availability-ink: #3f6b0c;
+  --color-family-availability-tint: #eef5e1;
+  --color-family-downtime: #c2552b;
+  --color-family-downtime-ink: #9a3a18;
+  --color-family-downtime-tint: #fbece6;
+  --color-family-repairs: var(--color-info);
+  --color-family-repairs-ink: var(--color-info-ink);
+  --color-family-repairs-tint: var(--color-info-tint);
+  --color-family-planned: var(--color-accent);
+  --color-family-planned-ink: var(--color-accent-text);
+  --color-family-planned-tint: var(--color-accent-tint);
+
+  /* Family ramps (ticket 83c): five steps from the card's surface toward the family's fill, mixed in the same shares
+     (14, 32, 52, 72 and 92 %) as the showcase heat map but from this kit's own surface (#ffffff light, #1c1c1e dark: the
+     showcase mixed its dark steps from its own #171a1f, so its dark squares will shift slightly when it moves onto
+     these), each with the ink that reads on it. Ink is black or white, whichever reaches 4.5:1
+     (tokens.test checks every step, light and dark). A heat grid of one family picks a step by the square root of
+     its share, so 20 hours still shows beside 240. */
+  --color-ramp-ink-dark: #000000;
+  --color-ramp-ink-light: #ffffff;
+  --color-family-availability-ramp-1: #e8efde;
+  --color-family-availability-ramp-ink-1: var(--color-ramp-ink-dark);
+  --color-family-availability-ramp-2: #cadbb3;
+  --color-family-availability-ramp-ink-2: var(--color-ramp-ink-dark);
+  --color-family-availability-ramp-3: #a9c584;
+  --color-family-availability-ramp-ink-3: var(--color-ramp-ink-dark);
+  --color-family-availability-ramp-4: #88ae54;
+  --color-family-availability-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-availability-ramp-5: #679825;
+  --color-family-availability-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-1: #f6e7e1;
+  --color-family-downtime-ramp-ink-1: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-2: #ebc9bb;
+  --color-family-downtime-ramp-ink-2: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-3: #dfa791;
+  --color-family-downtime-ramp-ink-3: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-4: #d38566;
+  --color-family-downtime-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-5: #c7633c;
+  --color-family-downtime-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-1: #e0e9fc;
+  --color-family-repairs-ramp-ink-1: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-2: #b9cdf9;
+  --color-family-repairs-ramp-ink-2: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-3: #8eaef5;
+  --color-family-repairs-ramp-ink-3: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-4: #628ff1;
+  --color-family-repairs-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-5: #366fed;
+  --color-family-repairs-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-1: #ddeceb;
+  --color-family-planned-ramp-ink-1: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-2: #b2d3d1;
+  --color-family-planned-ramp-ink-2: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-3: #82b8b4;
+  --color-family-planned-ramp-ink-3: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-4: #529c97;
+  --color-family-planned-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-5: #22817a;
+  --color-family-planned-ramp-ink-5: var(--color-ramp-ink-light);
+
+  /* The v2 look (docs/design/v2/LANGUAGE.md, UX-RULES.md). A white canvas, cards with a hairline and a soft shadow, glass
+     only on what floats. Colour only with meaning: loss red, gain green, risk amber, planned blue, and purple for a
+     decision only an owner can take; each has a text colour (4.5:1 on the panel and its tint), a fill (3:1) and a tint. */
+  --color-v2-page: #ffffff;
+  --color-v2-panel: #ffffff;
+  --color-v2-subtle: #f7f8fa;
+  --color-v2-ink: #14171f;
+  --color-v2-ink-2: #4a5160;
+  --color-v2-ink-3: #646b78;
+  --color-v2-on-ink: #ffffff;
+  --color-v2-accent: #25394a;
+  --color-v2-line: #eceef2;
+  --color-v2-line-soft: #f0f1f4;
+  --color-v2-control-line: #d5d9e0;
+  --color-v2-well: #f7f8fa;
+  --color-v2-track: #f1f2f5;
+  --color-v2-segment: #eef0f3;
+  --color-v2-hover: #f7f8fa;
+  --color-v2-selected: #f1f3ff;
+  --color-v2-mark: #6b7280;
+  --color-v2-focus: #2563eb;
+  --color-v2-quiet: #8a857c;
+  --color-v2-glass: rgb(255 255 255 / 0.95);
+  --color-v2-scrim: rgb(16 24 40 / 0.4);
+  --color-v2-loss: #b91c1c;
+  --color-v2-loss-fill: #dc2626;
+  --color-v2-loss-tint: #fceeec;
+  --color-v2-gain: #11673f;
+  --color-v2-gain-fill: #5f9e7b;
+  --color-v2-gain-tint: #e8f5ee;
+  --color-v2-gain-zone: #e3f1e8;
+  --color-v2-risk: #b45309;
+  --color-v2-risk-fill: #d97706;
+  --color-v2-risk-tint: #fcf3dc;
+  --color-v2-plan: #1e40af;
+  --color-v2-plan-fill: #3b82f6;
+  --color-v2-plan-tint: #e8f0fa;
+  --color-v2-decide: #6b21a8;
+  --color-v2-decide-tint: #f3e8ff;
+  --color-v2-decide-fill: #7e3fc8;
+  --color-v2-idle-fill: #8e8e93;
+  /* Status (ADR 0036): how a figure is doing against its yardstick. Aliases, so dark follows its own values. Red is
+     only ever `bad`. Ink (the base name) is text on the tint at 4.5:1 (tokens.test.ts); fill is an edge or a bar. */
+  --color-v2-good: var(--color-v2-gain);
+  --color-v2-good-fill: var(--color-v2-gain-fill);
+  --color-v2-good-tint: var(--color-v2-gain-tint);
+  --color-v2-watch: var(--color-v2-risk);
+  --color-v2-watch-fill: var(--color-v2-risk-fill);
+  --color-v2-watch-tint: var(--color-v2-risk-tint);
+  --color-v2-bad: var(--color-v2-loss);
+  --color-v2-bad-fill: var(--color-v2-loss-fill);
+  --color-v2-bad-tint: var(--color-v2-loss-tint);
+  --color-v2-neutral: var(--color-v2-ink-2);
+  --color-v2-neutral-fill: var(--color-v2-quiet);
+  --color-v2-neutral-tint: var(--color-v2-track);
+  /* Machine segments (ADR 0036 a): one fixed colour each on every screen (tile edge, chart series, chip), 3:1 on the
+     panel. Separate from status: a segment colour never means good or bad. */
+  --color-v2-seg-cnc: #0b67a9;
+  --color-v2-seg-conv: #7d5a2c;
+  --color-v2-seg-process: #627d12;
+  --color-v2-seg-robot: #a3426b;
+  --color-v2-seg-util: #4d6a80;
+  --color-v2-seg-dg: #7a5d75;
+  /* Machine kinds (ADR 0150): the icon says the kind, this colour backs it up on the chip's icon tile, a table's edge
+     and a chart series. Hues kept apart from loss, gain, risk, planned and decision; each reads 4.5:1 on the panel and
+     3:1 on its own tint. A segment takes its family's colour, so a CNC chart and a VMC chip agree. */
+  --color-v2-kind-turning: #1d8277;
+  --color-v2-kind-turning-tint: #defbf6;
+  --color-v2-kind-vmc: #0b67a9;
+  --color-v2-kind-vmc-tint: #ecf5fd;
+  --color-v2-kind-hmc: #8059bb;
+  --color-v2-kind-hmc-tint: #f5f1fc;
+  --color-v2-kind-grinding: #822d79;
+  --color-v2-kind-grinding-tint: #feeefb;
+  --color-v2-kind-conventional: #7d5a2c;
+  --color-v2-kind-conventional-tint: #fef1e2;
+  --color-v2-kind-process: #627d12;
+  --color-v2-kind-process-tint: #eff7e1;
+  --color-v2-kind-utility: #4d6a80;
+  --color-v2-kind-utility-tint: #ebf5fd;
+  --color-v2-kind-dg: #7a5d75;
+  --color-v2-kind-dg-tint: #f8f0f6;
+  --color-v2-kind-robot: #a3426b;
+  --color-v2-kind-robot-tint: #fdeff4;
+  --color-v2-kind-other: #5d6b80;
+  --color-v2-kind-other-tint: #f1f2f5;
+  /* Actions (ADR 0150): the key action of a section (rows behind, see the machines, a download) is a tinted button in
+     the action ink; the quiet third tier is the same ink with no box. */
+  --color-v2-action: #25394a;
+  --color-v2-action-tint: #e4edf7;
+  --color-v2-action-line: #a9bccf;
+  /* Machine types: one fixed colour each, the same on every screen (a dot or an edge, 3:1 on the panel). */
+  --color-v2-cat-1: #4f5bd5;
+  --color-v2-cat-2: #0e7c7b;
+  --color-v2-cat-3: #b45f1a;
+  --color-v2-cat-4: #8a4fd6;
+  --color-v2-cat-5: #5d6b80;
+  /* The glyph on a red, blue or grey tile is white, on an amber one near-black (3:1 or better on each). */
+  --color-v2-on-fill: #ffffff;
+  --color-v2-on-risk: #111827;
+  /* One shadow scale, three steps: a resting card, raised (hover, popover), overlay (drawer). */
+  --shadow-v2-rest: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-v2-raised: 0 6px 16px -4px rgb(16 24 40 / 0.1), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-v2-overlay: 0 24px 48px -12px rgb(16 24 40 / 0.18);
+  /* v2 type: one family and five sizes, nothing else (LANGUAGE.md, ADR 0313). Weight 400 text, 500 numbers, 600 titles.
+     Numbers and machine codes keep their own names but draw in Inter, numbers with tabular figures, so a row reads
+     as one hand (Nimish, 23 Dec: Geist numbers and Geist Mono codes beside Inter words looked like three fonts). */
+  --font-v2-text:
+    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Noto Sans Gujarati',
+    sans-serif;
+  --font-v2-num: var(--font-v2-text);
+  --font-v2-mono: var(--font-v2-text);
+  --text-v2-label: 12px;
+  --text-v2-secondary: 13px;
+  --text-v2-body: 14px;
+  --text-v2-title: 20px;
+  --text-v2-kpi: 24px;
+  /* v2 layout: 16 px between cards, 16 px inside a card's edge, 12 px between things within a card. */
+  --space-v2-gap: 16px;
+  --space-v2-pad: 16px;
+  --space-v2-inner: 12px;
+  --size-v2-rail: 60px;
+  --size-v2-rail-open: 168px;
+  --size-v2-drawer: 420px;
+  /* v2 motion (ui/v2/motion.ts, motion.css): UI 160 to 240 ms, data 500 to 800 ms, one ease-out curve. */
+  --motion-v2-fast: 160ms;
+  --motion-v2-ui: 220ms;
+  --motion-v2-data: 700ms;
+  --ease-v2: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page language is set on <html> (i18n/index.ts), so this follows the tenant without a component prop. */
+:root[lang='gu'] {
+  --leading-body: 1.55;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-slow: 0ms;
+  }
+}
+
+/* Dark theme (design lock): surfaces and text from the approved mockups. The tones keep their meaning; each
+   ink is light enough for its dark tint. #14b8a6 is the dark accent: dark text on it is 6.86:1, and the light
+   fill #0f766e is only 3.11:1 against a dark card. Only the gallery sets data-theme until a screen asks for it. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-accent: #14b8a6;
+  --color-accent-strong: #14b8a6;
+  --color-accent-ink: #04201d;
+  --color-accent-text: #2dd4bf;
+  --color-accent-tint: #12302c;
+  --color-surface: #1c1c1e;
+  --color-control: #8e8e93;
+  --color-pressed: #2c2c2e;
+
+  --color-neutral-50: #151517;
+  --color-neutral-100: #111214;
+  --color-neutral-200: #2c2c2e;
+  --color-neutral-300: #48484a;
+  --color-neutral-400: #636366;
+  --color-neutral-500: #8e8e93;
+  --color-neutral-600: #a1a1a6;
+  --color-neutral-700: #d2d2d7;
+  --color-neutral-800: #e5e5ea;
+  --color-neutral-900: #f5f5f7;
+
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+  --color-warning: #fbbf24;
+  --color-hold: #fb923c;
+  --color-moved: #a78bfa;
+  --color-ok: #4ade80;
+  --color-muted: #a1a1a6;
+  --color-danger-ink: #f87171;
+  --color-info-ink: #60a5fa;
+  --color-warning-ink: #fbbf24;
+  --color-hold-ink: #fb923c;
+  --color-moved-ink: #a78bfa;
+  --color-ok-ink: #4ade80;
+  --color-muted-ink: #a1a1a6;
+  --color-danger-tint: #3a1d1f;
+  --color-info-tint: #16233d;
+  --color-warning-tint: #33270f;
+  --color-hold-tint: #3a2314;
+  --color-moved-tint: #2a2140;
+  --color-ok-tint: #16301f;
+  --color-family-availability: #8ccf3a;
+  --color-family-availability-ink: #a6dc62;
+  --color-family-availability-tint: #1e2a0f;
+  --color-family-downtime: #e8825a;
+  --color-family-downtime-ink: #f4a583;
+  --color-family-downtime-tint: #3a1d14;
+  --color-family-availability-ramp-1: #2c3522;
+  --color-family-availability-ramp-ink-1: var(--color-ramp-ink-light);
+  --color-family-availability-ramp-2: #405527;
+  --color-family-availability-ramp-ink-2: var(--color-ramp-ink-light);
+  --color-family-availability-ramp-3: #56792d;
+  --color-family-availability-ramp-ink-3: var(--color-ramp-ink-light);
+  --color-family-availability-ramp-4: #6d9d32;
+  --color-family-availability-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-availability-ramp-5: #83c138;
+  --color-family-availability-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-1: #392a26;
+  --color-family-downtime-ramp-ink-1: var(--color-ramp-ink-light);
+  --color-family-downtime-ramp-2: #5d3d31;
+  --color-family-downtime-ramp-ink-2: var(--color-ramp-ink-light);
+  --color-family-downtime-ramp-3: #86513d;
+  --color-family-downtime-ramp-ink-3: var(--color-ramp-ink-light);
+  --color-family-downtime-ramp-4: #af6549;
+  --color-family-downtime-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-downtime-ramp-5: #d87a55;
+  --color-family-downtime-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-1: #262f3d;
+  --color-family-repairs-ramp-ink-1: var(--color-ramp-ink-light);
+  --color-family-repairs-ramp-2: #324864;
+  --color-family-repairs-ramp-ink-2: var(--color-ramp-ink-light);
+  --color-family-repairs-ramp-3: #3f6390;
+  --color-family-repairs-ramp-ink-3: var(--color-ramp-ink-light);
+  --color-family-repairs-ramp-4: #4d7fbc;
+  --color-family-repairs-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-repairs-ramp-5: #5b9ae8;
+  --color-family-repairs-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-1: #1b3231;
+  --color-family-planned-ramp-ink-1: var(--color-ramp-ink-light);
+  --color-family-planned-ramp-2: #194e4a;
+  --color-family-planned-ramp-ink-2: var(--color-ramp-ink-light);
+  --color-family-planned-ramp-3: #186d65;
+  --color-family-planned-ramp-ink-3: var(--color-ramp-ink-light);
+  --color-family-planned-ramp-4: #168c80;
+  --color-family-planned-ramp-ink-4: var(--color-ramp-ink-dark);
+  --color-family-planned-ramp-5: #15ac9b;
+  --color-family-planned-ramp-ink-5: var(--color-ramp-ink-dark);
+  --color-muted-tint: #2c2c2e;
+
+  --shadow-card: 0 0 0 1px #2c2c2e;
+  --shadow-sheet: 0 -8px 24px rgb(0 0 0 / 0.5);
+  --shadow-panel: -8px 0 24px rgb(0 0 0 / 0.5);
+  --color-scrim: rgb(0 0 0 / 0.4);
+
+  --color-series-1: #76e5e5;
+  --color-series-2: #c63968;
+  --color-series-3: #9cd629;
+  --color-series-4: #ab29d6;
+  --color-series-5: #9090ea;
+  --color-series-6: #b3a64d;
+  --color-series-7: #ce8da3;
+  --color-series-8: #c9e198;
+  --color-ramp-seq-1: #0a3d39;
+  --color-ramp-seq-2: #10605a;
+  --color-ramp-seq-3: #15847a;
+  --color-ramp-seq-4: #58e4d8;
+  --color-ramp-seq-5: #9fefe9;
+  --color-ramp-div-1: #8dece4;
+  --color-ramp-div-2: #15847a;
+  --color-ramp-div-3: #1e2228;
+  --color-ramp-div-4: #6e1584;
+  --color-ramp-div-5: #d98dec;
+
+  /* v2 in dark: the same meanings, each text colour lifted to 4.5:1 on the dark panel and on its tint. */
+  --color-v2-page: #0f1012;
+  --color-v2-panel: #17181b;
+  --color-v2-subtle: #1d1f23;
+  --color-v2-ink: #f3f4f6;
+  --color-v2-ink-2: #b4bac6;
+  --color-v2-ink-3: #959cab;
+  --color-v2-on-ink: #14171f;
+  --color-v2-accent: #e5e7eb;
+  --color-v2-line: #2a2d33;
+  --color-v2-line-soft: #23252a;
+  --color-v2-control-line: #3d414a;
+  --color-v2-well: #1d1f23;
+  --color-v2-track: #26292e;
+  --color-v2-segment: #23252a;
+  --color-v2-hover: #1d1f23;
+  --color-v2-selected: #222638;
+  --color-v2-mark: #a1a1aa;
+  --color-v2-focus: #60a5fa;
+  --color-v2-quiet: #6e6e73;
+  --color-v2-glass: rgb(23 24 27 / 0.95);
+  --color-v2-scrim: rgb(0 0 0 / 0.55);
+  --color-v2-loss: #f87171;
+  --color-v2-loss-fill: #ef4444;
+  --color-v2-loss-tint: #3a1d1f;
+  --color-v2-gain: #4ade80;
+  --color-v2-gain-fill: #3f8f63;
+  --color-v2-gain-tint: #16301f;
+  --color-v2-gain-zone: #1a3a27;
+  --color-v2-risk: #fbbf24;
+  --color-v2-risk-fill: #f59e0b;
+  --color-v2-risk-tint: #33270f;
+  --color-v2-plan: #93c5fd;
+  --color-v2-plan-fill: #3b82f6;
+  --color-v2-plan-tint: #16233d;
+  --color-v2-decide: #d8b4fe;
+  --color-v2-decide-tint: #2a2140;
+  --color-v2-decide-fill: #a87ff0;
+  --color-v2-idle-fill: #6e6e73;
+  --color-v2-seg-cnc: #79befd;
+  --color-v2-seg-conv: #d7b080;
+  --color-v2-seg-process: #a6c564;
+  --color-v2-seg-robot: #f993b9;
+  --color-v2-seg-util: #9dbcd4;
+  --color-v2-seg-dg: #ccacc6;
+  --color-v2-kind-turning: #6fcabe;
+  --color-v2-kind-turning-tint: #09332e;
+  --color-v2-kind-vmc: #79befd;
+  --color-v2-kind-vmc-tint: #182d41;
+  --color-v2-kind-hmc: #c4a4fe;
+  --color-v2-kind-hmc-tint: #2f263e;
+  --color-v2-kind-grinding: #e897dc;
+  --color-v2-kind-grinding-tint: #392335;
+  --color-v2-kind-conventional: #d7b080;
+  --color-v2-kind-conventional-tint: #392710;
+  --color-v2-kind-process: #a6c564;
+  --color-v2-kind-process-tint: #272f15;
+  --color-v2-kind-utility: #9dbcd4;
+  --color-v2-kind-utility-tint: #152e40;
+  --color-v2-kind-dg: #ccacc6;
+  --color-v2-kind-dg-tint: #33262f;
+  --color-v2-kind-robot: #f993b9;
+  --color-v2-kind-robot-tint: #3d222c;
+  --color-v2-kind-other: #94a3b8;
+  --color-v2-kind-other-tint: #23252a;
+  --color-v2-action: #dbe4ee;
+  --color-v2-action-tint: #1f2a36;
+  --color-v2-action-line: #3a4a5c;
+  --color-v2-cat-1: #8b95f5;
+  --color-v2-cat-2: #3cc5c3;
+  --color-v2-cat-3: #e39a52;
+  --color-v2-cat-4: #b48af0;
+  --color-v2-cat-5: #94a3b8;
+  --shadow-v2-rest: 0 0 0 1px #23252a;
+  --shadow-v2-raised: 0 0 0 1px #3d414a, 0 8px 20px rgb(0 0 0 / 0.4);
+  --shadow-v2-overlay: 0 24px 48px -12px rgb(0 0 0 / 0.6);
+}
+
+/* The comparison accent (the old default); only the gallery sets data-accent. */
+:root[data-accent='blue']:not([data-theme='dark']) {
+  --color-accent: #0a66c2;
+  --color-accent-strong: #0a66c2;
+}

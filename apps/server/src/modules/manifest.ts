@@ -37,6 +37,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     // The types of PM a company runs (ADR 0278).
     'pm_type',
     'asset_register',
+    // AMC, warranty, legal test and calibration types (ADR 0343).
+    'service_type',
     'intervention',
     // Maker specs per machine model (ADR 0280).
     'machine_model',

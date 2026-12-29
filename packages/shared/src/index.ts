@@ -55,6 +55,8 @@ export * from './ticket-photos.js';
 export * from './search.js';
 export * from './work-model.js';
 export * from './setup.js';
+export * from './setup-lists.js';
+export * from './services.js';
 export * from './manuals.js';
 export * from './machine-files.js';
 export * from './planner.js';

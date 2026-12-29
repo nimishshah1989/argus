@@ -24,7 +24,9 @@ export type SettingsPath =
   | 'shifts'
   | 'settings/pm-plans'
   | 'settings/pm-types'
-  | 'settings/glossary';
+  | 'settings/glossary'
+  | 'settings/registers'
+  | 'settings/service-types';
 
 export function settingsWriter(path: SettingsPath): SettingsWriter {
   const resource = [...RESOURCES, ...LIST_RESOURCES].find((r) => r.path === path);
