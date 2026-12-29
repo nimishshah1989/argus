@@ -187,12 +187,22 @@ function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string 
   return new URL(path, self.location.origin).href;
 }
 
+/** Chat inside the Desk (ADR 0347): a chat tap from a window already on the Desk opens the Desk's Chat tab instead. */
+function chatInDesk(url: string, windowUrl: string, origin: string): string {
+  const chatPage = new URL('/chat', origin).href;
+  return url === chatPage && new URL(windowUrl).pathname.startsWith('/desk')
+    ? new URL('/desk/chat', origin).href
+    : url;
+}
+
 async function openTicket(url: string): Promise<void> {
   const windows = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const existing = windows.find((client) => client.url.startsWith(self.location.origin));
   if (existing) {
     await existing.focus();
-    await existing.navigate(url).catch(() => undefined);
+    await existing
+      .navigate(chatInDesk(url, existing.url, self.location.origin))
+      .catch(() => undefined);
     return;
   }
   await worker.clients.openWindow(url);

@@ -49,6 +49,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | PMa      | PM analytics and production's PM requests (PM20, PM11)    | 0135–0139  | 0315–0319                       |
 | Review3  | Bhaven's review, third block (Park, quarters)             | none       | 0320–0324                       |
 | Floor    | Floor Mode phones: HR live page, log, alerts, Excel       | 0150       | 0340                            |
+| DeskChat | Chat tab inside the Desk (29 Dec)                         | none       | 0347                            |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
