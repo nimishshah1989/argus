@@ -1,0 +1,1 @@
+Shared polish 2: "Show detail" is a small button, no card inside a card, on-the-hour times read "3 h", tab rows stay on one line, switches read clearly as off, row names sit in the middle of their rows, and the Settings menu keeps its width.
