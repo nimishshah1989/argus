@@ -42,7 +42,7 @@ what is done and what is left. Every S70 action is kept:
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | One line: how many steps are done and which is next | The ring (% of the must-have lists) and "Biggest gaps", with rows that need a fix                          |
 | A card per step with its row count                  | A table row per list: bar, count against the company's own total, what is left, Open                       |
-| Download template / Upload file per step            | "Load this list alone" under the table: each list's Download template and Upload file, as before           |
+| Download template / Upload file per step            | "Load one list at a time" under the table: each list's Download template and Upload file, as before        |
 | Read a PDF into a list (ADR 0136)                   | Same place, beside that list's upload when reading documents is on; the "Read from documents" card is kept |
 | Open list                                           | The row's Open button                                                                                      |
 | Upload preview (New, Changes, Already there, fix)   | Unchanged for one list; for the workbook, one table a tab with the same four counts, then Load             |

@@ -23,7 +23,7 @@ export async function pmPlanCoverage(
     )
   ).rows as { category: string | null; covered: boolean }[];
   const without = new Set(
-    rows.filter((row) => !row.covered).map((row) => row.category ?? 'machines with no type'),
+    rows.flatMap((row) => (!row.covered && row.category ? [row.category] : [])),
   );
   return {
     machines: rows.length,

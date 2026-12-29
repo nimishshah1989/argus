@@ -21,7 +21,7 @@ describe('setup progress (ADR 0361)', () => {
       missing: '65 machines still to add',
     });
     expect(out.lists.find((l) => l.step === 'pm-plans')!.missing).toBe(
-      'No PM plan yet for HMC, DG',
+      '90 machines still need a PM plan (HMC, DG)',
     );
   });
 

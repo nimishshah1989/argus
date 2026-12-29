@@ -42,7 +42,7 @@ export const setupWorkbookEn = {
   'setupBook.rowsToFix_other': '{{count}} rows to fix',
   'setupBook.open': 'Open',
   'setupBook.openFor': 'Open {{list}}',
-  'setupBook.alone': 'Load this list alone',
+  'setupBook.alone': 'Load one list at a time',
   'setupBook.checking': 'Checking the workbook…',
   'setupBook.checked': '{{file}} · checked, nothing saved yet',
   'setupBook.loaded': '{{file}} · loaded',

@@ -69,7 +69,7 @@ export function SetupView() {
       <ProgressTable progress={progress.data} />
       <OneList setup={setup.data} />
       <Links />
-      <Documents reading={setup.data.documents} />
+      {setup.data.documents.available ? <Documents reading={setup.data.documents} /> : null}
     </div>
   );
 }

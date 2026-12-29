@@ -60,14 +60,12 @@ function pmLine(
   const total = Math.max(said ?? 0, machines);
   const percent = total === 0 ? 0 : pct(covered, total);
   const state = total > 0 && percent >= 100 ? 'done' : covered > 0 ? 'partial' : 'empty';
+  const left = total - covered;
+  const types = typesWithout.length ? ` (${typesWithout.join(', ')})` : '';
   const missing =
-    machines === 0
-      ? 'Add machines first'
-      : typesWithout.length
-        ? `No PM plan yet for ${typesWithout.join(', ')}`
-        : covered < total
-          ? 'Plans cover every machine added so far'
-          : '';
+    left <= 0
+      ? ''
+      : `${plural(left, 'machine still needs', 'machines still need')} a PM plan${types}`;
   return { done: covered, total, percent, state, missing };
 }
 
