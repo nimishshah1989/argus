@@ -119,7 +119,8 @@ function pulseOf(board: ReturnType<typeof liveBoard>, t: TFunction): BoardModel[
     of: t('live.pulse.of', { count: board.machines }),
     stoppedWord: t('live.pulse.stopped'),
     runningLabel: t('status.ticket.running'),
-    stoppedLabel: t('status.ticket.stopped'),
+    // Not "Stopped": this counts every machine not running, being repaired too, as the Stopped filter does not.
+    stoppedLabel: t('live.pulse.notRunning'),
     share:
       board.machines > 0
         ? t('live.kpi.of', {

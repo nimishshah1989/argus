@@ -118,7 +118,10 @@ export function timeLine(ticket: Ticket, now: string): TimeLine {
     return { key: 'deskLists.time.follow', minutes, since: ticket.machineRunningAt };
   if (ticket.status === 'waiting')
     return { key: stopped ? 'deskLists.time.down' : 'deskLists.time.open', minutes };
-  if (ticket.handedOver && stopped) return { key: 'deskLists.time.down', minutes };
+  // A stopped machine someone is on (working, handed over) is down, not "waiting": Waiting is for nobody started yet.
+  // 29 Dec: a job being repaired read "Waiting 2 h 4 min" in Desk Open's past-clock table while Team showed it worked on.
+  if (stopped && (ticket.handedOver || ticket.status !== 'open'))
+    return { key: 'deskLists.time.down', minutes };
   if (ticket.kind === 'general' || ticket.kind === 'support')
     return { key: 'deskLists.time.open', minutes };
   return { key: 'deskLists.time.waiting', minutes };
