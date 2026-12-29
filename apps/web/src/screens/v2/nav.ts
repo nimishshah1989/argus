@@ -7,6 +7,7 @@ import type { PaletteEntry } from '../../ui/v2/palette-match.js';
 import type { HeaderLink, NavItem } from '../../ui/v2/shell.js';
 import type { ProfileLink } from '../../ui/v2/account-sheet.js';
 import { settingsAccess } from './settings/model.js';
+import { useChatUnread } from './desk/chat-tab.js';
 import { CHECKLIST_PATH, DASHBOARDS_PATH, FIGURE_LABELS } from '../analytics/groups.js';
 import { DRILL_OF_TILE, drillPath } from './today-drill/read.js';
 import { itemsOf } from './data-checklist/adapter.js';
@@ -91,9 +92,12 @@ function topMenu(sections: NavItem[]): NavItem[] {
     });
 }
 
-/** The way to the chats (ADR 0126), for every login but the TV board, which reads none. */
+/**
+ * The way to the chats (ADR 0126) for a login without the Desk; the TV board reads none. A Desk login (or one not
+ * known yet) has its chats in the Desk's Chat tab (ADR 0347, amended 29 Dec), so no Chat entry.
+ */
 function chatItem(role: string | undefined, t: (key: MessageKey) => string): NavItem[] {
-  if (role === 'board') return [];
+  if (role === undefined || role === 'board' || mayOpenDesk(role)) return [];
   return [{ id: 'chat', label: t('chat.title'), icon: 'inbox', href: CHAT_PATH }];
 }
 
@@ -187,7 +191,11 @@ export function recordsToFix(
 
 export function useNav(current: SectionId, role?: string): NavItem[] {
   const { t } = useTranslation();
-  return navItems(current, role, (key) => t(key));
+  // Chat lives in the Desk for a Desk login (ADR 0347): the Desk entry carries the unread messages instead.
+  const unread = useChatUnread(role !== undefined && mayOpenDesk(role));
+  return navItems(current, role, (key) => t(key)).map((item) =>
+    item.id === 'desk' && unread ? { ...item, count: unread } : item,
+  );
 }
 
 /**

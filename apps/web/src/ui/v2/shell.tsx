@@ -32,6 +32,8 @@ export type NavItem = {
    * instead of the bar, and right after it in the phone menu.
    */
   under?: string;
+  /** Something waiting behind the entry (the Desk's unread chat messages, ADR 0347): a badge on its icon. */
+  count?: number;
 };
 
 /** The rail: one link per section the login may open, and the way out to the desk; arrows move along it. */
@@ -111,7 +113,14 @@ function RailLink({ item, at, onGo }: { item: NavItem; at?: string; onGo: () => 
         navigate(item.href, { replace: item.href === at });
       }}
     >
-      <Icon name={item.icon} size={18} />
+      <span className="v2-rail-icon">
+        <Icon name={item.icon} size={18} />
+        {item.count ? (
+          <span className="v2-rail-count" aria-hidden="true">
+            {item.count > 99 ? '99+' : item.count}
+          </span>
+        ) : null}
+      </span>
       <span className="v2-rail-label">{item.label}</span>
     </a>
   );
