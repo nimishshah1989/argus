@@ -8,6 +8,6 @@
 
 ## Next
 
-- Header page list (`ui/v2/palette-match.ts`, protected) still matches page names as typed: plan seed needed to switch it.
+- PR 1236 merged and live on demo + Cosmos (commit 97413ac). Follow-up PR switches the header page list (`ui/v2/palette-match.ts`, protected, seed commit) to the same matcher.
 - Settings > Machines tree search (`settings-plant/tree-model.ts`) left to the settings thread, which is rebuilding that page; it should call `searchRank`.
 - Typo allowance for ticket problem text would need pg_trgm (new extension, own ADR).
