@@ -99,3 +99,7 @@ Adds one button and its drawer form; every row above is unchanged.
   register's Add form with this machine already picked; it used to land on the whole register with nothing open.
   Nothing was removed.
 - 29 Dec (S82, ADR 0343): the AMC, extended warranty and legal compliance card adds and changes lines in place (no trip to Settings): "Add a line" picks AMC and warranty, Legal test or Calibration, a type, start, months (12, 24, 36 or other) and more machines; each row has "Change" with "Renew" or "Record the test"; a line on several machines asks "all of them or only this one". The Action Center nudge opens this card with the line ready to renew.
+- 29 Dec (S86, ADR 0348): changing how often this machine has its full PM asks "All machines of type X, or only this
+  one?". All: the type's plan takes the new interval, with this machine and every machine on the type's interval; the
+  machines with their own setting are named and keep it. Only this one: this machine's own plan, as before. Nothing
+  was removed.

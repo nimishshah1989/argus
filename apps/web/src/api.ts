@@ -372,6 +372,7 @@ export {
   correctMove,
   putMachineCriticality,
   putMachineProduction,
+  putMachineBoard,
   putSeverityMatrix,
   putSlaPolicies,
 } from './api-settings.js';

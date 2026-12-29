@@ -16,6 +16,7 @@ const production = defineResource({
   key: 'machines',
   path: '/api/v1/machines/:id/production-data',
 });
+const liveBoard = defineResource({ key: 'machines', path: '/api/v1/machines/:id/live-board' });
 
 export const putSeverityMatrix = (value: SeverityMatrix): Promise<{ ok: boolean }> =>
   settings.update<{ ok: boolean }>('severity_matrix', { value });
@@ -35,6 +36,14 @@ export const putMachineProduction = (
     machineId,
     reason ? { excludedFromProduction, reason } : { excludedFromProduction },
   );
+
+/** PUT `/machines/:id/live-board` (S85): hide one machine from the live board, or show it again. */
+export const putMachineBoard = (
+  machineId: string,
+  hiddenFromBoard: boolean,
+  reason?: string,
+): Promise<{ id: string; code: string; hiddenFromBoard: boolean }> =>
+  liveBoard.update(machineId, reason ? { hiddenFromBoard, reason } : { hiddenFromBoard });
 
 /** PATCH `/machines/:id/moves/:moveId`: one cell move's corrected date; a refusal is an ApiError. */
 export const correctMove = (
