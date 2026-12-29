@@ -13,21 +13,31 @@
   flex-direction: column;
   gap: var(--space-v2-inner);
 }
-/* The template button sits on the file box's line, not stretched to the label above it. */
+/* Add one, Download template and the file buttons: one line of same-height buttons. */
 .v2-setup-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-v2-inner);
 }
-/* A list's upload panel (S83): fills its column; the sample table scrolls inside it on a narrow screen. */
+/* A list's upload panel (S83): fills its column; its sample table is the kit's own card under the buttons. */
 .v2-setup-panel {
   align-self: stretch;
 }
-.v2-setup-look {
-  overflow-x: auto;
+/* The file picker is a kit button on the buttons' line; the browser's box inside it is never drawn. */
+.v2-setup-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
 }
-/* The kit's sticky table head floats down inside a scrolling box (pm-dates.css has the same fix): here it stays put. */
-.v2-setup-look .v2-table th {
-  position: static;
+.v2-setup-file label {
+  cursor: pointer;
+}
+.v2-setup-file label:focus-within {
+  outline: 2px solid var(--color-v2-accent);
+  outline-offset: 2px;
+}
+.v2-setup-file label[aria-disabled] {
+  cursor: progress;
+  opacity: 0.6;
 }

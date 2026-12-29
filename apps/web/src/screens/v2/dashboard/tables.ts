@@ -241,6 +241,11 @@ function needsRow(
   ];
 }
 
+/** Open tickets, none with an SLA time set: no acknowledge or restore clock can breach. */
+function noClocks(tickets: readonly Ticket[]): boolean {
+  return tickets.length > 0 && tickets.every((ticket) => ticket.sla === null);
+}
+
 export function needsOf(
   open: DashboardFacts['open'],
   plant: readonly PlantMachine[],
@@ -269,7 +274,9 @@ export function needsOf(
     state: 'ready',
     title,
     counts,
-    empty: t('analytics.needsNow.empty'),
+    // With tickets open and no SLA time set on any of them, no clock can run out, so "Nothing needs you now" would
+    // reassure falsely (Cosmos, 29 Dec: six machines down, every row "SLA not configured"). Say why instead.
+    empty: t(noClocks(open.tickets) ? 'analytics.needsNow.noClocks' : 'analytics.needsNow.empty'),
     table:
       rows.length === 0
         ? null
