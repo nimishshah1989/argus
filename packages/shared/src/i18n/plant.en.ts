@@ -15,9 +15,10 @@ export const plantEn = {
   'plant.audit': 'Saved changes go to the audit trail.',
   'plant.machines.title': 'Machines',
   'plant.machines.production.intro':
-    'Its breakdowns are still recorded and count in manpower hours and the energy list, but not in BD %, MTTR, MTBF or availability',
-  'plant.machines.production.switch': 'Not counted in production data',
-  'plant.machines.production.switchFor': 'Not counted in production data: {{name}}',
+    'Production data switch: a machine switched off (a spare) keeps its breakdowns recorded, and they count in manpower hours and the energy list, but not in BD %, MTTR, MTBF or availability.',
+  'plant.machines.production.switchFor': 'Counted in production data: {{name}}',
+  'plant.machines.production.stateIn': 'Counted',
+  'plant.machines.production.stateOut': 'Not counted',
   'plant.machines.production.tag': 'Not in production data',
   'plant.machines.production.count': '{{count}} machines not counted',
   'plant.machines.production.count_one': '1 machine not counted',

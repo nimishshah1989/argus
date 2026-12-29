@@ -467,6 +467,11 @@ function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
   return cut?.size && note ? <p className="v2-sub v2-cut-note">{note}</p> : null;
 }
 
+/** A headed short table with no chips, aside or sub has nothing for its bar: no empty strip above the headings. */
+function bareBar<R>(p: TableProps<R>, small: boolean): boolean {
+  return Boolean(p.headed && small && !p.filters.length && !p.aside && !p.words.sub);
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
   const { words, columns, filters } = props;
@@ -476,18 +481,20 @@ export function DataTable<R>(given: TableProps<R>) {
   useKeptScrollTop(box, slotOf(words.title), view.rows.length > 0);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
-      <TableBar
-        title={props.headed ? '' : words.title}
-        sub={words.sub}
-        aside={props.aside}
-        search={words.search}
-        query={ask.query}
-        onQuery={ask.onQuery}
-        chips={filters}
-        chip={ask.chip}
-        onChip={ask.onChip}
-        hideSearch={small}
-      />
+      {bareBar(props, small) ? null : (
+        <TableBar
+          title={props.headed ? '' : words.title}
+          sub={words.sub}
+          aside={props.aside}
+          search={words.search}
+          query={ask.query}
+          onQuery={ask.onQuery}
+          chips={filters}
+          chip={ask.chip}
+          onChip={ask.onChip}
+          hideSearch={small}
+        />
+      )}
       {props.selects?.length ? (
         <Selects
           selects={props.selects}

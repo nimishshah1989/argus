@@ -144,6 +144,22 @@ export async function groupSegment(tx: Db, id: string): Promise<string | undefin
 export const isLeftOut = (row: Row): boolean =>
   (row.metadata as Record<string, unknown> | null)?.excludedFromProduction === true;
 
+/** Whether the plant hid this one machine from the live board (S85): kept in `metadata`, like the production switch. */
+export const isOffBoard = (row: Row): boolean =>
+  (row.metadata as Record<string, unknown> | null)?.hiddenFromBoard === true;
+
+/** Hide the machine from the live board or show it again, leaving the rest of its metadata as it is. */
+export async function setOffBoard(tx: Db, id: string, hidden: boolean): Promise<void> {
+  await tx.query(
+    `UPDATE machine
+        SET metadata = CASE WHEN $2::boolean THEN metadata || '{"hiddenFromBoard": true}'::jsonb
+                            ELSE metadata - 'hiddenFromBoard' END,
+            updated_at = now()
+      WHERE id = $1`,
+    [id, hidden],
+  );
+}
+
 /** Switch the machine out of production data or back in, leaving the rest of its metadata as it is. */
 export async function setLeftOut(tx: Db, id: string, leftOut: boolean): Promise<void> {
   await tx.query(
