@@ -55,18 +55,7 @@
   width: 100%;
   border-collapse: collapse;
 }
-/* The head look is for column headings only: a row's own name (th scope="row") reads as body text, middle of its row
-   (29 Dec sweep: Floor phones and "Who worked on it" names sat small and grey at the foot of their rows). */
-.v2-table tbody th {
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--color-v2-line);
-  color: var(--color-v2-ink);
-  font-size: var(--text-v2-secondary);
-  font-weight: 600;
-  text-align: left;
-  vertical-align: middle;
-}
-.v2-table thead th {
+.v2-table th {
   position: sticky;
   top: 60px;
   z-index: 1;
@@ -78,6 +67,16 @@
   font-weight: 600;
   text-align: left;
   vertical-align: bottom;
+}
+/* A row's own name (th scope="row") reads as body text, in the middle of its row: the head look above is for column
+   headings (29 Dec sweep: Floor phones and "Who worked on it" names sat small, grey and sticky at the foot of their
+   rows). */
+.v2-table tbody th {
+  position: static;
+  color: var(--color-v2-ink);
+  background: none;
+  font-size: var(--text-v2-secondary);
+  vertical-align: middle;
 }
 .v2-table th.v2-num-head {
   text-align: right;
