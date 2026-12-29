@@ -25,3 +25,8 @@
   align-items: center;
   gap: var(--space-v2-inner);
 }
+
+/* The machine page's "People who worked on it": the short table fills its card (design sweep, 29 Dec). */
+.v2-mach-people {
+  --v2-short-table: 100%;
+}

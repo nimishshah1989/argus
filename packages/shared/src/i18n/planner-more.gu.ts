@@ -1,6 +1,7 @@
 /** The manpower planner, second half: checks, people, plans and settings (see planner.gu.ts). */
 export const plannerMoreGu = {
   'planner.checks.none': 'તપાસવા જેવું કશું નથી.',
+  'planner.gaps.none': 'હજી કોઈ જગ્યા નથી, તેથી બતાવવા જેવી ખાલી જગ્યા નથી.',
   'planner.check.of': '{{limit}} સામે {{value}}',
   'planner.check.double_booked': 'બે જગ્યાએ ગોઠવેલ',
   'planner.check.double_booked.sub': 'સંમતિ વગર એક પાળીમાં બે જગ્યા પર.',

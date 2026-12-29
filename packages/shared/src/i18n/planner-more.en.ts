@@ -1,6 +1,7 @@
 /** The manpower planner, second half: checks, people, plans and settings (see planner.en.ts). */
 export const plannerMoreEn = {
   'planner.checks.none': 'Nothing to check.',
+  'planner.gaps.none': 'No positions yet, so there is no gap to show.',
   'planner.check.of': '{{value}} against {{limit}}',
   'planner.check.double_booked': 'Double-booked',
   'planner.check.double_booked.sub': 'On two positions in one shift without having agreed to it.',

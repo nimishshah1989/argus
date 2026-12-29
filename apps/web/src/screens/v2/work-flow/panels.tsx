@@ -207,7 +207,8 @@ export function RaisedGroups({ flow }: { flow: FlowMonth }) {
           const group = flow.raisedGroups[g];
           return (
             <li key={g}>
-              <strong>{t(`wflow.rg.${g}`)}</strong>{' '}
+              <strong>{t(`wflow.rg.${g}`)}</strong>
+              {': '}
               <span className="v2-sub">
                 {t('wflow.rg.line', {
                   n: group.breakdowns,
