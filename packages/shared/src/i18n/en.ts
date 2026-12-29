@@ -55,6 +55,7 @@ import { emergencyEn } from './emergency.en.js';
 import { setupEn } from './setup.en.js';
 import { servicesEn } from './services.en.js';
 import { setupColumnsEn } from './setup-columns.en.js';
+import { setupWorkbookEn } from './setup-workbook.en.js';
 import { plannerEn } from './planner.en.js';
 import { plannerMoreEn } from './planner-more.en.js';
 import { jobsEn } from './jobs.en.js';
@@ -163,6 +164,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   setup: setupEn,
   services: servicesEn,
   setupColumns: setupColumnsEn,
+  setupWorkbook: setupWorkbookEn,
   planner: plannerEn,
   plannerMore: plannerMoreEn,
   jobs: jobsEn,
@@ -274,6 +276,7 @@ export const en = {
   ...setupEn,
   ...servicesEn,
   ...setupColumnsEn,
+  ...setupWorkbookEn,
   ...plannerEn,
   ...plannerMoreEn,
   ...jobsEn,

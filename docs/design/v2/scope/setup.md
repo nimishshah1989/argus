@@ -32,3 +32,22 @@ Not built in the first pull request, by ADR 0135: reading PDFs (second pull requ
 | ------------------------------------------ | -------------- | --- | ---------------------------------------------------------------------------------------------- |
 | Services template and upload               | Nimish, 29 Dec | new | Last step of company setup and on Settings > Services: machine code, kind, type, start, months |
 | A row for a machine and type already there | ADR 0343       | new | Renews that line in place (counts as a change), so a yearly file does not double the lines     |
+
+## Setup progress and the whole-company workbook (29 Dec 2026; S89, ADR 0360, 0361)
+
+The page becomes S89: a ring with the company's % done, what blocks go-live, the workbook's two buttons, then one table of
+what is done and what is left. Every S70 action is kept:
+
+| S70 item                                            | v2 (S89)                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| One line: how many steps are done and which is next | The ring (% of the must-have lists) and "Biggest gaps", with rows that need a fix                          |
+| A card per step with its row count                  | A table row per list: bar, count against the company's own total, what is left, Open                       |
+| Download template / Upload file per step            | "Load one list at a time" under the table: each list's Download template and Upload file, as before        |
+| Read a PDF into a list (ADR 0136)                   | Same place, beside that list's upload when reading documents is on; the "Read from documents" card is kept |
+| Open list                                           | The row's Open button                                                                                      |
+| Upload preview (New, Changes, Already there, fix)   | Unchanged for one list; for the workbook, one table a tab with the same four counts, then Load             |
+| Company and Who sees what                           | Links under the table                                                                                      |
+| (new)                                               | Download the whole workbook; load a filled one (check first, then Load); a copy with Uptimo's note per row |
+| (new)                                               | "Your company": how many machines and people, typed here or on the workbook's tab; lists marked not kept   |
+
+Not built yet: the setup sheet in the browser and the setup-only login (S90, next pull request).

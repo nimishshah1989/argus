@@ -33,6 +33,7 @@ import { storePreview } from './preview.js';
 import { isPlantTemplate, plantLists, templateWorkbook } from './template-file.js';
 import { STEP_RUNNERS } from './steps.js';
 import { registerUploadApprovalGate } from './approval-gates.js';
+import { registerWorkbookRoutes } from './workbook/routes.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
@@ -212,6 +213,7 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
   });
   registerDocumentRoutes(app, config, adminOnly);
   registerUploadApprovalGate(app);
+  registerWorkbookRoutes(app, config, adminOnly);
   app.post('/api/v1/setup/batches/:id/apply', NO_BODY, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (!ctx) return;

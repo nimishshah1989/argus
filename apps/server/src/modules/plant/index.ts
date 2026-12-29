@@ -108,6 +108,7 @@ export {
 } from './repo/records.js';
 
 export { pmChecklistFor } from './repo/pm-checklists.js';
+export { pmPlanCoverage } from './repo/setup-coverage.js';
 export {
   saveMachineTypeChange,
   setPlanLastDone,

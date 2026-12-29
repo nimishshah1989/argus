@@ -243,12 +243,19 @@ export async function blobOf(path: string): Promise<Blob> {
   return res.blob();
 }
 
-/** One binary reply (a CSV export): the saved session, a refusal surfaced as usual, then a download. */
-export async function downloadFile(path: string, filename: string): Promise<void> {
+/**
+ * One binary reply (a CSV export): the saved session, a refusal surfaced as usual, then a download. `init` sends a
+ * body with it (a filled workbook posted back as a checked copy).
+ */
+export async function downloadFile(
+  path: string,
+  filename: string,
+  init?: RequestInit,
+): Promise<void> {
   const token = getToken();
-  const res = await fetch(path, {
-    headers: token ? { authorization: `Bearer ${token}` } : undefined,
-  });
+  const headers = new Headers(init?.headers);
+  if (token) headers.set('authorization', `Bearer ${token}`);
+  const res = await fetch(path, { ...init, headers });
   if (res.status === 401) {
     leaveForSignIn(token !== null);
     throw new ApiError('unauthenticated', 'unauthorized', undefined, 401);
