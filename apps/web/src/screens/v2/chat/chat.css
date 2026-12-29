@@ -450,3 +450,18 @@
     max-height: none;
   }
 }
+
+/* No chat open yet (design sweep, 29 Dec): the hint sits in a quiet framed pane beside the list, centred, instead
+   of a loose grey line at the top of an empty half page. */
+@media (min-width: 1024px) {
+  .v2-chat-col-talk > .v2-chat-pad {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px dashed var(--color-v2-line);
+    border-radius: 14px;
+    background: var(--color-v2-well);
+  }
+}
