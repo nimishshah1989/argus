@@ -43,7 +43,7 @@
 
 .v2-svc-form input[type='number'],
 .v2-svc-kinds input[type='number'] {
-  width: 6rem;
+  width: 5rem;
 }
 
 .v2-svc-ask {
@@ -90,10 +90,28 @@
   color: var(--color-v2-ink-3);
 }
 
-.v2-svc-meta {
+.v2-svc-types li > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.v2-svc-name {
   display: flex;
-  align-items: center;
-  gap: var(--space-v2-inner);
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.v2-svc-meta {
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
+}
+
+.v2-svc-remind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
 }

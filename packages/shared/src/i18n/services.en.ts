@@ -16,7 +16,7 @@ export const servicesEn = {
   'services.lines': '{{count}} lines',
   'services.machines': '{{count}} machines',
   'services.typeMonths': '{{months}} months',
-  'services.typeForm': 'form {{form}}',
+  'services.typeForm': '{{form}}',
   'services.off': 'switched off',
   'services.newType': 'New type name',
   'services.form': 'Form',

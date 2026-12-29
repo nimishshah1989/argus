@@ -40,13 +40,13 @@ function TypeRow({ type, machines }: { type: ServiceTypeReply; machines: number 
   ].filter(Boolean);
   return (
     <li data-off={type.active ? undefined : ''}>
-      <span>{type.name}</span>
-      <span className="v2-svc-meta">
-        {meta.join(' · ')}
-        <Button tier="tertiary" small disabled={flip.isPending} onClick={() => flip.mutate()}>
-          {type.active ? t('services.switchOff') : t('services.switchOn')}
-        </Button>
+      <span className="v2-svc-name">
+        {type.name}
+        <span className="v2-svc-meta">{meta.join(' · ')}</span>
       </span>
+      <Button tier="tertiary" small disabled={flip.isPending} onClick={() => flip.mutate()}>
+        {type.active ? t('services.switchOff') : t('services.switchOn')}
+      </Button>
     </li>
   );
 }
@@ -119,7 +119,7 @@ function Remind({ group, days }: { group: ServiceGroup; days: number }) {
   const valid = value !== '' && Number.isInteger(n) && n >= 0 && n <= 365;
   return (
     <div className="v2-svc-row">
-      <label className="v2-select-field">
+      <label className="v2-svc-remind">
         {t('services.remind')}
         <input
           type="number"
@@ -130,10 +130,8 @@ function Remind({ group, days }: { group: ServiceGroup; days: number }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-      </label>
-      <span className="v2-sub">
         {group === 'amc' ? t('services.remindDays') : t('services.remindDue')}
-      </span>
+      </label>
       <Button
         small
         disabled={!valid || n === days || save.isPending}

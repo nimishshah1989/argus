@@ -126,18 +126,20 @@ export function RegistersView() {
     : null;
   return (
     <Page lead={data}>
-      <h2 className="v2-h2">{t('services.title')}</h2>
-      <p className="v2-crud-hint">{t('services.intro')}</p>
-      {types.data && remind.data ? (
-        <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
-      ) : null}
-      {keep.upload ? (
-        <section className="v2-card v2-pad" aria-label={t('services.upload')}>
-          <p className="v2-crud-hint">{t('services.templateCols')}</p>
-          <TemplateActions step={SERVICES_STEP} name={t('services.title')} documents={false} />
-        </section>
-      ) : null}
-      <CrudPage spec={registersSpec} />
+      <div className="v2-stack v2-gap-12">
+        <h2 className="v2-h2">{t('services.title')}</h2>
+        <p className="v2-crud-hint">{t('services.intro')}</p>
+        {types.data && remind.data ? (
+          <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
+        ) : null}
+        {keep.upload ? (
+          <section className="v2-card v2-pad" aria-label={t('services.upload')}>
+            <p className="v2-crud-hint">{t('services.templateCols')}</p>
+            <TemplateActions step={SERVICES_STEP} name={t('services.title')} documents={false} />
+          </section>
+        ) : null}
+        <CrudPage spec={registersSpec} />
+      </div>
     </Page>
   );
 }
