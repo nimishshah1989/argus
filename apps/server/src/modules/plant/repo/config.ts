@@ -228,7 +228,6 @@ export async function countListItems(tx: Db): Promise<number> {
 /** The list an entry is on, or null when there is no such entry. */
 export async function listOfItem(tx: Db, id: string): Promise<string | null> {
   const row = (await tx.query('SELECT list FROM list_item WHERE id = $1', [id])).rows[0] as
-    | { list: string }
-    | undefined;
+    { list: string } | undefined;
   return row?.list ?? null;
 }
