@@ -1,0 +1,54 @@
+[
+ {
+  "file": "shots/app/head-phone-01.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "section": "head-phone",
+  "who": "Saanvi W (plant head), phone",
+  "clock": "01:39",
+  "alt": "Dashboard on the plant head phone: No machine is down right now, Action Center 5, upcoming PM 8, Team Focus 22, fleet availability and breakdown percent. Demo company: Demo Precision Works (invented).",
+  "caption": "A good day on the plant head's phone.",
+  "hotspots": []
+ },
+ {
+  "file": "shots/app/head-phone-02.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "section": "head-phone",
+  "who": "Saanvi W (plant head), phone",
+  "clock": "01:39",
+  "alt": "Live board on the plant head phone: nobody started 0, in progress 0, paused 0, waiting 0; running 36 of 36. Demo company: Demo Precision Works (invented).",
+  "caption": "Live board: all 36 running.",
+  "hotspots": []
+ },
+ {
+  "file": "shots/app/head-phone-03.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "section": "head-phone",
+  "who": "Saanvi W (plant head), phone",
+  "clock": "01:39",
+  "alt": "VC-07 BD-0561 closed ticket on the plant head phone: closed with report, facts with names and times. Demo company: Demo Precision Works (invented).",
+  "caption": "Any ticket, with its names and times, on the phone.",
+  "hotspots": []
+ },
+ {
+  "file": "shots/app/head-phone-04.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "section": "head-phone",
+  "who": "Saanvi W (plant head), phone",
+  "clock": "01:39",
+  "alt": "Action Center on the plant head phone: 1 high-priority and 3 medium nudges, counts by priority. Demo company: Demo Precision Works (invented).",
+  "caption": "What needs the plant head now.",
+  "hotspots": []
+ }
+]

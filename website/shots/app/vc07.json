@@ -1,0 +1,636 @@
+[
+ {
+  "file": "shots/app/vc07-01-chat-before.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "01 chat-before",
+  "who": "Aarush C (operator) and Ojas M (technician), phone",
+  "clock": "01:22-01:23",
+  "section": "before",
+  "alt": "VC-07 machine chat on the operator's phone: Aarush's message about a coolant smell, read by all, Ojas M's reply, Raise ticket under each message. Demo company: Demo Precision Works (invented).",
+  "caption": "Before it stops: the coolant smell goes into VC-07's own chat. Ojas replies he will check the pump at tea break.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.27,
+    "w": 0.92,
+    "h": 0.17,
+    "label": "Read by all"
+   },
+   {
+    "x": 0.08,
+    "y": 0.44,
+    "w": 0.68,
+    "h": 0.18,
+    "label": "Ojas M's reply"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-02-desk-before.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-02-desk-before-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "02 desk-before",
+  "who": "Tarak P (maintenance head), desktop",
+  "clock": "01:22",
+  "section": "before",
+  "alt": "The Desk at rest: 0 down, 36 running, nobody on a job. Demo company: Demo Precision Works (invented).",
+  "caption": "01:22. The Desk before the stop: 36 machines running, nothing waiting.",
+  "hotspots": [
+   {
+    "x": 0.12,
+    "y": 0.2,
+    "w": 0.86,
+    "h": 0.1,
+    "label": "Down, Waiting, Support, Running counts"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-03-report-machine.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "03 report-machine",
+  "who": "Aarush C, phone",
+  "clock": "01:24",
+  "section": "report",
+  "alt": "Report a problem, step 1 of 3: VC-07 typed in Find a machine, VC-07 shown as Running. Demo company: Demo Precision Works (invented).",
+  "caption": "Step 1 of 3: which machine.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.42,
+    "w": 0.94,
+    "h": 0.18,
+    "label": "VC-07 found"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-04-report-situation.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "04 report-situation",
+  "who": "Aarush C, phone",
+  "clock": "01:24",
+  "section": "report",
+  "alt": "Step 2 of 3: Machine has stopped (downtime starts when you send) or Running, needs support. Demo company: Demo Precision Works (invented).",
+  "caption": "Step 2 of 3: stopped, or running and needs support.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.39,
+    "w": 0.94,
+    "h": 0.13,
+    "label": "Machine has stopped"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-05-report-what.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "05 report-what",
+  "who": "Aarush C, phone",
+  "clock": "01:25",
+  "section": "report",
+  "alt": "Step 3 of 3: what is wrong, typed as \"Coolant not reaching the spindle, alarm 2041\", quick-pick reasons and Send: machine has stopped. Demo company: Demo Precision Works (invented).",
+  "caption": "Step 3 of 3: what is wrong, said or typed.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.32,
+    "w": 0.94,
+    "h": 0.14,
+    "label": "What is wrong"
+   },
+   {
+    "x": 0.03,
+    "y": 0.83,
+    "w": 0.94,
+    "h": 0.07,
+    "label": "Send"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-06-report-sent.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "06 report-sent",
+  "who": "Aarush C, phone",
+  "clock": "01:25",
+  "section": "report",
+  "alt": "Sent to maintenance: VC-07 stopped, ticket BD-0561, reported 01:25 by Aarush C. Demo company: Demo Precision Works (invented).",
+  "caption": "01:25. Sent. Ticket BD-0561 exists and the board shows VC-07 stopped.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.26,
+    "w": 0.94,
+    "h": 0.17,
+    "label": "Ticket BD-0561"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "07 desk-waiting",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "desk",
+  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
+  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.2,
+    "w": 0.2,
+    "h": 0.1,
+    "label": "1 Down"
+   },
+   {
+    "x": 0.14,
+    "y": 0.6,
+    "w": 0.27,
+    "h": 0.4,
+    "label": "VC-07 heads Breakdowns"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-08-tv-stopped.webp",
+  "width": 3840,
+  "height": 2160,
+  "file1440": "shots/app/vc07-08-tv-stopped-1440.webp",
+  "viewport": "1920x1080@2x",
+  "step": "08 tv-stopped",
+  "who": "Wall board (board login), 1920x1080",
+  "clock": "01:25",
+  "section": "board",
+  "alt": "Wall TV: 35 running, 1 stopped, VC-07 under Nobody has started, 0 min, Longest. Demo company: Demo Precision Works (invented).",
+  "caption": "The wall board on the shop floor: VC-07 stopped, nobody on it yet.",
+  "hotspots": [
+   {
+    "x": 0.31,
+    "y": 0.04,
+    "w": 0.19,
+    "h": 0.13,
+    "label": "1 stopped"
+   },
+   {
+    "x": 0.01,
+    "y": 0.24,
+    "w": 0.32,
+    "h": 0.6,
+    "label": "Nobody has started"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-09-ticket-open.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-09-ticket-open-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "09 ticket-open",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "desk",
+  "alt": "VC-07 BD-0561 ticket on the Desk: problem description, Stopped, Start work, Last time on this machine (Ivaan D, proximity sensor, 30 min). Demo company: Demo Precision Works (invented).",
+  "caption": "The ticket opens with the last repair on this machine beside it.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.24,
+    "w": 0.84,
+    "h": 0.08,
+    "label": "Problem in the operator's words"
+   },
+   {
+    "x": 0.14,
+    "y": 0.58,
+    "w": 0.84,
+    "h": 0.29,
+    "label": "Last time on this machine"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-10-assigned.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-10-assigned-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "10 assigned",
+  "who": "Tarak P, desktop",
+  "clock": "01:27",
+  "section": "assign",
+  "alt": "VC-07 ticket chat: Tarak's message @Ojas M please take VC-07, then every step as a named, timed line: Assigned 01:27, Acknowledged 01:28, Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed 01:38. Demo company: Demo Precision Works (invented).",
+  "caption": "01:27. Tarak gives it to Ojas from the ticket's own chat. Every later step lands in the same thread with a name and a time.",
+  "hotspots": [
+   {
+    "x": 0.57,
+    "y": 0.47,
+    "w": 0.4,
+    "h": 0.07,
+    "label": "@Ojas M please take VC-07"
+   },
+   {
+    "x": 0.44,
+    "y": 0.55,
+    "w": 0.25,
+    "h": 0.04,
+    "label": "Assigned to Ojas M 01:27"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-11-tech-desk.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "11 tech-desk",
+  "who": "Ojas M (technician), phone",
+  "clock": "01:28",
+  "section": "technician",
+  "alt": "Technician's phone Desk: 1 down, VC-07 down 2 min, the only stopped machine nobody started. Demo company: Demo Precision Works (invented).",
+  "caption": "Ojas's phone shows the same Desk.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.6,
+    "w": 0.94,
+    "h": 0.38,
+    "label": "VC-07 BD-0561"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-12-tech-ticket.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "12 tech-ticket",
+  "who": "Ojas M, phone",
+  "clock": "01:28",
+  "section": "technician",
+  "alt": "VC-07 BD-0561 on the technician phone: Acknowledge and Start work. Demo company: Demo Precision Works (invented).",
+  "caption": "01:28. Ojas acknowledges it.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.48,
+    "w": 0.94,
+    "h": 0.06,
+    "label": "Acknowledge / Start work"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-13-tech-started.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "13 tech-started",
+  "who": "Ojas M, phone",
+  "clock": "01:28",
+  "section": "technician",
+  "alt": "Work started: In progress, Acknowledged by Ojas M 01:28, actions Write report and close, Pause: waiting, Transfer, Machine running again. Demo company: Demo Precision Works (invented).",
+  "caption": "01:28. Work started, 3 minutes after the report.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.37,
+    "w": 0.94,
+    "h": 0.05,
+    "label": "In progress"
+   },
+   {
+    "x": 0.03,
+    "y": 0.52,
+    "w": 0.94,
+    "h": 0.25,
+    "label": "Next steps"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-14-desk-taken.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-14-desk-taken-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "14 desk-taken",
+  "who": "Tarak P, desktop",
+  "clock": "01:28",
+  "section": "desk",
+  "alt": "The Desk after Ojas starts: Team now: 1 on a job, Breakdowns (0) waiting. Demo company: Demo Precision Works (invented).",
+  "caption": "Nobody waiting any more: Team now shows 1 on a job.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.52,
+    "w": 0.84,
+    "h": 0.05,
+    "label": "Team now: 1 on a job"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-15-tv-repair.webp",
+  "width": 3840,
+  "height": 2160,
+  "file1440": "shots/app/vc07-15-tv-repair-1440.webp",
+  "viewport": "1920x1080@2x",
+  "step": "15 tv-repair",
+  "who": "Wall board, 1920x1080",
+  "clock": "01:29",
+  "section": "board",
+  "alt": "Wall TV: VC-07 under Being repaired, 3 min; Response today 3 min. Demo company: Demo Precision Works (invented).",
+  "caption": "The wall board: VC-07 being repaired, response today 3 min.",
+  "hotspots": [
+   {
+    "x": 0.34,
+    "y": 0.2,
+    "w": 0.32,
+    "h": 0.25,
+    "label": "Being repaired"
+   },
+   {
+    "x": 0.34,
+    "y": 0.82,
+    "w": 0.32,
+    "h": 0.15,
+    "label": "Response today 3 min"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-16-floor-follow.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "16 floor-follow",
+  "who": "Aarush C, phone",
+  "clock": "01:29",
+  "section": "report",
+  "alt": "My complaints on the operator phone: VC-07 BD-0561 In progress (older demo tickets below show Cancelled). Demo company: Demo Precision Works (invented).",
+  "caption": "Aarush can see it is being repaired.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.17,
+    "w": 0.94,
+    "h": 0.17,
+    "label": "VC-07 In progress"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-17-running-again.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "17 running-again",
+  "who": "Ojas M, phone",
+  "clock": "01:33",
+  "section": "technician",
+  "alt": "VC-07 ticket on the technician phone after Machine running again was tapped (the button now reads Machine stopped); Write report and close. Demo company: Demo Precision Works (invented).",
+  "caption": "01:33. Running again. Downtime stops at 8 min; the ticket stays open for the report.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.52,
+    "w": 0.94,
+    "h": 0.06,
+    "label": "Write report and close"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-18-close-form.webp",
+  "width": 1170,
+  "height": 7797,
+  "file1440": null,
+  "viewport": "390x2599@3x",
+  "step": "18 close-form",
+  "who": "Ojas M, phone",
+  "clock": "01:37",
+  "section": "technician",
+  "alt": "Breakdown report form, full page: problem, observed by Aarush C, corrective action (coolant filter choked, cleaned, coolant topped up), part and fault checked by a person, done by Ojas M, downtime 8 min, category, spares used, handover to Aarush C. Demo company: Demo Precision Works (invented).",
+  "caption": "The close form: what was done, by whom, the part and fault, the spare used and the handover.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.27,
+    "w": 0.94,
+    "h": 0.05,
+    "label": "Corrective action"
+   },
+   {
+    "x": 0.03,
+    "y": 0.34,
+    "w": 0.94,
+    "h": 0.21,
+    "label": "Part and fault, checked by a person"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-19-tech-closed.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "19 tech-closed",
+  "who": "Ojas M, phone",
+  "clock": "01:37",
+  "section": "technician",
+  "alt": "Closed ticket on the technician phone: minutes split (hands on 9 min, waiting 0, not started 2 min) and the breakdown report: response 3 min, repair 5 min, downtime 8 min. Demo company: Demo Precision Works (invented).",
+  "caption": "01:37. Closed with report. Response 3 min, repair 5 min, downtime 8 min.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.4,
+    "w": 0.94,
+    "h": 0.55,
+    "label": "Breakdown report"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-20-desk-signoff.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-20-desk-signoff-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "20 desk-signoff",
+  "who": "Tarak P, desktop",
+  "clock": "01:37",
+  "section": "desk",
+  "alt": "The Desk after closing: 0 down, 36 running, Waiting for production's OK (1): BD-0561 VC-07. Demo company: Demo Precision Works (invented).",
+  "caption": "Closed is not the end: the Desk waits for production's OK.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.32,
+    "w": 0.84,
+    "h": 0.12,
+    "label": "Waiting for production's OK"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-21-floor-asked.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "21 floor-asked",
+  "who": "Aarush C, phone",
+  "clock": "01:37",
+  "section": "report",
+  "alt": "My complaints: VC-07 BD-0561 Requested, Is it fixed? Maintenance closed it at 01:37 and wrote the report. Yes, it is fixed / Not fixed. Demo company: Demo Precision Works (invented).",
+  "caption": "Production is asked: is it fixed?",
+  "hotspots": [
+   {
+    "x": 0.04,
+    "y": 0.36,
+    "w": 0.92,
+    "h": 0.34,
+    "label": "Is it fixed?"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-22-floor-confirmed.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "22 floor-confirmed",
+  "who": "Aarush C, phone",
+  "clock": "01:38",
+  "section": "report",
+  "alt": "My complaints: VC-07 Confirmed. Thank you. You said it is fixed at 01:38. Maintenance took 11 min, you answered in 1 min. Demo company: Demo Precision Works (invented).",
+  "caption": "01:38. Aarush confirms. Maintenance took 11 min.",
+  "hotspots": [
+   {
+    "x": 0.04,
+    "y": 0.17,
+    "w": 0.92,
+    "h": 0.21,
+    "label": "Confirmed"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-23-closed-ticket.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-23-closed-ticket-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "23 closed-ticket",
+  "who": "Ojas M, desktop",
+  "clock": "01:38",
+  "section": "history",
+  "alt": "Closed VC-07 BD-0561 ticket: Closed, With report; Facts: reported 01:25 by Aarush C, lead Ojas M, work started 01:28, running since 01:33, response 3 min, downtime 8 min, closed 01:37 by Ojas M. Demo company: Demo Precision Works (invented).",
+  "caption": "The closed ticket: every fact carries a name and a time.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.65,
+    "w": 0.84,
+    "h": 0.24,
+    "label": "Facts"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-24-full-history.webp",
+  "width": 2880,
+  "height": 5330,
+  "file1440": "shots/app/vc07-24-full-history-1440.webp",
+  "viewport": "1440x2665@2x",
+  "step": "24 full-history",
+  "who": "Ojas M, desktop (full page)",
+  "clock": "01:38",
+  "section": "history",
+  "alt": "Closed VC-07 ticket, full page with no AI card: facts, minutes, breakdown report, Full history (Reported 01:25 Aarush C, Assigned 01:27 Tarak P to Ojas M, Acknowledged and Started 01:28 Ojas M, Machine running 01:33, Closed 01:37, Production confirmed the fix 01:38 Aarush C), who worked on it, production sign-off. Demo company: Demo Precision Works (invented).",
+  "caption": "Full history: who did what, and when, from report to production's OK.",
+  "hotspots": [
+   {
+    "x": 0.13,
+    "y": 0.51,
+    "w": 0.85,
+    "h": 0.18,
+    "label": "Full history"
+   },
+   {
+    "x": 0.13,
+    "y": 0.92,
+    "w": 0.85,
+    "h": 0.07,
+    "label": "Production sign-off"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/vc07-25-ticket-chat-full.webp",
+  "width": 2880,
+  "height": 6110,
+  "file1440": "shots/app/vc07-25-ticket-chat-full-1440.webp",
+  "viewport": "1440x3055@2x",
+  "step": "25 ticket-chat-full",
+  "who": "Tarak P, desktop (full page)",
+  "clock": "01:44",
+  "section": "history",
+  "alt": "VC-07 ticket full page from the head's login with the chat open (AI card hidden): history and the ticket chat thread with each step as a named line. Demo company: Demo Precision Works (invented).",
+  "caption": "The same story in the ticket's chat thread.",
+  "hotspots": []
+ },
+ {
+  "file": "shots/app/vc07-26-head-today.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-26-head-today-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "26 head-today",
+  "who": "Saanvi W (plant head), desktop",
+  "clock": "01:39",
+  "section": "head",
+  "alt": "Plant head dashboard after the stop: No machine is down right now; Action Center, upcoming PM, Team Focus; fleet availability, breakdown percent, downtime and breakdown totals with drill-downs. Demo company: Demo Precision Works (invented).",
+  "caption": "After: the plant head sees the plant, not the noise. No machine down right now.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.09,
+    "w": 0.84,
+    "h": 0.05,
+    "label": "No machine is down right now"
+   }
+  ]
+ }
+]

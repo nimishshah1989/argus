@@ -1,0 +1,405 @@
+[
+ {
+  "key": "hero-desk-0",
+  "file": "shots/app/index-hero-desk-0.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Desk before the stop: Down 0, 36 machines running.",
+  "caption": "The Desk before the stop.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-0-1440.webp"
+ },
+ {
+  "key": "hero-desk-1",
+  "file": "shots/app/index-hero-desk-1.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Desk after Aarush reports VC-07: Down 1.",
+  "caption": "The Desk: Down 1.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-1-1440.webp"
+ },
+ {
+  "key": "hero-desk-2",
+  "file": "shots/app/index-hero-desk-2.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Live board: VC-07 in progress, Ojas M lead.",
+  "caption": "Live board: VC-07 in progress.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-2-1440.webp"
+ },
+ {
+  "key": "hero-desk-3",
+  "file": "shots/app/index-hero-desk-3.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "BD-0561's chat on the Desk: reported by Aarush C, assigned by Tarak P to Ojas M, acknowledged, started, machine running at 01:33.",
+  "caption": "The ticket chat: running again.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-3-1440.webp"
+ },
+ {
+  "key": "hero-phone-2",
+  "file": "shots/app/index-hero-phone-2.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07 ticket BD-0561 on Ojas's phone: Closed, With report.",
+  "caption": "The closed ticket.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-2-780.webp"
+ },
+ {
+  "key": "hero-phone-0",
+  "file": "shots/app/index-hero-phone-0.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Report a problem, step 1 of 3: Which machine? Speak, or type the machine code.",
+  "caption": "Report a problem on the operator's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-0-780.webp"
+ },
+ {
+  "key": "hero-phone-1",
+  "file": "shots/app/index-hero-phone-1.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "My tickets on the technician's phone: VC-07 in progress, acknowledge and restore clocks, Machine running again.",
+  "caption": "My tickets on the technician's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-1-780.webp"
+ },
+ {
+  "key": "tv",
+  "file": "shots/app/index-tv.webp",
+  "section": "where-time-goes",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Wall board: 35 running, 1 stopped; VC-07 being repaired for 6 min; response today 3 min.",
+  "caption": "The wall board while Ojas repairs VC-07.",
+  "hotspots": [
+   {
+    "x": 0.305,
+    "y": 0.02,
+    "w": 0.195,
+    "h": 0.14,
+    "label": "The stopped count, on the wall for the whole shop"
+   },
+   {
+    "x": 0.335,
+    "y": 0.265,
+    "w": 0.325,
+    "h": 0.13,
+    "label": "VC-07, being repaired, with its minutes"
+   },
+   {
+    "x": 0.335,
+    "y": 0.83,
+    "w": 0.325,
+    "h": 0.16,
+    "label": "Response today, from the records"
+   }
+  ],
+  "file1440": "shots/app/index-tv-1440.webp"
+ },
+ {
+  "key": "ticket-open",
+  "file": "shots/app/index-ticket-open.webp",
+  "section": "where-time-goes",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "VC-07 ticket BD-0561, in progress, with Last time on this machine: proximity sensor replaced by Ivaan D, 30 min repair.",
+  "caption": "VC-07's open ticket, with the machine's last repair on it.",
+  "hotspots": [
+   {
+    "x": 0.133,
+    "y": 0.525,
+    "w": 0.86,
+    "h": 0.28,
+    "label": "Last time on this machine: what was done, the repair time and who did it"
+   },
+   {
+    "x": 0.248,
+    "y": 0.468,
+    "w": 0.08,
+    "h": 0.055,
+    "label": "Find a fix: similar breakdowns and what fixed each one"
+   }
+  ],
+  "file1440": "shots/app/index-ticket-open-1440.webp"
+ },
+ {
+  "key": "floor-pm",
+  "file": "shots/app/index-floor-pm.webp",
+  "section": "where-time-goes",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Upcoming PM on the operator's phone: VC-07, Cell B, Mon 4 Jan, scheduled, people on it, Write a request.",
+  "caption": "Upcoming PM on the operator's phone: VC-07 on Mon 4 Jan.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.695,
+    "w": 0.94,
+    "h": 0.17,
+    "label": "VC-07: Mon 4 Jan, scheduled, people on it"
+   },
+   {
+    "x": 0.075,
+    "y": 0.782,
+    "w": 0.36,
+    "h": 0.066,
+    "label": "Write a request for what the PM should also look at"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/index-floor-pm-780.webp"
+ },
+ {
+  "key": "closed",
+  "file": "shots/app/index-closed.webp",
+  "section": "where-time-goes",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "VC-07's closed ticket BD-0561: breakdown report with corrective action, done by Ojas M, spare used; Full history from Reported 01:25 by Aarush C to Closed 01:37 by Ojas M.",
+  "caption": "VC-07's closed ticket: the breakdown report and its Full history.",
+  "hotspots": [
+   {
+    "x": 0.415,
+    "y": 0.13,
+    "w": 0.145,
+    "h": 0.175,
+    "label": "What was done, in the words of the person who did it"
+   },
+   {
+    "x": 0.553,
+    "y": 0.31,
+    "w": 0.145,
+    "h": 0.075,
+    "label": "The spare used, which comes off stock"
+   },
+   {
+    "x": 0.136,
+    "y": 0.478,
+    "w": 0.845,
+    "h": 0.465,
+    "label": "Full history: every step with a name and a time"
+   }
+  ],
+  "file1440": "shots/app/index-closed-1440.webp"
+ },
+ {
+  "key": "vc07-chat",
+  "file": "shots/app/index-vc07-chat.webp",
+  "section": "vc07",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's machine chat: Aarush writes about a coolant smell, Ojas M replies he will check the coolant pump at tea break.",
+  "caption": "VC-07's machine chat.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-vc07-chat-780.webp"
+ },
+ {
+  "key": "vc07-report",
+  "file": "shots/app/index-hero-phone-0.webp",
+  "section": "vc07",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Report a problem, step 1 of 3: Which machine?",
+  "caption": "Report a problem, step 1 of 3.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-0-780.webp"
+ },
+ {
+  "key": "vc07-desk",
+  "file": "shots/app/index-hero-desk-1.webp",
+  "section": "vc07",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Desk: Down 1, Team now: 1 on a job.",
+  "caption": "Tarak's Desk: Down 1.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-1-1440.webp"
+ },
+ {
+  "key": "vc07-taken",
+  "file": "shots/app/index-vc07-taken.webp",
+  "section": "vc07",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07 ticket BD-0561 on the technician's phone: Stopped, In progress, Acknowledged by Ojas M at 01:28, actions.",
+  "caption": "VC-07 on Ojas's phone, clocks running.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-vc07-taken-780.webp"
+ },
+ {
+  "key": "vc07-closed",
+  "file": "shots/app/index-vc07-closed.webp",
+  "section": "vc07",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's breakdown report on Ojas's phone: corrective action, done by Ojas M, downtime 8 min, response 3 min, repair 5 min, spare used.",
+  "caption": "VC-07's breakdown report on Ojas's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-vc07-closed-780.webp"
+ },
+ {
+  "key": "vc07-today",
+  "file": "shots/app/index-vc07-today.webp",
+  "section": "vc07",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Money Matters on the plant head's laptop: what breakdowns cost in rupees, per year, and the price of one lost machine-hour.",
+  "caption": "Money Matters, on the plant head's laptop. Demo figures.",
+  "hotspots": [],
+  "file1440": "shots/app/index-vc07-today-1440.webp"
+ },
+ {
+  "key": "vc07-pm",
+  "file": "shots/app/index-floor-pm.webp",
+  "section": "vc07",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Upcoming PM: VC-07 Mon 4 Jan, Write a request.",
+  "caption": "VC-07's PM on Aarush's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-floor-pm-780.webp"
+ },
+ {
+  "key": "team-board",
+  "file": "shots/app/index-hero-desk-2.webp",
+  "section": "your-team",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Live board: every machine by type, VC-07 in progress with Ojas M as lead.",
+  "caption": "The live board, as the supervisor sees it.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-2-1440.webp"
+ },
+ {
+  "key": "team-today",
+  "file": "shots/app/index-team-today.webp",
+  "section": "your-team",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Today on the plant head's laptop: availability, downtime, breakdowns, PM due, actions open.",
+  "caption": "Today, on the plant head's laptop. Demo figures.",
+  "hotspots": [],
+  "file1440": "shots/app/index-team-today-1440.webp"
+ },
+ {
+  "key": "tile-desk",
+  "file": "shots/app/index-hero-desk-1.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Desk: Down, Waiting, Support, Running OK; open tickets past their clock; team now.",
+  "caption": "Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-1-1440.webp"
+ },
+ {
+  "key": "tile-chat",
+  "file": "shots/app/index-hero-desk-3.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Chat on the Desk: BD-0561's chat with each step of the VC-07 stop written in, with names and times.",
+  "caption": "Demo company.",
+  "hotspots": [
+   {
+    "x": 0.52,
+    "y": 0.345,
+    "w": 0.45,
+    "h": 0.26,
+    "label": "Each step written into the ticket chat, with a name and a time"
+   }
+  ],
+  "file1440": "shots/app/index-hero-desk-3-1440.webp"
+ },
+ {
+  "key": "tile-pm",
+  "file": "shots/app/index-tile-pm.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM board: Waiting for production, Approved, Scheduled, Being worked, Waiting for sign-off, Done.",
+  "caption": "Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/index-tile-pm-1440.webp"
+ },
+ {
+  "key": "tile-who",
+  "file": "shots/app/index-closed.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Closed ticket with its Full history.",
+  "caption": "Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/index-closed-1440.webp"
+ },
+ {
+  "key": "tile-spares",
+  "file": "shots/app/index-tile-spares.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Spares: stock, minimums, spares at or below minimum, SAP files.",
+  "caption": "Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/index-tile-spares-1440.webp"
+ },
+ {
+  "key": "tile-setup",
+  "file": "shots/app/index-tile-setup.webp",
+  "section": "inside-uptimo",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Settings, escalation ladder: who is told when a clock is missed, and how often.",
+  "caption": "Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/index-tile-setup-1440.webp"
+ }
+]

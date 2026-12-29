@@ -1,0 +1,28 @@
+[
+ {
+  "file": "shots/app/audit-pack.webp",
+  "width": 2880,
+  "height": 1656,
+  "file1440": "shots/app/audit-pack-1440.webp",
+  "viewport": "1440x828@2x",
+  "section": "audit-pack",
+  "alt": "Audit pack screen: period, 81% ready, Fix these before you print (breakdowns with no root cause or corrective action, no calibration lines), Make audit pack (PDF), Make Excel copy (XLSX), PM compliance, breakdowns, MTTR and MTBF against the 30 days before. Demo company: Demo Precision Works (invented).",
+  "caption": "The audit pack: what is ready, what to fix first, then one PDF or Excel.",
+  "hotspots": [
+   {
+    "x": 0.17,
+    "y": 0.27,
+    "w": 0.81,
+    "h": 0.29,
+    "label": "Ready % and gaps"
+   },
+   {
+    "x": 0.17,
+    "y": 0.51,
+    "w": 0.22,
+    "h": 0.05,
+    "label": "Make audit pack (PDF)"
+   }
+  ]
+ }
+]

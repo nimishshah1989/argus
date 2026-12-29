@@ -1,89 +1,195 @@
-/* Uptimo website. Brand values live in :root only, so the brand thread's
-   colours and fonts swap in here without touching the rest. */
-/* Every colour lives in this file; site.css uses only var(--…). */
-:root {
-  /* Brand v2 tokens, from /mnt/project-files/brand/uptimo-tokens.css (29 Dec). Swap here only. */
-  --ground: #f4f5f3; /* paper */
-  --paper: #ffffff;
-  --mist: #e8ecea; /* quiet band: paper one step down */
-  --ink: #0c1716;
-  --ink-2: #3b4341; /* unlit lamp; strong secondary text */
-  --ink-3: #5b6563; /* slate */
-  --line: #d9dddb;
-  --teal: #0c1716; /* brand v2.1: ink for actions, dark panels and buttons (Bay dropped) */
-  --teal-deep: #2b3634;
-  --lamp: #3dbe3a; /* go: the lit running lamp. Fills only, never text on light */
-  --go-text: #0a7a42;
-  --unlit: #3b4341;
-  --stop: #ee4433;
-  --stop-text: #c42a20;
-  --wait: #f2a007;
-  --wait-text: #8f5b00;
-  --work: #f2a007;
-  --fixed: #3dbe3a;
-  --night: #0c1716;
-  --night-2: #17211f;
-  --night-3: #2b3634;
-  --night-ink: #f4f5f3;
-  --night-ink-2: #a3acaa;
-  --m-top: #ffffff;
-  --m-front: #dfe3e1;
-  --m-side: #c6cdca;
-  --display: 'Archivo', system-ui, sans-serif;
-  --body: 'Archivo', system-ui, sans-serif;
-  --gu: 'Noto Sans Gujarati', 'Archivo', sans-serif;
-  --hi: 'Noto Sans Devanagari', 'Archivo', sans-serif;
-  --r: 8px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  color-scheme: light;
+/* Uptimo website tokens (design director, 30 Dec 2026). Binding spec: brief/DESIGN-WEB.md.
+   This is the ONLY file with raw colour values. site.css uses var(--...) only.
+   Brand values come from brand v2 (ink, paper, the green "running" lamp, stop red, wait amber).
+   Status grammar mirrors the app: red = stopped, amber = waiting, green = fixed / running again,
+   always with a word or icon too. Contrast figures are measured (WCAG 2.x), on #FFFFFF / #F4F5F3. */
+
+@font-face {
+  font-family: 'Archivo';
+  src: url('fonts/Archivo.ttf') format('truetype'); /* variable wdth 62-125, wght 100-900; OFL; copy from uptimo-video/brand/Archivo.ttf */
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
 }
+
 :root {
-  --a-0-0-0-05: rgba(0, 0, 0, 0.05);
-  --a-0-0-0-06: rgba(0, 0, 0, 0.06);
-  --a-0-0-0-08: rgba(0, 0, 0, 0.08);
-  --a-0-0-0-25: rgba(0, 0, 0, 0.25);
-  --a-0-0-0-35: rgba(0, 0, 0, 0.35);
-  --a-0-0-0-5: rgba(0, 0, 0, 0.5);
-  --a-12-23-22-06: rgba(12, 23, 22, 0.06);
-  --a-12-23-22-07: rgba(12, 23, 22, 0.07);
-  --a-12-23-22-1: rgba(12, 23, 22, 0.1);
-  --a-12-23-22-12: rgba(12, 23, 22, 0.12);
-  --a-12-23-22-2: rgba(12, 23, 22, 0.2);
-  --a-12-23-22-25: rgba(12, 23, 22, 0.25);
-  --a-12-23-22-35: rgba(12, 23, 22, 0.35);
-  --a-12-23-22-45: rgba(12, 23, 22, 0.45);
-  --a-12-23-22-5: rgba(12, 23, 22, 0.5);
-  --a-12-23-22-6: rgba(12, 23, 22, 0.6);
-  --a-12-23-22-7: rgba(12, 23, 22, 0.7);
-  --a-212-42-31-15: rgba(212, 42, 31, 0.15);
-  --a-212-42-31-6: rgba(212, 42, 31, 0.6);
-  --a-238-68-51-6: rgba(238, 68, 51, 0.6);
-  --a-255-255-255-12: rgba(255, 255, 255, 0.12);
-  --a-61-190-58-0: rgba(61, 190, 58, 0);
-  --a-61-190-58-45: rgba(61, 190, 58, 0.45);
-  --a-61-190-58-55: rgba(61, 190, 58, 0.55);
-  --x-000: #000;
-  --x-0c1716: #0c1716;
-  --x-0e0e0e: #0e0e0e;
-  --x-173e85: #173e85;
-  --x-2a2a2a: #2a2a2a;
-  --x-2a3331: #2a3331;
-  --x-5d6664: #5d6664;
-  --x-7a4b00: #7a4b00;
-  --x-7d140d: #7d140d;
-  --x-7d7a74: #7d7a74;
-  --x-8a867e: #8a867e;
-  --x-9aa3a1: #9aa3a1;
-  --x-9e1b12: #9e1b12;
-  --x-b3200f: #b3200f;
-  --x-e1f4e0: #e1f4e0;
-  --x-e3f4e2: #e3f4e2;
-  --x-f0473b: #f0473b;
-  --x-fde7e4: #fde7e4;
-  --x-fdf0d3: #fdf0d3;
-  --x-ffd9d4: #ffd9d4;
-  --x-ffe3b0: #ffe3b0;
-  --x-fff: #fff;
-  --x-fff1d6: #fff1d6;
-  --x-fff6e4: #fff6e4;
+  color-scheme: light;
+
+  /* ---- Grounds ---- */
+  --ground: #f4f5f3; /* page ground, cool paper */
+  --paper: #ffffff; /* raised surfaces, alternate band */
+  --mist: #e8ecea; /* quiet band, panels behind screens, hover fill */
+  --line: #d9dddb; /* hairlines, card edges (decorative only, never the only boundary of a control) */
+  --control: #7b8481; /* border of inputs and secondary buttons: 3.85:1 on paper, 3.52:1 on ground */
+
+  /* ---- Text ---- */
+  --ink: #0c1716; /* primary text, primary buttons, focus ring. 16.7:1 on ground */
+  --ink-2: #3b4341; /* secondary text, leads. 9.3:1 */
+  --ink-3: #5b6563; /* captions, meta. 5.51:1 on ground, 5.05:1 on mist */
+
+  /* ---- Status (copies of the app's meaning; never decoration) ---- */
+  --go: #3dbe3a; /* the lit lamp: fills, dots, bars only. Never text on light */
+  --go-text: #0a7a42; /* 4.95:1 on ground */
+  --go-tint: #e3f4e2; /* go-text on it: 4.72:1 */
+  --stop: #ee4433; /* stopped: fills only */
+  --stop-text: #c42a20; /* 5.19:1 on ground */
+  --stop-tint: #fde7e4; /* stop-text on it: 4.79:1 */
+  --wait: #f2a007; /* waiting: fills only */
+  --wait-text: #8f5b00; /* 5.24:1 on ground */
+  --wait-tint: #fff1d6; /* wait-text on it: 5.13:1 */
+  --info-text: #1d4ed8; /* transferred / handed over chips only. 6.13:1 */
+  --info-tint: #e8effd;
+
+  /* ---- Night (CTA band, footer, wall-board section; the app's TV board is always dark) ---- */
+  --night: #0c1716;
+  --night-2: #17211f; /* raised surface on night */
+  --night-3: #2b3634; /* hairlines on night */
+  --night-ink: #f4f5f3; /* 16.7:1 */
+  --night-ink-2: #a3acaa; /* 7.86:1 */
+
+  /* ---- Spotlight, scrims, shadows ---- */
+  --spot: var(--go-text); /* hotspot ring and step markers on screenshots: 5.4:1 on white */
+  --spot-halo: #ffffff; /* 2px outer halo so the ring reads on dark parts of a screen */
+  --scrim: rgba(12, 23, 22, 0.42); /* dim outside the active hotspot */
+  --scrim-strong: rgba(12, 23, 22, 0.86); /* lightbox backdrop, mobile menu backdrop */
+  --shadow-frame: 0 1px 2px rgba(12, 23, 22, 0.06), 0 16px 40px -12px rgba(12, 23, 22, 0.22);
+  --shadow-pop: 0 2px 4px rgba(12, 23, 22, 0.06), 0 12px 28px -6px rgba(12, 23, 22, 0.2);
+  --shadow-none: 0 0 0 transparent;
+
+  /* ---- Type ---- */
+  --font: 'Archivo', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-gu: 'Noto Sans Gujarati', 'Gujarati Sangam MN', 'Nirmala UI', var(--font); /* system faces only: one spoken-line bubble */
+  --stretch-display: 112%; /* h1, h2, title, numerals */
+  --stretch-body: 100%;
+  /* Named sizes, phone values (<768). Tablet and desktop steps are set in the media blocks below.
+     Every line-height is a multiple of 4px (the baseline unit). */
+  --t-tag: 13px;
+  --lh-tag: 20px; /* tags, frame bar, legal line. Nothing on the site is smaller */
+  --t-small: 15px;
+  --lh-small: 24px; /* captions, step text, form labels, footer */
+  --t-body: 17px;
+  --lh-body: 28px;
+  --t-lead: 19px;
+  --lh-lead: 28px;
+  --t-title: 21px;
+  --lh-title: 28px; /* card and step titles, FAQ questions (h3) */
+  --t-h2: 30px;
+  --lh-h2: 36px;
+  --t-h1: 36px;
+  --lh-h1: 44px;
+  --measure: 66ch; /* body text */
+  --measure-lead: 56ch;
+  --measure-h: 22ch; /* headings */
+
+  /* ---- Space: one 4px-based scale ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --section-y: var(--s-8); /* phone 64 (STRUCTURE.md said 56; 64 stays on the scale) */
+  --section-y-tight: var(--s-7); /* a section that continues the one above on the same band */
+
+  /* ---- Grid ---- */
+  --container: 1200px; /* the one content width */
+  --container-wide: 1360px; /* only: Desk tab tour, TV frame, home hero stage */
+  --margin: 16px; /* page side margin (phone) */
+  --gutter: 16px; /* column gap (phone) */
+  --cols: 4;
+  --header-h: 64px;
+
+  /* ---- Devices ---- */
+  --phone-w: min(300px, 80vw); /* phone frame inner width; screens are 390 css wide */
+  --phone-bezel: 8px;
+  --phone-radius: 40px;
+  --laptop-radius: 12px;
+  --laptop-bar: 32px;
+
+  /* ---- Shape ---- */
+  --r-s: 4px;
+  --r-m: 8px; /* buttons, inputs, cards */
+  --r-l: 16px; /* panels, role cards */
+  --r-pill: 999px; /* status chips, step markers */
+
+  /* ---- Targets ---- */
+  --tap: 44px;
+  --btn-h: 48px;
+
+  /* ---- Motion ---- */
+  --d-1: 120ms; /* feedback: press, hover colour, digit tick */
+  --d-2: 200ms; /* state: tab swap, chip change, menu open */
+  --d-3: 320ms; /* screen crossfade, sheet, lightbox */
+  --d-4: 560ms; /* card travelling along a flow */
+  --step-hold: 2800ms; /* how long one auto step stays before the next */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* arrivals */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* crossfades, travel */
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0); /* exits (use d-1/d-2) */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --t-body: 18px;
+    --lh-body: 28px;
+    --t-lead: 20px;
+    --lh-lead: 32px;
+    --t-title: 22px;
+    --lh-title: 28px;
+    --t-h2: 36px;
+    --lh-h2: 44px;
+    --t-h1: 48px;
+    --lh-h1: 56px;
+    --section-y: var(--s-8);
+    --margin: 32px;
+    --gutter: 24px;
+    --cols: 8;
+    --phone-w: 320px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --section-y: var(--s-9);
+    --margin: 40px;
+    --cols: 12;
+    --phone-w: 340px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --t-lead: 21px;
+    --lh-lead: 32px;
+    --t-title: 24px;
+    --lh-title: 32px;
+    --t-h2: 44px;
+    --lh-h2: 52px;
+    --t-h1: 60px;
+    --lh-h1: 64px;
+  }
+}
+
+@media (min-width: 1680px) {
+  :root {
+    --section-y: var(--s-10);
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+  :root {
+    --phone-w: 300px; /* a sticky phone must fit: phone height + header + 32 <= viewport */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    /* Keep short colour/opacity feedback (d-1, d-2). Drop travel and long crossfades.
+       site.css also removes every transform-based motion under this query. */
+    --d-3: 0ms;
+    --d-4: 0ms;
+  }
 }

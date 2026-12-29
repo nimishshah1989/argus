@@ -1,0 +1,177 @@
+[
+ {
+  "file": "shots/app/chat-raise-01.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "01",
+  "who": "Aarush C (operator), phone",
+  "clock": "01:40",
+  "section": "message",
+  "alt": "HC-01 machine chat on the operator phone: 'Hydraulic oil leaking under the table on HC-01. Machine still running.' with Raise ticket under it. Demo company: Demo Precision Works (invented).",
+  "caption": "A message in HC-01's own chat.",
+  "hotspots": [
+   {
+    "x": 0.25,
+    "y": 0.28,
+    "w": 0.66,
+    "h": 0.17,
+    "label": "The message"
+   },
+   {
+    "x": 0.28,
+    "y": 0.4,
+    "w": 0.3,
+    "h": 0.06,
+    "label": "Raise ticket"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-02.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "02",
+  "who": "Navya S (supervisor), phone",
+  "clock": "01:41",
+  "section": "message",
+  "alt": "The same HC-01 chat on the supervisor phone, message from Aarush C with Raise ticket. Demo company: Demo Precision Works (invented).",
+  "caption": "The supervisor reads it.",
+  "hotspots": [
+   {
+    "x": 0.34,
+    "y": 0.38,
+    "w": 0.27,
+    "h": 0.07,
+    "label": "Raise ticket"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-03.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "03",
+  "who": "Navya S, phone",
+  "clock": "01:41",
+  "section": "raise",
+  "alt": "Raise ticket opened under the message: Machine has stopped / Running, needs support. Demo company: Demo Precision Works (invented).",
+  "caption": "Raise ticket asks one thing: stopped, or running and needs support.",
+  "hotspots": [
+   {
+    "x": 0.3,
+    "y": 0.45,
+    "w": 0.38,
+    "h": 0.12,
+    "label": "Stopped or running"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-04.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "04",
+  "who": "Navya S, phone",
+  "clock": "01:41",
+  "section": "ticket",
+  "alt": "The new ticket's chat BD-0563, Support: Navya S Reported, the message's words as the problem, 01:41. Demo company: Demo Precision Works (invented).",
+  "caption": "The ticket is made from the message, words and all: BD-0563.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.36,
+    "w": 0.94,
+    "h": 0.14,
+    "label": "Reported with the same words"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-05.webp",
+  "width": 1170,
+  "height": 2532,
+  "file1440": null,
+  "viewport": "390x844@3x",
+  "step": "05",
+  "who": "Navya S, phone",
+  "clock": "01:41",
+  "section": "ticket",
+  "alt": "HC-01 BD-0563 ticket on the phone: problem description from the chat message, Support, Start work, Last time on this machine. Demo company: Demo Precision Works (invented).",
+  "caption": "The ticket itself: HC-01, the words from chat, ready to start.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.16,
+    "w": 0.94,
+    "h": 0.1,
+    "label": "Problem from the chat message"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-06.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/chat-raise-06-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "06",
+  "who": "Tarak P, desktop",
+  "clock": "01:42",
+  "section": "ticket",
+  "alt": "HC-01 BD-0563 ticket on the Desk: problem from chat, Support, Start work, Last time on this machine, facts: reported 01:41 by Navya S. Demo company: Demo Precision Works (invented).",
+  "caption": "On the Desk, the same ticket.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.06,
+    "w": 0.84,
+    "h": 0.08,
+    "label": "Problem from chat"
+   }
+  ]
+ },
+ {
+  "file": "shots/app/chat-raise-07.webp",
+  "width": 2880,
+  "height": 3056,
+  "file1440": "shots/app/chat-raise-07-1440.webp",
+  "viewport": "1440x1528@2x",
+  "step": "07",
+  "who": "Tarak P, desktop (full page)",
+  "clock": "01:42",
+  "section": "ticket",
+  "alt": "HC-01 BD-0563 ticket full page: facts, minutes, full history (Reported 01:41 Navya S), team chat. Demo company: Demo Precision Works (invented).",
+  "caption": "Full page of the ticket raised from chat.",
+  "hotspots": []
+ },
+ {
+  "file": "shots/app/chat-raise-08.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/chat-raise-08-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "08",
+  "who": "Tarak P, desktop",
+  "clock": "01:42",
+  "section": "desk",
+  "alt": "The Desk with Support 1: HC-01 needs support, raised from chat. Demo company: Demo Precision Works (invented).",
+  "caption": "The Desk counts it under Support.",
+  "hotspots": [
+   {
+    "x": 0.56,
+    "y": 0.2,
+    "w": 0.21,
+    "h": 0.1,
+    "label": "Support 1"
+   }
+  ]
+ }
+]
