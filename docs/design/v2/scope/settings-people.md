@@ -42,3 +42,5 @@ this person" stay listed on the Access page, where an unused one can be deleted.
 | ------------------------------------------ | ------ | --- | ------------------------------------------------------------------------------------------------- |
 | Level filter (Operator to Admin, Engineer) | S81    | new | chips after the team chips, with counts, plus "Own rights" and "No login"                         |
 | Set level for the ticked people            | S81    | new | bulk bar "Set level"; the confirmation names each person and their level now; no login is refused |
+
+- 29 Dec (ADR 0345/0346, S83): on People, Add person moves into the upload panel beside Download template and Upload, with the template columns and two sample rows; only the admin sees the panel. Nothing removed.
