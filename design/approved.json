@@ -175,6 +175,31 @@
       "by": "Nimish, decision card in project thread 23 Dec 2026 00:41 UTC: 'Approve both as shown' (App feedback screen and its plan files, from the phone and desktop screenshots)",
       "date": "2026-12-23",
       "hash": "912197694682d273"
+    },
+    "S76-floor-phones": {
+      "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
+      "date": "2026-12-29",
+      "hash": "70a4b167ebd8f85a"
+    },
+    "S77-floor-phone-log": {
+      "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
+      "date": "2026-12-29",
+      "hash": "bd60f3e9b45b7f1a"
+    },
+    "S78-link-phone": {
+      "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
+      "date": "2026-12-29",
+      "hash": "289a03cf81c9d9d8"
+    },
+    "S79-floor-rules": {
+      "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
+      "date": "2026-12-29",
+      "hash": "73ac502989179e90"
+    },
+    "S80-code-screens": {
+      "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
+      "date": "2026-12-29",
+      "hash": "977e3f04b29a612b"
     }
   }
 }

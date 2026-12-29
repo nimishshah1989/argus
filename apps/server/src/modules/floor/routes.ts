@@ -214,7 +214,7 @@ async function newKey(tx: PoolClient, ctx: AuthContext) {
 
 async function liveReply(tx: PoolClient, tenantId: string, now: Date) {
   const rules = await loadRules(tx, tenantId);
-  const { rows, noPhone } = await livePeople(tx, tenantId, now, rules);
+  const { rows, noPhone, noPhonePeople } = await livePeople(tx, tenantId, now, rules);
   const counts: Record<string, number> = {};
   for (const r of rows) counts[r.status] = (counts[r.status] ?? 0) + 1;
   return {
@@ -224,6 +224,7 @@ async function liveReply(tx: PoolClient, tenantId: string, now: Date) {
     people: rows,
     counts,
     noPhone,
+    noPhonePeople,
   };
 }
 

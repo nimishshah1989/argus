@@ -165,6 +165,33 @@ export async function monthCounts(
   };
 }
 
+/**
+ * Minutes a person's phone was not reporting since a moment: each "stopped reporting" alert counts from the
+ * time the phone went quiet to the line that cleared it (or now, while it is still open).
+ */
+export async function quietMinutes(
+  tx: Db,
+  tenantId: string,
+  personId: string,
+  span: { since: Date; now: Date },
+): Promise<number> {
+  const row = (
+    await tx.query(
+      `SELECT coalesce(sum(extract(epoch FROM (coalesce(c.at, $4) - coalesce((s.data->>'since')::timestamptz, s.at)))), 0) AS secs
+         FROM floor_log s
+         LEFT JOIN LATERAL (
+           SELECT at FROM floor_log c
+            WHERE c.tenant_id = s.tenant_id AND c.person_id = s.person_id AND c.type = 'alert_cleared'
+              AND c.data->>'status' = 'quiet' AND c.at > s.at
+            ORDER BY c.at LIMIT 1) c ON true
+        WHERE s.tenant_id = $1 AND s.person_id = $2 AND s.at >= $3
+          AND s.type = 'alert_sent' AND s.data->>'status' = 'quiet'`,
+      [tenantId, personId, span.since, span.now],
+    )
+  ).rows[0] as { secs: string | number };
+  return Math.max(0, Math.round(Number(row.secs) / 60));
+}
+
 /** Alert lines (sent and cleared) since a moment, oldest first: which alerts are still open. */
 export async function alertLines(
   tx: Db,

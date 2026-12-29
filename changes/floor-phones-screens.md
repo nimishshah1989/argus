@@ -1,0 +1,1 @@
+Team › Floor phones: the HR screens for Floor Mode. A live problems-first list of everyone's phone, a person's day with notes, linking a phone by QR, the company's phone rules, and full-screen gate code screens for a TV at the gate (S76–S80, ADR 0340).

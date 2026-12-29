@@ -93,6 +93,11 @@ const MachinePageRoute = page(() => import('./screens/v2/analytics-routes.js'), 
 const TodayDrillRoute = page(() => import('./screens/v2/analytics-routes.js'), 'TodayDrillRoute');
 const PlannerRoute = page(() => import('./screens/v2/planner/View.js'), 'PlannerRoute');
 const WorkFlowRoute = page(() => import('./screens/v2/work-flow/View.js'), 'WorkFlowRoute');
+const FloorPhonesRoute = page(
+  () => import('./screens/v2/floor-phones/View.js'),
+  'FloorPhonesRoute',
+);
+const GateCodesRoute = page(() => import('./screens/v2/floor-phones/CodesView.js'), 'CodesView');
 const ParkRoute = page(() => import('./screens/v2/park/View.js'), 'ParkRoute');
 const PmDayRoute = page(() => import('./screens/v2/pm-day/View.js'), 'PmDayRoute');
 const PmDatesRoute = page(() => import('./screens/v2/pm-dates/View.js'), 'PmDatesRoute');
@@ -134,6 +139,13 @@ const PM_ROUTES = (
   </>
 );
 
+const FLOOR_PHONE_ROUTES = (
+  <>
+    <Route path="/analytics/floor-phones/*" element={<FloorPhonesRoute />} />
+    <Route path="/gate-codes" element={<GateCodesRoute />} />
+  </>
+);
+
 export function App() {
   const location = useLocation();
   usePrefetchPages();
@@ -172,6 +184,7 @@ export function App() {
           <Route path="/analytics/planner" element={<PlannerRoute />} />
           <Route path="/spares" element={<SparesRoute />} />
           <Route path="/analytics/work-flow" element={<WorkFlowRoute />} />
+          {FLOOR_PHONE_ROUTES}
           <Route path="/analytics/park" element={<ParkRoute />} />
           <Route path="/analytics/breakdowns/new" element={<AddBreakdownPage />} />
           {PM_ROUTES}

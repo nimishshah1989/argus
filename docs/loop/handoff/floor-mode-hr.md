@@ -19,8 +19,14 @@
 - A real phone against the server (phone thread builds to the contract; needs this on the demo first).
 - Load at Cosmos size: the live page reads 36 h of lines for every linked phone in one query.
 
+## Done (screens PR)
+
+- Team › Floor phones (`screens/v2/floor-phones/`): live page (S76), a person's day (S77), link a phone (S78), rules (S79), code screens list + `/gate-codes` full-screen QR (S80). Wireframes and Nimish's approval (card, 29 Dec 04:03 UTC) in `design/`. Coverage: `docs/design/v2/scope/floor-phones.md`.
+- Server additions for the screens: people with no phone on the live reply, who linked a phone, Excel for one person.
+- Gap fixes asked by the coordinator 29 Dec: quiet minutes in the last 30 days, link page returns to the log by itself, app version column with older builds tagged (the phone app let WhatsApp through on every build so far, so HR must spot old builds), full Gujarati (needs a native read).
+
 ## Next
 
-- Screens S76–S80 (approved as drawn by Nimish 29 Dec 04:03Z, card): Team › Floor phones, person's day, link phone, rules, code screens. Separate PR; wireframes to `design/wireframes` + `approved.json` in its seed.
-- After deploy: give the phone thread the demo base URL and a pair code.
+- Give the phone thread the demo base URL and a pair code; run one phone end to end.
+- Native Gujarati read of `fphone.*`.
 - Known gap: a note written on a later day about an old line shows on the line's day only when it falls in that day's window.

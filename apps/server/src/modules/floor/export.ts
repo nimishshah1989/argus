@@ -90,13 +90,18 @@ interface Gathered {
   people: FloorPerson[];
 }
 
-async function gather(tx: Tx, tenantId: string, days: string[]): Promise<Gathered> {
+async function gather(
+  tx: Tx,
+  tenantId: string,
+  period: { days: string[]; personId?: string },
+): Promise<Gathered> {
+  const { days } = period;
   const tz = await timeZoneOf(tx, tenantId);
   const rules = await loadRules(tx, tenantId);
   const start = plantTime(days[0]!, '00:00', tz);
   const end = new Date(plantTime(days.at(-1)!, '00:00', tz).getTime() + DAY_MS);
   const lines = await linesBetween(tx, tenantId, {
-    personIds: null,
+    personIds: period.personId ? [period.personId] : null,
     from: new Date(start.getTime() - 12 * 3600_000),
     to: new Date(end.getTime() + 12 * 3600_000),
     heartbeats: true,
@@ -243,7 +248,7 @@ async function daySheet(
 function periodOf(
   request: FastifyRequest,
   reply: FastifyReply,
-): { from: string; to: string; days: string[] } | null {
+): { from: string; to: string; personId?: string; days: string[] } | null {
   const parsed = floorExportQuerySchema.safeParse(request.query);
   if (!parsed.success || parsed.data.from > parsed.data.to) {
     void reply.code(422).send(apiError('validation', 'Invalid request', 'from'));
@@ -275,7 +280,7 @@ export function registerExport(
       if (!period) return;
       const now = new Date();
       const sheets = await withTenant(config.pool, ctx.tenantId, async (tx): Promise<Sheet[]> => {
-        const g = await gather(tx, ctx.tenantId, period.days);
+        const g = await gather(tx, ctx.tenantId, period);
         const log = logSheet(g);
         const byDay = await daySheet(tx, ctx.tenantId, g, {
           days: period.days,
