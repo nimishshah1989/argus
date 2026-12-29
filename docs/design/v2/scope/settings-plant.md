@@ -30,3 +30,6 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Machines: Download template, Upload, preview before saving | S83, ADR 0345 | new | Upload panel above the Machines list (admin) |
 
 Nothing removed. The same template and preview as company setup step 4.
+
+- 29 Dec (settings button check): Machines drops the second "Status" (On) column, since a machine is not switched off
+  here; group Order takes numbers only; list search finds TC-03 from "TC3", "tc 03" or "TC03". Nothing was removed.

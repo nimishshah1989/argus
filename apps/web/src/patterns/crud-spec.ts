@@ -34,7 +34,7 @@ export interface CrudField {
   /** Asked only when adding (a login's first temporary password). */
   requiredOnAdd?: boolean;
   /** `choice` picks one of `choices`; `time` is HH:MM; `date` is a day. */
-  kind?: 'text' | 'time' | 'date' | 'choice';
+  kind?: 'text' | 'time' | 'date' | 'choice' | 'number';
   choices?: (c: CrudCtx) => CrudChoice[];
   /** Asked when adding only: the row keeps it once made (its code, its segment). */
   addOnly?: boolean;

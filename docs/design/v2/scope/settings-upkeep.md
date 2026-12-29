@@ -59,3 +59,7 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | A file never removes or renumbers a point                             | ADR 0345      | new | Server rule; the preview shows new/changed/same |
 
 Nothing removed. Add one stays the list's own Add button.
+
+- 29 Dec (settings button check): day and minute boxes (PM interval, minutes, meter, lead days, ladder after and repeat)
+  take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
+  was removed.

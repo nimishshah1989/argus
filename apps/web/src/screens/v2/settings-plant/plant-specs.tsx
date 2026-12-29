@@ -229,7 +229,7 @@ export const groupsSpec: CrudSpec<GroupReply> = {
     },
     { name: 'code', labelKey: 'plant.groups.code', required: true, addOnly: true },
     { name: 'name', labelKey: 'plant.groups.name', required: true },
-    { name: 'sort', labelKey: 'plant.groups.sort' },
+    { name: 'sort', labelKey: 'plant.groups.sort', kind: 'number' },
   ],
   look: (row, c) => ({
     title: row.name,

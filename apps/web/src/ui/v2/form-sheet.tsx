@@ -2,11 +2,20 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOnline } from '../../data/index.js';
 import { offlineNotice } from '../../patterns/view-state.js';
-import { missingRequired, submitHeld, type FormField, type FormSheetProps } from './crud-model.js';
+import {
+  missingLabels,
+  missingRequired,
+  submitHeld,
+  type FormField,
+  type FormSheetProps,
+} from './crud-model.js';
 import { DateField } from './date-field.js';
 import { Drawer } from './drawer.js';
 import { Segmented } from './segmented.js';
 import { SelectField } from './select-field.js';
+
+/** A count of days or minutes: the phone shows its number pad and letters never reach the server as NaN. */
+const NUMBER_BOX = { inputMode: 'decimal', min: 0, step: 'any' } as const;
 
 /** One labelled control: a bar or a menu for a choice, the browser's own pickers for day and time, a text box otherwise. */
 export function Field(p: { field: FormField; value: string; onChange: (value: string) => void }) {
@@ -46,6 +55,7 @@ export function Field(p: { field: FormField; value: string; onChange: (value: st
         type={field.multiline ? undefined : (field.kind ?? 'text')}
         required={field.required}
         maxLength={field.maxLength}
+        {...(field.kind === 'number' ? NUMBER_BOX : {})}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -58,6 +68,15 @@ function Hint({ text, status }: { text?: string | null; status?: boolean }) {
     <p role={status ? 'status' : undefined} className="v2-crud-hint">
       {text}
     </p>
+  ) : null;
+}
+
+/** A grey Save never stands alone: it names what is still empty (Bhaven's call, 29 Dec: "the button does nothing"). */
+function StillNeeded(p: { fields: FormField[]; values: Record<string, string> }) {
+  const { t } = useTranslation();
+  const names = missingLabels(p.fields, p.values);
+  return names.length > 0 ? (
+    <Hint text={t('kit.crud.stillNeeded', { fields: names.join(', ') })} status />
   ) : null;
 }
 
@@ -95,6 +114,7 @@ export function Form(p: FormSheetProps) {
         />
       ))}
       <Hint text={note} />
+      {held === 'missing' ? <StillNeeded fields={p.fields} values={values} /> : null}
       <Hint text={p.actingAs} />
       <Hint text={notice ? t(notice) : undefined} status />
 
