@@ -144,7 +144,7 @@
   color: var(--color-v2-ink);
 }
 .v2-msteps-search {
-  width: min(100%, 320px);
+  width: min(100%, 380px);
 }
 .v2-msteps-cards {
   display: grid;
