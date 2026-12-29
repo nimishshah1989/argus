@@ -58,7 +58,6 @@ describe('the rail', () => {
       'PM',
       'Team',
       'Reports',
-      'Chat',
       'Desk',
     ]);
     expect(items.filter((item) => item.under).map((item) => [item.id, item.under])).toEqual([

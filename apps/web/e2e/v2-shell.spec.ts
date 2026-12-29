@@ -47,7 +47,8 @@ test('a technician has the way out to the desk on the rail, the Guide in the hea
   page,
 }) => {
   await openMachines(page, 'asha');
-  await expect(rail(page).getByRole('link')).toHaveText(['Chat', 'Desk']);
+  // Chat is in the Desk for a Desk login (ADR 0347).
+  await expect(rail(page).getByRole('link')).toHaveText(['Desk']);
   await expect(await guide(page)).toHaveAttribute('href', '/analytics/guide');
 });
 

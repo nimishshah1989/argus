@@ -54,7 +54,7 @@ const tabs = (role: string, id: string) =>
     ?.tabs.map((tab) => [english(tab.label), tab.to]);
 
 describe('the rail names seven entries in the floor’s words', () => {
-  it('names them in the ADR’s words, in the top menu’s order (ADR 0230), then Chat and the desk', () => {
+  it('names them in the ADR’s words, in the top menu’s order (ADR 0230), then the desk (Chat is in the Desk, ADR 0347)', () => {
     expect(rail('head').map((item) => item.label)).toEqual([
       'Today',
       'Breakdowns',
@@ -64,7 +64,6 @@ describe('the rail names seven entries in the floor’s words', () => {
       'Team',
       'Reports',
       // Park for later is off the menu for every role (Nimish, 23 Dec 2026; ADR 0320).
-      'Chat',
       'Desk',
     ]);
     for (const role of ['admin', 'head', 'supervisor', 'plant_head', undefined])
@@ -227,7 +226,6 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       '/analytics/pm-dates',
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/reports',
-      '/chat',
       '/desk/mine',
     ]);
   });
