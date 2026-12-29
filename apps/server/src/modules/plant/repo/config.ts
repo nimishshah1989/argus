@@ -26,7 +26,9 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
     'SELECT id, segment_id, code, name, sort, hidden FROM machine_group ORDER BY sort, code',
   );
   const machines = await tx.query(
-    "SELECT id, code, category, cell, segment_id, group_id, criticality FROM machine WHERE status <> 'scrapped' ORDER BY code",
+    `SELECT id, code, category, cell, segment_id, group_id, criticality,
+            metadata->>'hiddenFromBoard' = 'true' AS hidden_from_board
+       FROM machine WHERE status <> 'scrapped' ORDER BY code`,
   );
   const shifts = await tx.query(
     'SELECT id, code, name, starts_at, ends_at, crosses_midnight FROM shift WHERE active ORDER BY code',
@@ -36,7 +38,10 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
     lists: lists.rows,
     segments: segments.rows,
     groups: groups.rows,
-    machines: machines.rows,
+    // S85: the board switch rides along only on a machine hidden one by one, so every other row reads as before.
+    machines: machines.rows.map(({ hidden_from_board, ...row }) =>
+      hidden_from_board === true ? { ...row, hidden_from_board: true } : row,
+    ),
     shifts: shifts.rows,
     settings: settings.rows,
   };
