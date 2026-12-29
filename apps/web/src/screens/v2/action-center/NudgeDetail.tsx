@@ -6,6 +6,7 @@ import { DetailFigure, DetailSection, SourceLine } from '../../../ui/v2/domain/d
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { Segs } from '../../../ui/v2/points.js';
+import { NudgeService, serviceNudge } from '../services/NudgeService.js';
 import type { ActionCenterActions, ActionCenterModel, NudgeRow } from './model.js';
 
 const PILL = { high: 'loss', med: 'risk', low: 'neutral', info: 'gain' } as const;
@@ -119,6 +120,9 @@ export function NudgeDetail({
       <Stored row={row} model={model} />
       {row.actions.length > 0 ? (
         <DetailSection label={words.detail.actions}>
+          {serviceNudge(row.writeKey) ? (
+            <NudgeService nudgeKey={row.writeKey} machineId={row.machines[0]?.id ?? null} />
+          ) : null}
           <Buttons row={row} model={model} acts={acts} onForm={() => setForm(true)} />
           {form && row.actions.includes('ack') ? (
             <AckForm

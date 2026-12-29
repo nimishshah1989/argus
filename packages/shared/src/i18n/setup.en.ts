@@ -33,6 +33,8 @@ export const setupEn = {
   'setup.panel.columns':
     'What the template holds, with two sample rows. * must be filled; point at a heading for how to fill it. Nothing is saved until you check the rows and press Load.',
   'setup.panel.sample': 'The template, with two sample rows',
+  'setup.step.services': 'Services',
+  'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',
   'setup.status.none': 'Not started',
   'setup.status.link': 'On its own page',

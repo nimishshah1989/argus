@@ -199,6 +199,7 @@ describe('the register as EngineData.amc/legal', () => {
       noRenew: false,
       endsOn: ENDS_COMPREHENSIVE,
       itemKey: ids.comprehensive,
+      remindDays: 15,
     });
     expect(lineOf(amc, ids.warranty)).toMatchObject({
       type: 'Mitsubishi EWC',
@@ -226,6 +227,7 @@ describe('the register as EngineData.amc/legal', () => {
       cert: null,
       dueOn: DUE_BLANK_LEGAL,
       itemKey: ids.blankLegal,
+      remindDays: 15,
     });
     expect(lineOf(data.legal ?? [], ids.legal)).toEqual({
       id: ids.legal,
@@ -238,6 +240,7 @@ describe('the register as EngineData.amc/legal', () => {
       cert: 'CERT-9',
       dueOn: DUE_LEGAL,
       itemKey: ids.legal,
+      remindDays: 15,
     });
     // Calibration rows are the same register and arrive on the legal side.
     expect(lineOf(data.legal ?? [], ids.calibration)).toMatchObject({

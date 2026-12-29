@@ -91,19 +91,20 @@ const sameLegalItem = (left: LegalLine, right: LegalLine): boolean =>
     : left.machineId === right.machineId && left.tid === right.tid;
 
 /**
- * The AMC reminders: a line of an existing machine (any segment) whose end is inside the reminder window, not
+ * The AMC reminders: a line of an existing machine (any segment) whose end is inside its reminder window (the line's
+ * own when the register gives one, ADR 0343, else the Settings value), not
  * flagged "not renewing" and not cleared by a later line of the same machine and type.
  */
 export function amcNudges(ctx: ActionContext): ActionCenterRecord[] {
   const lines = (ctx.data.amc ?? []).filter((line) => ctx.machines.has(line.machineId));
-  const remind = remindDays(ctx.data.settings?.amcRemindDays);
+  const plant = ctx.data.settings?.amcRemindDays;
   const out: ActionCenterRecord[] = [];
   for (const line of lines) {
     if (line.noRenew) continue;
     const end = amcLineEnd(line);
     if (end === null) continue;
     const days = end - ctx.asOfDay;
-    if (days > remind) continue;
+    if (days > remindDays(line.remindDays ?? plant)) continue;
     const renewed = lines.some((other) => {
       const otherEnd = amcLineEnd(other);
       return other !== line && sameAmcItem(other, line) && otherEnd !== null && otherEnd > end;
@@ -130,13 +131,13 @@ export function amcNudges(ctx: ActionContext): ActionCenterRecord[] {
  */
 export function legalNudges(ctx: ActionContext): ActionCenterRecord[] {
   const lines = (ctx.data.legal ?? []).filter((line) => ctx.machines.has(line.machineId));
-  const remind = remindDays(ctx.data.settings?.legalRemindDays);
+  const plant = ctx.data.settings?.legalRemindDays;
   const out: ActionCenterRecord[] = [];
   for (const line of lines) {
     const due = legalLineDue(line);
     if (due === null) continue;
     const days = due - ctx.asOfDay;
-    if (days > remind) continue;
+    if (days > remindDays(line.remindDays ?? plant)) continue;
     const tested = lines.some((other) => {
       const otherLast = dayOf(other.last);
       const last = dayOf(line.last);

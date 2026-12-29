@@ -41,6 +41,7 @@ export const STAMPED_TABLES = [
   'pm_plan',
   'pm_occurrence',
   'asset_register',
+  'service_type',
   'setting',
 ] as const;
 

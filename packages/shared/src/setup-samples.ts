@@ -64,4 +64,22 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
       max: '0.01',
     },
   ],
+  services: [
+    {
+      machineCode: 'VC-11',
+      group: 'AMC and warranty',
+      typeName: 'AMC Comprehensive',
+      startsOn: '2026-04-01',
+      months: '12',
+      vendor: 'Machine maker',
+    },
+    {
+      machineCode: 'VC-11',
+      group: 'Calibration',
+      typeName: 'Spindle runout check',
+      startsOn: '2026-06-15',
+      months: '6',
+      reference: 'CAL-2026-07',
+    },
+  ],
 };

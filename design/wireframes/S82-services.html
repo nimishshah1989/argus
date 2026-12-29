@@ -1,0 +1,60 @@
+<!-- Wireframe DRAFT for Nimish's approval. S82 "Services" (/settings/services, renamed from Asset register) and the
+machine page card "AMC, warranty and legal compliance". 29 Dec Bhaven call, part A. Invented data.
+Top: Settings page with three kinds (AMC and warranty, Legal test, Calibration), each with the plant's own types and one
+reminder setting. Bottom: the machine page card where a line is added in place; one line can cover several machines. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S82 Services</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--color-v2-line)}
+.inp{border:1px solid var(--color-v2-control-line);border-radius:9px;padding:7px 10px;background:var(--color-v2-panel);display:inline-block;min-width:90px}
+.st{border-radius:99px;padding:3px 9px;font-size:12px}.ok{background:var(--color-v2-good-tint)}.late{background:var(--color-v2-decide-tint)}.bad{background:var(--color-v2-bad-tint)}</style></head><body><div class="frame">
+<div class="rail">Today<br>Breakdowns<br>Machines<br>PM<br>Team<br>Reports<br>Chat<br><br><b>Desk</b></div>
+<div class="sub"><div class="h">Plant</div>Company setup<br>Machines<br>Shifts<div class="h">Maintenance</div>PM plans<br>PM setup<br><b>Services</b><br>Duty roster<br>Escalation ladder<div class="h">People</div>People</div>
+<div class="main">
+<h1>Services</h1>
+<div class="lead">31 lines on 24 machines · 3 end within their reminder · 1 expired</div>
+<p class="muted">Set the kinds of service here once. Dates live on each machine.</p>
+<div class="cols">
+<div class="card open"><div class="t" style="display:flex;justify-content:space-between"><b>AMC and warranty</b><span class="muted">18 lines</span></div>
+<div class="row">AMC (Comprehensive)<span class="muted">9 machines</span></div>
+<div class="row">AMC (Non-comprehensive)<span class="muted">4</span></div>
+<div class="row">Extended warranty<span class="muted">5</span></div>
+<div class="row">Service contract<span class="muted">0</span></div>
+<div class="bar"><span class="inp">New type name</span><button class="btn">Add</button></div>
+<div class="bar">Remind <span class="inp">15</span> days before it ends</div></div>
+<div class="card open"><div style="display:flex;justify-content:space-between"><b>Legal test</b><span class="muted">10 lines</span></div>
+<div class="row">Pressure vessel test<span class="muted">form 13 · valid 12 months</span></div>
+<div class="row">Lifting tackle test<span class="muted">form 10 · 12 months</span></div>
+<div class="row">Electrical safety audit<span class="muted">24 months</span></div>
+<div class="bar"><span class="inp">Test name</span><span class="inp">Form</span><span class="inp">Months</span><button class="btn">Add</button></div>
+<div class="bar">Remind <span class="inp">30</span> days before it falls due</div></div>
+<div class="card open"><div style="display:flex;justify-content:space-between"><b>Calibration</b><span class="muted">3 lines</span></div>
+<div class="row">Pressure gauge<span class="muted">12 months</span></div>
+<div class="row">Torque wrench<span class="muted">6 months</span></div>
+<div class="bar"><span class="inp">Instrument</span><span class="inp">Months</span><button class="btn">Add</button></div>
+<div class="bar">Remind <span class="inp">15</span> days before it falls due</div></div>
+</div>
+<div class="bar" style="margin-top:14px"><button class="btn">Upload lines</button><button class="btn">Download template</button><span class="muted">Template: Machine, Kind, Type (lists in the file), Start or last test, Months, Vendor, Reference</span></div>
+
+<h2>On the machine page: VC-11</h2>
+<div class="card open">
+<div style="display:flex;justify-content:space-between"><b>AMC, warranty and legal compliance</b><span class="muted">DOC. NO. CE-MTN-F-01</span></div>
+<table><tr><th>Type</th><th>Vendor</th><th>From</th><th>Months</th><th>Ends / due</th><th>State</th><th></th></tr>
+<tr><td>AMC (Comprehensive)</td><td>Machine maker</td><td>1 Jan 2026</td><td>12</td><td>31 Dec 2026</td><td><span class="st late">Ends in 2 days</span></td><td><button class="btn">Renew</button> <button class="btn">Change</button></td></tr>
+<tr><td>Pressure vessel test</td><td>Inspector</td><td>5 Mar 2026 (last test)</td><td>12</td><td>5 Mar 2027</td><td><span class="st ok">Valid, 66 days left</span></td><td><button class="btn">Change</button></td></tr>
+</table>
+<div class="open" style="border:1px dashed var(--color-v2-line);border-radius:10px;margin-top:12px">
+<b>Add a line</b>
+<div class="bar"><span class="muted">Kind</span><span class="chip on">AMC and warranty</span><span class="chip">Legal test</span><span class="chip">Calibration</span></div>
+<div class="bar"><span class="muted">Type</span><span class="inp">AMC (Comprehensive) ▾</span><span class="muted">From</span><span class="inp">1 Jan 2027</span><span class="muted">Months</span><span class="chip on">12</span><span class="chip">24</span><span class="chip">36</span><span class="chip">Other</span><span class="muted">Ends 31 Dec 2027</span></div>
+<div class="bar"><span class="muted">Vendor</span><span class="inp">Machine maker</span><span class="muted">Reference</span><span class="inp">AMC-2027-07</span><span class="muted">☐ Not renewing</span></div>
+<div class="bar"><span class="muted">Machines</span><span class="chip on">VC-11</span><span class="chip">+ add machines</span><span class="muted">One contract for several machines: pick them here; each gets this line.</span></div>
+<div class="bar"><button class="btn p">Save</button><button class="btn">Back</button></div>
+</div>
+<div class="note">Changing a line shared by 10 machines asks: <b>All 10 machines on AMC-2027-07</b> or <b>Only VC-11</b>, and lists what changes before saving.</div>
+</div>
+
+<h2>In Action Center</h2>
+<div class="card open"><div class="row"><span><b>AMC for VC-11 ends in 2 days</b> · AMC (Comprehensive), machine maker</span><span><button class="btn p">Renew</button> <button class="btn">Not renewing</button></span></div>
+<div class="row"><span><b>Pressure vessel test on AR-02 is 4 days overdue</b></span><span><button class="btn p">Record the test</button></span></div></div>
+</div></div></body></html>
