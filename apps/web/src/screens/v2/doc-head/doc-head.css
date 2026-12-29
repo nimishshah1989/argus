@@ -7,6 +7,8 @@
 .v2-doc-head-title {
   color: var(--color-v2-ink);
   font-size: var(--text-v2-title);
+  /* The form's title in capitals, as on the plant's printed form (Bhaven's review row 24): keep it. */
+  text-transform: uppercase;
 }
 .v2-doc-head-no {
   display: inline-flex;

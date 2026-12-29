@@ -2,7 +2,7 @@
 
 - Polish only (Nimish 29 Dec 17:57Z: nothing moves, Bhaven already uses these pages). No menu, tab, column, button or step moved.
 - Done: tables fill their cards (PM dates, PM analytics, Spares, Spread the load, Specs by model) through `--v2-short-table: 100%`
-  on each page's own class; the document head shows the title as typed (no capitals) with Edit beside it when the company has no
+  on each page's own class; the document head keeps its capitals (Bhaven row 24) and puts Edit beside the title when the company has no
   form number; PM dates and the machine page's next PM dates read day first (`'en'` mapped to `en-GB`); "1 day after", "±1 day";
   Footprint and OEM empty states say why; Energy's empty location map says so in a line; a long backup list on Capacity folds
   after 12 behind "+N more"; Work flow month reads "Dec 2026" and Hours logged has "h"; factory map tiles lose the side stripe
