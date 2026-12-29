@@ -108,3 +108,4 @@ Adds one button and its drawer form; every row above is unchanged.
   has one (Cosmos: CE-MTN-F-02, unchanged). Nothing was removed.
 
 - Design sweep, 29 Dec (polish only, nothing moved): the next PM dates read day first ("Fri, 26 Feb 2027"), as every other date on the page does.
+- Design sweep round 2, 29 Dec: "People who worked on it" fills its card like the breakdown history.

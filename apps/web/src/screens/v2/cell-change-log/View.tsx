@@ -121,7 +121,10 @@ export function CellLogView({
       {stale ? (
         <SavedCopyNotice text={stale === 'saved' ? words.savedCopy : words.savedAfterCorrection} />
       ) : null}
-      <TileSet items={model.kpis.map((kpi) => ({ kpi, n: Number(kpi.value) }))} />
+      {/* With no move yet the verdict and the empty card say so; a line of zero tiles would say it a third time. */}
+      {model.moves.length > 0 ? (
+        <TileSet items={model.kpis.map((kpi) => ({ kpi, n: Number(kpi.value) }))} />
+      ) : null}
       {model.moves.length > 0 ? <ExportPanel model={model} onNote={setNote} /> : null}
       <Notes words={words} note={note} />
       {correcting && onCorrect ? (

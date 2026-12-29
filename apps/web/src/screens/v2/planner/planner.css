@@ -38,6 +38,23 @@
 .v2-planner-off {
   opacity: var(--opacity-v2-muted, 0.6);
 }
+/* Design sweep, 29 Dec: short tables fill their card like the rest; a row's second line sits under its name;
+   a list of short names fills the card in columns; a form field on a computer is as wide as what it holds. */
+.v2-planner {
+  --v2-short-table: 100%;
+}
+.v2-planner th[scope='row'] > .v2-sub {
+  display: block;
+}
+.v2-planner-checks[data-short] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+@media (min-width: 1025px) {
+  .v2-planner .v2-crud-form > .v2-crud-field {
+    max-width: 32rem;
+  }
+}
 /* Every card takes the page's width and no more: a wide table scrolls inside its card, a long row of choices wraps. */
 .v2-planner > * {
   align-self: stretch;
@@ -180,5 +197,14 @@ button.v2-tl-vacant {
 @media print {
   .v2-tl {
     min-width: 0;
+  }
+}
+/* A shift's row: the short code box is as wide as a code, and every row's fields start at the same place. */
+@media (min-width: 1025px) {
+  .v2-planner .v2-planner-filters > .v2-crud-field:first-child input {
+    width: 6rem;
+  }
+  .v2-planner .v2-planner-filters > .v2-crud-field input[type='time'] {
+    width: 9rem;
   }
 }

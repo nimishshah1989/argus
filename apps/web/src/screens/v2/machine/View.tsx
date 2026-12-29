@@ -174,7 +174,10 @@ export function MachineView({
       {full ? <Analysis model={full} /> : null}
       <Panel title={model.people.title}>
         {model.people.table ? (
-          <EngineTable table={model.people.table} />
+          // Its short table fills the card like the breakdown history under it (design sweep, 29 Dec).
+          <div className="v2-mach-people">
+            <EngineTable table={model.people.table} />
+          </div>
         ) : (
           <p className="v2-sub">{model.people.none}</p>
         )}
