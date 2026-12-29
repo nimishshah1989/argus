@@ -46,7 +46,6 @@ import android.widget.TextView
 class UsageWatchService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
-    private var cover: View? = null
     private var visible: Set<String> = emptySet()
     private var lastQuery = 0L
     private var firstLook = true
@@ -253,6 +252,9 @@ class UsageWatchService : Service() {
             when (e.eventType) {
                 UsageEvents.Event.ACTIVITY_RESUMED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.RESUMED)
                 UsageEvents.Event.ACTIVITY_STOPPED -> list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
+                // Android 9 and older have no "stopped" event; "moved to background" is the closest.
+                UsageEvents.Event.MOVE_TO_BACKGROUND -> if (Build.VERSION.SDK_INT < 29)
+                    list.add(FloorRules.screenKey(e.packageName, e.className) to FloorRules.Ev.STOPPED)
             }
         }
         lastResumed = FloorRules.lastResumed(lastResumed, list)
@@ -344,26 +346,62 @@ class UsageWatchService : Service() {
 
     // ---- Cover ----
 
+    /** Covers on screen, one per display: LG's Dual Screen case and similar add a second display. */
+    private val covers = HashMap<Int, Pair<WindowManager, View>>()
+    private var overlayMissingLogged = false
+
     private fun showCover() {
-        if (cover != null || !Settings.canDrawOverlays(this)) return
-        val wm = getSystemService(WindowManager::class.java)
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        val box = LinearLayout(this).apply {
+        if (!Settings.canDrawOverlays(this)) {
+            if (!overlayMissingLogged) { Prefs(this).log("Display over other apps is OFF, so nothing can be covered"); overlayMissingLogged = true }
+            return
+        }
+        overlayMissingLogged = false
+        val dm = getSystemService(android.hardware.display.DisplayManager::class.java)
+        val displays = dm?.displays?.filter { it.state != android.view.Display.STATE_OFF } ?: emptyList()
+        val main = android.view.Display.DEFAULT_DISPLAY
+        var added = false
+        for (d in displays.ifEmpty { listOfNotNull(dm?.getDisplay(main)) }) {
+            if (covers.containsKey(d.displayId)) continue
+            val ctx = if (d.displayId == main) this else createDisplayContext(d)
+            val wm = ctx.getSystemService(WindowManager::class.java) ?: continue
+            val box = coverView(ctx, withButtons = d.displayId == main)
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                PixelFormat.OPAQUE
+            )
+            try { wm.addView(box, lp); covers[d.displayId] = wm to box; added = true }
+            catch (e: RuntimeException) {
+                Prefs(this).logAtMostEvery("coverfail${d.displayId}", 600_000,
+                    "Could not cover screen ${d.displayId} (${d.name}): ${e.javaClass.simpleName}")
+            }
+        }
+        // One line per 10 minutes at most: 0.3 filled the log with these (emulator, 28 Dec).
+        if (added) Prefs(this).logAtMostEvery("cover", 600_000,
+            "Blocked app covered on ${covers.size} screen(s) (shown once per 10 min)")
+    }
+
+    private fun coverView(ctx: Context, withButtons: Boolean): View {
+        val pad = (24 * ctx.resources.displayMetrics.density).toInt()
+        val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.rgb(20, 24, 31))
             setPadding(pad, pad, pad, pad)
         }
-        box.addView(TextView(this).apply {
-            text = "On the floor, only calls, SMS and Uptimo open."
+        box.addView(TextView(ctx).apply {
+            text = if (Prefs(this@UsageWatchService).allowSms) "On the floor, only calls, SMS and Uptimo open."
+                else "On the floor, only calls and Uptimo open."
             textSize = 22f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
         })
-        box.addView(TextView(this).apply {
-            text = "Everything opens again in the phone area. Already there? Wait a few seconds."
+        box.addView(TextView(ctx).apply {
+            text = "Everything opens again in the phone area or on a break."
             textSize = 16f; setTextColor(Color.LTGRAY); gravity = Gravity.CENTER
             setPadding(0, pad / 2, 0, pad)
         })
-        box.addView(Button(this).apply {
+        if (!withButtons) return box
+        box.addView(Button(ctx).apply {
             text = "Go to home screen"; isAllCaps = false
             setOnClickListener {
                 hideCover()
@@ -371,7 +409,7 @@ class UsageWatchService : Service() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         })
-        box.addView(Button(this).apply {
+        box.addView(Button(ctx).apply {
             text = "Phone area not working? Scan the canteen code"; isAllCaps = false
             setOnClickListener {
                 hideCover()
@@ -380,21 +418,12 @@ class UsageWatchService : Service() {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP))
             }
         })
-        val lp = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
-            PixelFormat.OPAQUE
-        )
-        try { wm.addView(box, lp); cover = box
-            // One line per 10 minutes at most: 0.3 filled the log with these (emulator, 28 Dec).
-            Prefs(this).logAtMostEvery("cover", 600_000, "Blocked app covered (shown once per 10 min)") } catch (e: RuntimeException) { cover = null }
+        return box
     }
 
     private fun hideCover() {
-        val v = cover ?: return
-        try { getSystemService(WindowManager::class.java).removeView(v) } catch (e: RuntimeException) {}
-        cover = null
+        for ((wm, v) in covers.values) try { wm.removeView(v) } catch (e: RuntimeException) {}
+        covers.clear()
     }
 
     private fun startInForeground() {

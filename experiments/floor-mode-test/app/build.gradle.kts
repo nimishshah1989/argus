@@ -10,8 +10,8 @@ android {
         applicationId = "com.uptimo.floor.test"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.4.2-test"
+        versionCode = 7
+        versionName = "0.4.3-test"
     }
     buildFeatures { buildConfig = true }
     flavorDimensions += "beacon"

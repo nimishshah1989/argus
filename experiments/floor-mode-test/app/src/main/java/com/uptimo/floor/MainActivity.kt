@@ -129,8 +129,17 @@ class MainActivity : AppCompatActivity() {
                 Toast.LENGTH_LONG).show()
         }
         val b4 = ui.button("") { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+        val b5 = ui.button("") {
+            @android.annotation.SuppressLint("BatteryLife")
+            val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
+            try { startActivity(i) } catch (e: android.content.ActivityNotFoundException) {
+                startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+            }
+        }
+        ui.button("Check this phone (runs by itself at shift start)") { selfTest(announce = true) }
         setupButtons = listOf(b1 to "1. Usage access", b2 to "2. Display over other apps",
-            b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access")
+            b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access",
+            b5 to "5. Battery: don't optimise")
         ui.body(
             "Switch greyed out? Open App info, tap ⋮ at the top right, \"Allow restricted settings\". " +
             "Xiaomi, Redmi, POCO: in App info also turn on Autostart and \"Display pop-up windows while running in the background\"."
@@ -165,11 +174,12 @@ class MainActivity : AppCompatActivity() {
         val nm = getSystemService(android.app.NotificationManager::class.java)
         val on = UsageWatchService.hasUsageAccess(this) && Settings.canDrawOverlays(this)
         val done = listOf(UsageWatchService.hasUsageAccess(this), Settings.canDrawOverlays(this),
-            bluetoothAllowed(), nm.isNotificationPolicyAccessGranted)
+            bluetoothAllowed(), nm.isNotificationPolicyAccessGranted,
+            getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName))
         setupButtons.forEachIndexed { i, (btn, label) -> btn.text = if (done[i]) "✓ $label: allowed" else "$label: tap to allow" }
         val missing12 = listOfNotNull(if (!done[0]) "1" else null, if (!done[1]) "2" else null)
         serviceLine.text = if (missing12.isNotEmpty()) "Setup not finished: step ${missing12.joinToString(" and ")} must be allowed before anything is blocked."
-            else if (!done[2] || !done[3]) "Steps 3 and 4 are still off: the phone area won't open by itself, and messages won't be silenced."
+            else if (!done[2] || !done[3] || !done[4]) "Steps 3 to 5 are not all done: the phone area may not open by itself, messages may not be silenced, or a battery saver may stop Floor Mode."
             else "Setup complete."
         if (!on && prefs.shiftOn && !prefs.offNoticeLogged) {
             prefs.log("Floor Mode found OFF during a shift")
@@ -214,8 +224,25 @@ class MainActivity : AppCompatActivity() {
         prefs.lastAlive = System.currentTimeMillis()
         prefs.exitCheckedAt = System.currentTimeMillis()
         prefs.log("Shift started $how")
+        val screens = getSystemService(android.hardware.display.DisplayManager::class.java)?.displays?.size ?: 1
+        prefs.log("Phone: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}, screens: $screens")
         UsageWatchService.start(this)
         refresh()
+        selfTest(announce = false)
+    }
+
+    /** Proves this phone can block, logs the result and shows anything that failed. */
+    private fun selfTest(announce: Boolean) {
+        SelfTest(this).run { checks ->
+            val bad = checks.filter { !it.ok }
+            prefs.log(if (bad.isEmpty()) "Phone check passed" else "Phone check FAILED: " + bad.joinToString("; ") { it.name })
+            if (bad.isEmpty() && !announce) return@run
+            AlertDialog.Builder(this)
+                .setTitle(if (bad.isEmpty()) "This phone passed" else "This phone is not protected yet")
+                .setMessage(checks.joinToString("\n") { (if (it.ok) "✓ " else "✗ ") + it.name + (if (it.ok) "" else "\n    " + it.fix) })
+                .setPositiveButton("OK", null).show()
+            refresh()
+        }
     }
 
     private fun endBreak(how: String) {
