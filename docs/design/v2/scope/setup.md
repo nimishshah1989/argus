@@ -69,6 +69,15 @@ New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to 
 | Dropdown from another tab (Segment code)                 | Yes: the codes that list has in Uptimo, including ones just saved on its tab                                       |
 | Setup-only login                                         | **Not built** here: its own pull request                                                                           |
 
+## Setup-only login (29 Dec 2026; S90 second half, ADR 0365)
+
+| S90 wireframe item                                 | Built                                                                                                                         |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| A "Setup only" role picked for a login             | Yes: "Let someone else fill it" on the progress page puts a chosen login on it (it is also on the Access page)                |
+| Opens straight on the sheet                        | Yes: signs in to the Segments tab                                                                                             |
+| Sees the sheet and the progress page, nothing else | Yes: its Settings menu lists Company setup alone; Open on a list goes to that list's tab; the server refuses every other page |
+| Switched off on go-live day                        | On People and access, like any login (no timer)                                                                               |
+
 ## Company in use, and no 0% without totals (29 Dec 2026, S89 change, ADR 0361 rule 7)
 
 | S89 item                | Built                                                                                                                                                                                                                                     |

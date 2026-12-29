@@ -2,6 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool, PoolClient } from 'pg';
 import {
   SETUP_MAX_BYTES,
+  SETUP_OWN_UPLOAD_STEPS,
   SETUP_STEPS,
   SETUP_TEMPLATE_STEPS,
   apiError,
@@ -13,7 +14,7 @@ import {
   type SetupRow,
   type SetupTemplateStep,
 } from '@uptimo/shared';
-import { canSettingsPeople } from '@uptimo/domain';
+import { canSettingsPeople, canSetupFill } from '@uptimo/domain';
 import {
   contract,
   idOrNotFound,
@@ -40,20 +41,38 @@ import { registerWorkbookRoutes } from './workbook/routes.js';
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
 
-/** Setting a company up creates people, so it is the admin's alone (DOMAIN §3, the people cell). */
+/**
+ * Setting a company up: the admin, or a "Setup only" login made for the person who fills it (ADR 0365). Never on a
+ * shared login, so every load names one person.
+ */
 export async function adminOnly(pool: Pool, request: FastifyRequest, reply: FastifyReply) {
   const ctx = await requireAuth(pool, request, reply);
   if (!ctx) return null;
-  if (canSettingsPeople(actorOf(ctx))) return ctx;
+  if (canSetupFill(actorOf(ctx))) return ctx;
   forbidden(reply);
   return null;
 }
 
-/** The step named in the path, or null after a 404. */
-function stepOr404(request: FastifyRequest, reply: FastifyReply): SetupTemplateStep | null {
+/**
+ * Whether this login may load this list. Logins make logins and hand out first passwords, so they stay with whoever
+ * manages people, even when setup is open to a "Setup only" login (ADR 0365).
+ */
+const mayLoad = (ctx: AuthContext, step: string): boolean =>
+  !(SETUP_OWN_UPLOAD_STEPS as readonly string[]).includes(step) || canSettingsPeople(actorOf(ctx));
+
+/** The step named in the path, or null after a 404 (or a 403 for a list this login may not load). */
+function stepOr404(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  ctx: AuthContext,
+): SetupTemplateStep | null {
   const { step } = request.params as { step: string };
-  if (isSetupTemplateStep(step)) return step;
-  reply.code(404).send(apiError('not_found', 'Unknown setup step', 'step'));
+  if (!isSetupTemplateStep(step)) {
+    reply.code(404).send(apiError('not_found', 'Unknown setup step', 'step'));
+    return null;
+  }
+  if (mayLoad(ctx, step)) return step;
+  forbidden(reply);
   return null;
 }
 
@@ -77,7 +96,7 @@ function chosenColumns(request: FastifyRequest, step: SetupTemplateStep) {
 
 async function preview(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const ctx = await adminOnly(pool, request, reply);
-  const step = ctx && stepOr404(request, reply);
+  const step = ctx && stepOr404(request, reply, ctx);
   if (!ctx || !step) return;
   const bytes = Buffer.isBuffer(request.body) ? request.body : null;
   const grid = bytes && bytes.length > 0 ? await readGrid(bytes) : { problem: 'Choose a file.' };
@@ -127,6 +146,7 @@ const PEOPLE_REASON = 'Left out. The reason was shown when the file was checked.
 async function applyBatch(tx: PoolClient, ctx: AuthContext, batchId: string) {
   const batch = await pendingSetupBatch(tx, batchId);
   if (!batch || !isSetupTemplateStep(batch.step)) return null;
+  if (!mayLoad(ctx, batch.step)) return 'forbidden';
   takeHandout(tx); // what a preview on this pooled connection made was rolled back
   const rows = await runRows(tx, ctx, batch.step, storedRows(batch.rows));
   const counts = countStates(rows);
@@ -190,7 +210,7 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
   });
   app.get('/api/v1/setup/templates/:step', STEP, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
-    const step = ctx && stepOr404(request, reply);
+    const step = ctx && stepOr404(request, reply, ctx);
     if (!ctx || !step) return;
     const { lists, machines, filled } = await withTenant(pool, ctx.tenantId, async (tx) => ({
       ...(await plantLists(tx)),
@@ -230,7 +250,8 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     if (!idOrNotFound(reply, id, 'upload')) return;
     await whenReady(reply, async () => {
       const done = await withTenant(pool, ctx.tenantId, (tx) => applyBatch(tx, ctx, id));
-      if (done) reply.send(done);
+      if (done === 'forbidden') forbidden(reply);
+      else if (done) reply.send(done);
       else reply.code(409).send(apiError('conflict', REPLACED, 'id'));
     });
   });

@@ -49,7 +49,7 @@ export const AREAS = {
   },
   settings: {
     people: ['people.manage', 'people.support_access', 'people.access_map'],
-    lists: ['settings.lists', 'settings.sla', 'settings.failed_jobs'],
+    lists: ['settings.lists', 'settings.sla', 'settings.failed_jobs', 'setup.fill'],
     pm: ['pm.plan', 'planner.setup'],
     spares: ['spares.manage', 'manuals.manage'],
     records: ['audit.read', 'audit.export'],
