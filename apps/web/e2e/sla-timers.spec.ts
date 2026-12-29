@@ -59,7 +59,7 @@ test('configures policies and future pause rules, then shows ticket timers', asy
   const card = page.getByRole('link', { name: new RegExp(ticket.ref) });
   await expect(card).toContainText('Acknowledge');
   await expect(card).toContainText('Restore');
-  await expect(card).toContainText('min left');
+  await expect(card).toContainText(/\d+ (?:h|min) left/);
   await card.click();
   // Bhaven's review row 55: the ticket's SLA timers are parked, kept as they were behind ?sla=1.
   await page.goto(`/desk/${ticket.id}?sla=1`);
@@ -67,7 +67,7 @@ test('configures policies and future pause rules, then shows ticket timers', asy
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   await expect(timers).toContainText('Acknowledge');
   await expect(timers).toContainText('Restore');
-  await expect(timers).toContainText('min left');
+  await expect(timers).toContainText(/\d+ (?:h|min) left/);
   await expect(page.getByRole('button', { name: 'Acknowledge', exact: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Escalation', exact: true })).toHaveCount(0);
 });
@@ -207,22 +207,22 @@ test('follows acknowledge and restore clocks through existing ticket actions', a
   const timers = page.getByRole('region', { name: 'SLA timers', exact: true });
   const acknowledge = timerRow(timers, 'Acknowledge');
   const restore = timerRow(timers, 'Restore');
-  await expect(acknowledge).toContainText('min left');
-  await expect(restore).toContainText('min left');
+  await expect(acknowledge).toContainText(/\d+ (?:h|min) left/);
+  await expect(restore).toContainText(/\d+ (?:h|min) left/);
 
   await ticketView(page).getByRole('button', { name: 'Start work', exact: true }).click();
   await expect(acknowledge).toContainText('Stopped');
-  await expect(restore).toContainText('min left');
+  await expect(restore).toContainText(/\d+ (?:h|min) left/);
 
   await pauseWithReason(page, 'vendor');
   await expect(restore).not.toContainText('Paused');
-  await expect(restore).toContainText('min left');
+  await expect(restore).toContainText(/\d+ (?:h|min) left/);
   await ticketView(page).getByRole('button', { name: 'Resume work', exact: true }).click();
   await pauseWithReason(page, 'spare');
   await expect(restore).toContainText('Paused');
   await expect(restore).toContainText('Deadline recalculates on resume');
   await ticketView(page).getByRole('button', { name: 'Resume work', exact: true }).click();
-  await expect(restore).toContainText('min left');
+  await expect(restore).toContainText(/\d+ (?:h|min) left/);
 
   await correctToOverdue(admin, ticket.id);
   await pauseWithReason(page, 'spare');
@@ -290,7 +290,7 @@ test.describe('plant time zone', () => {
     try {
       await signIn(page, 'admin');
       await page.goto(`/desk/${ticket.id}?sla=1`);
-      await expect(timers).toContainText('min left');
+      await expect(timers).toContainText(/\d+ (?:h|min) left/);
       await expect(timers.locator('time')).toHaveCount(0);
       await expect(timers).not.toContainText('Due');
     } finally {

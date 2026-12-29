@@ -28,7 +28,8 @@ export function formatMinutes(value: number | null | undefined): string {
   const minutes = Math.max(0, Math.round(value));
   if (minutes < 60) return `${minutes} min`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} h ${minutes % 60} min`;
+  // On the hour it reads "3 h", never "3 h 0 min" (29 Dec sweep).
+  if (hours < 24) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
   return `${Math.floor(hours / 24)} d ${hours % 24} h`;
 }
 

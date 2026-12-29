@@ -58,7 +58,7 @@ describe('ticket figures (Minutes card and facts)', () => {
     expect(over.text).toContain('38 min over its 40 min average');
     expect(over.tone).toBe('loss');
     const under = withAverage({ downtimeMin: 120, breakdowns: 6 });
-    expect(under.text).toContain('42 min under its 2 h 0 min average');
+    expect(under.text).toContain('42 min under its 2 h average');
     expect(under.tone).toBe('neutral');
     const none = withAverage(null);
     expect(none.text).toContain('no earlier breakdown to compare with');

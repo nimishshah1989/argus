@@ -43,7 +43,7 @@ describe('D5: Working now shows each job once, with everyone on it', () => {
     const refs = jobs.map((job) => job.ref);
     expect(new Set(refs).size).toBe(refs.length);
     const shared = jobs.find((job) => job.ref === 'TKT-0414')!;
-    expect(shared.people).toEqual(['Tech B · Lead · 2 h 0 min', 'Tech A · Support · 0 min']);
+    expect(shared.people).toEqual(['Tech B · Lead · 2 h', 'Tech A · Support · 0 min']);
     expect(shared.state).toBe('In progress');
   });
 

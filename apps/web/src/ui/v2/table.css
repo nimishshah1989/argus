@@ -68,6 +68,16 @@
   text-align: left;
   vertical-align: bottom;
 }
+/* A row's own name (th scope="row") reads as body text, in the middle of its row: the head look above is for column
+   headings (29 Dec sweep: Floor phones and "Who worked on it" names sat small, grey and sticky at the foot of their
+   rows). */
+.v2-table tbody th {
+  position: static;
+  color: var(--color-v2-ink);
+  background: none;
+  font-size: var(--text-v2-secondary);
+  vertical-align: middle;
+}
 .v2-table th.v2-num-head {
   text-align: right;
 }

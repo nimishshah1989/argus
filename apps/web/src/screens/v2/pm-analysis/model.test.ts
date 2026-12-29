@@ -20,7 +20,7 @@ describe('PM analytics page', () => {
       sub: 'pman.kpi.time.sub 2/3',
     });
     expect(tile(sample, 'pman.longest')).toMatchObject({
-      value: '3 h 0 min',
+      value: '3 h',
       sub: 'pman.kpi.longest.sub Turning Center/1',
     });
   });
