@@ -1,3 +1,4 @@
+import { searchMatches } from '@uptimo/domain/search';
 import type { PlantGroup, PlantPage, PlantPageSpec } from './pages.js';
 
 /**
@@ -26,19 +27,7 @@ export function entryOf(pages: readonly PlantPageSpec[], page: PlantPage): Entry
   return entriesOf(pages, spec.group).find((e) => e.tabs.some((t) => t.page === page)) ?? null;
 }
 
-/** Lower case, accents and punctuation gone, so "SLA" finds "Severity and SLA" and "pm" finds "PM plans". */
-const loose = (text: string) =>
-  text
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/[^a-z0-9 ]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-
-/** Every word typed must appear in the entry's words: its name, its tabs' names, or what each page does. */
+/** Every word typed must be in the entry's words (its name, tabs, what each page does): the app's one search rule. */
 export function matches(words: readonly string[], typed: string): boolean {
-  const want = loose(typed).split(' ').filter(Boolean);
-  if (want.length === 0) return true;
-  const have = loose(words.join(' '));
-  return want.every((w) => have.includes(w));
+  return !typed.trim() || searchMatches(typed, words);
 }

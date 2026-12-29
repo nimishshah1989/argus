@@ -14,7 +14,7 @@ test('admin moves a machine to another cell and sets its criticality', async ({
   const wide = testInfo.project.name === 'chromium';
   if (wide) await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
   await expect(
     page.getByRole('main').getByRole('heading', { name: 'Machines', exact: true }),
@@ -90,7 +90,7 @@ test('a machine row shows its cell once, however the plant stored it', async ({ 
       body: JSON.stringify({ cell }),
     });
   await signIn(page, 'admin');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await find(page, legacy.code);
   // The plant stores a cell as its bare label; the row says it once.
   await expect(page.getByText('VMC · Cell 1', { exact: true }).first()).toBeVisible();
@@ -145,7 +145,7 @@ test('admin adds a shift that crosses midnight', async ({ page }) => {
 
 test('a technician who opens plant settings is told they have no access', async ({ page }) => {
   await signIn(page, 'asha');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await expect(
     page.getByRole('heading', { name: 'No settings access', exact: true }),
   ).toBeVisible();
@@ -157,7 +157,7 @@ test('a failed criticality save still shows the cell move that was saved', async
 }, testInfo) => {
   const machine = MACHINES[testInfo.project.name === 'chromium' ? 6 : 7]!;
   await signIn(page, 'admin');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await page.route(`**/api/v1/machines/${machine.id}/criticality`, (route) =>
     route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }),
   );

@@ -44,6 +44,12 @@ function FullPm({ type, machines }: { type: string; machines: MachineReply[] }) 
   );
 }
 
+/** Criticality and production are changed on the machines themselves: tick them below, then the list's buttons. */
+function ByTick() {
+  const { t } = useTranslation();
+  return <td className="v2-mtree-bytick">{t('machineTree.summary.byTick')}</td>;
+}
+
 function ChangeLink({ to }: { to: string }) {
   const { t } = useTranslation();
   return (
@@ -79,9 +85,10 @@ export function TypeSummary({ type, machines }: { type: string; machines: Machin
   const crit = criticalityMix(machines);
   const out = machines.filter((m) => m.excludedFromProduction).length;
   return (
-    <section className="v2-mtree-summary" aria-label={t('machineTree.summary.set')}>
-      <h2>{t('machineTree.summary.title', { type, count: machines.length })}</h2>
-      <table>
+    // Closed at first, so the type's machines are the first thing on the step (coordinator, 29 Dec).
+    <details className="v2-mtree-summary">
+      <summary>{t('machineSteps.typeSettings')}</summary>
+      <table aria-label={t('machineTree.summary.title', { type, count: machines.length })}>
         <thead>
           <tr>
             <th scope="col">{t('machineTree.summary.set')}</th>
@@ -111,7 +118,7 @@ export function TypeSummary({ type, machines }: { type: string; machines: Machin
                   })
                 : t('machineTree.summary.none')}
             </td>
-            <td />
+            <ByTick />
           </tr>
           <tr>
             <th scope="row">{t('machineTree.summary.production')}</th>
@@ -121,12 +128,12 @@ export function TypeSummary({ type, machines }: { type: string; machines: Machin
                 ? t('machineTree.summary.leftOut', { count: out })
                 : t('machineTree.summary.none')}
             </td>
-            <td />
+            <ByTick />
           </tr>
           <LinkRow labelKey={'machineTree.summary.pmTypes'} to={PM_TYPES} />
           <LinkRow labelKey={'machineTree.summary.services'} to={REGISTERS} />
         </tbody>
       </table>
-    </section>
+    </details>
   );
 }

@@ -186,7 +186,7 @@ test('a new company is set up from the templates and lands with machines, people
   await expect(shifts.getByRole('button', { name: /^Load / })).toBeDisabled();
 
   // What was loaded is on the plant's own pages.
-  await page.goto(`${company.url}/settings/machines`);
+  await page.goto(`${company.url}/settings/machines?all=1`);
   await expect(page.getByRole('button', { name: 'Edit TW-AC-1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit TW-01', exact: true })).toBeVisible();
   await page.goto(`${company.url}/settings/people`);

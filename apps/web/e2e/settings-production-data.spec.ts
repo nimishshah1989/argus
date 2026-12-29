@@ -18,7 +18,7 @@ test('an admin switches a machine out of production data and it stays out after 
   if (wide) await page.setViewportSize({ width: 1440, height: 900 });
   else await page.setViewportSize({ width: 360, height: 800 });
   await signIn(page, 'admin');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await expect(
     page.getByText('keeps its breakdowns recorded, and they count in manpower hours', {
       exact: false,
@@ -59,13 +59,13 @@ test('an admin switches a machine out of production data and it stays out after 
     .click();
   await again.click(); // back in: leaves the plant as the other journeys expect it
   await expect(again).toHaveAttribute('aria-checked', 'true');
-  // The kit always draws the flag chip; back in, it reads the zero count.
+  // Back in, the flag chip goes: it shows only when it names a machine, never "0 machines not counted" (ADR 0352).
   await expect(
     page.getByRole('button', { name: '1 machine not counted', exact: true }),
   ).toHaveCount(0);
   await expect(
     page.getByRole('button', { name: '0 machines not counted', exact: true }),
-  ).toBeVisible();
+  ).toHaveCount(0);
 });
 
 test('a failed save puts the switch back and says so', async ({ page }, testInfo) => {
@@ -74,7 +74,7 @@ test('a failed save puts the switch back and says so', async ({ page }, testInfo
     route.fulfill({ status: 500, contentType: 'application/json', body: '{}' }),
   );
   await signIn(page, 'admin');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await find(page, machine.code);
   const toggle = page.getByRole('switch', { name: SWITCH(machine.code), exact: true });
   await toggle.click();
@@ -87,7 +87,7 @@ test('an operator does not get the switch, and the server refuses the change', a
 }, testInfo) => {
   const machine = MACHINES[testInfo.project.name === 'chromium' ? 6 : 7]!;
   await signIn(page, 'op');
-  await page.goto('/settings/machines');
+  await page.goto('/settings/machines?all=1');
   await expect(page.getByText('No settings access', { exact: true })).toBeVisible();
   await expect(page.getByRole('switch')).toHaveCount(0);
   const token = await apiLogin('op');

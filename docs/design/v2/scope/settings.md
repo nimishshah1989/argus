@@ -67,3 +67,19 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Old `/settings/<page>` addresses              | routes             | same    | unchanged                                                                                           |
 
 Nothing removed.
+
+## Machines step by step (29 Dec 2026, ADR 0352)
+
+| Item                                 | Source         | v2      | Where                                                                    |
+| ------------------------------------ | -------------- | ------- | ------------------------------------------------------------------------ |
+| Machine tree column (areas, types)   | S85 tree       | changed | steps on one page: area cards, type cards, then one type's machines      |
+| Search by code or type               | tree search    | same    | one box on every step; dashes, spaces and case do not count              |
+| Tick a whole area or type            | tree ticks     | same    | tick on each card, "Change these machines" opens them ticked in the list |
+| What is set on a type                | S85 type box   | same    | closed "Settings for this type" section above the type's machines        |
+| Area chips over the list             | list chips     | changed | the area step itself                                                     |
+| Add machine, Upload from Excel       | above the list | same    | beside the search on every step                                          |
+| Whole list                           | the list       | same    | "Show all machines" (`?all=1`)                                           |
+| Lists page links                     | link list      | changed | cards with count and what each list does                                 |
+| "Failure codes is 21%" line on Lists | takeaway       | removed | coordinator ask; the counts are on the cards                             |
+
+Nothing else removed.

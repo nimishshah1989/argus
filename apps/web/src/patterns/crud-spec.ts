@@ -107,6 +107,8 @@ export interface CrudSelect<Row> {
 }
 export interface CrudBulk<Row> {
   actions: CrudBulkAction<Row>[];
+  /** Rows that open already ticked (a whole area or type ticked one step up, Settings > Machines). */
+  ticked?: (row: Row) => boolean;
 }
 export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   titleKey: LabelKey;

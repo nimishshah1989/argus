@@ -246,12 +246,7 @@ export const machinesSpec: CrudSpec<MachineReply> = {
     labelKey: 'plant.machines.search',
     text: (row) => `${row.code} ${row.category ?? ''}`,
   },
-  filter: {
-    allKey: 'plant.machines.all',
-    options: (c) =>
-      rowsOf<SegmentReply>(c, 'segments').map((s) => ({ code: s.code, name: s.name })),
-    of: (row, c) => segmentOf(c, row.segmentId)?.code ?? null,
-  },
+  // The areas are the steps above the list now (29 Dec 2026), so the list has no area chips.
 };
 
 const machineCount = (c: CrudCtx, groupId: string) =>
