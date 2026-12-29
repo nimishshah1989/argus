@@ -132,17 +132,23 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       choices: shiftChoices,
     },
   ],
-  // 29 Dec (Nimish: "the table is just keeping on going horizontal"): seven short columns that fit a laptop, the
-  // name's grey line only the job title, and one button at the right edge of every row (Open holds the details).
+  // 29 Dec, second pass (Nimish: "a properly colour coded list with some sense of sorting"; then "don't move stuff
+  // around", Bhaven already uses it): the same columns in the same places; the level is a coloured pill, Access says
+  // Full or some in words on one line, and the list opens grouped by team, heads first, switched-off people last.
   look: (row, c) => ({
     title: row.name,
-    sub: [row.title, row.pending ? c.t('people.pending') : null].filter(Boolean).join(' · '),
+    sub: row.title ?? undefined,
+    tag: row.pending ? (
+      <KeyPill text={c.t('people.pending')} tone="risk" icon="alert" />
+    ) : undefined,
   }),
   columns: [
     {
       labelKey: 'people.teamCell',
       cell: (row, c) => <TeamCell row={row} c={c} />,
       sortKey: (row, c) => teamCell(row, c),
+      group: (row) => (row.active ? row.team : 'off'),
+      initialSort: 'asc',
     },
     {
       labelKey: 'people.shift',

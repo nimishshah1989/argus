@@ -1,10 +1,12 @@
+/* eslint-disable i18next/no-literal-string -- icon names and data attributes only; every visible word goes through t() */
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin } from '@uptimo/shared/people';
 import './people.css';
+import { Icon } from '../../../ui/v2/icons.js';
 import { AREA_IDS, areaState, type SwitchState } from './areas.js';
-import { standingOf } from './levels.js';
+import { standingOf, type Level } from './levels.js';
 
 /** The access map and logins the list's Access column reads; the page provides them once for every row. */
 export const AccessData = createContext<{ roles: AccessRole[]; logins: LoginAdmin[] }>({
@@ -31,24 +33,66 @@ function useStanding(personId: string) {
   return login ? standingOf(login, roles) : undefined;
 }
 
-/**
- * The person's level in one word: a built-in level, Engineer, a plant-made role by its name, or "No login" (quiet).
- * A switched-off person reads "Switched off" whatever their login says.
- */
-export function LevelCell({ personId, active }: { personId: string; active: boolean }) {
-  const { t } = useTranslation();
-  const standing = useStanding(personId);
-  if (!active) return <span className="v2-sub">{t('people.level.off')}</span>;
-  if (!standing) return <span className="v2-sub">{t('people.login.none')}</span>;
-  if (standing.level === 'engineer') return <>{t('people.level.engineer')}</>;
-  if (standing.level) return <>{t(`people.role.${standing.level}`)}</>;
-  return <>{standing.role?.name ?? t('people.level.own')}</>;
+/** Where a person stands, for the colour, the sort and the chips: a level, own rights, no login, or switched off. */
+export type LevelState = Level | 'own' | 'none' | 'off';
+
+/** The order a team's people are listed in (29 Dec): admins and heads first, then down the levels, then no login. */
+export const LEVEL_RANK: readonly LevelState[] = [
+  'admin',
+  'plant_head',
+  'head',
+  'engineer',
+  'supervisor',
+  'technician',
+  'operator',
+  'own',
+  'none',
+  'off',
+];
+
+export function levelState(
+  person: { id: string; active: boolean },
+  roles: readonly AccessRole[],
+  logins: readonly LoginAdmin[],
+): LevelState {
+  if (!person.active) return 'off';
+  const login = personalLogin(logins, person.id);
+  if (!login) return 'none';
+  return standingOf(login, roles).level ?? 'own';
+}
+
+/** The level's own words: a built-in level, Engineer, own rights, no login or switched off. */
+export function levelWord(state: LevelState, t: (key: string) => string, own?: string): string {
+  if (state === 'off') return t('people.level.off');
+  if (state === 'none') return t('people.login.none');
+  if (state === 'engineer') return t('people.level.engineer');
+  if (state === 'own') return own ?? t('people.level.own');
+  return t(`people.role.${state}`);
 }
 
 /**
- * The four parts of the app, always in the same four places so they line up down the list (29 Dec): the part's name for
- * all of it, the name and "(part)" for some of it (no legend needed), an empty place for none. A person with no login
- * has nothing to show.
+ * The person's level as a coloured pill, one colour per level and the same on every row (29 Dec, Nimish: "a properly
+ * colour coded list"), with the word always inside so colour never says it alone. No login is amber with its icon;
+ * switched off is grey.
+ */
+export function LevelCell({ personId, active }: { personId: string; active: boolean }) {
+  const { t } = useTranslation();
+  const { roles, logins } = useContext(AccessData);
+  const state = levelState({ id: personId, active }, roles, logins);
+  const login = personalLogin(logins, personId);
+  const own = state === 'own' && login ? standingOf(login, roles).role?.name : undefined;
+  return (
+    <span className="v2-people-level-pill" data-people-level={state}>
+      {state === 'none' ? <Icon name="alert" size={12} /> : null}
+      {levelWord(state, t, own ?? undefined)}
+    </span>
+  );
+}
+
+/**
+ * Access in one column (29 Dec, Nimish: the words at odd heights and "(part)" hanging under them looked weird): the parts
+ * the person can open, as small even labels on one line. "Floor ✓" for all of it, "Desk some" for part of it (the
+ * person's page lists which); a part they cannot open is left out.
  */
 export function AccessCell({ personId }: { personId: string }) {
   const { t } = useTranslation();
@@ -58,17 +102,23 @@ export function AccessCell({ personId }: { personId: string }) {
     <span className="v2-people-access">
       {AREA_IDS.map((area) => {
         const state = areaState(role.capabilities, area);
+        if (state === 'off') return null;
         return (
           <span
             key={area}
-            className="v2-people-mark"
+            className="v2-people-area"
             data-state={state}
             title={t(`people.mark.${state}`, { area: t(`people.area.${area}`) })}
           >
-            {state === 'off' ? null : t(`people.area.${area}`)}
-            {state === 'part' ? (
-              <span className="v2-people-part">{t('people.mark.partWord')}</span>
-            ) : null}
+            {t(`people.area.${area}`)}
+            {state === 'on' ? (
+              <>
+                <Icon name="check" size={12} />
+                <span className="v2-sr">{t('people.areaWord.on')}</span>
+              </>
+            ) : (
+              <span className="v2-people-some">{t('people.areaWord.part')}</span>
+            )}
           </span>
         );
       })}

@@ -70,3 +70,17 @@ Nimish, 29 Dec: the table ran off the right edge, the grey line was cut off and 
 | Edit a person's details | kit    | moved   | person page, "Edit details" (same form and fields)                                 |
 | Switch off one person   | kit    | moved   | person page, "Switch off" with the reason and its hint; bulk bar keeps it for many |
 | Some of a part          | S81    | changed | "(part)" written under the part's name; the intro's legend sentence is gone        |
+
+## Colour per level, Access on one line, sorted by team (29 Dec 2026, second pass)
+
+Nimish 17:57Z: Bhaven already uses this page, so nothing moves; only the look is fixed. Same columns, buttons and filters in the same places.
+
+| Item                   | Source | v2      | Where in v2                                                                                      |
+| ---------------------- | ------ | ------- | ------------------------------------------------------------------------------------------------ |
+| Level                  | S81    | changed | same column; coloured pill per level, word always inside; No login amber; Switched off grey      |
+| Access (four parts)    | S81    | changed | same column; the parts the person can open on one line: "Floor ✓", "Desk some"; none left out    |
+| Order                  | S81    | changed | opens by team, heads first, no login after logins, switched-off people last; headings still sort |
+| Status chips           | S81    | added   | Everyone, Can sign in, No login, Switched off, each with its count                               |
+| Upload People / Logins | S83    | same    | both buttons, same names, now on one line with Add person; each opens under the line             |
+| Erased-name flag       | S81    | changed | amber tag "Check: same name as a removed person" under the job title                             |
+| Phone (390 px)         | kit    | changed | tick, name, shift and the row's button; no sideways scroll                                       |

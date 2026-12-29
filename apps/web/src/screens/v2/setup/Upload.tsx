@@ -295,7 +295,7 @@ const WIDE = 8;
 type Sample = { n: number; values: Readonly<Record<string, string>> };
 
 /** The template's columns and its two sample rows (S83), drawn as the kit's own table, so a person sees a filled file. */
-function TemplateLook({ step }: { step: SetupTemplateStep }) {
+export function TemplateLook({ step }: { step: SetupTemplateStep }) {
   const { t } = useTranslation();
   const { lists, locked } = filled(step);
   const columns: Column<Sample>[] = SETUP_TEMPLATES[step].map((c) => ({

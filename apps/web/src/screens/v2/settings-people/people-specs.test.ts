@@ -99,6 +99,20 @@ describe('the people list fits a laptop and says each thing once (29 Dec)', () =
     expect(row).not.toContain('people.phone.none');
   });
 
+  // 29 Dec, second pass: the same columns in the same places; the list opens sorted by team, a band per team, and a
+  // name matching a removed person says so in plain words.
+  it('opens sorted by team, with a band per team and switched-off people in their own', () => {
+    expect(column('people.teamCell').initialSort).toBe('asc');
+    expect(column('people.teamCell').group!(asha, ctxWith([]))).toBe('maintenance');
+    expect(column('people.teamCell').group!({ ...asha, active: false }, ctxWith([]))).toBe('off');
+  });
+
+  it('tags a name that matches a removed person, under the job title', () => {
+    const look = peopleSpec.look!({ ...asha, pending: true }, ctxWith([]));
+    expect(look.sub).toBe('Technician');
+    expect(html(look.tag)).toContain('people.pending');
+  });
+
   it('shows the shift by its code', () => {
     expect(html(column('people.shift').cell(asha, ctxWith([])))).toContain('people.shiftCode:A');
   });
