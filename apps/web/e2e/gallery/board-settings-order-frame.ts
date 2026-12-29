@@ -18,6 +18,13 @@ const TABS: Record<string, string[]> = {
 };
 /** A Settings screen in the new frame: the old page body after the old menu, with the entry's tabs first. */
 export function framed(path: string, list: string[], anchor: string, phone: boolean): string[] {
+  // Severity and SLA lives at /desk/settings but keeps the Settings menu (29 Dec 2026); a phone keeps "Back to desk".
+  if (path === '/desk/settings')
+    return [
+      ...settingsShell(phone),
+      ...(phone ? ['a: Back to desk'] : []),
+      ...list.slice(list.indexOf('a: Back to desk') + 1),
+    ];
   if (!path.startsWith('/settings')) return list;
   if (path === '/settings') return [...settingsShell(phone), ...MENU_PHONE];
   // The tree's wide list (board-settings-order-tree.ts) is written out with the old menu, which ended at the checklist.

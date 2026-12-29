@@ -72,6 +72,7 @@
 }
 
 .v2-svc-types {
+  flex: 1;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -114,4 +115,13 @@
   gap: 6px;
   color: var(--color-v2-ink-2);
   font-size: var(--text-v2-secondary);
+}
+
+/* The three kinds line up (29 Dec): the type list takes the spare height, so each card's Add row and Remind row sit at
+   the same height; the new name has a line of its own and Save always sits under its reminder words. */
+.v2-svc-add > input:first-child {
+  flex: 1 1 100%;
+}
+.v2-svc-kind .v2-svc-remind {
+  flex-basis: 100%;
 }

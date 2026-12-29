@@ -66,6 +66,8 @@ export interface CrudToggle {
   labelKey: LabelKey;
   /** The switch reads "on" when the row is switched off (a hidden flag). */
   inverted?: boolean;
+  /** The word shown beside the switch, so its state reads without the column header (29 Dec: "Hide"). */
+  wordKey?: LabelKey;
 }
 /** Switching a row off asks why first; the reason is required and the switch is only then sent. */
 export interface CrudSwitchOff {

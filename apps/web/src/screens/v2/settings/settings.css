@@ -14,6 +14,11 @@
   padding: 4px 0;
   border-right: 1px solid var(--color-v2-line);
 }
+/* Every Settings table runs the page's full width (29 Dec: five pages' tables stopped at two thirds and looked
+   unfinished beside the full-width box above them); rhythm.css reads this for its short tables. */
+.v2-app:has(.v2-settings-groups) {
+  --v2-short-table: 100%;
+}
 .v2-app .v2-settings-page {
   min-width: 0;
 }

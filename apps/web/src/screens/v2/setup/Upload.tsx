@@ -21,7 +21,6 @@ import { Panel } from '../../../ui/v2/panel.js';
 import {
   applySetupBatch,
   downloadSetupTemplate,
-  getSetup,
   getSetupDocument,
   previewSetupFile,
   readSetupDocument,
@@ -329,8 +328,8 @@ function TemplateLook({ step }: { step: SetupTemplateStep }) {
 
 /**
  * The actions of a list (S83): Add one and "Upload from Excel". The upload part (Download template, Upload, the
- * template's columns with two sample rows, the preview of a chosen file) opens on that button, and starts open only
- * while the list is empty, so a filled list shows its own rows first. Closed, it stays mounted, so a chosen file is
+ * template's columns with two sample rows, the preview of a chosen file) opens on that button and starts closed
+ * on every list, empty or not (29 Dec: Services opened on arrival with "Hide upload" showing). Closed, it stays mounted, so a chosen file is
  * not lost. A login that may not load files (company setup's routes are the admin's, `people.manage`) sees only Add.
  */
 export function UploadPanel({
@@ -345,7 +344,6 @@ export function UploadPanel({
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const role = me.data?.user.role;
   const admin = Boolean(role && holds(role, 'people.manage'));
-  const progress = useQuery({ queryKey: ['setup'], queryFn: getSetup, enabled: admin });
   const [opened, setOpened] = useState<boolean | null>(null);
   const body = useId();
   const addButton = add ? (
@@ -355,8 +353,7 @@ export function UploadPanel({
   ) : null;
   if (!admin) return addButton;
   const name = t(`setup.step.${step}`);
-  const count = progress.data?.steps?.find((s) => s.step === step)?.count;
-  const open = opened ?? count === 0;
+  const open = opened ?? false;
   return (
     <section
       className="v2-setup-step v2-setup-panel"

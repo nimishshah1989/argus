@@ -152,10 +152,10 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         cell: (r) => textOf(r, f.name),
         sortBy: (r) => textOf(r, f.name),
       }));
-  // A list whose rows cannot be switched off (toggle: false, the machines) has no On/Off column: it read as a second
-  // "Status" beside the machine's own (29 Dec sweep). A list with its own page per row says it in a column of its own.
+  // No On/Off column for a list whose rows cannot be switched off (toggle: false, the machines), one whose switch is a
+  // flag of its own (groups: "Hide", their Shown column says it) or one with its own page per row (29 Dec sweeps).
   const onOff: Column<Row>[] =
-    spec.toggle === false || spec.open
+    spec.toggle !== undefined || spec.open
       ? []
       : [
           {

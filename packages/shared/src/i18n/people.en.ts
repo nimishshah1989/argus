@@ -97,6 +97,7 @@ export const peopleEn = {
   'people.takeaway.shared': '{{shared}} of {{total}} logins are shared.',
   'people.phone.none': 'No phone',
   'people.login.sharedCol': 'Shared',
+  'people.login.usedBy': 'Used by',
   // S81 People page: levels, four access switches, a person as a full page (Bhaven's call, 29 Dec)
   'people.access': 'Access',
   'people.open': 'Open',

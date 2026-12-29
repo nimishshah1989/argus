@@ -59,15 +59,6 @@ const PHONE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       'a: Back to desk',
-      'h2: Machine crit',
-      'a: CNC-01',
-      'select: Criticality ',
-      'a: CNC-02',
-      'select: Criticality ',
-      'a: DRL-04',
-      'select: Criticality ',
-      'a: GRD-07',
-      'select: Criticality ',
       'h2: Severity mat',
       'select: A Machine st',
       'select: A Support se',
@@ -94,6 +85,9 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Save SLA pol',
       'h2: Restore cloc',
       'a: Edit wait re',
+      // Criticality is one line linking to Settings > Machines (29 Dec 2026).
+      'h2: Machine crit',
+      'a: Set critical',
     ],
   ],
   [

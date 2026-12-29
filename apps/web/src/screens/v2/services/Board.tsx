@@ -73,7 +73,7 @@ function AddType({ group }: { group: ServiceGroup }) {
     },
   });
   return (
-    <div className="v2-svc-row">
+    <div className="v2-svc-row v2-svc-add">
       <input
         aria-label={t('services.newType')}
         placeholder={t('services.newType')}
