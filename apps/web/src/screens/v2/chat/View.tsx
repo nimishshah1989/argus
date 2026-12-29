@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { getBrand, getMe } from '../../../api.js';
+import { mayOpenDesk } from '../../../roles.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
@@ -110,11 +111,14 @@ export function Talk({
   );
 }
 
-/** `/chat`: the page in the v2 shell, Chat marked on the rail. */
+/** `/chat`: the page in the v2 shell, Chat marked on the rail; a Desk login goes to the Desk's Chat tab (ADR 0347). */
 export function ChatRoute() {
   const { t } = useTranslation();
+  const { search } = useLocation();
   const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const brand = useQuery({ queryKey: ['brand'], queryFn: getBrand }).data?.company;
+  if (role !== undefined && mayOpenDesk(role))
+    return <Navigate to={`/desk/chat${search}`} replace />;
   const nav = useNav('today', role).map((item) => ({ ...item, current: item.id === 'chat' }));
   return (
     <WhoContext.Provider

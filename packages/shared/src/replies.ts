@@ -38,6 +38,7 @@ import {
 } from './analytics.js';
 import { boardTodayReplySchema } from './board.js';
 import { focusNotesReplySchema } from './team-focus-notes.js';
+import { deskActionsReplySchema } from './desk-actions.js';
 import { compareReplySchema } from './compare-pair.js';
 import { fixSearchReplySchema } from './fix-search.js';
 import { ticketPhotoReplySchema, ticketPhotosReplySchema } from './ticket-photos.js';
@@ -226,6 +227,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/analytics/run`]: figuresReplySchema,
   [`GET ${P}/analytics/drill`]: drillReplySchema,
   [`GET ${P}/analytics/action-center`]: actionCenterBoardSchema,
+  [`GET ${P}/desk/actions`]: deskActionsReplySchema,
   [`PUT ${P}/analytics/action-center/nudges/:key`]: actionCenterBoardSchema,
   [`DELETE ${P}/analytics/action-center/nudges/:key`]: actionCenterBoardSchema,
   [`POST ${P}/analytics/action-center/nudges/:key/ticket`]: nudgeTicketReplySchema,

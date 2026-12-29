@@ -152,6 +152,7 @@ export const accessEn = {
   'access.cap.pm.plan': 'Plan PM dates and checklists',
   'access.cap.pm.start': 'Start and finish a PM visit',
   'access.cap.actions.mine': 'Work on their own actions',
+  'access.cap.actions.board': 'See the Actions board and hand its items out',
   'access.cap.voice.use': 'Use the mic',
   'access.module.manuals': 'Machine manuals',
   'access.module.manuals.sub': "Ask a machine's manual; upload and replace manuals",

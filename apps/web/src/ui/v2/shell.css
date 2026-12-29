@@ -569,3 +569,24 @@
   background: var(--color-v2-accent);
   color: var(--color-v2-on-ink);
 }
+
+/* A rail entry's icon, with what waits behind it as a badge (the Desk's unread chat messages, ADR 0347). */
+.v2-rail-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.v2-rail-count {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-v2-loss);
+  color: var(--color-v2-on-ink);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+}
