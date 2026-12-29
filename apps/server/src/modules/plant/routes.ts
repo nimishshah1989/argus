@@ -34,6 +34,7 @@ import { registerCompanyRoutes } from './company-routes.js';
 import { registerMachineFileRoutes } from './machine-files.js';
 import { registerMachineModelRoutes } from './machine-models.js';
 import { registerMachinePmTypeRoutes } from './machine-pm-types.js';
+import { registerServiceRoutes } from './services.js';
 import { registerMachineProductionRoute } from './machine-production.js';
 import { registerPlantSettingsRoutes } from './settings-routes.js';
 
@@ -252,5 +253,6 @@ export function registerPlantRoutes(app: FastifyInstance, config: AppConfig): vo
   registerMachineFileRoutes(app, pool);
   registerMachineModelRoutes(app, pool);
   registerMachinePmTypeRoutes(app, pool);
+  registerServiceRoutes(app, pool);
   registerCompanyRoutes(app, config);
 }

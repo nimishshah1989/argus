@@ -13,6 +13,7 @@ import {
   type Values,
 } from './step-kit.js';
 import { pmChecklists, pmPlans } from './steps-pm.js';
+import { services } from './steps-services.js';
 
 export type { Resolved, StepRunner } from './step-kit.js';
 
@@ -169,4 +170,5 @@ export const STEP_RUNNERS: Record<SetupTemplateStep, StepRunner> = {
   'pm-plans': pmPlans,
   glossary,
   'pm-checklists': pmChecklists,
+  services,
 };

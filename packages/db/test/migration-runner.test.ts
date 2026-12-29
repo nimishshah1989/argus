@@ -120,6 +120,10 @@ const ARTIFACTS: Record<string, string> = {
        WHERE table_schema = 'public' AND table_name = 'pm_occurrence' AND column_name = 'requests')
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_pm_requests') AS installed`,
   '0141_fault_code_rule.sql': `SELECT to_regclass('public.fault_code_rule') IS NOT NULL AS installed`,
+  '0153_service_types.sql': `SELECT to_regclass('public.service_type') IS NOT NULL
+    AND EXISTS (
+      SELECT 1 FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name = 'asset_register' AND column_name = 'contract_id') AS installed`,
   '0150_floor_phones.sql': `SELECT to_regclass('public.floor_phone') IS NOT NULL
     AND to_regclass('public.floor_log') IS NOT NULL AND to_regclass('public.floor_key') IS NOT NULL
     AND EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'person_erased_scrubs_floor_log') AS installed`,

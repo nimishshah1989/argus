@@ -4,9 +4,9 @@ import type { ActorContext } from '@uptimo/domain';
 import { canPlanPm } from '@uptimo/domain/pm-lifecycle';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { AssetRegisterReply, PmOccurrenceListReply } from '@uptimo/shared';
+import { isDueKind, type PmOccurrenceListReply } from '@uptimo/shared';
 import { getMe } from '../../../api.js';
-import { holds, http } from '../../../data/index.js';
+import { http } from '../../../data/index.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -22,16 +22,19 @@ import { MachinePmTypes } from '../pm-types/MachineTypes.js';
 import { PmPlanning } from './PmPlanning.js';
 import { PmNextStep } from './pm-next-step.js';
 import { downloadPmPdf } from '../ticket/parts/PmSignoff.js';
-import { amcTable, legalTable, PDF_ACTION, pmPlanTable } from './upkeep-records.js';
+import { amcTable, legalTable, LINE_ACTION, PDF_ACTION, pmPlanTable } from './upkeep-records.js';
+import { Button } from '../../../ui/v2/button.js';
+import { LineForm } from '../services/LineForm.js';
+import { newDraft, renewDraft } from '../services/model.js';
+import { openLine, useServicesCard, type OpenLine } from '../services/use-card.js';
 
 /**
  * The machine's PM plan, and its AMC, extended warranty and legal compliance records, on the machine page (Bhaven's
- * review rows 44 and 45). They are read from the PM dates and the Settings registers, and changed there: each block
- * links to the page where its rows are kept. A login that cannot read the registers (they are head and admin only)
- * sees the PM plan alone.
+ * review rows 44 and 45). The PM plan is read from the PM dates and changed there. AMC, warranty, legal tests and
+ * calibrations are added and changed on this card itself (S82, ADR 0343): Add a line, or Change on a line. A login
+ * that cannot read Services (head and admin only) sees the PM plan alone.
  */
 const PM_PATH = '/analytics/pm-dates';
-const REGISTERS_PATH = '/settings/registers';
 const PM_DOC = 'CE-MTN-F-02';
 const REGISTER_DOC = 'CE-MTN-F-01';
 
@@ -181,44 +184,86 @@ export function MachinePmPlan({
   );
 }
 
+/** The open line form, with Renew (or Record the test) above it when a stored line is open. */
+function OpenForm(p: {
+  card: ReturnType<typeof useServicesCard>;
+  open: OpenLine;
+  today: string;
+  machineId: string;
+  code: string;
+}) {
+  const t = useT();
+  const { card, open, today } = p;
+  const line = open.line;
+  return (
+    <>
+      {line ? (
+        <div className="v2-row v2-gap-8">
+          <Button
+            small
+            onClick={() => card.setOpen({ line, draft: renewDraft(open.draft, line, today) })}
+          >
+            {isDueKind(line.kind) ? t('services.card.recordTest') : t('services.card.renew')}
+          </Button>
+        </div>
+      ) : null}
+      <LineForm
+        key={`${line?.id ?? 'new'}-${open.draft.startsOn}`}
+        machineId={p.machineId}
+        code={p.code}
+        draft={open.draft}
+        line={line}
+        lines={card.lines ?? []}
+        types={card.types}
+        machines={card.machines}
+        onDone={() => card.setOpen(null)}
+      />
+    </>
+  );
+}
+
 export function MachineRecords({ machineId, code }: { machineId: string; code: string }) {
   const t = useT();
-  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
-  // Only a login that may read the registers asks for them: the rest would get a 403 on every open.
-  const reply = useQuery({
-    queryKey: ['settings', 'registers'],
-    queryFn: (): Promise<{ items: AssetRegisterReply[] }> => http('/api/v1/settings/registers'),
-    enabled: holds(me.data?.user.role, 'settings.lists'),
-    retry: false,
-  });
-  if (!reply.data) return null;
+  const card = useServicesCard(machineId);
+  const { lines, today, open } = card;
+  if (!lines) return null;
   const ctx = { t, c: commonWords(t) };
+  const extras = { types: card.typeMap, opens: true };
+  const onAction = (id: string) => {
+    const line = lines.find((l) => `${LINE_ACTION}${l.id}` === id);
+    if (line) card.setOpen(openLine(line, lines, card.typeMap, null));
+  };
+  const add = () => today && card.setOpen({ draft: newDraft(machineId, today), line: null });
   return (
     <Panel
       title={t('review.upkeep.records.title')}
       sub={t('review.upkeep.doc', { doc: REGISTER_DOC })}
       aside={
-        <Link
-          to={`${REGISTERS_PATH}?add=registers&machineId=${encodeURIComponent(machineId)}`}
-          className="v2-btn"
-        >
-          {t('review.upkeep.records.change')}
-        </Link>
+        open || !today ? null : (
+          <Button tier="secondary" onClick={add}>
+            {t('services.card.add')}
+          </Button>
+        )
       }
     >
       <div className="v2-stack v2-gap-12">
         <Block
-          table={amcTable(reply.data.items, machineId, ctx)}
+          table={amcTable(lines, machineId, ctx, extras)}
           file={`${code}-amc-warranty`}
           doc={REGISTER_DOC}
           none={t('review.upkeep.amc.none')}
+          onAction={onAction}
         />
         <Block
-          table={legalTable(reply.data.items, machineId, ctx)}
+          table={legalTable(lines, machineId, ctx, extras)}
           file={`${code}-legal-compliance`}
           doc={REGISTER_DOC}
           none={t('review.upkeep.legal.none')}
+          onAction={onAction}
         />
+        {open && today ? (
+          <OpenForm card={card} open={open} today={today} machineId={machineId} code={code} />
+        ) : null}
       </div>
     </Panel>
   );
