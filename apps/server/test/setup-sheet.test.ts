@@ -89,5 +89,7 @@ describe('the setup sheet', () => {
         .statusCode,
     ).toBe(403);
     expect((await f.call('GET', '/api/v1/setup/sheet/nothing', admin())).statusCode).toBe(404);
+    // Logins come only through their own upload, which shows the one-time passwords.
+    expect((await f.call('GET', '/api/v1/setup/sheet/logins', admin())).statusCode).toBe(404);
   });
 });

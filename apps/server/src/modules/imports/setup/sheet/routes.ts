@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { Pool } from 'pg';
 import {
   apiError,
-  isSetupTemplateStep,
+  SETUP_WORKBOOK_STEPS,
   setupSheetSaveSchema,
   type SetupTemplateStep,
 } from '@uptimo/shared';
@@ -18,7 +18,9 @@ type AdminOnly = (
 
 function stepOf(request: FastifyRequest, reply: FastifyReply): SetupTemplateStep | null {
   const { step } = request.params as { step: string };
-  if (isSetupTemplateStep(step)) return step;
+  // Logins are left to their own upload, which hands out the one-time passwords (ADR 0362).
+  const found = SETUP_WORKBOOK_STEPS.find((known) => known === step);
+  if (found) return found;
   reply.code(404).send(apiError('not_found', 'Unknown setup list', 'step'));
   return null;
 }

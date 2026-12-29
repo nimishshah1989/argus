@@ -15,10 +15,17 @@ import {
 export const SETUP_WORKBOOK_FILE = 'uptimo-setup-workbook.xlsx';
 
 /** The lists in the order a company fills them in: a load leans on the lists before it (machines name a segment). */
+/**
+ * Lists set up only through their own upload, never the workbook or the setup sheet (ADR 0362): a Logins row makes a
+ * login with a one-time first password, which only that list's own upload hands to the admin, once. Making logins is
+ * also the admin's alone, and the setup sheet may be filled by a login that is not an admin.
+ */
+export const SETUP_OWN_UPLOAD_STEPS: readonly SetupTemplateStep[] = ['logins'];
+
 export const SETUP_WORKBOOK_STEPS: readonly SetupTemplateStep[] = [
   ...SETUP_STEPS.filter(isSetupTemplateStep),
   ...SETUP_TEMPLATE_STEPS.filter((step) => !(SETUP_STEPS as readonly string[]).includes(step)),
-];
+].filter((step) => !SETUP_OWN_UPLOAD_STEPS.includes(step));
 
 /** The last column of every list tab: Uptimo's word on the row. Never read as data. */
 export const WORKBOOK_STATUS_HEADER = 'Uptimo says';
