@@ -1,11 +1,13 @@
 # HANDOFF
 
-## Where this session stopped (25 Dec 2026, thread "Set up clean staging and prod")
+## Where this session stopped (29 Dec 2026, thread "Make every search find VC-10 from VC10")
 
-- Two-account layout is live (infra/ACCOUNTS.md, ADR 0333): demo.uptimo.parallaxindia.com served from Argus Staging (241690290339) since ~07:20Z; Cosmos runs APP_ENV=production in Argus Prod; PR 1205 merged (staging-first deploy.yml).
-- First deploy after 1205 failed at the build job: Argus Staging's deploy role refused GitHub's OIDC token (subject didn't match). This PR adds `github_sub_prefix` to infra/staging, same as infra/terraform, so the staging role can trust the subject the repository actually sends. Nothing reached either account in that failed run.
+- One forgiving matcher for every search box (ADR 0353): `@uptimo/domain/search` (`searchScore`, `searchMatches`, `searchRank`, `looseText`). VC10 = vc 10 = VC-010 = VC-10; words in any order; one typing mistake in a word of 4+ letters (two from 8); numbers never guessed; exact code first, then codes that start with it.
+- Wired into: kit tables (`tablePage`), kit picker (`matchOptions`, every machine/person/code field), close-out code picker, chat list, planner people, breakdown log, widget catalogue, translations, Floor machine search (leading zeros), header search machines + people (read whole, ranked in JS), tickets (number without punctuation/zeros, problem words any order, SQL), spares list (code without punctuation, words any order, SQL).
+- New server test `apps/server/test/search-forgiving.test.ts`; domain tests `packages/domain/src/search/match.test.ts`.
 
 ## Next
 
-- Apply infra/staging with the prod stack's `github_sub_prefix`, re-run deploy, check demo then Cosmos on the new commit.
-- Old demo and old account 118167167649: stopped first; deletion for good after Nimish's yes on the list.
+- Header page list (`ui/v2/palette-match.ts`, protected) still matches page names as typed: plan seed needed to switch it.
+- Settings > Machines tree search (`settings-plant/tree-model.ts`) left to the settings thread, which is rebuilding that page; it should call `searchRank`.
+- Typo allowance for ticket problem text would need pg_trgm (new extension, own ADR).

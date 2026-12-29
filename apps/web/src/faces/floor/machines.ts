@@ -1,7 +1,8 @@
+import { looseText } from '@uptimo/domain/search';
 import type { Config, Group, Machine, Segment, Ticket } from '../../api.js';
 
-/** Spaces and dashes never matter when an operator types a machine (v3.reporting.01). */
-export const norm = (value: string): string => value.toLowerCase().replace(/[\s-]/g, '');
+/** Spaces, dashes and leading zeros never matter when an operator types a machine (v3.reporting.01, ADR 0353). */
+export const norm = (value: string): string => looseText(value);
 const natural = (a: Machine, b: Machine) =>
   a.code.localeCompare(b.code, undefined, { numeric: true });
 
