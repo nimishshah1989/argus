@@ -1,12 +1,16 @@
 /* eslint-disable i18next/no-literal-string -- routes, query keys and prop values only; every visible word goes through t() */
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { isSetupTemplateStep } from '@uptimo/shared/setup';
+import { SETUP_WORKBOOK_STEPS } from '@uptimo/shared/setup-workbook';
+import { tierClass } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { getSetup } from './api.js';
 import { pageOf } from './model.js';
 import { OneList, ProgressHero, ProgressTable } from './Progress.js';
+import { SheetView } from './Sheet.js';
 import { useWorkbook } from './Workbook.js';
 import { getSetupProgress } from './workbook-api.js';
 import './setup.css';
@@ -48,10 +52,31 @@ function Links() {
 }
 
 /**
- * Company setup (S89, ADR 0360, 0361): how far the company is, list by list, against its own totals; the whole company
+ * Company setup (S89, ADR 0360, 0361), or the setup sheet with `?sheet=<list>` (S90, ADR 0364): how far the company is, list by list, against its own totals; the whole company
  * in one workbook; and each list's own template, upload and page, one click away (S70's actions, all kept).
  */
 export function SetupView() {
+  const [params, setParams] = useSearchParams();
+  const sheet = params.get('sheet');
+  if (sheet === null) return <ProgressView />;
+  const step = isSetupTemplateStep(sheet) ? sheet : SETUP_WORKBOOK_STEPS[0]!;
+  return <SheetView step={step} onStep={(next) => setParams({ sheet: next })} />;
+}
+
+/** The way into the setup sheet: the same lists, typed in Uptimo instead of a file. */
+function SheetLink() {
+  const { t } = useTranslation();
+  return (
+    <p className="v2-setup-actions">
+      <Link to="?sheet=segments" className={tierClass('secondary')}>
+        {t('setupSheet.open')}
+      </Link>
+      <span className="v2-crud-hint">{t('setupSheet.openSub')}</span>
+    </p>
+  );
+}
+
+function ProgressView() {
   const { t } = useTranslation();
   const setup = useQuery({ queryKey: ['setup'], queryFn: getSetup });
   const progress = useQuery({ queryKey: ['setup', 'progress'], queryFn: getSetupProgress });
@@ -64,6 +89,7 @@ export function SetupView() {
       <h2 className="v2-h2">{t('setup.title')}</h2>
       <ProgressHero progress={progress.data} busy={book.busy} onPick={book.pick} />
       <p className="v2-crud-hint">{t('setupBook.how')}</p>
+      <SheetLink />
       {book.view}
       <h3 className="v2-h3">{t('setupBook.table')}</h3>
       <ProgressTable progress={progress.data} />
