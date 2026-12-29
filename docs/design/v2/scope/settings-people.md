@@ -33,5 +33,12 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 Notes: built-in roles are not changed by shipping this; every switch shows what the role holds at the plant today. The
 wireframe's "Lands on: Today (Analytics is on)" is shown as the real landing, which follows the base role (supervisor
-and Engineer land on the Desk); landing was not changed (Desk is the default, per the same call). The wireframe's level filter chips are not built yet; sorting by the Role column groups people by level. Rights of their own made with "Only
+and Engineer land on the Desk); landing was not changed (Desk is the default, per the same call). Rights of their own made with "Only
 this person" stay listed on the Access page, where an unused one can be deleted.
+
+## Level chips and Set level for many (S81, 29 Dec 2026)
+
+| Item                                       | Source | v2  | Where in v2                                                                                       |
+| ------------------------------------------ | ------ | --- | ------------------------------------------------------------------------------------------------- |
+| Level filter (Operator to Admin, Engineer) | S81    | new | chips after the team chips, with counts, plus "Own rights" and "No login"                         |
+| Set level for the ticked people            | S81    | new | bulk bar "Set level"; the confirmation names each person and their level now; no login is refused |

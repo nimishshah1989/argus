@@ -6,6 +6,9 @@ import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
+import { UploadPanel } from '../setup/Upload.js';
+
+const PM_PLANS_STEP = 'pm-plans' as const;
 import { ladderSpec } from './ladder-spec.js';
 import { ladderSteps, pmTakeaway, registerTakeaway, rosterGaps } from './model.js';
 import { pmPlansSpec, type PmPlanDate } from './pm-plans-spec.js';
@@ -84,7 +87,7 @@ export function PmPlansView() {
         : null;
   return (
     <Page lead={data}>
-      <CrudPage spec={pmPlansSpec} />
+      <CrudPage spec={pmPlansSpec} lead={<UploadPanel step={PM_PLANS_STEP} />} />
     </Page>
   );
 }

@@ -1,0 +1,34 @@
+<!-- Wireframe DRAFT for Nimish's approval. S83 "Upload or add one" panel, on every list that can be uploaded
+(here: PM plans on the PM page), plus the column check for a company's own file. From the 29 Dec setup call, part C.
+Top: the panel (Add one, Download template, Upload a file) with the template's columns and two sample rows on screen.
+Bottom: after uploading a file with the company's own headings, each column's proposed match to tick. Invented data. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S83 Upload or add</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>.lock{color:var(--color-v2-ink-3)}.dd{border-bottom:2px dotted var(--color-v2-action)}.good{color:var(--color-v2-good)}.warn{color:var(--color-v2-decide)}</style></head><body><div class="frame">
+<div class="rail">Today<br>Breakdowns<br>Machines<br><b>PM</b><br>Team<br>Reports<br>Chat<br><br><b>Desk</b></div>
+<div class="sub"><div class="h">PM</div>Calendar<br>PM dates<br><b>PM plans</b><br>PM setup (checklists)</div>
+<div class="main">
+<h1>PM plans</h1>
+<div class="card open">
+<div class="bar" style="margin-top:0"><button class="btn p">Add one</button><button class="btn">Download template</button><button class="btn">Upload a file</button><span class="muted">Any Excel or CSV. Your own column names are fine: you confirm what each column is.</span></div>
+<p class="muted" style="margin:6px 0">What the template holds. <span class="dd">Dotted</span> columns are lists from your setup in the file; grey ones are filled for you and locked.</p>
+<table><tr><th class="lock">Machine code 🔒</th><th class="dd">Machine type ▾</th><th class="dd">PM type ▾</th><th>How often</th><th>First date</th><th class="dd">Done by ▾</th><th>Hours</th></tr>
+<tr><td class="lock">VC-11</td><td>VMC</td><td>Full PM</td><td>Every 3 months</td><td>6 Jan 2027</td><td>Maintenance team</td><td>4</td></tr>
+<tr><td class="lock">CP-01</td><td>Compressor</td><td>Oil and filter</td><td>Every 30 days</td><td>12 Jan 2027</td><td>Vendor</td><td>1.5</td></tr></table>
+<p class="muted">The template comes with one row per machine already listed, so nobody types machine codes.</p>
+</div>
+
+<h2>A company's own file: confirm each column</h2>
+<div class="card open">
+<p><b>pm schedule 2027.xlsx</b> · 129 rows · 6 columns found</p>
+<table><tr><th>Their column</th><th>First values</th><th>Argus reads it as</th><th>Fits</th><th>OK?</th></tr>
+<tr><td>M/c No.</td><td>TC-03, VC-11, HMC-2</td><td>Machine code</td><td class="good">129 of 129 match your machines</td><td>☑</td></tr>
+<tr><td>Category</td><td>VMC, CNC, Compressor</td><td>Machine type</td><td class="warn">127 of 129; "Compresor" ×2 looks like Compressor</td><td>☑ <span class="muted">fix 2</span></td></tr>
+<tr><td>PM Freq</td><td>Q, M, H</td><td>How often <span class="muted">(Q = every 3 months, M = monthly, H = every 6 months)</span></td><td class="good">all read</td><td>☑</td></tr>
+<tr><td>Plan Dt</td><td>06/01/27, 12/01/27</td><td>First date <span class="muted">(day first)</span></td><td class="good">all dates</td><td>☑</td></tr>
+<tr><td>Remarks</td><td>"check belt", ""</td><td><span class="inp">Leave out ▾</span></td><td class="muted">not loaded</td><td>☐</td></tr>
+</table>
+<div class="bar"><button class="btn p">Check 129 rows</button><span class="muted">Next: the usual preview, row by row, before anything is saved. This file's layout is remembered for next time.</span></div>
+</div>
+</div></div></body></html>

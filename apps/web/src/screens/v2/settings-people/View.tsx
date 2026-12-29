@@ -1,5 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- query keys only; every visible word goes through t() */
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useContext, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
 import { getMe } from '../../../api.js';
@@ -10,6 +11,8 @@ import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { loginsTakeaway, peopleTakeaway } from './model.js';
 import { loginsSpec, peopleSpec } from './people-specs.js';
 import { holds } from '../../../data/index.js';
+import { AccessData } from './access-cell.js';
+import { withLevels } from './level-bulk.js';
 import { PeopleAccess } from './people-access.js';
 
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
@@ -45,14 +48,22 @@ function Page<Row extends CrudRow>({
   return <CrudPage spec={spec} lead={lead ? <Takeaway data={lead} /> : null} />;
 }
 
+/** The People list with the level chips and "Set level", drawn from the access map the page provides. */
+function PeopleList({ lead }: { lead: TakeawayData | null }) {
+  const { t } = useTranslation();
+  const access = useContext(AccessData);
+  const client = useQueryClient();
+  const spec = useMemo(() => withLevels(peopleSpec, access, client, t), [access, client, t]);
+  return <Page spec={spec} lead={lead} />;
+}
+
 function People() {
   const { t } = useTranslation();
   const rows = useRows<PersonAdmin>(peopleSpec);
   const lead = peopleTakeaway(rows);
   return (
     <PeopleAccess people={rows}>
-      <Page
-        spec={peopleSpec}
+      <PeopleList
         lead={
           lead && {
             text: t('people.takeaway.noPhone', lead),

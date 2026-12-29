@@ -2,7 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AccessMap, AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
 import { http } from '../../../data/index.js';
-import { ENGINEER_NAME, baseOfLevel, engineerRole, type AccessPlan, type Level } from './levels.js';
+import {
+  ENGINEER_NAME,
+  baseOfLevel,
+  engineerRole,
+  grantsOfLevel,
+  type AccessPlan,
+  type Level,
+} from './levels.js';
 
 const ROLES = '/api/v1/access/roles';
 const send = <T>(path: string, method: string, body: unknown) =>
@@ -13,6 +20,9 @@ const makeRole = (name: string, base: string, capabilities?: string[]) =>
   send<AccessRole>(ROLES, 'POST', { name, base, ...(capabilities ? { capabilities } : {}) });
 const putRole = (key: string, capabilities: string[]) =>
   send<AccessRole>(`${ROLES}/${encodeURIComponent(key)}`, 'PUT', { capabilities });
+
+const NO_ROLES: AccessRole[] = [];
+const NO_LOGINS: LoginAdmin[] = [];
 
 /** The plant's access map and every login: what the People page's switches are drawn from. */
 export function useAccessData(enabled: boolean) {
@@ -27,9 +37,9 @@ export function useAccessData(enabled: boolean) {
     enabled,
   });
   return {
-    roles: map.data?.roles ?? [],
+    roles: map.data?.roles ?? NO_ROLES,
     adminFloor: map.data?.adminFloor ?? [],
-    logins: logins.data ?? [],
+    logins: logins.data ?? NO_LOGINS,
     ready: map.isSuccess && logins.isSuccess,
   };
 }
@@ -49,6 +59,20 @@ async function moveTo(
   if (level !== 'engineer') return putLogin(login.id, { role: level, accessRoleId: null });
   const role = await engineer(roles, grants);
   return putLogin(login.id, { role: role.base, accessRoleId: role.id });
+}
+
+/**
+ * Moves many logins onto one level (the People bulk bar). Engineer is made at most once however many rows run at
+ * the same time; each row is then one login change.
+ */
+export function levelMover(roles: readonly AccessRole[]) {
+  let made: Promise<AccessRole> | undefined;
+  return async (login: LoginAdmin, level: Level) => {
+    if (level !== 'engineer') return putLogin(login.id, { role: level, accessRoleId: null });
+    made ??= engineer(roles, grantsOfLevel('engineer', roles));
+    const role = await made;
+    return putLogin(login.id, { role: role.base, accessRoleId: role.id });
+  };
 }
 
 /**

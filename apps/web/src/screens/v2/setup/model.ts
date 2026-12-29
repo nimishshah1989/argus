@@ -31,6 +31,7 @@ const PAGE: Record<SetupStep, string> = {
   access: '/settings/access',
   'pm-plans': '/settings/pm-plans',
   glossary: '/settings/glossary',
+  'pm-checklists': '/settings/pm-types',
 };
 
 /** The checklist in its fixed order, with what the server counted; a step the reply does not name has nothing yet. */
