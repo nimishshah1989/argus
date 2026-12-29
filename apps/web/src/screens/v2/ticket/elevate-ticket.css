@@ -67,7 +67,6 @@
   color: var(--color-v2-ink-3);
   font-size: var(--text-v2-label);
   font-weight: 600;
-  text-transform: uppercase;
 }
 .v2-app .elw-problem-text {
   margin: 0;

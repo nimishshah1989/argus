@@ -244,7 +244,6 @@
   margin: 0;
   font-size: var(--text-v2-body);
   font-weight: 800;
-  text-transform: uppercase;
 }
 .board-fleet-type {
   margin: 0;
