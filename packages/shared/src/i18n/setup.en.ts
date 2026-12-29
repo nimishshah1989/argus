@@ -30,6 +30,8 @@ export const setupEn = {
   'setup.step.pm-checklists.sub':
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
   'setup.panel.for': 'Upload {{step}} from a file',
+  'setup.panel.open': 'Upload from Excel',
+  'setup.panel.close': 'Hide upload',
   'setup.panel.columns': 'The template, with two sample rows. * must be filled.',
   'setup.panel.lists': 'Dropdowns of your own lists in the file: {{columns}}.',
   'setup.panel.locked': 'Filled in for you: {{columns}}.',
