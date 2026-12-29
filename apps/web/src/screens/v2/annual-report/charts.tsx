@@ -3,6 +3,7 @@ import { QUARTER_LINE } from '@uptimo/shared/quarter-rows';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
+import { groupedFixed } from '../grouped.js';
 import { ChartNumbers } from '../../../ui/v2/chart-numbers.js';
 import { levelOf } from '../../../ui/v2/domain/heat-matrix.js';
 import { type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
@@ -128,7 +129,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
             label={fill(t('annual-report.tail'), {
               n: tail.length,
               total: rows.length,
-              hours: together.toFixed(1),
+              hours: groupedFixed(together, 1),
               share: `${share.at(-1) ?? 0}%`,
             })}
           >

@@ -32,6 +32,10 @@ const WEEK = 7;
 const valuesOf = (chart: PageChart, at: number): number[] =>
   'series' in chart.spec ? (chart.spec.series[at]?.values.map((v) => v ?? 0) ?? []) : [];
 
+/** A week's row name: its first and last day, or the one day when a month starts on a Sunday or ends on a Monday. */
+const weekHead = (first: number, last: number): string =>
+  first === last ? String(first) : `${first}–${last}`;
+
 /** The month's days as a Monday-first calendar of heat cells: each day prints its number and its hours. */
 function calendarOf(chart: PageChart, weekdays: string[]): HeatMatrixData | null {
   const [year, month] = (chart.id.split('|')[1] ?? '').split('-').map(Number);
@@ -42,7 +46,8 @@ function calendarOf(chart: PageChart, weekdays: string[]): HeatMatrixData | null
   const worked = hours.filter((h) => h > 0);
   const [min, max] = [Math.min(...worked), Math.max(...worked)];
   const days: HeatCell[] = hours.map((h, at) => ({
-    text: String(h),
+    // A whole hour prints as 13.0 beside 10.3, so the days line up; the engine's own decimals are never cut.
+    text: Number.isInteger(h) ? h.toFixed(1) : String(h),
     corner: String(at + 1),
     level: h > 0 ? levelOf(h, min, max) : null,
     name: `${at + 1}: ${spec.series[1]?.name ?? ''} ${h}, ${spec.series[0]?.name ?? ''} ${counts[at] ?? 0}`,
@@ -55,7 +60,10 @@ function calendarOf(chart: PageChart, weekdays: string[]): HeatMatrixData | null
     title: spec.title,
     header: { first: spec.categoryLabel, cells: weekdays, plain: [] },
     rows: Array.from({ length: cells.length / WEEK }, (_, week) => ({
-      head: `${Math.max(1, week * WEEK - lead + 1)}–${Math.min(hours.length, (week + 1) * WEEK - lead)}`,
+      head: weekHead(
+        Math.max(1, week * WEEK - lead + 1),
+        Math.min(hours.length, (week + 1) * WEEK - lead),
+      ),
       cells: cells.slice(week * WEEK, (week + 1) * WEEK),
       plain: [],
     })),

@@ -202,10 +202,26 @@ function fromGrid(
   return { kind: 'chart', spec, aria: spoken(title, spec, t) };
 }
 
+/**
+ * A number card already wears its title in its head: the grey line under the value says only what the head does not
+ * ("Fleet availability" under "Fleet availability" said nothing twice).
+ */
+function numberLine(
+  label: string,
+  sub: string | null,
+  title: string,
+): { label: string; sub: string | null } {
+  return label.trim().toLocaleLowerCase() === title.trim().toLocaleLowerCase()
+    ? { label: sub ?? '', sub: null }
+    : { label, sub };
+}
+
 function figureBody(item: DashboardItem, parts: Parts, title: string, t: Translate): CardBody {
   if (item.shape === 'number') {
     const measure = parts.measures[index(item.scope.measure, 0)];
-    return measure ? { kind: 'number', ...measure } : NONE('noRows');
+    return measure
+      ? { kind: 'number', value: measure.value, ...numberLine(measure.label, measure.sub, title) }
+      : NONE('noRows');
   }
   if (parts.chart && (item.shape === 'chart' || item.shape === 'trend')) {
     const empty =
@@ -239,12 +255,12 @@ function insightBody(item: DashboardItem, block: InsightBlock | undefined, t: Tr
 function liveBody(field: string, board: BoardToday | null, title: string, t: Translate): CardBody {
   if (!board) return NONE('unread');
   const value = (board as Record<string, unknown>)[field];
-  if (typeof value !== 'number') return { kind: 'number', value: '—', label: title, sub: null };
+  if (typeof value !== 'number') return { kind: 'number', value: '—', label: '', sub: null };
   const minutes = field.endsWith('Min');
   return {
     kind: 'number',
     value: minutes ? t('dsh.minutes', { n: readable(value) }) : readable(value),
-    label: title,
+    label: '',
     sub: null,
   };
 }

@@ -71,6 +71,7 @@ export const analyticsV2InsightsEn = {
   'v2in.failure-modes.title': '{component} failed {failures} times on {machines} machines',
   'v2in.failure-modes.sentence':
     'Most often {mode}, caused by {cause}. {coded} breakdowns carry failure codes.',
+  'v2in.failure-modes.coded': '{coded} breakdowns carry failure codes.',
   'v2in.handover.title':
     'Breakdowns handed over between shifts took {crossed} hours against {stayed}',
   'v2in.handover.titleCount': 'Breakdowns handed over between shifts: {n}',
