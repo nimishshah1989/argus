@@ -1,13 +1,12 @@
 # HANDOFF
 
-## Where this session stopped (29 Dec 2026, thread "Make every search find VC-10 from VC10")
+## Where this session stopped (29 Dec 2026, thread "Put the new logo in the app")
 
-- One forgiving matcher for every search box (ADR 0353): `@uptimo/domain/search` (`searchScore`, `searchMatches`, `searchRank`, `looseText`). VC10 = vc 10 = VC-010 = VC-10; words in any order; one typing mistake in a word of 4+ letters (two from 8); numbers never guessed; exact code first, then codes that start with it.
-- Wired into: kit tables (`tablePage`), kit picker (`matchOptions`, every machine/person/code field), close-out code picker, chat list, planner people, breakdown log, widget catalogue, translations, Floor machine search (leading zeros), header search machines + people (read whole, ranked in JS), tickets (number without punctuation/zeros, problem words any order, SQL), spares list (code without punctuation, words any order, SQL).
-- New server test `apps/server/test/search-forgiving.test.ts`; domain tests `packages/domain/src/search/match.test.ts`.
+- The old blue "U" app icon is replaced by the brand v3 mark ("grows from one machine", files from the project's brand folder) everywhere the product shows it: browser tab (`/uptimo-icon.svg` + `/uptimo-icon-32.png`), iPhone home screen (`/uptimo-icon-180.png`, new `apple-touch-icon` link), installed Desk and Floor apps (both manifests: 192, 512 and a maskable 512), push notifications (icon `/uptimo-icon-192.png`, badge `/uptimo-badge-96.png`, white mark on clear for Android's one-colour badge).
+- New file names on purpose: browsers keep favicons in their own cache whatever Caddy's `no-cache` says. The old `/icon-192.png` and `/icon-512.png` are overwritten with the new mark too, so anything still pointing at them (sign-in card footer, approved wireframes, an installed app's cached manifest) shows the new logo. Wireframes were not edited (that would void approvals).
+- C2PA metadata stripped from the copied icons (the favicon SVG was 8 KB of it; now 348 bytes).
+- Pictures only: no layout, colour or size change. A company's own logo is untouched.
 
 ## Next
 
-- PR 1236 merged and live on demo + Cosmos (commit 97413ac). Follow-up PR switches the header page list (`ui/v2/palette-match.ts`, protected, seed commit) to the same matcher.
-- Settings > Machines tree search (`settings-plant/tree-model.ts`) left to the settings thread, which is rebuilding that page; it should call `searchRank`.
-- Typo allowance for ticket problem text would need pg_trgm (new extension, own ADR).
+- After deploy, check the tab icon on Cosmos, demo and Resource. Installed phone apps pick up the new icon when Chrome next checks the manifest (can take up to a day on Android).

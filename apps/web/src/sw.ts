@@ -168,8 +168,9 @@ worker.addEventListener('push', (event) => {
   event.waitUntil(
     worker.registration.showNotification(payload.title ?? PRODUCT_NAME, {
       body: payload.body ?? 'A ticket changed.',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/uptimo-icon-192.png',
+      // Android draws the badge as a one-colour shape, so it is the white mark on a clear background.
+      badge: '/uptimo-badge-96.png',
       data: { ticketId: payload.ticketId, kind: payload.kind },
       // ADR 0185: an emergency stays on screen until tapped, buzzes long, and a new round buzzes again.
       ...(payload.kind?.startsWith('emergency.') ? EMERGENCY_OPTIONS : {}),
