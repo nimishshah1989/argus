@@ -191,6 +191,13 @@ function leftText(line: SetupListProgress, t: TFunction): ReactNode {
   );
 }
 
+/** A quiet dash where a row has no bar, so the cell reads as "nothing to show" rather than a missing cell. */
+const NoBar = () => (
+  <span className="v2-setup-nobar" aria-hidden="true">
+    —
+  </span>
+);
+
 /**
  * Whether a list's row draws a bar: beside a real figure above 0, and for a company in use only where something is
  * still missing, so lists that are complete look the same whether or not they have a total (ADR 0361 rule 7).
@@ -218,9 +225,13 @@ function ListRow({ line, inUse }: { line: SetupListProgress; inUse: boolean }) {
         {sub ? <span className="v2-crud-hint v2-setup-sub">{sub}</span> : null}
       </th>
       <td>
-        {showsBar(line, inUse) ? <Bar percent={line.percent ?? 100} tone={barTone(line)} /> : null}
+        {showsBar(line, inUse) ? (
+          <Bar percent={line.percent ?? 100} tone={barTone(line)} />
+        ) : (
+          <NoBar />
+        )}
       </td>
-      <td>{doneText(line, t)}</td>
+      <td className="v2-setup-done">{doneText(line, t)}</td>
       <td>{leftText(line, t)}</td>
       <td className="v2-row-action">
         <RowOpenButton
@@ -320,8 +331,10 @@ function CompanyRow({ progress }: { progress: SetupWorkbookProgress }) {
         {t('setupBook.company')}
         <span className="v2-crud-hint v2-setup-sub">{t('setupBook.company.sub')}</span>
       </th>
-      <td>{answered ? <Bar percent={100} tone="good" /> : null}</td>
-      <td>{t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}</td>
+      <td>{answered ? <Bar percent={100} tone="good" /> : <NoBar />}</td>
+      <td className="v2-setup-done">
+        {t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}
+      </td>
       <td colSpan={2}>
         {answered ? (
           <>

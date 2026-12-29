@@ -132,6 +132,12 @@
 .v2-setup-barcol {
   width: 26%;
 }
+.v2-setup-nobar {
+  color: var(--color-v2-ink-3);
+}
+.v2-setup-progress td.v2-setup-done {
+  white-space: nowrap;
+}
 .v2-setup-track {
   display: block;
   height: 10px;
