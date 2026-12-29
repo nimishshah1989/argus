@@ -163,3 +163,8 @@
   align-items: stretch;
   padding-block: var(--space-v2-pad);
 }
+
+/* 30 Dec re-walk: a row's clock ("Waiting 14 h 44 min") stays on one line beside its Longest tag on a phone. */
+.v2-app .v2-desk-time > .v2-num {
+  white-space: nowrap;
+}
