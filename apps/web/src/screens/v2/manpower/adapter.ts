@@ -150,7 +150,7 @@ function figuresOfPage(page: Page, tables: PrintedTable[], t: TFunction) {
   const share =
     team === undefined || !tracked
       ? undefined
-      : fill(t('insight.yardstick.share'), {
+      : fill(t('v2in.manpower.teamShare'), {
           pct: Math.round((team / tracked) * 100),
           total: whole(tracked),
         });

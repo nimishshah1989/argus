@@ -147,7 +147,8 @@ export function kpisOf(
     kpi(
       'hours',
       t(`todayDrill.${kind}.kpiHours`),
-      t('todayDrill.hrs', { n: num(total, 1) }),
+      // Summed in hundredths first, so 6,651.75 prints 6,651.8 as Today does (a float sum lands at 6,651.7499…).
+      t('todayDrill.hrs', { n: num(Math.round(total * 100) / 100, 1) }),
       t(`todayDrill.${kind}.kpiHoursSub`),
     ),
     kpi(
