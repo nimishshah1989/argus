@@ -117,7 +117,8 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
     key: 'setup.menu',
     needsPeopleAccess: true,
     group: 'plant',
-    needs: 'people.manage',
+    // The admin, or a "Setup only" login (ADR 0365).
+    needs: 'setup.fill',
   },
   {
     page: 'company',

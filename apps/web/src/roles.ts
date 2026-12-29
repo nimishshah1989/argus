@@ -1,3 +1,4 @@
+import { isSetupOnly } from '@uptimo/domain';
 import { holds } from './data/index.js';
 
 /**
@@ -27,6 +28,14 @@ const HOME: Readonly<Record<string, LandingPath>> = {
   admin: '/desk/mine',
   board: '/floor',
 };
+
+/** Where a "Setup only" login opens (ADR 0365): the setup sheet, on its first tab. */
+export const SETUP_ONLY_HOME = '/settings/setup?sheet=segments';
+
+/** Where this login lands: a "Setup only" login on the setup sheet, everyone else on their role's home. */
+export function homeOf(user: { role: string; grants?: readonly string[] | null }): string {
+  return isSetupOnly(user.grants) ? SETUP_ONLY_HOME : landingPath(user.role);
+}
 
 /** Where a sign-in lands. Every known role is named; an unknown role keeps the old fallback. */
 export function landingPath(role: string): LandingPath {

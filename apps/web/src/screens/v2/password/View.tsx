@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { changePassword, getMe, getToken } from '../../../api.js';
 import { describeFailure, useOnline } from '../../../data/index.js';
-import { landingPath } from '../../../roles.js';
+import { homeOf } from '../../../roles.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { AuthFrame } from '../sign-in/frame.js';
@@ -110,7 +110,7 @@ export function PasswordView(): ReactElement {
       await changePassword({ old, password: next });
       // The same role rule as sign-in: a technician and above continue to the desk, the floor for the rest.
       const me = await getMe().catch(() => null);
-      setLanding(landingPath(me?.user.role ?? ''));
+      setLanding(homeOf(me?.user ?? { role: '' }));
     } catch (caught) {
       const key = passwordRefusal(caught);
       if (!key) console.error(`change password failed: ${describeFailure(caught)}`, caught);

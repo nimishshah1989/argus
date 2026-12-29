@@ -122,6 +122,7 @@ export const accessEn = {
   'access.cap.settings.lists': 'Change lists, machines and plant setup',
   'access.cap.settings.sla': 'Change severity and SLA rules',
   'access.cap.settings.failed_jobs': 'See and retry failed jobs',
+  'access.cap.setup.fill': 'Fill the company setup lists (setup sheet, workbook, uploads)',
   'access.cap.people.manage': 'Add and change people and logins',
   'access.cap.people.support_access': 'Let support staff in',
   'access.cap.people.access_map': 'Change this access map',

@@ -42,6 +42,8 @@ export const CAPABILITIES = {
   'settings.lists': { module: 'settings', level: 'edit' },
   'settings.sla': { module: 'settings', level: 'edit' },
   'settings.failed_jobs': { module: 'settings', level: 'edit' },
+  // Fill the company's setup lists: the setup sheet, the workbook and each list's upload (ADR 0365). Never logins or access.
+  'setup.fill': { module: 'settings', level: 'edit' },
   // People and access
   'people.manage': { module: 'people', level: 'edit' },
   'people.support_access': { module: 'people', level: 'edit' },
@@ -171,6 +173,7 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'settings.lists': ['head', 'admin'],
   'settings.sla': ['head', 'admin'],
   'settings.failed_jobs': ['head', 'admin'],
+  'setup.fill': ['admin'],
   'people.manage': ['admin'],
   'people.support_access': ['admin'],
   'people.access_map': ['admin'],

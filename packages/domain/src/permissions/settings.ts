@@ -10,6 +10,14 @@ export function canSettingsPeople(ctx: ActorContext): boolean {
   return has(ctx, 'people.manage') && !ctx.shared;
 }
 
+/**
+ * Fill the company's setup lists (ADR 0365): the admin, or a "Setup only" login made for the person who sets the company
+ * up. Never on a shared login, so each load names one person. Logins and access stay `canSettingsPeople`'s.
+ */
+export function canSetupFill(ctx: ActorContext): boolean {
+  return (has(ctx, 'setup.fill') || has(ctx, 'people.manage')) && !ctx.shared;
+}
+
 export function canSettingsSla(ctx: ActorContext): boolean {
   return has(ctx, 'settings.sla');
 }
@@ -50,4 +58,16 @@ export function canSeeFailedJobs(ctx: ActorContext): boolean {
 /** Only the admin exports the trail (LOCK: "admin and head read, only admin exports"). */
 export function canExportAudit(ctx: ActorContext): boolean {
   return has(ctx, 'audit.export');
+}
+
+/**
+ * What the plant's "Setup only" role holds (ADR 0365): filling the setup lists, and the emergency button every login
+ * has. It makes no logins and changes nobody's access.
+ */
+export const SETUP_ONLY_CAPABILITIES = ['setup.fill', 'emergency.raise'] as const;
+
+/** A login that holds setup filling and nothing beyond the "Setup only" role: it opens on the setup sheet. */
+export function isSetupOnly(grants: readonly string[] | null | undefined): boolean {
+  const only: readonly string[] = SETUP_ONLY_CAPABILITIES;
+  return Boolean(grants?.includes('setup.fill') && grants.every((key) => only.includes(key)));
 }

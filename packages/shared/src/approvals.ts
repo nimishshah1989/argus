@@ -49,6 +49,7 @@ export const GATED_SETTINGS_CAPABILITIES: readonly string[] = [
   'settings.lists',
   'settings.sla',
   'settings.failed_jobs',
+  'setup.fill',
   'pm.plan',
   'planner.setup',
   'spares.manage',

@@ -1,12 +1,17 @@
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { ApiError } from '../../../api.js';
-import { landingPath } from '../../../roles.js';
+import { homeOf } from '../../../roles.js';
 
 /** `/login?signedOut=1` is where the data layer sends a refused session. */
 export const SIGNED_OUT_PARAM = 'signedOut';
 
 /** Who signed in, as far as where they go next is concerned. */
-export type SignedIn = { role: string; shared: boolean; actingPersonId?: string | null };
+export type SignedIn = {
+  role: string;
+  shared: boolean;
+  actingPersonId?: string | null;
+  grants?: readonly string[] | null;
+};
 
 /**
  * What the screen says when sign-in fails: no reply at all (not an `ApiError`) is `signin.unreachable`; `rate_limited`
@@ -29,9 +34,9 @@ export function readyToSignIn(username: string, password: string): boolean {
 /**
  * Where a successful sign-in goes. A shared login with nobody acting asks "Who is using this phone?" (`/who`), unless
  * the login must change its temporary password first: then null (stay; the data layer opens `/password`). Everyone
- * else goes to their role's landing page (`landingPath` in `roles.ts`).
+ * else goes to their home (`homeOf` in `roles.ts`): a "Setup only" login to the setup sheet, the rest to their role's page.
  */
 export function nextPath(user: SignedIn, mustChangePassword: boolean): string | null {
-  if (!user.shared || user.actingPersonId) return landingPath(user.role);
+  if (!user.shared || user.actingPersonId) return homeOf(user);
   return mustChangePassword ? null : '/who';
 }

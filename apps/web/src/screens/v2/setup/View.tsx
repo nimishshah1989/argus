@@ -7,9 +7,12 @@ import { SETUP_WORKBOOK_STEPS } from '@uptimo/shared/setup-workbook';
 import { tierClass } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
+import { getMe } from '../../../api.js';
+import { holds } from '../../../data/index.js';
 import { getSetup } from './api.js';
 import { pageOf } from './model.js';
 import { OneList, ProgressHero, ProgressTable } from './Progress.js';
+import { SetupOnlyCard } from './SetupOnly.js';
 import { SheetView } from './Sheet.js';
 import { useWorkbook } from './Workbook.js';
 import { getSetupProgress } from './workbook-api.js';
@@ -78,6 +81,7 @@ function SheetLink() {
 
 function ProgressView() {
   const { t } = useTranslation();
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
   const setup = useQuery({ queryKey: ['setup'], queryFn: getSetup });
   const progress = useQuery({ queryKey: ['setup', 'progress'], queryFn: getSetupProgress });
   const book = useWorkbook();
@@ -94,7 +98,9 @@ function ProgressView() {
       <h3 className="v2-h3">{t('setupBook.table')}</h3>
       <ProgressTable progress={progress.data} />
       <OneList setup={setup.data} />
-      <Links />
+      {/* The company page and the access map are the admin's; a "Setup only" login sees neither (ADR 0365). */}
+      {holds(role, 'people.manage') ? <Links /> : null}
+      <SetupOnlyCard role={role} />
       {setup.data.documents.available ? <Documents reading={setup.data.documents} /> : null}
     </div>
   );
