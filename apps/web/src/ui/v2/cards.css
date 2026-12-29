@@ -349,19 +349,32 @@
   font-size: var(--text-v2-secondary);
 }
 
-/* What a section keeps below the fold (show-detail.tsx): the same quiet disclosure as "Show the numbers". */
+/* What a section keeps below the fold (show-detail.tsx): the same small ghost button as "Show the numbers"
+   (29 Dec sweep: it read as loose grey text between cards, while the chart's own disclosure was a button). */
 .v2-show-detail {
   margin-top: var(--space-v2-inner);
 }
 .v2-show-detail > summary {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  color: var(--color-v2-ink-2);
+  width: fit-content;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 10px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
   font-size: var(--text-v2-secondary);
   font-weight: 600;
+  list-style: none;
   cursor: pointer;
 }
 .v2-show-detail > summary:hover {
-  color: var(--color-v2-ink);
+  background: var(--color-v2-hover);
+}
+.v2-show-detail > summary::-webkit-details-marker {
+  display: none;
+}
+.v2-show-detail[open] > summary {
+  margin-bottom: var(--space-v2-inner);
 }
