@@ -37,6 +37,7 @@ const PAGE: Record<SetupStep, string> = {
   'pm-types': '/settings/pm-types',
   'service-types': '/settings/registers',
   'duty-roster': '/settings/roster',
+  logins: '/settings/people',
 };
 
 /** The checklist in its fixed order, with what the server counted; a step the reply does not name has nothing yet. */
