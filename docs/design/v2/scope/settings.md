@@ -37,3 +37,10 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | -------------- | ------------------ | --- | ------------------------------------------------------------------------- |
 | Emergencies    | Park for later tab | yes | Records and system, for `emergency.close`; opens `/analytics/emergencies` |
 | Data checklist | Park for later tab | yes | Records and system; opens `/analytics/today/checklist`                    |
+
+## People and access shows one page (S81, Bhaven's call 29 Dec 2026)
+
+| Item          | Source     | v2   | Where in v2                                                                  |
+| ------------- | ---------- | ---- | ---------------------------------------------------------------------------- |
+| Logins        | menu entry | kept | off the menu (`inMenu: false`), same route; linked from the People page foot |
+| Who sees what | menu entry | kept | off the menu, same route; linked from the People page foot                   |

@@ -40,8 +40,6 @@ export const MENU = [
   'a: Severity and',
   'h3: People and a',
   'a: People',
-  'a: Logins',
-  'a: Who sees wha',
   'h3: Lists and wo',
   'a: Lists',
   'a: Glossary',

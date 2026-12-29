@@ -1,0 +1,1 @@
+People: one page for people, levels, logins and access. Each person shows four switches (Floor, Desk, Analytics, Settings) and opens as a full page where a level change says who it reaches before saving; Engineer is a new level. Logins and Who sees what leave the menu and stay linked from People.

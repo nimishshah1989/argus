@@ -13,6 +13,7 @@ import type { CrudChoice, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
+import { AccessCell } from './access-cell.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -143,15 +144,12 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       .join(' · '),
   }),
   columns: [
+    // S81: the level, the four access switches and Open, first so they show without scrolling (Bhaven, 29 Dec)
+    { labelKey: 'people.access', cell: (row) => <AccessCell personId={row.id} /> },
     {
       labelKey: 'people.team',
       cell: (row, c) => teamOf(row, c),
       sortKey: (row, c) => teamOf(row, c),
-    },
-    {
-      labelKey: 'people.jobTitle',
-      cell: (row) => row.title ?? '',
-      sortKey: (row) => row.title ?? '',
     },
     {
       labelKey: 'people.phone',
@@ -189,7 +187,10 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       sortKey: (row) => row.lastSignInAt ?? '',
     },
   ],
-  search: { labelKey: 'people.search', text: (row) => `${row.name} ${row.shortName ?? ''}` },
+  search: {
+    labelKey: 'people.search',
+    text: (row) => `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''}`,
+  },
   filter: {
     allKey: 'people.teamAll',
     options: (c) => TEAMS.map((team) => ({ code: team, name: c.t(`people.team.${team}`) })),
