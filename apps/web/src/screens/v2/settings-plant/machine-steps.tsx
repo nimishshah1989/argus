@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
-import { looseText } from '../../../ui/v2/table-model.js';
+import { searchMatches } from '@uptimo/domain/search';
 import { Icon } from '../../../ui/v2/icons.js';
 import { machineKind, segmentKey, type MachineKind } from '../../../ui/v2/segment.js';
 import { NONE, type AreaNode, type TreePick } from './tree-model.js';
@@ -63,10 +63,9 @@ export function inTicks(ticks: readonly string[], m: MachineReply): boolean {
   return ticks.includes(areaTick(areaOf(m))) || ticks.includes(typeTick(areaOf(m), typeOf(m)));
 }
 
-/** "VC10" finds VC-10: dashes, spaces and case do not count (the kit table's own rule). */
+/** "VC10" finds VC-10, words in any order, a small typo forgiven: the app's one search rule (ADR 0353). */
 export function matchesMachine(q: string, m: MachineReply): boolean {
-  const want = looseText(q);
-  return !want || looseText(`${m.code} ${m.category ?? ''}`).includes(want);
+  return !q.trim() || searchMatches(q, [m.code, m.category]);
 }
 
 /** The kind most of these machines are (ADR 0150): the card wears its icon and colour, as the machine chips do. */
