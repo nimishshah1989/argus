@@ -42,6 +42,7 @@ describe('the setup sheet', () => {
     ]);
     expect(rows[1]!.message).toBe('Fill Machine code to save');
     expect(rows[2]!.message).toMatch(/NOPE/);
+    expect(rows[2]!.message).not.toMatch(/\bfile\b/);
 
     // The draft is still there the next day: the tab reads back as it was left.
     const sheet = (
@@ -50,6 +51,8 @@ describe('the setup sheet', () => {
     expect(sheet.rows.map((r) => r.state)).toEqual(['saved', 'draft', 'problem']);
     expect(sheet.rows[0]!.cells[0]).toBe('SH-01');
     expect(sheet.inUptimo).toBe(2);
+    // The segment column offers the codes the Segments list has in Uptimo.
+    expect(sheet.choices.segmentCode).toContain('CNC');
   });
 
   it('refuses a code typed twice on the sheet, and fixing a row saves it', async () => {

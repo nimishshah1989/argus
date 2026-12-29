@@ -381,3 +381,15 @@
     padding: 0 6px;
   }
 }
+/* More columns to the right: say so above the grid, and shade the edge of the pinned "Uptimo says" column. */
+.v2-setup-wide {
+  margin: 0;
+  text-align: right;
+}
+@media (min-width: 561px) {
+  .v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+    box-shadow:
+      -1px 0 0 var(--color-v2-line),
+      -12px 0 12px -8px var(--color-v2-line);
+  }
+}

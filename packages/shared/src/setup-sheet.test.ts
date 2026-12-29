@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pastedGrid } from './setup-sheet.js';
+import { onSheet, pastedGrid } from './setup-sheet.js';
 
 describe('pastedGrid (ADR 0362)', () => {
   it('reads Excel rows and cells, dropping the trailing line break', () => {
@@ -18,5 +18,16 @@ describe('pastedGrid (ADR 0362)', () => {
 
   it('reads one cell copied alone', () => {
     expect(pastedGrid('VC-07')).toEqual([['VC-07']]);
+  });
+});
+
+describe('onSheet (ADR 0362)', () => {
+  it('speaks of tabs, not files', () => {
+    expect(onSheet('Segment "CNCX" is not set up yet. Load the Segments file first.')).toBe(
+      'Segment "CNCX" is not set up yet. Save it on the Segments tab first.',
+    );
+    expect(onSheet('Must match a code from the Groups file, in the same segment.')).toBe(
+      'Must match a code from the Groups tab, in the same segment.',
+    );
   });
 });

@@ -9,6 +9,12 @@ export const setupSheetEn = {
   'setupSheet.done': '{{percent}}% done',
   'setupSheet.tabs': 'Lists',
   'setupSheet.inUptimo': '{{count}} in Uptimo',
+  'setupSheet.elsewhere_one':
+    '{{count}} of them was added elsewhere (a file or its own page), so it is not on this sheet. No need to type it again.',
+  'setupSheet.elsewhere_other':
+    '{{count}} of them were added elsewhere (a file or its own page), so they are not on this sheet. No need to type them again.',
+  'setupSheet.seeThem': 'See them',
+  'setupSheet.wide': '{{count}} columns: scroll right to see them all →',
   'setupSheet.row': 'Row',
   'setupSheet.says': 'Uptimo says',
   'setupSheet.must': 'must fill',

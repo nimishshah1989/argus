@@ -10,12 +10,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { SETUP_SAMPLES, SETUP_TEMPLATES, type SetupTemplateStep } from '@uptimo/shared/setup';
-import { pastedGrid } from '@uptimo/shared/setup-sheet';
+import { onSheet, pastedGrid, type SetupSheet } from '@uptimo/shared/setup-sheet';
 import { SETUP_WORKBOOK_STEPS } from '@uptimo/shared/setup-workbook';
 import { Button, tierClass } from '../../../ui/v2/button.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
+import { pageOf } from './model.js';
 import { getSetupSheet, saveSetupSheet } from './sheet-api.js';
 import { afterSave, gridRows, pasteInto, setCell, withSpare, type GridRow } from './sheet-model.js';
 import { getSetupProgress } from './workbook-api.js';
@@ -124,7 +125,7 @@ function GridHead({ step }: { step: SetupTemplateStep }) {
         <tr className="v2-setup-grid-help">
           <th scope="row" aria-hidden="true" />
           {columns.map((column) => (
-            <td key={column.key}>{column.help}</td>
+            <td key={column.key}>{onSheet(column.help)}</td>
           ))}
           <td />
         </tr>
@@ -140,19 +141,23 @@ function GridHead({ step }: { step: SetupTemplateStep }) {
   );
 }
 
-/** A choice column's choices, offered as the cell is typed into. */
-function Choices({ step }: { step: SetupTemplateStep }) {
+/** What a column offers as it is typed into: its fixed choices, or the codes the list it names has in Uptimo. */
+const offered = (step: SetupTemplateStep, key: string, choices: SetupSheet['choices']) =>
+  SETUP_TEMPLATES[step].find((c) => c.key === key)?.choices ?? choices[key] ?? [];
+
+function Choices({ step, choices }: { step: SetupTemplateStep; choices: SetupSheet['choices'] }) {
   return (
     <>
-      {SETUP_TEMPLATES[step].map((column) =>
-        column.choices ? (
+      {SETUP_TEMPLATES[step].map((column) => {
+        const values = offered(step, column.key, choices);
+        return values.length ? (
           <datalist key={column.key} id={`setup-${step}-${column.key}`}>
-            {column.choices.map((choice) => (
-              <option key={choice} value={choice} />
+            {values.map((value) => (
+              <option key={value} value={value} />
             ))}
           </datalist>
-        ) : null,
-      )}
+        ) : null;
+      })}
     </>
   );
 }
@@ -160,7 +165,13 @@ function Choices({ step }: { step: SetupTemplateStep }) {
 type Grid = ReturnType<typeof useGrid>;
 
 /** One typed row: its number, a cell a column, and Uptimo's word. Leaving the row saves it. */
-function SheetRow(p: { step: SetupTemplateStep; row: GridRow; index: number; grid: Grid }) {
+function SheetRow(p: {
+  step: SetupTemplateStep;
+  row: GridRow;
+  index: number;
+  grid: Grid;
+  choices: SetupSheet['choices'];
+}) {
   const { t } = useTranslation();
   const { row, index, grid } = p;
   const onLeave = (e: FocusEvent<HTMLTableRowElement>) => {
@@ -184,7 +195,11 @@ function SheetRow(p: { step: SetupTemplateStep; row: GridRow; index: number; gri
             data-r={index}
             data-c={col}
             value={row.cells[col] ?? ''}
-            list={column.choices ? `setup-${p.step}-${column.key}` : undefined}
+            list={
+              offered(p.step, column.key, p.choices).length
+                ? `setup-${p.step}-${column.key}`
+                : undefined
+            }
             inputMode={column.kind === 'number' ? 'decimal' : undefined}
             onChange={(e) => grid.type(index, col, e.target.value)}
             onPaste={(e) => onPaste(e, col)}
@@ -199,27 +214,50 @@ function SheetRow(p: { step: SetupTemplateStep; row: GridRow; index: number; gri
   );
 }
 
-function SheetGrid({
-  step,
-  kept,
-}: {
-  step: SetupTemplateStep;
-  kept: Parameters<typeof gridRows>[0];
-}) {
+/** Whether the grid is wider than its card, so the hint above it can say there is more to the right. */
+function useWide() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const measure = () => setWide(box.scrollWidth > box.clientWidth + 1);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
+  return { ref, wide };
+}
+
+function SheetGrid({ step, sheet }: { step: SetupTemplateStep; sheet: SetupSheet }) {
   const { t } = useTranslation();
-  const grid = useGrid(step, kept);
+  const grid = useGrid(step, sheet.rows);
+  const scroll = useWide();
   return (
     <>
-      <div className="v2-setup-grid-scroll">
+      {scroll.wide ? (
+        <p className="v2-crud-hint v2-setup-wide">
+          {t('setupSheet.wide', { count: SETUP_TEMPLATES[step].length })}
+        </p>
+      ) : null}
+      <div className="v2-setup-grid-scroll" ref={scroll.ref}>
         <table className="v2-table v2-setup-grid">
           <GridHead step={step} />
           <tbody>
             {grid.rows.map((row, index) => (
-              <SheetRow key={row.row} step={step} row={row} index={index} grid={grid} />
+              <SheetRow
+                key={row.row}
+                step={step}
+                row={row}
+                index={index}
+                grid={grid}
+                choices={sheet.choices}
+              />
             ))}
           </tbody>
         </table>
-        <Choices step={step} />
+        <Choices step={step} choices={sheet.choices} />
       </div>
       <div className="v2-setup-actions">
         <Button tier="tertiary" onClick={grid.more}>
@@ -228,6 +266,25 @@ function SheetGrid({
       </div>
       <p className="v2-crud-hint">{t('setupSheet.paste')}</p>
     </>
+  );
+}
+
+/**
+ * Rows the list holds that were not saved from this sheet (a file, the list's own page), with the way to see them, so
+ * nobody types them again.
+ */
+function Elsewhere({ step, sheet }: { step: SetupTemplateStep; sheet: SetupSheet }) {
+  const { t } = useTranslation();
+  const saved = sheet.rows.filter((row) => row.state === 'saved').length;
+  const count = sheet.inUptimo - saved;
+  if (count <= 0) return null;
+  return (
+    <p className="v2-crud-hint">
+      {t('setupSheet.elsewhere', { count })}{' '}
+      <Link to={pageOf(step)} className="v2-link">
+        {t('setupSheet.seeThem')}
+      </Link>
+    </p>
   );
 }
 
@@ -279,10 +336,11 @@ export function SheetView({
             />
           ) : null}
         </div>
+        {sheet.data ? <Elsewhere step={step} sheet={sheet.data} /> : null}
         {sheet.isError ? (
           <ErrorState onRetry={() => void sheet.refetch()} />
         ) : sheet.data ? (
-          <SheetGrid key={step} step={step} kept={sheet.data.rows} />
+          <SheetGrid key={step} step={step} sheet={sheet.data} />
         ) : (
           <Skeleton blocks={3} />
         )}

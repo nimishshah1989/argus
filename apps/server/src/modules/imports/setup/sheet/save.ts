@@ -1,5 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 import {
+  SETUP_LISTS,
+  onSheet,
   SETUP_TEMPLATES,
   type SetupRow,
   type SetupSheet,
@@ -19,6 +21,7 @@ import {
 import { readTable, type TableRow } from '../file.js';
 import { runRows } from '../run.js';
 import { STEP_RUNNERS } from '../steps.js';
+import { plantLists } from '../template-file.js';
 
 const STATE: Record<KeptSheetRow['status'], SetupSheetRow['state']> = {
   pending: 'draft',
@@ -36,7 +39,11 @@ function shown(step: SetupTemplateStep, kept: KeptSheetRow): SetupSheetRow {
     row: kept.row,
     cells: kept.cells,
     state: STATE[kept.status],
-    message: kept.error ?? (kept.status === 'imported' ? SAVED : stillToFill(step, kept.cells)),
+    message: kept.error
+      ? onSheet(kept.error)
+      : kept.status === 'imported'
+        ? SAVED
+        : stillToFill(step, kept.cells),
   };
 }
 
@@ -48,6 +55,14 @@ function stillToFill(step: SetupTemplateStep, cells: readonly string[]): string 
   return missing.length ? `Fill ${missing.join(', ')} to save` : 'Not saved yet';
 }
 
+/** For each column that names another list, the codes that list has in Uptimo (saved there from its tab or anywhere). */
+async function choices(tx: PoolClient, step: SetupTemplateStep): Promise<Record<string, string[]>> {
+  const sources = Object.entries(SETUP_LISTS[step] ?? {});
+  if (!sources.length) return {};
+  const { lists } = await plantLists(tx);
+  return Object.fromEntries(sources.map(([key, source]) => [key, [...lists[source]]]));
+}
+
 export async function setupSheet(
   pool: Pool,
   ctx: AuthContext,
@@ -57,6 +72,7 @@ export async function setupSheet(
     step,
     rows: (await setupSheetRows(tx, ctx.tenantId, step)).map((kept) => shown(step, kept)),
     inUptimo: await STEP_RUNNERS[step].count(tx),
+    choices: await choices(tx, step),
   }));
 }
 

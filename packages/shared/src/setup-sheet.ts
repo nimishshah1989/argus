@@ -32,6 +32,8 @@ export const setupSheetSchema = z
     rows: z.array(setupSheetRowSchema),
     /** Rows of this list Uptimo holds, typed here or anywhere else (its page, a file). */
     inUptimo: z.number().int(),
+    /** The codes a column that names another list can take: that list's entries in Uptimo, by column key. */
+    choices: z.record(z.string(), z.array(z.string())),
   })
   .strict();
 export type SetupSheet = z.infer<typeof setupSheetSchema>;
@@ -56,6 +58,12 @@ export type SetupSheetSave = z.infer<typeof setupSheetSaveSchema>;
 
 export const setupSheetSavedSchema = z.object({ rows: z.array(setupSheetRowSchema) }).strict();
 export type SetupSheetSaved = z.infer<typeof setupSheetSavedSchema>;
+
+/** The loaders and help lines speak of files ("Load the Segments file first"); on the sheet the same list is a tab. */
+export const onSheet = (text: string): string =>
+  text
+    .replace(/\bLoad the (.+?) file first\b/g, 'Save it on the $1 tab first')
+    .replace(/\b(\w+) file\b/g, '$1 tab');
 
 /** One quoted cell from `start` (just past its opening quote): its text and where reading goes on. */
 function quotedCell(text: string, start: number): { cell: string; next: number } {
