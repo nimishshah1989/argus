@@ -250,3 +250,134 @@
     justify-items: start;
   }
 }
+
+/* The setup sheet (S90): an Excel-like grid. The table scrolls sideways inside its card; the row number and the
+   headings stay in view. */
+.v2-setup-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-sheet-head > .v2-h2 {
+  margin-right: auto;
+}
+.v2-setup-grid-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.v2-app .v2-setup-sheet .v2-table.v2-setup-grid {
+  width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid th,
+.v2-app .v2-setup-sheet .v2-setup-grid td {
+  padding: 0;
+  vertical-align: middle;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid thead th {
+  position: sticky;
+  top: 0;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 48px;
+  padding: 0 10px;
+  background: var(--color-v2-well);
+  color: var(--color-v2-ink-3);
+  font-weight: 400;
+  text-align: right;
+}
+.v2-setup-must {
+  color: var(--color-v2-bad);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid-help td,
+.v2-app .v2-setup-sheet .v2-setup-grid-example td {
+  padding: 6px 10px;
+  max-width: 220px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: normal;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid-example td {
+  font-style: italic;
+  background: var(--color-v2-well);
+}
+.v2-setup-cell {
+  display: block;
+  width: 100%;
+  min-width: 120px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-setup-cell:hover {
+  background: var(--color-v2-hover);
+}
+.v2-setup-cell:focus {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: -2px;
+  background: var(--color-v2-panel);
+}
+.v2-setup-says {
+  display: block;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 6px 10px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: normal;
+}
+.v2-setup-says-saved {
+  color: var(--color-v2-good);
+}
+.v2-setup-says-problem {
+  color: var(--color-v2-bad);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid tr[data-state='problem'] td {
+  background: var(--color-v2-bad-tint);
+}
+/* Uptimo's word stays in view at the right edge however far the sheet scrolls sideways: it is why the sheet exists. */
+.v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  background: var(--color-v2-panel);
+  box-shadow: -1px 0 0 var(--color-v2-line);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid thead th:last-child {
+  z-index: 3;
+  background: var(--color-v2-well);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):not(:first-child):not(:last-child) {
+  width: 180px;
+  max-width: 220px;
+}
+.v2-app .v2-setup-sheet .v2-setup-says {
+  min-width: 0;
+  max-width: none;
+}
+/* On a phone the sheet scrolls sideways cell by cell; Uptimo's word is the last column, not pinned over the cells. */
+@media (max-width: 560px) {
+  .v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+    position: static;
+    width: 200px;
+    min-width: 200px;
+    max-width: 200px;
+  }
+  .v2-app .v2-setup-sheet .v2-setup-grid tbody th {
+    min-width: 36px;
+    padding: 0 6px;
+  }
+}
