@@ -84,7 +84,12 @@ function takeawaysOf(page: Page, tables: PageTable[], t: TFunction): Takeaways {
   const hours = column(detail, 'Actual hrs');
   return {
     methods: methods
-      ? takeawayFor(itemsOf(methods.table, methods.method, methods.score), { worse: 'high' }, t)
+      ? takeawayFor(
+          itemsOf(methods.table, methods.method, methods.score),
+          { worse: 'high' },
+          t,
+          'Accuracy score',
+        )
       : null,
     months:
       detail && hours >= 0
@@ -92,6 +97,7 @@ function takeawaysOf(page: Page, tables: PageTable[], t: TFunction): Takeaways {
             itemsOf(detail, column(detail, 'Month'), hours),
             { worse: 'high', additive: true },
             t,
+            'Actual hours',
           )
         : null,
   };
