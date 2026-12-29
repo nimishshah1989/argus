@@ -10,7 +10,8 @@
  * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: a machine's name is a link to its page, so
  * each machine chip on the board and on /desk/settings reads `a:` where it read `button:`; no control moved.
  */
-import { BOARD_SHELL, MENU_PHONE, PIN, SHELL, settingsShell } from './board-settings-shell.js';
+import { BOARD_SHELL, PIN, SHELL } from './board-settings-shell.js';
+import { framed } from './board-settings-order-frame.js';
 import { WIDE_LISTS } from './board-settings-order-wide.js';
 import { TREE_PHONE, TREE_WIDE } from './board-settings-order-tree.js';
 
@@ -362,37 +363,6 @@ function guided(path: string, list: string[], after: string): string[] {
   const at = out.indexOf(anchor) + 1;
   const box = [...(RELATED[path] ? [RELATED[path]] : []), 'button: Hide this'];
   return [...out.slice(0, at), ...box, ...out.slice(at)];
-}
-
-/**
- * The Settings menu (29 Dec 2026): an entry's related pages are tabs above the page, before its explanation box.
- * People's logins open from the People list, so a logins page has no tabs.
- */
-const TABS: Record<string, string[]> = {
-  '/settings/machines': ['button: Machines', 'button: Areas and gr'],
-  '/settings/groups': ['button: Machines', 'button: Areas and gr'],
-  '/settings/shifts': ['button: Shifts', 'button: Duty roster'],
-  '/settings/roster': ['button: Shifts', 'button: Duty roster'],
-  '/settings/company': ['button: Name, logo a', 'button: Figures and '],
-  '/settings/audit': ['button: Audit trail', 'button: Audit pack'],
-  '/settings/people': ['button: People', 'button: Who sees wha'],
-  '/settings/glossary': ["button: The plant's ", 'button: Learned word'],
-  '/settings/pm-plans': ['button: PMs per mach', 'button: PM plans'],
-  '/settings/pm-types': ['button: PMs per mach', 'button: PM plans'],
-};
-/** A Settings screen in the new frame: the old page body after the old menu, with the entry's tabs first. */
-function framed(path: string, list: string[], anchor: string, phone: boolean): string[] {
-  if (!path.startsWith('/settings')) return list;
-  if (path === '/settings') return [...settingsShell(phone), ...MENU_PHONE];
-  // The tree's wide list (board-settings-order-tree.ts) is written out with the old menu, which ended at the checklist.
-  const at = path === '/settings/machines' && !phone ? 'a: Data checkli' : anchor;
-  const body = list.slice(list.indexOf(at) + 1);
-  return [
-    ...settingsShell(phone),
-    ...(phone ? ['a: Settings'] : []),
-    ...(TABS[path] ?? []),
-    ...body,
-  ];
 }
 
 /** A phone has no rail pin: the header menu button opens the rail there. */
