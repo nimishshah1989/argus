@@ -18,7 +18,13 @@ export interface SettingsWriter {
 }
 
 export type SettingsPath =
-  'machines' | 'segments' | 'groups' | 'shifts' | 'settings/pm-plans' | 'settings/glossary';
+  | 'machines'
+  | 'segments'
+  | 'groups'
+  | 'shifts'
+  | 'settings/pm-plans'
+  | 'settings/pm-types'
+  | 'settings/glossary';
 
 export function settingsWriter(path: SettingsPath): SettingsWriter {
   const resource = [...RESOURCES, ...LIST_RESOURCES].find((r) => r.path === path);
