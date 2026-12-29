@@ -45,3 +45,5 @@ Nothing removed. The same template and preview as company setup step 4.
 - 29 Dec (Nimish's screenshot): the production switch is on when the machine is counted and says "Counted" or "Not
   counted"; it used to read "Not counted in production data" beside every off switch. The line above the list says
   what it is about. Nothing removed.
+
+Round 3 of the design sweep (29 Dec 2026, polish only, nothing moved or removed from the page): see docs/loop/handoff/settings-polish.md.
