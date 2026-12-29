@@ -67,6 +67,11 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Audit trail at 1440: the filter row starts at the page's left edge, like the heading and Export CSV.
 - Not changed, on purpose: tables whose last row is cut at the bottom of the card. That's the kit's scrolling table box (it scrolls inside), so it belongs to the shared parts. The PM plans phone gap between the title and Edit is handled by the shared thread's PR 1284.
 
+## Round 9
+
+- Audit pack on a phone: the "Fix these before you print" chips stand one under another with 6 px between them (they used to touch).
+- Final count after rounds 7-9, by a fresh reviewer on main: 18 / 21. Not passed: Logins on a phone (the role column sits under the pinned buttons, shared parts / People thread), Setup on a phone (lone dash and bare number, Company setup thread), Audit pack (chip widths; see LIST.md).
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
