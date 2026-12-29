@@ -77,17 +77,17 @@
   "caption": "Hours lost by problem, priced. Demo company; the figures are made up.",
   "hotspots": [
    {
-    "x": 0.136,
-    "y": 0.191,
-    "w": 0.417,
-    "h": 0.198,
+    "x": 0.128,
+    "y": 0.178,
+    "w": 0.425,
+    "h": 0.216,
     "label": "The price of an hour"
    },
    {
-    "x": 0.136,
-    "y": 0.431,
-    "w": 0.844,
-    "h": 0.467,
+    "x": 0.128,
+    "y": 0.425,
+    "w": 0.852,
+    "h": 0.478,
     "label": "Where the money was lost"
    }
   ],
