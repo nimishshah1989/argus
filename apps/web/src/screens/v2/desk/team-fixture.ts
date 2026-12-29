@@ -40,7 +40,8 @@ const paused = ([id, ref]: Key, machineId: string, waitMin: number, waitReason: 
     startedAt: ago(waitMin + 30),
     waitSince: ago(waitMin),
     waitReason,
-    figures: { ...FIGURES, waitMin },
+    // as the server sends it: the open pause is not in waitMin yet, the Team tab adds it from waitSince
+    figures: { ...FIGURES, waitMin: 0 },
   });
 
 const closed = (

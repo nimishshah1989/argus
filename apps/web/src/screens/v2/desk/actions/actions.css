@@ -20,7 +20,8 @@
   line-height: 1.35;
 }
 .v2-app .dact-card[data-tone='loss'] {
-  border-inline-start: 3px solid var(--color-v2-loss);
+  /* 29 Dec polish: ringed in red, not a stripe down one side of a rounded box. */
+  border-color: var(--color-v2-loss);
 }
 .v2-app .dact-card .v2-ack-form {
   margin-top: 4px;

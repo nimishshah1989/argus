@@ -88,7 +88,8 @@ export const TICKET: Ticket = {
   raisedLoginId: null,
   reportedAt: at(78),
   startedAt: at(65),
-  segmentStartedAt: at(65),
+  // Tech A's open stretch: 47 min so far. As the server sends it, activeMin holds finished stretches only (none yet).
+  segmentStartedAt: at(47),
   handoverSince: null,
   waitSince: null,
   machineRunningAt: null,
@@ -105,7 +106,7 @@ export const TICKET: Ticket = {
   closeKind: null,
   figures: {
     responseMin: 13,
-    activeMin: 47,
+    activeMin: 0,
     waitMin: 0,
     vendorMin: 0,
     handoverWaitMin: 0,

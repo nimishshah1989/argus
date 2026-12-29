@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { shareText, waMeUrl } from '@uptimo/shared';
 import type { BreakdownReport, Ticket, TicketDetail, TicketEvent } from '../../../api.js';
 import { maySetLadder } from '../../../components/escalation-history.js';
+import { handsOnSoFar, waitedSoFar } from '../../../components/live-minutes.js';
 import {
   formatMinutes,
   formatTime,
@@ -130,8 +131,11 @@ function minutesCardOf(c: Ctx, ticket: Ticket): TicketModel['minutes'] {
     minutes: number,
     hint?: string,
   ): MinuteFigure => ({ id, label, value: formatMinutes(minutes), hint, yardstick, minutes });
-  const hands = Math.min(elapsed, figures.activeMin);
-  const waiting = Math.min(elapsed - hands, figures.waitMin);
+  // A live ticket counts its open stretch or pause up to now (29 Dec: a paused ticket read "Waiting 0 min").
+  const workMin = handsOnSoFar(ticket, c.now) ?? figures.activeMin;
+  const waitMin = waitedSoFar(ticket, c.now) ?? figures.waitMin;
+  const hands = Math.min(elapsed, workMin);
+  const waiting = Math.min(elapsed - hands, waitMin);
   const rest = elapsed - hands - waiting;
   const part = (id: 'hands' | 'waiting' | 'rest', minutes: number, key: string) => ({
     id,
@@ -156,8 +160,8 @@ function minutesCardOf(c: Ctx, ticket: Ticket): TicketModel['minutes'] {
       ...(down === null
         ? []
         : [figure('downtime', t('detail.tile.downtime'), down, t('detail.hint.stopped'))]),
-      figure('workTime', t('detail.tile.workTime'), figures.activeMin, t('detail.hint.handsOn')),
-      figure('waiting', t('detail.tile.waiting'), figures.waitMin, waitLabel(c, ticket)),
+      figure('workTime', t('detail.tile.workTime'), workMin, t('detail.hint.handsOn')),
+      figure('waiting', t('detail.tile.waiting'), waitMin, waitLabel(c, ticket)),
     ],
   };
 }
