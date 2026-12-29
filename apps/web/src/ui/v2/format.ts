@@ -44,3 +44,34 @@ export function exact(value: number, unit?: string): string {
     ? withUnit(indian(Math.round(value * 100) / 100 || 0, 2), unit)
     : '—';
 }
+
+const MONTH_NAMES = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * A plant day ("2027-01-05", or a timestamp's day) as the engine's tables print it: "05-Jan-2027", and with its weekday
+ * "Tue 05-Jan-2027" where the plant plans by the day (29 Dec sweep: one machine page printed five date styles).
+ * Anything that is not a date stays as it came.
+ */
+export function plantDay(day: string, withWeekday = false): string {
+  const found = /^(\d{4})-(\d{2})-(\d{2})/.exec(day);
+  const month = found ? MONTH_NAMES[Number(found[2]) - 1] : undefined;
+  if (!found || !month) return day;
+  const text = `${found[3]}-${month}-${found[1]}`;
+  if (!withWeekday) return text;
+  const weekday = WEEKDAYS[new Date(`${found[1]}-${found[2]}-${found[3]}T00:00:00Z`).getUTCDay()];
+  return `${weekday} ${text}`;
+}

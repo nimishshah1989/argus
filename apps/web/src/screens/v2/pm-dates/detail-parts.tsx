@@ -132,6 +132,7 @@ export function History({
   const when = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     dateStyle: 'medium',
     timeStyle: 'short',
+    hourCycle: 'h23',
   });
   const lines = [...(detail?.history ?? [])].reverse();
   return (

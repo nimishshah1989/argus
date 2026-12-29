@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MachineFile } from '@uptimo/shared';
+import { plantDay } from '../../../ui/v2/format.js';
 import { Button } from '../../../ui/v2/button.js';
 import { EngineTable } from '../../../ui/v2/domain/engine-table.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -36,7 +37,12 @@ function useDay() {
     month: 'short',
     year: 'numeric',
   });
-  return (iso: string) => format.format(new Date(iso));
+  return (iso: string) => {
+    if (i18n.language !== 'en') return format.format(new Date(iso));
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return plantDay(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+  };
 }
 
 function Upload({ machineId }: { machineId: string }) {

@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { pmPlanTitle, type PmOccurrenceListReply, type PmPlanReply } from '@uptimo/shared';
 import { http } from '../../../data/index.js';
+import { plantDay } from '../../../ui/v2/format.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { useDocHead } from '../doc-head/DocHead.js';
@@ -254,7 +255,11 @@ function Suggestions({
         <ul className="v2-pm-next">
           {days.map((day) => (
             <li key={day}>
-              <span className="v2-num">{dayText.format(new Date(`${day}T00:00:00Z`))}</span>
+              <span className="v2-num">
+                {i18n.language === 'en'
+                  ? plantDay(day, true)
+                  : dayText.format(new Date(`${day}T00:00:00Z`))}
+              </span>
               <Button small disabled={add.isPending} onClick={() => add.mutate(day)}>
                 {t('review.upkeep.next.add')}
               </Button>

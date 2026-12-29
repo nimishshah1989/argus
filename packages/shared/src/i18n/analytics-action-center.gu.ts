@@ -83,6 +83,7 @@ export const analyticsActionCenterGu = gujarati(analyticsActionCenterEn, {
   'analytics.screen.data-checklist': 'ડેટા ચેકલિસ્ટ',
   'analytics.asOf': '{{date}} સુધીના રેકોર્ડ',
   'analytics.notComputed': 'હજી ગણાયું નથી',
+  'analytics.notComputed.sub': 'બ્રેકડાઉન નોંધાય અને બંધ થાય પછી અહીં આંકડા દેખાશે.',
   'analytics.drill.open': 'હરોળો જુઓ',
   'analytics.teamFocus.listTitle': 'આ મહિનાની કામગીરી',
   'analytics.teamFocus.openOf': '{{total}} માંથી {{open}} ખુલ્લી',

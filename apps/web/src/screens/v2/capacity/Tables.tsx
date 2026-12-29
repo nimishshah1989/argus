@@ -92,7 +92,11 @@ function stoppedColumns(t: T, byId: ById): Column<StoppedMachine>[] {
       key: 'since',
       label: t('capacity.col.since'),
       cell: (r) =>
-        new Date(r.reportedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+        new Date(r.reportedAt).toLocaleString('en-IN', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+          hourCycle: 'h23',
+        }),
       sortBy: (r) => r.reportedAt,
     },
     {

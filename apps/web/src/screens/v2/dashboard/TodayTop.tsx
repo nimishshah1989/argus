@@ -31,6 +31,7 @@ export function Now() {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    hourCycle: 'h23',
   }).format(now);
   return (
     <time className="v2-sub v2-num today-now" dateTime={now.toISOString()}>

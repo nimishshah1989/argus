@@ -136,10 +136,15 @@ export function PrintedDataTable({
       subtotal={(r) => QUARTER_LINE.test(r.cells[0]?.text ?? '')}
       cutNote={t('elevate.cutNote')}
       takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
-      onOpen={(r) => {
-        const first = r.cells.flatMap((c) => c.chips)[0];
-        if (first) open(first);
-      }}
+      // A table whose rows name nothing has no Open buttons (29 Dec sweep: "Open" on rows that opened nothing).
+      onOpen={
+        table.rows.some((cells) => cells.some((c) => c.chips.length > 0))
+          ? (r) => {
+              const first = r.cells.flatMap((c) => c.chips)[0];
+              if (first) open(first);
+            }
+          : undefined
+      }
     />
   );
 }

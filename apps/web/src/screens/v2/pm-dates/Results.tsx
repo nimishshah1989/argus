@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { TicketLink } from './TicketLink.js';
 import type { PmFiguresReply } from '@uptimo/shared';
 import { ApiError } from '../../../data/index.js';
+import { plantDay } from '../../../ui/v2/format.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
@@ -35,7 +36,8 @@ function useLongDay() {
     year: 'numeric',
     timeZone: 'UTC',
   });
-  return (day: string) => format.format(new Date(`${day}T00:00:00Z`));
+  return (day: string) =>
+    i18n.language === 'en' ? plantDay(day) : format.format(new Date(`${day}T00:00:00Z`));
 }
 
 function Machine({
