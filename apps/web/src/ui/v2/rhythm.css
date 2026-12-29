@@ -465,7 +465,7 @@
 /* 29. The Settings menu keeps its full 264 px on every load (29 Dec sweep: on some first loads its list was squeezed
    to ~140 px and wrapped one word a line): its list always fills the menu, and the menu doesn't animate its width. */
 @media (min-width: 761px) {
-  .v2-app .v2-frame[data-rail='own'] .v2-rail {
+  .v2-app.v2-frame[data-rail='own'] .v2-rail {
     transition-property: none;
   }
   .v2-app .v2-rail-own > :is(nav, .v2-settings-groups) {
