@@ -1,6 +1,7 @@
 /** Column matching for a company's own file (S83, ADR 0342). */
 export const setupColumnsEn = {
   'setup.columns.title': 'Your columns',
+  'setup.columns.table': 'What each column is read as',
   'setup.columns.found_one': '{{file}} · {{rows}} rows · 1 column found',
   'setup.columns.found_other': '{{file}} · {{rows}} rows · {{count}} columns found',
   'setup.columns.how':
