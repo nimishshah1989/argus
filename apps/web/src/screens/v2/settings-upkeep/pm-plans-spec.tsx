@@ -36,13 +36,15 @@ export function pmPlanNextDate(
 /** The plant's PM plans (ticket 49a): one recurring plan per machine or category, edited on a generated page. */
 
 const machines = { key: 'machines', path: '/api/v1/machines' };
-/** "10 Feb 2027" for a stored day, the way every other Settings page writes a date (design sweep, 29 Dec). */
+/** "21 Dec" for a day this year, "10 Feb 2027" for another year: the way every other Settings page writes a date
+ *  (design sweep, 29-30 Dec). */
 function shortDay(day: string): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  const thisYear = day.slice(0, 4) === String(new Date().getFullYear());
   return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
     day: 'numeric',
     month: 'short',
-    year: 'numeric',
+    ...(thisYear ? {} : { year: 'numeric' as const }),
     timeZone: 'UTC',
   });
 }
