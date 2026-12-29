@@ -21,7 +21,7 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Every crud list: On/Off is the shared state label (green On, grey Off), not a bare grey word (`crud-page.tsx`
   `OnOff`, agreed with the shared-parts thread).
 
-## Round 3 (this PR)
+## Round 3 (PR 1263, merged b4a17df)
 
 - Who sees what: the role whose rights are open below is marked in the row of roles; Save, "See the app as" and the
   logins line have room between them.
@@ -31,10 +31,18 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
   counts the matches.
 - Part and fault learning: "Close-outs checked so far" ends the intro instead of floating on its own line.
 
+## Round 4 (this PR, CSS only)
+
+- Company details: the two language menus use the text boxes' type size and inset; tick boxes and the logo picker
+  in the app's ink instead of the browser's blue.
+- Services: in AMC and warranty, Add sits on the new name's line like the other two cards.
+- Who sees what: the row of roles starts clear of the map card.
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
 scroll cutting the last row (low priority), phone crud rows. Severity and SLA (`desk-settings`) was not in this
 thread's folders. Audit pack figures "187 breakdowns" vs "224 have no root cause" use different periods; not changed.
 Translations shows the app's own keys: that is the page's job. PM plans "(11 days)" wording and the overdue row
-mark, Approvals "(no switch)" heading: wording, not polish. Shifts 18:29 vs 18:30 is the demo data.
+mark, Approvals "(no switch)" heading: wording, not polish. Shifts 18:29 vs 18:30 is the demo data. Date boxes show
+mm/dd/yyyy only in an en-US browser (the browser's own date picker follows the phone or PC language).
