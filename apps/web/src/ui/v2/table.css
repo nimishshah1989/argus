@@ -55,7 +55,18 @@
   width: 100%;
   border-collapse: collapse;
 }
-.v2-table th {
+/* The head look is for column headings only: a row's own name (th scope="row") reads as body text, middle of its row
+   (29 Dec sweep: Floor phones and "Who worked on it" names sat small and grey at the foot of their rows). */
+.v2-table tbody th {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--color-v2-line);
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+  text-align: left;
+  vertical-align: middle;
+}
+.v2-table thead th {
   position: sticky;
   top: 60px;
   z-index: 1;

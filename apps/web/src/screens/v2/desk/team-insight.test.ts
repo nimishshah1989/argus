@@ -65,7 +65,7 @@ describe('Team over the frozen plant', () => {
       [...working, ...paused].map((r) => [r.ref, r.machine, r.name, r.role, r.state, r.minutes]),
     ).toEqual([
       ['TKT-0409', 'LT-08', 'Tech A', 'Lead', 'In progress', '2 h 24 min'],
-      ['TKT-0414', 'CNC-02', 'Tech B', 'Lead', 'In progress', '2 h 0 min'],
+      ['TKT-0414', 'CNC-02', 'Tech B', 'Lead', 'In progress', '2 h'],
       ['TKT-0414', 'CNC-02', 'Tech A', 'Support', 'In progress', '0 min'],
       ['TKT-0412', 'VC-03', 'Tech B', 'Lead', 'In progress', '30 min'],
       ['TKT-0395', 'VC-17', 'Tech B', 'Lead', 'Paused · vendor_visit', '30 min'],
@@ -104,7 +104,7 @@ describe('Team over the frozen plant', () => {
     const { cancelled } = team();
     expect(cancelled.state).toBe('ready');
     expect(cancelled.rows.map((row) => [row.ref, row.machine, row.time])).toEqual([
-      ['TKT-0370', 'DRL-04', '3 h 0 min ago'],
+      ['TKT-0370', 'DRL-04', '3 h ago'],
     ]);
   });
 
@@ -124,7 +124,7 @@ describe('Team over the frozen plant', () => {
         '2026-11',
         'November 2026',
         [
-          ['Tech B', '1 h 0 min', null],
+          ['Tech B', '1 h', null],
           ['Tech A', '45 min', null],
         ],
       ],
