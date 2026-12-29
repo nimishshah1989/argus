@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ServiceExpiryReply } from '@uptimo/shared';
-import { expiryRows, expirySummary, monthCounts, nextMonths } from './contracts.js';
+import { expiryRows, expirySummary, monthCounts, nextMonths } from './expiry.js';
 
 /** ADR 0344: states by each line's own reminder, the four tiles and the 12 months of what ends or falls due. */
 

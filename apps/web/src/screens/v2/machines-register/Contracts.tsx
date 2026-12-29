@@ -24,7 +24,7 @@ import {
   nextMonths,
   type ExpiryRow,
   type ExpirySummary,
-} from './contracts.js';
+} from './expiry.js';
 
 /**
  * Contracts and tests (S82b, ADR 0344), a view of the Machines register: the answer, four tiles, what ends or falls
