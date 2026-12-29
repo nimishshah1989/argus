@@ -38,8 +38,10 @@ function Entry({ item }: { item: GuideItem }) {
           {links.map((link) => (
             <li key={link.figure}>
               <Link to={link.href} className="v2-link">
-                {t('analytics.guide.openFigure')} —{' '}
-                <span>{t(FIGURE_LABELS[link.figure] ?? 'analytics.figure.unknown')}</span>
+                {/* One text run: the link is inline-flex, which drops a space standing alone between two children. */}
+                <span>
+                  {`${t('analytics.guide.openFigure')} — ${t(FIGURE_LABELS[link.figure] ?? 'analytics.figure.unknown')}`}
+                </span>
               </Link>
             </li>
           ))}
