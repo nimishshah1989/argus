@@ -108,6 +108,8 @@ describe('the people list fits a laptop and says each thing once (29 Dec)', () =
     expect(peopleSpec.open!.labelKey(asha, ctx)).toBe('people.open');
     expect(peopleSpec.open!.labelKey(omi, ctx)).toBe('people.giveLogin');
     expect(peopleSpec.open!.href(asha)).toBe('?person=p1');
+    // 29 Dec: one button per row; the person's page edits the details.
+    expect(peopleSpec.open!.only).toBe(true);
   });
 
   it('filters by team with a dropdown, not a chip per team', () => {

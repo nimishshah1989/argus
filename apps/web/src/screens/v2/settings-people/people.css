@@ -12,12 +12,12 @@
   color: var(--color-v2-ink);
   font-weight: 600;
 }
-/* "Some of it": grey, underlined with dots, so it reads apart from all of it without a colour alone. */
-.v2-people-mark[data-state='part'] {
+/* "Some of it" says so in words, under the part's name so the four places keep their width (29 Dec: grey dotted text
+   read as a link or as off). */
+.v2-people-part {
+  display: block;
   color: var(--color-v2-ink-3);
   font-weight: 400;
-  text-decoration: underline dotted;
-  text-underline-offset: 3px;
 }
 .v2-people-person {
   display: grid;

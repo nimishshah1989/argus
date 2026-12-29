@@ -8,8 +8,10 @@ export const peopleEn = {
   'people.empty': 'No people yet.',
   'people.add': 'Add person',
   'people.intro':
-    'Everyone at the plant, with or without a login. Give login lets a person sign in. Under Access, a part of the app in black means all of it, grey with a dotted line means some of it (open the person to see which), and an empty place means none.',
+    'Everyone at the plant, with or without a login. Press a name to see and change everything about that person, including giving them a login.',
   'people.teamCell': 'Team and cell',
+  'people.details.edit': 'Edit details',
+  'people.mark.partWord': '(part)',
   'people.levelAll': 'All levels',
   'people.phoneShort': 'Phone',
   'people.level.off': 'Switched off',

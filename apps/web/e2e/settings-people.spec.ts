@@ -54,18 +54,19 @@ test('admin adds a person, is told the international number format, then edits t
   await form.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(form).toBeHidden();
 
-  await findPerson(page, name);
-  await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
-  // 29 Dec: the list keeps a person without a login on one row with Give login; the last sign-in is on Logins.
-  await expect(page.getByRole('link', { name: 'Give login', exact: true }).first()).toBeVisible();
-  await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
+  // 29 Dec: one button per row; the person's own page holds Edit details and Switch off.
+  const openPerson = async () => {
+    await findPerson(page, name);
+    await page.getByRole('link', { name: 'Give login', exact: true }).first().click();
+    await page.getByRole('button', { name: 'Edit details', exact: true }).click();
+  };
+  await openPerson();
   const edit = page.getByRole('form', { name: `Edit ${name}` });
   await edit.getByLabel('Cell', { exact: true }).fill('7');
   await edit.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(edit).toBeHidden();
-  await page.reload();
-  await findPerson(page, name);
-  await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
+  await page.goto('/settings/people');
+  await openPerson();
   await expect(
     page.getByRole('form', { name: `Edit ${name}` }).getByLabel('Cell', { exact: true }),
   ).toHaveValue('7');
@@ -77,13 +78,13 @@ test('switching a person off asks a reason and keeps them off', async ({ page })
   await signIn(page, 'admin');
   await page.goto('/settings/people');
 
-  // 29 Dec: a row's buttons are Edit and Open; switching off is the bulk bar's, over the ticked people.
+  // 29 Dec: switching one person off is on their own page, with the reason first.
   await findPerson(page, name);
-  await page.getByRole('checkbox', { name: `Select ${name}`, exact: true }).check();
+  await page.getByRole('link', { name: 'Give login', exact: true }).first().click();
   await page.getByRole('button', { name: 'Switch off', exact: true }).click();
-  const form = page.getByRole('form', { name: 'Switch off 1 person' });
+  const form = page.getByRole('form', { name: `Switch off ${name}` });
   await expect(form).toBeVisible();
-  await expect(form).toContainText('Everyone ticked is switched off with this reason.');
+  await expect(form).toContainText('clears their mobile number');
   await expect(form.getByRole('button', { name: 'Switch off', exact: true })).toBeDisabled();
   await form.getByLabel('Reason', { exact: true }).fill('Retired at the end of the shift');
   await form.getByRole('button', { name: 'Switch off', exact: true }).click();

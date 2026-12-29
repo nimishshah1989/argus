@@ -150,7 +150,12 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
    * The row's own page (a person): its button sits in the action column beside Edit. A switched-off row shows its
    * Switch on there instead, switching off is the bulk bar's, and the list has no On/Off column (the row says it).
    */
-  open?: { labelKey: (row: Row, c: CrudCtx) => LabelKey; href: (row: Row) => string };
+  open?: {
+    labelKey: (row: Row, c: CrudCtx) => LabelKey;
+    href: (row: Row) => string;
+    /** The row's page edits it too, so the row has this one button and no Edit (29 Dec). */
+    only?: true;
+  };
   /** Phone rows grouped under a heading (groups under their segment). */
   section?: (row: Row, c: CrudCtx) => { key: string; title: string; lead?: ReactNode };
   /** `false`: no switch on the list (a machine's status is a field). A switch config: a labelled switch. Default: Switch off/on button. */

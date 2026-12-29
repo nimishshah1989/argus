@@ -62,3 +62,11 @@ Nimish, 29 Dec: the table ran off the right edge, the grey line was cut off and 
 | Open / Give login, Edit  | S81          | moved   | the action column pinned at the right edge, same place on every row                                                                 |
 | Switch off one person    | kit          | moved   | tick the person, bulk bar "Switch off" (reason asked); a switched-off row shows Switch on                                           |
 | Team chips, level chips  | S81          | changed | two dropdowns beside the search, "All teams" and "All levels"                                                                       |
+
+## One button per row, "(part)" in words (29 Dec 2026)
+
+| Item                    | Source | v2      | Where in v2                                                                        |
+| ----------------------- | ------ | ------- | ---------------------------------------------------------------------------------- |
+| Edit a person's details | kit    | moved   | person page, "Edit details" (same form and fields)                                 |
+| Switch off one person   | kit    | moved   | person page, "Switch off" with the reason and its hint; bulk bar keeps it for many |
+| Some of a part          | S81    | changed | "(part)" written under the part's name; the intro's legend sentence is gone        |

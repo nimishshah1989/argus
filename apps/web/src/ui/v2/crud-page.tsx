@@ -2,6 +2,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
 import type {
@@ -79,13 +80,22 @@ const textOf = <Row extends CrudRow>(row: Row, name: string) =>
 const nameIn = <Row extends CrudRow>({ spec, ctx }: PageProps<Row>, row: Row) =>
   spec.look?.(row, ctx).title ?? textOf(row, spec.fields[0]!.name);
 
-function FirstCell(p: { look?: CrudLook; text: string }) {
+/** The row's name; with a page of its own (`spec.open`), the name opens it too, so every row opens by its name. */
+function FirstCell(p: { look?: CrudLook; text: string; href?: string }) {
   const { look } = p;
   if (!look) return <>{p.text}</>;
   return (
     <>
       {look.lead}
-      <strong>{look.title}</strong>
+      <strong>
+        {p.href ? (
+          <Link className="v2-crud-name" to={p.href}>
+            {look.title}
+          </Link>
+        ) : (
+          look.title
+        )}
+      </strong>
       {look.sub ? (
         <span className="v2-crud-sub" data-repeats={look.subRepeats ? '' : undefined}>
           {look.sub}
@@ -121,7 +131,13 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
     key: first.name,
     label: t(first.labelKey),
     sortBy: (r) => nameIn(p, r),
-    cell: (r) => <FirstCell look={spec.look?.(r, ctx)} text={textOf(r, first.name)} />,
+    cell: (r) => (
+      <FirstCell
+        look={spec.look?.(r, ctx)}
+        text={textOf(r, first.name)}
+        href={spec.open?.href(r)}
+      />
+    ),
   });
   const rest: Column<Row>[] = spec.look
     ? (spec.columns ?? []).map((col, i) => ({
