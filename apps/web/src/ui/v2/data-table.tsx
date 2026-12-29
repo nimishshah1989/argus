@@ -454,9 +454,14 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
  * When a filter, a sort or a search changes the rows, they re-flow in.
  */
 /** The table as drawn: when its screen wired no row action, a row opens the thing it names, in the drawer. */
-function useRowOpen<R>(given: TableProps<R>): TableProps<R> {
+function useRowOpen<R>(table: TableProps<R>): TableProps<R> {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
+  // A table with no rows at all says so plainly; "Nothing matches this filter" is for a filter that hid them (29 Dec sweep).
+  const given =
+    table.rows.length === 0
+      ? { ...table, words: { ...table.words, noResults: t('analytics.table.empty') } }
+      : table;
   if (given.onOpen || !given.rows.some((row) => entityOfRow(row))) return given;
   return {
     ...given,

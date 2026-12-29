@@ -60,7 +60,7 @@ describe('the v2 Data Checklist on its fixture', () => {
   it('says so when every check passes', () => {
     const clear = render({ ...model, groups: [], records: [] });
     expect(text(clear)).toContain('Every check passes. The figures can be trusted.');
-    expect(text(clear)).toContain('No record matches this search and filter.');
+    expect(text(clear)).toContain('No rows to show.');
   });
 });
 
