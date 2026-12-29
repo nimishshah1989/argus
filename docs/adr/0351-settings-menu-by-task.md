@@ -9,7 +9,7 @@ Date: 29 Dec 2026 · Thread "Make every settings page clear and working". Nimish
 3. **Old addresses stay.** `/settings/<page>` opens the same page with its entry marked. No route changes.
 4. **"Find a setting"** at the top of the menu matches entry names, tab names and each page's "What this page is" line.
 5. **Inside Settings, its menu takes the app menu's place** (`Shell` `rail` prop): Back at the top returns to the last page outside Settings in this tab (Today if none), the Desk at the foot. A phone opens the same menu from the header's menu button.
-6. **The open entry is marked like the Desk button** (filled accent).
+6. **The open entry is marked lightly** (white row, bold, an accent bar on its left), so it never looks like the Desk button.
 
 ## Why
 
