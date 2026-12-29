@@ -1,7 +1,8 @@
 /* eslint-disable i18next/no-literal-string -- keys, prop values and typed unions only; every visible word goes through t() */
-import { useMemo, type ReactNode } from 'react';
+import { useEffect, useMemo, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
 import type {
@@ -253,7 +254,7 @@ function SaveSheet<Row extends CrudRow>(
       title={row ? t('kit.crud.editTitle', { name: nameIn(p, row) }) : p.add}
       submitLabel={t('kit.crud.save')}
       fields={sheetFields(spec, row, ctx)}
-      initial={row ? c.valuesOf(row) : {}}
+      initial={row ? c.valuesOf(row) : (c.saving.sheet?.initial ?? {})}
       note={spec.note ? (values) => spec.note!(values, row, ctx) : undefined}
       footnote={spec.footnoteKey ? t(spec.footnoteKey) : undefined}
       offlineAllowed={false}
@@ -330,6 +331,29 @@ function Sheets<Row extends CrudRow>(p: PageProps<Row> & { add: string }) {
   return c.bulk.action ? <BulkSheet {...p} action={c.bulk.action} /> : null;
 }
 
+/**
+ * A link may open the page's add form at once, filled in: `?add=<spec key>&<field>=<value>` (29 Dec, Bhaven's call:
+ * "Add or change" on a machine page lands on the asset register with that machine already picked). Only the form's
+ * own field names are read, and the address is cleaned so Back or a reload does not open it again.
+ */
+function useAddLink<Row extends CrudRow>(
+  spec: CrudSpec<Row>,
+  open: (row: Row | null, initial?: Record<string, string>) => void,
+): void {
+  const [params, setParams] = useSearchParams();
+  const asked = params.get('add') === spec.key && spec.addable !== false;
+  useEffect(() => {
+    if (!asked) return;
+    const names = new Set(spec.fields.map((f) => f.name));
+    const initial = Object.fromEntries([...params].filter(([name]) => names.has(name)));
+    open(null, initial);
+    const rest = new URLSearchParams(params);
+    for (const name of ['add', ...names]) rest.delete(name);
+    setParams(rest, { replace: true });
+    // Once per link: the address is cleaned at once, so the form does not open again.
+  }, [asked]);
+}
+
 /** A settings page generated from one `CrudSpec`, the kit's look: list, add, edit, switch off and on; never delete. */
 export function CrudPage<Row extends CrudRow>({
   spec,
@@ -345,6 +369,7 @@ export function CrudPage<Row extends CrudRow>({
   const ctx: CrudCtx = { lookups: c.lookups, t, timeZone: config.data?.timeZone };
   const add = t(spec.addKey ?? 'kit.crud.add');
   const outcome = c.bulk.outcome;
+  useAddLink(spec, c.saving.open);
   return (
     <div className="v2-crud">
       {/* The page heads itself, so an empty list keeps its heading; the table under it does not repeat it. */}
