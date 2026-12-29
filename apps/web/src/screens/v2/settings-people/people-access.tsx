@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import type { PersonAdmin } from '@uptimo/shared/people';
@@ -46,6 +46,11 @@ function Phones({ logins }: { logins: ReturnType<typeof useAccessData>['logins']
 export function PeopleAccess({ people, children }: { people: PersonAdmin[]; children: ReactNode }) {
   const { t } = useTranslation();
   const data = useAccessData(true);
+  // one object per change of the map or the logins, so the list's spec is not rebuilt on every render
+  const access = useMemo(
+    () => ({ roles: data.roles, logins: data.logins }),
+    [data.roles, data.logins],
+  );
   const [params, setParams] = useSearchParams();
   const id = params.get('person');
   const person = id ? people.find((row) => row.id === id) : undefined;
@@ -55,7 +60,7 @@ export function PeopleAccess({ people, children }: { people: PersonAdmin[]; chil
     setParams(rest);
   };
   return (
-    <AccessData.Provider value={{ roles: data.roles, logins: data.logins }}>
+    <AccessData.Provider value={access}>
       {children}
       <Phones logins={data.logins} />
       <div className="v2-crud">

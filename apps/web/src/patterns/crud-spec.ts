@@ -94,6 +94,8 @@ export interface CrudBulkAction<Row> {
   run: (row: Row, values: Record<string, string>) => Promise<number | void>;
   /** The success line when the action has its own count to report, with `{{extra}}`. */
   doneKey?: LabelKey;
+  /** Who the action reaches and where they stand now, listed in the confirmation before it runs. */
+  preview?: (rows: Row[], c: CrudCtx) => string;
 }
 export interface CrudBulk<Row> {
   actions: CrudBulkAction<Row>[];
@@ -126,6 +128,8 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   };
   /** One more chip after the filters: the rows `test` passes, with their count ("2 machines not counted"). */
   flag?: { labelKey: LabelKey; icon: IconComponent; test: (row: Row) => boolean };
+  /** More chips after the filter's own (a second way to narrow the list, such as People by level). */
+  chips?: (c: CrudCtx) => { code: string; name: string; test: (row: Row) => boolean }[];
   search?: { labelKey: LabelKey; text: (row: Row, c: CrudCtx) => string };
   /** Phone rows grouped under a heading (groups under their segment). */
   section?: (row: Row, c: CrudCtx) => { key: string; title: string; lead?: ReactNode };

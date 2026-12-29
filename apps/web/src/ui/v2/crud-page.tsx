@@ -12,7 +12,7 @@ import type {
   CrudSpec,
   Lookups,
 } from '../../patterns/crud-spec.js';
-import { BulkBar, useBulk, useSave, useSwitch } from './crud-actions.js';
+import { BulkBar, bulkNote, picked, useBulk, useSave, useSwitch } from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
 import { sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
@@ -203,7 +203,7 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
 
 /** The chips over the list: all, one per filter option, then the flag; each carries its count. */
 function chipsOf<Row extends CrudRow>(spec: CrudSpec<Row>, rows: Row[], ctx: CrudCtx) {
-  if (!spec.filter && !spec.flag) return [];
+  if (!spec.filter && !spec.flag && !spec.chips) return [];
   const count = (test: (r: Row) => boolean) => rows.filter(test).length;
   const chips: FilterChip<Row>[] = spec.filter
     ? [{ key: 'all', label: `${ctx.t(spec.filter.allKey)} ${rows.length}` }]
@@ -212,6 +212,8 @@ function chipsOf<Row extends CrudRow>(spec: CrudSpec<Row>, rows: Row[], ctx: Cru
     const test = (r: Row) => spec.filter!.of(r, ctx) === o.code;
     chips.push({ key: o.code, label: `${o.name} ${count(test)}`, test });
   }
+  for (const o of spec.chips?.(ctx) ?? [])
+    chips.push({ key: `more-${o.code}`, label: `${o.name} ${count(o.test)}`, test: o.test });
   if (spec.flag)
     chips.push({
       key: 'flag',
@@ -319,7 +321,7 @@ function BulkSheet<Row extends CrudRow>(p: PageProps<Row> & { action: CrudBulkAc
         { name: 'reason', label: t('kit.crud.reason'), required: true, multiline: true },
         ...extra,
       ]}
-      description={action.hintKey ? t(action.hintKey) : undefined}
+      description={bulkNote(action, picked(c.items, c.bulk.selected), ctx)}
       offlineAllowed={false}
       pending={c.bulk.running}
       error={c.bulk.error}
