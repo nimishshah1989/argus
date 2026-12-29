@@ -5,7 +5,9 @@ import {
   countdown,
   exportPath,
   flagged,
+  isOlder,
   lineWord,
+  newestVersion,
   problemLines,
   spacedCode,
   statusWord,
@@ -92,6 +94,17 @@ describe('floor phones words', () => {
     );
     expect(countdown(581_000)).toBe('9:41');
     expect(spacedCode('K7Q2M9XA4TRB')).toBe('K7Q2 M9XA 4TRB');
+  });
+});
+
+describe('floor phone app versions', () => {
+  it('finds the newest build and marks older ones, part by part', () => {
+    const newest = newestVersion(['0.4.9', null, '0.4.10', '0.4.2']);
+    expect(newest).toBe('0.4.10');
+    expect(isOlder('0.4.9', newest)).toBe(true);
+    expect(isOlder('0.4.10', newest)).toBe(false);
+    expect(isOlder(null, newest)).toBe(false);
+    expect(newestVersion([null])).toBeNull();
   });
 });
 

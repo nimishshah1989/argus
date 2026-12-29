@@ -305,6 +305,13 @@ describe('what HR sees', () => {
     });
     const third = await withTenant(db.app, PLANT, (tx) => watchTenant(tx, null, PLANT, new Date()));
     expect(third.cleared).toBe(1);
+    const log = floorPersonLogSchema.parse(
+      (await call('GET', `/api/v1/floor/people/${WORKER}`, 'sup')).json(),
+    );
+    // quiet from the last report (20 min ago) until it cleared: S77's "(N min)" in the last 30 days
+    expect(log.month.quietAlerts).toBe(1);
+    expect(log.month.quietMinutes).toBeGreaterThanOrEqual(19);
+    expect(log.month.quietMinutes).toBeLessThanOrEqual(21);
   });
 
   it('keeps notes beside a line, with the writer and time', async () => {
