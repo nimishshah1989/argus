@@ -180,6 +180,8 @@ export function GlossaryView() {
 }
 
 /** The analytics profile: still one form; the takeaway and a bar say how many numbers are not set yet. */
+const FIGURES_STEP = 'figures' as const;
+
 export function ProfileView() {
   const { t } = useTranslation();
   const rows = useQuery({
@@ -193,6 +195,7 @@ export function ProfileView() {
   return (
     <CrudPage
       spec={analyticsProfileSpec}
+      tools={() => <UploadPanel step={FIGURES_STEP} />}
       lead={
         top && top.total > 0 ? (
           <>

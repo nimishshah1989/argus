@@ -1,8 +1,10 @@
 import { z } from 'zod';
 import { PM_READING_UNITS } from './pm-checklist-item.js';
 import { SETUP_MORE_TEMPLATES } from './setup-more.js';
+import { SETUP_RULE_TEMPLATES } from './setup-rules.js';
 
 export * from './setup-more.js';
+export * from './setup-rules.js';
 
 /**
  * Company setup (ADR 0135): the steps an admin walks through to bring a plant onto the platform, and the
@@ -43,6 +45,9 @@ export const SETUP_TEMPLATE_STEPS = [
   'service-types',
   'duty-roster',
   'logins',
+  'escalation-ladder',
+  'sla',
+  'figures',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -60,6 +65,9 @@ export const SETUP_STEPS = [
   'service-types',
   'services',
   'duty-roster',
+  'sla',
+  'escalation-ladder',
+  'figures',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
@@ -249,6 +257,7 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
     },
   ],
   ...SETUP_MORE_TEMPLATES,
+  ...SETUP_RULE_TEMPLATES,
 };
 
 export { SETUP_SAMPLES } from './setup-samples.js';

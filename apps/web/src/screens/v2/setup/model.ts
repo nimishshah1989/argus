@@ -38,6 +38,9 @@ const PAGE: Record<SetupStep, string> = {
   'service-types': '/settings/registers',
   'duty-roster': '/settings/roster',
   logins: '/settings/people',
+  sla: '/desk/settings',
+  'escalation-ladder': '/settings/ladder',
+  figures: '/settings/analytics-profile',
 };
 
 /** The settings page that lists a step's rows. */
