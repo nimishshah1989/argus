@@ -77,13 +77,11 @@
 .v2-table:has(.v2-people-level-pill) :is(th, td):nth-child(2) {
   min-width: 104px;
 }
-/* On a phone (29 Dec checklist: tables become a clear short list): name, level and the row's button only. The team is
-   the Team filter's, shift, access and phone are on the person's page; ticking many people is a laptop job. */
+/* On a phone (29 Dec checklist: tables become a clear short list): tick, name, shift and the row's button, which says
+   Open, Give login (no login) or Switch on (switched off). Team, level, access and phone are on the person's page. */
 @media (max-width: 640px) {
   .v2-table:has(.v2-people-level-pill)
-    :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(n + 6)):not(
-      .v2-row-action
-    ) {
+    :is(th, td):is(:nth-child(3), :nth-child(n + 5)):not(.v2-row-action) {
     display: none;
   }
   .v2-table:has(.v2-people-level-pill) :is(th, td):nth-child(2) {

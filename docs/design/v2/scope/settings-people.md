@@ -83,4 +83,4 @@ Nimish 17:57Z: Bhaven already uses this page, so nothing moves; only the look is
 | Status chips           | S81    | added   | Everyone, Can sign in, No login, Switched off, each with its count                               |
 | Upload People / Logins | S83    | same    | both buttons, same names, now on one line with Add person; each opens under the line             |
 | Erased-name flag       | S81    | changed | amber tag "Check: same name as a removed person" under the job title                             |
-| Phone (390 px)         | kit    | changed | name, level and the row's button only; no sideways scroll                                        |
+| Phone (390 px)         | kit    | changed | tick, name, shift and the row's button; no sideways scroll                                       |
