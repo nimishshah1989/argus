@@ -60,7 +60,7 @@ export const reportFloorEn = {
   'reportFloor.tabs': 'Floor',
   'floor.lists.tagLongest': 'Waiting longest',
   'floor.lists.mineLongest': '{{place}} is the oldest open complaint: {{wait}}, not yet taken.',
-  'floor.lists.mineOf': 'Out of {{n}} not yet taken',
+  'floor.lists.mineOf': 'Out of {{n}} complaints not yet taken',
   'floor.lists.pmOldest': '{{place}} is the oldest open PM job: open for {{wait}}.',
   'floor.lists.pmOf': 'Out of {{n}} open PM jobs',
   'reportFloor.keptTitle': 'Not sent yet',
