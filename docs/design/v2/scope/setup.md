@@ -56,15 +56,15 @@ Not built yet: the setup-only login (S90's second half, its own pull request).
 
 New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to it ("Fill it in Uptimo, like Excel").
 
-| S90 wireframe item                                       | Built                                                                                  |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Top bar: % done, See progress                            | Yes: the % pill and "See progress"                                                     |
-| Download as Excel / Load an Excel file in the top bar    | On S89, one click away through "See progress" (the workbook's buttons live there)      |
-| A tab a list, in workbook order                          | Yes, every list the workbook has                                                       |
-| Headings with must-fill marks, help line, example row    | Yes, from the list's own template; the example row says "Example, not saved"           |
-| Rows typed, saved when the row is left                   | Yes; a draft keeps until complete, even across days                                    |
-| "Uptimo says" per row: saved, draft, the reason          | Yes, pinned at the right edge on a laptop                                              |
-| Paste many rows from Excel                               | Yes (Ctrl+V in any cell; across and down from that cell)                               |
-| Deleting a saved row asks, then switches the machine off | **Not built**: emptying a row only takes it off the sheet (needs Nimish's written yes) |
-| Dropdown from another tab (Segment code)                 | **Not built**: fixed choices only; a wrong code is refused with the reason             |
-| Setup-only login                                         | **Not built** here: its own pull request                                               |
+| S90 wireframe item                                       | Built                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Top bar: % done, See progress                            | Yes: the % pill and "See progress"                                                                                 |
+| Download as Excel / Load an Excel file in the top bar    | On S89, one click away through "See progress" (the workbook's buttons live there)                                  |
+| A tab a list, in workbook order                          | Yes, every list the workbook has                                                                                   |
+| Headings with must-fill marks, help line, example row    | Yes, from the list's own template; the example row says "Example, not saved"                                       |
+| Rows typed, saved when the row is left                   | Yes; a draft keeps until complete, even across days                                                                |
+| "Uptimo says" per row: saved, draft, the reason          | Yes, pinned at the right edge on a laptop                                                                          |
+| Paste many rows from Excel                               | Yes (Ctrl+V in any cell; across and down from that cell)                                                           |
+| Deleting a saved row asks, then switches the machine off | **Differs**: emptying a row only takes it off the sheet; nothing in Uptimo is removed (coordinator, 29 Dec 16:40Z) |
+| Dropdown from another tab (Segment code)                 | Yes: the codes that list has in Uptimo, including ones just saved on its tab                                       |
+| Setup-only login                                         | **Not built** here: its own pull request                                                                           |
