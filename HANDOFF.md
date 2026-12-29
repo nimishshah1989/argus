@@ -1,13 +1,19 @@
 # HANDOFF
 
-## Where this session stopped (29 Dec 2026, thread "Make every search find VC-10 from VC10")
+## Where this session stopped (29 Dec 2026, thread "Stop design slips on every page")
 
-- One forgiving matcher for every search box (ADR 0353): `@uptimo/domain/search` (`searchScore`, `searchMatches`, `searchRank`, `looseText`). VC10 = vc 10 = VC-010 = VC-10; words in any order; one typing mistake in a word of 4+ letters (two from 8); numbers never guessed; exact code first, then codes that start with it.
-- Wired into: kit tables (`tablePage`), kit picker (`matchOptions`, every machine/person/code field), close-out code picker, chat list, planner people, breakdown log, widget catalogue, translations, Floor machine search (leading zeros), header search machines + people (read whole, ranked in JS), tickets (number without punctuation/zeros, problem words any order, SQL), spares list (code without punctuation, words any order, SQL).
-- New server test `apps/server/test/search-forgiving.test.ts`; domain tests `packages/domain/src/search/match.test.ts`.
+- Shared polish, round 1 (polish only: nothing moved, renamed or removed). A list's top buttons stay on one line:
+  `CrudPage` wraps its `tools` in `.v2-crud-tools` (rhythm.css 20), so People's Add person, Upload People and Upload
+  Logins sit on one row; an opened upload panel takes the full width under them.
+- A Settings list's add/edit form (`.v2-crud > .v2-drawer`, crud.css) and a full-page detail opened from Settings
+  (rhythm.css 21) start after the 264 px Settings menu. They started 60 px from the left and cut the menu's names in
+  half.
 
 ## Next
 
-- PR 1236 merged and live on demo + Cosmos (commit 97413ac). Follow-up PR switches the header page list (`ui/v2/palette-match.ts`, protected, seed commit) to the same matcher.
-- Settings > Machines tree search (`settings-plant/tree-model.ts`) left to the settings thread, which is rebuilding that page; it should call `searchRank`.
-- Typo allowance for ticket problem text would need pg_trgm (new extension, own ADR).
+- Shared polish round 2: the analytics thread's five kit faults (sticky action column covering the last column, KPI
+  tile values level when a title wraps, Show detail summary look, thousands separators on bar labels, worst-first bars
+  top-down).
+- The layout check on every pull request (ADR 0390, branch claude/project-thread-yj8ftn): page walker
+  `apps/web/e2e/layout/`, recipe docs/loop/layout-check.md. Known-faults list to be recorded in the e2e harness.
+- Whole-app list: /mnt/project-files/design-sweep/LIST.md (four area threads review, fix and re-check their pages).
