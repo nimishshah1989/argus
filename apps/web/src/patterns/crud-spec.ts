@@ -60,6 +60,10 @@ export interface CrudColumn<Row> {
   labelKey: LabelKey;
   cell: (row: Row, c: CrudCtx) => ReactNode;
   sortKey?: (row: Row, c: CrudCtx) => string | number;
+  /** The list opens sorted on this column, this way (People by team, 29 Dec); the reader's own sort then wins. */
+  initialSort?: 'asc' | 'desc';
+  /** Rows with the same value share a band while sorted together (a team's people), as the kit table's `group`. */
+  group?: (row: Row, c: CrudCtx) => string;
 }
 export interface CrudToggle {
   /** The switch's own words, with `{{name}}`: "Hide Stabilizer". */

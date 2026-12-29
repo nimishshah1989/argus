@@ -1,67 +1,77 @@
 /* S81 People page: the Access cell, the person page's four areas, its actions. Tokens only. */
-/* The Access cell: four places of fixed width, so a part sits in the same place on every row (29 Dec). */
-.v2-people-access {
-  display: inline-grid;
-  grid-template-columns: 3em 2.9em 4.9em 4.5em;
+/* The level pill (29 Dec): one colour per level, always with its word; a soft tint of the colour behind its strong text. */
+.v2-people-level-pill {
+  --v2-level: var(--color-v2-ink-2);
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
   font-size: var(--text-v2-label);
-}
-.v2-people-mark {
+  font-weight: 600;
   white-space: nowrap;
+  color: var(--v2-level);
+  background: color-mix(in srgb, var(--v2-level) 13%, var(--color-v2-panel));
+}
+.v2-people-level-pill[data-people-level='admin'] {
+  --v2-level: var(--color-v2-accent);
+}
+.v2-people-level-pill[data-people-level='plant_head'],
+.v2-people-level-pill[data-people-level='head'] {
+  --v2-level: var(--color-v2-decide);
+}
+.v2-people-level-pill[data-people-level='engineer'] {
+  --v2-level: var(--color-v2-kind-grinding);
+}
+.v2-people-level-pill[data-people-level='supervisor'] {
+  --v2-level: var(--color-v2-plan);
+}
+.v2-people-level-pill[data-people-level='technician'] {
+  --v2-level: var(--color-v2-cat-2);
+}
+.v2-people-level-pill[data-people-level='operator'] {
+  --v2-level: var(--color-v2-cat-5);
+}
+.v2-people-level-pill[data-people-level='own'] {
+  --v2-level: var(--color-v2-kind-conventional);
+}
+.v2-people-level-pill[data-people-level='none'] {
+  color: var(--color-v2-risk);
+  background: var(--color-v2-risk-tint);
+}
+.v2-people-level-pill[data-people-level='off'] {
+  color: var(--color-v2-ink-3);
+  background: var(--color-v2-track);
+}
+/* A switched-off person reads as set aside: the whole row is quieter, its Switch on button stays as it is. */
+.v2-crud tr:has(.v2-people-level-pill[data-people-level='off']) td:not(.v2-row-action) {
+  color: var(--color-v2-ink-3);
+}
+/* One part of the app in words: Full (strong, with a tick), Some (normal), a faint dash for none. */
+.v2-people-area-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: var(--text-v2-label);
+  color: var(--color-v2-ink-2);
+}
+.v2-people-area-word[data-state='on'] {
   color: var(--color-v2-ink);
   font-weight: 600;
 }
-/* "Some of it" says so in words, under the part's name so the four places keep their width (29 Dec: grey dotted text
-   read as a link or as off). */
-.v2-people-part {
-  display: block;
+.v2-people-area-word[data-state='off'] {
   color: var(--color-v2-ink-3);
-  font-weight: 400;
 }
-.v2-people-person {
-  display: grid;
-  gap: var(--space-v2-gap);
-  max-width: 1100px;
-}
-.v2-people-areas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: var(--space-v2-gap);
-}
-.v2-people-area {
-  margin: 0;
-  display: grid;
-  align-content: start;
-  gap: var(--space-v2-inner);
-}
-.v2-people-tick {
-  display: flex;
-  align-items: center;
-  gap: var(--space-v2-inner);
-}
-.v2-people-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-v2-inner);
-}
-.v2-people-phones {
-  margin-top: var(--space-v2-gap);
-}
-.v2-people-levels {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-v2-gap);
-}
-.v2-people-level {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-v2-inner);
-}
-.v2-people-person .v2-crud-field input:not([type]) {
-  max-width: 360px;
-}
-/* "Production · Cell 2" and "Shift 1" stay on one line. */
-.v2-people-nowrap {
-  white-space: nowrap;
+/* On a phone (29 Dec checklist: tables become a clear short list): name, level and the row's button only. The team is
+   the Team filter's and the four parts are on the person's page; ticking many people is a laptop job. */
+@media (max-width: 640px) {
+  .v2-table:has(.v2-people-level-pill)
+    :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(n + 5)):not(.v2-row-action) {
+    display: none;
+  }
+  .v2-table:has(.v2-people-level-pill) {
+    min-width: 0;
+    width: 100%;
+  }
 }

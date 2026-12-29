@@ -145,6 +145,7 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         label: t(col.labelKey),
         cell: (r) => col.cell(r, ctx),
         sortBy: col.sortKey && ((r) => col.sortKey!(r, ctx)),
+        group: col.group && ((r) => col.group!(r, ctx)),
       }))
     : spec.fields.slice(1).map((f) => ({
         key: f.name,
@@ -167,6 +168,13 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
   return [...cols, ...rest, ...onOff];
 }
 
+/** The column the list opens sorted on (`CrudColumn.initialSort`), keyed as `columnsOf` keys it. */
+function initialSortOf<Row extends CrudRow>(spec: CrudSpec<Row>) {
+  const at = spec.look ? (spec.columns ?? []).findIndex((col) => col.initialSort) : -1;
+  const dir = at < 0 ? undefined : spec.columns![at]!.initialSort;
+  return dir ? { key: `col${at}`, dir } : undefined;
+}
+
 function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
   const { spec, c, ctx } = p;
   const { t } = ctx;
@@ -181,6 +189,7 @@ function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
       rows={c.items}
       rowKey={(r) => r.id}
       columns={columnsOf(p)}
+      initialSort={initialSortOf(spec)}
       headed
       filters={chipsOf(spec, c.items, ctx)}
       selects={spec.selects ? selectsOf(spec, ctx) : undefined}

@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import type { AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
 import type { CrudBulkAction, CrudCtx, CrudSelect, CrudSpec } from '../../../patterns/crud-spec.js';
-import { personalLogin } from './access-cell.js';
+import { LEVEL_RANK, levelState, personalLogin } from './access-cell.js';
 import { levelMover } from './access-save.js';
 import { LEVELS, standingOf, type Level } from './levels.js';
 
@@ -62,15 +62,62 @@ function setLevel(access: Access, client: QueryClient, t: TFunction): CrudBulkAc
   };
 }
 
-/** The People spec with the level filter and "Set level" added, drawn from this plant's access map. */
+const TEAM_ORDER = ['maintenance', 'production', 'vendor'];
+const rankOf = (person: PersonAdmin, access: Access) =>
+  LEVEL_RANK.indexOf(levelState(person, access.roles, access.logins));
+const padded = (n: number) => String(Math.max(n, 0)).padStart(2, '0');
+
+/**
+ * The list's order (29 Dec): switched-off people last, then by team, and inside a team the admins and heads first and
+ * people with no login after everyone with one; names A to Z within a level.
+ */
+export const teamOrder = (person: PersonAdmin, access: Access): string =>
+  [
+    person.active ? '0' : '1',
+    padded(TEAM_ORDER.indexOf(person.team)),
+    padded(rankOf(person, access)),
+    person.name.toLocaleLowerCase(),
+  ].join('|');
+
+/** Who can sign in, who has no login, who is switched off: one chip each, with its count, over the list. */
+function statusChips(access: Access) {
+  const state = (row: PersonAdmin) => levelState(row, access.roles, access.logins);
+  return (c: CrudCtx) => [
+    {
+      code: 'login',
+      name: c.t('people.chip.login'),
+      test: (row: PersonAdmin) => !['none', 'off'].includes(state(row)),
+    },
+    {
+      code: 'none',
+      name: c.t('people.login.none'),
+      test: (row: PersonAdmin) => state(row) === 'none',
+    },
+    {
+      code: 'off',
+      name: c.t('people.level.off'),
+      test: (row: PersonAdmin) => state(row) === 'off',
+    },
+  ];
+}
+
+/** The People spec with its order, status chips, the level filter and "Set level", from this plant's access map. */
 export function withLevels(
   spec: CrudSpec<PersonAdmin>,
   access: Access,
   client: QueryClient,
   t: TFunction,
 ): CrudSpec<PersonAdmin> {
+  const [team, level, ...rest] = spec.columns ?? [];
   return {
     ...spec,
+    columns: [
+      ...(team ? [{ ...team, sortKey: (row: PersonAdmin) => teamOrder(row, access) }] : []),
+      ...(level ? [{ ...level, sortKey: (row: PersonAdmin) => padded(rankOf(row, access)) }] : []),
+      ...rest,
+    ],
+    filter: { allKey: 'people.chip.all', options: () => [], of: () => null },
+    chips: statusChips(access),
     selects: (c) => [...(spec.selects?.(c) ?? []), levelSelect(access)],
     bulk: { actions: [setLevel(access, client, t), ...(spec.bulk?.actions ?? [])] },
   };
