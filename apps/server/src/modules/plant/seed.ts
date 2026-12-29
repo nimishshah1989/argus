@@ -21,7 +21,7 @@ export {
 export {
   datedPmPlan,
   machineIdsByCode,
-  PM_DATES_TITLE,
+  pmDatesTitle,
   retirePmPlansExcept,
 } from './repo/pm-dates.js';
 export {

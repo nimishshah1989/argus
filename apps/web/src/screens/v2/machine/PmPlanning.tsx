@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { PmOccurrenceListReply, PmPlanReply } from '@uptimo/shared';
+import { pmPlanTitle, type PmOccurrenceListReply, type PmPlanReply } from '@uptimo/shared';
 import { http } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
+import { useDocHead } from '../doc-head/DocHead.js';
 import './pm-planning.css';
 import { PmScope, type Scope } from './PmScope.js';
 import type { Spread } from './pm-scope.js';
@@ -21,9 +22,8 @@ import {
  * PM planning on the machine page (Bhaven's review PM27, row 44): how often this machine has its PM, set here as on the
  * old machine card, and the next dates that follow from it, each added to the plan with one press. A planner (head,
  * admin) sees this; everyone else sees the dates alone. The plan is the machine's own `pm_plan` (one per machine);
- * a machine with none gets one, titled after the plant's form.
+ * a machine with none gets one, titled after the company's own PM form number when it has one (`pmPlanTitle`).
  */
-const PLAN_TITLE = 'Preventive maintenance (CE-MTN-F-02)';
 const json = (method: string, body: unknown): RequestInit => ({
   method,
   headers: { 'content-type': 'application/json' },
@@ -33,15 +33,12 @@ const message = (error: unknown) => (error instanceof Error ? error.message : ''
 
 function saveFrequency(
   own: PmPlanReply | null,
-  machineId: string,
+  { machineId, title }: { machineId: string; title: string },
   intervalDays: number,
 ): Promise<PmPlanReply> {
   return own
     ? http(`/api/v1/settings/pm-plans/${own.id}`, json('PUT', { intervalDays }))
-    : http(
-        '/api/v1/settings/pm-plans',
-        json('POST', { title: PLAN_TITLE, machineId, intervalDays }),
-      );
+    : http('/api/v1/settings/pm-plans', json('POST', { title, machineId, intervalDays }));
 }
 
 type Plans = { own: PmPlanReply | null; fallback: PmPlanReply | null };
@@ -53,16 +50,13 @@ type Plans = { own: PmPlanReply | null; fallback: PmPlanReply | null };
  */
 async function saveForType(
   plans: Plans,
-  category: string,
+  { category, title }: { category: string; title: string },
   intervalDays: number,
   spread: Spread,
 ): Promise<void> {
   await (plans.fallback
     ? http(`/api/v1/settings/pm-plans/${plans.fallback.id}`, json('PUT', { intervalDays }))
-    : http(
-        '/api/v1/settings/pm-plans',
-        json('POST', { title: PLAN_TITLE, category, intervalDays }),
-      ));
+    : http('/api/v1/settings/pm-plans', json('POST', { title, category, intervalDays })));
   const ids = [...(plans.own ? [plans.own.id] : []), ...spread.copies];
   for (const id of ids)
     await http(`/api/v1/settings/pm-plans/${id}`, json('PUT', { intervalDays }));
@@ -70,10 +64,12 @@ async function saveForType(
 
 type Asked = { days: number; scope: Scope; spread: Spread | null };
 
-function scopedSave(plans: Plans, machineId: string, category: string) {
+type Target = { machineId: string; category: string; title: string };
+
+function scopedSave(plans: Plans, { machineId, category, title }: Target) {
   return async ({ days, scope, spread }: Asked): Promise<void> => {
-    if (scope === 'all' && spread) await saveForType(plans, category, days, spread);
-    else await saveFrequency(plans.own, machineId, days);
+    if (scope === 'all' && spread) await saveForType(plans, { category, title }, days, spread);
+    else await saveFrequency(plans.own, { machineId, title }, days);
   };
 }
 
@@ -169,8 +165,9 @@ function FrequencyForm({
   const refresh = useRefresh();
   const { defaultDays, now, key, setKey, custom, setCustom, days } = useFrequency(plans);
   const [asking, setAsking] = useState(false);
+  const title = pmPlanTitle(useDocHead('pm', { formNo: '', title: '' }).formNo);
   const save = useMutation({
-    mutationFn: scopedSave(plans, machineId, category),
+    mutationFn: scopedSave(plans, { machineId, category, title }),
     onSuccess: refresh,
   });
   if (asking && days !== null)

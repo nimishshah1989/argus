@@ -3,7 +3,6 @@ import { lazy, Suspense, useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { PageActions } from '../../../ui/v2/button.js';
-import { DOC_REF } from '@uptimo/shared/doc-ref';
 import type { CalendarRange } from '../../../ui/v2/domain/calendar-events.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
@@ -199,11 +198,7 @@ function Actions({ model, doc }: { model: PmCalendarModel; doc: PmDoc | undefine
   return (
     <PageActions>
       {model.drill ? <DrillAction drill={model.drill} bare /> : null}
-      <DownloadExcel
-        file="pm-calendar"
-        sheets={pmSheets(model)}
-        docRef={doc?.formNo ?? DOC_REF.pm}
-      />
+      <DownloadExcel file="pm-calendar" sheets={pmSheets(model)} docRef={doc?.formNo ?? ''} />
       {doc ? <YearPlan doc={doc} /> : null}
     </PageActions>
   );

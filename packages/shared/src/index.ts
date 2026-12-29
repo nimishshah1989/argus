@@ -40,6 +40,7 @@ export * from './pm-requests.js';
 export * from './pm-day.js';
 export * from './roster-port.js';
 export * from './audit-pack.js';
+export * from './pm-plan-title.js';
 export * from './spares.js';
 export * from './support-access.js';
 export * from './lockout.js';

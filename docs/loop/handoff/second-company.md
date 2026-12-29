@@ -18,13 +18,12 @@ same server and database, its own tenant `resource`, address `resource.uptimo.pa
 - Customer-facing "Argus" gone; the name is `PRODUCT_NAME` in `packages/shared/src/product.ts`, catalogue strings say
   `{{product}}` (web i18n `defaultVariables`), guard `tools/product-name.test.ts`.
 
+- Form numbers per company (ADR 0362, migration 0162, seed `plan/company-doc-numbers-seed` at 0ee2470): a company
+  prints only the numbers it typed (`audit.forms`, new `pmReport`); Cosmos keeps CE-MTN-F-01/02/04/10 via the
+  migration; PM plan title is `pmPlanTitle(pm formNo)`, plain for other companies.
+
 ## Not done / next
 
-- Cosmos's form numbers (CE-MTN-F-01/02/04, CE-MTN-F-10 on the PM report) are still every company's default. The fix
-  needs a migration and edits to existing tests (plan-only): waits on Nimish's yes for `plan/company-doc-numbers-seed`.
-  Patch ready: `/mnt/project-files/second-company/doc-numbers.patch` (36 files, applies on 5982dbf: migration 0162,
-  ADR 0362, `doc-ref.ts` removed, blank number = no "Document no." line). `PM_DATES_TITLE` keeps CE-MTN-F-02 because
-  it is also the lookup key of Cosmos's stored PM plans.
 - `v2cmp.source` still says "the Argus breakdown log" (pinned by compare/live.test.ts): moves with the same seed.
 - `apps/server/src/modules/imports/setup/template-file.ts` sheet name "Argus lists": templates thread's file.
 - Going live (Nimish's go): terraform apply with `companies = ["resource"]`, `deploy.sh addresses`, `company:new`.
