@@ -19,7 +19,7 @@ describe('Shift-calendar KPIs insight pass (ticket 642)', () => {
     expect(model).toMatchObject({
       takeaways: {
         'shift-kpis.shift-split': {
-          text: '1 (08:00–18:29) is 3.9× the average of the others (2,021.10).',
+          text: '1 (08:00–18:29): 2,021.10, 3.9× the average of the others.',
           tone: 'neutral',
           outlier: '1 (08:00–18:29)',
         },
