@@ -74,6 +74,19 @@ describe('setup template round trip', () => {
         admin(),
       );
       expect(applied.statusCode, applied.body).toBe(200);
+      // The same file again finds every row it loaded: nothing new, nothing refused.
+      const again = await f.app.inject({
+        method: 'POST',
+        url: `/api/v1/setup/${step}/preview`,
+        headers: headers({
+          'content-type': 'application/octet-stream',
+          'x-file-name': `${step}.xlsx`,
+        }),
+        payload: bytes,
+      });
+      expect(again.statusCode, again.body).toBe(200);
+      const second = (again.json() as SetupPreview).counts;
+      expect(second.new + second.error, JSON.stringify(second)).toBe(0);
     });
   }
 });
