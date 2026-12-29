@@ -166,10 +166,10 @@ test('a new company is set up from the templates and lands with machines, people
   const company = await newCompany();
   await openSetup(page, company);
   // The admin who signs in is already a person, so People starts at one.
-  await expect(page.getByText('1 of 7 lists have data. Next: Segments.')).toBeVisible();
+  await expect(page.getByText('1 of 8 lists have data. Next: Segments.')).toBeVisible();
 
   for (const step of COMPANY_FILES) await loadFile(page, step);
-  await expect(page.getByText('6 of 7 lists have data. Next: Floor words.')).toBeVisible();
+  await expect(page.getByText('6 of 8 lists have data. Next: Floor words.')).toBeVisible();
 
   // The same file again changes nothing: there is nothing to load.
   const shifts = card(page, 'Shifts');
