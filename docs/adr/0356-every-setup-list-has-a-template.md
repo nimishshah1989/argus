@@ -9,6 +9,11 @@ Date: 29 Dec 2026 · Thread "Add templates and uploads to every setup list". Nim
 3. **The setup page lists every file in the order a new company fills it**: Company, Segments, Groups, Machines, Shifts, People, Who sees what, Lists, PM types, PM plans, PM checklists, Floor words, Service types, Services, Duty roster. Each file finds what the files before it loaded.
 4. **A page with two panels names the list on each button** ("Upload PM types from Excel").
 
+## Addendum: Logins (same day)
+
+5. **A Logins file** (person, username, level; no password column). Each new login gets a 12-character one-time password made on the server (crypto random, no look-alike letters). The Load reply carries them once; the page shows them in a table with a download and never again. The login must set its own password at the first sign-in (the existing `must_change_password`). Logins are made through the People page's own `createLogin`, so a file can never make a login above the uploader's level or a weak password. A file never changes a login that exists: the same row is "nothing to change", a different person or level for an existing username is an error, and no path resets a password. A dry run's passwords are thrown away with the dry run.
+6. **"Give access" approval covers the file.** When that approval is on and a new login would hold Analytics or Settings, Load waits for a second admin, like a single login made on the People page. A route can now carry more than one approval gate (`approvalGatesOf`); the first one switched on that holds the request wins.
+
 ## Next
 
-Logins (no password column: a one-time code the admin hands out, never above the uploader's own level, never resetting a login that exists), escalation ladder, severity and SLA, figures and targets (downloaded already filled with the plant's values) and translations, each in its own PR.
+Escalation ladder, severity and SLA, figures and targets (downloaded already filled with the plant's values) and translations, each in its own PR.
