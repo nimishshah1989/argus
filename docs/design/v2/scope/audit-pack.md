@@ -19,3 +19,5 @@ New screen, no v1 page. Route `/settings/audit-pack`, for admin and head (capabi
 ## Design sweep, 29 Dec 2026
 
 Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
+
+Round 5 of the design sweep (29 Dec 2026): the headline Breakdowns card counts production machines; the register gap says "on any machine", so 187 and 224 read as different counts, not a mistake.
