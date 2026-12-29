@@ -15,5 +15,6 @@ Date: 29 Dec 2026 · Thread "Set up a company from one Excel". Nimish (29 Dec 14
 ## Consequences
 
 - People rows go through the same erasure-key check as the People upload. Without the key, the load answers 503 and says why.
-- Three new routes. The reply-contract count goes from 355 to 358 (359 with ADR 0361's progress route).
-- Not built yet: the browser sheet, a setup-only login, and a "checked copy" of the file with the "Uptimo says" column filled in.
+- `POST /setup/workbook/checked-copy` runs the check and answers with the person's workbook rebuilt, with Uptimo's word on every row in "Uptimo says" ("✓ Already in Uptimo", "Will be added", "⚠ Segment CNCX is not on the Segments tab") and any tab that couldn't be read named at the top of "Start here". The copy loads again as it is, because the status column is never read as data. The person fixes problems where they type, without opening Uptimo's screens.
+- Four new routes. The reply-contract count goes from 355 to 359 (360 with ADR 0361's progress route).
+- Not built yet: the browser sheet and a setup-only login.
