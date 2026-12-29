@@ -12,7 +12,7 @@ export const settingsGuideEn = {
   'settings.guide.show': 'What this page does',
 
   'settings.guide.setup.what':
-    'A quick start for a new plant, step by step: company, segments, groups, machines, shifts, people, PM plans and floor words.',
+    'A quick start for a new plant, step by step: every list from machines and people to PM plans, services, the duty roster and the escalation rules.',
   'settings.guide.setup.changes':
     'It fills the other Settings pages. Anything loaded here can still be changed one by one on its own page.',
   'settings.guide.setup.example':
