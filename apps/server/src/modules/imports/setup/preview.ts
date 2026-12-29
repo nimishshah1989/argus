@@ -4,6 +4,7 @@ import { withTenant, type AuthContext } from '../../../kernel/index.js';
 import { insertSetupBatch } from '../repo.js';
 import type { Table, TableRow } from './file.js';
 import { countStates, runRows } from './run.js';
+import { takeHandout } from './steps-logins.js';
 
 class Preview extends Error {
   constructor(readonly rows: SetupRow[]) {
@@ -20,7 +21,9 @@ async function dryRun(
 ): Promise<SetupRow[]> {
   try {
     await withTenant(pool, ctx.tenantId, async (tx) => {
-      throw new Preview(await runRows(tx, ctx, step, rows));
+      const done = await runRows(tx, ctx, step, rows);
+      takeHandout(tx); // the first passwords of a dry run are rolled back with it
+      throw new Preview(done);
     });
   } catch (error) {
     if (error instanceof Preview) return error.rows;

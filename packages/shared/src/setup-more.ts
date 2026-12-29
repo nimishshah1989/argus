@@ -30,6 +30,16 @@ export const SERVICE_KIND_CHOICES = ['AMC and warranty', 'Legal test', 'Calibrat
 /** The rungs of the escalation ladder, as the roster file words them. */
 export const ROSTER_LEVELS = ['L1', 'L2', 'L3', 'L4', 'Vendor'] as const;
 
+/** The Level column of the logins file: the built-in roles a person's own login can have, as people say them. */
+export const SETUP_LOGIN_ROLES = {
+  Operator: 'operator',
+  Technician: 'technician',
+  Supervisor: 'supervisor',
+  Head: 'head',
+  'Plant head': 'plant_head',
+  Admin: 'admin',
+} as const;
+
 const YES_NO = ['Yes', 'No'] as const;
 const text = (key: string, header: string, help: string, required = false): SetupColumn => ({
   key,
@@ -186,7 +196,21 @@ export const SETUP_MORE_TEMPLATES = {
       help: 'L1 is called first, then L2, L3 and L4. Vendor for an outside firm on call.',
     },
   ],
+  // A sign-in for a person on the People list. No password column: each new login gets a one-time password, shown
+  // once after Load to hand out, and changed at the first sign-in.
+  logins: [
+    text('person', 'Person', 'The full name, as on the People list.', true),
+    text('username', 'Username', 'Small letters, digits, dot or dash, such as ravi.patel.', true),
+    {
+      key: 'role',
+      header: 'Level',
+      kind: 'choice',
+      required: true,
+      choices: Object.keys(SETUP_LOGIN_ROLES),
+      help: 'What the login may see and change. Never above your own.',
+    },
+  ],
 } satisfies Record<
-  'services' | 'lists' | 'pm-types' | 'service-types' | 'duty-roster',
+  'services' | 'lists' | 'pm-types' | 'service-types' | 'duty-roster' | 'logins',
   readonly SetupColumn[]
 >;

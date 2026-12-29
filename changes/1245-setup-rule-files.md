@@ -1,0 +1,1 @@
+- Company setup: Escalation ladder, Severity and SLA, and Figures and targets files that download filled with the plant's current values; the templates' hidden dropdown sheet no longer carries the product name.

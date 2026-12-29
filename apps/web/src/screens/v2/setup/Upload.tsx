@@ -27,6 +27,7 @@ import {
 } from './api.js';
 import { READ_POLL_MS, READ_WAIT_MS } from './model.js';
 import { PreviewPanel } from './Preview.js';
+import { Handout } from './Handout.js';
 import { ColumnsPanel } from './Columns.js';
 import {
   isTemplate,
@@ -210,9 +211,12 @@ function UploadState(p: {
     );
   if (upload.phase === 'loaded')
     return (
-      <p role="status" className="v2-crud-hint">
-        {t('setup.loaded', upload.result.counts)}
-      </p>
+      <>
+        <p role="status" className="v2-crud-hint">
+          {t('setup.loaded', upload.result.counts)}
+        </p>
+        {upload.result.handout?.length ? <Handout rows={upload.result.handout} /> : null}
+      </>
     );
   return null;
 }

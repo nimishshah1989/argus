@@ -31,8 +31,10 @@ import { countStates, runRows } from './run.js';
 import { documentReading, registerDocumentRoutes } from './document-routes.js';
 import { storePreview } from './preview.js';
 import { isPlantTemplate, plantLists, templateWorkbook } from './template-file.js';
+import { takeHandout } from './steps-logins.js';
+import { useJobs } from './steps-rules.js';
 import { STEP_RUNNERS } from './steps.js';
-import { registerUploadApprovalGate } from './approval-gates.js';
+import { registerLoginsUploadGate, registerUploadApprovalGate } from './approval-gates.js';
 import { registerWorkbookRoutes } from './workbook/routes.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -125,6 +127,7 @@ const PEOPLE_REASON = 'Left out. The reason was shown when the file was checked.
 async function applyBatch(tx: PoolClient, ctx: AuthContext, batchId: string) {
   const batch = await pendingSetupBatch(tx, batchId);
   if (!batch || !isSetupTemplateStep(batch.step)) return null;
+  takeHandout(tx); // what a preview on this pooled connection made was rolled back
   const rows = await runRows(tx, ctx, batch.step, storedRows(batch.rows));
   const counts = countStates(rows);
   await finishSetupBatch(tx, {
@@ -147,7 +150,8 @@ async function applyBatch(tx: PoolClient, ctx: AuthContext, batchId: string) {
     before: null,
     after: { step: batch.step, ...counts },
   });
-  return { batchId, step: batch.step, counts };
+  const handout = takeHandout(tx);
+  return { batchId, step: batch.step, counts, ...(handout.length ? { handout } : {}) };
 }
 
 async function progress(pool: Pool, ctx: AuthContext) {
@@ -179,6 +183,7 @@ const STEP = contract({ params: { step: SETUP_TEMPLATE_STEPS } });
 
 export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): void {
   const { pool } = config;
+  useJobs(config.jobBoss);
   app.get('/api/v1/setup', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (ctx) reply.send(await progress(pool, ctx));
@@ -187,11 +192,14 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
     const ctx = await adminOnly(pool, request, reply);
     const step = ctx && stepOr404(request, reply);
     if (!ctx || !step) return;
-    const { lists, machines } = await withTenant(pool, ctx.tenantId, plantLists);
+    const { lists, machines, filled } = await withTenant(pool, ctx.tenantId, async (tx) => ({
+      ...(await plantLists(tx)),
+      filled: (await STEP_RUNNERS[step].filled?.(tx, ctx)) ?? [],
+    }));
     reply
       .header('content-type', XLSX_MIME)
       .header('content-disposition', `attachment; filename="${setupTemplateFile(step)}"`)
-      .send(Buffer.from(templateWorkbook(step, lists, machines)));
+      .send(Buffer.from(templateWorkbook(step, lists, machines, filled)));
   });
   // The raw-bytes reader belongs to this route alone: registered on the whole app, it would change what every
   // other route answers to a body of this type (the company logo refuses it with 415).
@@ -213,6 +221,7 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
   });
   registerDocumentRoutes(app, config, adminOnly);
   registerUploadApprovalGate(app);
+  registerLoginsUploadGate(app);
   registerWorkbookRoutes(app, config, adminOnly);
   app.post('/api/v1/setup/batches/:id/apply', NO_BODY, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
