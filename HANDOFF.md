@@ -1,23 +1,21 @@
 # HANDOFF
 
-## Where this session stopped (29 Dec 2026, thread "Stop design slips on every page")
+## Where this session stopped (29 Dec 2026, thread "Review and fix every screen's design")
 
-- Shared polish, round 2 (polish only: nothing moved, renamed or removed), found by the page walker on a Cosmos-size
-  local copy and by the four area threads:
-  - "Show detail" is a small outlined button (cards.css), like "Show the numbers", not loose grey text.
-  - No card inside a card (rhythm.css 22); on-the-hour times read "3 h", not "3 h 0 min" (format.ts).
-  - Phone Settings lists and tabs (rhythm.css 2, 23); greyed-out buttons readable (24); list heading gap (25); heat
-    table's first heading left (26); ticket action row even on a computer (27); table buttons on one line (28);
-    Settings menu always 264 px (29).
-  - Tab rows never wrap (scroll sideways if they must); phone filter chips one row (rhythm.css 2).
-  - Kit select in a form field styled like the inputs; switch off = light outlined track (crud.css).
-  - Row names (`th scope="row"`) read as body text, middle of the row; the head look is for `thead th` only
-    (table.css, on the seed). Empty-Desk-card rule (rhythm.css 8) skips cards with form fields.
+- Shared polish, round 3 (polish only: nothing moved, renamed or removed):
+  - One date style: the machine page (next PM step, Next PM dates, PM plan table), its documents and the PM dates
+    results print "05-Jan-2027", with the weekday ("Tue 05-Jan-2027") where the plant plans by the day
+    (`plantDay` in ui/v2/format.ts; other languages keep their own format). Short headings ("Tue 5 Jan") unchanged.
+  - 24-hour clock in the report, PM dates detail, capacity, Today and the Floor ("19:04", not "07:04 pm").
+  - Bar labels and tooltips group thousands and keep two decimals ("2,463%", "1.36%") (option-bars.ts, seed).
+  - Annual-report rows with no chips no longer offer an Open that leads nowhere (printed-table.tsx).
+  - "Not computed yet" keeps its words and adds when figures appear, for a new company such as Resource before its
+    data is in (screen-states.tsx, seed; English + Gujarati).
+  - Phone header search shows only its icon when a long title leaves no room (rhythm.css 30).
 
 ## Next
 
-- Round 3 (needs a seed, protected chart files): worst-first bars top-down, thousands separators on bar labels, Open
-  button only on rows that open something (printed-table), one 24-hour clock everywhere, Waiting pill colour, phone
-  header search squeezed by a long title.
+- Still open from the sweep: worst-first bar order (protected chart files), Waiting pill colour, phone tables as
+  cards (layout change: on the Needs Nimish list).
 - Layout check on every pull request (ADR 0390, branch claude/layout-check-wip in the sweep thread).
 - Whole-app list: /mnt/project-files/design-sweep/LIST.md.
