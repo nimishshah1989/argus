@@ -1,3 +1,4 @@
+/* eslint-disable i18next/no-literal-string -- icon names and prop values only; every visible word goes through t() */
 import { useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -8,10 +9,13 @@ import type {
   SetupTargets,
   SetupWorkbookProgress,
 } from '@uptimo/shared/setup-workbook';
+import { isSetupTemplateStep, type SetupProgress } from '@uptimo/shared/setup';
+import { formatDateTime } from '../../../components/format.js';
 import { Button } from '../../../ui/v2/button.js';
+import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { MoreToggle } from '../../../ui/v2/more-toggle.js';
 import { RowOpenButton } from '../../../ui/v2/paged-table.js';
-import { pageOf } from './model.js';
+import { pageOf, stepCards, type StepCard } from './model.js';
 import { barTone, biggestGaps, progressGroups, rowsToFix } from './progress-model.js';
 import { TemplateActions } from './Upload.js';
 import { saveTargets } from './workbook-api.js';
@@ -117,27 +121,44 @@ function ListRow({ line }: { line: SetupListProgress }) {
   );
 }
 
+/** What the company holds for a list: the count saved, or "Not started", and when a file last loaded into it. */
+function ListStatus({ card }: { card: StepCard }) {
+  const { t } = useTranslation();
+  return (
+    <div className="v2-setup-alone-name">
+      <h4>{t(`setup.step.${card.step}`)}</h4>
+      {card.count ? (
+        <KeyPill text={t('setup.status.count', { n: card.count })} tone="gain" icon="check" />
+      ) : (
+        <KeyPill text={t('setup.status.none')} tone="neutral" />
+      )}
+      {card.lastLoadedAt ? (
+        <span className="v2-crud-hint">
+          {t('setup.lastLoaded', { when: formatDateTime(card.lastLoadedAt) })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 /** Each list's own template, upload and document reading (S70's actions), folded away under the table. */
-export function OneList({
-  progress,
-  documents,
-}: {
-  progress: SetupWorkbookProgress;
-  documents: boolean;
-}) {
+export function OneList({ setup }: { setup: SetupProgress }) {
   const { t } = useTranslation();
   return (
     <MoreToggle label={t('setupBook.alone')}>
       <div className="v2-card v2-pad v2-setup-alone">
-        {progress.lists.map((line) => {
-          const name = t(`setup.step.${line.step}`);
-          return (
-            <section key={line.step} aria-label={name}>
-              <h4 className="v2-setup-alone-name">{name}</h4>
-              <TemplateActions step={line.step} name={name} documents={documents} />
+        {stepCards(setup).map((card) =>
+          isSetupTemplateStep(card.step) ? (
+            <section key={card.step} aria-label={t(`setup.step.${card.step}`)}>
+              <ListStatus card={card} />
+              <TemplateActions
+                step={card.step}
+                name={t(`setup.step.${card.step}`)}
+                documents={setup.documents.available}
+              />
             </section>
-          );
-        })}
+          ) : null,
+        )}
       </div>
     </MoreToggle>
   );

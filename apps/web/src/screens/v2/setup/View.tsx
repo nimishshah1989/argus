@@ -67,7 +67,7 @@ export function SetupView() {
       {book.view}
       <h3 className="v2-h3">{t('setupBook.table')}</h3>
       <ProgressTable progress={progress.data} />
-      <OneList progress={progress.data} documents={setup.data.documents.available} />
+      <OneList setup={setup.data} />
       <Links />
       <Documents reading={setup.data.documents} />
     </div>

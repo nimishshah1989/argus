@@ -160,7 +160,7 @@
 /* One line a list: its name, then its template and upload buttons; a file's result opens under the buttons. */
 .v2-setup-alone section {
   display: grid;
-  grid-template-columns: 14rem 1fr;
+  grid-template-columns: 16rem 1fr;
   gap: var(--space-v2-inner);
   align-items: center;
   padding-block: var(--space-v2-inner);
@@ -173,6 +173,12 @@
   grid-column: 2;
 }
 .v2-setup-alone-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.v2-setup-alone-name h4 {
   margin: 0;
   font-size: var(--text-v2-body);
   font-weight: 600;
