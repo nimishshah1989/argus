@@ -181,8 +181,9 @@ describe('the setup workbook', () => {
       state: 'no-total',
     });
     expect(progress.ready).toBe(false);
-    // Without the people total the rows to count against are not known, so the overall figure stays at 0.
-    expect(progress.percent).toBe(0);
+    expect(progress.inUse).toBe(false);
+    // Without the people total the rows to count against are not known, so there is no overall figure (rule 7).
+    expect(progress.percent).toBeNull();
   });
 
   it('is the admin’s alone', async () => {
