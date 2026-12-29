@@ -62,3 +62,22 @@
 .v2-app .v2-settings-tabs {
   margin-bottom: var(--space-v2-inner);
 }
+
+/* Settings' Back link at the top of its menu (in the rail's place), pointing back. */
+.v2-app .v2-settings-back svg {
+  transform: rotate(180deg);
+}
+.v2-app .v2-rail-own .v2-settings-groups {
+  padding-right: 0;
+}
+.v2-app .v2-rail-own .v2-settings-groups li > a {
+  align-items: flex-start;
+  white-space: normal;
+}
+.v2-app .v2-rail-own {
+  gap: 2px;
+  padding-top: 8px;
+}
+.v2-app .v2-rail-own > a {
+  min-height: 36px;
+}

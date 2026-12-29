@@ -9,6 +9,8 @@ import { CHECKLIST_PATH } from '../../analytics/groups.js';
 import { guideText } from './guide.js';
 import { countLabel } from './jobs.js';
 import { entriesOf, entryOf, matches, type Entry } from './menu-model.js';
+import type { NavItem } from '../../../ui/v2/shell.js';
+import { backTo } from './back.js';
 import { PLANT_GROUPS, type PlantGroup, type PlantPage, type PlantPageSpec } from './pages.js';
 
 /** What this login may open beyond the plant pages: each adds a link under its heading. */
@@ -205,5 +207,32 @@ export function EntryTabs({ pages, page }: { pages: readonly PlantPageSpec[]; pa
         onChange={(to) => navigate(`/settings/${to}`)}
       />
     </div>
+  );
+}
+
+/**
+ * Settings' menu in the app menu's place (29 Dec 2026, Nimish: "why would you have this main menu also, then the
+ * settings menu, and then this page?"): Back to the last page outside Settings at the top, the Settings menu, and the
+ * way out to the Desk at the foot, as on every screen. One menu, and the page has the rest of the width.
+ */
+export function SettingsRail(
+  p: { pages: readonly PlantPageSpec[]; rights: MenuRights; desk?: NavItem } & Rows,
+) {
+  const { t } = useTranslation();
+  const { desk, ...menu } = p;
+  return (
+    <>
+      <Link to={backTo()} className="v2-settings-back">
+        <Icon name="chevronRight" size={18} />
+        <span>{t('settingsMenu.back')}</span>
+      </Link>
+      <SettingsMenu {...menu} />
+      {desk ? (
+        <Link to={desk.href} data-end="">
+          <Icon name={desk.icon} size={18} />
+          <span>{desk.label}</span>
+        </Link>
+      ) : null}
+    </>
   );
 }

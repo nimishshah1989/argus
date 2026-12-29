@@ -10,10 +10,11 @@ import { readsAnalytics } from '../../../roles.js';
 import { PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
+import type { NavItem } from '../../../ui/v2/shell.js';
 import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
 import { SettingsGuide } from './guide.js';
-import { EntryTabs, SettingsMenu, type MenuRights } from './menu.js';
+import { EntryTabs, SettingsMenu, SettingsRail, type MenuRights } from './menu.js';
 import './settings.css';
 
 export { linksOf, type MenuRights } from './menu.js';
@@ -68,23 +69,8 @@ function Allowed(props: {
   const { t } = useTranslation();
   const { page, wide, pages, failed } = props;
   const phoneMenu = !wide && page === 'home';
-  if (wide)
-    return (
-      <div className="v2-settings">
-        <div className="v2-settings-menu">
-          <SettingsMenu
-            pages={pages}
-            failed={failed}
-            page={page}
-            phone={false}
-            rights={props.rights}
-          />
-        </div>
-        <div className="v2-settings-page">
-          <PageBody page={page} pages={pages} />
-        </div>
-      </div>
-    );
+  // The menu is in the rail's place (`SettingsRail`), so a wide page has the full width.
+  if (wide) return <PageBody page={page} pages={pages} />;
   return (
     <>
       {phoneMenu ? (
@@ -96,6 +82,19 @@ function Allowed(props: {
       )}
       {phoneMenu ? null : <PageBody page={page} pages={pages} />}
     </>
+  );
+}
+
+/** The Settings menu in the rail's place: the pages this login may open, and the Desk link from the app menu. */
+function railOf(
+  user: Parameters<typeof canSeeJobs>[0] | undefined,
+  nav: NavItem[],
+  rows: { failed: number; page: PlantPage; phone: boolean },
+) {
+  if (!user) return undefined;
+  const desk = nav.find((item) => item.end);
+  return (
+    <SettingsRail pages={visiblePages(user)} rights={rightsOf(user.role)} desk={desk} {...rows} />
   );
 }
 
@@ -112,7 +111,11 @@ export function SettingsView({ page }: { page: PlantPage }) {
   if (wide && page === 'home' && user)
     return <Navigate to={`/settings/${firstPage(user)}`} replace />;
   return (
-    <EntityShell nav={nav} title={t('plant.title')}>
+    <EntityShell
+      nav={nav}
+      title={t('plant.title')}
+      rail={railOf(access === 'allowed' ? user : undefined, nav, { failed, page, phone: !wide })}
+    >
       {access === 'waiting' ? <p>{t('common.loading')}</p> : null}
       {access === 'refused' ? (
         <>

@@ -19,6 +19,7 @@ export const settingsMenuEn = {
   'settingsMenu.tab.learned': 'Learned words to approve',
   'settingsMenu.tab.access': 'Who sees what',
   'settingsMenu.tabs': 'Pages of {{entry}}',
+  'settingsMenu.back': 'Back',
   'settingsMenu.find': 'Find a setting',
   'settingsMenu.find.none': 'No setting matches "{{text}}".',
   'settingsMenu.find.in': 'in {{entry}}',
