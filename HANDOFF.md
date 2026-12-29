@@ -7,6 +7,7 @@
     (data-table.tsx useRowOpen; the Data checklist test's expected text changed on the seed).
   - A table's search box is 280 px on a computer so its prompt is not cut (rhythm.css 31).
   - Phone pills beside a field or in a cell stay on one line; the Floor top line centres Account and SOS on the tabs (rhythm.css 1, 32).
+  - A sideways-scrolling tab row scrolls its chosen tab into view (ui/v2/tab-in-view.ts, loaded from main.tsx).
 - Rounds 1-3 (PRs 1252, 1259, 1268) are merged; see LIST.md for what is live.
 
 ## Next
