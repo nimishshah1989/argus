@@ -25,6 +25,7 @@ export type { SlaTicketReconciler } from './consistency.js';
 export { reconcileSlaPolicies, reconcileTicket } from './sla.js';
 export { ensureEscalationDefaults, purgeRoster } from './ladder.js';
 export { onDutyAt } from './roster.js';
+export { roster as rosterResource } from './settings-resources.js';
 
 export const accountabilityModule = defineModule({
   name: 'accountability',

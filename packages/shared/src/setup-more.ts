@@ -27,6 +27,9 @@ export const SETUP_PM_DONE_BY = ['Maintenance', 'Operator'] as const;
 /** The Kind column of the services file, in the Services page's order (ADR 0343). */
 export const SERVICE_KIND_CHOICES = ['AMC and warranty', 'Legal test', 'Calibration'] as const;
 
+/** The rungs of the escalation ladder, as the roster file words them. */
+export const ROSTER_LEVELS = ['L1', 'L2', 'L3', 'L4', 'Vendor'] as const;
+
 const YES_NO = ['Yes', 'No'] as const;
 const text = (key: string, header: string, help: string, required = false): SetupColumn => ({
   key,
@@ -168,4 +171,22 @@ export const SETUP_MORE_TEMPLATES = {
       help: 'How long one lasts or how often it is due.',
     },
   ],
-} satisfies Record<'services' | 'lists' | 'pm-types' | 'service-types', readonly SetupColumn[]>;
+  // The duty roster (ticket 31): who is on which rung of the ladder, by day and shift. Settings > Duty roster copies
+  // a week forward, so a file of the first week or month is enough.
+  'duty-roster': [
+    { key: 'date', header: 'Date', kind: 'day', required: true, help: 'A date like 2027-01-04.' },
+    text('shiftCode', 'Shift code', 'Must match a code from the Shifts file.', true),
+    text('person', 'Person', 'The full name, as on the People list.', true),
+    {
+      key: 'level',
+      header: 'Level',
+      kind: 'choice',
+      required: true,
+      choices: ROSTER_LEVELS,
+      help: 'L1 is called first, then L2, L3 and L4. Vendor for an outside firm on call.',
+    },
+  ],
+} satisfies Record<
+  'services' | 'lists' | 'pm-types' | 'service-types' | 'duty-roster',
+  readonly SetupColumn[]
+>;

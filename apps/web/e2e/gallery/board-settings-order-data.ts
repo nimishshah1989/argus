@@ -247,6 +247,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Duty roster',
       'button: Add a duty l',
+      'button: Upload from ',
       'input: ',
       'button: Copy to the ',
     ],

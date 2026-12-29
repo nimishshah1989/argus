@@ -47,6 +47,8 @@ export const setupEn = {
   'setup.step.service-types': 'Service types',
   'setup.step.service-types.sub':
     'Your own AMC, warranty, legal test and calibration types, before the services file uses them.',
+  'setup.step.duty-roster': 'Duty roster',
+  'setup.step.duty-roster.sub': 'Who is on call at each level of the ladder, by day and shift.',
   'setup.step.services': 'Services',
   'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',

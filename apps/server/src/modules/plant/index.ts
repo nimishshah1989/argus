@@ -78,7 +78,12 @@ export {
 export { actorOf, forbidden } from './actor.js';
 export { mayViewBoard } from './board-access.js';
 export { registerResource } from './settings-routes.js';
-export { settingsWriter, type SettingsPath, type SettingsWriter } from './settings-writer.js';
+export {
+  resourceWriter,
+  settingsWriter,
+  type SettingsPath,
+  type SettingsWriter,
+} from './settings-writer.js';
 export { ensureServiceTypeDefaults, serviceRemindDays } from './repo/service-types.js';
 export { plantToday, type Problem, type Resource } from './settings-resources.js';
 export { shiftIsOn, type Row, type Store } from './repo/plant-settings.js';

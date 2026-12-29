@@ -41,6 +41,7 @@ export const SETUP_TEMPLATE_STEPS = [
   'lists',
   'pm-types',
   'service-types',
+  'duty-roster',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -56,6 +57,7 @@ export const SETUP_STEPS = [
   'glossary',
   'service-types',
   'services',
+  'duty-roster',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 

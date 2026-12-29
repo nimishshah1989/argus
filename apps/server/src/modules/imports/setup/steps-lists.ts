@@ -1,17 +1,21 @@
 import {
   LIST_NAMES,
+  ROSTER_LEVELS,
   SERVICE_TYPE_KIND_CHOICES,
   SETUP_LIST_NAMES,
   type AssetKind,
   type ListName,
 } from '@uptimo/shared';
+import { rosterResource } from '../../accountability/index.js';
+import { listPersonAdmin } from '../../identity/index.js';
 import {
   countListItems,
   ensureServiceTypeDefaults,
   listOfItem,
+  resourceWriter,
   settingsWriter,
 } from '../../plant/index.js';
-import { fold, plantStep, without, type StepRunner, type Values } from './step-kit.js';
+import { byCode, fold, plantStep, without, type StepRunner, type Values } from './step-kit.js';
 
 /**
  * The setup files for the lists a new company otherwise types in one by one: Settings > Lists in one file, the PM
@@ -100,3 +104,43 @@ export const serviceTypes = plantStep('settings/service-types', async (tx) => {
     };
   };
 });
+
+const LEVEL_BY_WORD = new Map(
+  ROSTER_LEVELS.map((word) => [fold(word), word === 'Vendor' ? 'vendor' : word]),
+);
+const rosterWriter = () => resourceWriter(rosterResource);
+
+/** The duty roster: one row per day, shift and person; a row found again changes only its level. */
+export const dutyRoster: StepRunner = {
+  async load(tx) {
+    const shifts = byCode(await settingsWriter('shifts').list(tx));
+    const people = await listPersonAdmin(tx);
+    const lines = await rosterWriter().list(tx);
+    return (values) => {
+      const shift = shifts.get(fold(values.shiftCode));
+      if (!shift)
+        return `Shift "${values.shiftCode}" is not set up yet. Load the Shifts file first.`;
+      const same = people.filter((p) => p.active && fold(p.name) === fold(values.person));
+      if (same.length === 0)
+        return `Nobody called "${values.person}" is on the People list. Load the People file first.`;
+      if (same.length > 1)
+        return `${same.length} people are called "${values.person}". Put this one on the roster page.`;
+      const level = LEVEL_BY_WORD.get(fold(values.level));
+      if (!level) return `Level must be one of: ${ROSTER_LEVELS.join(', ')}.`;
+      const personId = same[0]!.id;
+      return {
+        label: `${values.date} ${values.shiftCode}: ${values.person}`,
+        key: `${values.date}/${String(shift.id)}/${personId}`,
+        names: ['date', 'shiftId', 'personId'],
+        existing: lines.find(
+          (l) => l.date === values.date && l.shiftId === shift.id && l.personId === personId,
+        ),
+        body: { date: values.date, shiftId: shift.id, personId, level },
+      };
+    };
+  },
+  count: async (tx) => (await rosterWriter().list(tx)).length,
+  create: (tx, ctx, body) => rosterWriter().create(tx, ctx, body),
+  update: (tx, ctx, target) => rosterWriter().update(tx, ctx, target),
+  from: { shiftId: 'shiftCode', personId: 'person' },
+};

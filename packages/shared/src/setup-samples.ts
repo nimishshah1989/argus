@@ -106,4 +106,8 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     { kind: 'Calibration', name: 'Spindle runout check', months: '6' },
     { kind: 'Legal test', name: 'Pressure vessel test', form: 'Form 9', months: '12' },
   ],
+  'duty-roster': [
+    { date: '2027-01-04', shiftCode: '1', person: 'Test Fitter', level: 'L1' },
+    { date: '2027-01-04', shiftCode: '3', person: 'Test Operator', level: 'L2' },
+  ],
 };
