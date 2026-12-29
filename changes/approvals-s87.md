@@ -1,0 +1,1 @@
+Settings › Approvals (S87): five switches, all off at start, that make a change wait for a second person (closed breakdown fix, machine out of production, PM skip or move over 7 days, Settings or Analytics access, upload that changes rows). Waiting changes show in the approver's Action Center; an approved change is made as its maker through its own route (ADR 0349).

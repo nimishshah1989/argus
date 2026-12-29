@@ -14,6 +14,7 @@ import { holds } from '../../../data/index.js';
 import { AccessData } from './access-cell.js';
 import { withLevels } from './level-bulk.js';
 import { PeopleAccess } from './people-access.js';
+import { UploadPanel } from '../setup/Upload.js';
 
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
 function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
@@ -41,11 +42,20 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
 function Page<Row extends CrudRow>({
   spec,
   lead,
+  upload,
 }: {
   spec: CrudSpec<Row>;
   lead: TakeawayData | null;
+  /** The list's upload panel (S83): Add one beside Download template and Upload. */
+  upload?: boolean;
 }) {
-  return <CrudPage spec={spec} lead={lead ? <Takeaway data={lead} /> : null} />;
+  return (
+    <CrudPage
+      spec={spec}
+      lead={lead ? <Takeaway data={lead} /> : null}
+      tools={upload ? (add) => <UploadPanel step="people" add={add} /> : undefined}
+    />
+  );
 }
 
 /** The People list with the level chips and "Set level", drawn from the access map the page provides. */
@@ -54,7 +64,7 @@ function PeopleList({ lead }: { lead: TakeawayData | null }) {
   const access = useContext(AccessData);
   const client = useQueryClient();
   const spec = useMemo(() => withLevels(peopleSpec, access, client, t), [access, client, t]);
-  return <Page spec={spec} lead={lead} />;
+  return <Page spec={spec} lead={lead} upload />;
 }
 
 function People() {

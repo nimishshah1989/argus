@@ -150,3 +150,19 @@ export async function loginCapabilities(
     ])
   ).rows[0];
 }
+
+/** A login's role, its plant-made role and the capabilities its role row holds (null = the built-in list). */
+export async function loginAccessOf(
+  tx: Db,
+  id: string,
+): Promise<
+  | { username: string; role: string; capabilities: string[] | null; disabled_at: Date | null }
+  | undefined
+> {
+  return (
+    await tx.query(
+      `SELECT l.username, l.role, ar.capabilities, l.disabled_at FROM login l ${ROLE_JOIN} WHERE l.id = $1`,
+      [id],
+    )
+  ).rows[0];
+}

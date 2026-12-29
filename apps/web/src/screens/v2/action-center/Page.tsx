@@ -14,6 +14,7 @@ import { useNav } from '../nav.js';
 import { QuestionTabs } from '../section-tabs.js';
 import { useScreenModel } from '../data.js';
 import { TodayInbox } from '../dashboard/MovedFromToday.js';
+import { WaitingApprovals } from '../approvals/Panel.js';
 import type { ActionCenterModel } from './model.js';
 import { rereadThen, useRefresh } from './refresh.js';
 import { ActionCenterView } from './View.js';
@@ -94,7 +95,12 @@ export function ActionCenterPage() {
               model={model}
               nav={nav}
               title={title}
-              after={<TodayInbox />}
+              after={
+                <>
+                  <WaitingApprovals />
+                  <TodayInbox />
+                </>
+              }
               {...acts}
             />
           ) : (

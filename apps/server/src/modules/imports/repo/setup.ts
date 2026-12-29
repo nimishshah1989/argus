@@ -183,3 +183,24 @@ export async function lastSetupLoads(tx: Db): Promise<Map<string, string>> {
     ]),
   );
 }
+
+/** A loaded-but-unapplied setup file's preview counts and file name (what its apply would change). */
+export async function pendingSetupPreview(
+  tx: Db,
+  batchId: string,
+): Promise<{ step: string; fileName: string; change: number } | undefined> {
+  const row = (
+    await tx.query(
+      `SELECT source, stats FROM import_batch
+        WHERE id = $1 AND source LIKE 'setup:%' AND source NOT LIKE 'setup:doc:%' AND status = 'pending'`,
+      [batchId],
+    )
+  ).rows[0];
+  if (!row) return undefined;
+  const stats = (row.stats ?? {}) as { fileName?: string; preview?: { change?: number } };
+  return {
+    step: (row.source as string).slice('setup:'.length),
+    fileName: stats.fileName ?? '',
+    change: Number(stats.preview?.change ?? 0),
+  };
+}

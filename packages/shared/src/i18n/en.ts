@@ -39,6 +39,7 @@ import { crudEn } from './crud.en.js';
 import { auditEn } from './audit.en.js';
 import { auditPackEn } from './audit-pack.en.js';
 import { accessEn } from './access.en.js';
+import { approvalsEn } from './approvals.en.js';
 import { sparesEn } from './spares.en.js';
 import { workFlowEn } from './work-flow.en.js';
 import { floorPhonesEn } from './floor-phones.en.js';
@@ -142,6 +143,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   audit: auditEn,
   auditPack: auditPackEn,
   access: accessEn,
+  approvals: approvalsEn,
   spares: sparesEn,
   workFlow: workFlowEn,
   floorPhones: floorPhonesEn,
@@ -248,6 +250,7 @@ export const en = {
   ...auditEn,
   ...auditPackEn,
   ...accessEn,
+  ...approvalsEn,
   ...sparesEn,
   ...workFlowEn,
   ...floorPhonesEn,

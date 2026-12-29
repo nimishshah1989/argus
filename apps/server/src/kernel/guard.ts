@@ -4,6 +4,7 @@ import type { AuthContext } from './context.js';
 import type { Refusal } from './contract.js';
 import type { RouteContract } from './route-contract.js';
 import { bindLog } from './logging.js';
+import { markApprovedReplay, REPLAY_HEADER, takeReplay } from './approval-gates.js';
 
 export const AUTH_MESSAGES = {
   missing: 'Missing bearer token',
@@ -132,6 +133,14 @@ export function registerAuthGuard(
   tables.set(app, table);
   app.decorateRequest('auth', null);
   const guard: preParsingAsyncHookHandler = async (request, reply, payload) => {
+    // An approved change made again inside this process, as its maker (ADR 0349): the key works once.
+    const replay = takeReplay(request.headers[REPLAY_HEADER]);
+    if (replay) {
+      request.auth = replay.auth;
+      markApprovedReplay(request, replay.approvalId);
+      bindLog(request, reply, { tenantId: replay.auth.tenantId, loginId: replay.auth.loginId });
+      return payload;
+    }
     const token = bearerToken(request.headers.authorization);
     if (!token) return reply.code(401).send(apiError('unauthenticated', AUTH_MESSAGES.missing));
     const auth = await authenticate(

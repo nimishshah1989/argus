@@ -31,7 +31,7 @@ export const setupEn = {
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.columns':
-    'What the template holds, with two sample rows. * must be filled; point at a heading for how to fill it. Nothing is saved until you check the rows and press Load.',
+    'What the template holds, with two sample rows. * must be filled; ▾ picks from your own lists in the file; 🔒 is filled for you and stays. Point at a heading for how to fill it. Nothing is saved until you check the rows and press Load.',
   'setup.panel.sample': 'The template, with two sample rows',
   'setup.step.services': 'Services',
   'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',

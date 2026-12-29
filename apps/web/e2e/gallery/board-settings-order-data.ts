@@ -121,6 +121,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Translations',
       'a: Part and fau',
       'h3: Records and ',
+      'a: Approvals Ch',
       'a: Audit trail ',
       'a: Audit pack M',
       'a: Background j',
@@ -243,6 +244,8 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: People',
       'button: Add person',
+      'button: Download tem',
+      'input: Upload the P',
       // S81: shared floor phones and the two pages that left the menu, at the foot
       'h2: Shared floor',
       'a: Add or chang',

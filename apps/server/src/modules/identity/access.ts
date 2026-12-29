@@ -46,6 +46,7 @@ import {
 } from './repo/access.js';
 import { accessChanges } from './access-log.js';
 import { refuseSupport, requireAuth } from './service.js';
+import { registerAccessGates } from './approval-gates.js';
 
 /**
  * The access map (ADR 0130): the plant's admin, on a personal login, decides which role holds which capability.
@@ -309,6 +310,7 @@ async function remove(
 }
 
 export function registerAccessRoutes(app: FastifyInstance, pool: Pool): void {
+  registerAccessGates(app, (tx, tenantId, key) => readRole(tx as PoolClient, tenantId, key));
   const url = '/api/v1/access';
   const write = async <T>(
     request: FastifyRequest,

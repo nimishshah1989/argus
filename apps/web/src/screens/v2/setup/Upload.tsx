@@ -7,9 +7,11 @@ import {
   SETUP_TEMPLATES,
   isSetupDocumentStep,
   type SetupApply,
+  type SetupColumn,
   type SetupPreview,
   type SetupTemplateStep,
 } from '@uptimo/shared/setup';
+import { SETUP_LISTS, SETUP_PER_MACHINE } from '@uptimo/shared/setup-lists';
 import { getMe } from '../../../api.js';
 import { holds } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
@@ -255,6 +257,12 @@ export function TemplateActions(p: {
 }
 
 /** The template's columns and its two sample rows (S83), so a person sees a filled file before downloading one. */
+/** 🔒 a column the downloaded file fills and locks, ▾ one that picks from a list in the file (ADR 0346). */
+function markOf(step: SetupTemplateStep, column: SetupColumn): string {
+  if (SETUP_PER_MACHINE[step]?.locked.includes(column.key)) return ' 🔒';
+  return column.choices || SETUP_LISTS[step]?.[column.key] ? ' ▾' : '';
+}
+
 function TemplateLook({ step }: { step: SetupTemplateStep }) {
   const { t } = useTranslation();
   const columns = SETUP_TEMPLATES[step];
@@ -268,6 +276,7 @@ function TemplateLook({ step }: { step: SetupTemplateStep }) {
               {columns.map((c) => (
                 <th key={c.key} scope="col" title={c.help}>
                   {c.required ? `${c.header} *` : c.header}
+                  {markOf(step, c)}
                 </th>
               ))}
             </tr>
