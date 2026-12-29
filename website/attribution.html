@@ -48,12 +48,15 @@
       .at-duo { margin-top: var(--s-7); }
       .at-duo .frame-phone .frame { margin-inline: 0; }
       @media (min-width: 768px) {
-        .at-pair { display: grid; grid-template-columns: repeat(2, var(--phone-w)); justify-content: start; column-gap: var(--s-7); }
+        .at-pair { display: grid; grid-template-columns: repeat(2, minmax(0, var(--phone-w))); justify-content: start; column-gap: var(--s-7); }
         .at-pair .shot + .shot { margin-top: 0; }
+        /* both phones start on the same line */
+        .row .at-pair { margin-top: var(--s-5); }
+        .row .at-pair .shot { margin-top: 0; }
         .row .at-pair .frame-phone .frame { margin-inline: 0; }
       }
       @media (min-width: 1024px) {
-        .row .at-pair { grid-column: 5 / 13; }
+        .row .at-pair { grid-column: 5 / 13; margin-top: 0; }
         .row .at-pair .shot.frame-phone { grid-column: auto; margin-top: 0; }
         /* a single phone sits beside wider text, centred in its half, not pinned left with a blank half beside it */
         .row.at-solo .row-text { grid-column: 1 / 7; }
@@ -70,7 +73,24 @@
         .row:has(.frame-laptop) .shot { margin-top: var(--s-5); }
         #audit-trail .panel { display: block; }
         #audit-trail .panel .shot { margin-top: var(--s-5); }
+        /* two phones side by side do not fit beside the text here: stack them under it */
+        #hand-overs .row { display: block; }
+        #hand-overs .row-text { position: static; }
+        #hand-overs .at-pair { margin-top: var(--s-5); justify-content: center; }
       }
+      /* below 1280 the day-report phone sits centred under the laptop, caption and legend with it */
+      @media (max-width: 1279px) {
+        .at-duo .frame-phone .frame { margin-inline: auto; }
+      }
+      @media (min-width: 768px) and (max-width: 1279px) {
+        .at-duo .shot.frame-phone { width: var(--phone-w); max-width: 100%; margin-inline: auto; }
+      }
+      /* numbered badges sit outside the box's corner so they do not hide the app's text */
+      .hotspot.at-out i { left: -26px; top: -26px; }
+      .hotspot.at-left i { left: -30px; top: 50%; transform: translateY(-50%); }
+      .nowrap { white-space: nowrap; }
+      .at-ticks { display: grid; gap: var(--s-2); margin-top: var(--s-4); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-2); }
+      .at-ticks b { color: var(--ink); }
     </style>
   </head>
   <body>
@@ -119,7 +139,7 @@
           </div>
           <div class="row at-first">
             <div class="row-text">
-              <p class="meta">VC-07, 30 Dec. Each line as it was written on the ticket.</p>
+              <p class="meta"><span class="nowrap">VC-07</span>, 30 Dec. Each line as it was written on the ticket.</p>
               <ol class="attr-rows" data-write>
                 <li><span class="who" aria-hidden="true">AC</span><span><span class="when">01:25</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
                 <li><span class="who" aria-hidden="true">TP</span><span><span class="when">01:27</span> · Assigned by <b>Tarak P</b> to <b>Ojas M</b></span></li>
@@ -131,11 +151,11 @@
               </ol>
             </div>
             <figure class="shot frame-laptop" data-spots>
-              <figcaption class="shot-cap">Full history on VC-07's closed ticket. Demo company.</figcaption>
+              <figcaption class="shot-cap">Full history on <span class="nowrap">VC-07</span>'s closed ticket. Demo company.</figcaption>
               <button class="frame" type="button" aria-label="Open the whole screen">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span>
                 <span class="screen"><img src="shots/app/attribution-history-1440.webp" srcset="shots/app/attribution-history-1440.webp 1440w, shots/app/attribution-history.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="VC-07's closed ticket BD-0561 on the Desk: Full history from Reported 01:25 by Aarush C, Assigned 01:27 by Tarak P to Ojas M, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37 by Ojas M, Production confirmed the fix 01:38 by Aarush C; Production sign-off with maintenance turnaround 11 min." decoding="async" data-full="shots/app/attribution-history.webp" /><span class="spots" aria-hidden="true">
-                  <span class="hotspot" style="--x:14.4%;--y:12.8%;--w:20%;--h:46%"><i>1</i></span>
+                  <span class="hotspot at-out" style="--x:14.4%;--y:12.8%;--w:20%;--h:46%"><i>1</i></span>
                   <span class="hotspot" style="--x:24.8%;--y:77.6%;--w:35.7%;--h:17.4%"><i>2</i></span>
                 </span></span>
               </button>
@@ -154,7 +174,7 @@
           <ol class="rows">
             <li class="row">
               <div class="row-text">
-                <h3>VC-07: 11 minutes from report to close</h3>
+                <h3><span class="nowrap">VC-07</span>: 11 minutes from report to close</h3>
                 <div class="at-split" data-split>
                   <div class="at-bar" role="img" aria-label="Hands on 9 min, waiting 0 min, not started or between people 2 min, of 11 min since reported."><span class="at-seg at-on"></span><span class="at-seg at-idle"></span></div>
                   <ul class="at-key">
@@ -163,16 +183,16 @@
                     <li><i class="at-idle" aria-hidden="true"></i>Not started or between people <b>2 min</b></li>
                   </ul>
                 </div>
-                <p>The minutes come from the steps above. Nobody adds them up by hand, and nothing is left over.</p>
+                <p>The minutes come from the steps above. Nobody adds them up by hand, and nothing is left over. The app counts to the second, so 01:25 to 01:37 on the clock comes to 11 minutes, not 12.</p>
               </div>
               <figure class="shot frame-laptop" data-spots>
-                <figcaption class="shot-cap">How the time adds up, on VC-07's ticket. Demo company.</figcaption>
+                <figcaption class="shot-cap">How the time adds up, on <span class="nowrap">VC-07</span>'s ticket. Demo company.</figcaption>
                 <button class="frame" type="button" aria-label="Open the whole screen">
                   <span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span>
                   <span class="screen"><img src="shots/app/attribution-minutes-1440.webp" srcset="shots/app/attribution-minutes-1440.webp 1440w, shots/app/attribution-minutes.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="VC-07's closed ticket: Facts with reported 01:25 by Aarush C, work started 01:28 by Ojas M, closed 01:37 by Ojas M; Minutes: downtime 8 min, work time 9 min, waiting 0 min, with a bar of hands on 9 min, waiting 0 min, not started or between people 2 min; Who worked on it: Ojas M, lead, joined 01:28, 9 min." loading="lazy" decoding="async" data-full="shots/app/attribution-minutes.webp" /><span class="spots" aria-hidden="true">
-                    <span class="hotspot" style="--x:13.6%;--y:20.5%;--w:84.3%;--h:23.5%"><i>1</i></span>
-                    <span class="hotspot" style="--x:14.3%;--y:63.8%;--w:82.9%;--h:6.6%"><i>2</i></span>
-                    <span class="hotspot" style="--x:14.3%;--y:75.1%;--w:82.9%;--h:15.5%"><i>3</i></span>
+                    <span class="hotspot at-out" style="--x:13.6%;--y:20.5%;--w:84.3%;--h:23.5%"><i>1</i></span>
+                    <span class="hotspot at-out" style="--x:14.3%;--y:63.8%;--w:82.9%;--h:6.6%"><i>2</i></span>
+                    <span class="hotspot at-out" style="--x:14.3%;--y:75.1%;--w:82.9%;--h:15.5%"><i>3</i></span>
                   </span></span>
                 </button>
                 <ol class="legend"><li>Facts: who reported it, who started and who closed it, each with a time.</li><li>Where the time went since it was reported.</li><li>Who worked on it: each person, when they joined and their minutes.</li></ol>
@@ -209,7 +229,7 @@
                 <span class="hotspot" style="--x:62%;--y:73.4%;--w:6.8%;--h:10.6%"><i>2</i></span>
               </span></span>
             </button>
-            <ol class="legend cols"><li>By who led the work: breakdowns, average response and hands-on repair for each person. Breakdowns with no lead recorded show as Nobody named.</li><li>Led by, ticket by ticket. VC-07's BD-0561 is Ojas's.</li></ol>
+            <ol class="legend cols"><li>By who led the work: breakdowns, average response and hands-on repair for each person. Breakdowns with no lead recorded show as Nobody named.</li><li>Led by, ticket by ticket. <span class="nowrap">VC-07</span>'s <span class="nowrap">BD-0561</span> is Ojas's.</li></ol>
           </figure>
         </div>
       </section>
@@ -224,7 +244,7 @@
             </div>
             <div class="at-pair">
               <figure class="shot frame-phone" data-spots>
-                <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07 on Ojas's phone during the repair.</figcaption>
+                <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> During the repair.</figcaption>
                 <button class="frame" type="button" aria-label="Open the whole screen">
                   <span class="screen"><img src="shots/app/vc07-13-tech-started-780.webp" srcset="shots/app/vc07-13-tech-started-780.webp 780w, shots/app/vc07-13-tech-started.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07 ticket BD-0561 on the technician's phone during the repair: Stopped, In progress, Acknowledged by Ojas M at 01:28, and the actions Write report and close, Pause: waiting, Transfer, Machine running again." loading="lazy" decoding="async" data-full="shots/app/vc07-13-tech-started.webp" /><span class="spots" aria-hidden="true">
                     <span class="hotspot" style="--x:51.1%;--y:52.4%;--w:44.6%;--h:5.1%"><i>1</i></span>
@@ -234,7 +254,7 @@
                 <ol class="legend"><li>Pause: waiting, for a spare or anything else the job is held up by.</li><li>Transfer, to hand the job to another technician.</li></ol>
               </figure>
               <figure class="shot frame-phone" data-spots>
-                <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The same ticket after the close.</figcaption>
+                <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> After the close.</figcaption>
                 <button class="frame" type="button" aria-label="Open the whole screen">
                   <span class="screen"><img src="shots/app/attribution-who-phone-780.webp" srcset="shots/app/attribution-who-phone-780.webp 780w, shots/app/attribution-who-phone.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07's closed ticket BD-0561 on Ojas's phone: Closed with report, acknowledged by Ojas M at 01:28, and Who worked on it: Ojas M, lead, joined 01:28, 9 min." loading="lazy" decoding="async" data-full="shots/app/attribution-who-phone.webp" /><span class="spots" aria-hidden="true">
                     <span class="hotspot" style="--x:4.3%;--y:54.5%;--w:91.5%;--h:26.3%"><i>1</i></span>
@@ -259,7 +279,7 @@
               <span class="frame-bar"><span>Uptimo · Demo company</span><b>Actions</b></span>
               <span class="screen"><img src="shots/app/attribution-actions-1440.webp" srcset="shots/app/attribution-actions-1440.webp 1440w, shots/app/attribution-actions.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Actions on the Desk: Fix now, Check soon, Decide and Plan ahead columns; each action shows the hours a month at stake, Nobody has it yet, and a Give to someone button." loading="lazy" decoding="async" data-full="shots/app/attribution-actions.webp" /><span class="spots" aria-hidden="true">
                 <span class="hotspot" style="--x:13.6%;--y:20.6%;--w:56.5%;--h:7.2%"><i>1</i></span>
-                <span class="hotspot" style="--x:14.4%;--y:44%;--w:19.2%;--h:8%"><i>2</i></span>
+                <span class="hotspot at-out" style="--x:14.4%;--y:44%;--w:19.2%;--h:8%"><i>2</i></span>
               </span></span>
             </button>
             <ol class="legend cols"><li>Open for you, nobody has it, waiting on you, given to you: the counts at the top.</li><li>Give to someone: the owner and the due date go on the action.</li></ol>
@@ -273,15 +293,21 @@
             <div class="row-text">
               <h2 id="rb-h">Read by some, read by all</h2>
               <p class="lead">Your own messages in chats and rooms show whether they have been read by some or by all. The supervisor can see whether a notice has reached people without asking round.</p>
+              <p>Under each message you send, the mark moves on as people see it:</p>
+              <ul class="at-ticks">
+                <li><b>Sent</b>, then <b>Delivered</b></li>
+                <li><b>Read by 3 of 10</b> while some have read it</li>
+                <li><b>Read by all</b> once everyone in the chat has</li>
+              </ul>
             </div>
             <figure class="shot frame-phone" data-spots>
-              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07's machine chat, with its read mark.</figcaption>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> <span class="nowrap">VC-07</span>'s machine chat, with its read mark.</figcaption>
               <button class="frame" type="button" aria-label="Open the whole screen">
                 <span class="screen"><img src="shots/app/vc07-01-chat-before-780.webp" srcset="shots/app/vc07-01-chat-before-780.webp 780w, shots/app/vc07-01-chat-before.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07 machine chat on the operator's phone: Aarush's message about a coolant smell at 01:22 marked Read by all, and Ojas M's reply at 01:23 that he will check the coolant pump at tea break." loading="lazy" decoding="async" data-full="shots/app/vc07-01-chat-before.webp" /><span class="spots" aria-hidden="true">
-                  <span class="hotspot" style="--x:42.4%;--y:33.4%;--w:24.4%;--h:3.8%"><i>1</i></span>
+                  <span class="hotspot at-left" style="--x:33.5%;--y:33.4%;--w:33.3%;--h:3.8%"><i>1</i></span>
                 </span></span>
               </button>
-              <ol class="legend"><li>Read by all: everyone in VC-07's chat has seen it.</li></ol>
+              <ol class="legend"><li>Read by all: everyone in <span class="nowrap">VC-07</span>'s chat has seen it.</li></ol>
             </figure>
           </div>
         </div>
@@ -349,7 +375,7 @@
             <h2 id="dr-h">Day reports with names</h2>
             <div class="lead at-lead">
               <p>The Team tab on the Desk lists the team's closed jobs with their repair times, and each person's hours for the month. Download team day report gives the whole team's day as one PDF. Each technician can download his own day report from My tickets on his phone.</p>
-              <p>Repair time on these cards runs until the machine is running again. Work time on the ticket runs until it is closed. That is why VC-07 shows 5 min here and 9 min above.</p>
+              <p>Repair time on these cards runs until the machine is running again. Work time on the ticket runs until it is closed. That is why <span class="nowrap">VC-07</span> shows 5 min here and 9 min above.</p>
             </div>
           </div>
           <div class="at-duo">
@@ -359,8 +385,8 @@
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Team now</b></span>
                 <span class="screen"><img src="shots/app/attribution-team-1440.webp" srcset="shots/app/attribution-team-1440.webp 1440w, shots/app/attribution-team.webp 2880w" sizes="(min-width: 1280px) 860px, 100vw" width="2880" height="1800" alt="The Team tab on the Desk: Download team day report, the team's tickets closed in the last 30 days with repair times, and Monthly totals per person for December: Reyansh G, Kairav R, Ojas M, Zubin K, Shaurya N and Ivaan D, each with hours as lead this month." loading="lazy" decoding="async" data-full="shots/app/attribution-team.webp" /><span class="spots" aria-hidden="true">
                   <span class="hotspot" style="--x:82%;--y:20.7%;--w:16%;--h:4%"><i>1</i></span>
-                  <span class="hotspot" style="--x:14.8%;--y:28.3%;--w:82.1%;--h:26.9%"><i>2</i></span>
-                  <span class="hotspot" style="--x:14.8%;--y:56.4%;--w:82.1%;--h:33.1%"><i>3</i></span>
+                  <span class="hotspot at-out" style="--x:14.8%;--y:28.3%;--w:82.1%;--h:26.9%"><i>2</i></span>
+                  <span class="hotspot at-out" style="--x:14.8%;--y:56.4%;--w:82.1%;--h:33.1%"><i>3</i></span>
                 </span></span>
               </button>
               <ol class="legend"><li>Download team day report.</li><li>Closed, last 30 days: each job with its machine and repair time.</li><li>Monthly totals per person: each technician's hours this month, as lead and as support.</li></ol>
