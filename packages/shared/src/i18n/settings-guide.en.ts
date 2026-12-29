@@ -142,7 +142,7 @@ export const settingsGuideEn = {
     'Add "chuck jaw" with its floor spelling; a voice note that says it is then heard and grouped correctly.',
 
   'settings.guide.analytics-profile.what':
-    'The numbers figures are worked out from: production hours per day, working days, warning thresholds and money.',
+    'The numbers the figures are worked out from: production hours per day, working days, warning thresholds and money.',
   'settings.guide.analytics-profile.changes':
     'MTBF, availability, money lost, forecasts, and when a machine is flagged for repeat faults or slow repairs.',
   'settings.guide.analytics-profile.example':

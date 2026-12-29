@@ -38,13 +38,21 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Services: in AMC and warranty, Add sits on the new name's line like the other two cards.
 - Who sees what: the row of roles starts clear of the map card.
 
-## Round 5 (this PR)
+## Round 5 (PR 1272, merged 8ec53db)
 
 - Audit pack: the Breakdowns card says "Breakdowns on production machines in the period." and the register gaps say
   "on any machine", so 187 and 224 read as two counts, not a mistake (seed changes build.test.ts wording).
 - Settings > Machines: a company with no machines sees "No machines yet." on the first step, not a blank page.
 - Checked a new empty company locally (`company:new`, same code as Resource): pictures in
   /mnt/project-files/design-sweep/settings/empty-company/.
+
+## Round 6 (this PR, CSS and two words)
+
+- Audit trail: the From and To date boxes match the Area and Person menus (height, type, label).
+- Lists and PM types: a table whose rows have no buttons draws no empty button column at its right edge.
+- A link inside a sentence takes the sentence's size (Who sees what "Logins").
+- Duty roster: "Copy to the next 7 days" is as tall as its date box. Machines: "Show all machines" starts at the edge.
+- Words: "The numbers the figures are worked out from" (was "numbers figures"); "live board" in lower case on Groups.
 
 ## Left, and why
 
