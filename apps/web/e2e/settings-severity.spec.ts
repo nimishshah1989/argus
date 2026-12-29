@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Locator, Page, Response } from '@playwright/test';
 import { expect, test } from './test.js';
-import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
+import { apiFetch, apiLogin, signIn } from './fixtures.js';
 import { openQueue } from './desk-queue.js';
 import { openSeverityFromSettings } from './sla-test-helpers.js';
 
@@ -53,25 +53,19 @@ function waitForPut(page: Page, path: string): Promise<Response> {
   );
 }
 
-test('admin edits criticality and the matrix, then a ticket shows the custom severity', async ({
+test('admin edits the matrix, then a ticket shows the custom severity', async ({
   page,
 }, testInfo) => {
-  const machine = MACHINES[testInfo.project.name === 'phone' ? 5 : 4];
-  if (!machine) throw new Error(`No settings machine for ${testInfo.project.name}`);
-
   await signIn(page, 'admin');
   await page.goto('/desk/settings');
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Machine criticality' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Severity matrix' })).toBeVisible();
 
-  const criticality = page.getByLabel(`Criticality for ${machine.code}`, { exact: true });
-  const [criticalityResponse] = await Promise.all([
-    waitForPut(page, `/api/v1/machines/${machine.id}/criticality`),
-    criticality.selectOption('A'),
-  ]);
-  expect(criticalityResponse.status()).toBe(200);
-  await expect(criticality).toHaveValue('A');
+  // 29 Dec 2026: criticality is set on Settings > Machines (one machine, or many ticked); this page links there.
+  await expect(
+    page.getByRole('link', { name: /^Set criticality in Settings > Machines/ }),
+  ).toBeVisible();
 
   const stoppedSeverity = page.getByLabel('A Machine stopped severity', { exact: true });
   const urgentSeverity = page.getByLabel('Urgent work request', { exact: true });
@@ -85,7 +79,6 @@ test('admin edits criticality and the matrix, then a ticket shows the custom sev
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toHaveText('Saved');
 
   await page.reload();
-  await expect(criticality).toHaveValue('A');
   await expect(stoppedSeverity).toHaveValue('S4');
   await expect(urgentSeverity).toHaveValue('S2');
 
@@ -159,9 +152,9 @@ test('delayed initial config never exposes editable defaults', async ({ page }) 
 test('offline cached Settings is read-only and makes no mutations', async ({ page }) => {
   await signIn(page, 'admin');
   await page.goto('/desk/settings');
-  await expect(page.getByLabel('Criticality for VC-1', { exact: true })).toBeVisible();
   await expect(page.getByLabel('A Machine stopped severity', { exact: true })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to desk', exact: true }).click();
+  // A wide screen has the Settings menu beside the page, not "Back to desk" (29 Dec 2026).
+  await page.goto('/desk');
   // Bhaven's review row 74: Severity and SLA is reached from the plant's settings, not a Desk link.
   await expect(page.getByTitle('Your profile', { exact: true })).toBeVisible();
 
