@@ -1,7 +1,7 @@
 import type { PoolClient } from 'pg';
 import { pmPlanCreateSchema, pmPlanPatchSchema } from '@uptimo/shared';
 import { activePlanForMachine } from './repo/records.js';
-import { exists, tableStore, type Store } from './repo/plant-settings.js';
+import { exists, selectPmPlansFor, tableStore, type Store } from './repo/plant-settings.js';
 import { plantToday } from './repo/reads.js';
 import type { Problem, Resource } from './settings-resources.js';
 
@@ -104,6 +104,11 @@ const withJsonChecklist = (values: Record<string, unknown>): Record<string, unkn
   'checklist' in values ? { ...values, checklist: JSON.stringify(values.checklist ?? []) } : values;
 const store: Store = {
   ...rows,
+  // `?machineId=<id>&category=<type>` reads only that machine's plans and its category's fallback.
+  all: (tx, filter) =>
+    typeof filter?.machineId === 'string'
+      ? selectPmPlansFor(tx, filter.machineId, (filter.category as string | undefined) ?? null)
+      : rows.all(tx),
   insert: (tx, tenantId, values) => rows.insert(tx, tenantId, withJsonChecklist(values)),
   update: (tx, id, values) => rows.update(tx, id, withJsonChecklist(values)),
 };
@@ -132,4 +137,20 @@ export const pmPlans: Resource = {
   reply: pmPlanReply,
   switchTo: (active) => ({ active }),
   check: checkPmPlan,
+  listFilter: async (_tx, _tenantId, query) => machinePlansFilter(query),
 };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** No `machineId`: every plan, as before. A `machineId` must be an id; `category` is optional text. */
+export function machinePlansFilter(
+  query: Record<string, unknown>,
+): Problem | Record<string, unknown> {
+  const { machineId, category } = query;
+  if (machineId === undefined) return {};
+  if (typeof machineId !== 'string' || !UUID.test(machineId))
+    return { field: 'machineId', message: 'machineId must be a machine id' };
+  if (category !== undefined && (typeof category !== 'string' || category.length > 120))
+    return { field: 'category', message: 'category is too long' };
+  return category === undefined ? { machineId } : { machineId, category };
+}

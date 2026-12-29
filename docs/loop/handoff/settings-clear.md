@@ -31,3 +31,12 @@ Translations Save stays grey until a translation is typed; sort headers on colum
 
 - Page explanations, machine-type tree with "all or only this one", per-machine live board switch and an approvals
   setting: one design for Nimish's approval before any screen code.
+
+## Also in this PR: machine page reads only its own PM plans (coordinator ask, 29 Dec)
+
+- `GET /api/v1/settings/pm-plans?machineId=<id>&category=<type>` returns the machine's own full-PM plan and its type's
+  fallback plan only (`selectPmPlansFor`, `machinePlansFilter`); with no `machineId` the list is as before.
+- The machine page (`UpkeepRecords.tsx`) uses it. On a Cosmos-sized local plant (`pnpm load:plant`, 195 machines):
+  833,188 bytes before, 6,493 after, for VC-01. The PM card still shows "Every 3 months" and its 47 points.
+- The asset register read (`/settings/registers`) is still whole-plant; the services thread is rewriting that card and
+  was asked to filter it.
