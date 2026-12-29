@@ -214,7 +214,8 @@ export const figures: StepRunner = {
       };
     };
   },
-  count: async (tx) => (await profile.list(tx)).length,
+  // Every figure, once the plant has its own row of them (a new plant has none until a page or a file opens it).
+  count: async (tx) => ((await profile.list(tx)).length ? PROFILE_KEYS.length : 0),
   create: async () => refuse(409, 'conflict', 'Every figure is there already; change its value'),
   async update(tx, ctx, { id, patch }) {
     const row = await profileRow(tx, ctx);
