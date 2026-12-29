@@ -38,6 +38,8 @@ export const capacityEn = {
   'capacity.col.kind': 'Kind',
   'capacity.col.since': 'Stopped since',
   'capacity.col.backups': 'Backups',
+  'capacity.backups.more_one': '+{{count}} more',
+  'capacity.backups.more_other': '+{{count}} more',
   'capacity.backups.none': 'None: no other machine can take its biggest parts',
   'capacity.backups.unknown': 'Not known: its model has no specs yet',
 

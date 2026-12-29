@@ -223,7 +223,7 @@ function Suggestions({
 }) {
   const { t, i18n } = useTranslation();
   const refresh = useRefresh();
-  const dayText = new Intl.DateTimeFormat(i18n.language, {
+  const dayText = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

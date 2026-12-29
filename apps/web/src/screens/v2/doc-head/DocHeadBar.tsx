@@ -20,16 +20,22 @@ export function DocHeadBar({
     <PageActions
       context={
         <div className="v2-doc-head">
-          <strong className="v2-doc-head-title">{head.title}</strong>
-          {/* A company that has typed no number shows none; the edit stays for whoever may add one. */}
-          <span className="v2-doc-head-no">
-            {head.formNo ? (
-              <>
+          {/* A company that has typed no number shows none; the edit then sits beside the title, never alone on a
+              line of its own under it, so whoever may add a number still finds it. */}
+          {head.formNo ? (
+            <>
+              <strong className="v2-doc-head-title">{head.title}</strong>
+              <span className="v2-doc-head-no">
                 {t('review.doc.number')} <strong>{head.formNo}</strong>
-              </>
-            ) : null}
-            {edit}
-          </span>
+                {edit}
+              </span>
+            </>
+          ) : (
+            <span className="v2-doc-head-no">
+              <strong className="v2-doc-head-title">{head.title}</strong>
+              {edit}
+            </span>
+          )}
         </div>
       }
     >

@@ -56,3 +56,5 @@ New screen, no v1 page; the PM calendar (`/analytics/pm`) stays as it is. Route 
   "Locked" and "Not started"; a raised job nobody has started reads "Scheduled". Tiles and lists follow.
 - 23 Dec (ADR 0278): a date of a PM type that does not ask production has no "Confirm" or "Unlock": it is Scheduled as it
   is made and "Move" stays offered. Every other date is unchanged.
+
+- Design sweep, 29 Dec (polish only, nothing moved): dates read day first ("6 Jul 2026", "Mon 28 Dec"), never month first; the tables fill the page width; "1 day after" is singular; the document title is no longer in capitals and its Edit sits beside it.

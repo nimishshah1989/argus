@@ -110,7 +110,7 @@ function lookOf(item: PmCalendarItem, today: string, t: TFunction): JobLook {
 function jobOf(
   item: PmCalendarItem,
   t: TFunction,
-  words: { tolerance: string; today: string },
+  words: { tolerance: string; toleranceOne: string; today: string },
 ): PmJob & { look: JobLook } {
   const suggested = item.suggestedOn === null ? null : dayOf(item.suggestedOn);
   return {
@@ -120,7 +120,9 @@ function jobOf(
     planned: dayOf(item.scheduledOn),
     due: dayOf(item.dueOn),
     tolerance: {
-      shown: fill(words.tolerance, { n: item.toleranceDays }),
+      shown: fill(item.toleranceDays === 1 ? words.toleranceOne : words.tolerance, {
+        n: item.toleranceDays,
+      }),
       value: item.toleranceDays,
     },
     status: item.status,
@@ -340,9 +342,10 @@ export function pmCalendarModel(input: PmCalendarInput, t: TFunction): PmCalenda
   const crowdedItems = items.filter((item) => item.crowded);
   const crowdedDays = new Set(crowdedItems.map((item) => item.scheduledOn)).size;
   const tolerance = t('v2p.pm.tolerance');
+  const toleranceOne = t('v2p.pm.toleranceOne');
   // Each job and its chip are made from the same occurrence, never paired by their place in a list.
   const built = items.map((item) => {
-    const job = jobOf(item, t, { tolerance, today: calendar.today });
+    const job = jobOf(item, t, { tolerance, toleranceOne, today: calendar.today });
     return { job, event: eventOf(item, job, t) };
   });
   const jobs = built.map((one) => one.job);

@@ -1,4 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- column keys, tones, ids and option values only; every visible word goes through t() */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type {
@@ -8,6 +9,7 @@ import type {
   StoppedMachine,
 } from '@uptimo/shared/machine-specs';
 import { DataTable, type Column, type TableWords } from '../../../ui/v2/data-table.js';
+import { tierClass } from '../../../ui/v2/button.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { Panel } from '../../../ui/v2/panel.js';
 import { machineChip } from '../figures/read.js';
@@ -31,12 +33,35 @@ export function useWords(): { t: T; words: (title: string) => TableWords } {
   return { t, words };
 }
 
-export function Chips({ machines }: { machines: readonly CapacityMachine[] }) {
+/** Chips past this many fold behind "+N more", so one breakdown with 50 backups is not a row a screen tall. */
+const FOLDED_AFTER = 12;
+
+export function Chips({
+  machines,
+  fold = false,
+}: {
+  machines: readonly CapacityMachine[];
+  /** Fold a long list (the backups); a size's own machines are always all shown. */
+  fold?: boolean;
+}) {
+  const { t } = useTranslation();
+  const [all, setAll] = useState(false);
+  const folded = fold && !all && machines.length > FOLDED_AFTER + 2;
+  const shown = folded ? machines.slice(0, FOLDED_AFTER) : machines;
   return (
     <div className="v2-chips">
-      {machines.map((m) => (
+      {shown.map((m) => (
         <EntityChip key={m.id} {...machineChip(m.code, m.category ?? undefined)} />
       ))}
+      {folded ? (
+        <button
+          type="button"
+          className={`${tierClass('ghost', true)} v2-cap-more`}
+          onClick={() => setAll(true)}
+        >
+          {t('capacity.backups.more', { count: machines.length - FOLDED_AFTER })}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -49,7 +74,7 @@ function stoppedColumns(t: T, byId: ById): Column<StoppedMachine>[] {
   const backups = (row: StoppedMachine) => {
     if (row.backupIds === null) return t('capacity.backups.unknown');
     if (row.backupIds.length === 0) return t('capacity.backups.none');
-    return <Chips machines={listed(row.backupIds, byId)} />;
+    return <Chips machines={listed(row.backupIds, byId)} fold />;
   };
   return [
     { key: 'ref', label: t('capacity.col.ticket'), cell: (r) => r.ref, sortBy: (r) => r.ref },

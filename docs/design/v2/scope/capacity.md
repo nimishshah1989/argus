@@ -17,3 +17,5 @@ New screen, no v1 page: Nimish's parts 1 and 2 (thread "Show machine capacity by
 | Machine hours lost by size from downtime and PM                 | Nimish 22 Dec, part 2     | new | Sizes table hours columns; figure "Hours lost to breakdowns and PM"; 1/3/12 m |
 | Sizes that depend on very few machines                          | Nimish 22 Dec, part 2     | new | Figure "Sizes on one or two machines"; thin sizes marked in the Sizes table   |
 | Which breakdowns matter most because no other machine that size | Nimish 22 Dec, part 2     | new | Open breakdowns sorted by backups, fewest first                               |
+
+- Design sweep, 29 Dec (polish only, nothing moved): a breakdown's backup list folds after 12 machines behind "+N more", which shows the rest; "Specs by model" fills the page width like the cards above it.

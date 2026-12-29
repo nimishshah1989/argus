@@ -66,7 +66,9 @@ function Points({ ticked, total, t }: { ticked: number; total: number; t: T }) {
   );
 }
 
-const pct = (value: number | null): string => (value === null ? NOTHING : `${value}%`);
+/** One decimal down the whole column ("99.0%" beside "98.8%"), so the figures line up; a full 100% stays whole. */
+const pct = (value: number | null): string =>
+  value === null ? NOTHING : value >= 100 ? '100%' : `${value.toFixed(1)}%`;
 
 function categoryColumns(t: T, longest: number): Column<CategoryLine>[] {
   return [

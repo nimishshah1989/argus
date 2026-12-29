@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { FigureRows } from '../printed-page/more-figures.js';
 import { ChartCard } from '../../../ui/v2/chart-card.js';
 import { PageActions } from '../../../ui/v2/button.js';
@@ -47,6 +48,7 @@ export function EnergyView({
   nav: NavItem[];
   title: string;
 }) {
+  const { t } = useTranslation();
   return (
     <EntityShell nav={nav} title={title}>
       {model.drill ? (
@@ -59,13 +61,20 @@ export function EnergyView({
       {model.grids.map((grid) => (
         <Section key={grid.id} title={grid.title} sub={grid.sub}>
           {model.takeaways?.[grid.id] ? <Takeaway data={model.takeaways[grid.id]!} /> : null}
-          <HeatTiles
-            title={grid.title}
-            tiles={grid.tiles}
-            words={model.words.heat}
-            scale={grid.scale}
-          />
-          {grid.chart ? <ChartView chart={grid.chart} label={model.words.chartView} /> : null}
+          {grid.tiles.length === 0 ? (
+            // A map with nothing to draw says so in words, never a key with no tiles above it.
+            <p className="v2-sub">{t('v2e.grid.empty')}</p>
+          ) : (
+            <HeatTiles
+              title={grid.title}
+              tiles={grid.tiles}
+              words={model.words.heat}
+              scale={grid.scale}
+            />
+          )}
+          {grid.chart && grid.tiles.length > 0 ? (
+            <ChartView chart={grid.chart} label={model.words.chartView} />
+          ) : null}
         </Section>
       ))}
       <SourceLine text={model.source} />

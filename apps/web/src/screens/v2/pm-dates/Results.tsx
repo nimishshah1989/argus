@@ -29,7 +29,7 @@ import { bareCell } from '../cell-name.js';
 /** "22 Dec 2026": a result can be a year old, so the year shows. A plant day, read in UTC. */
 function useLongDay() {
   const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, {
+  const format = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -179,7 +179,7 @@ function AfterList({ reply }: { reply: PmFiguresReply }) {
               {row.breakdowns.map((bd) => (
                 <span key={bd.ticketId} className="v2-pmd-stack">
                   <TicketLink id={bd.ticketId}>{bd.ref}</TicketLink>
-                  <span className="v2-sub">{t('pmdates.res.daysAfter', { n: bd.days })}</span>
+                  <span className="v2-sub">{t('pmdates.res.daysAfter', { count: bd.days })}</span>
                 </span>
               ))}
             </span>
