@@ -1,7 +1,8 @@
 import type { PoolClient } from 'pg';
+import type { ListName } from '@uptimo/shared';
 import { fieldProblem, type Refusal } from '../../kernel/index.js';
 import { LIST_RESOURCES } from './settings-lists.js';
-import { RESOURCES } from './settings-resources.js';
+import { RESOURCES, type Resource } from './settings-resources.js';
 import { create, edit, storeOf, type Ctx } from './settings-routes.js';
 
 type Values = Record<string, unknown>;
@@ -26,11 +27,19 @@ export type SettingsPath =
   | 'settings/pm-types'
   | 'settings/glossary'
   | 'settings/registers'
-  | 'settings/service-types';
+  | 'settings/service-types'
+  | `settings/lists/${ListName}`;
 
 export function settingsWriter(path: SettingsPath): SettingsWriter {
   const resource = [...RESOURCES, ...LIST_RESOURCES].find((r) => r.path === path);
   if (!resource?.create) throw new Error(`settingsWriter: ${path} is not a list a file can load`);
+  return resourceWriter(resource);
+}
+
+/** The same writer for a settings list another module owns (the duty roster), handed over as its resource. */
+export function resourceWriter(resource: Resource): SettingsWriter {
+  if (!resource.create)
+    throw new Error(`resourceWriter: ${resource.path} is not a list a file can load`);
   const { create: createSchema, patch: patchSchema } = resource;
   return {
     list: async (tx) => (await storeOf(resource).all(tx, {})).map(resource.reply),

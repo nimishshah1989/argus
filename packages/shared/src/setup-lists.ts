@@ -18,6 +18,8 @@ export const SETUP_LISTS: Partial<
   'pm-plans': { machineCode: 'machines', category: 'machineTypes', pmType: 'pmTypes' },
   'pm-checklists': { category: 'machineTypes', pmType: 'pmTypes' },
   services: { machineCode: 'machines' },
+  'pm-types': { categories: 'machineTypes' },
+  'duty-roster': { shiftCode: 'shifts' },
 };
 
 /**

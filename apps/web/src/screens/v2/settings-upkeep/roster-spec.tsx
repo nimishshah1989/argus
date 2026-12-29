@@ -8,6 +8,9 @@ import { ApiError, copyRoster, getConfig } from '../../../api.js';
 import type { CrudChoice, CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
 import { peopleLookup } from './people-lookup.js';
+import { UploadPanel } from '../setup/Upload.js';
+
+const ROSTER_STEP = 'duty-roster' as const;
 
 /** The duty roster (ticket 31): one line per person, day, shift and rung of the ladder. */
 
@@ -170,7 +173,7 @@ function CopyRoster() {
 export function RosterScreen() {
   return (
     <div className="v2-stack v2-gap-6">
-      <CrudPage spec={rosterSpec} />
+      <CrudPage spec={rosterSpec} tools={(add) => <UploadPanel step={ROSTER_STEP} add={add} />} />
       <CopyRoster />
     </div>
   );
