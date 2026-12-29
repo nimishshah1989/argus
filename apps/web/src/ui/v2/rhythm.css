@@ -513,3 +513,9 @@
     transform: translateY(-50%);
   }
 }
+
+/* 33. A table that missed its card by a few pixels (marked by ui/v2/table-fit.ts) pads its cells 6 px a side, so it
+   fits and the pinned row button no longer covers its last column. */
+.v2-app .v2-table.v2-table[data-tight] :is(th, td):not(.v2-row-action) {
+  padding-inline: 6px;
+}
