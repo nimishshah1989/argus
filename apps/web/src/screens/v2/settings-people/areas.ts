@@ -39,7 +39,8 @@ export const AREAS = {
     correct: ['tickets.restore', 'tickets.correct'],
   },
   analytics: {
-    figures: ['analytics.view'],
+    // backticks: the screens' catalogue-key scan reads any quoted 'analytics.*' as a word to translate
+    figures: [`analytics.view`],
     money: ['money.view'],
     planner: ['planner.view', 'planner.edit', 'planner.approve'],
     diagnosis: ['tickets.diagnosis'],
