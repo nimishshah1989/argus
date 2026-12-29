@@ -51,15 +51,19 @@ function Page<Row extends CrudRow>({
   /** The setup template of this list: its Add sits on the upload panel (S83). */
   step?: SetupTemplateStep;
 }) {
+  const { t } = useTranslation();
   const takeaway = lead ? <Takeaway data={lead} /> : null;
+  // With its own buttons under the takeaway, the page's note goes right under the line it explains, above the buttons.
+  const { introKey, ...bare } = spec;
   return (
     <CrudPage
-      spec={spec}
+      spec={action ? bare : spec}
       tools={step ? (add) => <UploadPanel step={step} add={add} /> : undefined}
       lead={
         action ? (
           <div className="flex flex-col items-start gap-3">
             {takeaway}
+            {introKey ? <p className="v2-crud-hint">{t(introKey)}</p> : null}
             {action}
           </div>
         ) : (

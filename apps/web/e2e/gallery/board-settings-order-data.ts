@@ -7,8 +7,7 @@
  * Shifts (ticket 789, ADR 0054) list the table's sort headers, then each row's own column controls before its Edit and
  * switch buttons, and a list under 10 rows has no search box (ADR 0036 R13); no other control is dropped. S26-8
  * (ticket 795) puts /desk/settings in the shell too: each machine code becomes an EntityChip button, and the read-only
- * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: a machine's name is a link to its page, so
- * each machine chip on the board and on /desk/settings reads `a:` where it read `button:`; no control moved.
+ * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: machine names are links (`a:`), not buttons.
  */
 import { BOARD_SHELL, PIN, SHELL } from './board-settings-shell.js';
 import { framed } from './board-settings-order-frame.js';
@@ -139,8 +138,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Machines',
       'button: Add machine',
-      'button: Download tem',
-      'input: Upload the M',
+      'button: Upload from ',
       'button: All 3',
       'button: Turning 3',
       'button: 1 machine no',
@@ -165,8 +163,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Shifts',
       'button: Add shift',
-      'button: Download tem',
-      'input: Upload the S',
+      'button: Upload from ',
       'button: Code',
       'button: Starts at',
       'button: Hours',
@@ -178,14 +175,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: Segments and',
-      'button: Add group',
-      'button: Download tem',
-      'input: Upload the G',
-    ],
+    [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -247,8 +237,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: People',
       'button: Add person',
-      'button: Download tem',
-      'input: Upload the P',
+      'button: Upload from ',
       // S81: shared floor phones and the two pages that left the menu, at the foot
       'h2: Shared floor',
       'a: Add or chang',
@@ -269,14 +258,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: Glossary',
-      'button: Add term',
-      'button: Download tem',
-      'input: Upload the F',
-    ],
+    [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -302,8 +284,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Add',
       'input: Remind',
       'button: Save',
-      'button: Download tem',
-      'input: Upload the S',
+      'button: Upload from ',
       'h2: All service ',
       'button: Add a line',
     ],
@@ -311,14 +292,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
   [
     '/settings/pm-plans',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: PM plans',
-      'button: Add PM plan',
-      'button: Download tem',
-      'input: Upload the P',
-    ],
+    [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
   ],
   [
     '/settings/pm-types',
@@ -339,8 +313,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
-      'button: Download tem',
-      'input: Upload the P',
+      'button: Upload from ',
     ],
   ],
 ];

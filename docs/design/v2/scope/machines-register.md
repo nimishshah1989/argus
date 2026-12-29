@@ -138,3 +138,15 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Download Excel of the tree as shown                | Bhaven row 38      | kept    | same sheet, follows the type filter                                             |
 
 - 23 Dec: a cell on the map reads "Cell 6" when the register names it "6" (`bareCell`, as every other page).
+
+## Contracts and tests (S82b, ADR 0344, 29 Dec 2026; added, nothing removed)
+
+| Item                                                                          | Source              | v2   | Where in v2                                                                                      |
+| ----------------------------------------------------------------------------- | ------------------- | ---- | ------------------------------------------------------------------------------------------------ |
+| Warranty, AMC, legal test and calibration expiry in Analytics                 | Bhaven call, 29 Dec | new  | "Contracts and tests" beside the registers (`show=services`), read only                          |
+| Answer line: expired or overdue, inside the reminder                          | S82b                | new  | verdict at the top, with lines, machines and the as-of day                                       |
+| Tiles: expired/overdue, inside the reminder, no AMC or warranty, not renewing | S82b                | new  | four tiles; "no AMC or warranty" counts machines with no AMC/warranty line ending today or later |
+| What ends or falls due, month by month                                        | S82b                | new  | stacked bars for the next 12 months (AMC and warranty, legal test, calibration)                  |
+| Every line, soonest first, with All / Expired / Inside the reminder           | S82b                | new  | kit table; a row opens the machine page on that line (`?service=<line>`)                         |
+| Excel of every line                                                           | S82b                | new  | Download Excel beside the register choice                                                        |
+| The machine list's document bar                                               | Bhaven row 24       | kept | not drawn on this view (the lines are not the machines register document), as on the map         |

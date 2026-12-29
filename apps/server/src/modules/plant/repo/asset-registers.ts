@@ -55,6 +55,22 @@ export async function assetRegistersForEngine(tx: Db, tenantId: string): Promise
   ).rows as Row[];
 }
 
+/** Contracts and tests (ADR 0344): every line with its type, soonest first, and the machines not scrapped. */
+export async function serviceExpiryRows(tx: Db): Promise<{ machines: Row[]; lines: Row[] }> {
+  const machines = (
+    await tx.query("SELECT id, code FROM machine WHERE status <> 'scrapped' ORDER BY code, id")
+  ).rows as Row[];
+  const lines = (
+    await tx.query(
+      `SELECT a.id, a.kind, a.machine_id, a.vendor, a.ends_on::text AS ends_on, a.due_on::text AS due_on,
+              a.lead_days, a.notes, a.not_renewing, t.name AS type_name, t.form AS type_form
+         FROM asset_register a LEFT JOIN service_type t ON t.id = a.service_type_id
+        ORDER BY COALESCE(a.due_on, a.ends_on) NULLS LAST, a.kind, a.id`,
+    )
+  ).rows as Row[];
+  return { machines, lines };
+}
+
 export const registerStore: Store = {
   /** `machineId` keeps one machine's lines and every line sharing a contract with them (the machine page card). */
   async all(tx, filter) {
