@@ -2,6 +2,8 @@
 
 Thread "Make every settings page clear and working" (29 Dec 2026). Nimish approved S84–S87 at 07:24Z ("Approve all four"); seed `plan/settings-clear-seed` holds the wireframes, approvals and ADR 0348.
 
+Seed for this PR: `plan/settings-clear-seed` at 9bb9f81 (`Plan-base`). Any later change to the pinned order or approvals goes on that seed first.
+
 ## Done in this PR (S84)
 
 - `PageGuide` (`apps/web/src/screens/v2/settings/page-guide.tsx`, beside the Settings frame: only Settings pages use it, so it is not a kit file): what the page is, what it changes, an example, optional related link; "Hide this" folds it to one line, kept per page in local storage (`uptimo.guide.<id>`).
