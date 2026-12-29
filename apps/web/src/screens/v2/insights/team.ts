@@ -76,13 +76,16 @@ export function pmEffectBlock(p: PmEffect, t: Translate): InsightBlock {
   if (!p.basis.enough || p.observedShare === null || p.expectedShare === null)
     return thin('pm-effect', p.basis, t);
   if (p.afterPm.length === 0) return quiet('pm-effect', t, { jobs: p.pmJobs });
-  const per30 = (v: number | null) => (v === null ? t('v2m.none') : String(v));
+  // One decimal, as a rate reads ("1.2 times"), not the engine's 1.166.
+  const per30 = (v: number | null) => (v === null ? t('v2m.none') : v.toFixed(1));
+  // With no machine on mostly late PM the comparison has one side: say so rather than "break down — times".
+  const oneSided = p.late.breakdownsPer30Days === null;
   return finding('pm-effect', t, {
     title: fill(t('v2in.pm-effect.title'), {
       observed: pct(p.observedShare),
       expected: pct(p.expectedShare),
     }),
-    sentence: fill(t('v2in.pm-effect.sentence'), {
+    sentence: fill(t(oneSided ? 'v2in.pm-effect.sentenceOnTime' : 'v2in.pm-effect.sentence'), {
       late: per30(p.late.breakdownsPer30Days),
       onTime: per30(p.onTime.breakdownsPer30Days),
     }),

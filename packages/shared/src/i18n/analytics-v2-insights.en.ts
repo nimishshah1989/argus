@@ -118,6 +118,8 @@ export const analyticsV2InsightsEn = {
     '{observed} of PM jobs were followed by a breakdown within 14 days, against {expected} by chance',
   'v2in.pm-effect.sentence':
     'Machines with mostly late PM break down {late} times in 30 days; on-time ones {onTime}.',
+  'v2in.pm-effect.sentenceOnTime':
+    'Machines with PM on time break down {onTime} times in 30 days; no machine has mostly late PM.',
   'v2in.data-health.title': '{share} of {label} is missing',
   'v2in.data-health.sentence':
     'Where the downtime went, the waits, the failing parts and the readings are only as good as these fields.',

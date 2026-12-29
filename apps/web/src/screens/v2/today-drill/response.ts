@@ -1,3 +1,4 @@
+import { grouped } from '../grouped.js';
 import type { TFunction } from 'i18next';
 import type { ResponseRepairEntry, ResponseRepairReply, ResponseRepairRow } from '@uptimo/shared';
 import type { PrintedCell } from '../../../ui/v2/domain/printed-table.js';
@@ -135,7 +136,7 @@ function kpis(reply: ResponseRepairReply, kind: TimeKind, t: TFunction) {
       'timed',
       t('todayDrill.time.timed'),
       num(timed, 0),
-      t('todayDrill.time.timedSub', { n: reply.tickets }),
+      t('todayDrill.time.timedSub', { n: grouped(reply.tickets) }),
     ),
     kpi(
       'machine',

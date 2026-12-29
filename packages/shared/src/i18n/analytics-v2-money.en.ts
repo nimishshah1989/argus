@@ -13,7 +13,7 @@ export const analyticsV2MoneyEn = {
   'v2mm.yardstick.baseline': 'The baseline for the other three',
   'v2mm.yardstick.year': 'Same hours, whole year',
   'v2mm.yardstick.machines': 'Same on all {{n}} machines',
-  'v2mm.yardstick.rate': '= throughput, full value counted',
+  'v2mm.yardstick.rate': 'Equal to the throughput per machine-hour',
   'v2mm.levers':
     '{{name}} is the biggest lever: {{money}}, {{pct}}% of the {{total}} all four make together. They overlap by {{overlap}} hrs, so the total is not their sum.',
   'v2mm.source':
