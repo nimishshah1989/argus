@@ -95,16 +95,35 @@ function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress 
 }
 
 /**
- * The progress page's figures: one line per list, and the overall percentage, which is the average of the must-have
- * lists and the "Your company" answers. A list whose total is unknown counts as 0 there, so the figure never claims
- * more than is known.
+ * The rows setup still needs, counted one by one (ADR 0361 rule 6): each total answered, one segment, one shift, every
+ * machine and person the company said it has, and a PM plan over every machine. Segments and shifts are a row each, so
+ * loading one machine of 40 moves the figure by about 1%, not a list's sixth. With a total missing the figure is 0: the
+ * rows to count against are not known.
  */
+function overall(lists: SetupListProgress[], facts: ProgressFacts): number {
+  const machines = facts.targets?.machines;
+  const people = facts.targets?.people;
+  if (machines == null || people == null) return 0;
+  const of = (step: SetupTemplateStep) => lists.find((l) => l.step === step)!;
+  const capped = (done: number, total: number) => Math.min(done, total);
+  const pmTotal = Math.max(machines, facts.pm.machines);
+  const parts: [number, number][] = [
+    [2, 2],
+    [of('segments').done > 0 ? 1 : 0, 1],
+    [of('shifts').done > 0 ? 1 : 0, 1],
+    [capped(of('machines').done, machines), machines],
+    [capped(of('people').done, people), people],
+    [capped(facts.pm.covered, pmTotal), pmTotal],
+  ];
+  const done = parts.reduce((sum, [d]) => sum + d, 0);
+  const total = parts.reduce((sum, [, t]) => sum + t, 0);
+  return Math.floor((100 * done) / total);
+}
+
+/** The progress page's figures: one line per list, and the overall percentage of the rows setup needs. */
 export function workOut(facts: ProgressFacts): SetupWorkbookProgress {
   const lists = SETUP_WORKBOOK_STEPS.map((step) => line(step, facts));
-  const must = lists.filter((l) => l.must);
-  const answered = facts.targets?.machines != null && facts.targets.people != null ? 100 : 0;
-  const parts = [answered, ...must.map((l) => l.percent ?? 0)];
-  const percent = Math.floor(parts.reduce((a, b) => a + b, 0) / parts.length);
+  const percent = overall(lists, facts);
   const ready = percent >= 100 && lists.every((l) => l.toFix === 0);
   return { percent, ready, targets: facts.targets, lists };
 }

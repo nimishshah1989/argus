@@ -25,13 +25,34 @@ describe('setup progress (ADR 0361)', () => {
     );
   });
 
-  it('never claims a percentage it cannot know: no total means 0 in the overall figure', () => {
+  it('counts rows, not lists: an empty company that loads 1 of 40 machines is barely started', () => {
+    const out = workOut(
+      facts({
+        targets: { machines: 40, people: 25, notKept: [] },
+        counts: { segments: 1, machines: 1, shifts: 0, people: 1 },
+        pm: { machines: 1, covered: 0, typesWithout: ['VMC'] },
+      }),
+    );
+    // 2 answers + 1 segment + 1 machine + 1 person of 2 + 1 + 1 + 40 + 25 + 40 rows.
+    expect(out.percent).toBe(4);
+    // A demo-size plant: 37 of 40 machines, 19 of 25 people, PM over 36 of 40.
+    const most = workOut(
+      facts({
+        targets: { machines: 40, people: 25, notKept: [] },
+        counts: { segments: 7, machines: 37, shifts: 2, people: 19 },
+        pm: { machines: 37, covered: 36, typesWithout: [] },
+      }),
+    );
+    expect(most.percent).toBe(88);
+  });
+
+  it('never claims a percentage it cannot know: no total means an overall figure of 0', () => {
     const out = workOut(facts({ targets: null }));
     expect(out.lists.find((l) => l.step === 'machines')).toMatchObject({
       percent: null,
       state: 'no-total',
     });
-    expect(out.percent).toBeLessThan(workOut(facts()).percent);
+    expect(out.percent).toBe(0);
   });
 
   it('good-to-have lists never hold go-live back, and a list the company does not keep is closed', () => {

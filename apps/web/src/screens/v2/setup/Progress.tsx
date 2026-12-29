@@ -54,6 +54,9 @@ export function ProgressHero(p: {
       </div>
       <div className="v2-setup-lead">
         <b>{t(progress.ready ? 'setupBook.ready' : 'setupBook.notReady')}</b>
+        {progress.targets?.machines == null || progress.targets.people == null ? (
+          <p className="v2-crud-hint">{t('setupBook.needTotals')}</p>
+        ) : null}
         <p className="v2-crud-hint">
           {[
             gaps.length ? t('setupBook.gaps', { lists: gaps.join(', ') }) : '',

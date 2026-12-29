@@ -160,7 +160,7 @@ describe('the setup workbook', () => {
     expect(tabOf(again.json() as SetupWorkbookResult, 'machines')!.rows).toHaveLength(2);
   });
 
-  it('shows progress per list against the company’s own totals, and the must-have average', async () => {
+  it('shows progress per list against the company’s own totals, and no overall figure without both totals', async () => {
     const res = await f.call('GET', '/api/v1/setup/progress', admin());
     expect(res.statusCode, res.body).toBe(200);
     const progress = res.json() as SetupWorkbookProgress;
@@ -181,8 +181,8 @@ describe('the setup workbook', () => {
       state: 'no-total',
     });
     expect(progress.ready).toBe(false);
-    expect(progress.percent).toBeGreaterThan(0);
-    expect(progress.percent).toBeLessThan(100);
+    // Without the people total the rows to count against are not known, so the overall figure stays at 0.
+    expect(progress.percent).toBe(0);
   });
 
   it('is the admin’s alone', async () => {

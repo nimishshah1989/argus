@@ -3,6 +3,8 @@ export const setupWorkbookEn = {
   'setupBook.ready': 'Ready to go live: every must-have list is complete and no row needs a fix.',
   'setupBook.notReady':
     'Ready to go live when the must-have lists reach 100% and no row needs a fix.',
+  'setupBook.needTotals':
+    'Start with "Your company" below: say how many machines and people you have. The % counts every row against them.',
   'setupBook.gaps': 'Biggest gaps: {{lists}}.',
   'setupBook.toFix_one': '{{count}} row in the last loads needs a fix.',
   'setupBook.toFix_other': '{{count}} rows in the last loads need a fix.',
