@@ -605,6 +605,7 @@ a:hover {
 }
 .screen {
   position: relative;
+  display: block;
 }
 .screen img {
   width: 100%;
@@ -2190,4 +2191,87 @@ html:not(.js) .role-tabs {
 .safety-lines dd {
   margin-top: var(--s-1);
   color: var(--ink-2);
+}
+
+/* ---------- shared fixes from page QA (30 Dec) ---------- */
+/* the screen is the box its hotspot layer is placed in */
+.screen {
+  display: block;
+}
+/* a phone frame never runs past its column */
+.frame-phone .frame {
+  max-width: 100%;
+}
+/* tour controls sit at the right in every tour, with or without a clock */
+.tour-bar {
+  justify-content: flex-end;
+}
+/* links that stand alone get a full tap target */
+.more,
+.tile-body h3 a,
+.cta .meta a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+/* home hero + cards */
+/* the hero opens on the plant hall; the operator's phone stays beside it */
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-l);
+  box-shadow: var(--shadow-frame);
+}
+/* the film poster is a 3:2 still shown in the film's 16:9 box, so the box does not jump on play */
+.film-play img {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.film video {
+  object-fit: cover;
+}
+/* on a phone the factory comes first too */
+@media (max-width: 767px) {
+  .hero-main {
+    order: 0;
+  }
+}
+
+/* ---------- small screens: readable lightbox, tap areas, frame bars ---------- */
+@media (max-width: 767px) {
+  /* the opened screen can be scrolled and pinched */
+  .lightbox {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+  /* a link inside a .more line: padding grows its tap area to 44px without moving the text */
+  .more a {
+    padding-block: calc((var(--tap) - 1lh) / 2);
+  }
+}
+@media (max-width: 399px) {
+  /* the caption already says Demo company; keep the screen's name whole */
+  .frame-bar > span:first-child {
+    display: none;
+  }
+}
+/* on a phone a laptop screen opens at a readable width and scrolls sideways */
+@media (max-width: 599px) {
+  .lightbox img:not(.is-phone) {
+    width: var(--lb-phone-w);
+    max-width: none;
+    max-height: none;
+  }
+  .lb-bar {
+    left: 0;
+    width: calc(100vw - 32px);
+  }
+  .lightbox img:not(.is-phone) {
+    margin-inline: 0;
+  }
+}
+/* stacked screens keep their grid: the later `.screen { display: block }` rule stacked them one under another */
+.screen.stack {
+  display: grid;
 }

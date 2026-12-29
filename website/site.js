@@ -159,8 +159,10 @@
     big.src = img.dataset.full || img.currentSrc || img.src;
     big.alt = img.alt;
     big.className = img.closest('.frame-phone') ? 'is-phone' : '';
-    $('.lb-bar span', lb).textContent = note;
+    const wide = !big.className && matchMedia('(max-width: 599px)').matches;
+    $('.lb-bar span', lb).textContent = wide ? 'Scroll to see the whole screen. ' + note : note;
     lb.showModal();
+    lb.scrollTo(0, 0);
   }
   const NOTE = 'Screen from Demo Precision Works, an invented plant. Names and figures are made up.';
   document.addEventListener('click', (e) => {
@@ -221,15 +223,18 @@
       const list = tabs[i].parentElement;
       if (list.scrollWidth > list.clientWidth)
         list.scrollTo({ left: tabs[i].offsetLeft - list.offsetLeft - 16, behavior: reduce ? 'auto' : 'smooth' });
+      if (!playing) label();
       if (clock) {
         $('b', clock).textContent = tabs[i].dataset.clock || '';
         clock.dataset.s = tabs[i].dataset.clockState || '';
       }
     }
+    // after the last step the button offers a replay
+    const label = () => pause && (pause.textContent = playing ? 'Pause' : cur >= tabs.length - 1 ? 'Replay' : 'Play');
     function stop() {
       cancel(timer);
       playing = false;
-      if (pause) pause.textContent = 'Play';
+      label();
     }
     function step() {
       if (cur >= tabs.length - 1) return stop();
@@ -238,7 +243,7 @@
     }
     function play() {
       playing = true;
-      if (pause) pause.textContent = 'Pause';
+      label();
       if (cur >= tabs.length - 1) show(0);
       timer = later(step, HOLD + 400);
     }
@@ -267,7 +272,6 @@
     );
     pause?.addEventListener('click', () => (playing ? stop() : play()));
     show(0);
-    if (pause && (reduce || !matchMedia('(min-width: 1024px)').matches)) pause.textContent = 'Play';
     // auto-play only where every step keeps one stage height; on narrower screens steps differ in height and would move the page
     if (auto && !reduce && matchMedia('(min-width: 1024px)').matches) {
       whenSeen(root, play);

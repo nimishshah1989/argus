@@ -12,14 +12,15 @@
     <link rel="manifest" href="site.webmanifest" />
     <meta property="og:title" content="Uptimo: maintenance records for Indian manufacturing plants" />
     <meta property="og:description" content="A name and a clock on every machine stop and every planned job, from the operator's phone to the plant head's desk." />
-    <meta property="og:image" content="brand/og-image.png" />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
-    <link rel="stylesheet" href="tokens.css?v=28436ca6" />
-    <link rel="stylesheet" href="site.css?v=d83fdbd2" />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
     <script>document.documentElement.classList.add('js')</script>
-    <script src="site.js?v=1070c0ed" defer></script>
+    <script src="site.js?v=512cf3a8" defer></script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -67,12 +68,9 @@
           </div>
           <div class="hero-stage">
             <div class="hero-main">
-              <figure class="shot frame-laptop">
-                <figcaption class="shot-cap">Phones at the line and the Desk, a moment apart.</figcaption>
-                <button class="frame" type="button" aria-label="Open the whole screen">
-                  <span class="frame-bar"><span>Uptimo · Demo company</span><b class="bar-label" aria-live="off">The Desk</b></span>
-                  <span class="screen stack" data-key="lap"><img src="shots/app/index-hero-desk-0-1440.webp" srcset="shots/app/index-hero-desk-0-1440.webp 1440w, shots/app/index-hero-desk-0.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1800" alt="The Desk before the stop: Down 0, 36 machines running." data-bar="The Desk" decoding="async" data-full="shots/app/index-hero-desk-0.webp" /><img src="shots/app/vc07-07-desk-waiting-1440.webp" srcset="shots/app/vc07-07-desk-waiting-1440.webp 1440w, shots/app/vc07-07-desk-waiting.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1800" alt="The Desk at 01:25, after Aarush reports VC-07: Down 1, nobody on a job yet, VC-07 at the top of Breakdowns, longest wait." data-bar="The Desk" decoding="async" data-full="shots/app/vc07-07-desk-waiting.webp" /><img src="shots/app/index-hero-desk-2-1440.webp" srcset="shots/app/index-hero-desk-2-1440.webp 1440w, shots/app/index-hero-desk-2.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1800" alt="Live board: VC-07 in progress, Ojas M lead." data-bar="Live board" decoding="async" data-full="shots/app/index-hero-desk-2.webp" /><img src="shots/app/index-hero-desk-3-1440.webp" srcset="shots/app/index-hero-desk-3-1440.webp 1440w, shots/app/index-hero-desk-3.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1800" alt="BD-0561&#x27;s chat on the Desk: reported by Aarush C, assigned by Tarak P to Ojas M, acknowledged, started, machine running at 01:33." data-bar="Chat" decoding="async" data-full="shots/app/index-hero-desk-3.webp" /></span>
-                </button>
+              <figure class="shot hero-photo">
+                <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> The hall at the start of the morning shift</figcaption>
+                <img src="stills/1-hall-morning.webp" width="1920" height="1280" alt="A machine shop floor in the morning: rows of machines with green status lights, one red, and operators at their stations." fetchpriority="high" decoding="async" />
               </figure>
               <div class="rail">
                 <ol aria-label="One stop on VC-07">
@@ -228,10 +226,10 @@
           </div>
           <figure class="film" data-film>
             <button class="film-play" type="button" aria-label="Play the film, 2 minutes 10 seconds">
-              <img src="film/uptimo-film-poster.webp" width="1280" height="720" alt="" loading="lazy" decoding="async" />
+              <img src="stills/7-floor-from-above.webp" width="1920" height="1280" alt="" loading="lazy" decoding="async" />
               <span class="film-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg></span>
             </button>
-            <template><video src="film/uptimo-film.mp4" poster="film/uptimo-film-poster.webp" width="1280" height="720" preload="none" controls playsinline></video></template>
+            <template><video src="film/uptimo-film.mp4" poster="stills/7-floor-from-above.webp" width="1280" height="720" preload="none" controls playsinline></video></template>
             <figcaption class="meta">Demo company, sample data.</figcaption>
           </figure>
         </div>
@@ -319,7 +317,7 @@
         <div class="wrap attr">
           <div class="attr-text">
             <h2 id="wdw-h">Every step has a name and a time</h2>
-            <p class="meta">VC-07's Full history, from the closed ticket.</p>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
             <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
           </div>
           <ol class="attr-rows" data-write>
@@ -342,7 +340,7 @@
           <ul class="tiles"><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: The Desk">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span>
-                <span class="screen"><img src="shots/app/vc07-07-desk-waiting-1440.webp" srcset="shots/app/vc07-07-desk-waiting-1440.webp 1440w, shots/app/vc07-07-desk-waiting.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="The Desk: 1 down, nobody on a job yet, VC-07 at the top of Breakdowns with its clocks to acknowledge and restore." loading="lazy" decoding="async" data-full="shots/app/vc07-07-desk-waiting.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-desk.webp" width="1120" height="700" alt="The Desk: 1 down, nobody on a job yet, VC-07 at the top of Breakdowns with its clocks to acknowledge and restore." loading="lazy" decoding="async" data-full="shots/app/vc07-07-desk-waiting.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>The Desk</h3>
@@ -352,7 +350,7 @@
             </li><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: Chat and tickets from chat">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Chat</b></span>
-                <span class="screen"><img src="shots/app/index-hero-desk-3-1440.webp" srcset="shots/app/index-hero-desk-3-1440.webp 1440w, shots/app/index-hero-desk-3.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="Chat on the Desk: BD-0561&#x27;s chat with each step of the VC-07 stop written in, with names and times." loading="lazy" decoding="async" data-full="shots/app/index-hero-desk-3.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-chat.webp" width="1120" height="700" alt="Chat on the Desk: BD-0561&#x27;s chat with each step of the VC-07 stop written in, with names and times." loading="lazy" decoding="async" data-full="shots/app/index-hero-desk-3.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>Chat and tickets from chat</h3>
@@ -362,7 +360,7 @@
             </li><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: Planned maintenance">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM work</b></span>
-                <span class="screen"><img src="shots/app/index-tile-pm-1440.webp" srcset="shots/app/index-tile-pm-1440.webp 1440w, shots/app/index-tile-pm.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="PM board: Waiting for production, Approved, Scheduled, Being worked, Waiting for sign-off, Done." loading="lazy" decoding="async" data-full="shots/app/index-tile-pm.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-pm.webp" width="1120" height="700" alt="PM board: Waiting for production, Approved, Scheduled, Being worked, Waiting for sign-off, Done." loading="lazy" decoding="async" data-full="shots/app/index-tile-pm.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>Planned maintenance</h3>
@@ -372,7 +370,7 @@
             </li><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: Who did what">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span>
-                <span class="screen"><img src="shots/app/index-register-history-1440.webp" srcset="shots/app/index-register-history-1440.webp 1440w, shots/app/index-register-history.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="Closed ticket BD-0561 with its Full history: each step with a name and a time." loading="lazy" decoding="async" data-full="shots/app/index-register-history.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-history.webp" width="1120" height="700" alt="Closed ticket BD-0561 with its Full history: each step with a name and a time." loading="lazy" decoding="async" data-full="shots/app/index-register-history.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>Who did what</h3>
@@ -382,7 +380,7 @@
             </li><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: Spares, reports and audit pack">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Spares</b></span>
-                <span class="screen"><img src="shots/app/index-tile-spares-1440.webp" srcset="shots/app/index-tile-spares-1440.webp 1440w, shots/app/index-tile-spares.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="Spares: stock, minimums, spares at or below minimum, SAP files." loading="lazy" decoding="async" data-full="shots/app/index-tile-spares.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-spares.webp" width="1120" height="700" alt="Spares: stock, minimums, spares at or below minimum, SAP files." loading="lazy" decoding="async" data-full="shots/app/index-tile-spares.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>Spares, reports and audit pack</h3>
@@ -392,7 +390,7 @@
             </li><li class="tile">
               <button class="frame" type="button" aria-label="Open the whole screen: Setup and security">
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>Escalation ladder</b></span>
-                <span class="screen"><img src="shots/app/index-tile-setup-1440.webp" srcset="shots/app/index-tile-setup-1440.webp 1440w, shots/app/index-tile-setup.webp 2880w" sizes="(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw" width="2880" height="1800" alt="Settings, escalation ladder: who is told when a clock is missed, and how often." loading="lazy" decoding="async" data-full="shots/app/index-tile-setup.webp" /></span>
+                <span class="screen"><img src="shots/app/thumb-setup.webp" width="1120" height="700" alt="Settings, escalation ladder: who is told when a clock is missed, and how often." loading="lazy" decoding="async" data-full="shots/app/index-tile-setup.webp" /></span>
               </button>
               <div class="tile-body">
                 <h3>Setup and security</h3>
