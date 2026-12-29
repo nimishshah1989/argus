@@ -1,9 +1,22 @@
 import { useState } from 'react';
+import { useQueries } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { idempotencyKey } from '../../data/index.js';
-import type { CrudBulkAction, CrudRow, CrudSpec } from '../../patterns/crud-spec.js';
+import { defineResource, idempotencyKey } from '../../data/index.js';
+import type { CrudBulkAction, CrudRow, CrudSpec, Lookups } from '../../patterns/crud-spec.js';
 import { Button } from './button.js';
+
+/** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
+export function useLookups<Row extends CrudRow>(spec: CrudSpec<Row>): Lookups {
+  const entries = Object.entries(spec.lookups ?? {});
+  const results = useQueries({
+    queries: entries.map(([, source]) => ({
+      queryKey: [source.key, 'lookup'],
+      queryFn: async () => (await defineResource<unknown, unknown>(source).list()).items,
+    })),
+  });
+  return Object.fromEntries(entries.map(([name], i) => [name, results[i]?.data ?? []]));
+}
 
 /** What a switch sends: never the reason, which a strict reply schema would refuse. */
 export function switchBody<Row extends CrudRow>(

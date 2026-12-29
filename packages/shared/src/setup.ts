@@ -234,71 +234,7 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
   ],
 };
 
-/**
- * Two invented rows per template (S83): shown under the columns on the list's upload panel, so a person sees what a
- * filled file looks like before downloading it. Keys are the columns' own; an absent key is an empty cell.
- */
-export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, string>[]> = {
-  segments: [
-    { code: 'CNC', name: 'CNC machining', sort: '0', showOnBoard: 'Yes' },
-    { code: 'UTIL', name: 'Utilities', sort: '1', showOnBoard: 'No' },
-  ],
-  groups: [
-    { segmentCode: 'CNC', code: 'VMC', name: 'Vertical machining', sort: '0' },
-    { segmentCode: 'UTIL', code: 'AIR', name: 'Compressed air', sort: '0' },
-  ],
-  machines: [
-    {
-      code: 'VC-11',
-      category: 'VMC',
-      segmentCode: 'CNC',
-      groupCode: 'VMC',
-      cell: '2',
-      criticality: 'A',
-    },
-    {
-      code: 'CP-01',
-      category: 'Compressor',
-      segmentCode: 'UTIL',
-      groupCode: 'AIR',
-      criticality: 'B',
-    },
-  ],
-  shifts: [
-    { code: '1', name: 'First shift', startsAt: '07:00', endsAt: '15:30' },
-    { code: '3', name: 'Night shift', startsAt: '23:30', endsAt: '07:00' },
-  ],
-  people: [
-    {
-      name: 'Test Fitter',
-      shortName: 'Fitter',
-      team: 'maintenance',
-      title: 'Fitter',
-      defaultShift: '1',
-    },
-    { name: 'Test Operator', team: 'production', title: 'Operator', cell: '2' },
-  ],
-  'pm-plans': [
-    { machineCode: 'VC-11', intervalDays: '90', hours: '4', lastDoneOn: '2026-12-01' },
-    { machineCode: 'VC-11', pmType: 'Weekly lubrication', intervalDays: '7', hours: '0.5' },
-  ],
-  glossary: [
-    { source: 'chuck jam', english: 'Chuck jammed', direction: 'en' },
-    { source: 'tel leak', english: 'Oil leak', direction: 'gu-Latn' },
-  ],
-  'pm-checklists': [
-    { category: 'VMC', section: 'Mechanical', point: 'Spindle oil level', mandatory: 'Yes' },
-    {
-      category: 'VMC',
-      section: 'Mechanical',
-      point: 'Spindle run-out',
-      mandatory: 'Yes',
-      unit: 'mm',
-      min: '0',
-      max: '0.01',
-    },
-  ],
-};
+export { SETUP_SAMPLES } from './setup-samples.js';
 
 /** The file name of a step's template: `argus-setup-machines.xlsx`. */
 export const setupTemplateFile = (step: SetupTemplateStep): string => `argus-setup-${step}.xlsx`;

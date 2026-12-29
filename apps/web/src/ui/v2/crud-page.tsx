@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- keys, prop values and typed unions only; every visible word goes through t() */
 import { useMemo, type ReactNode } from 'react';
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
@@ -10,26 +10,13 @@ import type {
   CrudLook,
   CrudRow,
   CrudSpec,
-  Lookups,
 } from '../../patterns/crud-spec.js';
-import { BulkBar, useBulk, useSave, useSwitch } from './crud-actions.js';
+import { BulkBar, useBulk, useLookups, useSave, useSwitch } from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
 import { sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
-
-/** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
-function useLookups<Row extends CrudRow>(spec: CrudSpec<Row>): Lookups {
-  const entries = Object.entries(spec.lookups ?? {});
-  const results = useQueries({
-    queries: entries.map(([, source]) => ({
-      queryKey: [source.key, 'lookup'],
-      queryFn: async () => (await defineResource<unknown, unknown>(source).list()).items,
-    })),
-  });
-  return Object.fromEntries(entries.map(([name], i) => [name, results[i]?.data ?? []]));
-}
 
 function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const { t } = useTranslation();
