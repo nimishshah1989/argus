@@ -104,6 +104,7 @@ export const dashboardsEn = {
   'wdg.t.figure.monthly-report': 'This month against last month',
   'wdg.q.figure.monthly-report': 'Where did the time go this month, and is it better or worse?',
   'wdg.t.figure.annual-report': 'The year, month by month',
+  'wdg.part.annual-report': 'The year, {{part}}',
   'wdg.q.figure.annual-report': 'How did the year go?',
   'wdg.t.figure.shift-kpis.compare': 'Working-hour basis beside the platform basis',
   'wdg.q.figure.shift-kpis.compare': 'Do the numbers change when only working hours count?',
