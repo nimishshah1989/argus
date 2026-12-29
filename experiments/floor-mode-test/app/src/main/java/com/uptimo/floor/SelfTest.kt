@@ -26,7 +26,7 @@ class SelfTest(private val c: Context) {
 
     fun run(done: (List<Check>) -> Unit) {
         val checks = mutableListOf<Check>()
-        checks += Check("android_version", "Android ${Build.VERSION.RELEASE} is supported (10 or newer)", Build.VERSION.SDK_INT >= MIN_SDK,
+        checks += Check("android_version", "Android ${Build.VERSION.RELEASE} is supported (11 or newer)", Build.VERSION.SDK_INT >= MIN_SDK,
             "This phone is too old for Floor Mode. Use the locker.")
         checks += Check("usage_access", "Can see which app is open", seesOwnScreen(),
             "Setup step 1: allow Usage access.")
@@ -93,6 +93,8 @@ class SelfTest(private val c: Context) {
     companion object {
 
         /** Android 10: first version that reports when a screen stops, which blocking relies on. */
-        const val MIN_SDK = 29
+        // Android 11. Android 10 is refused: on an Android 10 test phone the cover once stayed up for
+        // good (29 Dec, emulator), and the cause is not yet known. Seen once, not reproduced.
+        const val MIN_SDK = 30
     }
 }

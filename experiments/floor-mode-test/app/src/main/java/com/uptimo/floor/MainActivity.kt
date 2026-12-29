@@ -107,6 +107,7 @@ class MainActivity : AppCompatActivity() {
         endBreakButton = ui.button("End break now: back to the floor") { endBreak("by tap") }
         notAtWorkButton = ui.button("Not at work today (day off, leave)") { notAtWorkToday() }
         ui.button("Scan a code: entry, break, exit or Link phone") { startScan() }
+        ui.button("Camera not working? Type the link code") { typeLinkCode() }
         leaveButton = ui.button("Leave without a code (HR will see this)") { confirmLeave() }
 
         ui.heading("Work")
@@ -343,6 +344,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Links this phone to a person in Uptimo from HR's "Link phone" QR. */
+    private fun typeLinkCode() {
+        if (prefs.linked) { Toast.makeText(this, "This phone is already linked.", Toast.LENGTH_SHORT).show(); return }
+        val box = android.widget.EditText(this).apply { hint = "12-character code from HR"; isSingleLine = true }
+        AlertDialog.Builder(this).setMessage("Type the code shown under the QR on HR's screen.").setView(box)
+            .setPositiveButton("Link") { _, _ ->
+                val qr = Link.parseTypedCode(box.text.toString(), prefs.serverUrl)
+                if (qr == null) Toast.makeText(this, "That isn't a link code. It has 12 letters and numbers.", Toast.LENGTH_LONG).show()
+                else pairWith(qr)
+            }.setNegativeButton("Cancel", null).show()
+    }
+
     private fun pairWith(qr: Link.PairQr) {
         Toast.makeText(this, "Linking to Uptimo…", Toast.LENGTH_SHORT).show()
         Thread {

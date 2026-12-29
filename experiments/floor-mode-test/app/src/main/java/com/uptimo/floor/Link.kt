@@ -29,6 +29,16 @@ object Link {
     /** Result of reading a scanned "UPTIMO-PAIR:<base url>:<code>" text, or null if it isn't one. */
     data class PairQr(val baseUrl: String, val code: String)
 
+    /** Server used when a worker types just the 12-character code (test build: the demo). */
+    const val DEFAULT_SERVER = "https://demo.uptimo.parallaxindia.com"
+
+    /** A typed link code: the full QR text, or only the 12 characters (spaces and dashes ignored). */
+    fun parseTypedCode(text: String, server: String): PairQr? {
+        parsePairQr(text.trim())?.let { return it }
+        val code = text.uppercase().filter { it.isLetterOrDigit() }
+        return if (Regex("[A-Z2-9]{12}").matches(code)) PairQr(server.ifBlank { DEFAULT_SERVER }.trimEnd('/'), code) else null
+    }
+
     fun parsePairQr(text: String): PairQr? {
         if (!text.startsWith("UPTIMO-PAIR:")) return null
         val rest = text.removePrefix("UPTIMO-PAIR:")

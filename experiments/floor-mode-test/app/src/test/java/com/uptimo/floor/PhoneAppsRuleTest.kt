@@ -54,3 +54,14 @@ class PhoneAppsRuleTest2 {
         assertTrue("com.android.dialer" in d2); org.junit.Assert.assertNull(c2)
     }
 }
+
+class TypedCodeTest {
+    @Test fun typedCodes() {
+        org.junit.Assert.assertEquals(Link.PairQr("https://demo.uptimo.parallaxindia.com", "K7Q2ABCD3456"),
+            Link.parseTypedCode("k7q2-abcd 3456", ""))
+        org.junit.Assert.assertEquals(Link.PairQr("https://x.example", "K7Q2ABCD3456"),
+            Link.parseTypedCode("UPTIMO-PAIR:https://x.example:K7Q2ABCD3456", ""))
+        org.junit.Assert.assertNull(Link.parseTypedCode("K7Q2ABCD345", ""))
+        org.junit.Assert.assertNull(Link.parseTypedCode("K7Q2ABCD3450", "")) // 0 is not in the code alphabet
+    }
+}

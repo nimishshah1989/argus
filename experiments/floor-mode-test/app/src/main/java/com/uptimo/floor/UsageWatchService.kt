@@ -59,6 +59,7 @@ class UsageWatchService : Service() {
     private var lastAlarmSet = 0L
     private var lastHeartbeat = 0L
     private var swept = false
+    private var callButtonUntil = 0L
     private var lastConfigAt = System.currentTimeMillis()
     private var dndAccessOffLogged = false
 
@@ -309,6 +310,10 @@ class UsageWatchService : Service() {
         applyDnd(p)
         quietBackgroundAudio(p)
         if (lastMode == FloorRules.Mode.BLOCKING && !swept) { FloorNotifications.instance?.sweep(); swept = true }
+        if (Build.VERSION.SDK_INT < SelfTest.MIN_SDK) {
+            p.logAtMostEvery("oldandroid", 3_600_000, "Android ${Build.VERSION.RELEASE} is not supported yet, so nothing is blocked")
+            hideCover(); return
+        }
         if (!hasUsageAccess(this)) {
             if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true
                 startInForeground()
@@ -327,7 +332,11 @@ class UsageWatchService : Service() {
             cameraCoverLogged = true
         }
         else if (!camCover) cameraCoverLogged = false
-        val block = camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now)
+        // Calls always win: while a real call rings or is on, and for 3 minutes after the cover's
+        // Call button while a calling app is in front, nothing is covered on the main screen.
+        val callFront = lastResumed?.substringBefore('/')?.let { it in dialers || it == "com.android.phone" } == true
+        val callPass = callRingingOrOn() || (now < callButtonUntil && callFront)
+        val block = !callPass && (camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now))
         if (block) showCover() else hideCover()
     }
 
@@ -517,6 +526,16 @@ class UsageWatchService : Service() {
                 // Hiding first showed the blocked app for about a second (Bhaven's LG, 29 Dec).
                 startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+        })
+        box.addView(Button(ctx).apply {
+            // Calls, emergency numbers included, must always work, even if the cover is wrong.
+            text = "Make a call (emergency too)"; isAllCaps = false
+            setOnClickListener {
+                callButtonUntil = System.currentTimeMillis() + 3 * 60_000L
+                hideCover()
+                Prefs(this@UsageWatchService).log("Call button on the cover used")
+                startActivity(Intent(Intent.ACTION_DIAL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         })
         box.addView(Button(ctx).apply {
