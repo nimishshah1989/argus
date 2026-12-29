@@ -29,10 +29,10 @@ export const setupEn = {
   'setup.step.pm-checklists': 'PM checklists',
   'setup.step.pm-checklists.sub':
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
-  'setup.panel.title': 'Upload many at once',
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.columns':
-    'The template has: {{columns}}. * must be filled. Nothing is saved until you check the rows and press Load.',
+    'What the template holds, with two sample rows. * must be filled; point at a heading for how to fill it. Nothing is saved until you check the rows and press Load.',
+  'setup.panel.sample': 'The template, with two sample rows',
   'setup.step.services': 'Services',
   'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',

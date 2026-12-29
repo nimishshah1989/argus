@@ -64,6 +64,8 @@ Nothing removed. Add one stays the list's own Add button.
   take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
   was removed.
 
+- 29 Dec (ADR 0345, S83, second PR): on PM plans, Add PM plan moves into the upload panel beside Download template and Upload, with the template's columns and two sample rows under them. Nothing removed.
+
 ## Services (Nimish, 29 Dec 2026; S82, ADR 0343). The Asset registers page, renamed; same address `/settings/registers`
 
 | Item                                                          | Source                | v2    | Where in v2                                                                |
