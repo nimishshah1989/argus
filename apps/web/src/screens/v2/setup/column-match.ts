@@ -1,10 +1,5 @@
-import {
-  SETUP_TEMPLATES,
-  columnWords,
-  guessColumns,
-  setupHeaderKey,
-  type SetupTemplateStep,
-} from '@uptimo/shared';
+import { SETUP_TEMPLATES, setupHeaderKey, type SetupTemplateStep } from '@uptimo/shared/setup';
+import { columnWords, guessColumns } from '@uptimo/shared/setup-columns';
 
 /**
  * Column matching on the screen (S83, ADR 0342): the top of a company's own file, what our rules propose for each of

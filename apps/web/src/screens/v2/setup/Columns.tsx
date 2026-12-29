@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SETUP_TEMPLATES, missingColumns, type SetupTemplateStep } from '@uptimo/shared';
+import { SETUP_TEMPLATES, type SetupTemplateStep } from '@uptimo/shared/setup';
+import { missingColumns } from '@uptimo/shared/setup-columns';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Notice } from '../../../ui/v2/notice.js';
