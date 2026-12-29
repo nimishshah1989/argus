@@ -29,10 +29,6 @@ export const servicesEn = {
   'services.remindDue': 'days before it falls due',
   'services.remindSave': 'Save',
   'services.remindSaved': 'Saved. Every line of this kind now reminds {{days}} days ahead.',
-  'services.upload': 'Upload lines',
-  'services.template': 'Download template',
-  'services.templateCols':
-    'Template: Machine, Kind, Type (lists in the file), Start or last test, Months, Vendor, Reference',
   'services.saveError': 'Could not save: {{message}}',
   'services.card.add': 'Add a line',
   'services.card.kind': 'Kind',

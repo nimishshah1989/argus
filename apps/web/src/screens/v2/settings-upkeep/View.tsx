@@ -14,7 +14,6 @@ import { ladderSteps, pmTakeaway, rosterGaps } from './model.js';
 import { useMayKeepServices, useRemind, useServiceTypes } from '../services/api.js';
 import { ServicesBoard } from '../services/Board.js';
 import { servicesLead } from '../services/model.js';
-import { TemplateActions } from '../setup/View.js';
 import type { SetupTemplateStep } from '@uptimo/shared/setup';
 import { pmPlansSpec, type PmPlanDate } from './pm-plans-spec.js';
 import { registersSpec } from './registers-spec.js';
@@ -132,12 +131,7 @@ export function RegistersView() {
         {types.data && remind.data ? (
           <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
         ) : null}
-        {keep.upload ? (
-          <section className="v2-card v2-pad" aria-label={t('services.upload')}>
-            <p className="v2-crud-hint">{t('services.templateCols')}</p>
-            <TemplateActions step={SERVICES_STEP} name={t('services.title')} documents={false} />
-          </section>
-        ) : null}
+        <UploadPanel step={SERVICES_STEP} />
         <CrudPage spec={registersSpec} />
       </div>
     </Page>
