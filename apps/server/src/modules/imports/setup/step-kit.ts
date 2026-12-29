@@ -29,6 +29,8 @@ export interface StepRunner {
   from?: Record<string, string>;
   /** Keys an upload never changes on a row that exists, with what to tell the person. */
   locked?: Record<string, string>;
+  /** What the plant holds now, as rows of the template: the download comes filled with them (ADR 0356). */
+  filled?(tx: PoolClient, ctx: AuthContext): Promise<Texts[]>;
 }
 
 export const fold = (text: unknown): string =>
