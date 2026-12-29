@@ -1,0 +1,1 @@
+Company setup: download the whole company as one workbook (a tab per list, help and example rows, dropdowns across tabs), check or load it in one go, get it back with Uptimo's word on every row, and see setup progress against the company's own totals.
