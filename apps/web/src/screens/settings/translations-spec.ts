@@ -1,4 +1,5 @@
 import { en, gu, untranslatedKeys } from '@uptimo/shared/i18n';
+import { searchRank } from '@uptimo/domain/search';
 
 /** Where the plant's Gujarati lives (D17: a `setting`, no new table). */
 export const OVERRIDES_KEY = 'i18n.overrides';
@@ -48,9 +49,5 @@ export function savedOverrides(
 
 /** Rows whose key or English contains the search text, ignoring case; every row when the box is empty. */
 export function searchTranslations(rows: TranslationRow[], query: string): TranslationRow[] {
-  const needle = query.trim().toLowerCase();
-  if (needle === '') return rows;
-  return rows.filter(
-    (row) => row.key.toLowerCase().includes(needle) || row.en.toLowerCase().includes(needle),
-  );
+  return searchRank(rows, query, (row) => [row.key, row.en]);
 }

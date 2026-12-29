@@ -4,6 +4,7 @@ import type { DashboardItem } from '@uptimo/shared';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import type { Role } from '@uptimo/domain';
 import { WIDGETS, mayOpen, type WidgetDef, type WidgetKind } from '@uptimo/domain/widgets';
+import { searchRank } from '@uptimo/domain/search';
 import { Button } from '../../../ui/v2/button.js';
 import { DashQuiet } from '../../../ui/v2/dash-grid.js';
 
@@ -15,10 +16,12 @@ export function catalogueFor(
   query: string,
   t: (key: string) => string,
 ): { def: WidgetDef; title: string; question: string }[] {
-  const asked = query.trim().toLowerCase();
-  return WIDGETS.filter((def) => mayOpen(def, role))
-    .map((def) => ({ def, title: t(`wdg.t.${def.key}`), question: t(`wdg.q.${def.key}`) }))
-    .filter((each) => `${each.title} ${each.question}`.toLowerCase().includes(asked));
+  const all = WIDGETS.filter((def) => mayOpen(def, role)).map((def) => ({
+    def,
+    title: t(`wdg.t.${def.key}`),
+    question: t(`wdg.q.${def.key}`),
+  }));
+  return searchRank(all, query, (each) => [each.title, each.question]);
 }
 
 function Entry({

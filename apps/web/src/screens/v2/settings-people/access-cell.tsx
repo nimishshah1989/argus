@@ -1,9 +1,7 @@
 import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import type { AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin } from '@uptimo/shared/people';
-import { KeyPill } from '../../../ui/v2/key-pill.js';
 import './people.css';
 import { AREA_IDS, areaState, type SwitchState } from './areas.js';
 import { standingOf } from './levels.js';
@@ -19,9 +17,6 @@ export const TONE = { on: 'gain', part: 'decide', off: 'neutral' } as const sati
   'gain' | 'decide' | 'neutral'
 >;
 
-/** On, part and off read by mark as well as colour, so the four fit one line. */
-const ICON = { on: 'check', part: 'more', off: 'close' } as const;
-
 /** A person's personal login (the one access is set on); shared phones are listed apart. */
 export const personalLogin = (logins: readonly LoginAdmin[], personId: string) =>
   logins.find((login) => login.personId === personId && !login.shared);
@@ -29,41 +24,55 @@ export const personalLogin = (logins: readonly LoginAdmin[], personId: string) =
 /** The link that opens a person as a full page, keeping the list's filters in the address. */
 export const personHref = (id: string) => `?person=${encodeURIComponent(id)}`;
 
+/** Where a person's personal login stands: its role and level, or nothing when they have no login. */
+function useStanding(personId: string) {
+  const { roles, logins } = useContext(AccessData);
+  const login = personalLogin(logins, personId);
+  return login ? standingOf(login, roles) : undefined;
+}
+
 /**
- * One cell per person: their level (a plant-made role by its name), the four switches, and Open. A person with no
- * login has no access to show yet; Open is where a login is given.
+ * The person's level in one word: a built-in level, Engineer, a plant-made role by its name, or "No login" (quiet).
+ * A switched-off person reads "Switched off" whatever their login says.
+ */
+export function LevelCell({ personId, active }: { personId: string; active: boolean }) {
+  const { t } = useTranslation();
+  const standing = useStanding(personId);
+  if (!active) return <span className="v2-sub">{t('people.level.off')}</span>;
+  if (!standing) return <span className="v2-sub">{t('people.login.none')}</span>;
+  if (standing.level === 'engineer') return <>{t('people.level.engineer')}</>;
+  if (standing.level) return <>{t(`people.role.${standing.level}`)}</>;
+  return <>{standing.role?.name ?? t('people.level.own')}</>;
+}
+
+/**
+ * The four parts of the app, always in the same four places so they line up down the list (29 Dec): the part's name in
+ * full ink for all of it, grey and underlined with dots for some of it (the purple "···" pill read as nothing), an
+ * empty place for none. A person with no login has nothing to show.
  */
 export function AccessCell({ personId }: { personId: string }) {
   const { t } = useTranslation();
-  const { roles, logins } = useContext(AccessData);
-  const login = personalLogin(logins, personId);
-  const standing = login ? standingOf(login, roles) : undefined;
-  const role = standing?.role;
-  const level =
-    standing?.level === 'engineer'
-      ? t('people.level.engineer')
-      : role && !role.system
-        ? (role.name ?? '')
-        : null;
+  const role = useStanding(personId)?.role;
+  if (!role) return null;
   return (
     <span className="v2-people-access">
-      {level ? <span className="v2-sub">{level}</span> : null}
-      {login && role
-        ? AREA_IDS.map((area) => {
-            const state = areaState(role.capabilities, area);
-            return (
-              <span
-                key={area}
-                title={`${t(`people.area.${area}`)}: ${t(`people.switch.${state}`)}`}
-              >
-                <KeyPill tone={TONE[state]} text={t(`people.area.${area}`)} icon={ICON[state]} />
-              </span>
-            );
-          })
-        : null}
-      <Link className="v2-btn v2-btn-ghost v2-btn-small" to={personHref(personId)}>
-        {login ? t('people.open') : t('people.giveLogin')}
-      </Link>
+      {AREA_IDS.map((area) => {
+        const state = areaState(role.capabilities, area);
+        return (
+          <span
+            key={area}
+            className="v2-people-mark"
+            data-state={state}
+            title={t(`people.mark.${state}`, { area: t(`people.area.${area}`) })}
+          >
+            {state === 'off' ? null : t(`people.area.${area}`)}
+          </span>
+        );
+      })}
     </span>
   );
 }
+
+/** The row's own button: Open for a person with a login, Give login for one without. */
+export const openWord = (logins: readonly LoginAdmin[], personId: string) =>
+  personalLogin(logins, personId) ? ('people.open' as const) : ('people.giveLogin' as const);

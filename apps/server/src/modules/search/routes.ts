@@ -70,7 +70,7 @@ async function find(pool: Pool, ask: Ask, q: string, scopes: SearchScope): Promi
     machines: scopes.machines ? await machineHits(client, ask) : [],
     tickets: scopes.tickets ? await ticketHits(client, ask) : [],
     people: scopes.people
-      ? await searchPeople(client, ask.tenantId, ask.terms.like, ask.limit)
+      ? await searchPeople(client, ask.tenantId, ask.terms.text, ask.limit)
       : [],
   }));
 }
