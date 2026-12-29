@@ -56,14 +56,27 @@
   width: fit-content;
   max-width: 100%;
 }
+/* A tab row never breaks onto a second line (29 Dec sweep: Chat's "Work" tab and report tabs dropped under the row at
+   1280-1728 px, and on phones): it stays one line and scrolls sideways when it can't fit. */
+.v2-app .v2-segmented {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v2-app .v2-segmented > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* The same for a table's filter chips on a phone: one row that scrolls, not one chip a line. */
 @media (max-width: 560px) {
-  .v2-app :is(.v2-page-tabs, .v2-settings-tabs) .v2-segmented {
+  .v2-app .v2-table-bar .v2-chips {
     flex-wrap: nowrap;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .v2-app :is(.v2-page-tabs, .v2-settings-tabs) .v2-segmented > button {
-    flex: none;
+  .v2-app .v2-table-bar .v2-chips > * {
+    flex-shrink: 0;
     white-space: nowrap;
   }
 }
@@ -420,4 +433,30 @@
    like the names under it (29 Dec sweep). */
 .v2-app .v2-heat thead th:first-child {
   text-align: left;
+}
+
+/* 27. A ticket's action row on a computer: every button as wide as its words, so the row reads as one even line
+   instead of five stretched buttons over two short ones (29 Dec sweep). Phones keep two buttons a line. */
+@media (min-width: 1024px) {
+  .v2-app .v2-action-bar > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* 28. A button in a table row keeps its words on one line (29 Dec sweep: "Start Why-Why" broke over three lines when
+   the table was squeezed); the column widens instead, and the table scrolls inside its card if it must. */
+.v2-app .v2-table td .v2-btn {
+  white-space: nowrap;
+}
+
+/* 29. The Settings menu keeps its full 264 px on every load (29 Dec sweep: on some first loads its list was squeezed
+   to ~140 px and wrapped one word a line): its list always fills the menu, and the menu doesn't animate its width. */
+@media (min-width: 761px) {
+  .v2-app .v2-frame[data-rail='own'] .v2-rail {
+    transition: none;
+  }
+  .v2-app .v2-rail-own > :is(nav, .v2-settings-groups) {
+    flex: none;
+    width: 100%;
+  }
 }
