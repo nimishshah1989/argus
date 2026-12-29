@@ -473,37 +473,54 @@ function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
   return cut?.size && note ? <p className="v2-sub v2-cut-note">{note}</p> : null;
 }
 
+/** A headed short table with no chips, dropdowns, aside or sub has nothing for its bar: no empty strip above the headings. */
+function bareBar<R>(p: TableProps<R>, small: boolean): boolean {
+  return Boolean(
+    p.headed && small && !p.filters.length && !p.selects?.length && !p.aside && !p.words.sub,
+  );
+}
+
+/** The table's bar: its title, search, dropdown filters on the same line, and chips. */
+function Bar<R>({
+  t,
+  ask,
+  small,
+}: {
+  t: TableProps<R>;
+  ask: ReturnType<typeof useTable<R>>['ask'];
+  small: boolean;
+}) {
+  return (
+    <TableBar
+      title={t.headed ? '' : t.words.title}
+      sub={t.words.sub}
+      aside={t.aside}
+      search={t.words.search}
+      query={ask.query}
+      onQuery={ask.onQuery}
+      chips={t.filters}
+      chip={ask.chip}
+      onChip={ask.onChip}
+      hideSearch={small}
+      filters={
+        t.selects?.length ? (
+          <Selects selects={t.selects} rows={t.rows} chosen={ask.chosen} onChosen={ask.onChosen} />
+        ) : null
+      }
+    />
+  );
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
-  const { words, columns, filters } = props;
+  const { words, columns } = props;
   const { view, drawMore, changes, ask, fold, unfold, worst } = useTable(props);
   const small = isSmall(props.rows.length);
   const box = useRef<HTMLDivElement>(null);
   useKeptScrollTop(box, slotOf(words.title), view.rows.length > 0);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
-      <TableBar
-        title={props.headed ? '' : words.title}
-        sub={words.sub}
-        aside={props.aside}
-        search={words.search}
-        query={ask.query}
-        onQuery={ask.onQuery}
-        chips={filters}
-        chip={ask.chip}
-        onChip={ask.onChip}
-        hideSearch={small}
-        filters={
-          props.selects?.length ? (
-            <Selects
-              selects={props.selects}
-              rows={props.rows}
-              chosen={ask.chosen}
-              onChosen={ask.onChosen}
-            />
-          ) : null
-        }
-      />
+      {bareBar(props, small) ? null : <Bar t={props} ask={ask} small={small} />}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       <div className="v2-table-scroll" ref={box}>
         <table className="v2-table">

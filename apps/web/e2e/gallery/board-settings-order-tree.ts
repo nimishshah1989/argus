@@ -1,7 +1,8 @@
 /**
  * S85 (ADR 0348, wireframe S85-machine-tree): Settings > Machines is a tree. Beside the explanation box come the tree's
  * search, "All machines", each area and type with its count, and the link to areas and groups; each machine row gains its
- * tick box (tick many, then count them in or leave them out of production). Read off the gallery plant on 29 Dec.
+ * tick box (tick many, then count them in or leave them out of production) and its own "Show on live board" switch,
+ * under a sortable "Live board" column. Read off the gallery plant on 29 Dec.
  */
 export const TREE_PHONE: string[] = [
   'a: Today',
@@ -26,8 +27,7 @@ export const TREE_PHONE: string[] = [
   'a: Change areas',
   'h2: Machines',
   'button: Add machine',
-  'button: Download tem',
-  'input: Upload the M',
+  'button: Upload from ',
   'button: All 3',
   'button: Turning 3',
   'button: 1 machine no',
@@ -37,14 +37,18 @@ export const TREE_PHONE: string[] = [
   'button: Status',
   'button: Cell',
   'button: Production d',
+  'button: Live board',
   'input: Select CNC-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit CNC-01',
   'input: Select CNC-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit CNC-02',
   'input: Select DRL-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit DRL-04',
 ];
 
@@ -97,8 +101,7 @@ export const TREE_WIDE: string[] = [
   'a: Change areas',
   'h2: Machines',
   'button: Add machine',
-  'button: Download tem',
-  'input: Upload the M',
+  'button: Upload from ',
   'button: All 3',
   'button: Turning 3',
   'button: 1 machine no',
@@ -108,13 +111,17 @@ export const TREE_WIDE: string[] = [
   'button: Status',
   'button: Cell',
   'button: Production d',
+  'button: Live board',
   'input: Select CNC-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit CNC-01',
   'input: Select CNC-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit CNC-02',
   'input: Select DRL-0',
-  'button: Not counted ',
+  'button: Counted in p',
+  'button: Show on live',
   'button: Edit DRL-04',
 ];

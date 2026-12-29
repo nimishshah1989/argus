@@ -8,12 +8,13 @@ import {
   type SegmentReply,
   type ShiftReply,
 } from '@uptimo/shared/plant-settings';
-import { putMachineCriticality, putMachineProduction } from '../../../api.js';
+import { putMachineCriticality, putMachineBoard, putMachineProduction } from '../../../api.js';
 import type { CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 import { Ban } from '../../../ui/icon.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { ProductionSwitch, ProductionTag } from './machine-production.js';
+import { BoardSwitch } from './machine-board.js';
 import { shiftHours } from './model.js';
 import { bareCell } from '../cell-name.js';
 
@@ -100,6 +101,8 @@ export const machinesSpec: CrudSpec<MachineReply> = {
   hidden: {
     excludedFromProduction:
       'Its own switch on the list, saved by PUT /machines/:id/production-data; this sheet never sends it.',
+    hiddenFromBoard:
+      'Its own switch on the list, saved by PUT /machines/:id/live-board; this sheet never sends it.',
     area: 'Master data kept for the ticket; the approved sheet edits the cell, not the area.',
     location: 'Master data kept for the ticket; the approved sheet does not edit it.',
     groupId:
@@ -192,6 +195,11 @@ export const machinesSpec: CrudSpec<MachineReply> = {
       cell: (row) => <ProductionSwitch row={row} />,
       sortKey: (row) => Number(row.excludedFromProduction),
     },
+    {
+      labelKey: 'machineTree.board.column',
+      cell: (row) => <BoardSwitch row={row} />,
+      sortKey: (row) => Number(row.hiddenFromBoard === true),
+    },
   ],
   // S85: tick many machines and switch them in or out of production in one go (each still saved by its own route).
   bulk: {
@@ -212,6 +220,24 @@ export const machinesSpec: CrudSpec<MachineReply> = {
         hintKey: 'machineTree.bulk.leaveOut.hint',
         run: async (row, values) => {
           if (!row.excludedFromProduction) await putMachineProduction(row.id, true, values.reason);
+        },
+      },
+      {
+        id: 'board-show',
+        labelKey: 'machineTree.bulk.boardShow',
+        titleKey: 'machineTree.bulk.boardShow.title',
+        hintKey: 'machineTree.bulk.boardShow.hint',
+        run: async (row, values) => {
+          if (row.hiddenFromBoard === true) await putMachineBoard(row.id, false, values.reason);
+        },
+      },
+      {
+        id: 'board-hide',
+        labelKey: 'machineTree.bulk.boardHide',
+        titleKey: 'machineTree.bulk.boardHide.title',
+        hintKey: 'machineTree.bulk.boardHide.hint',
+        run: async (row, values) => {
+          if (row.hiddenFromBoard !== true) await putMachineBoard(row.id, true, values.reason);
         },
       },
     ],

@@ -162,6 +162,7 @@ export function MachinePmPlan({
         {plans.data ? (
           <PmPlanning
             machineId={machineId}
+            code={code}
             category={category}
             dates={reply.data}
             plans={plans.data.items}

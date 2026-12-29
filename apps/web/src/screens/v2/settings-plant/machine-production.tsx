@@ -14,17 +14,20 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 const KEY = ['machines'] as const;
 
 /** The same list rows in either cache shape (the paged list or the plain lookup), with one machine's switch set. */
-function withSwitch(data: unknown, id: string, value: boolean): unknown {
+export function withSwitch(
+  data: unknown,
+  id: string,
+  value: boolean,
+  field: 'excludedFromProduction' | 'hiddenFromBoard' = 'excludedFromProduction',
+): unknown {
   if (Array.isArray(data))
-    return data.map((row: MachineReply) =>
-      row.id === id ? { ...row, excludedFromProduction: value } : row,
-    );
+    return data.map((row: MachineReply) => (row.id === id ? { ...row, [field]: value } : row));
   if (data && typeof data === 'object' && 'pages' in data)
     return {
       ...data,
       pages: (data as { pages: { items: unknown }[] }).pages.map((page) => ({
         ...page,
-        items: withSwitch(page.items, id, value),
+        items: withSwitch(page.items, id, value, field),
       })),
     };
   return data;
@@ -58,21 +61,23 @@ export function ProductionTag({ row }: { row: MachineReply }) {
 export function ProductionSwitch({ row }: { row: MachineReply }) {
   const { t } = useTranslation();
   const save = useProductionSwitch(row);
-  const on = row.excludedFromProduction;
+  // On = counted, and the words beside it say what is true now (Nimish, 29 Dec: "Not counted" beside an off switch
+  // read as the opposite).
+  const left = row.excludedFromProduction;
   return (
     <div className="v2-stack">
       <button
         type="button"
         role="switch"
-        aria-checked={on}
+        aria-checked={!left}
         aria-busy={save.isPending}
         aria-label={t('plant.machines.production.switchFor', { name: row.code })}
         className="v2-switch"
         onClick={() => {
-          if (!save.isPending) save.mutate(!on);
+          if (!save.isPending) save.mutate(!left);
         }}
       >
-        {t('plant.machines.production.switch')}
+        {left ? t('plant.machines.production.stateOut') : t('plant.machines.production.stateIn')}
         <span aria-hidden className="v2-switch-track" />
       </button>
       {save.isError ? (

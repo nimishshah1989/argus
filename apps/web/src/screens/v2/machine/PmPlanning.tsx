@@ -6,6 +6,8 @@ import { http } from '../../../data/index.js';
 import { Button } from '../../../ui/v2/button.js';
 import { ErrorNotice } from '../../../ui/v2/notice.js';
 import './pm-planning.css';
+import { PmScope, type Scope } from './PmScope.js';
+import type { Spread } from './pm-scope.js';
 import {
   FREQUENCIES,
   daysOf,
@@ -44,6 +46,40 @@ function saveFrequency(
 
 type Plans = { own: PmPlanReply | null; fallback: PmPlanReply | null };
 
+/**
+ * S86 "all machines of this type": the type's plan takes the new interval (made if the type has none), then this
+ * machine's own plan and the other machines' copies of the type's interval. Each is its own save, so a failure part-way
+ * says so and pressing Save again finishes the rest.
+ */
+async function saveForType(
+  plans: Plans,
+  category: string,
+  intervalDays: number,
+  spread: Spread,
+): Promise<void> {
+  await (plans.fallback
+    ? http(`/api/v1/settings/pm-plans/${plans.fallback.id}`, json('PUT', { intervalDays }))
+    : http(
+        '/api/v1/settings/pm-plans',
+        json('POST', { title: PLAN_TITLE, category, intervalDays }),
+      ));
+  const ids = [...(plans.own ? [plans.own.id] : []), ...spread.copies];
+  for (const id of ids)
+    await http(`/api/v1/settings/pm-plans/${id}`, json('PUT', { intervalDays }));
+}
+
+type Asked = { days: number; scope: Scope; spread: Spread | null };
+
+function scopedSave(plans: Plans, machineId: string, category: string) {
+  return async ({ days, scope, spread }: Asked): Promise<void> => {
+    if (scope === 'all' && spread) await saveForType(plans, category, days, spread);
+    else await saveFrequency(plans.own, machineId, days);
+  };
+}
+
+/** Only this machine: no question to ask (a machine without a type, or back to its type's own interval). */
+const ONLY: Scope = 'one';
+
 function useRefresh() {
   const client = useQueryClient();
   return async () => {
@@ -71,32 +107,27 @@ function optionsFor(
   ];
 }
 
-function FrequencyForm({ machineId, plans }: { machineId: string; plans: Plans }) {
+function FrequencyPicker(p: {
+  options: { key: FrequencyKey; label: string }[];
+  value: FrequencyKey;
+  onChange: (key: FrequencyKey) => void;
+  custom: string;
+  onCustom: (value: string) => void;
+}) {
   const { t } = useTranslation();
-  const refresh = useRefresh();
-  const defaultDays = plans.fallback?.intervalDays ?? null;
-  const now = plans.own?.intervalDays ?? null;
-  const [key, setKey] = useState<FrequencyKey>(frequencyOf(now, defaultDays));
-  const [custom, setCustom] = useState<string>(now === null ? '' : String(now));
-  const days = daysOf(key, custom === '' ? null : Number(custom), defaultDays);
-  const save = useMutation({
-    mutationFn: (d: number) => saveFrequency(plans.own, machineId, d),
-    onSuccess: refresh,
-  });
-  const options = optionsFor(t, defaultDays);
   return (
-    <div className="v2-pm-freq">
+    <>
       <label className="v2-select-field">
         {t('review.upkeep.freq.label')}
-        <select value={key} onChange={(e) => setKey(e.target.value as FrequencyKey)}>
-          {options.map((o) => (
+        <select value={p.value} onChange={(e) => p.onChange(e.target.value as FrequencyKey)}>
+          {p.options.map((o) => (
             <option key={o.key} value={o.key}>
               {o.label}
             </option>
           ))}
         </select>
       </label>
-      {key === 'custom' ? (
+      {p.value === 'custom' ? (
         <label className="v2-select-field">
           {t('review.upkeep.freq.everyDays')}
           <input
@@ -104,16 +135,75 @@ function FrequencyForm({ machineId, plans }: { machineId: string; plans: Plans }
             min={1}
             step={1}
             inputMode="numeric"
-            value={custom}
-            onChange={(e) => setCustom(e.target.value)}
+            value={p.custom}
+            onChange={(e) => p.onCustom(e.target.value)}
           />
         </label>
       ) : null}
+    </>
+  );
+}
+
+/** The picked frequency, starting from the machine's own interval or its type's. */
+function useFrequency(plans: Plans) {
+  const defaultDays = plans.fallback?.intervalDays ?? null;
+  const now = plans.own?.intervalDays ?? null;
+  const [key, setKey] = useState<FrequencyKey>(frequencyOf(now, defaultDays));
+  const [custom, setCustom] = useState<string>(now === null ? '' : String(now));
+  const days = daysOf(key, custom === '' ? null : Number(custom), defaultDays);
+  return { defaultDays, now, key, setKey, custom, setCustom, days };
+}
+
+function FrequencyForm({
+  machineId,
+  code,
+  category,
+  plans,
+}: {
+  machineId: string;
+  code: string;
+  category: string;
+  plans: Plans;
+}) {
+  const { t } = useTranslation();
+  const refresh = useRefresh();
+  const { defaultDays, now, key, setKey, custom, setCustom, days } = useFrequency(plans);
+  const [asking, setAsking] = useState(false);
+  const save = useMutation({
+    mutationFn: scopedSave(plans, machineId, category),
+    onSuccess: refresh,
+  });
+  if (asking && days !== null)
+    return (
+      <PmScope
+        {...{ machineId, code, category, days }}
+        before={now ?? defaultDays}
+        pending={save.isPending}
+        error={message(save.error)}
+        onSave={(scope, spread) => save.mutate({ days, scope, spread })}
+        onBack={() => setAsking(false)}
+      />
+    );
+  const press = () => {
+    if (days === null) return;
+    // A machine with a type asks "all of this type, or only this one?" (S86); one without a type has only itself.
+    if (category.trim() !== '' && key !== 'default') setAsking(true);
+    else save.mutate({ days, scope: ONLY, spread: null });
+  };
+  return (
+    <div className="v2-pm-freq">
+      <FrequencyPicker
+        options={optionsFor(t, defaultDays)}
+        value={key}
+        onChange={setKey}
+        custom={custom}
+        onCustom={setCustom}
+      />
       <Button
         primary
         small
         disabled={days === null || days === now || save.isPending}
-        onClick={() => days !== null && save.mutate(days)}
+        onClick={press}
       >
         {t('review.upkeep.freq.save')}
       </Button>
@@ -183,11 +273,13 @@ function Suggestions({
 /** The planner's part of the PM block: frequency, then the next dates it gives. */
 export function PmPlanning({
   machineId,
+  code,
   category,
   dates,
   plans,
 }: {
   machineId: string;
+  code: string;
   category: string;
   dates: PmOccurrenceListReply;
   plans: readonly PmPlanReply[];
@@ -196,8 +288,10 @@ export function PmPlanning({
   return (
     <div className="v2-stack v2-gap-12">
       <FrequencyForm
-        key={`${mine.own?.id ?? 'none'}-${mine.own?.intervalDays ?? ''}`}
+        key={`${mine.own?.id ?? 'none'}-${mine.own?.intervalDays ?? ''}-${mine.fallback?.intervalDays ?? ''}`}
         machineId={machineId}
+        code={code}
+        category={category}
         plans={mine}
       />
       <Suggestions machineId={machineId} dates={dates} plans={mine} />
