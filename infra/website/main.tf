@@ -284,7 +284,8 @@ resource "aws_lambda_function" "form" {
   source_code_hash               = data.archive_file.form.output_base64sha256
   timeout                        = 10
   memory_size                    = 256
-  reserved_concurrent_executions = 3 # a flood of fake entries cannot run up a bill
+  # No reserved concurrency: this account allows only 10 concurrent Lambdas in total, so AWS refuses any
+  # reservation. Fake-entry floods are cut by the field checks and origin check; raise the account limit to add one.
   environment {
     variables = {
       LEADS_BUCKET = aws_s3_bucket.leads.id
