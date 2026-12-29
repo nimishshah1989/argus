@@ -81,3 +81,5 @@ Nothing removed. Add one stays the list's own Add button.
 ## Design sweep, 29 Dec 2026
 
 Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
+
+Round 7 (30 Dec): PM plans dates leave out the year when it is this year ("21 Dec"), like PM types and the Audit trail; a date in another year keeps it ("10 Feb 2027"). Wording only.
