@@ -23,6 +23,10 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Setup step 5: battery saver must not stop Floor Mode mid-shift. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Notice screenshots, photos and screen recordings saved during a shift (folder and time only). -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- Phone-area beacon. Android 12+: "Nearby devices", never used for location. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
@@ -86,6 +90,11 @@
         </service>
 
         <receiver android:name=".WatchdogReceiver" android:exported="false" />
+        <service android:name=".FloorNotifications" android:exported="true"
+            android:label="Uptimo Floor"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+        </service>
         <receiver android:name=".RosterReceiver" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="false">
             <intent-filter>

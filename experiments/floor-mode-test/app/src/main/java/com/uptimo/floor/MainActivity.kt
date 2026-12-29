@@ -124,7 +124,9 @@ class MainActivity : AppCompatActivity() {
         }
         val b3 = ui.button("") {
             val perms = mutableListOf<String>()
-            if (Build.VERSION.SDK_INT >= 33) perms += Manifest.permission.POST_NOTIFICATIONS
+            if (Build.VERSION.SDK_INT >= 33) { perms += Manifest.permission.POST_NOTIFICATIONS
+                perms += Manifest.permission.READ_MEDIA_IMAGES; perms += Manifest.permission.READ_MEDIA_VIDEO }
+            else perms += Manifest.permission.READ_EXTERNAL_STORAGE
             if (Build.VERSION.SDK_INT >= 31) { perms += Manifest.permission.BLUETOOTH_SCAN; perms += Manifest.permission.BLUETOOTH_ADVERTISE }
             if (Build.VERSION.SDK_INT < 31 || BuildConfig.ACCEPT_IBEACON) perms += Manifest.permission.ACCESS_FINE_LOCATION
             requestPermissions(perms.toTypedArray(), 1)
@@ -140,10 +142,14 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
             }
         }
+        val b6 = ui.button("") {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            Toast.makeText(this, "Find \"Uptimo Floor\" and allow it. It holds back notifications from blocked apps; it never reads them.", Toast.LENGTH_LONG).show()
+        }
         ui.button("Check this phone (runs by itself at shift start)") { selfTest(announce = true) }
         setupButtons = listOf(b1 to "1. Usage access", b2 to "2. Display over other apps",
-            b3 to "3. Notifications and Nearby devices", b4 to "4. Do Not Disturb access",
-            b5 to "5. Battery: don't optimise")
+            b3 to "3. Notifications, Nearby devices, Photos and videos", b4 to "4. Do Not Disturb access",
+            b5 to "5. Battery: don't optimise", b6 to "6. Notification access")
         ui.body(
             "Switch greyed out? Open App info, tap ⋮ at the top right, \"Allow restricted settings\". " +
             "Xiaomi, Redmi, POCO: in App info also turn on Autostart and \"Display pop-up windows while running in the background\"."
@@ -183,11 +189,12 @@ class MainActivity : AppCompatActivity() {
         val on = UsageWatchService.hasUsageAccess(this) && Settings.canDrawOverlays(this)
         val done = listOf(UsageWatchService.hasUsageAccess(this), Settings.canDrawOverlays(this),
             bluetoothAllowed(), nm.isNotificationPolicyAccessGranted,
-            getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName))
+            getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(packageName),
+            FloorNotifications.granted(this))
         setupButtons.forEachIndexed { i, (btn, label) -> btn.text = if (done[i]) "✓ $label: allowed" else "$label: tap to allow" }
         val missing12 = listOfNotNull(if (!done[0]) "1" else null, if (!done[1]) "2" else null)
         serviceLine.text = if (missing12.isNotEmpty()) "Setup not finished: step ${missing12.joinToString(" and ")} must be allowed before anything is blocked."
-            else if (!done[2] || !done[3] || !done[4]) "Steps 3 to 5 are not all done: the phone area may not open by itself, messages may not be silenced, or a battery saver may stop Floor Mode."
+            else if (done.drop(2).any { !it }) "Steps 3 to 6 are not all done. Tap Check this phone to see what is missing."
             else "Setup complete."
         if (!on && prefs.shiftOn && !prefs.offNoticeLogged) {
             prefs.log("Floor Mode found OFF during a shift")
@@ -361,7 +368,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun bluetoothAllowed(): Boolean {
         val p = if (Build.VERSION.SDK_INT >= 31) Manifest.permission.BLUETOOTH_SCAN else Manifest.permission.ACCESS_FINE_LOCATION
-        return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return checkSelfPermission(p) == android.content.pm.PackageManager.PERMISSION_GRANTED && SelfTest.mediaAllowed(this)
     }
 
     companion object {

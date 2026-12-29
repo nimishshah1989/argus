@@ -58,6 +58,7 @@ class UsageWatchService : Service() {
     private var cameraCoverLogged = false
     private var lastAlarmSet = 0L
     private var lastHeartbeat = 0L
+    private var swept = false
     private var lastConfigAt = System.currentTimeMillis()
     private var dndAccessOffLogged = false
 
@@ -154,6 +155,60 @@ class UsageWatchService : Service() {
         try { getSystemService(android.hardware.camera2.CameraManager::class.java)?.registerAvailabilityCallback(cameraWatch, handler) }
         catch (e: RuntimeException) {}
         noteHowItStopped()
+        watchMedia()
+    }
+
+    // ---- Screenshots, photos and screen recordings saved during the shift ----
+    // Android lets no ordinary app block a screenshot of another app. What it does allow is seeing
+    // that a new picture or video was saved, and where (Screenshots, Camera, ScreenRecordings).
+    // Only the folder and time are used; the picture is never opened.
+    private var mediaObserver: android.database.ContentObserver? = null
+    private var mediaSince = System.currentTimeMillis() / 1000
+
+    private fun watchMedia() {
+        val obs = object : android.database.ContentObserver(handler) {
+            override fun onChange(selfChange: Boolean) { checkNewMedia() }
+        }
+        try {
+            contentResolver.registerContentObserver(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, true, obs)
+            contentResolver.registerContentObserver(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI, true, obs)
+            mediaObserver = obs
+        } catch (e: RuntimeException) {}
+    }
+
+    private fun checkNewMedia() {
+        val p = Prefs(this)
+        val mode = p.mode()
+        if (mode == FloorRules.Mode.OFF || mode == FloorRules.Mode.SHIFT_ENDED) return
+        for ((uri, video) in listOf(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false,
+                android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI to true)) try {
+            val pathCol = if (Build.VERSION.SDK_INT >= 29) android.provider.MediaStore.MediaColumns.RELATIVE_PATH
+                else @Suppress("DEPRECATION") android.provider.MediaStore.MediaColumns.DATA
+            contentResolver.query(uri, arrayOf(android.provider.MediaStore.MediaColumns.DATE_ADDED, pathCol),
+                "${android.provider.MediaStore.MediaColumns.DATE_ADDED} > ?", arrayOf(mediaSince.toString()), null)?.use { cur ->
+                while (cur.moveToNext()) {
+                    mediaSince = maxOf(mediaSince, cur.getLong(0))
+                    val kind = FloorRules.mediaKind(cur.getString(1) ?: "", video)
+                    val where = if (mode == FloorRules.Mode.BLOCKING) "on the floor" else "on a break or in the phone area"
+                    p.log("${kind.replaceFirstChar { it.uppercase() }} saved $where")
+                    Link.record(this, "media_saved", org.json.JSONObject().put("kind", kind)
+                        .put("mode", if (mode == FloorRules.Mode.BLOCKING) "blocking" else if (mode == FloorRules.Mode.ON_BREAK) "break" else "phone_area"))
+                }
+            }
+        } catch (e: SecurityException) {
+            p.logAtMostEvery("mediaperm", 3_600_000, "Photos and videos access is OFF, so screenshots can't be noticed")
+        } catch (e: RuntimeException) {}
+    }
+
+    /** Music or videos playing in the background on the floor: take audio focus so they pause. */
+    private fun quietBackgroundAudio(p: Prefs) {
+        val am = getSystemService(android.media.AudioManager::class.java) ?: return
+        if (!am.isMusicActive || am.mode == android.media.AudioManager.MODE_IN_CALL ||
+            am.mode == android.media.AudioManager.MODE_IN_COMMUNICATION) return
+        val req = android.media.AudioFocusRequest.Builder(android.media.AudioManager.AUDIOFOCUS_GAIN)
+            .setOnAudioFocusChangeListener { }.build()
+        if (am.requestAudioFocus(req) == android.media.AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            p.logAtMostEvery("audio", 600_000, "Background music or video paused on the floor (shown once per 10 min)")
     }
 
     /**
@@ -216,6 +271,7 @@ class UsageWatchService : Service() {
         restoreDnd()
         try { unregisterReceiver(screenReceiver) } catch (e: RuntimeException) {}
         try { unregisterReceiver(shutdownReceiver) } catch (e: RuntimeException) {}
+        mediaObserver?.let { try { contentResolver.unregisterContentObserver(it) } catch (e: RuntimeException) {} }
         super.onDestroy()
     }
 
@@ -256,9 +312,11 @@ class UsageWatchService : Service() {
             cameraLogged = true
         } else if (!cam) cameraLogged = false
         if (mode != FloorRules.Mode.BLOCKING) {
-            hideCover(); restoreDnd(); return
+            swept = false; hideCover(); restoreDnd(); return
         }
         applyDnd(p)
+        quietBackgroundAudio(p)
+        if (lastMode == FloorRules.Mode.BLOCKING && !swept) { FloorNotifications.instance?.sweep(); swept = true }
         if (!hasUsageAccess(this)) {
             if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true
                 Link.record(this, "protection_off", org.json.JSONObject().put("what", "usage_access")) }
@@ -361,7 +419,17 @@ class UsageWatchService : Service() {
                 NotificationManager.Policy.PRIORITY_CATEGORY_REPEAT_CALLERS or
                 NotificationManager.Policy.PRIORITY_CATEGORY_ALARMS
             val any = NotificationManager.Policy.PRIORITY_SENDERS_ANY
-            val policy = if (Build.VERSION.SDK_INT >= 28) NotificationManager.Policy(cats, any, any,
+            val effects = NotificationManager.Policy.SUPPRESSED_EFFECT_PEEK or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_STATUS_BAR or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_BADGE or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_NOTIFICATION_LIST or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_FULL_SCREEN_INTENT or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_AMBIENT or
+                NotificationManager.Policy.SUPPRESSED_EFFECT_LIGHTS
+            // Android 11+: "priority conversations" (a WhatsApp chat marked important) must not break through.
+            val policy = if (Build.VERSION.SDK_INT >= 30) NotificationManager.Policy(cats, any, any, effects,
+                NotificationManager.Policy.CONVERSATION_SENDERS_NONE)
+            else if (Build.VERSION.SDK_INT >= 28) NotificationManager.Policy(cats, any, any,
                 NotificationManager.Policy.SUPPRESSED_EFFECT_PEEK or
                     NotificationManager.Policy.SUPPRESSED_EFFECT_STATUS_BAR or
                     NotificationManager.Policy.SUPPRESSED_EFFECT_BADGE or
