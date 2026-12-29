@@ -1,9 +1,23 @@
 /* S81 People page: the Access cell, the person page's four areas, its actions. Tokens only. */
+/* The Access cell: four places of fixed width, so a part sits in the same place on every row (29 Dec). */
 .v2-people-access {
-  display: inline-flex;
-  flex-wrap: wrap;
+  display: inline-grid;
+  grid-template-columns: 3em 2.9em 4.9em 4.5em;
   align-items: center;
-  gap: var(--space-v2-inner);
+  gap: 6px;
+  font-size: var(--text-v2-label);
+}
+.v2-people-mark {
+  white-space: nowrap;
+  color: var(--color-v2-ink);
+  font-weight: 600;
+}
+/* "Some of it": grey, underlined with dots, so it reads apart from all of it without a colour alone. */
+.v2-people-mark[data-state='part'] {
+  color: var(--color-v2-ink-3);
+  font-weight: 400;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 .v2-people-person {
   display: grid;
@@ -34,10 +48,6 @@
 .v2-people-phones {
   margin-top: var(--space-v2-gap);
 }
-.v2-people-access {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-}
 .v2-people-levels {
   display: flex;
   flex-wrap: wrap;
@@ -50,4 +60,8 @@
 }
 .v2-people-person .v2-crud-field input:not([type]) {
   max-width: 360px;
+}
+/* "Production · Cell 2" and "Shift 1" stay on one line. */
+.v2-people-nowrap {
+  white-space: nowrap;
 }

@@ -13,7 +13,7 @@ import type { CrudChoice, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
-import { AccessCell } from './access-cell.js';
+import { AccessCell, LevelCell, openWord, personHref } from './access-cell.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -23,22 +23,26 @@ const signOut = defineResource<{ ended: number }>({
 
 const TEAMS = ['maintenance', 'production', 'vendor'] as const;
 const teamOf = (row: PersonAdmin, c: CrudCtx) => c.t(`people.team.${row.team}`);
-const loginsOf = (c: CrudCtx, id: string) =>
-  (c.lookups.logins as LoginAdmin[]).filter((login) => login.personId === id);
-const rolesOf = (c: CrudCtx, id: string) => [...new Set(loginsOf(c, id).map((l) => l.role))];
-const roleText = (c: CrudCtx, id: string) =>
-  rolesOf(c, id)
-    .map((role) => c.t(`people.role.${role}`))
-    .join(', ') || c.t('people.role.none');
-const kindOf = (c: CrudCtx, id: string): string => {
-  const own = loginsOf(c, id);
-  if (own.length === 0) return c.t('people.login.none');
-  return c.t(own.some((login) => login.shared) ? 'people.login.shared' : 'people.login.personal');
-};
 const cellText = (cell: string | null, c: CrudCtx) =>
   cell ? c.t('people.cellN', { cell: bareCell(cell) }) : c.t('people.cell.none');
-const shiftText = (shift: string | null, c: CrudCtx) =>
-  shift ? c.t('people.shiftCode', { code: shift }) : c.t('people.shift.none');
+/** The team, and the cell when there is one: a missing cell is left out, never "No cell" down the list. */
+const teamCell = (row: PersonAdmin, c: CrudCtx) =>
+  row.cell
+    ? `${teamOf(row, c)} · ${c.t('people.cellN', { cell: bareCell(row.cell) })}`
+    : teamOf(row, c);
+/** The team, and under it the cell in grey when there is one (a missing cell is left out, never "No cell"). */
+function TeamCell({ row, c }: { row: PersonAdmin; c: CrudCtx }) {
+  return (
+    <>
+      {teamOf(row, c)}
+      {row.cell ? (
+        <span className="v2-crud-sub">{c.t('people.cellN', { cell: bareCell(row.cell) })}</span>
+      ) : null}
+    </>
+  );
+}
+/** A value the person does not have yet: a quiet dash, not a warning on every row. */
+const Quiet = () => <span className="v2-sub">—</span>;
 /** A last sign-in reads as a plant date and time, the same day the audit filters use. */
 const signInText = (iso: string | null, c: CrudCtx) =>
   iso ? formatDateTime(iso, c.timeZone, true) : c.t('people.never');
@@ -128,73 +132,50 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       choices: shiftChoices,
     },
   ],
+  // 29 Dec (Nimish: "the table is just keeping on going horizontal"): seven short columns that fit a laptop, the
+  // name's grey line only the job title, and Edit and Open together at the right edge of every row.
   look: (row, c) => ({
     title: row.name,
-    subRepeats: true,
-    sub: [
-      row.title,
-      teamOf(row, c),
-      `${roleText(c, row.id)} · ${kindOf(c, row.id)}`,
-      cellText(row.cell, c),
-      shiftText(row.defaultShift, c),
-      c.t('people.lastSignInSub', { when: signInText(row.lastSignInAt, c) }),
-      row.pending ? c.t('people.pending') : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    sub: [row.title, row.pending ? c.t('people.pending') : null].filter(Boolean).join(' · '),
   }),
   columns: [
-    // S81: the level, the four access switches and Open, first so they show without scrolling (Bhaven, 29 Dec)
-    { labelKey: 'people.access', cell: (row) => <AccessCell personId={row.id} /> },
     {
-      labelKey: 'people.team',
-      cell: (row, c) => teamOf(row, c),
-      sortKey: (row, c) => teamOf(row, c),
-    },
-    {
-      labelKey: 'people.phone',
-      cell: (row, c) =>
-        row.phone?.trim() ? (
-          row.phone
-        ) : (
-          <KeyPill text={c.t('people.phone.none')} tone="risk" icon="alert" />
-        ),
-      sortKey: (row) => row.phone ?? '',
-    },
-    {
-      labelKey: 'people.role',
-      cell: (row, c) => roleText(c, row.id),
-      sortKey: (row, c) => roleText(c, row.id),
-    },
-    {
-      labelKey: 'people.cell',
-      cell: (row, c) => cellText(row.cell, c),
-      sortKey: (row) => row.cell ?? '',
+      labelKey: 'people.teamCell',
+      cell: (row, c) => <TeamCell row={row} c={c} />,
+      sortKey: (row, c) => teamCell(row, c),
     },
     {
       labelKey: 'people.shift',
-      cell: (row, c) => shiftText(row.defaultShift, c),
+      cell: (row, c) =>
+        row.defaultShift ? c.t('people.shiftCode', { code: row.defaultShift }) : <Quiet />,
       sortKey: (row) => row.defaultShift ?? '',
     },
     {
-      labelKey: 'people.login',
-      cell: (row, c) => kindOf(c, row.id),
-      sortKey: (row, c) => kindOf(c, row.id),
+      labelKey: 'people.level',
+      cell: (row) => <LevelCell personId={row.id} active={row.active} />,
     },
+    { labelKey: 'people.access', cell: (row) => <AccessCell personId={row.id} /> },
     {
-      labelKey: 'people.lastSignIn',
-      cell: (row, c) => signInText(row.lastSignInAt, c),
-      sortKey: (row) => row.lastSignInAt ?? '',
+      labelKey: 'people.phoneShort',
+      cell: (row) => (row.phone?.trim() ? row.phone : <Quiet />),
+      sortKey: (row) => row.phone ?? '',
     },
   ],
   search: {
     labelKey: 'people.search',
-    text: (row) => `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''}`,
+    text: (row) => `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''} ${row.title ?? ''}`,
   },
-  filter: {
-    allKey: 'people.teamAll',
-    options: (c) => TEAMS.map((team) => ({ code: team, name: c.t(`people.team.${team}`) })),
-    of: (row) => row.team,
+  selects: (c) => [
+    {
+      key: 'team',
+      labelKey: 'people.team',
+      allKey: 'people.teamAll',
+      value: (row) => teamOf(row, c),
+    },
+  ],
+  open: {
+    labelKey: (row, c) => openWord(c.lookups.logins as LoginAdmin[], row.id),
+    href: (row) => personHref(row.id),
   },
 };
 

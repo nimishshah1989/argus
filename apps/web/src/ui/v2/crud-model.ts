@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { CrudCtx, CrudRow, CrudSpec } from '../../patterns/crud-spec.js';
+import type { FilterChip } from './data-table.js';
+import type { TableSelect } from './table-filters.js';
 
 export interface FormField {
   name: string;
@@ -110,3 +112,41 @@ export function scopedItems<Row extends CrudRow>(
   const items = data?.pages.flatMap((p) => p.items) ?? [];
   return spec.scope ? items.filter(spec.scope) : items;
 }
+
+/** The chips over the list: all, one per filter option, then the flag; each carries its count. */
+export function chipsOf<Row extends CrudRow>(
+  spec: CrudSpec<Row>,
+  rows: Row[],
+  ctx: CrudCtx,
+): FilterChip<Row>[] {
+  if (!spec.filter && !spec.flag && !spec.chips) return [];
+  const count = (test: (r: Row) => boolean) => rows.filter(test).length;
+  const chips: FilterChip<Row>[] = spec.filter
+    ? [{ key: 'all', label: `${ctx.t(spec.filter.allKey)} ${rows.length}` }]
+    : [{ key: 'all', label: String(rows.length) }];
+  for (const o of spec.filter?.options(ctx) ?? []) {
+    const test = (r: Row) => spec.filter!.of(r, ctx) === o.code;
+    chips.push({ key: o.code, label: `${o.name} ${count(test)}`, test });
+  }
+  for (const o of spec.chips?.(ctx) ?? [])
+    chips.push({ key: `more-${o.code}`, label: `${o.name} ${count(o.test)}`, test: o.test });
+  if (spec.flag)
+    chips.push({
+      key: 'flag',
+      label: ctx.t(spec.flag.labelKey, { count: count(spec.flag.test) }),
+      test: spec.flag.test,
+    });
+  return chips;
+}
+
+/** The spec's dropdown filters, as the table takes them. */
+export const selectsOf = <Row extends CrudRow>(
+  spec: CrudSpec<Row>,
+  ctx: CrudCtx,
+): TableSelect<Row>[] =>
+  (spec.selects?.(ctx) ?? []).map((s) => ({
+    key: s.key,
+    label: ctx.t(s.labelKey),
+    all: s.allKey && ctx.t(s.allKey),
+    value: (row: Row) => s.value(row, ctx),
+  }));

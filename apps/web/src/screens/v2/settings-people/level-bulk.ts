@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import type { AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
-import type { CrudBulkAction, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
+import type { CrudBulkAction, CrudCtx, CrudSelect, CrudSpec } from '../../../patterns/crud-spec.js';
 import { personalLogin } from './access-cell.js';
 import { levelMover } from './access-save.js';
 import { LEVELS, standingOf, type Level } from './levels.js';
@@ -23,13 +23,13 @@ const levelWord = (key: Level | 'own' | 'none', c: CrudCtx) => {
   return c.t(`people.role.${key}`);
 };
 
-/** The level chips (S81): one per level, then rights of their own and no login, beside the team chips. */
-const levelChips = (access: Access) => (c: CrudCtx) =>
-  [...LEVELS, 'own' as const, 'none' as const].map((key) => ({
-    code: `level-${key}`,
-    name: levelWord(key, c),
-    test: (row: PersonAdmin) => levelKey(row, access) === key,
-  }));
+/** The level filter (S81), a dropdown beside the team's: each level, rights of their own, and no login. */
+const levelSelect = (access: Access): CrudSelect<PersonAdmin> => ({
+  key: 'level',
+  labelKey: 'people.level',
+  allKey: 'people.levelAll',
+  value: (row, c) => levelWord(levelKey(row, access), c),
+});
 
 /**
  * "Set level" over the ticked people (S81): the confirmation names each person and the level they are on now. A
@@ -62,7 +62,7 @@ function setLevel(access: Access, client: QueryClient, t: TFunction): CrudBulkAc
   };
 }
 
-/** The People spec with the level chips and "Set level" added, drawn from this plant's access map. */
+/** The People spec with the level filter and "Set level" added, drawn from this plant's access map. */
 export function withLevels(
   spec: CrudSpec<PersonAdmin>,
   access: Access,
@@ -71,7 +71,7 @@ export function withLevels(
 ): CrudSpec<PersonAdmin> {
   return {
     ...spec,
-    chips: levelChips(access),
+    selects: (c) => [...(spec.selects?.(c) ?? []), levelSelect(access)],
     bulk: { actions: [setLevel(access, client, t), ...(spec.bulk?.actions ?? [])] },
   };
 }

@@ -10,6 +10,7 @@ import type {
   CrudSpec,
   Lookups,
 } from '../../patterns/crud-spec.js';
+import { Link } from 'react-router-dom';
 import { Button } from './button.js';
 
 /** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
@@ -230,4 +231,73 @@ export function bulkNote<Row extends CrudRow>(
 ): string | undefined {
   const words = [action.hintKey ? ctx.t(action.hintKey) : null, action.preview?.(rows, ctx)];
   return words.filter(Boolean).join(' ') || undefined;
+}
+
+type RowButtonProps<Row extends CrudRow> = {
+  spec: CrudSpec<Row>;
+  ctx: CrudCtx;
+  row: Row;
+  name: string;
+  pending: boolean;
+  onToggle: () => void;
+};
+
+/** The row's second button: its own page while it is on (`spec.open`), else its switch, else nothing. */
+function SecondButton<Row extends CrudRow>(p: RowButtonProps<Row>) {
+  const { spec, ctx, row, name } = p;
+  const { t } = ctx;
+  if (spec.open && row.active)
+    return (
+      <Link className="v2-btn v2-btn-ghost v2-btn-small v2-crud-open" to={spec.open.href(row)}>
+        {t(spec.open.labelKey(row, ctx))}
+      </Link>
+    );
+  if (spec.toggle === false) return null;
+  const label = spec.toggle
+    ? t(spec.toggle.labelKey, { name })
+    : t(row.active ? 'kit.crud.switchOffRow' : 'kit.crud.switchOnRow', { name });
+  if (spec.toggle)
+    // A spec's own switch stays a real switch (v1's crud-list): its state is read, not guessed from a word.
+    return (
+      <button
+        type="button"
+        role="switch"
+        className="v2-switch"
+        aria-checked={spec.toggle.inverted ? !row.active : row.active}
+        disabled={p.pending}
+        aria-label={label}
+        onClick={p.onToggle}
+      >
+        <span aria-hidden className="v2-switch-track" />
+      </button>
+    );
+  return (
+    <button
+      type="button"
+      className="v2-btn v2-btn-ghost v2-btn-small v2-crud-open"
+      disabled={p.pending}
+      aria-label={label}
+      onClick={p.onToggle}
+    >
+      {t(row.active ? 'kit.crud.switchOff' : 'kit.crud.switchOn')}
+    </button>
+  );
+}
+
+/** A row's buttons, in the table's action column at its right edge: Edit, then its page or its switch. */
+export function RowButtons<Row extends CrudRow>(p: RowButtonProps<Row> & { onEdit: () => void }) {
+  const { t } = p.ctx;
+  return (
+    <>
+      <button
+        type="button"
+        className="v2-btn v2-btn-ghost v2-btn-small"
+        aria-label={t('kit.crud.editRow', { name: p.name })}
+        onClick={p.onEdit}
+      >
+        {t('kit.crud.edit')}
+      </button>
+      <SecondButton {...p} />
+    </>
+  );
 }

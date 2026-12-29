@@ -130,3 +130,25 @@
 .v2-crud > .v2-drawer:not([inert]) .v2-crud-form {
   max-width: 640px;
 }
+
+/* A settings row's buttons sit together in the table's action column at its right edge (29 Dec): Edit, then the row's
+   page or its switch, which keeps one width ("Open", "Give login", "Switch on") so every row's buttons line up. */
+.v2-app .v2-row-buttons {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-row-buttons .v2-crud-open {
+  min-width: 6.25rem;
+  justify-content: center;
+}
+/* The tick column needs no word over it (crud-page): its boxes say what they do ("Select Asha"), so it is as wide as
+   a box. */
+.v2-app .v2-crud .v2-table th[data-key='select'] {
+  width: 1%;
+}
+/* A settings list of eight columns or more pads its cells 10 px a side, so it fits a laptop without scrolling. */
+.v2-app .v2-crud .v2-table:has(thead th:nth-child(8)) :is(th, td):not(.v2-row-action) {
+  padding-inline: 10px;
+}

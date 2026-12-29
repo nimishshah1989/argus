@@ -1,5 +1,11 @@
 /** One dropdown filter on a table (ADR 0036 R16): cell, category, age band, shift, … `value` is the row's value for it. */
-export type TableSelect<R> = { key: string; label: string; value: (row: R) => string };
+export type TableSelect<R> = {
+  key: string;
+  label: string;
+  value: (row: R) => string;
+  /** The first option's own words ("All teams"); absent, `insight.filter.all` with the label. */
+  all?: string;
+};
 
 /**
  * The rows every chosen filter keeps (AND). A key in `chosen` with an empty value, or one no select has, keeps every

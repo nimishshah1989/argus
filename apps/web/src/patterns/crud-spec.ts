@@ -97,6 +97,14 @@ export interface CrudBulkAction<Row> {
   /** Who the action reaches and where they stand now, listed in the confirmation before it runs. */
   preview?: (rows: Row[], c: CrudCtx) => string;
 }
+/** One dropdown filter: its name, and the row's value for it (an empty value is never an option). */
+export interface CrudSelect<Row> {
+  key: string;
+  labelKey: LabelKey;
+  /** The first option, "All teams". */
+  allKey?: LabelKey;
+  value: (row: Row, c: CrudCtx) => string;
+}
 export interface CrudBulk<Row> {
   actions: CrudBulkAction<Row>[];
 }
@@ -131,6 +139,16 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   /** More chips after the filter's own (a second way to narrow the list, such as People by level). */
   chips?: (c: CrudCtx) => { code: string; name: string; test: (row: Row) => boolean }[];
   search?: { labelKey: LabelKey; text: (row: Row, c: CrudCtx) => string };
+  /**
+   * Dropdown filters beside the search (ADR 0036 R16), for a list with many kinds of row: one menu each instead of a
+   * chip per kind, so a chip row never wraps over two lines with half its chips at 0 (People by team and level).
+   */
+  selects?: (c: CrudCtx) => CrudSelect<Row>[];
+  /**
+   * The row's own page (a person): its button sits in the action column beside Edit. A switched-off row shows its
+   * Switch on there instead, switching off is the bulk bar's, and the list has no On/Off column (the row says it).
+   */
+  open?: { labelKey: (row: Row, c: CrudCtx) => LabelKey; href: (row: Row) => string };
   /** Phone rows grouped under a heading (groups under their segment). */
   section?: (row: Row, c: CrudCtx) => { key: string; title: string; lead?: ReactNode };
   /** `false`: no switch on the list (a machine's status is a field). A switch config: a labelled switch. Default: Switch off/on button. */
