@@ -11,14 +11,24 @@ import type { SetupTemplateStep } from '@uptimo/shared/setup';
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
 import { groupsSpec, machinesSpec, segmentsSpec, shiftsSpec } from './plant-specs.js';
-import { MachineTree } from './machine-tree.js';
+import {
+  AreaCards,
+  inTicks,
+  matchesMachine,
+  StepFoot,
+  StepPath,
+  StepSearch,
+  TypeCards,
+  useSteps,
+  type Steps,
+} from './machine-steps.js';
 import { TypeSummary } from './type-summary.js';
-import { inPick, NONE, treeOf, type TreePick } from './tree-model.js';
+import { inPick, NONE, treeOf, type AreaNode } from './tree-model.js';
 import './machine-tree.css';
 import { groupsTakeaway, machinesTakeaway, shiftsTakeaway } from './model.js';
 import { UploadPanel } from '../setup/Upload.js';
@@ -60,82 +70,113 @@ function Page<Row extends CrudRow>({
   );
 }
 
-/** The tree's pick, kept in the address so Back and a shared link keep it (`?area=&type=`). */
-function usePick(): [TreePick, (pick: TreePick) => void] {
-  const [params, setParams] = useSearchParams();
-  const area = params.get('area') ?? undefined;
-  const type = params.get('type') ?? undefined;
-  const pick: TreePick = { ...(area ? { area } : {}), ...(area && type ? { type } : {}) };
-  const set = (next: TreePick) =>
-    setParams(
-      (now) => {
-        const out = new URLSearchParams(now);
-        for (const [k, v] of [
-          ['area', next.area],
-          ['type', next.type],
-        ] as const) {
-          if (v === undefined) out.delete(k);
-          else out.set(k, v);
-        }
-        return out;
-      },
-      { replace: true },
-    );
-  return [pick, set];
+/** Which machines the table shows on this step; null while the step is still a set of cards. */
+function scopeOf(steps: Steps, tree: AreaNode[]): ((m: MachineReply) => boolean) | null {
+  if (steps.q) return (m) => matchesMachine(steps.q, m);
+  if (steps.all) return steps.ticks.length > 0 ? (m) => inTicks(steps.ticks, m) : () => true;
+  // A step with one choice is skipped: one area opens its types, one type opens its machines.
+  const area = steps.pick.area ?? (tree.length === 1 ? tree[0]!.area : undefined);
+  if (area === undefined) return null;
+  const node = tree.find((n) => n.area === area);
+  const type = steps.pick.type ?? (node?.types.length === 1 ? node.types[0]!.type : undefined);
+  if (type === undefined) return null;
+  return (m) => inPick({ area, type }, m);
 }
 
-/** Settings > Machines as a tree (S85): areas and types on the left, the type's settings and its machines beside. */
+/**
+ * Settings > Machines step by step (S85, changed 29 Dec 2026 at Nimish's ask): areas, then types, then one type's
+ * machines in the full-width table. One search on every step finds a machine by code or type.
+ */
 export function MachinesView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const machines = useRows<MachineReply>(machinesSpec);
   const segments = useRows<SegmentReply>(segmentsSpec as never);
-  const [pick, setPick] = usePick();
+  const [steps, go] = useSteps();
   const tree = useMemo(() => treeOf(machines, segments), [machines, segments]);
-  const area = pick.area;
-  const type = pick.type;
-  const spec = useMemo(
-    () =>
-      area === undefined
-        ? machinesSpec
-        : {
-            ...machinesSpec,
-            scope: (m: MachineReply) => inPick({ area, ...(type ? { type } : {}) }, m),
-          },
-    [area, type],
+  const scope = scopeOf(steps, tree);
+  const ticked = machines.filter((m) => m.active && inTicks(steps.ticks, m)).length;
+  const head = (
+    <div className="v2-msteps-head">
+      <StepPath tree={tree} steps={steps} />
+      <StepSearch steps={steps} go={go} />
+    </div>
   );
-  const shown = machines.filter((m) => m.active && (spec.scope?.(m) ?? true));
-  const lead = machinesTakeaway(shown);
-  return (
-    <div className="v2-mtree-layout">
-      <MachineTree
-        tree={tree}
-        total={machines.filter((m) => m.active).length}
-        pick={pick}
-        onPick={setPick}
-      />
-      <div className="v2-mtree-main">
-        {type !== undefined && type !== NONE ? <TypeSummary type={type} machines={shown} /> : null}
-        <Page
-          spec={spec}
-          action={
-            // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
-            <div className="self-stretch">
-              <UploadPanel
-                step="machines"
-                add={{ label: t('plant.machines.add'), open: () => navigate(ADD_MACHINE_HREF) }}
-              />
-            </div>
-          }
-          lead={
-            lead && {
-              text: t('plant.machines.takeaway', lead),
-              tone: lead.unset > 0 ? 'risk' : 'neutral',
-              tag: t('plant.machines.title'),
-            }
-          }
-        />
+  if (!scope) {
+    const area = steps.pick.area ?? (tree.length === 1 ? tree[0]!.area : undefined);
+    const node = tree.find((n) => n.area === area);
+    return (
+      <div className="v2-msteps">
+        {head}
+        {node ? (
+          <TypeCards node={node} machines={machines} steps={steps} go={go} />
+        ) : (
+          <AreaCards tree={tree} machines={machines} steps={steps} go={go} />
+        )}
+        <StepFoot count={ticked} steps={steps} go={go} />
       </div>
+    );
+  }
+  return (
+    <MachineTable
+      machines={machines}
+      scope={scope}
+      steps={steps}
+      head={head}
+      navigate={navigate}
+      t={t}
+    />
+  );
+}
+
+function MachineTable(p: {
+  machines: MachineReply[];
+  scope: (m: MachineReply) => boolean;
+  steps: Steps;
+  head: ReactNode;
+  navigate: ReturnType<typeof useNavigate>;
+  t: ReturnType<typeof useTranslation>['t'];
+}) {
+  const { machines, scope, steps, t } = p;
+  const ticks = steps.ticks;
+  const spec = useMemo(
+    () => ({
+      ...machinesSpec,
+      scope,
+      ...(machinesSpec.bulk && ticks.length > 0
+        ? { bulk: { ...machinesSpec.bulk, ticked: (m: MachineReply) => inTicks(ticks, m) } }
+        : {}),
+    }),
+    // A new address is a new step; the scope function changes with it.
+    [steps.q, steps.all, steps.pick.area, steps.pick.type, ticks.join(',')],
+  );
+  const shown = machines.filter((m) => m.active && scope(m));
+  const lead = machinesTakeaway(shown);
+  const type = steps.pick.type;
+  return (
+    <div className="v2-msteps">
+      {p.head}
+      {type !== undefined && type !== NONE ? <TypeSummary type={type} machines={shown} /> : null}
+      <Page
+        key={`${steps.q}|${steps.all}|${steps.pick.area}|${type}|${ticks.join(',')}`}
+        spec={spec}
+        action={
+          // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
+          <div className="self-stretch">
+            <UploadPanel
+              step="machines"
+              add={{ label: t('plant.machines.add'), open: () => p.navigate(ADD_MACHINE_HREF) }}
+            />
+          </div>
+        }
+        lead={
+          lead && {
+            text: t('plant.machines.takeaway', lead),
+            tone: lead.unset > 0 ? 'risk' : 'neutral',
+            tag: t('plant.machines.title'),
+          }
+        }
+      />
     </div>
   );
 }

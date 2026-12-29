@@ -109,3 +109,98 @@
     position: static;
   }
 }
+
+/* Settings > Machines step by step (29 Dec 2026): path and search on one line, then cards or the table. */
+.v2-msteps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+  min-width: 0;
+}
+.v2-msteps-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
+.v2-msteps-path ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-v2-body);
+}
+.v2-msteps-path li + li::before {
+  content: '›';
+  margin-right: 8px;
+  color: var(--color-v2-ink-3);
+}
+.v2-msteps-path [aria-current] {
+  font-weight: 700;
+  color: var(--color-v2-ink);
+}
+.v2-msteps-search {
+  width: min(100%, 320px);
+}
+.v2-msteps-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-msteps-card {
+  position: relative;
+}
+.v2-msteps-card > input {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 18px;
+  height: 18px;
+}
+.v2-msteps-card > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  min-height: 96px;
+  padding: 14px 44px 14px var(--space-v2-pad);
+  border: 1px solid var(--color-v2-line);
+  border-radius: 14px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.v2-msteps-card > button:hover {
+  border-color: var(--color-v2-control-line);
+  box-shadow: var(--shadow-v2-rest);
+}
+.v2-msteps-card strong {
+  font-size: var(--text-v2-body);
+}
+.v2-msteps-count {
+  color: var(--color-v2-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.v2-msteps-warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-v2-risk);
+  font-size: var(--text-v2-secondary);
+}
+.v2-msteps-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}

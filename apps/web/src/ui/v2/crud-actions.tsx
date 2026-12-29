@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
@@ -156,6 +156,14 @@ export function useBulk<Row extends CrudRow>(
   t: TFunction,
 ) {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  // Rows ticked one step up open ticked here, once, when the list first arrives.
+  const seeded = useRef(false);
+  useEffect(() => {
+    const ticked = spec.bulk?.ticked;
+    if (seeded.current || !ticked || items.length === 0) return;
+    seeded.current = true;
+    setSelected(new Set(items.filter(ticked).map((item) => item.id)));
+  }, [items, spec.bulk]);
   const [action, setAction] = useState<CrudBulkAction<Row> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
