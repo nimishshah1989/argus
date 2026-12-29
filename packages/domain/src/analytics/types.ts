@@ -196,6 +196,7 @@ export interface AmcLine {
   endsOn?: string;
   /** The register row this line came from (51c): two rows for one item are two identities. */
   itemKey?: string;
+  remindDays?: number; // The line's own reminder window in days (ADR 0343, `lead_days`); absent reads Settings.
 }
 
 /** One legal test or calibration line: what is tested, when it was last done and how long it stays valid. */
@@ -213,6 +214,7 @@ export interface LegalLine {
   dueOn?: string;
   /** The register row this line came from (51c); the row, not its type, is the item's identity. */
   itemKey?: string;
+  remindDays?: number; // The line's own reminder window in days (ADR 0343, `lead_days`); absent reads Settings.
 }
 
 /**
