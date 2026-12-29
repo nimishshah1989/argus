@@ -72,7 +72,7 @@ export const TREE_WIDE: string[] = [
   'h3: Maintenance',
   'a: PM plans',
   'a: PM setup',
-  'a: Asset regist',
+  'a: Services',
   'a: Duty roster',
   'a: Escalation l',
   'a: Severity and',
