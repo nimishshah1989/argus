@@ -37,6 +37,7 @@ import { speakEn } from './speak.en.js';
 import { peopleEn } from './people.en.js';
 import { crudEn } from './crud.en.js';
 import { settingsGuideEn } from './settings-guide.en.js';
+import { settingsMenuEn } from './settings-menu.en.js';
 import { machineTreeEn } from './machine-tree.en.js';
 import { auditEn } from './audit.en.js';
 import { auditPackEn } from './audit-pack.en.js';
@@ -143,6 +144,7 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   people: peopleEn,
   crud: crudEn,
   settingsGuide: settingsGuideEn,
+  settingsMenu: settingsMenuEn,
   machineTree: machineTreeEn,
   audit: auditEn,
   auditPack: auditPackEn,
@@ -252,6 +254,7 @@ export const en = {
   ...peopleEn,
   ...crudEn,
   ...settingsGuideEn,
+  ...settingsMenuEn,
   ...machineTreeEn,
   ...auditEn,
   ...auditPackEn,
