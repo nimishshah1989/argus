@@ -82,7 +82,7 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 ## Round 9 (this PR, seed plan/analytics-polish-r9-seed)
 
 - Guide: the ~50 "Open this figure — <name>" links lost their space after the dash, because `.v2-link` is inline-flex
-  and drops a space standing alone between two children. The label, dash and name are now one text run. The seed adds
+  and drops a space standing alone between two children. The dash now sits between no-break spaces, which inline-flex keeps; the figure name stays in its own span. The seed adds
   the Guide's scope record (docs/design/v2/scope/guide.md), which it never had.
 
 ## Fourth walk (main bd5d2c1, 30 Dec ~05:00 IST): 14 of 37 pass
