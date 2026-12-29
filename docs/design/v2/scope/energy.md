@@ -77,3 +77,4 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 
 - Design sweep, 29 Dec (polish only, nothing moved): a load map with nothing to draw (no locations set up) says so in one line instead of showing a colour key with no tiles, and its chart button is not offered.
 - Design sweep round 3, 29 Dec: the unit reads "kVA" (was "KVA") on the Energy page's tiles, scale, titles and columns.
+- 30 Dec (design sweep round 5, polish only): an empty cell tile says "No CNC machines" (the energy fleet is the CNC machines; "No machines" read wrong beside the factory map, which counts every machine). The location map with no Settings locations says so. Nothing moved or removed.
