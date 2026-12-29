@@ -12,7 +12,7 @@ export const settingsGuideEn = {
   'settings.guide.show': 'What this page does',
 
   'settings.guide.setup.what':
-    'Everything a company needs in Uptimo, list by list: what is in, and what is still missing. Fill it from one Excel workbook, or type straight into each list.',
+    'Everything a company needs in {{product}}, list by list: what is in, and what is still missing. Fill it from one Excel workbook, or type straight into each list.',
   'settings.guide.setup.changes':
     'It fills the other Settings pages. Anything loaded here can still be changed one by one on its own page.',
   'settings.guide.setup.example':
