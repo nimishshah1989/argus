@@ -169,7 +169,7 @@ export const analyticsEn = {
   'analytics.energy.machines': '{{count}} machines',
   'analytics.energy.oneMachine': '{{count}} machine',
   'analytics.energy.avg': 'avg {{value}}',
-  'analytics.energy.noMachines': 'No machines',
+  'analytics.energy.noMachines': 'No CNC machines',
   'analytics.energy.noCell': 'No cell',
   'analytics.energy.drillCell': 'Machine-wise Load — Cell {{cell}}',
   'analytics.energy.drillLocation': 'Machine-wise Load — Location {{location}}',

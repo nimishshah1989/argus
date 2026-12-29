@@ -155,3 +155,4 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
   company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
   Nothing was removed.
 - 30 Dec (design sweep round 4, polish only): a company with no machines sees, inside the empty box, what the register lists and the same Add machine button (heads and admins), so the first machine is added from here. The factory map key names a register once when its only kind has the same name (no "UTILITY Utility"). Nothing moved or removed.
+- 30 Dec (design sweep round 5, polish only): on a phone the map key and the map buttons fade at the right edge, so the sideways scroll reads as "more this way". Nothing moved or removed.

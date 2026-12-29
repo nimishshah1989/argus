@@ -8,7 +8,9 @@ export const analyticsV2ForecastEn = {
   'v2e.title': 'Energy Heatmap',
   'v2e.source':
     'Source: the plant’s machine list, each machine’s rated power and its cell and location. Records to {date}.',
-  'v2e.grid.empty': 'Nothing to draw here yet: no location is set up for this map.',
+  'v2e.grid.empty': 'Nothing to draw here yet.',
+  'v2e.grid.noLocations':
+    'Nothing to draw here yet: the plant’s list of locations in Settings is empty, so machines are not grouped by location.',
   'v2e.noFigures': 'The engine printed no load for this plant.',
   'v2e.headline':
     '{cell} carries the most connected load: {kva} of the plant’s {total} across {machines} machines.',

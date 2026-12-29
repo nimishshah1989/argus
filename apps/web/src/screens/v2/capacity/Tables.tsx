@@ -198,7 +198,9 @@ export function FleetTable({ reply }: { reply: CapacityReply }) {
   return (
     <Panel title={t('capacity.fleet.title')} sub={t('capacity.fleet.sub')}>
       {reply.steps.length === 0 ? (
-        <p className="v2-sub">{t('capacity.fleet.none')}</p>
+        <p className="v2-sub">
+          {t(reply.machines.length === 0 ? 'capacity.fleet.noMachines' : 'capacity.fleet.none')}
+        </p>
       ) : (
         <DataTable
           rows={reply.steps}
@@ -224,34 +226,39 @@ export function ModelsTable({ reply }: { reply: CapacityReply }) {
       : t(`capacity.state.${line.state}`);
   return (
     <Panel title={t('capacity.models.title')} sub={t('capacity.models.sub')}>
-      <DataTable
-        rows={lines}
-        rowKey={(l) => l.key || '-'}
-        rowLabel={(l) => l.name || t('capacity.model.blank')}
-        headed
-        columns={[
-          {
-            key: 'model',
-            label: t('capacity.col.model'),
-            cell: (l) => l.name || t('capacity.model.blank'),
-            sortBy: (l) => l.name,
-          },
-          {
-            key: 'count',
-            label: t('capacity.col.machines'),
-            numeric: true,
-            cell: (l) => String(l.machines.length),
-            sortBy: (l) => l.machines.length,
-          },
-          { key: 'state', label: t('capacity.col.state'), cell: state, sortBy: (l) => l.state },
-        ]}
-        filters={[]}
-        text={(l) => `${l.name} ${l.machines.map((m) => m.code).join(' ')}`}
-        words={words(t('capacity.models.title'))}
-        onOpen={(l) => {
-          if (l.key !== '') void navigate(modelPath(l.key));
-        }}
-      />
+      {/* No machine yet (a new company): say what fills the list, not the search's "Nothing matches" (29 Dec polish). */}
+      {lines.length === 0 ? (
+        <p className="v2-sub">{t('capacity.models.none')}</p>
+      ) : (
+        <DataTable
+          rows={lines}
+          rowKey={(l) => l.key || '-'}
+          rowLabel={(l) => l.name || t('capacity.model.blank')}
+          headed
+          columns={[
+            {
+              key: 'model',
+              label: t('capacity.col.model'),
+              cell: (l) => l.name || t('capacity.model.blank'),
+              sortBy: (l) => l.name,
+            },
+            {
+              key: 'count',
+              label: t('capacity.col.machines'),
+              numeric: true,
+              cell: (l) => String(l.machines.length),
+              sortBy: (l) => l.machines.length,
+            },
+            { key: 'state', label: t('capacity.col.state'), cell: state, sortBy: (l) => l.state },
+          ]}
+          filters={[]}
+          text={(l) => `${l.name} ${l.machines.map((m) => m.code).join(' ')}`}
+          words={words(t('capacity.models.title'))}
+          onOpen={(l) => {
+            if (l.key !== '') void navigate(modelPath(l.key));
+          }}
+        />
+      )}
     </Panel>
   );
 }
