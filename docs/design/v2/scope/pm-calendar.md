@@ -122,3 +122,7 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
   plan Excel, the compliance figures and "one PM a day" stay the full PM's alone, and say so once a type exists.
 - 23 Dec (ADR 0278 addendum): "Checks this month" also says how many were done and how many had a point not OK, for today
   and the days behind.
+
+- 29 Dec (ADR 0362): the document number shows only when this company has typed one in its document details; a
+  company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
+  Nothing was removed.

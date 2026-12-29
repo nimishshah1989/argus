@@ -297,7 +297,8 @@ test('a head opens a register page, the cell change log and a machine page that 
   const path = await file.path();
   expect(path).toBeTruthy();
   const csv = await readFile(path as string, 'utf8');
-  expect(csv).toContain('DOC. NO. CE-MTN-F-01');
+  // No number line: this company has typed no number for its machine register (migration 0162).
+  expect(csv).not.toContain('DOC. NO.');
   expect(csv).toContain(`${FULL.code},4,2,434,841-B`);
 
   // A head corrects a move's date from the log.

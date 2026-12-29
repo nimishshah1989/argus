@@ -149,3 +149,7 @@ The form's photo buttons go once Save is pressed (PR 1183): a photo picked while
 | Downtime              | the printed log | changed | tag, hours, bar in one order on every row; every bar has the same length of track             |
 | Supported by          | `extra.rows[]`  | changed | one line                                                                                      |
 | Edit document details | document master | changed | a small "Edit" beside the document number; its full name stays for a screen reader            |
+
+- 29 Dec (ADR 0362): the document number shows only when this company has typed one in its document details; a
+  company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
+  Nothing was removed.
