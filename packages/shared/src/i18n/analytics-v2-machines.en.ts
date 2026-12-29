@@ -52,6 +52,14 @@ export const analyticsV2MachinesEn = {
     'A young machine is under 300 days old and inside its warranty. A breakdown’s cause stays “Not decided” until a person decides it.',
   'v2m.oem.empty':
     'This page compares makers by how their machines do in their first 300 days. Nothing to compare yet: no machine is under 300 days old, or none has a breakdown logged.',
+  'v2m.hint.register':
+    'Machines you add appear here with their kind, cell and age. Start with Add machine, or upload the machine list in Settings > Machines.',
+  'v2m.hint.energy':
+    'This page shows the power the machines draw, by cell and by machine. It fills in once machines with a power rating are in the machine list.',
+  'v2m.hint.age':
+    'This page groups the machines by age and compares their breakdown hours. It fills in once machines with a purchase year are in the machine list.',
+  'v2m.hint.compare':
+    'This page sets two machines of the same kind side by side: breakdowns, hours lost and money lost. It fills in once machines and their breakdowns are in.',
   'v2m.oem.cause.title': 'Decide the cause',
   'v2m.oem.cause.sub':
     'Decide which side this breakdown on a young machine belongs to. Saving again replaces the earlier choice.',

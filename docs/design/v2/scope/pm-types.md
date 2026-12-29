@@ -14,3 +14,5 @@ ADR 0278 and its pull requests.
 
 Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): the two upload buttons sit side by
 side instead of one under the other. Nothing on this screen was moved, renamed, added or removed.
+
+- 30 Dec (design sweep round 4, polish only): on a computer the "Minutes it takes" box is sized for a few digits, not the whole form width. Nothing moved or removed.

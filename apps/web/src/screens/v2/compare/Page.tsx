@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { SavedCopyNotice, ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
+import { SavedCopyNotice, type Loaded } from '../../../ui/v2/screen-states.js';
+import { EMPTY_HINT, HintedStates } from '../state-hint.js';
 import { useScreenModel } from '../data.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useKept } from '../kept.js';
@@ -116,7 +117,7 @@ function CompareFrame({
           />
         ) : (
           <EntityShell nav={nav} title={title}>
-            <ScreenStates loaded={loaded}>{() => null}</ScreenStates>
+            <HintedStates loaded={loaded} hint={EMPTY_HINT.compare} />
           </EntityShell>
         )
       }

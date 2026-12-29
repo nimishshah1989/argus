@@ -37,3 +37,4 @@ Not verified with the plant: the Gujarati wording, the weekly overtime limits (n
 | People tab search forgives codes, order and typos | Nimish, thread 29 Dec 2026 | Built | People tab search box: best match first, as every Uptimo search (shared) |
 
 - Design sweep round 2, 29 Dec (polish only, nothing moved): short tables fill their card; a Smart plan row's second line sits under its name; Gaps by cell says why it is empty; Checks lists short names in columns and draws no empty bullet for a count-only check; form fields on a computer are as wide as what they hold (shift code, times, plan name and days).
+- 30 Dec (design sweep round 4, polish only): the lead line counts in the right number ("1 person", "1 position"). Nothing moved or removed.

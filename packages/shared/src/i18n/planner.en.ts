@@ -2,7 +2,11 @@
 export const plannerEn = {
   'planner.title': 'Manpower planner',
   'ashell.tab.planner': 'Manpower planner',
-  'planner.lead': '{{positions}} positions, {{people}} people.',
+  'planner.lead': '{{positions}}, {{people}}.',
+  'planner.count.positions_one': '{{count}} position',
+  'planner.count.positions_other': '{{count}} positions',
+  'planner.count.people_one': '{{count}} person',
+  'planner.count.people_other': '{{count}} people',
   'planner.empty':
     'No shifts are saved yet. A head or an admin saves the shifts in Settings; then positions can be added.',
   'planner.tabs': 'Planner pages',

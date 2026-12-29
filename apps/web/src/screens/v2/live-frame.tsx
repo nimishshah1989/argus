@@ -9,7 +9,9 @@ import { getBrand, getMe } from '../../api.js';
 import { analyticsFiguresMetaQuery, yearsFrom } from '../../analytics-figures.js';
 import { YearPicker } from '../../ui/v2/period-toggle.js';
 import { readsAnalytics } from '../../roles.js';
-import { ScreenStates, type Loaded } from '../../ui/v2/screen-states.js';
+import { type Loaded } from '../../ui/v2/screen-states.js';
+import type { DrawerSpec } from '../../ui/v2/drawer.js';
+import { EMPTY_HINT, HintedStates } from './state-hint.js';
 import { parseDrill, type GroupId } from '../analytics/groups.js';
 import type { SectionId } from '../analytics/shell/shell-data.js';
 import type { NavItem } from '../../ui/v2/shell.js';
@@ -230,6 +232,10 @@ export type PageConfig<K extends ModelKey> = {
   empty?: MessageKey;
   /** Above the states while the page has no model (the Dashboard's Action Center count, as in v1). */
   before?: ReactNode;
+  /** The page's first step, inside the empty state's box (the register's Add machine in a company with no machines). */
+  action?: ReactNode;
+  /** The page's own drawer while it has no model (the Add machine form opened from that first step). */
+  drawer?: DrawerSpec | null;
   draw: (model: ScreenModel<K>, shell: { nav: NavItem[]; title: string }) => ReactElement;
 };
 
@@ -242,10 +248,17 @@ export function ModelFrame<K extends ModelKey>({
   title,
   empty,
   before,
+  action,
+  drawer = null,
   draw,
   loaded,
   lastGood,
-}: Omit<PageConfig<K>, 'screen'> & { loaded: Loaded<ScreenModel<K>>; lastGood?: ScreenModel<K> }) {
+  screen,
+}: Omit<PageConfig<K>, 'screen'> & {
+  loaded: Loaded<ScreenModel<K>>;
+  lastGood?: ScreenModel<K>;
+  screen?: K;
+}) {
   const { t } = useTranslation();
   const model = modelToShow(loaded, lastGood);
   const heading = t(title);
@@ -255,11 +268,14 @@ export function ModelFrame<K extends ModelKey>({
         model ? (
           draw(model, { nav, title: heading })
         ) : (
-          <EntityShell nav={nav} title={heading}>
+          <EntityShell nav={nav} title={heading} drawer={drawer}>
             {before}
-            <ScreenStates loaded={loaded} emptyText={empty ? t(empty) : undefined}>
-              {() => null}
-            </ScreenStates>
+            <HintedStates
+              loaded={loaded}
+              hint={screen ? EMPTY_HINT[screen] : undefined}
+              emptyText={empty ? t(empty) : undefined}
+              action={action}
+            />
           </EntityShell>
         )
       }

@@ -173,10 +173,11 @@ function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Col
     columns.push({
       key: 'move',
       label: c.action,
+      // A done job's State already says Done, so its action cell stays empty instead of saying it twice (29 Dec polish).
       cell: (r) =>
         r.movable ? (
           <MoveDate job={r} label={model.words.jobs.moveDate} onChoose={onChoose} />
-        ) : (
+        ) : r.stage === 'done' ? null : (
           <span className="v2-sub">{fixedWhy(r, model.words.jobs.fixed)}</span>
         ),
     });

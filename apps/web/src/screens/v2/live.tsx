@@ -20,7 +20,7 @@ import { FootprintView } from './footprint/View.js';
 import { ManpowerView } from './manpower/View.js';
 import { MonthlyReportView } from './monthly-report/View.js';
 import { MoneyMattersView } from './money-matters/View.js';
-import { LiveRegisters } from './machines-register/Live.js';
+import { RegisterPage } from './machines-register/Page.js';
 import { OemLive } from './oem/OemLive.js';
 import { PmCalendarPage } from './pm-calendar/Page.js';
 import { ProblemAnalysisView } from './problem-analysis/View.js';
@@ -68,14 +68,7 @@ const LIVE: readonly Live[] = [
     group: 'machines',
     section: 'machines',
     screen: 'registers',
-    page: () => (
-      <ModelPage
-        entry={screenOf('machines', 'machines', 'registers')}
-        screen="machines-register"
-        title="v2m.title.register"
-        draw={(model, shell) => <LiveRegisters model={model} shell={shell} />}
-      />
-    ),
+    page: () => <RegisterPage />,
   },
   {
     group: 'machines',

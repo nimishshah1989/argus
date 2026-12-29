@@ -19,7 +19,7 @@ export const analyticsMachinesGu = gujarati(analyticsMachinesEn, {
     'નોંધાયેલા દરેક ફેરફાર, સૌથી નવો પહેલાં. ફેરફાર પહેલાંનું બ્રેકડાઉન જૂના સેલ સાથે રહે છે; ફેરફારની તારીખથી તે નવા સેલનું ગણાય છે.',
   'analytics.cellLog.export': 'CSV માં એક્સપોર્ટ કરો',
   'analytics.cellLog.exportError': 'સેલ બદલાવ લૉગ એક્સપોર્ટ થઈ શક્યો નહીં.',
-  'analytics.cellLog.empty': 'હજી કોઈ સેલ કે સ્થાનનો ફેરફાર નોંધાયો નથી.',
+  'analytics.cellLog.empty': 'સેટિંગ્સ > મશીનમાં મશીનનો સેલ બદલાય ત્યારે ફેરફાર અહીં નોંધાય છે.',
   'analytics.cellLog.machine': 'મશીન',
   'analytics.cellLog.fromCell': 'ક્યા સેલથી',
   'analytics.cellLog.toCell': 'ક્યા સેલમાં',
