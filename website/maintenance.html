@@ -18,9 +18,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=d1d423c0" />
+    <link rel="stylesheet" href="site.css?v=169b1be9" />
     <script>document.documentElement.classList.add('js')</script>
-    <script src="site.js?v=4982cd5b" defer></script>
+    <script src="site.js?v=1791adea" defer></script>
     <style>
 /* page-scoped until shared (see brief/SHARED-REQUESTS.md): hotspot fix, hero columns, VC-07 ribbon */
 .screen:not(.stack) { display: block; } /* .screen is a span: without this the hotspot layer has no size */
@@ -84,14 +84,14 @@
   #pq-more { grid-column: 7 / 13; }
 }
 /* the close form: three screens of one capture, side by side; a swipe row on smaller screens */
-.close-trio { display: grid; grid-auto-flow: column; grid-auto-columns: 78%; gap: var(--s-4); margin-top: var(--s-5); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s-3); }
-.close-trio .shot { scroll-snap-align: start; }
+/* phones: the three parts of the form stack, none cut at the screen edge */
+.close-trio { display: grid; gap: var(--s-6); margin-top: var(--s-5); }
 .close-trio .shot.frame-phone { grid-column: auto; }
 .close-trio .shot { display: flex; flex-direction: column; }
 @media (min-width: 768px) {
   .close-trio .shot-cap { flex: 1; align-content: flex-end; }
 }
-.close-trio .frame-phone .frame { --phone-w: 100%; }
+@media (min-width: 768px) { .close-trio .frame-phone .frame { --phone-w: 100%; } }
 @media (min-width: 768px) {
   .close-trio { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
 }

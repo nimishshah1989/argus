@@ -2287,3 +2287,68 @@ html:not(.js) .role-tabs {
 .tour-tab:focus-visible {
   outline-offset: -3px;
 }
+
+/* ---------- shared requests, final pass (30 Dec) ---------- */
+/* a tour with laptop screens only does not need the phone-height stage */
+@media (min-width: 1024px) {
+  .js .tour-stage:not(:has(.frame-phone)) .panel {
+    min-height: 0;
+  }
+}
+/* the selected tour tab: paper, ink edge and underline, never a dark block in a light band */
+.tour-tab[aria-selected='true'] {
+  background: var(--paper);
+  border-color: var(--ink);
+  box-shadow: inset 0 -2px 0 var(--ink);
+  color: var(--ink);
+}
+.tour-tab[aria-selected='true'] span {
+  color: var(--ink-3);
+}
+/* below 1024 the tour and role tabs wrap, so no tab is cut at the screen edge */
+@media (max-width: 1023px) {
+  .role-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .tour-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+  .tour-tab {
+    flex: 1 1 calc(33% - var(--s-2));
+    min-width: 96px;
+  }
+}
+/* a link to a page not built yet keeps its words */
+a:not([hidden]) + .nolink {
+  display: none;
+}
+/* keep machine codes such as VC-07 whole */
+.nw {
+  white-space: nowrap;
+}
+/* tick lists that write in one by one */
+.ticks li {
+  transition: opacity var(--d-3) var(--ease-out), transform var(--d-3) var(--ease-out);
+}
+.js .ticks.wait li {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .ticks.wait li {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* two tiles or four facts fill their row */
+@media (min-width: 1024px) {
+  .tiles.two,
+  .tiles.two-up {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

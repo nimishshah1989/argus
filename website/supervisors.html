@@ -18,9 +18,9 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=d1d423c0" />
+    <link rel="stylesheet" href="site.css?v=169b1be9" />
     <script>document.documentElement.classList.add('js')</script>
-    <script src="site.js?v=4982cd5b" defer></script>
+    <script src="site.js?v=1791adea" defer></script>
     <style>
       /* supervisors.html only: VC-07 story rail, ladder example, phone section (requested as shared in SHARED-REQUESTS.md) */
       a:not([hidden]) + .nolink { display: none; }
@@ -40,6 +40,17 @@
       .story-rail a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; display: inline-block; min-height: var(--tap); }
       .story-rail a:hover { text-decoration-color: currentColor; }
       .story-rail > .meta { margin-top: var(--s-2); }
+      /* below 1024 the rail runs down the page, so no stop is cut at the screen edge */
+      @media (max-width: 1023px) {
+        .story-rail ol { flex-direction: column; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+        .story-rail li { display: flex; align-items: center; min-height: var(--tap); padding: 0 0 0 var(--s-6); white-space: normal; }
+        .story-rail li::before { top: 0; bottom: 0; left: 5px; right: auto; width: 1px; height: auto; }
+        .story-rail li.here::before { top: 0; width: 2px; height: auto; left: 4px; }
+        .story-rail li:first-child::before { top: 50%; }
+        .story-rail li:last-child::before { top: 0; bottom: 50%; width: 1px; }
+        .story-rail li::after { top: 50%; transform: translateY(-50%); }
+        .story-rail li > a { display: inline-flex; align-items: center; }
+      }
       .hero-shot { margin-top: var(--s-6); }
       .lead-pair > * + * { margin-top: var(--s-4); }
       .sec-head .lead-pair .lead { margin-top: 0; }
