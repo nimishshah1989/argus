@@ -11,6 +11,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       'a: Mine, 2',
       'a: PM',
       'a: Team',
+      'a: Chat',
       'a: Report',
       'a: Live',
       'a: Report a pro',

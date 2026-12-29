@@ -218,3 +218,19 @@
     grid-column: 1 / -1;
   }
 }
+
+/* A ticket row's unread chat mark (ADR 0347): a pill link beside the quick button. */
+.v2-app .v2-desk-rowchat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+}
+
+/* The Desk's Chat tab (ADR 0347): on a wide screen the chat still ends at the bottom edge, under the Desk's sync row
+   and tabs (about 80 px more than the Chat page's own head). */
+@media (min-width: 1024px) {
+  .v2-app .v2-desk-app .v2-chat-grid {
+    height: calc(100dvh - 240px);
+  }
+}

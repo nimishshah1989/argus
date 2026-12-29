@@ -69,6 +69,7 @@ function usePrefetchPages(): void {
   }, []);
 }
 const BoardPage = page(() => import('./screens/v2/board/Page.js'), 'BoardPage');
+const DeskChatPage = page(() => import('./screens/v2/desk/chat-page.js'), 'DeskChatPage');
 const DeskFixPage = page(() => import('./screens/v2/desk/FixFinder.js'), 'DeskFixPage');
 const AddBreakdownPage = page(
   () => import('./screens/v2/breakdown-add/Page.js'),
@@ -146,6 +147,14 @@ const FLOOR_PHONE_ROUTES = (
   </>
 );
 
+/** The chats: their own page, and inside the Desk's frame (ADR 0347). */
+const CHAT_ROUTES = (
+  <>
+    <Route path="/chat" element={<ChatRoute />} />
+    <Route path="/desk/chat" element={<DeskChatPage />} />
+  </>
+);
+
 export function App() {
   const location = useLocation();
   usePrefetchPages();
@@ -190,7 +199,7 @@ export function App() {
           {PM_ROUTES}
           <Route path="/analytics/capacity" element={<CapacityRoute />} />
           <Route path="/analytics/capacity/models/:key" element={<ModelRoute />} />
-          <Route path="/chat" element={<ChatRoute />} />
+          {CHAT_ROUTES}
           <Route path="/report" element={<ReportRoute />} />
           <Route path="/emergency" element={<RaiseView />} />
           <Route path="/emergency/alert" element={<AlertLanding />} />
