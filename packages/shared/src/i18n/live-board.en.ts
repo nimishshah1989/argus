@@ -5,6 +5,9 @@ export const liveBoardEn = {
   'live.pulse.running': 'running',
   'live.pulse.of': 'of {{count}} machines',
   'live.pulse.stopped': 'stopped',
+  /** The line under the tiles: every machine not running (stopped, being repaired or paused), so it adds up to the
+   * machine count with Running, and is not the "Stopped" filter, which leaves out machines being repaired (29 Dec). */
+  'live.pulse.notRunning': 'Not running',
   'live.column.notStarted': 'Nobody has started',
   'live.column.repairing': 'Being repaired',
   'live.column.waiting': 'Paused and waiting',

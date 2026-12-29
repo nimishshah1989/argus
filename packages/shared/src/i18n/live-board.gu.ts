@@ -7,6 +7,7 @@ export const liveBoardGu = gujarati(liveBoardEn, {
   'live.pulse.running': 'ચાલુ',
   'live.pulse.of': '{{count}} મશીનમાંથી',
   'live.pulse.stopped': 'બંધ',
+  'live.pulse.notRunning': 'ચાલુ નથી',
   'live.column.notStarted': 'કોઈએ શરૂ નથી કર્યું',
   'live.column.repairing': 'રિપેર ચાલુ',
   'live.column.waiting': 'થોભાવેલું, રાહમાં',

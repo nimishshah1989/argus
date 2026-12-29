@@ -92,7 +92,8 @@
   font-weight: 700;
 }
 .v2-app .v2-desk-queue > section:first-child > .v2-card-head .v2-sub {
-  color: var(--color-v2-ink-2);
+  /* full ink on the tinted band: grey on a coloured tint read faint (29 Dec polish) */
+  color: var(--color-v2-ink);
 }
 /* The paused list under Breakdowns belongs to it: the same red rule, no band (it is a second, quieter list). */
 .v2-app .v2-desk-queue:nth-child(1) > section + section {

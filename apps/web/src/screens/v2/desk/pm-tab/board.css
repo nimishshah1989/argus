@@ -23,12 +23,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border-inline-start: 4px solid var(--color-v2-risk);
+  /* 29 Dec polish: a thin ring in the strip's colour, not a stripe down one side of a rounded box. */
+  border: 1px solid var(--color-v2-risk);
   background: var(--color-v2-risk-tint);
 }
 .v2-app .pmb-chase[data-tone='gain'] {
   margin: 0;
-  border-inline-start-color: var(--color-v2-gain);
+  border-color: var(--color-v2-gain);
   background: var(--color-v2-gain-tint);
 }
 .v2-app .pmb-chase-head {
