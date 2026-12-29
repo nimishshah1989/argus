@@ -23,7 +23,6 @@
 }
 .v2-dset select,
 .v2-dset input[type='number'] {
-  min-height: 36px;
   padding: 0 9px;
   border: 1px solid var(--color-v2-control-line);
   border-radius: 9px;
@@ -33,7 +32,7 @@
 }
 .v2-dset-matrix {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
   gap: var(--space-v2-inner);
 }
 .v2-dset-matrix > label {
@@ -54,8 +53,8 @@
   gap: var(--space-v2-inner);
 }
 .v2-dset fieldset {
-  display: grid;
-  grid-template-columns: 40px repeat(2, max-content) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-v2-inner);
   margin: 0;
@@ -65,6 +64,7 @@
 }
 .v2-dset fieldset > legend {
   float: left;
+  min-width: 40px;
   padding: 0;
   font-weight: 600;
 }
@@ -94,6 +94,8 @@
     font-size: var(--text-v2-secondary);
   }
   .v2-dset fieldset {
+    display: grid;
+    grid-template-columns: 40px repeat(2, max-content) auto;
     padding: 4px 0;
   }
 }
