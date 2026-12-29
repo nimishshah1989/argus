@@ -23,11 +23,16 @@ export function looseText(text: string): string {
     .replace(/(^|\D)0+(?=\d)/g, '$1');
 }
 
-/** The words of a text: runs of letters and digits, lower case, a leading zero in a number dropped. */
+/**
+ * The words of a text as a person reads them: split at spaces and other punctuation, but a code keeps its dash, dot or
+ * slash ("VC-14" is one word, "vc14"), so "vc-14" never matches a row that only has "VC" and "14" apart.
+ */
 export function searchWords(text: string): string[] {
-  return (text.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).map((w) =>
-    w.replace(/(^|\D)0+(?=\d)/g, '$1'),
-  );
+  return text
+    .toLocaleLowerCase()
+    .split(/[^\p{L}\p{N}\-_./]+/u)
+    .map(looseText)
+    .filter((w) => /[\p{L}\p{N}]/u.test(w));
 }
 
 /** How many single-letter changes (add, drop, swap two neighbours, replace) turn one word into the other, up to `max`. */

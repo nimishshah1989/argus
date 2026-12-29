@@ -75,3 +75,11 @@ describe('edges', () => {
     expect(searchMatches('પંપ', ['હાઇડ્રોલિક પંપ'])).toBe(true);
   });
 });
+
+describe('a typed code stays one code', () => {
+  it('"vc-14" does not match a row that has VC and 14 apart', () => {
+    expect(searchMatches('vc-14', ['VC-3 stopped 14 times'])).toBe(false);
+    expect(searchMatches('vc-14', ['VC-14 stopped 3 times'])).toBe(true);
+    expect(searchMatches('stopped vc14', ['VC-14 stopped 3 times'])).toBe(true);
+  });
+});
