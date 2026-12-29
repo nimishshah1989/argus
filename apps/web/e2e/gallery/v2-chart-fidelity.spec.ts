@@ -77,7 +77,7 @@ test('Category and cell: a by-category chart ranks worst first and marks the top
   const names = await printed(chart(page, 'BD hours by category'));
   expect(names.indexOf('Vertical Machining Center')).toBeLessThan(names.indexOf('Turning Center'));
   expect(names.indexOf('Turning Center')).toBeLessThan(names.indexOf('Turnmill'));
-  for (const value of ['1057.79', '944.19', '439.82']) expect(names).toContain(value);
+  for (const value of ['1,057.79', '944.19', '439.82']) expect(names).toContain(value);
 });
 
 test('BD % and PM split: breakdown is drawn red, planned maintenance blue and striped, and both are named in the legend', async ({
