@@ -16,6 +16,7 @@ import type { IconName } from '../../../ui/v2/icons.js';
 import { ProductionSwitch, ProductionTag } from './machine-production.js';
 import { BoardSwitch } from './machine-board.js';
 import { shiftHours } from './model.js';
+import { formatMinutes } from '../../../ui/v2/format.js';
 import { bareCell } from '../cell-name.js';
 
 /** The plant settings screens, each one a config for `CrudPage` (D5): what the rows say and which fields a form asks. */
@@ -347,14 +348,8 @@ export const shiftsSpec: CrudSpec<ShiftReply> = {
     { labelKey: 'plant.shifts.endsAt', cell: (row) => row.endsAt },
     {
       labelKey: 'plant.shifts.hoursColumn',
-      cell: (row, c) => (
-        <>
-          {shiftHours(row.startsAt, row.endsAt)}{' '}
-          {row.crossesMidnight ? (
-            <KeyPill text={c.t('plant.shifts.crossesMidnight')} tone="neutral" icon="clock" />
-          ) : null}
-        </>
-      ),
+      // Exact hours and minutes; the line under the name already says "crosses midnight".
+      cell: (row) => formatMinutes(shiftHours(row.startsAt, row.endsAt) * 60),
       sortKey: (row) => shiftHours(row.startsAt, row.endsAt),
     },
   ],

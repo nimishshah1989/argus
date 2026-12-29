@@ -261,13 +261,19 @@ export function FaultLearningView() {
   return (
     <>
       <h2 className="v2-h2">{t('faultCodes.learn.title')}</h2>
-      <p className="v2-crud-hint">{t('faultCodes.learn.sub')}</p>
+      <p className="v2-crud-hint">
+        {t('faultCodes.learn.sub')}
+        {learning.data ? (
+          // The count closes the intro, so it no longer floats as a line of its own.
+          <span data-testid="checks-count">
+            {' '}
+            {t('faultCodes.learn.checks', { count: learning.data.checks })}
+          </span>
+        ) : null}
+      </p>
       <ScreenStates loaded={{ state, model: learning.data, retry: () => void learning.refetch() }}>
         {(data) => (
           <div className="v2-stack v2-gap-12">
-            <p className="v2-sub" data-testid="checks-count">
-              {t('faultCodes.learn.checks', { count: data.checks })}
-            </p>
             <DraftsSection data={data} />
             <DecisionsSection data={data} names={names} timeZone={config.data?.timeZone} />
             {data.accuracy.length === 0 ? (

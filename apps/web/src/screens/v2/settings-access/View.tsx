@@ -26,7 +26,7 @@ function RoleList(props: {
 }) {
   const { t } = useTranslation();
   return (
-    <ul className="v2-row v2-gap-6" aria-label={t('access.roles')}>
+    <ul className="v2-row v2-gap-6 v2-access-roles" aria-label={t('access.roles')}>
       {props.roles.map((role) => {
         const tag = roleTag(role);
         return (
