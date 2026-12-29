@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { PageGuide, type PageGuideText } from './page-guide.js';
 import type { PlantPage } from './pages.js';
@@ -15,9 +16,12 @@ const RELATED: Partial<Record<GuidePage, { to: string; label: MessageKey }>> = {
 };
 
 /** The words of one page's box, from the catalogue (S84, ADR 0348). */
-export function guideText(page: GuidePage, t: (key: MessageKey) => string): PageGuideText {
+export function guideText(
+  page: GuidePage | 'setupSheet',
+  t: (key: MessageKey) => string,
+): PageGuideText {
   const at = (part: string) => t(`settings.guide.${page}.${part}` as MessageKey);
-  const related = RELATED[page];
+  const related = page === 'setupSheet' ? undefined : RELATED[page];
   return {
     what: at('what'),
     changes: at('changes'),
@@ -31,11 +35,14 @@ export function guideText(page: GuidePage, t: (key: MessageKey) => string): Page
 /** The box at the top of a Settings page: what it is, what it changes, an example. */
 export function SettingsGuide({ page }: { page: GuidePage }) {
   const { t } = useTranslation();
+  const [params] = useSearchParams();
+  // Company setup's sheet (`?sheet=`, S90) is its own screen with its own words.
+  const shown = page === 'setup' && params.has('sheet') ? 'setupSheet' : page;
   return (
     <PageGuide
-      key={page}
-      id={`settings.${page}`}
-      text={guideText(page, t)}
+      key={shown}
+      id={`settings.${shown}`}
+      text={guideText(shown, t)}
       labels={{
         label: t('settings.guide.label'),
         what: t('settings.guide.what'),

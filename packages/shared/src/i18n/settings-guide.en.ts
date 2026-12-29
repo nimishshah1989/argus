@@ -18,6 +18,13 @@ export const settingsGuideEn = {
   'settings.guide.setup.example':
     'Download the whole workbook, fill the Machines tab, and load it: every machine appears on the Machines page, and the % goes up.',
 
+  'settings.guide.setupSheet.what':
+    'Each list of the company as a tab you fill like Excel: type, or paste rows copied from any Excel.',
+  'settings.guide.setupSheet.changes':
+    'A row is saved into Uptimo when you leave it, and "Uptimo says" tells you if it was saved or what to fix. Rows not finished wait here, on your company’s own server.',
+  'settings.guide.setupSheet.example':
+    'On the Machines tab, type VC-11 and CNC, then click the next row: it says Saved, and VC-11 is on the Machines page.',
+
   'settings.guide.company.what': "The company's name, logo, language and time zone.",
   'settings.guide.company.changes':
     'The header, every PDF and Excel file, and which day a late-night breakdown is counted on.',

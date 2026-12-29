@@ -56,6 +56,7 @@ import { setupGu } from './setup.gu.js';
 import { servicesGu } from './services.gu.js';
 import { setupColumnsGu } from './setup-columns.gu.js';
 import { setupWorkbookGu } from './setup-workbook.gu.js';
+import { setupSheetGu } from './setup-sheet.gu.js';
 import { plannerGu } from './planner.gu.js';
 import { plannerMoreGu } from './planner-more.gu.js';
 import { jobsGu } from './jobs.gu.js';
@@ -165,6 +166,7 @@ export const gu = {
   ...servicesGu,
   ...setupColumnsGu,
   ...setupWorkbookGu,
+  ...setupSheetGu,
   ...plannerGu,
   ...plannerMoreGu,
   ...jobsGu,
