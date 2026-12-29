@@ -7,9 +7,9 @@ import { DraftsList } from '../../../ui/v2/drafts-list.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { EntityShell, WhoContext } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
-import type { DeskView } from './model.js';
 import { OfflineNotice, SyncStatus } from './parts.js';
-import { DeskTabBar } from './tab-bar.js';
+import { DeskTabBar, type DeskTab } from './tab-bar.js';
+import { TicketChatsProvider } from './chat-tab.js';
 
 /** The rail of a desk page: the login's sections, with the desk (its foot entry) marked as the page you are on. */
 export function useDeskNav(role: string | undefined) {
@@ -21,7 +21,7 @@ export function useDeskNav(role: string | undefined) {
  * own settings (password, language, sign out) are the header's profile menu (row 21); plant settings live in the
  * main app.
  */
-function DeskHead({ current, updated }: { current: DeskView; updated?: string }) {
+function DeskHead({ current, updated }: { current: DeskTab; updated?: string }) {
   return (
     <>
       <div className="v2-desk-head">
@@ -61,7 +61,7 @@ export function DeskFrame({
 }: {
   title: string;
   updated?: string;
-  current: DeskView;
+  current: DeskTab;
   drawer?: DrawerSpec | null;
   children: ReactNode;
 }) {
@@ -74,7 +74,7 @@ export function DeskFrame({
           <DeskHead current={current} updated={updated} />
           <OfflineNotice />
           <DraftsList />
-          {children}
+          <TicketChatsProvider>{children}</TicketChatsProvider>
         </div>
       </EntityShell>
     </DeskWho>

@@ -36,7 +36,8 @@ export type TicketChat = { threadId: string; unread: number };
 export function ticketChats(threads: readonly ThreadSummary[]): ReadonlyMap<string, TicketChat> {
   const byTicket = new Map<string, TicketChat>();
   for (const t of threads) {
-    if (t.kind === 'ticket' && t.workId) byTicket.set(t.workId, { threadId: t.id, unread: t.unread });
+    if (t.kind === 'ticket' && t.workId)
+      byTicket.set(t.workId, { threadId: t.id, unread: t.unread });
   }
   return byTicket;
 }
