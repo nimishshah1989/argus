@@ -262,25 +262,36 @@ function legalPartsOf(note: string): { name: string; form: string | null } {
 /** The cleaned note a register row carries: the raw text never reaches a figure, as with `problem` (R12). */
 const noteOf = (row: Row, clean: Cleaner): string => cleanOrNull(row.notes, clean) ?? '';
 
+/** The line's own reminder window (ADR 0343): `lead_days` as stored, absent on a row read without it. */
+const remindOf = (row: Row) =>
+  typeof row.lead_days === 'number' ? { remindDays: row.lead_days } : {};
+
 /** One register row as an AMC/warranty line: the stored end, a zero tenure and the row id as the item. */
 const registerAmc = (row: Row, clean: Cleaner): AmcLine => {
   const note = noteOf(row, clean);
+  const typeName = row.type_name ? String(row.type_name) : null;
   return {
     id: row.id as string,
     machineId: (row.machine_id as string | null) ?? '',
-    type: amcTypeOf(row.kind as string, note),
+    // ADR 0343: a line with a type names it; an older row keeps reading its note.
+    type: typeName ?? amcTypeOf(row.kind as string, note),
     start: text(row.starts_on),
     months: 0,
     vendor: text(row.vendor),
-    noRenew: note.endsWith(NOT_RENEWING),
+    noRenew: row.not_renewing === true || note.endsWith(NOT_RENEWING),
     endsOn: text(row.ends_on) ?? undefined,
     itemKey: row.id as string,
+    ...remindOf(row),
   };
 };
 
 /** One register row as a legal/calibration line: the test's name and form back from the note, the stored due. */
 const registerLegal = (row: Row, clean: Cleaner): LegalLine => {
-  const { name, form } = legalPartsOf(noteOf(row, clean));
+  const typeName = row.type_name ? String(row.type_name) : null;
+  // ADR 0343: a line with a type names the type and its form; an older row keeps reading its note.
+  const { name, form } = typeName
+    ? { name: typeName, form: row.type_form ? String(row.type_form) : null }
+    : legalPartsOf(noteOf(row, clean));
   return {
     id: row.id as string,
     machineId: (row.machine_id as string | null) ?? '',
@@ -292,6 +303,7 @@ const registerLegal = (row: Row, clean: Cleaner): LegalLine => {
     cert: text(row.reference),
     dueOn: text(row.due_on) ?? undefined,
     itemKey: row.id as string,
+    ...remindOf(row),
   };
 };
 
