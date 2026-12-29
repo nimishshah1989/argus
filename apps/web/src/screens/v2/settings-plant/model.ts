@@ -52,5 +52,6 @@ export function shiftsTakeaway(
   const live = shifts.filter((s) => s.active);
   if (live.length === 0) return null;
   const totalHours = live.reduce((sum, s) => sum + shiftHours(s.startsAt, s.endsAt), 0);
-  return { count: live.length, totalHours, productionHours };
+  // One decimal: minutes as a fraction of an hour printed raw ("29.016666666666666 h", 29 Dec button check).
+  return { count: live.length, totalHours: Math.round(totalHours * 10) / 10, productionHours };
 }

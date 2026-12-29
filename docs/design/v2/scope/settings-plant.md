@@ -25,3 +25,5 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - 29 Dec (settings button check): Machines drops the second "Status" (On) column, since a machine is not switched off
   here; group Order takes numbers only; list search finds TC-03 from "TC3", "tc 03" or "TC03". Nothing was removed.
+
+- 29 Dec (settings explained): the Shifts line rounds hours to one decimal ("29.0 h", not "29.016666666666666 h"). Nothing removed.

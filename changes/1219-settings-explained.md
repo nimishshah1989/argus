@@ -1,0 +1,1 @@
+Settings: every page opens with a short box saying what the page is, what it changes elsewhere, and an example; "Hide this" folds it to one line. The Shifts line no longer prints hours like 29.016666666666666.

@@ -22,6 +22,7 @@ import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
 import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
+import { SettingsGuide } from './guide.js';
 import './settings.css';
 
 /** One page's link: its name (Jobs with its failed count), and on the phone home its sub line and a chevron. */
@@ -164,11 +165,16 @@ function firstPage(user: Parameters<typeof canSeeJobs>[0]): string {
   return (mine.find((p) => p.page === 'machines') ?? mine[0])?.page ?? 'machines';
 }
 
-/** The page's view; `home` (the phone menu) has none. */
+/** The page's box (S84) and its view; `home` (the phone menu) has none. */
 function PageBody({ page }: { page: PlantPage }) {
   if (page === 'home') return null;
   const View = V2_VIEWS[page];
-  return <View />;
+  return (
+    <>
+      <SettingsGuide page={page} />
+      <View />
+    </>
+  );
 }
 
 /**
