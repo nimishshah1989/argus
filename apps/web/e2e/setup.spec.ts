@@ -198,32 +198,55 @@ test('a new company is set up from the templates and lands with machines, people
   await expect(page.getByText('Yearly compressor service')).toBeVisible();
 });
 
-test('a file with a column that is not in the template is refused with the reason, and nothing is saved', async ({
+const ownFile = (rows: (string | number)[][]) => ({
+  name: 'machines.xlsx',
+  mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  buffer: Buffer.from(workbookBytes([{ name: 'Sheet1', rows }])),
+});
+
+test("a company's own file shows what each column is read as, then the usual preview, and nothing is saved before Load (ADR 0342)", async ({
   page,
 }) => {
   const company = await newCompany();
   await openSetup(page, company);
   const machines = card(page, 'Machines and utilities');
-  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles({
-    name: 'machines.xlsx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    buffer: Buffer.from(
-      workbookBytes([
-        {
-          name: 'Sheet1',
-          rows: [
-            ['Machine code', 'Colour'],
-            ['TW-09', 'green'],
-          ],
-        },
-      ]),
-    ),
-  });
-  const refusal = machines.getByRole('alert');
-  await expect(refusal).toContainText('This file was not read');
-  await expect(refusal).toContainText('Column "Colour" is not part of the Machines template');
-  await expect(refusal).toContainText('Download the Machines template again');
+  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles(
+    ownFile([
+      ['Sr. No.', 'M/c No.', 'Colour'],
+      [1, 'TW-09', 'green'],
+      [2, 'TW-10', 'blue'],
+    ]),
+  );
+  const columns = machines.getByRole('region', { name: 'Your columns' });
+  await expect(columns).toContainText('machines.xlsx · 2 rows · 3 columns found');
+  await expect(columns.getByLabel('What M/c No. is')).toHaveValue('code');
+  await expect(columns.getByLabel('What Colour is')).toHaveValue('');
+  await expect(columns.getByLabel('What Sr. No. is')).toHaveValue('');
   await expect(machines.getByText('Not started')).toBeVisible();
+
+  await columns.getByLabel('What Colour is').selectOption('location');
+  await columns.getByRole('button', { name: 'Check 2 rows' }).click();
+  await expect(machines.getByRole('button', { name: /^Load / })).toBeVisible();
+  await expect(machines.getByText('Not started')).toBeVisible();
+});
+
+test('a file without a column that must be filled cannot be checked until one is chosen', async ({
+  page,
+}) => {
+  const company = await newCompany();
+  await openSetup(page, company);
+  const machines = card(page, 'Machines and utilities');
+  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles(
+    ownFile([
+      ['Colour', 'Remarks'],
+      ['green', 'x'],
+    ]),
+  );
+  const columns = machines.getByRole('region', { name: 'Your columns' });
+  await expect(columns.getByRole('alert')).toContainText(
+    'Choose which column is Machine code. It must be filled.',
+  );
+  await expect(columns.getByRole('button', { name: 'Check 1 row' })).toBeDisabled();
   await expect(machines.getByRole('button', { name: /^Load / })).toHaveCount(0);
 
   const download = page.waitForEvent('download');
