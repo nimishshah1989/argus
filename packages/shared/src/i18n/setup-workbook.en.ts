@@ -37,7 +37,7 @@ export const setupWorkbookEn = {
   'setupBook.of': '{{done}} of {{total}}',
   'setupBook.notKept': 'Not kept',
   'setupBook.notKept.left': 'You said you don’t keep this list',
-  'setupBook.nothing': 'Nothing',
+  'setupBook.nothing': 'Nothing left',
   'setupBook.rowsToFix_one': '{{count}} row to fix',
   'setupBook.rowsToFix_other': '{{count}} rows to fix',
   'setupBook.open': 'Open',
