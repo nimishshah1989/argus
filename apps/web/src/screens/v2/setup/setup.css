@@ -280,8 +280,14 @@
   }
   /* Design sweep, 30 Dec: a list with no bar shows no lone dash on its own line, and the "Must have" band runs the
      card's full width. */
+  /* Out of sight, not out of the table: the row keeps its cells in order for screen readers (and the setup e2e). */
   .v2-app .v2-setup-progress .v2-table tbody td:has(> .v2-setup-nobar) {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   .v2-setup-progress tbody tr.v2-setup-section {
     padding: 0;
