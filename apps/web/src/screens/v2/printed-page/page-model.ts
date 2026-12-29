@@ -63,10 +63,13 @@ export function chartOf(spec: ChartSpec, words: PageWords): PageChart {
     axis: axisOf(spec).toLocaleLowerCase(),
     n: sizeOf(spec),
   };
+  const sub = fill(words.chart.sub, values);
+  // "MTTR by category" under "MTTR by category" says nothing twice: a line that repeats the title is left out.
+  const same = sub.trim().toLocaleLowerCase() === spec.title.trim().toLocaleLowerCase();
   return {
     id: spec.title,
     spec: drawnChart(spec),
-    sub: fill(words.chart.sub, values),
+    sub: same ? '' : sub,
     aria: fill(words.chart.aria, values),
   };
 }

@@ -56,3 +56,9 @@ Nothing is MISSING or DROPPED. The wireframe's own coverage panel agrees: "Nothi
 
 - 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
   under the title, not loose between two cards.
+
+## Polish only (29 Dec 2026, analytics sweep round 1)
+
+| Item                              | Source                               | v2   | Where in v2                                                                  |
+| --------------------------------- | ------------------------------------ | ---- | ---------------------------------------------------------------------------- |
+| Words and number formats in place | design sweep checklist (polish only) | same | nothing moved, renamed or removed; only how numbers and one-day labels print |

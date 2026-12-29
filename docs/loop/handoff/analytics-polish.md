@@ -1,0 +1,29 @@
+# Handoff: polish the analytics and report screens (29 Dec 2026)
+
+Thread "Polish the analytics and report screens" (design sweep, Nimish 29 Dec: polish only, nothing moves).
+Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md. Before pictures:
+/mnt/project-files/design-sweep/analytics/before/.
+
+## Round 1 (this PR)
+
+- Chart sub-line left out when it only repeats the chart's title ("MTTR by category" under "MTTR by category").
+- Dashboard number cards: the grey line under the value no longer repeats the card's title.
+- Annual report: the closed list under the five costliest machines reads "The other 10 of the top 15: 1,169.0 h
+  together; all 15 make 40.8% of the year" (was "... of the year by the last", hours ungrouped).
+- Monthly report calendar: a one-day week row is "1", not "1–1"; whole hours print 13.0 beside 10.3.
+  The closed rest of a table reads "Show all rows (1 more)" (was "and 1 more rows").
+- Fix-first cards: "2,492.1 breakdown hours" (was 2492.05). Problem Analysis: "Breakdowns studied: 2,459".
+- "What the records also show": counts grouped (1,967; 6,323); with no failure mode or cause on record the line says
+  only how many breakdowns carry codes (was "Most often —, caused by —").
+
+## Handed to the shared-parts thread (kit)
+
+Worst-first horizontal bars drawn bottom-up (explorer ranking, Money Matters, Bottleneck), bar labels ungrouped,
+KPI tile value pushed down by a two-line title, sticky action column hiding the last column, ShowDetail summary as loose
+grey text.
+
+## Next
+
+- Engine-printed text (needs a plan seed for pinned tests): tile values "2459" ungrouped (Manpower), action centre dates
+  "25-12-2026", "1 days after", Fix Finder "28-12-2026".
+- Dashboard card titled "The year, month by month" showing the by-cell bars.

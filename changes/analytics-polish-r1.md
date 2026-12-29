@@ -1,0 +1,1 @@
+Analytics and reports polish, round 1: chart sub-lines and dashboard number lines no longer repeat their title; counts and hours in sentences are grouped (2,459; 1,169.0 h); the monthly calendar's one-day weeks read "1", whole hours read 13.0; clearer "Show all rows (1 more)" and annual tail wording; no "Most often —, caused by —".
