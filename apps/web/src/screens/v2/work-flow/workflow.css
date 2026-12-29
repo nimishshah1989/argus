@@ -283,6 +283,11 @@
   gap: 4px;
   min-width: 6rem;
 }
+/* Every bar is the same length and ends at the column's right edge, so rows line up whatever their words
+   ("15 h 7 min, not started yet" had pushed its bar left of the others; 29 Dec polish). */
+.v2-wf-num > .v2-cellbar-track {
+  width: 6rem;
+}
 
 /* The live lists sit under the pills in one "Needs a look now" card (page uplift, 15 Dec). */
 .v2-wf-now-in {

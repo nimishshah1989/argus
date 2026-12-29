@@ -1,5 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- class names, icon names and keys only; every visible word goes through t() */
-import type { CSSProperties, ReactNode } from 'react';
+import { isValidElement, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import type { FlowMonth } from '@uptimo/domain/workflow';
@@ -273,6 +273,9 @@ export function ByHour({ flow }: { flow: FlowMonth }) {
 }
 
 /** A plain table in the kit's look. */
+/** A figure as the page prints it: digits with an optional unit ("2.0", "3", "1 h 20 min", "72%"), or empty. */
+const FIGURE = /^[\d.,]*(\s*(h|min|%))*(\s+[\d.,]+\s*(h|min))*$/;
+
 export function PlainTable({
   head,
   rows,
@@ -283,13 +286,27 @@ export function PlainTable({
   /** Rows that together make the first half of the table's loss: shaded (catalogue, top-50%). */
   cut?: boolean[];
 }) {
+  // A column whose every cell is a figure (or a figure with its bar) reads as numbers: right, in the kit's number
+  // face, like every other table (29 Dec polish: Workload and Who fixes what had their figures on the left).
+  const numeric = head.map(
+    (_, i) =>
+      rows.length > 0 &&
+      rows.every((cells) => {
+        const c = cells[i];
+        return (
+          (isValidElement(c) && c.type === NumBar) ||
+          (typeof c === 'number' ? true : typeof c === 'string' && FIGURE.test(c))
+        );
+      }),
+  );
+  const numClass = (i: number) => (numeric[i] ? 'v2-num-cell' : undefined);
   return (
     <div className="v2-table-scroll">
       <table className="v2-table">
         <thead>
           <tr>
             {head.map((h, i) => (
-              <th key={i} scope="col">
+              <th key={i} scope="col" className={numClass(i)}>
                 {h}
               </th>
             ))}
@@ -299,7 +316,9 @@ export function PlainTable({
           {rows.map((cells, r) => (
             <tr key={r} data-cut={cut[r] ? '' : undefined}>
               {cells.map((c, i) => (
-                <td key={i}>{c}</td>
+                <td key={i} className={numClass(i)}>
+                  {c}
+                </td>
               ))}
             </tr>
           ))}
