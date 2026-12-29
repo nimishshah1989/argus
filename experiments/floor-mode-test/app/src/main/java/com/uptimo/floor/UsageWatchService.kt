@@ -520,6 +520,17 @@ class UsageWatchService : Service() {
             }
         })
         box.addView(Button(ctx).apply {
+            // Always a way out, even if the cover is wrong and won't come down: ends the shift,
+            // and HR sees "Exited without a code". Two taps so a pocket press can't do it.
+            text = "Phone stuck? Leave without a code (HR will see this)"; isAllCaps = false
+            var armedAt = 0L
+            setOnClickListener {
+                val now = System.currentTimeMillis()
+                if (now - armedAt > 5_000) { armedAt = now; text = "Tap again to leave the shift (HR will see this)" }
+                else { hideCover(); Shifts.leaveWithoutCode(this@UsageWatchService, "from the cover") }
+            }
+        })
+        box.addView(Button(ctx).apply {
             text = "Phone area not working? Scan the canteen code"; isAllCaps = false
             setOnClickListener {
                 hideCover()

@@ -278,8 +278,7 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setMessage("Leaving without the exit code is recorded as \"Exited without a code\" with the time, and HR will see it. Use the exit code at the gate if you can.")
             .setPositiveButton("Leave anyway") { _, _ ->
-                if (prefs.mode() != FloorRules.Mode.SHIFT_ENDED) Link.record(this, "exited_without_code")
-                endShift("Exited without a code")
+                Shifts.leaveWithoutCode(this, "from the app"); refresh()
             }
             .setNegativeButton("Cancel", null).show()
     }

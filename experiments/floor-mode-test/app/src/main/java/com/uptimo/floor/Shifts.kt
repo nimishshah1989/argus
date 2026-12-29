@@ -25,4 +25,20 @@ object Shifts {
         Link.record(c, "shift_started", JSONObject().put("how", how))
         UsageWatchService.start(c)
     }
+
+    /**
+     * Ends the shift without the exit code. Reachable from the app and from the cover itself, so a
+     * phone can never be locked up by a cover that won't come down (Android 10 emulator, 29 Dec).
+     */
+    fun leaveWithoutCode(c: Context, where: String) {
+        val p = Prefs(c)
+        if (!p.shiftOn) return
+        if (p.mode() != FloorRules.Mode.SHIFT_ENDED) {
+            Link.record(c, "exited_without_code")
+            p.log("Exited without a code ($where)")
+        } else p.log("Shift time over")
+        p.shiftOn = false
+        p.breakUntil = 0
+        UsageWatchService.stop(c)
+    }
 }
