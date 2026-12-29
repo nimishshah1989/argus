@@ -44,9 +44,9 @@ describe('the setup checklist', () => {
       count: step === 'segments' || step === 'groups' ? 3 : step === 'company' ? null : 0,
       lastLoadedAt: null,
     }));
-    expect(setupLead(stepCards({ steps }))).toEqual({ done: 2, total: 14, next: 'machines' });
+    expect(setupLead(stepCards({ steps }))).toEqual({ done: 2, total: 17, next: 'machines' });
     const full = steps.map((s) => ({ ...s, count: s.count === null ? null : 1 }));
-    expect(setupLead(stepCards({ steps: full }))).toEqual({ done: 14, total: 14, next: null });
+    expect(setupLead(stepCards({ steps: full }))).toEqual({ done: 17, total: 17, next: null });
   });
 });
 
