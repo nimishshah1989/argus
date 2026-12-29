@@ -61,6 +61,7 @@ export const setupWorkbookEn = {
     'The {{count}} rows to fix are skipped. Fix them in the file and load it again.',
   'setupBook.copy': 'Download it with {{product}}’s notes on every row',
   'setupBook.cancel': 'Cancel',
-  'setupBook.nothingNew': 'Nothing new to load: every row is already in {{product}} or needs a fix.',
+  'setupBook.nothingNew':
+    'Nothing new to load: every row is already in {{product}} or needs a fix.',
   'setupBook.done': 'Loaded. The progress above is up to date.',
 } as const;
