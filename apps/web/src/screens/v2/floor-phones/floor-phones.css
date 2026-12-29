@@ -306,3 +306,10 @@
     overflow-x: auto;
   }
 }
+/* 30 Dec re-walk: on a phone the Excel panel's From and To boxes stack, and the shorter "To" pulled its box left of
+   the "From" box. Both labels take one width, so the two boxes start on one edge. */
+@media (max-width: 760px) {
+  .v2-app .v2-fp-filters .v2-date-field > label {
+    min-width: 3em;
+  }
+}
