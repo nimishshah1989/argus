@@ -6,6 +6,17 @@ export const setupWorkbookEn = {
   'setupBook.needTotals':
     'Start with "Your company" below: say how many machines and people you have. The % counts every row against them.',
   'setupBook.gaps': 'Biggest gaps: {{lists}}.',
+  'setupBook.live': 'Live',
+  'setupBook.live.lead': 'This company is live in Uptimo.',
+  'setupBook.live.held': 'In Uptimo now: {{lists}}.',
+  'setupBook.live.gaps': 'Still missing:',
+  'setupBook.live.none': 'Nothing is missing from the must-have lists.',
+  'setupBook.start.lead': 'Not live yet.',
+  'setupBook.start.held': 'In Uptimo so far: {{lists}}.',
+  'setupBook.start.empty': 'Nothing is in Uptimo yet.',
+  'setupBook.start.next':
+    'Next step: say how many machines and people the company has. The % then counts every row against them.',
+  'setupBook.company.above': 'Give the two totals at the top of this page.',
   'setupBook.toFix_one': '{{count}} row in the last loads needs a fix.',
   'setupBook.toFix_other': '{{count}} rows in the last loads need a fix.',
   'setupBook.percentAria': 'Setup {{n}}% done',

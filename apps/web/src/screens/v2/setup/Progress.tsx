@@ -16,7 +16,14 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { MoreToggle } from '../../../ui/v2/more-toggle.js';
 import { RowOpenButton } from '../../../ui/v2/paged-table.js';
 import { pageOf, stepCards, type StepCard } from './model.js';
-import { barTone, biggestGaps, progressGroups, rowsToFix } from './progress-model.js';
+import {
+  barTone,
+  biggestGaps,
+  heldLists,
+  liveGaps,
+  progressGroups,
+  rowsToFix,
+} from './progress-model.js';
 import { TemplateActions } from './Upload.js';
 import { saveTargets } from './workbook-api.js';
 import { WorkbookButtons } from './Workbook.js';
@@ -30,33 +37,89 @@ function Bar({ percent, tone }: { percent: number; tone: 'good' | 'part' | 'none
   );
 }
 
-/** The ring and the lead (S89): how far the company is, what blocks go-live, and the workbook's buttons. */
-export function ProgressHero(p: {
-  progress: SetupWorkbookProgress;
-  busy: boolean;
-  onPick: (file: File) => void;
-}) {
+/** What the company holds, in one line: "Segments 6, Machines and utilities 199, People 73, Shifts 2". */
+function heldText(progress: SetupWorkbookProgress, t: TFunction): string {
+  return heldLists(progress)
+    .map((l) => `${t(`setup.step.${l.step}`)} ${l.done}`)
+    .join(', ');
+}
+
+/** A company in use (ADR 0361 rule 7): it is live; what it holds, and only the real gaps, each with its Open. */
+function LiveLead({ progress }: { progress: SetupWorkbookProgress }) {
   const { t } = useTranslation();
-  const { progress } = p;
+  const navigate = useNavigate();
+  const gaps = liveGaps(progress);
+  return (
+    <div className="v2-setup-lead">
+      <span className="v2-setup-live">
+        <KeyPill text={t('setupBook.live')} tone="gain" icon="check" />
+        <b>{t('setupBook.live.lead')}</b>
+      </span>
+      <p className="v2-crud-hint">{t('setupBook.live.held', { lists: heldText(progress, t) })}</p>
+      {gaps.length ? (
+        <>
+          <p className="v2-crud-hint">{t('setupBook.live.gaps')}</p>
+          <ul className="v2-setup-gaps">
+            {gaps.map((l) => (
+              <li key={l.step}>
+                <span>
+                  <b>{t(`setup.step.${l.step}`)}</b>
+                  {': '}
+                  {[l.missing, l.toFix ? t('setupBook.rowsToFix', { count: l.toFix }) : '']
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+                <RowOpenButton
+                  word={t('setupBook.open')}
+                  name={t(`setup.step.${l.step}`)}
+                  onOpen={() => void navigate(pageOf(l.step))}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <p className="v2-crud-hint">{t('setupBook.live.none')}</p>
+      )}
+    </div>
+  );
+}
+
+/** A new company without both totals: no figure yet, what it holds so far, and the totals as the next step. */
+function StartLead({ progress }: { progress: SetupWorkbookProgress }) {
+  const { t } = useTranslation();
+  const held = heldText(progress, t);
+  return (
+    <div className="v2-setup-lead">
+      <b>{t('setupBook.start.lead')}</b>
+      <p className="v2-crud-hint">
+        {held ? t('setupBook.start.held', { lists: held }) : t('setupBook.start.empty')}
+      </p>
+      <p>{t('setupBook.start.next')}</p>
+      <TargetsForm targets={progress.targets} />
+    </div>
+  );
+}
+
+/** The ring and its lead (S89): how far the company is, what blocks go-live. */
+function RingLead({ progress, percent }: { progress: SetupWorkbookProgress; percent: number }) {
+  const { t } = useTranslation();
   const gaps = biggestGaps(progress).map(
     (l) => `${t(`setup.step.${l.step}`)}${l.percent === null ? '' : ` (${l.percent}%)`}`,
   );
   const fix = rowsToFix(progress);
   return (
-    <section className="v2-card v2-pad v2-setup-hero" aria-label={t('setup.title')}>
+    <>
       <div
         className="v2-setup-ring"
         role="img"
-        aria-label={t('setupBook.percentAria', { n: progress.percent })}
-        style={{ ['--setup-done' as string]: `${progress.percent}%` }}
+        aria-label={t('setupBook.percentAria', { n: percent })}
+        style={{ ['--setup-done' as string]: `${percent}%` }}
       >
-        <span>{progress.percent}%</span>
+        <span>{percent}%</span>
       </div>
       <div className="v2-setup-lead">
         <b>{t(progress.ready ? 'setupBook.ready' : 'setupBook.notReady')}</b>
-        {progress.targets?.machines == null || progress.targets.people == null ? (
-          <p className="v2-crud-hint">{t('setupBook.needTotals')}</p>
-        ) : null}
         <p className="v2-crud-hint">
           {[
             gaps.length ? t('setupBook.gaps', { lists: gaps.join(', ') }) : '',
@@ -66,6 +129,34 @@ export function ProgressHero(p: {
             .join(' ')}
         </p>
       </div>
+    </>
+  );
+}
+
+/**
+ * The top of the page (S89, ADR 0361 rule 7): the ring only when there is a figure to show; a company in use is
+ * live, and a new company without totals is asked for them first. The workbook's buttons sit on the right.
+ */
+export function ProgressHero(p: {
+  progress: SetupWorkbookProgress;
+  busy: boolean;
+  onPick: (file: File) => void;
+}) {
+  const { t } = useTranslation();
+  const { progress } = p;
+  const ring = !progress.inUse && progress.percent !== null;
+  return (
+    <section
+      className={`v2-card v2-pad v2-setup-hero${ring ? '' : ' v2-setup-hero-plain'}`}
+      aria-label={t('setup.title')}
+    >
+      {progress.inUse ? (
+        <LiveLead progress={progress} />
+      ) : progress.percent === null ? (
+        <StartLead progress={progress} />
+      ) : (
+        <RingLead progress={progress} percent={progress.percent} />
+      )}
       <WorkbookButtons busy={p.busy} onPick={p.onPick} />
     </section>
   );
@@ -109,7 +200,9 @@ function ListRow({ line }: { line: SetupListProgress }) {
         {sub ? <span className="v2-crud-hint v2-setup-sub">{sub}</span> : null}
       </th>
       <td>
-        <Bar percent={line.state === 'not-kept' ? 100 : (line.percent ?? 0)} tone={barTone(line)} />
+        {line.state === 'not-kept' || line.percent !== null ? (
+          <Bar percent={line.percent ?? 100} tone={barTone(line)} />
+        ) : null}
       </td>
       <td>{doneText(line, t)}</td>
       <td>{leftText(line, t)}</td>
@@ -216,8 +309,14 @@ function CompanyRow({ progress }: { progress: SetupWorkbookProgress }) {
       </td>
       <td>{t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}</td>
       <td colSpan={2}>
-        {answered ? t('setupBook.nothing') : t('setupBook.company.ask')}
-        <TargetsForm key={`${targets?.machines}-${targets?.people}`} targets={targets} />
+        {answered ? (
+          <>
+            {t('setupBook.nothing')}
+            <TargetsForm key={`${targets?.machines}-${targets?.people}`} targets={targets} />
+          </>
+        ) : (
+          t('setupBook.company.above')
+        )}
       </td>
     </tr>
   );
@@ -252,7 +351,7 @@ export function ProgressTable({ progress }: { progress: SetupWorkbookProgress })
         </thead>
         <tbody>
           {section(t('setupBook.must'))}
-          <CompanyRow progress={progress} />
+          {progress.inUse ? null : <CompanyRow progress={progress} />}
           {must.map((line) => (
             <ListRow key={line.step} line={line} />
           ))}

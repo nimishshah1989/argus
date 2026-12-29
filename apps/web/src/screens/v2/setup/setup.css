@@ -59,6 +59,30 @@
   gap: var(--space-v2-gap);
   align-items: center;
 }
+.v2-card.v2-setup-hero-plain {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+.v2-setup-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-gaps {
+  display: grid;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-setup-gaps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
 .v2-setup-ring {
   display: grid;
   place-items: center;
@@ -245,7 +269,8 @@
   .v2-setup-book {
     overflow-x: auto;
   }
-  .v2-card.v2-setup-hero {
+  .v2-card.v2-setup-hero,
+  .v2-card.v2-setup-hero-plain {
     grid-template-columns: 1fr;
     justify-items: start;
   }
