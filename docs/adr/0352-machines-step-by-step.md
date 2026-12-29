@@ -12,6 +12,11 @@ Date: 29 Dec 2026 · Thread "Make every settings page clear and working". Nimish
 6. **A card warns only when something needs attention** (machines with no criticality).
 7. **"Show all machines"** (`?all=1`) opens the whole list; "Change areas and groups" stays on every card step.
 8. The list's per-area chips are gone (the steps are the areas).
+9. **Machines first** (coordinator review, 29 Dec): a type's own settings (full PM, criticality, production, PM types,
+   services) sit in a closed "Settings for this type" section above its machines. Search results come straight under
+   the box. Add machine and Upload from Excel sit beside the search on every step. Cards wear the machine kind's icon
+   and colour (ADR 0150) and an arrow. The list has no search of its own (the step's search is the one), and a
+   table with no search and no chips draws no empty bar.
 
 ## Consequences
 
