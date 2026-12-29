@@ -38,6 +38,7 @@ import { registerPmRequestRoutes } from './request-routes.js';
 import { registerPmSetupRoutes } from './setup.js';
 import { listOccurrences, occurrenceById, type OccurrenceRow } from './repo/occurrences.js';
 import { occurrenceHistory, occurrenceReplies } from './view.js';
+import { registerPmApprovalGates } from './approval-gates.js';
 
 const BASE = '/api/v1/pm/occurrences';
 
@@ -254,6 +255,7 @@ export function registerPmRoutes(app: FastifyInstance, config: AppConfig): void 
       }),
       (request, reply) => command(config, name, request, reply),
     );
+  registerPmApprovalGates(app);
   app.put(`${BASE}/:id/assignments`, contract({ body: pmAssignmentsPutSchema }), (request, reply) =>
     putAssignments(config, request, reply),
   );

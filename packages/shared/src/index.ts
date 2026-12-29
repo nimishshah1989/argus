@@ -24,6 +24,7 @@ export * from './floor-replies.js';
 export * from './conversation.js';
 export * from './people.js';
 export * from './access.js';
+export * from './approvals.js';
 export * from './form.js';
 export * from './plant-settings.js';
 export * from './pm.js';
