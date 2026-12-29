@@ -37,7 +37,10 @@ test('admin adds a person, is told the international number format, then edits t
   const name = unique('Test Person');
   await signIn(page, 'admin');
   await page.goto('/settings/people');
-  await expect(page.getByRole('heading', { name: 'People', exact: true })).toBeVisible();
+  // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: 'People', exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'Add person', exact: true }).click();
   const form = page.getByRole('form', { name: 'Add person' });
