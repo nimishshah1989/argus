@@ -46,9 +46,9 @@ describe('an energy map', () => {
     const first = cell.tiles[0]!;
     expect(first.id).toBe('cell:1');
     expect(first.value).toBe('20.0');
-    expect(first.unit).toBe('Connected KVA');
+    expect(first.unit).toBe('Connected kVA');
     // The running load is the second thing a tile says, then the count and the average.
-    expect(first.running).toBe('Running: 12.0 KVA');
+    expect(first.running).toBe('Running: 12.0 kVA');
     expect(first.lines).toEqual(['2 machines', 'avg 10.0']);
   });
 
@@ -61,12 +61,12 @@ describe('an energy map', () => {
     expect(cell.tiles[0]!.drill).toBeDefined();
   });
 
-  it('says KVA/machine on the per-machine map and opens the cell’s machines like the first map', () => {
+  it('says kVA/machine on the per-machine map and opens the cell’s machines like the first map', () => {
     const third = model.grids[2]!;
     const [first, none] = third.tiles;
     expect(first!.id).toBe('machine:1');
     expect(first!.value).toBe('10.0');
-    expect(first!.unit).toBe('KVA/machine');
+    expect(first!.unit).toBe('kVA/machine');
     expect(first!.running).toBeUndefined();
     expect(first!.drill?.figure).toBe(cell.tiles[0]!.drill?.figure);
     expect(none!.drill).toBeUndefined();
@@ -78,12 +78,12 @@ describe('an energy map', () => {
       realT,
     )!;
     const { scale } = wide.grids[0]!;
-    expect(scale?.low).toBe('Lighter load · 36.0 KVA');
-    expect(scale?.high).toBe('Heavier load · 513.0 KVA');
+    expect(scale?.low).toBe('Lighter load · 36.0 kVA');
+    expect(scale?.high).toBe('Heavier load · 513.0 kVA');
     expect(scale?.steps).toHaveLength(5);
-    expect(scale?.steps[0]).toBe('36.0 to 131.4 KVA');
-    expect(scale?.steps[4]).toBe('417.6 to 513.0 KVA');
-    expect(wide.grids[2]!.scale?.low).toContain('KVA/machine');
+    expect(scale?.steps[0]).toBe('36.0 to 131.4 kVA');
+    expect(scale?.steps[4]).toBe('417.6 to 513.0 kVA');
+    expect(wide.grids[2]!.scale?.low).toContain('kVA/machine');
   });
 
   it('has no legend numbers when no cell holds a machine', () => {

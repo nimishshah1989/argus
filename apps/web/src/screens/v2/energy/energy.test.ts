@@ -53,7 +53,7 @@ describe('Energy from the engine reply', () => {
   it('opens, from a tile of the per-machine map, the same machines as the cell map’s tile', () => {
     model.grids[2]!.tiles.forEach((tile, at) => {
       expect(tile.drill?.figure).toBe(model.grids[0]!.tiles[at]!.drill?.figure);
-      expect(tile.unit === '' || tile.unit === 'KVA/machine').toBe(true);
+      expect(tile.unit === '' || tile.unit === 'kVA/machine').toBe(true);
     });
   });
 

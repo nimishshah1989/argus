@@ -48,7 +48,7 @@ describe('an energy map with a lakh-scale cell', () => {
   it('prints the tile, its running load and its average the kit’s way', () => {
     const tile = energyModel(withBigCell(), realT)!.grids[0]!.tiles[0]!;
     expect(tile.value).toBe('2.50 lakh');
-    expect(tile.running).toBe('Running: 1.20 lakh KVA');
+    expect(tile.running).toBe('Running: 1.20 lakh kVA');
     expect(tile.lines).toEqual(['2 machines', 'avg 1.25 lakh']);
   });
 });
