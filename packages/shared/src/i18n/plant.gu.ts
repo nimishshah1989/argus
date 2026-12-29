@@ -4,8 +4,7 @@ import { plantEn } from './plant.en.js';
 export const plantGu = gujarati(plantEn, {
   'plant.machines.production.intro':
     'તેના બ્રેકડાઉન નોંધાયેલા રહે છે અને મેનપાવર કલાકો તથા એનર્જી યાદીમાં ગણાય છે, પરંતુ બ્રેકડાઉન %, એમટીટીઆર, એમટીબીએફ કે ઉપલબ્ધતામાં નહીં',
-  'plant.machines.production.switch': 'પ્રોડક્શન ડેટામાં ગણવામાં આવતું નથી',
-  'plant.machines.production.switchFor': 'પ્રોડક્શન ડેટામાં ગણવામાં આવતું નથી: {{name}}',
+  'plant.machines.production.switchFor': 'પ્રોડક્શન ડેટામાં ગણાય છે: {{name}}',
   'plant.machines.production.tag': 'પ્રોડક્શન ડેટામાં નથી',
   'plant.machines.production.count': '{{count}} મશીન ગણાતા નથી',
   'plant.machines.production.count_one': '1 મશીન ગણાતું નથી',
