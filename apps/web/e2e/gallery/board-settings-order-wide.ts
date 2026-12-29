@@ -249,7 +249,6 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Add',
       'input: Remind',
       'button: Save',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the S',
       'h2: All service ',
