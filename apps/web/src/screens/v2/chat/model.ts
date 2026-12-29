@@ -1,3 +1,4 @@
+import { searchMatches, searchNeedle } from '@uptimo/domain/search';
 import { MESSAGE_EDIT_MINUTES, type Message, type ThreadSummary } from '@uptimo/shared';
 
 /** The list's filter chips. */
@@ -13,14 +14,12 @@ export function visibleThreads(
   filter: ChatFilter,
   query: string,
 ): ThreadSummary[] {
-  const q = query.trim().toLowerCase();
+  const needle = searchNeedle(query);
   return threads.filter((t) => {
     if (filter === 'unread' && t.unread === 0) return false;
     if ((filter === 'room' || filter === 'direct') && t.kind !== filter) return false;
     if (filter === 'work' && !isWork(t)) return false;
-    return (
-      q === '' || t.title.toLowerCase().includes(q) || (t.lastBody ?? '').toLowerCase().includes(q)
-    );
+    return searchMatches(needle, [t.title, t.lastBody]);
   });
 }
 

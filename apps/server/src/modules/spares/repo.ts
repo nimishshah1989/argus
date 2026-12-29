@@ -123,21 +123,30 @@ const FILTERS: Record<SpareFilter, string> = {
   pending: 'v.pending',
 };
 
-/** The switched-on spares that match the typed text (code, any name, any other spelling), a page of them. */
+/**
+ * The switched-on spares that match the typed text, a page of them (ADR 0353): the code however it is typed ("brg6205"
+ * finds BRG-6205), or every typed word somewhere in the code, any name or any other spelling, in any order. The code
+ * that is the text comes first, then by name.
+ */
 export async function listSpares(
   tx: Db,
   input: { q: string; filter: SpareFilter; limit: number },
 ): Promise<SpareRow[]> {
   const q = input.q.trim();
+  const bare = q.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean).map(likeText);
   const result = await tx.query(
-    `WITH v AS (SELECT ${SPARE} FROM spare s WHERE s.active)
+    `WITH s0 AS (SELECT ${SPARE} FROM spare s WHERE s.active),
+          v AS (SELECT s0.*, regexp_replace(lower(s0.code), '[^[:alnum:]]', '', 'g') AS bare,
+                       lower(concat_ws(' ', s0.code, s0.name, s0.name_gu, s0.name_hi, array_to_string(s0.aliases, ' '))) AS hay
+                  FROM s0)
      SELECT * FROM v
       WHERE ${FILTERS[input.filter]}
-        AND ($1 = '' OR v.code ILIKE $2 OR v.name ILIKE $2 OR v.name_gu ILIKE $2 OR v.name_hi ILIKE $2
-             OR EXISTS (SELECT 1 FROM unnest(v.aliases) a WHERE a LIKE lower($2)))
-      ORDER BY (lower(v.code) = lower($1)) DESC, v.name, v.code
+        AND ($1 = '' OR ($4 <> '' AND v.bare LIKE '%' || $4 || '%')
+             OR NOT EXISTS (SELECT 1 FROM unnest($2::text[]) x WHERE v.hay NOT LIKE x ESCAPE '\\'))
+      ORDER BY (v.bare = $4) DESC, v.name, v.code
       LIMIT $3`,
-    [q, likeText(q), input.limit],
+    [q, words, input.limit, bare],
   );
   return result.rows.map(spareOf);
 }

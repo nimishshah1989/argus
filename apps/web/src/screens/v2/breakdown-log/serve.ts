@@ -1,3 +1,4 @@
+import { searchMatches, searchNeedle } from '@uptimo/domain/search';
 import { dayValue, numberValue } from '../printed-page/printed.js';
 import type { LogFilterId, LogQuery, LogSortKey } from './model.js';
 import { isPlanned } from './pulse.js';
@@ -138,7 +139,7 @@ function kindKeeps(kind: LogQuery['kind'], cells: string[]): boolean {
 
 /** Every entry that matches the query, in the order asked. */
 function matches(log: PrintedLog, query: LogQuery): LogEntry[] {
-  const needle = query.query.trim().toLocaleLowerCase();
+  const needle = searchNeedle(query.query);
   const { filters } = query;
   const kept = log.rows
     .map((cells, at): LogEntry => ({
@@ -156,11 +157,7 @@ function matches(log: PrintedLog, query: LogQuery): LogEntry[] {
         (filters.person === '' || involves(entry, filters.person)) &&
         kindKeeps(query.kind, entry.cells),
     )
-    .filter(
-      ({ cells, detail }) =>
-        needle === '' ||
-        [...cells.slice(1), detail.supportedBy].join(' ').toLocaleLowerCase().includes(needle),
-    );
+    .filter(({ cells, detail }) => searchMatches(needle, [...cells.slice(1), detail.supportedBy]));
   return query.sort ? sorted(kept, query.sort) : kept;
 }
 

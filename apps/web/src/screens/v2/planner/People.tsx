@@ -8,6 +8,7 @@ import {
   type PlannerPerson,
   type PlannerPersonUpdate,
 } from '@uptimo/shared';
+import { searchRank } from '@uptimo/domain/search';
 import { Button } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -173,11 +174,6 @@ function PersonForm({
   );
 }
 
-const matches = (p: PlannerPerson, q: string) =>
-  [p.name, p.employeeCode, p.cell, p.machineGroup, p.rosterRole].some((v) =>
-    v?.toLowerCase().includes(q),
-  );
-
 function PersonRow({ p, onEdit }: { p: PlannerPerson; onEdit: (() => void) | null }) {
   const { t } = useTranslation();
   // The HR number of a person: plain text, not a machine or a ticket that opens something.
@@ -219,10 +215,17 @@ export function PeopleTab({ reply, canEdit }: { reply: Reply; canEdit: boolean }
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [more, setMore] = useState(1);
-  const found = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q ? reply.people.filter((p) => matches(p, q)) : reply.people;
-  }, [reply.people, query]);
+  const found = useMemo(
+    () =>
+      searchRank(reply.people, query, (p) => [
+        p.name,
+        p.employeeCode,
+        p.cell,
+        p.machineGroup,
+        p.rosterRole,
+      ]),
+    [reply.people, query],
+  );
   const person = reply.people.find((p) => p.id === editing);
   return (
     <Panel
