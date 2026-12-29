@@ -4,7 +4,7 @@ import type { RegisterPageModel } from './model.js';
 
 /**
  * The Machines register's "Download Excel" for the register in view (ADR 0036 R6, ADR 0041). The View passes
- * `docRef={DOC_REF.machines}` to `<DownloadExcel>`; the DOC. NO. is never written into these rows. One sheet per
+ * `docRef={docNo}`, the company's own number, to `<DownloadExcel>`; the DOC. NO. is never written into these rows. One sheet per
  * `page.tables` entry, in order, each the table as the page shows it:
  * - name: the table's `title` (the kit cuts it to Excel's 31 characters);
  * - header row first: every `header[i].label`, skipping each column whose `fixed` is true (a column of buttons);

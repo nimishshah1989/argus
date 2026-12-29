@@ -1,3 +1,5 @@
+import { PRODUCT_NAME } from '@uptimo/shared/product';
+
 /**
  * What each kind of message says. A row stores the kind and ids only; the words are chosen here, at send time.
  * Rich text (ticket ref, machine code) would need `tickets`, which this module may not call, so a push names the
@@ -24,7 +26,7 @@ export const KINDS = {
   // ADR 0162: a supervisor asked this person to take a ticket; a tap opens the ticket.
   'ticket.assigned': 'You were asked to take a ticket',
   // ADR 0185: an emergency was raised. The lock screen says only that; the app shows where and what on opening.
-  'emergency.raised': 'EMERGENCY. Open Uptimo now.',
+  'emergency.raised': `EMERGENCY. Open ${PRODUCT_NAME} now.`,
   // ADR 0340: a worker's floor phone stopped reporting, was ended without the exit code, or lost its protection. Never
   // the name on the lock screen; the Floor phones page shows who and what.
   'floor.alert': 'A floor phone needs a look',

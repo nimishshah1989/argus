@@ -38,6 +38,8 @@ export const auditFormsSchema = z
   .object({
     machines: auditFormSchema.optional(),
     pm: auditFormSchema.optional(),
+    /** The PM report sheet a technician files at the machine (its PDF prints this number). */
+    pmReport: auditFormSchema.optional(),
     breakdowns: auditFormSchema.optional(),
     kpis: auditFormSchema.optional(),
     trend: auditFormSchema.optional(),

@@ -8,7 +8,6 @@ import { Button } from '../../../ui/v2/button.js';
 import { DownloadExcel } from '../../../ui/v2/download-excel.js';
 import { ShowDetail } from '../../../ui/v2/show-detail.js';
 import { TileSet } from '../../../ui/v2/tile-set.js';
-import { DOC_REF } from '@uptimo/shared/doc-ref';
 import { numberIn } from '../figures/read.js';
 import { PlantWide } from '../dashboard/Parts.js';
 import type { RegisterPageModel, RegistersModel } from './model.js';
@@ -71,9 +70,12 @@ export function Glance({ glance }: { glance: RegisterGlance }) {
 export function RegisterNumbers({
   page,
   model,
+  docNo,
 }: {
   page: RegisterPageModel;
   model: RegistersModel;
+  /** The company's own document number for the register; blank writes none. */
+  docNo: string;
 }) {
   return (
     <ShowDetail label={model.words.allNumbers}>
@@ -85,7 +87,7 @@ export function RegisterNumbers({
               <DownloadExcel
                 file={`machines-register-${new Date().toISOString().slice(0, 10)}`}
                 sheets={registerSheets(page)}
-                docRef={DOC_REF.machines}
+                docRef={docNo}
               />
             ) : null}
             <EngineTable table={table} takeaway={model.takeaways?.[`${page.id}-${table.id}`]} />

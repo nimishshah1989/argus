@@ -52,7 +52,7 @@ function useWords(year: number, doc: { formNo: string; title: string }) {
   const { t } = useTranslation();
   return (today: string): YearPlanWords => ({
     title: t('pm.year.title', { title: doc.title, year }),
-    docLine: t('pm.year.doc', { formNo: doc.formNo }),
+    docLine: doc.formNo ? t('pm.year.doc', { formNo: doc.formNo }) : '',
     note: t('pm.year.note', { today }),
     machine: t('pm.year.machine'),
     category: t('pm.year.category'),

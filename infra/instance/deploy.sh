@@ -67,6 +67,8 @@ free_space() {
 
 prepare() {
   "$UPTIMO_DIR/instance/refresh-env.sh"
+  # refresh-env.sh may have rewritten SITE_ADDRESS, and compose prefers the shell's value to .env's: read it again.
+  set -a; . ./.env; set +a
   aws ecr get-login-password --region "$AWS_REGION" |
     docker login --username AWS --password-stdin "$ECR_REGISTRY"
 }
@@ -115,8 +117,19 @@ rollback() {
   echo "rolled back to $previous"
 }
 
+# A company added or removed (infra/COMPANIES.md): Caddy restarts on the running release with the new address list
+# and gets each new address its certificate. The API and worker keep running; only Caddy restarts (a few seconds).
+addresses() {
+  prepare
+  if [ -z "$current" ]; then echo "nothing is running yet; deploy first"; exit 1; fi
+  IMAGE_TAG="$current" docker compose up -d caddy
+  healthy || { echo "WARNING: health failed after the address change"; exit 1; }
+  echo "caddy answers for: $SITE_ADDRESS"
+}
+
 case "${1:-}" in
-  deploy) deploy "${2:?usage: deploy.sh deploy <tag> | rollback}" ;;
+  deploy) deploy "${2:?usage: deploy.sh deploy <tag> | rollback | addresses}" ;;
   rollback) rollback ;;
-  *) echo "usage: deploy.sh deploy <tag> | rollback"; exit 1 ;;
+  addresses) addresses ;;
+  *) echo "usage: deploy.sh deploy <tag> | rollback | addresses"; exit 1 ;;
 esac

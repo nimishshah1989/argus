@@ -20,4 +20,25 @@ fi
 jq -er '"MIGRATION_DATABASE_URL=" + .MIGRATION_DATABASE_URL, "ROUTER_DATABASE_URL=" + .MIGRATION_DATABASE_URL,
   "APP_API_PASSWORD=" + .APP_API_PASSWORD' \
   <<<"$secret" > migrate.env
+# The addresses Caddy answers for (infra/COMPANIES.md): Terraform keeps them in one parameter, so adding a company
+# never touches the server's user data (changing it would replace the server). A missing parameter, or a server role
+# that may not read it, keeps .env's value. Only host-name characters pass, so the value cannot inject a line.
+SITE_PARAMETER="${SITE_PARAMETER:-/uptimo/site-address}"
+if site="$(aws ssm get-parameter --name "$SITE_PARAMETER" --region "$AWS_REGION" \
+  --query Parameter.Value --output text 2>/dev/null)"; then
+  # The address the server was built with (its user data) stays first, so a wrong parameter cannot take the main
+  # company's address away: one that does not start with it is ignored.
+  if [[ "$site" =~ ^[a-z0-9.:,\ -]+$ ]]; then
+    grep -q '^BASE_SITE_ADDRESS=' .env || printf 'BASE_SITE_ADDRESS="%s"\n' "${SITE_ADDRESS%%,*}" >> .env
+    base="$(sed -n 's/^BASE_SITE_ADDRESS="\{0,1\}\([^",]*\).*/\1/p' .env)"
+  fi
+  if ! [[ "$site" =~ ^[a-z0-9.:,\ -]+$ ]]; then
+    echo "site address parameter ignored: not a list of host names"
+  elif [ -z "$base" ] || [ "${site%%,*}" != "$base" ]; then
+    echo "site address parameter ignored: it must start with $base"
+  else
+    sed -i "s|^SITE_ADDRESS=.*|SITE_ADDRESS=\"$site\"|" .env
+    echo "site addresses: $site"
+  fi
+fi
 echo "env refreshed"

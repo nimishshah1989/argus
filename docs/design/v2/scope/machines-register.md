@@ -150,3 +150,7 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Every line, soonest first, with All / Expired / Inside the reminder           | S82b                | new  | kit table; a row opens the machine page on that line (`?service=<line>`)                         |
 | Excel of every line                                                           | S82b                | new  | Download Excel beside the register choice                                                        |
 | The machine list's document bar                                               | Bhaven row 24       | kept | not drawn on this view (the lines are not the machines register document), as on the map         |
+
+- 29 Dec (ADR 0362): the document number shows only when this company has typed one in its document details; a
+  company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
+  Nothing was removed.
