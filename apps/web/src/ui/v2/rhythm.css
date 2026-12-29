@@ -491,3 +491,11 @@
     }
   }
 }
+
+/* 31. A table's search box is wide enough for its own prompt on a computer ("Search 15 similar breakdowns", which
+   220 px cut to "breakdow"). Phones keep the full-width box. */
+@media (min-width: 761px) {
+  .v2-app .v2-table-bar .v2-table-search {
+    width: 280px;
+  }
+}
