@@ -103,12 +103,8 @@ export const ladderSpec: CrudSpec<RuleReply> = {
       delayText(row, c),
     ].join(' · '),
   }),
+  // The trigger is the row's name (first column), so it has no column of its own (29 Dec 2026: it showed twice).
   columns: [
-    {
-      labelKey: 'plant.ladder.trigger',
-      cell: (row, c) => triggerText(row.trigger, c),
-      sortKey: (row) => row.trigger,
-    },
     {
       labelKey: 'plant.ladder.severity',
       cell: (row, c) => severityText(row.severityMin, c),

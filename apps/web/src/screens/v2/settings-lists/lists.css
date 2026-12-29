@@ -1,0 +1,43 @@
+/* The lists hub (29 Dec 2026): one card per list, name and count on a line, then what it is for. Tokens only. */
+.v2-app .v2-lists-hub {
+  --v2-short-table: 100%;
+}
+.v2-app .v2-lists-hub > * {
+  align-self: stretch;
+}
+.v2-app .v2-lists-hub > :is(h2, p) {
+  align-self: flex-start;
+}
+.v2-app .v2-lists-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-app .v2-lists-tiles a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px var(--space-v2-inner);
+  height: 100%;
+  padding: 12px var(--space-v2-pad);
+  border: 1px solid var(--color-v2-line);
+  border-radius: 14px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  text-decoration: none;
+}
+.v2-app .v2-lists-tiles a:hover {
+  border-color: var(--color-v2-control-line);
+  box-shadow: var(--shadow-v2-rest);
+}
+.v2-app .v2-lists-count {
+  color: var(--color-v2-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.v2-app .v2-lists-what {
+  grid-column: 1 / -1;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+}

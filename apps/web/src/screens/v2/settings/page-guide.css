@@ -5,7 +5,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-v2-inner);
-  margin: 0 0 var(--space-v2-gap);
+  margin: 0;
   padding: var(--space-v2-inner) var(--space-v2-pad);
   border: 1px solid var(--color-v2-action-line);
   border-radius: var(--radius-xl);

@@ -63,7 +63,7 @@
   margin: 0 0 2px;
 }
 .v2-app .v2-settings-tabs {
-  margin-bottom: var(--space-v2-inner);
+  margin: 0;
 }
 
 /* Settings' Back link at the top of its menu (in the rail's place), pointing back. */
