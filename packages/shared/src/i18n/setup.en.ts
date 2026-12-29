@@ -33,6 +33,8 @@ export const setupEn = {
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.columns':
     'The template has: {{columns}}. * must be filled. Nothing is saved until you check the rows and press Load.',
+  'setup.step.services': 'Services',
+  'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',
   'setup.status.none': 'Not started',
   'setup.status.link': 'On its own page',

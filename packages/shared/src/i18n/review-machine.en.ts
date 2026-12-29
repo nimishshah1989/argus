@@ -30,6 +30,8 @@ export const reviewMachineEn = {
   'review.upkeep.pm.none': 'No PM dates are planned for this machine yet.',
   'review.upkeep.records.title': 'Extended warranty, AMC and legal compliance',
   'review.upkeep.records.change': 'Add or change',
+  'review.upkeep.change': 'Change',
+  'review.upkeep.col.change': 'Change',
   'review.upkeep.amc.title': 'AMC / extended warranty',
   'review.upkeep.amc.none': 'No AMC or warranty is recorded for this machine.',
   'review.upkeep.legal.title': 'Legal compliance (tests and calibrations)',

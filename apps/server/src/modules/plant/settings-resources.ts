@@ -13,6 +13,7 @@ import { clock, machines, SEGMENT_OFF } from './settings-machine.js';
 import { pmPlans } from './settings-pm.js';
 import { pmTypes } from './settings-pm-types.js';
 import { registers } from './settings-registers.js';
+import { serviceTypes } from './settings-service-types.js';
 import {
   exists,
   hasOtherActiveShift,
@@ -214,4 +215,5 @@ export const RESOURCES: readonly Resource[] = [
   pmPlans,
   pmTypes,
   registers,
+  serviceTypes,
 ];

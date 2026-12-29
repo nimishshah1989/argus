@@ -37,6 +37,8 @@ const DATED_TABLES: Record<string, string> = {
     'ADR 0340, 29 Dec 2026: phones and code screens linked for Floor Mode (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
   floor_log:
     'ADR 0340, 29 Dec 2026: the append-only Floor Mode log (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
+  service_type:
+    'ADR 0343, 29 Dec 2026: the AMC, warranty, legal test and calibration types a plant keeps (Nimish, card "Approve, build it", 29 Dec)',
   floor_key:
     'ADR 0340, 29 Dec 2026: the gate-code key no login may read (Nimish, thread "Build Floor Mode HR system", 29 Dec)',
 };

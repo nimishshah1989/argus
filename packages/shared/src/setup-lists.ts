@@ -17,6 +17,7 @@ export const SETUP_LISTS: Partial<
   people: { defaultShift: 'shifts' },
   'pm-plans': { machineCode: 'machines', category: 'machineTypes', pmType: 'pmTypes' },
   'pm-checklists': { category: 'machineTypes', pmType: 'pmTypes' },
+  services: { machineCode: 'machines' },
 };
 
 /**

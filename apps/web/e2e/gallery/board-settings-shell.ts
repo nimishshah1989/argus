@@ -34,7 +34,7 @@ export const MENU = [
   'a: PM plans',
   // The PMs of each kind of machine (ADR 0278), for whoever plans PMs.
   'a: PM setup',
-  'a: Asset regist',
+  'a: Services',
   'a: Duty roster',
   'a: Escalation l',
   'a: Severity and',
