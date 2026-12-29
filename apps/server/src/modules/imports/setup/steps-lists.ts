@@ -109,13 +109,15 @@ const LEVEL_BY_WORD = new Map(
   ROSTER_LEVELS.map((word) => [fold(word), word === 'Vendor' ? 'vendor' : word]),
 );
 const rosterWriter = () => resourceWriter(rosterResource);
+/** The roster is read in a window of days; a file may name any day, so it reads them all. */
+const ALL_DAYS = { from: '2000-01-01', to: '2999-12-31' };
 
 /** The duty roster: one row per day, shift and person; a row found again changes only its level. */
 export const dutyRoster: StepRunner = {
   async load(tx) {
     const shifts = byCode(await settingsWriter('shifts').list(tx));
     const people = await listPersonAdmin(tx);
-    const lines = await rosterWriter().list(tx);
+    const lines = await rosterWriter().list(tx, ALL_DAYS);
     return (values) => {
       const shift = shifts.get(fold(values.shiftCode));
       if (!shift)
@@ -139,7 +141,7 @@ export const dutyRoster: StepRunner = {
       };
     };
   },
-  count: async (tx) => (await rosterWriter().list(tx)).length,
+  count: async (tx) => (await rosterWriter().list(tx, ALL_DAYS)).length,
   create: (tx, ctx, body) => rosterWriter().create(tx, ctx, body),
   update: (tx, ctx, target) => rosterWriter().update(tx, ctx, target),
   from: { shiftId: 'shiftCode', personId: 'person' },
