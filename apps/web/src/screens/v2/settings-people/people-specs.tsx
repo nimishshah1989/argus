@@ -133,7 +133,7 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
     },
   ],
   // 29 Dec (Nimish: "the table is just keeping on going horizontal"): seven short columns that fit a laptop, the
-  // name's grey line only the job title, and Edit and Open together at the right edge of every row.
+  // name's grey line only the job title, and one button at the right edge of every row (Open holds the details).
   look: (row, c) => ({
     title: row.name,
     sub: [row.title, row.pending ? c.t('people.pending') : null].filter(Boolean).join(' · '),
@@ -176,6 +176,7 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
   open: {
     labelKey: (row, c) => openWord(c.lookups.logins as LoginAdmin[], row.id),
     href: (row) => personHref(row.id),
+    only: true,
   },
 };
 

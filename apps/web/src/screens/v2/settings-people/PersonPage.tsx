@@ -6,6 +6,7 @@ import { usePersonDraft, type PersonProps } from './person-draft.js';
 import { useRunPlan } from './access-save.js';
 import { PersonLogin } from './person-login.js';
 import { PersonAreas } from './person-areas.js';
+import { PersonDetails } from './person-details.js';
 import './people.css';
 import { LEVELS, baseOfLevel, type Level } from './levels.js';
 
@@ -112,6 +113,7 @@ function Head({ d, p }: { d: Draft; p: PersonProps }) {
     <>
       <h2 className="v2-h2">{p.person.name}</h2>
       <p className="v2-sub">{facts.filter(Boolean).join(' · ')}</p>
+      <PersonDetails person={p.person} onOff={p.onClose} />
       {d.now && !d.now.level && d.now.role ? (
         <p className="v2-sub">{t('people.ownRights', { name: d.now.role.name ?? '' })}</p>
       ) : null}

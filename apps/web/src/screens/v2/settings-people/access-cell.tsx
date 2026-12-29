@@ -46,9 +46,9 @@ export function LevelCell({ personId, active }: { personId: string; active: bool
 }
 
 /**
- * The four parts of the app, always in the same four places so they line up down the list (29 Dec): the part's name in
- * full ink for all of it, grey and underlined with dots for some of it (the purple "···" pill read as nothing), an
- * empty place for none. A person with no login has nothing to show.
+ * The four parts of the app, always in the same four places so they line up down the list (29 Dec): the part's name for
+ * all of it, the name and "(part)" for some of it (no legend needed), an empty place for none. A person with no login
+ * has nothing to show.
  */
 export function AccessCell({ personId }: { personId: string }) {
   const { t } = useTranslation();
@@ -66,6 +66,9 @@ export function AccessCell({ personId }: { personId: string }) {
             title={t(`people.mark.${state}`, { area: t(`people.area.${area}`) })}
           >
             {state === 'off' ? null : t(`people.area.${area}`)}
+            {state === 'part' ? (
+              <span className="v2-people-part">{t('people.mark.partWord')}</span>
+            ) : null}
           </span>
         );
       })}
