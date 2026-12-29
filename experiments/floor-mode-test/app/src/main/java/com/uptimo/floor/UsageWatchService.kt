@@ -332,10 +332,14 @@ class UsageWatchService : Service() {
             cameraCoverLogged = true
         }
         else if (!camCover) cameraCoverLogged = false
-        // Calls always win: while a real call rings or is on, and for 3 minutes after the cover's
-        // Call button while a calling app is in front, nothing is covered on the main screen.
-        val callFront = lastResumed?.substringBefore('/')?.let { it in dialers || it == "com.android.phone" } == true
-        val callPass = callRingingOrOn() || (now < callButtonUntil && callFront)
+        // Calls always win, but only for the calling app itself: while a real call rings or is on,
+        // or for 3 minutes after the cover's Call button, the screen is left uncovered as long as a
+        // calling app is the one in front (even if a wrong "still open" screen would cover it).
+        // Instagram, Chrome or the camera opened over a call are in front, so they are covered.
+        val callOnlyNow = PhoneApps.get(this).callOnlyDialer
+        val callFront = lastResumed?.substringBefore('/')?.let {
+            it in dialers || it == "com.android.phone" || (it == callOnlyNow && callRingingOrOn()) } == true
+        val callPass = callFront && (callRingingOrOn() || now < callButtonUntil)
         val block = !callPass && (camCover || FloorRules.shouldCover(onScreen, packageName, allow, phoneAllowed, pickerApps, p.pickerPassUntil, now))
         if (block) showCover() else hideCover()
     }
