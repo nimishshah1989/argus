@@ -1,0 +1,1 @@
+- Company setup: a Logins file makes logins with one-time first passwords shown once, never changes an existing login, and waits for a second admin when "give access" approval is on.

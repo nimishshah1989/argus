@@ -37,6 +37,7 @@ const PAGE: Record<SetupStep, string> = {
   'pm-types': '/settings/pm-types',
   'service-types': '/settings/registers',
   'duty-roster': '/settings/roster',
+  logins: '/settings/people',
 };
 
 /** The settings page that lists a step's rows. */

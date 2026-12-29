@@ -16,6 +16,9 @@ import { withLevels } from './level-bulk.js';
 import { PeopleAccess } from './people-access.js';
 import { UploadPanel } from '../setup/Upload.js';
 
+const PEOPLE_STEP = 'people' as const;
+const LOGINS_STEP = 'logins' as const;
+
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
 function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
   const list = defineResource<unknown, Row>(spec).useList();
@@ -53,7 +56,16 @@ function Page<Row extends CrudRow>({
     <CrudPage
       spec={spec}
       lead={lead ? <Takeaway data={lead} /> : null}
-      tools={upload ? (add) => <UploadPanel step="people" add={add} /> : undefined}
+      tools={
+        upload
+          ? (add) => (
+              <>
+                <UploadPanel step={PEOPLE_STEP} add={add} named />
+                <UploadPanel step={LOGINS_STEP} named />
+              </>
+            )
+          : undefined
+      }
     />
   );
 }
