@@ -75,7 +75,8 @@
   /* Off is a light, outlined track so it can't be read as on (29 Dec sweep: a grey track next to the dark "on" track
      made five switched-off approvals look switched on). */
   background: var(--color-v2-track);
-  box-shadow: inset 0 0 0 1px var(--color-v2-control-line);
+  outline: 1px solid var(--color-v2-control-line);
+  outline-offset: -1px;
   transition: background var(--motion-v2-fast);
 }
 .v2-switch-track::after {
@@ -92,7 +93,7 @@
 }
 .v2-switch[aria-checked='true'] .v2-switch-track {
   background: var(--color-v2-accent);
-  box-shadow: none;
+  outline-color: transparent;
 }
 .v2-switch[aria-checked='true'] .v2-switch-track::after {
   left: 22px;
