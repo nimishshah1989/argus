@@ -270,6 +270,23 @@
     transform: rotate(180deg);
   }
 }
+/* A section's own menu in the rail's place (Settings): wide enough for its names, scrolling inside if it must. */
+.v2-rail-own {
+  overflow-y: auto;
+}
+@media (min-width: 761px) {
+  .v2-frame[data-rail='own'] {
+    grid-template-columns: 264px minmax(0, 1fr) 0;
+  }
+  .v2-frame[data-rail='own'] .v2-rail {
+    width: 264px;
+  }
+}
+@media (max-width: 760px) {
+  .v2-frame[data-rail='own'] .v2-rail {
+    width: min(320px, 86vw);
+  }
+}
 /* The fold button sits at the foot of the rail, from 761 px; a phone has the header's menu button instead. */
 .v2-rail-pin {
   display: none;

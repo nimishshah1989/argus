@@ -37,6 +37,7 @@ export type NavItem = {
 /** The rail: one link per section the login may open, and the way out to the desk; arrows move along it. */
 function Rail({
   nav,
+  own,
   menu,
   inert,
   at,
@@ -45,6 +46,8 @@ function Rail({
   onPin,
 }: {
   nav: NavItem[];
+  /** A section's own menu in the rail's place (Settings, 29 Dec 2026): one menu, not the app's and the section's. */
+  own?: ReactNode;
   menu: boolean;
   inert: boolean;
   /** Open with its names unless folded to icons (ADR 0234). */
@@ -63,32 +66,58 @@ function Rail({
       aria-modal={menu ? true : undefined}
       aria-label={menu ? t('analytics.menu') : undefined}
     >
-      <nav
-        className="v2-rail"
-        aria-label={t('analytics.menu')}
-        onKeyDown={(e) => (menu && e.key === 'Tab' ? trap(e) : arrows(e))}
-      >
-        {nav
-          .filter((item) => !item.under)
-          .map((item) => {
-            const subs = nav.filter((sub) => sub.under === item.id);
-            const link = (one: NavItem) => <RailLink key={one.id} item={one} at={at} onGo={onGo} />;
-            return subs.length === 0 ? (
-              link(item)
-            ) : (
-              <div
-                key={item.id}
-                className="v2-rail-group"
-                data-current={subs.some((sub) => sub.current) || undefined}
-              >
-                {link(item)}
-                <div className="v2-rail-sub">{subs.map(link)}</div>
-              </div>
-            );
-          })}
-        <PinButton pinned={pinned} onPin={onPin} />
-      </nav>
+      {own ? (
+        <div className="v2-rail v2-rail-own">{own}</div>
+      ) : (
+        <AppNav {...{ nav, menu, at, onGo, pinned, onPin }} />
+      )}
     </div>
+  );
+}
+
+/** The app's own menu in the rail: one link per section, grouped where a section has sub-pages. */
+function AppNav({
+  nav,
+  menu,
+  at,
+  onGo,
+  pinned,
+  onPin,
+}: {
+  nav: NavItem[];
+  menu: boolean;
+  at?: string;
+  onGo: () => void;
+  pinned: boolean;
+  onPin: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <nav
+      className="v2-rail"
+      aria-label={t('analytics.menu')}
+      onKeyDown={(e) => (menu && e.key === 'Tab' ? trap(e) : arrows(e))}
+    >
+      {nav
+        .filter((item) => !item.under)
+        .map((item) => {
+          const subs = nav.filter((sub) => sub.under === item.id);
+          const link = (one: NavItem) => <RailLink key={one.id} item={one} at={at} onGo={onGo} />;
+          return subs.length === 0 ? (
+            link(item)
+          ) : (
+            <div
+              key={item.id}
+              className="v2-rail-group"
+              data-current={subs.some((sub) => sub.current) || undefined}
+            >
+              {link(item)}
+              <div className="v2-rail-sub">{subs.map(link)}</div>
+            </div>
+          );
+        })}
+      <PinButton pinned={pinned} onPin={onPin} />
+    </nav>
   );
 }
 
@@ -169,6 +198,8 @@ const remeasure = (e: TransitionEvent) =>
 
 export type ShellProps = {
   nav: NavItem[];
+  /** Drawn in the rail's place instead of `nav` (a section with its own menu, such as Settings). */
+  rail?: ReactNode;
   title: string;
   /** The plant's name, printed beside the title. */
   plant?: string;
@@ -196,6 +227,7 @@ export type ShellProps = {
  */
 export function Shell({
   nav,
+  rail,
   title,
   plant,
   search,
@@ -218,7 +250,7 @@ export function Shell({
       className="v2-app v2-frame"
       data-drawer={drawer !== null}
       data-menu={ui.menu}
-      data-rail={pinned ? 'pinned' : 'slim'}
+      data-rail={rail ? 'own' : pinned ? 'pinned' : 'slim'}
       onTransitionEnd={remeasure}
     >
       <Rail
@@ -226,7 +258,7 @@ export function Shell({
         menu={ui.menu}
         inert={covered || ui.search}
         onGo={() => ui.setMenu(false)}
-        {...{ at, pinned, onPin: togglePin }}
+        {...{ at, pinned, onPin: togglePin, own: rail }}
       />
       {ui.menu ? <ScrimButton onClose={() => ui.setMenu(false)} /> : null}
       <div className="v2-main" inert={covered || ui.search || ui.menu}>
