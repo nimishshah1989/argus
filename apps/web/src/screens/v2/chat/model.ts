@@ -29,6 +29,18 @@ export const unreadTotal = (threads: readonly ThreadSummary[]): number =>
 export const unreadChats = (threads: readonly ThreadSummary[]): number =>
   threads.filter((t) => t.unread > 0).length;
 
+/** A ticket's chat and its unread count, for the chat mark on a Desk ticket row. */
+export type TicketChat = { threadId: string; unread: number };
+
+/** Each ticket that has a chat, by ticket id: the Desk marks its row and opens that chat on a tap. */
+export function ticketChats(threads: readonly ThreadSummary[]): ReadonlyMap<string, TicketChat> {
+  const byTicket = new Map<string, TicketChat>();
+  for (const t of threads) {
+    if (t.kind === 'ticket' && t.workId) byTicket.set(t.workId, { threadId: t.id, unread: t.unread });
+  }
+  return byTicket;
+}
+
 /** The ticks of your own message: sent, delivered to every other phone, read by some, or read by all (ADR 0128). */
 export type Tick = 'sent' | 'delivered' | 'some' | 'all';
 export function tickOf(m: Pick<Message, 'readBy' | 'deliveredTo' | 'recipients'>): Tick {
