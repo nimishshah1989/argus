@@ -119,3 +119,8 @@
   margin-inline-start: 6px;
   vertical-align: middle;
 }
+
+/* 30 Dec re-walk: the three columns end on one line. */
+.v2-app .tmb-cols {
+  align-items: stretch;
+}

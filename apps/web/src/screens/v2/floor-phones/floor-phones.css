@@ -297,3 +297,12 @@
   vertical-align: middle;
   white-space: nowrap;
 }
+/* 30 Dec re-walk: on a phone the one-line cells made the table wider than the screen and the whole page scrolled
+   sideways. Below 760 px the table scrolls inside its own card; the page stays put. */
+@media (max-width: 760px) {
+  .v2-app .v2-fp-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
