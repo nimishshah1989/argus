@@ -83,3 +83,7 @@ Nothing removed.
 | "Failure codes is 21%" line on Lists | takeaway       | removed | coordinator ask; the counts are on the cards                             |
 
 Nothing else removed.
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.

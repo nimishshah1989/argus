@@ -15,3 +15,7 @@ New screen, no v1 page. Route `/settings/audit-pack`, for admin and head (capabi
 - 29 Dec (settings button check): each register's Open goes to the page that holds its records (Machines settings, PM
   dates, Breakdowns, Reports, Asset register, Spares, Audit trail); it did nothing. A machine never given a criticality
   counts as B, as Settings > Machines shows it, so the pack no longer says "34 have no criticality". Nothing was removed.
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.

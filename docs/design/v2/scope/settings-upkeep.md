@@ -77,3 +77,7 @@ Nothing removed. Add one stays the list's own Add button.
 | Remind days per heading                                       | Bhaven's tool, 29 Dec | new   | On each card; saving writes every line of that heading                     |
 | Upload a services file, download the template                 | Nimish, 29 Dec        | new   | Card under the headings (same step as company setup)                       |
 | Add and change a line on a machine                            | Nimish, 29 Dec        | moved | Machine page card (see machine.md); this page keeps the full list          |
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
