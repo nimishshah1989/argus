@@ -72,12 +72,26 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Left: "Spare cost is blank on 3514 breakdowns" and "atc" on Team Focus and Action Center are engine text pinned by
   fixtures/answer-key/team-focus.json; "8.13 /day" comes from the kit's meaning units (ui/meaning).
 
-## Round 8 (this PR)
+## Round 8 (PR 1285, merged 29 Dec 23:17Z)
 
 - Today, Response and repair cards: the second line starts a sentence of its own ("Minutes from a breakdown being
   reported to work starting", "Hands-on minutes per breakdown"), so it no longer reads as a loose half of the line above.
 - Monthly and Annual report: when the longest breakdown is a near tie with the next, the line says "about as long as the
   next longest" instead of "1.0× the next longest".
+
+## Round 9 (this PR, seed plan/analytics-polish-r9-seed)
+
+- Guide: the ~50 "Open this figure — <name>" links lost their space after the dash, because `.v2-link` is inline-flex
+  and drops a space standing alone between two children. The dash now sits between no-break spaces, which inline-flex keeps; the figure name stays in its own span. The seed adds
+  the Guide's scope record (docs/design/v2/scope/guide.md), which it never had.
+
+## Fourth walk (main bd5d2c1, 30 Dec ~05:00 IST): 14 of 37 pass
+
+Per-page lines are in /mnt/project-files/design-sweep/LIST.md (Analytics and reports). What still fails is mostly kit
+(EngineTable "1585", tables wider than their card under the pinned button, header name cut on drill pages, empty
+commentary rows, chart-label decimals), engine text pinned by answer keys ("3514", "atc", "EE/MM/LBLB"), or test pins
+(Manpower tile "2459", Team Focus 2-decimal hours). Figures fault to report: Today per-machine drill formula
+"5,521.8 ÷ 141 = 47.18" does not add up.
 
 ## Handed to the shared-parts thread (kit)
 
