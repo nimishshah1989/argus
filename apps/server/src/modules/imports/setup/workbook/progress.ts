@@ -52,17 +52,23 @@ function counted(
 
 function pmLine(
   pm: ProgressFacts['pm'],
+  said: number | null | undefined,
 ): Pick<SetupListProgress, 'done' | 'total' | 'percent' | 'state' | 'missing'> {
   const { machines, covered, typesWithout } = pm;
-  const percent = machines === 0 ? 0 : pct(covered, machines);
-  const state = machines > 0 && percent >= 100 ? 'done' : covered > 0 ? 'partial' : 'empty';
+  // Counted over the machines the company said it has, or over those held if more: one machine of 40 with a plan
+  // is not "1 of 1".
+  const total = Math.max(said ?? 0, machines);
+  const percent = total === 0 ? 0 : pct(covered, total);
+  const state = total > 0 && percent >= 100 ? 'done' : covered > 0 ? 'partial' : 'empty';
   const missing =
     machines === 0
       ? 'Add machines first'
       : typesWithout.length
         ? `No PM plan yet for ${typesWithout.join(', ')}`
-        : '';
-  return { done: covered, total: machines, percent, state, missing };
+        : covered < total
+          ? 'Plans cover every machine added so far'
+          : '';
+  return { done: covered, total, percent, state, missing };
 }
 
 function listLine(done: number, notKept: boolean) {
@@ -90,7 +96,7 @@ function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress 
     return { ...base, ...counted(done, targets?.machines, ['machine', 'machines']) };
   if (step === 'people')
     return { ...base, ...counted(done, targets?.people, ['person', 'people']) };
-  if (step === 'pm-plans') return { ...base, ...pmLine(facts.pm) };
+  if (step === 'pm-plans') return { ...base, ...pmLine(facts.pm, facts.targets?.machines) };
   return { ...base, ...listLine(done, targets?.notKept.includes(step) ?? false) };
 }
 

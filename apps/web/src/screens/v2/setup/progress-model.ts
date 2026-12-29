@@ -12,10 +12,15 @@ export function progressGroups(progress: SetupWorkbookProgress): {
 }
 
 /** The must-have lists furthest from done, at most two, so the lead names where to work next. */
+/** Rows a must-have list still needs: against its total when it has one, else one row. */
+const rowsLeft = (l: SetupListProgress): number =>
+  l.total === null ? 1 : Math.max(l.total - l.done, 0);
+
+/** The two must-have lists with the most rows still to add (39 machines before an empty shift list). */
 export function biggestGaps(progress: SetupWorkbookProgress): SetupListProgress[] {
   return progress.lists
     .filter((l) => l.must && (l.percent ?? 0) < 100)
-    .sort((a, b) => (a.percent ?? 0) - (b.percent ?? 0))
+    .sort((a, b) => rowsLeft(b) - rowsLeft(a))
     .slice(0, 2);
 }
 

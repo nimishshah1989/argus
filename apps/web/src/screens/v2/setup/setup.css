@@ -201,7 +201,41 @@
 .v2-setup-targets input {
   width: 8rem;
 }
+/* On a phone each list is a small card of its own: its name and Open on one line, the bar, then the count and what is
+   left. No sideways scroll and no cut-off column. */
 @media (max-width: 760px) {
+  .v2-setup-progress .v2-table {
+    min-width: 0;
+  }
+  .v2-setup-progress thead {
+    display: none;
+  }
+  .v2-setup-progress tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px var(--space-v2-inner);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  .v2-setup-progress tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    grid-column: 1 / -1;
+  }
+  .v2-setup-progress tbody th[scope='row'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .v2-setup-progress tbody td.v2-row-action {
+    position: static;
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+  }
+  .v2-setup-book {
+    overflow-x: auto;
+  }
   .v2-card.v2-setup-hero {
     grid-template-columns: 1fr;
     justify-items: start;

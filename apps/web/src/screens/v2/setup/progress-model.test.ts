@@ -43,7 +43,7 @@ describe('setup progress page (S89)', () => {
   });
 
   it('names the two must-have lists furthest from done, an unknown total first', () => {
-    expect(biggestGaps(progress).map((l) => l.step)).toEqual(['shifts', 'people']);
+    expect(biggestGaps(progress).map((l) => l.step)).toEqual(['machines', 'people']);
   });
 
   it('adds up rows to fix and rows a checked workbook would load', () => {

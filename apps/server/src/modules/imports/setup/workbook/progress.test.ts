@@ -35,6 +35,8 @@ describe('setup progress (ADR 0361)', () => {
     );
     // 2 answers + 1 segment + 1 machine + 1 person of 2 + 1 + 1 + 40 + 25 + 40 rows.
     expect(out.percent).toBe(4);
+    // PM plans count over the 40 machines the company said it has, not the 1 held so far.
+    expect(out.lists.find((l) => l.step === 'pm-plans')).toMatchObject({ done: 0, total: 40 });
     // A demo-size plant: 37 of 40 machines, 19 of 25 people, PM over 36 of 40.
     const most = workOut(
       facts({
