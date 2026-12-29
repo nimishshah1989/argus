@@ -10,6 +10,7 @@ import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { loginsTakeaway, peopleTakeaway } from './model.js';
 import { loginsSpec, peopleSpec } from './people-specs.js';
 import { holds } from '../../../data/index.js';
+import { PeopleAccess } from './people-access.js';
 
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
 function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
@@ -46,18 +47,21 @@ function Page<Row extends CrudRow>({
 
 function People() {
   const { t } = useTranslation();
-  const lead = peopleTakeaway(useRows<PersonAdmin>(peopleSpec));
+  const rows = useRows<PersonAdmin>(peopleSpec);
+  const lead = peopleTakeaway(rows);
   return (
-    <Page
-      spec={peopleSpec}
-      lead={
-        lead && {
-          text: t('people.takeaway.noPhone', lead),
-          tone: lead.noPhone > 0 ? 'risk' : 'neutral',
-          tag: t('people.title'),
+    <PeopleAccess people={rows}>
+      <Page
+        spec={peopleSpec}
+        lead={
+          lead && {
+            text: t('people.takeaway.noPhone', lead),
+            tone: lead.noPhone > 0 ? 'risk' : 'neutral',
+            tag: t('people.title'),
+          }
         }
-      }
-    />
+      />
+    </PeopleAccess>
   );
 }
 
