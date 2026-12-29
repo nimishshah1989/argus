@@ -225,7 +225,11 @@ function ListRow({ line, inUse }: { line: SetupListProgress; inUse: boolean }) {
         {sub ? <span className="v2-crud-hint v2-setup-sub">{sub}</span> : null}
       </th>
       <td>
-        {showsBar(line, inUse) ? <Bar percent={line.percent ?? 100} tone={barTone(line)} /> : <NoBar />}
+        {showsBar(line, inUse) ? (
+          <Bar percent={line.percent ?? 100} tone={barTone(line)} />
+        ) : (
+          <NoBar />
+        )}
       </td>
       <td className="v2-setup-done">{doneText(line, t)}</td>
       <td>{leftText(line, t)}</td>
@@ -328,7 +332,9 @@ function CompanyRow({ progress }: { progress: SetupWorkbookProgress }) {
         <span className="v2-crud-hint v2-setup-sub">{t('setupBook.company.sub')}</span>
       </th>
       <td>{answered ? <Bar percent={100} tone="good" /> : <NoBar />}</td>
-      <td className="v2-setup-done">{t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}</td>
+      <td className="v2-setup-done">
+        {t(answered ? 'setupBook.company.answered' : 'setupBook.company.notYet')}
+      </td>
       <td colSpan={2}>
         {answered ? (
           <>
