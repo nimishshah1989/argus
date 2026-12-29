@@ -19,13 +19,18 @@ import {
 } from '../../kernel/index.js';
 import { accessRoleOf, findLogin, grantsOf, requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
-import { approvalsReply, mayDecide, nameOf } from './approvals-engine.js';
+import { approvalsReply, mayDecide, nameOf, oneAdmin } from './approvals-engine.js';
 import { lockChange, readSwitches, saveChange, writeSwitches } from './repo/approvals.js';
 import type { StoredChange } from './repo/approvals.js';
 
 const URL = '/api/v1/approvals';
 const FORBIDDEN = refuse(403, 'forbidden', 'You do not have permission for this action');
 const UNKNOWN = refuse(404, 'not_found', 'Unknown approval', 'id');
+const ONE_ADMIN = refuse(
+  409,
+  'conflict',
+  'This plant has one admin. A change to access needs another admin to approve it, so this stays off until there are two.',
+);
 const DECIDED = refuse(409, 'conflict', 'This change was already decided or withdrawn');
 
 type Outcome = Refusal | { status: 200; body: unknown };
@@ -205,6 +210,12 @@ async function switches(pool: Pool, auth: AuthContext, on: readonly string[]): P
   const kinds = APPROVAL_KINDS.filter((kind) => on.includes(kind));
   return withTenant(pool, auth.tenantId, async (tx) => {
     const before = await readSwitches(tx);
+    if (
+      kinds.includes('access') &&
+      !before.includes('access') &&
+      (await oneAdmin(tx, auth.tenantId))
+    )
+      return ONE_ADMIN;
     if (before.join() !== kinds.join()) {
       await writeSwitches(tx, auth.tenantId, kinds);
       await audit.record(tx, {

@@ -32,6 +32,8 @@ export const approvalsEn = {
   'approvals.switch': 'Approval for "{{change}}"',
   'approvals.rule':
     'If the approver does not answer in 2 days, any admin may approve. A waiting change can be withdrawn by the person who made it.',
+  'approvals.oneAdmin':
+    'Needs a second admin: a change to access is approved by another admin, and this plant has one.',
   'approvals.readOnly': 'Only an admin who manages who sees what can turn these on or off.',
   'approvals.builtIn.title': 'Always on, built in (no switch)',
   'approvals.builtIn.handback': 'A fixed machine goes back to production',

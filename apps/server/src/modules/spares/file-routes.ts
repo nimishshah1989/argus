@@ -19,6 +19,7 @@ import { acceptName, collectReportNames, mergeName, queue } from './queue.js';
 import { P, guarded, parsed, priced, send } from './route-kit.js';
 import { checkStockFile, loadStockFile, uploadStockFile } from './stock-file.js';
 import { NO_BODY, contract } from '../../kernel/index.js';
+import { registerSparesApprovalGate } from './approval-gates.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const UPLOAD_MIME = 'application/octet-stream';
@@ -171,6 +172,7 @@ function registerQueue(app: FastifyInstance, pool: Pool): void {
 }
 
 export function registerFileRoutes(app: FastifyInstance, pool: Pool): void {
+  registerSparesApprovalGate(app);
   registerStock(app, pool);
   registerConsumption(app, pool);
   registerQueue(app, pool);

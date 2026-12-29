@@ -10,3 +10,6 @@
 .approvals-rule {
   margin-top: var(--space-8, 0.5rem);
 }
+.approvals-note {
+  display: block;
+}
