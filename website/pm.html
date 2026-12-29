@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <link rel="stylesheet" href="site.css?v=4315e987" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="site.js?v=512cf3a8" defer></script>
     <style>
@@ -78,6 +78,11 @@
         .ribbon-rail li a, .next-tiles h3 a, .attr-text .more, a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 44px; }
         .ribbon-rail li a { flex: 1; }
       }
+      /* round 3 fixes */
+      @media (min-width: 1024px) { .hero-stage { --phone-w: 300px; } }
+      @media (max-width: 767px) { .phones .frame-phone .shot-cap { justify-content: center; text-align: center; } }
+      .tap-cue { display: none; }
+      @media (max-width: 599px) { .tap-cue { display: block; margin-top: var(--s-2); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); } }
     </style>
   </head>
   <body>
@@ -131,6 +136,7 @@
                 <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM calendar</b></span>
                 <span class="screen"><img src="shots/app/pm-pmcal-1440.webp" srcset="shots/app/pm-pmcal-1440.webp 1440w, shots/app/pm-pmcal.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1646" alt="PM calendar for December 2026 into January: done PMs ticked green, scheduled PMs in blue (TC-10, CP-02, VC-07 on Mon 4 Jan, TC-11, TC-02), TC-06 waiting for production on 9 Jan." decoding="async" data-full="shots/app/pm-pmcal.webp" /></span>
               </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
               <p class="hero-keys"><span class="chip go">Done</span> <span class="chip info">Approved or scheduled</span> <span class="chip wait">Waiting for production</span></p>
             </figure>
             <figure class="shot frame-phone">
@@ -196,6 +202,7 @@
                       <span class="hotspot" style="--x:20%;--y:68%;--w:78%;--h:31.5%"><i>3</i></span>
                     </span></span>
                   </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
                   <ol class="legend"><li>The kinds of machine in the plant</li><li>Full PM, every 3 months, on all 14 machines of the type</li><li>What comes next on each machine</li></ol>
                 </figure>
               </div>
@@ -215,6 +222,7 @@
                       <span class="hotspot" style="--x:68%;--y:50%;--w:10.6%;--h:49.5%"><i>3</i></span>
                     </span></span>
                   </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
                   <ol class="legend"><li>How often, in days</li><li>Next due, and when it was last done</li><li>Points on the checklist</li></ol>
                 </figure>
               </div>
@@ -242,6 +250,7 @@
                 <span class="hotspot" style="--x:84.5%;--y:38.6%;--w:13.8%;--h:60.8%"><i>6</i></span>
               </span></span>
             </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
             <ol class="legend cols"><li><b>Waiting for production</b>: TC-06 and TC-12, until production agrees the day</li><li><b>Approved</b>: TC-11 and TC-02, the day is locked</li><li><b>Scheduled</b>, with people on it: VC-07 on Mon 4 Jan, Ivaan D and Reyansh G</li><li><b>Being worked</b>: the checklist is being filled in at the machine</li><li><b>Waiting for sign-off</b>: report filed, signatures to come</li><li><b>Done</b>: each with its report</li></ol>
           </figure>
           <p class="meta agreed-note">Moving a PM by more than 7 days, or skipping it, can be set to need a second person's approval.</p>
@@ -264,6 +273,7 @@
                 <span class="hotspot" style="--x:13.7%;--y:37.2%;--w:20.1%;--h:18.2%"><i>3</i></span>
               </span></span>
             </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
             <ol class="legend cols"><li>Open PM dates per day for the next 6 weeks: the week of Mon 4 Jan has 4</li><li>Not agreed: dates production has not yet agreed</li><li>Nobody on it: approved or scheduled, but no one put on it yet</li></ol>
           </figure>
         </div>
@@ -319,6 +329,7 @@
                   <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM analysis</b></span>
                   <span class="screen"><img src="shots/app/pm-pmana-1440.webp" srcset="shots/app/pm-pmana-1440.webp 1440w, shots/app/pm-pmana.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="PM analysis for 3 months: points ticked 99.2%, PMs with points left 8, average PM time 3 h 6 min, and average PM time by machine category." loading="lazy" decoding="async" data-full="shots/app/pm-pmana.webp" /></span>
                 </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
               </figure>
             </li>
           </ol>
@@ -341,6 +352,7 @@
                 <span class="hotspot" style="--x:63.6%;--y:78.1%;--w:14.6%;--h:17.4%"><i>3</i></span>
               </span></span>
             </button>
+<p class="tap-cue">Tap the screen to see it whole.</p>
             <ol class="legend cols"><li>AMC and warranty, legal test, calibration: each kind has its reminder, so many days before the date</li><li>AMC on TC-08 until 19 Jan 2027; warranty on VC-04 until 30 Jun 2027</li><li>Owner Tarak P, reminded 30 days before each date</li></ol>
           </figure>
         </div>

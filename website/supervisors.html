@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <link rel="stylesheet" href="site.css?v=4315e987" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="site.js?v=512cf3a8" defer></script>
     <style>
@@ -55,7 +55,7 @@
       .climb-line li.late::after { background: var(--stop); border-color: var(--stop); }
       .climb-line li.late::before { background: var(--stop); }
       .climb-at { font-size: var(--t-small); line-height: var(--lh-small); font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-      .climb-line .late .climb-at { color: var(--stop); }
+      .climb-line .late .climb-at { color: var(--stop-text); }
       .climb-line b { font-weight: 600; color: var(--ink); }
       .climb-line li > span:last-child { color: var(--ink-2); }
       .js .climb-line.wait li { opacity: 0; transform: translateX(-8px); }
@@ -83,9 +83,22 @@
       @media (min-width: 1024px) { .next-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       .story-rail a { min-width: var(--tap); }
       /* steps of a tour share one stage cell, so a step change never moves the page */
-      .js .tour-stage { display: grid; }
-      .js .tour-stage > .panel { grid-area: 1 / 1; }
-      .js .tour-stage > .panel.has-pair[hidden] { display: block !important; visibility: hidden; }
+      /* only from 1024, where the tour auto-plays; narrower screens show just the visible step, so no blank band under a short step */
+      @media (min-width: 1024px) {
+        .js .tour-stage { display: grid; }
+        .js .tour-stage > .panel { grid-area: 1 / 1; }
+        .js .tour-stage > .panel.has-pair[hidden] { display: block !important; visibility: hidden; }
+      }
+      /* below 1024 the stage has no mist panel behind it, so the role chip needs its own fill */
+      @media (max-width: 1023px) { .panel-text .chip { background: var(--mist); } }
+      /* phone width: the step buttons start on the section's left edge like everything else */
+      @media (max-width: 767px) { .tour-bar .clock { flex-basis: 100%; margin-right: 0; justify-content: flex-start; } .tour-bar { justify-content: flex-start; } }
+      /* heading-to-text gap when the lead is a pair of paragraphs, same as .sec-head .lead */
+      .sec-head .lead-pair { margin-top: var(--s-4); }
+      /* phone frames: keep the screen corners inside the app's bottom bar so no label is clipped */
+      .frame-phone .screen { border-radius: var(--r-l); }
+      /* tour screens carry no caption, so their frame bar keeps the Demo company label even on narrow phones */
+      @media (max-width: 399px) { .tour-stage .frame-bar > span:first-child { display: inline; } }
       /* below 768 the desktop screens are small: say that a tap opens the whole screen */
       @media (max-width: 767px) {
         .frame-laptop .frame::after { content: 'Tap to see the whole screen'; display: block; padding: var(--s-2) var(--s-3); font-size: var(--t-tag); line-height: var(--lh-tag); color: var(--ink-3); text-align: center; border-top: 1px solid var(--line); }
@@ -132,13 +145,13 @@
               <p class="lead">One screen for the shift, and the same picture on a TV in the shop. The supervisor stops chasing by phone and starts deciding.</p>
               <div class="btns">
                 <a class="btn" href="index.html#contact">Book a demo</a>
-                <a class="btn btn-2" href="#it-lands">See a breakdown land</a>
+                <a class="btn btn-2" href="#it-lands">Watch VC-07 arrive</a>
               </div>
             </div>
           </div>
           <div class="story-rail" id="vc07-ribbon">
-            <p class="sr-label"><b>One stop on VC-07</b> <span>This page tells one part of a single breakdown. Each stop on the line opens the page that tells it.</span></p>
-            <ol aria-label="One stop on VC-07">
+            <p class="sr-label"><b>One breakdown on VC-07, start to finish</b> <span>This page tells one part of it. Each point on the line opens the page that tells it.</span></p>
+            <ol aria-label="One breakdown on VC-07, start to finish">
               <li title="A coolant smell, written in VC-07's chat."><a data-page="floor" href="floor.html#before-it-stops">Before</a><span class="nolink">Before</span></li>
               <li title="VC-07 stops. Aarush reports it."><a data-page="floor" href="floor.html#three-steps">0 min</a><span class="nolink">0 min</span></li>
               <li class="here" title="The Desk and wall board show it."><a href="#it-lands" aria-current="step">On the Desk<span class="sr"> (This page)</span></a></li>
@@ -178,13 +191,12 @@
             <div class="tour-stage">
               <div class="panel has-pair" role="tabpanel" id="lp-0" aria-labelledby="lt-0">
                 <div class="panel-text">
-                  <p class="meta">Step 1 of 2. Demo company.</p>
+                  <p class="meta">Step 1 of 2</p>
                   <h3>Before</h3>
                   <p><span class="chip nodot">Maintenance head</span></p>
                   <p>Down 0, 36 running, nobody on a job.</p>
                 </div>
                 <figure class="shot frame-laptop">
-                  <figcaption class="shot-cap">Before: nothing waiting. Demo company.</figcaption>
                   <button class="frame" type="button" aria-label="Open the whole screen">
                     <span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span>
                     <span class="screen"><img src="shots/app/vc07-02-desk-before-1440.webp" srcset="shots/app/vc07-02-desk-before-1440.webp 1440w, shots/app/vc07-02-desk-before.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="The Desk at 01:22: 0 down, 0 waiting, 36 running, nobody on a job, no breakdowns waiting." loading="lazy" decoding="async" data-full="shots/app/vc07-02-desk-before.webp" /></span>
@@ -193,13 +205,12 @@
               </div>
               <div class="panel has-pair" role="tabpanel" id="lp-1" aria-labelledby="lt-1">
                 <div class="panel-text">
-                  <p class="meta">Step 2 of 2. Demo company.</p>
+                  <p class="meta">Step 2 of 2</p>
                   <h3>After the report</h3>
                   <p><span class="chip nodot">Maintenance head</span></p>
                   <p>Down 1. VC-07 heads Breakdowns: reported 01:25 by Aarush C, with its acknowledge and restore clocks.</p>
                 </div>
                 <figure class="shot frame-laptop" data-spots>
-                  <figcaption class="shot-cap">After: VC-07 at the top, Down 1. Demo company.</figcaption>
                   <button class="frame" type="button" aria-label="Open the whole screen">
                     <span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span>
                     <span class="screen"><img src="shots/app/vc07-07-desk-waiting-1440.webp" srcset="shots/app/vc07-07-desk-waiting-1440.webp 1440w, shots/app/vc07-07-desk-waiting.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="The Desk at 01:25: 1 down, Team now: nobody on a job, VC-07 BD-0561 at the top of Breakdowns, reported 01:25 by Aarush C, waiting 0 min, longest, acknowledge 30 min left, restore 8 h left." loading="lazy" decoding="async" data-full="shots/app/vc07-07-desk-waiting.webp" /><span class="spots" aria-hidden="true">
@@ -315,20 +326,22 @@
       </section>
 
       <section class="band" id="who-is-on-what" aria-labelledby="who-h">
-        <div class="wrap row">
-          <div class="row-text">
+        <div class="wrap">
+          <div class="sec-head split">
             <h2 id="who-h">Who fixed what, and how long it took</h2>
+            <div class="lead-pair row-text">
             <p class="lead">The Team tab shows who is on a job now and what nobody has started. Under that sits every job closed in the last 30 days: the machine, the problem and the repair time.</p>
             <dl>
               <div><dt>First in the list</dt><dd class="fix">VC-07 · BD-0561, coolant not reaching the spindle. Repair 5 min.</dd></div>
               <div><dt>PM jobs too</dt><dd>Planned maintenance closes into the same list, marked PM, with its own time.</dd></div>
             </dl>
+            </div>
           </div>
           <figure class="shot frame-laptop" data-spots>
             <figcaption class="shot-cap">The Team tab: jobs closed in the last 30 days, with repair time. Demo company.</figcaption>
             <button class="frame" type="button" aria-label="Open the whole screen">
               <span class="frame-bar"><span>Uptimo · Demo company</span><b>Team now</b></span>
-              <span class="screen"><img src="shots/app/supervisors-team-1440.webp" srcset="shots/app/supervisors-team-1440.webp 1440w, shots/app/supervisors-team.webp 2880w" sizes="(min-width: 1280px) 800px, 100vw" width="2880" height="1800" alt="Team tab, Closed last 30 days: each closed ticket with its machine, problem and repair time; VC-07 BD-0561 first, coolant not reaching the spindle, Repair 5 min." loading="lazy" decoding="async" data-full="shots/app/supervisors-team.webp" /><span class="spots" aria-hidden="true">
+              <span class="screen"><img src="shots/app/supervisors-team-1440.webp" srcset="shots/app/supervisors-team-1440.webp 1440w, shots/app/supervisors-team.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Team tab, Closed last 30 days: each closed ticket with its machine, problem and repair time; VC-07 BD-0561 first, coolant not reaching the spindle, Repair 5 min." loading="lazy" decoding="async" data-full="shots/app/supervisors-team.webp" /><span class="spots" aria-hidden="true">
                 <span class="hotspot" style="--x:14.8%;--y:11.4%;--w:20.2%;--h:11.4%"><i>1</i></span>
                 <span class="hotspot" style="--x:76.6%;--y:23.4%;--w:20.2%;--h:11.4%"><i>2</i></span>
               </span></span>
@@ -343,7 +356,7 @@
           <div class="sec-head split">
             <h2 id="act-h">Actions with an owner, changes with a second pair of eyes</h2>
             <div class="lead-pair">
-              <p class="lead">When a breakdown needs follow-up work, it becomes an action. Give to someone sets the owner and the due date, and it stays open until it is done.</p>
+              <p class="lead">Uptimo reads the records and lists what needs a decision: the faults costing the most hours a month, machines getting worse, repair or replace calls, spares to keep ready. Give to someone sets an owner, a due date and a note.</p>
               <p>Some changes can wait for a second person before they count: correcting a closed breakdown, skipping a PM or moving it by more than 7 days, giving someone settings access. They are off when a plant starts; you switch on the ones you want. Nobody approves their own change.</p>
             </div>
           </div>
@@ -358,13 +371,12 @@
             <div class="tour-stage">
               <div class="panel has-pair" role="tabpanel" id="ap-0" aria-labelledby="at-0">
                 <div class="panel-text">
-                  <p class="meta">1 of 2. Demo company.</p>
+                  <p class="meta">Step 1 of 2</p>
                   <h3>Actions</h3>
                   <p><span class="chip nodot">Maintenance head</span></p>
                   <p>Fix now, Check soon, Decide, Plan ahead. Most cards name a machine; each says the hours it costs a month and who has it.</p>
                 </div>
                 <figure class="shot frame-laptop">
-                  <figcaption class="shot-cap">Actions, each with Give to someone. Demo company.</figcaption>
                   <button class="frame" type="button" aria-label="Open the whole screen">
                     <span class="frame-bar"><span>Uptimo · Demo company</span><b>Actions</b></span>
                     <span class="screen"><img src="shots/app/supervisors-actions-1440.webp" srcset="shots/app/supervisors-actions-1440.webp 1440w, shots/app/supervisors-actions.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="Actions on the Desk: Fix now, Check soon, Decide and Plan ahead columns; each action names its machine and hours a month, says Nobody has it yet, and has a Give to someone button." loading="lazy" decoding="async" data-full="shots/app/supervisors-actions.webp" /></span>
@@ -373,13 +385,12 @@
               </div>
               <div class="panel has-pair" role="tabpanel" id="ap-1" aria-labelledby="at-1">
                 <div class="panel-text">
-                  <p class="meta">2 of 2. Demo company.</p>
+                  <p class="meta">Step 2 of 2</p>
                   <h3>Approvals</h3>
                   <p><span class="chip nodot">Settings</span></p>
                   <p>Each change that can wait for a second person, why, and who approves it. All off until you switch them on.</p>
                 </div>
                 <figure class="shot frame-laptop">
-                  <figcaption class="shot-cap">Approvals in settings. Demo company.</figcaption>
                   <button class="frame" type="button" aria-label="Open the whole screen">
                     <span class="frame-bar"><span>Uptimo · Demo company</span><b>Approvals</b></span>
                     <span class="screen"><img src="shots/app/supervisors-approvals-1440.webp" srcset="shots/app/supervisors-approvals-1440.webp 1440w, shots/app/supervisors-approvals.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="Approvals settings: changes you can turn on, each with why it might need a second person and who approves: correct a closed breakdown (plant head), leave a machine out of production (plant head), skip a PM or move it more than 7 days (head), give someone settings access (another admin), upload that replaces rows (admin); all off. Below, approvals that are always on." loading="lazy" decoding="async" data-full="shots/app/supervisors-approvals.webp" /></span>

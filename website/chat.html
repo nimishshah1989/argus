@@ -18,7 +18,7 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
     <link rel="stylesheet" href="tokens.css?v=7c32bd77" />
-    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <link rel="stylesheet" href="site.css?v=4315e987" />
     <script>document.documentElement.classList.add('js')</script>
     <script src="site.js?v=512cf3a8" defer></script>
     <style>
@@ -35,6 +35,40 @@
         .row.phone-right .row-text { grid-column: 1 / 7; align-self: center; position: static; }
         .row.phone-right .shot.frame-phone { grid-column: 8 / 13; justify-self: end; }
         .row.phone-right .frame-phone .frame { margin-inline: 0; }
+      }
+      /* the four-step tour: a big phone centred beside the text, one stage height for every step */
+      .js #message-to-ticket .tour-stage { display: grid; }
+      .js #message-to-ticket .tour-stage .panel { grid-area: 1 / 1; }
+      .js #message-to-ticket .tour-stage .panel[hidden] { display: block !important; visibility: hidden; }
+      #message-to-ticket .tour + .meta { margin-top: var(--s-5); }
+      @media (min-width: 1024px) {
+        .js #message-to-ticket .tour-stage .panel[hidden] { display: grid !important; }
+        .js #message-to-ticket .tour-stage .panel { min-height: 0; align-items: center; }
+        #message-to-ticket .tour-stage .frame-phone { --phone-w: 340px; }
+        #message-to-ticket .panel:has(.frame-phone) .panel-text { grid-column: 1 / 6; }
+        #message-to-ticket .panel .shot.frame-phone { grid-column: 6 / 13; }
+        #message-to-ticket .panel .frame-phone .frame { margin-inline: auto; }
+        #message-to-ticket .panel .frame-phone .shot-cap { justify-content: center; text-align: center; }
+      }
+      /* phones: four tabs in a 2 x 2 grid, nothing cut at the edge */
+      @media (max-width: 599px) {
+        .js #message-to-ticket .tour-tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+      }
+      /* phones: the rings stay on screen, still, with no dimming */
+      @media (max-width: 599px) {
+        .spots { display: block; }
+        .hotspot, .hotspot.on { opacity: 1; transform: none; box-shadow: none; }
+      }
+      /* Read by all: the ring alone, no number over the message */
+      #read-by .hotspot i { display: none; }
+      /* hero: both frames start level, and the phone is full size */
+      @media (min-width: 1024px) {
+        #hero .pair { --pair-phone: 320px; }
+      }
+      /* phones: captions sit left, like the text */
+      @media (max-width: 767px) {
+        .frame-phone .shot-cap { justify-content: flex-start; text-align: left; }
+        .attr-text .more, .tile-body h3 a, #cta .meta a { display: inline-flex; align-items: center; min-height: var(--tap); }
       }
     </style>
   </head>
@@ -83,7 +117,7 @@
             </div>
           </div>
           <div class="pair hero-pair">
-            <figure class="shot frame-laptop"><figcaption class="shot-cap">VC-07&#x27;s ticket, BD-0561, in the Desk&#x27;s Chat tab.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Chat</b></span><span class="screen"><img src="shots/app/chat-desk-1440.webp" srcset="shots/app/chat-desk-1440.webp 1440w, shots/app/chat-desk.webp 2880w" sizes="(min-width: 1280px) 880px, (min-width: 768px) 66vw, 100vw" width="2880" height="1800" alt="The Chat tab on Tarak&#x27;s Desk: the list holds BD-0561 (closed), Plant notices and the Maintenance team room; BD-0561&#x27;s chat is open with every step as a named, timed line from Reported 01:25 to Production confirmed the fix 01:38." decoding="async" data-full="shots/app/chat-desk.webp" /></span></button></figure>
+            <figure class="shot frame-laptop"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07&#x27;s ticket, BD-0561, in the Desk&#x27;s Chat tab.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Chat</b></span><span class="screen"><img src="shots/app/chat-desk-1440.webp" srcset="shots/app/chat-desk-1440.webp 1440w, shots/app/chat-desk.webp 2880w" sizes="(min-width: 1280px) 880px, (min-width: 768px) 66vw, 100vw" width="2880" height="1800" alt="The Chat tab on Tarak&#x27;s Desk, showing work chats: BD-0561 (closed) is open, with Tarak&#x27;s message to Ojas and every step as a named, timed line from Reported 01:25 to Production confirmed the fix 01:38." decoding="async" data-full="shots/app/chat-desk.webp" /></span></button></figure>
             <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07&#x27;s chat: Aarush&#x27;s message, read, Ojas&#x27;s reply, and Raise ticket under it.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-vc07-chat-780.webp" srcset="shots/app/chat-vc07-chat-780.webp 780w, shots/app/chat-vc07-chat.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07&#x27;s machine chat on Aarush&#x27;s phone: &#x27;Coolant smell near VC-07 since the shift started. Machine still running.&#x27; at 01:22, Read by all, Ojas M&#x27;s reply &#x27;Seen. I will check the coolant pump at tea break.&#x27; at 01:23, Raise ticket under each message." decoding="async" data-full="shots/app/chat-vc07-chat.webp" /></span></button></figure>
           </div>
         </div>
@@ -94,9 +128,10 @@
             <div class="row-text">
               <h2 id="kinds-h">Four kinds of chat</h2>
               <p class="lead">All four sit in one list. Each ring on the screen marks one kind.</p>
-              <ol class="legend"><li><b>People and rooms.</b> One-to-one chats, and rooms for a team or a cell.</li><li><b>Announcement-only rooms.</b> Only the room's admins post. Everyone else reads. Use one for plant notices.</li><li><b>The maintenance team room.</b> On the Desk, where the team talks through the shift.</li><li><b>A machine's own chat.</b> Everything said about one machine, in one place.</li></ol>
+              <ol class="legend"><li><b>A ticket's own chat.</b> It opens with the ticket, and every step lands in it with a name and a time.</li><li><b>A machine's own chat.</b> Everything said about one machine, in one place.</li><li><b>Announcement-only rooms.</b> Only the room's admins post. Everyone else reads. Use one for plant notices.</li><li><b>Team rooms.</b> Made by an admin, for a team or a cell. The maintenance team talks through the shift in its room on the Desk.</li></ol>
+              <p>One-to-one chats start from New chat. Anyone can message anyone in the plant.</p>
             </div>
-            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The chat list on the supervisor&#x27;s phone.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-list-780.webp" srcset="shots/app/chat-list-780.webp 780w, shots/app/chat-list.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The chat list on Navya&#x27;s phone, in the Desk&#x27;s Chat tab: ticket chats BD-0563 (Support) and BD-0559 (Closed), HC-01&#x27;s machine chat, the Plant notices room marked Announcements only, and the Maintenance team room; filters All, Unread, Rooms, People, Work." loading="lazy" decoding="async" data-full="shots/app/chat-list.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:39.5%;--y:44.3%;--w:32.0%;--h:5.7%"><i>1</i></span><span class="hotspot" style="--x:4.0%;--y:71.8%;--w:92.0%;--h:7.0%"><i>2</i></span><span class="hotspot" style="--x:4.0%;--y:78.9%;--w:92.0%;--h:6.8%"><i>3</i></span><span class="hotspot" style="--x:4.0%;--y:57.5%;--w:92.0%;--h:7.0%"><i>4</i></span></span></span></button></figure>
+            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The chat list on a technician&#x27;s phone.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-list-780.webp" srcset="shots/app/chat-list-780.webp 780w, shots/app/chat-list.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The chat list on Ojas&#x27;s phone: BD-0561&#x27;s ticket chat (Closed) with Tarak&#x27;s message, VC-07&#x27;s machine chat with Ojas&#x27;s reply, the Plant notices room marked Announcements only, and the Maintenance team room; New chat to choose a person or a machine." loading="lazy" decoding="async" data-full="shots/app/chat-list.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:4.5%;--y:50.5%;--w:91.0%;--h:7.0%"><i>1</i></span><span class="hotspot" style="--x:4.5%;--y:57.6%;--w:91.0%;--h:7.0%"><i>2</i></span><span class="hotspot" style="--x:4.5%;--y:64.7%;--w:91.0%;--h:6.9%"><i>3</i></span><span class="hotspot" style="--x:4.5%;--y:71.7%;--w:91.0%;--h:6.9%"><i>4</i></span></span></span></button></figure>
           </div>
         </div>
       </section>
@@ -142,7 +177,7 @@
                 <p><span class="chip nodot">Maintenance head</span></p>
                 <p>It shows on the Desk with the other support requests.</p>
               </div>
-              <figure class="shot frame-laptop"><figcaption class="shot-cap">The Desk with HC-01 under Support.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span><span class="screen"><img src="shots/app/chat-desk-support-1440.webp" srcset="shots/app/chat-desk-support-1440.webp 1440w, shots/app/chat-desk-support.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="The Desk: 0 down, 0 waiting, 1 support, 35 running; HC-01 BD-0563 under Breakdowns, needs support, machine running, reported 01:41 by Navya S." loading="lazy" decoding="async" data-full="shots/app/chat-desk-support.webp" /></span></button></figure>
+              <figure class="shot frame-laptop" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The Desk: HC-01 (ringed) under Breakdowns, marked Support, reported by Navya S.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span><span class="screen"><img src="shots/app/chat-desk-support-1440.webp" srcset="shots/app/chat-desk-support-1440.webp 1440w, shots/app/chat-desk-support.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="The Desk: 0 down, 0 waiting, 1 support, 35 running; HC-01 BD-0563 under Breakdowns, needs support, machine running, reported 01:41 by Navya S." loading="lazy" decoding="async" data-full="shots/app/chat-desk-support.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:13.5%;--y:82.6%;--w:27.6%;--h:17.0%"><i>1</i></span></span></span></button></figure>
             </div></div>
           </div>
           <p class="meta">Raise ticket works in a machine's chat, not in rooms. If the machine already has an open ticket, it opens that ticket instead of a new one.</p>
@@ -155,7 +190,7 @@
               <h2 id="rb-h">See who has read it</h2>
               <p class="lead">Each message you send shows how many people have read it, up to Read by all. The supervisor does not have to ask whether the night shift saw the notice.</p>
             </div>
-            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Aarush&#x27;s message in VC-07&#x27;s chat, marked Read by all.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-vc07-chat-780.webp" srcset="shots/app/chat-vc07-chat-780.webp 780w, shots/app/chat-vc07-chat.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07&#x27;s machine chat with Read by all under Aarush&#x27;s message." loading="lazy" decoding="async" data-full="shots/app/chat-vc07-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:41.0%;--y:33.2%;--w:27.0%;--h:4.4%"><i>1</i></span></span></span></button><ol class="legend"><li>Read by all</li></ol></figure>
+            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Aarush&#x27;s message in VC-07&#x27;s chat. The ring marks Read by all, under the time.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-vc07-chat-780.webp" srcset="shots/app/chat-vc07-chat-780.webp 780w, shots/app/chat-vc07-chat.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07&#x27;s machine chat with Read by all under Aarush&#x27;s message." loading="lazy" decoding="async" data-full="shots/app/chat-vc07-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:42.5%;--y:33.7%;--w:24.3%;--h:3.2%"><i>1</i></span></span></span></button></figure>
           </div>
         </div>
       </section>
@@ -167,7 +202,7 @@
               <p>Questions and answers about a breakdown stay on its ticket. Whoever opens it later, the next shift or the engineer a month on, reads it from the first message.</p>
               <p>When someone outside Uptimo needs it, Send on WhatsApp sends the ticket's text through WhatsApp. It sends text; it is not a WhatsApp connection.</p>
             </div>
-            <figure class="shot frame-laptop" data-spots><figcaption class="shot-cap">The chat on VC-07&#x27;s closed ticket.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span><span class="screen"><img src="shots/app/chat-ticket-chat-1440.webp" srcset="shots/app/chat-ticket-chat-1440.webp 1440w, shots/app/chat-ticket-chat.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="VC-07 BD-0561 closed ticket on the Desk, Team chat block: Reported by Aarush C 01:25, Tarak&#x27;s message &#x27;@Ojas M please take VC-07&#x27;, Assigned 01:27, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed the fix 01:38." loading="lazy" decoding="async" data-full="shots/app/chat-ticket-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:13.7%;--y:33.5%;--w:84.3%;--h:55.5%"><i>1</i></span></span></span></button><ol class="legend"><li>Team chat: the report, Tarak's message to Ojas, then every step with a name and a time.</li></ol></figure>
+            <figure class="shot frame-laptop" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The chat on VC-07&#x27;s closed ticket.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span><span class="screen"><img src="shots/app/chat-ticket-chat-1440.webp" srcset="shots/app/chat-ticket-chat-1440.webp 1440w, shots/app/chat-ticket-chat.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="VC-07 BD-0561, the closed ticket on Tarak&#x27;s Desk, scrolled to its Team chat and Production sign-off: Reported by Aarush C 01:25, Tarak&#x27;s message &#x27;@Ojas M please take VC-07&#x27;, Assigned 01:27, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed the fix 01:38." loading="lazy" decoding="async" data-full="shots/app/chat-ticket-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:13.6%;--y:7.7%;--w:84.4%;--h:55.4%"><i>1</i></span></span></span></button><ol class="legend"><li>Team chat: the report, Tarak's message to Ojas, then every step with a name and a time.</li></ol></figure>
           </div>
         </div>
       </section>

@@ -2275,3 +2275,11 @@ html:not(.js) .role-tabs {
 .screen.stack {
   display: grid;
 }
+/* tour tabs start on the text edge; the focus ring is drawn inside the tab so the scroller does not clip it */
+.tour-tabs {
+  margin-inline: 0;
+  padding-inline: 0;
+}
+.tour-tab:focus-visible {
+  outline-offset: -3px;
+}
