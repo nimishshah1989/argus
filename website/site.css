@@ -795,9 +795,13 @@ html:not(.js) .hotspot,
 }
 .lightbox img {
   margin-inline: auto;
+  /* the whole screen fits on open: viewport less the dialog margin and the bar */
+  width: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 32px - 61px);
 }
 .lightbox img.is-phone {
-  width: 390px;
+  width: auto;
   max-width: 100%;
   padding-block: var(--s-4);
 }
@@ -805,7 +809,7 @@ html:not(.js) .hotspot,
 /* ---------- home hero ---------- */
 .hero {
   padding-top: var(--s-6);
-  padding-bottom: var(--section-y);
+  padding-bottom: var(--s-6);
 }
 .hero-side > * + * {
   margin-top: var(--s-4);
@@ -1139,20 +1143,6 @@ html:not(.js) .hotspot,
     grid-column: 8 / 12;
   }
 }
-@media (max-width: 767px) {
-  .js .tour .tour-tabs,
-  .js .tour .tour-bar {
-    display: none;
-  }
-  .js .tour-stage .panel[hidden] {
-    display: block !important;
-  }
-  .js .tour-stage .panel + .panel {
-    margin-top: var(--s-7);
-    padding-top: var(--s-7);
-    border-top: 1px solid var(--line);
-  }
-}
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -1357,6 +1347,21 @@ html:not(.js) .role-tabs {
 }
 .tile .frame-bar {
   border-bottom: 1px solid var(--line);
+}
+/* a tile shows the key region of its screen near 1:1; the whole screen opens in the lightbox */
+.screen.crop {
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--paper);
+}
+.screen.crop img {
+  position: absolute;
+  max-width: none;
+  width: calc(1440px * var(--z, 0.85));
+  height: auto;
+  left: calc(var(--cx, 0) * var(--z, 0.85) * -1px);
+  top: calc(var(--cy, 0) * var(--z, 0.85) * -1px);
 }
 .tile-body {
   display: flex;
@@ -1784,8 +1789,8 @@ html:not(.js) .role-tabs {
   margin-top: var(--s-7);
   padding-top: var(--s-5);
   border-top: 1px solid var(--night-3);
-  font-size: var(--t-tag);
-  line-height: var(--lh-tag);
+  font-size: var(--t-small);
+  line-height: var(--lh-small);
   color: var(--night-ink-2);
 }
 @media (max-width: 767px) {
@@ -1820,5 +1825,45 @@ html:not(.js) .role-tabs {
   .js .attr-rows.wait li {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ---------- layout fixes (home review, 30 Dec) ---------- */
+@media (max-width: 767px) {
+  .btn-s {
+    min-height: var(--tap);
+  }
+}
+.contact-copy .meta a {
+  display: inline-block;
+  padding-block: var(--s-3);
+}
+@media (min-width: 1024px) {
+  /* text starts level with the frame's caption, not centred beside a tall phone */
+  .panel,
+  .role-panel {
+    align-items: start;
+  }
+  /* phone rows start on the same column as laptop rows */
+  .row:has(.frame-phone) .row-text,
+  .panel:has(.frame-phone) .panel-text,
+  .role-panel:has(.frame-phone) .role-text {
+    grid-column: 1 / 5;
+  }
+  .row .shot.frame-phone,
+  .panel .shot.frame-phone,
+  .role-panel .shot.frame-phone {
+    grid-column: 5 / 13;
+  }
+  .row .frame-phone .frame,
+  .panel .frame-phone .frame,
+  .role-panel .frame-phone .frame {
+    margin-inline: 0;
+  }
+  .row .frame-phone .shot-cap,
+  .panel .frame-phone .shot-cap,
+  .role-panel .frame-phone .shot-cap {
+    justify-content: flex-start;
+    text-align: left;
   }
 }

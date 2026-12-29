@@ -262,8 +262,9 @@
     );
     pause?.addEventListener('click', () => (playing ? stop() : play()));
     show(0);
-    if (pause && reduce) pause.textContent = 'Play';
-    if (auto && !reduce) {
+    if (pause && (reduce || !matchMedia('(min-width: 1024px)').matches)) pause.textContent = 'Play';
+    // auto-play only where every step keeps one stage height; on narrower screens steps differ in height and would move the page
+    if (auto && !reduce && matchMedia('(min-width: 1024px)').matches) {
       whenSeen(root, play);
       root.addEventListener('pointerenter', () => playing && stop());
       root.addEventListener('focusin', (e) => e.target !== pause && playing && stop());
@@ -284,6 +285,10 @@
         const imgs = $$('img', s);
         const want = Number(beats[n]?.dataset[s.dataset.key] ?? imgs.length - 1);
         imgs.forEach((im, i) => im.classList.toggle('on', i === want));
+        // the frame bar names the screen on show (Desk, Live board, Chat)
+        const bar = s.parentElement.querySelector('.bar-label'),
+          lbl = imgs[want]?.dataset.bar;
+        if (bar && lbl) bar.textContent = lbl;
       });
     }
     function end() {
