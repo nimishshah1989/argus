@@ -5,7 +5,7 @@ import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { SelectField } from '../../../ui/v2/select-field.js';
-import { columnLetter, type FileColumn } from './columns.js';
+import { columnLetter, type FileColumn } from './column-match.js';
 
 /** The table's three columns: their heading, a few values, and the reading to change. */
 function useColumnTable(step: SetupTemplateStep, choose: (at: number, key: string) => void) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fileHead, isTemplate, keysByPlace, proposeColumns } from './columns.js';
+import { fileHead, isTemplate, keysByPlace, proposeColumns } from './column-match.js';
 
 const grid = [
   [null, null, null],

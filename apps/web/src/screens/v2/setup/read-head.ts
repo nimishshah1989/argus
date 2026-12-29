@@ -1,5 +1,5 @@
 import { parseCsv } from '@uptimo/shared/csv-grid';
-import { fileHead, type FileHead, type HeadCell } from './columns.js';
+import { fileHead, type FileHead, type HeadCell } from './column-match.js';
 
 /**
  * The top of a chosen file, read in the browser so its columns can be matched before anything is sent (ADR 0342).

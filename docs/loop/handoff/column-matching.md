@@ -6,7 +6,7 @@
 - CSV parser moved to `packages/shared/src/csv-grid.ts` so the browser and server read a CSV the same way.
 - Server `readTable(step, grid, chosen?)`: with a choice, only chosen columns are read; Every (days) reads frequency
   words; dates take a two-digit year.
-- Web: `setup/read-head.ts` (top of the file in the browser), `setup/columns.ts` (proposal, remembered layout),
+- Web: `setup/read-head.ts` (top of the file in the browser), `setup/column-match.ts` (proposal, remembered layout),
   `setup/Columns.tsx` (the table), `Upload.tsx` new `columns` phase before the preview.
 
 ## Not built

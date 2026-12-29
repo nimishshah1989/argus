@@ -30,7 +30,7 @@ import {
   rememberLayout,
   rememberedLayout,
   type FileColumn,
-} from './columns.js';
+} from './column-match.js';
 import { readHead } from './read-head.js';
 import './setup.css';
 
