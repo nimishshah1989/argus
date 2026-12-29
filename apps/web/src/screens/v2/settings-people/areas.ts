@@ -35,6 +35,7 @@ export const AREAS = {
       'reports.day_team',
       'pm.answer',
     ],
+    actions: ['actions.board'],
     closeAny: ['tickets.close_any', 'emergency.close'],
     correct: ['tickets.restore', 'tickets.correct'],
   },

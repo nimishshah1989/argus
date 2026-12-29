@@ -117,7 +117,33 @@ export const serviceLinesReplySchema = z.object({ ids: z.array(id) }).strict();
 export type ServiceLinesReply = z.infer<typeof serviceLinesReplySchema>;
 
 /** The Services routes' replies (the types go through the generic settings resource). */
+/** One register line as Analytics' Contracts and tests reads it (ADR 0344): the end (AMC, warranty) or due day. */
+export const serviceExpiryLineSchema = z
+  .object({
+    id,
+    machineId: id.nullable(),
+    kind: assetKindSchema,
+    type: z.string(),
+    form: z.string().nullable(),
+    vendor: z.string().nullable(),
+    endsOn: day.nullable(),
+    notRenewing: z.boolean(),
+    remindDays: z.number().int(),
+  })
+  .strict();
+export type ServiceExpiryLine = z.infer<typeof serviceExpiryLineSchema>;
+
+/** The plant's machines (scrapped left out) and every line, for `GET /api/v1/services/expiry`. */
+export const serviceExpiryReplySchema = z
+  .object({
+    machines: z.array(z.object({ id, code: z.string() }).strict()),
+    lines: z.array(serviceExpiryLineSchema),
+  })
+  .strict();
+export type ServiceExpiryReply = z.infer<typeof serviceExpiryReplySchema>;
+
 export const SERVICE_REPLIES = {
+  'GET /api/v1/services/expiry': serviceExpiryReplySchema,
   'GET /api/v1/settings/services/remind': serviceRemindReplySchema,
   'PUT /api/v1/settings/services/remind': serviceRemindReplySchema,
   'POST /api/v1/settings/services/lines': serviceLinesReplySchema,

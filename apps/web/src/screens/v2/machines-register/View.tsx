@@ -193,16 +193,19 @@ const LIST = 'list';
 const ANALYTICS = 'analytics';
 const BREAKDOWNS = 'breakdowns';
 const MAP = 'map';
+/** Contracts and tests (S82b, ADR 0344): a choice beside the registers, live only. */
+export const SERVICES = 'services';
 
 /** The register's tiles, its category row and its two views; the URL holds the register and the view, replaced in place. */
 function useRegisterPlace(model: RegistersModel) {
   const [params, setParams] = useSearchParams();
   const page = model.pages.find((p) => p.id === params.get(REGISTER_PARAM)) ?? model.pages[0];
-  const set = (key: string, value: string) =>
+  const set = (key: string, value: string, also?: Record<string, string>) =>
     setParams(
       (was) => {
         const next = new URLSearchParams(was);
         next.set(key, value);
+        for (const [k, v] of Object.entries(also ?? {})) next.set(k, v);
         return next;
       },
       { replace: true },
@@ -217,22 +220,42 @@ function RegisterPages({
   view,
   set,
   docNo,
+  services,
 }: {
   model: RegistersModel;
   page: RegisterPageModel;
   view: string;
-  set: (key: string, value: string) => void;
+  set: (key: string, value: string, also?: Record<string, string>) => void;
   docNo: string;
+  services?: { label: string; view: ReactNode };
 }) {
+  const onServices = view === SERVICES && services;
+  const choice = (
+    <Segmented
+      label={model.words.tabs}
+      options={[
+        ...model.pages.map((p) => ({ key: p.id, label: p.label })),
+        ...(services ? [{ key: SERVICES, label: services.label }] : []),
+      ]}
+      value={onServices ? SERVICES : page.id}
+      onChange={(id) =>
+        id === SERVICES
+          ? set(VIEW_PARAM, SERVICES)
+          : set(REGISTER_PARAM, id, onServices ? { [VIEW_PARAM]: LIST } : undefined)
+      }
+    />
+  );
+  if (onServices)
+    return (
+      <>
+        {choice}
+        {services.view}
+      </>
+    );
   return (
     <>
       <TileSet items={model.tiles.map((kpi) => ({ kpi, n: numberIn(kpi.value) ?? Number.NaN }))} />
-      <Segmented
-        label={model.words.tabs}
-        options={model.pages.map((p) => ({ key: p.id, label: p.label }))}
-        value={page.id}
-        onChange={(id) => set(REGISTER_PARAM, id)}
-      />
+      {choice}
       <Segmented
         label={model.words.views}
         options={[
@@ -251,6 +274,10 @@ function RegisterPages({
   );
 }
 
+/** The map and Contracts and tests carry their own download, not the machine list's document head (ADR 0344). */
+const ownDocument = (view: string, map?: unknown, services?: unknown): boolean =>
+  (view === MAP && !!map) || (view === SERVICES && !!services);
+
 /**
  * The Machines register (S03, ADR 0072), laid out as the plant's old tool after Bhaven's review (rows 25, 29, 32, 37):
  * the three tiles (total machines, utilities, DG sets), the category row (CNC, Conventional, Process, Utilities, DG,
@@ -266,6 +293,7 @@ export function RegistersView({
   doc,
   drawer = null,
   map,
+  services,
 }: {
   model: RegistersModel;
   nav: NavItem[];
@@ -278,6 +306,8 @@ export function RegistersView({
   drawer?: DrawerSpec | null;
   /** The factory map (row 38, `show=map`): live only. */
   map?: (docNo: string) => ReactNode;
+  /** Contracts and tests (`show=services`, ADR 0344): its name and view, live only. */
+  services?: { label: string; view: ReactNode };
 }) {
   const { page, view, set } = useRegisterPlace(model);
   const head = doc?.head ?? machinesHead(model);
@@ -293,12 +323,18 @@ export function RegistersView({
     ) : view === BREAKDOWNS ? (
       <BreakdownView page={page} model={model} insights={insights} />
     ) : (
-      <RegisterPages model={model} page={page} view={view} set={set} docNo={head.formNo} />
+      <RegisterPages
+        model={model}
+        page={page}
+        view={view}
+        set={set}
+        docNo={head.formNo}
+        {...(services ? { services } : {})}
+      />
     );
   return (
     <EntityShell nav={nav} title={title} drawer={drawer}>
-      {/* The map is every register at once: it carries its own download, not the machine list's document head. */}
-      {view === MAP && map ? null : (doc?.bar ?? <DefaultDocBar head={head} />)}
+      {ownDocument(view, map, services) ? null : (doc?.bar ?? <DefaultDocBar head={head} />)}
       {body}
       <SourceLine text={model.source} />
     </EntityShell>

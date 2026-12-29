@@ -1,0 +1,1 @@
+Desk › Chat: Chat leaves the side menu for everyone who can open the Desk; the Desk button there shows the unread count, and any Chat link or notification opens the Desk's Chat tab. Operators keep the Floor's Chat (ADR 0347, amended).

@@ -1,0 +1,1 @@
+Analytics › Machines register › Contracts and tests: warranty, AMC, legal test and calibration expiry for everyone who reads the register (expired or overdue, inside the reminder, machines with no AMC or warranty, not renewing, 12 months ahead, every line opening its machine); legal nudges print a typed "Form 13" once (S82b, ADR 0344).
