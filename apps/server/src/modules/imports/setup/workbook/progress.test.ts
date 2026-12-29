@@ -7,6 +7,7 @@ const facts = (over: Partial<ProgressFacts> = {}): ProgressFacts => ({
   pm: { machines: 55, covered: 30, typesWithout: ['HMC', 'DG'] },
   toFix: new Map(),
   loaded: new Map(),
+  tickets: 0,
   ...over,
 });
 
@@ -48,13 +49,33 @@ describe('setup progress (ADR 0361)', () => {
     expect(most.percent).toBe(88);
   });
 
-  it('never claims a percentage it cannot know: no total means an overall figure of 0', () => {
+  it('never claims a percentage it cannot know: no total means no overall figure, not 0', () => {
     const out = workOut(facts({ targets: null }));
     expect(out.lists.find((l) => l.step === 'machines')).toMatchObject({
       percent: null,
       state: 'no-total',
     });
-    expect(out.percent).toBe(0);
+    expect(out.percent).toBeNull();
+    expect(out.inUse).toBe(false);
+  });
+
+  it('a company in use is live: no figure, no ask for totals, only real gaps (rule 7)', () => {
+    // Cosmos on 29 Dec: 199 machines, 73 people, 6 segments, 2 shifts, PM over 132 machines, thousands of tickets.
+    const out = workOut(
+      facts({
+        targets: null,
+        counts: { segments: 6, machines: 199, shifts: 2, people: 73 },
+        pm: { machines: 199, covered: 132, typesWithout: ['DG'] },
+        tickets: 6451,
+      }),
+    );
+    expect(out).toMatchObject({ inUse: true, percent: null, ready: true });
+    const of = (step: string) => out.lists.find((l) => l.step === step)!;
+    expect(of('machines')).toMatchObject({ done: 199, percent: null, missing: '' });
+    expect(of('people')).toMatchObject({ done: 73, percent: null, missing: '' });
+    expect(of('pm-plans').missing).toBe('67 machines still need a PM plan (DG)');
+    // A few test tickets during setup do not make a company live.
+    expect(workOut(facts({ targets: null, tickets: 3 })).inUse).toBe(false);
   });
 
   it('good-to-have lists never hold go-live back, and a list the company does not keep is closed', () => {

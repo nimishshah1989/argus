@@ -11,6 +11,7 @@ import {
 } from '@uptimo/shared';
 import { withTenant, type AuthContext } from '../../../../kernel/index.js';
 import { pmPlanCoverage, setting } from '../../../plant/index.js';
+import { countTickets } from '../../../tickets/index.js';
 import { lastSetupLoads, setupRowsToFix } from '../../repo.js';
 import { STEP_RUNNERS } from '../steps.js';
 
@@ -21,7 +22,12 @@ export interface ProgressFacts {
   pm: { machines: number; covered: number; typesWithout: string[] };
   toFix: Map<string, number>;
   loaded: Map<string, string>;
+  /** Tickets the company holds: at IN_USE_TICKETS or more it is in use, not being set up (ADR 0361 rule 7). */
+  tickets: number;
 }
+
+/** A few test tickets made while setting up do not make a company live. */
+export const IN_USE_TICKETS = 10;
 
 const pct = (done: number, total: number): number =>
   total <= 0 ? 100 : Math.min(100, Math.floor((done / total) * 100));
@@ -32,14 +38,21 @@ function counted(
   done: number,
   total: number | null | undefined,
   noun: [string, string],
+  inUse: boolean,
 ): Pick<SetupListProgress, 'total' | 'percent' | 'state' | 'missing'> {
-  if (total === null || total === undefined)
+  if (total === null || total === undefined) {
+    if (done === 0)
+      return { total: null, percent: null, state: 'empty', missing: 'Nothing added yet' };
     return {
       total: null,
       percent: null,
-      state: done > 0 ? 'no-total' : 'empty',
-      missing: `Say how many ${noun[1]} you have under "Your company"`,
+      state: 'no-total',
+      // In use: the count is the answer. New: what is left is known once the total is given at the top of the page.
+      missing: inUse
+        ? ''
+        : `Give the number of ${noun[1]} at the top of the page to see what is left`,
     };
+  }
   const percent = pct(done, total);
   const left = Math.max(0, total - done);
   return {
@@ -58,7 +71,10 @@ function pmLine(
   // Counted over the machines the company said it has, or over those held if more: one machine of 40 with a plan
   // is not "1 of 1".
   const total = Math.max(said ?? 0, machines);
-  const percent = total === 0 ? 0 : pct(covered, total);
+  // No machines yet and no total: nothing to count PM plans over, so no "0 of 0".
+  if (total === 0)
+    return { done: 0, total: null, percent: null, state: 'empty', missing: 'Add machines first' };
+  const percent = pct(covered, total);
   const state = total > 0 && percent >= 100 ? 'done' : covered > 0 ? 'partial' : 'empty';
   const left = total - covered;
   const types = typesWithout.length ? ` (${typesWithout.join(', ')})` : '';
@@ -81,6 +97,7 @@ function listLine(done: number, notKept: boolean) {
 
 /** One list's line on the progress page (ADR 0361). */
 function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress {
+  const inUse = facts.tickets >= IN_USE_TICKETS;
   const done = facts.counts[step] ?? 0;
   const base = {
     step,
@@ -91,9 +108,9 @@ function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress 
   };
   const { targets } = facts;
   if (step === 'machines')
-    return { ...base, ...counted(done, targets?.machines, ['machine', 'machines']) };
+    return { ...base, ...counted(done, targets?.machines, ['machine', 'machines'], inUse) };
   if (step === 'people')
-    return { ...base, ...counted(done, targets?.people, ['person', 'people']) };
+    return { ...base, ...counted(done, targets?.people, ['person', 'people'], inUse) };
   if (step === 'pm-plans') return { ...base, ...pmLine(facts.pm, facts.targets?.machines) };
   return { ...base, ...listLine(done, targets?.notKept.includes(step) ?? false) };
 }
@@ -101,13 +118,13 @@ function line(step: SetupTemplateStep, facts: ProgressFacts): SetupListProgress 
 /**
  * The rows setup still needs, counted one by one (ADR 0361 rule 6): each total answered, one segment, one shift, every
  * machine and person the company said it has, and a PM plan over every machine. Segments and shifts are a row each, so
- * loading one machine of 40 moves the figure by about 1%, not a list's sixth. With a total missing the figure is 0: the
- * rows to count against are not known.
+ * loading one machine of 40 moves the figure by about 1%, not a list's sixth. With a total missing there is no figure
+ * (rule 7): the rows to count against are not known, and 0 would read as "nothing done".
  */
-function overall(lists: SetupListProgress[], facts: ProgressFacts): number {
+function overall(lists: SetupListProgress[], facts: ProgressFacts): number | null {
   const machines = facts.targets?.machines;
   const people = facts.targets?.people;
-  if (machines == null || people == null) return 0;
+  if (machines == null || people == null) return null;
   const of = (step: SetupTemplateStep) => lists.find((l) => l.step === step)!;
   const capped = (done: number, total: number) => Math.min(done, total);
   const pmTotal = Math.max(machines, facts.pm.machines);
@@ -127,9 +144,11 @@ function overall(lists: SetupListProgress[], facts: ProgressFacts): number {
 /** The progress page's figures: one line per list, and the overall percentage of the rows setup needs. */
 export function workOut(facts: ProgressFacts): SetupWorkbookProgress {
   const lists = SETUP_WORKBOOK_STEPS.map((step) => line(step, facts));
+  const inUse = facts.tickets >= IN_USE_TICKETS;
+  if (inUse) return { percent: null, inUse, ready: true, targets: facts.targets, lists };
   const percent = overall(lists, facts);
-  const ready = percent >= 100 && lists.every((l) => l.toFix === 0);
-  return { percent, ready, targets: facts.targets, lists };
+  const ready = percent !== null && percent >= 100 && lists.every((l) => l.toFix === 0);
+  return { percent, inUse, ready, targets: facts.targets, lists };
 }
 
 export async function setupWorkbookProgress(
@@ -148,6 +167,7 @@ export async function setupWorkbookProgress(
       pm: await pmPlanCoverage(tx, ctx.tenantId),
       toFix: await setupRowsToFix(tx),
       loaded: await lastSetupLoads(tx),
+      tickets: await countTickets(tx, ctx.tenantId),
     });
   });
 }

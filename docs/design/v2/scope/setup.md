@@ -68,3 +68,12 @@ New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to 
 | Deleting a saved row asks, then switches the machine off | **Differs**: emptying a row only takes it off the sheet; nothing in Uptimo is removed (coordinator, 29 Dec 16:40Z) |
 | Dropdown from another tab (Segment code)                 | Yes: the codes that list has in Uptimo, including ones just saved on its tab                                       |
 | Setup-only login                                         | **Not built** here: its own pull request                                                                           |
+
+## Company in use, and no 0% without totals (29 Dec 2026, S89 change, ADR 0361 rule 7)
+
+| S89 item                | Built                                                                                                                                                                                                                                     |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ring with the overall % | Only when the company is new and gave both totals. A company in use shows "Live", what it holds, and its real gaps, each with an Open button. A new company without totals sees what it holds so far and the totals form as the next step |
+| "Your company" row      | Hidden for a company in use; for a new company, points to the totals at the top until they are given                                                                                                                                      |
+| Bars                    | Only beside a real figure: no empty grey track beside a count with no total, or beside an empty list                                                                                                                                      |
+| Biggest gaps            | Never names a list that has rows but no total (199 machines is not a gap)                                                                                                                                                                 |
