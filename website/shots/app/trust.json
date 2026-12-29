@@ -6,7 +6,7 @@
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Who sees what in settings: the whole map, every role (Operator, Technician, Supervisor, Head, Plant head, Admin, Board) against each part of the app: tickets, reports, live board, analytics, money, settings, people and access.",
+  "alt": "Who sees what in settings: the whole map, every role (Operator, Technician, Supervisor, Head, Plant head, Admin, Board) against each part of the app, such as tickets, reports, live board, money, settings, people and access, and AI.",
   "caption": "The access map: what each role can see and do. Demo company.",
   "hotspots": [],
   "file1440": "shots/app/trust-hero-1440.webp"
@@ -18,9 +18,24 @@
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "The access map opened on the Operator role: tickets, reports and live board on custom rights; analytics and money set to None.",
-  "caption": "The access map, viewed as an operator. Demo company.",
-  "hotspots": [],
+  "alt": "The access map opened on the Operator role: tickets, reports and live board on custom rights; breakdown figures and money set to None.",
+  "caption": "The Operator role in the access map: breakdown figures and money set to None. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.19,
+    "y": 0.711,
+    "w": 0.791,
+    "h": 0.136,
+    "label": "Breakdown figures: None."
+   },
+   {
+    "x": 0.19,
+    "y": 0.859,
+    "w": 0.791,
+    "h": 0.136,
+    "label": "Money: None. No costs or losses in rupees."
+   }
+  ],
   "file1440": "shots/app/trust-as-operator-1440.webp"
  },
  {
@@ -30,9 +45,24 @@
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "The access map opened on the Plant head role: tickets, reports and live board on custom rights; analytics and money set to View.",
-  "caption": "The same map, viewed as the plant head. Demo company.",
-  "hotspots": [],
+  "alt": "The access map opened on the Plant head role: tickets, reports and live board on custom rights; breakdown figures and money set to View.",
+  "caption": "The Plant head role: breakdown figures and money set to View. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.19,
+    "y": 0.711,
+    "w": 0.791,
+    "h": 0.136,
+    "label": "Breakdown figures: View."
+   },
+   {
+    "x": 0.19,
+    "y": 0.859,
+    "w": 0.791,
+    "h": 0.136,
+    "label": "Money: View. Costs and losses in rupees."
+   }
+  ],
   "file1440": "shots/app/trust-as-head-1440.webp"
  },
  {
@@ -43,7 +73,7 @@
   "height": 1800,
   "viewport": "1440x900@2",
   "alt": "Company setup in settings: numbered lists, each with Download template and Upload file: segments (6 saved), groups, machines and utilities (36 saved), shifts (2 saved).",
-  "caption": "Setup, with the template list. Demo company.",
+  "caption": "Setup, with the template list and how far the demo company has got. Demo company.",
   "hotspots": [],
   "file1440": "shots/app/trust-setup-1440.webp"
  },
@@ -67,7 +97,7 @@
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Audit trail in settings, filtered to Planned PM dates: when, what (PM occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W.",
+  "alt": "Audit trail in settings, filtered to Planned PM dates: when, what (Pm occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W.",
   "caption": "The audit trail. Demo company.",
   "hotspots": [
    {

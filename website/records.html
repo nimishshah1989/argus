@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spares, reports and the audit pack | Uptimo</title>
+    <meta name="description" content="Spares stock that moves with the work, a stock file in from SAP and a consumption file back, monthly and annual reports as PDF, and one audit pack in PDF and Excel." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="Spares, reports and the audit pack | Uptimo" />
+    <meta property="og:description" content="Spares stock that moves with the work, a stock file in from SAP and a consumption file back, monthly and annual reports as PDF, and one audit pack in PDF and Excel." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/records.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* records.html only: pieces with no shared component yet. */
+      .rc-hero-shot { margin-top: var(--s-6); }
+      @media (min-width: 1024px) { .rc-hero-shot { margin-top: var(--s-7); } }
+      /* SAP round trip: the shared who-did-what rows, numbered, written in once by data-write */
+      .sap-flow { padding-inline: var(--s-4); }
+      .js .sap-flow.wait li { opacity: 0; transform: translateX(-8px); }
+      /* every step of these tours is a laptop screen of one size, so the stage needs no reserved height */
+      @media (min-width: 1024px) { .js #stock .tour-stage .panel, .js #reports .tour-stage .panel { min-height: 0; } }
+      .nw { white-space: nowrap; }
+      /* next-page tiles appear only once their page exists */
+      #next-pages .tile:has(a[hidden]) { display: none; }
+      /* the whole tile is the link */
+      #next-pages .tile { position: relative; }
+      #next-pages .tile h3 a::after { content: ''; position: absolute; inset: 0; }
+      #next-pages:not(:has(.tile a:not([hidden]))) { display: none; }
+      @media (min-width: 768px) { #next-pages .tiles { grid-template-columns: 1fr 1fr; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    
+    <main id="main">
+      <section class="hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">Spares, reports and the audit pack</h1>
+            <div class="hero-side">
+              <p class="lead">All three come from the work your team already records on breakdowns and PM jobs. Nothing is typed in twice.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#audit-pack">See the audit pack</a>
+              </div>
+            </div>
+          </div>
+          <figure class="shot frame-laptop rc-hero-shot">
+            <figcaption class="shot-cap">Spares overview: in the list, at or below minimum, names to match. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Spares</b></span>
+              <span class="screen"><img src="shots/app/records-spares-1440.webp" srcset="shots/app/records-spares-1440.webp 1440w, shots/app/records-spares.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Spares screen: 20 spares in the list, 4 at or below minimum, 0 names to match, 5 lines for the stores; below, the spare list with code, stock now and minimum, and a Low tag on encoder cable, seal kit, coolant pump and air filter element." decoding="async" fetchpriority="high" data-full="shots/app/records-spares.webp" /></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band paper" id="stock" aria-labelledby="stock-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="stock-h">Stock that moves with the work</h2>
+            <p class="lead">Keep each spare's stock, minimum and price. When a technician adds a spare to a job, it comes off stock, like the coolant used on <span class="nw">VC-07.</span> The Low list shows what has reached its minimum, so stores can order before the next breakdown needs it.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Two screens: spares used and spares at minimum">
+              <button class="tour-tab" type="button" role="tab" id="st-0" aria-controls="sp-0" aria-selected="true">Used<span>What jobs took</span></button>
+              <button class="tour-tab" type="button" role="tab" id="st-1" aria-controls="sp-1" aria-selected="false">Low<span>At or below minimum</span></button>
+            </div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <div class="tour-stage">
+              <div class="panel" role="tabpanel" id="sp-0" aria-labelledby="st-0">
+                <div class="panel-text">
+                  <p class="meta">Screen 1 of 2. Demo company.</p>
+                  <h3>Spares used</h3>
+                  <p>Every spare put on a job, by spare and by machine, with the quantity and what it cost. <span class="nw">VC-07's</span> line is there: one job, two spare lines.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">Spares used, with <span class="nw">VC-07's</span> line. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Spares · Used</b></span>
+                    <span class="screen"><img src="shots/app/records-used-1440.webp" srcset="shots/app/records-used-1440.webp 1440w, shots/app/records-used.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="Used tab for 2 Oct to 30 Dec: spares used by spare and by machine, each with jobs, quantity and rupees; VC-07 has 1 job, 2 lines, 1,860 rupees." decoding="async" data-full="shots/app/records-used.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:12.2%;--y:54.5%;--w:85%;--h:18.6%"><i>1</i></span>
+                      <span class="hotspot" style="--x:12.2%;--y:86.4%;--w:85%;--h:4.4%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>By spare: how many jobs, how much, and what it cost</li><li><span class="nw">VC-07:</span> 1 job, 2 spare lines, 1,860 rupees</li></ol>
+                </figure>
+              </div>
+              <div class="panel" role="tabpanel" id="sp-1" aria-labelledby="st-1">
+                <div class="panel-text">
+                  <p class="meta">Screen 2 of 2. Demo company.</p>
+                  <h3>Spares at or below minimum</h3>
+                  <p>Stock now against the minimum to keep. Four spares have reached it, the coolant pump among them, so stores know what to order.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">Spares at or below minimum. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Spares · Low</b></span>
+                    <span class="screen"><img src="shots/app/records-low-1440.webp" srcset="shots/app/records-low-1440.webp 1440w, shots/app/records-low.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="Stock tab filtered to Low: 4 of 20 spares at or below their minimum (encoder cable, seal kit, coolant pump, compressor air filter element), each with stock now, minimum and a Low tag." decoding="async" data-full="shots/app/records-low.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:39.6%;--y:42.8%;--w:5.2%;--h:5%"><i>1</i></span>
+                      <span class="hotspot" style="--x:44%;--y:59%;--w:16%;--h:26%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>Low: 4 of 20 spares</li><li>Stock now against the minimum to keep</li></ol>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="sap-files" aria-labelledby="sap-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="sap-h">Files in and out of SAP</h2>
+                <p>Upload the stock file you export from SAP. Uptimo gives back a consumption file of the spares used, for you to post in SAP. It is a file each way, not a connection to SAP.</p>
+                <ol class="attr-rows sap-flow" data-write aria-label="The file round trip">
+                  <li><span class="who" aria-hidden="true">1</span><span><b>Stock file from SAP</b> · Excel or CSV, loaded in spares</span></li>
+                  <li><span class="who" aria-hidden="true">2</span><span><b>Uptimo</b> · takes off what each job used</span></li>
+                  <li><span class="who" aria-hidden="true">3</span><span><b>Consumption file to post in SAP</b> · each line goes out once</span></li>
+                </ol>
+              </div>
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">The SAP files tab in spares. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Spares · SAP files</b></span>
+                  <span class="screen"><img src="shots/app/records-sap-1440.webp" srcset="shots/app/records-sap-1440.webp 1440w, shots/app/records-sap.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="SAP files tab: Stock file from SAP, choose the Excel or CSV file, last stock file 29 Dec; Consumption file for the stores, 5 lines wait to go to the stores, Download consumption file." loading="lazy" decoding="async" data-full="shots/app/records-sap.webp" /><span class="spots" aria-hidden="true">
+                    <span class="hotspot" style="--x:13.5%;--y:42.5%;--w:85%;--h:18%"><i>1</i></span>
+                    <span class="hotspot" style="--x:13.5%;--y:62%;--w:85%;--h:17%"><i>2</i></span>
+                  </span></span>
+                </button>
+                <ol class="legend"><li>Stock file from SAP: the stock list exported to Excel</li><li>Consumption file: what jobs used since the last file</li></ol>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="reports" aria-labelledby="reports-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="reports-h">Monthly and annual reports</h2>
+            <p class="lead">The monthly and annual reports come out as PDF, ready for the management meeting. The lists behind them download as Excel.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Two reports: monthly and annual">
+              <button class="tour-tab" type="button" role="tab" id="rt-0" aria-controls="rp-0" aria-selected="true">Monthly<span>November 2026</span></button>
+              <button class="tour-tab" type="button" role="tab" id="rt-1" aria-controls="rp-1" aria-selected="false">Annual<span>The year so far</span></button>
+            </div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <div class="tour-stage">
+              <div class="panel" role="tabpanel" id="rp-0" aria-labelledby="rt-0">
+                <div class="panel-text">
+                  <p class="meta">Report 1 of 2. Demo company.</p>
+                  <h3>The monthly report</h3>
+                  <p>How many breakdowns, the hours they cost, and which day lost the most, day by day on a calendar. Download it as PDF, or the whole data set as Excel.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">The monthly report. Demo company; the figures are made up.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Monthly report</b></span>
+                    <span class="screen"><img src="shots/app/management-monthly-1440.webp" srcset="shots/app/management-monthly-1440.webp 1440w, shots/app/management-monthly.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="Monthly report for November 2026: 25 breakdowns lost 40.6 hours; 23 November lost the most; a day-by-day calendar of hours lost; buttons Download PDF and Export the whole data set (Excel)." decoding="async" data-full="shots/app/management-monthly.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:67.7%;--y:24.7%;--w:30.5%;--h:6.6%"><i>1</i></span>
+                      <span class="hotspot" style="--x:11.8%;--y:32.6%;--w:57.6%;--h:10.8%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>Download PDF, or the whole data set as Excel</li><li>The month in one line, and the day that lost the most</li></ol>
+                </figure>
+              </div>
+              <div class="panel" role="tabpanel" id="rp-1" aria-labelledby="rt-1">
+                <div class="panel-text">
+                  <p class="meta">Report 2 of 2. Demo company.</p>
+                  <h3>The annual report</h3>
+                  <p>Breakdowns and hours month by month, with the worst month marked and the machine that cost the most. The same PDF and Excel downloads.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">The annual report. Demo company; the figures are made up.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Annual report</b></span>
+                    <span class="screen"><img src="shots/app/management-annual-1440.webp" srcset="shots/app/management-annual-1440.webp 1440w, shots/app/management-annual.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="Annual report, 1 January to 30 December 2026: 365 breakdowns lost 614.1 hours; April the worst month; hours and breakdowns by month; buttons Download PDF and Export the whole data set (Excel)." decoding="async" data-full="shots/app/management-annual.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:67.7%;--y:24.7%;--w:30.5%;--h:6.6%"><i>1</i></span>
+                      <span class="hotspot" style="--x:11.8%;--y:44.5%;--w:87.2%;--h:42.5%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>Download PDF, or the whole data set as Excel</li><li>Hours and breakdowns by month, worst month marked</li></ol>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="audit-pack" aria-labelledby="audit-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="audit-h">One audit pack</h2>
+                <p>The maintenance records Uptimo holds come out as one audit pack, ready to support your ISO 9001 or IATF 16949 audit. Pick the period and download it in PDF and Excel.</p>
+                <p class="meta">The pack lists what it leaves out, such as targets, policy and training records. It supports an audit. It is not a certification.</p>
+              </div>
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">The audit pack: pick the period, see what to fix, then make the PDF or Excel copy. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Audit pack</b></span>
+                  <span class="screen"><img src="shots/app/audit-pack-1440.webp" srcset="shots/app/audit-pack-1440.webp 1440w, shots/app/audit-pack.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1656" alt="Audit pack screen: period Last month, 81% ready, Fix these before you print (breakdowns with no root cause or corrective action, no calibration lines), Make audit pack (PDF), Make Excel copy (XLSX), and PM compliance, breakdowns, MTTR and MTBF against the 30 days before." loading="lazy" decoding="async" data-full="shots/app/audit-pack.webp" /><span class="spots" aria-hidden="true">
+                    <span class="hotspot" style="--x:18.5%;--y:27.2%;--w:13.9%;--h:4.2%"><i>1</i></span>
+                    <span class="hotspot" style="--x:18.8%;--y:34%;--w:79.1%;--h:22%"><i>2</i></span>
+                    <span class="hotspot" style="--x:19.6%;--y:61%;--w:26.4%;--h:3.9%"><i>3</i></span>
+                  </span></span>
+                </button>
+                <ol class="legend"><li>Pick the period</li><li>How ready the pack is, and what to fix before you print</li><li>Make the audit pack as PDF, or an Excel copy</li></ol>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta"><span class="nw">VC-07's</span> full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles">
+            <li class="tile"><div class="tile-body"><h3><a data-page="trust" href="trust.html">Setup and security</a></h3><p>Where these records live and who can see them.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="management" href="management.html">Plant heads</a></h3><p>The figures the plant head reads from them.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

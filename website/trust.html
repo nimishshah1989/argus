@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Setup and security | Uptimo</title>
+    <meta name="description" content="Hosted on Amazon Web Services in Mumbai, with each company&#x27;s records kept apart in the database. Each person sees what their role allows. Set up from Excel templates." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="Setup and security | Uptimo" />
+    <meta property="og:description" content="Hosted on Amazon Web Services in Mumbai, with each company&#x27;s records kept apart in the database. Each person sees what their role allows. Set up from Excel templates." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/trust.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* trust.html only: pieces with no shared component yet. Tokens only. */
+      .tr-hero-shot { margin-top: var(--s-6); }
+      @media (min-width: 1024px) { .tr-hero-shot { margin-top: var(--s-7); } }
+      /* records diagram: one AWS Mumbai box, two companies side by side, kept apart */
+      .tr-diagram { border: 1px solid var(--line); border-radius: var(--r-l); background: var(--paper); padding: var(--s-5); }
+      .tr-diagram .tr-cloud { display: flex; align-items: center; gap: var(--s-3); font-weight: 600; }
+      .tr-diagram svg { width: var(--s-6); height: var(--s-6); flex: none; fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+      .tr-cos { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
+      .tr-co { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--ground); padding: var(--s-4); }
+      .tr-co h3 { font-size: var(--t-body); line-height: var(--lh-body); }
+      .tr-co ul { display: grid; gap: var(--s-2); margin-top: var(--s-3); }
+      .tr-co li { height: var(--s-3); border-radius: var(--r-pill); background: var(--line); }
+      .tr-co li:nth-child(2n) { width: 80%; }
+      .tr-co li:nth-child(3n) { width: 64%; }
+      .tr-co.other { background: var(--mist); }
+      .tr-co .tr-recs li { height: auto; width: auto; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-s); padding: var(--s-2) var(--s-3); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-2); }
+      .tr-co .tr-recs li:nth-child(n) { width: auto; }
+      .tr-none { margin-top: var(--s-3); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); }
+      .tr-wall { display: flex; align-items: center; gap: var(--s-3); color: var(--ink-2); font-size: var(--t-small); line-height: var(--lh-small); font-weight: 600; }
+      .tr-wall::before, .tr-wall::after { content: ''; flex: 1; border-top: 2px dashed var(--ink-3); }
+      @media (min-width: 768px) {
+        .tr-cos { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
+        .tr-wall { flex-direction: column; justify-content: center; max-width: calc(var(--s-10) * 2); text-align: center; }
+        .tr-wall::before, .tr-wall::after { border-top: 0; border-left: 2px dashed var(--ink-3); align-self: center; min-height: var(--s-5); }
+      }
+      @media (min-width: 1024px) { .tr-split { align-items: center; } }
+      /* the two access-map screens are whole laptop screens, full width */
+      #who-sees-what .role-panel .shot { grid-column: 1 / 13; }
+      /* setup and audit screens are whole laptop screens: full width, text above, so the app text stays readable */
+      @media (min-width: 1024px) {
+        #setup-from-excel .row, #audit-trail .row { display: block; }
+        #setup-from-excel .row-text, #audit-trail .row-text { position: static; max-width: 60ch; }
+        #setup-from-excel .row .shot, #audit-trail .row .shot { margin-top: var(--s-6); }
+        #setup-from-excel .ticks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      /* the phone sits centred in its own column beside the text, no blank space to its right */
+      @media (min-width: 1024px) {
+        #phones-network .row { align-items: center; }
+        #phones-network .row .row-text { grid-column: 1 / 8; }
+        #phones-network .row .shot.frame-phone { grid-column: 8 / 13; }
+        #phones-network .row .frame-phone .frame { margin-inline: auto; }
+        #phones-network .row .frame-phone .shot-cap { justify-content: center; text-align: center; }
+      }
+      /* setup list ticks in once, using the shared data-write behaviour */
+      .ticks li { transition: opacity var(--d-2) var(--ease-out), transform var(--d-2) var(--ease-out); }
+      .js .ticks.wait li { opacity: 0; transform: translateX(-8px); }
+      @media (min-width: 768px) and (max-width: 1023px) { #setup-from-excel .ticks { grid-template-columns: 1fr 1fr; } }
+      @media (prefers-reduced-motion: reduce) { .js .ticks.wait li { opacity: 1; transform: none; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    
+    <main id="main">
+      <section class="hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">Your plant&#x27;s records, kept in Mumbai and kept apart</h1>
+            <div class="hero-side">
+              <p class="lead">Uptimo is hosted on Amazon Web Services in Mumbai. Each company&#x27;s records are kept apart in the database. Each person sees what their role allows. You set it up from Excel.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#questions">Questions on security</a>
+              </div>
+            </div>
+          </div>
+          <figure class="shot frame-laptop tr-hero-shot">
+            <figcaption class="shot-cap">The access map: what each role can see and do. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Settings · Who sees what</b></span>
+              <span class="screen"><img src="shots/app/trust-hero-1440.webp" srcset="shots/app/trust-hero-1440.webp 1440w, shots/app/trust-hero.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Who sees what in settings: the whole map, every role (Operator, Technician, Supervisor, Head, Plant head, Admin, Board) against each part of the app, such as tickets, reports, live board, money, settings, people and access, and AI." decoding="async" fetchpriority="high" data-full="shots/app/trust-hero.webp" /></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band paper" id="where-records-live" aria-labelledby="where-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row tr-split">
+              <div class="row-text">
+                <h2 id="where-h">Where your records live</h2>
+                <p>On Amazon Web Services in the Mumbai region. In the database each company is its own tenant, and row-level security keeps one company&#x27;s rows out of another company&#x27;s reach.</p>
+              </div>
+              <figure class="shot tr-diagram" aria-label="Diagram: inside Amazon Web Services, Mumbai, your company and another company are kept apart, row by row.">
+                <p class="tr-cloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/></svg>Amazon Web Services, Mumbai</p>
+                <div class="tr-cos">
+                  <div class="tr-co"><h3>Your company</h3><ul class="tr-recs"><li>VC-07 · Machine has stopped</li><li>BD-0561 · Closed by Ojas M</li><li>PM · VC-07 · Mon 4 Jan</li></ul></div>
+                  <p class="tr-wall">Kept apart, row by row</p>
+                  <div class="tr-co other"><h3>Another company</h3><ul aria-hidden="true"><li></li><li></li><li></li></ul><p class="tr-none">Nothing of theirs can be read from your side, and nothing of yours from theirs.</p></div>
+                </div>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" id="who-sees-what" aria-labelledby="who-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="who-h">Each person sees what their role allows</h2>
+            <p class="lead">An operator&#x27;s role has no figures and no rupees; the plant head&#x27;s role can view both. Before giving access, the admin can see the app as any role.</p>
+          </div>
+          <div data-tabs>
+            <div class="role-tabs" role="tablist" aria-label="Rights by role">
+              <button class="role-tab" type="button" role="tab" id="wt-op" aria-controls="wp-op" aria-selected="true">Operator&#x27;s rights</button>
+              <button class="role-tab" type="button" role="tab" id="wt-head" aria-controls="wp-head" aria-selected="false">Plant head&#x27;s rights</button>
+            </div>
+            <div class="role-panel" role="tabpanel" id="wp-op" aria-labelledby="wt-op">
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">The Operator role in the access map: breakdown figures and money set to None. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Who sees what · Operator</b></span>
+                  <span class="screen"><img src="shots/app/trust-as-operator-1440.webp" srcset="shots/app/trust-as-operator-1440.webp 1440w, shots/app/trust-as-operator.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="The access map opened on the Operator role: tickets, reports and live board on custom rights; breakdown figures and money set to None." loading="lazy" decoding="async" data-full="shots/app/trust-as-operator.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:19%;--y:71.1%;--w:79.1%;--h:13.6%"><i>1</i></span><span class="hotspot" style="--x:19%;--y:85.9%;--w:79.1%;--h:13.6%"><i>2</i></span></span></span>
+                </button>
+                <ol class="legend cols"><li>The breakdown figures row (Analytics in the app): None.</li><li>Money: None. No costs or losses in rupees.</li></ol>
+              </figure>
+            </div>
+            <div class="role-panel" role="tabpanel" id="wp-head" aria-labelledby="wt-head">
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">The Plant head role: breakdown figures and money set to View. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Who sees what · Plant head</b></span>
+                  <span class="screen"><img src="shots/app/trust-as-head-1440.webp" srcset="shots/app/trust-as-head-1440.webp 1440w, shots/app/trust-as-head.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="The access map opened on the Plant head role: tickets, reports and live board on custom rights; breakdown figures and money set to View." loading="lazy" decoding="async" data-full="shots/app/trust-as-head.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:19%;--y:71.1%;--w:79.1%;--h:13.6%"><i>1</i></span><span class="hotspot" style="--x:19%;--y:85.9%;--w:79.1%;--h:13.6%"><i>2</i></span></span></span>
+                </button>
+                <ol class="legend cols"><li>The breakdown figures row (Analytics in the app): View.</li><li>Money: View. Costs and losses in rupees.</li></ol>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="setup-from-excel" aria-labelledby="setup-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="setup-h">Set up from Excel</h2>
+                <p>Fill in our Excel templates and upload them.</p>
+                <ul class="ticks" data-write aria-label="Excel templates">
+                  <li>Segments</li><li>Groups</li><li>Machines</li><li>Shifts</li><li>People</li><li>PM plans</li><li>Glossary</li><li>PM checklists</li><li>Services</li>
+                </ul>
+              </div>
+              <figure class="shot frame-laptop">
+                <figcaption class="shot-cap">Setup, with the template list and how far the demo company has got. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Settings · Company setup</b></span>
+                  <span class="screen"><img src="shots/app/trust-setup-1440.webp" srcset="shots/app/trust-setup-1440.webp 1440w, shots/app/trust-setup.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Company setup in settings: numbered lists, each with Download template and Upload file: segments (6 saved), groups, machines and utilities (36 saved), shifts (2 saved)." loading="lazy" decoding="async" data-full="shots/app/trust-setup.webp" /></span>
+                </button>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" id="audit-trail" aria-labelledby="audit-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="audit-h">An audit trail of changes</h2>
+                <p>Changes to records and settings are written to an audit trail: who made it and when.</p>
+                <p class="more"><a data-page="attribution" href="attribution.html">See who did what</a></p>
+              </div>
+              <figure class="shot frame-laptop">
+                <figcaption class="shot-cap">The audit trail. Demo company.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Settings · Audit trail</b></span>
+                  <span class="screen"><img src="shots/app/attribution-audit-1440.webp" srcset="shots/app/attribution-audit-1440.webp 1440w, shots/app/attribution-audit.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Audit trail in settings, filtered to Planned PM dates: when, what (Pm occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W." loading="lazy" decoding="async" data-full="shots/app/attribution-audit.webp" /></span>
+                </button>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="phones-network" aria-labelledby="phones-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="phones-h">Phones, TVs and the network</h2>
+                <ul class="ticks">
+                  <li>Runs in the browser of most phones and laptops. Add it to the home screen. No app store.</li>
+                  <li>On an iPhone, add it to the home screen to get alerts.</li>
+                  <li>The wall board opens in a browser, so a TV with a browser, or a laptop plugged into a TV, will do.</li>
+                  <li>A new breakdown report needs mobile data or Wi-Fi to send. A technician&#x27;s updates wait on the phone and send when signal returns.</li>
+                </ul>
+              </div>
+              <figure class="shot frame-phone">
+                <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The floor home in a phone&#x27;s browser.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="screen"><img src="shots/app/trust-floor-780.webp" srcset="shots/app/trust-floor-780.webp 780w, shots/app/trust-floor.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The floor home on a phone: Report a problem, step 1 of 3, with Speak, Find a machine and Other work; tabs for Report, My complaints, Upcoming PM and Chat; SOS button at the top." loading="lazy" decoding="async" data-full="shots/app/trust-floor.webp" /></span>
+                </button>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band faq" id="questions" aria-labelledby="questions-h">
+        <div class="wrap split-12">
+          <div>
+            <h2 id="questions-h">Security and setup questions</h2>
+          </div>
+          <div>
+            <details><summary>Can we take our records out?</summary><p>Yes. Lists and reports download as Excel, the monthly and annual reports as PDF, the audit pack as PDF and Excel, and the audit trail as CSV.</p></details><details><summary>Who decides what each person can see?</summary><p>Your admin, from the access map. Giving someone settings or figures access can be set to need a second admin&#x27;s approval.</p></details><details><summary>Is AI used on our records?</summary><p>AI suggesting likely causes on a ticket is a pilot. It is not part of Uptimo as offered today.</p></details><details><summary>What is the trial?</summary><p>A copy of our invented demo company, for 3 to 30 days, on a separate account that never holds a customer&#x27;s real data. You try every screen with made-up machines and people, not your own.</p></details>
+            <p class="after-link">Still have a question? <a href="https://wa.me/917359756467">WhatsApp Bhaven</a></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07&#x27;s full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

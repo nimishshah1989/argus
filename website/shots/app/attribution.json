@@ -1,258 +1,292 @@
 [
- {
-  "key": "history",
-  "file": "shots/app/attribution-history.webp",
-  "section": "hero",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "VC-07's closed ticket BD-0561 on the Desk: Full history from Reported 01:25 by Aarush C, Assigned 01:27 by Tarak P to Ojas M, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37 by Ojas M, Production confirmed the fix 01:38 by Aarush C; Production sign-off with maintenance turnaround 11 min.",
-  "caption": "Full history on VC-07's closed ticket. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.144,
-    "y": 0.128,
-    "w": 0.2,
-    "h": 0.46,
-    "label": "Each step with its time and name"
-   },
-   {
-    "x": 0.248,
-    "y": 0.776,
-    "w": 0.357,
-    "h": 0.174,
-    "label": "Production's OK, with its own time"
-   }
-  ],
-  "file1440": "shots/app/attribution-history-1440.webp"
- },
- {
-  "key": "minutes",
-  "file": "shots/app/attribution-minutes.webp",
-  "section": "time-adds-up",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "VC-07's closed ticket: Facts with reported 01:25 by Aarush C, work started 01:28 by Ojas M, closed 01:37 by Ojas M; Minutes: downtime 8 min, work time 9 min, waiting 0 min, with a bar of hands on 9 min, waiting 0 min, not started or between people 2 min; Who worked on it: Ojas M, lead, joined 01:28, 9 min.",
-  "caption": "How the time adds up, on VC-07's ticket. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.148,
-    "y": 0.672,
-    "w": 0.821,
-    "h": 0.063,
-    "label": "Where the time went since it was reported"
-   },
-   {
-    "x": 0.286,
-    "y": 0.294,
-    "w": 0.683,
-    "h": 0.161,
-    "label": "Each fact with a name"
-   },
-   {
-    "x": 0.148,
-    "y": 0.855,
-    "w": 0.821,
-    "h": 0.08,
-    "label": "Who worked on it"
-   }
-  ],
-  "file1440": "shots/app/attribution-minutes-1440.webp"
- },
- {
-  "key": "minutes-phone",
-  "file": "shots/app/attribution-minutes-phone.webp",
-  "section": "time-adds-up",
-  "width": 1170,
-  "height": 2532,
-  "viewport": "390x844@3",
-  "alt": "VC-07's closed ticket on Ojas's phone: Minutes with downtime 8 min, work time 9 min, waiting 0 min, the time bar, and the breakdown report done by Ojas M.",
-  "caption": "The same split on Ojas's phone.",
-  "hotspots": [],
-  "file1440": null,
-  "file780": "shots/app/attribution-minutes-phone-780.webp"
- },
- {
-  "key": "actions",
-  "file": "shots/app/attribution-actions.webp",
-  "section": "owners",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Actions on the Desk: Fix now, Check soon, Decide and Plan ahead columns; each action shows the hours a month at stake, Nobody has it yet, and a Give to someone button.",
-  "caption": "Actions, each waiting for an owner. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.15,
-    "y": 0.472,
-    "w": 0.181,
-    "h": 0.04,
-    "label": "Give to someone"
-   }
-  ],
-  "file1440": "shots/app/attribution-actions-1440.webp"
- },
- {
-  "key": "audit",
-  "file": "shots/app/attribution-audit.webp",
-  "section": "audit-trail",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Audit trail in settings, filtered to Planned PM dates: when, what (PM occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W.",
-  "caption": "The audit trail. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.203,
-    "y": 0.358,
-    "w": 0.16,
-    "h": 0.63,
-    "label": "When"
-   },
-   {
-    "x": 0.816,
-    "y": 0.358,
-    "w": 0.121,
-    "h": 0.63,
-    "label": "By whom"
-   }
-  ],
-  "file1440": "shots/app/attribution-audit-1440.webp"
- },
- {
-  "key": "approvals",
-  "file": "shots/app/attribution-approvals.webp",
-  "section": "audit-trail",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Approvals in settings: changes that can wait for a second person, such as Correct a closed breakdown (times, cause), approved by the plant head; nobody approves their own change.",
-  "caption": "Approvals in settings. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.215,
-    "y": 0.408,
-    "w": 0.754,
-    "h": 0.066,
-    "label": "Correct a closed breakdown"
-   }
-  ],
-  "file1440": "shots/app/attribution-approvals-1440.webp"
- },
- {
-  "key": "team",
-  "file": "shots/app/attribution-team.webp",
-  "section": "day-reports",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Team now on the Desk: Download team day report, Working now, Waiting and Not started columns, and the team's tickets closed in the last 30 days with repair times.",
-  "caption": "The Team tab. Demo company.",
-  "hotspots": [
-   {
-    "x": 0.82,
-    "y": 0.207,
-    "w": 0.16,
-    "h": 0.04,
-    "label": "Download team day report"
-   }
-  ],
-  "file1440": "shots/app/attribution-team-1440.webp"
- },
- {
-  "key": "day-report",
-  "file": "shots/app/attribution-day-report.webp",
-  "section": "day-reports",
-  "width": 1170,
-  "height": 2532,
-  "viewport": "390x844@3",
-  "alt": "My tickets on Ojas's phone: Download my day report (PDF), Find a fix, and BD-0561 on VC-07 under Closed, last 30 days.",
-  "caption": "Day report on Ojas's phone.",
-  "hotspots": [],
-  "file1440": null,
-  "file780": "shots/app/attribution-day-report-780.webp"
- },
- {
-  "key": "response-who",
-  "file": "shots/app/management-response-who.webp",
-  "section": "times-owned",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Average response time, scrolled to By who led the work: Ojas M and Shaurya N with their breakdowns and average minutes, records with nobody named, then By shift, then every timed breakdown with BD-0561 on VC-07 led by Ojas M at the top, response 3 minutes.",
-  "caption": "Response time, split by who led the work. Demo company; the figures are made up.",
-  "hotspots": [
-   {
-    "x": 0.136,
-    "y": 0.07,
-    "w": 0.538,
-    "h": 0.265,
-    "label": "By who led the work"
-   },
-   {
-    "x": 0.62,
-    "y": 0.705,
-    "w": 0.068,
-    "h": 0.1,
-    "label": "Led by, ticket by ticket"
-   }
-  ],
-  "file1440": "shots/app/management-response-who-1440.webp"
- },
- {
-  "file": "shots/app/vc07-13-tech-started.webp",
-  "width": 1170,
-  "height": 2532,
-  "file1440": null,
-  "viewport": "390x844@3x",
-  "step": "13 tech-started",
-  "who": "Ojas M, phone",
-  "clock": "01:28",
-  "section": "hand-overs",
-  "alt": "Work started: In progress, Acknowledged by Ojas M 01:28, actions Write report and close, Pause: waiting, Transfer, Machine running again. Demo company: Demo Precision Works (invented).",
-  "caption": "VC-07 on Ojas's phone during the repair.",
-  "hotspots": [
-   {
-    "x": 0.511,
-    "y": 0.524,
-    "w": 0.446,
-    "h": 0.051,
-    "label": "Pause: waiting"
-   },
-   {
-    "x": 0.041,
-    "y": 0.586,
-    "w": 0.448,
-    "h": 0.051,
-    "label": "Transfer"
-   }
-  ],
-  "key": "handover",
-  "file780": "shots/app/vc07-13-tech-started-780.webp"
- },
- {
-  "file": "shots/app/vc07-01-chat-before.webp",
-  "width": 1170,
-  "height": 2532,
-  "file1440": null,
-  "viewport": "390x844@3x",
-  "step": "01 chat-before",
-  "who": "Aarush C (operator) and Ojas M (technician), phone",
-  "clock": "01:22-01:23",
-  "section": "read-by",
-  "alt": "VC-07 machine chat on the operator's phone: Aarush's message about a coolant smell, read by all, Ojas M's reply, Raise ticket under each message. Demo company: Demo Precision Works (invented).",
-  "caption": "VC-07's machine chat with its read mark.",
-  "hotspots": [
-   {
-    "x": 0.432,
-    "y": 0.338,
-    "w": 0.236,
-    "h": 0.03,
-    "label": "Read by all"
-   }
-  ],
-  "key": "read-by",
-  "file780": "shots/app/vc07-01-chat-before-780.webp"
- }
+  {
+    "key": "history",
+    "file": "shots/app/attribution-history.webp",
+    "section": "hero",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "VC-07's closed ticket BD-0561 on the Desk: Full history from Reported 01:25 by Aarush C, Assigned 01:27 by Tarak P to Ojas M, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37 by Ojas M, Production confirmed the fix 01:38 by Aarush C; Production sign-off with maintenance turnaround 11 min.",
+    "caption": "Full history on VC-07's closed ticket. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.144,
+        "y": 0.128,
+        "w": 0.2,
+        "h": 0.46,
+        "label": "Each step with its time and name"
+      },
+      {
+        "x": 0.248,
+        "y": 0.776,
+        "w": 0.357,
+        "h": 0.174,
+        "label": "Production's OK, with its own time"
+      }
+    ],
+    "file1440": "shots/app/attribution-history-1440.webp"
+  },
+  {
+    "key": "minutes",
+    "file": "shots/app/attribution-minutes.webp",
+    "section": "time-adds-up",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "VC-07's closed ticket: Facts with reported 01:25 by Aarush C, work started 01:28 by Ojas M, closed 01:37 by Ojas M; Minutes: downtime 8 min, work time 9 min, waiting 0 min, with a bar of hands on 9 min, waiting 0 min, not started or between people 2 min; Who worked on it: Ojas M, lead, joined 01:28, 9 min.",
+    "caption": "How the time adds up, on VC-07's ticket. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.136,
+        "y": 0.205,
+        "w": 0.843,
+        "h": 0.235,
+        "label": "Facts: who reported, started and closed it, each with a time"
+      },
+      {
+        "x": 0.143,
+        "y": 0.638,
+        "w": 0.829,
+        "h": 0.066,
+        "label": "Where the time went since it was reported"
+      },
+      {
+        "x": 0.143,
+        "y": 0.751,
+        "w": 0.829,
+        "h": 0.155,
+        "label": "Who worked on it"
+      }
+    ],
+    "file1440": "shots/app/attribution-minutes-1440.webp"
+  },
+  {
+    "key": "minutes-phone",
+    "file": "shots/app/attribution-minutes-phone.webp",
+    "section": "time-adds-up",
+    "width": 1170,
+    "height": 2532,
+    "viewport": "390x844@3",
+    "alt": "VC-07's closed ticket on Ojas's phone: Minutes with downtime 8 min, work time 9 min, waiting 0 min, the time bar, and the breakdown report done by Ojas M.",
+    "caption": "The same split on Ojas's phone.",
+    "hotspots": [],
+    "file1440": null,
+    "file780": "shots/app/attribution-minutes-phone-780.webp"
+  },
+  {
+    "key": "actions",
+    "file": "shots/app/attribution-actions.webp",
+    "section": "owners",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "Actions on the Desk: Fix now, Check soon, Decide and Plan ahead columns; each action shows the hours a month at stake, Nobody has it yet, and a Give to someone button.",
+    "caption": "Actions, each waiting for an owner. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.15,
+        "y": 0.472,
+        "w": 0.181,
+        "h": 0.04,
+        "label": "Give to someone"
+      }
+    ],
+    "file1440": "shots/app/attribution-actions-1440.webp"
+  },
+  {
+    "key": "audit",
+    "file": "shots/app/attribution-audit.webp",
+    "section": "audit-trail",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "Audit trail in settings, filtered to Planned PM dates: when, what (PM occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W.",
+    "caption": "The audit trail. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.203,
+        "y": 0.358,
+        "w": 0.16,
+        "h": 0.63,
+        "label": "When"
+      },
+      {
+        "x": 0.816,
+        "y": 0.358,
+        "w": 0.121,
+        "h": 0.63,
+        "label": "By whom"
+      }
+    ],
+    "file1440": "shots/app/attribution-audit-1440.webp"
+  },
+  {
+    "key": "approvals",
+    "file": "shots/app/attribution-approvals.webp",
+    "section": "audit-trail",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "Approvals in settings: changes that can wait for a second person, such as Correct a closed breakdown (times, cause), approved by the plant head; nobody approves their own change.",
+    "caption": "Approvals in settings. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.215,
+        "y": 0.408,
+        "w": 0.754,
+        "h": 0.066,
+        "label": "Correct a closed breakdown"
+      }
+    ],
+    "file1440": "shots/app/attribution-approvals-1440.webp"
+  },
+  {
+    "key": "team",
+    "file": "shots/app/attribution-team.webp",
+    "section": "day-reports",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "The Team tab on the Desk: Download team day report, the team's tickets closed in the last 30 days with repair times, and Monthly totals per person for December.",
+    "caption": "The Team tab. Demo company.",
+    "hotspots": [
+      {
+        "x": 0.82,
+        "y": 0.207,
+        "w": 0.16,
+        "h": 0.04,
+        "label": "Download team day report"
+      },
+      {
+        "x": 0.148,
+        "y": 0.283,
+        "w": 0.821,
+        "h": 0.269,
+        "label": "Closed, last 30 days"
+      },
+      {
+        "x": 0.148,
+        "y": 0.564,
+        "w": 0.821,
+        "h": 0.331,
+        "label": "Monthly totals per person"
+      }
+    ],
+    "file1440": "shots/app/attribution-team-1440.webp"
+  },
+  {
+    "key": "day-report",
+    "file": "shots/app/attribution-day-report.webp",
+    "section": "day-reports",
+    "width": 1170,
+    "height": 2532,
+    "viewport": "390x844@3",
+    "alt": "My tickets on Ojas's phone: Download my day report (PDF), Find a fix, and BD-0561 on VC-07 under Closed, last 30 days.",
+    "caption": "Day report on Ojas's phone.",
+    "hotspots": [],
+    "file1440": null,
+    "file780": "shots/app/attribution-day-report-780.webp"
+  },
+  {
+    "key": "response-who",
+    "file": "shots/app/attribution-response-who.webp",
+    "section": "times-owned",
+    "width": 2880,
+    "height": 1800,
+    "viewport": "1440x900@2",
+    "alt": "Average response time, scrolled to By who led the work: Ojas M and Shaurya N with their breakdowns and average minutes, records with nobody named, then By shift, then every timed breakdown with BD-0561 on VC-07 led by Ojas M at the top, response 3 minutes.",
+    "caption": "Response time, split by who led the work. Demo company; the figures are made up.",
+    "hotspots": [
+      {
+        "x": 0.136,
+        "y": 0.259,
+        "w": 0.537,
+        "h": 0.103,
+        "label": "By who led the work"
+      },
+      {
+        "x": 0.62,
+        "y": 0.734,
+        "w": 0.068,
+        "h": 0.106,
+        "label": "Led by, ticket by ticket"
+      }
+    ],
+    "file1440": "shots/app/attribution-response-who-1440.webp"
+  },
+  {
+    "file": "shots/app/vc07-13-tech-started.webp",
+    "width": 1170,
+    "height": 2532,
+    "file1440": null,
+    "viewport": "390x844@3x",
+    "step": "13 tech-started",
+    "who": "Ojas M, phone",
+    "clock": "01:28",
+    "section": "hand-overs",
+    "alt": "Work started: In progress, Acknowledged by Ojas M 01:28, actions Write report and close, Pause: waiting, Transfer, Machine running again. Demo company: Demo Precision Works (invented).",
+    "caption": "VC-07 on Ojas's phone during the repair.",
+    "hotspots": [
+      {
+        "x": 0.511,
+        "y": 0.524,
+        "w": 0.446,
+        "h": 0.051,
+        "label": "Pause: waiting"
+      },
+      {
+        "x": 0.041,
+        "y": 0.586,
+        "w": 0.448,
+        "h": 0.051,
+        "label": "Transfer"
+      }
+    ],
+    "key": "handover",
+    "file780": "shots/app/vc07-13-tech-started-780.webp"
+  },
+  {
+    "file": "shots/app/vc07-01-chat-before.webp",
+    "width": 1170,
+    "height": 2532,
+    "file1440": null,
+    "viewport": "390x844@3x",
+    "step": "01 chat-before",
+    "who": "Aarush C (operator) and Ojas M (technician), phone",
+    "clock": "01:22-01:23",
+    "section": "read-by",
+    "alt": "VC-07 machine chat on the operator's phone: Aarush's message about a coolant smell, read by all, Ojas M's reply, Raise ticket under each message. Demo company: Demo Precision Works (invented).",
+    "caption": "VC-07's machine chat with its read mark.",
+    "hotspots": [
+      {
+        "x": 0.432,
+        "y": 0.338,
+        "w": 0.236,
+        "h": 0.03,
+        "label": "Read by all"
+      }
+    ],
+    "key": "read-by",
+    "file780": "shots/app/vc07-01-chat-before-780.webp"
+  },
+  {
+    "key": "who-phone",
+    "file": "shots/app/attribution-who-phone.webp",
+    "file1440": "shots/app/attribution-who-phone-780.webp",
+    "section": "hand-overs",
+    "width": 1170,
+    "height": 2532,
+    "viewport": "390x844@3",
+    "alt": "VC-07's closed ticket BD-0561 on Ojas's phone: Closed with report, acknowledged by Ojas M at 01:28, and Who worked on it: Ojas M, lead, joined 01:28, 9 min.",
+    "caption": "The same ticket after the close.",
+    "hotspots": [
+      {
+        "x": 0.043,
+        "y": 0.545,
+        "w": 0.915,
+        "h": 0.263,
+        "label": "Who worked on it"
+      }
+    ]
+  }
 ]

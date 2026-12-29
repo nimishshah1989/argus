@@ -44,11 +44,11 @@
   "caption": "Team tab. Demo company.",
   "hotspots": [
    {
-    "x": 0.136,
-    "y": 0.262,
-    "w": 0.845,
-    "h": 0.19,
-    "label": "Who is working, what is waiting and what nobody has started"
+    "x": 0.703,
+    "y": 0.264,
+    "w": 0.277,
+    "h": 0.185,
+    "label": "Not started: HC-01’s support request, with the time since it was reported"
    },
    {
     "x": 0.136,
@@ -95,64 +95,64 @@
   "file1440": "shots/app/desk-tab-actions-1440.webp"
  },
  {
-  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "file": "shots/app/index-hero-desk-2.webp",
   "width": 2880,
   "height": 1800,
-  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
-  "viewport": "1440x900@2x",
+  "file1440": "shots/app/index-hero-desk-2-1440.webp",
+  "viewport": "1440x900@2",
   "step": "07 desk-waiting",
   "who": "Tarak P, desktop",
   "clock": "01:25",
   "section": "hero",
-  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
-  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
-  "hotspots": [
-   {
-    "x": 0.14,
-    "y": 0.2,
-    "w": 0.2,
-    "h": 0.1,
-    "label": "1 Down"
-   },
-   {
-    "x": 0.14,
-    "y": 0.6,
-    "w": 0.27,
-    "h": 0.4,
-    "label": "VC-07 heads Breakdowns"
-   }
-  ],
+  "alt": "The Desk's Live tab at 01:32: Nobody started 0, In progress 1, Paused 0, Waiting 0; running 35 of 36 machines; every machine by type, with VC-07 in progress and Ojas M as lead.",
+  "caption": "The Desk at 01:32, while Ojas repairs VC-07. Demo company.",
+  "hotspots": [],
   "reused": true
  },
  {
-  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "file": "shots/app/chat-desk-support.webp",
   "width": 2880,
   "height": 1800,
-  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
-  "viewport": "1440x900@2x",
+  "file1440": "shots/app/chat-desk-support-1440.webp",
+  "viewport": "1440x900@2",
   "step": "07 desk-waiting",
   "who": "Tarak P, desktop",
   "clock": "01:25",
   "section": "every-tab",
-  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
-  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
+  "alt": "Open tab of the Desk at 01:42: Down 0, Waiting 0, Support 1, 35 running; Waiting for production’s OK with VC-07 BD-0561 confirmed fixed by Aarush C at 01:38; Open tickets past their clock: nothing; Team now: nobody on a job; Breakdowns (1): HC-01 BD-0563, a support request, machine running, reported 01:41 by Navya S.",
+  "caption": "Open tab at 01:42. Demo company.",
   "hotspots": [
    {
-    "x": 0.14,
-    "y": 0.2,
-    "w": 0.2,
-    "h": 0.1,
-    "label": "1 Down"
+    "x": 0.136,
+    "y": 0.208,
+    "w": 0.844,
+    "h": 0.093,
+    "label": "Down, waiting, support and running, right now"
    },
    {
-    "x": 0.14,
-    "y": 0.6,
-    "w": 0.27,
-    "h": 0.4,
-    "label": "VC-07 heads Breakdowns"
+    "x": 0.136,
+    "y": 0.322,
+    "w": 0.844,
+    "h": 0.184,
+    "label": "Waiting for production’s OK, and the answer: VC-07 confirmed fixed by Aarush C"
+   },
+   {
+    "x": 0.136,
+    "y": 0.527,
+    "w": 0.844,
+    "h": 0.118,
+    "label": "Open tickets past their clock"
+   },
+   {
+    "x": 0.136,
+    "y": 0.731,
+    "w": 0.274,
+    "h": 0.269,
+    "label": "Breakdowns, longest wait first: HC-01, a support request from Navya S"
    }
   ],
-  "reused": true
+  "reused": true,
+  "key": "tab-open"
  },
  {
   "key": "hero-phone-1",
@@ -162,7 +162,7 @@
   "height": 2532,
   "viewport": "390x844@3",
   "alt": "My tickets on the technician's phone: VC-07 in progress, acknowledge and restore clocks, Machine running again.",
-  "caption": "My tickets on the technician's phone.",
+  "caption": "Mine tab on Ojas’s phone, while he repairs VC-07. Demo company.",
   "hotspots": [],
   "file1440": null,
   "file780": "shots/app/index-hero-phone-1-780.webp",
@@ -191,15 +191,37 @@
  },
  {
   "key": "team-board",
-  "file": "shots/app/index-hero-desk-2.webp",
+  "file": "shots/app/vc07-15-tv-repair.webp",
   "section": "every-tab",
-  "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Live board: every machine by type, VC-07 in progress with Ojas M as lead.",
-  "caption": "The live board, as the supervisor sees it.",
-  "hotspots": [],
-  "file1440": "shots/app/index-hero-desk-2-1440.webp",
+  "width": 3840,
+  "height": 2160,
+  "viewport": "1920x1080@2",
+  "alt": "Live on the shop TV at 01:29: 35 running of 36 machines, 1 stopped; Nobody has started 0; Being repaired 1: VC-07, CNC, Cell B, 3 min; Paused and waiting 0; Response today 3 min, Repair today 1 min.",
+  "caption": "Live on the shop TV at 01:29, while Ojas repairs VC-07. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.02,
+    "y": 0.037,
+    "w": 0.476,
+    "h": 0.136,
+    "label": "35 running, 1 stopped"
+   },
+   {
+    "x": 0.35,
+    "y": 0.333,
+    "w": 0.299,
+    "h": 0.086,
+    "label": "VC-07 being repaired, 3 min so far"
+   },
+   {
+    "x": 0.34,
+    "y": 0.817,
+    "w": 0.65,
+    "h": 0.164,
+    "label": "Response and repair time today"
+   }
+  ],
+  "file1440": "shots/app/vc07-15-tv-repair-1440.webp",
   "reused": true
  },
  {

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Chat and tickets from chat | Uptimo</title>
+    <meta name="description" content="Work talk that stays with the machine and the ticket, inside your company&#x27;s Uptimo instead of personal WhatsApp groups. One tap turns a message about a machine into a ticket." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="Chat and tickets from chat | Uptimo" />
+    <meta property="og:description" content="Work talk that stays with the machine and the ticket, inside your company&#x27;s Uptimo instead of personal WhatsApp groups. One tap turns a message about a machine into a ticket." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/chat.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* chat.html only: two-up lists (no 3-column hole) and the 4-item legend */
+      @media (min-width: 1024px) {
+        .two-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      .two-up .tile-body > * + * { margin-top: var(--s-3); }
+      .two-up .tile-body { padding: var(--s-5); }
+      /* rings need a block box to measure against (span.screen is inline by default) */
+      .frame .screen { display: block; }
+      /* a lone phone beside text: text 1-6, phone at the right edge, so no empty right half */
+      @media (min-width: 1024px) {
+        .row.phone-right .row-text { grid-column: 1 / 7; align-self: center; position: static; }
+        .row.phone-right .shot.frame-phone { grid-column: 8 / 13; justify-self: end; }
+        .row.phone-right .frame-phone .frame { margin-inline: 0; }
+      }
+    </style>
+  </head>
+  <body>
+        <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    <main id="main">
+      <section class="band hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">Work talk that stays with the machine</h1>
+            <div class="hero-side">
+              <p class="lead">Chat inside your company's Uptimo, instead of personal WhatsApp groups. A message about a machine stays with that machine, and one tap turns it into a ticket when it needs one.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#message-to-ticket">See a message become a ticket</a>
+              </div>
+            </div>
+          </div>
+          <div class="pair hero-pair">
+            <figure class="shot frame-laptop"><figcaption class="shot-cap">VC-07&#x27;s ticket, BD-0561, in the Desk&#x27;s Chat tab.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Chat</b></span><span class="screen"><img src="shots/app/chat-desk-1440.webp" srcset="shots/app/chat-desk-1440.webp 1440w, shots/app/chat-desk.webp 2880w" sizes="(min-width: 1280px) 880px, (min-width: 768px) 66vw, 100vw" width="2880" height="1800" alt="The Chat tab on Tarak&#x27;s Desk: the list holds BD-0561 (closed), Plant notices and the Maintenance team room; BD-0561&#x27;s chat is open with every step as a named, timed line from Reported 01:25 to Production confirmed the fix 01:38." decoding="async" data-full="shots/app/chat-desk.webp" /></span></button></figure>
+            <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07&#x27;s chat: Aarush&#x27;s message, read, Ojas&#x27;s reply, and Raise ticket under it.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-vc07-chat-780.webp" srcset="shots/app/chat-vc07-chat-780.webp 780w, shots/app/chat-vc07-chat.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07&#x27;s machine chat on Aarush&#x27;s phone: &#x27;Coolant smell near VC-07 since the shift started. Machine still running.&#x27; at 01:22, Read by all, Ojas M&#x27;s reply &#x27;Seen. I will check the coolant pump at tea break.&#x27; at 01:23, Raise ticket under each message." decoding="async" data-full="shots/app/chat-vc07-chat.webp" /></span></button></figure>
+          </div>
+        </div>
+      </section>
+      <section class="band paper" id="kinds" aria-labelledby="kinds-h">
+        <div class="wrap">
+          <div class="row phone-right">
+            <div class="row-text">
+              <h2 id="kinds-h">Four kinds of chat</h2>
+              <p class="lead">All four sit in one list. Each ring on the screen marks one kind.</p>
+              <ol class="legend"><li><b>People and rooms.</b> One-to-one chats, and rooms for a team or a cell.</li><li><b>Announcement-only rooms.</b> Only the room's admins post. Everyone else reads. Use one for plant notices.</li><li><b>The maintenance team room.</b> On the Desk, where the team talks through the shift.</li><li><b>A machine's own chat.</b> Everything said about one machine, in one place.</li></ol>
+            </div>
+            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The chat list on the supervisor&#x27;s phone.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-list-780.webp" srcset="shots/app/chat-list-780.webp 780w, shots/app/chat-list.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The chat list on Navya&#x27;s phone, in the Desk&#x27;s Chat tab: ticket chats BD-0563 (Support) and BD-0559 (Closed), HC-01&#x27;s machine chat, the Plant notices room marked Announcements only, and the Maintenance team room; filters All, Unread, Rooms, People, Work." loading="lazy" decoding="async" data-full="shots/app/chat-list.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:39.5%;--y:44.3%;--w:32.0%;--h:5.7%"><i>1</i></span><span class="hotspot" style="--x:4.0%;--y:71.8%;--w:92.0%;--h:7.0%"><i>2</i></span><span class="hotspot" style="--x:4.0%;--y:78.9%;--w:92.0%;--h:6.8%"><i>3</i></span><span class="hotspot" style="--x:4.0%;--y:57.5%;--w:92.0%;--h:7.0%"><i>4</i></span></span></span></button></figure>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="message-to-ticket" aria-labelledby="m2t-h">
+        <div class="wrap">
+          <div class="sec-head split"><h2 id="m2t-h">A message becomes a ticket</h2><p class="lead">On HC-01, in the demo company:</p></div>
+          <div class="tour" data-tour>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-tabs" role="tablist" aria-label="Steps from a chat message to a ticket"><button class="tour-tab" type="button" role="tab" id="mt-0" aria-controls="mp-0" aria-selected="true">The message<span>Operator</span></button><button class="tour-tab" type="button" role="tab" id="mt-1" aria-controls="mp-1" aria-selected="false">Raise ticket<span>Supervisor</span></button><button class="tour-tab" type="button" role="tab" id="mt-2" aria-controls="mp-2" aria-selected="false">The ticket<span>Supervisor</span></button><button class="tour-tab" type="button" role="tab" id="mt-3" aria-controls="mp-3" aria-selected="false">On the Desk<span>Maintenance head</span></button></div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <div class="tour-stage"><div class="panel" role="tabpanel" id="mp-0" aria-labelledby="mt-0">
+              <div class="panel-text">
+                <p class="meta">Step 1 of 4. Demo company.</p>
+                <h3>The message</h3>
+                <p><span class="chip nodot">Operator</span></p>
+                <p>Aarush writes in HC-01&#x27;s chat: hydraulic oil leaking under the table, machine still running.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Aarush&#x27;s message in HC-01&#x27;s chat.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-hc01-message-780.webp" srcset="shots/app/chat-hc01-message-780.webp 780w, shots/app/chat-hc01-message.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="HC-01&#x27;s machine chat on Aarush&#x27;s phone: &#x27;Hydraulic oil leaking under the table on HC-01. Machine still running.&#x27; at 01:40 with Raise ticket under it." loading="lazy" decoding="async" data-full="shots/app/chat-hc01-message.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="mp-1" aria-labelledby="mt-1">
+              <div class="panel-text">
+                <p class="meta">Step 2 of 4. Demo company.</p>
+                <h3>Raise ticket</h3>
+                <p><span class="chip nodot">Supervisor</span></p>
+                <p>Navya taps Raise ticket under the message and picks Running, needs support.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Raise ticket: stopped, or running and needs support.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-hc01-raise-780.webp" srcset="shots/app/chat-hc01-raise-780.webp 780w, shots/app/chat-hc01-raise.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Raise ticket opened under Aarush&#x27;s message in HC-01&#x27;s chat on Navya&#x27;s phone: Machine has stopped, or Running, needs support." loading="lazy" decoding="async" data-full="shots/app/chat-hc01-raise.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="mp-2" aria-labelledby="mt-2">
+              <div class="panel-text">
+                <p class="meta">Step 3 of 4. Demo company.</p>
+                <h3>The ticket</h3>
+                <p><span class="chip nodot">Supervisor</span></p>
+                <p>It opens with the machine and Aarush&#x27;s words already filled in. Nobody types it again.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The new ticket, his words filled in.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-hc01-ticket-780.webp" srcset="shots/app/chat-hc01-ticket-780.webp 780w, shots/app/chat-hc01-ticket.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Ticket HC-01 BD-0563 on the phone: problem description &#x27;Hydraulic oil leaking under the table on HC-01. Machine still running.&#x27;, Support, Start work, Send on WhatsApp, Find a fix, Last time on this machine." loading="lazy" decoding="async" data-full="shots/app/chat-hc01-ticket.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="mp-3" aria-labelledby="mt-3">
+              <div class="panel-text">
+                <p class="meta">Step 4 of 4. Demo company.</p>
+                <h3>On the Desk</h3>
+                <p><span class="chip nodot">Maintenance head</span></p>
+                <p>It shows on the Desk with the other support requests.</p>
+              </div>
+              <figure class="shot frame-laptop"><figcaption class="shot-cap">The Desk with HC-01 under Support.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span><span class="screen"><img src="shots/app/chat-desk-support-1440.webp" srcset="shots/app/chat-desk-support-1440.webp 1440w, shots/app/chat-desk-support.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="The Desk: 0 down, 0 waiting, 1 support, 35 running; HC-01 BD-0563 under Breakdowns, needs support, machine running, reported 01:41 by Navya S." loading="lazy" decoding="async" data-full="shots/app/chat-desk-support.webp" /></span></button></figure>
+            </div></div>
+          </div>
+          <p class="meta">Raise ticket works in a machine's chat, not in rooms. If the machine already has an open ticket, it opens that ticket instead of a new one.</p>
+        </div>
+      </section>
+      <section class="band paper" id="read-by" aria-labelledby="rb-h">
+        <div class="wrap">
+          <div class="row phone-right">
+            <div class="row-text">
+              <h2 id="rb-h">See who has read it</h2>
+              <p class="lead">Each message you send shows how many people have read it, up to Read by all. The supervisor does not have to ask whether the night shift saw the notice.</p>
+            </div>
+            <figure class="shot frame-phone" data-spots><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Aarush&#x27;s message in VC-07&#x27;s chat, marked Read by all.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/chat-vc07-chat-780.webp" srcset="shots/app/chat-vc07-chat-780.webp 780w, shots/app/chat-vc07-chat.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07&#x27;s machine chat with Read by all under Aarush&#x27;s message." loading="lazy" decoding="async" data-full="shots/app/chat-vc07-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:41.0%;--y:33.2%;--w:27.0%;--h:4.4%"><i>1</i></span></span></span></button><ol class="legend"><li>Read by all</li></ol></figure>
+          </div>
+        </div>
+      </section>
+      <section class="band" id="ticket-chat" aria-labelledby="tc-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="tc-h">Every ticket has its own chat</h2>
+              <p>Questions and answers about a breakdown stay on its ticket. Whoever opens it later, the next shift or the engineer a month on, reads it from the first message.</p>
+              <p>When someone outside Uptimo needs it, Send on WhatsApp sends the ticket's text through WhatsApp. It sends text; it is not a WhatsApp connection.</p>
+            </div>
+            <figure class="shot frame-laptop" data-spots><figcaption class="shot-cap">The chat on VC-07&#x27;s closed ticket.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="frame-bar"><span>Uptimo · Demo company</span><b>Ticket BD-0561</b></span><span class="screen"><img src="shots/app/chat-ticket-chat-1440.webp" srcset="shots/app/chat-ticket-chat-1440.webp 1440w, shots/app/chat-ticket-chat.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="VC-07 BD-0561 closed ticket on the Desk, Team chat block: Reported by Aarush C 01:25, Tarak&#x27;s message &#x27;@Ojas M please take VC-07&#x27;, Assigned 01:27, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed the fix 01:38." loading="lazy" decoding="async" data-full="shots/app/chat-ticket-chat.webp" /><span class="spots" aria-hidden="true"><span class="hotspot" style="--x:13.7%;--y:33.5%;--w:84.3%;--h:55.5%"><i>1</i></span></span></span></button><ol class="legend"><li>Team chat: the report, Tarak's message to Ojas, then every step with a name and a time.</li></ol></figure>
+          </div>
+        </div>
+      </section>
+      <section class="band paper" id="before-after" aria-labelledby="ba-h">
+        <div class="wrap">
+          <div class="sec-head"><h2 id="ba-h">A personal WhatsApp group, and chat in Uptimo</h2></div>
+          <ul class="tiles two-up">
+            <li class="tile"><div class="tile-body"><h3>Personal WhatsApp group</h3><ul class="ticks"><li>The fault report is lost under the rest of the day's messages.</li><li>Nothing ties it to a machine or a ticket.</li><li>When a person leaves, the history leaves on their phone.</li></ul></div></li>
+            <li class="tile"><div class="tile-body"><h3>Chat in Uptimo</h3><ul class="ticks"><li>Messages sit with the machine and its ticket.</li><li>Read marks show who has seen it.</li><li>The history stays with the company.</li></ul></div></li>
+          </ul>
+        </div>
+      </section>
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+          </ol>
+        </div>
+      </section>
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles two-up">
+            <li class="tile"><div class="tile-body"><h3><a data-page="desk" href="desk.html">The Desk</a></h3><p>Where the ticket lands, and the team room lives.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="attribution" href="attribution.html">Who did what</a></h3><p>A name and a time on every step.</p></div></li>
+          </ul>
+        </div>
+      </section>
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

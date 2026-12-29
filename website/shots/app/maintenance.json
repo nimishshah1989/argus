@@ -134,18 +134,18 @@
     "label": "VC-07, reported 01:25 by Aarush C, in progress"
    },
    {
-    "x": 0.096,
-    "y": 0.542,
-    "w": 0.62,
-    "h": 0.066,
-    "label": "Acknowledge clock stopped; restore clock running"
+    "x": 0.025,
+    "y": 0.536,
+    "w": 0.76,
+    "h": 0.068,
+    "label": "Acknowledge clock stopped; restore clock running, 7 h 54 min left"
    },
    {
     "x": 0.115,
     "y": 0.628,
     "w": 0.77,
     "h": 0.056,
-    "label": "Machine running again"
+    "label": "The next step, one button: Machine running again"
    }
   ],
   "reused": true
@@ -174,22 +174,23 @@
   "height": 2532,
   "viewport": "390x844@3",
   "alt": "Just after Machine running again.",
-  "caption": "Just after Machine running again.",
-  "hotspots": [],
-  "reused": true
- },
- {
-  "key": "vc07-19-tech-closed",
-  "file": "shots/app/vc07-19-tech-closed.webp",
-  "file1440": null,
-  "file780": "shots/app/vc07-19-tech-closed-780.webp",
-  "section": "running-again",
-  "width": 1170,
-  "height": 2532,
-  "viewport": "390x844@3",
-  "alt": "Closed.",
-  "caption": "Closed.",
-  "hotspots": [],
+  "caption": "Just after Machine running again. The red tag is the report type, Machine has stopped.",
+  "hotspots": [
+   {
+    "x": 0.005,
+    "y": 0.294,
+    "w": 0.99,
+    "h": 0.074,
+    "label": "The note: VC-07 down 8 min"
+   },
+   {
+    "x": 0.5,
+    "y": 0.582,
+    "w": 0.47,
+    "h": 0.06,
+    "label": "Machine running again was tapped; the button now reads Machine stopped, in case it stops again"
+   }
+  ],
   "reused": true
  },
  {
@@ -226,5 +227,70 @@
    }
   ],
   "reused": true
+ },
+ {
+  "key": "closed-top",
+  "file": "shots/app/maintenance-closed-top.webp",
+  "file780": "shots/app/maintenance-closed-top-780.webp",
+  "file1440": null,
+  "section": "running-again",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07 BD-0561 on the technician phone, Closed, With report, with its facts: reported 01:25 by Aarush C, work started 01:28 by Ojas M, machine running since 01:33.",
+  "caption": "BD-0561, closed with report.",
+  "hotspots": []
+ },
+ {
+  "key": "close-1",
+  "file": "shots/app/maintenance-close-1.webp",
+  "file780": "shots/app/maintenance-close-1-780.webp",
+  "file1440": null,
+  "section": "running-again",
+  "width": 1170,
+  "height": 2620,
+  "viewport": "390x844@3",
+  "alt": "Close form, part 1 of 3, cropped from one full-page capture.",
+  "caption": "Top: the problem and what was done.",
+  "hotspots": []
+ },
+ {
+  "key": "close-2",
+  "file": "shots/app/maintenance-close-2.webp",
+  "file780": "shots/app/maintenance-close-2-780.webp",
+  "file1440": null,
+  "section": "running-again",
+  "width": 1170,
+  "height": 2620,
+  "viewport": "390x844@3",
+  "alt": "Close form, part 2 of 3, cropped from one full-page capture.",
+  "caption": "Middle: part and fault, each checked by a person, and who did it.",
+  "hotspots": []
+ },
+ {
+  "key": "close-3",
+  "file": "shots/app/maintenance-close-3.webp",
+  "file780": "shots/app/maintenance-close-3-780.webp",
+  "file1440": null,
+  "section": "running-again",
+  "width": 1170,
+  "height": 2620,
+  "viewport": "390x844@3",
+  "alt": "Close form, part 3 of 3, cropped from one full-page capture.",
+  "caption": "Bottom: downtime, spares used, handover and Close with report. Two packs of coolant concentrate were added, 1 litre and 5 litre.",
+  "hotspots": []
+ },
+ {
+  "key": "day-pdf",
+  "file": "shots/app/maintenance-day-pdf.webp",
+  "file826": "shots/app/maintenance-day-pdf-826.webp",
+  "file1440": null,
+  "section": "day-report",
+  "width": 1653,
+  "height": 1080,
+  "viewport": "PDF page 1, 200 dpi, top",
+  "alt": "Day report PDF for Ojas M, 30 Dec 2026: jobs worked, work time, pending for the next shift.",
+  "caption": "Page one of Ojas's day report.",
+  "hotspots": []
  }
 ]

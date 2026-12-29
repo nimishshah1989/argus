@@ -39,6 +39,10 @@
   --wait-tint: #fff1d6; /* wait-text on it: 5.13:1 */
   --info-text: #1d4ed8; /* transferred / handed over chips only. 6.13:1 */
   --info-tint: #e8effd;
+  /* the app's own time-split bar: hands on, waiting, not started or between people. Fills only */
+  --bar-on: #5f9e7b;
+  --bar-wait: #d97706;
+  --bar-idle: #646b78;
 
   /* ---- Night (CTA band, footer, wall-board section; the app's TV board is always dark) ---- */
   --night: #0c1716;
@@ -118,6 +122,7 @@
 
   /* ---- Targets ---- */
   --tap: 44px;
+  --lb-phone-w: 1100px; /* a laptop screen in the phone lightbox: wide enough to read */
   --btn-h: 48px;
 
   /* ---- Motion ---- */

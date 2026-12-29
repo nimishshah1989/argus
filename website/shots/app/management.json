@@ -68,84 +68,84 @@
  },
  {
   "key": "hours-priced",
-  "file": "shots/app/management-hours-priced.webp",
+  "file": "shots/app/management-hours-priced-v2.webp",
   "section": "hours-priced",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Money Matters: the price of an hour is 1,800 rupees per machine-hour; below, money lost by problem as a bar chart, tool-change error the largest, then door and limit switch, push button and cable, coolant pressure and flow.",
+  "alt": "Money Matters, scrolled to the price of an hour: 1,800 rupees per machine-hour, the same on all 26 machines; below, money lost by problem as a bar chart, tool-change error the largest, then door and limit switch, push button and cable, coolant pressure and flow.",
   "caption": "Hours lost by problem, priced. Demo company; the figures are made up.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.09,
-    "w": 0.42,
-    "h": 0.195,
-    "label": "The price of one machine-hour, set once"
+    "y": 0.3,
+    "w": 0.418,
+    "h": 0.176,
+    "label": "The price of an hour"
    },
    {
     "x": 0.136,
-    "y": 0.33,
+    "y": 0.516,
     "w": 0.845,
-    "h": 0.465,
-    "label": "Money lost by problem"
+    "h": 0.466,
+    "label": "Where the money was lost"
    }
   ],
-  "file1440": "shots/app/management-hours-priced-1440.webp"
+  "file1440": "shots/app/management-hours-priced-v2-1440.webp"
  },
  {
   "key": "response-who",
-  "file": "shots/app/management-response-who.webp",
+  "file": "shots/app/management-response-named.webp",
   "section": "times-with-names",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Average response time, scrolled to By who led the work: Ojas M and Shaurya N with their breakdowns and average minutes, records with nobody named, then By shift, then every timed breakdown with BD-0561 on VC-07 led by Ojas M at the top, response 3 minutes.",
-  "caption": "Response time, split by who led the work. Demo company.",
+  "alt": "Average response time, scrolled to By shift and to every timed breakdown, sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 1 minute; BD-0561 on VC-07 led by Ojas M, 3 minutes; BD-0558 on TC-08 led by Ojas M, 11 minutes; older demo records below with no lead named.",
+  "caption": "Response time, every breakdown sorted by who led the work. Demo company; its older records were loaded without a lead, so they show a dash.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.07,
-    "w": 0.537,
-    "h": 0.265,
-    "label": "By who led the work"
+    "y": 0.091,
+    "w": 0.5,
+    "h": 0.216,
+    "label": "By shift"
    },
    {
-    "x": 0.136,
-    "y": 0.705,
-    "w": 0.845,
-    "h": 0.05,
-    "label": "Every timed breakdown, with its name"
+    "x": 0.137,
+    "y": 0.441,
+    "w": 0.843,
+    "h": 0.157,
+    "label": "Sorted by who led the work"
    }
   ],
-  "file1440": "shots/app/management-response-who-1440.webp"
+  "file1440": "shots/app/management-response-named-1440.webp"
  },
  {
   "key": "repair-who",
-  "file": "shots/app/management-repair-who.webp",
+  "file": "shots/app/management-repair-named.webp",
   "section": "times-with-names",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Average hands-on repair time, split the same way: by who led the work, by shift, and every timed breakdown, BD-0561 on VC-07 led by Ojas M, repair 9 minutes.",
-  "caption": "Repair time, split the same way. Demo company.",
+  "alt": "Average hands-on repair time, scrolled the same way: by shift, then every timed breakdown sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 4 minutes; BD-0561 on VC-07 led by Ojas M, 9 minutes; BD-0558 on TC-08 led by Ojas M, 41 minutes; older demo records below with no lead named.",
+  "caption": "Repair time, sorted the same way. Demo company; its older records were loaded without a lead, so they show a dash.",
   "hotspots": [
    {
     "x": 0.136,
-    "y": 0.07,
-    "w": 0.537,
-    "h": 0.265,
-    "label": "By who led the work"
+    "y": 0.091,
+    "w": 0.5,
+    "h": 0.216,
+    "label": "By shift"
    },
    {
-    "x": 0.136,
-    "y": 0.705,
-    "w": 0.845,
-    "h": 0.05,
-    "label": "Every timed breakdown, with its name"
+    "x": 0.137,
+    "y": 0.441,
+    "w": 0.843,
+    "h": 0.157,
+    "label": "Sorted by who led the work"
    }
   ],
-  "file1440": "shots/app/management-repair-who-1440.webp"
+  "file1440": "shots/app/management-repair-named-1440.webp"
  },
  {
   "key": "monthly",
@@ -169,12 +169,12 @@
  },
  {
   "key": "annual",
-  "file": "shots/app/management-annual.webp",
+  "file": "shots/app/management-annual-v2.webp",
   "section": "month-end",
   "width": 2880,
   "height": 1800,
   "viewport": "1440x900@2",
-  "alt": "Annual report, 1 January to 30 December 2026: 365 breakdowns lost 614.1 hours; April the worst month; hours and breakdowns by month; buttons Download PDF and Export the whole data set (Excel).",
+  "alt": "Annual report for 2026, scrolled to its charts: hours and breakdowns by month from December 2025 to December 2026, April 2026 marked the worst month at 123.8 hours; below, where the downtime comes from, HC-02 the costliest machine at 80.5 hours.",
   "caption": "The annual report. Demo company.",
   "hotspots": [
    {
@@ -185,7 +185,7 @@
     "label": "PDF and Excel"
    }
   ],
-  "file1440": "shots/app/management-annual-1440.webp"
+  "file1440": "shots/app/management-annual-v2-1440.webp"
  },
  {
   "key": "phone-today",

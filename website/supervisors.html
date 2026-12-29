@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>For supervisors and maintenance heads: run the shift from one screen | Uptimo</title>
+    <meta name="description" content="See what is down, who has it and what is past its clock on one screen. Give a breakdown to a technician, set clocks per severity and an escalation ladder, and put the same picture on a TV." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="For supervisors and maintenance heads: run the shift from one screen | Uptimo" />
+    <meta property="og:description" content="See what is down, who has it and what is past its clock on one screen. Give a breakdown to a technician, set clocks per severity and an escalation ladder, and put the same picture on a TV." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/supervisors.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* supervisors.html only: VC-07 story rail, ladder example, phone section (requested as shared in SHARED-REQUESTS.md) */
+      a:not([hidden]) + .nolink { display: none; }
+      .story-rail { margin-top: var(--s-6); }
+      .story-rail .sr-label { font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); max-width: var(--measure); }
+      .story-rail .sr-label b { color: var(--ink); font-weight: 600; margin-right: var(--s-2); }
+      .story-rail ol { display: flex; margin-top: var(--s-4); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--s-1); }
+      .story-rail ol::-webkit-scrollbar { display: none; }
+      @media (max-width: 1023px) { .story-rail ol { -webkit-mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent); mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent); } }
+      .story-rail li { position: relative; flex: 1 0 auto; min-width: 112px; padding-top: var(--s-5); padding-right: var(--s-3); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); white-space: nowrap; }
+      .story-rail li::before { content: ''; position: absolute; top: 7px; left: 0; right: 0; height: 1px; background: var(--line); }
+      .story-rail li::after { content: ''; position: absolute; top: 2px; left: 0; width: 11px; height: 11px; border-radius: var(--r-pill); border: 1px solid var(--control); background: var(--paper); box-sizing: border-box; }
+      .story-rail li.here { color: var(--ink); font-weight: 600; }
+      .story-rail li.here::before { background: var(--ink); height: 2px; top: 6px; }
+      .story-rail li.here::after { background: var(--go); border-color: var(--go); }
+      .story-rail li:last-child::before { right: auto; width: 11px; }
+      .story-rail a { color: inherit; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; display: inline-block; min-height: var(--tap); }
+      .story-rail a:hover { text-decoration-color: currentColor; }
+      .story-rail > .meta { margin-top: var(--s-2); }
+      .hero-shot { margin-top: var(--s-6); }
+      .lead-pair > * + * { margin-top: var(--s-4); }
+      .sec-head .lead-pair .lead { margin-top: 0; }
+      @media (min-width: 1024px) { .sec-head.split .lead-pair { grid-column: 7 / 13; margin-top: var(--s-2); } }
+      .ladder-grid > * + * { margin-top: var(--s-7); }
+      /* the ladder drawn against the clock: one rung per step, the line turns red once the acknowledge time runs out */
+      .climb > * + * { margin-top: var(--s-4); }
+      .climb-line { display: grid; gap: 0; }
+      .climb-line li { position: relative; display: grid; gap: var(--s-1); padding: 0 0 var(--s-5) var(--s-6); transition: opacity var(--d-2) var(--ease-out), transform var(--d-2) var(--ease-out); }
+      .climb-line li::before { content: ''; position: absolute; left: 5px; top: 14px; bottom: 0; width: 2px; background: var(--line); }
+      .climb-line li:last-child::before { display: none; }
+      .climb-line li::after { content: ''; position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border-radius: var(--r-pill); background: var(--paper); border: 2px solid var(--ink-3); box-sizing: border-box; }
+      .climb-line li.late::after { background: var(--stop); border-color: var(--stop); }
+      .climb-line li.late::before { background: var(--stop); }
+      .climb-at { font-size: var(--t-small); line-height: var(--lh-small); font-weight: 600; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+      .climb-line .late .climb-at { color: var(--stop); }
+      .climb-line b { font-weight: 600; color: var(--ink); }
+      .climb-line li > span:last-child { color: var(--ink-2); }
+      .js .climb-line.wait li { opacity: 0; transform: translateX(-8px); }
+      @media (min-width: 768px) {
+        .climb-line { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: var(--gutter); }
+        .climb-line li { padding: var(--s-6) 0 0; }
+        .climb-line li::before { left: 6px; right: calc(-1 * var(--gutter)); top: 5px; bottom: auto; width: auto; height: 2px; }
+        .climb-line li::after { top: 0; }
+      }
+      /* two phone screens side by side */
+      .phones { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+      @media (min-width: 768px) {
+        .phones { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; column-gap: var(--s-6); }
+        .phones .frame-phone { --phone-w: 100%; }
+      }
+      @media (min-width: 1024px) {
+        .row .phones { grid-column: 5 / 13; margin-top: 0; }
+        .row .phones .shot.frame-phone { grid-column: auto; }
+        /* one phone beside sticky text: centred in the right-hand columns, sized so both columns are close in height */
+        #in-your-pocket .shot.frame-phone { grid-column: 6 / 13; --phone-w: 300px; }
+        #in-your-pocket .frame-phone .frame { margin-inline: auto; }
+        #in-your-pocket .frame-phone .shot-cap { justify-content: center; text-align: center; }
+      }
+      /* two tiles fill the row */
+      @media (min-width: 1024px) { .next-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .story-rail a { min-width: var(--tap); }
+      /* steps of a tour share one stage cell, so a step change never moves the page */
+      .js .tour-stage { display: grid; }
+      .js .tour-stage > .panel { grid-area: 1 / 1; }
+      .js .tour-stage > .panel.has-pair[hidden] { display: block !important; visibility: hidden; }
+      /* below 768 the desktop screens are small: say that a tap opens the whole screen */
+      @media (max-width: 767px) {
+        .frame-laptop .frame::after { content: 'Tap to see the whole screen'; display: block; padding: var(--s-2) var(--s-3); font-size: var(--t-tag); line-height: var(--lh-tag); color: var(--ink-3); text-align: center; border-top: 1px solid var(--line); }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    <main id="main">
+      <section class="hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">What is down, who has it, what is late</h1>
+            <div class="hero-side">
+              <p class="lead">One screen for the shift, and the same picture on a TV in the shop. The supervisor stops chasing by phone and starts deciding.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#it-lands">See a breakdown land</a>
+              </div>
+            </div>
+          </div>
+          <div class="story-rail" id="vc07-ribbon">
+            <p class="sr-label"><b>One stop on VC-07</b> <span>This page tells one part of a single breakdown. Each stop on the line opens the page that tells it.</span></p>
+            <ol aria-label="One stop on VC-07">
+              <li title="A coolant smell, written in VC-07's chat."><a data-page="floor" href="floor.html#before-it-stops">Before</a><span class="nolink">Before</span></li>
+              <li title="VC-07 stops. Aarush reports it."><a data-page="floor" href="floor.html#three-steps">0 min</a><span class="nolink">0 min</span></li>
+              <li class="here" title="The Desk and wall board show it."><a href="#it-lands" aria-current="step">On the Desk<span class="sr"> (This page)</span></a></li>
+              <li class="here" title="Ojas takes it."><a href="#give-it">About 3 min<span class="sr"> (This page)</span></a></li>
+              <li title="The clocks run."><a data-page="maintenance" href="maintenance.html#my-tickets">Repair</a><span class="nolink">Repair</span></li>
+              <li title="Ojas closes it with the spare used."><a data-page="maintenance" href="maintenance.html#running-again">Running again</a><span class="nolink">Running again</span></li>
+              <li title="The plant head sees the hours."><a data-page="management" href="management.html#hours-priced">After</a><span class="nolink">After</span></li>
+              <li title="VC-07's PM, Mon 4 Jan."><a data-page="pm" href="pm.html#agreed">Next week</a><span class="nolink">Next week</span></li>
+            </ol>
+            <p class="meta">This page: Tarak's part, from the alert to Ojas taking the job.</p>
+          </div>
+          <figure class="shot frame-laptop hero-shot">
+            <figcaption class="shot-cap">The wall board while VC-07 is stopped and nobody has taken it yet. The longest wait is called out. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Wall board</b></span>
+              <span class="screen"><img src="shots/app/vc07-08-tv-stopped-1440.webp" srcset="shots/app/vc07-08-tv-stopped-1440.webp 1440w, shots/app/vc07-08-tv-stopped.webp 3840w" sizes="(min-width: 1280px) 1200px, 100vw" width="3840" height="2160" alt="Wall board at 01:25: 35 of 36 machines running, 1 stopped; VC-07 under Nobody has started, 0 min, called out as the longest wait." decoding="async" fetchpriority="high" data-full="shots/app/vc07-08-tv-stopped.webp" /></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band paper" id="it-lands" aria-labelledby="lands-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="lands-h">The report lands without a phone call</h2>
+            <p class="lead">Aarush reports VC-07 stopped. Technicians and supervisors with alerts switched on are told. On Tarak's Desk, Down goes from 0 to 1 and VC-07 heads the breakdown list. The list puts the longest wait first, so the oldest stop never hides under a new one.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Steps of the report landing on the Desk"><button class="tour-tab" type="button" role="tab" id="lt-0" aria-controls="lp-0" aria-selected="true" data-clock="Not stopped" data-clock-state="">Before<span>01:22</span></button><button class="tour-tab" type="button" role="tab" id="lt-1" aria-controls="lp-1" aria-selected="false" data-clock="0 min, VC-07 stopped" data-clock-state="stop">After the report<span>01:25</span></button></div>
+            <div class="tour-bar">
+              <span class="clock" aria-live="polite"><i aria-hidden="true"></i>Downtime <b>Not stopped</b></span>
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-stage">
+              <div class="panel has-pair" role="tabpanel" id="lp-0" aria-labelledby="lt-0">
+                <div class="panel-text">
+                  <p class="meta">Step 1 of 2. Demo company.</p>
+                  <h3>Before</h3>
+                  <p><span class="chip nodot">Maintenance head</span></p>
+                  <p>Down 0, 36 running, nobody on a job.</p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">Before: nothing waiting. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span>
+                    <span class="screen"><img src="shots/app/vc07-02-desk-before-1440.webp" srcset="shots/app/vc07-02-desk-before-1440.webp 1440w, shots/app/vc07-02-desk-before.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="The Desk at 01:22: 0 down, 0 waiting, 36 running, nobody on a job, no breakdowns waiting." loading="lazy" decoding="async" data-full="shots/app/vc07-02-desk-before.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+              <div class="panel has-pair" role="tabpanel" id="lp-1" aria-labelledby="lt-1">
+                <div class="panel-text">
+                  <p class="meta">Step 2 of 2. Demo company.</p>
+                  <h3>After the report</h3>
+                  <p><span class="chip nodot">Maintenance head</span></p>
+                  <p>Down 1. VC-07 heads Breakdowns: reported 01:25 by Aarush C, with its acknowledge and restore clocks.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">After: VC-07 at the top, Down 1. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>The Desk</b></span>
+                    <span class="screen"><img src="shots/app/vc07-07-desk-waiting-1440.webp" srcset="shots/app/vc07-07-desk-waiting-1440.webp 1440w, shots/app/vc07-07-desk-waiting.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="The Desk at 01:25: 1 down, Team now: nobody on a job, VC-07 BD-0561 at the top of Breakdowns, reported 01:25 by Aarush C, waiting 0 min, longest, acknowledge 30 min left, restore 8 h left." loading="lazy" decoding="async" data-full="shots/app/vc07-07-desk-waiting.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:13.6%;--y:20.6%;--w:21%;--h:9.8%"><i>1</i></span>
+                      <span class="hotspot" style="--x:13.6%;--y:59%;--w:27.6%;--h:40.6%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend cols"><li>Down goes from 0 to 1.</li><li>VC-07 heads Breakdowns, longest wait first.</li></ol>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="give-it" aria-labelledby="give-h">
+        <div class="wrap row">
+          <div class="row-text">
+            <h2 id="give-h">Give it to a technician</h2>
+            <p class="lead">Tarak opens VC-07's ticket and gives it to Ojas. It lands on Ojas's phone with an Acknowledge button. One tap, and the ticket says who has it and since when.</p>
+            <dl>
+              <div><dt>01:27 · Maintenance head</dt><dd>Tarak P gives VC-07 to Ojas M. The ticket's chat records who assigned it and when.</dd></div>
+              <div><dt>01:27 · Technician</dt><dd>On Ojas's phone: Stopped, Booked, down 2 min, and the last fix on this machine.</dd></div>
+              <div><dt>01:28 · Technician</dt><dd class="fix">Acknowledged by Ojas M · 01:28. The ticket moves to In progress and nobody is waiting any more.</dd></div>
+            </dl>
+          </div>
+          <div class="phones">
+            <figure class="shot frame-phone">
+              <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> 01:27, given to Ojas.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/vc07-12-tech-ticket-780.webp" srcset="shots/app/vc07-12-tech-ticket-780.webp 780w, shots/app/vc07-12-tech-ticket.webp 1170w" sizes="(min-width: 768px) 300px, 80vw" width="1170" height="2532" alt="VC-07 ticket BD-0561 on Ojas's phone: coolant not reaching the spindle, alarm 2041; down 2 min; Stopped, Booked; Acknowledge and Start work buttons; last time on this machine." loading="lazy" decoding="async" data-full="shots/app/vc07-12-tech-ticket.webp" /></span>
+              </button>
+            </figure>
+            <figure class="shot frame-phone">
+              <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> 01:28, Ojas has it.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/vc07-13-tech-started-780.webp" srcset="shots/app/vc07-13-tech-started-780.webp 780w, shots/app/vc07-13-tech-started.webp 1170w" sizes="(min-width: 768px) 300px, 80vw" width="1170" height="2532" alt="The same ticket after Ojas acknowledged it: Stopped, In progress, Acknowledged by Ojas M at 01:28; buttons to write the report and close, pause, transfer, mark the machine running again." loading="lazy" decoding="async" data-full="shots/app/vc07-13-tech-started.webp" /></span>
+              </button>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="clocks" aria-labelledby="clocks-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="clocks-h">Set the clocks once, per severity</h2>
+            <p class="lead">For each severity, set how long the team has to acknowledge a breakdown and how long to get the machine running again. Every ticket then carries its own two clocks, and the Desk shows the ones that are past their time.</p>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">Severity and SLA in the Desk settings. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Severity and SLA</b></span>
+              <span class="screen"><img src="shots/app/supervisors-clocks-1440.webp" srcset="shots/app/supervisors-clocks-1440.webp 1440w, shots/app/supervisors-clocks.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Severity and SLA settings: a severity matrix by machine class and whether it stopped, then acknowledge and restore minutes for S1 to S4: S1 10 and 120, S2 20 and 240, S3 30 and 480, S4 60 and 1440." loading="lazy" decoding="async" data-full="shots/app/supervisors-clocks.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:20.3%;--y:9.4%;--w:77.7%;--h:36%"><i>1</i></span>
+                <span class="hotspot" style="--x:20.3%;--y:60%;--w:77.7%;--h:24.5%"><i>2</i></span>
+              </span></span>
+            </button>
+            <ol class="legend cols"><li>Severity comes from the machine's class and whether it stopped.</li><li>Acknowledge and restore minutes for each severity, S1 to S4.</li></ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" id="ladder" aria-labelledby="ladder-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="ladder-h">If nobody takes it, it climbs</h2>
+            <p class="lead">You set the ladder. For example: the supervisor is told once the acknowledge time runs out, again every 30 minutes, three times. Nobody has to remember to chase.</p>
+          </div>
+          <div class="ladder-grid">
+            <div class="climb">
+              <p class="meta">Example: an S3 breakdown, 30 minutes to acknowledge. You set each step.</p>
+              <ol class="climb-line" data-write>
+                <li><span class="climb-at">0 min</span><b>Reported</b><span>The acknowledge clock starts.</span></li>
+                <li class="late"><span class="climb-at">30 min</span><b>Acknowledge time runs out</b><span>The supervisor is told.</span></li>
+                <li class="late"><span class="climb-at">60 min</span><b>Still nobody on it</b><span>The supervisor is told again.</span></li>
+                <li class="late"><span class="climb-at">90 min</span><b>Still nobody on it</b><span>The supervisor is told a third time.</span></li>
+              </ol>
+            </div>
+            <figure class="shot frame-laptop" data-spots>
+              <figcaption class="shot-cap">The escalation ladder in settings. Demo company.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="frame-bar"><span>Uptimo · Demo company</span><b>Escalation ladder</b></span>
+                <span class="screen"><img src="shots/app/supervisors-ladder-1440.webp" srcset="shots/app/supervisors-ladder-1440.webp 1440w, shots/app/supervisors-ladder.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Escalation ladder settings: No acknowledgement, from S3, L2 supervisor, after 0 min, every 30 min, 3 times, on; Critical machine still down, S1, plant head after 60 min, every 60 min, 3 times; Handback unanswered, Pause ran over, Reopened twice (off), Not running again." loading="lazy" decoding="async" data-full="shots/app/supervisors-ladder.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:20.3%;--y:50%;--w:77.7%;--h:5.3%"><i>1</i></span>
+                  <span class="hotspot" style="--x:20.3%;--y:55.3%;--w:77.7%;--h:5.3%"><i>2</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>No acknowledgement: the supervisor, every 30 min, 3 times.</li><li>A critical machine still down after 60 min: the plant head.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="wall-board" aria-labelledby="wall-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="wall-h">The wall board everyone reads</h2>
+            <p class="lead">Put it on a TV in the shop. It shows machines running against stopped, which stop has waited longest, and how the shift is doing on response today. Operators, technicians and the shift in-charge all see the same thing.</p>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">01:29: VC-07 being repaired. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Wall board</b></span>
+              <span class="screen"><img src="shots/app/vc07-15-tv-repair-1440.webp" srcset="shots/app/vc07-15-tv-repair-1440.webp 1440w, shots/app/vc07-15-tv-repair.webp 3840w" sizes="(min-width: 1280px) 1200px, 100vw" width="3840" height="2160" alt="Wall board at 01:29: VC-07 under Being repaired, 3 min; response today 3 min." loading="lazy" decoding="async" data-full="shots/app/vc07-15-tv-repair.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:34%;--y:20%;--w:32%;--h:25%"><i>1</i></span>
+                <span class="hotspot" style="--x:34%;--y:82%;--w:32%;--h:15%"><i>2</i></span>
+              </span></span>
+            </button>
+            <ol class="legend cols"><li>VC-07 moves from Nobody has started to Being repaired.</li><li>Response today: 3 min.</li></ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" id="who-is-on-what" aria-labelledby="who-h">
+        <div class="wrap row">
+          <div class="row-text">
+            <h2 id="who-h">Who fixed what, and how long it took</h2>
+            <p class="lead">The Team tab shows who is on a job now and what nobody has started. Under that sits every job closed in the last 30 days: the machine, the problem and the repair time.</p>
+            <dl>
+              <div><dt>First in the list</dt><dd class="fix">VC-07 · BD-0561, coolant not reaching the spindle. Repair 5 min.</dd></div>
+              <div><dt>PM jobs too</dt><dd>Planned maintenance closes into the same list, marked PM, with its own time.</dd></div>
+            </dl>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">The Team tab: jobs closed in the last 30 days, with repair time. Demo company.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Team now</b></span>
+              <span class="screen"><img src="shots/app/supervisors-team-1440.webp" srcset="shots/app/supervisors-team-1440.webp 1440w, shots/app/supervisors-team.webp 2880w" sizes="(min-width: 1280px) 800px, 100vw" width="2880" height="1800" alt="Team tab, Closed last 30 days: each closed ticket with its machine, problem and repair time; VC-07 BD-0561 first, coolant not reaching the spindle, Repair 5 min." loading="lazy" decoding="async" data-full="shots/app/supervisors-team.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:14.8%;--y:11.4%;--w:20.2%;--h:11.4%"><i>1</i></span>
+                <span class="hotspot" style="--x:76.6%;--y:23.4%;--w:20.2%;--h:11.4%"><i>2</i></span>
+              </span></span>
+            </button>
+            <ol class="legend"><li>VC-07's breakdown, closed 46 min ago: Repair 5 min.</li><li>A PM job, closed into the same list.</li></ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band paper" id="actions-approvals" aria-labelledby="act-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="act-h">Actions with an owner, changes with a second pair of eyes</h2>
+            <div class="lead-pair">
+              <p class="lead">When a breakdown needs follow-up work, it becomes an action. Give to someone sets the owner and the due date, and it stays open until it is done.</p>
+              <p>Some changes can wait for a second person before they count: correcting a closed breakdown, skipping a PM or moving it by more than 7 days, giving someone settings access. They are off when a plant starts; you switch on the ones you want. Nobody approves their own change.</p>
+            </div>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Actions and approvals"><button class="tour-tab" type="button" role="tab" id="at-0" aria-controls="ap-0" aria-selected="true">Actions<span>The Desk</span></button><button class="tour-tab" type="button" role="tab" id="at-1" aria-controls="ap-1" aria-selected="false">Approvals<span>Settings</span></button></div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-stage">
+              <div class="panel has-pair" role="tabpanel" id="ap-0" aria-labelledby="at-0">
+                <div class="panel-text">
+                  <p class="meta">1 of 2. Demo company.</p>
+                  <h3>Actions</h3>
+                  <p><span class="chip nodot">Maintenance head</span></p>
+                  <p>Fix now, Check soon, Decide, Plan ahead. Most cards name a machine; each says the hours it costs a month and who has it.</p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">Actions, each with Give to someone. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Actions</b></span>
+                    <span class="screen"><img src="shots/app/supervisors-actions-1440.webp" srcset="shots/app/supervisors-actions-1440.webp 1440w, shots/app/supervisors-actions.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="Actions on the Desk: Fix now, Check soon, Decide and Plan ahead columns; each action names its machine and hours a month, says Nobody has it yet, and has a Give to someone button." loading="lazy" decoding="async" data-full="shots/app/supervisors-actions.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+              <div class="panel has-pair" role="tabpanel" id="ap-1" aria-labelledby="at-1">
+                <div class="panel-text">
+                  <p class="meta">2 of 2. Demo company.</p>
+                  <h3>Approvals</h3>
+                  <p><span class="chip nodot">Settings</span></p>
+                  <p>Each change that can wait for a second person, why, and who approves it. All off until you switch them on.</p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">Approvals in settings. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Approvals</b></span>
+                    <span class="screen"><img src="shots/app/supervisors-approvals-1440.webp" srcset="shots/app/supervisors-approvals-1440.webp 1440w, shots/app/supervisors-approvals.webp 2880w" sizes="(min-width: 1280px) 1104px, 100vw" width="2880" height="1800" alt="Approvals settings: changes you can turn on, each with why it might need a second person and who approves: correct a closed breakdown (plant head), leave a machine out of production (plant head), skip a PM or move it more than 7 days (head), give someone settings access (another admin), upload that replaces rows (admin); all off. Below, approvals that are always on." loading="lazy" decoding="async" data-full="shots/app/supervisors-approvals.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="in-your-pocket" aria-labelledby="pocket-h">
+        <div class="wrap row">
+          <div class="row-text">
+            <h2 id="pocket-h">The same Desk on your phone</h2>
+            <p class="lead">Walking the shop floor, the supervisor has the Desk on the phone: what is down, who has it, what is late.</p>
+            <dl>
+              <div><dt>Four counts</dt><dd>Down, Waiting, Support and Running OK, across the top.</dd></div>
+              <div><dt>Waiting for production's OK</dt><dd class="fix">VC-07 · BD-0561: confirmed fixed by Aarush C at 01:38, 1 min after the close.</dd></div>
+              <div><dt>Open tickets past their clock</dt><dd>Anything that ran past its time. Here, nothing.</dd></div>
+              <div><dt>Team now</dt><dd>Who is on a job. One tap opens the names.</dd></div>
+            </dl>
+          </div>
+          <figure class="shot frame-phone">
+            <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> The Desk on Tarak's phone, after VC-07 was closed.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="screen"><img src="shots/app/supervisors-phone-desk-780.webp" srcset="shots/app/supervisors-phone-desk-780.webp 780w, shots/app/supervisors-phone-desk.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The Desk on the phone: 0 down, 0 waiting, 1 support, 35 running OK; VC-07 BD-0561 confirmed fixed by Aarush C at 01:38, 1 min after the close; nothing past its clock; Team now: nobody on a job." loading="lazy" decoding="async" data-full="shots/app/supervisors-phone-desk.webp" /></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">TP</span><span><span class="when">2 min</span> · Given to <b>Ojas M</b> by <b>Tarak P</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles next-tiles">
+            <li class="tile"><div class="tile-body"><h3><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><span class="nolink">Technicians and engineers</span></h3><p>What Ojas sees on his phone, and how he closes VC-07.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="desk" href="desk.html">The Desk</a><span class="nolink">The Desk</span></h3><p>Every tab of the Desk, one at a time.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

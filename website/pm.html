@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Planned maintenance on dates production has agreed | Uptimo</title>
+    <meta name="description" content="Plan PM once per machine type, agree the dates with production, see where the load piles up, do the checklist at the machine, and keep AMC, warranty, legal test and calibration dates with reminders." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="Planned maintenance on dates production has agreed | Uptimo" />
+    <meta property="og:description" content="Plan PM once per machine type, agree the dates with production, see where the load piles up, and keep AMC, warranty, legal test and calibration dates with reminders." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/pm.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* pm.html only: VC-07 ribbon, links that wait for their page, next tiles. Requested as shared in SHARED-REQUESTS.md. */
+      .nolink { color: var(--ink); }
+      a:not([hidden]) + .nolink { display: none; }
+      .ribbon { display: grid; gap: var(--s-4); }
+      .ribbon-text > * + * { margin-top: var(--s-2); }
+      .ribbon-text h2 { font-size: var(--t-title); line-height: var(--lh-title); }
+      .ribbon-rail { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: var(--s-2); }
+      .ribbon-rail li { position: relative; padding-left: var(--s-6); font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-2); min-height: var(--s-5); display: flex; align-items: center; }
+      .ribbon-rail li::before { content: ''; position: absolute; left: var(--s-2); top: 50%; width: var(--s-3); height: var(--s-3); margin-top: calc(var(--s-3) / -2); border-radius: 50%; background: var(--paper); border: 2px solid var(--ink-3); box-sizing: border-box; }
+      .ribbon-rail::before { content: ''; position: absolute; left: calc(var(--s-2) + var(--s-3) / 2 - 1px); top: var(--s-3); bottom: var(--s-3); width: 2px; background: var(--line); }
+      .ribbon-rail a, .ribbon-rail .nolink { color: inherit; }
+      .ribbon-rail a:hover { color: var(--ink); }
+      .ribbon-rail li.here { color: var(--ink); font-weight: 600; }
+      .ribbon-rail li.here::before { background: var(--ink); border-color: var(--ink); box-shadow: 0 0 0 var(--s-1) var(--spot-halo); }
+      .ribbon-line { font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-2); }
+      @media (min-width: 1024px) {
+        .ribbon { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+        .ribbon-text { grid-column: 1 / 4; }
+        .ribbon-rail { grid-column: 4 / 13; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; padding-top: var(--s-5); }
+        .ribbon-rail::before { left: 0; right: 12.5%; top: calc(var(--s-3) / 2 - 1px); bottom: auto; width: auto; height: 2px; }
+        .ribbon-rail li { padding: var(--s-4) var(--s-2) 0 0; align-items: flex-start; min-height: 0; }
+        .ribbon-rail li::before { left: 0; top: calc(var(--s-5) * -1); margin-top: 0; }
+        .ribbon-line { grid-column: 4 / 13; }
+      }
+      @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+        .js .ribbon-rail::after { content: ''; position: absolute; left: 0; right: 12.5%; top: calc(var(--s-3) / 2 - 1px); height: 2px; background: var(--ink); transform-origin: left; animation: rib-fill 1.6s var(--ease-out) 0.4s both; }
+        .ribbon-rail li::before { z-index: 1; }
+      }
+      @keyframes rib-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+      .hero-keys { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+      .agreed-note { margin-top: var(--s-4); }
+      .legend li b { color: var(--ink); }
+      .row-text h2 { font-size: var(--t-h2); line-height: var(--lh-h2); }
+      @media (min-width: 768px) { .next-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      /* round 2 fixes: two phones side by side in "The floor sees it coming" */
+      .phones { display: grid; gap: var(--s-6); align-items: start; }
+      .phones > .shot { margin-top: 0; }
+      @media (min-width: 768px) {
+        .phones { grid-template-columns: repeat(2, minmax(0, var(--phone-w))); column-gap: var(--s-6); }
+        .phones .frame-phone { min-width: 0; }
+        .phones .frame-phone .frame { width: 100%; }
+        .phones .frame-phone .shot-cap { justify-content: flex-start; text-align: left; }
+      }
+      @media (min-width: 1024px) {
+        .row .phones > .shot.frame-phone { grid-column: auto; }
+        .row:has(.phones) .row-text { grid-column: 1 / 5; }
+        .row .shot.phones { grid-column: 5 / 13; }
+      }
+      /* both tour panels are the same height below 1280, so the shared 680px floor only added empty space */
+      @media (min-width: 1024px) and (max-width: 1279px) { .js .tour-stage .panel { min-height: 0; } }
+      .tour-tab span { font-size: var(--t-small); line-height: var(--lh-small); }
+      @media (max-width: 1023px) {
+        .ribbon-rail { gap: 0; }
+        .ribbon-rail li a, .next-tiles h3 a, .attr-text .more, a[href^="tel:"] { display: inline-flex; align-items: center; min-height: 44px; }
+        .ribbon-rail li a { flex: 1; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    <main id="main">
+      <section class="hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">PM on dates production has agreed</h1>
+            <div class="hero-side">
+              <p class="lead">Plan once per machine type. Agree each date with production before the day, so the job does not slip when the line is busy. Everyone sees the same board.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#agreed">See how a date gets agreed</a>
+              </div>
+            </div>
+          </div>
+          <div class="hero-stage">
+            <figure class="shot frame-laptop">
+              <figcaption class="shot-cap">The PM calendar: jobs done, jobs scheduled, and VC-07 on Mon 4 Jan.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM calendar</b></span>
+                <span class="screen"><img src="shots/app/pm-pmcal-1440.webp" srcset="shots/app/pm-pmcal-1440.webp 1440w, shots/app/pm-pmcal.webp 2880w" sizes="(min-width: 1360px) 940px, (min-width: 1024px) 66vw, 100vw" width="2880" height="1646" alt="PM calendar for December 2026 into January: done PMs ticked green, scheduled PMs in blue (TC-10, CP-02, VC-07 on Mon 4 Jan, TC-11, TC-02), TC-06 waiting for production on 9 Jan." decoding="async" data-full="shots/app/pm-pmcal.webp" /></span>
+              </button>
+              <p class="hero-keys"><span class="chip go">Done</span> <span class="chip info">Approved or scheduled</span> <span class="chip wait">Waiting for production</span></p>
+            </figure>
+            <figure class="shot frame-phone">
+              <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> PM work on Ojas's phone.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/pm-techpm-780.webp" srcset="shots/app/pm-techpm-780.webp 780w, shots/app/pm-techpm.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="PM work on the technician's phone: production has agreed every PM due in the next 7 days; counts for overdue, today, tomorrow, next 7 and 15 days; TC-06 and TC-12 waiting for production." decoding="async" data-full="shots/app/pm-techpm.webp" /></span>
+              </button>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="vc07-ribbon" aria-labelledby="rib-h">
+        <div class="wrap ribbon">
+          <div class="ribbon-text">
+            <h2 id="rib-h">One stop on VC-07</h2>
+            <p class="meta">This page tells one part of a single breakdown. Each stop on the line opens the page that tells it.</p>
+          </div>
+          <ol class="ribbon-rail">
+            <li><a data-page="floor" href="floor.html#before-it-stops" title="A coolant smell, written in VC-07's chat.">Before</a><span class="nolink">Before</span></li>
+            <li><a data-page="floor" href="floor.html#three-steps" title="VC-07 stops. Aarush reports it.">0 min</a><span class="nolink">0 min</span></li>
+            <li><a data-page="supervisors" href="supervisors.html#it-lands" title="The Desk and wall board show it.">On the Desk</a><span class="nolink">On the Desk</span></li>
+            <li><a data-page="supervisors" href="supervisors.html#give-it" title="Ojas takes it.">About 3 min</a><span class="nolink">About 3 min</span></li>
+            <li><a data-page="maintenance" href="maintenance.html#my-tickets" title="The clocks run.">Repair</a><span class="nolink">Repair</span></li>
+            <li><a data-page="maintenance" href="maintenance.html#running-again" title="Ojas closes it with the spare used.">Running again</a><span class="nolink">Running again</span></li>
+            <li><a data-page="management" href="management.html#hours-priced" title="The plant head sees the hours.">After</a><span class="nolink">After</span></li>
+            <li class="here" aria-current="step"><a href="#agreed">Next week</a><span class="sr"> (This page)</span></li>
+          </ol>
+          <p class="ribbon-line">This page: VC-07's planned job on Mon 4 Jan, agreed before the breakdown happened.</p>
+        </div>
+      </section>
+
+      <section class="band paper" id="plan-once" aria-labelledby="plan-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="plan-h">Plan once per machine type</h2>
+            <p class="lead">Set the PM for a machine type once: which PMs it gets and how often. The checklist points sit on each machine. Give each machine a start date and the year's PM dates fill in from it. A new machine of the same type gets the same plan.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Two screens: PM types and PM plans">
+              <button class="tour-tab" type="button" role="tab" id="pt-0" aria-controls="pp-0" aria-selected="true">PM types<span>Per machine type</span></button>
+              <button class="tour-tab" type="button" role="tab" id="pt-1" aria-controls="pp-1" aria-selected="false">PM plans<span>Machine by machine</span></button>
+            </div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <div class="tour-stage">
+              <div class="panel" role="tabpanel" id="pp-0" aria-labelledby="pt-0">
+                <div class="panel-text">
+                  <p class="meta">Screen 1 of 2. Demo company.</p>
+                  <h3>PM types</h3>
+                  <p>Pick a kind of machine and say which PMs it gets. Every CNC turning centre gets the Full PM every 3 months: 14 of 14 machines. The table below shows what comes next on each machine.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">PM types: which PMs each kind of machine gets, and how often.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM types and plans</b></span>
+                    <span class="screen"><img src="shots/app/pm-pmtypes-1440.webp" srcset="shots/app/pm-pmtypes-1440.webp 1440w, shots/app/pm-pmtypes.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="PM types and plans in Settings: machine types from CNC turning centre (14) to Diesel generator (1); the Full PM for CNC turning centres, every 3 months, on 14 of 14 machines; what comes next on each machine." loading="lazy" decoding="async" data-full="shots/app/pm-pmtypes.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:20%;--y:36.5%;--w:77.5%;--h:11%"><i>1</i></span>
+                      <span class="hotspot" style="--x:20.8%;--y:57.5%;--w:76.5%;--h:7.5%"><i>2</i></span>
+                      <span class="hotspot" style="--x:20%;--y:68%;--w:78%;--h:31.5%"><i>3</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>The kinds of machine in the plant</li><li>Full PM, every 3 months, on all 14 machines of the type</li><li>What comes next on each machine</li></ol>
+                </figure>
+              </div>
+              <div class="panel" role="tabpanel" id="pp-1" aria-labelledby="pt-1">
+                <div class="panel-text">
+                  <p class="meta">Screen 2 of 2. Demo company.</p>
+                  <h3>PM plans</h3>
+                  <p>Each machine's plan: how often, when it is next due, when it was last done, and how many points on its checklist.</p>
+                </div>
+                <figure class="shot frame-laptop" data-spots>
+                  <figcaption class="shot-cap">PM plans, machine by machine.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM plans</b></span>
+                    <span class="screen"><img src="shots/app/pm-pmplans-1440.webp" srcset="shots/app/pm-pmplans-1440.webp 1440w, shots/app/pm-pmplans.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="PM plans, machine by machine: title, interval in days, next due and last done, checklist points and status for each machine." loading="lazy" decoding="async" data-full="shots/app/pm-pmplans.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:45%;--y:50%;--w:13.5%;--h:49.5%"><i>1</i></span>
+                      <span class="hotspot" style="--x:58.7%;--y:50%;--w:9.2%;--h:49.5%"><i>2</i></span>
+                      <span class="hotspot" style="--x:68%;--y:50%;--w:10.6%;--h:49.5%"><i>3</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>How often, in days</li><li>Next due, and when it was last done</li><li>Points on the checklist</li></ol>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="agreed" aria-labelledby="agreed-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="agreed-h">Agreed with production, then done</h2>
+            <p class="lead">A PM date is proposed to production first. Once production agrees, it is locked and people are put on it. The job then moves across the board as the work happens.</p>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">PM on the Desk: TC-06 waiting for production, TC-11 approved, VC-07 scheduled.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM work</b></span>
+              <span class="screen"><img src="shots/app/pm-deskpm-1440.webp" srcset="shots/app/pm-deskpm-1440.webp 1440w, shots/app/pm-deskpm.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="PM work on the Desk: Waiting for production (TC-06, TC-12), Approved (TC-11, TC-02), Scheduled (TC-10, CP-02, VC-07 on Mon 4 Jan with Ivaan D and Reyansh G), Being worked, Waiting for sign-off, and Done in the last 14 days. Banner: Production has agreed every PM due in the next 7 days." loading="lazy" decoding="async" data-full="shots/app/pm-deskpm.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:13.5%;--y:38.6%;--w:13.8%;--h:37.5%"><i>1</i></span>
+                <span class="hotspot" style="--x:27.7%;--y:38.6%;--w:13.8%;--h:37.5%"><i>2</i></span>
+                <span class="hotspot" style="--x:41.9%;--y:38.6%;--w:13.8%;--h:55.8%"><i>3</i></span>
+                <span class="hotspot" style="--x:56.1%;--y:38.6%;--w:13.8%;--h:10.8%"><i>4</i></span>
+                <span class="hotspot" style="--x:70.3%;--y:38.6%;--w:13.8%;--h:10.8%"><i>5</i></span>
+                <span class="hotspot" style="--x:84.5%;--y:38.6%;--w:13.8%;--h:60.8%"><i>6</i></span>
+              </span></span>
+            </button>
+            <ol class="legend cols"><li><b>Waiting for production</b>: TC-06 and TC-12, until production agrees the day</li><li><b>Approved</b>: TC-11 and TC-02, the day is locked</li><li><b>Scheduled</b>, with people on it: VC-07 on Mon 4 Jan, Ivaan D and Reyansh G</li><li><b>Being worked</b>: the checklist is being filled in at the machine</li><li><b>Waiting for sign-off</b>: report filed, signatures to come</li><li><b>Done</b>: each with its report</li></ol>
+          </figure>
+          <p class="meta agreed-note">Moving a PM by more than 7 days, or skipping it, can be set to need a second person's approval.</p>
+        </div>
+      </section>
+
+      <section class="band paper" id="see-the-load" aria-labelledby="load-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="load-h">See where the PM load piles up</h2>
+            <p class="lead">The PM dates page and the calendar show the weeks ahead. If one week is crowded and the next is empty, you see it now and move jobs, not on the day.</p>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">PM dates for the coming weeks. The figures are made up.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM dates</b></span>
+              <span class="screen"><img src="shots/app/pm-pmdates-1440.webp" srcset="shots/app/pm-pmdates-1440.webp 1440w, shots/app/pm-pmdates.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1520" alt="PM dates: PM compliance and schedule compliance, Due soon 8, Not agreed 3, Nobody on it 2, Missed 0, and a grid of open PM dates per day for the next 6 weeks." loading="lazy" decoding="async" data-full="shots/app/pm-pmdates.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:13.7%;--y:57.9%;--w:84.3%;--h:40.1%"><i>1</i></span>
+                <span class="hotspot" style="--x:77.8%;--y:14.9%;--w:20.2%;--h:20%"><i>2</i></span>
+                <span class="hotspot" style="--x:13.7%;--y:37.2%;--w:20.1%;--h:18.2%"><i>3</i></span>
+              </span></span>
+            </button>
+            <ol class="legend cols"><li>Open PM dates per day for the next 6 weeks: the week of Mon 4 Jan has 4</li><li>Not agreed: dates production has not yet agreed</li><li>Nobody on it: approved or scheduled, but no one put on it yet</li></ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" id="from-the-floor" aria-labelledby="floor-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="floor-h">The floor sees it coming</h2>
+                <p>Operators see the planned work on their machines in Upcoming PM. Aarush can add a request to VC-07's job, such as: please check the coolant line too.</p>
+                <p>On the day, the technician fills in the checklist at the machine on the phone, readings included. The filed report keeps who did it and what to watch at the next PM.</p>
+              </div>
+              <div class="shot phones">
+                <figure class="shot frame-phone" data-spots>
+                  <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> Upcoming PM on Aarush's phone.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="screen"><img src="shots/app/pm-floorpm-780.webp" srcset="shots/app/pm-floorpm-780.webp 780w, shots/app/pm-floorpm.webp 1170w" sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 320px" width="1170" height="2532" alt="Upcoming PM on the operator's phone: TC-10 tomorrow, CP-02 on Fri 1 Jan, VC-07 on Mon 4 Jan, each scheduled with people on it, each with Write a request." loading="lazy" decoding="async" data-full="shots/app/pm-floorpm.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:4%;--y:69.5%;--w:92%;--h:16.5%"><i>1</i></span>
+                      <span class="hotspot" style="--x:8.2%;--y:78.8%;--w:35.8%;--h:5.4%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>VC-07: Mon 4 Jan, scheduled, people on it</li><li>Write a request for what the PM should also look at</li></ol>
+                </figure>
+                <figure class="shot frame-phone" data-spots>
+                  <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> A filed PM on the technician's phone.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="screen"><img src="shots/app/pm-pmreport-780.webp" srcset="shots/app/pm-pmreport-780.webp 780w, shots/app/pm-pmreport.webp 1170w" sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 320px" width="1170" height="2532" alt="PM report for VC-01, PM-0084, on the phone: 38 of 38 checklist points ticked, backlash, run-out and taper readings in mm, a note that the way covers are worn and should be replaced at the next PM, done by Reyansh G." loading="lazy" decoding="async" data-full="shots/app/pm-pmreport.webp" /><span class="spots" aria-hidden="true">
+                      <span class="hotspot" style="--x:4%;--y:14.3%;--w:92%;--h:5.5%"><i>1</i></span>
+                      <span class="hotspot" style="--x:4%;--y:76.8%;--w:92%;--h:11%"><i>2</i></span>
+                    </span></span>
+                  </button>
+                  <ol class="legend"><li>38 of 38 checklist points ticked, readings below</li><li>What to watch at the next PM, and who did this one</li></ol>
+                </figure>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="how-well" aria-labelledby="well-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="well-h">How well PM is being done</h2>
+                <p>How many checklist points were ticked, how many PMs were filed with points left, and how long a PM takes on each kind of machine. On PM dates, the same records give PM compliance and the PMs missed.</p>
+              </div>
+              <figure class="shot frame-laptop">
+                <figcaption class="shot-cap">PM analysis. The figures are made up.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>PM analysis</b></span>
+                  <span class="screen"><img src="shots/app/pm-pmana-1440.webp" srcset="shots/app/pm-pmana-1440.webp 1440w, shots/app/pm-pmana.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="1800" alt="PM analysis for 3 months: points ticked 99.2%, PMs with points left 8, average PM time 3 h 6 min, and average PM time by machine category." loading="lazy" decoding="async" data-full="shots/app/pm-pmana.webp" /></span>
+                </button>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band" id="dates-that-expire" aria-labelledby="exp-h">
+        <div class="wrap">
+          <ol class="rows">
+            <li class="row">
+              <div class="row-text">
+                <h2 id="exp-h">AMC, warranty, legal test and calibration dates</h2>
+                <p>Each line has an owner, who gets a reminder the set number of days before the date.</p>
+              </div>
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">Services: an AMC on TC-08 and a warranty on VC-04, owner Tarak.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Services</b></span>
+                  <span class="screen"><img src="shots/app/pm-services-1440.webp" srcset="shots/app/pm-services-1440.webp 1440w, shots/app/pm-services.webp 2880w" sizes="(min-width: 1280px) 800px, (min-width: 1024px) 62vw, 100vw" width="2880" height="2446" alt="Services in Settings: AMC and warranty, legal test and calibration, each with a reminder a set number of days before the date. All service lines: AMC on TC-08, watch date 19 Jan 2027, and warranty on VC-04, watch date 30 Jun 2027, each with 30 days lead and owner Tarak P. Summary: 2 lines on 2 machines, 1 ends within its reminder, 0 expired." loading="lazy" decoding="async" data-full="shots/app/pm-services.webp" /><span class="spots" aria-hidden="true">
+                    <span class="hotspot" style="--x:20.3%;--y:16%;--w:35.5%;--h:2.4%"><i>1</i></span>
+                    <span class="hotspot" style="--x:20.3%;--y:87.5%;--w:43%;--h:9.2%"><i>2</i></span>
+                    <span class="hotspot" style="--x:64%;--y:87.5%;--w:14.5%;--h:9.2%"><i>3</i></span>
+                  </span></span>
+                </button>
+                <ol class="legend"><li>2 lines on 2 machines; 1 ends within its reminder, 0 expired</li><li>AMC on TC-08 until 19 Jan 2027; warranty on VC-04 until 30 Jun 2027</li><li>Owner Tarak P, reminded 30 days before each date</li></ol>
+              </figure>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">0 min</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">About 3 min</span> · Taken by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">12 min</span> · Closed by <b>Ojas M</b> · How the time adds up: waiting for pickup, working, paused</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles next-tiles">
+            <li class="tile"><div class="tile-body"><h3><a data-page="attribution" href="attribution.html">Who did what</a><span class="nolink">Who did what</span></h3><p>A name and a time on every PM and every breakdown.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="records" href="records.html">Spares, reports and audit pack</a><span class="nolink">Spares, reports and audit pack</span></h3><p>PM records in the monthly report and the audit pack.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

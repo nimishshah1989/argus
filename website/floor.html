@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>For operators: report a stopped machine in three steps | Uptimo</title>
+    <meta name="description" content="Operators report a stopped machine from the phone at the line in three steps, or say it in Gujarati, Hindi or English. No register, no calling round." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="For operators: report a stopped machine in three steps | Uptimo" />
+    <meta property="og:description" content="Operators report a stopped machine from the phone at the line in three steps, or say it in Gujarati, Hindi or English. No register, no calling round." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/floor.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* floor.html only: pieces with no shared component yet (requested in brief/SHARED-REQUESTS.md) */
+      .floor-hero { padding-top: var(--s-7); }
+      .floor-hero .row-text > .btns { margin-top: var(--s-5); }
+      @media (min-width: 1024px) { .floor-hero .row { align-items: center; } .floor-hero .row .row-text { position: static; } }
+      .ribbon-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-5); row-gap: var(--s-2); }
+      .ribbon-head h2 { font-size: var(--t-title); line-height: var(--lh-title); }
+      .ribbon { margin-top: var(--s-4); }
+      .ribbon li { position: relative; }
+      .ribbon li a { color: inherit; text-decoration: none; }
+      .ribbon li span + a { position: absolute; inset: 0; border-radius: inherit; }
+      .ribbon li a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: inherit; }
+      .ribbon li.here { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+      .ribbon li:not(.here) { color: var(--ink-3); }
+      .said { margin-top: var(--s-5); padding: var(--s-4) var(--s-5); background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-l); }
+      .said > * + * { margin-top: var(--s-3); }
+      .said-in { display: flex; align-items: center; gap: var(--s-2); color: var(--ink-2); }
+      .said-in i { width: 8px; height: 8px; border-radius: 50%; background: var(--info-text); flex: none; }
+      .said-out { padding: var(--s-3) var(--s-4); border-radius: var(--r-m); background: var(--info-tint); color: var(--ink); font-weight: 600; }
+      .sos-demo summary { list-style: none; cursor: pointer; }
+      .sos-demo summary::-webkit-details-marker { display: none; }
+      .sos-demo[open] summary { margin-bottom: var(--s-4); }
+      .sos-ring { position: relative; width: 120px; height: 120px; }
+      .sos-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+      .sos-ring circle { fill: none; stroke-width: 8; }
+      .sos-track { stroke: var(--line); }
+      .sos-fill { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; }
+      .sos-ring span { position: absolute; inset: 0; display: grid; place-items: center; font-size: var(--t-small); font-weight: 600; }
+      .sos-demo .meta { margin-top: var(--s-3); }
+      .esc { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+      .esc li { padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-m); background: var(--paper); color: var(--ink-2); }
+      .esc b { display: block; color: var(--ink); }
+      #follow .attr-rows { margin-top: var(--s-3); }
+      .next-off { color: var(--ink); }
+      a:not([hidden]) + .next-off { display: none; }
+      @media (prefers-reduced-motion: no-preference) {
+        .sos-demo[open] .sos-fill { animation: sos-fill 3s linear both; }
+        #emergency:has(.sos-demo[open]) .esc li { animation: sos-step var(--d-3) var(--ease-out) both; }
+        #emergency:has(.sos-demo[open]) .esc li:nth-child(1) { animation-delay: 3s; }
+        #emergency:has(.sos-demo[open]) .esc li:nth-child(2) { animation-delay: 3.8s; }
+        #emergency:has(.sos-demo[open]) .esc li:nth-child(3) { animation-delay: 4.6s; }
+      }
+      @keyframes sos-fill { from { stroke-dashoffset: 100; } }
+      @keyframes sos-step { 0% { border-color: var(--line); } 40% { border-color: var(--ink); background: var(--mist); } 100% { border-color: var(--ink); } }
+      /* shared bug (requested in SHARED-REQUESTS.md): .screen is inline, so the hotspot layer has no size */
+      .frame .screen { display: block; }
+      .esc-col { margin-top: var(--s-6); }
+      @media (min-width: 1024px) {
+        /* phone and its numbered legend side by side, so the row has no empty right half */
+        .row .shot.frame-phone { display: grid; grid-template-columns: var(--phone-w) minmax(0, 1fr); column-gap: var(--s-7); align-items: center; align-content: start; }
+        .row .shot.frame-phone > .shot-cap { grid-column: 1 / -1; }
+        .row .shot.frame-phone > .legend { margin-top: 0; }
+        .row .shot.frame-phone > .legend li { font-size: var(--t-body); line-height: var(--lh-body); }
+        .floor-hero .row .row-text { grid-column: 1 / 6; }
+        .floor-hero .row .shot.frame-phone { grid-column: 6 / 13; column-gap: var(--s-6); }
+        #emergency .row .shot.frame-phone { display: block; }
+        .esc-col { grid-column: 5 / 13; }
+        #three-steps .panel { align-items: center; }
+        #three-steps .panel-text { grid-column: 2 / 6; }
+        #three-steps .panel .shot.frame-phone { grid-column: 7 / 12; }
+        #three-steps .panel .frame-phone .frame { margin-inline: auto; }
+        #three-steps .panel .frame-phone .shot-cap { justify-content: center; text-align: center; }
+      }
+      @media (min-width: 1280px) {
+        #emergency .row .shot.frame-phone { grid-column: 5 / 9; }
+        .esc-col { grid-column: 9 / 13; margin-top: calc(var(--lh-small) + var(--s-3)); }
+      }
+      /* menu group titles are not headings, so the page's h1 is its first heading */
+      .sheet-body .sheet-h { font-size: var(--t-small); line-height: var(--lh-small); color: var(--ink-3); font-weight: 600; margin: var(--s-5) 0 var(--s-1); }
+      /* tour: all four steps share one grid cell, so the stage is always as tall as the tallest step and switching never moves the page */
+      .js #three-steps .tour-stage { display: grid; }
+      .js #three-steps .tour-stage > .panel { grid-area: 1 / 1; animation: none; transition: opacity var(--d-3) var(--ease-in-out), visibility var(--d-3); }
+      .js #three-steps .tour-stage > .panel[hidden] { display: block !important; visibility: hidden; opacity: 0; }
+      @media (min-width: 1024px) {
+        .js #three-steps .tour-stage > .panel[hidden] { display: grid !important; }
+        .js #three-steps .tour-stage .panel { min-height: 0; }
+        #three-steps .tour-stage .frame-phone { --phone-w: 340px; }
+      }
+      @media (max-width: 599px) {
+        /* four tabs as a 2 x 2 grid: nothing cut off at the edge */
+        .js #three-steps .tour-tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+      }
+      /* the older reports on My complaints stay visible but dimmed; VC-07 is the one this section is about */
+      #follow .spots { display: block; }
+      #follow .hotspot { opacity: 1; transform: none; box-shadow: 0 0 0 100vmax var(--scrim); }
+      /* 44px hit areas on phone */
+      .ribbon li { min-height: 44px; }
+      .ribbon li span + a { inset: -1px; }
+      .ribbon li.here a { align-self: stretch; display: flex; align-items: center; margin-block: -1px; min-height: 44px; }
+      #main .more, .tile h3 a, .cta a[href^='tel:'] { display: inline-flex; align-items: center; min-height: 44px; }
+      @media (min-width: 1024px) { #next-pages .tiles { grid-template-columns: 1fr 1fr; } }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><p class="sheet-h">For your team</p><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><p class="sheet-h">Product</p><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+    <main id="main">
+      <section class="band floor-hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <p class="meta">For operators</p>
+              <h1 id="hero-h">Report a stopped machine in three steps</h1>
+              <p class="lead">From the phone at the line. No register to fill, no walking off to find someone, no calling round. The operator knows maintenance has it, and who.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#three-steps">See the three steps</a>
+              </div>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Step 3 of 3 on Aarush's phone: VC-07 has stopped, and what is wrong.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/vc07-05-report-what-780.webp" srcset="shots/app/vc07-05-report-what-780.webp 780w, shots/app/vc07-05-report-what.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Report a problem, step 3 of 3 for VC-07, Stopped: What is wrong? Coolant not reaching the spindle, alarm 2041. A Speak button, quick picks such as Alarm on screen and Coolant problem, Reporting as Aarush C (Operator), and Send: machine has stopped." decoding="async" data-full="shots/app/vc07-05-report-what.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:3.5%;--y:32%;--w:93%;--h:14.2%"><i>1</i></span>
+                  <span class="hotspot" style="--x:3.5%;--y:47%;--w:93%;--h:6.6%"><i>2</i></span>
+                  <span class="hotspot" style="--x:3%;--y:60%;--w:94%;--h:18.5%"><i>3</i></span>
+                  <span class="hotspot" style="--x:3%;--y:79%;--w:94%;--h:11.2%"><i>4</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>The problem in his words: coolant not reaching the spindle, alarm 2041.</li><li>Speak: say it in Gujarati, Hindi or English instead of typing.</li><li>Quick picks for the common problems, one tap each.</li><li>His name goes on the report. Send: machine has stopped.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper tight" id="vc07-ribbon" aria-labelledby="rib-h">
+        <div class="wrap">
+          <div class="ribbon-head">
+            <h2 id="rib-h">One stop on VC-07</h2>
+            <p class="meta">This page tells one part of a single breakdown. Each stop on the line opens the page that tells it.</p>
+          </div>
+          <div class="rail ribbon">
+            <ol aria-label="One stop on VC-07">
+              <li class="here s-wait" title="A coolant smell, written in VC-07's chat."><i aria-hidden="true"></i><a href="#before-it-stops" aria-current="location">Before<span class="sr"> (this page)</span></a></li>
+              <li class="here s-stop" title="VC-07 stops. Aarush reports it."><i aria-hidden="true"></i><a href="#three-steps" aria-current="location">0 min<span class="sr"> (this page)</span></a></li>
+              <li title="The Desk and wall board show it."><i aria-hidden="true"></i><span>On the Desk</span><a data-page="supervisors" href="supervisors.html#it-lands"><span class="sr">On the Desk: the supervisors' page</span></a></li>
+              <li title="Ojas takes it."><i aria-hidden="true"></i><span>About 3 min</span><a data-page="supervisors" href="supervisors.html#give-it"><span class="sr">About 3 min: the supervisors' page</span></a></li>
+              <li title="The clocks run."><i aria-hidden="true"></i><span>Repair</span><a data-page="maintenance" href="maintenance.html#my-tickets"><span class="sr">Repair: the technicians' page</span></a></li>
+              <li title="Ojas closes it with the spare used."><i aria-hidden="true"></i><span>Running again</span><a data-page="maintenance" href="maintenance.html#running-again"><span class="sr">Running again: the technicians' page</span></a></li>
+              <li title="The plant head sees the hours."><i aria-hidden="true"></i><span>After</span><a data-page="management" href="management.html#hours-priced"><span class="sr">After: the plant heads' page</span></a></li>
+              <li title="VC-07's PM, Mon 4 Jan."><i aria-hidden="true"></i><span>Next week</span><a data-page="pm" href="pm.html#agreed"><span class="sr">Next week: the planned maintenance page</span></a></li>
+            </ol>
+          </div>
+          <p class="meta rail-note">This page: Aarush's part, from a coolant smell to the report.</p>
+        </div>
+      </section>
+
+      <section class="band" id="before-it-stops" aria-labelledby="before-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="before-h">Before it stops, say something</h2>
+              <p>At the start of the shift Aarush notices a coolant smell at VC-07. The machine is still running, so it is not a breakdown yet. He writes it in VC-07's own chat. The message shows it has been read, and Ojas replies that he will check the coolant pump at tea break.</p>
+              <p>If it needs a ticket, Raise ticket sits under the message.</p>
+              <p><a class="more" data-page="chat" href="chat.html">See chat and tickets from chat</a></p>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> VC-07's chat on Aarush's phone: his message, read, and Ojas's reply.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/vc07-01-chat-before-780.webp" srcset="shots/app/vc07-01-chat-before-780.webp 780w, shots/app/vc07-01-chat-before.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="VC-07's machine chat, 2 people. Aarush at 01:22: Coolant smell near VC-07 since the shift started. Machine still running. Read by all. Ojas M at 01:23: Seen. I will check the coolant pump at tea break. A Raise ticket button under each message." loading="lazy" decoding="async" data-full="shots/app/vc07-01-chat-before.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:25%;--y:28%;--w:67%;--h:6.2%"><i>1</i></span>
+                  <span class="hotspot" style="--x:42.5%;--y:33.8%;--w:25%;--h:3%"><i>2</i></span>
+                  <span class="hotspot" style="--x:8%;--y:44%;--w:67%;--h:12%"><i>3</i></span>
+                  <span class="hotspot" style="--x:27.5%;--y:37%;--w:29.5%;--h:5.4%"><i>4</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>01:22. Aarush writes about the coolant smell.</li><li>Read by all.</li><li>01:23. Ojas replies.</li><li>Raise ticket, if it needs one.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="three-steps" aria-labelledby="steps-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="steps-h">Minute 0: VC-07 stops</h2>
+            <p class="lead">The screen says: coolant not reaching the spindle, alarm 2041. Aarush reports it in three steps.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="The three steps of a report"><button class="tour-tab" type="button" role="tab" id="ft-0" aria-controls="fp-0" aria-selected="true" data-clock="not started" data-clock-state="">Which machine<span>Step 1</span></button><button class="tour-tab" type="button" role="tab" id="ft-1" aria-controls="fp-1" aria-selected="false" data-clock="starts when he sends" data-clock-state="">Stopped or running<span>Step 2</span></button><button class="tour-tab" type="button" role="tab" id="ft-2" aria-controls="fp-2" aria-selected="false" data-clock="starts when he sends" data-clock-state="">What is wrong<span>Step 3</span></button><button class="tour-tab" type="button" role="tab" id="ft-3" aria-controls="fp-3" aria-selected="false" data-clock="running from 01:25" data-clock-state="stop">Sent<span>01:25</span></button></div>
+            <div class="tour-bar">
+              <span class="clock" aria-live="polite"><i aria-hidden="true"></i>Downtime <b>not started</b></span>
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-stage"><div class="panel" role="tabpanel" id="fp-0" aria-labelledby="ft-0">
+              <div class="panel-text">
+                <p class="meta">Step 1 of 3</p>
+                <h3>Which machine</h3>
+                <p>He types VC-07, or just 07. The app finds the machine and its place: vertical machining centre, Cell B. It still shows as Running, because nothing has been sent yet.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Step 1: VC-07 found.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/vc07-03-report-machine-780.webp" srcset="shots/app/vc07-03-report-machine-780.webp 780w, shots/app/vc07-03-report-machine.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Report a problem, step 1 of 3: Which machine? VC-07 typed in Find a machine; VC-07, vertical machining centre, Cell B, shown as Running." decoding="async" data-full="shots/app/vc07-03-report-machine.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="fp-1" aria-labelledby="ft-1">
+              <div class="panel-text">
+                <p class="meta">Step 2 of 3</p>
+                <h3>Machine has stopped, or Running, needs support</h3>
+                <p>Machine has stopped starts the downtime clock and alerts technicians and supervisors who have alerts switched on. Running, needs support does neither: it waits on the Desk for the team to pick up.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Step 2: Machine has stopped.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/vc07-04-report-situation-780.webp" srcset="shots/app/vc07-04-report-situation-780.webp 780w, shots/app/vc07-04-report-situation.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Step 2 of 3 for VC-07: What is the situation? Machine has stopped: downtime starts the moment you send. Running, needs support: the machine can keep working while maintenance helps." decoding="async" data-full="shots/app/vc07-04-report-situation.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="fp-2" aria-labelledby="ft-2">
+              <div class="panel-text">
+                <p class="meta">Step 3 of 3</p>
+                <h3>What is wrong</h3>
+                <p>He types it, taps a quick pick such as Coolant problem, or taps Speak and says it. The screen shows who is reporting: Aarush C, Operator.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Step 3: what is wrong.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/vc07-05-report-what-780.webp" srcset="shots/app/vc07-05-report-what-780.webp 780w, shots/app/vc07-05-report-what.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Step 3 of 3 for VC-07, Stopped: What is wrong? Coolant not reaching the spindle, alarm 2041. A Speak button, quick picks such as Alarm on screen and Coolant problem, Reporting as Aarush C (Operator), and Send: machine has stopped." decoding="async" data-full="shots/app/vc07-05-report-what.webp" /></span></button></figure>
+            </div><div class="panel" role="tabpanel" id="fp-3" aria-labelledby="ft-3">
+              <div class="panel-text">
+                <p class="meta">Sent at 01:25</p>
+                <h3>Sent</h3>
+                <p>Ticket BD-0561 is on the Desk with his name and the time, and VC-07 shows as stopped on the live board. Maintenance takes it from here.</p>
+              </div>
+              <figure class="shot frame-phone"><figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Report sent.</figcaption><button class="frame" type="button" aria-label="Open the whole screen"><span class="screen"><img src="shots/app/vc07-06-report-sent-780.webp" srcset="shots/app/vc07-06-report-sent-780.webp 780w, shots/app/vc07-06-report-sent.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Sent to maintenance: VC-07 now shows on the live board as stopped. Ticket number BD-0561, Coolant not reaching the spindle, alarm 2041, reported 01:25 am by Aarush C (Operator)." decoding="async" data-full="shots/app/vc07-06-report-sent.webp" /></span></button></figure>
+            </div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="say-it" aria-labelledby="say-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="say-h">Say it in Gujarati, Hindi or English</h2>
+              <p>Not everyone on the floor wants to type. Aarush can tap Speak and say what is wrong in his own language. It is written into the ticket in English, so the technician and the record read the same words.</p>
+              <figure class="said">
+                <figcaption class="meta">Spoken in Gujarati, written in English</figcaption>
+                <p class="said-in"><i aria-hidden="true"></i>Aarush taps Speak and says it in Gujarati</p>
+                <p class="said-out">Coolant not reaching the spindle, alarm 2041</p>
+              </figure>
+              <p class="small meta">The app's screens are in English. Only speaking changes language. Speech needs our voice service, or the phone's own speech recogniser as a backup, which not every phone has.</p>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The floor home: Speak comes before the machine search.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/index-hero-phone-0-780.webp" srcset="shots/app/index-hero-phone-0-780.webp 780w, shots/app/index-hero-phone-0.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The floor home on the operator's phone: Report a problem, step 1 of 3, Which machine? Say the machine, whether it has stopped, and what is wrong. A Speak button, then a box to type the machine code, and Other work (not a machine)." loading="lazy" decoding="async" data-full="shots/app/index-hero-phone-0.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:3%;--y:22.5%;--w:94%;--h:5.4%"><i>1</i></span>
+                  <span class="hotspot" style="--x:3%;--y:28%;--w:94%;--h:7.2%"><i>2</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>Say the machine, whether it has stopped, and what is wrong.</li><li>Speak: one tap, then he talks in his own language.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="shared-phone" aria-labelledby="shared-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="shared-h">One phone for the whole cell</h2>
+              <p>Many cells share one phone. When someone picks it up, it asks Who is using this phone? and they tap their name. Each report then carries the right person, not the phone.</p>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> The shared floor phone asking who is using it.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/floor-shared-phone-780.webp" srcset="shots/app/floor-shared-phone-780.webp 780w, shots/app/floor-shared-phone.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The shared floor phone: Who is using this phone? Signed in as floor, shared phone. Your name goes on everything you do. Your name: Aarush C, then Continue." loading="lazy" decoding="async" data-full="shots/app/floor-shared-phone.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:7%;--y:15.5%;--w:86%;--h:7.6%"><i>1</i></span>
+                  <span class="hotspot" style="--x:7%;--y:32.3%;--w:86%;--h:4.2%"><i>2</i></span>
+                  <span class="hotspot" style="--x:7%;--y:40.3%;--w:86%;--h:5.4%"><i>3</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>Who is using this phone?</li><li>Your name goes on everything you do.</li><li>Your name: Aarush C, picked from the list of people on the phone.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="follow" aria-labelledby="follow-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="follow-h">See what happened to your report</h2>
+              <p>My complaints shows each report Aarush has made, who has it and where it stands. He does not have to walk to the maintenance room to ask.</p>
+              <p class="meta">VC-07, as Aarush sees it</p>
+              <ol class="attr-rows" data-write>
+                <li><span class="who" aria-hidden="true">OM</span><span><span class="chip">In progress</span> <span class="when">01:28</span> · Ojas M has it</span></li>
+                <li><span class="who" aria-hidden="true">OM</span><span><span class="chip wait">Requested</span> <span class="when">01:37</span> · Is it fixed? Maintenance closed it and wrote the report</span></li>
+                <li><span class="who" aria-hidden="true">AC</span><span><span class="chip go">Confirmed</span> <span class="when">01:38</span> · Aarush says it is fixed</span></li>
+              </ol>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> My complaints after Ojas closed VC-07. Older reports dimmed.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/floor-follow-780.webp" srcset="shots/app/floor-follow-780.webp 780w, shots/app/floor-follow.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="My complaints on Aarush's phone: VC-07, Machine stopped, BD-0561, Confirmed. Coolant not reaching the spindle, alarm 2041. Thank you. You said it is fixed at 01:38. Maintenance took 11 min, you answered in 1 min. Below it, older demo reports on TC-08, VC-04 and GR-01, each Cancelled." loading="lazy" decoding="async" data-full="shots/app/floor-follow.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:4%;--y:17.5%;--w:92%;--h:23.2%"><i>1</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>VC-07, BD-0561: Confirmed. Reported 01:25, fixed by 01:38. Maintenance took 11 min.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="pm-from-floor" aria-labelledby="pm-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="pm-h">Planned work, visible from the floor</h2>
+              <p>Upcoming PM shows the planned jobs on Aarush's machines. VC-07's PM is on Mon 4 Jan. He knows the coolant line has been giving trouble, so he taps Write a request and adds: please check the coolant line too. The technician sees it on the PM job.</p>
+              <p><a class="more" data-page="pm" href="pm.html">See planned maintenance</a></p>
+            </div>
+            <figure class="shot frame-phone" data-spots>
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Upcoming PM with VC-07 on Mon 4 Jan and Write a request.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/floor-pm-from-floor-780.webp" srcset="shots/app/floor-pm-from-floor-780.webp 780w, shots/app/floor-pm-from-floor.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Upcoming PM on Aarush's phone: PMs planned in the next 30 days. TC-10 tomorrow, CP-02 Fri 1 Jan, VC-07 Cell B Mon 4 Jan, each Scheduled, people on it, with a Write a request button." loading="lazy" decoding="async" data-full="shots/app/floor-pm-from-floor.webp" /><span class="spots" aria-hidden="true">
+                  <span class="hotspot" style="--x:3.5%;--y:69.5%;--w:93%;--h:16.8%"><i>1</i></span>
+                </span></span>
+              </button>
+              <ol class="legend"><li>VC-07, Mon 4 Jan: Write a request.</li></ol>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="emergency" aria-labelledby="sos-h">
+        <div class="wrap">
+          <div class="row">
+            <div class="row-text">
+              <h2 id="sos-h">The emergency button</h2>
+              <p>Hold it for 3 seconds. Everyone at work who has Uptimo on their phone gets an alarm: anyone who used it in the last 10 hours or is on the current shift's roster, with alerts switched on. It adds to the fire alarm. It does not replace it.</p>
+              <details class="sos-demo">
+                <summary class="btn btn-2">Show me</summary>
+                <div class="sos-ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="sos-track" cx="60" cy="60" r="52" /><circle class="sos-fill" cx="60" cy="60" r="52" pathLength="100" /></svg><span>Hold 3 s</span></div>
+                <p class="meta">The ring fills while the finger stays on the button. Let go early and nothing is sent. At 3 seconds the alarm goes out, in the steps listed here.</p>
+              </details>
+            </div>
+            <figure class="shot frame-phone">
+              <figcaption class="shot-cap"><span class="demo-tag" title="Screen from Demo Precision Works, an invented plant. Names and figures are made up.">Demo company</span> Before anything is pressed.</figcaption>
+              <button class="frame" type="button" aria-label="Open the whole screen">
+                <span class="screen"><img src="shots/app/floor-emergency-780.webp" srcset="shots/app/floor-emergency-780.webp 780w, shots/app/floor-emergency.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="The emergency screen before anything is pressed: a large red button, Hold 3 s, in English, Hindi and Gujarati. Keep your finger on the button until the ring is full. Let go early and nothing is sent. A Cancel button." loading="lazy" decoding="async" data-full="shots/app/floor-emergency.webp" /></span>
+              </button>
+            </figure>
+            <div class="esc-col">
+                <h3>Who hears it, until someone answers I'm going</h3>
+                <ol class="esc">
+                  <li><b>At once</b> Everyone at work who has Uptimo on their phone, the plant head, the supervisor on shift, and the cell's supervisor and people.</li>
+                  <li><b>After 60 seconds, if nobody has answered</b> All supervisors, heads, admins and the backup people you name.</li>
+                  <li><b>Every 60 seconds after that</b> The alarm repeats, up to 10 rounds.</li>
+                </ol>
+                <p class="meta">As set in the demo company. You choose who is in each step.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">01:25</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:28</span> · Taken and started by <b>Ojas M</b> · Response 3 min</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:33</span> · Machine running again · Downtime 8 min</span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:37</span> · Closed by <b>Ojas M</b> · Of 11 min: hands on 9, not started 2, waiting 0</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles">
+            <li class="tile"><div class="tile-body"><h3><a data-page="supervisors" href="supervisors.html">Supervisors</a><span class="next-off">Supervisors</span></h3><p>What happens when Aarush's report lands.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><span class="next-off">Technicians and engineers</span></h3><p>How Ojas takes it, fixes it and closes it.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

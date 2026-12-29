@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>For plant heads and owners: figures from the floor&#x27;s own records | Uptimo</title>
+    <meta name="description" content="Hours lost by machine and by problem, priced at what one machine-hour earns you. Response and repair times split by who led the work. Monthly and annual reports and the audit pack." />
+    <meta name="theme-color" content="#F4F5F3" />
+    <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="brand/uptimo-app-icon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="brand/uptimo-app-icon-square-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <meta property="og:title" content="For plant heads and owners: figures from the floor&#x27;s own records | Uptimo" />
+    <meta property="og:description" content="Hours lost by machine and by problem, priced at what one machine-hour earns you. Response and repair times split by who led the work. Monthly and annual reports and the audit pack." />
+    <meta property="og:image" content="https://uptimo.parallaxindia.com/brand/og-image.png" />
+    <meta property="og:url" content="https://uptimo.parallaxindia.com/management.html" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="fonts/Archivo.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="tokens.css?v=7b8b0b5e" />
+    <link rel="stylesheet" href="site.css?v=a2b1ef19" />
+    <script>document.documentElement.classList.add('js')</script>
+    <script src="site.js?v=512cf3a8" defer></script>
+    <style>
+      /* management.html only: pieces with no shared component yet (requested in brief/SHARED-REQUESTS.md). Ribbon rules match floor.html. */
+      .mg-hero-shot { margin-top: var(--s-7); }
+      .ribbon-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--s-5); row-gap: var(--s-2); }
+      .ribbon-head h2 { font-size: var(--t-title); line-height: var(--lh-title); }
+      .ribbon { margin-top: var(--s-4); }
+      .ribbon li { position: relative; }
+      .ribbon li a { color: inherit; text-decoration: none; }
+      .ribbon li span + a { position: absolute; inset: 0; border-radius: inherit; }
+      .ribbon li a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: inherit; }
+      .ribbon li.here { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+      .ribbon li:not(.here) { color: var(--ink-3); }
+      .ribbon li.here i { background: var(--go); }
+      .ribbon li.here a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+      @media (max-width: 767px) { .ribbon li { min-height: 44px; } }
+      #who-did-what-strip .attr { align-items: start; }
+      #next-pages .tile { position: relative; }
+      #next-pages .tile h3 a::after { content: ''; position: absolute; inset: 0; }
+      .mg-phones { display: grid; gap: var(--s-7); justify-items: center; }
+      @media (min-width: 768px) { .mg-phones { grid-template-columns: 1fr 1fr; gap: var(--s-6); } }
+      #on-the-phone .mg-phones .shot.frame-phone { grid-column: auto; margin-top: 0; }
+      #on-the-phone .mg-phones { margin-top: var(--s-6); }
+      @media (min-width: 1024px) {
+        #on-the-phone .mg-phones { grid-column: 5 / 13; margin-top: 0; }
+        /* proof screens run the full 12 columns (DESIGN-WEB: a section's proof renders at least 960px wide); text sits above */
+        #needs-you-now .panel, #month-end .panel, #times-with-names .role-panel { display: block; }
+        #needs-you-now .panel-text, #month-end .panel-text, #times-with-names .role-text { max-width: 68ch; }
+        #needs-you-now .panel .shot, #month-end .panel .shot, #times-with-names .role-panel .shot { margin-top: var(--s-6); }
+        /* the shared tour keeps 680px for phone steps; these steps are laptop screens of one size, so no spare height */
+        .js #needs-you-now .tour-stage .panel, .js #month-end .tour-stage .panel { min-height: 0; }
+        #trust-strip .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        #next-pages .tiles { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap hdr">
+        <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+        <nav class="nav" aria-label="Main">
+          <div class="nav-list">
+            <div class="nav-group" data-group="team"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-team">For your team<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-team"><a data-page="floor" href="floor.html">Operators<span>Report a stopped machine in three steps</span></a><a data-page="supervisors" href="supervisors.html">Supervisors<span>What is down, who has it, what is late</span></a><a data-page="maintenance" href="maintenance.html">Technicians and engineers<span>The job, its clocks and the last fix</span></a><a data-page="management" href="management.html">Plant heads<span>Hours lost, priced, from the records</span></a></div></div>
+            <div class="nav-group" data-group="product"><button class="nav-btn" type="button" aria-expanded="false" aria-controls="menu-product">Product<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></button><div class="menu" id="menu-product"><a data-page="desk" href="desk.html">The Desk<span>The maintenance team's shift on one screen</span></a><a data-page="chat" href="chat.html">Chat and tickets from chat<span>Work talk kept with the machine</span></a><a data-page="pm" href="pm.html">Planned maintenance<span>PM dates agreed with production</span></a><a data-page="attribution" href="attribution.html">Who did what<span>A name and a time on every step</span></a><a data-page="records" href="records.html">Spares, reports and audit pack<span>Stock, reports and the audit pack</span></a><a data-page="trust" href="trust.html">Setup and security<span>Hosted in Mumbai, set up from Excel</span></a></div></div>
+            <a class="nav-link" href="index.html#faq">Questions</a>
+          </div>
+        </nav>
+        <a class="btn btn-s" href="index.html#contact">Book a demo</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14"/></svg><span class="sr">Menu</span></button>
+      </div>
+    </header>
+    <div class="sheet" id="sheet" hidden>
+      <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="sheet-top">
+          <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-small-color.svg" alt="" width="130" height="28" /></a>
+          <button class="menu-toggle sheet-close" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="sr">Close menu</span></button>
+        </div>
+        <nav class="sheet-body" aria-label="Main">
+          <a data-page="index" href="index.html">Home</a>
+          <a href="index.html#faq">Questions</a>
+          <div data-group="team"><h2>For your team</h2><a data-page="floor" href="floor.html">Operators</a><a data-page="supervisors" href="supervisors.html">Supervisors</a><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a><a data-page="management" href="management.html">Plant heads</a></div>
+          <div data-group="product"><h2>Product</h2><a data-page="desk" href="desk.html">The Desk</a><a data-page="chat" href="chat.html">Chat and tickets from chat</a><a data-page="pm" href="pm.html">Planned maintenance</a><a data-page="attribution" href="attribution.html">Who did what</a><a data-page="records" href="records.html">Spares, reports and audit pack</a><a data-page="trust" href="trust.html">Setup and security</a></div>
+        </nav>
+        <div class="sheet-foot"><a class="btn btn-wide" href="index.html#contact">Book a demo</a></div>
+      </div>
+    </div>
+        <main id="main">
+      <section class="hero" id="hero" aria-labelledby="hero-h">
+        <div class="wrap">
+          <div class="hero-head">
+            <h1 id="hero-h">Figures from the floor's own records</h1>
+            <div class="hero-side">
+              <p class="lead">The figures the plant head sees come from the reports, repairs and PM jobs the floor records as it works. Nobody types them up at month end.</p>
+              <div class="btns">
+                <a class="btn" href="index.html#contact">Book a demo</a>
+                <a class="btn btn-2" href="#needs-you-now">See what needs you now</a>
+              </div>
+            </div>
+          </div>
+          <figure class="shot frame-laptop mg-hero-shot">
+            <figcaption class="shot-cap">Today, on the plant head's laptop, after VC-07 was closed. Demo company; the figures are made up.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Today</b></span>
+              <span class="screen"><img src="shots/app/vc07-26-head-today-1440.webp" srcset="shots/app/vc07-26-head-today-1440.webp 1440w, shots/app/vc07-26-head-today.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="The plant head's Today page at 01:39, after VC-07 was closed: No machine is down right now; Action Center 5, upcoming PM 8, Team Focus 22; fleet availability, breakdown percent, total downtime and total breakdowns, each with a drill-down." decoding="async" fetchpriority="high" data-full="shots/app/vc07-26-head-today.webp" /></span>
+            </button>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band paper tight" id="vc07-ribbon" aria-labelledby="rib-h">
+        <div class="wrap">
+          <div class="ribbon-head">
+            <h2 id="rib-h">One stop on VC-07</h2>
+            <p class="meta">This page tells one part of a single breakdown. Each stop on the line opens the page that tells it.</p>
+          </div>
+          <div class="rail ribbon">
+            <ol aria-label="One stop on VC-07">
+              <li class="s-wait" title="A coolant smell, written in VC-07's chat."><i aria-hidden="true"></i><span>Before</span><a data-page="floor" href="floor.html#before-it-stops"><span class="sr">Before: the operators' page</span></a></li>
+              <li class="s-stop" title="VC-07 stops. Aarush reports it."><i aria-hidden="true"></i><span>0 min</span><a data-page="floor" href="floor.html#three-steps"><span class="sr">0 min: the operators' page</span></a></li>
+              <li title="The Desk and wall board show it."><i aria-hidden="true"></i><span>On the Desk</span><a data-page="supervisors" href="supervisors.html#it-lands"><span class="sr">On the Desk: the supervisors' page</span></a></li>
+              <li title="Ojas takes it."><i aria-hidden="true"></i><span>About 3 min</span><a data-page="supervisors" href="supervisors.html#give-it"><span class="sr">About 3 min: the supervisors' page</span></a></li>
+              <li title="The clocks run."><i aria-hidden="true"></i><span>Repair</span><a data-page="maintenance" href="maintenance.html#my-tickets"><span class="sr">Repair: the technicians' page</span></a></li>
+              <li class="s-go" title="Ojas closes it with the spare used."><i aria-hidden="true"></i><span>Running again</span><a data-page="maintenance" href="maintenance.html#running-again"><span class="sr">Running again: the technicians' page</span></a></li>
+              <li class="here" title="The plant head sees the hours."><i aria-hidden="true"></i><a href="#hours-priced" aria-current="location">After<span class="sr"> (this page)</span></a></li>
+              <li title="VC-07's PM, Mon 4 Jan."><i aria-hidden="true"></i><span>Next week</span><a data-page="pm" href="pm.html#agreed"><span class="sr">Next week: the planned maintenance page</span></a></li>
+            </ol>
+          </div>
+          <p class="meta rail-note">This page: what the plant head sees once VC-07 is running again.</p>
+        </div>
+      </section>
+
+      <section class="band" id="needs-you-now" aria-labelledby="now-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="now-h">What needs you now</h2>
+            <p class="lead">The Action Center ranks what needs the plant head's attention: machines that keep breaking down, slow repairs, an AMC about to end. Team Focus lists the actions that would win back the most hours a month, and who has taken each one.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Two screens: what needs the plant head now">
+              <button class="tour-tab" type="button" role="tab" id="nt-0" aria-controls="np-0" aria-selected="true">Action Center<span>Ranked nudges</span></button>
+              <button class="tour-tab" type="button" role="tab" id="nt-1" aria-controls="np-1" aria-selected="false">Team Focus<span>Hours at stake</span></button>
+            </div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-stage">
+              <div class="panel" role="tabpanel" id="np-0" aria-labelledby="nt-0">
+                <div class="panel-text">
+                  <p class="meta">Screen 1 of 2. Demo company.</p>
+                  <h3>The Action Center</h3>
+                  <p>Nudges worked out from the breakdown log, PM entries, machines and team. Highest priority first: VC-02 has broken down 7 times in 30 days. VC-07 is on the list too.</p>
+                  <p>Each nudge opens the entries behind it, so the plant head can check the count before acting on it.</p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">The Action Center. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Action Center</b></span>
+                    <span class="screen"><img src="shots/app/management-action-center-1440.webp" srcset="shots/app/management-action-center-1440.webp 1440w, shots/app/management-action-center.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Action Center on the plant head's laptop: 1 high-priority and 3 medium nudges; VC-02 has broken down 7 times in 30 days, VC-07 4 times, VC-05 repairs take 2.4 times the fleet average, TC-08 AMC ends in 20 days, a shift pattern. Each row opens." loading="lazy" decoding="async" data-full="shots/app/management-action-center.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+              <div class="panel" role="tabpanel" id="np-1" aria-labelledby="nt-1">
+                <div class="panel-text">
+                  <p class="meta">Screen 2 of 2. Demo company.</p>
+                  <h3>Team Focus</h3>
+                  <p>Every open action with the breakdown hours a month it would win back, biggest first. Here: 22 open actions, 49.62 hours a month at stake.</p>
+                  <p>An action with no owner says so. Someone takes it with one button, and their name goes on it.</p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">Team Focus. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Team Focus</b></span>
+                    <span class="screen"><img src="shots/app/management-team-focus-1440.webp" srcset="shots/app/management-team-focus-1440.webp 1440w, shots/app/management-team-focus.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Team Focus: 22 open actions, 49.62 hours a month at stake, each action with the hours a month it would win back and an I'll take it button." loading="lazy" decoding="async" data-full="shots/app/management-team-focus.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="hours-priced" aria-labelledby="hp-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="hp-h">Lost hours, priced</h2>
+            <p class="lead">Set what one machine-hour earns your plant, once. Uptimo then shows the hours lost to breakdowns in rupees, problem by problem, largest last. VC-07's 8 minutes go into the same breakdown log these figures come from. Money Matters opens only for heads and admin.</p>
+          </div>
+          <figure class="shot frame-laptop" data-spots>
+            <figcaption class="shot-cap">Hours lost by problem, priced. Demo company; the figures are made up.</figcaption>
+            <button class="frame" type="button" aria-label="Open the whole screen">
+              <span class="frame-bar"><span>Uptimo · Demo company</span><b>Money Matters</b></span>
+              <span class="screen"><img src="shots/app/management-hours-priced-v2-1440.webp" srcset="shots/app/management-hours-priced-v2-1440.webp 1440w, shots/app/management-hours-priced-v2.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Money Matters, scrolled to the price of an hour: 1,800 rupees per machine-hour, the same on all 26 machines; below, money lost by problem as a bar chart, tool-change error the largest, then door and limit switch, push button and cable, coolant pressure and flow." loading="lazy" decoding="async" data-full="shots/app/management-hours-priced-v2.webp" /><span class="spots" aria-hidden="true">
+                <span class="hotspot" style="--x:13.6%;--y:30%;--w:41.8%;--h:17.6%"><i>1</i></span>
+                <span class="hotspot" style="--x:13.6%;--y:51.6%;--w:84.5%;--h:46.6%"><i>2</i></span>
+              </span></span>
+            </button>
+            <ol class="legend cols"><li>The price of an hour: what one machine-hour earns, set once in Settings.</li><li>Where the money was lost: each problem's lost hours at that price, largest at the bottom.</li></ol>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" id="times-with-names" aria-labelledby="tn-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="tn-h">Response and repair times, with names</h2>
+            <p class="lead">Open the average response time or repair time and see it split by machine, by month, by shift and by who led the work. Every timed breakdown sits below, and the whole page downloads as one Excel file. When a number looks wrong, you can see whose tickets make it up.</p>
+          </div>
+          <div data-tabs>
+            <div class="role-tabs" role="tablist" aria-label="Response or repair time">
+              <button class="role-tab" type="button" role="tab" id="tt-res" aria-controls="tp-res" aria-selected="true">Response</button>
+              <button class="role-tab" type="button" role="tab" id="tt-rep" aria-controls="tp-rep" aria-selected="false">Repair</button>
+            </div>
+            <div class="role-panel" role="tabpanel" id="tp-res" aria-labelledby="tt-res">
+              <div class="role-text">
+                <h3>Response time</h3>
+                <p>Minutes from a breakdown being reported to someone starting work on it.</p>
+                <ul class="ticks"><li>Split by machine, month, shift and who led the work.</li><li>Every timed breakdown below, sortable by who led it.</li><li>BD-0561 on VC-07, led by Ojas M: 3 minutes.</li></ul>
+                <p class="more"><a data-page="attribution" href="attribution.html">See who did what</a></p>
+              </div>
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">Response time, every breakdown sorted by who led the work. Demo company; its older records were loaded without a lead, so they show a dash.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Average response time</b></span>
+                  <span class="screen"><img src="shots/app/management-response-named-1440.webp" srcset="shots/app/management-response-named-1440.webp 1440w, shots/app/management-response-named.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Average response time, scrolled to By shift and to every timed breakdown, sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 1 minute; BD-0561 on VC-07 led by Ojas M, 3 minutes; BD-0558 on TC-08 led by Ojas M, 11 minutes; older demo records below with no lead named." loading="lazy" decoding="async" data-full="shots/app/management-response-named.webp" /><span class="spots" aria-hidden="true">
+                    <span class="hotspot" style="--x:13.6%;--y:9.1%;--w:50%;--h:21.6%"><i>1</i></span>
+                    <span class="hotspot" style="--x:13.7%;--y:44.1%;--w:84.3%;--h:15.7%"><i>2</i></span>
+                  </span></span>
+                </button>
+                <ol class="legend cols"><li>The same figure, by shift.</li><li>Sorted by who led the work: BD-0561 on VC-07 is Ojas M&#x27;s.</li></ol>
+              </figure>
+            </div>
+            <div class="role-panel" role="tabpanel" id="tp-rep" aria-labelledby="tt-rep" hidden>
+              <div class="role-text">
+                <h3>Repair time</h3>
+                <p>Minutes of hands-on work, from starting the job to closing it.</p>
+                <ul class="ticks"><li>Split by machine, month, shift and who led the work.</li><li>Every timed breakdown below, sortable by who led it.</li><li>BD-0561 on VC-07, led by Ojas M: 9 minutes.</li></ul>
+                <p class="more"><a data-page="attribution" href="attribution.html">See who did what</a></p>
+              </div>
+              <figure class="shot frame-laptop" data-spots>
+                <figcaption class="shot-cap">Repair time, sorted the same way. Demo company; its older records were loaded without a lead, so they show a dash.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="frame-bar"><span>Uptimo · Demo company</span><b>Average hands-on repair time</b></span>
+                  <span class="screen"><img src="shots/app/management-repair-named-1440.webp" srcset="shots/app/management-repair-named-1440.webp 1440w, shots/app/management-repair-named.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Average hands-on repair time, scrolled the same way: by shift, then every timed breakdown sorted by who led the work: BD-0559 on TC-08 led by Shaurya N, 4 minutes; BD-0561 on VC-07 led by Ojas M, 9 minutes; BD-0558 on TC-08 led by Ojas M, 41 minutes; older demo records below with no lead named." loading="lazy" decoding="async" data-full="shots/app/management-repair-named.webp" /><span class="spots" aria-hidden="true">
+                    <span class="hotspot" style="--x:13.6%;--y:9.1%;--w:50%;--h:21.6%"><i>1</i></span>
+                    <span class="hotspot" style="--x:13.7%;--y:44.1%;--w:84.3%;--h:15.7%"><i>2</i></span>
+                  </span></span>
+                </button>
+                <ol class="legend cols"><li>The same figure, by shift.</li><li>Sorted by who led the work: BD-0561 on VC-07 is Ojas M&#x27;s.</li></ol>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="month-end" aria-labelledby="me-h">
+        <div class="wrap">
+          <div class="sec-head split">
+            <h2 id="me-h">Month end without the weekend</h2>
+            <p class="lead">The monthly and annual reports come out as PDF, ready to print or send. Every list downloads as Excel for anyone who wants to work the numbers.</p>
+          </div>
+          <div class="tour" data-tour>
+            <div class="tour-tabs" role="tablist" aria-label="Two reports">
+              <button class="tour-tab" type="button" role="tab" id="mt-0" aria-controls="mp-0" aria-selected="true">Monthly report<span>PDF and Excel</span></button>
+              <button class="tour-tab" type="button" role="tab" id="mt-1" aria-controls="mp-1" aria-selected="false">Annual report<span>PDF and Excel</span></button>
+            </div>
+            <div class="tour-bar">
+              <button class="btn btn-2 btn-s tour-prev" type="button">Previous step</button>
+              <button class="btn btn-2 btn-s tour-next" type="button">Next step</button>
+              <button class="btn btn-2 btn-s tour-pause" type="button">Pause</button>
+            </div>
+            <p class="sr">Steps shown one after another.</p>
+            <div class="tour-stage">
+              <div class="panel" role="tabpanel" id="mp-0" aria-labelledby="mt-0">
+                <div class="panel-text">
+                  <p class="meta">Report 1 of 2. Demo company.</p>
+                  <h3>The monthly report</h3>
+                  <p>The month in one line: how many breakdowns, how many hours of production lost, and the worst day. Below it, the month day by day.</p>
+                  <p>Download PDF for the meeting. Export the whole data set as Excel.</p>
+                  <p class="more"><a data-page="records" href="records.html">See reports and the audit pack</a></p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">The monthly report. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Monthly report</b></span>
+                    <span class="screen"><img src="shots/app/management-monthly-1440.webp" srcset="shots/app/management-monthly-1440.webp 1440w, shots/app/management-monthly.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Monthly report for November 2026: 25 breakdowns lost 40.6 hours; 23 November lost the most; a day-by-day calendar of hours lost; buttons Download PDF and Export the whole data set (Excel)." loading="lazy" decoding="async" data-full="shots/app/management-monthly.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+              <div class="panel" role="tabpanel" id="mp-1" aria-labelledby="mt-1">
+                <div class="panel-text">
+                  <p class="meta">Report 2 of 2. Demo company.</p>
+                  <h3>The annual report</h3>
+                  <p>The year so far: breakdowns and hours by month against last year, the worst month marked, and which machines the downtime comes from.</p>
+                  <p>The same two buttons at the top of the report: PDF and Excel.</p>
+                  <p class="more"><a data-page="records" href="records.html">See reports and the audit pack</a></p>
+                </div>
+                <figure class="shot frame-laptop">
+                  <figcaption class="shot-cap">The annual report. Demo company.</figcaption>
+                  <button class="frame" type="button" aria-label="Open the whole screen">
+                    <span class="frame-bar"><span>Uptimo · Demo company</span><b>Annual report</b></span>
+                    <span class="screen"><img src="shots/app/management-annual-v2-1440.webp" srcset="shots/app/management-annual-v2-1440.webp 1440w, shots/app/management-annual-v2.webp 2880w" sizes="(min-width: 1280px) 1200px, 100vw" width="2880" height="1800" alt="Annual report for 2026, scrolled to its charts: hours and breakdowns by month from December 2025 to December 2026, April 2026 marked the worst month at 123.8 hours; below, where the downtime comes from, HC-02 the costliest machine at 80.5 hours." loading="lazy" decoding="async" data-full="shots/app/management-annual-v2.webp" /></span>
+                  </button>
+                </figure>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band" id="on-the-phone" aria-labelledby="ph-h">
+        <div class="wrap">
+          <div class="panel">
+            <div class="panel-text">
+              <h2 id="ph-h">The same figures on your phone</h2>
+              <p class="lead">Away from the plant, the plant head opens the same Today page on the phone: machines down now, PM due, actions open.</p>
+              <ul class="ticks"><li>No machine is down right now.</li><li>5 Action Center nudges open.</li><li>8 PM dates in the next 15 days.</li><li>22 Team Focus actions open this month.</li></ul>
+            </div>
+            <div class="mg-phones">
+              <figure class="shot frame-phone">
+                <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> Today, on a good day.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="screen"><img src="shots/app/head-phone-01-780.webp" srcset="shots/app/head-phone-01-780.webp 780w, shots/app/head-phone-01.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Today on the plant head's phone: No machine is down right now; Action Center 5 nudges, 8 PM dates in the next 15 days, Team Focus 22 actions; fleet availability and breakdown percent." loading="lazy" decoding="async" data-full="shots/app/head-phone-01.webp" /></span>
+                </button>
+              </figure>
+              <figure class="shot frame-phone">
+                <figcaption class="shot-cap"><span class="demo-tag">Demo company</span> The Action Center on the phone.</figcaption>
+                <button class="frame" type="button" aria-label="Open the whole screen">
+                  <span class="screen"><img src="shots/app/head-phone-04-780.webp" srcset="shots/app/head-phone-04-780.webp 780w, shots/app/head-phone-04.webp 1170w" sizes="(min-width: 1024px) 340px, 320px" width="1170" height="2532" alt="Action Center on the plant head's phone: 1 high-priority and 3 medium nudges, counts by priority, 5 open." loading="lazy" decoding="async" data-full="shots/app/head-phone-04.webp" /></span>
+                </button>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band paper" id="trust-strip" aria-labelledby="trust-h">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2 id="trust-h">Records you can stand behind</h2>
+          </div>
+          <ul class="facts"><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 9.1 4.5 4.5 0 0 0 7 18Z"/></svg><span>Hosted on Amazon Web Services in Mumbai.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg><span>Each company&#x27;s records kept apart in the database.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg><span>Changes to records and settings written to an audit trail.</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Each person sees what their role allows.</span></li></ul>
+          <p class="after-link"><a data-page="trust" href="trust.html">How setup and security work</a></p>
+        </div>
+      </section>
+
+      <section class="band mist tight" id="who-did-what-strip" aria-labelledby="wdw-h">
+        <div class="wrap attr">
+          <div class="attr-text">
+            <h2 id="wdw-h">Every step has a name and a time</h2>
+            <p class="meta">VC-07's full history, from the closed ticket.</p>
+            <p><a class="more" data-page="attribution" href="attribution.html">See who did what</a></p>
+          </div>
+          <ol class="attr-rows" data-write>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">01:25</span> · Reported by <b>Aarush C</b> · Machine has stopped</span></li>
+            <li><span class="who" aria-hidden="true">TP</span><span><span class="when">01:27</span> · Assigned by <b>Tarak P</b> to <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:28</span> · Acknowledged by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:28</span> · Started by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:33</span> · Machine running · <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">OM</span><span><span class="when">01:37</span> · Closed by <b>Ojas M</b></span></li>
+            <li><span class="who" aria-hidden="true">AC</span><span><span class="when">01:38</span> · Production confirmed the fix · <b>Aarush C</b></span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="band paper" id="next-pages" aria-labelledby="next-h">
+        <div class="wrap">
+          <h2 id="next-h" class="sec-head">Next in the story</h2>
+          <ul class="tiles">
+            <li class="tile"><div class="tile-body"><h3><a data-page="records" href="records.html">Spares, reports and audit pack</a></h3><p>Stock, month-end reports and the pack for your auditor.</p></div></li>
+            <li class="tile"><div class="tile-body"><h3><a data-page="trust" href="trust.html">Setup and security</a></h3><p>Where your records live and who can see them.</p></div></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="band night cta" id="cta" aria-labelledby="cta-h">
+        <div class="wrap cta-grid">
+          <div>
+            <h2 id="cta-h">See it with your own plant in mind</h2>
+            <p class="lead">Bhaven will take you through Uptimo on the demo company, using your machines, shifts and problems as the example. Bring your maintenance head or plant head.</p>
+          </div>
+          <div>
+            <div class="btns">
+              <a class="btn" href="index.html#contact">Book a demo</a>
+              <a class="btn btn-2" href="https://wa.me/917359756467">WhatsApp Bhaven</a>
+            </div>
+            <p class="meta">Or call <a href="tel:+917359756467">+91 73597 56467</a>. Pricing on request.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="foot-cols">
+          <div class="foot-brand">
+            <a class="logo" href="index.html" aria-label="Uptimo home"><img src="brand/uptimo-logo-reverse.svg" alt="" width="186" height="40" /></a>
+            <p>Maintenance records for Indian manufacturing plants.</p>
+          </div>
+          <div data-group="team"><h2>For your team</h2><ul><li><a data-page="floor" href="floor.html">Operators</a></li><li><a data-page="supervisors" href="supervisors.html">Supervisors</a></li><li><a data-page="maintenance" href="maintenance.html">Technicians and engineers</a></li><li><a data-page="management" href="management.html">Plant heads</a></li></ul></div>
+          <div data-group="product"><h2>Product</h2><ul><li><a data-page="desk" href="desk.html">The Desk</a></li><li><a data-page="chat" href="chat.html">Chat and tickets from chat</a></li><li><a data-page="pm" href="pm.html">Planned maintenance</a></li><li><a data-page="attribution" href="attribution.html">Who did what</a></li><li><a data-page="records" href="records.html">Spares, reports and audit pack</a></li><li><a data-page="trust" href="trust.html">Setup and security</a></li></ul></div>
+          <div>
+            <h2>Talk to us</h2>
+            <ul>
+              <li><span>Bhaven</span></li>
+              <li><a href="tel:+917359756467">+91 73597 56467</a></li>
+              <li><a href="https://wa.me/917359756467">WhatsApp</a></li>
+              <li><a href="mailto:bhaven@parallaxindia.com">bhaven@parallaxindia.com</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="foot-fine">
+          <p>Screens show an invented demo company. Names and figures on them are made up.</p>
+          <p>Uptimo is made by Parallax. Hosted on Amazon Web Services in Mumbai.</p>
+          <p>© 2026 Parallax</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

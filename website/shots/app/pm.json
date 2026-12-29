@@ -62,7 +62,7 @@
   "height": 1800,
   "viewport": "1440x900@2",
   "alt": "PM types and plans in Settings: machine types from CNC turning centre (14) to Diesel generator (1); the Full PM for CNC turning centres, every 3 months, on 14 of 14 machines; what comes next on each machine.",
-  "caption": "PM types: frequency and checklist.",
+  "caption": "PM types: which PMs each kind of machine gets, and how often.",
   "hotspots": [
    {
     "x": 0.2,
@@ -127,30 +127,30 @@
   "file": "shots/app/pm-pmdates.webp",
   "section": "see-the-load",
   "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
+  "height": 1520,
+  "viewport": "1440x760@2",
   "alt": "PM dates: PM compliance and schedule compliance, Due soon 8, Not agreed 3, Nobody on it 2, Missed 0, and a grid of open PM dates per day for the next 6 weeks.",
   "caption": "PM dates for the coming weeks.",
   "hotspots": [
    {
-    "x": 0.133,
-    "y": 0.67,
-    "w": 0.852,
-    "h": 0.325,
+    "x": 0.13699999999999998,
+    "y": 0.579,
+    "w": 0.843,
+    "h": 0.401,
     "label": "Open PM dates per day for the next 6 weeks: the week of Mon 4 Jan has 4"
    },
    {
     "x": 0.778,
-    "y": 0.305,
-    "w": 0.203,
-    "h": 0.17800000000000002,
+    "y": 0.149,
+    "w": 0.20199999999999999,
+    "h": 0.2,
     "label": "Not agreed: dates production has not yet agreed"
    },
    {
-    "x": 0.135,
-    "y": 0.496,
-    "w": 0.204,
-    "h": 0.16,
+    "x": 0.13699999999999998,
+    "y": 0.37200000000000005,
+    "w": 0.201,
+    "h": 0.182,
     "label": "Nobody on it: approved or scheduled, but no one put on it yet"
    }
   ],
@@ -161,8 +161,8 @@
   "file": "shots/app/pm-pmcal.webp",
   "section": "see-the-load",
   "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
+  "height": 1646,
+  "viewport": "1440x823@2",
   "alt": "PM calendar for December 2026 into January: done PMs ticked green, scheduled PMs in blue (TC-10, CP-02, VC-07 on Mon 4 Jan, TC-11, TC-02), TC-06 waiting for production on 9 Jan.",
   "caption": "The PM calendar.",
   "hotspots": [],
@@ -185,31 +185,31 @@
   "file": "shots/app/pm-services.webp",
   "section": "dates-that-expire",
   "width": 2880,
-  "height": 1800,
-  "viewport": "1440x900@2",
-  "alt": "Services in Settings: AMC and warranty, legal test and calibration, each with a reminder a set number of days before the date; the page note says the reminder goes to the line's owner. Summary: 2 lines on 2 machines, 1 ends within its reminder, 0 expired.",
-  "caption": "Services: AMC and warranty, legal test and calibration, each with its reminder.",
+  "height": 2446,
+  "viewport": "1440x1223@2",
+  "alt": "Services in Settings: AMC and warranty, legal test and calibration, each with a reminder a set number of days before the date. All service lines: AMC on TC-08, watch date 19 Jan 2027, and warranty on VC-04, watch date 30 Jun 2027, each with 30 days lead and owner Tarak P. Summary: 2 lines on 2 machines, 1 ends within its reminder, 0 expired.",
+  "caption": "Services: an AMC on TC-08 and a warranty on VC-04, owner Tarak.",
   "hotspots": [
    {
-    "x": 0.313,
-    "y": 0.133,
-    "w": 0.545,
-    "h": 0.036000000000000004,
-    "label": "The reminder goes to the owner of each line, the set number of days before the date"
-   },
-   {
     "x": 0.203,
-    "y": 0.214,
-    "w": 0.36,
-    "h": 0.038,
+    "y": 0.16,
+    "w": 0.355,
+    "h": 0.024,
     "label": "2 lines on 2 machines; 1 ends within its reminder, 0 expired"
    },
    {
     "x": 0.203,
-    "y": 0.33399999999999996,
-    "w": 0.782,
-    "h": 0.594,
-    "label": "AMC and warranty, legal test, calibration: each with how many days before to remind"
+    "y": 0.875,
+    "w": 0.43,
+    "h": 0.092,
+    "label": "AMC on TC-08 until 19 Jan 2027; warranty on VC-04 until 30 Jun 2027"
+   },
+   {
+    "x": 0.64,
+    "y": 0.875,
+    "w": 0.145,
+    "h": 0.092,
+    "label": "Owner Tarak P, reminded 30 days before each date"
    }
   ],
   "file1440": "shots/app/pm-services-1440.webp"
@@ -254,5 +254,32 @@
   "hotspots": [],
   "file1440": null,
   "file780": "shots/app/pm-techpm-780.webp"
+ },
+ {
+  "key": "pmreport",
+  "file": "shots/app/pm-pmreport.webp",
+  "file780": "shots/app/pm-pmreport-780.webp",
+  "section": "from-the-floor",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "PM report for VC-01, PM-0084, on the phone: 38 of 38 checklist points ticked, backlash, run-out and taper readings in mm, a note that the way covers are worn and should be replaced at the next PM, done by Reyansh G.",
+  "caption": "A filed PM on the technician's phone.",
+  "hotspots": [
+   {
+    "x": 0.04,
+    "y": 0.143,
+    "w": 0.92,
+    "h": 0.055,
+    "label": "38 of 38 checklist points ticked, readings below"
+   },
+   {
+    "x": 0.04,
+    "y": 0.768,
+    "w": 0.92,
+    "h": 0.11,
+    "label": "What to watch at the next PM, and who did this one"
+   }
+  ]
  }
 ]
