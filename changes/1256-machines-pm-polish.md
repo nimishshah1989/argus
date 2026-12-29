@@ -1,0 +1,1 @@
+Machines and PM screens (design sweep, polish only): tables fill their cards, document titles as typed with Edit beside them, day-first dates on PM pages, clearer empty states (Footprint, OEM, Energy locations), long backup lists fold, Work flow month names, Compare labels spaced. Nothing moved.
