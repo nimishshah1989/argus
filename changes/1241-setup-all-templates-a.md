@@ -1,0 +1,1 @@
+- Company setup: every list has a template that loads its own sample rows; new files for Lists, PM types and Service types; the setup page runs in a new company's order.

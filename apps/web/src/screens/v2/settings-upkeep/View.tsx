@@ -101,6 +101,7 @@ export function PmPlansView() {
 
 /** The company setup template the Services page loads lines with (one upload path, ADR 0135). */
 const SERVICES_STEP: SetupTemplateStep = 'services';
+const SERVICE_TYPES_STEP: SetupTemplateStep = 'service-types';
 
 /**
  * Settings > Services (S82, ADR 0343; was Asset register): the three kinds with the company's types and reminders,
@@ -134,7 +135,8 @@ export function RegistersView() {
         {types.data && remind.data ? (
           <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
         ) : null}
-        <UploadPanel step={SERVICES_STEP} />
+        <UploadPanel step={SERVICE_TYPES_STEP} named />
+        <UploadPanel step={SERVICES_STEP} named />
         <CrudPage spec={registersSpec} />
       </div>
     </Page>

@@ -118,6 +118,7 @@ function ListsHub() {
     <div className="v2-crud v2-lists-hub">
       <h2 className="v2-h2">{t('lists.title')}</h2>
       <p className="v2-crud-hint">{t('lists.intro')}</p>
+      <UploadPanel step="lists" />
       <HubTiles counts={hub.counts} />
       {hub.state === 'error' ? (
         online ? (

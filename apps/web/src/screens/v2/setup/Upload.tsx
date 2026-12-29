@@ -335,8 +335,11 @@ function TemplateLook({ step }: { step: SetupTemplateStep }) {
 export function UploadPanel({
   step,
   add,
+  named = false,
 }: {
   step: SetupTemplateStep;
+  /** A page with two panels names the list on each button ("Upload PM types from Excel"). */
+  named?: boolean;
   /** The list's own Add: its label and what opens its form. Absent where the list adds elsewhere. */
   add?: { label: string; open: () => void } | null;
 }) {
@@ -368,7 +371,11 @@ export function UploadPanel({
           aria-controls={body}
           onClick={() => setOpened(!open)}
         >
-          {t(open ? 'setup.panel.close' : 'setup.panel.open')}
+          {open
+            ? t('setup.panel.close')
+            : named
+              ? t('setup.panel.openNamed', { step: name })
+              : t('setup.panel.open')}
         </button>
       </div>
       <div id={body} className="v2-setup-fold" hidden={!open}>
