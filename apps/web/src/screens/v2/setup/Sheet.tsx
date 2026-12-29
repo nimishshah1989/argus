@@ -1,4 +1,3 @@
-/* eslint-disable i18next/no-literal-string -- class names, data attributes and query keys only; every visible word goes through t() or is a template's own heading */
 import {
   useEffect,
   useRef,
