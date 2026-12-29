@@ -52,3 +52,4 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                                                                                                                 |
 
 - 30 Dec (design sweep, polish only): the source line reads "source: the breakdown log" (it named the old product, Argus). Nothing moved or removed.
+- 30 Dec (design sweep round 4, polish only): with no figures yet (a new company), the "Not computed yet" box adds one line on what the page compares and what fills it. Nothing moved or removed.

@@ -125,7 +125,10 @@ export function PlannerView() {
   return (
     <div className="v2-crud v2-planner">
       <p className="v2-sub">
-        {t('planner.lead', { positions: reply.positions.length, people: reply.people.length })}
+        {t('planner.lead', {
+          positions: t('planner.count.positions', { count: reply.positions.length }),
+          people: t('planner.count.people', { count: reply.people.length }),
+        })}
       </p>
       {reply.shifts.length === 0 ? <Notice tone="plan" title={t('planner.empty')} /> : null}
       <Status reply={reply} planner={planner} />

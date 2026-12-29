@@ -128,3 +128,4 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
   Nothing was removed.
 
 - Design sweep, 29 Dec (polish only, nothing moved): the document title is no longer in capitals and its Edit sits beside it; the "Spread the load" line sits inside its card and the table fills the page width; dates and "Move to another day" stay on one line; a tolerance of one day reads "±1 day".
+- 30 Dec (design sweep round 4, polish only): a done job leaves its Action cell empty, since its State already says Done (it said Done twice). Nothing moved or removed.

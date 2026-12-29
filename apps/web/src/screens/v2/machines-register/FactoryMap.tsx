@@ -169,7 +169,12 @@ function KindKey({
     <div className="v2-fmap-key" role="group" aria-label={t('fmap.key')}>
       {registers.map((register) => (
         <div key={register.name} className="v2-fmap-key-group">
-          <span className="v2-fmap-key-register">{register.name}</span>
+          {/* A register that holds one kind of the same name (Utility) is named once, by its kind (29 Dec polish). */}
+          {register.kinds.length === 1 &&
+          kindName(register.kinds[0]!.kind, t).toLowerCase() ===
+            register.name.toLowerCase() ? null : (
+            <span className="v2-fmap-key-register">{register.name}</span>
+          )}
           {register.kinds.map((k) => (
             <button
               key={k.kind}
