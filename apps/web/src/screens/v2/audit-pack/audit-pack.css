@@ -41,3 +41,11 @@ form.v2-ap-forms {
 .v2-ap .v2-crud-actions .v2-btn {
   white-space: nowrap;
 }
+
+/* Round 7: on a phone a long gap chip wraps as a rounded box, not a tall pill. */
+@media (max-width: 560px) {
+  .v2-ap .v2-pill {
+    border-radius: var(--radius-control);
+    white-space: normal;
+  }
+}
