@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { idempotencyKey } from '../../data/index.js';
-import type { CrudBulkAction, CrudRow, CrudSpec } from '../../patterns/crud-spec.js';
+import type { CrudBulkAction, CrudCtx, CrudRow, CrudSpec } from '../../patterns/crud-spec.js';
 import { Button } from './button.js';
 
 /** What a switch sends: never the reason, which a strict reply schema would refuse. */
@@ -197,4 +197,18 @@ export function BulkBar<Row extends CrudRow>({
       </div>
     </section>
   );
+}
+
+/** The ticked rows, in the list's order. */
+export const picked = <Row extends CrudRow>(items: Row[], selected: ReadonlySet<string>): Row[] =>
+  items.filter((item) => selected.has(item.id));
+
+/** A bulk confirmation's words: the action's hint, then who it reaches and where they stand now. */
+export function bulkNote<Row extends CrudRow>(
+  action: CrudBulkAction<Row>,
+  rows: Row[],
+  ctx: CrudCtx,
+): string | undefined {
+  const words = [action.hintKey ? ctx.t(action.hintKey) : null, action.preview?.(rows, ctx)];
+  return words.filter(Boolean).join(' ') || undefined;
 }

@@ -88,6 +88,9 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: Machines',
       'button: Add machine',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the M',
       'button: All 3',
       'button: Turning 3',
       'button: 1 machine no',
@@ -203,7 +206,18 @@ export const WIDE_LISTS: [string, string[]][] = [
   ['/settings/glossary', [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term']],
   ['/settings/registers', [...SHELL, ...MENU, 'h2: Asset regist', 'button: Add register']],
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
-  ['/settings/pm-plans', [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan']],
+  [
+    '/settings/pm-plans',
+    [
+      ...SHELL,
+      ...MENU,
+      'h2: PM plans',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the P',
+      'button: Add PM plan',
+    ],
+  ],
   [
     '/settings/pm-types',
     [
@@ -223,6 +237,9 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
+      'h3: Upload many ',
+      'button: Download tem',
+      'input: Upload the P',
     ],
   ],
 ];

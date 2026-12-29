@@ -18,6 +18,7 @@ import { RowButtons, type TypeRow } from './Rows.js';
 import { cellText, lineOf } from './setup-model.js';
 import type { SetupPm } from './Dates.js';
 import { MachinesAndDates } from './Who.js';
+import { UploadPanel } from '../setup/Upload.js';
 
 /**
  * Settings > PM setup (ADR 0278, second addendum; Nimish, 23 Dec): one page per kind of machine. Its full PM and every
@@ -297,6 +298,7 @@ export function PmTypesView() {
       <KindPick setup={setup} onPick={setKind} />
       <PmsCard {...{ setup, rows }} onOpen={setOpen} />
       <MachinesCard {...{ setup, rows }} />
+      <UploadPanel step="pm-checklists" />
     </div>
   );
 }

@@ -12,6 +12,7 @@ import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
 import { groupsSpec, machinesSpec, shiftsSpec } from './plant-specs.js';
 import { groupsTakeaway, machinesTakeaway, shiftsTakeaway } from './model.js';
+import { UploadPanel } from '../setup/Upload.js';
 
 /** The rows of a list the page itself reads: the same cached query, whole (`nextCursor` is null). */
 function useRows<Row extends CrudRow>(spec: CrudSpec<Row>): Row[] {
@@ -55,9 +56,14 @@ export function MachinesView() {
       spec={machinesSpec}
       action={
         // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
-        <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
-          {t('plant.machines.add')}
-        </Button>
+        <>
+          <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
+            {t('plant.machines.add')}
+          </Button>
+          <div className="self-stretch">
+            <UploadPanel step="machines" />
+          </div>
+        </>
       }
       lead={
         lead && {

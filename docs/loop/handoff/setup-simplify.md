@@ -1,6 +1,13 @@
-# Setup simplification (Bhaven's call, 29 Dec 2026): People page (S81)
+# Setup simplification (Bhaven's call, 29 Dec 2026): People page (S81), level chips and Set level
 
-## Done in this PR
+## Done in this PR (after PR 1214)
+
+- Level chips beside the team chips (each level, Own rights, No login) and "Set level" in the bulk bar for the
+  ticked people. The confirmation names each person and their level now; a person with no login is refused by
+  name. Engineer is made at most once in a bulk run. Kit: `CrudSpec.chips` and `CrudBulkAction.preview`.
+- Checked locally: Technician chip 7 rows; two ticked -> Supervisor; counts moved 7->5 and 1->3.
+
+## Done in PR 1214
 
 - People (`/settings/people`) is the one place for people, levels, logins and access (wireframe S81, approved by
   Nimish 29 Dec 05:55Z).
@@ -29,7 +36,6 @@
 
 ## Next
 
-- Level filter chips (wireframe) not built. Bulk "Set level" not built (row by row for now).
 - Nimish's call: Bhaven said supervisors should not get Analytics. Built-in supervisors hold it today; turning it off
   is one save on the Supervisor level ("everyone"), which lists every name first.
 

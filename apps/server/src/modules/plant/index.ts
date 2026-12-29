@@ -101,6 +101,7 @@ export {
 export { pmChecklistFor } from './repo/pm-checklists.js';
 export {
   saveMachineTypeChange,
+  setPlanLastDone,
   syncPmTypePlans,
   typedPmPlanIds,
   typedPmPlans,
