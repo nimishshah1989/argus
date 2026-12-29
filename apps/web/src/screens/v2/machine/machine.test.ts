@@ -87,7 +87,7 @@ describe('the v2 Machine page prints everything v1 showed', () => {
     const value = (id: string) => model.kpis.find((k) => k.id === id)!;
     expect(value('age').value).toBe('20 yrs');
     expect(value('floor-area').value).toBe('18.00 m²');
-    expect(value('running-load').value).toBe('6.00 KVA');
+    expect(value('running-load').value).toBe('6.00 kVA');
     expect(value('running-load').meaning).toBe('20% efficiency factor');
     expect(value('breakdowns').value).toBe('50');
     expect(value('mttr').value).toBe('2.30 hrs');

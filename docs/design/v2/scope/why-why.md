@@ -61,3 +61,5 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | ------------- | -------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | "Show the rows behind" moved from under the table; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                               |
+
+- 30 Dec (design sweep, polish only): the status tag reads "Not started" in sentence case, like the filter beside it ("Not started", "Completed"); the engine's word is unchanged. Nothing moved or removed.

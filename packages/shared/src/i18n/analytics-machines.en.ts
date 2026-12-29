@@ -116,7 +116,7 @@ export const analyticsMachinesEn = {
   'analytics.machine.spares.uses': 'Uses',
   'analytics.machine.spares.hours': 'Downtime h',
   'analytics.machine.spares.lastUsed': 'Last used',
-  'analytics.machine.unit.kva': 'KVA',
+  'analytics.machine.unit.kva': 'kVA',
   'analytics.machine.unit.m2': 'm²',
   'analytics.machine.unit.years': 'yrs',
   'analytics.machine.unit.hours': 'hrs',

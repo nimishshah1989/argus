@@ -206,7 +206,7 @@ describe('liveCompare', () => {
       'VC-22 — longest breakdowns',
       'By shift',
     ]);
-    expect(m.source).toBe('Figures as of 11-Nov-2026 · source: the Argus breakdown log');
+    expect(m.source).toBe('Figures as of 11-Nov-2026 · source: the breakdown log');
   });
 
   it('shows no money at all when the reply has no rate', () => {
