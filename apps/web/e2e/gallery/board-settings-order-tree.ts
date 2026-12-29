@@ -19,8 +19,11 @@ export const TREE_PHONE: string[] = [
   'a: Settings',
   'button: Hide this',
   // 29 Dec 2026 (ADR 0352): Machines goes step by step. The plant in the mock has one area, so the page opens on its
-  // types; one search finds any machine; a whole type can be ticked; the full list is one quiet button away.
-  'input: Find a machi',
+  // types; one search finds any machine, with Add machine and Upload beside it; a whole type can be ticked; the full
+  // list is one quiet button away.
+  'input: Search code ',
+  'button: Add machine',
+  'button: Upload from ',
   'input: Tick every m',
   'button: Drill1 machi',
   'input: Tick every m',
@@ -71,8 +74,11 @@ export const TREE_WIDE: string[] = [
   'a: Data checkli',
   'button: Hide this',
   // 29 Dec 2026 (ADR 0352): Machines goes step by step. The plant in the mock has one area, so the page opens on its
-  // types; one search finds any machine; a whole type can be ticked; the full list is one quiet button away.
-  'input: Find a machi',
+  // types; one search finds any machine, with Add machine and Upload beside it; a whole type can be ticked; the full
+  // list is one quiet button away.
+  'input: Search code ',
+  'button: Add machine',
+  'button: Upload from ',
   'input: Tick every m',
   'button: Drill1 machi',
   'input: Tick every m',
