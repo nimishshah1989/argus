@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@uptimo/shared/product';
 import { availableHours } from '@uptimo/domain/availability';
 import { isProduction } from '@uptimo/domain/machine-facts';
 import type { MachineRow } from '@uptimo/domain';
@@ -276,8 +277,8 @@ export function buildAuditPack(input: PackInput): AuditPack {
     generatedBy: input.generatedBy,
     registers: AUDIT_REGISTERS.map((id) => builders[id](input)),
     notIncluded: [
-      'Targets for MTTR, MTBF and PM compliance, and a review of missed targets (IATF 16949 8.5.1.5): Argus holds no targets yet, so none are shown against the figures.',
-      "Records Argus does not hold: the maintenance policy, training records, the management review and any customer-specific requirement. Take these from the plant's own quality system.",
+      `Targets for MTTR, MTBF and PM compliance, and a review of missed targets (IATF 16949 8.5.1.5): ${PRODUCT_NAME} holds no targets yet, so none are shown against the figures.`,
+      `Records ${PRODUCT_NAME} does not hold: the maintenance policy, training records, the management review and any customer-specific requirement. Take these from the plant's own quality system.`,
     ],
   };
 }

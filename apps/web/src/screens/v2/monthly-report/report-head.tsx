@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@uptimo/shared/product';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { downloadFile } from '../../../data/index.js';
@@ -13,7 +14,7 @@ type HeadModel = Pick<MonthlyReportModel, 'period' | 'drill' | 'links' | 'verdic
 const FILE_NAMES: Readonly<Record<string, string>> = {
   'monthly.pdf': 'Monthly_report.pdf',
   'annual.pdf': 'Annual_report.pdf',
-  'workbook.xlsx': 'Uptimo_data.xlsx',
+  'workbook.xlsx': `${PRODUCT_NAME}_data.xlsx`,
 };
 
 /** The saved file's name: the report's own name for the known files, else the address's last part. */

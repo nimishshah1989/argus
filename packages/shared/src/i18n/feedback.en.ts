@@ -3,7 +3,7 @@ export const feedbackEn = {
   'feedback.menu': 'App problem or idea',
   'feedback.title': 'App feedback',
   'feedback.sub':
-    'Tell the Uptimo team what is not working in this app, or what you would like it to do. It goes straight to the people who build it. A machine that stopped is reported on the floor, not here.',
+    'Tell the {{product}} team what is not working in this app, or what you would like it to do. It goes straight to the people who build it. A machine that stopped is reported on the floor, not here.',
   'feedback.kind.legend': 'What is it about?',
   'feedback.kind.bug': 'Something is not working',
   'feedback.kind.bug.hint': 'A wrong number, an error, a button that does nothing',
@@ -40,9 +40,9 @@ export const feedbackEn = {
   'feedback.offline': 'You are offline. Your words stay here; send when you are back online.',
   'feedback.done.title': 'Thank you. Your report is saved.',
   'feedback.done.body':
-    'It reaches the Uptimo team within a few minutes. You can see below when they have it.',
+    'It reaches the {{product}} team within a few minutes. You can see below when they have it.',
   'feedback.done.waiting':
-    'It is kept here safely and goes to the Uptimo team as soon as sending is switched on. You can see below when they have it.',
+    'It is kept here safely and goes to the {{product}} team as soon as sending is switched on. You can see below when they have it.',
   'feedback.done.back': 'Back to where you were',
   'feedback.done.another': 'Report something else',
   'feedback.mine.title': 'Your reports',
