@@ -26,3 +26,15 @@
 .v2-access-map thead th {
   vertical-align: middle;
 }
+
+/* Round 3: the role that is open below is marked in the row of roles. */
+.v2-access-roles .v2-btn[aria-pressed='true'] {
+  border-color: var(--color-v2-ink);
+  background: var(--color-v2-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-v2-ink);
+}
+
+/* Round 3: Save, "See the app as", and the logins line stand apart from the cards and from each other. */
+.v2-stack.v2-access-panel {
+  gap: var(--space-v2-gap);
+}

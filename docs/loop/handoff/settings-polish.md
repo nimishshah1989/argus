@@ -9,7 +9,7 @@ Who sees what grid in a card with row names on their rows; Audit pack tiles on o
 columns; Settings cards full width; Services rows aligned and empty kinds explained; Lists cards; Translations meter;
 Background jobs and Part and fault learning headings; Duty roster wording and date; PM plans dates.
 
-## Round 2 (this PR)
+## Round 2 (PR 1260, merged 23c5fab)
 
 - Phone: Translations keys become short cards with a full-width Gujarati box; Approvals changes become short cards
   (the page no longer scrolls sideways); Settings tabs stay on one line; roster and audit pack buttons keep their
@@ -21,9 +21,20 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
 - Every crud list: On/Off is the shared state label (green On, grey Off), not a bare grey word (`crud-page.tsx`
   `OnOff`, agreed with the shared-parts thread).
 
+## Round 3 (this PR)
+
+- Who sees what: the role whose rights are open below is marked in the row of roles; Save, "See the app as" and the
+  logins line have room between them.
+- Shifts: hours read "10 h 30 min" (the kit's time format) instead of "10.5" and "10.52"; the "Crosses midnight"
+  chip is gone because the line under the shift's name already says it.
+- Translations: the missing count is said once; the line under the search box shows only while searching and then
+  counts the matches.
+- Part and fault learning: "Close-outs checked so far" ends the intro instead of floating on its own line.
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
 scroll cutting the last row (low priority), phone crud rows. Severity and SLA (`desk-settings`) was not in this
 thread's folders. Audit pack figures "187 breakdowns" vs "224 have no root cause" use different periods; not changed.
-Translations shows the app's own keys: that is the page's job.
+Translations shows the app's own keys: that is the page's job. PM plans "(11 days)" wording and the overdue row
+mark, Approvals "(no switch)" heading: wording, not polish. Shifts 18:29 vs 18:30 is the demo data.
