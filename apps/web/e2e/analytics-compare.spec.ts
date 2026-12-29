@@ -168,6 +168,13 @@ async function openMoney(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: ticket.ref, exact: true })).toBeVisible();
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const asTableDate = (value: string): string =>
+  value.replace(
+    /^(\d{2})-(\d{2})-(\d{4})$/,
+    (_, d: string, m: string, y: string) => `${d}-${MONTHS[Number(m) - 1]}-${y}`,
+  );
+
 /**
  * Fix Finder (the v2 screen at its v1 address): its four figures, the rows sorted both ways, then the ticket drill.
  * Its menu tab moved into the Desk (Bhaven's review row 86, ADR 0202); the address still opens the screen.
@@ -181,7 +188,8 @@ async function openFixFinder(page: Page): Promise<void> {
   );
   for (const kpi of FF.kpis) {
     await expect(page.getByText(kpi.label, { exact: true }).first()).toBeVisible();
-    await expect(page.getByText(kpi.value, { exact: true }).first()).toBeVisible();
+    // A date tile prints its day as the tables do: the engine's 06-11-2026 reads 06-Nov-2026.
+    await expect(page.getByText(asTableDate(kpi.value), { exact: true }).first()).toBeVisible();
   }
   const table = page.getByRole('region', { name: FF.tables[0]!.title, exact: true });
   await expect(table.getByText(`Rows: ${FF.tables[0]!.rows.length}`)).toBeVisible();
