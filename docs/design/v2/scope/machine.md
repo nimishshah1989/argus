@@ -106,3 +106,5 @@ Adds one button and its drawer form; every row above is unchanged.
 - 29 Dec (ADR 0362): the PM and records panels show a document number only when this company has typed one. A
   machine's first PM plan is titled "Preventive maintenance", with the company's own PM form number in brackets when it
   has one (Cosmos: CE-MTN-F-02, unchanged). Nothing was removed.
+
+- Design sweep, 29 Dec (polish only, nothing moved): the next PM dates read day first ("Fri, 26 Feb 2027"), as every other date on the page does.

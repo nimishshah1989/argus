@@ -42,7 +42,7 @@ export const pmAnalysisEn = {
   'pman.chip.all': 'All PMs',
   'pman.chip.left': 'Points left',
   'pman.chip.noTime': 'No time recorded',
-  'pman.search': 'Search a machine or PM number',
+  'pman.search': 'Search machine or PM',
   'pman.search.cat': 'Search a category',
   'pman.showing': 'Rows: {total}',
   'pman.noResults': 'Nothing matches',

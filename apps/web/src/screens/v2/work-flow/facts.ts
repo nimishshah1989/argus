@@ -89,7 +89,8 @@ function countFacts(t: TFunction, m: FlowMonth['metrics']): Fact[] {
       id: 'logged',
       quietAs: 'logged',
       label: t('wflow.k.logged'),
-      value: hours(m.loggedMin),
+      // A tile figure carries its unit, as "21 min" beside it does.
+      value: `${hours(m.loggedMin)} h`,
       basis: t('wflow.k.logged.basis', { people: m.peopleLogging }),
     },
   ];

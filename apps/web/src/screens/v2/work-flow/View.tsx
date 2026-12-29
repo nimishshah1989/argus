@@ -147,6 +147,17 @@ function Pauses({ flow }: { flow: FlowMonth }) {
   );
 }
 
+/** `2026-12` as "Dec 2026": a month reads the way every other month picker writes it, never as a stored code. */
+function monthShown(month: string): string {
+  const [year, m] = month.split('-').map(Number);
+  if (!year || !m) return month;
+  return new Date(Date.UTC(year, m - 1, 1)).toLocaleDateString('en-IN', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 function Toolbar({ flow, onMonth }: { flow: WorkFlowReply; onMonth: (m: string) => void }) {
   const { t } = useTranslation();
   const sheets = workbook(flow, {
@@ -177,7 +188,7 @@ function Toolbar({ flow, onMonth }: { flow: WorkFlowReply; onMonth: (m: string) 
             >
               {[...flow.months].reverse().map((m) => (
                 <option key={m} value={m}>
-                  {m}
+                  {monthShown(m)}
                 </option>
               ))}
             </select>

@@ -1,0 +1,5 @@
+/* PM analytics page. Tokens only. Its tiles run the full width, so its two tables line up with them instead of
+   stopping at two different widths (design sweep, 29 Dec). */
+.v2-pman-full {
+  --v2-short-table: 100%;
+}

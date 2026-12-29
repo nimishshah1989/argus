@@ -92,6 +92,7 @@ export const analyticsCompareEn = {
   'v2cmp.pickA': 'First machine',
   'v2cmp.pickB': 'Second machine',
   'v2cmp.concentration': '{k} of {{machine}}’s {n} causes make up {pct}% of its hours.',
+  'v2cmp.scoreCell': '{{score}}/10 · {{detail}}',
   'v2cmp.tablesNote':
     'The cards above count this year so far. The tables below count every year of records, as the old Compare page did, so their figures can differ.',
   'v2cmp.kind': 'Machine type',

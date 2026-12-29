@@ -19,3 +19,16 @@
   border: 0;
   min-width: 0;
 }
+/* Every other card on the page runs the full width, so "Specs by model" lines up with them (design sweep, 29 Dec). */
+.v2-cap-full {
+  --v2-short-table: 100%;
+}
+/* "+N more" behind a long backup list sits at the height of the chips beside it with a mouse; a phone keeps the
+   full tap size. */
+@media (pointer: fine) {
+  .v2-app .v2-chips .v2-cap-more {
+    min-height: 0;
+    padding: 2px 8px;
+    font-size: var(--text-v2-label);
+  }
+}

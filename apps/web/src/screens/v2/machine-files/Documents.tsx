@@ -31,7 +31,7 @@ function useT(): Translate {
 
 function useDay() {
   const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, {
+  const format = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

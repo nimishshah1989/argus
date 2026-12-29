@@ -76,7 +76,7 @@ function CapacityBody() {
             <FleetTable reply={read.data} />
           </section>
           <FitFinder reply={read.data} />
-          <section id={SECTION.models}>
+          <section id={SECTION.models} className="v2-cap-full">
             <ModelsTable reply={read.data} />
           </section>
         </>

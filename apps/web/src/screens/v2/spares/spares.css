@@ -55,3 +55,7 @@
   min-width: 0;
   box-sizing: border-box;
 }
+/* The tiles above run the full width, so the spare list lines up with them (design sweep, 29 Dec). */
+.v2-spares {
+  --v2-short-table: 100%;
+}

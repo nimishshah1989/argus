@@ -129,6 +129,7 @@ export const analyticsV2ProblemsEn = {
   'v2p.pm.col.tolerance': 'Tolerance',
   'v2p.pm.col.status': 'State',
   'v2p.pm.tolerance': '±{n} days',
+  'v2p.pm.toleranceOne': '±{n} day',
   'v2p.pm.jobs.crowded': 'Crowded day',
   'v2p.pm.move.title': 'Move {machine} to a date',
   'v2p.pm.move.now': 'Now planned for {date}.',

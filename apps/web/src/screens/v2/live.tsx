@@ -112,6 +112,7 @@ const LIVE: readonly Live[] = [
       <ModelPage
         entry={screenOf('machines', 'machines', 'a7-footprint')}
         screen="footprint"
+        empty="v2m.fp.empty"
         title="v2m.title.footprint"
         draw={(model, shell) => <FootprintView model={model} {...shell} />}
       />

@@ -35,6 +35,8 @@ export const analyticsV2MachinesEn = {
   'v2m.age.fleet': 'Machines and breakdowns',
   'v2m.age.average': 'Average per machine',
   'v2m.age.how': 'How it is worked out',
+  'v2m.fp.empty':
+    'No CNC machine has its length and width recorded yet. Once they are, this page shows how much floor the fleet needs.',
   'v2m.fp.headline': 'The fleet needs a floor of {floor}, and its machines fill {share} of it.',
   'v2m.fp.headlineFew':
     'Only {mapped} machines have a length and a width, so the floor cannot be sized.',
@@ -48,7 +50,8 @@ export const analyticsV2MachinesEn = {
   'v2m.oem.headlineFew': '{young} machines are under 300 days old.',
   'v2m.oem.why':
     'A young machine is under 300 days old and inside its warranty. A breakdown’s cause stays “Not decided” until a person decides it.',
-  'v2m.oem.empty': 'No machine is under 300 days old, or no breakdown is logged on one yet.',
+  'v2m.oem.empty':
+    'This page compares makers by how their machines do in their first 300 days. Nothing to compare yet: no machine is under 300 days old, or none has a breakdown logged.',
   'v2m.oem.cause.title': 'Decide the cause',
   'v2m.oem.cause.sub':
     'Decide which side this breakdown on a young machine belongs to. Saving again replaces the earlier choice.',

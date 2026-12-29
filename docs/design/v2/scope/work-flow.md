@@ -53,3 +53,5 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | Item                              | Source   | v2    | Where in v2                                                          |
 | --------------------------------- | -------- | ----- | -------------------------------------------------------------------- |
 | Sort people: Name or Hours logged | his page | built | Who was engaged panel; orders the grid and Workload; Name is default |
+
+- Design sweep, 29 Dec (polish only, nothing moved): the month picker reads "Dec 2026" (was "2026-12"); the Hours logged figure carries its unit ("42.9 h").

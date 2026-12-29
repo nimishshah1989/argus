@@ -45,7 +45,7 @@ export function StagePill({
 /** "Tue 22 Dec" in the reader's language; the day string is a plant day, so it is read in UTC. */
 export function useDayWords() {
   const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, {
+  const format = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     weekday: 'short',
     day: 'numeric',
     month: 'short',

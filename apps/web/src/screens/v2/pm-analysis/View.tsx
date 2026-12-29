@@ -1,4 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- column keys, ids and option values only; every visible word goes through t() */
+import './pm-analysis.css';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -46,10 +47,10 @@ function Results({ reply }: { reply: PmAnalysisReply }) {
           <FigureTile key={figure.id} figure={figure} />
         ))}
       </Row>
-      <section id={SECTION.categories}>
+      <section id={SECTION.categories} className="v2-pman-full">
         <CategoryTable reply={reply} />
       </section>
-      <section id={SECTION.list}>
+      <section id={SECTION.list} className="v2-pman-full">
         <PmTable reply={reply} />
       </section>
     </>
