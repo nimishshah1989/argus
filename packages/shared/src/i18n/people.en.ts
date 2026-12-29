@@ -8,7 +8,7 @@ export const peopleEn = {
   'people.empty': 'No people yet.',
   'people.add': 'Add person',
   'people.intro':
-    'Everyone at the plant, with or without a login. Give login lets a person sign in; Open shows and changes everything about them.',
+    'Everyone at the plant, with or without a login. Press a name to see and change everything about that person, including giving them a login.',
   'people.teamCell': 'Team and cell',
   'people.details.edit': 'Edit details',
   'people.mark.partWord': '(part)',

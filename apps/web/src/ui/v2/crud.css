@@ -156,3 +156,13 @@
 .v2-app .v2-crud .v2-table:has(thead th:nth-child(8)) :is(th, td):not(.v2-row-action) {
   padding-inline: 10px;
 }
+/* A row's name that opens its own page (People): underlined so it reads as pressable, in the row's ink. */
+.v2-app .v2-crud-name {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.v2-app .v2-crud-name:hover {
+  color: var(--color-v2-accent);
+}
