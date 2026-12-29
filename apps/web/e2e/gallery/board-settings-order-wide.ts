@@ -89,8 +89,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: Machines',
       'button: Add machine',
-      'button: Download tem',
-      'input: Upload the M',
+      'button: Upload from ',
       'button: All 3',
       'button: Turning 3',
       'button: 1 machine no',
@@ -115,8 +114,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: Shifts',
       'button: Add shift',
-      'button: Download tem',
-      'input: Upload the S',
+      'button: Upload from ',
       'button: Code',
       'button: Starts at',
       'button: Hours',
@@ -128,14 +126,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: Segments and',
-      'button: Add group',
-      'button: Download tem',
-      'input: Upload the G',
-    ],
+    [...SHELL, ...MENU, 'h2: Segments and', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -197,8 +188,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       ...MENU,
       'h2: People',
       'button: Add person',
-      'button: Download tem',
-      'input: Upload the P',
+      'button: Upload from ',
       // S81: shared floor phones and the two pages that left the menu, at the foot
       'h2: Shared floor',
       'a: Add or chang',
@@ -219,14 +209,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: Glossary',
-      'button: Add term',
-      'button: Download tem',
-      'input: Upload the F',
-    ],
+    [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -252,8 +235,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Add',
       'input: Remind',
       'button: Save',
-      'button: Download tem',
-      'input: Upload the S',
+      'button: Upload from ',
       'h2: All service ',
       'button: Add a line',
     ],
@@ -261,14 +243,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
   [
     '/settings/pm-plans',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: PM plans',
-      'button: Add PM plan',
-      'button: Download tem',
-      'input: Upload the P',
-    ],
+    [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
   ],
   [
     '/settings/pm-types',
@@ -289,8 +264,7 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
-      'button: Download tem',
-      'input: Upload the P',
+      'button: Upload from ',
     ],
   ],
 ];

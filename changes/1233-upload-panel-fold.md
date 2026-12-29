@@ -1,0 +1,1 @@
+- Settings lists show their own rows first: the upload template, sample rows and file picker open on "Upload from Excel" (open by itself only when a list is empty).
