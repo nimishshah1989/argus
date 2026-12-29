@@ -61,7 +61,7 @@ export const reportFloorGu = gujarati(reportFloorEn, {
   'reportFloor.tabs': 'ફ્લોર',
   'floor.lists.tagLongest': 'સૌથી વધુ રાહ જોઈ',
   'floor.lists.mineLongest': '{{place}} સૌથી જૂની ખુલ્લી ફરિયાદ છે: {{wait}}, હજી હાથ પર લીધી નથી.',
-  'floor.lists.mineOf': 'હજી હાથ પર ન લીધેલી {{n}} ફરિયાદોમાંથી',
+  'floor.lists.mineOf': 'હજી હાથ પર ન લીધેલી ફરિયાદો: {{n}}',
   'floor.lists.pmOldest': '{{place}} સૌથી જૂનું ખુલ્લું PM કામ છે: {{wait}} થી ખુલ્લું.',
   'floor.lists.pmOf': '{{n}} ખુલ્લા PM કામમાંથી',
   'reportFloor.keptTitle': 'હજી મોકલ્યું નથી',

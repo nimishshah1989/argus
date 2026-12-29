@@ -1,1 +1,1 @@
-Floor: the line under the oldest open complaint now reads "Out of 3 complaints not yet taken", matching the PM list's "Out of 3 open PM jobs".
+Floor: the line under the oldest open complaint now reads "Complaints not yet taken: 3" instead of "Out of 3 not yet taken".
