@@ -301,7 +301,7 @@ describe('the nine rules the key cannot pin (tiny plant, not key-pinned)', () =>
       key: 'legal|legal-1|2026-11-14',
       rule: 'legal',
       sev: 'high',
-      title: 'M-2: Test Of Pressure Vessel (Form Form No 11) due in 3 days',
+      title: 'M-2: Test Of Pressure Vessel (Form No 11) due in 3 days',
       machines: ['M-2'],
       entries: 0,
     });
