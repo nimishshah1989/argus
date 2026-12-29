@@ -29,7 +29,16 @@ const phone = (list: string[]) => list.filter((control) => control !== 'button: 
  * Live) sit under the page head; the person's own settings are the header's profile menu, plant settings and
  * Analytics the main menu's.
  */
-const TABS = ['a: Open, 3', 'a: Mine, 2', 'a: PM', 'a: Team', 'a: Chat', 'a: Report', 'a: Live'];
+const TABS = [
+  'a: Open, 3',
+  'a: Mine, 2',
+  'a: PM',
+  'a: Team',
+  'a: Chat',
+  'a: Actions',
+  'a: Report',
+  'a: Live',
+];
 const OPEN_BODY = [
   'button: 2Down',
   'button: 1Waiting',
