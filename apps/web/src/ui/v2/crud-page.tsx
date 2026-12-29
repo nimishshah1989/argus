@@ -1,8 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- keys, prop values and typed unions only; every visible word goes through t() */
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
 import type {
@@ -14,6 +13,7 @@ import type {
   Lookups,
 } from '../../patterns/crud-spec.js';
 import { BulkBar, useBulk, useSave, useSwitch } from './crud-actions.js';
+import { useAddLink } from './crud-add-link.js';
 import { sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
@@ -329,29 +329,6 @@ function Sheets<Row extends CrudRow>(p: PageProps<Row> & { add: string }) {
   const fields = c.sw.row && switchFields(spec, c.sw.row, p.ctx.t);
   if (c.sw.row && fields) return <SwitchSheet {...p} row={c.sw.row} fields={fields} />;
   return c.bulk.action ? <BulkSheet {...p} action={c.bulk.action} /> : null;
-}
-
-/**
- * A link may open the page's add form at once, filled in: `?add=<spec key>&<field>=<value>` (29 Dec, Bhaven's call:
- * "Add or change" on a machine page lands on the asset register with that machine already picked). Only the form's
- * own field names are read, and the address is cleaned so Back or a reload does not open it again.
- */
-function useAddLink<Row extends CrudRow>(
-  spec: CrudSpec<Row>,
-  open: (row: Row | null, initial?: Record<string, string>) => void,
-): void {
-  const [params, setParams] = useSearchParams();
-  const asked = params.get('add') === spec.key && spec.addable !== false;
-  useEffect(() => {
-    if (!asked) return;
-    const names = new Set(spec.fields.map((f) => f.name));
-    const initial = Object.fromEntries([...params].filter(([name]) => names.has(name)));
-    open(null, initial);
-    const rest = new URLSearchParams(params);
-    for (const name of ['add', ...names]) rest.delete(name);
-    setParams(rest, { replace: true });
-    // Once per link: the address is cleaned at once, so the form does not open again.
-  }, [asked]);
 }
 
 /** A settings page generated from one `CrudSpec`, the kit's look: list, add, edit, switch off and on; never delete. */
