@@ -6,6 +6,7 @@ import { contract, fieldProblem, refuse, withTenant, type Refusal } from '../../
 import { nameCodes, personCode, personNames, requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { actorOf, forbidden, plantToday, saveNudgeAck, selectNudgeAck } from '../plant/index.js';
+import { registerDeskActionRoutes } from './desk-actions.js';
 import { readNudgeAcks, type NudgeBoardOf } from './nudges.js';
 
 /**
@@ -114,6 +115,7 @@ export function registerMyActionRoutes(
   pool: Pool,
   boardOf: NudgeBoardOf,
 ): void {
+  registerDeskActionRoutes(app, pool, boardOf);
   app.get('/api/v1/my/actions', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
