@@ -17,6 +17,9 @@ import {
   profileTakeaway,
   type HubState,
 } from './model.js';
+import { UploadPanel } from '../setup/Upload.js';
+
+const GLOSSARY_STEP = 'glossary' as const;
 
 const pct = (n: number, total: number) => Math.round((n / total) * 100);
 
@@ -182,6 +185,7 @@ export function GlossaryView() {
   return (
     <CrudPage
       spec={glossarySpec}
+      tools={(add) => <UploadPanel step={GLOSSARY_STEP} add={add} />}
       lead={
         <Lead
           data={

@@ -1,6 +1,6 @@
 /* eslint-disable i18next/no-literal-string -- keys, prop values and typed unions only; every visible word goes through t() */
 import { useMemo, type ReactNode } from 'react';
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
@@ -10,26 +10,21 @@ import type {
   CrudLook,
   CrudRow,
   CrudSpec,
-  Lookups,
 } from '../../patterns/crud-spec.js';
-import { BulkBar, bulkNote, picked, useBulk, useSave, useSwitch } from './crud-actions.js';
+import {
+  BulkBar,
+  bulkNote,
+  picked,
+  useBulk,
+  useLookups,
+  useSave,
+  useSwitch,
+} from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
 import { sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
-
-/** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
-function useLookups<Row extends CrudRow>(spec: CrudSpec<Row>): Lookups {
-  const entries = Object.entries(spec.lookups ?? {});
-  const results = useQueries({
-    queries: entries.map(([, source]) => ({
-      queryKey: [source.key, 'lookup'],
-      queryFn: async () => (await defineResource<unknown, unknown>(source).list()).items,
-    })),
-  });
-  return Object.fromEntries(entries.map(([name], i) => [name, results[i]?.data ?? []]));
-}
 
 function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const { t } = useTranslation();
@@ -345,10 +340,13 @@ function Sheets<Row extends CrudRow>(p: PageProps<Row> & { add: string }) {
 export function CrudPage<Row extends CrudRow>({
   spec,
   lead,
+  tools,
 }: {
   spec: CrudSpec<Row>;
   /** The page's takeaway, drawn under its heading. */
   lead?: ReactNode;
+  /** Drawn in place of the Add button, given its opener, so Add one sits beside Upload (S83). */
+  tools?: (add: { label: string; open: () => void }) => ReactNode;
 }): ReactNode {
   const { t } = useTranslation();
   const c = useCrud(spec);
@@ -363,7 +361,9 @@ export function CrudPage<Row extends CrudRow>({
       <h2 className="v2-h2">{t(spec.titleKey)}</h2>
       {lead}
       {spec.introKey ? <p className="v2-crud-hint">{t(spec.introKey)}</p> : null}
-      {spec.addable !== false ? (
+      {tools ? (
+        tools({ label: add, open: () => c.saving.open(null) })
+      ) : spec.addable !== false ? (
         <button type="button" className="v2-btn v2-btn-primary" onClick={() => c.saving.open(null)}>
           {add}
         </button>

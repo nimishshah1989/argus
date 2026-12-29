@@ -18,7 +18,9 @@ test('admin moves a machine to another cell and sets its criticality', async ({
   await expect(page.getByRole('heading', { name: 'Machines', exact: true })).toBeVisible();
   if (wide) {
     await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
-    await expect(page.getByRole('columnheader', { name: 'Criticality' })).toBeVisible();
+    // The upload panel above the list shows the template's columns too (S83): look in the list's own table.
+    const list = page.getByRole('region', { name: 'Machines', exact: true });
+    await expect(list.getByRole('columnheader', { name: 'Criticality' })).toBeVisible();
   }
 
   await find(page, machine.code);

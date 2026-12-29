@@ -135,7 +135,6 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Machines',
       'button: Add machine',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the M',
       'button: All 3',
@@ -162,6 +161,8 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Shifts',
       'button: Add shift',
+      'button: Download tem',
+      'input: Upload the S',
       'button: Code',
       'button: Starts at',
       'button: Hours',
@@ -171,7 +172,17 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Switch off E',
     ],
   ],
-  ['/settings/groups', [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group']],
+  [
+    '/settings/groups',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: Segments and',
+      'button: Add group',
+      'button: Download tem',
+      'input: Upload the G',
+    ],
+  ],
   [
     '/settings/lists',
     [
@@ -250,7 +261,17 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Copy to the ',
     ],
   ],
-  ['/settings/glossary', [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term']],
+  [
+    '/settings/glossary',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: Glossary',
+      'button: Add term',
+      'button: Download tem',
+      'input: Upload the F',
+    ],
+  ],
   [
     '/settings/registers',
     [
@@ -275,7 +296,6 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Add',
       'input: Remind',
       'button: Save',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the S',
       'h2: All service ',
@@ -289,10 +309,9 @@ const PHONE_LISTS: [string, string[]][] = [
       ...SHELL,
       'a: Settings',
       'h2: PM plans',
-      'h3: Upload many ',
+      'button: Add PM plan',
       'button: Download tem',
       'input: Upload the P',
-      'button: Add PM plan',
     ],
   ],
   [
@@ -314,7 +333,6 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
-      'h3: Upload many ',
       'button: Download tem',
       'input: Upload the P',
     ],
