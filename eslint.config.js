@@ -68,6 +68,34 @@ export default tseslint.config(
     ],
   },
   js.configs.recommended,
+  // The public website (website/, plain browser script) and its form Lambda (infra/website/lambda, Node).
+  {
+    files: ['website/**/*.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: Object.fromEntries(
+        [
+          'document',
+          'location',
+          'matchMedia',
+          'addEventListener',
+          'scrollY',
+          'setTimeout',
+          'clearTimeout',
+          'requestAnimationFrame',
+          'cancelAnimationFrame',
+          'performance',
+          'IntersectionObserver',
+          'FormData',
+          'fetch',
+        ].map((g) => [g, 'readonly']),
+      ),
+    },
+  },
+  {
+    files: ['infra/website/lambda/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
+  },
   ...tseslint.configs.recommended,
   {
     files: ['**/*.ts'],

@@ -2,7 +2,7 @@
 
 The public marketing site. Source: `website/` at the repo root (plain HTML, CSS and JavaScript, no build step).
 This stack hosts it apart from every app server: a private S3 bucket behind CloudFront, plus one small Lambda for
-the "Book a demo" form. It has its own state key, and only *reads* the Route 53 zone that `infra/terraform` owns,
+the "Book a demo" form. It has its own state key, and only _reads_ the Route 53 zone that `infra/terraform` owns,
 adding the apex A/AAAA records and one certificate check record.
 
 ## First time (prod account, from a machine signed in to AWS)

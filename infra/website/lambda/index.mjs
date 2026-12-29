@@ -18,7 +18,9 @@ const reply = (statusCode, body) => ({
 export function clean(raw) {
   const out = {};
   for (const [k, max] of Object.entries(LIMITS)) {
-    const v = typeof raw?.[k] === 'string' ? raw[k].replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim() : '';
+    // Strip control characters (keep tab, newline and carriage return) from what a visitor typed.
+    const keep = (ch) => ch.charCodeAt(0) >= 32 || ch === '\t' || ch === '\n' || ch === '\r';
+    const v = typeof raw?.[k] === 'string' ? [...raw[k]].filter(keep).join('').trim() : '';
     out[k] = v.slice(0, max);
   }
   const errors = [];
@@ -26,7 +28,11 @@ export function clean(raw) {
   if (!out.company) errors.push('company');
   if (out.phone.replace(/\D/g, '').length < 10) errors.push('phone');
   if (out.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(out.email)) errors.push('email');
-  return { entry: out, errors, trap: typeof raw?.website === 'string' && raw.website.trim() !== '' };
+  return {
+    entry: out,
+    errors,
+    trap: typeof raw?.website === 'string' && raw.website.trim() !== '',
+  };
 }
 
 export async function handler(event) {
@@ -37,7 +43,9 @@ export async function handler(event) {
 
   let raw;
   try {
-    const text = event.isBase64Encoded ? Buffer.from(event.body || '', 'base64').toString('utf8') : event.body || '';
+    const text = event.isBase64Encoded
+      ? Buffer.from(event.body || '', 'base64').toString('utf8')
+      : event.body || '';
     if (text.length > 8000) return reply(413, { ok: false });
     raw = JSON.parse(text);
   } catch {
@@ -50,12 +58,20 @@ export async function handler(event) {
 
   const at = new Date();
   const key = `entries/${at.toISOString().slice(0, 10).replaceAll('-', '/')}/${at.getTime()}-${Math.random().toString(36).slice(2, 8)}.json`;
-  await s3.send(new PutObjectCommand({
-    Bucket: LEADS_BUCKET, Key: key, ContentType: 'application/json',
-    Body: JSON.stringify({ ...entry, received: at.toISOString() }, null, 2),
-  }));
+  await s3.send(
+    new PutObjectCommand({
+      Bucket: LEADS_BUCKET,
+      Key: key,
+      ContentType: 'application/json',
+      Body: JSON.stringify({ ...entry, received: at.toISOString() }, null, 2),
+    }),
+  );
 
-  const when = at.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' });
+  const when = at.toLocaleString('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  });
   const lines = [
     'Someone asked for a demo on the Uptimo website.',
     '',
@@ -70,10 +86,12 @@ export async function handler(event) {
     '',
     `A copy is kept in the website's private bucket as ${key}.`,
   ];
-  await sns.send(new PublishCommand({
-    TopicArn: TOPIC_ARN,
-    Subject: `Uptimo demo request: ${entry.company}`.replace(/[\r\n]/g, ' ').slice(0, 99),
-    Message: lines.join('\n'),
-  }));
+  await sns.send(
+    new PublishCommand({
+      TopicArn: TOPIC_ARN,
+      Subject: `Uptimo demo request: ${entry.company}`.replace(/[\r\n]/g, ' ').slice(0, 99),
+      Message: lines.join('\n'),
+    }),
+  );
   return reply(200, { ok: true });
 }
