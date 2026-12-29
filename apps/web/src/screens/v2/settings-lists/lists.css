@@ -20,6 +20,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px var(--space-v2-inner);
+  align-content: start;
   height: 100%;
   padding: 12px var(--space-v2-pad);
   border: 1px solid var(--color-v2-line);

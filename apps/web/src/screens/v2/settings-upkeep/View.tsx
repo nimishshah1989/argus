@@ -41,7 +41,7 @@ function useToday(): string | null {
   return config.data ? todayIn(config.data.timeZone) : null;
 }
 
-/** "Sun 29-Nov" for a plant day. */
+/** "Sun 29 Nov" for a plant day, written the way every other date in the app is. */
 function dayLabel(day: string): string {
   const p = Object.fromEntries(
     new Intl.DateTimeFormat('en-GB', {
@@ -53,7 +53,7 @@ function dayLabel(day: string): string {
       .formatToParts(new Date(`${day}T00:00:00Z`))
       .map((part) => [part.type, part.value]),
   );
-  return `${p.weekday} ${p.day}-${p.month}`;
+  return `${p.weekday} ${p.day} ${p.month}`;
 }
 
 function Page({ lead, children }: { lead: TakeawayData | null; children: ReactNode }) {
@@ -135,8 +135,10 @@ export function RegistersView() {
         {types.data && remind.data ? (
           <ServicesBoard types={types.data} lines={rows} remind={remind.data} />
         ) : null}
-        <UploadPanel step={SERVICE_TYPES_STEP} named />
-        <UploadPanel step={SERVICES_STEP} named />
+        <div className="v2-upload-pair">
+          <UploadPanel step={SERVICE_TYPES_STEP} named />
+          <UploadPanel step={SERVICES_STEP} named />
+        </div>
         <CrudPage spec={registersSpec} />
       </div>
     </Page>

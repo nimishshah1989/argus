@@ -22,3 +22,7 @@ contract in `packages/shared/src/access.ts`. v2: `apps/web/src/screens/v2/settin
 | Role picker for a plant-made role on the Logins form             | `loginPatchSchema.accessRoleId`         | not built | Done from this page instead (one place to give a plant-made role); the Logins form keeps built-in roles                                                                                                                             |
 | The menu and pages offered follow what a role holds              | `apps/web/src/data/viewer.ts` (`holds`) | new       | Analytics, money tabs, Settings and each Settings page, ticket admin and diagnosis cards read the login's rights from `/auth/me`. The first page after sign-in still follows the built-in role it works like (ADR 0130: structural) |
 | Gujarati wording                                                 | `access.gu.ts`                          | same      | Blank, as on the other admin pages; filled on the Translations page                                                                                                                                                                 |
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.

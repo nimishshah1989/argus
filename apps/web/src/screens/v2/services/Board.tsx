@@ -170,6 +170,9 @@ export function ServicesBoard(p: {
           </div>
           <p className="v2-crud-hint">{t(`services.group.${group}.help`)}</p>
           <ul className="v2-svc-types">
+            {typesOfGroup(p.types, group).length === 0 ? (
+              <li className="v2-sub">{t('services.types.none')}</li>
+            ) : null}
             {typesOfGroup(p.types, group).map((type) => (
               <TypeRow
                 key={type.id}

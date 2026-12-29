@@ -298,8 +298,10 @@ export function PmTypesView() {
       <KindPick setup={setup} onPick={setKind} />
       <PmsCard {...{ setup, rows }} onOpen={setOpen} />
       <MachinesCard {...{ setup, rows }} />
-      <UploadPanel step="pm-types" named />
-      <UploadPanel step="pm-checklists" named />
+      <div className="v2-upload-pair">
+        <UploadPanel step="pm-types" named />
+        <UploadPanel step="pm-checklists" named />
+      </div>
     </div>
   );
 }
