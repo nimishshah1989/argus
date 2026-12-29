@@ -9,6 +9,15 @@ Thread "Make every settings page clear and working" (29 Dec 2026). Nimish approv
 - The box sits at the top of the page column, above each page's own title: the 21 pages draw their titles in different ways, so putting it under each title would mean editing every page.
 - Shifts line: hours rounded to one decimal (was "29.016666666666666 h").
 
+## Machines tree (S85, same PR)
+
+- `settings-plant/tree-model.ts` (areas = segments in board order, then types = machine category), `machine-tree.tsx`, `type-summary.tsx`; the pick lives in `?area=&type=`.
+- Kit `CrudSpec.scope` (crud-model `scopedItems`): the list, its counts and ticks cover only the picked node.
+- Type summary reads `GET /settings/pm-plans?type=<category>` (the type's full PM plan and its machines' own plans).
+- Bulk: Count in production / Leave out of production, one `PUT /machines/:id/production-data` per machine; the kit's reason rides along as an optional `reason` kept on the audit line.
+- Segments and groups: `inMenu: false`, linked from the tree.
+- Pinned control order (gallery `board-settings-order`): seed adds the box per page and the tree lists (`board-settings-order-tree.ts`, regenerate after any Machines page change).
+
 ## Checked
 
 - Local demo as admin: box on ladder, machines, analytics profile, audit pack and Severity and SLA; Hide survives a reload; phone layout stacks.
@@ -16,5 +25,6 @@ Thread "Make every settings page clear and working" (29 Dec 2026). Nimish approv
 
 ## Next
 
-1. S85 machine tree + S86 "all or only this one" (Settings > Machines). The per-machine board switch goes in machine.metadata like `excludedFromProduction`.
-2. S87 Approvals page: five switches, all off; waiting changes need storage, decided in ADR 0349.
+1. Per-machine "show on live board" switch (machine.metadata, board filters in tickets/board.ts, signoff-feed, web board/data.ts `onBoard`), plus bulk show/hide.
+2. S86 "all or only this one" on the machine page's PM card.
+3. S87 Approvals page moved to the People thread (ADR 0349).
