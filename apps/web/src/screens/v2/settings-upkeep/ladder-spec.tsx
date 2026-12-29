@@ -89,8 +89,8 @@ export const ladderSpec: CrudSpec<RuleReply> = {
       kind: 'choice',
       choices: (c) => [{ value: 'push', label: c.t(CHANNEL_KEY) }],
     },
-    { name: 'delayMinutes', labelKey: 'plant.ladder.delay' },
-    { name: 'repeatMinutes', labelKey: 'plant.ladder.repeatMinutes' },
+    { name: 'delayMinutes', labelKey: 'plant.ladder.delay', kind: 'number' },
+    { name: 'repeatMinutes', labelKey: 'plant.ladder.repeatMinutes', kind: 'number' },
     { name: 'repeatCap', labelKey: 'plant.ladder.repeatCap' },
   ],
   look: (row, c) => ({

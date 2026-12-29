@@ -2,6 +2,7 @@ import { availableHours } from '@uptimo/domain/availability';
 import { isProduction } from '@uptimo/domain/machine-facts';
 import type { MachineRow } from '@uptimo/domain';
 import { AUDIT_REGISTERS, type AuditRegisterId } from '@uptimo/shared';
+import { DEFAULT_MACHINE_CRITICALITY } from '@uptimo/shared/plant-settings';
 import {
   addMonths,
   begin,
@@ -43,7 +44,9 @@ function machineList(input: PackInput): AuditRegister {
     m.model,
     m.serial ?? null,
     m.year,
-    m.criticality,
+    // A machine never given one is B by the plant's rule, as Settings > Machines shows it (29 Dec: the pack said
+    // "34 have no criticality" while Settings said 0).
+    m.criticality ?? DEFAULT_MACHINE_CRITICALITY,
     m.status,
   ]);
   reg.summary = [`${machines.length} machines and utilities, as listed on ${input.to}`];
@@ -51,7 +54,6 @@ function machineList(input: PackInput): AuditRegister {
     const n = machines.filter(test).length;
     if (n > 0) reg.gaps.push(`${countText(n, 'machine has', 'machines have')} no ${label}`);
   };
-  missing('criticality (A, B or C)', (m) => m.criticality === null);
   missing('make', (m) => !m.make);
   missing('serial number', (m) => !m.serial);
   missing('year', (m) => m.year === null);

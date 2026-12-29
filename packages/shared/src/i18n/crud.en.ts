@@ -11,4 +11,5 @@ export const crudEn = {
   'kit.crud.bulkDone': '{{done}} of {{count}} done.',
   'kit.crud.bulkRefused': '{{failed}} refused. {{message}}',
   'kit.crud.noneSelected': 'Tick at least one row first.',
+  'kit.crud.stillNeeded': 'Fill these in to save: {{fields}}',
 };

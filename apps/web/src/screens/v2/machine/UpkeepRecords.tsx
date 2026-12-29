@@ -15,7 +15,7 @@ import type { Translate } from '../figures/read.js';
 import type { TableModel } from '../figures/table.js';
 import { sheetsOf } from '../machines-register/sweep.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
-import { listPmPlans, PLANS_KEY } from '../pm-dates/api.js';
+import { listMachinePmPlans, PLANS_KEY } from '../pm-dates/api.js';
 import { PmDateDetail } from '../pm-dates/Detail.js';
 import { actorOf } from '../pm-dates/model.js';
 import { MachinePmTypes } from '../pm-types/MachineTypes.js';
@@ -108,13 +108,14 @@ const useMachineDates = (machineId: string) =>
   });
 
 /** The login, and the PM plans when it plans PMs: only a planner (head, admin) reads them, the rest would get a 403. */
-function usePlanner() {
+function usePlanner(machineId: string, category: string) {
   const me = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user;
   const actor = useMemo(() => (me ? actorOf(me) : null), [me]);
   const canPlan = actor !== null && canPlanPm(actor);
+  // Only this machine's plan and its type's fallback, not every plan with its checklist (833 KB at 195 machines).
   const plans = useQuery({
-    queryKey: PLANS_KEY,
-    queryFn: listPmPlans,
+    queryKey: [...PLANS_KEY, 'machine', machineId, category],
+    queryFn: () => listMachinePmPlans(machineId, category),
     enabled: canPlan,
     retry: false,
   });
@@ -133,7 +134,7 @@ export function MachinePmPlan({
   onDrawer?: (drawer: DrawerSpec | null) => void;
 }) {
   const t = useT();
-  const { actor, plans, canPlan } = usePlanner();
+  const { actor, plans, canPlan } = usePlanner(machineId, category);
   const reply = useMachineDates(machineId);
   const openDate = useOpenDate(reply.data, actor, onDrawer);
   if (!reply.data) return null;

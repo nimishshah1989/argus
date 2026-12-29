@@ -25,6 +25,26 @@ export async function selectAll(
   ).rows;
 }
 
+/**
+ * The full-PM plans one machine page needs: the machine's own, and the plans of no machine whose category is the
+ * machine's (its fallback). The machine page used to read every plan with every checklist (833 KB at 195 machines).
+ */
+export async function selectPmPlansFor(
+  tx: Db,
+  machineId: string,
+  category: string | null,
+): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT * FROM pm_plan
+        WHERE pm_type_id IS NULL
+          AND (machine_id = $1 OR (machine_id IS NULL AND lower(category) = lower($2)))
+        ORDER BY title`,
+      [machineId, category ?? ''],
+    )
+  ).rows;
+}
+
 /** One row of this plant (the tenant policy hides every other plant's), locked for the edit. */
 export async function selectOne(
   tx: Db,
