@@ -44,6 +44,7 @@ export {
   type SearchTerms,
 } from './repo/search.js';
 export { ensureLockoutSteps } from './lockout.js';
+export { registerApprovalHook } from './approvals-engine.js';
 export { plantGlossary } from './repo/glossary-read.js';
 export { ensureLegacyListEntries } from './legacy-lists.js';
 export { ensureFailureCodes, failureCodeIndexOf } from './failure-codes.js';

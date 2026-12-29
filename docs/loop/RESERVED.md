@@ -53,7 +53,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Services | AMC, legal and calibration types with reminders           | 0153–0154  | 0343–0344                       |
 | Uploads  | Upload or add one on every list, column matching          | 0155–0156  | 0345–0346                       |
 | DeskChat | Chat tab inside the Desk (29 Dec)                         | none       | 0347                            |
-| Settings | Settings explained, machine tree, Approvals (29 Dec)      | none       | 0348–0352                       |
+| Settings | Settings explained, machine tree, Approvals (29 Dec)      | none       | 0348–0352 (0349 Approvals)      |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.

@@ -1,8 +1,15 @@
 import type { FastifyInstance } from 'fastify';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { machineProductionPatchSchema } from '@uptimo/shared';
 import { canSettingsLists } from '@uptimo/domain';
-import { contract, fieldProblem, idOrNotFound, refuse, withTenant } from '../../kernel/index.js';
+import {
+  addApprovalGate,
+  contract,
+  fieldProblem,
+  idOrNotFound,
+  refuse,
+  withTenant,
+} from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
 import { actorOf, forbidden } from './actor.js';
@@ -14,6 +21,25 @@ import { isLeftOut, selectOne, setLeftOut } from './repo/plant-settings.js';
  * A change leaves one audit line with the old and new value; asking for what the machine already is leaves none.
  */
 export function registerMachineProductionRoute(app: FastifyInstance, pool: Pool): void {
+  // "Leave a machine out of production" waits for the plant head when that approval is on (S87, ADR 0349); bringing
+  // a machine back in never waits.
+  addApprovalGate(app, {
+    kind: 'machineOut',
+    method: 'PUT',
+    url: '/api/v1/machines/:id/production-data',
+    check: async (tx, request, auth) => {
+      if (!canSettingsLists(actorOf(auth))) return null;
+      const body = request.body as { excludedFromProduction?: unknown } | null;
+      if (body?.excludedFromProduction !== true) return null;
+      const machine = await selectOne(
+        tx as PoolClient,
+        'machine',
+        (request.params as { id: string }).id,
+      );
+      if (!machine || isLeftOut(machine)) return null;
+      return { subject: String(machine.code), detail: 'out of production figures' };
+    },
+  });
   app.put(
     '/api/v1/machines/:id/production-data',
     contract({ body: machineProductionPatchSchema }),

@@ -1,0 +1,12 @@
+/* Settings › Approvals and the Action Center's waiting list (S87): kit tokens only. */
+.approvals-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.approvals-table td {
+  vertical-align: middle;
+}
+.approvals-rule {
+  margin-top: var(--space-8, 0.5rem);
+}
