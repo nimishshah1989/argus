@@ -31,12 +31,22 @@ export const setupEn = {
     'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
   'setup.panel.for': 'Upload {{step}} from a file',
   'setup.panel.open': 'Upload from Excel',
+  'setup.panel.openNamed': 'Upload {{step}} from Excel',
   'setup.panel.close': 'Hide upload',
   'setup.panel.columns': 'The template, with two sample rows. * must be filled.',
   'setup.panel.lists': 'Dropdowns of your own lists in the file: {{columns}}.',
   'setup.panel.locked': 'Filled in for you: {{columns}}.',
   'setup.panel.wide': 'Scroll the table sideways for all {{n}} columns.',
   'setup.panel.sample': 'The template, with two sample rows',
+  'setup.step.lists': 'Lists',
+  'setup.step.lists.sub':
+    'Wait reasons, work types, breakdown categories, cells and the other lists, in one file.',
+  'setup.step.pm-types': 'PM types',
+  'setup.step.pm-types.sub':
+    'The PMs beside the full PM, such as weekly lubrication, and which machine types get them.',
+  'setup.step.service-types': 'Service types',
+  'setup.step.service-types.sub':
+    'Your own AMC, warranty, legal test and calibration types, before the services file uses them.',
   'setup.step.services': 'Services',
   'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',

@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg';
+import type { ListName } from '@uptimo/shared';
 import { fieldProblem, type Refusal } from '../../kernel/index.js';
 import { LIST_RESOURCES } from './settings-lists.js';
 import { RESOURCES } from './settings-resources.js';
@@ -26,7 +27,8 @@ export type SettingsPath =
   | 'settings/pm-types'
   | 'settings/glossary'
   | 'settings/registers'
-  | 'settings/service-types';
+  | 'settings/service-types'
+  | `settings/lists/${ListName}`;
 
 export function settingsWriter(path: SettingsPath): SettingsWriter {
   const resource = [...RESOURCES, ...LIST_RESOURCES].find((r) => r.path === path);

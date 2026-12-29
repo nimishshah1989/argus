@@ -14,6 +14,7 @@ import {
 } from './step-kit.js';
 import { pmChecklists, pmPlans } from './steps-pm.js';
 import { services } from './steps-services.js';
+import { lists, pmTypes, serviceTypes } from './steps-lists.js';
 
 export type { Resolved, StepRunner } from './step-kit.js';
 
@@ -171,4 +172,7 @@ export const STEP_RUNNERS: Record<SetupTemplateStep, StepRunner> = {
   glossary,
   'pm-checklists': pmChecklists,
   services,
+  lists,
+  'pm-types': pmTypes,
+  'service-types': serviceTypes,
 };

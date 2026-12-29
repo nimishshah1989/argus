@@ -11,6 +11,8 @@ export {
   setMachineCriticality,
   deleteSetting,
   upsertSetting,
+  countListItems,
+  listOfItem,
   type StoredSetting,
 } from './repo/config.js';
 export {

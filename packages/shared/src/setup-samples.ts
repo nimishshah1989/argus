@@ -45,8 +45,8 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     { name: 'Test Operator', team: 'production', title: 'Operator', cell: '2' },
   ],
   'pm-plans': [
-    { machineCode: 'VC-11', intervalDays: '90', hours: '4', lastDoneOn: '2026-12-01' },
-    { machineCode: 'VC-11', pmType: 'Weekly lubrication', intervalDays: '7', hours: '0.5' },
+    { title: 'Quarterly PM', category: 'VMC', intervalDays: '90', hours: '4' },
+    { machineCode: 'VC-11', pmType: 'Weekly lubrication', hours: '0.5', lastDoneOn: '2026-12-01' },
   ],
   glossary: [
     { source: 'chuck jam', english: 'Chuck jammed', direction: 'en' },
@@ -56,6 +56,7 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     { category: 'VMC', section: 'Mechanical', point: 'Spindle oil level', mandatory: 'Yes' },
     {
       category: 'VMC',
+      pmType: 'Weekly lubrication',
       section: 'Mechanical',
       point: 'Spindle run-out',
       mandatory: 'Yes',
@@ -68,7 +69,7 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
     {
       machineCode: 'VC-11',
       group: 'AMC and warranty',
-      typeName: 'AMC Comprehensive',
+      typeName: 'AMC (Comprehensive)',
       startsOn: '2026-04-01',
       months: '12',
       vendor: 'Machine maker',
@@ -81,5 +82,28 @@ export const SETUP_SAMPLES: Record<SetupTemplateStep, readonly Record<string, st
       months: '6',
       reference: 'CAL-2026-07',
     },
+  ],
+  lists: [
+    { list: 'Wait reasons', code: 'SPARES', label: 'Waiting for spares', pausesSla: 'Yes' },
+    { list: 'Breakdown categories', code: 'ELEC', label: 'Electrical', needsLockout: 'Yes' },
+  ],
+  'pm-types': [
+    {
+      name: 'Weekly lubrication',
+      categories: 'VMC',
+      intervalDays: '7',
+      standardMinutes: '30',
+      doneBy: 'Maintenance',
+    },
+    {
+      name: 'Daily oil check',
+      categories: 'VMC, Compressor',
+      intervalDays: '1',
+      doneBy: 'Operator',
+    },
+  ],
+  'service-types': [
+    { kind: 'Calibration', name: 'Spindle runout check', months: '6' },
+    { kind: 'Legal test', name: 'Pressure vessel test', form: 'Form 9', months: '12' },
   ],
 };

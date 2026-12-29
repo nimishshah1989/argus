@@ -1,5 +1,8 @@
 import { z } from 'zod';
 import { PM_READING_UNITS } from './pm-checklist-item.js';
+import { SETUP_MORE_TEMPLATES } from './setup-more.js';
+
+export * from './setup-more.js';
 
 /**
  * Company setup (ADR 0135): the steps an admin walks through to bring a plant onto the platform, and the
@@ -35,6 +38,9 @@ export const SETUP_TEMPLATE_STEPS = [
   'glossary',
   'pm-checklists',
   'services',
+  'lists',
+  'pm-types',
+  'service-types',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -43,8 +49,12 @@ export const SETUP_STEPS = [
   'company',
   ...SETUP_TEMPLATE_STEPS.slice(0, 5),
   'access',
+  'lists',
+  'pm-types',
   'pm-plans',
+  'pm-checklists',
   'glossary',
+  'service-types',
   'services',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
@@ -61,9 +71,6 @@ const text = (key: string, header: string, help: string, required = false): Setu
 });
 
 const YES_NO = ['Yes', 'No'] as const;
-
-/** The Kind column of the services file, in the Services page's order (ADR 0343). */
-export const SERVICE_KIND_CHOICES = ['AMC and warranty', 'Legal test', 'Calibration'] as const;
 
 export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> = {
   segments: [
@@ -237,40 +244,7 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
       help: 'The highest allowed reading. Needs a Unit.',
     },
   ],
-  // ADR 0343: one line per machine. Type is one of the company's own types under that kind (Settings > Services).
-  services: [
-    text(
-      'machineCode',
-      'Machine code',
-      'The machine the line is on. Must be on the Machines list.',
-      true,
-    ),
-    {
-      key: 'group',
-      header: 'Kind',
-      kind: 'choice',
-      required: true,
-      choices: SERVICE_KIND_CHOICES,
-      help: 'AMC and warranty, Legal test or Calibration.',
-    },
-    text('typeName', 'Type', 'One of the types set under that kind in Settings > Services.', true),
-    {
-      key: 'startsOn',
-      header: 'Start or last test',
-      kind: 'day',
-      required: true,
-      help: 'When the contract started, or when the test or calibration was last done. A date like 2026-01-01.',
-    },
-    {
-      key: 'months',
-      header: 'Months',
-      kind: 'number',
-      required: true,
-      help: 'How long the contract runs, or how long the test stays valid. 12 is one year.',
-    },
-    text('vendor', 'Vendor', 'Who does the work: the machine maker, an inspector, a lab.'),
-    text('reference', 'Reference', 'Contract or certificate number.'),
-  ],
+  ...SETUP_MORE_TEMPLATES,
 };
 
 export { SETUP_SAMPLES } from './setup-samples.js';

@@ -219,3 +219,16 @@ export async function setMachineCriticality(
 export async function hasShifts(tx: Db): Promise<boolean> {
   return ((await tx.query('SELECT 1 FROM shift LIMIT 1')).rowCount ?? 0) > 0;
 }
+
+/** How many entries the plant's lists hold, every list together (the setup page's Lists step). */
+export async function countListItems(tx: Db): Promise<number> {
+  return Number((await tx.query('SELECT count(*)::int AS n FROM list_item')).rows[0]?.n ?? 0);
+}
+
+/** The list an entry is on, or null when there is no such entry. */
+export async function listOfItem(tx: Db, id: string): Promise<string | null> {
+  const row = (await tx.query('SELECT list FROM list_item WHERE id = $1', [id])).rows[0] as
+    | { list: string }
+    | undefined;
+  return row?.list ?? null;
+}
