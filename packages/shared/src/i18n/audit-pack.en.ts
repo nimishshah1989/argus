@@ -34,7 +34,7 @@ export const auditPackEn = {
   'auditpack.fig.pmCompliance.meaning': 'Planned PM jobs done on time.',
   'auditpack.fig.pmCompliance.more':
     'Counted with the plant rule: early, on time, late and overdue.',
-  'auditpack.fig.breakdowns.meaning': 'Breakdowns recorded in the period.',
+  'auditpack.fig.breakdowns.meaning': 'Breakdowns on production machines in the period.',
   'auditpack.fig.breakdowns.more': 'Every breakdown on a production machine.',
   'auditpack.fig.mttr.meaning': 'Average hours to repair one breakdown.',
   'auditpack.fig.mttr.more': 'Down hours divided by breakdowns.',
