@@ -50,3 +50,5 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | R6 Download Excel             | not applicable | not one of Bhavin's exports (ADR 0041)                                                                                                                                 |
 | R11 readable / rupees / exact | done           | money of 1 lakh or more via `moneyText` / `rupees`: "₹ 38.23 lakh" keeps its digits; 1 crore and above reads "₹ 1.20 cr" (was "₹ 120.00 lakh"); under 1 lakh unchanged |
 | R20 RankedBars                | not applicable | no Pareto or ranked bar on this page in ADR 0043's map                                                                                                                 |
+
+- 30 Dec (design sweep, polish only): the source line reads "source: the breakdown log" (it named the old product, Argus). Nothing moved or removed.

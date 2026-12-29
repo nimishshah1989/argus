@@ -17,7 +17,7 @@ export type TableOptions = {
   chipColumn?: string;
 };
 
-const NUMBER = /^-?\d[\d,]*(\.\d+)?\s?(?:%|y|yrs?|hrs?|m²|KVA|kW|x)?$/;
+const NUMBER = /^-?\d[\d,]*(\.\d+)?\s?(?:%|y|yrs?|hrs?|m²|KVA|kVA|kW|x)?$/;
 const NONE = new Set(['', '—', '-']);
 
 /** Blank headers are the engine's action columns (Edit, Move, Del) and "#" its row number; neither is a figure. */

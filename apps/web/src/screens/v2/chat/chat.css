@@ -465,3 +465,19 @@
     background: var(--color-v2-well);
   }
 }
+
+/* Phone (design sweep, 29 Dec): the sender's name chip sat beside the message and left it a third of the screen, so
+   a notice ran to six or seven short lines. The name now sits above the message, which takes the width. */
+@media (max-width: 760px) {
+  .v2-chat-msg {
+    flex-direction: column;
+    gap: 4px;
+    max-width: 92%;
+  }
+  .v2-chat-msg[data-mine] {
+    align-items: flex-end;
+  }
+  .v2-chat-msg > .v2-chat-box {
+    max-width: 100%;
+  }
+}

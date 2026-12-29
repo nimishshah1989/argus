@@ -87,7 +87,7 @@ export const analyticsCompareEn = {
     'Breakdown hours a week for {{worse}} and {{better}} over the last 12 weeks: {{worseHours}} h and {{betterHours}} h in all',
   'v2cmp.trend.category': 'Week ending',
   'v2cmp.trend.value': 'Hours',
-  'v2cmp.source': 'Figures as of {{date}} · source: the Argus breakdown log',
+  'v2cmp.source': 'Figures as of {{date}} · source: the breakdown log',
   'v2cmp.why': 'Why?',
   'v2cmp.pickA': 'First machine',
   'v2cmp.pickB': 'Second machine',

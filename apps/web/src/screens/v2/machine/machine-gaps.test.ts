@@ -54,7 +54,7 @@ describe('what v1 said when the engine held less', () => {
 
   it('says "Not available" as the efficiency line when the load is known but its factor is not', () => {
     const half = load(one({ ...FULL, efficiencyPct: undefined, runningKva: 4.2 }));
-    expect([half.value, half.meaning]).toEqual(['4.20 KVA', 'Not available']);
+    expect([half.value, half.meaning]).toEqual(['4.20 kVA', 'Not available']);
   });
 
   it('a machine the reliability figure does not hold says "Not available"; an uncomputed figure says so', () => {

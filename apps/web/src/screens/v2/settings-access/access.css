@@ -38,3 +38,8 @@
 .v2-stack.v2-access-panel {
   gap: var(--space-v2-gap);
 }
+
+/* Round 4: the row of roles starts clear of the map card above it. */
+.v2-access-roles {
+  padding-top: var(--space-v2-inner);
+}

@@ -16,7 +16,7 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - "What the records also show": counts grouped (1,967; 6,323); with no failure mode or cause on record the line says
   only how many breakdowns carry codes (was "Most often —, caused by —").
 
-## Round 2 (this PR)
+## Round 2 (PR 1258, merged 29 Dec 20:21Z)
 
 - Annual report: the Worst month pill picks the worst month of the report's own year (it named Sep 25 while the
   summary said October); bar hours print grouped with one decimal; the machines-added legend reads "Fewer added /
@@ -29,6 +29,13 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Today: on the averages row the shorter heading sits on its tiles; "From 2,463 breakdowns".
 - Inbox bounce-back titles: "the same day as its fix" for 0 days, "1 day" singular.
 - Annual report PM bars: "1 entry", not "1 entries"; the Worst month pill also works for a plant's first year (labels with no year).
+
+## Round 3 (this PR, seed plan/analytics-polish-seed)
+
+- Why-Why: the status tag reads "Not started", like the filter beside it (the engine's word and the Excel unchanged).
+- Compare: the source line no longer names the old product ("source: the breakdown log").
+- Left on purpose (tests pin them and the gain is small): the nudge colon after a machine chip, Team Focus hours with
+  two decimals, figure tiles printed as the engine prints them ("2459"), engine dates as dd-mm-yyyy.
 
 ## Handed to the shared-parts thread (kit)
 

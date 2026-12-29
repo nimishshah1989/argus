@@ -110,3 +110,4 @@ Adds one button and its drawer form; every row above is unchanged.
 - Design sweep, 29 Dec (polish only, nothing moved): the next PM dates read day first ("Fri, 26 Feb 2027"), as every other date on the page does.
 - Design sweep round 2, 29 Dec: "People who worked on it" fills its card like the breakdown history.
 - 29 Dec (design sweep, polish only): dates print one way, as the tables do ("05-Jan-2027"; "Tue 05-Jan-2027" where the plant plans by the day). Nothing moved or removed.
+- Design sweep round 3, 29 Dec: the load figures read "kVA" (was "KVA"). The register pages keep "KVA" as the answer key prints it.
