@@ -1,12 +1,19 @@
 # HANDOFF
 
-## Where this session stopped (29 Dec 2026, thread "Put the new logo in the app")
+## Where this session stopped (29 Dec 2026, thread "Stop design slips on every page")
 
-- The old blue "U" app icon is replaced by the brand v3 mark ("grows from one machine", files from the project's brand folder) everywhere the product shows it: browser tab (`/uptimo-icon.svg` + `/uptimo-icon-32.png`), iPhone home screen (`/uptimo-icon-180.png`, new `apple-touch-icon` link), installed Desk and Floor apps (both manifests: 192, 512 and a maskable 512), push notifications (icon `/uptimo-icon-192.png`, badge `/uptimo-badge-96.png`, white mark on clear for Android's one-colour badge).
-- New file names on purpose: browsers keep favicons in their own cache whatever Caddy's `no-cache` says. The old `/icon-192.png` and `/icon-512.png` are overwritten with the new mark too, so anything still pointing at them (sign-in card footer, approved wireframes, an installed app's cached manifest) shows the new logo. Wireframes were not edited (that would void approvals).
-- C2PA metadata stripped from the copied icons (the favicon SVG was 8 KB of it; now 348 bytes).
-- Pictures only: no layout, colour or size change. A company's own logo is untouched.
+- Shared polish, round 1 (polish only: nothing moved, renamed or removed). A list's top buttons stay on one line:
+  `CrudPage` wraps its `tools` in `.v2-crud-tools` (rhythm.css 20), so People's Add person, Upload People and Upload
+  Logins sit on one row; an opened upload panel takes the full width under them.
+- A Settings list's add/edit form (`.v2-crud > .v2-drawer`, crud.css) and a full-page detail opened from Settings
+  (rhythm.css 21) start after the 264 px Settings menu. They started 60 px from the left and cut the menu's names in
+  half.
 
 ## Next
 
-- After deploy, check the tab icon on Cosmos, demo and Resource. Installed phone apps pick up the new icon when Chrome next checks the manifest (can take up to a day on Android).
+- Shared polish round 2: the analytics thread's five kit faults (sticky action column covering the last column, KPI
+  tile values level when a title wraps, Show detail summary look, thousands separators on bar labels, worst-first bars
+  top-down).
+- The layout check on every pull request (ADR 0390, branch claude/project-thread-yj8ftn): page walker
+  `apps/web/e2e/layout/`, recipe docs/loop/layout-check.md. Known-faults list to be recorded in the e2e harness.
+- Whole-app list: /mnt/project-files/design-sweep/LIST.md (four area threads review, fix and re-check their pages).

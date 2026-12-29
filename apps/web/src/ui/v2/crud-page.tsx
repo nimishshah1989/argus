@@ -332,7 +332,9 @@ export function CrudPage<Row extends CrudRow>({
       {lead}
       {spec.introKey ? <p className="v2-crud-hint">{t(spec.introKey)}</p> : null}
       {tools ? (
-        tools({ label: add, open: () => c.saving.open(null) })
+        <div className="v2-crud-tools">
+          {tools({ label: add, open: () => c.saving.open(null) })}
+        </div>
       ) : spec.addable !== false ? (
         <button type="button" className="v2-btn v2-btn-primary" onClick={() => c.saving.open(null)}>
           {add}

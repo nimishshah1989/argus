@@ -129,6 +129,10 @@
   .v2-frame[data-rail='pinned'] .v2-crud > .v2-drawer:not([inert]) {
     left: var(--size-v2-rail-open);
   }
+  /* Settings has its own 264 px menu in the rail's place (shell.css): the form starts after it, not over it. */
+  .v2-frame[data-rail='own'] .v2-crud > .v2-drawer:not([inert]) {
+    left: 264px;
+  }
 }
 @media (max-width: 760px) {
   .v2-crud > .v2-drawer:not([inert]) {

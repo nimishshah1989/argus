@@ -362,3 +362,24 @@
 .v2-app .v2-table-bar > .v2-chips:empty {
   display: none;
 }
+
+/* 20. A list's top buttons stay on one line (Nimish, 29 Dec: "no point having the third button on the second line"). A
+   page with two upload panels (People and Logins) drew each panel as its own block, so its button fell to a line of its
+   own. The panels' buttons now share the row; an opened panel's body takes the full width under it. */
+.v2-app .v2-crud-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-crud-tools > .v2-setup-panel:has(> .v2-setup-fold:not([hidden])) {
+  flex-basis: 100%;
+}
+
+/* 21. A full-page detail or form opened from a Settings page starts after the Settings menu, as it starts after the
+   main menu elsewhere (29 Dec: it started 60 px from the left and cut the Settings menu's names in half). */
+@media (min-width: 761px) {
+  .v2-frame.v2-frame[data-rail='own'][data-drawer='true'] > .v2-drawer {
+    left: 264px;
+  }
+}
