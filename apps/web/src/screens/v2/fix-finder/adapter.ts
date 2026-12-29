@@ -18,6 +18,8 @@ import { fixFinderWords } from './words.js';
 const KEY = 'fix-finder';
 /** The engine's seven columns, in its own order (`fix-finder.ts`): match, date, machine, problem, done, hours, who. */
 const COLUMNS = 7;
+/** The engine's fourth tile, "Last seen" (the verdict reads it at the same place). */
+const LAST_SEEN = 3;
 
 function caseOf(row: string[], at: number): FixCase {
   const [match = '', date = '', machine = '', problem = '', done = '', down = '', doneBy = ''] =
@@ -72,6 +74,8 @@ export function fixFinderModel(reply: FiguresPart, t: TFunction): FixFinderModel
     figures: page.kpis.map((kpi, at) => ({
       id: `kpi-${at}`,
       ...kpi,
+      // The Last seen tile prints its day as the tables do (06-Nov-2026), not the engine's 06-11-2026.
+      ...(at === LAST_SEEN ? { value: shortDate(kpi.value) } : {}),
       sub: kpi.sub ?? '',
       ...(at === 0 ? { drill: drillFor(reply, KEY, say) } : {}),
     })),

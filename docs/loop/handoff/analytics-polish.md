@@ -43,7 +43,7 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
   catalogue's chart shape reads table 3). A card drawn from any table but the month table now says which: "The year,
   by cell". Only the title changes; the bars, data and layout are the same.
 
-## Round 5 (this PR, from the second full walk)
+## Round 5 (PR 1274, merged 29 Dec 21:43Z)
 
 - Today drill pages: counts in sentences grouped ("2,942 ÷ 362", "of 2,464", "141 of 174"); the Breakdowns and
   Downtime drills print total hours with one decimal (6,651.8, as Today does).
@@ -53,6 +53,13 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Money Matters: the value-of-one-hour tile no longer says "full value counted" over "full throughput counted".
 - Guide: no code names (prodHrsPerDay, asOfYear, "M5 importer"); the "— bucket" reads the "No cell" row.
 - Park: dropped the internal "(row 88)" and "the code is kept".
+
+## Round 6 (this PR, seed plan/analytics-polish-r6-seed)
+
+- Fix Finder: the Last seen tile prints 06-Nov-2026 like the tables and the verdict line (was 06-11-2026, which the
+  tile's tabular figures spread out). The seed moves fix-finder.test to the new date.
+- Forecast Lab: the outlier line names its measure ("Actual hours: Jun 26 has 660.4, 2.5× the average of the others"),
+  so the figure in brackets can't be read as the average.
 
 ## Handed to the shared-parts thread (kit)
 
