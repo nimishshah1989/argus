@@ -72,3 +72,34 @@
   margin: 0;
   font-weight: 700;
 }
+
+/* 30 Dec re-walk: on a phone the action buttons sit two to a line and "Write report and close" or "Machine running
+   again" broke over two lines inside the button. A little less side padding keeps every label on one line. */
+@media (max-width: 760px) {
+  .v2-app .v2-action-bar > .v2-btn {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+/* Narrow phones (360 px, common on the floor): one step smaller type, and a label that still does not fit may wrap
+   rather than push its neighbour onto a line of its own. */
+@media (max-width: 380px) {
+  .v2-app .v2-action-bar > .v2-btn {
+    padding-inline: 6px;
+    font-size: var(--text-v2-secondary);
+    white-space: normal;
+  }
+}
+
+/* 30 Dec re-walk: Waiting has no middle line ("stopped", "hands on"), so its "of … since reported" sat higher than
+   its neighbours'. Each figure is a column and the yardstick keeps to the foot, so the three feet line up. */
+.v2-app .elw-minutes {
+  align-items: stretch;
+}
+.v2-app .elw-minutes > div {
+  display: flex;
+  flex-direction: column;
+}
+.v2-app .elw-minutes .v2-yardstick {
+  margin-top: auto;
+}

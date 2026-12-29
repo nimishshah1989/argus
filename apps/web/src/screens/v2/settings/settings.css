@@ -60,9 +60,8 @@
   background: var(--color-v2-panel);
   color: var(--color-v2-ink);
   font-weight: 700;
-  box-shadow:
-    inset 3px 0 0 var(--color-v2-accent),
-    var(--shadow-v2-rest);
+  /* 30 Dec re-walk: no stripe down the left of a rounded pill; the white pill and bold words mark the open page. */
+  box-shadow: var(--shadow-v2-rest);
 }
 .v2-app .v2-settings-groups .v2-table-search {
   margin: 0 0 2px;

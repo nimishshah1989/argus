@@ -99,3 +99,14 @@
     padding: 4px 0;
   }
 }
+
+/* 30 Dec re-walk: on a phone each SLA row wrapped where its words ran out, so "Acknowledge minutes" and "Restore
+   minutes" put their boxes at different places, row to row. Below 760 px each minutes field takes a full line with
+   its box on one right-hand edge. */
+@media (max-width: 760px) {
+  .v2-dset fieldset > label:has(input[type='number']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem;
+    flex: 1 1 100%;
+  }
+}
