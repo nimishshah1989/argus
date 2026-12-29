@@ -126,13 +126,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: Segments and',
-      'button: Add group',
-      'button: Upload from ',
-    ],
+    [...SHELL, ...MENU, 'h2: Segments and', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -215,13 +209,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: Glossary',
-      'button: Add term',
-      'button: Upload from ',
-    ],
+    [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -255,13 +243,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ['/settings/ladder', [...SHELL, ...MENU, 'h2: Escalation l', 'button: Add a rule']],
   [
     '/settings/pm-plans',
-    [
-      ...SHELL,
-      ...MENU,
-      'h2: PM plans',
-      'button: Add PM plan',
-      'button: Upload from ',
-    ],
+    [...SHELL, ...MENU, 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
   ],
   [
     '/settings/pm-types',

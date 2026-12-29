@@ -175,13 +175,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: Segments and',
-      'button: Add group',
-      'button: Upload from ',
-    ],
+    [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -264,13 +258,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: Glossary',
-      'button: Add term',
-      'button: Upload from ',
-    ],
+    [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -304,13 +292,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
   [
     '/settings/pm-plans',
-    [
-      ...SHELL,
-      'a: Settings',
-      'h2: PM plans',
-      'button: Add PM plan',
-      'button: Upload from ',
-    ],
+    [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
   ],
   [
     '/settings/pm-types',
