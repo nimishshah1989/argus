@@ -5,6 +5,8 @@ import {
   SETUP_STEPS,
   SETUP_TEMPLATE_STEPS,
   apiError,
+  readColumnsHeader,
+  SETUP_COLUMNS_HEADER,
   isSetupTemplateStep,
   setupRowUntouched,
   setupTemplateFile,
@@ -64,13 +66,24 @@ const fileNameOf = (request: FastifyRequest): string | null => {
   }
 };
 
+/** The person's reading of a company's own file (ADR 0342); undefined when none was sent, null when unreadable. */
+function chosenColumns(request: FastifyRequest, step: SetupTemplateStep) {
+  const said = request.headers[SETUP_COLUMNS_HEADER];
+  return typeof said === 'string' ? readColumnsHeader(step, said) : undefined;
+}
+
 async function preview(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const ctx = await adminOnly(pool, request, reply);
   const step = ctx && stepOr404(request, reply);
   if (!ctx || !step) return;
   const bytes = Buffer.isBuffer(request.body) ? request.body : null;
   const grid = bytes && bytes.length > 0 ? await readGrid(bytes) : { problem: 'Choose a file.' };
-  const read = 'problem' in grid ? grid : readTable(step, grid);
+  const chosen = chosenColumns(request, step);
+  if (chosen === null) {
+    reply.code(422).send(apiError('validation', 'The column choice could not be read.', 'file'));
+    return;
+  }
+  const read = 'problem' in grid ? grid : readTable(step, grid, chosen);
   const table = bytes && (await isPlantTemplate(bytes)) ? untouchedLeftOut(step, read) : read;
   if ('problem' in table) {
     reply.code(422).send(apiError('validation', table.problem, 'file'));

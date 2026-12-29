@@ -25,6 +25,16 @@ import {
 } from './api.js';
 import { READ_POLL_MS, READ_WAIT_MS } from './model.js';
 import { PreviewPanel } from './Preview.js';
+import { ColumnsPanel } from './Columns.js';
+import {
+  isTemplate,
+  keysByPlace,
+  proposeColumns,
+  rememberLayout,
+  rememberedLayout,
+  type FileColumn,
+} from './column-match.js';
+import { readHead } from './read-head.js';
 import './setup.css';
 
 /**
@@ -39,25 +49,50 @@ type Upload =
   | { phase: 'checking' }
   | { phase: 'reading' }
   | { phase: 'refused'; message: string }
+  | { phase: 'columns'; file: File; rows: number; columns: FileColumn[] }
   | { phase: 'preview'; preview: SetupPreview; busy: boolean; dropped?: number }
   | { phase: 'loaded'; result: SetupApply };
+
+const refused = (error: unknown, fallback: string): Upload => ({
+  phase: 'refused',
+  message: error instanceof Error && error.message ? error.message : fallback,
+});
+
+/**
+ * A filled template goes straight to the row-by-row preview (null here). A company's own file first shows its columns
+ * and what each is read as (ADR 0342), proposed from the layout confirmed before on this computer for this plant's
+ * address, else by the rules. A file the browser cannot read goes up as it is, and the server says why.
+ */
+async function ownColumns(step: SetupTemplateStep, file: File): Promise<Upload | null> {
+  const head = await readHead(file);
+  if (!head || isTemplate(step, head)) return null;
+  const columns = proposeColumns(step, head, rememberedLayout(window.location.host, step));
+  return { phase: 'columns', file, rows: head.rows, columns };
+}
 
 function useUpload(step: SetupTemplateStep) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [upload, setUpload] = useState<Upload>({ phase: 'idle' });
-  const refused = (error: unknown, fallback: string): Upload => ({
-    phase: 'refused',
-    message: error instanceof Error && error.message ? error.message : fallback,
-  });
-  async function check(file: File | undefined): Promise<void> {
-    if (!file) return;
+  async function preview(file: File, columns?: readonly (string | null)[]): Promise<void> {
     setUpload({ phase: 'checking' });
     try {
-      setUpload({ phase: 'preview', preview: await previewSetupFile(step, file), busy: false });
+      const found = await previewSetupFile(step, file, columns);
+      setUpload({ phase: 'preview', preview: found, busy: false });
     } catch (error) {
       setUpload(refused(error, t('setup.failed')));
     }
+  }
+  async function check(file: File | undefined): Promise<void> {
+    if (!file) return;
+    setUpload({ phase: 'checking' });
+    const columns = await ownColumns(step, file);
+    if (columns) setUpload(columns);
+    else await preview(file);
+  }
+  function checkColumns(file: File, columns: FileColumn[]): Promise<void> {
+    rememberLayout(window.location.host, step, columns);
+    return preview(file, keysByPlace(columns));
   }
   /** A PDF is read in the background: the screen asks until the rows are there, then shows them like a file's. */
   async function read(file: File | undefined): Promise<void> {
@@ -93,7 +128,7 @@ function useUpload(step: SetupTemplateStep) {
       setUpload(refused(error, t('setup.loadFailed')));
     }
   }
-  return { upload, check, read, load, reset: () => setUpload({ phase: 'idle' }) };
+  return { upload, check, checkColumns, read, load, reset: () => setUpload({ phase: 'idle' }) };
 }
 
 /** A file box that is emptied as soon as a file is picked, so the same file can be chosen again after a fix. */
@@ -124,12 +159,25 @@ function FileBox(p: {
 
 /** What the last file did: being checked or read, refused, shown for loading, or loaded. */
 function UploadState(p: {
+  step: SetupTemplateStep;
   upload: Upload;
+  onColumns: (file: File, columns: FileColumn[]) => void;
   onLoad: (preview: SetupPreview) => void;
   onCancel: () => void;
 }) {
   const { t } = useTranslation();
   const { upload } = p;
+  if (upload.phase === 'columns')
+    return (
+      <ColumnsPanel
+        step={p.step}
+        fileName={upload.file.name}
+        rows={upload.rows}
+        columns={upload.columns}
+        onCheck={(columns) => p.onColumns(upload.file, columns)}
+        onCancel={p.onCancel}
+      />
+    );
   if (upload.phase === 'checking') return <p role="status">{t('setup.checking')}</p>;
   if (upload.phase === 'reading') return <p role="status">{t('setup.read.reading')}</p>;
   if (upload.phase === 'refused')
@@ -168,7 +216,7 @@ export function TemplateActions(p: {
 }) {
   const { step, name } = p;
   const { t } = useTranslation();
-  const { upload, check, read, load, reset } = useUpload(step);
+  const { upload, check, checkColumns, read, load, reset } = useUpload(step);
   const [failed, setFailed] = useState(false);
   const busy = upload.phase === 'checking' || upload.phase === 'reading';
   return (
@@ -197,7 +245,13 @@ export function TemplateActions(p: {
       </div>
       {failed ? <Notice tone="loss" title={t('setup.template.failed')} /> : null}
       {p.children}
-      <UploadState upload={upload} onLoad={(preview) => void load(preview)} onCancel={reset} />
+      <UploadState
+        step={step}
+        upload={upload}
+        onColumns={(file, columns) => void checkColumns(file, columns)}
+        onLoad={(preview) => void load(preview)}
+        onCancel={reset}
+      />
     </>
   );
 }

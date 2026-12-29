@@ -24,6 +24,8 @@ Not built in the first pull request, by ADR 0135: reading PDFs (second pull requ
 
 29 Dec 2026 (ADR 0345): the card's upload is now one shared panel, also shown on PM plans, PM setup and Machines. The PM plans template gains PM type and Hours. A PM checklist file exists, but its upload sits on PM setup, not on this page's checklist.
 
+29 Dec 2026 (ADR 0342): column matching. A file whose headings are not the template's no longer refuses: the panel lists each of its columns with its first values and what Uptimo reads it as (proposed by plain rules, or as the person chose for that heading before on this computer), any reading can be changed or left out, and a column that must be filled has to be chosen. Then the usual row-by-row preview. A filled template skips this step. Not built: matching values to the plant's own lists ("Compresor" as Compressor), a remembered layout per plant on the server.
+
 ## Services step (29 Dec 2026; S82, ADR 0343)
 
 | Item                                       | Source         | v2  | Where in v2                                                                                    |

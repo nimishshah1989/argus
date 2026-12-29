@@ -1,7 +1,9 @@
 import { readSheet } from 'read-excel-file/node';
+import { parseCsv } from '@uptimo/shared/csv-grid';
 import {
   SETUP_MAX_ROWS,
   SETUP_TEMPLATES,
+  frequencyDays,
   setupHeaderKey,
   type SetupColumn,
   type SetupTemplateStep,
@@ -47,42 +49,6 @@ export const STEP_NAMES: Record<SetupTemplateStep, string> = {
 const isZip = (bytes: Buffer): boolean =>
   bytes.subarray(0, 4).equals(Buffer.from('504b0304', 'hex'));
 
-/** One cell and what ends it: a quoted cell may hold commas, line breaks and doubled quotes (RFC 4180). */
-const CSV_CELL = /("(?:[^"]|"")*"|[^",\r\n]*)(,|\r\n|\n|\r|$)/g;
-
-const lineAt = (source: string, at: number): number =>
-  source.slice(0, at).split(/\r\n|\n|\r/).length;
-
-/**
- * The rows of a CSV, any line ending. A leading byte-order mark (Excel writes one) is dropped. A quote mark that does
- * not open and close a whole cell refuses the file: read on, it would drop text and shift the cells after it.
- */
-export function parseCsv(text: string): Grid | FileProblem {
-  const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  const grid: string[][] = [];
-  let row: string[] = [];
-  let at = 0;
-  for (const match of source.matchAll(CSV_CELL)) {
-    const [whole, raw = '', end] = match;
-    if (match.index !== at)
-      return {
-        problem: `Line ${lineAt(source, at)} of the CSV has a quote mark (") that does not open and close a whole cell. Fix that line, or save the file as .xlsx, and upload it again.`,
-      };
-    at += whole.length;
-    // The empty match at the very end: a row is open only when the file ended on a comma.
-    if (whole === '') {
-      if (row.length > 0) grid.push([...row, '']);
-      break;
-    }
-    row.push(raw.startsWith('"') ? raw.slice(1, -1).replaceAll('""', '"') : raw);
-    if (end === ',') continue;
-    grid.push(row);
-    row = [];
-    if (end === '') break;
-  }
-  return grid;
-}
-
 /** A CSV's text. Excel's plain "CSV" is not UTF-8: read as if it were, a name with an accent or in Gujarati is garbled. */
 function csvText(bytes: Buffer): string | null {
   try {
@@ -126,9 +92,11 @@ function dayText(cell: Cell): string | null {
   if (typeof cell === 'number') return cell > 0 && cell < 2_958_466 ? serialDay(cell) : null;
   const text = String(cell).trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
-  // India writes the day first: 14-11-2026, 14/11/2026 or 14.11.2026.
-  const dmy = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(text);
-  return dmy ? `${dmy[3]}-${pad(Number(dmy[2]))}-${pad(Number(dmy[1]))}` : null;
+  // India writes the day first: 14-11-2026, 14/11/2026, 14.11.2026, or with a short year, 14/11/26.
+  const dmy = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})$/.exec(text);
+  if (!dmy) return null;
+  const year = dmy[3]!.length === 2 ? `20${dmy[3]}` : dmy[3];
+  return `${year}-${pad(Number(dmy[2]))}-${pad(Number(dmy[1]))}`;
 }
 
 function clockText(cell: Cell): string | null {
@@ -167,7 +135,10 @@ function coerce(cell: Cell, column: SetupColumn): string | null {
   if (column.kind === 'clock') return clockText(cell);
   if (column.kind === 'choice') return choiceText(cell, column);
   const text = plain(cell);
-  return column.kind === 'number' && !/^-?\d+(\.\d+)?$/.test(text) ? null : text;
+  if (column.kind !== 'number' || /^-?\d+(\.\d+)?$/.test(text)) return text;
+  // A plant's own file says how often in words ("Monthly", "Q"): the days are read from them (ADR 0342).
+  const days = column.key === 'intervalDays' ? frequencyDays(text) : null;
+  return days === null ? null : String(days);
 }
 
 const isEmpty = (cell: Cell | undefined): boolean =>
@@ -241,13 +212,44 @@ function strayValue(grid: Grid, top: number, columns: (SetupColumn | undefined)[
   return null;
 }
 
-/** The first row that says anything is the headings; every later row that says anything is data. */
-export function readTable(step: SetupTemplateStep, grid: Grid): Table | FileProblem {
+/**
+ * The person's own reading of a company's file (ADR 0342): one template key per column of the file, null for a column
+ * left out. The headings themselves no longer matter; a required column nobody chose still refuses the file.
+ */
+function chosenColumns(
+  step: SetupTemplateStep,
+  keys: readonly (string | null)[],
+): (SetupColumn | undefined)[] | FileProblem {
+  const template = SETUP_TEMPLATES[step];
+  const seen = new Set<string>();
+  const columns: (SetupColumn | undefined)[] = [];
+  for (const key of keys) {
+    const column = key === null ? undefined : template.find((c) => c.key === key);
+    if (column && seen.has(column.key))
+      return { problem: `Two columns are both read as "${column.header}". Choose one.` };
+    if (column) seen.add(column.key);
+    columns.push(column);
+  }
+  const missing = template.find((column) => column.required && !seen.has(column.key));
+  return missing
+    ? { problem: `Choose which column of your file is "${missing.header}"; it must be filled.` }
+    : columns;
+}
+
+/**
+ * The first row that says anything is the headings; every later row that says anything is data. With `chosen` the
+ * person has said what each column is, and a column they left out is not read at all.
+ */
+export function readTable(
+  step: SetupTemplateStep,
+  grid: Grid,
+  chosen?: readonly (string | null)[],
+): Table | FileProblem {
   const top = grid.findIndex((row) => row.some((cell) => !isEmpty(cell)));
   if (top < 0) return { problem: 'The file is empty.' };
-  const columns = matchHeaders(step, grid[top]!);
+  const columns = chosen ? chosenColumns(step, chosen) : matchHeaders(step, grid[top]!);
   if ('problem' in columns) return columns;
-  const stray = strayValue(grid, top, columns);
+  const stray = chosen ? null : strayValue(grid, top, columns);
   if (stray) return { problem: stray };
   const rows: TableRow[] = [];
   for (let i = top + 1; i < grid.length; i++) {

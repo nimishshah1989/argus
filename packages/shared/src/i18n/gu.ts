@@ -50,6 +50,7 @@ import { pmDayGu } from './pm-day.gu.js';
 import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
 import { servicesGu } from './services.gu.js';
+import { setupColumnsGu } from './setup-columns.gu.js';
 import { plannerGu } from './planner.gu.js';
 import { plannerMoreGu } from './planner-more.gu.js';
 import { jobsGu } from './jobs.gu.js';
@@ -153,6 +154,7 @@ export const gu = {
   ...emergencyGu,
   ...setupGu,
   ...servicesGu,
+  ...setupColumnsGu,
   ...plannerGu,
   ...plannerMoreGu,
   ...jobsGu,
