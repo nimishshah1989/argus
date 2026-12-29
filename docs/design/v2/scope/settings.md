@@ -91,3 +91,5 @@ Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves)
 Round 2 of the design sweep (29 Dec): phone layout, padding, label alignment and state labels only. Nothing moved, renamed, added or removed.
 
 Round 3 of the design sweep (29 Dec 2026, polish only, nothing moved or removed from the page): see docs/loop/handoff/settings-polish.md.
+
+Round 8 (30 Dec): on a phone, the menu rows that open another page (Data checklist, Severity and SLA, Emergencies) get the same arrow and dark name as the other rows. Nothing moves.
