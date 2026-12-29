@@ -134,7 +134,8 @@ test('a full list of 100 reads 100+, since the server sends no total', async ({ 
     await signIn(page, 'admin');
     await page.goto('/settings/jobs');
     await expect(page.getByRole('heading', { name: t('jobs.title'), exact: true })).toBeVisible();
-    await expect(page.getByText('100+ failed').first()).toBeVisible();
+    // The Settings menu in the rail's place names the count too (ADR 0351); on a phone it sits in the closed drawer.
+    await expect(page.getByText('100+ failed').filter({ visible: true }).first()).toBeVisible();
   } finally {
     await withPool((pool) => pool.query('DELETE FROM pgboss.job WHERE name = $1', [QUEUE]));
   }
