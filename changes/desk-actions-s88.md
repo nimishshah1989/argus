@@ -1,0 +1,1 @@
+Desk: a new Actions tab shows what the Action Center asks of the plant as cards, sorted into Fix now, Check soon, Decide and Plan ahead, plus approvals waiting on you and jobs given to you. It has its own right ("Actions board" on the People page), so a supervisor keeps it with Analytics switched off.

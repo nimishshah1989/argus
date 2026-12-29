@@ -35,6 +35,15 @@ export function canAnalytics(ctx: ActorContext): boolean {
   return has(ctx, 'analytics.view');
 }
 
+/**
+ * Who sees and answers the Desk's Actions board (ADR 0350): the Action Center's nudges and Team Focus' actions, read
+ * and handed out. Its own right, so a level can keep it with Analytics off; Analytics still carries it, as it always
+ * did through the Action Center.
+ */
+export function canActionsBoard(ctx: ActorContext): boolean {
+  return has(ctx, 'actions.board') || has(ctx, 'analytics.view');
+}
+
 /** Who sees every login's closed-without-report tickets; everyone else sees their own (DOMAIN §3). */
 export function seesAllNeedReport(ctx: Pick<ActorContext, 'role' | 'grants'>): boolean {
   return has(ctx, 'tickets.need_report_all');

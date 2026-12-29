@@ -12,6 +12,7 @@ import {
 } from '@uptimo/shared';
 import {
   actionCenterBoard,
+  canActionsBoard,
   canAnalytics,
   canRaise,
   type ActionCenterBoard,
@@ -302,7 +303,7 @@ export function registerNudgeRoutes(
   app.put('/api/v1/analytics/action-center/nudges/:key', ACK, async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+    if (!canActionsBoard(actorOf(ctx))) return forbidden(reply);
     const parsed = nudgeAckBodySchema.safeParse(request.body);
     if (!parsed.success) {
       const { status, body } = fieldProblem(parsed.error);
@@ -317,7 +318,7 @@ export function registerNudgeRoutes(
   app.delete('/api/v1/analytics/action-center/nudges/:key', async (request, reply) => {
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
-    if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+    if (!canActionsBoard(actorOf(ctx))) return forbidden(reply);
     const key = (request.params as { key: string }).key;
     const outcome = await withTenant(pool, ctx.tenantId, (tx) =>
       reopenNudge(tx, ctx, key, boardOf),
@@ -332,7 +333,7 @@ export function registerNudgeRoutes(
     const ctx = await requireAuth(pool, request, reply);
     if (!ctx) return;
     const actor = actorOf(ctx);
-    if (!canAnalytics(actor) || !canRaise(actor)) return forbidden(reply);
+    if (!canActionsBoard(actor) || !canRaise(actor)) return forbidden(reply);
     const parsed = nudgeAcceptSchema.safeParse(request.body ?? {});
     if (!parsed.success) {
       const { status, body } = fieldProblem(parsed.error);
