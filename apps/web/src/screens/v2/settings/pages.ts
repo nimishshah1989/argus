@@ -61,6 +61,8 @@ export interface PlantPageSpec {
   needsPeopleAccess?: boolean;
   /** The right the page's own routes ask for (ADR 0130): listed only for a login that holds it. */
   needs: Capability;
+  /** Still a page with its own address, but not in the menu: reached from another page (S81 People). */
+  inMenu?: false;
 }
 
 /**
@@ -85,8 +87,21 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   { page: 'roster', key: 'plant.menu.roster', group: 'upkeep', needs: 'settings.sla' },
   { page: 'ladder', key: 'plant.menu.ladder', group: 'upkeep', needs: 'settings.sla' },
   { page: 'people', key: 'people.menu.people', group: 'people', needs: 'people.manage' },
-  { page: 'logins', key: 'people.menu.logins', group: 'people', needs: 'people.manage' },
-  { page: 'access', key: 'access.menu', group: 'people', needs: 'people.access_map' },
+  // S81 (29 Dec): People holds levels, logins and access; these two stay reachable from it, not from the menu
+  {
+    page: 'logins',
+    key: 'people.menu.logins',
+    group: 'people',
+    needs: 'people.manage',
+    inMenu: false,
+  },
+  {
+    page: 'access',
+    key: 'access.menu',
+    group: 'people',
+    needs: 'people.access_map',
+    inMenu: false,
+  },
   { page: 'audit', key: 'audit.menu', group: 'records', needs: 'audit.read' },
   { page: 'audit-pack', key: 'auditpack.menu', group: 'records', needs: 'audit.read' },
   {

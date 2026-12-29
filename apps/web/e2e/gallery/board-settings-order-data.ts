@@ -114,8 +114,6 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Severity and',
       'h3: People and a',
       'a: People Names',
-      'a: Logins Roles',
-      'a: Who sees wha',
       'h3: Lists and wo',
       'a: Lists Wait r',
       'a: Glossary The',
@@ -224,7 +222,19 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Export CSV',
     ],
   ],
-  ['/settings/people', [...SHELL, 'a: Settings', 'h2: People', 'button: Add person']],
+  [
+    '/settings/people',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: People',
+      'button: Add person',
+      // S81: shared floor phones and the two pages that left the menu, at the foot
+      'h2: Shared floor',
+      'a: Add or chang',
+      'a: Full access ',
+    ],
+  ],
   ['/settings/logins', [...SHELL, 'a: Settings', 'h2: Logins', 'button: Add login']],
   [
     '/settings/roster',

@@ -175,7 +175,19 @@ export const WIDE_LISTS: [string, string[]][] = [
       'button: Export CSV',
     ],
   ],
-  ['/settings/people', [...SHELL, ...MENU, 'h2: People', 'button: Add person']],
+  [
+    '/settings/people',
+    [
+      ...SHELL,
+      ...MENU,
+      'h2: People',
+      'button: Add person',
+      // S81: shared floor phones and the two pages that left the menu, at the foot
+      'h2: Shared floor',
+      'a: Add or chang',
+      'a: Full access ',
+    ],
+  ],
   ['/settings/logins', [...SHELL, ...MENU, 'h2: Logins', 'button: Add login']],
   [
     '/settings/roster',
