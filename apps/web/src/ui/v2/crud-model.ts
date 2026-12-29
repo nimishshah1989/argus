@@ -89,7 +89,9 @@ export function missingRequired(fields: FormField[], values: Record<string, stri
 
 /** The labels of the required fields still empty, in form order: what a held Save tells the person to fill. */
 export function missingLabels(fields: FormField[], values: Record<string, string>): string[] {
-  return fields.filter((f) => f.required && (values[f.name] ?? '').trim() === '').map((f) => f.label);
+  return fields
+    .filter((f) => f.required && (values[f.name] ?? '').trim() === '')
+    .map((f) => f.label);
 }
 
 /** Why the submit waits, or null when it may be sent; offline wins over everything (writes are never queued here). */

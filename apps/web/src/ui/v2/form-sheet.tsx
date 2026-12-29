@@ -14,6 +14,9 @@ import { Drawer } from './drawer.js';
 import { Segmented } from './segmented.js';
 import { SelectField } from './select-field.js';
 
+/** A count of days or minutes: the phone shows its number pad and letters never reach the server as NaN. */
+const NUMBER_BOX = { inputMode: 'decimal', min: 0, step: 'any' } as const;
+
 /** One labelled control: a bar or a menu for a choice, the browser's own pickers for day and time, a text box otherwise. */
 export function Field(p: { field: FormField; value: string; onChange: (value: string) => void }) {
   const { field, value, onChange } = p;
@@ -52,10 +55,7 @@ export function Field(p: { field: FormField; value: string; onChange: (value: st
         type={field.multiline ? undefined : (field.kind ?? 'text')}
         required={field.required}
         maxLength={field.maxLength}
-        // A count of days or minutes: the phone shows its number pad and letters never reach the server as NaN.
-        inputMode={field.kind === 'number' ? 'decimal' : undefined}
-        min={field.kind === 'number' ? 0 : undefined}
-        step={field.kind === 'number' ? 'any' : undefined}
+        {...(field.kind === 'number' ? NUMBER_BOX : {})}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -71,6 +71,15 @@ function Hint({ text, status }: { text?: string | null; status?: boolean }) {
   ) : null;
 }
 
+/** A grey Save never stands alone: it names what is still empty (Bhaven's call, 29 Dec: "the button does nothing"). */
+function StillNeeded(p: { fields: FormField[]; values: Record<string, string> }) {
+  const { t } = useTranslation();
+  const names = missingLabels(p.fields, p.values);
+  return names.length > 0 ? (
+    <Hint text={t('kit.crud.stillNeeded', { fields: names.join(', ') })} status />
+  ) : null;
+}
+
 /** The sheet's form on its own, for a screen that hands it to its shell's drawer (an EntityShell page). */
 export function Form(p: FormSheetProps) {
   const { t } = useTranslation();
@@ -83,8 +92,6 @@ export function Form(p: FormSheetProps) {
     blocked: p.blocked?.(values),
   });
   const note = p.note?.(values);
-  // A grey Save never stands alone: it names what is still empty (Bhaven's call, 29 Dec: "the button does nothing").
-  const stillNeeded = held === 'missing' ? missingLabels(p.fields, values) : [];
   // Offline: a command that queues says it sends on reconnect (v1); one that needs the server says so.
   const notice = offlineNotice(online, p.offlineAllowed);
 
@@ -107,14 +114,7 @@ export function Form(p: FormSheetProps) {
         />
       ))}
       <Hint text={note} />
-      <Hint
-        text={
-          stillNeeded.length > 0
-            ? t('kit.crud.stillNeeded', { fields: stillNeeded.join(', ') })
-            : undefined
-        }
-        status
-      />
+      {held === 'missing' ? <StillNeeded fields={p.fields} values={values} /> : null}
       <Hint text={p.actingAs} />
       <Hint text={notice ? t(notice) : undefined} status />
 
