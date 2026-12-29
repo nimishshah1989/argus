@@ -213,3 +213,36 @@
   color: var(--color-v2-ink-2);
   font-size: var(--text-v2-secondary);
 }
+
+/* Round 6 (final walk, 29 Dec). A link inside a sentence takes the sentence's size, not the bigger stand-alone link
+   size (Who sees what "Logins", Company setup "People and access"). */
+.v2-app:has(.v2-settings-groups) :is(.v2-crud-hint, .v2-sub, .v2-crud-sub) > .v2-link {
+  min-height: 0;
+  font-size: inherit;
+}
+/* Audit trail filters: the two date boxes match the Area and Person menus beside them (height, type and label). */
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field input {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 9px;
+  font-size: var(--text-v2-secondary);
+}
+/* Duty roster: "Copy to the next 7 days" stands as tall as the date box beside it. */
+.v2-app .v2-roster-copy > .v2-btn.v2-btn.v2-btn.v2-btn {
+  min-height: 44px;
+}
+/* Settings > Machines: "Show all machines" starts at the page edge like the link beside it. */
+.v2-app .v2-msteps-foot > .v2-btn.v2-btn-tertiary.v2-btn-tertiary:first-child {
+  padding-left: 0;
+}
+/* A list whose rows have no buttons (the row's name is its link) draws no empty sliver of a button column. */
+.v2-app:has(.v2-settings-groups) .v2-table:not(:has(.v2-row-action :is(button, a))) .v2-row-action {
+  display: none;
+}

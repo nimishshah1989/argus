@@ -49,7 +49,7 @@ export const plantEn = {
     'Moves {{code}} from {{from}} to {{to}} from today, {{date}}. Past tickets keep {{from}}.',
   'plant.groups.title': 'Segments and groups',
   'plant.groups.intro':
-    'A hidden group stays off the Live board, its counts and alerts. Its machines can still be found by search and reported on the floor.',
+    'A hidden group stays off the live board, its counts and alerts. Its machines can still be found by search and reported on the floor.',
   'plant.groups.add': 'Add group',
   'plant.groups.empty': 'No groups yet.',
   'plant.groups.segment': 'Segment',
