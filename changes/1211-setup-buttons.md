@@ -1,0 +1,1 @@
+Settings: Edit and Add on every Settings list open the form over the page instead of below a long list, and "Add or change" on a machine's AMC and compliance card opens the asset register's Add form with that machine picked.

@@ -197,7 +197,10 @@ export function MachineRecords({ machineId, code }: { machineId: string; code: s
       title={t('review.upkeep.records.title')}
       sub={t('review.upkeep.doc', { doc: REGISTER_DOC })}
       aside={
-        <Link to={REGISTERS_PATH} className="v2-btn">
+        <Link
+          to={`${REGISTERS_PATH}?add=registers&machineId=${encodeURIComponent(machineId)}`}
+          className="v2-btn"
+        >
           {t('review.upkeep.records.change')}
         </Link>
       }

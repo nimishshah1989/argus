@@ -79,7 +79,12 @@ export function useSave<Row extends CrudRow>(
   },
   t: TFunction,
 ) {
-  const [sheet, setSheet] = useState<{ row: Row | null; key: string } | null>(null);
+  const [sheet, setSheet] = useState<{
+    row: Row | null;
+    key: string;
+    /** Values an add starts with (a link that names the machine, `?add=registers&machineId=…`). */
+    initial?: Record<string, string>;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
   async function save(values: Record<string, string>): Promise<boolean> {
     setError(null);
@@ -95,9 +100,9 @@ export function useSave<Row extends CrudRow>(
       if (row) await io.refresh();
     }
   }
-  function open(row: Row | null): void {
+  function open(row: Row | null, initial?: Record<string, string>): void {
     setError(null);
-    setSheet({ row, key: idempotencyKey() });
+    setSheet({ row, key: idempotencyKey(), initial });
   }
   return { sheet, setSheet, error, setError, save, open };
 }

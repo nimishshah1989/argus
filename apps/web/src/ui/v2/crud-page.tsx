@@ -13,6 +13,7 @@ import type {
   Lookups,
 } from '../../patterns/crud-spec.js';
 import { BulkBar, useBulk, useSave, useSwitch } from './crud-actions.js';
+import { useAddLink } from './crud-add-link.js';
 import { sheetFields, switchFields, type FormField } from './crud-model.js';
 import { DataTable, type Column, type FilterChip } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
@@ -253,7 +254,7 @@ function SaveSheet<Row extends CrudRow>(
       title={row ? t('kit.crud.editTitle', { name: nameIn(p, row) }) : p.add}
       submitLabel={t('kit.crud.save')}
       fields={sheetFields(spec, row, ctx)}
-      initial={row ? c.valuesOf(row) : {}}
+      initial={row ? c.valuesOf(row) : (c.saving.sheet?.initial ?? {})}
       note={spec.note ? (values) => spec.note!(values, row, ctx) : undefined}
       footnote={spec.footnoteKey ? t(spec.footnoteKey) : undefined}
       offlineAllowed={false}
@@ -345,6 +346,7 @@ export function CrudPage<Row extends CrudRow>({
   const ctx: CrudCtx = { lookups: c.lookups, t, timeZone: config.data?.timeZone };
   const add = t(spec.addKey ?? 'kit.crud.add');
   const outcome = c.bulk.outcome;
+  useAddLink(spec, c.saving.open);
   return (
     <div className="v2-crud">
       {/* The page heads itself, so an empty list keeps its heading; the table under it does not repeat it. */}
