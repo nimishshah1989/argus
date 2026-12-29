@@ -29,8 +29,12 @@ export const putMachineCriticality = (
 export const putMachineProduction = (
   machineId: string,
   excludedFromProduction: boolean,
+  reason?: string,
 ): Promise<{ id: string; code: string; excludedFromProduction: boolean }> =>
-  production.update(machineId, { excludedFromProduction });
+  production.update(
+    machineId,
+    reason ? { excludedFromProduction, reason } : { excludedFromProduction },
+  );
 
 /** PATCH `/machines/:id/moves/:moveId`: one cell move's corrected date; a refusal is an ApiError. */
 export const correctMove = (

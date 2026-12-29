@@ -79,7 +79,14 @@ export const PLANT_PAGES: readonly PlantPageSpec[] = [
   },
   { page: 'company', key: 'company.menu.company', group: 'plant', needs: 'settings.lists' },
   { page: 'machines', key: 'plant.menu.machines', group: 'plant', needs: 'settings.lists' },
-  { page: 'groups', key: 'plant.menu.groups', group: 'plant', needs: 'settings.lists' },
+  // S85 (ADR 0348): areas and types are the Machines tree now; this page stays reachable from the tree, not the menu
+  {
+    page: 'groups',
+    key: 'plant.menu.groups',
+    group: 'plant',
+    needs: 'settings.lists',
+    inMenu: false,
+  },
   { page: 'shifts', key: 'plant.menu.shifts', group: 'plant', needs: 'settings.lists' },
   { page: 'pm-plans', key: 'pm.menu.plans', group: 'upkeep', needs: 'settings.lists' },
   { page: 'pm-types', key: 'pmtypes.menu', group: 'upkeep', needs: 'pm.plan' },

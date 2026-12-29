@@ -141,6 +141,8 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   switchOn?: CrudSwitchOn;
   /** With it, rows carry a tick box and a bulk bar appears while any is ticked. */
   bulk?: CrudBulk<Row>;
+  /** Only these rows are listed, counted and ticked: the machine tree's chosen area or type (S85). */
+  scope?: (row: Row) => boolean;
   /** A line under the form, from what the fields hold now. */
   note?: (values: Record<string, string>, row: Row | null, c: CrudCtx) => string | null;
   /** Fields saved by their own route after the row (a machine's criticality refreshes its open tickets). */

@@ -1,16 +1,25 @@
 /* eslint-disable i18next/no-literal-string -- query keys and typed unions only; every visible word goes through t() */
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { GroupReply, MachineReply, ShiftReply } from '@uptimo/shared/plant-settings';
+import type {
+  GroupReply,
+  MachineReply,
+  SegmentReply,
+  ShiftReply,
+} from '@uptimo/shared/plant-settings';
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../ui/v2/button.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
-import { groupsSpec, machinesSpec, shiftsSpec } from './plant-specs.js';
+import { groupsSpec, machinesSpec, segmentsSpec, shiftsSpec } from './plant-specs.js';
+import { MachineTree } from './machine-tree.js';
+import { TypeSummary } from './type-summary.js';
+import { inPick, NONE, treeOf, type TreePick } from './tree-model.js';
+import './machine-tree.css';
 import { groupsTakeaway, machinesTakeaway, shiftsTakeaway } from './model.js';
 import { UploadPanel } from '../setup/Upload.js';
 
@@ -47,32 +56,85 @@ function Page<Row extends CrudRow>({
   );
 }
 
+/** The tree's pick, kept in the address so Back and a shared link keep it (`?area=&type=`). */
+function usePick(): [TreePick, (pick: TreePick) => void] {
+  const [params, setParams] = useSearchParams();
+  const area = params.get('area') ?? undefined;
+  const type = params.get('type') ?? undefined;
+  const pick: TreePick = { ...(area ? { area } : {}), ...(area && type ? { type } : {}) };
+  const set = (next: TreePick) =>
+    setParams(
+      (now) => {
+        const out = new URLSearchParams(now);
+        for (const [k, v] of [
+          ['area', next.area],
+          ['type', next.type],
+        ] as const) {
+          if (v === undefined) out.delete(k);
+          else out.set(k, v);
+        }
+        return out;
+      },
+      { replace: true },
+    );
+  return [pick, set];
+}
+
+/** Settings > Machines as a tree (S85): areas and types on the left, the type's settings and its machines beside. */
 export function MachinesView() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const lead = machinesTakeaway(useRows<MachineReply>(machinesSpec));
+  const machines = useRows<MachineReply>(machinesSpec);
+  const segments = useRows<SegmentReply>(segmentsSpec as never);
+  const [pick, setPick] = usePick();
+  const tree = useMemo(() => treeOf(machines, segments), [machines, segments]);
+  const area = pick.area;
+  const type = pick.type;
+  const spec = useMemo(
+    () =>
+      area === undefined
+        ? machinesSpec
+        : {
+            ...machinesSpec,
+            scope: (m: MachineReply) => inPick({ area, ...(type ? { type } : {}) }, m),
+          },
+    [area, type],
+  );
+  const shown = machines.filter((m) => m.active && (spec.scope?.(m) ?? true));
+  const lead = machinesTakeaway(shown);
   return (
-    <Page
-      spec={machinesSpec}
-      action={
-        // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
-        <>
-          <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
-            {t('plant.machines.add')}
-          </Button>
-          <div className="self-stretch">
-            <UploadPanel step="machines" />
-          </div>
-        </>
-      }
-      lead={
-        lead && {
-          text: t('plant.machines.takeaway', lead),
-          tone: lead.unset > 0 ? 'risk' : 'neutral',
-          tag: t('plant.machines.title'),
-        }
-      }
-    />
+    <div className="v2-mtree-layout">
+      <MachineTree
+        tree={tree}
+        total={machines.filter((m) => m.active).length}
+        pick={pick}
+        onPick={setPick}
+      />
+      <div className="v2-mtree-main">
+        {type !== undefined && type !== NONE ? <TypeSummary type={type} machines={shown} /> : null}
+        <Page
+          spec={spec}
+          action={
+            // A button, as the old add sheet's was (the page's control order is pinned), that opens the register's form.
+            <>
+              <Button tier="primary" small onClick={() => navigate(ADD_MACHINE_HREF)}>
+                {t('plant.machines.add')}
+              </Button>
+              <div className="self-stretch">
+                <UploadPanel step="machines" />
+              </div>
+            </>
+          }
+          lead={
+            lead && {
+              text: t('plant.machines.takeaway', lead),
+              tone: lead.unset > 0 ? 'risk' : 'neutral',
+              tag: t('plant.machines.title'),
+            }
+          }
+        />
+      </div>
+    </div>
   );
 }
 

@@ -101,3 +101,12 @@ export function submitHeld(state: HoldState): 'offline' | 'pending' | 'missing' 
   if (state.missing) return 'missing';
   return state.blocked ? 'blocked' : null;
 }
+
+/** The list's rows, narrowed to the spec's `scope` when it has one (S85: the machine tree's chosen node). */
+export function scopedItems<Row extends CrudRow>(
+  spec: CrudSpec<Row>,
+  data: { pages: { items: Row[] }[] } | undefined,
+): Row[] {
+  const items = data?.pages.flatMap((p) => p.items) ?? [];
+  return spec.scope ? items.filter(spec.scope) : items;
+}

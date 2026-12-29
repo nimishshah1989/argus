@@ -8,7 +8,7 @@ import {
   type SegmentReply,
   type ShiftReply,
 } from '@uptimo/shared/plant-settings';
-import { putMachineCriticality } from '../../../api.js';
+import { putMachineCriticality, putMachineProduction } from '../../../api.js';
 import type { CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 import { Ban } from '../../../ui/icon.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
@@ -20,6 +20,8 @@ import { bareCell } from '../cell-name.js';
 /** The plant settings screens, each one a config for `CrudPage` (D5): what the rows say and which fields a form asks. */
 
 const segments = { key: 'segments', path: '/api/v1/segments' };
+/** The segments list the tree reads (the same cache as the machine form's lookup). */
+export const segmentsSpec = segments;
 const machines = { key: 'machines', path: '/api/v1/machines' };
 const rowsOf = <T,>(c: CrudCtx, name: string) => c.lookups[name] as T[];
 const segmentOf = (c: CrudCtx, id: string | null) =>
@@ -191,6 +193,29 @@ export const machinesSpec: CrudSpec<MachineReply> = {
       sortKey: (row) => Number(row.excludedFromProduction),
     },
   ],
+  // S85: tick many machines and switch them in or out of production in one go (each still saved by its own route).
+  bulk: {
+    actions: [
+      {
+        id: 'count-in',
+        labelKey: 'machineTree.bulk.countIn',
+        titleKey: 'machineTree.bulk.countIn.title',
+        hintKey: 'machineTree.bulk.countIn.hint',
+        run: async (row, values) => {
+          if (row.excludedFromProduction) await putMachineProduction(row.id, false, values.reason);
+        },
+      },
+      {
+        id: 'leave-out',
+        labelKey: 'machineTree.bulk.leaveOut',
+        titleKey: 'machineTree.bulk.leaveOut.title',
+        hintKey: 'machineTree.bulk.leaveOut.hint',
+        run: async (row, values) => {
+          if (!row.excludedFromProduction) await putMachineProduction(row.id, true, values.reason);
+        },
+      },
+    ],
+  },
   search: {
     labelKey: 'plant.machines.search',
     text: (row) => `${row.code} ${row.category ?? ''}`,

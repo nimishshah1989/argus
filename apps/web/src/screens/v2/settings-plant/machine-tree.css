@@ -1,0 +1,111 @@
+/* Settings > Machines as a tree (S85). Tokens only. */
+.v2-mtree-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: var(--space-v2-gap);
+  align-items: start;
+}
+.v2-mtree-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+  min-width: 0;
+}
+.v2-mtree {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: var(--space-v2-inner);
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-v2-panel);
+}
+.v2-mtree ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.v2-mtree-search {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-v2-panel);
+  font: inherit;
+  font-size: var(--text-v2-secondary);
+}
+.v2-mtree-node {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-body);
+  text-align: left;
+  cursor: pointer;
+}
+.v2-mtree-node:hover {
+  background: var(--color-v2-subtle);
+}
+.v2-mtree-node[aria-current='true'] {
+  background: var(--color-v2-action-tint);
+  font-weight: 600;
+}
+.v2-mtree-d0,
+.v2-mtree-d1 {
+  font-weight: 600;
+}
+.v2-mtree-d2 {
+  padding-left: 26px;
+  color: var(--color-v2-ink-2);
+}
+.v2-mtree-count {
+  color: var(--color-v2-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.v2-mtree-foot {
+  margin: 4px 0 0;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-secondary);
+}
+.v2-mtree-summary {
+  padding: var(--space-v2-inner) var(--space-v2-pad);
+  border: 1px solid var(--color-v2-line);
+  border-radius: var(--radius-xl);
+  background: var(--color-v2-panel);
+}
+.v2-mtree-summary h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-v2-body);
+}
+.v2-mtree-summary table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.v2-mtree-summary th,
+.v2-mtree-summary td {
+  padding: 8px;
+  border-bottom: 1px solid var(--color-v2-line);
+  text-align: left;
+  font-size: var(--text-v2-secondary);
+}
+.v2-mtree-summary th {
+  color: var(--color-v2-ink-3);
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .v2-mtree-layout {
+    grid-template-columns: 1fr;
+  }
+  .v2-mtree {
+    position: static;
+  }
+}

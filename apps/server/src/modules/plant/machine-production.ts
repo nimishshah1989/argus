@@ -28,7 +28,7 @@ export function registerMachineProductionRoute(app: FastifyInstance, pool: Pool)
         const { status, body } = fieldProblem(parsed.error);
         return reply.code(status).send(body);
       }
-      const { excludedFromProduction } = parsed.data;
+      const { excludedFromProduction, reason } = parsed.data;
       const outcome = await withTenant(pool, ctx.tenantId, async (tx) => {
         const machine = await selectOne(tx, 'machine', id);
         if (!machine) return refuse(404, 'not_found', 'Unknown machine', 'id');
@@ -43,7 +43,7 @@ export function registerMachineProductionRoute(app: FastifyInstance, pool: Pool)
             entity: 'machine',
             entityId: id,
             before: { excludedFromProduction: before },
-            after: { excludedFromProduction },
+            after: reason ? { excludedFromProduction, reason } : { excludedFromProduction },
           });
         }
         return { status: 200, body: { id, code: machine.code, excludedFromProduction } };

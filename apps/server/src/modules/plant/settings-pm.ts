@@ -1,7 +1,13 @@
 import type { PoolClient } from 'pg';
 import { pmPlanCreateSchema, pmPlanPatchSchema } from '@uptimo/shared';
 import { activePlanForMachine } from './repo/records.js';
-import { exists, selectPmPlansFor, tableStore, type Store } from './repo/plant-settings.js';
+import {
+  exists,
+  selectPmPlansFor,
+  selectPmPlansOfType,
+  tableStore,
+  type Store,
+} from './repo/plant-settings.js';
 import { plantToday } from './repo/reads.js';
 import type { Problem, Resource } from './settings-resources.js';
 
@@ -108,7 +114,9 @@ const store: Store = {
   all: (tx, filter) =>
     typeof filter?.machineId === 'string'
       ? selectPmPlansFor(tx, filter.machineId, (filter.category as string | undefined) ?? null)
-      : rows.all(tx),
+      : typeof filter?.type === 'string'
+        ? selectPmPlansOfType(tx, filter.type)
+        : rows.all(tx),
   insert: (tx, tenantId, values) => rows.insert(tx, tenantId, withJsonChecklist(values)),
   update: (tx, id, values) => rows.update(tx, id, withJsonChecklist(values)),
 };
@@ -142,12 +150,21 @@ export const pmPlans: Resource = {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/**
+ * `type` alone (the machine tree, S85): the full PM plans of one machine type, its own and those of its machines.
+ */
+function typeFilter(type: unknown): Problem | Record<string, unknown> {
+  if (typeof type !== 'string' || type.trim() === '' || type.length > 120)
+    return { field: 'type', message: 'type must be a machine type of up to 120 characters' };
+  return { type };
+}
+
 /** No `machineId`: every plan, as before. A `machineId` must be an id; `category` is optional text. */
 export function machinePlansFilter(
   query: Record<string, unknown>,
 ): Problem | Record<string, unknown> {
-  const { machineId, category } = query;
-  if (machineId === undefined) return {};
+  const { machineId, category, type } = query;
+  if (machineId === undefined) return type === undefined ? {} : typeFilter(type);
   if (typeof machineId !== 'string' || !UUID.test(machineId))
     return { field: 'machineId', message: 'machineId must be a machine id' };
   if (category !== undefined && (typeof category !== 'string' || category.length > 120))

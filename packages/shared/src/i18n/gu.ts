@@ -37,6 +37,7 @@ import { tasksGu } from './tasks.gu.js';
 import { peopleGu } from './people.gu.js';
 import { crudGu } from './crud.gu.js';
 import { settingsGuideGu } from './settings-guide.gu.js';
+import { machineTreeGu } from './machine-tree.gu.js';
 import { auditGu } from './audit.gu.js';
 import { auditPackGu } from './audit-pack.gu.js';
 import { accessGu } from './access.gu.js';
@@ -139,6 +140,7 @@ export const gu = {
   ...peopleGu,
   ...crudGu,
   ...settingsGuideGu,
+  ...machineTreeGu,
   ...auditGu,
   ...auditPackGu,
   ...accessGu,
