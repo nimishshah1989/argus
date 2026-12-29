@@ -12,11 +12,11 @@ export const settingsGuideEn = {
   'settings.guide.show': 'What this page does',
 
   'settings.guide.setup.what':
-    'A quick start for a new plant, step by step: company, segments, groups, machines, shifts, people, PM plans and floor words.',
+    'Download one workbook, fill it, load it, and watch the % go up. The table shows what is done and what is left, list by list.',
   'settings.guide.setup.changes':
     'It fills the other Settings pages. Anything loaded here can still be changed one by one on its own page.',
   'settings.guide.setup.example':
-    'Download the machines template, fill one row per machine, and upload it: every machine appears on the Machines page at once.',
+    'Download the whole workbook, fill the Machines tab, and load it: every machine appears on the Machines page, and the % goes up.',
 
   'settings.guide.company.what': "The company's name, logo, language and time zone.",
   'settings.guide.company.changes':
