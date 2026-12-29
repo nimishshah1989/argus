@@ -14,6 +14,7 @@ import {
   setupPreviewSchema,
   setupProgressSchema,
 } from './setup.js';
+import { setupWorkbookProgressSchema, setupWorkbookResultSchema } from './setup-workbook.js';
 import { diagnosisReplySchema } from './ai.js';
 import {
   speechEnglishSchema,
@@ -284,6 +285,10 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
   [`POST ${P}/setup/:step/document`]: setupDocumentSchema,
   [`GET ${P}/setup/documents/:id`]: setupDocumentResultSchema,
+  [`GET ${P}/setup/workbook`]: null,
+  [`GET ${P}/setup/progress`]: setupWorkbookProgressSchema,
+  [`POST ${P}/setup/workbook/check`]: setupWorkbookResultSchema,
+  [`POST ${P}/setup/workbook/load`]: setupWorkbookResultSchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,
