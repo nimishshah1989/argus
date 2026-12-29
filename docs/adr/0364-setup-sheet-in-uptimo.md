@@ -1,4 +1,4 @@
-# 0362 — The setup sheet inside Uptimo
+# 0364 — The setup sheet inside Uptimo
 
 Date: 29 Dec 2026 · Thread "Set up a company from one Excel". Nimish (15:01Z) turned down Google Sheets and OneDrive: not every company has a Google or Microsoft account, and a company's setup data must stay on its own Uptimo server. He approved screen S90 (15:17Z): an Excel-like setup sheet inside Uptimo.
 
