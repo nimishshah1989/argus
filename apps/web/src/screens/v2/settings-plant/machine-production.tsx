@@ -1,9 +1,7 @@
-/* eslint-disable i18next/no-literal-string -- query keys, roles and class names only; every visible word goes through t() */
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
 import { putMachineProduction } from '../../../api.js';
-import { KeyPill } from '../../../ui/v2/key-pill.js';
 
 /**
  * A machine can be left out of production data (BD %, MTTR, MTBF, availability) from Settings -> Machines.
@@ -14,17 +12,20 @@ import { KeyPill } from '../../../ui/v2/key-pill.js';
 const KEY = ['machines'] as const;
 
 /** The same list rows in either cache shape (the paged list or the plain lookup), with one machine's switch set. */
-function withSwitch(data: unknown, id: string, value: boolean): unknown {
+export function withSwitch(
+  data: unknown,
+  id: string,
+  value: boolean,
+  field: 'excludedFromProduction' | 'hiddenFromBoard' = 'excludedFromProduction',
+): unknown {
   if (Array.isArray(data))
-    return data.map((row: MachineReply) =>
-      row.id === id ? { ...row, excludedFromProduction: value } : row,
-    );
+    return data.map((row: MachineReply) => (row.id === id ? { ...row, [field]: value } : row));
   if (data && typeof data === 'object' && 'pages' in data)
     return {
       ...data,
       pages: (data as { pages: { items: unknown }[] }).pages.map((page) => ({
         ...page,
-        items: withSwitch(page.items, id, value),
+        items: withSwitch(page.items, id, value, field),
       })),
     };
   return data;
@@ -47,32 +48,27 @@ function useProductionSwitch(row: MachineReply) {
   });
 }
 
-/** The tag a machine that is out carries on its row: icon and words, never colour alone. */
-export function ProductionTag({ row }: { row: MachineReply }) {
-  const { t } = useTranslation();
-  if (!row.excludedFromProduction) return null;
-  return <KeyPill text={t('plant.machines.production.tag')} tone="neutral" icon="stop" />;
-}
-
 /** The labelled switch: a real `switch` so keys and screen readers work. */
 export function ProductionSwitch({ row }: { row: MachineReply }) {
   const { t } = useTranslation();
   const save = useProductionSwitch(row);
-  const on = row.excludedFromProduction;
+  // On = counted, and the words beside it say what is true now (Nimish, 29 Dec: "Not counted" beside an off switch
+  // read as the opposite).
+  const left = row.excludedFromProduction;
   return (
     <div className="v2-stack">
       <button
         type="button"
         role="switch"
-        aria-checked={on}
+        aria-checked={!left}
         aria-busy={save.isPending}
         aria-label={t('plant.machines.production.switchFor', { name: row.code })}
         className="v2-switch"
         onClick={() => {
-          if (!save.isPending) save.mutate(!on);
+          if (!save.isPending) save.mutate(!left);
         }}
       >
-        {t('plant.machines.production.switch')}
+        {left ? t('plant.machines.production.stateOut') : t('plant.machines.production.stateIn')}
         <span aria-hidden className="v2-switch-track" />
       </button>
       {save.isError ? (

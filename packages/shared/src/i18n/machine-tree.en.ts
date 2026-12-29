@@ -58,4 +58,33 @@ export const machineTreeEn = {
   'machineTree.bulk.leaveOut.title': 'Leave {{count}} machines out of production?',
   'machineTree.bulk.leaveOut.hint':
     'Their breakdowns stay logged and nudged, but stop counting in BD %, MTTR, MTBF and availability.',
+  'machineTree.board.column': 'Live board',
+  'machineTree.board.stateShown': 'Shown',
+  'machineTree.board.stateHidden': 'Hidden',
+  'machineTree.board.switchFor': 'Show on live board: {{name}}',
+  'machineTree.board.error': '{{name}} was not changed. Try again.',
+  'machineTree.bulk.boardShow': 'Show on live board',
+  'machineTree.bulk.boardShow.title': 'Show {{count}} machines on the live board?',
+  'machineTree.bulk.boardShow.hint': 'They appear on the live board again in their own segment.',
+  'machineTree.bulk.boardHide': 'Hide from live board',
+  'machineTree.bulk.boardHide.title': 'Hide {{count}} machines from the live board?',
+  'machineTree.bulk.boardHide.hint':
+    'They leave the live board only. Their breakdowns are still logged, nudged and counted everywhere else.',
+  'machineTree.scope.loading': 'Reading the machines of this type…',
+  'machineTree.scope.title':
+    'Full PM every {{days}} days instead of {{before}}. For which machines?',
+  'machineTree.scope.titleNew': 'Full PM every {{days}} days. For which machines?',
+  'machineTree.scope.all': 'All {{count}} machines of type {{type}}',
+  'machineTree.scope.allSub':
+    'The type is set to every {{days}} days, and the other {{count}} machines follow it unless they get their own setting later.',
+  'machineTree.scope.allKeep':
+    '{{count}} other machines follow every {{days}} days. These keep their own setting: {{keep}}.',
+  'machineTree.scope.keepOne': '{{code}} ({{days}} days)',
+  'machineTree.scope.keepMore': '{{count}} more',
+  'machineTree.scope.one': 'Only {{code}}',
+  'machineTree.scope.oneSub':
+    '{{code}} gets its own setting; the other {{count}} machines stay as they are.',
+  'machineTree.scope.saveAll': 'Save for all {{count}}',
+  'machineTree.scope.saveOne': 'Save for {{code}}',
+  'machineTree.scope.back': 'Back',
 } as const;

@@ -37,3 +37,11 @@ Nothing removed. The same template and preview as company setup step 4.
 29 Dec 2026 (ADR 0345, S83, second PR): Machines, Segments and groups (the Groups file) and Shifts show the panel in S83's layout: the list's own Add button first, then Download template and Upload, then the template's columns with two sample rows. A login that may not load files sees only the Add button, as before. Nothing removed.
 
 - 29 Dec (settings explained): the Shifts line rounds hours to one decimal ("29.0 h", not "29.016666666666666 h"). Nothing removed.
+
+- 29 Dec (S85, ADR 0348): Machines has a "Live board" switch on every row, and ticking many machines offers "Show on
+  live board" and "Hide from live board" beside the production switches. A hidden machine leaves the live board only;
+  its breakdowns still count everywhere else. Nothing removed.
+
+- 29 Dec (Nimish's screenshot): the production switch is on when the machine is counted and says "Counted" or "Not
+  counted"; it used to read "Not counted in production data" beside every off switch. The line above the list says
+  what it is about. Nothing removed.
