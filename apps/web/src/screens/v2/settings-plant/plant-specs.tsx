@@ -28,6 +28,11 @@ const rowsOf = <T,>(c: CrudCtx, name: string) => c.lookups[name] as T[];
 const segmentOf = (c: CrudCtx, id: string | null) =>
   rowsOf<SegmentReply>(c, 'segments').find((s) => s.id === id);
 
+const criticalityChoices = (c: CrudCtx) => [
+  { value: 'A', label: c.t('plant.machines.critical') },
+  { value: 'B', label: 'B' },
+  { value: 'C', label: 'C' },
+];
 const criticalityChip = (row: MachineReply, c: CrudCtx) => (
   <KeyPill
     text={
@@ -141,11 +146,7 @@ export const machinesSpec: CrudSpec<MachineReply> = {
       name: 'criticality',
       labelKey: 'plant.machines.criticality',
       kind: 'choice',
-      choices: (c) => [
-        { value: 'A', label: c.t('plant.machines.critical') },
-        { value: 'B', label: 'B' },
-        { value: 'C', label: 'C' },
-      ],
+      choices: (c) => criticalityChoices(c),
     },
     {
       name: 'status',
@@ -223,6 +224,22 @@ export const machinesSpec: CrudSpec<MachineReply> = {
         },
       },
       {
+        // Criticality for many machines at once (29 Dec): Severity and SLA no longer lists every machine.
+        id: 'criticality',
+        labelKey: 'machineTree.bulk.criticality',
+        titleKey: 'machineTree.bulk.criticality.title',
+        hintKey: 'machineTree.bulk.criticality.hint',
+        field: {
+          name: 'criticality',
+          labelKey: 'plant.machines.criticality',
+          choices: (c) => criticalityChoices(c),
+        },
+        run: async (row, values) => {
+          const value = values.criticality as 'A' | 'B' | 'C' | undefined;
+          if (value && row.criticality !== value) await putMachineCriticality(row.id, value);
+        },
+      },
+      {
         id: 'board-show',
         labelKey: 'machineTree.bulk.boardShow',
         titleKey: 'machineTree.bulk.boardShow.title',
@@ -261,9 +278,10 @@ export const groupsSpec: CrudSpec<GroupReply> = {
   addKey: 'plant.groups.add',
   introKey: 'plant.groups.intro',
   lookups: { segments, machines },
-  toggle: { labelKey: 'plant.groups.hide', inverted: true },
+  toggle: { labelKey: 'plant.groups.hide', inverted: true, wordKey: 'plant.groups.hideWord' },
   hidden: { hidden: 'The row switch is this flag; the sheet never edits it.' },
   fields: [
+    { name: 'name', labelKey: 'plant.groups.name', required: true },
     {
       name: 'segmentId',
       labelKey: 'plant.groups.segment',
@@ -274,13 +292,10 @@ export const groupsSpec: CrudSpec<GroupReply> = {
         rowsOf<SegmentReply>(c, 'segments').map((s) => ({ value: s.id, label: s.name })),
     },
     { name: 'code', labelKey: 'plant.groups.code', required: true, addOnly: true },
-    { name: 'name', labelKey: 'plant.groups.name', required: true },
     { name: 'sort', labelKey: 'plant.groups.sort', kind: 'number' },
   ],
-  look: (row, c) => ({
-    title: row.name,
-    sub: c.t(row.hidden ? 'plant.groups.hidden' : 'plant.groups.shown'),
-  }),
+  // The name alone: "Shown" under it repeated the Shown column beside it (29 Dec).
+  look: (row) => ({ title: row.name }),
   columns: [
     {
       labelKey: 'plant.groups.segment',

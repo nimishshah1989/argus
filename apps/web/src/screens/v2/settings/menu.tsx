@@ -1,7 +1,7 @@
 /* eslint-disable i18next/no-literal-string -- routes, ids and class names only; every visible word goes through t() */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { Icon } from '../../../ui/v2/icons.js';
 import { Segmented } from '../../../ui/v2/segmented.js';
@@ -10,7 +10,7 @@ import { guideText } from './guide.js';
 import { countLabel } from './jobs.js';
 import { entriesOf, entryOf, matches, type Entry } from './menu-model.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
-import { backTo } from './back.js';
+import { backTo, SETTINGS_EMERGENCIES } from './back.js';
 import { PLANT_GROUPS, type PlantGroup, type PlantPage, type PlantPageSpec } from './pages.js';
 
 /** What this login may open beyond the plant pages: each adds a link under its heading. */
@@ -53,6 +53,9 @@ function outLinks(group: PlantGroup, rights: MenuRights) {
   const all = PLANT_GROUPS.flatMap((g) => linksOf(g, rights).map((link) => ({ link, g })));
   return all.filter(({ link, g }) => (HOME[link.to] ?? g) === group).map(({ link }) => link);
 }
+
+/** The Emergencies log opened from here keeps the Settings menu (`?in=settings`, 29 Dec); the rest open as they are. */
+const hrefOf = (to: string) => (to === '/analytics/emergencies' ? SETTINGS_EMERGENCIES : to);
 
 type T = ReturnType<typeof useTranslation>['t'];
 const entryLabel = (e: Entry, t: T) => t(e.head.entryKey ?? e.head.key);
@@ -141,9 +144,17 @@ function Heading(
       phone={p.phone}
     />
   ));
+  // A page listed here that lives elsewhere is marked while it is open, like the plant pages (29 Dec).
+  const location = useLocation();
+  const here = location.pathname + location.search;
   const links = p.out.map((link) => (
     <li key={link.to}>
-      <Link to={link.to}>{t(link.key)}</Link>
+      <Link
+        to={hrefOf(link.to)}
+        aria-current={here.startsWith(hrefOf(link.to)) ? 'page' : undefined}
+      >
+        {t(link.key)}
+      </Link>
     </li>
   ));
   return (

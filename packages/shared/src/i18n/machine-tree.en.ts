@@ -66,6 +66,10 @@ export const machineTreeEn = {
   'machineTree.bulk.boardShow': 'Show on live board',
   'machineTree.bulk.boardShow.title': 'Show {{count}} machines on the live board?',
   'machineTree.bulk.boardShow.hint': 'They appear on the live board again in their own segment.',
+  'machineTree.bulk.criticality': 'Set criticality',
+  'machineTree.bulk.criticality.title': 'Set the criticality of {{count}} machines',
+  'machineTree.bulk.criticality.hint':
+    'Criticality and the kind of stop set a breakdown’s severity (Settings > Severity and SLA). A machine not set counts as B.',
   'machineTree.bulk.boardHide': 'Hide from live board',
   'machineTree.bulk.boardHide.title': 'Hide {{count}} machines from the live board?',
   'machineTree.bulk.boardHide.hint':

@@ -242,28 +242,23 @@ export const loginsSpec: CrudSpec<LoginAdmin> = {
       cell: (row, c) => loginRoleText(row, c),
       sortKey: (row, c) => loginRoleText(row, c),
     },
+    // One cell for who uses the login (29 Dec, to fit a laptop): the person, or "Shared" with the phone's cell.
     {
-      labelKey: 'people.login.sharedCol',
-      cell: (row, c) =>
-        row.shared ? <KeyPill text={c.t('people.login.shared')} tone="neutral" /> : '',
-      sortKey: (row) => (row.shared ? '0' : '1'),
-    },
-    {
-      labelKey: 'people.person',
+      labelKey: 'people.login.usedBy',
       cell: (row, c) => {
+        if (row.shared)
+          return (
+            <span className="v2-row v2-gap-6">
+              <KeyPill text={c.t('people.login.shared')} tone="neutral" />
+              {row.cell ? (
+                <EntityChip kind="cell" id={row.cell} label={cellText(row.cell, c)} />
+              ) : null}
+            </span>
+          );
         const person = personOf(c, row.personId);
         return person ? <EntityChip kind="person" id={person.id} label={person.name} /> : '';
       },
-      sortKey: (row, c) => personName(c, row.personId),
-    },
-    {
-      labelKey: 'people.cell',
-      cell: (row, c) =>
-        row.shared && row.cell ? (
-          <EntityChip kind="cell" id={row.cell} label={cellText(row.cell, c)} />
-        ) : (
-          ''
-        ),
+      sortKey: (row, c) => (row.shared ? `0${row.cell ?? ''}` : `1${personName(c, row.personId)}`),
     },
     {
       labelKey: 'people.lastSignIn',

@@ -131,7 +131,7 @@ function CopyRoster() {
   }
 
   return (
-    <div className="v2-card v2-stack v2-gap-6">
+    <div className="v2-card v2-pad v2-stack v2-gap-6">
       <div className="v2-crud-actions">
         <label className="v2-crud-field" htmlFor="roster-copy-date">
           {t('plant.roster.copyDate')}

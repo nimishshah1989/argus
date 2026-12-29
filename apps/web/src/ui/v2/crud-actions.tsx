@@ -277,6 +277,9 @@ function SecondButton<Row extends CrudRow>(p: RowButtonProps<Row>) {
         onClick={p.onToggle}
       >
         <span aria-hidden className="v2-switch-track" />
+        {spec.toggle.wordKey ? (
+          <span className="v2-switch-word">{t(spec.toggle.wordKey)}</span>
+        ) : null}
       </button>
     );
   return (

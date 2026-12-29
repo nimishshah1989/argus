@@ -82,6 +82,7 @@ export const pmEn = {
   'pm.plans.field.lastMeterReading': 'Last meter reading',
   'pm.plans.field.lastDone': 'Last done',
   'pm.plans.field.nextDue': 'Next due',
+  'pm.plans.lastOn': 'last {{date}}',
   'pm.plans.field.checklist': 'Checklist',
   'pm.plans.categoryPlan': '{{category}} category',
   'pm.plans.noTarget': 'No machine or category',

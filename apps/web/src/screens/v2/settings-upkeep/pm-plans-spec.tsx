@@ -96,42 +96,31 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
     createdAt:
       'The plan’s clock anchor; an imported plan may start in the future, so the form never edits it.',
   },
-  look: (row, c) => ({
-    title: row.title,
-    sub: [
-      targetText(row, c),
-      row.intervalDays ? c.t('pm.plans.intervalDays', { days: row.intervalDays }) : null,
-      nextDate(row, c) ? c.t('pm.plans.nextDueOn', { date: nextDate(row, c)! }) : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
-    chip: row.checklist.length ? c.t('pm.plans.items', { count: row.checklist.length }) : undefined,
-  }),
+  // The machine sits under the title (two short facts in one cell, like People), so the list fits a laptop (29 Dec).
+  look: (row, c) => ({ title: row.title, sub: targetText(row, c) }),
   columns: [
-    {
-      labelKey: 'pm.plans.field.machine',
-      cell: (row, c) => targetText(row, c),
-      sortKey: (row, c) => targetText(row, c),
-    },
+    // Short cells so the list fits a laptop (29 Dec): the header names the unit, and the next and last dates share
+    // one cell, the next one first.
     {
       labelKey: 'pm.plans.field.interval',
-      cell: (row, c) =>
-        row.intervalDays ? c.t('pm.plans.intervalDays', { days: row.intervalDays }) : '',
+      cell: (row) => row.intervalDays ?? '',
       sortKey: (row) => row.intervalDays ?? 0,
     },
     {
       labelKey: 'pm.plans.field.nextDue',
-      cell: (row, c) => nextDate(row, c) ?? '',
+      cell: (row, c) => (
+        <>
+          {nextDate(row, c) ?? ''}
+          {row.lastDoneOn ? (
+            <span className="v2-crud-sub">{c.t('pm.plans.lastOn', { date: row.lastDoneOn })}</span>
+          ) : null}
+        </>
+      ),
       sortKey: (row, c) => nextDate(row, c) ?? '',
     },
     {
-      labelKey: 'pm.plans.field.lastDone',
-      cell: (row) => row.lastDoneOn ?? '',
-      sortKey: (row) => row.lastDoneOn ?? '',
-    },
-    {
       labelKey: 'pm.plans.field.checklist',
-      cell: (row, c) => c.t('pm.plans.items', { count: row.checklist.length }),
+      cell: (row) => row.checklist.length,
       sortKey: (row) => row.checklist.length,
     },
   ],

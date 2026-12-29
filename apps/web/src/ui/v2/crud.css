@@ -92,6 +92,10 @@
 .v2-switch[aria-checked='true'] .v2-switch-track::after {
   left: 22px;
 }
+.v2-switch-word {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
 .v2-switch:disabled {
   cursor: default;
   opacity: 0.6;

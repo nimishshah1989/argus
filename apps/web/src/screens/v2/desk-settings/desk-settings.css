@@ -1,0 +1,88 @@
+/* Severity and SLA (29 Dec): its cards laid out like the other Settings pages. Before, the matrix and the SLA times
+   were bare lines with no padding: "A Machine stopped severity S1", "Acknowledge minutes10". Tokens only. */
+.v2-dset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-gap);
+}
+.v2-dset .v2-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding: var(--space-v2-pad);
+}
+.v2-dset .v2-card p {
+  margin: 0;
+}
+.v2-dset .v2-card > p:first-of-type {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-dset .v2-btn {
+  align-self: flex-start;
+}
+.v2-dset select,
+.v2-dset input[type='number'] {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-dset-matrix {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: var(--space-v2-inner);
+}
+.v2-dset-matrix > label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 9px;
+}
+.v2-dset-matrix > label > select {
+  margin-left: auto;
+}
+.v2-dset form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-dset fieldset {
+  display: grid;
+  grid-template-columns: 40px repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid var(--color-v2-line);
+}
+.v2-dset fieldset > legend {
+  float: left;
+  padding: 0;
+  font-weight: 600;
+}
+.v2-dset fieldset > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-dset fieldset input[type='number'] {
+  width: 6rem;
+}
+.v2-dset fieldset meter {
+  flex: 1;
+  min-width: 48px;
+}
+.v2-dset .v2-card ul {
+  margin: 0;
+  padding-left: 18px;
+}

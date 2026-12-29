@@ -2,38 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 import { getMe } from '../../../api.js';
-import { holds } from '../../../data/index.js';
 import { useWide } from '../../../patterns/wide.js';
-import { canSetUpCompany } from '../../settings/jobs-access.js';
 import { canSeeJobs, useFailedCount } from './jobs.js';
-import { readsAnalytics } from '../../../roles.js';
-import { PLANT_PAGES, type PlantPage, type PlantPageSpec } from './pages.js';
+import { type PlantPage, type PlantPageSpec } from './pages.js';
 import { EntityShell } from '../entity/EntityShell.js';
 import { useNav } from '../nav.js';
-import type { NavItem } from '../../../ui/v2/shell.js';
 import { settingsAccess } from './model.js';
 import { V2_VIEWS } from './registry.js';
 import { SettingsGuide } from './guide.js';
-import { EntryTabs, SettingsMenu, SettingsRail, type MenuRights } from './menu.js';
+import { EntryTabs, SettingsMenu, type MenuRights } from './menu.js';
+import { railOf, rightsOf, visiblePages } from './rail.js';
 import './settings.css';
 
 export { linksOf, type MenuRights } from './menu.js';
-
-/** The rights `linksOf` reads, from the login's role. */
-const rightsOf = (role: string | undefined): MenuRights => ({
-  sla: holds(role, 'settings.sla'),
-  emergencies: holds(role, 'emergency.close'),
-  checklist: role !== undefined && readsAnalytics(role),
-});
-
-/** Each page is listed for who holds its right (ADR 0130); Jobs also keeps its own rule (never support staff). */
-const visiblePages = (user: Parameters<typeof canSeeJobs>[0]) =>
-  PLANT_PAGES.filter(
-    (p) =>
-      holds(user?.role, p.needs) &&
-      (!p.needsJobsAccess || canSeeJobs(user)) &&
-      (!p.needsPeopleAccess || canSetUpCompany(user)),
-  );
 
 /** Where wide Settings opens: Machines when this login may see it, else the first page it may. */
 function firstPage(user: Parameters<typeof canSeeJobs>[0]): string {
@@ -82,19 +63,6 @@ function Allowed(props: {
       )}
       {phoneMenu ? null : <PageBody page={page} pages={pages} />}
     </>
-  );
-}
-
-/** The Settings menu in the rail's place: the pages this login may open, and the Desk link from the app menu. */
-function railOf(
-  user: Parameters<typeof canSeeJobs>[0] | undefined,
-  nav: NavItem[],
-  rows: { failed: number; page: PlantPage; phone: boolean },
-) {
-  if (!user) return undefined;
-  const desk = nav.find((item) => item.end);
-  return (
-    <SettingsRail pages={visiblePages(user)} rights={rightsOf(user.role)} desk={desk} {...rows} />
   );
 }
 
