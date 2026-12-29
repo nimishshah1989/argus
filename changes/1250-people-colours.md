@@ -1,1 +1,1 @@
-Settings > People: each level has its own colour, Access says Full, Some or a dash in one column per part of the app, the list opens sorted by team (heads first, switched-off people last) with chips for who can sign in, and one Upload from Excel button holds both files.
+Settings > People: each level has its own colour, Access lists the parts a person can open on one line ("Floor ✓", "Desk some"), the list opens sorted by team (heads first, switched-off people last) with chips for who can sign in, and the three buttons sit on one line. Nothing moved.

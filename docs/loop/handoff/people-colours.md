@@ -1,6 +1,7 @@
-# Handoff: People colours, Access words, team order (29 Dec)
+# Handoff: People colours, Access on one line, team order (29 Dec)
 
-- Done: level pill per level (`data-people-level`, a global `[data-level]` heat rule clashed), Access as four columns of Full/Some/dash, kit `CrudColumn.initialSort` + `group`, status chips, one Upload button (`UploadBody` from setup/Upload.tsx), phone layout name + level + button.
-- Checked locally with 110 people (82 added, 9 switched-off floor-phone people): no sideways scroll at 1440 or 390.
-- Seed: plan/people-colours-seed (unit tests for columns, order, chips; scope doc).
-- Unverified: e2e and gallery suites (CI only); 1280 and 1728 widths.
+- Done: level pill per level (`data-people-level`; a global `[data-level]` heat rule clashed), Access one column with "Floor ✓ / Desk some" labels (none left out), kit `CrudColumn.initialSort` + `group`, status chips, three buttons on one line (`setup/upload-body.tsx`), 7 px cell padding so the 7 columns fit 1280 px, phone = name + level + button.
+- Same columns, buttons and filters as before (Nimish 17:57Z: nothing moves, Bhaven uses it).
+- Checked locally with 110 people: table width = card at 1280 (958), 1440 (1118), 1728 (1406); no sideways scroll at 390.
+- Seed: plan/people-colours-seed (tests for team order, chips, removed-name tag; scope doc).
+- Unverified: e2e and gallery suites (CI only).

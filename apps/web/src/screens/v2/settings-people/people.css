@@ -47,28 +47,47 @@
 .v2-crud tr:has(.v2-people-level-pill[data-people-level='off']) td:not(.v2-row-action) {
   color: var(--color-v2-ink-3);
 }
-/* One part of the app in words: Full (strong, with a tick), Some (normal), a faint dash for none. */
-.v2-people-area-word {
+/* Access in one column: small even labels on one line, a part the person cannot open left out (29 Dec). */
+.v2-people-access {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 9px;
+}
+.v2-people-area {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  white-space: nowrap;
+  gap: 3px;
   font-size: var(--text-v2-label);
-  color: var(--color-v2-ink-2);
-}
-.v2-people-area-word[data-state='on'] {
-  color: var(--color-v2-ink);
   font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-v2-ink);
 }
-.v2-people-area-word[data-state='off'] {
+.v2-people-some {
+  font-weight: 400;
   color: var(--color-v2-ink-3);
 }
+/* Seven columns fit a 1280 px laptop (29 Dec): 7 px cell padding, and the name keeps room for a short first and last
+   name on one line. */
+.v2-app
+  .v2-crud
+  .v2-table:has(.v2-people-level-pill):has(.v2-row-action)
+  :is(th, td):not(.v2-row-action) {
+  padding-inline: 7px;
+}
+.v2-table:has(.v2-people-level-pill) :is(th, td):nth-child(2) {
+  min-width: 104px;
+}
 /* On a phone (29 Dec checklist: tables become a clear short list): name, level and the row's button only. The team is
-   the Team filter's and the four parts are on the person's page; ticking many people is a laptop job. */
+   the Team filter's, shift, access and phone are on the person's page; ticking many people is a laptop job. */
 @media (max-width: 640px) {
   .v2-table:has(.v2-people-level-pill)
-    :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(n + 5)):not(.v2-row-action) {
+    :is(th, td):is(:nth-child(1), :nth-child(3), :nth-child(4), :nth-child(n + 6)):not(
+      .v2-row-action
+    ) {
     display: none;
+  }
+  .v2-table:has(.v2-people-level-pill) :is(th, td):nth-child(2) {
+    min-width: 0;
   }
   .v2-table:has(.v2-people-level-pill) {
     min-width: 0;

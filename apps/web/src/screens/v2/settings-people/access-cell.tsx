@@ -5,7 +5,7 @@ import type { AccessRole } from '@uptimo/shared/access';
 import type { LoginAdmin } from '@uptimo/shared/people';
 import './people.css';
 import { Icon } from '../../../ui/v2/icons.js';
-import { areaState, type AreaId, type SwitchState } from './areas.js';
+import { AREA_IDS, areaState, type SwitchState } from './areas.js';
 import { standingOf, type Level } from './levels.js';
 
 /** The access map and logins the list's Access column reads; the page provides them once for every row. */
@@ -73,53 +73,55 @@ export function levelWord(state: LevelState, t: (key: string) => string, own?: s
 /**
  * The person's level as a coloured pill, one colour per level and the same on every row (29 Dec, Nimish: "a properly
  * colour coded list"), with the word always inside so colour never says it alone. No login is amber with its icon;
- * switched off is grey. Under it, in grey, when they last signed in.
+ * switched off is grey.
  */
 export function LevelCell({ personId, active }: { personId: string; active: boolean }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { roles, logins } = useContext(AccessData);
   const state = levelState({ id: personId, active }, roles, logins);
   const login = personalLogin(logins, personId);
   const own = state === 'own' && login ? standingOf(login, roles).role?.name : undefined;
-  const seen =
-    login?.active && login.lastSignInAt ? shortDay(login.lastSignInAt, i18n.language) : null;
   return (
-    <>
-      <span className="v2-people-level-pill" data-people-level={state}>
-        {state === 'none' ? <Icon name="alert" size={12} /> : null}
-        {levelWord(state, t, own ?? undefined)}
-      </span>
-      {state === 'off' || state === 'none' ? null : (
-        <span className="v2-crud-sub">
-          {seen ? t('people.seen', { when: seen }) : t('people.seen.never')}
-        </span>
-      )}
-    </>
+    <span className="v2-people-level-pill" data-people-level={state}>
+      {state === 'none' ? <Icon name="alert" size={12} /> : null}
+      {levelWord(state, t, own ?? undefined)}
+    </span>
   );
 }
 
-const shortDay = (iso: string, language: string) =>
-  new Intl.DateTimeFormat(language === 'en' || !language ? 'en-IN' : language, {
-    day: 'numeric',
-    month: 'short',
-  }).format(new Date(iso));
-
 /**
- * One part of the app in its own column (29 Dec, Nimish: the dots and "(part)" read as weird formatting): a plain word
- * a first-time reader understands. "Full" with a tick for all of it, "Some" for part of it (the person's page lists
- * which), a faint dash for none, read out as "none".
+ * Access in one column (29 Dec, Nimish: the words at odd heights and "(part)" hanging under them looked weird): the parts
+ * the person can open, as small even labels on one line. "Floor ✓" for all of it, "Desk some" for part of it (the
+ * person's page lists which); a part they cannot open is left out.
  */
-export function AreaMark({ personId, area }: { personId: string; area: AreaId }) {
+export function AccessCell({ personId }: { personId: string }) {
   const { t } = useTranslation();
   const role = useStanding(personId)?.role;
   if (!role) return null;
-  const state = areaState(role.capabilities, area);
-  const words = t(`people.mark.${state}`, { area: t(`people.area.${area}`) });
   return (
-    <span className="v2-people-area-word" data-state={state} title={words}>
-      {state === 'on' ? <Icon name="check" size={12} /> : null}
-      <span aria-hidden="true">{t(`people.areaWord.${state}`)}</span>
-      <span className="v2-sr">{words}</span>
+    <span className="v2-people-access">
+      {AREA_IDS.map((area) => {
+        const state = areaState(role.capabilities, area);
+        if (state === 'off') return null;
+        return (
+          <span
+            key={area}
+            className="v2-people-area"
+            data-state={state}
+            title={t(`people.mark.${state}`, { area: t(`people.area.${area}`) })}
+          >
+            {t(`people.area.${area}`)}
+            {state === 'on' ? (
+              <>
+                <Icon name="check" size={12} />
+                <span className="v2-sr">{t('people.areaWord.on')}</span>
+              </>
+            ) : (
+              <span className="v2-people-some">{t('people.areaWord.part')}</span>
+            )}
+          </span>
+        );
+      })}
     </span>
   );
 }

@@ -13,8 +13,7 @@ import type { CrudChoice, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
-import { AreaMark, LevelCell, openWord, personHref } from './access-cell.js';
-import { AREA_IDS } from './areas.js';
+import { AccessCell, LevelCell, openWord, personHref } from './access-cell.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -31,24 +30,19 @@ const teamCell = (row: PersonAdmin, c: CrudCtx) =>
   row.cell
     ? `${teamOf(row, c)} · ${c.t('people.cellN', { cell: bareCell(row.cell) })}`
     : teamOf(row, c);
-/** Under the team, in grey: the cell and the shift when they are known (a missing one is left out, never "No cell"). */
-const cellShift = (row: PersonAdmin, c: CrudCtx) =>
-  [
-    row.cell ? c.t('people.cellN', { cell: bareCell(row.cell) }) : null,
-    row.defaultShift ? c.t('people.shiftCode', { code: row.defaultShift }) : null,
-  ]
-    .filter(Boolean)
-    .join(' · ');
-/** The team, and under it the cell and shift in grey (29 Dec: Shift is no longer a column of its own). */
+/** The team, and under it the cell in grey when there is one (a missing cell is left out, never "No cell"). */
 function TeamCell({ row, c }: { row: PersonAdmin; c: CrudCtx }) {
-  const sub = cellShift(row, c);
   return (
     <>
       {teamOf(row, c)}
-      {sub ? <span className="v2-crud-sub">{sub}</span> : null}
+      {row.cell ? (
+        <span className="v2-crud-sub">{c.t('people.cellN', { cell: bareCell(row.cell) })}</span>
+      ) : null}
     </>
   );
 }
+/** A value the person does not have yet: a quiet dash, not a warning on every row. */
+const Quiet = () => <span className="v2-sub">—</span>;
 /** A last sign-in reads as a plant date and time, the same day the audit filters use. */
 const signInText = (iso: string | null, c: CrudCtx) =>
   iso ? formatDateTime(iso, c.timeZone, true) : c.t('people.never');
@@ -138,12 +132,12 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       choices: shiftChoices,
     },
   ],
-  // 29 Dec, second pass (Nimish: "a properly colour coded list with some sense of sorting"): the list opens grouped by
-  // team, heads first and switched-off people last; the level is a coloured pill; each part of the app has its own
-  // narrow column of dots; the phone, mostly missing, sits under the name when there is one instead of a column of dashes.
+  // 29 Dec, second pass (Nimish: "a properly colour coded list with some sense of sorting"; then "don't move stuff
+  // around", Bhaven already uses it): the same columns in the same places; the level is a coloured pill, Access says
+  // Full or some in words on one line, and the list opens grouped by team, heads first, switched-off people last.
   look: (row, c) => ({
     title: row.name,
-    sub: [row.title, row.phone?.trim() || null].filter(Boolean).join(' · '),
+    sub: row.title ?? undefined,
     tag: row.pending ? (
       <KeyPill text={c.t('people.pending')} tone="risk" icon="alert" />
     ) : undefined,
@@ -157,18 +151,25 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       initialSort: 'asc',
     },
     {
+      labelKey: 'people.shift',
+      cell: (row, c) =>
+        row.defaultShift ? c.t('people.shiftCode', { code: row.defaultShift }) : <Quiet />,
+      sortKey: (row) => row.defaultShift ?? '',
+    },
+    {
       labelKey: 'people.level',
       cell: (row) => <LevelCell personId={row.id} active={row.active} />,
     },
-    ...AREA_IDS.map((area) => ({
-      labelKey: `people.area.${area}` as const,
-      cell: (row: PersonAdmin) => <AreaMark personId={row.id} area={area} />,
-    })),
+    { labelKey: 'people.access', cell: (row) => <AccessCell personId={row.id} /> },
+    {
+      labelKey: 'people.phoneShort',
+      cell: (row) => (row.phone?.trim() ? row.phone : <Quiet />),
+      sortKey: (row) => row.phone ?? '',
+    },
   ],
   search: {
     labelKey: 'people.search',
-    text: (row, c) =>
-      `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''} ${row.title ?? ''} ${cellShift(row, c)}`,
+    text: (row) => `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''} ${row.title ?? ''}`,
   },
   selects: (c) => [
     {

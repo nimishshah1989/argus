@@ -44,37 +44,47 @@ function AdminOnly({ children }: { children: React.ReactNode }) {
   return role && !holds(role, 'people.manage') ? <NoAccess /> : children;
 }
 
+type UploadStep = typeof PEOPLE_STEP | typeof LOGINS_STEP;
+
 /**
- * The page's two buttons on one line (29 Dec, Nimish: "no point having the third button on the second line"): Add person,
- * and one Upload from Excel that opens the People file and the Logins file together, one under the other.
+ * Add person, Upload People from Excel and Upload Logins from Excel on one line (29 Dec, Nimish: "no point having the
+ * third button on the second line"). Each upload opens under the line, one at a time; the names stay as Bhaven knows them.
  */
 function PeopleTools({ add }: { add: { label: string; open: () => void } }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<UploadStep | null>(null);
   const body = useId();
+  const toggle = (step: UploadStep) => (
+    <button
+      type="button"
+      className={tierClass('ghost')}
+      aria-expanded={open === step}
+      aria-controls={body}
+      onClick={() => setOpen(open === step ? null : step)}
+    >
+      {open === step
+        ? t('setup.panel.close')
+        : t('setup.panel.openNamed', { step: t(`setup.step.${step}`) })}
+    </button>
+  );
   return (
-    <section className="v2-setup-step v2-setup-panel" aria-label={t('people.upload')}>
+    <section className="v2-setup-step v2-setup-panel" aria-label={t('setup.panel.open')}>
       <div className="v2-setup-actions">
         <Button tier="primary" onClick={add.open}>
           {add.label}
         </Button>
-        <button
-          type="button"
-          className={tierClass('ghost')}
-          aria-expanded={open}
-          aria-controls={body}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? t('people.upload.close') : t('people.upload')}
-        </button>
+        {toggle(PEOPLE_STEP)}
+        {toggle(LOGINS_STEP)}
       </div>
+      {/* Both stay mounted while closed, so a chosen file is not lost (as the kit's upload panel). */}
       <div id={body} className="v2-setup-fold" hidden={!open}>
-        <Panel title={t('setup.step.people')}>
-          <UploadBody step={PEOPLE_STEP} />
-        </Panel>
-        <Panel title={t('setup.step.logins')}>
-          <UploadBody step={LOGINS_STEP} />
-        </Panel>
+        {([PEOPLE_STEP, LOGINS_STEP] as const).map((step) => (
+          <div key={step} hidden={open !== step}>
+            <Panel title={t('setup.panel.openNamed', { step: t(`setup.step.${step}`) })}>
+              <UploadBody step={step} />
+            </Panel>
+          </div>
+        ))}
       </div>
     </section>
   );

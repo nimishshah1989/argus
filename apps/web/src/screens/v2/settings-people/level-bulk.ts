@@ -108,14 +108,15 @@ export function withLevels(
   client: QueryClient,
   t: TFunction,
 ): CrudSpec<PersonAdmin> {
-  const [team, level, ...rest] = spec.columns ?? [];
+  const sorts: Record<string, (row: PersonAdmin) => string> = {
+    'people.teamCell': (row) => teamOrder(row, access),
+    'people.level': (row) => padded(rankOf(row, access)),
+  };
   return {
     ...spec,
-    columns: [
-      ...(team ? [{ ...team, sortKey: (row: PersonAdmin) => teamOrder(row, access) }] : []),
-      ...(level ? [{ ...level, sortKey: (row: PersonAdmin) => padded(rankOf(row, access)) }] : []),
-      ...rest,
-    ],
+    columns: (spec.columns ?? []).map((column) =>
+      sorts[column.labelKey] ? { ...column, sortKey: sorts[column.labelKey] } : column,
+    ),
     filter: { allKey: 'people.chip.all', options: () => [], of: () => null },
     chips: statusChips(access),
     selects: (c) => [...(spec.selects?.(c) ?? []), levelSelect(access)],
