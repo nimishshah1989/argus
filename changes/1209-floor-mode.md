@@ -1,0 +1,1 @@
+Floor Mode phones now report to Uptimo: workers' phones pair by QR code, send their shift events into a log nobody can edit, and HR gets a live problems-first list, a person's day with notes, alerts (left without exit code, protection off, stopped reporting) and an Excel export (ADR 0340, PR #1209). Screens follow in the next PR.
