@@ -74,11 +74,11 @@ export const reviewEn = {
   'review.today.response': 'Response and repair time',
   'review.today.response.sub': 'Breakdowns on {{scope}} machines, {{from}} to {{to}}.',
   'review.today.response.avg': 'Average response time',
-  'review.today.response.meaning': 'from a breakdown being reported to work starting',
+  'review.today.response.meaning': 'Minutes from a breakdown being reported to work starting',
   'review.today.response.more':
     'Only breakdowns with clock times count; rows loaded from the old log have none.',
   'review.today.repair.avg': 'Average hands-on repair time',
-  'review.today.repair.meaning': 'hands-on minutes per breakdown',
+  'review.today.repair.meaning': 'Hands-on minutes per breakdown',
   'review.today.repair.more':
     'Time someone worked on the machine; waiting for parts or a vendor is not counted.',
   'review.today.response.basis': 'From {{n}} breakdowns with this time recorded',

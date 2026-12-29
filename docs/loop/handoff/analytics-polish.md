@@ -61,7 +61,7 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Forecast Lab: the outlier line names its measure ("Actual hours: Jun 26 has 660.4, 2.5× the average of the others"),
   so the figure in brackets can't be read as the average.
 
-## Round 7 (this PR, seed plan/analytics-polish-r7-seed), from the third walk
+## Round 7 (PR 1281, merged 29 Dec 22:52Z, seed plan/analytics-polish-r7-seed), from the third walk
 
 - The outlier line on every v2 screen reads "Shift C: 40 h, 4.0× the average of the others." It used to read "...the
   average of the others (40 h)", which made the value look like the average (Checklist "(210)", BD % and PM split,
@@ -71,6 +71,13 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Manpower: the Team Members Tracked yardstick reads "59% of the 56 are on the team" (was "59% of 56" under 56).
 - Left: "Spare cost is blank on 3514 breakdowns" and "atc" on Team Focus and Action Center are engine text pinned by
   fixtures/answer-key/team-focus.json; "8.13 /day" comes from the kit's meaning units (ui/meaning).
+
+## Round 8 (this PR)
+
+- Today, Response and repair cards: the second line starts a sentence of its own ("Minutes from a breakdown being
+  reported to work starting", "Hands-on minutes per breakdown"), so it no longer reads as a loose half of the line above.
+- Monthly and Annual report: when the longest breakdown is a near tie with the next, the line says "about as long as the
+  next longest" instead of "1.0× the next longest".
 
 ## Handed to the shared-parts thread (kit)
 

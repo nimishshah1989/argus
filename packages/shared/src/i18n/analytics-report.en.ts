@@ -29,6 +29,7 @@ export const analyticsReportEn = {
   'monthly-report.rankOnly': '{name}: {hours} h.',
   'monthly-report.againstColumn': 'Against {month}',
   'monthly-report.longest': '{machine} on {date}: {hours} h, {times}× the next longest.',
+  'monthly-report.longestTie': '{machine} on {date}: {hours} h, about as long as the next longest.',
   'monthly-report.longestOnly': '{machine} on {date}: {hours} h.',
   'monthly-report.team': '{name} attended {share} of breakdowns.',
   'monthly-report.added':
