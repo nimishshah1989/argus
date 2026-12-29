@@ -9,8 +9,8 @@ export interface FormField {
   multiline?: boolean;
   /** Longest text the server accepts; the box stops there so a queued command is never refused. */
   maxLength?: number;
-  /** `choice` picks one of `choices` (a bar for up to four, a menu for more); `time` is HH:MM; `date` is a day. */
-  kind?: 'text' | 'time' | 'date' | 'choice';
+  /** `choice` picks one of `choices` (a bar for up to four, a menu for more); `time` is HH:MM; `date` is a day; `number` takes digits only. */
+  kind?: 'text' | 'time' | 'date' | 'choice' | 'number';
   choices?: { value: string; label: string }[];
 }
 export interface FormSheetProps {
@@ -85,6 +85,13 @@ export function switchFields<Row extends CrudRow>(
 /** True when a required field is empty after trimming: the only check the client makes (the server validates the rest). */
 export function missingRequired(fields: FormField[], values: Record<string, string>): boolean {
   return fields.some((f) => f.required && (values[f.name] ?? '').trim() === '');
+}
+
+/** The labels of the required fields still empty, in form order: what a held Save tells the person to fill. */
+export function missingLabels(fields: FormField[], values: Record<string, string>): string[] {
+  return fields
+    .filter((f) => f.required && (values[f.name] ?? '').trim() === '')
+    .map((f) => f.label);
 }
 
 /** Why the submit waits, or null when it may be sent; offline wins over everything (writes are never queued here). */

@@ -102,7 +102,7 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
     { name: 'startsOn', labelKey: 'plant.registers.startsOn', kind: 'date' },
     { name: 'endsOn', labelKey: 'plant.registers.endsOn', kind: 'date' },
     { name: 'dueOn', labelKey: 'plant.registers.dueOn', kind: 'date' },
-    { name: 'leadDays', labelKey: 'plant.registers.leadDays' },
+    { name: 'leadDays', labelKey: 'plant.registers.leadDays', kind: 'number' },
     {
       name: 'ownerPersonId',
       labelKey: 'plant.registers.owner',

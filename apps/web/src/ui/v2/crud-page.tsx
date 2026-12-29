@@ -177,14 +177,22 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         cell: (r) => textOf(r, f.name),
         sortBy: (r) => textOf(r, f.name),
       }));
+  // A list whose rows cannot be switched off (toggle: false, the machines) has no On/Off column: it read as a second
+  // "Status" beside the machine's own (29 Dec sweep).
+  const onOff: Column<Row>[] =
+    spec.toggle === false
+      ? []
+      : [
+          {
+            key: 'status',
+            label: t('kit.crud.status'),
+            cell: (r) => t(r.active ? 'kit.crud.on' : 'kit.crud.off'),
+          },
+        ];
   return [
     ...cols,
     ...rest,
-    {
-      key: 'status',
-      label: t('kit.crud.status'),
-      cell: (r) => t(r.active ? 'kit.crud.on' : 'kit.crud.off'),
-    },
+    ...onOff,
     {
       key: 'actions',
       label: t('kit.crud.actions'),

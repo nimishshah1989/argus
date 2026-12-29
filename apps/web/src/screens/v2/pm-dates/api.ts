@@ -70,6 +70,14 @@ export const putPmPeople = (
 /** The plans with their checklists: maintenance planners can read them; anyone else gets a refusal and sees none. */
 export const listPmPlans = (): Promise<{ items: PmPlanReply[] }> =>
   http('/api/v1/settings/pm-plans');
+/** One machine's own plan and its type's fallback plan: what a machine page needs, without every other checklist. */
+export const listMachinePmPlans = (
+  machineId: string,
+  category: string,
+): Promise<{ items: PmPlanReply[] }> =>
+  http(
+    `/api/v1/settings/pm-plans?machineId=${encodeURIComponent(machineId)}&category=${encodeURIComponent(category)}`,
+  );
 
 export const figuresKey = (period: { from: string; to: string }) =>
   ['pm-dates', 'figures', period.from, period.to] as const;

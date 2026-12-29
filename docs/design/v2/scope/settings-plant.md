@@ -22,3 +22,6 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 - 22 Dec sweep (Nimish, "fix all pending points"): the page kept a second, older Add machine form (free-text type, no category or capacity). Its Add machine button now opens the Machines register with its Add machine already open, so the plant has one form. Nothing is lost: editing and switching off stay here.
 
 - 23 Dec (design rhythm, upgrade 13): on a desk the grey line under a row's name, which only repeats the row's own columns, is cut to one line, so a row is two lines high (People rows 190 px to 57 px). The phone keeps the whole line. Nothing removed.
+
+- 29 Dec (settings button check): Machines drops the second "Status" (On) column, since a machine is not switched off
+  here; group Order takes numbers only; list search finds TC-03 from "TC3", "tc 03" or "TC03". Nothing was removed.

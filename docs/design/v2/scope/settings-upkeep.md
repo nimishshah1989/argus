@@ -48,3 +48,7 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Days that ask too much                                    | ADR 0278, second addendum | new   | Named above the list before the save                              |
 | What comes next on each machine                           | Nimish, 23 Dec            | new   | Table under the PMs                                               |
 | The bigger PM covers a smaller one                        | Nimish, 23 Dec            | new   | A tick on the form                                                |
+
+- 29 Dec (settings button check): day and minute boxes (PM interval, minutes, meter, lead days, ladder after and repeat)
+  take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
+  was removed.
