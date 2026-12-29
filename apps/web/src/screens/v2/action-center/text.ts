@@ -64,11 +64,12 @@ function withMachines(text: string, codes: readonly string[], names: Names): Poi
   const known = [...new Set(codes)].sort((a, b) => b.length - a.length);
   if (known.length === 0) return words(text);
   const found = new RegExp(`(?<![A-Za-z0-9-])(${known.map(escape).join('|')})(?![A-Za-z0-9-])`);
-  return text
-    .split(found)
-    .flatMap((part, at) =>
-      at % 2 === 1 ? [{ text: part, entity: names.machine(part) }] : words(part),
-    );
+  return text.split(found).flatMap((part, at) =>
+    at % 2 === 1
+      ? [{ text: part, entity: names.machine(part) }]
+      : // "TC-51: 36.5 hrs ..." would leave the colon floating after the chip's own gap.
+        words(at > 0 && part.startsWith(':') ? part.slice(1) : part),
+  );
 }
 
 /** What a nudge's own key says about its subject: the cell of a cell nudge, the person of a team nudge. */

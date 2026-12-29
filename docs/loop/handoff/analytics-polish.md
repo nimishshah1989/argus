@@ -28,6 +28,8 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
   when it only lists the series the legend already names (Forecast Lab).
 - Today: on the averages row the shorter heading sits on its tiles; "From 2,463 breakdowns".
 - Inbox bounce-back titles: "the same day as its fix" for 0 days, "1 day" singular.
+- Action Center: a machine chip at the start of a nudge no longer has a colon floating after it ("TC-51 36.5 hrs ...").
+- Annual report PM bars: "1 entry", not "1 entries"; the Worst month pill also works for a plant's first year (labels with no year).
 
 ## Handed to the shared-parts thread (kit)
 
