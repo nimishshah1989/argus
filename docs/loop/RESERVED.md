@@ -49,6 +49,9 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | PMa      | PM analytics and production's PM requests (PM20, PM11)    | 0135–0139  | 0315–0319                       |
 | Review3  | Bhaven's review, third block (Park, quarters)             | none       | 0320–0324                       |
 | Floor    | Floor Mode phones: HR live page, log, alerts, Excel       | 0150       | 0340                            |
+| People   | One People page: logins and access switches (29 Dec)      | 0151–0152  | 0341–0342                       |
+| Services | AMC, legal and calibration types with reminders           | 0153–0154  | 0343–0344                       |
+| Uploads  | Upload or add one on every list, column matching          | 0155–0156  | 0345–0346                       |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
