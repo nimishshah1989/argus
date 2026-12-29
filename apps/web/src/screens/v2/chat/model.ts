@@ -168,7 +168,12 @@ export function raisable(
   return kind === 'machine' && mayRaise && m.kind === 'text' && !m.deleted && !!m.body?.trim();
 }
 
-/** Where a raised ticket's chat opens: the floor's Chat tab on the floor, else Chat. */
+/** Where a raised ticket's chat opens: the floor's Chat tab on the floor, the Desk's on the Desk (ADR 0347), else Chat. */
 export function chatHref(pathname: string, threadId: string): string {
-  return `${pathname.startsWith('/floor') ? '/floor/chat' : '/chat'}?chat=${threadId}`;
+  const base = pathname.startsWith('/floor')
+    ? '/floor/chat'
+    : pathname.startsWith('/desk')
+      ? '/desk/chat'
+      : '/chat';
+  return `${base}?chat=${threadId}`;
 }

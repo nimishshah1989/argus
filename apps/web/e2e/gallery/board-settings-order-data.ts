@@ -27,6 +27,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: PM',
       'a: Team',
       'a: Chat',
+      'a: Actions',
       'a: Report',
       'a: Live',
       'a: Report a pro',

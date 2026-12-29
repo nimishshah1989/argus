@@ -14,7 +14,8 @@ import {
 import { SETUP_LISTS, SETUP_PER_MACHINE } from '@uptimo/shared/setup-lists';
 import { getMe } from '../../../api.js';
 import { holds } from '../../../data/index.js';
-import { Button } from '../../../ui/v2/button.js';
+import { Button, tierClass } from '../../../ui/v2/button.js';
+import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import {
   applySetupBatch,
@@ -131,7 +132,11 @@ function useUpload(step: SetupTemplateStep) {
   return { upload, check, checkColumns, read, load, reset: () => setUpload({ phase: 'idle' }) };
 }
 
-/** A file box that is emptied as soon as a file is picked, so the same file can be chosen again after a fix. */
+/**
+ * The file picker drawn as the kit's own button, on the line of the other buttons: the browser's file box stays in the
+ * page for keyboards, screen readers and tests, but is never drawn. It is emptied once a file is picked, so the same
+ * file can be chosen again after a fix; the picked file's name shows beside it.
+ */
 function FileBox(p: {
   label: string;
   name: string;
@@ -139,21 +144,27 @@ function FileBox(p: {
   disabled: boolean;
   onPick: (file: File | undefined) => void;
 }) {
+  const [picked, setPicked] = useState('');
   return (
-    <label className="v2-crud-field">
-      {p.label}
-      <input
-        type="file"
-        aria-label={p.name}
-        accept={p.accept}
-        disabled={p.disabled}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = '';
-          p.onPick(file);
-        }}
-      />
-    </label>
+    <span className="v2-setup-file">
+      <label className={tierClass('ghost')} aria-disabled={p.disabled || undefined}>
+        {p.label}
+        <input
+          className="v2-sr"
+          type="file"
+          aria-label={p.name}
+          accept={p.accept}
+          disabled={p.disabled}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            setPicked(file?.name ?? '');
+            p.onPick(file);
+          }}
+        />
+      </label>
+      {picked ? <span className="v2-crud-hint">{picked}</span> : null}
+    </span>
   );
 }
 
@@ -256,42 +267,60 @@ export function TemplateActions(p: {
   );
 }
 
-/** The template's columns and its two sample rows (S83), so a person sees a filled file before downloading one. */
-/** 🔒 a column the downloaded file fills and locks, ▾ one that picks from a list in the file (ADR 0346). */
-function markOf(step: SetupTemplateStep, column: SetupColumn): string {
-  if (SETUP_PER_MACHINE[step]?.locked.includes(column.key)) return ' 🔒';
-  return column.choices || SETUP_LISTS[step]?.[column.key] ? ' ▾' : '';
+/** The columns a downloaded file gives a dropdown, and those it fills and locks (ADR 0346), by their headings. */
+function filled(step: SetupTemplateStep): { lists: string; locked: string } {
+  const columns = SETUP_TEMPLATES[step];
+  const locked = SETUP_PER_MACHINE[step]?.locked ?? [];
+  const named = (test: (c: SetupColumn) => boolean) =>
+    columns
+      .filter(test)
+      .map((c) => c.header)
+      .join(', ');
+  return {
+    lists: named(
+      (c) => !locked.includes(c.key) && Boolean(c.choices || SETUP_LISTS[step]?.[c.key]),
+    ),
+    locked: named((c) => locked.includes(c.key)),
+  };
 }
 
+/** More columns than a phone or a narrow panel shows at once: the hint says the table scrolls. */
+const WIDE = 8;
+
+type Sample = { n: number; values: Readonly<Record<string, string>> };
+
+/** The template's columns and its two sample rows (S83), drawn as the kit's own table, so a person sees a filled file. */
 function TemplateLook({ step }: { step: SetupTemplateStep }) {
   const { t } = useTranslation();
-  const columns = SETUP_TEMPLATES[step];
+  const { lists, locked } = filled(step);
+  const columns: Column<Sample>[] = SETUP_TEMPLATES[step].map((c) => ({
+    key: c.key,
+    label: c.required ? `${c.header} *` : c.header,
+    cell: (row) => row.values[c.key] ?? '',
+  }));
+  const rows = SETUP_SAMPLES[step].map((values, n) => ({ n, values }));
+  const title = t('setup.panel.sample');
   return (
     <>
-      <p className="v2-crud-hint">{t('setup.panel.columns')}</p>
-      <div className="v2-setup-look">
-        <table className="v2-table" aria-label={t('setup.panel.sample')}>
-          <thead>
-            <tr>
-              {columns.map((c) => (
-                <th key={c.key} scope="col" title={c.help}>
-                  {c.required ? `${c.header} *` : c.header}
-                  {markOf(step, c)}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {SETUP_SAMPLES[step].map((row, i) => (
-              <tr key={i}>
-                {columns.map((c) => (
-                  <td key={c.key}>{row[c.key] ?? ''}</td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <p className="v2-crud-hint">
+        {[
+          t('setup.panel.columns'),
+          lists ? t('setup.panel.lists', { columns: lists }) : '',
+          locked ? t('setup.panel.locked', { columns: locked }) : '',
+          columns.length > WIDE ? t('setup.panel.wide', { n: columns.length }) : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      </p>
+      <DataTable
+        rows={rows}
+        rowKey={(row) => String(row.n)}
+        columns={columns}
+        filters={[]}
+        text={() => ''}
+        words={{ title, search: title, showing: '', noResults: '' }}
+        headed
+      />
     </>
   );
 }
@@ -321,7 +350,7 @@ export function UploadPanel({
   const name = t(`setup.step.${step}`);
   return (
     <section
-      className="v2-card v2-pad v2-setup-step v2-setup-panel"
+      className="v2-setup-step v2-setup-panel"
       aria-label={t('setup.panel.for', { step: name })}
     >
       <TemplateActions step={step} name={name} documents={false} lead={addButton}>
