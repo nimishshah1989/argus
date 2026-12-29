@@ -36,12 +36,13 @@ export function addApprovalGate(app: FastifyInstance, gate: ApprovalGate): void 
   gates.set(app, list);
 }
 
-export function approvalGateOf(
+/** Every gate on one route, in the order they were added: one route can wait for more than one kind. */
+export function approvalGatesOf(
   app: FastifyInstance,
   method: string,
   url: string | undefined,
-): ApprovalGate | undefined {
-  return gates.get(app)?.find((gate) => gate.method === method && gate.url === url);
+): ApprovalGate[] {
+  return (gates.get(app) ?? []).filter((gate) => gate.method === method && gate.url === url);
 }
 
 /** The header an approval's own replay carries: a one-time key made in this process for it. */

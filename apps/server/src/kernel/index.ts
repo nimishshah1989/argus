@@ -2,7 +2,7 @@ export { withTenant } from '@uptimo/db';
 export type { AuthContext } from './context.js';
 export {
   addApprovalGate,
-  approvalGateOf,
+  approvalGatesOf,
   approvedReplayOf,
   REPLAY_HEADER,
   replayKey,
