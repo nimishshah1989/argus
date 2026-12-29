@@ -19,6 +19,8 @@ test('the Breakdown log shows its document number and title', async ({ page }) =
 test('a technician reads the document head but cannot edit it', async ({ page }) => {
   await signIn(page, 'asha');
   await page.goto('/analytics/breakdowns');
-  await expect(page.locator('.v2-doc-head').getByText('Breakdown History', { exact: true })).toBeVisible();
+  await expect(
+    page.locator('.v2-doc-head').getByText('Breakdown History', { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit document details' })).toHaveCount(0);
 });
