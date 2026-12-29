@@ -39,6 +39,10 @@ class SelfTest(private val c: Context) {
             "Allow \"Alarms and reminders\" for Uptimo Floor in App info.")
         checks += Check("notification_access", "Holds back notifications from blocked apps", FloorNotifications.granted(c),
             "Setup step 6: allow Notification access.")
+        val outside = PhoneApps.compute(c).outsideDefaults
+        checks += Check("phone_apps_own", "Calling, SMS, home screen and keyboard are the phone's own apps", outside.isEmpty(),
+            "These Play Store apps are set as the phone's default and stay open on the floor: ${outside.joinToString()}. " +
+                "Set the phone's own apps as default.")
         val spaces = (c.getSystemService(android.os.UserManager::class.java)?.userProfiles?.size ?: 1)
         checks += Check("second_app_space", "No second app space (dual apps, clone, secure folder, work profile)", spaces <= 1,
             "This phone has a second app space. Apps there can't be blocked; remove it or use the locker.")

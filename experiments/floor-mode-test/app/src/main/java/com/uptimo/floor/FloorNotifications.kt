@@ -37,11 +37,8 @@ class FloorNotifications : NotificationListenerService() {
     }
 
     private fun allowedHere(p: Prefs): Set<String> {
-        val pm = packageManager
-        fun handlers(i: android.content.Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
-        val sms = FloorRules.smsApps + handlers(android.content.Intent(android.content.Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:")))
-        val dial = handlers(android.content.Intent(android.content.Intent.ACTION_DIAL))
-        return FloorRules.allowedNow(p.allow, p.allowSms, sms.toSet()) + dial
+        val apps = PhoneApps.get(this)
+        return FloorRules.allowedNow(p.allow, p.allowSms, apps.sms) + apps.dialers
     }
 
     override fun onCreate() { super.onCreate(); instance = this }

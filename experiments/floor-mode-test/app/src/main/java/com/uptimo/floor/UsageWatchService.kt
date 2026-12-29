@@ -69,29 +69,14 @@ class UsageWatchService : Service() {
         }
     }
 
-    /** Home screens, keyboards and dialers on this phone: always allowed. */
-    private val phoneAllowed: Set<String> by lazy {
-        val pm = packageManager
-        fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
-        val launchers = FloorRules.realLaunchers(
-            handlers(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)),
-            handlers(Intent(Settings.ACTION_SETTINGS)).toSet())
-        val dial = handlers(Intent(Intent.ACTION_DIAL))
-        val imm = getSystemService(android.view.inputmethod.InputMethodManager::class.java)
-        val keyboards = imm?.enabledInputMethodList?.map { it.packageName } ?: emptyList()
-        (launchers + dial + keyboards).toSet() - smsHere
-    }
+    /** Home screens and keyboards on this phone, plus dialers: always allowed. See [PhoneApps]. */
+    private val phoneAllowed: Set<String> get() = PhoneApps.get(this).let { it.homeAndKeyboards + it.dialers - it.sms }
 
     /** SMS apps on this phone: open on the floor only while the company allows SMS. */
-    private val smsHere: Set<String> by lazy {
-        FloorRules.smsApps + packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:")), 0).map { it.activityInfo.packageName }
-    }
+    private val smsHere: Set<String> get() = PhoneApps.get(this).sms
 
     /** Dialers and in-call screens: never covered for the camera (video calls). */
-    private val dialers: Set<String> by lazy {
-        packageManager.queryIntentActivities(Intent(Intent.ACTION_DIAL), 0).map { it.activityInfo.packageName }.toSet()
-    }
+    private val dialers: Set<String> get() = PhoneApps.get(this).dialers
 
     /** Allowed apps now: the company list, with SMS apps added or removed by the SMS switch. */
     private fun allowNow(p: Prefs): Set<String> = FloorRules.allowedNow(p.allow, p.allowSms, smsHere)
@@ -116,8 +101,10 @@ class UsageWatchService : Service() {
     private val pickerApps: Set<String> by lazy {
         val pm = packageManager
         fun handlers(i: Intent) = pm.queryIntentActivities(i, 0).map { it.activityInfo.packageName }
-        ((if (Prefs(this).cameraInUptimo) cameraApps else emptySet()) +
-            handlers(Intent(Intent.ACTION_GET_CONTENT).setType("*/*")) +
+        // Only the phone maker's own camera and file apps: a Play Store app that says it can pick
+        // files (a chat or cloud app) must not get 3 free minutes.
+        (PhoneApps.systemOnly(this, (if (Prefs(this).cameraInUptimo) cameraApps else emptySet()) +
+            handlers(Intent(Intent.ACTION_GET_CONTENT).setType("*/*"))) +
             listOf("com.google.android.documentsui", "com.android.documentsui",
                 "com.google.android.providers.media.module", "com.android.providers.media.module")).toSet()
     }
@@ -316,10 +303,11 @@ class UsageWatchService : Service() {
         if (lastMode == FloorRules.Mode.BLOCKING && !swept) { FloorNotifications.instance?.sweep(); swept = true }
         if (!hasUsageAccess(this)) {
             if (!usageMissingLogged) { p.log("Usage access is OFF, so nothing is blocked"); usageMissingLogged = true
+                startInForeground()
                 Link.record(this, "protection_off", org.json.JSONObject().put("what", "usage_access")) }
             hideCover(); return
         }
-        if (usageMissingLogged) Link.record(this, "protection_on", org.json.JSONObject().put("what", "usage_access"))
+        if (usageMissingLogged) { Link.record(this, "protection_on", org.json.JSONObject().put("what", "usage_access")); startInForeground() }
         usageMissingLogged = false
         val allow = allowNow(p)
         val locked = getSystemService(android.app.KeyguardManager::class.java)?.isKeyguardLocked == true
@@ -546,8 +534,9 @@ class UsageWatchService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_lock)
-            .setContentTitle("Floor Mode is on for your shift")
-            .setContentText("Calls, SMS and Uptimo only. Everything opens in the phone area.")
+            .setContentTitle(if (hasUsageAccess(this)) "Floor Mode is on for your shift" else "Floor Mode is NOT blocking: usage access is off")
+            .setContentText(if (hasUsageAccess(this)) "Calls, SMS and Uptimo only. Everything opens in the phone area."
+                else "Open Uptimo Floor and redo setup step 1. Your supervisor can see this.")
             .setContentIntent(open)
             .setOngoing(true)
             .build()

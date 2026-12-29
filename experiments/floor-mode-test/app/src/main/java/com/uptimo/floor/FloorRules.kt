@@ -56,6 +56,22 @@ object FloorRules {
         "com.android.messaging",
     )
 
+    /** Calling and in-call apps of common brands; the phone's own default dialer is added on the phone. */
+    val knownDialers: Set<String> = setOf(
+        "com.google.android.dialer", "com.android.dialer", "com.samsung.android.dialer",
+        "com.android.incallui", "com.samsung.android.incallui", "com.android.phone", "com.android.server.telecom",
+    )
+
+    /**
+     * Which apps to trust for a job (SMS, calls, home screen, keyboard): the [known] list, the phone's
+     * chosen [defaults], and of the apps that merely say they can do the job ([handlers]) only the
+     * phone maker's own. Never "any app that says it can": WhatsApp says it can send SMS (29 Dec).
+     */
+    fun trustedApps(
+        known: Set<String>, defaults: List<String>, handlers: List<String>,
+        isSystem: (String) -> Boolean, systemHandlersToo: Boolean = true,
+    ): Set<String> = known + defaults + (if (systemHandlersToo) handlers.filter(isSystem) else emptyList())
+
     /** Allowed apps now: the company list, with SMS apps added or taken away by the SMS switch. */
     fun allowedNow(companyList: Set<String>, smsOn: Boolean, smsHere: Set<String>): Set<String> =
         if (smsOn) companyList + smsHere else companyList - smsHere
