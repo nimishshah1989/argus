@@ -267,3 +267,11 @@
     min-height: 0;
   }
 }
+
+/* 30 Dec re-walk: on a phone the six PM windows sit two to a row, as the kit's tile sets do, so "Next 7 days" and
+   "Overdue + 15 days" read on one line. */
+@media (max-width: 760px) {
+  .v2-app .pmb-windows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
