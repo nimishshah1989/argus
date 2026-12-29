@@ -9,16 +9,18 @@ import { Icon, type IconName } from '../../../ui/v2/icons.js';
 import { breakdownCount } from '../../desk/openLists.js';
 import { mayOpen } from './model.js';
 import { mineQuery } from './team-model.js';
+import { DESK_CHAT_PATH, useChatUnread } from './chat-tab.js';
 import './phone-app.css';
 
 /** The five places of the phone app's maintenance login, in its order (Bhaven's review row 73). */
-export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'report' | 'live';
+export type DeskTab = 'open' | 'mine' | 'pm' | 'team' | 'chat' | 'report' | 'live';
 
 const TABS: readonly { key: DeskTab; to: string; icon: IconName }[] = [
   { key: 'open', to: '/desk', icon: 'list' },
   { key: 'mine', to: '/desk/mine', icon: 'wrench' },
   { key: 'pm', to: '/desk/pm', icon: 'clock' },
   { key: 'team', to: '/desk/team', icon: 'people' },
+  { key: 'chat', to: DESK_CHAT_PATH, icon: 'inbox' },
   { key: 'report', to: '/floor', icon: 'alert' },
   { key: 'live', to: '/desk/board', icon: 'cell' },
 ];
@@ -38,7 +40,8 @@ function useMineCount(enabled: boolean, me: Parameters<typeof mineQuery>[0]): nu
 }
 
 /**
- * The phone app's bottom tabs (Open with its breakdown count, Mine with my jobs, Team, Report, Live), drawn on every
+ * The phone app's bottom tabs (Open with its breakdown count, Mine with my jobs, PM, Team, Chat with its unread
+ * messages, Report, Live), drawn on every
  * Desk page and the Live board. A phone pins them to the bottom of the screen; a wide screen shows them above the
  * page. A tab the login may not open (Mine for the plant head) is left out; a login that may not open the Desk sees
  * none (the board's own frame).
@@ -49,10 +52,12 @@ export function DeskTabBar({ current }: { current: DeskTab }): ReactNode {
   const state = useQuery({ queryKey: ['state'], queryFn: getState });
   const desk = me !== undefined && mayOpenDesk(me.role);
   const mine = useMineCount(desk, me);
+  const chat = useChatUnread(desk);
   if (!desk || !me) return null;
   const counts: Partial<Record<DeskTab, number | undefined>> = {
     open: state.data ? breakdownCount(state.data.open) : undefined,
     mine,
+    chat,
   };
   const shown = TABS.filter(
     ({ key }) =>

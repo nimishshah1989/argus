@@ -8,7 +8,7 @@ import { listsOneAtATime } from './desk-queue.js';
 /** Ticket 16 goal 1: Open, Mine, Team and needs-report from the desk's section tabs (S28), by role (v3.views.01–05). */
 test.describe.configure({ mode: 'serial' });
 
-/** The Desk's phone-app tabs (Bhaven's review row 73): Open, Mine, PM (ADR 0313), Team, Report, Live, as links. */
+/** The Desk's phone-app tabs (Bhaven's review row 73): Open, Mine, PM (ADR 0313), Team, Chat (ADR 0347), Report, Live. */
 const tabs = (page: Page) => page.getByRole('navigation', { name: 'Desk' });
 
 /** Mine and Team from the tabs, then the way to the floor and the Live board. */
@@ -41,14 +41,16 @@ test('Open: counts strip, Team now, Breakdowns / Tasks / Work, a tap on a count 
 
   await signIn(page, 'asha');
   await page.goto('/desk');
-  await expect(tabs(page).getByRole('link')).toHaveCount(6);
+  await expect(tabs(page).getByRole('link')).toHaveCount(7);
   const names = await tabs(page)
     .getByRole('link')
     .evaluateAll((links) => links.map((link) => link.getAttribute('aria-label')));
-  expect(names).toHaveLength(6);
+  expect(names).toHaveLength(7);
   expect(names[0]).toMatch(/^Open(, \d+)?$/);
   expect(names[1]).toMatch(/^Mine(, \d+)?$/);
-  expect(names.slice(2)).toEqual(['PM', 'Team', 'Report', 'Live']);
+  expect(names.slice(2, 4)).toEqual(['PM', 'Team']);
+  expect(names[4]).toMatch(/^Chat(, \d+)?$/);
+  expect(names.slice(5)).toEqual(['Report', 'Live']);
   await expect(tabs(page).getByRole('link', { name: /^Open/ })).toHaveAttribute(
     'aria-current',
     'page',
