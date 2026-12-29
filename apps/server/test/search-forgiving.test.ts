@@ -2,6 +2,8 @@ import { hash } from '@node-rs/argon2';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { SearchReply } from '@uptimo/shared';
 import { buildApp } from '../src/app.js';
+import { withTenant } from '../src/kernel/index.js';
+import { listSpares } from '../src/modules/spares/repo.js';
 import { startTestDb, type TestDb } from './harness.js';
 
 // ADR 0353 (29 Dec 2026, Nimish: "someone has to write VC-10; VC10 does not identify"): every search forgives how a
@@ -61,6 +63,18 @@ describe('people', () => {
   });
 });
 
+describe('spares', () => {
+  const spares = (q: string) =>
+    withTenant(db.app, TENANT, (tx) => listSpares(tx, { q, filter: 'all', limit: 20 })).then(
+      (rows) => rows.map((row) => row.code),
+    );
+  it('finds a code without its dash and names in any order', async () => {
+    expect(await spares('brg6205')).toEqual(['BRG-6205']);
+    expect(await spares('seal oil')).toEqual(['SL-40']);
+    expect(await spares('6205 bearing')).toEqual(['BRG-6205']);
+  });
+});
+
 beforeAll(async () => {
   db = await startTestDb();
   const admin = db.admin;
@@ -81,6 +95,10 @@ beforeAll(async () => {
   await admin.query(
     "INSERT INTO ticket (tenant_id, ref, kind, status, problem, machine_id, reported_at, severity) VALUES ($1, 'BD-0041', 'stopped', 'open', 'Spindle not rotating', $2, now(), 'S3')",
     [TENANT, vc1],
+  );
+  await admin.query(
+    "INSERT INTO spare (tenant_id, code, name) VALUES ($1, 'BRG-6205', 'Ball bearing 6205'), ($1, 'SL-40', 'Oil seal 40 mm')",
+    [TENANT],
   );
   const person = (
     await admin.query(
