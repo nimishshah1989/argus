@@ -13,7 +13,7 @@ import type { CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 import { Ban } from '../../../ui/icon.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
-import { ProductionSwitch } from './machine-production.js';
+import { ProductionSwitch, ProductionTag } from './machine-production.js';
 import { BoardSwitch } from './machine-board.js';
 import { shiftHours } from './model.js';
 import { bareCell } from '../cell-name.js';
@@ -167,6 +167,7 @@ export const machinesSpec: CrudSpec<MachineReply> = {
     title: row.code,
     subRepeats: true,
     sub: [row.category, cellOf(row, c)].filter(Boolean).join(' · '),
+    tag: <ProductionTag row={row} />,
   }),
   columns: [
     {

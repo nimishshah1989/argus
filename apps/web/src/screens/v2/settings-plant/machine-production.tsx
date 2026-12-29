@@ -1,7 +1,9 @@
+/* eslint-disable i18next/no-literal-string -- query keys, roles and class names only; every visible word goes through t() */
 import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
 import { putMachineProduction } from '../../../api.js';
+import { KeyPill } from '../../../ui/v2/key-pill.js';
 
 /**
  * A machine can be left out of production data (BD %, MTTR, MTBF, availability) from Settings -> Machines.
@@ -46,6 +48,13 @@ function useProductionSwitch(row: MachineReply) {
     },
     onSettled: () => client.invalidateQueries({ queryKey: KEY }),
   });
+}
+
+/** The tag a machine that is out carries on its row: icon and words, never colour alone. */
+export function ProductionTag({ row }: { row: MachineReply }) {
+  const { t } = useTranslation();
+  if (!row.excludedFromProduction) return null;
+  return <KeyPill text={t('plant.machines.production.tag')} tone="neutral" icon="stop" />;
 }
 
 /** The labelled switch: a real `switch` so keys and screen readers work. */
