@@ -53,7 +53,8 @@ test('admin adds a person, is told the international number format, then edits t
 
   await findPerson(page, name);
   await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
-  await expect(page.getByText('Last sign-in Never', { exact: false }).first()).toBeVisible();
+  // 29 Dec: the list keeps a person without a login on one row with Give login; the last sign-in is on Logins.
+  await expect(page.getByRole('link', { name: 'Give login', exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: `Edit ${name}`, exact: true }).click();
   const edit = page.getByRole('form', { name: `Edit ${name}` });
   await edit.getByLabel('Cell', { exact: true }).fill('7');
