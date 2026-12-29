@@ -1,8 +1,9 @@
 /* eslint-disable i18next/no-literal-string -- prop values only; every visible word goes through t() */
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
+  SETUP_SAMPLES,
   SETUP_TEMPLATES,
   isSetupDocumentStep,
   type SetupApply,
@@ -202,8 +203,15 @@ function UploadState(p: {
   return null;
 }
 
-/** Download template and the file boxes of one list, then whatever the last file did. */
-export function TemplateActions(p: { step: SetupTemplateStep; name: string; documents: boolean }) {
+/** Download template and the file boxes of one list, then whatever the last file did. `lead` goes first on the line. */
+export function TemplateActions(p: {
+  step: SetupTemplateStep;
+  name: string;
+  documents: boolean;
+  lead?: ReactNode;
+  /** Drawn between the buttons and the last file's result: the template's columns on a list's panel. */
+  children?: ReactNode;
+}) {
   const { step, name } = p;
   const { t } = useTranslation();
   const { upload, check, checkColumns, read, load, reset } = useUpload(step);
@@ -212,6 +220,7 @@ export function TemplateActions(p: { step: SetupTemplateStep; name: string; docu
   return (
     <>
       <div className="v2-setup-actions">
+        {p.lead}
         <Button onClick={() => void downloadSetupTemplate(step).then((ok) => setFailed(!ok))}>
           {t('setup.template')}
         </Button>
@@ -233,6 +242,7 @@ export function TemplateActions(p: { step: SetupTemplateStep; name: string; docu
         ) : null}
       </div>
       {failed ? <Notice tone="loss" title={t('setup.template.failed')} /> : null}
+      {p.children}
       <UploadState
         step={step}
         upload={upload}
@@ -244,26 +254,70 @@ export function TemplateActions(p: { step: SetupTemplateStep; name: string; docu
   );
 }
 
+/** The template's columns and its two sample rows (S83), so a person sees a filled file before downloading one. */
+function TemplateLook({ step }: { step: SetupTemplateStep }) {
+  const { t } = useTranslation();
+  const columns = SETUP_TEMPLATES[step];
+  return (
+    <>
+      <p className="v2-crud-hint">{t('setup.panel.columns')}</p>
+      <div className="v2-setup-look">
+        <table className="v2-table" aria-label={t('setup.panel.sample')}>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th key={c.key} scope="col" title={c.help}>
+                  {c.required ? `${c.header} *` : c.header}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {SETUP_SAMPLES[step].map((row, i) => (
+              <tr key={i}>
+                {columns.map((c) => (
+                  <td key={c.key}>{row[c.key] ?? ''}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
+
 /**
- * The upload panel above a list (S83): the template's columns on screen, then Download template and Upload. Shown only
- * to a login that may load files (company setup's routes are the admin's, `people.manage`).
+ * The actions of a list (S83): Add one, Download template, Upload, the template's columns with two sample rows, and
+ * the preview of a chosen file. A login that may not load files (company setup's routes are the admin's,
+ * `people.manage`) sees only Add one, as before.
  */
-export function UploadPanel({ step }: { step: SetupTemplateStep }) {
+export function UploadPanel({
+  step,
+  add,
+}: {
+  step: SetupTemplateStep;
+  /** The list's own Add: its label and what opens its form. Absent where the list adds elsewhere. */
+  add?: { label: string; open: () => void } | null;
+}) {
   const { t } = useTranslation();
   const me = useQuery({ queryKey: ['me'], queryFn: getMe });
   const role = me.data?.user.role;
-  if (!role || !holds(role, 'people.manage')) return null;
+  const addButton = add ? (
+    <Button tier="primary" onClick={add.open}>
+      {add.label}
+    </Button>
+  ) : null;
+  if (!role || !holds(role, 'people.manage')) return addButton;
   const name = t(`setup.step.${step}`);
-  const columns = SETUP_TEMPLATES[step].map((c) => (c.required ? `${c.header} *` : c.header));
   return (
     <section
-      className="v2-card v2-pad v2-setup-step"
+      className="v2-card v2-pad v2-setup-step v2-setup-panel"
       aria-label={t('setup.panel.for', { step: name })}
     >
-      <h3 className="v2-h3">{t('setup.panel.title')}</h3>
-      <p className="v2-crud-hint">{t(`setup.step.${step}.sub`)}</p>
-      <p className="v2-crud-hint">{t('setup.panel.columns', { columns: columns.join(', ') })}</p>
-      <TemplateActions step={step} name={name} documents={false} />
+      <TemplateActions step={step} name={name} documents={false} lead={addButton}>
+        <TemplateLook step={step} />
+      </TemplateActions>
     </section>
   );
 }

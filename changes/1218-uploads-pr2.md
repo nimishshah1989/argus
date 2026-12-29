@@ -1,0 +1,1 @@
+Settings › PM plans, Machines, Segments and groups, Shifts and Glossary: Add one now sits beside Download template and Upload, with the template's columns and two sample rows on screen (S83, ADR 0345).

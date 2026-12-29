@@ -4,7 +4,7 @@ import { MACHINES, apiFetch, apiLogin, signIn } from './fixtures.js';
 import { choose } from './choose.js';
 
 /**
- * The asset register screen (ticket 51a): an admin adds an AMC row, the list reads its kind, machine and watch
+ * The asset register screen, now Settings > Services (ticket 51a, ADR 0343): an admin adds an AMC row, the list reads its kind, machine and watch
  * day, the kind chips filter, and the switch removes it with a reason the audit keeps (R6/R7).
  */
 
@@ -33,10 +33,10 @@ test('admin adds an AMC row, filters by kind, and removes it with a reason', asy
 
   await signIn(page, 'admin');
   await page.goto('/settings/registers');
-  await expect(page.getByRole('heading', { name: 'Asset register', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'All service lines', exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Add register item', exact: true }).click();
-  const form = page.getByRole('form', { name: 'Add register item' });
+  await page.getByRole('button', { name: 'Add a line', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Add a line' });
   await form.getByRole('button', { name: 'AMC', exact: true }).click();
   await choose(form.getByLabel('Machine', { exact: true }), { label: machine.code });
   await form.getByLabel('Vendor', { exact: true }).fill('V-1');

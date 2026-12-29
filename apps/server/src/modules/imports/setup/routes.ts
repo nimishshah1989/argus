@@ -3,17 +3,16 @@ import type { Pool, PoolClient } from 'pg';
 import {
   SETUP_MAX_BYTES,
   SETUP_STEPS,
-  SETUP_TEMPLATES,
   SETUP_TEMPLATE_STEPS,
   apiError,
   readColumnsHeader,
   SETUP_COLUMNS_HEADER,
   isSetupTemplateStep,
+  setupRowUntouched,
   setupTemplateFile,
   type SetupRow,
   type SetupTemplateStep,
 } from '@uptimo/shared';
-import { workbookBytes } from '@uptimo/shared/xlsx';
 import { canSettingsPeople } from '@uptimo/domain';
 import {
   contract,
@@ -27,10 +26,11 @@ import { ErasureKeyMissing, requireAuth } from '../../identity/index.js';
 import { audit } from '../../ops/index.js';
 import { actorOf, forbidden } from '../../plant/index.js';
 import { finishSetupBatch, lastSetupLoads, pendingSetupBatch } from '../repo.js';
-import { STEP_NAMES, readGrid, readTable, type TableRow } from './file.js';
+import { readGrid, readTable, type FileProblem, type Table, type TableRow } from './file.js';
 import { countStates, runRows } from './run.js';
 import { documentReading, registerDocumentRoutes } from './document-routes.js';
 import { storePreview } from './preview.js';
+import { isPlantTemplate, plantLists, templateWorkbook } from './template-file.js';
 import { STEP_RUNNERS } from './steps.js';
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -53,33 +53,6 @@ function stepOr404(request: FastifyRequest, reply: FastifyReply): SetupTemplateS
   return null;
 }
 
-/** The empty template: the headings on the first sheet (a required one ends in `*`), how to fill them on the second. */
-export function templateBytes(step: SetupTemplateStep): Uint8Array {
-  const columns = SETUP_TEMPLATES[step];
-  return workbookBytes([
-    {
-      name: STEP_NAMES[step],
-      rows: [columns.map((c) => (c.required ? `${c.header} *` : c.header))],
-    },
-    {
-      name: 'How to fill',
-      rows: [
-        ['Column', 'Must be filled', 'What to write', 'Allowed values'],
-        ...columns.map((c) => [
-          c.header,
-          c.required ? 'Yes' : 'No',
-          c.help,
-          c.choices?.join(', ') ?? '',
-        ]),
-        [],
-        ['Keep the headings on the first sheet as they are. One row is one entry.'],
-        ['Loading the same file twice is safe: a row that is already there is left alone.'],
-        ['An empty cell never erases what is already saved.'],
-      ],
-    },
-  ]);
-}
-
 const REPLACED = 'This upload was already loaded or replaced. Upload the file again.';
 
 const fileNameOf = (request: FastifyRequest): string | null => {
@@ -92,24 +65,44 @@ const fileNameOf = (request: FastifyRequest): string | null => {
   }
 };
 
+/** The person's reading of a company's own file (ADR 0342); undefined when none was sent, null when unreadable. */
+function chosenColumns(request: FastifyRequest, step: SetupTemplateStep) {
+  const said = request.headers[SETUP_COLUMNS_HEADER];
+  return typeof said === 'string' ? readColumnsHeader(step, said) : undefined;
+}
+
 async function preview(pool: Pool, request: FastifyRequest, reply: FastifyReply): Promise<void> {
   const ctx = await adminOnly(pool, request, reply);
   const step = ctx && stepOr404(request, reply);
   if (!ctx || !step) return;
   const bytes = Buffer.isBuffer(request.body) ? request.body : null;
   const grid = bytes && bytes.length > 0 ? await readGrid(bytes) : { problem: 'Choose a file.' };
-  const said = request.headers[SETUP_COLUMNS_HEADER];
-  const chosen = typeof said === 'string' ? readColumnsHeader(step, said) : undefined;
+  const chosen = chosenColumns(request, step);
   if (chosen === null) {
     reply.code(422).send(apiError('validation', 'The column choice could not be read.', 'file'));
     return;
   }
-  const table = 'problem' in grid ? grid : readTable(step, grid, chosen);
+  const read = 'problem' in grid ? grid : readTable(step, grid, chosen);
+  const table = bytes && (await isPlantTemplate(bytes)) ? untouchedLeftOut(step, read) : read;
   if ('problem' in table) {
     reply.code(422).send(apiError('validation', table.problem, 'file'));
     return;
   }
   reply.send(await storePreview(pool, ctx, { step, table, fileName: fileNameOf(request) }));
+}
+
+const NO_ROWS = 'The file has headings but no rows under them.';
+
+/** In a downloaded template, a machine row the person left as it came is not a row to load (S83). */
+function untouchedLeftOut(
+  step: SetupTemplateStep,
+  table: Table | FileProblem,
+): Table | FileProblem {
+  if ('problem' in table) return table;
+  const rows = table.rows.filter(
+    (row) => row.problem !== null || !setupRowUntouched(step, row.values),
+  );
+  return rows.length > 0 ? { ...table, rows } : { problem: NO_ROWS };
 }
 
 /** The rows a preview stored, as the run reads them. A row the preview refused stays refused. */
@@ -191,11 +184,12 @@ export function registerSetupRoutes(app: FastifyInstance, config: AppConfig): vo
   app.get('/api/v1/setup/templates/:step', STEP, async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     const step = ctx && stepOr404(request, reply);
-    if (!step) return;
+    if (!ctx || !step) return;
+    const { lists, machines } = await withTenant(pool, ctx.tenantId, plantLists);
     reply
       .header('content-type', XLSX_MIME)
       .header('content-disposition', `attachment; filename="${setupTemplateFile(step)}"`)
-      .send(Buffer.from(templateBytes(step)));
+      .send(Buffer.from(templateWorkbook(step, lists, machines)));
   });
   // The raw-bytes reader belongs to this route alone: registered on the whole app, it would change what every
   // other route answers to a body of this type (the company logo refuses it with 415).

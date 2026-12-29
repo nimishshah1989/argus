@@ -40,6 +40,7 @@ export const STEP_NAMES: Record<SetupTemplateStep, string> = {
   machines: 'Machines',
   shifts: 'Shifts',
   people: 'People',
+  services: 'Services',
   'pm-plans': 'PM plans',
   glossary: 'Glossary',
   'pm-checklists': 'PM checklists',
