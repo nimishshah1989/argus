@@ -1,0 +1,1 @@
+Company setup gets a setup sheet inside Uptimo: one tab per list, typed or pasted like Excel. Each row saves through its list's own loader when you leave it and shows "Uptimo says" beside it. Drafts wait on the company's own server until they are complete.

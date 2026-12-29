@@ -17,6 +17,7 @@ import {
 import { ErasureKeyMissing, tenantInfo } from '../../../identity/index.js';
 import { setting } from '../../../plant/index.js';
 import { plantLists } from '../template-file.js';
+import { registerSheetRoutes } from '../sheet/routes.js';
 import { setupWorkbook } from './build.js';
 import { notedCopy } from './copy.js';
 import { loadWorkbook } from './load.js';
@@ -111,6 +112,7 @@ export function registerWorkbookRoutes(
   adminOnly: AdminOnly,
 ): void {
   const { pool } = config;
+  registerSheetRoutes(app, config, adminOnly);
   app.get('/api/v1/setup/workbook', async (request, reply) => {
     const ctx = await adminOnly(pool, request, reply);
     if (ctx) await download(pool, ctx, reply);

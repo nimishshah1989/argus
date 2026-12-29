@@ -50,4 +50,21 @@ what is done and what is left. Every S70 action is kept:
 | (new)                                               | Download the whole workbook; load a filled one (check first, then Load); a copy with Uptimo's note per row |
 | (new)                                               | "Your company": how many machines and people, typed here or on the workbook's tab; lists marked not kept   |
 
-Not built yet: the setup sheet in the browser and the setup-only login (S90, next pull request).
+Not built yet: the setup-only login (S90's second half, its own pull request).
+
+## Setup sheet in the browser (29 Dec 2026; S90, ADR 0364)
+
+New screen, no v1 page to replace. `/settings/setup?sheet=<list>`; S89 links to it ("Fill it in Uptimo, like Excel").
+
+| S90 wireframe item                                       | Built                                                                                                              |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Top bar: % done, See progress                            | Yes: the % pill and "See progress"                                                                                 |
+| Download as Excel / Load an Excel file in the top bar    | On S89, one click away through "See progress" (the workbook's buttons live there)                                  |
+| A tab a list, in workbook order                          | Yes, every list the workbook has                                                                                   |
+| Headings with must-fill marks, help line, example row    | Yes, from the list's own template; the example row says "Example, not saved"                                       |
+| Rows typed, saved when the row is left                   | Yes; a draft keeps until complete, even across days                                                                |
+| "Uptimo says" per row: saved, draft, the reason          | Yes, pinned at the right edge on a laptop                                                                          |
+| Paste many rows from Excel                               | Yes (Ctrl+V in any cell; across and down from that cell)                                                           |
+| Deleting a saved row asks, then switches the machine off | **Differs**: emptying a row only takes it off the sheet; nothing in Uptimo is removed (coordinator, 29 Dec 16:40Z) |
+| Dropdown from another tab (Segment code)                 | Yes: the codes that list has in Uptimo, including ones just saved on its tab                                       |
+| Setup-only login                                         | **Not built** here: its own pull request                                                                           |
