@@ -22,7 +22,9 @@ same server and database, its own tenant `resource`, address `resource.uptimo.pa
 
 - Cosmos's form numbers (CE-MTN-F-01/02/04, CE-MTN-F-10 on the PM report) are still every company's default. The fix
   needs a migration and edits to existing tests (plan-only): waits on Nimish's yes for `plan/company-doc-numbers-seed`.
-  Patch: `/mnt/project-files/second-company/doc-numbers.patch` (when written).
+  Patch ready: `/mnt/project-files/second-company/doc-numbers.patch` (36 files, applies on 5982dbf: migration 0162,
+  ADR 0362, `doc-ref.ts` removed, blank number = no "Document no." line). `PM_DATES_TITLE` keeps CE-MTN-F-02 because
+  it is also the lookup key of Cosmos's stored PM plans.
 - `v2cmp.source` still says "the Argus breakdown log" (pinned by compare/live.test.ts): moves with the same seed.
 - `apps/server/src/modules/imports/setup/template-file.ts` sheet name "Argus lists": templates thread's file.
 - Going live (Nimish's go): terraform apply with `companies = ["resource"]`, `deploy.sh addresses`, `company:new`.
