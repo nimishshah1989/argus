@@ -162,7 +162,7 @@ test('a head starts a Why-Why on the first candidate, saves it, sees Completed a
   // The row's machine is a chip and no ticket id is printed anywhere on the page.
   await expect(page.getByText(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}/)).toHaveCount(0);
   const row = table.getByRole('row').nth(1);
-  await expect(row.getByText('Not Started', { exact: true })).toBeVisible();
+  await expect(row.getByText('Not started', { exact: true })).toBeVisible();
   await row.getByRole('button', { name: 'Start Why-Why', exact: true }).click();
 
   const form = page.getByRole('form', { name: 'Why-Why form', exact: true });
@@ -190,7 +190,7 @@ test('a head starts a Why-Why on the first candidate, saves it, sees Completed a
     await getJson<unknown | null>(headToken, `/api/v1/tickets/${other.id}/why-why`),
   ).toBeNull();
   await expect(
-    table.getByRole('row').nth(2).getByText('Not Started', { exact: true }),
+    table.getByRole('row').nth(2).getByText('Not started', { exact: true }),
   ).toBeVisible();
   // A completed row says View or edit, and opens its own saved record.
   await row.getByRole('button', { name: 'View or edit', exact: true }).click();

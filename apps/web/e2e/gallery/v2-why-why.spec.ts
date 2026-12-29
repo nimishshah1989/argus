@@ -37,7 +37,7 @@ test('Why-Why: the candidates are listed with their status; a machine chip is a 
   });
   await expect(table.locator('tbody tr')).toHaveCount(24);
   await expect(table.getByText('Rows: 24')).toBeVisible();
-  await expect(table.locator('tbody tr').first()).toContainText('Not Started');
+  await expect(table.locator('tbody tr').first()).toContainText('Not started');
   await expect(table.getByRole('button', { name: 'Start Why-Why', exact: true })).toHaveCount(24);
   await machineChipGoesToPage(page, 'Breakdowns that ran past the Why-Why limit', 'TMC-2');
 });
