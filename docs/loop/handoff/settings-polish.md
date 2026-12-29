@@ -31,18 +31,26 @@ Background jobs and Part and fault learning headings; Duty roster wording and da
   counts the matches.
 - Part and fault learning: "Close-outs checked so far" ends the intro instead of floating on its own line.
 
-## Round 4 (this PR, CSS only)
+## Round 4 (PR 1269, merged 6703746)
 
 - Company details: the two language menus use the text boxes' type size and inset; tick boxes and the logo picker
   in the app's ink instead of the browser's blue.
 - Services: in AMC and warranty, Add sits on the new name's line like the other two cards.
 - Who sees what: the row of roles starts clear of the map card.
 
+## Round 5 (this PR)
+
+- Audit pack: the Breakdowns card says "Breakdowns on production machines in the period." and the register gaps say
+  "on any machine", so 187 and 224 read as two counts, not a mistake (seed changes build.test.ts wording).
+- Settings > Machines: a company with no machines sees "No machines yet." on the first step, not a blank page.
+- Checked a new empty company locally (`company:new`, same code as Resource): pictures in
+  /mnt/project-files/design-sweep/settings/empty-company/.
+
 ## Left, and why
 
 Kit or shared (with the shared-parts thread): menu width on some pages (PR 1259), off switch look (PR 1259), table
 scroll cutting the last row (low priority), phone crud rows. Severity and SLA (`desk-settings`) was not in this
-thread's folders. Audit pack figures "187 breakdowns" vs "224 have no root cause" use different periods; not changed.
+thread's folders.
 Translations shows the app's own keys: that is the page's job. PM plans "(11 days)" wording and the overdue row
 mark, Approvals "(no switch)" heading: wording, not polish. Shifts 18:29 vs 18:30 is the demo data. Date boxes show
 mm/dd/yyyy only in an en-US browser (the browser's own date picker follows the phone or PC language).

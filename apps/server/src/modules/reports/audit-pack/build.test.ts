@@ -150,7 +150,7 @@ describe('buildAuditPack', () => {
   });
 
   it('says what is missing instead of inventing it', () => {
-    expect(reg('breakdowns').gaps).toContain('1 breakdown has no root cause');
+    expect(reg('breakdowns').gaps).toContain('1 breakdown, on any machine, has no root cause');
     expect(reg('machines').gaps).toContain('1 machine has no make');
     expect(reg('pm').gaps).toContain('1 active CNC machine has no PM plan');
     expect(reg('calibration').gaps[0]).toMatch(/No statutory test/);

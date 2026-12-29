@@ -6,6 +6,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import type { MachineReply } from '@uptimo/shared/plant-settings';
 import { searchMatches } from '@uptimo/domain/search';
 import { Icon } from '../../../ui/v2/icons.js';
+import { EmptyState } from '../../../ui/v2/screen-states.js';
 import { machineKind, segmentKey, type MachineKind } from '../../../ui/v2/segment.js';
 import { NONE, type AreaNode, type TreePick } from './tree-model.js';
 
@@ -128,6 +129,8 @@ export function AreaCards(p: {
   go: (next: Partial<Steps>) => void;
 }) {
   const { t } = useTranslation();
+  // A new company has no machines yet: say so, as every other empty list does, instead of a blank step.
+  if (p.tree.length === 0) return <EmptyState text={t('plant.machines.empty')} />;
   return (
     <ul className="v2-msteps-cards" aria-label={t('machineSteps.areas')}>
       {p.tree.map((node) => (

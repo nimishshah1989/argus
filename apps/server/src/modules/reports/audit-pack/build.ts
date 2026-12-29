@@ -96,10 +96,12 @@ function breakdownRegister(input: PackInput): AuditRegister {
   const noCause = rows.filter((r) => !r.rootCause).length;
   const noAction = rows.filter((r) => !r.correctiveAction).length;
   if (noCause > 0)
-    reg.gaps.push(`${countText(noCause, 'breakdown has', 'breakdowns have')} no root cause`);
+    reg.gaps.push(
+      `${countText(noCause, 'breakdown, on any machine, has', 'breakdowns, on any machine, have')} no root cause`,
+    );
   if (noAction > 0)
     reg.gaps.push(
-      `${countText(noAction, 'breakdown has', 'breakdowns have')} no corrective action`,
+      `${countText(noAction, 'breakdown, on any machine, has', 'breakdowns, on any machine, have')} no corrective action`,
     );
   return reg;
 }
