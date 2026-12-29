@@ -5,7 +5,7 @@
   align-items: flex-start;
   gap: var(--space-v2-gap);
 }
-.v2-crud > .v2-table-card {
+.v2-crud > :is(.v2-table-card, .v2-state-box, .v2-skeleton) {
   align-self: stretch;
 }
 .v2-crud-sub,
@@ -19,6 +19,10 @@
 .v2-crud-actions {
   display: flex;
   gap: 8px;
+}
+/* A button beside a labelled field keeps its own height and lines up with the field's box (29 Dec). */
+.v2-crud-actions {
+  align-items: flex-end;
 }
 .v2-crud-form {
   display: flex;

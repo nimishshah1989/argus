@@ -15,7 +15,10 @@ test('admin moves a machine to another cell and sets its criticality', async ({
   if (wide) await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
   await page.goto('/settings/machines');
-  await expect(page.getByRole('heading', { name: 'Machines', exact: true })).toBeVisible();
+  // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
+  await expect(
+    page.getByRole('main').getByRole('heading', { name: 'Machines', exact: true }),
+  ).toBeVisible();
   if (wide) {
     await expect(page.getByRole('navigation', { name: 'Settings' })).toBeVisible();
     // The upload panel above the list shows the template's columns too (S83): look in the list's own table.
@@ -58,23 +61,21 @@ test('the group switch keeps the 44 px tap target at 360 px', async ({ page }) =
   expect(box.width).toBeGreaterThanOrEqual(44);
 });
 
-test('settings is not part of the desk, and the main menu still leads to it', async ({
+test('settings is not part of the desk, and its menu still leads to it', async ({
   page,
 }, testInfo) => {
-  // Bhaven's review row 81: Settings' own menu has no Desk group and no "Back to desk"; the Desk is in the main menu.
+  // Bhaven's review row 81: Settings' own menu has no Desk group and no "Back to desk". Since 29 Dec 2026 the Settings
+  // menu takes the main menu's place, with Back at its top and the Desk at its foot.
   const wide = testInfo.project.name === 'chromium';
   if (wide) await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'admin');
   await page.goto(wide ? '/settings/machines' : '/settings');
   const settings = page.getByRole('navigation', { name: 'Settings' });
-  await expect(settings.getByRole('heading', { name: 'Plant', exact: true })).toBeVisible();
+  await expect(settings.getByRole('heading', { name: 'Company', exact: true })).toBeVisible();
   await expect(settings.getByRole('link', { name: 'Open', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Back to desk', exact: true })).toHaveCount(0);
   if (!wide) await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page
-    .getByRole('navigation', { name: 'Analytics', exact: true })
-    .getByRole('link', { name: 'Desk', exact: true })
-    .click();
+  await page.getByRole('link', { name: 'Desk', exact: true }).click();
   // The Desk opens on Mine for an admin (Bhaven's review row 78).
   await expect(page).toHaveURL(/\/desk\/mine$/);
 });

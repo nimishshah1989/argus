@@ -1,4 +1,11 @@
-import { createContext, useContext, type ComponentProps, type ReactNode, useMemo } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  type ComponentProps,
+  type ReactNode,
+  useMemo,
+} from 'react';
 import type { MessageKey } from '@uptimo/shared/i18n';
 import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -23,6 +30,7 @@ import { entityHref } from './href.js';
 import type { EntityModel } from './model.js';
 import { rowsWords } from '../rows-behind/words.js';
 import { useEntityParam, useFigureParam } from './url.js';
+import { rememberOutside } from '../settings/back.js';
 import { ScopeContext, homeLink } from '../destinations.js';
 
 /** What a screen that holds an entity live gives the drawer instead of the port's version of it. */
@@ -179,6 +187,8 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
   const profile = profileLinks(role, (key) => t(key));
   const navigate = useNavigate();
   const location = useLocation();
+  const here = location.pathname + location.search;
+  useEffect(() => rememberOutside(here), [here]);
   const press = (ref: EntityRef) => {
     const to = pageOf(ref);
     if (to !== null) return navigate(to, { replace: to === location.pathname });

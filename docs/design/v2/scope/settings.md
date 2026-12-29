@@ -52,3 +52,18 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Item      | Source | v2  | Where in v2                                                                 |
 | --------- | ------ | --- | --------------------------------------------------------------------------- |
 | Approvals | S87    | new | Records and system, first entry; for a login that holds `people.access_map` |
+
+## The menu by task (29 Dec 2026, ADR 0351)
+
+| Item                                          | Source             | v2      | Where                                                                                               |
+| --------------------------------------------- | ------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| Every Settings page in the menu               | `pages.ts`         | same    | seven bold headings: Company, Machines, PM, Breakdowns and alerts, People, Words and lists, Records |
+| Related pages                                 | separate menu rows | changed | one row per entry, its pages as tabs above the page (`EntryTabs`)                                   |
+| Logins                                        | People tab         | changed | opens from the People list; menu marks People                                                       |
+| Severity and SLA, Emergencies, Data checklist | out-links          | same    | Severity, Emergencies under Breakdowns and alerts; Data checklist under Company                     |
+| Failed-jobs count                             | menu label         | same    | Background jobs row                                                                                 |
+| Find a page                                   | none               | new     | "Find a setting" box                                                                                |
+| App menu beside the Settings menu             | kit `Shell` rail   | changed | Settings menu in the rail's place, Back at the top, Desk at the foot                                |
+| Old `/settings/<page>` addresses              | routes             | same    | unchanged                                                                                           |
+
+Nothing removed.

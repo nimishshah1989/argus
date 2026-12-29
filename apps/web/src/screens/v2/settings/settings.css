@@ -11,17 +11,76 @@
   top: 76px;
   max-height: calc(100vh - 92px);
   overflow-y: auto;
-  padding: var(--space-v2-inner) 0;
+  padding: 4px 0;
   border-right: 1px solid var(--color-v2-line);
-}
-.v2-app .v2-settings-menu .v2-link[aria-current='page'] {
-  color: var(--color-v2-ink);
-  font-weight: 700;
 }
 .v2-app .v2-settings-page {
   min-width: 0;
 }
-/* Row 81: the menu's five headings, a little air between them. */
+/* 29 Dec menu (Nimish): bold headings, tight rows without underlines, the open entry marked like the main menu. */
+.v2-app .v2-settings-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: var(--space-v2-inner);
+}
+.v2-app .v2-settings-groups ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .v2-app .v2-settings-groups h3 {
-  margin: var(--space-v2-inner) 0 0;
+  margin: 4px 0 0;
+  padding: 0 12px;
+  font-size: var(--text-v2-body);
+  font-weight: 700;
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-settings-groups li > a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 26px;
+  padding: 1px 12px 1px 20px;
+  border-radius: 10px;
+  color: var(--color-v2-ink-2);
+  text-decoration: none;
+}
+.v2-app .v2-settings-groups li > a:hover {
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-settings-groups li > a[aria-current='page'] {
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font-weight: 700;
+  box-shadow:
+    inset 3px 0 0 var(--color-v2-accent),
+    var(--shadow-v2-rest);
+}
+.v2-app .v2-settings-groups .v2-table-search {
+  margin: 0 0 2px;
+}
+.v2-app .v2-settings-tabs {
+  margin-bottom: var(--space-v2-inner);
+}
+
+/* Settings' Back link at the top of its menu (in the rail's place), pointing back. */
+.v2-app .v2-settings-back svg {
+  transform: rotate(180deg);
+}
+.v2-app .v2-rail-own .v2-settings-groups {
+  padding-right: 0;
+}
+.v2-app .v2-rail-own .v2-settings-groups li > a {
+  align-items: flex-start;
+  white-space: normal;
+}
+.v2-app .v2-rail-own {
+  gap: 2px;
+  padding-top: 8px;
+}
+.v2-app .v2-rail-own > a {
+  min-height: 36px;
 }
