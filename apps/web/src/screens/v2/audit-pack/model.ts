@@ -97,7 +97,7 @@ const FIGURE_KEYS = [
 export function figureCards(
   s: AuditPackSummary,
   t: Translate,
-  days: number,
+  _days?: number,
 ): { kpi: KpiData; n: number }[] {
   return FIGURE_KEYS.map(({ key, unit, icon, screen }) => {
     const v = s.figures[key];
@@ -124,7 +124,8 @@ export function figureCards(
           good: d?.better === true,
           flat: d === null || d.better === null,
         },
-        period: t('auditpack.figures', { n: days }),
+        // The heading above the tiles names the period once; each tile's change says only how much.
+        period: '',
         meaning: t(`auditpack.fig.${key}.meaning`),
         more: t(`auditpack.fig.${key}.more`),
         link: { href: screenHref(screen), label: t(`auditpack.fig.${key}`) },

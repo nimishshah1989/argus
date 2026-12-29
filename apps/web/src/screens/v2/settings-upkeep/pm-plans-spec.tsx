@@ -36,6 +36,17 @@ export function pmPlanNextDate(
 /** The plant's PM plans (ticket 49a): one recurring plan per machine or category, edited on a generated page. */
 
 const machines = { key: 'machines', path: '/api/v1/machines' };
+/** "10 Feb 2027" for a stored day, the way every other Settings page writes a date (design sweep, 29 Dec). */
+function shortDay(day: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return day;
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 /** The plant's stored PM dates, so "Next due" is the date the plant planned, not one worked out from the interval. */
 const pmDates = { key: 'pm-plan-dates', path: '/api/v1/pm/occurrences' };
 
@@ -110,9 +121,11 @@ export const pmPlansSpec: CrudSpec<PmPlanReply> = {
       labelKey: 'pm.plans.field.nextDue',
       cell: (row, c) => (
         <>
-          {nextDate(row, c) ?? ''}
+          {shortDay(nextDate(row, c) ?? '')}
           {row.lastDoneOn ? (
-            <span className="v2-crud-sub">{c.t('pm.plans.lastOn', { date: row.lastDoneOn })}</span>
+            <span className="v2-crud-sub">
+              {c.t('pm.plans.lastOn', { date: shortDay(row.lastDoneOn) })}
+            </span>
           ) : null}
         </>
       ),

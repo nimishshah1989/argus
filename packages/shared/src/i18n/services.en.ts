@@ -19,6 +19,7 @@ export const servicesEn = {
   'services.typeForm': '{{form}}',
   'services.off': 'switched off',
   'services.newType': 'New type name',
+  'services.types.none': 'No types yet. Add the first one below.',
   'services.form': 'Form',
   'services.months': 'Months',
   'services.addType': 'Add',

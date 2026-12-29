@@ -101,8 +101,8 @@ export function JobsView() {
   if (me.data && !allowed)
     return (
       <>
-        <h2>{t('jobs.noAccess')}</h2>
-        <p>{t('jobs.noAccess.body')}</p>
+        <h2 className="v2-h2">{t('jobs.noAccess')}</h2>
+        <p className="v2-crud-hint">{t('jobs.noAccess.body')}</p>
       </>
     );
   const items = jobs.data?.items ?? [];
@@ -114,8 +114,8 @@ export function JobsView() {
   });
   return (
     <>
-      <h2>{t('jobs.title')}</h2>
-      <p>{t('jobs.intro')}</p>
+      <h2 className="v2-h2">{t('jobs.title')}</h2>
+      <p className="v2-crud-hint">{t('jobs.intro')}</p>
       <Lead items={items} timeZone={config.data?.timeZone} />
       {done ? (
         <p ref={statusRef} tabIndex={-1} role="status">

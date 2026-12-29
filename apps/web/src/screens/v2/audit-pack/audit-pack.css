@@ -1,0 +1,36 @@
+/* Settings › Audit pack (design sweep, 29 Dec): polish only, tokens only. */
+
+/* The five figures sit on one row on a laptop instead of four and one left alone underneath. */
+@media (min-width: 1181px) {
+  .v2-ap .v2-tile-set {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Each register's form header: its six boxes in three even columns under the register's name, not one tall column. */
+.v2-ap-forms .v2-crud-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px var(--space-v2-gap);
+  margin: 0;
+  padding: 0 0 var(--space-v2-gap);
+  border: 0;
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-ap-forms .v2-crud-form > legend {
+  padding: 0 0 8px;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+}
+.v2-ap-forms .v2-crud-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+form.v2-ap-forms {
+  align-items: stretch;
+}
+@media (max-width: 760px) {
+  .v2-ap-forms .v2-crud-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

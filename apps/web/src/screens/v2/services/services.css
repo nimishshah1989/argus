@@ -125,3 +125,16 @@
 .v2-svc-kind .v2-svc-remind {
   flex-basis: 100%;
 }
+/* Design sweep (29 Dec): the boxes after the new name (form, months) and Add share one line in every card, so the
+   three cards' Add rows are the same height and their Remind rows line up across the page. */
+.v2-svc-add {
+  flex-wrap: wrap;
+}
+.v2-svc-kinds .v2-svc-add > input:not(:first-child) {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.v2-svc-add > .v2-btn {
+  flex: none;
+}

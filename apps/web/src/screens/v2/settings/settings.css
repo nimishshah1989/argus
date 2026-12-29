@@ -89,3 +89,42 @@
 .v2-app .v2-rail-own > a {
   min-height: 36px;
 }
+/* Design sweep (29 Dec): a Settings page's cards run the page's full width, like its tables, instead of each card
+   stopping where its own longest line ends (Company details showed three cards of three widths). */
+.v2-app:has(.v2-settings-groups) .v2-crud > :is(.v2-card, form.v2-crud) {
+  align-self: stretch;
+}
+/* Two "Upload ... from Excel" buttons on one page sit side by side, not one under the other (design sweep, 29 Dec);
+   the one that is opened takes the whole line for its form. */
+.v2-upload-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.v2-upload-pair > :has(.v2-setup-fold:not([hidden])) {
+  flex-basis: 100%;
+}
+/* A progress meter under a page's summary line runs the page's width; in the page's column it had shrunk to nothing and
+   left an empty band (Translations, Lists). */
+.v2-app:has(.v2-settings-groups) .v2-crud > .v2-kpi-meter {
+  align-self: stretch;
+}
+/* Translations: the app's own key is a reference, quieter than the English and Gujarati beside it. */
+.v2-tr-table td:first-child {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+/* Company details: the logo's file picker looks like the app's other buttons, not the browser's own grey box. */
+.v2-app:has(.v2-settings-groups) input[type='file']::file-selector-button {
+  min-height: 36px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 10px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
