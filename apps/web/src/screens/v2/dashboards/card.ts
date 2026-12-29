@@ -283,11 +283,32 @@ function bodyOf(item: DashboardItem, def: WidgetDef, sources: Sources, t: Transl
 export const homeHref = (home: WidgetHome): string =>
   'path' in home ? home.path : screenHref(home.screen);
 
+/**
+ * A card drawn from one of the annual report's other tables says which: "The year, month by month" over the by-cell
+ * bars named the wrong picture. The month table keeps the card's own title; nothing drawn changes.
+ */
+function titleOf(item: DashboardItem, def: WidgetDef, sources: Sources, t: Translate): string {
+  const title = t(`wdg.t.${def.key}`);
+  const at = index(item.scope.table, 0);
+  if (
+    def.key !== 'figure.annual-report' ||
+    def.source.type !== 'figure' ||
+    item.shape === 'number' ||
+    at === 0
+  )
+    return title;
+  const years = typeof item.scope.years === 'string' ? item.scope.years : null;
+  const reply = sources.figures(years);
+  const parts = reply ? figureParts(reply, def.source.figure, item.scope.page, t) : null;
+  const part = parts && typeof parts !== 'string' ? parts.grids[at]?.title : null;
+  return part ? t('wdg.part.annual-report', { part: part.toLocaleLowerCase() }) : title;
+}
+
 /** One card of a dashboard as the screen draws it; null for a widget the catalogue no longer has (the card is skipped). */
 export function cardOf(item: DashboardItem, sources: Sources, t: Translate): CardModel | null {
   const def = widgetOf(item.widget);
   if (!def) return null;
-  const title = t(`wdg.t.${def.key}`);
+  const title = titleOf(item, def, sources, t);
   return {
     title,
     question: t(`wdg.q.${def.key}`),
