@@ -47,3 +47,5 @@ Nothing removed. The same template and preview as company setup step 4.
   what it is about. Nothing removed.
 
 Round 3 of the design sweep (29 Dec 2026, polish only, nothing moved or removed from the page): see docs/loop/handoff/settings-polish.md.
+
+Round 5 of the design sweep (29 Dec 2026): a company with no machines sees "No machines yet." on the first step instead of a blank page.
