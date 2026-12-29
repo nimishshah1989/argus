@@ -48,4 +48,11 @@ form.v2-ap-forms {
     border-radius: var(--radius-control);
     white-space: normal;
   }
+  /* The gaps stand as a list, one under the other with room between, instead of wrapping into each other. */
+  .v2-ap div:has(> .v2-pill + .v2-pill) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
 }
