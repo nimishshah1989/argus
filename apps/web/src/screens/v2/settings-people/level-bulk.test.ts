@@ -35,7 +35,7 @@ const login = (personId: string, role: string) =>
 const access = { roles, logins: [login('a', 'technician'), login('b', 'operator')] };
 const client = { invalidateQueries: vi.fn() } as unknown as QueryClient;
 
-describe('level chips and Set level', () => {
+describe('level filter and Set level', () => {
   const spec = withLevels(peopleSpec, access, client, t);
 
   it('reads each person as a level, or no login', () => {
@@ -43,11 +43,14 @@ describe('level chips and Set level', () => {
     expect(levelKey(person('c', 'C'), access)).toBe('none');
   });
 
-  it('adds one chip per level plus own rights and no login, each testing the row', () => {
-    const chips = spec.chips!(ctx);
-    expect(chips.map((c) => c.code)).toContain('level-engineer');
-    expect(chips.find((c) => c.code === 'level-technician')!.test(person('a', 'A'))).toBe(true);
-    expect(chips.find((c) => c.code === 'level-none')!.test(person('c', 'C'))).toBe(true);
+  it('adds a level dropdown after the team one, reading each person as a level or no login', () => {
+    const selects = spec.selects!(ctx);
+    expect(selects.map((s) => s.key)).toEqual(['team', 'level']);
+    const level = selects[1]!;
+    expect(level.allKey).toBe('people.levelAll');
+    expect(level.value(person('a', 'A'), ctx)).toBe('people.role.technician');
+    expect(level.value(person('c', 'C'), ctx)).toBe('people.login.none');
+    expect(spec.chips).toBeUndefined();
   });
 
   it('puts Set level first, names everyone and their level now, and refuses a person with no login by name', async () => {

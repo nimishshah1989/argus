@@ -73,11 +73,13 @@ test('switching a person off asks a reason and keeps them off', async ({ page })
   await signIn(page, 'admin');
   await page.goto('/settings/people');
 
+  // 29 Dec: a row's buttons are Edit and Open; switching off is the bulk bar's, over the ticked people.
   await findPerson(page, name);
-  await page.getByRole('button', { name: `Switch off ${name}`, exact: true }).click();
-  const form = page.getByRole('form', { name: `Switch off ${name}` });
+  await page.getByRole('checkbox', { name: `Select ${name}`, exact: true }).check();
+  await page.getByRole('button', { name: 'Switch off', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Switch off 1 person' });
   await expect(form).toBeVisible();
-  await expect(form).toContainText('clears their mobile number');
+  await expect(form).toContainText('Everyone ticked is switched off with this reason.');
   await expect(form.getByRole('button', { name: 'Switch off', exact: true })).toBeDisabled();
   await form.getByLabel('Reason', { exact: true }).fill('Retired at the end of the shift');
   await form.getByRole('button', { name: 'Switch off', exact: true }).click();

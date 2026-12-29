@@ -1,3 +1,5 @@
+import { createElement, Fragment } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { loginsSpec, peopleSpec } from './people-specs.js';
 
@@ -36,93 +38,106 @@ describe('every people and logins spec accounts for its reply keys (D05)', () =>
   }
 });
 
-describe('the people list shows what the plant knows (ticket 21)', () => {
-  it('names the person, their team, cell, shift and login kind', () => {
-    const ctx = {
-      t: ((key: string, values?: Record<string, unknown>) =>
-        values ? `${key}:${String(Object.values(values)[0])}` : key) as never,
-      lookups: {
-        logins: [
-          { id: 'l1', personId: 'p1', role: 'technician', shared: false },
-          { id: 'l2', personId: 'p1', role: 'supervisor', shared: true },
-        ],
-        shifts: [{ id: 's1', code: 'A', name: 'Shift A' }],
-      },
-    };
-    const row = {
-      id: 'p1',
-      name: 'Asha',
-      shortName: null,
-      phone: null,
-      team: 'maintenance' as const,
-      title: 'Technician',
-      cell: '4',
-      defaultShift: 'A',
-      active: true,
-      pending: false,
-      lastSignInAt: '2026-11-17T04:05:00.000Z',
-    };
-    const look = peopleSpec.look!(row, ctx);
-    expect(look.title).toBe('Asha');
-    expect(look.sub).toContain('Technician');
-    const columnText = peopleSpec
-      .columns!.map((column) => String(column.cell(row, ctx)))
-      .join(' | ');
-    expect(columnText).toContain('people.role.technician');
-    expect(columnText).toContain('people.role.supervisor');
-    expect(columnText).toContain('people.login.shared');
-    expect(columnText).toContain('people.cellN:4');
-    expect(columnText).toContain('people.shiftCode:A');
-    expect(peopleSpec.columns!.some((column) => column.labelKey === 'people.lastSignIn')).toBe(
-      true,
-    );
+const words = ((key: string, values?: Record<string, unknown>) =>
+  values ? `${key}:${String(Object.values(values)[0])}` : key) as never;
+const asha = {
+  id: 'p1',
+  name: 'Asha',
+  shortName: null,
+  phone: null,
+  team: 'maintenance' as const,
+  title: 'Technician',
+  cell: '4',
+  defaultShift: 'A',
+  active: true,
+  pending: false,
+  lastSignInAt: '2026-11-17T04:05:00.000Z',
+};
+const omi = {
+  ...asha,
+  id: 'p2',
+  name: 'Omi',
+  team: 'production' as const,
+  title: null,
+  cell: null,
+  defaultShift: null,
+};
+const ctxWith = (logins: unknown[]) => ({
+  t: words,
+  lookups: { logins, shifts: [{ id: 's1', code: 'A', name: 'Shift A' }] },
+});
+const column = (key: string) => peopleSpec.columns!.find((c) => c.labelKey === key)!;
+const html = (node: unknown) => renderToStaticMarkup(createElement(Fragment, null, node as never));
+
+describe('the people list fits a laptop and says each thing once (29 Dec)', () => {
+  it('has seven short columns: name, team and cell, shift, level, access, phone (ticks and buttons apart)', () => {
+    expect(peopleSpec.columns!.map((c) => c.labelKey)).toEqual([
+      'people.teamCell',
+      'people.shift',
+      'people.level',
+      'people.access',
+      'people.phoneShort',
+    ]);
   });
 
+  it("keeps only the job title under the name, never the row's own columns again", () => {
+    const look = peopleSpec.look!(asha, ctxWith([]));
+    expect(look.title).toBe('Asha');
+    expect(look.sub).toBe('Technician');
+    expect(look.subRepeats).toBeUndefined();
+  });
+
+  it('reads team and cell together, and leaves a missing cell out instead of writing "No cell"', () => {
+    const ctx = ctxWith([]);
+    expect(column('people.teamCell').sortKey!(asha, ctx)).toBe(
+      'people.team.maintenance · people.cellN:4',
+    );
+    expect(column('people.teamCell').sortKey!(omi, ctx)).toBe('people.team.production');
+    const row = peopleSpec.columns!.map((c) => html(c.cell(omi, ctx))).join(' | ');
+    expect(row).not.toContain('people.cell.none');
+    expect(row).not.toContain('people.shift.none');
+    expect(row).not.toContain('people.phone.none');
+  });
+
+  it('shows the shift by its code', () => {
+    expect(html(column('people.shift').cell(asha, ctxWith([])))).toContain('people.shiftCode:A');
+  });
+
+  it("opens the person from the row's own button: Open with a login, Give login without", () => {
+    const ctx = ctxWith([{ id: 'l1', personId: 'p1', role: 'technician', shared: false }]);
+    expect(peopleSpec.open!.labelKey(asha, ctx)).toBe('people.open');
+    expect(peopleSpec.open!.labelKey(omi, ctx)).toBe('people.giveLogin');
+    expect(peopleSpec.open!.href(asha)).toBe('?person=p1');
+  });
+
+  it('filters by team with a dropdown, not a chip per team', () => {
+    expect(peopleSpec.filter).toBeUndefined();
+    const team = peopleSpec.selects!(ctxWith([]) as never)[0]!;
+    expect(team.key).toBe('team');
+    expect(team.value(asha, ctxWith([]) as never)).toBe('people.team.maintenance');
+  });
+});
+
+describe('the logins list keeps the last sign-in (ticket 21)', () => {
   it("shows a last sign-in on the plant's day, not the browser's", () => {
     const ctx = {
       t: ((key: string) => key) as never,
-      lookups: { logins: [], shifts: [] },
+      lookups: { people: [], shifts: [] },
       timeZone: 'Asia/Kolkata',
     };
-    const row = {
-      id: 'p3',
-      name: 'Late',
-      shortName: null,
-      phone: null,
-      team: 'production' as const,
-      title: null,
+    const login = {
+      id: 'l3',
+      username: 'late',
+      role: 'technician',
+      accessRoleId: null,
+      shared: false,
+      personId: null,
       cell: null,
-      defaultShift: null,
       active: true,
-      pending: false,
       lastSignInAt: '2026-11-16T19:00:00.000Z',
     };
-    const cell = peopleSpec.columns!.find((column) => column.labelKey === 'people.lastSignIn')!;
-    expect(String(cell.cell(row, ctx))).toContain('17 Nov');
-  });
-
-  it('says a person has no login rather than leaving the cells empty', () => {
-    const ctx = { t: ((key: string) => key) as never, lookups: { logins: [], shifts: [] } };
-    const row = {
-      id: 'p2',
-      name: 'Omi',
-      shortName: null,
-      phone: null,
-      team: 'production' as const,
-      title: null,
-      cell: null,
-      defaultShift: null,
-      active: true,
-      pending: false,
-      lastSignInAt: null,
-    };
-    const columnText = peopleSpec
-      .columns!.map((column) => String(column.cell(row, ctx)))
-      .join(' | ');
-    expect(columnText).toContain('people.role.none');
-    expect(columnText).toContain('people.cell.none');
-    expect(columnText).toContain('people.shift.none');
-    expect(columnText).toContain('people.never');
+    const cell = loginsSpec.columns!.find((c) => c.labelKey === 'people.lastSignIn')!;
+    expect(String(cell.cell(login as never, ctx))).toContain('17 Nov');
   });
 });
 
