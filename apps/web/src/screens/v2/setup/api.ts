@@ -1,3 +1,4 @@
+import { SETUP_COLUMNS_HEADER, columnsHeader } from '@uptimo/shared/setup-columns';
 import {
   setupTemplateFile,
   type SetupApply,
@@ -12,13 +13,22 @@ import { downloadPdf } from '../desk/pdf.js';
 
 export const getSetup = (): Promise<SetupProgress> => http<SetupProgress>('/api/v1/setup');
 
-/** The file goes up as it is; the server reads Excel and CSV alike and answers what each row would do. */
-export const previewSetupFile = (step: SetupTemplateStep, file: File): Promise<SetupPreview> =>
+/**
+ * The file goes up as it is; the server reads Excel and CSV alike and answers what each row would do. `columns` is the
+ * person's reading of a company's own file (ADR 0342), one template key per column; without it the headings must be
+ * the template's.
+ */
+export const previewSetupFile = (
+  step: SetupTemplateStep,
+  file: File,
+  columns?: readonly (string | null)[],
+): Promise<SetupPreview> =>
   http<SetupPreview>(`/api/v1/setup/${step}/preview`, {
     method: 'POST',
     headers: {
       'content-type': 'application/octet-stream',
       'x-file-name': encodeURIComponent(file.name),
+      ...(columns ? { [SETUP_COLUMNS_HEADER]: columnsHeader(columns) } : {}),
     },
     body: file,
   });

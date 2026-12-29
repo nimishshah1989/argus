@@ -6,6 +6,8 @@ import {
   SETUP_TEMPLATES,
   SETUP_TEMPLATE_STEPS,
   apiError,
+  readColumnsHeader,
+  SETUP_COLUMNS_HEADER,
   isSetupTemplateStep,
   setupTemplateFile,
   type SetupRow,
@@ -96,7 +98,13 @@ async function preview(pool: Pool, request: FastifyRequest, reply: FastifyReply)
   if (!ctx || !step) return;
   const bytes = Buffer.isBuffer(request.body) ? request.body : null;
   const grid = bytes && bytes.length > 0 ? await readGrid(bytes) : { problem: 'Choose a file.' };
-  const table = 'problem' in grid ? grid : readTable(step, grid);
+  const said = request.headers[SETUP_COLUMNS_HEADER];
+  const chosen = typeof said === 'string' ? readColumnsHeader(step, said) : undefined;
+  if (chosen === null) {
+    reply.code(422).send(apiError('validation', 'The column choice could not be read.', 'file'));
+    return;
+  }
+  const table = 'problem' in grid ? grid : readTable(step, grid, chosen);
   if ('problem' in table) {
     reply.code(422).send(apiError('validation', table.problem, 'file'));
     return;
