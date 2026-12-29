@@ -1867,3 +1867,327 @@ html:not(.js) .role-tabs {
     text-align: left;
   }
 }
+
+/* ---------- home fixes, round 3 (30 Dec) ---------- */
+/* tour: every step shows two screens side by side (laptop + phone), text above them */
+.pair {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-5);
+  align-items: start;
+}
+.pair .shot {
+  margin-top: 0;
+}
+@media (min-width: 768px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr) var(--pair-phone, 240px);
+    column-gap: var(--s-6);
+  }
+  .pair .frame-phone {
+    --phone-w: 100%;
+  }
+  .pair .frame-phone .shot-cap {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+@media (min-width: 1024px) {
+  .panel.has-pair {
+    display: block;
+  }
+  .js .tour-stage .panel.has-pair {
+    min-height: 0;
+  }
+  .panel.has-pair .panel-text {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: start;
+  }
+  .panel.has-pair .panel-text > * {
+    grid-column: 1 / 5;
+    margin-top: 0;
+  }
+  .panel.has-pair .panel-text > p:nth-of-type(3) {
+    grid-column: 5 / 13;
+    grid-row: 1 / 4;
+    max-width: var(--measure);
+  }
+  .panel.has-pair .panel-text > h3 {
+    margin-top: var(--s-2);
+  }
+  .panel.has-pair .panel-text > p:nth-of-type(2) {
+    margin-top: var(--s-3);
+  }
+}
+@media (min-width: 1280px) {
+  .pair {
+    --pair-phone: 272px;
+  }
+}
+/* tab rows that scroll sideways fade at the right edge, so the cut tab reads as more to scroll */
+@media (max-width: 1023px) {
+  .tour-tabs,
+  .role-tabs {
+    -webkit-mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent);
+    mask-image: linear-gradient(to right, var(--paper) calc(100% - 40px), transparent);
+    scroll-padding-inline: var(--s-4);
+  }
+}
+/* the whole screen in a tile, scaled to the tile's width */
+.tile .screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+/* hero: the h1 sits level with the top of the intro */
+@media (min-width: 1024px) {
+  .hero-head {
+    align-items: start;
+  }
+}
+/* the privacy note gets the same + marker as the FAQ */
+.contact-copy summary {
+  justify-content: space-between;
+  gap: var(--s-4);
+  list-style: none;
+}
+.contact-copy summary::-webkit-details-marker {
+  display: none;
+}
+.contact-copy summary::after {
+  content: '+';
+  flex: none;
+  width: 20px;
+  text-align: center;
+  font-weight: 400;
+  font-size: var(--t-title);
+  transition: transform var(--d-2) var(--ease-out);
+}
+.contact-copy details[open] summary::after {
+  transform: rotate(45deg);
+}
+/* inline contact links: a 44px tall hit area on phones */
+@media (max-width: 767px) {
+  .contact-copy .direct a,
+  .faq .after-link a {
+    display: inline-block;
+    padding-block: var(--s-3);
+    margin-block: calc(-1 * var(--s-3));
+  }
+  .contact-copy .direct {
+    line-height: var(--tap);
+  }
+}
+/* while only the home page is live: a short menu sheet and a footer with no empty half */
+.sheet-panel:not(:has([data-group]:not([hidden]))) {
+  height: auto;
+  max-height: 100%;
+  border-bottom-left-radius: var(--r-l);
+  align-self: flex-start;
+}
+.sheet-panel:not(:has([data-group]:not([hidden]))) .sheet-body {
+  flex: none;
+}
+@media (min-width: 1024px) {
+  .foot-cols:not(:has(> [data-group]:not([hidden]))) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+/* the pair lays out its own two screens; the single-screen panel columns do not apply */
+.panel .pair .shot,
+.panel .pair .shot.frame-phone {
+  grid-column: auto;
+}
+@media (min-width: 768px) {
+  /* both captions take two lines, so the two frames start level */
+  .pair .shot-cap {
+    min-height: calc(2 * var(--lh-small));
+    align-items: flex-end;
+    align-content: flex-end;
+  }
+}
+
+/* home fixes */
+/* hero: a narrower phone gives the Desk screen more width */
+@media (min-width: 1024px) {
+  .hero-stage {
+    --phone-w: 260px;
+    column-gap: var(--s-6);
+  }
+}
+/* where time goes: the phone is capped and its legend sits beside it, so no tall empty band */
+@media (min-width: 1024px) {
+  #where-time-goes .row .shot.frame-phone {
+    --phone-w: 280px;
+    display: grid;
+    grid-template-columns: var(--phone-w) minmax(0, 1fr);
+    column-gap: var(--s-6);
+    align-items: start;
+  }
+  #where-time-goes .row .shot.frame-phone > .shot-cap {
+    grid-column: 1 / -1;
+  }
+  #where-time-goes .row .shot.frame-phone > .legend {
+    margin-top: 0;
+  }
+}
+/* the phone version of a laptop screen, shown on phone widths */
+.screen picture {
+  display: block;
+}
+/* film: a poster button until pressed */
+.film {
+  margin-top: var(--s-6);
+}
+.film-play {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background: var(--ink);
+  cursor: pointer;
+  box-shadow: var(--shadow-frame);
+}
+.film-play img,
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.film video {
+  border-radius: var(--r-l);
+  background: var(--ink);
+}
+.film-btn {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: var(--s-9);
+  height: var(--s-9);
+  margin: calc(var(--s-9) / -2) 0 0 calc(var(--s-9) / -2);
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--shadow-frame);
+  transition: transform var(--d-1) var(--ease-out);
+}
+.film-btn svg {
+  width: var(--s-7);
+  height: var(--s-7);
+  margin-left: var(--s-1);
+  fill: currentColor;
+}
+.film-play:hover .film-btn,
+.film-play:focus-visible .film-btn {
+  transform: scale(1.06);
+}
+.film-play:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.film figcaption {
+  margin-top: var(--s-3);
+}
+@media (max-width: 599px) {
+  .film-btn {
+    width: var(--s-8);
+    height: var(--s-8);
+    margin: calc(var(--s-8) / -2) 0 0 calc(var(--s-8) / -2);
+  }
+  .film-btn svg {
+    width: var(--s-6);
+    height: var(--s-6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-btn {
+    transition: none;
+  }
+  .film-play:hover .film-btn,
+  .film-play:focus-visible .film-btn {
+    transform: none;
+  }
+}
+/* emergency button and phone-free shift */
+.safety {
+  display: grid;
+  gap: var(--s-5);
+  margin-top: var(--s-6);
+}
+@media (min-width: 1024px) {
+  .safety {
+    grid-template-columns: 7fr 5fr;
+    align-items: start;
+  }
+}
+.safety-card {
+  padding: var(--s-5);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+.safety-card > * + * {
+  margin-top: var(--s-4);
+}
+.safety-sos {
+  display: grid;
+  gap: var(--s-5);
+}
+.safety-sos > div > * + * {
+  margin-top: var(--s-4);
+}
+.safety-sos .frame-phone {
+  --phone-w: 220px;
+}
+@media (min-width: 600px) {
+  .safety-sos {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    align-items: start;
+  }
+  .safety-sos .frame-phone .shot-cap {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+.safety-card h4 {
+  font-weight: 600;
+}
+.safety-steps {
+  display: grid;
+  gap: var(--s-3);
+}
+.safety-steps li {
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  color: var(--ink-2);
+}
+.safety-steps b {
+  display: block;
+  color: var(--ink);
+}
+.safety-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+}
+.safety-lines {
+  display: grid;
+  gap: var(--s-4);
+}
+.safety-lines dt {
+  font-weight: 600;
+}
+.safety-lines dd {
+  margin-top: var(--s-1);
+  color: var(--ink-2);
+}

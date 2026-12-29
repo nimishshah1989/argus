@@ -1,0 +1,313 @@
+[
+ {
+  "key": "clocks",
+  "file": "shots/app/supervisors-clocks.webp",
+  "section": "clocks",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Severity and SLA settings: the severity matrix by machine class and stop or support, then acknowledge and restore minutes for S1 to S4 (S1 10 and 120, S2 20 and 240, S3 30 and 480, S4 60 and 1440).",
+  "caption": "Severity and SLA in the Desk settings.",
+  "hotspots": [
+   {
+    "x": 0.203,
+    "y": 0.094,
+    "w": 0.777,
+    "h": 0.36,
+    "label": "Severity from the machine's class, and whether it stopped"
+   },
+   {
+    "x": 0.203,
+    "y": 0.6,
+    "w": 0.777,
+    "h": 0.245,
+    "label": "Acknowledge and restore minutes for each severity"
+   }
+  ],
+  "file1440": "shots/app/supervisors-clocks-1440.webp"
+ },
+ {
+  "key": "ladder",
+  "file": "shots/app/supervisors-ladder.webp",
+  "section": "ladder",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Escalation ladder settings: No acknowledgement, S3, L2 supervisor, after 0 min, every 30 min, 3 times, on; Critical machine still down, S1, plant head after 60 min; four more rules with Edit and Switch off.",
+  "caption": "The escalation ladder in settings.",
+  "hotspots": [
+   {
+    "x": 0.203,
+    "y": 0.5,
+    "w": 0.777,
+    "h": 0.053,
+    "label": "No acknowledgement: the supervisor, every 30 min, 3 times"
+   },
+   {
+    "x": 0.203,
+    "y": 0.553,
+    "w": 0.777,
+    "h": 0.053,
+    "label": "A critical machine still down after 60 min: the plant head"
+   }
+  ],
+  "file1440": "shots/app/supervisors-ladder-1440.webp"
+ },
+ {
+  "key": "team",
+  "file": "shots/app/supervisors-team.webp",
+  "section": "who-is-on-what",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Team tab, Closed last 30 days: each closed ticket with its machine, problem and repair time, VC-07 BD-0561 first with Repair 5 min.",
+  "caption": "The Team tab: every job closed in the last 30 days, with its repair time.",
+  "hotspots": [],
+  "file1440": "shots/app/supervisors-team-1440.webp"
+ },
+ {
+  "key": "workflow",
+  "file": "shots/app/supervisors-workflow.webp",
+  "section": "who-is-on-what",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Work flow for December: one ticket waiting for production, time to start 2 min, hands-on repair 7 min, hours logged 47, and hours per person per day.",
+  "caption": "Work flow, this month.",
+  "hotspots": [],
+  "file1440": "shots/app/supervisors-workflow-1440.webp"
+ },
+ {
+  "key": "actions",
+  "file": "shots/app/supervisors-actions.webp",
+  "section": "actions-approvals",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Actions: Fix now, Check soon, Decide and Plan ahead columns, each action with its machine, hours a month and a Give to someone button.",
+  "caption": "Actions, each with Give to someone.",
+  "hotspots": [],
+  "file1440": "shots/app/supervisors-actions-1440.webp"
+ },
+ {
+  "key": "approvals",
+  "file": "shots/app/supervisors-approvals.webp",
+  "section": "actions-approvals",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Approvals settings: changes that can wait for a second person (correct a closed breakdown, leave a machine out of production, skip or move a PM by more than 7 days, give settings access, upload that replaces rows), all off, and the approvals that are always on.",
+  "caption": "Approvals in settings.",
+  "hotspots": [],
+  "file1440": "shots/app/supervisors-approvals-1440.webp"
+ },
+ {
+  "key": "phone-desk",
+  "file": "shots/app/supervisors-phone-desk.webp",
+  "section": "in-your-pocket",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The Desk on the phone: 0 down, 0 waiting, 1 support, 35 running; VC-07 BD-0561 confirmed fixed by Aarush C at 01:38; nothing past its clock; nobody on a job.",
+  "caption": "The Desk on Tarak's phone, after VC-07 was closed.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/supervisors-phone-desk-780.webp"
+ },
+ {
+  "file": "shots/app/vc07-08-tv-stopped.webp",
+  "width": 3840,
+  "height": 2160,
+  "file1440": "shots/app/vc07-08-tv-stopped-1440.webp",
+  "viewport": "1920x1080@2x",
+  "step": "08 tv-stopped",
+  "who": "Wall board (board login), 1920x1080",
+  "clock": "01:25",
+  "section": "hero",
+  "alt": "Wall TV: 35 running, 1 stopped, VC-07 under Nobody has started, 0 min, Longest. Demo company: Demo Precision Works (invented).",
+  "caption": "The wall board while VC-07 is stopped and nobody has taken it yet. The longest wait is called out.",
+  "hotspots": [
+   {
+    "x": 0.31,
+    "y": 0.04,
+    "w": 0.19,
+    "h": 0.13,
+    "label": "1 stopped"
+   },
+   {
+    "x": 0.01,
+    "y": 0.24,
+    "w": 0.32,
+    "h": 0.6,
+    "label": "Nobody has started"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-02-desk-before.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-02-desk-before-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "02 desk-before",
+  "who": "Tarak P (maintenance head), desktop",
+  "clock": "01:22",
+  "section": "it-lands",
+  "alt": "The Desk at rest: 0 down, 36 running, nobody on a job. Demo company: Demo Precision Works (invented).",
+  "caption": "Before: nothing waiting.",
+  "hotspots": [
+   {
+    "x": 0.12,
+    "y": 0.2,
+    "w": 0.86,
+    "h": 0.1,
+    "label": "Down, Waiting, Support, Running counts"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "07 desk-waiting",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "it-lands",
+  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
+  "caption": "After: VC-07 at the top, Down 1.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.2,
+    "w": 0.2,
+    "h": 0.1,
+    "label": "1 Down"
+   },
+   {
+    "x": 0.14,
+    "y": 0.6,
+    "w": 0.27,
+    "h": 0.4,
+    "label": "VC-07 heads Breakdowns"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-10-assigned.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-10-assigned-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "10 assigned",
+  "who": "Tarak P, desktop",
+  "clock": "01:27",
+  "section": "give-it",
+  "alt": "VC-07 ticket chat: Tarak's message @Ojas M please take VC-07, then every step as a named, timed line: Assigned 01:27, Acknowledged 01:28, Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed 01:38. Demo company: Demo Precision Works (invented).",
+  "caption": "VC-07's ticket: Tarak gives it to Ojas from the ticket's chat.",
+  "hotspots": [
+   {
+    "x": 0.57,
+    "y": 0.47,
+    "w": 0.4,
+    "h": 0.07,
+    "label": "@Ojas M please take VC-07"
+   },
+   {
+    "x": 0.44,
+    "y": 0.55,
+    "w": 0.25,
+    "h": 0.04,
+    "label": "Assigned to Ojas M 01:27"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-14-desk-taken.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-14-desk-taken-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "14 desk-taken",
+  "who": "Tarak P, desktop",
+  "clock": "01:28",
+  "section": "give-it",
+  "alt": "The Desk after Ojas starts: Team now: 1 on a job, Breakdowns (0) waiting. Demo company: Demo Precision Works (invented).",
+  "caption": "The Desk after Ojas took it: Team now, one on a job.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.52,
+    "w": 0.84,
+    "h": 0.05,
+    "label": "Team now: 1 on a job"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-08-tv-stopped.webp",
+  "width": 3840,
+  "height": 2160,
+  "file1440": "shots/app/vc07-08-tv-stopped-1440.webp",
+  "viewport": "1920x1080@2x",
+  "step": "08 tv-stopped",
+  "who": "Wall board (board login), 1920x1080",
+  "clock": "01:25",
+  "section": "wall-board",
+  "alt": "Wall TV: 35 running, 1 stopped, VC-07 under Nobody has started, 0 min, Longest. Demo company: Demo Precision Works (invented).",
+  "caption": "VC-07 stopped, nobody on it.",
+  "hotspots": [
+   {
+    "x": 0.31,
+    "y": 0.04,
+    "w": 0.19,
+    "h": 0.13,
+    "label": "1 stopped"
+   },
+   {
+    "x": 0.01,
+    "y": 0.24,
+    "w": 0.32,
+    "h": 0.6,
+    "label": "Nobody has started"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-15-tv-repair.webp",
+  "width": 3840,
+  "height": 2160,
+  "file1440": "shots/app/vc07-15-tv-repair-1440.webp",
+  "viewport": "1920x1080@2x",
+  "step": "15 tv-repair",
+  "who": "Wall board, 1920x1080",
+  "clock": "01:29",
+  "section": "wall-board",
+  "alt": "Wall TV: VC-07 under Being repaired, 3 min; Response today 3 min. Demo company: Demo Precision Works (invented).",
+  "caption": "VC-07 being repaired.",
+  "hotspots": [
+   {
+    "x": 0.34,
+    "y": 0.2,
+    "w": 0.32,
+    "h": 0.25,
+    "label": "Being repaired"
+   },
+   {
+    "x": 0.34,
+    "y": 0.82,
+    "w": 0.32,
+    "h": 0.15,
+    "label": "Response today 3 min"
+   }
+  ],
+  "reused": true
+ }
+]

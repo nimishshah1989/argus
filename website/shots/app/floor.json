@@ -1,0 +1,249 @@
+[
+ {
+  "key": "hero",
+  "file": "shots/app/index-hero-phone-0.webp",
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-0-780.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The floor home on the operator's phone: Report a problem, step 1 of 3, Speak, SOS.",
+  "caption": "The floor home on Aarush's phone, before anything goes wrong.",
+  "hotspots": [
+   {
+    "x": 0.03,
+    "y": 0.105,
+    "w": 0.94,
+    "h": 0.105,
+    "label": "Report a problem"
+   },
+   {
+    "x": 0.03,
+    "y": 0.28,
+    "w": 0.94,
+    "h": 0.072,
+    "label": "Speak"
+   },
+   {
+    "x": 0.045,
+    "y": 0.018,
+    "w": 0.12,
+    "h": 0.054,
+    "label": "SOS"
+   }
+  ]
+ },
+ {
+  "key": "before-it-stops",
+  "file": "shots/app/vc07-01-chat-before.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-01-chat-before-780.webp",
+  "section": "before-it-stops",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's machine chat: Aarush's coolant smell message, read by all, Ojas M's reply, Raise ticket.",
+  "caption": "VC-07's chat on Aarush's phone: his message, read, and Ojas's reply.",
+  "hotspots": [
+   {
+    "x": 0.25,
+    "y": 0.28,
+    "w": 0.67,
+    "h": 0.062,
+    "label": "Aarush writes"
+   },
+   {
+    "x": 0.425,
+    "y": 0.338,
+    "w": 0.25,
+    "h": 0.03,
+    "label": "Read by all"
+   },
+   {
+    "x": 0.08,
+    "y": 0.44,
+    "w": 0.67,
+    "h": 0.12,
+    "label": "Ojas replies"
+   },
+   {
+    "x": 0.275,
+    "y": 0.37,
+    "w": 0.295,
+    "h": 0.054,
+    "label": "Raise ticket"
+   }
+  ]
+ },
+ {
+  "key": "three-steps",
+  "file": "shots/app/vc07-03-report-machine.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-03-report-machine-780.webp",
+  "section": "three-steps",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Report a problem step 1: VC-07 found.",
+  "caption": "Step 1: VC-07 found.",
+  "hotspots": []
+ },
+ {
+  "key": "three-steps",
+  "file": "shots/app/vc07-04-report-situation.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-04-report-situation-780.webp",
+  "section": "three-steps",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Step 2: Machine has stopped or Running, needs support.",
+  "caption": "Step 2: Machine has stopped.",
+  "hotspots": []
+ },
+ {
+  "key": "three-steps",
+  "file": "shots/app/vc07-05-report-what.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-05-report-what-780.webp",
+  "section": "three-steps",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Step 3: Coolant not reaching the spindle, alarm 2041.",
+  "caption": "Step 3: what is wrong.",
+  "hotspots": []
+ },
+ {
+  "key": "three-steps",
+  "file": "shots/app/vc07-06-report-sent.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-06-report-sent-780.webp",
+  "section": "three-steps",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Sent to maintenance: VC-07, BD-0561, 01:25, Aarush C.",
+  "caption": "Report sent.",
+  "hotspots": []
+ },
+ {
+  "key": "say-it",
+  "file": "shots/app/vc07-05-report-what.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-05-report-what-780.webp",
+  "section": "say-it",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Step 3: the problem in English with Speak under it.",
+  "caption": "Step 3: the problem as it goes into the ticket, in English.",
+  "hotspots": [
+   {
+    "x": 0.035,
+    "y": 0.47,
+    "w": 0.93,
+    "h": 0.066,
+    "label": "Speak"
+   },
+   {
+    "x": 0.035,
+    "y": 0.32,
+    "w": 0.93,
+    "h": 0.142,
+    "label": "Problem box, in English"
+   }
+  ]
+ },
+ {
+  "key": "shared-phone",
+  "file": "shots/app/floor-shared-phone.webp",
+  "section": "shared-phone",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The shared floor phone: Who is using this phone? Signed in as floor, shared phone. Your name goes on everything you do. Your name: Aarush C, then Continue.",
+  "caption": "The shared floor phone asking who is using it.",
+  "hotspots": [
+   {
+    "x": 0.07,
+    "y": 0.16,
+    "w": 0.86,
+    "h": 0.06,
+    "label": "Who is using this phone?"
+   },
+   {
+    "x": 0.07,
+    "y": 0.323,
+    "w": 0.86,
+    "h": 0.042,
+    "label": "Your name goes on everything you do."
+   },
+   {
+    "x": 0.07,
+    "y": 0.403,
+    "w": 0.86,
+    "h": 0.054,
+    "label": "Your name: Aarush C"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/floor-shared-phone-780.webp"
+ },
+ {
+  "key": "follow",
+  "file": "shots/app/floor-follow.webp",
+  "section": "follow",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "My complaints on Aarush's phone: VC-07, Machine stopped, BD-0561, Confirmed. Thank you. You said it is fixed at 01:38. Maintenance took 11 min, you answered in 1 min. Older demo reports below show Cancelled.",
+  "caption": "My complaints after Ojas closed VC-07.",
+  "hotspots": [
+   {
+    "x": 0.04,
+    "y": 0.175,
+    "w": 0.92,
+    "h": 0.232,
+    "label": "VC-07: Confirmed, maintenance took 11 min"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/floor-follow-780.webp"
+ },
+ {
+  "key": "pm-from-floor",
+  "file": "shots/app/floor-pm-from-floor.webp",
+  "section": "pm-from-floor",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Upcoming PM on Aarush's phone: PMs planned in the next 30 days. TC-10 tomorrow, CP-02 Fri 1 Jan, VC-07 Cell B Mon 4 Jan, each Scheduled, people on it, with Write a request.",
+  "caption": "Upcoming PM with VC-07 on Mon 4 Jan and Write a request.",
+  "hotspots": [
+   {
+    "x": 0.035,
+    "y": 0.695,
+    "w": 0.93,
+    "h": 0.168,
+    "label": "VC-07, Mon 4 Jan: Write a request"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/floor-pm-from-floor-780.webp"
+ },
+ {
+  "key": "emergency",
+  "file": "shots/app/floor-emergency.webp",
+  "section": "emergency",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The emergency screen before anything is pressed: a red button, Hold 3 s, in English, Hindi and Gujarati. Keep your finger on the button until the ring is full. Let go early and nothing is sent. Cancel.",
+  "caption": "The emergency screen before anything is pressed.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/floor-emergency-780.webp"
+ }
+]

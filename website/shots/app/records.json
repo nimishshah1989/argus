@@ -1,0 +1,96 @@
+[
+ {
+  "key": "spares",
+  "file": "shots/app/records-spares.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Spares screen: 20 spares in the list, 4 at or below minimum, 0 names to match, 5 lines for the stores; the spare list with code, stock now, minimum and a Low tag on encoder cable, seal kit, coolant pump and air filter element. Demo company: Demo Precision Works (invented).",
+  "caption": "Spares overview: in the list, at or below minimum, names to match. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.135,
+    "y": 0.135,
+    "w": 0.85,
+    "h": 0.215,
+    "label": "The four counts"
+   }
+  ],
+  "file1440": "shots/app/records-spares-1440.webp"
+ },
+ {
+  "key": "used",
+  "file": "shots/app/records-used.webp",
+  "section": "stock",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Used tab for 2 Oct to 30 Dec: spares used by spare and by machine, with jobs, quantity and rupees; VC-07 used 2 lines worth 1,860 rupees. Demo company.",
+  "caption": "Spares used, with VC-07's line. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.865,
+    "w": 0.83,
+    "h": 0.04,
+    "label": "VC-07: 1 job, 2 lines, 1,860 rupees"
+   },
+   {
+    "x": 0.14,
+    "y": 0.53,
+    "w": 0.83,
+    "h": 0.19,
+    "label": "By spare, with quantity and rupees"
+   }
+  ],
+  "file1440": "shots/app/records-used-1440.webp"
+ },
+ {
+  "key": "low",
+  "file": "shots/app/records-low.webp",
+  "section": "stock",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Stock tab filtered to Low: 4 of 20 spares at or below their minimum, each with stock now, minimum and a Low tag. Demo company.",
+  "caption": "Spares at or below minimum. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.43,
+    "w": 0.58,
+    "h": 0.46,
+    "label": "Stock now against minimum"
+   }
+  ],
+  "file1440": "shots/app/records-low-1440.webp"
+ },
+ {
+  "key": "sap",
+  "file": "shots/app/records-sap.webp",
+  "section": "sap-files",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "SAP files tab: Stock file from SAP (choose the Excel or CSV file; last stock file 29 Dec) and Consumption file for the stores (5 lines wait to go to the stores; Download consumption file). Demo company.",
+  "caption": "The SAP files tab in spares. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.135,
+    "y": 0.425,
+    "w": 0.85,
+    "h": 0.18,
+    "label": "Stock file from SAP"
+   },
+   {
+    "x": 0.135,
+    "y": 0.62,
+    "w": 0.85,
+    "h": 0.17,
+    "label": "Consumption file to post in SAP"
+   }
+  ],
+  "file1440": "shots/app/records-sap-1440.webp"
+ }
+]

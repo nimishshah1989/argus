@@ -1,0 +1,90 @@
+[
+ {
+  "key": "hero",
+  "file": "shots/app/trust-hero.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Who sees what in settings: the whole map, every role (Operator, Technician, Supervisor, Head, Plant head, Admin, Board) against each part of the app: tickets, reports, live board, analytics, money, settings, people and access.",
+  "caption": "The access map: what each role can see and do. Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/trust-hero-1440.webp"
+ },
+ {
+  "key": "as-operator",
+  "file": "shots/app/trust-as-operator.webp",
+  "section": "who-sees-what",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The access map opened on the Operator role: tickets, reports and live board on custom rights; analytics and money set to None.",
+  "caption": "The access map, viewed as an operator. Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/trust-as-operator-1440.webp"
+ },
+ {
+  "key": "as-head",
+  "file": "shots/app/trust-as-head.webp",
+  "section": "who-sees-what",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The access map opened on the Plant head role: tickets, reports and live board on custom rights; analytics and money set to View.",
+  "caption": "The same map, viewed as the plant head. Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/trust-as-head-1440.webp"
+ },
+ {
+  "key": "setup",
+  "file": "shots/app/trust-setup.webp",
+  "section": "setup-from-excel",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Company setup in settings: numbered lists, each with Download template and Upload file: segments (6 saved), groups, machines and utilities (36 saved), shifts (2 saved).",
+  "caption": "Setup, with the template list. Demo company.",
+  "hotspots": [],
+  "file1440": "shots/app/trust-setup-1440.webp"
+ },
+ {
+  "key": "floor",
+  "file": "shots/app/trust-floor.webp",
+  "section": "phones-network",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The floor home on a phone: Report a problem, step 1 of 3, with Speak, Find a machine and Other work; tabs for Report, My complaints, Upcoming PM and Chat; SOS button at the top.",
+  "caption": "The floor home in a phone's browser.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/trust-floor-780.webp"
+ },
+ {
+  "key": "audit",
+  "file": "shots/app/attribution-audit.webp",
+  "section": "audit-trail",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Audit trail in settings, filtered to Planned PM dates: when, what (PM occurrence assign, lock, confirm), area and by whom: Tarak P and Saanvi W.",
+  "caption": "The audit trail. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.203,
+    "y": 0.358,
+    "w": 0.16,
+    "h": 0.63,
+    "label": "When"
+   },
+   {
+    "x": 0.816,
+    "y": 0.358,
+    "w": 0.121,
+    "h": 0.63,
+    "label": "By whom"
+   }
+  ],
+  "file1440": "shots/app/attribution-audit-1440.webp"
+ }
+]

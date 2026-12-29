@@ -1,0 +1,218 @@
+[
+ {
+  "key": "hero",
+  "file": "shots/app/vc07-26-head-today.webp",
+  "file1440": "shots/app/vc07-26-head-today-1440.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The plant head's Today page at 01:39, after VC-07 was closed: No machine is down right now; Action Center 5, upcoming PM 8, Team Focus 22; fleet availability, breakdown percent, total downtime and total breakdowns, each with a drill-down.",
+  "caption": "Today, on the plant head's laptop, after VC-07 was closed. Demo company; the figures are made up.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "action-center",
+  "file": "shots/app/management-action-center.webp",
+  "section": "needs-you-now",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Action Center on the plant head's laptop: 1 high-priority and 3 medium nudges; VC-02 has broken down 7 times in 30 days, VC-07 4 times, VC-05 repairs take 2.4 times the fleet average, TC-08 AMC ends in 20 days, a shift pattern. Each row opens.",
+  "caption": "The Action Center. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.277,
+    "w": 0.845,
+    "h": 0.168,
+    "label": "Counts by priority"
+   },
+   {
+    "x": 0.136,
+    "y": 0.68,
+    "w": 0.845,
+    "h": 0.053,
+    "label": "Highest first, with the entries behind it"
+   }
+  ],
+  "file1440": "shots/app/management-action-center-1440.webp"
+ },
+ {
+  "key": "team-focus",
+  "file": "shots/app/management-team-focus.webp",
+  "section": "needs-you-now",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Team Focus: 22 open actions, 49.62 hours a month at stake, each action with the hours a month it would win back and an I'll take it button.",
+  "caption": "Team Focus. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.25,
+    "w": 0.35,
+    "h": 0.04,
+    "label": "Hours a month at stake"
+   },
+   {
+    "x": 0.88,
+    "y": 0.675,
+    "w": 0.07,
+    "h": 0.05,
+    "label": "I'll take it"
+   }
+  ],
+  "file1440": "shots/app/management-team-focus-1440.webp"
+ },
+ {
+  "key": "hours-priced",
+  "file": "shots/app/management-hours-priced.webp",
+  "section": "hours-priced",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Money Matters: the price of an hour is 1,800 rupees per machine-hour; below, money lost by problem as a bar chart, tool-change error the largest, then door and limit switch, push button and cable, coolant pressure and flow.",
+  "caption": "Hours lost by problem, priced. Demo company; the figures are made up.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.09,
+    "w": 0.42,
+    "h": 0.195,
+    "label": "The price of one machine-hour, set once"
+   },
+   {
+    "x": 0.136,
+    "y": 0.33,
+    "w": 0.845,
+    "h": 0.465,
+    "label": "Money lost by problem"
+   }
+  ],
+  "file1440": "shots/app/management-hours-priced-1440.webp"
+ },
+ {
+  "key": "response-who",
+  "file": "shots/app/management-response-who.webp",
+  "section": "times-with-names",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Average response time, scrolled to By who led the work: Ojas M and Shaurya N with their breakdowns and average minutes, records with nobody named, then By shift, then every timed breakdown with BD-0561 on VC-07 led by Ojas M at the top, response 3 minutes.",
+  "caption": "Response time, split by who led the work. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.07,
+    "w": 0.537,
+    "h": 0.265,
+    "label": "By who led the work"
+   },
+   {
+    "x": 0.136,
+    "y": 0.705,
+    "w": 0.845,
+    "h": 0.05,
+    "label": "Every timed breakdown, with its name"
+   }
+  ],
+  "file1440": "shots/app/management-response-who-1440.webp"
+ },
+ {
+  "key": "repair-who",
+  "file": "shots/app/management-repair-who.webp",
+  "section": "times-with-names",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Average hands-on repair time, split the same way: by who led the work, by shift, and every timed breakdown, BD-0561 on VC-07 led by Ojas M, repair 9 minutes.",
+  "caption": "Repair time, split the same way. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.07,
+    "w": 0.537,
+    "h": 0.265,
+    "label": "By who led the work"
+   },
+   {
+    "x": 0.136,
+    "y": 0.705,
+    "w": 0.845,
+    "h": 0.05,
+    "label": "Every timed breakdown, with its name"
+   }
+  ],
+  "file1440": "shots/app/management-repair-who-1440.webp"
+ },
+ {
+  "key": "monthly",
+  "file": "shots/app/management-monthly.webp",
+  "section": "month-end",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Monthly report for November 2026: 25 breakdowns lost 40.6 hours; 23 November lost the most; a day-by-day calendar of hours lost; buttons Download PDF and Export the whole data set (Excel).",
+  "caption": "The monthly report. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.677,
+    "y": 0.268,
+    "w": 0.305,
+    "h": 0.045,
+    "label": "PDF and Excel"
+   }
+  ],
+  "file1440": "shots/app/management-monthly-1440.webp"
+ },
+ {
+  "key": "annual",
+  "file": "shots/app/management-annual.webp",
+  "section": "month-end",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Annual report, 1 January to 30 December 2026: 365 breakdowns lost 614.1 hours; April the worst month; hours and breakdowns by month; buttons Download PDF and Export the whole data set (Excel).",
+  "caption": "The annual report. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.677,
+    "y": 0.268,
+    "w": 0.305,
+    "h": 0.045,
+    "label": "PDF and Excel"
+   }
+  ],
+  "file1440": "shots/app/management-annual-1440.webp"
+ },
+ {
+  "key": "phone-today",
+  "file": "shots/app/head-phone-01.webp",
+  "file780": "shots/app/head-phone-01-780.webp",
+  "file1440": null,
+  "section": "on-the-phone",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Today on the plant head's phone: No machine is down right now; Action Center 5 nudges, 8 PM dates in the next 15 days, Team Focus 22 actions; fleet availability and breakdown percent.",
+  "caption": "Today on the plant head's phone, on a good day. Demo company.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "phone-action",
+  "file": "shots/app/head-phone-04.webp",
+  "file780": "shots/app/head-phone-04-780.webp",
+  "file1440": null,
+  "section": "on-the-phone",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Action Center on the plant head phone: 1 high-priority and 3 medium nudges, counts by priority, open 5.",
+  "caption": "The Action Center on the phone.",
+  "hotspots": [],
+  "reused": true
+ }
+]

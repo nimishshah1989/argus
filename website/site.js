@@ -113,10 +113,13 @@
     };
     toggle.addEventListener('click', () => {
       sheet.hidden = false;
-      requestAnimationFrame(() => sheet.classList.add('open'));
+      // focus only once the sheet is visible: a visibility:hidden button cannot take focus
+      requestAnimationFrame(() => {
+        sheet.classList.add('open');
+        $('.sheet-close', sheet).focus();
+      });
       document.body.classList.add('locked');
       toggle.setAttribute('aria-expanded', 'true');
-      $('.sheet-close', sheet).focus();
     });
     $('.sheet-close', sheet).addEventListener('click', close);
     sheet.addEventListener('click', (e) => {
@@ -211,6 +214,8 @@
         t.tabIndex = i === j ? 0 : -1;
         panels[j].hidden = i !== j;
       });
+      // load this step's and the next step's screens now, so a frame is never shown empty
+      [panels[i], panels[i + 1]].forEach((p) => p && $$('img[loading=lazy]', p).forEach((im) => (im.loading = 'eager')));
       if (focus) tabs[i].focus();
       // keep the active tab visible inside its own row; never scroll the page
       const list = tabs[i].parentElement;
@@ -426,5 +431,17 @@
     if (!a) return;
     const d = document.getElementById(a.getAttribute('href').slice(1));
     if (d && d.tagName === 'DETAILS') d.open = true;
+  });
+
+  /* film: nothing loads until the play button is pressed; then the video replaces the poster */
+  $$('[data-film]').forEach((fig) => {
+    const btn = $('.film-play', fig),
+      tpl = $('template', fig);
+    btn?.addEventListener('click', () => {
+      const v = tpl.content.firstElementChild.cloneNode(true);
+      btn.replaceWith(v);
+      v.focus();
+      v.play().catch(() => {}); // a blocked play still leaves the controls to press
+    });
   });
 })();

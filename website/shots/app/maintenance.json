@@ -1,0 +1,230 @@
+[
+ {
+  "key": "fix",
+  "file": "shots/app/maintenance-fix.webp",
+  "section": "last-fix",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Find a fix searched for coolant: 40 past fixes. First, VC-07's own repair: coolant filter choked, cleaned, coolant topped up, done by Ojas M, 8 min. Then coolant pump repairs on TC-03, VC-06, VC-03, TC-08 and VC-05, each with what was done, spares, who and repair time.",
+  "caption": "Find a fix, searched for coolant.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.337,
+    "w": 0.276,
+    "h": 0.36,
+    "label": "VC-07's repair: what was done, spares, who, repair time"
+   }
+  ],
+  "file1440": "shots/app/maintenance-fix-1440.webp"
+ },
+ {
+  "key": "problems",
+  "file": "shots/app/maintenance-problems.webp",
+  "section": "repeat-faults",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Problem Analysis: tool-change error costs the most, 33% of all hours. Fix first: tool-change error 203.1 h over 68 breakdowns, door, guard, limit switch and sensor 123.4 h. Which problems cost the most, by hours.",
+  "caption": "Problems, ranked by hours lost.",
+  "hotspots": [],
+  "file1440": "shots/app/maintenance-problems-1440.webp"
+ },
+ {
+  "key": "whywhy",
+  "file": "shots/app/maintenance-whywhy.webp",
+  "section": "repeat-faults",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Why-Why: 4 breakdowns ran past the Why-Why limit, each with machine, date, problem, hours down, status and Start Why-Why.",
+  "caption": "Why-why on the long breakdowns.",
+  "hotspots": [],
+  "file1440": "shots/app/maintenance-whywhy-1440.webp"
+ },
+ {
+  "key": "log",
+  "file": "shots/app/maintenance-log.webp",
+  "section": "repeat-faults",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Breakdown log: 631 rows. At the top BD-0561, 29 Dec, shift 2, VC-07, coolant not reaching the spindle, done by Ojas M, 8 min, code M. Each row has ticket, date, shift, machine, problem, who did it and downtime.",
+  "caption": "The breakdown log, with VC-07's ticket at the top.",
+  "hotspots": [
+   {
+    "x": 0.137,
+    "y": 0.312,
+    "w": 0.844,
+    "h": 0.065,
+    "label": "BD-0561, VC-07"
+   }
+  ],
+  "file1440": "shots/app/maintenance-log-1440.webp"
+ },
+ {
+  "key": "machine",
+  "file": "shots/app/maintenance-machine.webp",
+  "section": "machine-page",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "VC-07's machine page: 9 breakdowns, 5.72 hrs down in all. Breakdown history: date, ticket, problem, work done, done by and minutes down for each stop, longest first.",
+  "caption": "VC-07's breakdown history on its machine page.",
+  "hotspots": [],
+  "file1440": "shots/app/maintenance-machine-1440.webp"
+ },
+ {
+  "key": "pmana",
+  "file": "shots/app/maintenance-pmana.webp",
+  "section": "pm-quality",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM screen for 3 months: points ticked 99.2%, 8 PMs filed with points left, average PM time 3 h 6 min, and average PM time and points ticked for each machine category.",
+  "caption": "How PMs are done, category by category.",
+  "hotspots": [],
+  "file1440": "shots/app/maintenance-pmana-1440.webp"
+ },
+ {
+  "key": "day-report",
+  "file": "shots/app/maintenance-day-report.webp",
+  "section": "day-report",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "My tickets on Ojas's phone: Download my day report (PDF, saved to your downloads), Find a fix, and Closed, last 30 days: BD-0561, VC-07, repair 5 min.",
+  "caption": "Day report on Ojas's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/maintenance-day-report-780.webp"
+ },
+ {
+  "key": "vc07-12-tech-ticket",
+  "file": "shots/app/vc07-12-tech-ticket.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-12-tech-ticket-780.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's ticket on Ojas's phone: Acknowledge, Start work, and what was done the last time this machine stopped.",
+  "caption": "VC-07's ticket on Ojas's phone: Acknowledge, Start work, and what was done the last time this machine stopped.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "index-hero-phone-1",
+  "file": "shots/app/index-hero-phone-1.webp",
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-1-780.webp",
+  "section": "my-tickets",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "My tickets on Ojas's phone, VC-07 at the top.",
+  "caption": "My tickets on Ojas's phone, VC-07 at the top.",
+  "hotspots": [
+   {
+    "x": 0.085,
+    "y": 0.36,
+    "w": 0.83,
+    "h": 0.34,
+    "label": "VC-07, reported 01:25 by Aarush C, in progress"
+   },
+   {
+    "x": 0.096,
+    "y": 0.542,
+    "w": 0.62,
+    "h": 0.066,
+    "label": "Acknowledge clock stopped; restore clock running"
+   },
+   {
+    "x": 0.115,
+    "y": 0.628,
+    "w": 0.77,
+    "h": 0.056,
+    "label": "Machine running again"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "key": "vc07-13-tech-started",
+  "file": "shots/app/vc07-13-tech-started.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-13-tech-started-780.webp",
+  "section": "running-again",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Work started at 01:28.",
+  "caption": "Work started at 01:28.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "vc07-17-running-again",
+  "file": "shots/app/vc07-17-running-again.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-17-running-again-780.webp",
+  "section": "running-again",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Just after Machine running again.",
+  "caption": "Just after Machine running again.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "vc07-19-tech-closed",
+  "file": "shots/app/vc07-19-tech-closed.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-19-tech-closed-780.webp",
+  "section": "running-again",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Closed.",
+  "caption": "Closed.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "vc07-18-close-form",
+  "file": "shots/app/vc07-18-close-form.webp",
+  "file1440": null,
+  "file780": "shots/app/vc07-18-close-form-780.webp",
+  "section": "running-again",
+  "width": 1170,
+  "height": 7797,
+  "viewport": "390x844@3",
+  "alt": "The close form, spare added.",
+  "caption": "The close form, spare added.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "key": "index-ticket-open",
+  "file": "shots/app/index-ticket-open.webp",
+  "file1440": "shots/app/index-ticket-open-1440.webp",
+  "section": "last-fix",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "VC-07 ticket BD-0561, in progress, with Last time on this machine.",
+  "caption": "Last time on this machine, on VC-07's ticket.",
+  "hotspots": [
+   {
+    "x": 0.133,
+    "y": 0.525,
+    "w": 0.86,
+    "h": 0.28,
+    "label": "Last time on this machine"
+   }
+  ],
+  "reused": true
+ }
+]

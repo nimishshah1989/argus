@@ -1,0 +1,161 @@
+[
+ {
+  "key": "vc07-chat",
+  "file": "shots/app/chat-vc07-chat.webp",
+  "section": "hero",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's machine chat on Aarush's phone: 'Coolant smell near VC-07 since the shift started. Machine still running.' at 01:22, Read by all, Ojas M's reply 'Seen. I will check the coolant pump at tea break.' at 01:23, Raise ticket under each message.",
+  "caption": "VC-07's chat: Aarush's message, read, Ojas's reply, and Raise ticket under it.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/chat-vc07-chat-780.webp"
+ },
+ {
+  "key": "list",
+  "file": "shots/app/chat-list.webp",
+  "section": "kinds",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "The chat list on Navya's phone, in the Desk's Chat tab: ticket chats BD-0563 (Support) and BD-0559 (Closed), HC-01's machine chat, the Plant notices room marked Announcements only, and the Maintenance team room; filters All, Unread, Rooms, People, Work.",
+  "caption": "The chat list on the supervisor's phone.",
+  "hotspots": [
+   {
+    "x": 0.395,
+    "y": 0.443,
+    "w": 0.32,
+    "h": 0.057,
+    "label": "People and rooms"
+   },
+   {
+    "x": 0.04,
+    "y": 0.718,
+    "w": 0.92,
+    "h": 0.07,
+    "label": "Announcement-only rooms"
+   },
+   {
+    "x": 0.04,
+    "y": 0.789,
+    "w": 0.92,
+    "h": 0.068,
+    "label": "The maintenance team room"
+   },
+   {
+    "x": 0.04,
+    "y": 0.575,
+    "w": 0.92,
+    "h": 0.07,
+    "label": "A machine's own chat"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/chat-list-780.webp"
+ },
+ {
+  "key": "desk",
+  "file": "shots/app/chat-desk.webp",
+  "section": "hero",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Chat tab on Tarak's Desk: the list holds BD-0561 (closed), Plant notices and the Maintenance team room; BD-0561's chat is open with every step as a named, timed line from Reported 01:25 to Production confirmed the fix 01:38.",
+  "caption": "VC-07's ticket, BD-0561, in the Desk's Chat tab.",
+  "hotspots": [],
+  "file1440": "shots/app/chat-desk-1440.webp"
+ },
+ {
+  "key": "hc01-message",
+  "file": "shots/app/chat-hc01-message.webp",
+  "section": "message-to-ticket",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "HC-01's machine chat on Aarush's phone: 'Hydraulic oil leaking under the table on HC-01. Machine still running.' at 01:40 with Raise ticket under it.",
+  "caption": "Aarush's message in HC-01's chat.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/chat-hc01-message-780.webp"
+ },
+ {
+  "key": "hc01-raise",
+  "file": "shots/app/chat-hc01-raise.webp",
+  "section": "message-to-ticket",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Raise ticket opened under Aarush's message in HC-01's chat on Navya's phone: Machine has stopped, or Running, needs support.",
+  "caption": "Raise ticket: stopped, or running and needs support.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/chat-hc01-raise-780.webp"
+ },
+ {
+  "key": "hc01-ticket",
+  "file": "shots/app/chat-hc01-ticket.webp",
+  "section": "message-to-ticket",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Ticket HC-01 BD-0563 on the phone: problem description 'Hydraulic oil leaking under the table on HC-01. Machine still running.', Support, Start work, Send on WhatsApp, Find a fix, Last time on this machine.",
+  "caption": "The new ticket, his words filled in.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/chat-hc01-ticket-780.webp"
+ },
+ {
+  "key": "desk-support",
+  "file": "shots/app/chat-desk-support.webp",
+  "section": "message-to-ticket",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "The Desk: 0 down, 0 waiting, 1 support, 35 running; HC-01 BD-0563 under Breakdowns, needs support, machine running, reported 01:41 by Navya S.",
+  "caption": "The Desk with HC-01 under Support.",
+  "hotspots": [],
+  "file1440": "shots/app/chat-desk-support-1440.webp"
+ },
+ {
+  "key": "vc07-chat",
+  "file": "shots/app/chat-vc07-chat.webp",
+  "section": "read-by",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "VC-07's machine chat with Read by all under Aarush's message.",
+  "caption": "Aarush's message in VC-07's chat, marked Read by all.",
+  "hotspots": [
+   {
+    "x": 0.41,
+    "y": 0.332,
+    "w": 0.27,
+    "h": 0.044,
+    "label": "Read by all"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/chat-vc07-chat-780.webp"
+ },
+ {
+  "key": "ticket-chat",
+  "file": "shots/app/chat-ticket-chat.webp",
+  "section": "ticket-chat",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "VC-07 BD-0561 closed ticket on the Desk, Team chat block: Reported by Aarush C 01:25, Tarak's message '@Ojas M please take VC-07', Assigned 01:27, Acknowledged and Started 01:28, Machine running 01:33, Closed 01:37, Production confirmed the fix 01:38.",
+  "caption": "The chat on VC-07's closed ticket.",
+  "hotspots": [
+   {
+    "x": 0.137,
+    "y": 0.335,
+    "w": 0.843,
+    "h": 0.555,
+    "label": "Team chat"
+   }
+  ],
+  "file1440": "shots/app/chat-ticket-chat-1440.webp"
+ }
+]

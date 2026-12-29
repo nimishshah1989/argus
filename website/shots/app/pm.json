@@ -1,0 +1,258 @@
+[
+ {
+  "key": "deskpm",
+  "file": "shots/app/pm-deskpm.webp",
+  "section": "agreed",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM work on the Desk: Waiting for production (TC-06, TC-12), Approved (TC-11, TC-02), Scheduled (TC-10, CP-02, VC-07 on Mon 4 Jan with Ivaan D and Reyansh G), Being worked, Waiting for sign-off, and Done in the last 14 days. Banner: Production has agreed every PM due in the next 7 days.",
+  "caption": "PM on the Desk: TC-06 waiting for production, TC-11 approved, VC-07 scheduled.",
+  "hotspots": [
+   {
+    "x": 0.135,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.375,
+    "label": "Waiting for production: TC-06 and TC-12, until production agrees the day"
+   },
+   {
+    "x": 0.27699999999999997,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.375,
+    "label": "Approved: TC-11 and TC-02, the day is locked"
+   },
+   {
+    "x": 0.419,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.5579999999999999,
+    "label": "Scheduled, with people on it: VC-07 on Mon 4 Jan, Ivaan D and Reyansh G"
+   },
+   {
+    "x": 0.561,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.10800000000000001,
+    "label": "Being worked: the checklist is being filled in at the machine"
+   },
+   {
+    "x": 0.703,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.10800000000000001,
+    "label": "Waiting for sign-off: report filed, signatures to come"
+   },
+   {
+    "x": 0.845,
+    "y": 0.386,
+    "w": 0.138,
+    "h": 0.608,
+    "label": "Done: each with its report"
+   }
+  ],
+  "file1440": "shots/app/pm-deskpm-1440.webp"
+ },
+ {
+  "key": "pmtypes",
+  "file": "shots/app/pm-pmtypes.webp",
+  "section": "plan-once",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM types and plans in Settings: machine types from CNC turning centre (14) to Diesel generator (1); the Full PM for CNC turning centres, every 3 months, on 14 of 14 machines; what comes next on each machine.",
+  "caption": "PM types: frequency and checklist.",
+  "hotspots": [
+   {
+    "x": 0.2,
+    "y": 0.365,
+    "w": 0.775,
+    "h": 0.11,
+    "label": "The kinds of machine in the plant"
+   },
+   {
+    "x": 0.20800000000000002,
+    "y": 0.575,
+    "w": 0.765,
+    "h": 0.075,
+    "label": "Full PM, every 3 months, on all 14 machines of the type"
+   },
+   {
+    "x": 0.2,
+    "y": 0.68,
+    "w": 0.78,
+    "h": 0.315,
+    "label": "What comes next on each machine"
+   }
+  ],
+  "file1440": "shots/app/pm-pmtypes-1440.webp"
+ },
+ {
+  "key": "pmplans",
+  "file": "shots/app/pm-pmplans.webp",
+  "section": "plan-once",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM plans, machine by machine: title, interval in days, next due and last done, checklist points and status for each machine.",
+  "caption": "PM plans, machine by machine.",
+  "hotspots": [
+   {
+    "x": 0.45,
+    "y": 0.5,
+    "w": 0.135,
+    "h": 0.495,
+    "label": "How often, in days"
+   },
+   {
+    "x": 0.5870000000000001,
+    "y": 0.5,
+    "w": 0.092,
+    "h": 0.495,
+    "label": "Next due, and when it was last done"
+   },
+   {
+    "x": 0.68,
+    "y": 0.5,
+    "w": 0.106,
+    "h": 0.495,
+    "label": "Points on the checklist"
+   }
+  ],
+  "file1440": "shots/app/pm-pmplans-1440.webp"
+ },
+ {
+  "key": "pmdates",
+  "file": "shots/app/pm-pmdates.webp",
+  "section": "see-the-load",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM dates: PM compliance and schedule compliance, Due soon 8, Not agreed 3, Nobody on it 2, Missed 0, and a grid of open PM dates per day for the next 6 weeks.",
+  "caption": "PM dates for the coming weeks.",
+  "hotspots": [
+   {
+    "x": 0.133,
+    "y": 0.67,
+    "w": 0.852,
+    "h": 0.325,
+    "label": "Open PM dates per day for the next 6 weeks: the week of Mon 4 Jan has 4"
+   },
+   {
+    "x": 0.778,
+    "y": 0.305,
+    "w": 0.203,
+    "h": 0.17800000000000002,
+    "label": "Not agreed: dates production has not yet agreed"
+   },
+   {
+    "x": 0.135,
+    "y": 0.496,
+    "w": 0.204,
+    "h": 0.16,
+    "label": "Nobody on it: approved or scheduled, but no one put on it yet"
+   }
+  ],
+  "file1440": "shots/app/pm-pmdates-1440.webp"
+ },
+ {
+  "key": "pmcal",
+  "file": "shots/app/pm-pmcal.webp",
+  "section": "see-the-load",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM calendar for December 2026 into January: done PMs ticked green, scheduled PMs in blue (TC-10, CP-02, VC-07 on Mon 4 Jan, TC-11, TC-02), TC-06 waiting for production on 9 Jan.",
+  "caption": "The PM calendar.",
+  "hotspots": [],
+  "file1440": "shots/app/pm-pmcal-1440.webp"
+ },
+ {
+  "key": "pmana",
+  "file": "shots/app/pm-pmana.webp",
+  "section": "how-well",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM analysis for 3 months: points ticked 99.2%, PMs with points left 8, average PM time 3 h 6 min, and average PM time by machine category.",
+  "caption": "PM analysis.",
+  "hotspots": [],
+  "file1440": "shots/app/pm-pmana-1440.webp"
+ },
+ {
+  "key": "services",
+  "file": "shots/app/pm-services.webp",
+  "section": "dates-that-expire",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Services in Settings: AMC and warranty, legal test and calibration, each with a reminder a set number of days before the date; the page note says the reminder goes to the line's owner. Summary: 2 lines on 2 machines, 1 ends within its reminder, 0 expired.",
+  "caption": "Services: AMC and warranty, legal test and calibration, each with its reminder.",
+  "hotspots": [
+   {
+    "x": 0.313,
+    "y": 0.133,
+    "w": 0.545,
+    "h": 0.036000000000000004,
+    "label": "The reminder goes to the owner of each line, the set number of days before the date"
+   },
+   {
+    "x": 0.203,
+    "y": 0.214,
+    "w": 0.36,
+    "h": 0.038,
+    "label": "2 lines on 2 machines; 1 ends within its reminder, 0 expired"
+   },
+   {
+    "x": 0.203,
+    "y": 0.33399999999999996,
+    "w": 0.782,
+    "h": 0.594,
+    "label": "AMC and warranty, legal test, calibration: each with how many days before to remind"
+   }
+  ],
+  "file1440": "shots/app/pm-services-1440.webp"
+ },
+ {
+  "key": "floorpm",
+  "file": "shots/app/pm-floorpm.webp",
+  "section": "from-the-floor",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "Upcoming PM on the operator's phone: TC-10 tomorrow, CP-02 on Fri 1 Jan, VC-07 on Mon 4 Jan, each scheduled with people on it, each with Write a request.",
+  "caption": "Upcoming PM on Aarush's phone.",
+  "hotspots": [
+   {
+    "x": 0.04,
+    "y": 0.695,
+    "w": 0.92,
+    "h": 0.165,
+    "label": "VC-07: Mon 4 Jan, scheduled, people on it"
+   },
+   {
+    "x": 0.08199999999999999,
+    "y": 0.7879999999999999,
+    "w": 0.358,
+    "h": 0.054000000000000006,
+    "label": "Write a request for what the PM should also look at"
+   }
+  ],
+  "file1440": null,
+  "file780": "shots/app/pm-floorpm-780.webp"
+ },
+ {
+  "key": "techpm",
+  "file": "shots/app/pm-techpm.webp",
+  "section": "from-the-floor",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "PM work on the technician's phone: production has agreed every PM due in the next 7 days; counts for overdue, today, tomorrow, next 7 and 15 days; TC-06 and TC-12 waiting for production.",
+  "caption": "PM jobs on Ojas's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/pm-techpm-780.webp"
+ }
+]

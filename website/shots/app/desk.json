@@ -1,0 +1,319 @@
+[
+ {
+  "key": "tab-pm",
+  "file": "shots/app/desk-tab-pm.webp",
+  "section": "every-tab",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "PM tab of the Desk: Production has agreed every PM due in the next 7 days; columns Waiting for production, Approved, Scheduled (VC-07 on Mon 4 Jan with Ivaan D and Reyansh G), Being worked, Waiting for sign-off, Done.",
+  "caption": "PM tab. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.21,
+    "w": 0.845,
+    "h": 0.055,
+    "label": "Production has agreed every PM due in the next 7 days"
+   },
+   {
+    "x": 0.136,
+    "y": 0.385,
+    "w": 0.845,
+    "h": 0.07,
+    "label": "One column per stage, from waiting for production to done"
+   },
+   {
+    "x": 0.42,
+    "y": 0.77,
+    "w": 0.135,
+    "h": 0.165,
+    "label": "VC-07: Mon 4 Jan, with the people on it"
+   }
+  ],
+  "file1440": "shots/app/desk-tab-pm-1440.webp"
+ },
+ {
+  "key": "tab-team",
+  "file": "shots/app/desk-tab-team.webp",
+  "section": "every-tab",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Team tab of the Desk: Working now, Waiting and Not started (BD-0563 on HC-01, 40 min since reported), then Closed, last 30 days with the repair time of each ticket, BD-0561 on VC-07 first.",
+  "caption": "Team tab. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.262,
+    "w": 0.845,
+    "h": 0.19,
+    "label": "Who is working, what is waiting and what nobody has started"
+   },
+   {
+    "x": 0.136,
+    "y": 0.465,
+    "w": 0.845,
+    "h": 0.53,
+    "label": "Closed in the last 30 days, with the repair time of each"
+   }
+  ],
+  "file1440": "shots/app/desk-tab-team-1440.webp"
+ },
+ {
+  "key": "tab-actions",
+  "file": "shots/app/desk-tab-actions.webp",
+  "section": "every-tab",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Actions tab of the Desk: Fix now, Check soon, Decide and Plan ahead, each card with a machine, hours a month and Give to someone.",
+  "caption": "Actions tab. Demo company.",
+  "hotspots": [
+   {
+    "x": 0.136,
+    "y": 0.205,
+    "w": 0.56,
+    "h": 0.07,
+    "label": "Open for you, nobody has it, waiting on you, given to you"
+   },
+   {
+    "x": 0.136,
+    "y": 0.29,
+    "w": 0.845,
+    "h": 0.07,
+    "label": "Fix now, Check soon, Decide, Plan ahead"
+   },
+   {
+    "x": 0.148,
+    "y": 0.47,
+    "w": 0.185,
+    "h": 0.045,
+    "label": "Give to someone: the action gets an owner"
+   }
+  ],
+  "file1440": "shots/app/desk-tab-actions-1440.webp"
+ },
+ {
+  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "07 desk-waiting",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "hero",
+  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
+  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.2,
+    "w": 0.2,
+    "h": 0.1,
+    "label": "1 Down"
+   },
+   {
+    "x": 0.14,
+    "y": 0.6,
+    "w": 0.27,
+    "h": 0.4,
+    "label": "VC-07 heads Breakdowns"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "07 desk-waiting",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "every-tab",
+  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
+  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.2,
+    "w": 0.2,
+    "h": 0.1,
+    "label": "1 Down"
+   },
+   {
+    "x": 0.14,
+    "y": 0.6,
+    "w": 0.27,
+    "h": 0.4,
+    "label": "VC-07 heads Breakdowns"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "key": "hero-phone-1",
+  "file": "shots/app/index-hero-phone-1.webp",
+  "section": "every-tab",
+  "width": 1170,
+  "height": 2532,
+  "viewport": "390x844@3",
+  "alt": "My tickets on the technician's phone: VC-07 in progress, acknowledge and restore clocks, Machine running again.",
+  "caption": "My tickets on the technician's phone.",
+  "hotspots": [],
+  "file1440": null,
+  "file780": "shots/app/index-hero-phone-1-780.webp",
+  "reused": true
+ },
+ {
+  "key": "tile-chat",
+  "file": "shots/app/index-hero-desk-3.webp",
+  "section": "every-tab",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Chat on the Desk: BD-0561's chat with each step of the VC-07 stop written in, with names and times.",
+  "caption": "Demo company.",
+  "hotspots": [
+   {
+    "x": 0.52,
+    "y": 0.345,
+    "w": 0.45,
+    "h": 0.26,
+    "label": "Each step written into the ticket chat, with a name and a time"
+   }
+  ],
+  "file1440": "shots/app/index-hero-desk-3-1440.webp",
+  "reused": true
+ },
+ {
+  "key": "team-board",
+  "file": "shots/app/index-hero-desk-2.webp",
+  "section": "every-tab",
+  "width": 2880,
+  "height": 1800,
+  "viewport": "1440x900@2",
+  "alt": "Live board: every machine by type, VC-07 in progress with Ojas M as lead.",
+  "caption": "The live board, as the supervisor sees it.",
+  "hotspots": [],
+  "file1440": "shots/app/index-hero-desk-2-1440.webp",
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-02-desk-before.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-02-desk-before-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "02 desk-before",
+  "who": "Tarak P (maintenance head), desktop",
+  "clock": "01:22",
+  "section": "arriving",
+  "alt": "The Desk at rest: 0 down, 36 running, nobody on a job. Demo company: Demo Precision Works (invented).",
+  "caption": "01:22. The Desk before the stop: 36 machines running, nothing waiting.",
+  "hotspots": [
+   {
+    "x": 0.12,
+    "y": 0.2,
+    "w": 0.86,
+    "h": 0.1,
+    "label": "Down, Waiting, Support, Running counts"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-07-desk-waiting.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-07-desk-waiting-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "07 desk-waiting",
+  "who": "Tarak P, desktop",
+  "clock": "01:25",
+  "section": "arriving",
+  "alt": "The Desk moments after the report: 1 down, Breakdowns card with VC-07 BD-0561, reported 01:25 by Aarush C, Acknowledge 30 min left, Restore 8 h left. Demo company: Demo Precision Works (invented).",
+  "caption": "Moments later the Desk shows it: who reported it, when, and the clocks to acknowledge and restore.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.2,
+    "w": 0.2,
+    "h": 0.1,
+    "label": "1 Down"
+   },
+   {
+    "x": 0.14,
+    "y": 0.6,
+    "w": 0.27,
+    "h": 0.4,
+    "label": "VC-07 heads Breakdowns"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-14-desk-taken.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-14-desk-taken-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "14 desk-taken",
+  "who": "Tarak P, desktop",
+  "clock": "01:28",
+  "section": "arriving",
+  "alt": "The Desk after Ojas starts: Team now: 1 on a job, Breakdowns (0) waiting. Demo company: Demo Precision Works (invented).",
+  "caption": "Nobody waiting any more: Team now shows 1 on a job.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.52,
+    "w": 0.84,
+    "h": 0.05,
+    "label": "Team now: 1 on a job"
+   }
+  ],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-25-ticket-chat-full.webp",
+  "width": 2880,
+  "height": 6110,
+  "file1440": "shots/app/vc07-25-ticket-chat-full-1440.webp",
+  "viewport": "1440x3055@2x",
+  "step": "25 ticket-chat-full",
+  "who": "Tarak P, desktop (full page)",
+  "clock": "01:44",
+  "section": "one-ticket",
+  "alt": "VC-07 ticket full page from the head's login with the chat open (AI card hidden): history and the ticket chat thread with each step as a named line. Demo company: Demo Precision Works (invented).",
+  "caption": "The same story in the ticket's chat thread.",
+  "hotspots": [],
+  "reused": true
+ },
+ {
+  "file": "shots/app/vc07-20-desk-signoff.webp",
+  "width": 2880,
+  "height": 1800,
+  "file1440": "shots/app/vc07-20-desk-signoff-1440.webp",
+  "viewport": "1440x900@2x",
+  "step": "20 desk-signoff",
+  "who": "Tarak P, desktop",
+  "clock": "01:37",
+  "section": "waiting-for-production",
+  "alt": "The Desk after closing: 0 down, 36 running, Waiting for production's OK (1): BD-0561 VC-07. Demo company: Demo Precision Works (invented).",
+  "caption": "Closed is not the end: the Desk waits for production's OK.",
+  "hotspots": [
+   {
+    "x": 0.14,
+    "y": 0.32,
+    "w": 0.84,
+    "h": 0.12,
+    "label": "Waiting for production's OK"
+   }
+  ],
+  "reused": true
+ }
+]
