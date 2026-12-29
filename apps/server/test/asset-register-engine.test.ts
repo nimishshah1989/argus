@@ -287,7 +287,7 @@ describe('the Action Center’s AMC and legal nudges', () => {
     });
     expect(nudgeOf(data, legalKey(ids.legal, DUE_LEGAL))).toMatchObject({
       rule: 'legal',
-      title: `${CODE_USED}: Test Of Pressure Vessel (Form Form No 11) due in 10 days`,
+      title: `${CODE_USED}: Test Of Pressure Vessel (Form No 11) due in 10 days`,
     });
     expect(nudgeOf(data, legalKey(ids.blankLegal, DUE_BLANK_LEGAL))).toMatchObject({
       rule: 'legal',
