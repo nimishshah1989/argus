@@ -54,12 +54,22 @@ Checklist and walker: /mnt/project-files/design-sweep/CHECKLIST.md and WALKER.md
 - Guide: no code names (prodHrsPerDay, asOfYear, "M5 importer"); the "— bucket" reads the "No cell" row.
 - Park: dropped the internal "(row 88)" and "the code is kept".
 
-## Round 6 (this PR, seed plan/analytics-polish-r6-seed)
+## Round 6 (PR 1277, merged 29 Dec 22:14Z)
 
 - Fix Finder: the Last seen tile prints 06-Nov-2026 like the tables and the verdict line (was 06-11-2026, which the
   tile's tabular figures spread out). The seed moves fix-finder.test to the new date.
 - Forecast Lab: the outlier line names its measure ("Actual hours: Jun 26 has 660.4, 2.5× the average of the others"),
   so the figure in brackets can't be read as the average.
+
+## Round 7 (this PR, seed plan/analytics-polish-r7-seed), from the third walk
+
+- The outlier line on every v2 screen reads "Shift C: 40 h, 4.0× the average of the others." It used to read "...the
+  average of the others (40 h)", which made the value look like the average (Checklist "(210)", BD % and PM split,
+  Money Matters, Bottleneck). The seed moves insight.test and shift-kpis/insight.test to the new words.
+- Today drills: total hours rounded in hundredths first, so the Breakdowns drill prints 6,651.8 like Today (a float sum
+  printed 6,651.7); the Repair and Response "how it is calculated" note groups its count ("2,464 in all").
+- Left: "Spare cost is blank on 3514 breakdowns" and "atc" on Team Focus and Action Center are engine text pinned by
+  fixtures/answer-key/team-focus.json; "8.13 /day" comes from the kit's meaning units (ui/meaning).
 
 ## Handed to the shared-parts thread (kit)
 

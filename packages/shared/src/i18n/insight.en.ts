@@ -4,7 +4,7 @@ export const insightEn = {
   'insight.tag.risk': 'Risk',
   'insight.tag.gain': 'Gain',
   'insight.tag.neutral': 'Note',
-  'insight.outlier': '{name} is {n}× the average of the others ({value}).',
+  'insight.outlier': '{name}: {value}, {n}× the average of the others.',
   'insight.outlier.measure': '{measure}: {name} has {value}, {n}× the average of the others.',
   'insight.none': 'Nothing stands out here.',
   'insight.target.all': 'All {total} meet {target}.',

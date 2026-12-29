@@ -103,7 +103,7 @@ export function perMachinePage(d: Drills, t: TFunction): DrillPage {
     title: t('todayDrill.permachine.title'),
     desc: t('todayDrill.permachine.desc'),
     note: t('todayDrill.permachine.note', {
-      total: num(total, 1),
+      total: num(Math.round(total * 100) / 100, 1),
       n: rows.length,
       avg: num(average),
     }),

@@ -218,7 +218,7 @@ export function timePage(reply: ResponseRepairReply, kind: TimeKind, t: TFunctio
       scope: reply.segments.join(', '),
       from: dmy(reply.from),
       to: dmy(reply.to),
-      n: reply.tickets,
+      n: grouped(reply.tickets),
     }),
     kpis: kpis(reply, kind, t),
     charts: reply.byMonth.length > 0 ? [monthChart(reply, kind, t)] : [],
