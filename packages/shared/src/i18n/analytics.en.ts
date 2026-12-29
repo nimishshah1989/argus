@@ -156,16 +156,16 @@ export const analyticsEn = {
   'analytics.specialization.code': 'By Fault Code',
   'analytics.energy.cellTitle': 'Load by Cell — Connected & Running',
   'analytics.energy.locationTitle': 'Load by Location — Connected & Running',
-  'analytics.energy.machineTitle': 'Avg Connected KVA per Machine — by Cell',
+  'analytics.energy.machineTitle': 'Avg Connected kVA per Machine — by Cell',
   'analytics.energy.cellDescription':
-    'Connected = the total rated power (KVA) actually wired in. Running = Connected × the efficiency factor ({{pct}}% as the plant default; a machine with its own factor uses that instead) — a more realistic estimate of the average draw. Click a tile to see the individual machines behind that number.',
+    'Connected = the total rated power (kVA) actually wired in. Running = Connected × the efficiency factor ({{pct}}% as the plant default; a machine with its own factor uses that instead) — a more realistic estimate of the average draw. Click a tile to see the individual machines behind that number.',
   'analytics.energy.locationDescription':
     'The same view, grouped by building or area location instead of cell. Click a tile to drill into its machines.',
   'analytics.energy.machineDescription':
     'Total connected load ÷ the machine count in that cell, so a cell with many small machines is not flagged just for having more equipment.',
   'analytics.energy.connected': 'Connected',
   'analytics.energy.running': 'Running',
-  'analytics.energy.unit': 'KVA',
+  'analytics.energy.unit': 'kVA',
   'analytics.energy.machines': '{{count}} machines',
   'analytics.energy.oneMachine': '{{count}} machine',
   'analytics.energy.avg': 'avg {{value}}',
