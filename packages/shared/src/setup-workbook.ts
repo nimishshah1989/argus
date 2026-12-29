@@ -131,9 +131,14 @@ export type SetupListProgress = z.infer<typeof setupListProgressSchema>;
 
 export const setupWorkbookProgressSchema = z
   .object({
-    /** Average of the must-have lists and the company's own answers; 0 to 100. */
-    percent: z.number().int().min(0).max(100),
-    /** Every must-have list complete and no row left to fix. */
+    /**
+     * Rows done over rows setup needs, 0 to 100 (ADR 0361 rule 6). Null when it cannot be known: a new company has not
+     * given both totals, or the company is in use and is not being set up (rule 7).
+     */
+    percent: z.number().int().min(0).max(100).nullable(),
+    /** The company is already in use (it holds real tickets): the page says it is live and lists real gaps only. */
+    inUse: z.boolean(),
+    /** Every must-have list complete and no row left to fix; always true for a company in use. */
     ready: z.boolean(),
     targets: setupTargetsSchema.nullable(),
     lists: z.array(setupListProgressSchema),

@@ -24,6 +24,7 @@ const line = (over: Partial<SetupListProgress>): SetupListProgress => ({
 
 const progress: SetupWorkbookProgress = {
   percent: 50,
+  inUse: false,
   ready: false,
   targets: null,
   lists: [
