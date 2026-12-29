@@ -153,7 +153,9 @@ function Heading(
         to={hrefOf(link.to)}
         aria-current={here.startsWith(hrefOf(link.to)) ? 'page' : undefined}
       >
-        {t(link.key)}
+        {/* On the phone list each row ends in an arrow, these too (design sweep, 30 Dec). */}
+        <span>{t(link.key)}</span>
+        {p.phone ? <Icon name="chevronRight" size={14} /> : null}
       </Link>
     </li>
   ));
