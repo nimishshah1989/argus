@@ -58,7 +58,7 @@ const bytes = (book: Map<string, Grid>): Buffer =>
   Buffer.from(workbookBytes([...book].map(([name, rows]): Sheet => ({ name, rows }))));
 
 function send(
-  path: 'check' | 'load',
+  path: 'check' | 'load' | 'checked-copy',
   body: Buffer,
   token = admin(),
   host = 'plant-b',
@@ -138,6 +138,26 @@ describe('the setup workbook', () => {
       .get('Your company')!
       .find((row) => row[0] === WORKBOOK_COMPANY_QUESTIONS.machines);
     expect(answered?.[1]).toBe(3);
+  });
+
+  it('answers a checked copy: the same workbook with Uptimo’s word on every row, which loads again as it is', async () => {
+    const book = await download();
+    fill(book, 'Machines', 'machines', [
+      { code: 'CP-07', category: 'Compressor' },
+      { code: 'CP-09', category: 'Compressor', segmentCode: 'NOPE' },
+    ]);
+    const res = await send('checked-copy', bytes(book));
+    expect(res.statusCode, res.body).toBe(200);
+    expect(res.headers['content-disposition']).toContain('uptimo-setup-checked.xlsx');
+    const sheets = (await readXlsxFile(res.rawPayload)) as { sheet: string; data: unknown[][] }[];
+    const machines = sheets.find((s) => s.sheet === 'Machines')!.data;
+    expect(machines[3]![0]).toBe('CP-07');
+    expect(String(machines[3]!.at(-1))).toMatch(/^(✓ Already in Uptimo|Will change)/);
+    expect(String(machines[4]!.at(-1))).toMatch(/^⚠ /);
+    // The copy is itself a valid workbook: the statuses are Uptimo's column and are never read as data.
+    const again = await send('check', Buffer.from(res.rawPayload));
+    expect(again.statusCode, again.body).toBe(200);
+    expect(tabOf(again.json() as SetupWorkbookResult, 'machines')!.rows).toHaveLength(2);
   });
 
   it('shows progress per list against the company’s own totals, and the must-have average', async () => {

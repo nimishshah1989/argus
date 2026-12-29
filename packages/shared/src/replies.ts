@@ -289,6 +289,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/setup/progress`]: setupWorkbookProgressSchema,
   [`POST ${P}/setup/workbook/check`]: setupWorkbookResultSchema,
   [`POST ${P}/setup/workbook/load`]: setupWorkbookResultSchema,
+  [`POST ${P}/setup/workbook/checked-copy`]: null,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,

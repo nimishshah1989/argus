@@ -51,11 +51,13 @@ const S = {
   locked: 7,
   title: 8,
   note: 9,
+  good: 10,
+  bad: 11,
 } as const;
 
 const FILL = (rgb: string) =>
   `<fill><patternFill patternType="solid"><fgColor rgb="${rgb}"/></patternFill></fill>`;
-const STYLES = `${XML}<styleSheet xmlns="${MAIN}"><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF888888"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${FILL('FFE9EEF6')}${FILL('FFFFE2B8')}${FILL('FFF6F6F6')}${FILL('FFFBFBEF')}${FILL('FFDFEBE1')}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyProtection="1"><protection locked="0"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+const STYLES = `${XML}<styleSheet xmlns="${MAIN}"><fonts count="7"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font><font><i/><sz val="11"/><color rgb="FF888888"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF1E7145"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFB3261E"/><name val="Calibri"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${FILL('FFE9EEF6')}${FILL('FFFFE2B8')}${FILL('FFF6F6F6')}${FILL('FFFBFBEF')}${FILL('FFDFEBE1')}</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="12"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="4" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="3" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="1" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyProtection="1"><protection locked="0"/></xf><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
 
 // Rows can be added, deleted and sorted; only the headings, help and example rows refuse a change.
 const PROTECT =
@@ -118,10 +120,33 @@ function validation(
   return '';
 }
 
+/** A row of a loaded or checked file, written back with Uptimo's word on it in the last column. */
+export interface NotedRow {
+  row: number;
+  /** The cells as they were read, by column heading. */
+  cells: Record<string, string>;
+  status: string;
+  ok: boolean;
+}
+
+function notedRows(step: SetupTemplateStep, noted: readonly NotedRow[]): string[] {
+  const columns = SETUP_TEMPLATES[step];
+  return noted.map((line) =>
+    rowXml(
+      [
+        ...columns.map((c) => ({ value: line.cells[c.header] ?? '', style: S.open })),
+        { value: line.status, style: line.ok ? S.good : S.bad },
+      ],
+      line.row,
+    ),
+  );
+}
+
 function listTab(
   step: SetupTemplateStep,
   lists: PlantLists,
   machines: readonly MachineRow[],
+  noted?: readonly NotedRow[],
 ): SheetPart {
   const columns = SETUP_TEMPLATES[step];
   const head = [
@@ -159,7 +184,9 @@ function listTab(
     rowXml(head, 1),
     rowXml(help, 2, 48),
     rowXml(example, 3),
-    ...listed.map((cells, i) => rowXml(cells, WORKBOOK_FIRST_DATA_ROW + i)),
+    ...(noted
+      ? notedRows(step, noted)
+      : listed.map((cells, i) => rowXml(cells, WORKBOOK_FIRST_DATA_ROW + i))),
   ].join('');
   const cols = `<cols><col min="1" max="${columns.length}" width="22" style="${S.open}" customWidth="1"/><col min="${columns.length + 1}" max="${columns.length + 1}" width="48" style="${S.locked}" customWidth="1"/></cols>`;
   const checks = columns.map((c, i) => validation(step, c, i, lists)).filter(Boolean);
@@ -184,7 +211,7 @@ function textSheet(name: string, rows: readonly Cell[][], widths: readonly numbe
 
 const t = (value: string, style: number = S.plain): Cell => ({ value, style });
 
-function startTab(company: string): SheetPart {
+function startTab(company: string, problems: readonly string[] = []): SheetPart {
   const order = SETUP_WORKBOOK_STEPS.map((step, i) => [
     t(String(i + 1)),
     t(tabName(step)),
@@ -199,6 +226,7 @@ function startTab(company: string): SheetPart {
   ]);
   const rows: Cell[][] = [
     [t(`Uptimo setup for ${company}`, S.title)],
+    ...problems.map((problem) => [t(`⚠ ${problem}`, S.bad)]),
     [],
     [t('How this works', S.head)],
     [t('1. Fill the "Your company" tab first: how many machines and people you have.')],
@@ -285,11 +313,17 @@ export function setupWorkbook(input: {
   targets: SetupTargets | null;
   lists: PlantLists;
   machines: readonly MachineRow[];
+  /** A returned copy of the person's file: each list's rows as read, with what happened to them. */
+  noted?: Partial<Record<SetupTemplateStep, readonly NotedRow[]>>;
+  /** Tabs that could not be read at all, in words, shown at the top of "Start here". */
+  problems?: readonly string[];
 }): Uint8Array<ArrayBuffer> {
   const sheets = [
-    startTab(input.company),
+    startTab(input.company, input.problems),
     companyTab(input.company, input.targets),
-    ...SETUP_WORKBOOK_STEPS.map((step) => listTab(step, input.lists, input.machines)),
+    ...SETUP_WORKBOOK_STEPS.map((step) =>
+      listTab(step, input.lists, input.machines, input.noted?.[step]),
+    ),
     guideTab(),
   ];
   const ids = sheets.map((_, i) => i + 1);

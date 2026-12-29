@@ -6,6 +6,7 @@ import {
   SETUP_WORKBOOK_FILE,
   apiError,
   setupTargetsSchema,
+  type SetupWorkbookResult,
 } from '@uptimo/shared';
 import {
   contract,
@@ -17,6 +18,7 @@ import { ErasureKeyMissing, tenantInfo } from '../../../identity/index.js';
 import { setting } from '../../../plant/index.js';
 import { plantLists } from '../template-file.js';
 import { setupWorkbook } from './build.js';
+import { notedCopy } from './copy.js';
 import { loadWorkbook } from './load.js';
 import { setupWorkbookProgress } from './progress.js';
 import { readWorkbook } from './read.js';
@@ -40,31 +42,38 @@ const fileNameOf = (request: FastifyRequest): string | null => {
   }
 };
 
-async function download(pool: Pool, ctx: AuthContext, reply: FastifyReply): Promise<void> {
+async function download(
+  pool: Pool,
+  ctx: AuthContext,
+  reply: FastifyReply,
+  checked?: SetupWorkbookResult,
+): Promise<void> {
   const bytes = await withTenant(pool, ctx.tenantId, async (tx) => {
     const { lists, machines } = await plantLists(tx);
     const stored = setupTargetsSchema.safeParse(
       await setting(tx, ctx.tenantId, SETUP_TARGETS_SETTING),
     );
     const company = (await tenantInfo(tx, ctx.tenantId)).name;
-    return setupWorkbook({
-      company,
-      targets: stored.success ? stored.data : null,
-      lists,
-      machines,
-    });
+    const targets = checked?.targets ?? (stored.success ? stored.data : null);
+    const copy = checked ? notedCopy(checked) : {};
+    return setupWorkbook({ company, targets, lists, machines, ...copy });
   });
   reply
     .header('content-type', XLSX_MIME)
-    .header('content-disposition', `attachment; filename="${SETUP_WORKBOOK_FILE}"`)
+    .header(
+      'content-disposition',
+      `attachment; filename="${checked ? 'uptimo-setup-checked.xlsx' : SETUP_WORKBOOK_FILE}"`,
+    )
     .send(Buffer.from(bytes));
 }
+
+type Mode = 'check' | 'load' | 'copy';
 
 async function load(
   pool: Pool,
   ctx: AuthContext,
   call: { request: FastifyRequest; reply: FastifyReply },
-  apply: boolean,
+  mode: Mode,
 ): Promise<void> {
   const { request, reply } = call;
   const bytes = Buffer.isBuffer(request.body) ? request.body : null;
@@ -78,7 +87,12 @@ async function load(
     return;
   }
   try {
-    reply.send(await loadWorkbook(pool, ctx, book, { apply, fileName: fileNameOf(request) }));
+    const result = await loadWorkbook(pool, ctx, book, {
+      apply: mode === 'load',
+      fileName: fileNameOf(request),
+    });
+    if (mode === 'copy') await download(pool, ctx, reply, result);
+    else reply.send(result);
   } catch (error) {
     if (!(error instanceof ErasureKeyMissing)) throw error;
     reply
@@ -113,13 +127,12 @@ export function registerWorkbookRoutes(
       (_request, body, parsed) => parsed(null, body),
     );
     const options = { bodyLimit: SETUP_MAX_BYTES, ...contract({ upload: [UPLOAD_MIME] }) };
-    for (const [path, apply] of [
-      ['/api/v1/setup/workbook/check', false],
-      ['/api/v1/setup/workbook/load', true],
-    ] as const) {
-      scope.post(path, options, async (request, reply) => {
+    // check: what a load would do, nothing saved. load: save every row that can be. checked-copy: the same check,
+    // answered as the person's workbook with Uptimo's word on every row, so they fix it where they type.
+    for (const mode of ['check', 'load', 'checked-copy'] as const) {
+      scope.post(`/api/v1/setup/workbook/${mode}`, options, async (request, reply) => {
         const ctx = await adminOnly(pool, request, reply);
-        if (ctx) await load(pool, ctx, { request, reply }, apply);
+        if (ctx) await load(pool, ctx, { request, reply }, mode === 'checked-copy' ? 'copy' : mode);
       });
     }
     done();
