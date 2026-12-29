@@ -12,6 +12,7 @@
  */
 import { BOARD_SHELL, PIN, SHELL } from './board-settings-shell.js';
 import { WIDE_LISTS } from './board-settings-order-wide.js';
+import { TREE_PHONE, TREE_WIDE } from './board-settings-order-tree.js';
 
 export { MENU, SHELL } from './board-settings-shell.js';
 
@@ -291,14 +292,46 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
 ];
 
+/**
+ * S84 (ADR 0348): every Settings page, and Severity and SLA, opens with its explanation box: its related link where it
+ * has one, then "Hide this", right after the menu (wide), the back link (phone) or "Back to desk". S85: Segments and
+ * groups leaves the menu (reached from the Machines tree), and Machines is the tree (`board-settings-order-tree.ts`).
+ */
+const RELATED: Record<string, string> = {
+  '/settings/ladder': 'a: Severity and',
+  '/settings/logins': 'a: People',
+  '/settings/access': 'a: People',
+  '/desk/settings': 'a: Escalation l',
+};
+function guided(path: string, list: string[], after: string): string[] {
+  const out = list.filter((control) => control !== 'a: Segments and');
+  if (!path.startsWith('/settings/') && path !== '/desk/settings') return out;
+  const anchor = path === '/desk/settings' ? 'a: Back to desk' : after;
+  const at = out.indexOf(anchor) + 1;
+  const box = [...(RELATED[path] ? [RELATED[path]] : []), 'button: Hide this'];
+  return [...out.slice(0, at), ...box, ...out.slice(at)];
+}
+
 /** A phone has no rail pin: the header menu button opens the rail there. */
 export const PHONE: [string, string[]][] = PHONE_LISTS.map(([path, list]) => [
   path,
-  list.filter((control) => control !== PIN),
+  path === '/settings/machines'
+    ? TREE_PHONE
+    : guided(
+        path,
+        list.filter((control) => control !== PIN),
+        'a: Settings',
+      ),
 ]);
 
 /** A wide screen has no header menu button: the sidebar is the menu there (ADR 0234), with its fold button. */
 export const WIDE: [string, string[]][] = WIDE_LISTS.map(([path, list]) => [
   path,
-  list.filter((control) => control !== 'button: Menu'),
+  path === '/settings/machines'
+    ? TREE_WIDE
+    : guided(
+        path,
+        list.filter((control) => control !== 'button: Menu'),
+        'a: Data checkli',
+      ),
 ]);
