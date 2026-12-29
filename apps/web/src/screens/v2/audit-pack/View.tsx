@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -139,8 +140,21 @@ function registerColumns(t: TFunction): Column<AuditRegisterSummary>[] {
   ];
 }
 
+/** Where each register's records are kept: its Open goes there, so a gap can be fixed (the button did nothing). */
+const RECORDS_AT: Record<AuditRegisterSummary['id'], string> = {
+  machines: '/settings/machines',
+  pm: '/analytics/pm-dates',
+  breakdowns: '/analytics/breakdowns',
+  kpis: '/analytics/reports',
+  trend: '/analytics/reports',
+  calibration: '/settings/registers',
+  spares: '/spares',
+  changes: '/settings/audit',
+};
+
 function Registers({ rows }: { rows: AuditRegisterSummary[] }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const columns = registerColumns(t);
   return (
     <DataTable
@@ -149,7 +163,7 @@ function Registers({ rows }: { rows: AuditRegisterSummary[] }) {
       columns={columns}
       filters={[]}
       text={(r) => `${r.title} ${r.clauses}`}
-      onOpen={() => undefined}
+      onOpen={(r) => navigate(RECORDS_AT[r.id])}
       words={{
         title: t('auditpack.registers'),
         search: t('auditpack.search'),

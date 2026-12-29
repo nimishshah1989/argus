@@ -2,7 +2,13 @@ import { useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useOnline } from '../../data/index.js';
 import { offlineNotice } from '../../patterns/view-state.js';
-import { missingRequired, submitHeld, type FormField, type FormSheetProps } from './crud-model.js';
+import {
+  missingLabels,
+  missingRequired,
+  submitHeld,
+  type FormField,
+  type FormSheetProps,
+} from './crud-model.js';
 import { DateField } from './date-field.js';
 import { Drawer } from './drawer.js';
 import { Segmented } from './segmented.js';
@@ -46,6 +52,10 @@ export function Field(p: { field: FormField; value: string; onChange: (value: st
         type={field.multiline ? undefined : (field.kind ?? 'text')}
         required={field.required}
         maxLength={field.maxLength}
+        // A count of days or minutes: the phone shows its number pad and letters never reach the server as NaN.
+        inputMode={field.kind === 'number' ? 'decimal' : undefined}
+        min={field.kind === 'number' ? 0 : undefined}
+        step={field.kind === 'number' ? 'any' : undefined}
         value={value}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -73,6 +83,8 @@ export function Form(p: FormSheetProps) {
     blocked: p.blocked?.(values),
   });
   const note = p.note?.(values);
+  // A grey Save never stands alone: it names what is still empty (Bhaven's call, 29 Dec: "the button does nothing").
+  const stillNeeded = held === 'missing' ? missingLabels(p.fields, values) : [];
   // Offline: a command that queues says it sends on reconnect (v1); one that needs the server says so.
   const notice = offlineNotice(online, p.offlineAllowed);
 
@@ -95,6 +107,14 @@ export function Form(p: FormSheetProps) {
         />
       ))}
       <Hint text={note} />
+      <Hint
+        text={
+          stillNeeded.length > 0
+            ? t('kit.crud.stillNeeded', { fields: stillNeeded.join(', ') })
+            : undefined
+        }
+        status
+      />
       <Hint text={p.actingAs} />
       <Hint text={notice ? t(notice) : undefined} status />
 

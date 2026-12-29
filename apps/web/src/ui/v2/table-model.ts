@@ -22,14 +22,28 @@ export type TablePage<R> = {
 
 export const PAGE_SIZE = 10;
 
+/**
+ * A code as people type it: no dashes, spaces, dots or slashes, and no leading zeros in a run of digits, so "TC3",
+ * "tc 03" and "TC-03" are all "tc3" (Bhaven's call, 29 Dec). Plain text still matches as typed; this is the second try.
+ */
+export function looseText(text: string): string {
+  return text
+    .toLocaleLowerCase()
+    .replace(/[\s\-_./]+/g, '')
+    .replace(/(^|\D)0+(?=\d)/g, '$1');
+}
+
 /** The rows that match, in order, cut to the asked page (clamped to the last page there is). */
 export function tablePage<R>(all: R[], q: TableQuery<R>): TablePage<R> {
   const size = q.size ?? PAGE_SIZE;
   const needle = q.query.trim().toLocaleLowerCase();
-  let rows = all.filter(
-    (r) =>
-      (!q.filter || q.filter(r)) && (!needle || q.text(r).toLocaleLowerCase().includes(needle)),
-  );
+  const loose = looseText(needle);
+  let rows = all.filter((r) => {
+    if (q.filter && !q.filter(r)) return false;
+    if (!needle) return true;
+    const hay = q.text(r).toLocaleLowerCase();
+    return hay.includes(needle) || (loose !== '' && looseText(hay).includes(loose));
+  });
   if (q.sortBy) {
     const by = q.sortBy;
     const sign = q.dir === 'asc' ? 1 : -1;

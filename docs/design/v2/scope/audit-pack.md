@@ -11,3 +11,7 @@ New screen, no v1 page. Route `/settings/audit-pack`, for admin and head (capabi
 | What goes in the pack, per register                                | ADR 0145     | new           | Registers table: ready, rows, gaps                              |
 | Form number, revision, approver per register                       | ADR 0145     | new           | Form headers card, saved to setting `audit.forms`               |
 | Spares, targets, XLSX copy                                         | ADR 0145     | not built yet | Named on the screen under "Not in this version"                 |
+
+- 29 Dec (settings button check): each register's Open goes to the page that holds its records (Machines settings, PM
+  dates, Breakdowns, Reports, Asset register, Spares, Audit trail); it did nothing. A machine never given a criticality
+  counts as B, as Settings > Machines shows it, so the pack no longer says "34 have no criticality". Nothing was removed.
