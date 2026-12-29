@@ -25,7 +25,9 @@ const draw = (props: Partial<Parameters<typeof ChoiceControl>[0]>) =>
 
 describe('matchOptions', () => {
   it('narrows by the label or the value, any case, and keeps the chosen one', () => {
+    // ADR 0353: a code however it is typed, the code that is the text first ("vc-1" is VC-01).
     expect(matchOptions(machines, 'vc-1').map((o) => o.label)).toEqual([
+      'VC-01',
       'VC-10',
       'VC-11',
       'VC-12',
@@ -38,6 +40,8 @@ describe('matchOptions', () => {
       'VC-19',
     ]);
     expect(matchOptions(machines, 'm20').map((o) => o.label)).toEqual(['VC-20']);
+    expect(matchOptions(machines, 'VC10').map((o) => o.label)).toEqual(['VC-10']);
+    expect(matchOptions(machines, 'vc 010').map((o) => o.label)).toEqual(['VC-10']);
     expect(matchOptions(machines, 'zzz', 'm3').map((o) => o.value)).toEqual(['m3']);
     expect(matchOptions(machines, '  ')).toHaveLength(20);
   });
