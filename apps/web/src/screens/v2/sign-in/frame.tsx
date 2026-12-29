@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReactElement, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { PRODUCT_NAME } from '@uptimo/shared/product';
 import { getBrand } from '../../../api.js';
 import './auth.css';
 
@@ -41,6 +40,7 @@ export function AuthFrame({
   step?: string;
   children: ReactNode;
 }): ReactElement {
+  const { t } = useTranslation();
   return (
     <div className="v2-auth">
       <main className="v2-auth-card">
@@ -53,7 +53,7 @@ export function AuthFrame({
       </main>
       <p className="v2-auth-foot">
         <img src="/icon-192.png" alt="" />
-        {PRODUCT_NAME}
+        {t('login.title')}
       </p>
     </div>
   );

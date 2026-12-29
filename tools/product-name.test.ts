@@ -23,7 +23,7 @@ function files(dir: string, keep: (path: string) => boolean): string[] {
 const withoutComments = (text: string): string =>
   text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
-/** Frozen copy (packages/shared/test/catalogue.test.ts) that no screen reads any more: the sign-in uses PRODUCT_NAME. */
+/** Frozen copy (packages/shared/test/catalogue.test.ts): it changes only with that test, on a plan branch. */
 const FROZEN = /^\s*'login\.title': 'Uptimo',$/gm;
 /** Copy an existing test pins word for word; it moves to {{product}} with that test's plan-branch change. */
 const PINNED = /^\s*'v2cmp\.source': '[^']*Argus[^']*',$/gm;
