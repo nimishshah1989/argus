@@ -13,7 +13,8 @@ type Values = Record<string, unknown>;
  * a row typed into the form.
  */
 export interface SettingsWriter {
-  list(tx: PoolClient): Promise<Values[]>;
+  /** Every row; a list read in a window (the roster) takes its filter (`{ from, to }`). */
+  list(tx: PoolClient, filter?: Record<string, unknown>): Promise<Values[]>;
   create(tx: PoolClient, ctx: Ctx, body: Values): Promise<Refusal>;
   update(tx: PoolClient, ctx: Ctx, target: { id: string; patch: Values }): Promise<Refusal>;
 }
@@ -40,7 +41,7 @@ export function settingsWriter(path: SettingsPath): SettingsWriter {
 export function resourceWriter(resource: Resource): SettingsWriter {
   const { create: createSchema, patch: patchSchema } = resource;
   return {
-    list: async (tx) => (await storeOf(resource).all(tx, {})).map(resource.reply),
+    list: async (tx, filter = {}) => (await storeOf(resource).all(tx, filter)).map(resource.reply),
     create: async (tx, ctx, body) => {
       // A one-row resource (the analytics profile) is only ever edited.
       if (!createSchema) return refuse(409, 'conflict', 'This list only changes rows it has');
