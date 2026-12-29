@@ -17,6 +17,7 @@ import { holds } from '../../../data/index.js';
 import { Button, tierClass } from '../../../ui/v2/button.js';
 import { DataTable, type Column } from '../../../ui/v2/data-table.js';
 import { Notice } from '../../../ui/v2/notice.js';
+import { Panel } from '../../../ui/v2/panel.js';
 import {
   applySetupBatch,
   downloadSetupTemplate,
@@ -374,9 +375,11 @@ export function UploadPanel({
         </button>
       </div>
       <div id={body} className="v2-setup-fold" hidden={!open}>
-        <TemplateActions step={step} name={name} documents={false}>
-          <TemplateLook step={step} />
-        </TemplateActions>
+        <Panel title={t('setup.panel.open')}>
+          <TemplateActions step={step} name={name} documents={false}>
+            <TemplateLook step={step} />
+          </TemplateActions>
+        </Panel>
       </div>
     </section>
   );
