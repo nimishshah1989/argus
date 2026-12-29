@@ -61,6 +61,7 @@ export const analyticsReportEn = {
     'The other {n} of the top {total}: {hours} h together; all {total} make {share} of the year',
   'annual-report.ageBar': '{hours} h a machine · {n} machines',
   'annual-report.pmBar': '{hours} h · {n} entries',
+  'annual-report.pmBarOne': '{hours} h · 1 entry',
   'annual-report.noPm': 'No PM',
   'annual-report.longestMark': 'Longest',
   'annual-report.part': '{n} of {total}',

@@ -71,7 +71,8 @@ export function MonthsChart({ chart }: { chart: PageChart }) {
   const [counts, hours] = [seriesOf(chart, 0), seriesOf(chart, 1)];
   // "Worst month" marks the report's own year, the month the summary line names; the year before is there to compare.
   const labels = labelsOf(chart);
-  const yearOf = (month: string) => month.replace('*', '').trim().slice(-2);
+  // Labels carry a year ("Oct 26") only when last year is drawn too; a plant's first year reads "Jan", "Feb", ...
+  const yearOf = (month: string) => /\d{2}$/.exec(month.replace('*', '').trim())?.[0] ?? '';
   const thisYear = yearOf(labels.at(-1) ?? '');
   const own = hours.map((h, at) => (yearOf(labels[at] ?? '') === thisYear ? h : -Infinity));
   const worst = own.indexOf(Math.max(...own));
@@ -198,10 +199,15 @@ export function pmBars(table: PrintedTable, t: TFunction): Bar[] {
       </>
     ),
     value: Number(row[columnOf(table, 'PM hours')]?.sort),
-    text: fill(t('annual-report.pmBar'), {
-      hours: textAt(table, row, 'PM hours'),
-      n: textAt(table, row, 'PM entries'),
-    }),
+    text: fill(
+      t(
+        textAt(table, row, 'PM entries') === '1' ? 'annual-report.pmBarOne' : 'annual-report.pmBar',
+      ),
+      {
+        hours: textAt(table, row, 'PM hours'),
+        n: textAt(table, row, 'PM entries'),
+      },
+    ),
   }));
 }
 
