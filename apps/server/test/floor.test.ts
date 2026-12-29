@@ -271,6 +271,7 @@ describe('what HR sees', () => {
     expect(live.people).toHaveLength(1);
     expect(live.people[0]).toMatchObject({ personId: WORKER, status: 'on_floor', battery: 64 });
     expect(live.noPhone).toBe(2); // the operator and Worker Two, production people without a phone
+    expect(live.noPhonePeople.map((p) => p.personId)).toContain(WORKER2);
     await phone('POST', '/api/v1/floor/phone/events', token, {
       events: [ev('break_started', 0, { minutes: 10 })],
     });
@@ -327,6 +328,7 @@ describe('what HR sees', () => {
       { by: 'Person head', text: 'Spoke to him about the late start.' },
     ]);
     expect(after.phone).toMatchObject({ model: 'Test A14', android: '14' });
+    expect(after.phone?.linkedBy).toEqual(expect.any(String)); // who made the pair code (S77)
     const wrong = await call('POST', `/api/v1/floor/people/${WORKER2}/notes`, 'head', {
       aboutId: started.id,
       text: 'x',
@@ -340,6 +342,16 @@ describe('what HR sees', () => {
     expect(res.statusCode).toBe(200);
     expect(res.headers['content-type']).toContain('spreadsheetml');
     expect(res.rawPayload.subarray(0, 2).toString()).toBe('PK');
+    const one = await call(
+      'GET',
+      `/api/v1/floor/export?from=${day}&to=${day}&personId=${WORKER}`,
+      'sup',
+    );
+    expect(one.statusCode).toBe(200);
+    expect(
+      (await call('GET', `/api/v1/floor/export?from=${day}&to=${day}&personId=nope`, 'sup'))
+        .statusCode,
+    ).toBe(422);
     expect(
       (await call('GET', `/api/v1/floor/export?from=${day}&to=2027-12-31`, 'sup')).statusCode,
     ).toBe(422);

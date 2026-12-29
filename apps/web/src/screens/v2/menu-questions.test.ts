@@ -205,6 +205,8 @@ describe('each question holds the pages ADR 0078 lists, in its order and with it
       ['Manpower planner', '/analytics/planner'],
       // ADR 0110: the Work flow page and its day view sit with the team.
       ['Work flow', '/analytics/work-flow'],
+      // ADR 0340: workers' floor phones, problems first.
+      ['Floor phones', '/analytics/floor-phones'],
     ]);
     expect(tabs('head', 'pm')).toEqual([
       // PM opens on the loaded PM dates; the calendar is the second tab (Nimish, 15 Dec 2026).

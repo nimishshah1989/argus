@@ -58,6 +58,8 @@ describe('which sections a login sees', () => {
       '/analytics/breakdowns?screen=a4-manpower',
       '/analytics/planner',
       '/analytics/work-flow',
+      // ADR 0340: Floor phones, for `floor.view` (a supervisor holds it).
+      '/analytics/floor-phones',
     ]);
     expect(tabsOf('supervisor', 'pm')).toEqual([
       '/analytics/pm-dates',

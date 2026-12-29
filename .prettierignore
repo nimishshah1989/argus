@@ -15,6 +15,7 @@ pnpm-lock.yaml
 design/approved.json
 # Snapshots of built screens; an edit voids Nimish's approval.
 design/wireframes/*.html
+design/wireframes/*.css
 
 # Canonical product docs are kept in their authored layout.
 docs/spec/SPEC.md
