@@ -139,7 +139,8 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
   },
   columns: [
     {
-      labelKey: 'plant.registers.kind',
+      // The line's service type (or its kind when it has none): "Service", so it never reads as a second "Kind".
+      labelKey: 'plant.registers.service',
       cell: (row, c) => typeText(row, c),
       sortKey: (row, c) => `${row.kind} ${typeText(row, c)}`,
     },
