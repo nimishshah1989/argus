@@ -58,7 +58,7 @@ const PLATE_WHY: Record<string, string> = {
   switched_off: `${PLATE_OFF}: this company has it switched off in Settings > Company.`,
   cap_reached: `${PLATE_OFF}: this company has no monthly AI limit set.`,
 };
-const LOOKUP_OFF = 'Looking models up online is off: this server has no Amazon Bedrock key.';
+const LOOKUP_OFF = 'Looking models up online is off on this server for now.';
 const LOOKUP_SWITCHED_OFF =
   'Looking models up online is off: this company has it switched off in Settings > Company.';
 

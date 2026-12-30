@@ -154,9 +154,12 @@ export function aiPlateConfigFromEnv(env: Env): AiConfig | null {
 
 /**
  * The online lookup's settings (ADR 0383, replacing ADR 0380's Anthropic key): the same Bedrock key, Amazon Nova with
- * Web Grounding in the United States. It sends a machine's make and model words alone, which are public.
+ * Web Grounding in the United States. It sends a machine's make and model words alone, which are public. On only with
+ * `AI_LOOKUP=on`.
  */
 export function aiLookupConfigFromEnv(env: Env): AiConfig | null {
+  // Off until the server is told: on 30 Dec the organisation's region rule denied Bedrock keys in the US (ADR 0383).
+  if (present(env.AI_LOOKUP) !== 'on') return null;
   const config = converseConfig(env, 'AI_LOOKUP', {
     model: LOOKUP_DEFAULT_MODEL,
     region: 'us-east-1',
