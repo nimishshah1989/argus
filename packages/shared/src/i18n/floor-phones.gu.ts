@@ -80,7 +80,7 @@ export const floorPhonesGu = gujarati(floorPhonesEn, {
   'fphone.person.head': '{{cell}} · {{shift}} · {{day}}',
   'fphone.person.prev': 'આગલો દિવસ',
   'fphone.person.next': 'પછીનો દિવસ',
-  'fphone.crumb': 'ટીમ › ફ્લોર ફોન ›',
+  'fphone.crumb': 'ટીમ › ફ્લોર ફોન',
   'fphone.fig.started': 'શરૂ ({{how}})',
   'fphone.fig.notStarted': 'શરૂ નથી થયું',
   'fphone.fig.breaks': 'બ્રેક',
@@ -168,7 +168,6 @@ export const floorPhonesGu = gujarati(floorPhonesEn, {
   'fphone.mode.break': 'બ્રેક પર',
   'fphone.mode.phone_area': 'ફોન વિસ્તારમાં',
   'fphone.link.title': '{{name}} નો ફોન લિંક કરો',
-  'fphone.link.sub': 'ફ્લોર ફોન ("ફોન લિંક નથી" પંક્તિ) અથવા વ્યક્તિના પેજ પરથી ખૂલે છે',
   'fphone.link.ask': '{{name}} ને ફોન પર Uptimo ફ્લોર ખોલીને આ સ્કૅન કરવા કહો.',
   'fphone.link.left':
     'એક જ વાર, 10 મિનિટ માટે ચાલે · {{left}} બાકી · કોડ {{code}} (કૅમેરા સ્કૅન ન કરે તો ટાઇપ કરો)',

@@ -33,13 +33,8 @@ export function Frame({ title, children }: { title: string; children: ReactNode 
   );
 }
 
-/** "Team › Floor phones ›" above a page that opens from the list. */
+/** "Team › Floor phones" (› the person) above a page that opens from the list. */
 export function Crumb({ extra }: { extra?: string }) {
   const { t } = useTranslation();
-  return (
-    <p className="v2-sub">
-      {t('fphone.crumb')}
-      {extra ? ` ${extra} ›` : ''}
-    </p>
-  );
+  return <p className="v2-sub">{extra ? `${t('fphone.crumb')} › ${extra}` : t('fphone.crumb')}</p>;
 }

@@ -78,7 +78,7 @@ export const floorPhonesEn = {
   'fphone.person.head': '{{cell}} · {{shift}} · {{day}}',
   'fphone.person.prev': 'Day before',
   'fphone.person.next': 'Day after',
-  'fphone.crumb': 'Team › Floor phones ›',
+  'fphone.crumb': 'Team › Floor phones',
   'fphone.fig.started': 'Started ({{how}})',
   'fphone.fig.notStarted': 'Not started',
   'fphone.fig.breaks': 'Breaks',
@@ -166,7 +166,6 @@ export const floorPhonesEn = {
   'fphone.mode.break': 'on a break',
   'fphone.mode.phone_area': 'in the phone area',
   'fphone.link.title': "Link {{name}}'s phone",
-  'fphone.link.sub': 'Opens from Floor phones (row "No phone linked") or the person\'s page',
   'fphone.link.ask': 'Ask {{name}} to open Uptimo Floor on their phone and scan this.',
   'fphone.link.left':
     "Works once, for 10 minutes · {{left}} left · code {{code}} (type it if the camera can't scan)",
