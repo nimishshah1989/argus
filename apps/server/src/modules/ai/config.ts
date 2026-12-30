@@ -13,6 +13,10 @@ export interface AiConfig {
   provider?: 'bedrock';
   /** The Bedrock region, with `provider` only. */
   bedrockRegion?: string;
+  /** Micro-USD one web search costs; unset is Anthropic's price (limits.ts). */
+  searchMicroUsd?: number;
+  /** An AWS access key the calls are signed with (SigV4) instead of the Bedrock key (ADR 0383, the lookup only). */
+  signing?: { accessKeyId: string; secretAccessKey: string };
 }
 
 type Env = Record<string, string | undefined>;
@@ -98,27 +102,77 @@ export function aiConfigFromEnv(env: Env): AiConfig {
   };
 }
 
-/** The model that looks a machine model up online (ADR 0380): web search is on Anthropic's own API only. */
-const LOOKUP_DEFAULT_MODEL = 'claude-sonnet-5-6';
+/**
+ * Bedrock's prices for the Converse models, USD per million tokens (input, output), in the region each runs in
+ * (ADR 0383). Qwen3-VL: AWS's Bedrock pricing page, Asia Pacific (Mumbai), read 30 Dec 2026. Nova 2 Lite: its
+ * price was not confirmed when this was written, so it is set well above what it is likely to be: the monthly cap
+ * then errs on the safe side. Either can be overridden by its `*_PRICE_*` variables.
+ */
+const CONVERSE_PRICES: Record<string, [number, number]> = {
+  'qwen.qwen3-vl-235b-a22b': [0.62, 3.13],
+  'us.amazon.nova-2-lite-v1:0': [1, 5],
+};
+/** Reads plates in Mumbai itself (no cross-region profile): it read 61 of 64 values in the 30 Dec trial (ADR 0383). */
+export const PLATE_DEFAULT_MODEL = 'qwen.qwen3-vl-235b-a22b';
+/** Amazon Nova with Web Grounding, which runs in the United States only (ADR 0383). */
+export const LOOKUP_DEFAULT_MODEL = 'us.amazon.nova-2-lite-v1:0';
+/** Web Grounding: 12 USD per 1,000 grounded requests (AWS price list, 30 Dec 2026). */
+const GROUNDING_MICRO_USD = 12_000;
+
+/** A Converse model's settings on the Bedrock key: its own model, region and prices. */
+function converseConfig(
+  env: Env,
+  prefix: 'AI_PLATE' | 'AI_LOOKUP',
+  fallback: { model: string; region: string },
+): AiConfig | null {
+  const apiKey = present(env.AWS_BEARER_TOKEN_BEDROCK);
+  if (present(env.AI_PROVIDER) !== 'bedrock' || apiKey === null) return null;
+  const model = present(env[`${prefix}_MODEL`]) ?? fallback.model;
+  const listed = CONVERSE_PRICES[model];
+  return {
+    production: present(env.APP_ENV) === 'production',
+    residencyRecord: present(env.AI_RESIDENCY_RECORD),
+    apiKey,
+    model,
+    priceInputUsdPerMtok: price(env, `${prefix}_PRICE_INPUT_USD_PER_MTOK`, listed?.[0], true),
+    priceOutputUsdPerMtok: price(env, `${prefix}_PRICE_OUTPUT_USD_PER_MTOK`, listed?.[1], true),
+    ...limitsOf(env),
+    timeoutMs: 120_000,
+    provider: 'bedrock',
+    bedrockRegion: present(env[`${prefix}_REGION`]) ?? fallback.region,
+  };
+}
 
 /**
- * The settings of the online lookup, which always calls Anthropic's own API (`ANTHROPIC_API_KEY`), whatever
- * `AI_PROVIDER` says: Amazon Bedrock's web search runs in the United States only and not for Claude (ADR 0380). It
- * sends a machine's make and model words alone, which are public, so no plant data leaves with it. No key: none.
+ * The plate reader's settings (ADR 0383): the server's Bedrock key, a vision model in the server's Bedrock region
+ * (Mumbai). Off without Bedrock: a plate photo never goes to Anthropic's own API.
+ */
+export function aiPlateConfigFromEnv(env: Env): AiConfig | null {
+  return converseConfig(env, 'AI_PLATE', {
+    model: PLATE_DEFAULT_MODEL,
+    region: present(env.AI_BEDROCK_REGION) ?? 'ap-south-1',
+  });
+}
+
+/**
+ * The online lookup's settings (ADR 0383, replacing ADR 0380's Anthropic key): the same Bedrock key, Amazon Nova with
+ * Web Grounding in the United States. It sends a machine's make and model words alone, which are public. On only with
+ * `AI_LOOKUP=on`.
  */
 export function aiLookupConfigFromEnv(env: Env): AiConfig | null {
-  const apiKey = present(env.ANTHROPIC_API_KEY);
-  if (apiKey === null) return null;
-  const model = present(env.AI_LOOKUP_MODEL) ?? LOOKUP_DEFAULT_MODEL;
-  const base = aiConfigFromEnv({
-    ...env,
-    AI_PROVIDER: 'anthropic',
-    AI_MODEL: model,
-    AI_PRICE_INPUT_USD_PER_MTOK: env.AI_LOOKUP_PRICE_INPUT_USD_PER_MTOK,
-    AI_PRICE_OUTPUT_USD_PER_MTOK: env.AI_LOOKUP_PRICE_OUTPUT_USD_PER_MTOK,
+  // Off until the server is told: on 30 Dec the organisation's region rule denied Bedrock keys in the US (ADR 0383).
+  if (present(env.AI_LOOKUP) !== 'on') return null;
+  // That rule allows signed calls, so a lookup access key, when set, signs them in place of the Bedrock key.
+  const accessKeyId = present(env.AWS_LOOKUP_ACCESS_KEY_ID);
+  const secretAccessKey = present(env.AWS_LOOKUP_SECRET_ACCESS_KEY);
+  const signing = accessKeyId && secretAccessKey ? { accessKeyId, secretAccessKey } : null;
+  const keyed = signing
+    ? { ...env, AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: accessKeyId! }
+    : env;
+  const config = converseConfig(keyed, 'AI_LOOKUP', {
+    model: LOOKUP_DEFAULT_MODEL,
+    region: 'us-east-1',
   });
-  return {
-    ...base,
-    timeoutMs: 120_000,
-  };
+  if (!config) return null;
+  return { ...config, searchMicroUsd: GROUNDING_MICRO_USD, ...(signing ? { signing } : {}) };
 }

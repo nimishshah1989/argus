@@ -1,4 +1,5 @@
 import { ApiError, type Machine, type Person, type Ticket } from '../api.js';
+import { plantZone } from '../offline/cache.js';
 import { formatMinutes } from '../ui/v2/format.js';
 
 export { formatMinutes };
@@ -13,7 +14,8 @@ export function elapsedLabel(iso: string, now: string | number = Date.now()): st
   return minutes < 1 ? 'just now' : `${formatMinutes(minutes)} ago`;
 }
 
-export function formatTime(iso: string, timeZone?: string): string {
+/** "14:05" on the plant's clock: `timeZone` from config, else the plant zone this login last read. */
+export function formatTime(iso: string, timeZone: string | undefined = plantZone()): string {
   return new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -22,7 +24,7 @@ export function formatTime(iso: string, timeZone?: string): string {
 }
 
 /** A clock time as the close screens show it, e.g. "11:14 AM". */
-export function formatClock(iso: string, timeZone?: string): string {
+export function formatClock(iso: string, timeZone: string | undefined = plantZone()): string {
   return new Intl.DateTimeFormat('en-US', {
     hour: 'numeric',
     minute: '2-digit',
@@ -31,7 +33,11 @@ export function formatClock(iso: string, timeZone?: string): string {
 }
 
 /** A plant date and time; `withYear` for a last sign-in, which may be older than this year. */
-export function formatDateTime(iso: string, timeZone?: string, withYear = false): string {
+export function formatDateTime(
+  iso: string,
+  timeZone: string | undefined = plantZone(),
+  withYear = false,
+): string {
   return new Intl.DateTimeFormat('en-GB', {
     ...(withYear ? { year: 'numeric' as const } : {}),
     day: 'numeric',

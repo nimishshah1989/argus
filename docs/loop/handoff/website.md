@@ -1,15 +1,24 @@
-# Handoff: public website at uptimo.parallaxindia.com (29 Dec 2026)
+# Handoff: public website, film button and Plant heads chart (30 Dec 2026)
 
-- `website/`: the marketing site (plain HTML/CSS/JS, no build). Story: STORY.md in the project's marketing folder;
-  claims follow the marketing claims list (no result numbers, only what is built, plans marked "Planned").
-  Private preview of the same files: claude.ai artifact "Uptimo website (preview)".
-- `infra/website/`: its own Terraform stack (state key `website/terraform.tfstate`): private S3 + CloudFront at the
-  zone apex, ACM cert in us-east-1, Lambda `uptimo-website-form` behind `/api/interest` that keeps each entry in a
-  private bucket and emails it through SNS to bhaven@parallaxindia.com (one confirmation click first).
-  It only reads the Route 53 zone owned by `infra/terraform`; no app server, database or deploy job is touched.
-- Decision (Nimish, 29 Dec 17:48Z): go live once built; host apart from the app; contact Bhaven (email, phone).
-- Checked here: Lambda handler against mocked AWS clients (valid entry stored + emailed, short phone refused,
-  bot field dropped, other-site origin 403, GET 405, base64 body). Site rendered at 1440x900 and 390x844 with
-  Playwright: no sideways scroll, no script errors.
-- Not checked here: `terraform validate/plan` (the provider registry is blocked in this sandbox). The plan and
-  apply run from Nimish's Mac; see `infra/website/README.md`.
+- v3 (PR 1312) went live at https://uptimo.parallaxindia.com at 05:29Z on 30 Dec, from 6be9f42. The old
+  one-page site is backed up on Nimish's Mac (`~/argus-backups/website-live-202612301059`) and in the bucket under
+  `_live-20261230/`. Rollback: sync that backup back, or `git checkout d7203b4 -- website && ./deploy.sh`.
+- This change:
+  - "Watch a factory day" button on Home and a "Watch the whole film (2:10)" link under every inside page's film
+    scene. They open the whole silent film (`website/film/day.mp4`, 1280x720 H.264, 8.6 MB, 130 s) in a
+    `<dialog>` built by `site.js` on the first click. Nothing loads until then (`preload="none"`). Escape, Close
+    or a click outside closes it and pauses the film.
+  - The film is the website version from the film thread (`uptimo-v5-web.mp4`: demo tag removed, result lines
+    reworded), re-encoded for the web. There's no WebM copy, because H.264 MP4 plays in every current browser
+    and keeps the repo smaller.
+  - Plant heads, "Hours lost, in rupees": the second frame cut off the chart's bottom axis label. The frame is now
+    a little taller (`A_HP2` in the generator).
+  - `site.css` and `site.js` are now `?v=20261230b`, so browsers that cached this morning's copy pick up the new
+    ones.
+- Checked here: Playwright at 1440 and 390. The button opens the dialog, the film plays (130.2 s), Escape and
+  Close shut it and pause the film, and there are no console errors. The Plant heads frame now shows the axis
+  label. eslint and prettier are clean, and site.css has no raw colours.
+- Known flaw in the film (not the site): at 1:48 the Warranty/AMC table in the captured app screen shows the
+  "Kind" column heading twice. It needs a re-cut by the film thread.
+- Deploy runs from Nimish's Mac (`~/argus-website`, `AWS_PROFILE=uptimo-tf`; if the sign-in has expired:
+  `aws login --profile argus-demo`).

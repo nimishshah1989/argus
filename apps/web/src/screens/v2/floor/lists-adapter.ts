@@ -53,9 +53,9 @@ const KIND = {
   general: 'floor.workRequest',
 } as const;
 
-/** v1's `clock`, but a missing or unreadable time is left out rather than printed as "Invalid Date". */
-const timeOf = (iso: string | null | undefined): string =>
-  iso && !Number.isNaN(new Date(iso).getTime()) ? clock(iso) : '';
+/** v1's `clock` on the plant's clock, but a missing or unreadable time is left out rather than printed as "Invalid Date". */
+const timeOf = (iso: string | null | undefined, timeZone?: string): string =>
+  iso && !Number.isNaN(new Date(iso).getTime()) ? clock(iso, timeZone) : '';
 
 /** v1 `RefusalNote`: the refusals that are words on the sheet or the card; a new breakdown has its own sheet body. */
 function refusalText(refusal: Refusal | null, t: TFunction): string | null {
@@ -66,12 +66,12 @@ function refusalText(refusal: Refusal | null, t: TFunction): string | null {
 }
 
 /** v1 `SignoffAnswered`. */
-function answeredLines(ticket: Ticket, t: TFunction): SignoffModel {
+function answeredLines(ticket: Ticket, t: TFunction, timeZone?: string): SignoffModel {
   const lines: { text: string; quiet: boolean }[] = [];
   const handback = ticket.handback;
   if (handback) {
     const state = signoffState(handback);
-    const time = timeOf(handback.respondedAt);
+    const time = timeOf(handback.respondedAt, timeZone);
     if (state === 'confirmed') {
       lines.push({ text: t('signoff.confirmed', { time }), quiet: false });
       lines.push({
@@ -92,7 +92,7 @@ function answeredLines(ticket: Ticket, t: TFunction): SignoffModel {
       const limit = signoffLimitMin(handback);
       if (limit !== null)
         lines.push({ text: t('signoff.timedOut', { limit: formatLimit(limit) }), quiet: false });
-      const closed = timeOf(ticket.closedAt);
+      const closed = timeOf(ticket.closedAt, timeZone);
       if (closed) lines.push({ text: t('signoff.closedAt', { time: closed }), quiet: true });
     }
   }
@@ -101,10 +101,10 @@ function answeredLines(ticket: Ticket, t: TFunction): SignoffModel {
 
 function signoffOf(ticket: Ticket, ctx: ListsContext, t: TFunction): SignoffModel | null {
   const shows = signoffShows(ticket, ctx.me.role);
-  if (shows === 'answered') return answeredLines(ticket, t);
+  if (shows === 'answered') return answeredLines(ticket, t, ctx.timeZone);
   if (shows !== 'ask') return null;
   const answer = ctx.answer?.ticketId === ticket.id ? ctx.answer : null;
-  const closed = timeOf(ticket.closedAt);
+  const closed = timeOf(ticket.closedAt, ctx.timeZone);
   // a follow-up task is asked about as a task: "Is this task done?" (D11)
   const words = ticket.parentId ? 'tasks.signoff' : 'signoff';
   return {
@@ -146,7 +146,7 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     stopped: ticket.kind === 'stopped' && !ticket.machineRunningAt,
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,
-    reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
+    reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt, ctx.timeZone) }),
     cancel: mayCancel(ticket, ctx.me) ? t('action.cancel') : null,
     signoff: signoffOf(ticket, ctx, t),
     tasks: followUpsOf(ticket, ctx, t),
@@ -222,7 +222,7 @@ export function pmModel(rows: readonly Ticket[], ctx: ListsContext, t: TFunction
           ref: ticket.ref,
           stage: jobStagePill(ticket.status, t),
           title: ticket.problem,
-          reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),
+          reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt, ctx.timeZone) }),
         }))
       : [],
     more: moreOf(ctx, t),
@@ -232,12 +232,12 @@ export function pmModel(rows: readonly Ticket[], ctx: ListsContext, t: TFunction
 /** The "Not fixed" sheet for one ticket: the typed reason, the last refusal, whether a send is in flight. */
 export function disputeModel(
   ticket: Ticket,
-  input: { reason: string; refusal: Refusal | null; pending: boolean },
+  input: { reason: string; refusal: Refusal | null; pending: boolean; timeZone?: string },
   t: TFunction,
 ): DisputeModel {
   const { refusal } = input;
   const blocked = refusal?.kind === 'newBreakdown' ? refusal : null;
-  const reported = timeOf(blocked?.reportedAt);
+  const reported = timeOf(blocked?.reportedAt, input.timeZone);
   return {
     title: t('signoff.no'),
     refused: blocked

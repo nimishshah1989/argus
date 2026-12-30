@@ -4,18 +4,19 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR (1309): plate reading and model lookup need no company consent (ADR 0382)
+## This PR: sister models on one page give blank unless tied to the exact model (ADR 0384 item 6)
 
-- Nimish 30 Dec 04:05Z: public data, no consent needed. `CONSENT_FREE = ['machine_plate', 'model_lookup']` in
-  ai/gates.ts skips consent (and the production cap-setting rule; the monthly cap still applies via capReached).
-- Admin switch `features.plateReading` (on unless false) in Settings > Company; off = both readings refused in words,
-  "Add from photos" hidden. Plate note on step 1 says AI in India reads the photo.
-- Seed: plan/plate-rule-seed (ADR 0382, scope doc, plate-reading-rule.test.ts, ai-consent + company-spec tests).
+- Coordinator review of 1320: a dealer page naming VF-2 and VF-3/VF-2SS could pass a sister's figure. Now
+  `familyMentions` finds same-letters-then-number models; with a sister on the page the nearest model named before
+  the figure must be the exact one, else blank. Seed: plan/lookup-sister-seed. 1320 merged (cd22556f3).
+
+## Blocked
+
+- Prod account Bedrock quotas held at 0 by AWS's new-account verification (defaults 8M / 100M TPM). Basic support has
+  no Support API; if still 0, Nimish opens a Service limit increase case in the console.
 
 ## Next
 
-- Live state (30 Dec 04:10Z): Bedrock keys stored for demo (SSM /argus-demo/bedrock-api-key) and Cosmos (secret
-  uptimo/staging, 13 keys). Blocked on Nimish: Anthropic use-case form in Bedrock (both accounts), Anthropic billing
-  top-up before the lookup key. Cosmos is APP_ENV=production; ADR 0382 stands in for AI_RESIDENCY_RECORD for plate + lookup only.
-- Demo reset waits for the Floor Mode phone test. "Add photos" button on the machine page next.
-- Also on main: ## This PR (1308): rupee amounts right-aligned like the other numbers - screens/v2/printed-page/table.ts: a rupee amount ("₹ 1.84 cr", "₹ 61.43 lakh", "₹ 83,432") counts as numeric (right-aligned) and sorts by the rupees it stands for. Printed text unchanged. Seen on Money Matters. - Daytime shared rounds live on all three sites (d42b4a3): 1294 empty commentary, 1296 Category 9rem, 1298 one d
+- After deploy: re-test on the demo (Haas VF-2, Mazak QT 250, DMG Mori NLX 2500 = AI-1..3; plate on AI-2).
+- Keys uptimo-lookup in both accounts made 30 Dec 06:08Z / 06:11Z: replace by 30 Mar 2027.
+- Re-score plates on real plant plates; "Add photos" on the machine page.

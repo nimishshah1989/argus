@@ -45,7 +45,7 @@ export function costMicroUsd(usage: AiUsage, config: AiConfig): number {
   return Math.ceil(
     usage.inputTokens * config.priceInputUsdPerMtok +
       usage.outputTokens * config.priceOutputUsdPerMtok +
-      (usage.webSearches ?? 0) * WEB_SEARCH_MICRO_USD,
+      (usage.webSearches ?? 0) * (config.searchMicroUsd ?? WEB_SEARCH_MICRO_USD),
   );
 }
 
@@ -62,7 +62,7 @@ export function maxCallCostMicroUsd(
   return Math.ceil(
     (promptBytes + extra.inputTokens) * config.priceInputUsdPerMtok +
       maxOutputTokens * config.priceOutputUsdPerMtok +
-      extra.searches * WEB_SEARCH_MICRO_USD,
+      extra.searches * (config.searchMicroUsd ?? WEB_SEARCH_MICRO_USD),
   );
 }
 

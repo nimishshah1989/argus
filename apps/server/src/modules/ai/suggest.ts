@@ -46,9 +46,9 @@ export interface AiFeature<T> {
   /**
    * `lookup`: the input is public words only (a machine's make and model, ADR 0380), answered by the runtime's lookup
    * provider with web search. The plant's consent and the residency record are about plant data, so they do not gate
-   * it; the monthly cap still does.
+   * it; the monthly cap still does. `plate`: a details plate photo, read by the runtime's plate reader (ADR 0383).
    */
-  route?: 'lookup';
+  route?: 'lookup' | 'plate';
   /** With `route: 'lookup'`: the most searches one call may run. */
   webSearch?: { maxUses: number };
   /** Reads through published functions under the job's tenant; 'stale' when the subject is closed or gone. */
@@ -94,6 +94,8 @@ export interface AiRuntime {
   log: (line: AiLogLine) => void;
   /** The online lookup's own settings and provider (ADR 0380); absent or null provider: lookups are off. */
   lookup?: { config: AiConfig; provider: AiProvider | null };
+  /** The plate reader's own settings and provider (ADR 0383); absent or null provider: plates are off. */
+  plate?: { config: AiConfig; provider: AiProvider | null };
 }
 
 type Prepared = {
@@ -317,13 +319,14 @@ async function call(
   return settleCall(payload, ctx.claimed, settled, ctx.rt);
 }
 
-/** The runtime a feature runs on: a lookup swaps in its own settings and provider (ADR 0380). */
+/** The runtime a feature runs on: a lookup or a plate swaps in its own settings and provider (ADR 0380, 0383). */
 function routed(feature: AiFeature<unknown>, base: AiRuntime): AiRuntime | AiOutcome {
   // ADR 0382 is the residency record for the consent-free features; every other one needs the filed record.
   const filed = base.config.residencyRecord !== null || CONSENT_FREE.includes(feature.name);
-  if (feature.route !== 'lookup') return base.config.production && !filed ? 'no_residency' : base;
-  if (!base.lookup?.provider) return 'no_provider';
-  return { ...base, config: base.lookup.config, provider: base.lookup.provider };
+  if (!feature.route) return base.config.production && !filed ? 'no_residency' : base;
+  const own = feature.route === 'lookup' ? base.lookup : base.plate;
+  if (!own?.provider) return 'no_provider';
+  return { ...base, config: own.config, provider: own.provider };
 }
 
 async function execute(

@@ -1,5 +1,6 @@
 import { searchMatches, searchNeedle } from '@uptimo/domain/search';
 import { MESSAGE_EDIT_MINUTES, type Message, type ThreadSummary } from '@uptimo/shared';
+import { plantZone } from '../../../offline/cache.js';
 
 /** The list's filter chips. */
 export type ChatFilter = 'all' | 'unread' | 'room' | 'direct' | 'work';
@@ -84,14 +85,19 @@ export function withMentions(
     .filter((part) => part.text !== '');
 }
 
-/** A time for the list and the messages: the clock today, else the short date. */
-export function whenLabel(iso: string | null, now: Date, locale = 'en-IN'): string {
+/** A time for the list and the messages: the clock today, else the short date, both as the plant reads them. */
+export function whenLabel(
+  iso: string | null,
+  now: Date,
+  locale = 'en-IN',
+  timeZone: string | undefined = plantZone(),
+): string {
   if (!iso) return '';
   const d = new Date(iso);
-  const sameDay = d.toDateString() === now.toDateString();
-  return sameDay
-    ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false })
-    : d.toLocaleDateString(locale, { day: '2-digit', month: 'short' });
+  const day = (at: Date) => at.toLocaleDateString('en-CA', { timeZone });
+  return day(d) === day(now)
+    ? d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false, timeZone })
+    : d.toLocaleDateString(locale, { day: '2-digit', month: 'short', timeZone });
 }
 
 /** A key made on the phone, so a message sent twice from a weak signal is stored once. */

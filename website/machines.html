@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Machines and spares · Uptimo</title>
+    <meta
+      name="description"
+      content="Machines and spares in Uptimo: every machine’s history in one place, spares kept to a count you set, spares used on a job taken off stock, and a stock file bridge for SAP."
+    />
+    <link rel="icon" href="img/favicon.svg" />
+    <link rel="stylesheet" href="tokens.css?v=20261230" />
+    <link rel="stylesheet" href="site.css?v=20261230b" />
+  </head>
+  <body class="inner">
+    <div class="dark">
+      <header class="top" id="top">
+        <div class="wrap">
+          <a class="logo" href="index.html" aria-label="Uptimo home"
+            ><img src="img/uptimo-logo-reverse.svg" alt="uptimo" width="120" height="26"
+          /></a>
+          <nav class="nav" id="nav" aria-label="Main">
+            <div class="dd">
+              <a href="index.html#product" class="dd-t">Product</a>
+              <div class="dd-m">
+                <a href="index.html#product">How it works</a>
+                <a href="breakdowns.html">Breakdowns</a>
+                <a href="pm.html">Planned maintenance</a>
+                <a href="machines.html" aria-current="page">Machines and spares</a>
+                <a href="chat.html">Team chat</a>
+                <a href="costs.html">Costs and reports</a>
+                <a href="safety.html">Safety</a>
+              </div>
+            </div>
+            <div class="dd">
+              <a href="who.html" class="dd-t">Who it's for</a>
+              <div class="dd-m">
+                <a href="who.html">Everyone, in short</a>
+                <a href="operators.html">Operators</a>
+                <a href="supervisors.html">Supervisors</a>
+                <a href="technicians.html">Technicians and engineers</a>
+                <a href="plant-heads.html">Plant heads</a>
+              </div>
+            </div>
+            <a href="#contact">Contact</a>
+          </nav>
+          <a class="btn btn-light" href="#contact">Book a demo</a>
+          <button class="menu-btn" aria-expanded="false" aria-controls="nav">Menu</button>
+        </div>
+      </header>
+      <section class="phero">
+        <div class="wrap">
+          <div class="phero-t">
+            <p class="crumb"><a href="index.html#product">Product</a> / Machines and spares</p>
+            <h1>Every machine, its whole story</h1>
+            <p class="lead">
+              Its breakdowns, services and spares in one place, and a store that knows what is
+              running low.
+            </p>
+            <div class="ctas"><a class="btn btn-light" href="#contact">Book a demo</a></div>
+          </div>
+          <figure class="phero-m">
+            <div class="film">
+              <video
+                muted
+                loop
+                playsinline
+                preload="metadata"
+                poster="film/machines-poster.webp"
+                aria-label="Animated scene: a repair waits for a part from the store, the spare comes off the count, and a warranty is found for a machine."
+              >
+                <source src="film/machines.webm" type="video/webm" />
+                <source src="film/machines.mp4" type="video/mp4" />
+              </video>
+            </div>
+            <figcaption>
+              A scene from our film of one factory day.<button
+                class="film-cap-btn"
+                type="button"
+                data-film
+              >
+                Watch the whole film (2:10)
+              </button>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+    <main>
+      <section class="how" id="steps">
+        <div class="wrap">
+          <div class="sec-h">
+            <h2>Machines and the store</h2>
+            <p>Real screens from the app.</p>
+          </div>
+          <div class="bento">
+            <article class="card pc" id="m-phone">
+              <div class="c-txt">
+                <h3>The machine, on a phone</h3>
+                <p>
+                  Search a machine to see what is open on it, its nameplate details, and its own
+                  chat.
+                </p>
+              </div>
+              <div class="c-m">
+                <div
+                  class="pl pp"
+                  data-delay="0"
+                  data-seq='[{"s": "p/p25-head-machine.webp", "d": 3000}, {"s": "p/p-machinechat.webp", "d": 3000}]'
+                  role="img"
+                  aria-label="A machine page on a phone with its nameplate details, then the machine’s chat."
+                >
+                  <div class="pl-v"></div>
+                </div>
+              </div>
+            </article>
+            <article class="card wide d-only" id="m-compare">
+              <div class="c-txt">
+                <h3>Two machines, side by side</h3>
+                <p>
+                  Repair time, availability, hours lost and money lost, for machines doing the same
+                  work.
+                </p>
+              </div>
+              <div class="c-m">
+                <div
+                  class="pl dk d-only"
+                  style="--ar: 1.7"
+                  data-delay="0"
+                  data-seq='[{"s": "p/d17-compare.webp", "d": 3200, "r": [0.12, 0.592, 0.55, 0.9967]}, {"s": "p/d17-compare.webp", "d": 3200, "r": [0.56, 0.592, 0.99, 0.9967]}]'
+                  role="img"
+                  aria-label="Two CNC turning centres compared: repair time, availability, breakdown hours and money lost."
+                >
+                  <div class="pl-v"></div>
+                </div>
+              </div>
+            </article>
+            <article class="card full stack" id="m-page">
+              <div class="c-txt">
+                <h3>One page per machine</h3>
+                <p>
+                  Every past breakdown on the machine: what went wrong, what was done, who did it,
+                  and how long it was down.
+                </p>
+              </div>
+              <div class="c-m">
+                <div
+                  class="pl dk"
+                  style="--ar: 2.54"
+                  data-delay="0"
+                  data-seq='[{"s": "p/maintenance-machine.webp", "d": 2400, "r": [0.13, 0.38, 0.965, 0.906], "h": [0.15, 0.43, 0.368, 0.475]}, {"s": "p/maintenance-machine.webp", "d": 2400, "r": [0.13, 0.38, 0.965, 0.906], "h": [0.147, 0.522, 0.926, 0.59]}, {"s": "p/maintenance-machine.webp", "d": 2400, "r": [0.13, 0.38, 0.965, 0.906], "h": [0.147, 0.587, 0.926, 0.644]}, {"s": "p/maintenance-machine.webp", "d": 2400, "r": [0.13, 0.38, 0.965, 0.906], "h": [0.15, 0.86, 0.356, 0.895]}]'
+                  data-m-frame="pp"
+                  data-seq-m='[{"s": "p/p16-tech-ticket.webp", "d": 3400}, {"s": "p/p17-close-form.webp", "d": 3000}]'
+                  role="img"
+                  aria-label="A machine’s breakdown history: date, ticket, problem, the work done, who did it and the time lost."
+                >
+                  <div class="pl-v"></div>
+                </div>
+              </div>
+            </article>
+            <article class="card full" id="m-spares">
+              <div class="c-txt">
+                <h3>Spares kept to a count</h3>
+                <p>
+                  Set a minimum for each spare. Those at or below it show as a count, so the store
+                  knows what to order. A spare used on a job comes off the count, and you see which
+                  spares each machine uses. Upload the stock file exported from SAP, and get back a
+                  consumption file to load into it.
+                </p>
+              </div>
+              <div class="c-m">
+                <div
+                  class="pl dk"
+                  style="--ar: 2; --arm: 1.795"
+                  data-delay="0"
+                  data-seq='[{"s": "p/records-spares.webp", "d": 2600, "r": [0.135, 0.435, 0.73, 0.911], "h": [0.139, 0.502, 0.709, 0.534]}, {"s": "p/records-spares.webp", "d": 2000, "r": [0.135, 0.435, 0.73, 0.911], "h": [0.14, 0.602, 0.707, 0.641]}, {"s": "p/records-spares.webp", "d": 2000, "r": [0.135, 0.435, 0.73, 0.911], "h": [0.14, 0.667, 0.707, 0.707]}, {"s": "p/records-spares.webp", "d": 2000, "r": [0.135, 0.435, 0.73, 0.911], "h": [0.14, 0.734, 0.707, 0.772]}]'
+                  data-seq-m='[{"s": "p/records-spares.webp", "d": 3000, "r": [0.345, 0.135, 0.562, 0.3284]}, {"s": "p/k-spares-min.webp", "d": 3200, "r": [0, 0, 0.655, 0.9985]}]'
+                  role="img"
+                  aria-label="The spare list with stock now, the minimum to keep, and which are low."
+                >
+                  <div class="pl-v"></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="dark">
+      <section class="cta" id="contact">
+        <div class="wrap">
+          <div>
+            <h2>See it working in 30 minutes</h2>
+            <p class="lead">
+              We walk you through the app on a call and answer every question. Pricing on request.
+            </p>
+            <p class="direct">
+              Or call Bhaven: <a href="tel:+917359756467">+91 73597 56467</a><br /><a
+                href="mailto:bhaven@parallaxindia.com"
+                >bhaven@parallaxindia.com</a
+              >
+            </p>
+            <p class="made">
+              Made by Parallax India. Hosted in Mumbai on Amazon Web Services, with each company's
+              records kept apart.
+            </p>
+          </div>
+          <form data-demo novalidate>
+            <label>Your name<input name="name" required autocomplete="name" /></label>
+            <label>Company<input name="company" required autocomplete="organization" /></label>
+            <label
+              >Phone or WhatsApp<input name="phone" type="tel" required autocomplete="tel"
+            /></label>
+            <label>Email (optional)<input name="email" type="email" autocomplete="email" /></label>
+            <label class="full">Anything we should know<textarea name="message"></textarea></label>
+            <button class="btn btn-light full" type="submit">Book a demo</button>
+            <p class="form-note" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+      <footer>
+        <div class="wrap">
+          <span>© 2026 Parallax India · Uptimo</span
+          ><span>Screens show a demo company with invented names and numbers.</span>
+        </div>
+      </footer>
+    </div>
+    <script src="form.js?v=20261230"></script>
+    <script src="site.js?v=20261230b"></script>
+    <script>
+      (function () {
+        var v = document.querySelector('.film video');
+        if (!v || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        new IntersectionObserver(
+          function (es) {
+            es.forEach(function (e) {
+              if (e.isIntersecting) {
+                var p = v.play();
+                if (p && p.catch) p.catch(function () {});
+              } else v.pause();
+            });
+          },
+          { threshold: 0.25 },
+        ).observe(v);
+      })();
+    </script>
+  </body>
+</html>

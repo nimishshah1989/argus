@@ -40,7 +40,13 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
     printf 'AI_PROVIDER=bedrock\nAI_BEDROCK_REGION=ap-south-1\nAWS_BEARER_TOKEN_BEDROCK=%s\n' "$bk"
     printf 'AI_PRICE_INPUT_USD_PER_MTOK=%s\nAI_PRICE_OUTPUT_USD_PER_MTOK=%s\n' "$pin" "$pout"
   fi
-  unset v bk pin pout
+  # The online lookup (ADR 0383) signs its calls with its own access key: the org's region rule denies Bedrock keys in
+  # the US. On only when both halves are there.
+  lk="$(param lookup-access-key-id 2>/dev/null || true)"; ls="$(param lookup-secret-access-key 2>/dev/null || true)"
+  if [ -n "$lk" ] && [ "$lk" != "None" ] && [ -n "$ls" ] && [ "$ls" != "None" ]; then
+    printf 'AI_LOOKUP=on\nAWS_LOOKUP_ACCESS_KEY_ID=%s\nAWS_LOOKUP_SECRET_ACCESS_KEY=%s\n' "$lk" "$ls"
+  fi
+  unset v bk pin pout lk ls
 } > app.env
 {
   echo "MIGRATION_DATABASE_URL=postgres://demo_owner:${OWNER_PW}@db:5432/demo"

@@ -1,5 +1,6 @@
 import type { Emergency, EmergencyEvent } from '@uptimo/shared';
 import type { Sheet } from '@uptimo/shared/xlsx';
+import { plantZone } from '../../../offline/cache.js';
 
 /** The words a screen needs; `t` from i18next, kept narrow so the rules are testable without React. */
 export type Words = (key: string, values?: Record<string, unknown>) => string;
@@ -13,7 +14,7 @@ export function newPressKey(random: () => string = () => crypto.randomUUID()): s
 }
 
 /** A clock time with seconds, e.g. "08:41:07": the order of seconds matters in an emergency. */
-export function clock(iso: string, timeZone?: string): string {
+export function clock(iso: string, timeZone: string | undefined = plantZone()): string {
   return new Intl.DateTimeFormat('en-GB', {
     hour: '2-digit',
     minute: '2-digit',
@@ -24,7 +25,11 @@ export function clock(iso: string, timeZone?: string): string {
 }
 
 /** A day and time for the log, e.g. "16 Dec 08:41". */
-export function dayTime(iso: string, timeZone?: string, seconds = false): string {
+export function dayTime(
+  iso: string,
+  timeZone: string | undefined = plantZone(),
+  seconds = false,
+): string {
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -132,7 +137,11 @@ const injuredWord = (e: Emergency, t: Words) =>
   e.injured === null ? '' : t(e.injured ? 'emergency.yes' : 'emergency.no');
 
 /** The log as one Excel sheet: exact times, every column of the table plus who was hurt and the note. */
-export function logSheet(rows: readonly Emergency[], t: Words, timeZone?: string): Sheet {
+export function logSheet(
+  rows: readonly Emergency[],
+  t: Words,
+  timeZone: string | undefined = plantZone(),
+): Sheet {
   const head = [
     'emergency.col.raised',
     'emergency.col.kind',
