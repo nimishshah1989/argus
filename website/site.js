@@ -33,6 +33,7 @@
       v = pl.querySelector('.pl-v'),
       k = -1,
       timer,
+      cur = -1,
       vis = false;
     var srcs = [];
     seq.forEach(function (st) {
@@ -46,6 +47,10 @@
       im.decoding = 'async';
       v.appendChild(im);
       imgs[src] = im;
+      // Re-place the crop once the picture's real size is known (the first frame is placed before it loads).
+      im.addEventListener('load', function () {
+        if (cur >= 0 && seq[cur].s === src) show(cur, false);
+      });
     });
     var tap = document.createElement('span');
     tap.className = 'tap';
@@ -110,6 +115,7 @@
       };
     }
     function show(i, anim) {
+      cur = i;
       var st = seq[i],
         im = imgs[st.s];
       Object.keys(imgs).forEach(function (s2) {
@@ -195,6 +201,13 @@
       k = -1;
       timer = setTimeout(next, +pl.dataset.delay || 0);
     };
+    var rz;
+    addEventListener('resize', function () {
+      clearTimeout(rz);
+      rz = setTimeout(function () {
+        if (cur >= 0) show(cur, false);
+      }, 150);
+    });
     if (reduce) {
       show(seq.length - 1, false);
       return;
