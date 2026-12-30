@@ -188,6 +188,12 @@ export const peopleEn = {
   'people.whatsapp.addPhone': 'Add it',
   'people.whatsapp.newLogin': 'Make a login for {{name}} and send it on WhatsApp',
   'people.whatsapp.create': 'Make login and send',
+  'people.whatsapp.copyTitle': "{{name}}'s login message",
+  'people.whatsapp.copyHint': 'Copy this message and send it on WhatsApp yourself.',
+  'people.whatsapp.copy': 'Copy message',
+  'people.whatsapp.copied': 'Copied. Paste it into WhatsApp.',
+  'people.whatsapp.copyFailed': 'Could not copy. Select the text and copy it.',
+  'people.whatsapp.close': 'Close',
   'people.whatsapp.open': 'Open WhatsApp',
   'people.whatsapp.done': 'Opened in WhatsApp. Press send there.',
   'people.whatsapp.message':
