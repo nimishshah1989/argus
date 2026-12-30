@@ -11,8 +11,9 @@ demo copy (`pnpm demo:create`, engine reply from `/api/v1/analytics/figures`).
    small gap is the demo adding breakdowns between two reads (363 then 367 breakdowns). Labels fixed in this PR.
 2. Fix Finder "80 similar" vs 15 rows. Not a fault: `EVIDENCE_LIMIT` 80 counts, `ROW_LIMIT` 15 lists the closest.
    The headline now adds "The 15 closest are listed below." Seed: plan/figures-labels-seed.
-3. PM compliance 100 % beside "Planned, late" jobs: a counting gap, separate PR (not merged, Nimish first).
-4. Work flow "Paused 0 min in all" beside 2 paused jobs: a pause still running counts 0 min; separate PR.
+3. PM compliance 100 % beside "Planned, late" jobs: a counting gap. PR 1297 judges the plan's next due for a machine
+   with no open date and no open job (Cosmos-size copy 100 % to 93.3 %). Held until Nimish has heard it.
+4. Work flow "Paused 0 min in all" beside 2 paused jobs: a pause still running counted 0 min. PR 1297 runs it to now.
 
 ## Blocked
 
