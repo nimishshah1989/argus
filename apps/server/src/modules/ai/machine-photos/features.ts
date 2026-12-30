@@ -14,13 +14,15 @@ import { capacityModelEn } from '@uptimo/shared/i18n/capacity-model.en';
 import { machinePhoto } from '../../files/index.js';
 import { machineMakeModels } from '../../plant/index.js';
 import type { AiImage } from '../provider.js';
+import { checkOnPages, httpsFetch, type PageFetch } from './page-check.js';
 import type { AiFeature, AiGrounded, AiLoaded } from '../suggest.js';
 
 type Db = Pick<PoolClient, 'query'>;
 
 /** The prompt versions: a change to a task's words is a new version, so an old answer is never read as a new one. */
-export const PLATE_PROMPT_VERSION = 'plate.1';
-export const LOOKUP_PROMPT_VERSION = 'lookup.1';
+// plate.2 / lookup.2: Qwen3-VL and Nova on Bedrock (ADR 0383).
+export const PLATE_PROMPT_VERSION = 'plate.2';
+export const LOOKUP_PROMPT_VERSION = 'lookup.2';
 
 /** Bedrock and Anthropic take a picture up to about 3.75 MB; the phone screen shrinks photos well below that. */
 export const MAX_PHOTO_BYTES = 3_500_000;
@@ -77,6 +79,7 @@ const PLATE_JSON_SCHEMA = {
 export const machinePlateFeature: AiFeature<PlateReadOutput> = {
   name: 'machine_plate',
   promptVersion: PLATE_PROMPT_VERSION,
+  route: 'plate',
   outputSchema: {
     name: 'read_plate',
     description: "The values printed on a machine's details plate.",
@@ -100,12 +103,19 @@ export const machinePlateFeature: AiFeature<PlateReadOutput> = {
   },
 };
 
+/** How the lookup opens a cited page; tests swap it so no test reaches the internet. */
+let pageFetch: PageFetch = httpsFetch;
+export const setPageFetch = (fetchPage: PageFetch): void => {
+  pageFetch = fetchPage;
+};
+
 const LOOKUP_TASK = [
   'You look up the published specifications of one industrial machine model on the web.',
   'The input holds `make` and `model` exactly as a factory typed them, and `specs`: the keys wanted, each with its meaning and unit.',
   'Search for the maker’s own specification page or brochure first; a dealer listing or catalogue only when the maker has none.',
-  'Return in `found` only values a page you saw in the search results states for this exact model. Never a value from a different model, size or variant of the series, and never one you remember or estimate.',
-  'Each entry: the spec `key`, the `value` in the unit given (convert inches, tonnes or min-1 to mm, kg or rpm only when the page states the figure plainly), the page `url` exactly as the search returned it, its `title`, and a `quote` of the words on that page the value comes from.',
+  'Return in `found` only values a page you found states for this exact model. Never a value from a different model, size or variant of the series, and never one you remember or estimate: a guess is worse than nothing.',
+  'Each entry: the spec `key`, the `value` exactly as the page prints the figure, in the unit given (leave out a value the page gives only in another unit), the page `url` exactly as you cited it, its `title`, and a `quote` of the words on that page the value comes from.',
+  'Every value is checked against its page: the page must name the model and print the figure with its unit, or the value is thrown away.',
   'Leave out a spec you did not find. An empty `found` is a good answer.',
 ].join('\n');
 
@@ -141,7 +151,8 @@ const specsWanted = () =>
 
 /**
  * Looks a machine model up online by its make and model words only (ADR 0380): no serial, code, photo or company name
- * is ever in the input. A value is kept only when its page is one the search really returned.
+ * is ever in the input. A value is kept only when its page is one the search really cited, and that page, opened by
+ * the server, names the model and prints the figure with its unit (ADR 0383).
  */
 export const modelLookupFeature: AiFeature<ModelLookupOutput> = {
   name: 'model_lookup',
@@ -170,8 +181,14 @@ export const modelLookupFeature: AiFeature<ModelLookupOutput> = {
   },
   async ground(_tx, _tenantId, output, loaded): Promise<AiGrounded> {
     const facts = loaded.facts as { make: string | null; model: string };
-    const { found, dropped } = groundLookup(output, loaded.sources, facts.make);
+    const cited = groundLookup(output, loaded.sources, facts.make);
+    // ADR 0383: a cited page is not proof; the server opens it and keeps a value only when the page backs it.
+    const checked = await checkOnPages(cited.found, facts.model, pageFetch);
     const searched = [facts.make, facts.model].filter(Boolean).join(' ');
-    return { output: { searched, found }, evidenceTicketIds: [], dropped };
+    return {
+      output: { searched, found: checked.kept },
+      evidenceTicketIds: [],
+      dropped: cited.dropped + checked.dropped,
+    };
   },
 };

@@ -29,7 +29,12 @@ import {
 import { machinePhoto } from '../../files/index.js';
 import { requireAuth } from '../../identity/index.js';
 import { actorOf, forbidden, machineMakeModel, setting } from '../../plant/index.js';
-import { aiConfigFromEnv, aiLookupConfigFromEnv, type AiConfig } from '../config.js';
+import {
+  aiConfigFromEnv,
+  aiLookupConfigFromEnv,
+  aiPlateConfigFromEnv,
+  type AiConfig,
+} from '../config.js';
 import { gateRealCalls } from '../gates.js';
 import { ensureAiQueue } from '../queue.js';
 import { AI_SUGGEST_QUEUE } from '../jobs.js';
@@ -48,12 +53,12 @@ type Switch = { available: boolean; reason: string | null };
 const PLATE_OFF = 'Reading plates is off';
 const PLATE_WHY: Record<string, string> = {
   no_key: `${PLATE_OFF}: this server has no AI key.`,
-  not_india: `${PLATE_OFF}: plate photos are read only by Claude on Amazon Bedrock in Mumbai, not set up here.`,
+  not_india: `${PLATE_OFF}: plate photos are read only on Amazon Bedrock in Mumbai, not set up here.`,
   no_consent: `${PLATE_OFF}: this company has not recorded its consent for AI.`,
   switched_off: `${PLATE_OFF}: this company has it switched off in Settings > Company.`,
   cap_reached: `${PLATE_OFF}: this company has no monthly AI limit set.`,
 };
-const LOOKUP_OFF = 'Looking models up online is off: this server has no key for it.';
+const LOOKUP_OFF = 'Looking models up online is off on this server for now.';
 const LOOKUP_SWITCHED_OFF =
   'Looking models up online is off: this company has it switched off in Settings > Company.';
 
@@ -67,26 +72,45 @@ async function switchedOff(tx: Db, tenantId: string): Promise<boolean> {
   );
 }
 
+/** A cross-region profile other than India's (`us.`, `apac.`, `global.`...) could take the photo out of India. */
+const ABROAD = /^(us|us-gov|eu|apac|global|jp|au|ca)\./;
+
+/** The plate reader on the same Bedrock key as `ai` (ADR 0383); none when `ai` is not Bedrock. */
+function plateOf(ai: AiConfig, env: NodeJS.ProcessEnv): AiConfig | null {
+  if (ai.provider !== 'bedrock' || ai.apiKey === null) return null;
+  return aiPlateConfigFromEnv({
+    ...env,
+    APP_ENV: ai.production ? 'production' : '',
+    AI_PROVIDER: 'bedrock',
+    AWS_BEARER_TOKEN_BEDROCK: ai.apiKey,
+    AI_BEDROCK_REGION: ai.bedrockRegion ?? 'ap-south-1',
+  });
+}
+
 /**
- * Whether a plate photo can be read for this company now (ADR 0380): a real key (the test provider reads nothing, and
- * an invented value must never reach the screen) on Amazon Bedrock in Mumbai, the data-protection record in production, and the company's
- * consent and limit, as every AI call (ADR 0007).
+ * Whether a plate photo can be read for this company now (ADR 0380, 0383): a real Bedrock key (the test provider reads
+ * nothing, and an invented value must never reach the screen), a reader that runs in Mumbai, and the company's limit.
  */
-export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Promise<Switch> {
+export async function plateReading(
+  tx: Db,
+  tenantId: string,
+  ai: AiConfig,
+  env: NodeJS.ProcessEnv = process.env,
+): Promise<Switch> {
   const off = (why: string) => ({ available: false, reason: PLATE_WHY[why] ?? PLATE_OFF });
   if (ai.apiKey === null) return off('no_key');
-  // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai, and only through
-  // an India profile (`in.`), which keeps inference in Mumbai and Hyderabad; a global profile could leave India.
-  const india =
-    ai.provider === 'bedrock' && ai.bedrockRegion === 'ap-south-1' && ai.model.startsWith('in.');
-  if (!india) return off('not_india');
+  // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai: a model served in
+  // the region itself, or through the India profile (`in.`, Mumbai and Hyderabad); never a profile that could leave.
+  const plate = plateOf(ai, env);
+  if (!plate || plate.bedrockRegion !== 'ap-south-1' || ABROAD.test(plate.model))
+    return off('not_india');
   // ADR 0382 is the residency record for plate reading: production needs no AI_RESIDENCY_RECORD for it.
   if (await switchedOff(tx, tenantId)) return off('switched_off');
-  const gate = await gateRealCalls(tx, tenantId, ai, 'machine_plate');
+  const gate = await gateRealCalls(tx, tenantId, plate, 'machine_plate');
   return gate ? off(gate) : { available: true, reason: null };
 }
 
-/** The lookup sends public words only (a make and a model), so it needs its own key and no company consent. */
+/** The lookup sends public words only (a make and a model), so it needs the Bedrock key and no company consent. */
 export const modelLookupSwitch = (env: NodeJS.ProcessEnv = process.env): Switch =>
   aiLookupConfigFromEnv(env)
     ? { available: true, reason: null }
