@@ -52,6 +52,58 @@
       "poster": "clips/4-live-board-poster.webp",
       "mp4_kb": 120,
       "webm_kb": 156
+    },
+    {
+      "name": "5-pm-good-day",
+      "shows": "Desk PM board: the supervisor opens a PM job (TC-02), taps Move, picks one of the next-best days (Wed, Jan 6), moves it; back on the board it waits for production, then Confirm (production agrees) moves it to Approved. Played at 1.5x.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 9.8,
+      "mp4": "clips/5-pm-good-day.mp4",
+      "webm": "clips/5-pm-good-day.webm",
+      "poster": "clips/5-pm-good-day-poster.webp",
+      "mp4_kb": 354,
+      "webm_kb": 449
+    },
+    {
+      "name": "6-hours-priced",
+      "shows": "Money Matters: scrolls past the price of a lost hour to \"Where the money was lost\" (money lost by problem, priced at the hour rate) and hovers bars so the tooltips show. Played at 1.6x.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 10,
+      "mp4": "clips/6-hours-priced.mp4",
+      "webm": "clips/6-hours-priced.webm",
+      "poster": "clips/6-hours-priced-poster.webp",
+      "mp4_kb": 504,
+      "webm_kb": 350
+    },
+    {
+      "name": "7-find-a-fix",
+      "shows": "Find a fix: types \"chuck pressure\", searches, and seven past fixes from this and similar machines appear with what was done, spares, who and repair time.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 10,
+      "mp4": "clips/7-find-a-fix.mp4",
+      "webm": "clips/7-find-a-fix.webm",
+      "poster": "clips/7-find-a-fix-poster.webp",
+      "mp4_kb": 200,
+      "webm_kb": 250
+    },
+    {
+      "name": "8-machine-history",
+      "shows": "A machine page (TC-10): nameplate and key figures, then scrolls down through who worked on it to the breakdown history table (date, ticket, problem, work done, who, downtime). Document numbers hidden while recording.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 10,
+      "mp4": "clips/8-machine-history.mp4",
+      "webm": "clips/8-machine-history.webm",
+      "poster": "clips/8-machine-history-poster.webp",
+      "mp4_kb": 1047,
+      "webm_kb": 510
     }
   ]
 }
