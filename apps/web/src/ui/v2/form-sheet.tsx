@@ -113,6 +113,7 @@ export function Form(p: FormSheetProps) {
           onChange={(v) => setValues({ ...values, [f.name]: v })}
         />
       ))}
+      {p.extra}
       <Hint text={note} />
       {held === 'missing' ? <StillNeeded fields={p.fields} values={values} /> : null}
       <Hint text={p.actingAs} />

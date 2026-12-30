@@ -57,3 +57,5 @@ Round 5 of the design sweep (29 Dec 2026): a company with no machines sees "No m
 | Add machine from photos | ADR 0380 | new | `/settings/machines?photos=new` opens S91 inside Settings > Machines |
 
 Nothing moved or removed; the step cards and the head's buttons are unchanged.
+
+30 Dec 2026 (ADR 0410): `?photos=` and S91 are removed at Nimish's word; the machine and nameplate photos are on the Add machine form instead. The step cards are unchanged.

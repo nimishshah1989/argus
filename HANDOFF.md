@@ -2,16 +2,18 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-30 · **By:** project thread "Check every button and link" · **Branch:** claude/project-thread-c09ow4
+**Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR: two dead buttons the link check found after PR 1340 merged
+## This PR: photos on Add machine; "Add from photos" removed (ADR 0410)
 
-- Why-Why: the View read EntityOpenContext in the same component that renders EntityShell, so it got the default
-  no-op; the row's Open now comes from the kit table (entityOfRow on `row.machine`), inside the shell.
-- Data checklist: Page.tsx read DrillOpenContext outside the shell; "Open the entries" now opens
-  `?drawer=figure:<key>` through useFigureParam.
-- Link check: a press that reloads the whole app is flagged (`reload` fault in report.ts).
-- Checked on a local demo copy: Why-Why row Open lands on the machine page; checklist opens the rows drawer.
+- Nimish 30 Dec 13:31Z: no separate "Add from photos" screen. The normal Add machine form (every kind) now has a
+  "Photos (if you have them)" box: machine photo and nameplate photo, both optional, preview, Change, Remove.
+- Save adds the machine, then puts each photo in its documents as "<code> machine photo" / "<code> nameplate"
+  (shrunk to 2,000 px JPEG). Nothing reads the photos: no AI, no Amazon limit, works on every company.
+- A failed photo never undoes or duplicates the machine: the form stays open, Save sends only that photo.
+- Removed: the S91 screen (`screens/v2/machine-photos/`), its entry, `/settings/machines?photos=`, its gallery view.
+  New gallery view `?view=v2-add-machine`. Form kit takes `extra` (inputs under the fields).
+- Seed: plan/machine-photos-on-add-seed (ADR 0410, scope docs, add-machine-photos.test.ts, S91 test removed).
 
 ## Blocked
 
@@ -19,5 +21,6 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- Plain anchors that reload the app (machine page tiles, figure tiles): the back-button thread is batching them.
-- Name mismatches for Nimish (tab word vs page title), see /channel_private/link-check.md.
+- Server plate reading and lookup routes (ADR 0380–0384) are unused now; a cleanup PR can remove them and the
+  AI_PLATE/LOOKUP env keys. The uptimo-lookup IAM keys (both accounts) can be deleted then.
+- AWS case 179861543600229 (prod Bedrock limits) no longer blocks anything.

@@ -1,3 +1,6 @@
+**Removed 30 Dec 2026 (ADR 0410).** Nimish: "we don't need like an add from photos machine". The machine photo and
+nameplate photo are now optional on the Add machine form; nothing is read from them.
+
 # Add machine from photos (S91)
 
 New screen, nothing in v1 to carry over. Wireframe `design/wireframes/S91-machine-photos.html`; the three steps were

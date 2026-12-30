@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import type { CrudCtx, CrudRow, CrudSpec } from '../../patterns/crud-spec.js';
 import type { FilterChip } from './data-table.js';
@@ -40,6 +41,8 @@ export interface FormSheetProps {
   blocked?: (values: Record<string, string>) => boolean;
   /** A small line under the button. */
   footnote?: string;
+  /** More inputs under the fields that are not text, such as photos to add (Add machine, ADR 0410). */
+  extra?: ReactNode;
 }
 
 /** What holds a sheet's submit: a write in flight, no connection, a required field left empty, or the caller's own refusal. */

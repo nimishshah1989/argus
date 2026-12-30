@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Segment } from '../../../api.js';
 import './add-machine.css';
@@ -22,12 +21,9 @@ const HINTS: Record<string, string> = {
 export function KindPicker({
   segments,
   onPick,
-  other,
 }: {
   segments: readonly Segment[];
   onPick: (segmentId: string) => void;
-  /** Another way to add one, under the heading (Add from photos, ADR 0380). */
-  other?: ReactNode;
 }) {
   const { t } = useTranslation();
   return (
@@ -36,7 +32,6 @@ export function KindPicker({
         <h2 className="v2-h2">{t('review.addMachine.pick')}</h2>
         <p className="v2-sub">{t('review.addMachine.pickSub')}</p>
       </div>
-      {other}
       <ul className="v2-stack v2-gap-8">
         {segments.map((segment) => {
           const hint = HINTS[segment.code.trim().toLowerCase()];

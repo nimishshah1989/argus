@@ -11,3 +11,49 @@
 .v2-app .add-machine-kind:focus-visible {
   border-color: var(--color-v2-ink-3);
 }
+
+/* Add machine's two optional photos (ADR 0410): a box under the fields, each photo with a small preview. */
+.v2-app .add-machine-photos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 8px;
+  min-width: 0;
+}
+.v2-app .add-machine-photos legend {
+  padding: 0 4px;
+}
+.v2-app .add-machine-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v2-app .add-machine-photo-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.v2-app .add-machine-photo-preview {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  max-height: 200px;
+  object-fit: contain;
+  border: 1px solid var(--color-v2-line);
+  border-radius: 8px;
+  background: var(--color-v2-well);
+}
+.v2-app .add-machine-photo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* Side by side when the form is wide enough, one under the other on a phone. */
+.v2-app .add-machine-photo-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
