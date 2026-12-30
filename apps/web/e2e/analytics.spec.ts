@@ -337,7 +337,9 @@ test('a head opens the analytics face, its Guide, and edits the plant profile', 
 
   // Settings → the analytics profile: one number saves on the real route and survives a reload.
   await page.goto('/settings/analytics-profile');
-  await expect(page.getByRole('heading', { name: 'Analytics profile', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Figures and targets', exact: true }),
+  ).toBeVisible();
   // One row, so there is nothing to add: the screen ships no Add button and no add sheet.
   await expect(page.getByRole('button', { name: 'Add', exact: true })).toHaveCount(0);
   await page

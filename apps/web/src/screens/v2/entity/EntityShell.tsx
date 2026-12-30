@@ -26,6 +26,7 @@ import { ProfileMenu } from '../../../ui/v2/account-sheet.js';
 import { mayOpenDesk, readsAnalytics } from '../../../roles.js';
 import { usePlantFind } from '../search/find.js';
 import type { SectionId } from '../../analytics/shell/shell-data.js';
+import { tabWords, titleFor } from '../../analytics/shell/tab-title.js';
 import { EntityDetail } from './Detail.js';
 import { entityHref } from './href.js';
 import type { EntityModel } from './model.js';
@@ -195,6 +196,7 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
   const navigate = useNavigate();
   const location = useLocation();
   const here = location.pathname + location.search;
+  const words = tabWords(location.pathname, location.search);
   useEffect(() => rememberOutside(here), [here]);
   const press = (ref: EntityRef) => {
     const to = pageOf(ref);
@@ -212,6 +214,7 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
             <NavigateContext.Provider value={(to, options) => navigate(to, options)}>
               <Shell
                 {...shell}
+                title={titleFor(shell.title, words ? t(words) : null)}
                 plant={company}
                 search={pages}
                 find={find}

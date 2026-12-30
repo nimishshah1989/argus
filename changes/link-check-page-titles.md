@@ -1,0 +1,1 @@
+Page titles now use the words of the tab that opens them. For example, "Planned work" opens a page called "Planned work" (it was "PM calendar"), "Cell moves" opens "Cell moves", and "Figures and targets" in Settings opens "Figures and targets". Buttons, menus and layout are unchanged.

@@ -20,7 +20,7 @@ export const faultCodesEn = {
   'faultCodes.state.sure': 'App is sure',
   'faultCodes.state.suggestion': 'Suggestion, please check',
   'faultCodes.state.blank': 'Blank',
-  'faultCodes.learn.title': 'Part and fault learning',
+  'faultCodes.learn.title': 'Learned words to approve',
   'faultCodes.learn.sub':
     "The app learns only from people's checks at close-out, and a new word counts only after someone here approves it.",
   'faultCodes.learn.checks': 'Close-outs checked so far: {{count}}',

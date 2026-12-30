@@ -99,7 +99,7 @@ const shownDay = (day: string): string => {
   return `${date}-${MONTHS[Number(month) - 1]}-${year}`;
 };
 
-const PM_HEADING = { level: 1, name: 'PM calendar', exact: true } as const;
+const PM_HEADING = { level: 1, name: 'Planned work', exact: true } as const;
 const spreadOf = (page: Page) => page.getByRole('region', { name: 'Spread the load', exact: true });
 const jobsOf = (page: Page) => page.getByRole('region', { name: 'Jobs this month', exact: true });
 

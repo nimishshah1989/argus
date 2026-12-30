@@ -130,7 +130,9 @@ test('admin adds, edits and switches off a glossary term', async ({ page }, test
   await signIn(page, 'admin');
 
   await page.goto('/settings/glossary');
-  await expect(page.getByRole('heading', { name: 'Glossary', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: "The plant's own words", exact: true }),
+  ).toBeVisible();
   await page.getByRole('button', { name: 'Add term', exact: true }).click();
   const form = page.getByRole('form', { name: 'Add term', exact: true });
   await form.getByLabel('Their word', { exact: true }).fill(source);

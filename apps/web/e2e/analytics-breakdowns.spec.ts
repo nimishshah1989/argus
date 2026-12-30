@@ -395,7 +395,7 @@ async function openA2(page: Page): Promise<void> {
   await expect(
     tabs(page).getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { level: 1, name: 'Category and cell' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Category analysis' })).toBeVisible();
   const part = await partOf(page, 'Category and cell');
   for (const title of ['By Category — Detail', 'By Cell — Detail', 'Machine-Level Detail'])
     await expect(region(part, title)).toBeVisible();

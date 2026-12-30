@@ -108,7 +108,7 @@ test('a machine row shows its cell once, however the plant stored it', async ({ 
 test('admin hides a group and it stays hidden', async ({ page }) => {
   await signIn(page, 'admin');
   await page.goto('/settings/groups');
-  await expect(page.getByRole('heading', { name: 'Segments and groups' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Areas and groups' })).toBeVisible();
   const hide = page.getByRole('switch', { name: `Hide ${FLOOR_GROUP.name}`, exact: true });
   await expect(hide).toHaveAttribute('aria-checked', 'false');
   await hide.click();

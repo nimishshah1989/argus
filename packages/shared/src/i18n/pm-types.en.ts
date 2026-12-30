@@ -55,7 +55,7 @@ export const pmTypesEn = {
   'pmtypes.point.addReading': 'Add a measurement',
   'pmtypes.point.hint':
     'Paste a list and each line becomes a point. A PM cannot be closed while a point that must be done is left.',
-  'pmsetup.title': 'PM setup',
+  'pmsetup.title': 'PMs per machine type',
   'pmsetup.sub':
     'Pick a kind of machine, say which PMs it gets, and every machine of that kind has them on the calendar.',
   'pmsetup.empty': 'No machine has a category yet. Set it in Settings > Machines first.',

@@ -170,7 +170,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group', 'button: Upload from '],
+    [...SHELL, 'a: Settings', 'h2: Areas and gr', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -196,7 +196,7 @@ const PHONE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       'a: Settings',
-      'h2: Company',
+      'h2: Name, logo a',
       'h3: Details',
       'input: ',
       'select: EnglishGujar',
@@ -258,7 +258,7 @@ const PHONE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term', 'button: Upload from '],
+    [...SHELL, 'a: Settings', "h2: The plant's ", 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -303,7 +303,7 @@ const PHONE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       'a: Settings',
-      'h2: PM setup',
+      'h2: PMs per mach',
       'button: Lathe (1)',
       'h2: PMs of Lathe',
       'button: Add a PM typ',

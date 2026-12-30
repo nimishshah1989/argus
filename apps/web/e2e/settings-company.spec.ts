@@ -17,7 +17,7 @@ test('admin edits the company name, language, time zone and features, and upload
   await page.goto('/settings/company');
   // The Settings menu's own headings carry the same names (ADR 0351): the page's heading is the one in the page.
   await expect(
-    page.getByRole('main').getByRole('heading', { name: 'Company', exact: true }),
+    page.getByRole('main').getByRole('heading', { name: 'Name, logo and time zone', exact: true }),
   ).toBeVisible();
 
   await expect(page.getByLabel('Company name', { exact: true })).toHaveValue('Cosmos');

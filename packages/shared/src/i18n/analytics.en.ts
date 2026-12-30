@@ -76,7 +76,7 @@ export const analyticsEn = {
   'analytics.status.cancelled': 'Cancelled',
   'analytics.profile.menu': 'Analytics profile',
   'analytics.profile.menu.sub': 'Hours, days, thresholds and money',
-  'analytics.profile.title': 'Analytics profile',
+  'analytics.profile.title': 'Figures and targets',
   'analytics.profile.intro':
     'The numbers the analytics engines read. One row; each change is audited.',
   'analytics.profile.empty': 'The profile could not be read.',
