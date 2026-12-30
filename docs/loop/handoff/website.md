@@ -1,4 +1,11 @@
-# Handoff: public website contact is now Aakash (30 Dec 2026)
+# Handoff: public website, "In testing" removed (30 Dec 2026)
+
+- Nimish, 30 Dec 07:22Z: remove the "In testing" wording everywhere. On the website it appeared three times, all on
+  Safety: the page description, the lead, and the badge on "Phone-free shift". It now reads "a phone-free shift on
+  their own Android phones". "Android 11 and later. There is no iPhone version." stays. No picture or film frame
+  carried the badge.
+
+# Earlier: public website contact is now Aakash (30 Dec 2026)
 
 - Bhaven's request, passed on by Nimish at 07:04Z on 30 Dec: the public contact is now Aakash, sales@parallaxindia.com,
   +91 88666 11715. That covers the footer of every page, the call and mail links, the form messages and the film's end
