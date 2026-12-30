@@ -131,6 +131,8 @@ type TableProps<R> = {
   cutNote?: string;
   /** Drawn under the rows: e.g. a "load older" button. */
   more?: ReactNode;
+  /** Keeps the rows on a phone where the table would read as cards (an editor whose first column is not the row's name). */
+  phoneRows?: boolean;
 };
 
 const INDIAN = new Intl.NumberFormat('en-IN');
@@ -522,14 +524,18 @@ function Bar<R>({
 /**
  * On a phone a row reads as a card (Nimish, 30 Dec): its name and buttons on top, each other value under its column's
  * name, so nothing scrolls sideways and no pinned button covers a column (rhythm.css 39). Two columns already fit a
- * phone as rows. A ranking or figures table (three or more number columns, more than seven columns, or quarter
- * summaries) keeps its scrolling rows: its numbers are compared down a column, many rows to a screen.
+ * phone as rows. A ranking, share or figures table keeps its scrolling rows: its numbers are compared down a column,
+ * many rows to a screen. That is a table with a measure (ranked worst first, barred, folded), a share column (a `cut`
+ * is given: running share and shaded half-the-total rows), three or more number columns, more than seven columns, or quarter summaries.
  */
-function asCards<R>(columns: readonly Column<R>[]): boolean {
+function asCards<R>({
+  columns,
+  cut,
+  phoneRows,
+}: Pick<TableProps<R>, 'columns' | 'cut' | 'phoneRows'>): boolean {
   const numbers = columns.filter((c) => c.numeric).length;
-  return (
-    columns.length >= 3 && columns.length <= 7 && numbers <= 2 && !columns.some((c) => c.summary)
-  );
+  const ranks = columns.some((c) => c.meaning || c.summary) || cut !== undefined || phoneRows;
+  return columns.length >= 3 && columns.length <= 7 && numbers <= 2 && !ranks;
 }
 
 export function DataTable<R>(given: TableProps<R>) {
@@ -544,7 +550,7 @@ export function DataTable<R>(given: TableProps<R>) {
       {bareBar(props, small) ? null : <Bar t={props} ask={ask} small={small} />}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       <div className="v2-table-scroll" ref={box}>
-        <table className="v2-table" data-cards={asCards(columns) || undefined}>
+        <table className="v2-table" data-cards={asCards(props) || undefined}>
           <TableHead columns={columns} sort={ask.sort} onSort={ask.onSort} />
           <TableRows
             t={props}
