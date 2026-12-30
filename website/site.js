@@ -42,7 +42,8 @@
     var imgs = {};
     srcs.forEach(function (src) {
       var im = document.createElement('img');
-      im.src = 'img/' + src;
+      // Pictures load only when the player comes near the screen (see the observer below).
+      im.dataset.src = 'img/' + src;
       im.alt = '';
       im.decoding = 'async';
       v.appendChild(im);
@@ -208,6 +209,22 @@
         if (cur >= 0) show(cur, false);
       }, 150);
     });
+    var near = new IntersectionObserver(
+      function (es) {
+        if (
+          !es.some(function (e) {
+            return e.isIntersecting;
+          })
+        )
+          return;
+        near.disconnect();
+        srcs.forEach(function (src) {
+          imgs[src].src = imgs[src].dataset.src;
+        });
+      },
+      { rootMargin: '800px 0px' },
+    );
+    near.observe(pl);
     if (reduce) {
       show(seq.length - 1, false);
       return;
@@ -263,6 +280,21 @@
       clearTimeout(zt);
       zt = setTimeout(zoom, 200);
     });
+    // Clips are marked preload="none"; fetch their first bytes only when they come near the screen.
+    var near = new IntersectionObserver(
+      function (es) {
+        if (
+          !es.some(function (e) {
+            return e.isIntersecting;
+          })
+        )
+          return;
+        near.disconnect();
+        vd.preload = 'metadata';
+      },
+      { rootMargin: '600px 0px' },
+    );
+    near.observe(pl);
     if (reduce) return;
     new IntersectionObserver(
       function (es) {
@@ -296,7 +328,7 @@
       '<div class="fd-top"><p>One factory day, from the first stop to the evening. No sound.</p>' +
       '<button class="fd-x" type="button" aria-label="Close the film">Close</button></div>' +
       '<video controls playsinline preload="none" poster="film/day-poster.webp">' +
-      '<source src="film/day.mp4?v=20261230c" type="video/mp4"></video>';
+      '<source src="film/day.mp4?v=20261230d" type="video/mp4"></video>';
     document.body.appendChild(dlg);
     vid = dlg.querySelector('video');
     dlg.querySelector('.fd-x').addEventListener('click', function () {
