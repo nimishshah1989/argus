@@ -121,7 +121,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/groups',
-    [...SHELL, ...MENU, 'h2: Segments and', 'button: Add group', 'button: Upload from '],
+    [...SHELL, ...MENU, 'h2: Areas and gr', 'button: Add group', 'button: Upload from '],
   ],
   [
     '/settings/lists',
@@ -147,7 +147,7 @@ export const WIDE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       ...MENU,
-      'h2: Name, logo and time zone',
+      'h2: Name, logo a',
       'h3: Details',
       'input: ',
       'select: EnglishGujar',
@@ -209,7 +209,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [...SHELL, ...MENU, "h2: The plant's own words", 'button: Add term', 'button: Upload from '],
+    [...SHELL, ...MENU, "h2: The plant's ", 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -254,7 +254,7 @@ export const WIDE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       ...MENU,
-      'h2: PMs per machine type',
+      'h2: PMs per mach',
       'button: Lathe (1)',
       'h2: PMs of Lathe',
       'button: Add a PM typ',
