@@ -2,11 +2,10 @@
 
 ## Where this session stopped (30 Dec 2026, thread "Review and fix every screen's design")
 
-- Shared polish, round 10 (daytime, polish only): a bar series prints all its labels and tooltips with as many
-  decimals as its most precise bar, at most two ("14.0%" beside "10.9%", never "14%"). ui/chart/option-bars.ts
-  `placesOf`; the file is protected, so it is on seed plan/sweep-round10-seed.
-- Rounds 1-9 (PRs 1252 to 1296) are merged. Next from LIST.md "Left for daytime": last column under the pinned
-  button, phone Logins Role under the row buttons.
+- Shared polish, round 11 (daytime, polish only): a kit table with no button in any row action cell (printed report
+  tables) no longer draws the empty 17 px action column with its divider (rhythm.css 36).
+- Rounds 1-10 (PRs 1252 to 1298) are merged or in CI. Next from LIST.md "Left for daytime": last column under the
+  pinned button, phone Logins Role under the row buttons.
 
 ## Next
 

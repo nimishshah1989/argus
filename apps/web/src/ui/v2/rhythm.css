@@ -540,3 +540,9 @@
     display: inline-block;
   }
 }
+
+/* 36. A table that opens nothing on any row (a printed report table) drew an empty 17 px action column with a divider
+   at the end of every row. Without a single button in it, the column is not drawn. */
+.v2-app .v2-table:not(:has(.v2-row-action > *)) .v2-row-action {
+  display: none;
+}
