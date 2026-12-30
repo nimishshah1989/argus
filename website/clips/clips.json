@@ -7,12 +7,12 @@
       "kind": "phone",
       "width": 780,
       "height": 1688,
-      "seconds": 9.9,
+      "seconds": 10,
       "mp4": "clips/1-report-a-stop.mp4",
       "webm": "clips/1-report-a-stop.webm",
       "poster": "clips/1-report-a-stop-poster.webp",
-      "mp4_kb": 215,
-      "webm_kb": 308
+      "mp4_kb": 220,
+      "webm_kb": 292
     },
     {
       "name": "2-technician-fixes",
@@ -20,12 +20,12 @@
       "kind": "phone",
       "width": 780,
       "height": 1688,
-      "seconds": 6.6,
+      "seconds": 10,
       "mp4": "clips/2-technician-fixes.mp4",
       "webm": "clips/2-technician-fixes.webm",
       "poster": "clips/2-technician-fixes-poster.webp",
-      "mp4_kb": 221,
-      "webm_kb": 274
+      "mp4_kb": 279,
+      "webm_kb": 387
     },
     {
       "name": "3-desk-ticket-chat",
@@ -38,7 +38,20 @@
       "webm": "clips/3-desk-ticket-chat.webm",
       "poster": "clips/3-desk-ticket-chat-poster.webp",
       "mp4_kb": 132,
-      "webm_kb": 179
+      "webm_kb": 182
+    },
+    {
+      "name": "4-live-board",
+      "shows": "",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 9.1,
+      "mp4": "clips/4-live-board.mp4",
+      "webm": "clips/4-live-board.webm",
+      "poster": "clips/4-live-board-poster.webp",
+      "mp4_kb": 120,
+      "webm_kb": 156
     }
   ]
 }
