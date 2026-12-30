@@ -2,7 +2,7 @@
 import { useContext, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../i18n/fill.js';
-import { EntityOpenContext } from './entity-chip.js';
+import { EntityOpenContext, EntityOpensContext } from './entity-chip.js';
 import { entityOfRow } from './row-entity.js';
 import { MOTION } from './motion.js';
 import {
@@ -466,19 +466,25 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
 /** The table as drawn: when its screen wired no row action, a row opens the thing it names, in the drawer. */
 function useRowOpen<R>(table: TableProps<R>): TableProps<R> {
   const open = useContext(EntityOpenContext);
+  const opens = useContext(EntityOpensContext);
   const { t } = useTranslation();
   // A table with no rows at all says so plainly; "Nothing matches this filter" is for a filter that hid them (29 Dec sweep).
   const given =
     table.rows.length === 0
       ? { ...table, words: { ...table.words, noResults: t('analytics.table.empty') } }
       : table;
-  if (given.onOpen || !given.rows.some((row) => entityOfRow(row))) return given;
+  // A row whose thing this login may not open gets no Open button (link check, 30 Dec).
+  const ref = (row: R) => {
+    const found = entityOfRow(row);
+    return found && opens(found) ? found : null;
+  };
+  if (given.onOpen || !given.rows.some((row) => ref(row))) return given;
   return {
     ...given,
     words: { ...given.words, open: given.words.open ?? t('v2m.open') },
     onOpen: (row) => {
-      const ref = entityOfRow(row);
-      if (ref) open(ref);
+      const found = ref(row);
+      if (found) open(found);
     },
   };
 }

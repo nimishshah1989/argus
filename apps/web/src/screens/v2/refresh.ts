@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { QueryObserver, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { QueryObserver, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
 import {
   analyticsFiguresMetaQuery,
@@ -7,6 +7,8 @@ import {
   yearsFrom,
 } from '../../analytics-figures.js';
 import { watchFiguresVersion } from '../../figures-version.js';
+import { getMe } from '../../api.js';
+import { readsAnalytics } from '../../roles.js';
 import type { LoadState } from '../../ui/v2/screen-states.js';
 
 /**
@@ -43,19 +45,25 @@ export function useRefreshOnFigures(reload: () => void): void {
   const latest = useRef(reload);
   latest.current = reload;
   const years = yearsFrom(useLocation().search);
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  // A login refused the figures (a technician on a machine's page) watches none: each watch would be refused.
+  const reads = role === undefined || readsAnalytics(role);
   // It watches the figures' small part (ADR 0262): it is refetched with the rest, so it moves as they do, and a screen
   // that never reads the light part (the Breakdown log) does not download it just to be watched.
   useEffect(
-    () => watchFigures(client, () => latest.current(), analyticsFiguresMetaQuery),
-    [client, years],
+    () =>
+      reads ? watchFigures(client, () => latest.current(), analyticsFiguresMetaQuery) : undefined,
+    [client, years, reads],
   );
   // A new kept run on the server refetches the figures now; the watch above then reloads the screen.
   useEffect(
     () =>
-      watchFiguresVersion(client, years, () => {
-        void client.invalidateQueries({ queryKey: ['analytics-figures'] });
-      }),
-    [client, years],
+      reads
+        ? watchFiguresVersion(client, years, () => {
+            void client.invalidateQueries({ queryKey: ['analytics-figures'] });
+          })
+        : undefined,
+    [client, years, reads],
   );
 }
 

@@ -13,6 +13,7 @@ import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import {
   EntityHrefContext,
   EntityOpenContext,
+  EntityOpensContext,
   type EntityRef,
 } from '../../../ui/v2/entity-chip.js';
 import { ScreenStates, type Loaded } from '../../../ui/v2/screen-states.js';
@@ -22,7 +23,7 @@ import { NavigateContext, Shell } from '../../../ui/v2/shell.js';
 import { useScreenModel, type Provider } from '../data.js';
 import { profileLinks, usePaletteEntries } from '../nav.js';
 import { ProfileMenu } from '../../../ui/v2/account-sheet.js';
-import { mayOpenDesk } from '../../../roles.js';
+import { mayOpenDesk, readsAnalytics } from '../../../roles.js';
 import { usePlantFind } from '../search/find.js';
 import type { SectionId } from '../../analytics/shell/shell-data.js';
 import { EntityDetail } from './Detail.js';
@@ -159,6 +160,12 @@ const pageFor =
   (ref: EntityRef): string | null =>
     ref.kind === 'machine' && (role === undefined || mayOpenDesk(role)) ? entityHref(ref) : null;
 
+/** A machine opens for everyone (its page, or the drawer); the rest open from the figures, so only with Analytics. */
+const opensFor =
+  (role: string | undefined) =>
+  (ref: EntityRef): boolean =>
+    ref.kind === 'machine' || role === undefined || readsAnalytics(role);
+
 /**
  * The v2 shell for every screen: the kit's `Shell` with the entity drawer wired to the URL (`?drawer=kind:id`). A
  * machine named anywhere inside (a chip, a row, a square) goes straight to that machine's page; a link that still asks
@@ -200,22 +207,24 @@ export function EntityShell({ local, rows, drawer = null, children, ...shell }: 
   return (
     <DrillOpenContext.Provider value={drill}>
       <EntityHrefContext.Provider value={pageOf}>
-        <EntityOpenContext.Provider value={press}>
-          <NavigateContext.Provider value={(to, options) => navigate(to, options)}>
-            <Shell
-              {...shell}
-              plant={company}
-              search={pages}
-              find={find}
-              account={<ProfileMenu links={profile} />}
-              at={location.pathname + location.search}
-              drawer={rowsDrawer ?? entityDrawer ?? drawer}
-            >
-              {chrome}
-              {children}
-            </Shell>
-          </NavigateContext.Provider>
-        </EntityOpenContext.Provider>
+        <EntityOpensContext.Provider value={opensFor(role)}>
+          <EntityOpenContext.Provider value={press}>
+            <NavigateContext.Provider value={(to, options) => navigate(to, options)}>
+              <Shell
+                {...shell}
+                plant={company}
+                search={pages}
+                find={find}
+                account={<ProfileMenu links={profile} />}
+                at={location.pathname + location.search}
+                drawer={rowsDrawer ?? entityDrawer ?? drawer}
+              >
+                {chrome}
+                {children}
+              </Shell>
+            </NavigateContext.Provider>
+          </EntityOpenContext.Provider>
+        </EntityOpensContext.Provider>
       </EntityHrefContext.Provider>
     </DrillOpenContext.Provider>
   );

@@ -112,7 +112,11 @@ export function YearsChoice({ screen }: { screen: string }) {
   const { t } = useTranslation();
   const { search } = useLocation();
   const navigate = useNavigate();
-  const years = useQuery(analyticsFiguresMetaQuery).data?.years ?? [];
+  const role = useQuery({ queryKey: ['me'], queryFn: getMe }).data?.user.role;
+  // A login refused the figures (a technician on a machine's page) asks for none (link check, 30 Dec).
+  const years =
+    useQuery({ ...analyticsFiguresMetaQuery, enabled: role === undefined || readsAnalytics(role) })
+      .data?.years ?? [];
   const meaning = yearsMeaning(screen);
   if (meaning === null) return null;
   const value = yearsFrom(search) ?? '';
