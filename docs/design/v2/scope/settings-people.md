@@ -106,3 +106,11 @@ stays out of our logs, audit lines and addresses. The person still chooses their
 
 Notes: Engineer and Admin are still given on the person's page, where their rights are shown. The People reply now
 carries the HR employee code (read only, never edited on this page).
+
+## WhatsApp button with no mobile number (30 Dec 2026, Nimish)
+
+| Item                        | Source         | v2      | Where in v2                                                                                         |
+| --------------------------- | -------------- | ------- | --------------------------------------------------------------------------------------------------- |
+| No number: copy the message | Nimish, 30 Dec | changed | same new password (and Replace question / new login), then the message in a panel with Copy message |
+
+Notes: before, a missing number only said "No mobile number. Add it". "Add it" is still in the panel.
