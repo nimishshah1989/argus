@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from './icons.js';
 import { reducedMotion } from './motion.js';
-import { cameFrom, historyIdx, pressedOnEntry, type TrailStop } from './page-trail.js';
+import { useWayBack } from './drawer-way-back.js';
 import './back.css';
 
 /**
@@ -30,19 +30,8 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
   const open = drawer?.label;
   const onClose = useRef(drawer?.onClose);
   onClose.current = drawer?.onClose;
-  // A drawer that came with the page from a link on another page (nothing pressed here yet): Back returns to that page,
-  // by its name, rather than leaving the reader on the screen under the drawer (link check, 30 Dec).
-  const from = useRef<{ open: boolean; stop?: TrailStop }>({ open: false });
-  if (from.current.open !== (drawer !== null)) {
-    from.current =
-      drawer !== null && typeof window !== 'undefined' && !pressedOnEntry()
-        ? {
-            open: true,
-            stop: cameFrom(historyIdx(), `${window.location.pathname}${window.location.search}`),
-          }
-        : { open: drawer !== null };
-  }
-  const came = from.current.stop;
+  // A drawer that came with the page from another page goes back there, by its name (link check, 30 Dec).
+  const way = useWayBack(drawer !== null);
   useEffect(() => {
     if (open === undefined) return;
     back.current ??= document.activeElement as HTMLElement | null;
@@ -67,10 +56,10 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
                 ref={close}
                 type="button"
                 className="v2-btn v2-btn-ghost v2-btn-small"
-                onClick={came ? () => window.history.back() : drawer.onClose}
+                onClick={way.go ?? drawer.onClose}
               >
                 <Icon name="chevronRight" size={16} />
-                {came?.name || t('common.back')}
+                {way.name ?? t('common.back')}
               </button>
             </div>
             {drawer.content}
