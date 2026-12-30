@@ -124,15 +124,18 @@ describe('what a lookup costs and needs', () => {
       2000 + 10_000 + 50_000,
     );
   });
-  it('needs its own key and nothing else; without it the lookup is off, in words', () => {
+  // ADR 0383: the lookup runs on the Bedrock key (Nova with Web Grounding), no Anthropic key.
+  it('needs the Bedrock key and nothing else; without it the lookup is off, in words', () => {
     expect(aiLookupConfigFromEnv({})).toBeNull();
     expect(modelLookupSwitch({})).toEqual({
       available: false,
       reason: expect.stringContaining('off'),
     });
-    const on = aiLookupConfigFromEnv({ ANTHROPIC_API_KEY: 'fake-key-for-tests' });
-    expect(on).toMatchObject({ apiKey: 'fake-key-for-tests', model: 'claude-sonnet-5-6' });
-    expect(modelLookupSwitch({ ANTHROPIC_API_KEY: 'fake-key-for-tests' }).available).toBe(true);
+    const env = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
+    const on = aiLookupConfigFromEnv(env);
+    expect(on).toMatchObject({ apiKey: 'fake-key-for-tests', model: 'us.amazon.nova-2-lite-v1:0' });
+    expect(modelLookupSwitch(env).available).toBe(true);
+    expect(modelLookupSwitch({ ANTHROPIC_API_KEY: 'fake-key-for-tests' }).available).toBe(false);
   });
 });
 
