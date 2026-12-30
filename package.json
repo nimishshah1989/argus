@@ -59,6 +59,7 @@
     "demo:create": "tsx tools/demo-company.ts create",
     "demo:reset": "tsx tools/demo-company.ts reset",
     "demo:trial": "tsx tools/demo-trial.ts",
+    "ai:consent": "tsx tools/ai-consent.ts",
     "company:new": "tsx tools/company.ts new",
     "company:list": "tsx tools/company.ts list",
     "load:plant": "tsx tools/demo-company.ts create --machines 196 --years 2",

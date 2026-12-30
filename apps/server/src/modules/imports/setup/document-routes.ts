@@ -58,7 +58,7 @@ export async function documentReading(
   const off = (why: string) => ({ available: false, reason: WHY_NOT[why] ?? OFF });
   if (ai.apiKey === null) return off('no_key');
   if (ai.production && ai.residencyRecord === null) return off('no_residency');
-  const gate = await gateRealCalls(tx, tenantId, ai);
+  const gate = await gateRealCalls(tx, tenantId, ai, 'setup_read');
   return gate ? off(gate) : { available: true, reason: null };
 }
 

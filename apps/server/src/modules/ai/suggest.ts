@@ -121,7 +121,7 @@ async function prepare(
 ): Promise<Prepared | AiOutcome> {
   const { tenantId } = payload;
   return withTenant(rt.pool, tenantId, async (tx) => {
-    const gated = feature.route === 'lookup' ? null : await gateRealCalls(tx, tenantId, rt.config);
+    const gated = feature.route === 'lookup' ? null : await gateRealCalls(tx, tenantId, rt.config, feature.name);
     if (gated) return gated;
     const loaded = await feature.load(tx, tenantId, payload.subjectId);
     if (loaded === 'stale') return 'stale';

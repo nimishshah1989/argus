@@ -66,7 +66,7 @@ export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Prom
   // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai.
   if (ai.provider !== 'bedrock' || ai.bedrockRegion !== 'ap-south-1') return off('not_india');
   if (ai.production && ai.residencyRecord === null) return off('no_residency');
-  const gate = await gateRealCalls(tx, tenantId, ai);
+  const gate = await gateRealCalls(tx, tenantId, ai, 'machine_plate');
   return gate ? off(gate) : { available: true, reason: null };
 }
 
