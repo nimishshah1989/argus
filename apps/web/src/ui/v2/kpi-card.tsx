@@ -5,6 +5,7 @@ import { Icon, type IconName } from './icons.js';
 import { useTick } from './motion.js';
 import { Sparkline } from './sparkline.js';
 import type { Status } from './status.js';
+import { AppLink } from './ref-link.js';
 
 export type KpiData = {
   id: string;
@@ -124,14 +125,14 @@ export function KpiCard({ kpi }: { kpi: KpiData }) {
       <p className="v2-kpi-meaning">{kpi.meaning}</p>
       <p className="v2-kpi-more">{kpi.more}</p>
       {to.link ? (
-        <a
+        <AppLink
           className="v2-ref v2-kpi-link"
           href={to.link.href}
           aria-label={`${kpi.label}: ${to.link.label}`}
         >
           {to.link.label}
           <Icon name="chevronRight" size={12} />
-        </a>
+        </AppLink>
       ) : null}
     </section>
   );
