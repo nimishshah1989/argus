@@ -185,6 +185,9 @@ function checkedValue(
   const number = PLATE_NUMBER_FIELDS.includes(key) ? plateNumber(value, key) : 0;
   if (number === null)
     return { key, value, ticked: false, doubt: 'Not a plain number in the right unit' };
+  // ADR 0384 item 8: a serial read as certain was wrong on a real plate, so a person always checks it.
+  if (read.clear && key === 'serial')
+    return { key, value, ticked: false, doubt: 'Check against the photo' };
   if (read.clear) return { key, value, ticked: true, doubt: null };
   return { key, value, ticked: false, doubt: read.doubt ?? 'Not fully legible' };
 }
