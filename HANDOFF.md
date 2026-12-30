@@ -4,20 +4,17 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR (1306): AI consent per feature, recorded with its letter (ADR 0381)
+## This PR (1309): plate reading and model lookup need no company consent (ADR 0382)
 
-- `ai.consent.features` (optional): a granted consent opens only the listed features; absent = every feature.
-  `gateRealCalls(tx, tenant, config, feature)`: every caller names its feature.
-- `pnpm ai:consent <slug> --letter <pdf|jpg|png> --signed-on <day> --by <admin> [--features machine_plate]`
-  (`--withdraw`); letter kept as a `document` file "AI consent letter"; audit `ai.consent.record|withdraw`.
-- Demo: reset.sh copies `/argus-demo/anthropic-api-key`; Bedrock on only with `bedrock-api-key` + `ai-price-input`
-  - `ai-price-output` (missing prices stop the server). The invented demo company has AI consent; trials none.
-- Plate reading needs Bedrock ap-south-1 and an `in.` model profile (inference stays in Mumbai/Hyderabad).
-- Seed: plan/ai-consent-seed (ADR 0381, RESERVED, apps/server/test/ai-consent.test.ts).
+- Nimish 30 Dec 04:05Z: public data, no consent needed. `CONSENT_FREE = ['machine_plate', 'model_lookup']` in
+  ai/gates.ts skips consent (and the production cap-setting rule; the monthly cap still applies via capReached).
+- Admin switch `features.plateReading` (on unless false) in Settings > Company; off = both readings refused in words,
+  "Add from photos" hidden. Plate note on step 1 says AI in India reads the photo.
+- Seed: plan/plate-rule-seed (ADR 0382, scope doc, plate-reading-rule.test.ts, ai-consent + company-spec tests).
 
 ## Next
 
-- Nimish: keys (switch-on guide /mnt/project-files/machine-photos/switch-on.md), Bhaven's signed letter
-  (consent-letter.pdf there). Then `pnpm ai:consent cosmos ... --features machine_plate` on the Cosmos server.
-- "Add photos" button on the machine page (address already works: ?photos=<machine id>).
-- Accuracy on ~30 real plates from Bhaven. Unverified: no real Bedrock or Anthropic call made from here.
+- Live state (30 Dec 04:10Z): Bedrock keys stored for demo (SSM /argus-demo/bedrock-api-key) and Cosmos (secret
+  uptimo/staging, 13 keys). Blocked on Nimish: Anthropic use-case form in Bedrock (both accounts), Anthropic billing
+  top-up before the lookup key. Cosmos is APP_ENV=production, so plate reading also needs AI_RESIDENCY_RECORD.
+- Demo reset waits for the Floor Mode phone test. "Add photos" button on the machine page next.

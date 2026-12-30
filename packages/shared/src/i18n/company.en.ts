@@ -25,6 +25,9 @@ export const companyEn = {
   'company.feature.floorLive': 'Live board for operators',
   'company.feature.floorLive.help':
     'Operators see the Live tab. Off by default: the board stays for the desk, the TV and heads.',
+  'company.feature.plateReading': 'Read plate photos with AI',
+  'company.feature.plateReading.help':
+    'Add from photos: the details plate photo is read by AI in India and the model looked up online. A person checks every value.',
   'company.logo': 'Logo',
   'company.logo.help': 'PNG, JPEG or WebP, up to 256 KB. It shows on the sign-in screen.',
   'company.logo.current': 'Current logo',

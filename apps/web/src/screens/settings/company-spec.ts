@@ -26,7 +26,11 @@ export interface CompanyChange {
   value: unknown;
 }
 
-const FEATURES = ['general', 'pause', 'floorLive'] as const;
+const FEATURES = ['general', 'pause', 'floorLive', 'plateReading'] as const;
+/** Switches that are on until the company turns them off (ADR 0382): absent reads as on. */
+const ON_UNLESS_OFF: ReadonlySet<string> = new Set(['plateReading']);
+const flagOn = (feature: string, value: unknown): boolean =>
+  ON_UNLESS_OFF.has(feature) ? value !== false : value === true;
 
 export const COMPANY_FIELDS: readonly CompanyField[] = [
   {
@@ -102,7 +106,9 @@ export function companyValues(rows: readonly SettingRow[]): CompanyValues {
   return Object.fromEntries(
     COMPANY_FIELDS.map((field) => [
       field.id,
-      field.feature ? String(features[field.feature] === true) : String(stored(field.key) ?? ''),
+      field.feature
+        ? String(flagOn(field.feature, features[field.feature]))
+        : String(stored(field.key) ?? ''),
     ]),
   );
 }
