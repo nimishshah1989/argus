@@ -2,10 +2,11 @@
 
 ## Where this session stopped (30 Dec 2026, thread "Review and fix every screen's design")
 
-- Shared polish, round 7 (polish only): printed figures tables group bare counts in number columns ("1585" ->
-  "1,585") as they draw (ui/v2/format.ts groupedCount, used by ui/v2/domain/printed-table.tsx). The data, search and
-  Excel keep the engine's text; a four-digit year (1900-2100) is left as it is.
-- Rounds 1-6 (PRs 1252, 1259, 1268, 1275, 1282, 1284) are merged; see LIST.md for what is live and what is left.
+- Shared polish, round 8 (daytime, polish only): a printed figures table whose every row is blank (the reports'
+  Management commentary form before anyone writes in it) draws no rows and says "No rows to show." instead of a stack
+  of empty stripes (ui/v2/domain/printed-table.tsx `filled`).
+- Rounds 1-7 (PRs 1252 to 1291) are live on all three sites (77222a7). Next from LIST.md "Left for daytime": one
+  number style per chart's labels, last column under the pinned button, phone Logins Role under the row buttons.
 
 ## Next
 

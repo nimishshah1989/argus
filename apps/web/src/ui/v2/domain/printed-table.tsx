@@ -87,6 +87,15 @@ const filtersOf = (table: PrintedTable): FilterChip<Row>[] =>
   }));
 
 /** A table whose rows name nothing has no Open buttons (29 Dec sweep: "Open" on rows that opened nothing). */
+/**
+ * A table whose every row is blank (the report's commentary form before anyone writes in it) draws no rows, so the
+ * table says "No rows to show." instead of a stack of empty stripes (30 Dec sweep).
+ */
+function filled(rows: PrintedCell[][]): PrintedCell[][] {
+  const blank = (cell: PrintedCell) => cell.text.trim() === '' && cell.chips.length === 0;
+  return rows.every((cells) => cells.every(blank)) ? [] : rows;
+}
+
 function namesSomething(table: PrintedTable): boolean {
   return table.rows.some((cells) => cells.some((c) => c.chips.length > 0));
 }
@@ -117,7 +126,7 @@ export function PrintedDataTable({
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
   const table = useQuartered(given);
-  const rows: Row[] = table.rows.map((cells, at) => ({ id: String(at), cells }));
+  const rows: Row[] = filled(table.rows).map((cells, at) => ({ id: String(at), cells }));
   const { meaning } = table;
   const columns: Column<Row>[] = table.header.map((h, at) => ({
     key: String(at),
