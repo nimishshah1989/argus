@@ -162,3 +162,15 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
 | Item                   | Source   | v2  | Where in v2                                                                     |
 | ---------------------- | -------- | --- | ------------------------------------------------------------------------------- |
 | "Add from photos" link | ADR 0380 | new | Add machine, above the kinds; opens S91. The kinds and their form are unchanged |
+
+## Photos on Add machine (30 Dec 2026, ADR 0410)
+
+Nimish dropped "Add from photos" the same day (ADR 0410). His written yes covers removing it.
+
+| Item                   | Source                | v2      | Where in v2                                                                           |
+| ---------------------- | --------------------- | ------- | ------------------------------------------------------------------------------------- |
+| "Add from photos" link | ADR 0380              | removed | Gone from Add machine (Nimish, 30 Dec 13:31Z)                                         |
+| Machine photo          | Nimish, 30 Dec 13:31Z | new     | Add machine form, every kind, "Photos (if you have them)", optional; to its documents |
+| Nameplate photo        | Nimish, 30 Dec 13:31Z | new     | Same box, optional; kept only, nothing read from it                                   |
+
+The kinds and every field of their forms are unchanged.
