@@ -39,3 +39,13 @@ opens at most a handful of pages.
    named before it is the exact one. Tables that list models side by side then give blank, never another model's
    value: a wrong value with a real link looks trustworthy, blank does not. A model with no letters-then-number shape
    has no detectable family and keeps the plain rule.
+
+## Addendum (30 Dec, after the demo re-test): lookup hidden, serial always checked by a person
+
+7. **The online lookup is hidden on every site** until it can prove values. Re-test on 57e7a43: 0 values kept for
+   Haas VF-2, Mazak Quick Turn 250 and DMG Mori NLX 2500. Haas's right values sat behind a bot check the server cannot
+   pass, and the other two came with invented addresses and impossible values. Nimish's rule (05:05Z, "we cant afford
+   to have any source less data") decides it: no unchecked values. The deploy scripts no longer write `AI_LOOKUP`, so
+   the server reports the lookup off and the screen goes from the plate straight to saving. The keys stay stored.
+8. **The serial number always starts unticked**, with "Check against the photo", however clear the reader says it
+   is: on a real plate it read an overstamped digit as certain.
