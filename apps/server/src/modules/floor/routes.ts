@@ -67,9 +67,25 @@ function invalid(reply: FastifyReply, field?: string): void {
   reply.code(422).send(apiError('validation', 'Invalid request', field));
 }
 
-/** `UPTIMO-PAIR:<https base url>:<code>`; the base is the plant's own address, never the request's Host. */
+const HOST = /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+
+/** A host a phone can reach over the internet: a dotted name, not an address, not a `.localhost` name. */
+function publicHost(raw: string): string | null {
+  const host = raw.replace(/:\d+$/, '').toLowerCase();
+  if (!HOST.test(host) || /^\d+(\.\d+){3}$/.test(host)) return null;
+  return host === 'localhost' || host.endsWith('.localhost') ? null : host;
+}
+
+/**
+ * `UPTIMO-PAIR:<https base url>:<code>`. The base is the plant's own address as the HR person reached it: the
+ * session only works on its own plant's host, so the phone that scans it lands on the same plant (the demo, a trial
+ * under the demo, Cosmos, any company). Only a local host (tests, a laptop) falls back to `<slug>.<PUBLIC_BASE_DOMAIN>`.
+ */
 function pairText(config: AppConfig, request: FastifyRequest, code: string): string | null {
-  const slug = tenantSlugFromHost(request.headers.host ?? '');
+  const raw = request.headers.host ?? '';
+  const host = publicHost(raw);
+  if (host) return `UPTIMO-PAIR:https://${host}:${code}`;
+  const slug = tenantSlugFromHost(raw);
   if (!config.publicBaseDomain || !slug || !SLUG.test(slug)) return null;
   return `UPTIMO-PAIR:https://${slug}.${config.publicBaseDomain}:${code}`;
 }

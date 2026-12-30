@@ -98,7 +98,6 @@ function LinkBody({
     <div className="v2-crud">
       <Crumb extra={name} />
       <h2 className="v2-h2">{t('fphone.link.title', { name })}</h2>
-      <p className="v2-sub">{t('fphone.link.sub')}</p>
       {make.data && !linked ? (
         <Code
           name={name}

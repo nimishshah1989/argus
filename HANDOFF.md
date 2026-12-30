@@ -15,7 +15,9 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Web: screens/v2/machine-photos (steps: kind, photos, plate values in one card with the plate sticky, online values
   with their page, done), opened at /settings/machines?photos=new from Add machine's "Add from photos". Photos shrunk
   to 2,000 px JPEG on the phone. Gallery: /gallery?view=v2-machine-photos&step=1|2|3 (made-up plate).
-- Seed: plan/machine-photos-seed (ADR 0380, scope docs, S91 wireframe + approval, route-count 362 to 367, new tests).
+- Seed: plan/machine-photos-seed (ADR 0380, S91 wireframe + approval, route-count 367, new tests). "Add from photos"
+  hidden until plate reading is on; plate photos only on Bedrock ap-south-1.
+- Also on main: Daytime shared-parts round 12 (PR 1302): while a wide table hides columns under its pinned Open button, the pinned column casts a soft shadow (table-fit `data-more`, rhythm.css 37). Rounds 1294, 1296, 1298 and 1299 are merged; 1298 is live on all three sites, and 1299 is waiting for the release. Polish only.
 
 ## Next
 
