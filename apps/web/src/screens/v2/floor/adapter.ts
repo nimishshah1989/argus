@@ -104,7 +104,7 @@ export function ticketFacts(data: FloorData, ticket: Ticket, t: TFunction): Tick
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,
     reported: t('reportFloor.reportedBy', {
-      time: clock(ticket.reportedAt),
+      time: clock(ticket.reportedAt, data.config.timeZone),
       who: reporterName(data, ticket),
     }),
   };
@@ -245,7 +245,7 @@ function problemModel(
     kept: input.keptAt
       ? {
           title: t('reportFloor.keptTitle'),
-          text: t('reportFloor.keptText', { time: clock(input.keptAt) }),
+          text: t('reportFloor.keptText', { time: clock(input.keptAt, data.config.timeZone) }),
         }
       : null,
     label: t('floor.problem'),
@@ -298,7 +298,9 @@ export function reportModel(data: FloorData, input: ReportInput, t: TFunction): 
           title: ticketPlace(data, input.sheet),
           facts: ticketFacts(data, input.sheet, t),
           started: input.sheet.startedAt
-            ? t('reportFloor.workStarted', { time: clock(input.sheet.startedAt) })
+            ? t('reportFloor.workStarted', {
+                time: clock(input.sheet.startedAt, data.config.timeZone),
+              })
             : t('reportFloor.notStarted'),
         }
       : null,
