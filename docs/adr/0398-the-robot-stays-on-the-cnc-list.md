@@ -1,4 +1,4 @@
-# 0398 — The Robot stays on the CNC list
+# 0398 — The Robot stays on the CNC list (superseded by ADR 0399)
 
 Date: 30 Dec 2026 · Thread "Fix issues from Bhaven's video". Follows ADR 0397 point 4.
 
