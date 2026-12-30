@@ -99,7 +99,10 @@ describe('the dashboard screen (ADR 0120, ADR 0122)', () => {
     expect(labels(html)).toHaveLength((DEFAULT_DASHBOARDS.head ?? []).length);
     expect(html).toContain('Fleet availability');
     expect(html).toContain('99.32%');
-    expect(html).toMatch(/href="\/analytics\/[^"]+"[^>]*aria-label="Open Fleet availability"/);
+    // The door is one link with both, in either order (a router link writes its href last).
+    expect(html).toMatch(
+      /<a(?=[^>]*href="\/analytics\/[^"]+")[^>]*aria-label="Open Fleet availability"/,
+    );
     // It is not theirs to change: the one action is a copy.
     expect(html).toContain('Make a copy');
     expect(html).not.toContain('Change cards');

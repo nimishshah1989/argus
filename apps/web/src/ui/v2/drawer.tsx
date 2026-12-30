@@ -5,6 +5,7 @@ import { Icon } from './icons.js';
 import { reducedMotion } from './motion.js';
 import { useWayBack } from './drawer-way-back.js';
 import './back.css';
+import { AppLink } from './ref-link.js';
 
 /**
  * What the drawer shows: its name for a screen reader, its content, and how to close it. `fullPage` is where the
@@ -66,10 +67,10 @@ export function Drawer({ drawer }: { drawer: DrawerSpec | null }) {
           </div>
           {drawer.fullPage ? (
             <footer className="v2-drawer-foot">
-              <a className="v2-btn v2-btn-ghost" href={drawer.fullPage.href}>
+              <AppLink className="v2-btn v2-btn-ghost" href={drawer.fullPage.href}>
                 {drawer.fullPage.label}
                 <Icon name="up" />
-              </a>
+              </AppLink>
             </footer>
           ) : null}
         </div>

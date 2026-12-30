@@ -458,12 +458,12 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Key props:** `home` (the list the page belongs to).
 - **Used by:** machine page; kit: `drawer.tsx` (its look).
 
-### `RefLink` — `ref-link.tsx`
+### `AppLink`, `RefLink` — `ref-link.tsx`
 
-- **For:** a reference in a table cell (a ticket ref in a machine's breakdown history). A page of the app opens through the router, so the page it opens has this one behind it and its Back returns here by name; outside addresses and API downloads stay plain links (ADR 0396 amendment).
+- **For:** `AppLink` is any link to another page; `RefLink` is one in a table cell (a ticket ref in a machine's breakdown history). A page of the app opens through the router, so the page it opens has this one behind it and its Back returns here by name; outside addresses and API downloads stay plain links (ADR 0396 amendment).
 - **Pick it when:** a table cell links to another page. `EngineTable` already uses it for a cell's `href`.
-- **Key props:** `href`, `children`.
-- **Used by:** kit: `domain/engine-table.tsx`.
+- **Key props:** `href`, `children`; `AppLink` takes any link attribute (`className`, `aria-label`, `data-*`).
+- **Used by:** kit: `domain/engine-table.tsx` (`RefLink`); `AppLink` in `LinkButton`, `figure-tile.tsx` and `kpi-card.tsx` links, `action-strip.tsx`, `dash-grid.tsx` doors and the drawer's Open full page.
 
 ### `PlaceKeeper`, `useKeptState`, `useKeptScrollTop` — `place-keeper.tsx` (with `kept-place.ts`)
 

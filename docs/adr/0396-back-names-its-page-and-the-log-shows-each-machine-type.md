@@ -46,3 +46,8 @@ drawer opened on its own screen, or an item beside its own list (`/desk` and `/d
 A reference in a kit table cell (a ticket ref in a machine's breakdown history) is a router link inside the app, not a
 plain link. A plain link reloaded the app, so nothing was behind the ticket and its Back said "Open tickets" and went to
 the Desk. Now the machine's page is behind it, and Back returns there by name.
+
+The same holds for every kit link to another page (`AppLink`): `LinkButton`, the "Open …" link on figure tiles and KPI
+cards, action strips, dashboard card doors and the drawer's "Open full page". Each was a plain link that reloaded the
+app (the link check's "reload" list, e.g. a machine page's "Open Age analysis"), so the page it opened had no Back to
+the page before.
