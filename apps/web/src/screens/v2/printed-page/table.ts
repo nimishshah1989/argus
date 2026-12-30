@@ -10,6 +10,14 @@ import { groupedText } from '../grouped.js';
 import { cellChip, dayValue, machineChip, numberValue, personChips, shortDate } from './printed.js';
 
 const NUMBER = /^-?[\d,]+(\.\d+)?%?$/;
+/** A rupee amount as the engine prints it ("₹ 1.84 cr", "₹ 61.43 lakh", "₹ 12,400"): a number, right-aligned like the rest. */
+const MONEY = /^₹\s?-?[\d,]+(\.\d+)?(?:\s?(cr|lakh|k))?$/i;
+const SCALE: Record<string, number> = { cr: 1e7, lakh: 1e5, k: 1e3 };
+/** The rupees a printed amount stands for, so "₹ 1.84 cr" sorts above "₹ 61.43 lakh". */
+const rupees = (printed: string): number => {
+  const unit = MONEY.exec(printed)?.[2]?.toLowerCase();
+  return numberValue(printed) * (unit ? (SCALE[unit] ?? 1) : 1);
+};
 const DASH = '—';
 
 /** What a column holds, read from the engine's own header: its words are data, as v1's own screens read them. */
@@ -41,6 +49,7 @@ function cellOf(
   if (kind === 'people') return { text: printed, sort: printed, chips: personChips(printed) };
   if (kind === 'date') return { text: shortDate(printed), sort: dayValue(printed), chips: [] };
   if (!numeric) return { text: printed, sort: printed, chips: [] };
+  if (MONEY.test(printed)) return { text: printed, sort: rupees(printed), chips: [] };
   // A bare "1585" beside "3,695" in the next column prints grouped like it; the sort reads the same number.
   const text = NAMED_NUMBERS.test(label) ? printed : groupedText(printed);
   return { text, sort: numberValue(printed), chips: [] };
@@ -63,7 +72,7 @@ export function printedTable(
       !isLabelHead(label) &&
       // A column with nothing in it yet (the commentary form) is a column of words to be written, not of numbers.
       cells.some((c) => c.trim() !== '') &&
-      cells.every((c) => c === DASH || c === '' || NUMBER.test(c));
+      cells.every((c) => c === DASH || c === '' || NUMBER.test(c) || MONEY.test(c));
     return [{ at, label, numeric, kind: kindOf(label) }];
   });
   return {
