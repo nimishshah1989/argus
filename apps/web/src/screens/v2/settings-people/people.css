@@ -206,3 +206,33 @@ fieldset.v2-people-area {
   outline: 2px solid var(--color-v2-focus);
   outline-offset: 2px;
 }
+/* No mobile number: the login message to copy, over the page (it holds a password, so it closes on Close only). */
+.v2-people-copy {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-v2-ink) 35%, transparent);
+  white-space: normal;
+  text-align: left;
+}
+.v2-people-copy > .v2-card {
+  display: grid;
+  gap: 12px;
+  width: min(32rem, 100%);
+}
+.v2-people-copy textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  resize: vertical;
+}
+.v2-people-copy a {
+  text-decoration: underline;
+}

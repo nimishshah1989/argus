@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
@@ -20,7 +21,7 @@ export const ownLogin = (logins: readonly LoginAdmin[], personId: string) =>
 export const asksFirst = (person: PersonAdmin, login: LoginAdmin) =>
   !login.mustChangePassword || person.lastSignInAt !== null || !login.active;
 
-type Step = 'idle' | 'ask' | 'noPhone' | 'noLogin';
+type Step = 'idle' | 'ask' | 'noLogin';
 const IDLE: Step = 'idle';
 
 /** What one send saves: the username the message names, and the call that sets the new password. */
@@ -43,6 +44,7 @@ function useSendLogin(person: PersonAdmin, number: string | null) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
+  const [copyText, setCopyText] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: async ({ what, win }: { what: Save; win: Window | null }) => {
       const password = simplePassword(what.username);
@@ -58,7 +60,8 @@ function useSendLogin(person: PersonAdmin, number: string | null) {
         username: what.username,
         password,
       });
-      const url = whatsappUrl(number ?? '', text, onPhone());
+      if (!number) return setCopyText(text);
+      const url = whatsappUrl(number, text, onPhone());
       if (win) win.location.href = url;
       else setBlockedUrl(url);
     },
@@ -69,11 +72,13 @@ function useSendLogin(person: PersonAdmin, number: string | null) {
   });
   const go = (what: Save, onDone: () => void) => {
     setBlockedUrl(null);
-    const win = window.open('', '_blank');
+    setCopyText(null);
+    // No number: nothing to open; the message is shown to copy instead.
+    const win = number ? window.open('', '_blank') : null;
     if (win) win.opener = null;
     send.mutate({ what, win }, { onSuccess: onDone });
   };
-  return { send, go, blockedUrl };
+  return { send, go, blockedUrl, copyText, closeCopy: () => setCopyText(null) };
 }
 
 function Ask(p: { name: string; pending: boolean; yes: () => void; no: () => void }) {
@@ -96,15 +101,50 @@ function Ask(p: { name: string; pending: boolean; yes: () => void; no: () => voi
   );
 }
 
-/** What the tap could not do (no number, no login), with the way to fix it on the person's page. */
-function Missing({ person, step }: { person: PersonAdmin; step: Step }) {
+/**
+ * No usable mobile number (30 Dec, Nimish): the same new password, and the ready message shown with a Copy button,
+ * so the admin pastes it into WhatsApp themselves. "Add it" opens the person's page to save the number.
+ */
+function CopyPanel(p: { person: PersonAdmin; text: string; close: () => void }) {
   const { t } = useTranslation();
-  if (step !== 'noPhone') return null;
-  return (
-    <span role="alert" className="v2-sub">
-      {t(person.phone ? 'people.whatsapp.badPhone' : 'people.whatsapp.noPhone')}{' '}
-      <Link to={personHref(person.id)}>{t('people.whatsapp.addPhone')}</Link>
-    </span>
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const copy = () =>
+    navigator.clipboard.writeText(p.text).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
+  // On the page's body: the row's pinned cell makes its own layer, which would draw other rows over the panel.
+  return createPortal(
+    <div
+      className="v2-people-copy"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('people.whatsapp.copyTitle', { name: p.person.name })}
+    >
+      <div className="v2-card v2-pad">
+        <h2 className="v2-h3">{t('people.whatsapp.copyTitle', { name: p.person.name })}</h2>
+        <p className="v2-sub">
+          {t(p.person.phone ? 'people.whatsapp.badPhone' : 'people.whatsapp.noPhone')}{' '}
+          {t('people.whatsapp.copyHint')}{' '}
+          <Link to={personHref(p.person.id)}>{t('people.whatsapp.addPhone')}</Link>
+        </p>
+        <textarea readOnly rows={8} value={p.text} onFocus={(e) => e.currentTarget.select()} />
+        {copied === null ? null : (
+          <p role="status" className="v2-sub">
+            {t(copied ? 'people.whatsapp.copied' : 'people.whatsapp.copyFailed')}
+          </p>
+        )}
+        <div className="v2-people-actions">
+          <button type="button" className="v2-btn v2-btn-primary" onClick={copy}>
+            {t('people.whatsapp.copy')}
+          </button>
+          <button type="button" className="v2-btn v2-btn-ghost" onClick={p.close}>
+            {t('people.whatsapp.close')}
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -145,17 +185,35 @@ export function WhatsAppLogin(p: { person: PersonAdmin; logins: readonly LoginAd
   return <WhatsAppButton {...p} login={login} />;
 }
 
-function WhatsAppButton(p: {
+function TapButton(p: { name: string; pending: boolean; tap: () => void }) {
+  const { t } = useTranslation();
+  const label = t('people.whatsapp.label', { name: p.name });
+  return (
+    <button
+      type="button"
+      className="v2-btn v2-btn-ghost v2-btn-small"
+      aria-label={label}
+      title={label}
+      disabled={p.pending}
+      onClick={p.tap}
+    >
+      {t('people.whatsapp')}
+    </button>
+  );
+}
+
+function WhatsAppButton({
+  login,
+  ...p
+}: {
   person: PersonAdmin;
   logins: readonly LoginAdmin[];
   login: LoginAdmin | undefined;
 }) {
-  const { t } = useTranslation();
   const [step, setStep] = useState<Step>('idle');
   const [sent, setSent] = useState(false);
-  const login = p.login;
   const number = whatsappNumber(p.person.phone);
-  const { send, go, blockedUrl } = useSendLogin(p.person, number);
+  const { send, go, blockedUrl, copyText, closeCopy } = useSendLogin(p.person, number);
   const run = (what: Save) =>
     go(what, () => {
       setSent(true);
@@ -163,12 +221,10 @@ function WhatsAppButton(p: {
     });
   const tap = () => {
     setSent(false);
-    if (!number) return setStep('noPhone');
     if (!login) return setStep('noLogin');
     if (asksFirst(p.person, login)) return setStep('ask');
     run(resetSave(login));
   };
-  const label = t('people.whatsapp.label', { name: p.person.name });
   return (
     <span className="v2-people-whatsapp">
       {step === 'noLogin' ? (
@@ -187,19 +243,14 @@ function WhatsAppButton(p: {
           no={() => setStep(IDLE)}
         />
       ) : (
-        <button
-          type="button"
-          className="v2-btn v2-btn-ghost v2-btn-small"
-          aria-label={label}
-          title={label}
-          disabled={send.isPending}
-          onClick={tap}
-        >
-          {t('people.whatsapp')}
-        </button>
+        <TapButton name={p.person.name} pending={send.isPending} tap={tap} />
       )}
-      <Missing person={p.person} step={step} />
-      <Result error={send.error} blockedUrl={blockedUrl} sent={sent} />
+      {copyText ? <CopyPanel person={p.person} text={copyText} close={closeCopy} /> : null}
+      <Result
+        error={send.error}
+        blockedUrl={blockedUrl}
+        sent={sent && !copyText && Boolean(number)}
+      />
     </span>
   );
 }
