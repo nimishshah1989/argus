@@ -181,6 +181,15 @@ for (const o of rows) {
         .filter(Boolean)
         .join('; '),
     });
+  if (o.note === 'reloaded the whole app')
+    add({
+      id: `reload|${o.pageShape.split('?')[0]}|${o.control.key.replace(/#\d+$/, '')}`,
+      kind: 'reload',
+      who: who(o),
+      where: o.pageShape,
+      what: label(o),
+      detail: `a plain link: opening ${o.toShape} loads the whole app again, so Back has nothing behind it`,
+    });
   if (o.result === 'nothing' && o.control.expanded !== 'true')
     add({
       id: id('dead'),
