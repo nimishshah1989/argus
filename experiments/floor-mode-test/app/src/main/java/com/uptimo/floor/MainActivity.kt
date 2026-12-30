@@ -61,7 +61,6 @@ class MainActivity : AppCompatActivity() {
             intent.removeExtra(EXTRA_SCAN)
             startScan()
         }
-        TestCodeReceiver.pending?.let { TestCodeReceiver.pending = null; prefs.log("Code given by the test hook"); onCanteenCode(it) }
     }
 
     /** The in-app notice a person must accept before Floor Mode can be turned on. */
