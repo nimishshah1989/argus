@@ -1,0 +1,32 @@
+# 0384 — An online value is proved by its page, not by the search's citation list; the plate task avoids login words
+
+Date: 30 Dec 2026 · Thread "Add machines from photos". Amends ADR 0383 item 4 (a value is kept only when its page is
+one the search cited) and nothing else. Nimish's rule stands: "we cant afford to have any source less data" (05:05Z).
+
+## What the live demo test showed (30 Dec, ~06:30Z, release c9bbe04)
+
+- Lookup of Haas VF-2 and DMG Mori NLX 2500: Nova wrote correct values (VF-2 travels 762/406/508 mm, 8,100 rpm) with
+  page links, but returned **no citations**. Nova attaches citations only to prose; when it answers in JSON, as asked,
+  the citation list is often empty. Every value was thrown away.
+- Mazak Quick Turn 250: Nova filled specs it did not find with `null` value and url; the whole answer was refused.
+- Plate photo: never sent. The redaction scan found the demo's floor login `floor` in the plate task's fixed words
+  ("factory floor", "a floor") and stopped the call as a leak.
+
+## Decision
+
+1. **The citation list no longer decides.** A value is a candidate when its url is a real https page and it carries a
+   quote. The server opens the page (ADR 0383 page check: public address, size and time limits, HTML, text or a
+   readable PDF) and keeps the value only when the page names the model and prints the figure with its unit. That
+   check is the proof; a citation was never proof (Nova cited pages that disagreed with its own value).
+2. **First backed value per spec wins**, maker's page first, then other pages, then listings. A candidate whose page
+   does not back it no longer blocks a later candidate for the same spec.
+3. **Entries with no value or no url are skipped** before the answer is checked, so one empty entry no longer throws
+   away the rest.
+4. **The plate task names no common login word** (floor, board, desk, plant, operator, admin): the scan of the fixed
+   task text stays, so the task is worded around it.
+5. Prompt versions move to `plate.3` and `lookup.3`, so a model that failed under the old rules can be looked up again.
+
+## Cost
+
+A value now needs one page fetch even when the search cited nothing; pages are fetched once each, so a lookup still
+opens at most a handful of pages.

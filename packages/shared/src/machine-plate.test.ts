@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   groundLookup,
+  modelLookupOutputSchema,
   plateNumber,
   plateValues,
   sourceKindOf,
@@ -134,17 +135,51 @@ describe('values found online', () => {
       },
     ],
   };
-  const searched = ['https://acme-machine.example/tl500', 'https://used-machines.example/a'];
-
-  it('keeps only values on a page the search returned, valid and quoted, the first per spec, maker first', () => {
-    const { found, dropped } = groundLookup(output, searched, 'ACME');
+  it('keeps every valid, quoted value on a real page as a candidate, maker first; the page check decides (ADR 0384)', () => {
+    const { found, dropped } = groundLookup(output, 'ACME');
     expect(found.map((f) => [f.key, f.value, f.sourceKind])).toEqual([
       ['swingDiameter', 600, 'maker'],
+      ['swingDiameter', 610, 'maker'],
+      ['chuckSize', 380, 'other'],
       ['spindleSpeed', 2500, 'dealer'],
     ]);
-    expect(dropped).toBe(4);
+    expect(dropped).toBe(2);
   });
-  it('keeps nothing when the search returned no page', () => {
-    expect(groundLookup(output, [], 'ACME').found).toEqual([]);
+  it('drops a value whose url is not an https page', () => {
+    const odd: ModelLookupOutput = {
+      found: [
+        {
+          key: 'chuckSize',
+          value: 380,
+          url: 'ftp://acme.example/x',
+          title: null,
+          quote: 'Chuck 380',
+        },
+      ],
+    };
+    expect(groundLookup(odd, 'ACME').found).toEqual([]);
+  });
+  it('skips entries with no value or no url instead of refusing the whole answer (ADR 0384)', () => {
+    const parsed = modelLookupOutputSchema.safeParse({
+      found: [
+        { key: 'chuckSize', value: null, url: null, title: null, quote: '' },
+        {
+          key: 'toolCount',
+          value: '',
+          url: 'https://acme-machine.example/tl500',
+          title: null,
+          quote: 'x',
+        },
+        {
+          key: 'spindleSpeed',
+          value: 2500,
+          url: 'https://acme-machine.example/tl500',
+          title: null,
+          quote: '2500 rpm',
+        },
+      ],
+    });
+    expect(parsed.success).toBe(true);
+    expect(parsed.data?.found.map((f) => f.key)).toEqual(['spindleSpeed']);
   });
 });
