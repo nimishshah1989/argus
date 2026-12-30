@@ -58,6 +58,11 @@ Nothing below replaces the Cosmos server: the address list lives in an SSM param
 5. **Check.** `https://resource.uptimo.parallaxindia.com/api/v1/health` answers, the sign-in page shows no Cosmos logo,
    and a Cosmos login is refused there.
 
+6. **AI (optional, ADR 0381).** A new company has no AI consent, so no AI feature sends its data even though the
+   server has keys. Once it signs a letter (for plate reading alone, `machine-photos/consent-letter` in the project
+   files), record it on the server: `pnpm ai:consent <slug> --letter <scan.pdf> --signed-on <YYYY-MM-DD> --by <its
+admin username> --features machine_plate --allow-remote --production-confirm`. `--withdraw` takes it back.
+
 ## Remove or pause a company
 
 Not built as a command. Pausing is `UPDATE tenant SET status = 'suspended' WHERE slug = '<slug>'` as the owner: its

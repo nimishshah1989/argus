@@ -29,6 +29,18 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
     v="$(param "${p%%:*}" 2>/dev/null || true)"
     if [ -n "$v" ] && [ "$v" != "None" ]; then echo "${p##*:}=${v}"; fi
   done
+  # AI (ADR 0380, infra/DEMO.md "AI"): the online model lookup needs the Anthropic key; reading plate photos goes to
+  # Claude on Amazon Bedrock in Mumbai and needs the Bedrock key and both prices, else the server refuses to start, so
+  # Bedrock is switched on only when all three are there. Optional: without them every AI feature stays off.
+  v="$(param anthropic-api-key 2>/dev/null || true)"
+  if [ -n "$v" ] && [ "$v" != "None" ]; then echo "ANTHROPIC_API_KEY=${v}"; fi
+  bk="$(param bedrock-api-key 2>/dev/null || true)"
+  pin="$(param ai-price-input 2>/dev/null || true)"; pout="$(param ai-price-output 2>/dev/null || true)"
+  if [ -n "$bk" ] && [ "$bk" != "None" ] && [[ "$pin" =~ ^[0-9.]+$ ]] && [[ "$pout" =~ ^[0-9.]+$ ]]; then
+    printf 'AI_PROVIDER=bedrock\nAI_BEDROCK_REGION=ap-south-1\nAWS_BEARER_TOKEN_BEDROCK=%s\n' "$bk"
+    printf 'AI_PRICE_INPUT_USD_PER_MTOK=%s\nAI_PRICE_OUTPUT_USD_PER_MTOK=%s\n' "$pin" "$pout"
+  fi
+  unset v bk pin pout
 } > app.env
 {
   echo "MIGRATION_DATABASE_URL=postgres://demo_owner:${OWNER_PW}@db:5432/demo"

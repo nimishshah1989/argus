@@ -1,5 +1,11 @@
 import type { PoolClient } from 'pg';
-import { aiConsentSchema, aiMonthlyCapUsdSchema, type AiOutcome } from '@uptimo/shared';
+import {
+  aiConsentSchema,
+  aiMonthlyCapUsdSchema,
+  consentCovers,
+  type AiFeatureName,
+  type AiOutcome,
+} from '@uptimo/shared';
 import { setting } from '../plant/index.js';
 import type { AiConfig } from './config.js';
 import { maxCallCostMicroUsd, monthStartUtc } from './limits.js';
@@ -10,17 +16,19 @@ type Db = Pick<PoolClient, 'query'>;
 /**
  * Gates inside transaction 1. Whenever a real provider is in use (a key is set), the plant's consent comes first,
  * on staging too, because staging holds a real plant's tickets. In production the plant's monthly cap must also be
- * set; elsewhere the default cap applies (`capReached`). With no key the fake answers and nothing is gated.
+ * set; elsewhere the default cap applies (`capReached`). With no key the fake answers and nothing is gated. The
+ * consent must cover this feature (ADR 0381): a company may agree to plate reading alone.
  * Null means pass.
  */
 export async function gateRealCalls(
   tx: Db,
   tenantId: string,
   config: AiConfig,
+  feature: AiFeatureName,
 ): Promise<AiOutcome | null> {
   if (!config.production && config.apiKey === null) return null;
   const consent = aiConsentSchema.safeParse(await setting(tx, tenantId, 'ai.consent'));
-  if (!consent.success || consent.data.status !== 'granted') return 'no_consent';
+  if (!consent.success || !consentCovers(consent.data, feature)) return 'no_consent';
   if (!config.production) return null;
   const cap = aiMonthlyCapUsdSchema.safeParse(await setting(tx, tenantId, 'ai.monthlyCapUsd'));
   return cap.success ? null : 'cap_reached';

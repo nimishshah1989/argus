@@ -63,10 +63,13 @@ const LOOKUP_OFF = 'Looking models up online is off: this server has no key for 
 export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Promise<Switch> {
   const off = (why: string) => ({ available: false, reason: PLATE_WHY[why] ?? PLATE_OFF });
   if (ai.apiKey === null) return off('no_key');
-  // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai.
-  if (ai.provider !== 'bedrock' || ai.bedrockRegion !== 'ap-south-1') return off('not_india');
+  // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai, and only through
+  // an India profile (`in.`), which keeps inference in Mumbai and Hyderabad; a global profile could leave India.
+  const india =
+    ai.provider === 'bedrock' && ai.bedrockRegion === 'ap-south-1' && ai.model.startsWith('in.');
+  if (!india) return off('not_india');
   if (ai.production && ai.residencyRecord === null) return off('no_residency');
-  const gate = await gateRealCalls(tx, tenantId, ai);
+  const gate = await gateRealCalls(tx, tenantId, ai, 'machine_plate');
   return gate ? off(gate) : { available: true, reason: null };
 }
 

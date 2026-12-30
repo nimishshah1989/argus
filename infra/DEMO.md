@@ -141,8 +141,14 @@ runs the one release named in `image_tag`.
   about 2, public IPv4 address about 4. Stop the instance between campaigns to pay only for disk and address.
 - **Not verified yet:** `infra/demo/` has been formatted but not planned or applied (no AWS access from the build
   sandbox). The first `terraform plan` and the first boot are the real test.
-- **Not set:** voice entry (Sarvam key), AI features (Anthropic key) and push notifications have no keys on the demo.
-  Add them to `reset.sh`'s `app.env` block if the demo needs them.
+- **AI (ADR 0380, 0381):** the reset copies the SecureString `/argus-demo/anthropic-api-key` into `ANTHROPIC_API_KEY`
+  (online model lookup), and switches Claude on Amazon Bedrock in Mumbai on (plate photos and every other AI feature)
+  only when `/argus-demo/bedrock-api-key`, `/argus-demo/ai-price-input` and `/argus-demo/ai-price-output` (US dollars
+  per million tokens, from Bedrock's price page) are all set. The invented demo company has AI consent; trials do not.
+  Set each from a hidden prompt, never in a file or on a command line: `read -rs v; printf %s "$v" | aws ssm
+put-parameter --type SecureString --overwrite --name /argus-demo/anthropic-api-key --value file:///dev/stdin;
+unset v`, then reset.
+- **Not set:** push notifications have no keys on the demo.
 
 ### First time in a new account
 

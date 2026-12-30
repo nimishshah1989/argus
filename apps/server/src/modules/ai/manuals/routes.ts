@@ -112,7 +112,7 @@ async function questionOf(tx: Db, tenantId: string, q: QuestionRow): Promise<Man
 async function askingOff(tx: Db, tenantId: string, ai: AiConfig): Promise<string | null> {
   if (ai.production && ai.apiKey === null) return WHY_OFF.no_key!;
   if (ai.production && ai.residencyRecord === null) return WHY_OFF.no_residency!;
-  const gate = await gateRealCalls(tx, tenantId, ai);
+  const gate = await gateRealCalls(tx, tenantId, ai, 'manual_answer');
   return gate ? (WHY_OFF[gate] ?? OFF) : null;
 }
 

@@ -35,7 +35,7 @@ export function manualHintQueuer(ai: AiConfig): TicketListener {
   return async (client, write) => {
     if (write.command !== 'raise' || !write.boss) return;
     if (ai.production && (ai.apiKey === null || ai.residencyRecord === null)) return;
-    if (await gateRealCalls(client, write.tenantId, ai)) return;
+    if (await gateRealCalls(client, write.tenantId, ai, 'manual_hint')) return;
     if (!(await hasReadManual(client, write.tenantId, write.ticketId))) return;
     await ensureAiQueue(write.boss);
     const payload: AiSuggestPayload = {

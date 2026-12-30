@@ -54,7 +54,18 @@ export const aiConsentSchema = z.object({
   fileId: z.guid(),
   wordingVersion: z.string().min(1).max(40),
   recordedByLoginId: z.guid(),
+  /**
+   * What the company agreed to (ADR 0381): only these features may send its data. Absent means every feature, as the
+   * wording before 30 Dec 2026 read. A letter for plate reading alone is `['machine_plate']`.
+   */
+  features: z.array(z.enum(AI_FEATURES)).min(1).optional(),
 }); // setting key 'ai.consent'
+export type AiConsent = z.infer<typeof aiConsentSchema>;
+
+/** Whether a granted consent covers this feature (ADR 0381). */
+export const consentCovers = (consent: AiConsent, feature: AiFeatureName): boolean =>
+  consent.status === 'granted' &&
+  (consent.features === undefined || consent.features.includes(feature));
 // setting key 'ai.monthlyCapUsd'. Finite and bounded: an overflowed number is stored as null, which turns AI off.
 export const aiMonthlyCapUsdSchema = z.number().positive().finite().max(100_000);
 

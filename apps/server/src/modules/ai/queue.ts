@@ -35,7 +35,7 @@ export function diagnosisQueuer(ai: AiConfig): TicketListener {
   return async (client, write) => {
     if (write.command !== 'raise' || !write.boss) return;
     if (ai.production && (ai.apiKey === null || ai.residencyRecord === null)) return;
-    if (await gateRealCalls(client, write.tenantId, ai)) return;
+    if (await gateRealCalls(client, write.tenantId, ai, 'diagnosis')) return;
     const facts = await ticketAlertFacts(client, write.tenantId, write.ticketId);
     if (facts?.kind !== 'stopped') return;
     await ensureAiQueue(write.boss);

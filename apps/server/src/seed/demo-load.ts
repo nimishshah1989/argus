@@ -182,7 +182,11 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     );
     // Voice notes are read by Sarvam on the demo as on Cosmos; the server still needs SARVAM_API_KEY, else the
     // phone's own recogniser is used. The demo's speakers are invented and no audio is kept.
-    await insertSettings(client, tenantId, [...settings, ['speech.consent', DEMO_SPEECH_CONSENT]]);
+    // The invented demo company has agreed to AI too (ADR 0381), so the AI features work once the server has keys;
+    // a prospect's trial is a real company and gets no consent it has not signed.
+    const consents: [string, unknown][] = [['speech.consent', DEMO_SPEECH_CONSENT]];
+    if (!options.company) consents.push(['ai.consent', DEMO_AI_CONSENT]);
+    await insertSettings(client, tenantId, [...settings, ...consents]);
     await insertPmPlans(client, tenantId, plant.pmPlans, DEMO_TIME_ZONE);
     // ADR 0280: invented maker specs per CNC model, so Capacity by size has something to show.
     for (const model of demoModels(plant.machines, `${options.asOf}T09:00:00.000Z`))
@@ -204,6 +208,18 @@ const DEMO_SPEECH_CONSENT = {
   status: 'granted',
   signedOn: '2026-12-22',
   keepAudio: false,
+} as const;
+
+/**
+ * The invented demo company's AI consent: no letter exists, so the file and the recorder are fixed made-up ids and the
+ * wording version says so. Never copied to a real company (`pnpm ai:consent` records those, with the signed letter).
+ */
+const DEMO_AI_CONSENT = {
+  status: 'granted',
+  signedOn: '2026-12-30',
+  fileId: '00000000-0000-4000-8000-00000000d3e0',
+  wordingVersion: 'demo-invented',
+  recordedByLoginId: '00000000-0000-4000-8000-00000000d3e0',
 } as const;
 
 export async function createDemo(
