@@ -1,4 +1,15 @@
-# Handoff: public website, faster loading + ₹1,000 screens + new film + new Home line (30 Dec 2026)
+# Handoff: Safety page emergency screens in English and Hindi (30 Dec 2026)
+
+- Nimish, 07:51Z: show Hindi and regional languages, not Gujarati. On the site, Gujarati appeared only on the three
+  emergency screens on Safety (hold, sent, alarm). The app printed those labels in three languages. PR 1329 makes the
+  demo show English and Hindi (other companies keep their own language), and the brochures thread took fresh shots
+  from a local demo running it (`marketing/brochures/img/p-sos-*.jpg`). They are now `img/p/p-sos-*-hi.webp`, at the
+  same size and layout as before, so the highlight on "I'm going" still fits. New names keep browsers from showing the
+  cached Gujarati copies.
+- Still to do: the Safety film scene (`film/safety.mp4`) and the whole film show the tiny three-language phone. Recut
+  it from the film thread's Hindi film when it exists.
+
+# Earlier: public website, faster loading + ₹1,000 screens + new film + new Home line (30 Dec 2026)
 
 - Live before this PR: 9dc3edd (contact = Aakash, "In testing" removed), deployed 07:5xZ, invalidation
   IDGZ5CWT4X9CP7YTYEPAP5TXHF. Backup: Mac `~/argus-backups/website-live-202612301316`, bucket `_live-202612301316/`.
