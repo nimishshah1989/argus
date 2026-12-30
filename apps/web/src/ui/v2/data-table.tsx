@@ -314,6 +314,13 @@ const cellClass = (c: { numeric?: boolean; summary?: boolean }): string | undefi
   [c.numeric ? 'v2-num-cell' : '', c.summary ? 'v2-summary' : ''].filter(Boolean).join(' ') ||
   undefined;
 
+/** A cell's marks: its column's name (the label a phone card prints beside it), its status, and its rhythm marks. */
+const cellAttrs = <R,>(c: Column<R>, row: R, rhythm: Rhythm) => ({
+  'data-label': c.label || undefined,
+  'data-status': c.status?.(row),
+  ...cellMarks(rhythm, c.key),
+});
+
 function DataRow<R>({
   t,
   row,
@@ -345,13 +352,7 @@ function DataRow<R>({
         onClick={t.onOpen && (() => t.onOpen?.(row))}
       >
         {t.columns.map((c) => (
-          <td
-            key={c.key}
-            className={cellClass(c)}
-            data-label={c.label || undefined}
-            data-status={c.status?.(row)}
-            {...cellMarks(rhythm, c.key)}
-          >
+          <td key={c.key} className={cellClass(c)} {...cellAttrs(c, row, rhythm)}>
             {c.meaning ? (
               <MeasureCell
                 column={c}
