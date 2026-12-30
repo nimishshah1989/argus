@@ -78,7 +78,11 @@ export function cachedTicketRef(ticketId: string): string | null {
   return ticket?.ref ?? null;
 }
 
+/** The plant's time zone from the last config this login read; `null` until it is looked up. */
+let zone: string | undefined | null = null;
+
 export function saveConfig(config: Config): void {
+  zone = config.timeZone || undefined;
   save(CONFIG_KEY, config);
 }
 
@@ -86,8 +90,18 @@ export function readConfig(): Config | null {
   return read<Config>(CONFIG_KEY);
 }
 
+/**
+ * The plant's time zone, for a time printed without one (30 Dec: the Floor, Desk and chat printed times in the phone's
+ * own zone). The last config read, else the saved one; `undefined` before any config, which means the device's zone.
+ */
+export function plantZone(): string | undefined {
+  if (zone === null) zone = readConfig()?.timeZone || undefined;
+  return zone;
+}
+
 /** The two saved reads depend on the login's role (phone numbers only for some), so they go when the session changes. */
 export function forgetCachedReads(): void {
+  zone = null;
   const target = storage();
   if (!target) return;
   try {

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { isBreakdownChannel } from '@uptimo/shared/channel';
 import { getConfig, getMe, getState, type Config, type Me, type Ticket } from '../../api.js';
+import { plantZone } from '../../offline/cache.js';
 
 const MAINTENANCE = ['technician', 'supervisor', 'head', 'admin'];
 const RECENT = 'floor.recent';
@@ -95,6 +96,11 @@ export function rememberRecent(machineId: string): void {
   }
 }
 
-/** "09:58" for today, the date otherwise; the floor reads local time. */
-export const clock = (iso: string): string =>
-  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+/** "09:58" on the plant's clock: `timeZone` from config, else the plant zone this login last read. */
+export const clock = (iso: string, timeZone: string | undefined = plantZone()): string =>
+  new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZone,
+  }).format(new Date(iso));
