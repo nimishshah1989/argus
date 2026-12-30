@@ -298,19 +298,38 @@ export interface GuideFigureLink {
 }
 
 /**
- * The links one entry prints: each named figure's real screen, under the group the menu places it in. A key the
- * registry or the menu no longer has is a build error, not a silently missing link.
+ * The Dashboard figures Today no longer draws (ADR 0078): each is drawn inside "All the numbers" of the question page
+ * it answers, so "Open this figure" goes there, not to Today, where it is not (link check, 30 Dec 2026).
+ */
+export const DRAWN_ON: Readonly<Record<string, string>> = {
+  'dashboard.total-machines': 'registers',
+  'dashboard.utilities': 'registers',
+  'dashboard.dg-sets': 'registers',
+  'dashboard.cnc-machines': 'registers',
+  'dashboard.conventional-machines': 'registers',
+  'dashboard.process-machines': 'registers',
+  'dashboard.bubble-chart': 'registers',
+  'dashboard.expansion-timeline': 'registers',
+  'dashboard.pm-hours': 'a3-mttr-mtbf',
+  'dashboard.plant-events': 'a3-mttr-mtbf',
+  'dashboard.costliest-problems': 'a10-problems',
+};
+
+/**
+ * The links one entry prints: each named figure's real screen (the page that draws it today), under the group the
+ * menu places it in. A key the registry or the menu no longer has is a build error, not a silently missing link.
  */
 export function guideFigureLinks(entry: GuideEntry): GuideFigureLink[] {
   return entry.figures.map((key) => {
     const figure = FIGURES.find((candidate) => candidate.key === key);
     if (figure === undefined) throw new Error(`the Guide names an unregistered figure: ${key}`);
-    const group = groupOfScreen(figure.screen);
-    if (group === null) throw new Error(`the Guide names a screen in no group: ${figure.screen}`);
+    const screen = DRAWN_ON[key] ?? figure.screen;
+    const group = groupOfScreen(screen);
+    if (group === null) throw new Error(`the Guide names a screen in no group: ${screen}`);
     return {
       figure: key,
-      screen: figure.screen,
-      href: `/analytics/${group.id}?screen=${figure.screen}`,
+      screen,
+      href: `/analytics/${group.id}?screen=${screen}`,
     };
   });
 }

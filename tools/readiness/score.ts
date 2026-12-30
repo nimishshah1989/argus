@@ -255,16 +255,23 @@ export function links(dir: string): Area {
   const lychee = read(dir, 'lychee.json') as { errors?: number } | undefined;
   const crawl = read(dir, 'crawl.json') as unknown as
     { serverErrors: string[]; pageErrors: string[] }[] | undefined;
+  // The link check (apps/web/e2e/links/report.ts): buttons and links pressed as each role; `fresh` counts the faults
+  // its accepted list does not name. Optional, so a night without it scores as before.
+  const pressed = read(dir, 'links.json') as { fresh?: number; pressed?: number } | undefined;
   if (!lychee && !crawl) return missing('links', 'Broken links', 4, 'lychee and the page crawl');
+  const wrong = pressed?.fresh ?? 0;
   const broken =
     (lychee?.errors ?? 0) +
-    (crawl ?? []).filter((p) => p.serverErrors.length || p.pageErrors.length).length;
+    (crawl ?? []).filter((p) => p.serverErrors.length || p.pageErrors.length).length +
+    wrong;
   return {
     id: 'links',
     name: 'Broken links',
     weight: 4,
     status: !lychee || !crawl ? 'amber' : band(broken, 2),
-    detail: `${broken} broken`,
+    detail: pressed
+      ? `${broken} broken (${wrong} from ${pressed.pressed ?? 0} buttons and links pressed; see links.md)`
+      : `${broken} broken`,
   };
 }
 
