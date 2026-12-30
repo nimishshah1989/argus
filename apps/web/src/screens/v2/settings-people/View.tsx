@@ -14,6 +14,7 @@ import { holds } from '../../../data/index.js';
 import { AccessData } from './access-cell.js';
 import { withLevels } from './level-bulk.js';
 import { PeopleAccess } from './people-access.js';
+import { PeopleRows } from './whatsapp-new-login.js';
 import { UploadBody } from '../setup/upload-body.js';
 import { Button, tierClass } from '../../../ui/v2/button.js';
 import { Panel } from '../../../ui/v2/panel.js';
@@ -124,15 +125,17 @@ function People() {
   const lead = peopleTakeaway(rows);
   return (
     <PeopleAccess people={rows}>
-      <PeopleList
-        lead={
-          lead && {
-            text: t('people.takeaway.noPhone', lead),
-            tone: lead.noPhone > 0 ? 'risk' : 'neutral',
-            tag: t('people.title'),
+      <PeopleRows.Provider value={rows}>
+        <PeopleList
+          lead={
+            lead && {
+              text: t('people.takeaway.noPhone', lead),
+              tone: lead.noPhone > 0 ? 'risk' : 'neutral',
+              tag: t('people.title'),
+            }
           }
-        }
-      />
+        />
+      </PeopleRows.Provider>
     </PeopleAccess>
   );
 }

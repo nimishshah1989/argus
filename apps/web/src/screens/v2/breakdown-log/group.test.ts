@@ -58,7 +58,7 @@ describe('the Breakdown log by machine category', () => {
     expect(model.count).toBe(1);
   });
 
-  it('draws the choice above the verdict, the chosen category pressed', () => {
+  it('draws the choice between the verdict and the table, the chosen category pressed', () => {
     const model = logFromFigures(reply, { ...EMPTY_QUERY, group: 'Utilities' }, testT)!;
     const markup = renderToStaticMarkup(
       h(
@@ -79,6 +79,8 @@ describe('the Breakdown log by machine category', () => {
     );
     expect(markup).toContain('aria-label="Machine category"');
     expect(markup).toMatch(/aria-pressed="true"[^>]*>Utilities</);
-    expect(markup.indexOf('Machine category')).toBeLessThan(markup.indexOf('v2-verdict'));
+    // Right over the table, as the old log's tabs were (Bhaven's video, 30 Dec).
+    expect(markup.indexOf('Machine category')).toBeGreaterThan(markup.indexOf('v2-verdict'));
+    expect(markup.indexOf('Machine category')).toBeLessThan(markup.indexOf('<table'));
   });
 });

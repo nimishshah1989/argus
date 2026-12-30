@@ -108,3 +108,18 @@
   align-items: center;
   gap: 4px;
 }
+/* No login yet: the proposed user ID and level, drawn like the kit's form fields, small enough for the row. */
+.v2-people-whatsapp :is(input, select) {
+  min-height: 36px;
+  max-width: 9rem;
+  padding: 4px 8px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-people-whatsapp :is(input, select):focus-visible {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: 2px;
+}

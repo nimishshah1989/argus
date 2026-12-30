@@ -18,7 +18,7 @@ const PERSON_COLUMNS = {
 export type PersonFields = Partial<{ [K in keyof typeof PERSON_COLUMNS]: unknown }>;
 
 const PERSON_SELECT =
-  'id, name, short_name, phone, team, title, cell, default_shift, active, pending';
+  'id, name, short_name, phone, team, title, cell, default_shift, active, pending, employee_code';
 
 /** The newest session start of any login this person holds; null when none of them has ever signed in. */
 const PERSON_LAST_SIGN_IN =
@@ -40,6 +40,7 @@ function toPerson(r: Record<string, unknown>): PersonAdmin {
     active: r.active,
     pending: r.pending,
     lastSignInAt: toStamp(r.last_sign_in_at),
+    employeeCode: r.employee_code ?? null,
   } as PersonAdmin;
 }
 
