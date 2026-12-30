@@ -18,6 +18,13 @@ import {
   type Fetched,
   type PageFetch,
 } from '../src/modules/ai/machine-photos/page-check.js';
+import {
+  LOOKUP_PROMPT_VERSION,
+  PLATE_PROMPT_VERSION,
+  PLATE_TASK,
+} from '../src/modules/ai/machine-photos/features.js';
+import { createRedactor } from '../src/modules/identity/redact.js';
+import { PLATE_FIELDS } from '@uptimo/shared/machine-plate';
 
 /** ADR 0383: Qwen3-VL in Mumbai reads plates, Nova with Web Grounding looks models up, every value checked on its page. */
 const BEDROCK = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
@@ -239,5 +246,45 @@ describe('the server opens only public HTTPS pages', () => {
     expect(kept.map((f) => f.key)).toEqual(['swingDiameter']);
     expect(dropped).toBe(1);
     expect(opened).toBe(1);
+  });
+  it('keeps the first value per spec its page backs, and tries the next one when a page does not (ADR 0384)', async () => {
+    const opened: string[] = [];
+    const fetchPage: PageFetch = async (url) => {
+      opened.push(url.hostname);
+      return url.hostname === 'maker.example'
+        ? page(200, 'text/html', '<p>ACME TL500: swing 1250 mm</p>')
+        : page(200, 'text/html', '<p>ACME TL500 lathe: spindle 37 kW, swing 1200 mm</p>');
+    };
+    const found = [
+      { key: 'spindlePower' as const, value: 37, url: 'https://maker.example/tl500' },
+      { key: 'spindlePower' as const, value: 37, url: 'https://dealer.example/tl500' },
+      { key: 'swingDiameter' as const, value: 1250, url: 'https://maker.example/tl500' },
+      { key: 'swingDiameter' as const, value: 1200, url: 'https://dealer.example/tl500' },
+    ];
+    const { kept, dropped } = await checkOnPages(found, 'TL500', fetchPage);
+    expect(kept.map((f) => [f.key, f.value, new URL(f.url).hostname])).toEqual([
+      ['spindlePower', 37, 'dealer.example'],
+      ['swingDiameter', 1250, 'maker.example'],
+    ]);
+    expect(dropped).toBe(2);
+    expect(opened).toEqual(['maker.example', 'dealer.example']);
+  });
+});
+
+describe('the plate request passes the redaction scan', () => {
+  it('names no common login word in its fixed words (ADR 0384: the demo floor login "floor" stopped it)', () => {
+    const redactor = createRedactor({
+      names: [],
+      shortNames: [],
+      phones: [],
+      usernames: ['floor', 'board', 'desk', 'plant', 'operator', 'admin'],
+      tenantName: 'Demo Works',
+      firstNames: [],
+    });
+    expect(redactor.leaks(PLATE_TASK + '\n' + JSON.stringify({ fields: [...PLATE_FIELDS] }))).toBe(
+      false,
+    );
+    expect(PLATE_PROMPT_VERSION).toBe('plate.3');
+    expect(LOOKUP_PROMPT_VERSION).toBe('lookup.3');
   });
 });
