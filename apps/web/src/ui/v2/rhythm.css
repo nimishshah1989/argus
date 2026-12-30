@@ -594,6 +594,7 @@
   .v2-app .v2-table.v2-table.v2-table[data-cards] thead tr {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 4px 12px;
     padding: 8px 12px;
     border-bottom: 1px solid var(--color-v2-line);
