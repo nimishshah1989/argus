@@ -447,3 +447,10 @@
       -12px 0 12px -8px var(--color-v2-line);
   }
 }
+
+/* Design sweep, 30 Dec: a button beside a dropdown stands as tall as it ("Choose a login" + "Make it Setup only"). */
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-app .v2-setup-actions:has(> .v2-select-field) > .v2-btn.v2-btn.v2-btn.v2-btn {
+    min-height: 36px;
+  }
+}
