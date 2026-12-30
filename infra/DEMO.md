@@ -146,8 +146,8 @@ runs the one release named in `image_tag`.
   only when `/argus-demo/bedrock-api-key`, `/argus-demo/ai-price-input` and `/argus-demo/ai-price-output` (US dollars
   per million tokens, from Bedrock's price page) are all set. The invented demo company has AI consent; trials do not.
   Set each from a hidden prompt, never in a file or on a command line: `read -rs v; printf %s "$v" | aws ssm
-  put-parameter --type SecureString --overwrite --name /argus-demo/anthropic-api-key --value file:///dev/stdin;
-  unset v`, then reset.
+put-parameter --type SecureString --overwrite --name /argus-demo/anthropic-api-key --value file:///dev/stdin;
+unset v`, then reset.
 - **Not set:** push notifications have no keys on the demo.
 
 ### First time in a new account

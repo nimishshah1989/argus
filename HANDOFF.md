@@ -11,7 +11,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - `pnpm ai:consent <slug> --letter <pdf|jpg|png> --signed-on <day> --by <admin> [--features machine_plate]`
   (`--withdraw`); letter kept as a `document` file "AI consent letter"; audit `ai.consent.record|withdraw`.
 - Demo: reset.sh copies `/argus-demo/anthropic-api-key`; Bedrock on only with `bedrock-api-key` + `ai-price-input`
-  + `ai-price-output` (missing prices stop the server). The invented demo company has AI consent; trials none.
+  - `ai-price-output` (missing prices stop the server). The invented demo company has AI consent; trials none.
 - Plate reading needs Bedrock ap-south-1 and an `in.` model profile (inference stays in Mumbai/Hyderabad).
 - Seed: plan/ai-consent-seed (ADR 0381, RESERVED, apps/server/test/ai-consent.test.ts).
 

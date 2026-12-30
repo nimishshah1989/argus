@@ -61,7 +61,7 @@ Nothing below replaces the Cosmos server: the address list lives in an SSM param
 6. **AI (optional, ADR 0381).** A new company has no AI consent, so no AI feature sends its data even though the
    server has keys. Once it signs a letter (for plate reading alone, `machine-photos/consent-letter` in the project
    files), record it on the server: `pnpm ai:consent <slug> --letter <scan.pdf> --signed-on <YYYY-MM-DD> --by <its
-   admin username> --features machine_plate --allow-remote --production-confirm`. `--withdraw` takes it back.
+admin username> --features machine_plate --allow-remote --production-confirm`. `--withdraw` takes it back.
 
 ## Remove or pause a company
 
