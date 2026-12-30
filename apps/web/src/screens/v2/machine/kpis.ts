@@ -186,9 +186,55 @@ function mtbfCard(record: MachineRecord, machineId: string, rank: Rank, t: Trans
   );
 }
 
+/** The engine's uptime map beside the records: window and one share per machine (null = missing, never 100%). */
+function uptimeMap(page: unknown) {
+  const uptime = bag(bag(page)?.uptime);
+  const byCode = bag(uptime?.byCode) ?? {};
+  const pct = (code: string): number | null => {
+    const value = byCode[code];
+    return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  };
+  const from = typeof uptime?.from === 'string' ? uptime.from : null;
+  const to = typeof uptime?.to === 'string' ? uptime.to : null;
+  return { pct, from, to };
+}
+
 /**
- * The one row of key figures under the nameplate (Bhaven's review row 43): age, floor area, connected and running
- * load, breakdown hours, MTTR, MTBF and PM hours. The breakdown count goes to the breakdown summary at the foot.
+ * Uptime (Nimish, 30 Dec): the share of the window's production hours the machine was not down for a breakdown,
+ * ranked in the plant and opening the breakdowns it is worked out from. It took the floor area's place in the row.
+ */
+function uptimeCard(
+  record: MachineRecord,
+  page: unknown,
+  machineId: string,
+  rank: Rank,
+  t: Translate,
+): KpiData {
+  const { pct, from, to } = uptimeMap(page);
+  const n = pct(record.machine.code);
+  const label = t('analytics.machine.uptime');
+  return card(
+    {
+      id: 'uptime',
+      icon: 'gauge',
+      label,
+      value: n == null ? '—' : `${number(n, 1)}%`,
+      meaning:
+        n == null
+          ? t('analytics.machine.noUptime')
+          : from && to
+            ? t('analytics.machine.uptimeBasis', { from: dayText(from), to: dayText(to) })
+            : '',
+      yardstick: rank((r) => pct(r.machine.code)),
+    },
+    drillOf({ machineId, part: 'breakdowns', ids: record.drills.breakdowns }, label, t),
+  );
+}
+
+/**
+ * The one row of key figures under the nameplate (Bhaven's review row 43): age, uptime, connected and running
+ * load, breakdown hours, MTTR, MTBF and PM hours. The breakdown count goes to the breakdown summary at the foot;
+ * floor area left the row for uptime (Nimish, 30 Dec) and stays on the Footprint page.
  */
 export function keyFiguresOf(
   record: MachineRecord,
@@ -197,7 +243,11 @@ export function keyFiguresOf(
   t: Translate,
 ): KpiData[] {
   const rank = rankIn(plantOf(at.page, record), record, t);
-  const cards = kpisOf(record, at, machineId, t).filter((card) => card.id !== 'breakdowns');
+  const cards = kpisOf(record, at, machineId, t)
+    .filter((card) => card.id !== 'breakdowns')
+    .map((card) =>
+      card.id === 'floor-area' ? uptimeCard(record, at.page, machineId, rank, t) : card,
+    );
   const after = cards.findIndex((card) => card.id === 'mttr') + 1;
   return [...cards.slice(0, after), mtbfCard(record, machineId, rank, t), ...cards.slice(after)];
 }

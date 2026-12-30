@@ -1,5 +1,5 @@
 import type { AnalyticsProfile } from '@uptimo/shared';
-import type { Period } from './availability.js';
+import { observedDays, type Period } from './availability.js';
 import { metadataNumber, roundValue } from './format.js';
 import { machineAge } from './machine-facts.js';
 import { countedLog, effectiveHours, isPm, type SourcedReport } from './rows.js';
@@ -252,11 +252,55 @@ function recordOf(machine: MachineRow, context: RecordContext): MachineRecord {
   };
 }
 
+/**
+ * Uptime: the share of a machine's production hours not lost to breakdowns, over the window the page's breakdown
+ * hours cover. Production hours are counted per day as the Bottleneck page counts them (the profile's hours a day ×
+ * work days a year ÷ 365), from the window's start or the purchase date to its end, less the months with no records.
+ * Null when the machine is outside breakdown tracking or the window gives it no day: missing, never 100%.
+ */
+export interface MachineUptime {
+  from: string;
+  to: string;
+  /** Keyed by machine code (what the page prints), so no database id sits in the value. */
+  byCode: Record<string, number | null>;
+}
+
+/** The page's window: the named span, else 1 January of the first year the log holds to the run date. */
+function uptimeWindow(data: EngineData, rows: readonly SourcedReport[], asOf: string) {
+  if (data.period !== undefined) return { from: data.period.from, to: data.period.to };
+  const first = rows.reduce<string | null>(
+    (min, row) => (min === null || row.report.date < min ? row.report.date : min),
+    null,
+  );
+  return { from: `${(first ?? asOf).slice(0, 4)}-01-01`, to: asOf };
+}
+
+function uptimeOf(
+  record: MachineRecord,
+  window: { from: string; to: string },
+  noRecords: readonly string[] | undefined,
+  perDay: number,
+): number | null {
+  if (record.breakdowns === null) return null;
+  const days = observedDays(
+    window.from,
+    window.to,
+    { ...window, ...(noRecords ? { noRecords } : {}) },
+    record.machine.purchasedOn?.slice(0, 10),
+  );
+  const available = days * perDay;
+  if (!(available > 0)) return null;
+  return roundValue(Math.max(0, 1 - record.breakdowns.hours / available) * 100, 2);
+}
+
 /** One record per machine, keyed by machine id, drilling to every machine's page. */
 export const machinePage: Computer = ({ data, asOf, profile }) => {
   const history = countedLog(data);
   const annual = annualHours(profile);
   const byMachine: Record<string, MachineRecord> = {};
+  const window = uptimeWindow(data, history, asOf);
+  const perDay = annual / 365;
+  const uptime: MachineUptime = { ...window, byCode: {} };
   for (const machine of data.machines) {
     byMachine[machine.id] = recordOf(machine, {
       rows: history.filter((row) => row.report.machineId === machine.id),
@@ -266,9 +310,18 @@ export const machinePage: Computer = ({ data, asOf, profile }) => {
       asOf,
       moves: movesOf(data, machine.id),
     });
+    uptime.byCode[machine.code] = uptimeOf(
+      byMachine[machine.id]!,
+      window,
+      data.period?.noRecords ?? data.gaps,
+      perDay,
+    );
   }
   return {
-    value: { byMachine } as unknown as FigureValue,
+    // An empty plant keeps an empty value: the engine reads it as nothing to drill to.
+    value: (data.machines.length > 0
+      ? { byMachine, uptime }
+      : { byMachine }) as unknown as FigureValue,
     drillIds: data.machines.map((m) => m.id),
   };
 };
