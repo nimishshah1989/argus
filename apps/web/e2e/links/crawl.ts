@@ -146,7 +146,8 @@ function pressedBefore(dirs: string[], resume: boolean): void {
       // Pages it opened are not opened again; pages it found and had not opened yet come first.
       for (const url of Object.keys(readJson<Record<string, PageRow>>(`${dir}/pages.json`, {})))
         shapes.set(shapeOf(url), SAMPLES);
-      for (const url of readJson<string[]>(`${dir}/left.json`, [])) ahead.push([url, 'earlier run']);
+      for (const url of readJson<string[]>(`${dir}/left.json`, []))
+        ahead.push([url, 'earlier run']);
     }
     for (const o of outcomes(dir)) {
       pressedKinds.add(`${familyOf(o.pageShape)}|${o.via ?? ''}|${o.control.key}`);

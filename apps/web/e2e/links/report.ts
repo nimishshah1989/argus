@@ -161,7 +161,8 @@ for (const o of rows) {
     `${kind}|${o.pageShape}|${o.via ?? ''}|${o.control.key.replace(/#\d+$/, '')}|${extra}`;
   const failed = (o.failedReads ?? []).filter((r) => !r.startsWith('401') || o.note);
   // A change the checker stopped gets an empty reply, so "Could not save" after it is the checker's, not the app's.
-  const faked = (o.mutations ?? []).length > 0 && /could not save/i.test(o.pageErrorText ?? o.note ?? '');
+  const faked =
+    (o.mutations ?? []).length > 0 && /could not save/i.test(o.pageErrorText ?? o.note ?? '');
   if (faked) {
     // counted with the changes the press would have made
   } else if (o.result === 'error' || failed.length || o.pageErrorText || o.toError)

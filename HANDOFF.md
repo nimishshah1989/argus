@@ -10,7 +10,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
   every visible button, link, tab, row and select (one of each kind per page), writing where each lands and where
   Back lands. Writes never leave the browser (non-GET answered 200 `{}` in the page). report.ts reads runs together.
 - Run locally: `pnpm exec tsx apps/web/e2e/links/crawl.ts --user admin --password ... --width 1440 --samples 1
-  --minutes 40 --out /tmp/links/admin`; resume with `--again <dir>`; other logins `--pressed <admin dir>`.
+--minutes 40 --out /tmp/links/admin`; resume with `--again <dir>`; other logins `--pressed <admin dir>`.
 - Nightly: tools/readiness/stack.sh step 3b, time-boxed per role, page order rotates by date (`--shuffle`).
 - Fixed: Guide figure links for moved Dashboard figures (DRAWN_ON), row Open names (kit rowName, PrintedDataTable
   rowLabel), Action Center bounce label. Back faults went to the back-button thread (PR 1338, live, re-checked).
