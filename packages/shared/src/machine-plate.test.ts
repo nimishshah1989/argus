@@ -61,6 +61,14 @@ describe('the plate as the person checks it', () => {
     expect(by.powerKw!.doubt).toMatch(/number/);
     expect(by.year!.ticked).toBe(true);
   });
+  it('never pre-ticks the serial, however clear: a person checks it against the photo (ADR 0384 item 8)', () => {
+    const values = plateValues({ isPlate: true, fields: [field('serial', '914866')] });
+    expect(values.find((v) => v.key === 'serial')).toMatchObject({
+      value: '914866',
+      ticked: false,
+      doubt: 'Check against the photo',
+    });
+  });
   it('leaves a field it could not read blank and unticked, and lists every field', () => {
     const values = plateValues({
       isPlate: true,
