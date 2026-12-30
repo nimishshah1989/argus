@@ -10,6 +10,7 @@ import {
 import type { ChartSpec } from '../chart/chart-spec.js';
 import { useChart } from '../chart/use-chart.js';
 import { Icon } from './icons.js';
+import { AppLink } from './ref-link.js';
 
 /** One card's place on the dashboard grid, in cells. */
 export type DashCell = { id: string; x: number; y: number; w: number; h: number; label: string };
@@ -223,10 +224,10 @@ export function DashCard({
       </header>
       <div className="v2-dash-body">{children}</div>
       {door ? (
-        <a className="v2-dash-door" href={door.href} aria-label={door.label}>
+        <AppLink className="v2-dash-door" href={door.href} aria-label={door.label}>
           {door.text}
           <Icon name="chevronRight" size={12} />
-        </a>
+        </AppLink>
       ) : null}
     </section>
   );

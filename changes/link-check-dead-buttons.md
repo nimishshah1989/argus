@@ -1,0 +1,1 @@
+Two buttons that did nothing now work: the Why-Why table's row Open opens the machine, and the Data checklist's "Open the entries" opens the rows behind the check. The nightly link check also lists any link that reloads the whole app.

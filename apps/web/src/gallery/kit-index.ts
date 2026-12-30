@@ -83,6 +83,7 @@ inputs | MoreToggle | more-toggle.tsx | "and 18 more": opens the rest of a list 
 inputs | WhyToggle | why-toggle.tsx | The Why? pill and the explanation it opens
 inputs | ShowDetail | show-detail.tsx | Closed Show detail disclosure for what sits below the fold
 inputs | BackButton | back-button.tsx | Back at the top of a detail page, named for the page it returns to; same as the browser's Back
+inputs | RefLink | ref-link.tsx | A reference in a table cell that opens an app page through the router, so its Back returns
 inputs | PlaceKeeper | place-keeper.tsx | Keeps scroll and table state per history entry (drawn once in main.tsx)
 inputs | DrillButton | drill-button.tsx | Opens the rows behind a table or chart figure in the drawer
 inputs | DrillAction | drill-action.tsx | Page-level rows-behind control; also Section, a titled non-card part

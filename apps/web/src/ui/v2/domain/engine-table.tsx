@@ -4,6 +4,7 @@ import { cumulativeCut, runningShare } from '../cumulative-cut.js';
 import { deltaTone } from '../table-rhythm.js';
 import { printedTakeaway } from '../../../screens/v2/insight.js';
 import { Button } from '../button.js';
+import { RefLink } from '../ref-link.js';
 import { DataTable, type Column, type FilterChip, type TableWords } from '../data-table.js';
 import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
 import type { Meaning, TakeawayData } from '../takeaway.js';
@@ -119,12 +120,7 @@ function columnsOf(table: TableModel, onAction?: (id: string) => void): Column<R
             </span>
           </span>
         );
-      if (cell.href)
-        return (
-          <a className="v2-ref" href={cell.href} onClick={(e) => e.stopPropagation()}>
-            {cell.text}
-          </a>
-        );
+      if (cell.href) return <RefLink href={cell.href}>{cell.text}</RefLink>;
       if (!cell.chip) {
         const tone = deltaTone(cell.text);
         return tone ? <span className={`v2-seg v2-seg-${tone}`}>{cell.text}</span> : cell.text;

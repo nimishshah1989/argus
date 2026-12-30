@@ -108,6 +108,10 @@ export async function pressOne(
   const beforeUrl = tab.page.url();
   const beforeKeys = new Set((await listControls(tab.page)).map((x) => x.key));
   resetLog(tab.log);
+  // A mark on the page: gone after the press means the whole app loaded again (a plain link, not the router).
+  await tab.page
+    .evaluate(() => ((globalThis as { __lcMark?: number }).__lcMark = 1))
+    .catch(() => {});
   const popupP = tab.page
     .context()
     .waitForEvent('page', { timeout: 1200 })
@@ -121,6 +125,10 @@ export async function pressOne(
   const o = await firstLook(tab, base, await popupP);
   const after = await pageState(tab.page);
   resultOf(o, { before, after, beforeUrl, afterUrl: tab.page.url() }, c);
+  const kept = await tab.page
+    .evaluate(() => (globalThis as { __lcMark?: number }).__lcMark === 1)
+    .catch(() => true);
+  if (!kept && o.result === 'page' && !o.note) o.note = 'reloaded the whole app';
   const opens = task.path.length === 1 && (o.result === 'dialog' || o.result === 'in-place');
   const revealed = opens
     ? (await listControls(tab.page)).filter((x) => !beforeKeys.has(x.key) && !x.shell)

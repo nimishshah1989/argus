@@ -1,11 +1,10 @@
 /* eslint-disable i18next/no-literal-string -- sort keys, entity kinds and typed unions only; every visible word comes from the model */
-import { useContext } from 'react';
 import { PageActions } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
 import { SourceLine } from '../../../ui/v2/domain/detail-parts.js';
 import { WhyForm } from '../../../ui/v2/domain/why-form.js';
 import { DrillAction } from '../../../ui/v2/drill-action.js';
-import { EntityChip, EntityOpenContext } from '../../../ui/v2/entity-chip.js';
+import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { Verdict } from '../../../ui/v2/verdict.js';
@@ -124,7 +123,6 @@ export function WhyWhyView({
   title: string;
   actions?: WhyWhyActions;
 }) {
-  const open = useContext(EntityOpenContext);
   const { current } = useEntityParam();
   const words = model.words;
   const filters: FilterChip<WhyWhyRow>[] = [
@@ -149,7 +147,8 @@ export function WhyWhyView({
         text={(r) => `${r.machine.label} ${r.problem} ${r.status.text}`}
         words={words.table}
         selected={current?.kind === 'machine' ? current.id : undefined}
-        onOpen={(r) => open(r.machine)}
+        // No onOpen here: this view sits outside its shell's open context, so a row's Open did nothing (link check,
+        // 30 Dec). The table, inside the shell, opens the row's machine by itself.
       />
       <SourceLine text={model.source} />
     </EntityShell>
