@@ -1,4 +1,19 @@
-# Handoff: public website, faster loading + ₹1,000 screens + new film + new Home line (30 Dec 2026)
+# Handoff: Hindi in place of Gujarati: Safety emergency screens + Hindi film (30 Dec 2026)
+
+- Nimish, 07:51Z: show Hindi and regional languages, not Gujarati. On the site, Gujarati appeared only on the three
+  emergency screens on Safety (hold, sent, alarm). The app printed those labels in three languages. PR 1329 makes the
+  demo show English and Hindi (other companies keep their own language), and the brochures thread took fresh shots
+  from a local demo running it (`marketing/brochures/img/p-sos-*.jpg`). They are now `img/p/p-sos-*-hi.webp`, at the
+  same size and layout as before, so the highlight on "I'm going" still fits. New names keep browsers from showing the
+  cached Gujarati copies.
+- Film: the Hindi film from the film thread (`/mnt/project-files/uptimo-film-web-hindi.mp4`, Mac master
+  `uptimo-v5-web4.mp4`): no Gujarati anywhere (the emergency phone at 85.5-90 s now reads English and Hindi), Aakash
+  end card. `day.mp4?v=20261230hi`, 1280x720, 8.5 MB. All seven inside-page scenes are recut from it, at the same
+  times as before (found by frame matching): breakdowns 24.0-26.7 + 35.0-47.0, pm 9.5-21.5, machines 62.5-69.5 +
+  103.5-108.6, chat 75.0-84.6, costs 91.0-103.0 + 111.3-115.5, safety 84.6-90.2, who 0.5-4.3 + 117.0-121.5. No tag blur
+  is needed any more. Their URLs carry `?v=hi`. Script: `marketing/website-v3/tools/cut2.sh`.
+
+# Earlier: public website, faster loading + ₹1,000 screens + new film + new Home line (30 Dec 2026)
 
 - Live before this PR: 9dc3edd (contact = Aakash, "In testing" removed), deployed 07:5xZ, invalidation
   IDGZ5CWT4X9CP7YTYEPAP5TXHF. Backup: Mac `~/argus-backups/website-live-202612301316`, bucket `_live-202612301316/`.
