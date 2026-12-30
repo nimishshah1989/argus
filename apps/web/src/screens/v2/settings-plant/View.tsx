@@ -11,10 +11,9 @@ import type { SetupTemplateStep } from '@uptimo/shared/setup';
 import { defineResource } from '../../../data/index.js';
 import type { CrudRow, CrudSpec } from '../../../patterns/crud-spec.js';
 import { CrudPage } from '../../../ui/v2/crud-page.js';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { ADD_MACHINE_HREF } from '../machines-register/AddMachine.js';
-import { MachinePhotosView, PHOTOS_PARAM } from '../machine-photos/View.js';
 import { analyticsProfileSpec } from '../settings-lists/analytics-profile-spec.js';
 import { groupsSpec, machinesSpec, segmentsSpec, shiftsSpec } from './plant-specs.js';
 import {
@@ -93,11 +92,6 @@ function scopeOf(steps: Steps, tree: AreaNode[]): ((m: MachineReply) => boolean)
  * machines in the full-width table. One search on every step finds a machine by code or type.
  */
 export function MachinesView() {
-  const photos = new URLSearchParams(useLocation().search).get(PHOTOS_PARAM);
-  return photos ? <MachinePhotosView target={photos} /> : <MachineSteps />;
-}
-
-function MachineSteps() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const machines = useRows<MachineReply>(machinesSpec);

@@ -3,26 +3,73 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getConfig, getMe, type Config, type Segment } from '../../../api.js';
 import { holds, http } from '../../../data/index.js';
-import { Link } from 'react-router-dom';
-import { Button, tierClass } from '../../../ui/v2/button.js';
+import { Button } from '../../../ui/v2/button.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { Form } from '../../../ui/v2/form-sheet.js';
 import { addMachineBody, addMachineFields, kindOf, listsFor } from './add-machine.js';
-import { getReading, readingKey } from '../machine-photos/api.js';
-import { photosHref } from '../machine-photos/View.js';
+import { uploadFile } from '../machine-files/api.js';
+import { saveWithPhotos, type PickedPhotos } from './add-machine-photos.js';
 import { KindPicker } from './KindPicker.js';
+import { PhotoPicks, shrinkPhoto } from './PhotoPicks.js';
 
 const REREAD_MS = [3000, 8000];
 
-const postMachine = (values: Record<string, string>, segmentId: string) =>
+const postMachine = (values: Record<string, string>, segmentId: string): Promise<{ id: string }> =>
   http('/api/v1/machines', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(addMachineBody(values, segmentId)),
   });
 
-/** Step two: one kind's form; saving adds the machine, re-reads the register and closes; "Pick another kind" goes back. */
-function KindForm({
+/** A photo shrunk and put in the machine's documents under its name. */
+const uploadPhoto = async (machineId: string, file: File, name: string) =>
+  uploadFile(machineId, await shrinkPhoto(file, name));
+
+/**
+ * Saving Add machine: the machine, then its picked photos (ADR 0410). A photo that does not go up keeps the form open
+ * with the machine saved, so Save sends only that photo again.
+ */
+function useSaveMachine(segmentId: string, onSaved: () => void) {
+  const { t } = useTranslation();
+  const client = useQueryClient();
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<PickedPhotos>({});
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const submit = async (values: Record<string, string>): Promise<boolean> => {
+    setPending(true);
+    setError(null);
+    try {
+      const out = await saveWithPhotos(
+        { create: () => postMachine(values, segmentId), upload: uploadPhoto },
+        { savedId, code: values.code ?? '', photos },
+      );
+      await client.invalidateQueries();
+      // The register's figures are worked out again a few seconds after a change: read once more when they are.
+      for (const wait of REREAD_MS) setTimeout(() => void client.invalidateQueries(), wait);
+      if (out.failed.length === 0) {
+        onSaved();
+        return true;
+      }
+      setSavedId(out.id);
+      setPhotos(Object.fromEntries(out.failed.map((slot) => [slot, photos[slot]])));
+      setError(t('review.addMachine.photo.failed', { reason: out.reason ?? '' }));
+      return false;
+    } catch (failure) {
+      setError(t('review.addMachine.failed', { reason: (failure as Error).message }));
+      return false;
+    } finally {
+      setPending(false);
+    }
+  };
+  return { submit, pending, error, photos, setPhotos, savedId };
+}
+
+/**
+ * Step two: one kind's form, with an optional machine photo and nameplate photo under its fields (ADR 0410); saving
+ * adds the machine and its photos, re-reads the register and closes; "Pick another kind" goes back.
+ */
+export function KindForm({
   segment,
   config,
   onSaved,
@@ -34,63 +81,30 @@ function KindForm({
   onBack: () => void;
 }) {
   const { t } = useTranslation();
-  const client = useQueryClient();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const submit = async (values: Record<string, string>): Promise<boolean> => {
-    setPending(true);
-    setError(null);
-    try {
-      await postMachine(values, segment.id);
-      await client.invalidateQueries();
-      // The register's figures are worked out again a few seconds after a change: read once more when they are.
-      for (const wait of REREAD_MS) setTimeout(() => void client.invalidateQueries(), wait);
-      onSaved();
-      return true;
-    } catch (failure) {
-      setError(t('review.addMachine.failed', { reason: (failure as Error).message }));
-      return false;
-    } finally {
-      setPending(false);
-    }
-  };
+  const { submit, pending, error, photos, setPhotos, savedId } = useSaveMachine(
+    segment.id,
+    onSaved,
+  );
   return (
     <Form
       open
       // "Pick another kind" (and the close after a save) returns to the kinds; the page's Back closes.
-      onOpenChange={(next) => (next ? undefined : onBack())}
+      onOpenChange={(next) => (next ? undefined : savedId ? onSaved() : onBack())}
       title={t('review.addMachine.titleOf', { kind: segment.name })}
       description={t('review.addMachine.sub')}
-      submitLabel={t('review.addMachine.save')}
+      submitLabel={savedId ? t('review.addMachine.photo.retry') : t('review.addMachine.save')}
       fields={addMachineFields(
         t,
         kindOf(segment.code),
         listsFor(config ?? { machines: [], lists: {} }, segment.id),
       )}
+      extra={<PhotoPicks photos={photos} disabled={pending} onChange={setPhotos} />}
       offlineAllowed={false}
       pending={pending}
       error={error}
       onSubmit={submit}
-      backLabel={t('review.addMachine.back')}
+      backLabel={savedId ? t('review.addMachine.photo.skip') : t('review.addMachine.back')}
     />
-  );
-}
-
-/**
- * At the machine with a phone: the machine and its details plate photographed, the plate read (ADR 0380). Shown only
- * once plate reading is switched on for this company, so a company without it never sees a button that cannot work.
- */
-function FromPhotos() {
-  const { t } = useTranslation();
-  const reading = useQuery({ queryKey: readingKey, queryFn: getReading, staleTime: 300_000 });
-  if (!reading.data?.plate.available) return null;
-  return (
-    <div className="v2-card v2-pad v2-stack v2-gap-8">
-      <p className="v2-sub">{t('machinePhotos.entrySub')}</p>
-      <Link className={tierClass('secondary')} to={photosHref()}>
-        {t('machinePhotos.entry')}
-      </Link>
-    </div>
   );
 }
 
@@ -149,7 +163,7 @@ export function useAddMachine(): { button: ReactNode; drawer: DrawerSpec | null 
               onBack={() => setSegmentId(null)}
             />
           ) : (
-            <KindPicker segments={segments} onPick={setSegmentId} other={<FromPhotos />} />
+            <KindPicker segments={segments} onPick={setSegmentId} />
           ),
         }
       : null,
