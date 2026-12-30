@@ -67,7 +67,8 @@ const leftOutByPlant = (row: Row): boolean =>
  * The plant files its Robot in a segment of its own; Bhavin's tool keeps it on the CNC master with category Robot, and
  * the engine's registers, tiles and checks are written for that (ADR 0397 point 4).
  */
-const engineSegment = (segment: string | null): string | null => (segment === 'Robot' ? 'CNC' : segment);
+const engineSegment = (segment: string | null): string | null =>
+  segment === 'Robot' ? 'CNC' : segment;
 
 /** A machine row as the engine reads it. */
 export const engineMachine = (row: Row): MachineRow => ({
