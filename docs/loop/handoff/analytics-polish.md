@@ -122,3 +122,10 @@ fails the same way locally (5 of 39). Timing probe on the dev server: goto 2.2 s
 1-2 s after that, so one 5 s wait was too tight. Seed plan/analytics-polish-r11-seed: helper `firstChartReady` waits
 for the chart to be drawn, then for it to turn ready, then the old check that the first ready chart is visible.
 65 of 65 local runs pass (4 workers, repeat 5).
+
+## Round 12 (30 Dec): annual report costliest-machine shares
+
+Re-walk after the shared fixes (d42b4a3): the "Where the downtime comes from" bars on the Annual report are the
+screen's own CSS bars (annual-report/charts.tsx), not the kit chart, so shared polish 10 did not reach them; they
+printed "6.9%" beside "14%". Each share and the tail's running share now print with one decimal. Seed
+plan/analytics-polish-r12-seed adds the scope row. view.test pins "10.1%", "25.1%", "54.8%", which are unchanged.

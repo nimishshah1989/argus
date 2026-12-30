@@ -1,0 +1,1 @@
+- Annual report: the costliest machines' shares all print with one decimal ("14.0%" beside "6.9%").

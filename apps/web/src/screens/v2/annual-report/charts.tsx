@@ -122,7 +122,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
     value: hours[at] ?? 0,
     text: fill(t('annual-report.machineBar'), {
       hours: groupedFixed(hours[at] ?? 0, 1),
-      share: `${share[at] ?? 0}%`,
+      share: `${(share[at] ?? 0).toFixed(1)}%`,
     }),
   }));
   const tail = rows.slice(TAIL_AT);
@@ -139,7 +139,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
               n: tail.length,
               total: rows.length,
               hours: groupedFixed(together, 1),
-              share: `${share.at(-1) ?? 0}%`,
+              share: `${(share.at(-1) ?? 0).toFixed(1)}%`,
             })}
           >
             <Bars rows={tail} label={chart.spec.title} even longest={longest} />
