@@ -41,6 +41,19 @@
       "webm_kb": 182
     },
     {
+      "name": "3-desk-ticket-chat-v2",
+      "shows": "Desk Chat with the VC-04 ticket (BD-0572) already open and filled: supervisor asks for a belt photo, technician on his way, worn belt, machine running, test piece OK, operator thanks; then the supervisor types and sends an @mention to add the V-belt to spares used. Played at 1.6x.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 9.9,
+      "mp4": "clips/3-desk-ticket-chat-v2.mp4",
+      "webm": "clips/3-desk-ticket-chat-v2.webm",
+      "poster": "clips/3-desk-ticket-chat-v2-poster.webp",
+      "mp4_kb": 187,
+      "webm_kb": 238
+    },
+    {
       "name": "4-live-board",
       "shows": "",
       "kind": "desk",
