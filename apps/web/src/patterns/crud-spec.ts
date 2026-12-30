@@ -162,6 +162,8 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
     /** The row's page edits it too, so the row has this one button and no Edit (29 Dec). */
     only?: true;
   };
+  /** One more button in a row's action cell, before its own page or switch (People: send the login on WhatsApp). */
+  rowExtra?: (row: Row, c: CrudCtx) => ReactNode;
   /** Phone rows grouped under a heading (groups under their segment). */
   section?: (row: Row, c: CrudCtx) => { key: string; title: string; lead?: ReactNode };
   /** `false`: no switch on the list (a machine's status is a field). A switch config: a labelled switch. Default: Switch off/on button. */

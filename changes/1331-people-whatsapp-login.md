@@ -1,0 +1,1 @@
+Settings > People: each person has a "WhatsApp" button. It sets a new simple password for them (a word and four digits) and opens WhatsApp on their number with the site, user ID and password typed in, ready to send. It asks first if the person already chose their own password.

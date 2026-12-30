@@ -92,3 +92,19 @@
     width: 100%;
   }
 }
+
+/* Send a login on WhatsApp (30 Dec): the button sits before Open in the pinned cell; its notes wrap under it. */
+.v2-people-whatsapp {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 16rem;
+  white-space: normal;
+}
+.v2-people-whatsapp [role='group'] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}

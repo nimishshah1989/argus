@@ -298,9 +298,17 @@ function SecondButton<Row extends CrudRow>(p: RowButtonProps<Row>) {
 /** A row's buttons, in the table's action column at its right edge: Edit, then its page or its switch. */
 export function RowButtons<Row extends CrudRow>(p: RowButtonProps<Row> & { onEdit: () => void }) {
   const { t } = p.ctx;
-  if (p.spec.open?.only) return <SecondButton {...p} />;
+  const extra = p.spec.rowExtra?.(p.row, p.ctx) ?? null;
+  if (p.spec.open?.only)
+    return (
+      <>
+        {extra}
+        <SecondButton {...p} />
+      </>
+    );
   return (
     <>
+      {extra}
       <button
         type="button"
         className="v2-btn v2-btn-ghost v2-btn-small"
