@@ -87,15 +87,19 @@ export function breakdownLog(data: EngineData): SourcedReport[] {
  * Utility and Process rows into the same sheet, marked by section, and his CNC figures never counted them. A history
  * row on a machine the plant's lists do not hold stays, as before. On the answer key this is exactly its history rows.
  */
+/**
+ * Segments whose history rows stay in the CNC figures: CNC itself, a machine with no segment, and the plant's own Robot
+ * segment, which keeps today's behaviour until its own decision (ADR 0397 point 4).
+ */
+const IN_CNC_FIGURES = new Set(['', 'CNC', 'Robot']);
+
 export function countedLog(data: EngineData): SourcedReport[] {
   const kept = counted.get(data);
   if (kept) return kept.rows;
   const production = new Set(data.machines.filter(isProduction).map((machine) => machine.id));
   const outsideCnc = new Set(
     data.machines
-      .filter(
-        (machine) => (machine.segment?.trim() ?? '') !== '' && machine.segment!.trim() !== 'CNC',
-      )
+      .filter((machine) => !IN_CNC_FIGURES.has(machine.segment?.trim() ?? ''))
       .map((machine) => machine.id),
   );
   const rows = Object.freeze(

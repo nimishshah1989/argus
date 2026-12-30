@@ -4,6 +4,7 @@ import type {
   EngineData,
   LegalLine,
   ListRow,
+  MachineRow,
   PersonRow,
   ReportRow,
   ShiftRow,
@@ -11,9 +12,6 @@ import type {
   TicketRow,
   WhyWhyRow,
 } from '@uptimo/domain';
-import { engineMachine } from './engine-machine.js';
-
-export { engineMachine };
 import { loadPm } from './load-pm.js';
 import {
   isBreakdownChannel,
@@ -60,6 +58,37 @@ const numberOrNull = (value: unknown): number | null => {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
+
+/** The plant has switched this machine to "not counted in production data" (ticket 77a); the flag lives in `metadata`. */
+const leftOutByPlant = (row: Row): boolean =>
+  (row.metadata as Record<string, unknown> | null)?.excludedFromProduction === true;
+
+const machine = (row: Row): MachineRow => ({
+  id: row.id as string,
+  code: row.code as string,
+  segment: text(row.segment),
+  category: text(row.category),
+  cell: text(row.cell),
+  location: text(row.location),
+  make: text(row.make),
+  model: text(row.model),
+  controller: text(row.controller),
+  serial: text(row.serial),
+  controllerModel: text(row.controller_model),
+  controllerSerial: text(row.controller_serial),
+  year: row.year as number | null,
+  purchasedOn: text(row.purchased_on),
+  powerKw: row.power_kw as number | null,
+  capacityKva: row.capacity_kva as number | null,
+  assetCode: text(row.asset_code),
+  status: row.status as MachineRow['status'],
+  criticality: row.criticality as MachineRow['criticality'],
+  // The plant files a Robot in its own segment (and the imported master also marks its category Robot): it is never
+  // production data. Any other machine is left out only when the plant switched it off in Settings.
+  excludedFromProduction:
+    row.segment === 'Robot' || row.category === 'Robot' || leftOutByPlant(row),
+  metadata: row.metadata as Record<string, unknown>,
+});
 
 const ticket = (row: Row): TicketRow => ({
   id: row.id as string,
@@ -303,7 +332,7 @@ export async function loadEngineData(tx: Db, tenantId: string, redact = true): P
   const plantLists = listsOf(lists);
   return {
     timeZone,
-    machines: machines.map(engineMachine),
+    machines: machines.map(machine),
     moves: moves.map(move),
     tickets: tickets.filter((row) => row.parent_id === null).map(ticket),
     tasks: tickets.filter((row) => row.parent_id !== null).map(task),
@@ -357,7 +386,7 @@ export async function loadDrillData(
 ): Promise<DrillData> {
   const none: DrillData = { machines: [], moves: [], tickets: [], tasks: [] };
   if (type === 'machine')
-    return { ...none, machines: (await machinesForEngine(tx, ids)).map(engineMachine) };
+    return { ...none, machines: (await machinesForEngine(tx, ids)).map(machine) };
   if (type === 'move') return { ...none, moves: (await movesForEngine(tx, ids)).map(move) };
   const rows = await ticketsForEngine(tx, ids);
   return {
