@@ -84,25 +84,37 @@ export type PhotoReadingReply = z.infer<typeof photoReadingReplySchema>;
 export const SOURCE_KINDS = ['maker', 'dealer', 'other'] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 
+const filled = (value: unknown): boolean =>
+  typeof value === 'number' || (typeof value === 'string' && value.trim() !== '');
+const usableEntry = (entry: unknown): boolean =>
+  typeof entry === 'object' &&
+  entry !== null &&
+  filled((entry as { value?: unknown }).value) &&
+  filled((entry as { url?: unknown }).url);
+
 /** What the lookup returns, as the model is asked for it. */
 export const modelLookupOutputSchema = z
   .object({
-    found: z
-      .array(
-        z
-          .object({
-            key: z.enum(SPEC_KEYS),
-            /** In the spec's own unit (mm, kg, rpm, kW, nos); the taper as text. */
-            value: z.union([z.number(), z.string().max(40)]),
-            /** The page the value is on: it must be one of the search results. */
-            url: z.string().max(500),
-            title: z.string().max(200).nullable(),
-            /** The words on that page the value comes from. */
-            quote: z.string().max(300),
-          })
-          .strict(),
-      )
-      .max(SPEC_KEYS.length * 2),
+    /** ADR 0384: an entry with no value or no url is skipped, so one empty entry never refuses the rest. */
+    found: z.preprocess(
+      (found) => (Array.isArray(found) ? found.filter(usableEntry) : found),
+      z
+        .array(
+          z
+            .object({
+              key: z.enum(SPEC_KEYS),
+              /** In the spec's own unit (mm, kg, rpm, kW, nos); the taper as text. */
+              value: z.union([z.number(), z.string().max(40)]),
+              /** The page the value is on: it must be one of the search results. */
+              url: z.string().max(500),
+              title: z.string().max(200).nullable(),
+              /** The words on that page the value comes from. */
+              quote: z.string().max(300),
+            })
+            .strict(),
+        )
+        .max(SPEC_KEYS.length * 2),
+    ),
   })
   .strict();
 export type ModelLookupOutput = z.infer<typeof modelLookupOutputSchema>;
@@ -210,9 +222,6 @@ export function sourceKindOf(url: string, make: string | null): SourceKind {
     : 'other';
 }
 
-const sameUrl = (a: string, b: string): boolean =>
-  a.replace(/[#?].*$/, '').replace(/\/$/, '') === b.replace(/[#?].*$/, '').replace(/\/$/, '');
-
 /** A value of the kind and size its spec takes: text for the taper, else a positive number not past a million. */
 function specValue(key: SpecKey, value: number | string): number | string | null {
   if (specFieldOf(key).text === true)
@@ -222,24 +231,22 @@ function specValue(key: SpecKey, value: number | string): number | string | null
 }
 
 /**
- * What the lookup found, checked: a value is kept only when its page is one the search really returned, its value is
- * of the right kind, and it has a quote. The first value of a spec wins. `dropped` counts what was thrown away.
+ * What the lookup found, as candidates (ADR 0384): a value of the right kind, on an https page, with a quote. Maker's
+ * page first. Whether the page backs it, and which value of a spec wins, the server decides by opening the page.
  */
 export function groundLookup(
   output: ModelLookupOutput,
-  searchedUrls: readonly string[],
   make: string | null,
 ): { found: FoundSpec[]; dropped: number } {
   const found: FoundSpec[] = [];
   let dropped = 0;
   for (const item of output.found) {
     const value = specValue(item.key, item.value);
-    const real = searchedUrls.some((url) => sameUrl(url, item.url)) && hostOf(item.url) !== null;
     if (
       value === null ||
-      !real ||
-      squash(item.quote) === '' ||
-      found.some((f) => f.key === item.key)
+      !item.url.startsWith('https://') ||
+      hostOf(item.url) === null ||
+      squash(item.quote) === ''
     ) {
       dropped += 1;
       continue;

@@ -224,6 +224,8 @@ export async function checkOnPages<T extends { key: SpecKey; value: number | str
   const pages = new Map<string, Promise<string | null>>();
   const kept: T[] = [];
   for (const item of found) {
+    // ADR 0384: the first value its page backs wins its spec; a later one is not even opened.
+    if (kept.some((k) => k.key === item.key)) continue;
     if (!pages.has(item.url)) pages.set(item.url, pageText(item.url, fetchPage));
     const text = await pages.get(item.url)!;
     if (text !== null && backs(text, model, item.key, item.value)) kept.push(item);

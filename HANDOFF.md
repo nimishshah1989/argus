@@ -4,18 +4,21 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR: Cosmos deploys pass the lookup key to the server
+## This PR: online values proved by their page; plate request no longer stopped (ADR 0384)
 
-- `infra/instance/refresh-env.sh` copied a fixed list of secret keys; AI_LOOKUP, AWS_LOOKUP_ACCESS_KEY_ID/SECRET and the
-  AI_LOOKUP_MODEL / AI_LOOKUP_REGION / AI_PLATE_MODEL overrides were missing, so Cosmos never turned the lookup on.
-- Done 30 Dec: IAM user uptimo-lookup (policy uptimo-bedrock-runtime) in both accounts; demo SSM lookup-* set (key
-  06:08Z); prod secret uptimo/staging now has the 3 lookup keys (key 06:11Z). Replace both keys by 30 Mar 2027.
+- Demo test 30 Dec ~06:30Z: Nova cited nothing when answering in JSON, so every lookup value was dropped; a null entry
+  refused a whole answer; the plate task's word "floor" (the demo floor login) tripped the redaction scan.
+- Now: candidates need an https page and a quote; `checkOnPages` opens each page once and keeps the first backed value
+  per spec; null/empty entries skipped in the schema; plate task reworded. Versions plate.3 / lookup.3.
+- Seed: plan/lookup-page-proof-seed (ADR 0384, machine-plate.test.ts, lookup-on-bedrock.test.ts).
 
 ## Blocked
 
-- Prod account Bedrock quotas are 0 (Nova 2 Lite TPM/tokens per day, Qwen3-VL Mumbai RPM/TPM): plate reading and lookup
-  both fail on Cosmos/Resource until AWS raises them. The demo account works.
+- Prod account Bedrock quotas held at 0 by AWS's new-account verification (defaults 8M / 100M TPM). Basic support has
+  no Support API; if still 0, Nimish opens a Service limit increase case in the console.
 
 ## Next
 
-- Quota increase in prod, then a real lookup test on Cosmos; re-score on real plates; "Add photos" on the machine page.
+- After deploy: re-test on the demo (Haas VF-2, Mazak QT 250, DMG Mori NLX 2500 = AI-1..3; plate on AI-2).
+- Keys uptimo-lookup in both accounts made 30 Dec 06:08Z / 06:11Z: replace by 30 Mar 2027.
+- Re-score plates on real plant plates; "Add photos" on the machine page.
