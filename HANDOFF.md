@@ -7,9 +7,9 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 ## This PR (1313): phone tables as cards (Nimish's yes, 30 Dec)
 
 - data-table.tsx: every cell carries `data-label` (its column's name); the table carries `data-cards` when `asCards`
-  (3-7 columns, at most 3 number columns, no quarter summaries). rhythm.css 39 draws such a table as cards at
+  (3-7 columns, at most 2 number columns, no quarter summaries). rhythm.css 39 draws such a table as cards at
   ≤760 px: title + row buttons on top, label/value lines, heading row as a sort strip. Laptops unchanged.
-- table-fit room() skips card tables. Wide figures tables (Money Matters, month tables, drill full log) still scroll.
+- table-fit room() skips card tables. Ranking and figures tables (drill ranking, Money Matters, month tables) still scroll; unsortable headings leave the strip.
 - Pictures: /mnt/project-files/design-sweep/phone-cards/.
 
 ## Next
