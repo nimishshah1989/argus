@@ -30,3 +30,12 @@ one the search cited) and nothing else. Nimish's rule stands: "we cant afford to
 
 A value now needs one page fetch even when the search cited nothing; pages are fetched once each, so a lookup still
 opens at most a handful of pages.
+
+## Addendum (30 Dec, coordinator review): sister models on one page
+
+6. **A value from a page that also names a sister model is kept only when it is tied to the exact model.** A sister
+   is a model of the same family written with the same letters and a different number or suffix (VF-3 or VF-2SS
+   beside VF-2; NLX 2500SY beside NLX 2500). When the page names one, a figure counts only when the nearest model
+   named before it is the exact one. Tables that list models side by side then give blank, never another model's
+   value: a wrong value with a real link looks trustworthy, blank does not. A model with no letters-then-number shape
+   has no detectable family and keeps the plain rule.
