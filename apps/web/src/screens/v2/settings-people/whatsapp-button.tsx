@@ -6,6 +6,7 @@ import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
 import { getMe } from '../../../api.js';
 import { patchLogin } from './access-save.js';
 import { personHref } from './access-cell.js';
+import { NewLogin } from './whatsapp-new-login.js';
 import { onPhone, simplePassword, whatsappNumber, whatsappUrl } from './whatsapp-login.js';
 
 /** The person's own login (never a shared floor phone's). */
@@ -22,19 +23,31 @@ export const asksFirst = (person: PersonAdmin, login: LoginAdmin) =>
 type Step = 'idle' | 'ask' | 'noPhone' | 'noLogin';
 const IDLE: Step = 'idle';
 
-/** Sets the new password, then points the window opened inside the tap at WhatsApp with the message typed in. */
+/** What one send saves: the username the message names, and the call that sets the new password. */
+export type Save = { username: string; save: (password: string) => Promise<unknown> };
+
+/** A login that exists gets a new temporary password (and is switched back on when it was off). */
+export const resetSave = (login: LoginAdmin): Save => ({
+  username: login.username,
+  save: (password) =>
+    patchLogin(
+      login.id,
+      login.active
+        ? { temporaryPassword: password }
+        : { temporaryPassword: password, active: true },
+    ),
+});
+
+/** Saves the new password, then points the window opened inside the tap at WhatsApp with the message typed in. */
 function useSendLogin(person: PersonAdmin, number: string | null) {
   const { t } = useTranslation();
   const client = useQueryClient();
   const [blockedUrl, setBlockedUrl] = useState<string | null>(null);
   const send = useMutation({
-    mutationFn: async ({ login, win }: { login: LoginAdmin; win: Window | null }) => {
-      const password = simplePassword(login.username);
-      const body = login.active
-        ? { temporaryPassword: password }
-        : { temporaryPassword: password, active: true };
+    mutationFn: async ({ what, win }: { what: Save; win: Window | null }) => {
+      const password = simplePassword(what.username);
       try {
-        await patchLogin(login.id, body);
+        await what.save(password);
       } catch (error) {
         win?.close();
         throw error;
@@ -42,7 +55,7 @@ function useSendLogin(person: PersonAdmin, number: string | null) {
       const text = t('people.whatsapp.message', {
         name: person.shortName ?? person.name,
         site: window.location.origin,
-        username: login.username,
+        username: what.username,
         password,
       });
       const url = whatsappUrl(number ?? '', text, onPhone());
@@ -50,13 +63,15 @@ function useSendLogin(person: PersonAdmin, number: string | null) {
       else setBlockedUrl(url);
     },
     onSettled: () =>
-      Promise.all(['logins', 'people'].map((key) => client.invalidateQueries({ queryKey: [key] }))),
+      Promise.all(
+        ['logins', 'people', 'access'].map((key) => client.invalidateQueries({ queryKey: [key] })),
+      ),
   });
-  const go = (login: LoginAdmin, onDone: () => void) => {
+  const go = (what: Save, onDone: () => void) => {
     setBlockedUrl(null);
     const win = window.open('', '_blank');
     if (win) win.opener = null;
-    send.mutate({ login, win }, { onSuccess: onDone });
+    send.mutate({ what, win }, { onSuccess: onDone });
   };
   return { send, go, blockedUrl };
 }
@@ -84,19 +99,11 @@ function Ask(p: { name: string; pending: boolean; yes: () => void; no: () => voi
 /** What the tap could not do (no number, no login), with the way to fix it on the person's page. */
 function Missing({ person, step }: { person: PersonAdmin; step: Step }) {
   const { t } = useTranslation();
-  if (step !== 'noPhone' && step !== 'noLogin') return null;
-  const what =
-    step === 'noLogin'
-      ? 'people.whatsapp.noLogin'
-      : person.phone
-        ? 'people.whatsapp.badPhone'
-        : 'people.whatsapp.noPhone';
+  if (step !== 'noPhone') return null;
   return (
     <span role="alert" className="v2-sub">
-      {t(what)}{' '}
-      <Link to={personHref(person.id)}>
-        {t(step === 'noLogin' ? 'people.giveLogin' : 'people.whatsapp.addPhone')}
-      </Link>
+      {t(person.phone ? 'people.whatsapp.badPhone' : 'people.whatsapp.noPhone')}{' '}
+      <Link to={personHref(person.id)}>{t('people.whatsapp.addPhone')}</Link>
     </span>
   );
 }
@@ -149,8 +156,8 @@ function WhatsAppButton(p: {
   const login = p.login;
   const number = whatsappNumber(p.person.phone);
   const { send, go, blockedUrl } = useSendLogin(p.person, number);
-  const run = (l: LoginAdmin) =>
-    go(l, () => {
+  const run = (what: Save) =>
+    go(what, () => {
       setSent(true);
       setStep('idle');
     });
@@ -159,16 +166,24 @@ function WhatsAppButton(p: {
     if (!number) return setStep('noPhone');
     if (!login) return setStep('noLogin');
     if (asksFirst(p.person, login)) return setStep('ask');
-    run(login);
+    run(resetSave(login));
   };
   const label = t('people.whatsapp.label', { name: p.person.name });
   return (
     <span className="v2-people-whatsapp">
-      {step === 'ask' && login ? (
+      {step === 'noLogin' ? (
+        <NewLogin
+          person={p.person}
+          logins={p.logins}
+          pending={send.isPending}
+          send={run}
+          cancel={() => setStep(IDLE)}
+        />
+      ) : step === 'ask' && login ? (
         <Ask
           name={p.person.name}
           pending={send.isPending}
-          yes={() => run(login)}
+          yes={() => run(resetSave(login))}
           no={() => setStep(IDLE)}
         />
       ) : (

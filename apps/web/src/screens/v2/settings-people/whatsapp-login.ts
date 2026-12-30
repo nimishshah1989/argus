@@ -120,3 +120,57 @@ export function whatsappUrl(number: string, text: string, onPhone: boolean): str
 /** Whether this screen is a phone: then wa.me opens the app instead of WhatsApp Web. */
 export const onPhone = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches === true;
+
+type Who = { id: string; name: string; employeeCode?: string | null };
+type Held = { username: string; personId: string | null; shared: boolean };
+
+const slug = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/**
+ * The prefix the company's user IDs put before the employee code ("cepl" in cepl1234), when most personal logins
+ * of people with a code follow it (at least 3 of them). Null when there is no such pattern.
+ */
+export function codePrefix(people: readonly Who[], logins: readonly Held[]): string | null {
+  const codes = new Map(people.map((p) => [p.id, slug(p.employeeCode ?? '')]));
+  const counts = new Map<string, number>();
+  let pairs = 0;
+  for (const login of logins) {
+    const code = login.personId && !login.shared ? codes.get(login.personId) : '';
+    if (!code) continue;
+    pairs += 1;
+    if (login.username.endsWith(code) && login.username.length > code.length) {
+      const prefix = login.username.slice(0, -code.length);
+      counts.set(prefix, (counts.get(prefix) ?? 0) + 1);
+    }
+  }
+  const [best, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+  return n >= 3 && n * 2 > pairs ? best : null;
+}
+
+/** First name and the next word's first letter, as a valid username of 3 or more characters. */
+function nameBase(name: string): string {
+  const words = name.split(/\s+/).map(slug).filter(Boolean);
+  let base = `${words[0] ?? ''}${words[1]?.[0] ?? ''}`.slice(0, 40);
+  if (!base) base = 'user';
+  while (base.length < 3) base += '1';
+  return base;
+}
+
+/**
+ * The user ID to propose for a person with no login: the company's pattern with their employee code when there is
+ * one (Cosmos: cepl + code), else their first name and the first letter of the next word ("tarakp"), with a number
+ * added when it is taken. Always a valid username; the admin can change it before it is saved.
+ */
+export function proposedUsername(
+  person: Who,
+  people: readonly Who[],
+  logins: readonly Held[],
+): string {
+  const taken = new Set(logins.map((l) => l.username));
+  const prefix = codePrefix(people, logins);
+  const code = slug(person.employeeCode ?? '');
+  if (prefix !== null && code && !taken.has(`${prefix}${code}`)) return `${prefix}${code}`;
+  const base = nameBase(person.name);
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n += 1) if (!taken.has(`${base}${n}`)) return `${base}${n}`;
+}

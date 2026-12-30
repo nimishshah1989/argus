@@ -90,6 +90,8 @@ export const personAdminSchema = z
     pending: z.boolean(),
     /** The newest session start among this person's logins, null when none of them has ever signed in. */
     lastSignInAt: isoDateTimeSchema.nullable(),
+    /** The HR employee code (set by the HR file), read to propose a user ID; null when none. */
+    employeeCode: z.string().nullable().optional(),
   })
   .strict();
 export type PersonAdmin = z.infer<typeof personAdminSchema>;

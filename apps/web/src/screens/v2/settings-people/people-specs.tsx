@@ -112,7 +112,10 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
   hidden: {
     pending: 'The server flags a name that matches an erased person; shown, never edited.',
   },
-  readOnly: { lastSignInAt: 'Shown in the list; the form never edits it.' },
+  readOnly: {
+    lastSignInAt: 'Shown in the list; the form never edits it.',
+    employeeCode: 'Read to propose a user ID when a login is sent on WhatsApp; set by the HR file.',
+  },
   fields: [
     { name: 'name', labelKey: 'people.name', required: true },
     { name: 'shortName', labelKey: 'people.shortName' },
