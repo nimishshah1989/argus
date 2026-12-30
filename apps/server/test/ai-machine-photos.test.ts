@@ -131,7 +131,11 @@ describe('what a lookup costs and needs', () => {
       available: false,
       reason: expect.stringContaining('off'),
     });
-    const env = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
+    const env = {
+      AI_PROVIDER: 'bedrock',
+      AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests',
+      AI_LOOKUP: 'on',
+    };
     const on = aiLookupConfigFromEnv(env);
     expect(on).toMatchObject({ apiKey: 'fake-key-for-tests', model: 'us.amazon.nova-2-lite-v1:0' });
     expect(modelLookupSwitch(env).available).toBe(true);

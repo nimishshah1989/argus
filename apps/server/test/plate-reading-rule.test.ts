@@ -15,7 +15,11 @@ const bedrock = aiConfigFromEnv({
   AI_PRICE_OUTPUT_USD_PER_MTOK: '20',
 });
 // ADR 0383: the lookup runs on the Bedrock key.
-const lookupEnv = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
+const lookupEnv = {
+  AI_PROVIDER: 'bedrock',
+  AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests',
+  AI_LOOKUP: 'on',
+};
 
 beforeAll(async () => {
   db = await startTestDb();
