@@ -1,0 +1,1 @@
+Linking a floor phone now works on every site with no setting: the QR code carries the address the HR person is using (the demo, a trial or a company), instead of needing a company address set by hand. The link page loses a note meant for developers and a stray "›" at the end of its breadcrumb.

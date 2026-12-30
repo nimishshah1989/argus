@@ -175,6 +175,21 @@ describe('rights', () => {
   });
 });
 
+describe('pair address', () => {
+  it('puts the address the HR person is on into the QR, so the demo and trials need no setting', async () => {
+    for (const host of ['cosmos.plants.example', 'cosmos.demo.plants.example']) {
+      const res = await app.inject({
+        method: 'POST',
+        url: `/api/v1/floor/people/${WORKER2}/link`,
+        headers: { host, authorization: `Bearer ${tokens.head}` },
+      });
+      expect(res.statusCode, res.body).toBe(201);
+      const { code, qr } = res.json() as { code: string; qr: string };
+      expect(qr).toBe(`UPTIMO-PAIR:https://${host}:${code}`);
+    }
+  });
+});
+
 let token = '';
 let deviceId = '';
 
@@ -315,9 +330,12 @@ describe('what HR sees', () => {
   });
 
   it('keeps notes beside a line, with the writer and time', async () => {
-    const log = floorPersonLogSchema.parse(
-      (await call('GET', `/api/v1/floor/people/${WORKER}`, 'sup')).json(),
+    // The plant day the shift started on (30 min back): between 00:00 and 00:30 in the plant that is yesterday.
+    const startedDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(
+      new Date(ago(30)),
     );
+    const dayLog = `/api/v1/floor/people/${WORKER}?day=${startedDay}`;
+    const log = floorPersonLogSchema.parse((await call('GET', dayLog, 'sup')).json());
     const started = log.lines.find((l) => l.type === 'shift_started')!;
     expect(log.summary).toBeNull(); // no roster shift: the page still lists the lines
     expect(
@@ -328,9 +346,7 @@ describe('what HR sees', () => {
       text: 'Spoke to him about the late start.',
     });
     expect(res.statusCode, res.body).toBe(201);
-    const after = floorPersonLogSchema.parse(
-      (await call('GET', `/api/v1/floor/people/${WORKER}`, 'sup')).json(),
-    );
+    const after = floorPersonLogSchema.parse((await call('GET', dayLog, 'sup')).json());
     expect(after.lines.find((l) => l.id === started.id)!.notes).toMatchObject([
       { by: 'Person head', text: 'Spoke to him about the late start.' },
     ]);

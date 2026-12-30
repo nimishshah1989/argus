@@ -25,6 +25,12 @@
 - Server additions for the screens: people with no phone on the live reply, who linked a phone, Excel for one person.
 - Gap fixes asked by the coordinator 29 Dec: quiet minutes in the last 30 days, link page returns to the log by itself, app version column with older builds tagged (the phone app let WhatsApp through on every build so far, so HR must spot old builds), full Gujarati (needs a native read).
 
+## Done (pair address fix, 30 Dec)
+
+- Link phone failed on the demo ("company address for QR codes is not set up"): the QR was built as `<slug>.<PUBLIC_BASE_DOMAIN>`, and the demo has no PUBLIC_BASE_DOMAIN (a trial under the demo could never fit that shape anyway). Now the QR carries the public host the HR person is on; only a local host (tests, laptop) falls back to the setting.
+- Test fix: "keeps notes beside a line" reads the plant day the shift started on, so it passes between 00:00 and 00:30 IST.
+- Link page: developer note removed; breadcrumb no longer ends in "›".
+
 ## Next
 
 - Give the phone thread the demo base URL and a pair code; run one phone end to end.
