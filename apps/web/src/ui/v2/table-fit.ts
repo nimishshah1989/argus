@@ -29,6 +29,52 @@ function room(table: HTMLTableElement): void {
   table.style.setProperty('--v2-room', `${space}px`);
 }
 
+/** A cell whose words take three lines or more. */
+function threeLines(cell: HTMLElement | undefined): boolean {
+  if (!cell) return false;
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size >= 3;
+}
+
+const KEEP = '9rem';
+
+const PLAIN = 'td:not([data-wide], [data-short], [data-tight], .v2-num-cell, .v2-row-action)';
+
+/**
+ * Beside a long text column (`data-wide`, the problem line) a short label column gave up its room and broke
+ * "Vertical machining centre" onto three lines (30 Dec sweep). A label column that runs to three lines keeps 9rem
+ * (its heading's min-width); the long column wraps instead.
+ */
+/** The headings of the plain label columns whose words run to three lines in the first rows. */
+function wrapped(rows: HTMLTableRowElement[], head: HTMLTableRowElement): HTMLElement[] {
+  const first = rows[0];
+  if (!first) return [];
+  const cells = [...first.querySelectorAll<HTMLTableCellElement>(`:scope > ${PLAIN}`)];
+  return cells
+    .filter((cell) => rows.some((row) => threeLines(row.cells[cell.cellIndex])))
+    .flatMap((cell) => head.cells[cell.cellIndex] ?? []);
+}
+
+function firstRows(table: HTMLTableElement): HTMLTableRowElement[] {
+  const body = table.tBodies[0];
+  return body ? [...body.rows].slice(0, 30) : [];
+}
+
+function keep(table: HTMLTableElement): void {
+  const rows = firstRows(table);
+  const head = table.tHead?.rows[0];
+  const box = table.parentElement;
+  if (!head || !box || window.innerWidth <= 760) return;
+  if (!rows[0]?.querySelector(':scope > td[data-wide]')) return;
+  table.dataset.kept = '';
+  const fitted = box.scrollWidth <= box.clientWidth;
+  const kept = wrapped(rows, head);
+  for (const th of kept) th.style.minWidth = KEEP;
+  // A table that fitted its card keeps fitting: the label column never starts a sideways scroll.
+  if (fitted && box.scrollWidth > box.clientWidth) for (const th of kept) th.style.minWidth = '';
+}
+
 function fit(): void {
   for (const table of document.querySelectorAll<HTMLTableElement>(
     'table.v2-table:not([data-tight])',
@@ -42,6 +88,10 @@ function fit(): void {
     'table.v2-table:not([data-room])',
   ))
     room(table);
+  for (const table of document.querySelectorAll<HTMLTableElement>(
+    'table.v2-table:not([data-kept])',
+  ))
+    keep(table);
 }
 
 let queued = false;
@@ -59,10 +109,11 @@ if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') 
   // A new width starts over: a table that fits now loses the mark, one that no longer fits gets it.
   window.addEventListener('resize', () => {
     for (const table of document.querySelectorAll<HTMLElement>(
-      'table.v2-table:is([data-tight], [data-room])',
+      'table.v2-table:is([data-tight], [data-room], [data-kept])',
     )) {
       delete table.dataset.tight;
       delete table.dataset.room;
+      delete table.dataset.kept;
     }
     soon();
   });
