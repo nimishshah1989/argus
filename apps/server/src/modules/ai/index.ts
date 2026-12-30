@@ -1,6 +1,7 @@
 import { contributeTicketListener, defineModule } from '../../kernel/index.js';
 import { aiConfigFromEnv } from './config.js';
 import { manualHintQueuer } from './manuals/queue.js';
+import { registerMachinePhotoRoutes } from './machine-photos/routes.js';
 import { registerManualRoutes } from './manuals/routes.js';
 import { diagnosisQueuer } from './queue.js';
 import { registerAiRoutes } from './routes.js';
@@ -26,6 +27,7 @@ export {
 export { AI_SUGGEST_QUEUE, startAiJobs, type AiJobDeps } from './jobs.js';
 export { diagnosisFeature } from './diagnosis.js';
 export { manualAnswerFeature, manualHintFeature } from './manuals/features.js';
+export { machinePlateFeature, modelLookupFeature } from './machine-photos/features.js';
 export { DOCUMENT_INGEST_QUEUE, startManualJobs } from './manuals/ingest.js';
 export { ensureAiQueue } from './queue.js';
 export { latestSuggestion, type StoredSuggestion } from './repo.js';
@@ -45,6 +47,7 @@ export const aiModule = defineModule({
     contributeTicketListener('diagnosis', diagnosisQueuer(ai));
     contributeTicketListener('manual_hint', manualHintQueuer(ai));
     registerManualRoutes(app, config, ai);
+    registerMachinePhotoRoutes(app, config);
     const speech = speechConfigFromEnv(process.env);
     registerSpeechRoutes(app, {
       pool: config.pool,

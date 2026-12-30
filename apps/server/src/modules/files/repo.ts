@@ -347,6 +347,25 @@ export async function machineFileContent(
   );
 }
 
+/**
+ * A photo kept on a machine, by its id alone (ADR 0380: a details plate waiting to be read). Only a photo: a document
+ * is never read this way.
+ */
+export async function machinePhoto(
+  client: MachineQuery,
+  fileId: string,
+): Promise<{ machineId: string; mime: string; content: Buffer; createdAt: Date } | null> {
+  const result = await client.query(
+    `SELECT machine_id AS "machineId", mime, content, created_at AS "createdAt" FROM file
+     WHERE id = $1 AND kind = 'photo' AND machine_id IS NOT NULL AND removed_at IS NULL AND content IS NOT NULL`,
+    [fileId],
+  );
+  return (
+    (result.rows[0] as { machineId: string; mime: string; content: Buffer; createdAt: Date }) ??
+    null
+  );
+}
+
 /** Takes a document off its machine's page: the row and its bytes stay (0009), marked with when (ADR 0222). */
 export async function removeMachineFile(
   client: MachineQuery,

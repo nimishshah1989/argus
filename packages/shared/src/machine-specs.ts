@@ -88,8 +88,11 @@ export const storedSpecSchema = z
     confirmedBy: z.string().nullable(),
     confirmedAt: isoDateTimeSchema,
     source: z
-      .object({ fileName: z.string(), page: z.number().int().positive() })
-      .strict()
+      .union([
+        z.object({ fileName: z.string(), page: z.number().int().positive() }).strict(),
+        /** Found online and approved (ADR 0380): the page and how much it is worth. */
+        z.object({ url: z.string(), kind: z.enum(['maker', 'dealer', 'other']) }).strict(),
+      ])
       .nullable(),
   })
   .strict();
@@ -123,13 +126,22 @@ export const machineModelBodySchema = z
       z
         .object({
           value: specValueSchema.nullable(),
-          /** The sheet the value was read from, as the read gave it; null when it was typed. */
+          /** The sheet the value was read from, or the page it was found on (ADR 0380); null when it was typed. */
           source: z
-            .object({
-              fileName: z.string().trim().min(1).max(200),
-              page: z.number().int().positive().max(2000),
-            })
-            .strict()
+            .union([
+              z
+                .object({
+                  fileName: z.string().trim().min(1).max(200),
+                  page: z.number().int().positive().max(2000),
+                })
+                .strict(),
+              z
+                .object({
+                  url: z.url({ protocol: /^https?$/ }).max(500),
+                  kind: z.enum(['maker', 'dealer', 'other']),
+                })
+                .strict(),
+            ])
             .nullable(),
         })
         .strict(),

@@ -37,22 +37,32 @@ export function retryPlan(
   }
 }
 
-/** 1 USD per million tokens is 1 micro-USD per token. */
+/** Anthropic's web search list price: 10 USD per 1,000 searches, so 10,000 micro-USD a search. */
+export const WEB_SEARCH_MICRO_USD = 10_000;
+
+/** 1 USD per million tokens is 1 micro-USD per token; each web search adds its own price. */
 export function costMicroUsd(usage: AiUsage, config: AiConfig): number {
   return Math.ceil(
     usage.inputTokens * config.priceInputUsdPerMtok +
-      usage.outputTokens * config.priceOutputUsdPerMtok,
+      usage.outputTokens * config.priceOutputUsdPerMtok +
+      (usage.webSearches ?? 0) * WEB_SEARCH_MICRO_USD,
   );
 }
 
-/** A token is at least one byte, so the byte length bounds the input tokens from above. */
+/**
+ * A token is at least one byte, so the byte length bounds the text's input tokens from above. Pictures and the pages a
+ * search reads are not in the prompt's bytes, so a call that has them passes their worst case as `extra`.
+ */
 export function maxCallCostMicroUsd(
   promptBytes: number,
   config: AiConfig,
   maxOutputTokens = config.maxOutputTokens,
+  extra: { inputTokens: number; searches: number } = { inputTokens: 0, searches: 0 },
 ): number {
   return Math.ceil(
-    promptBytes * config.priceInputUsdPerMtok + maxOutputTokens * config.priceOutputUsdPerMtok,
+    (promptBytes + extra.inputTokens) * config.priceInputUsdPerMtok +
+      maxOutputTokens * config.priceOutputUsdPerMtok +
+      extra.searches * WEB_SEARCH_MICRO_USD,
   );
 }
 

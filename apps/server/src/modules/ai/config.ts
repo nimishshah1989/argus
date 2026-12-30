@@ -30,6 +30,7 @@ function required(env: Env, name: string): string {
 /** Anthropic list prices, USD per million tokens (input, output). Update when Anthropic changes them. */
 const PRICES: Record<string, [number, number]> = {
   'claude-sonnet-5-5': [2, 10],
+  'claude-sonnet-5-6': [2, 10],
   'claude-opus-5-5': [4, 20],
 };
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
@@ -94,5 +95,30 @@ export function aiConfigFromEnv(env: Env): AiConfig {
     defaultMonthlyCapUsd,
     timeoutMs: 30000,
     ...bedrockOf(env, service.bedrock),
+  };
+}
+
+/** The model that looks a machine model up online (ADR 0380): web search is on Anthropic's own API only. */
+const LOOKUP_DEFAULT_MODEL = 'claude-sonnet-5-6';
+
+/**
+ * The settings of the online lookup, which always calls Anthropic's own API (`ANTHROPIC_API_KEY`), whatever
+ * `AI_PROVIDER` says: Amazon Bedrock's web search runs in the United States only and not for Claude (ADR 0380). It
+ * sends a machine's make and model words alone, which are public, so no plant data leaves with it. No key: none.
+ */
+export function aiLookupConfigFromEnv(env: Env): AiConfig | null {
+  const apiKey = present(env.ANTHROPIC_API_KEY);
+  if (apiKey === null) return null;
+  const model = present(env.AI_LOOKUP_MODEL) ?? LOOKUP_DEFAULT_MODEL;
+  const base = aiConfigFromEnv({
+    ...env,
+    AI_PROVIDER: 'anthropic',
+    AI_MODEL: model,
+    AI_PRICE_INPUT_USD_PER_MTOK: env.AI_LOOKUP_PRICE_INPUT_USD_PER_MTOK,
+    AI_PRICE_OUTPUT_USD_PER_MTOK: env.AI_LOOKUP_PRICE_OUTPUT_USD_PER_MTOK,
+  });
+  return {
+    ...base,
+    timeoutMs: 120_000,
   };
 }

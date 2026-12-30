@@ -23,6 +23,11 @@ import {
   speechLearnedSchema,
   speechStatusSchema,
 } from './speech.js';
+import {
+  modelLookupReplySchema,
+  photoReadingReplySchema,
+  plateReadingReplySchema,
+} from './machine-plate.js';
 import { auditPackSummarySchema } from './audit-pack.js';
 import { insightsReplySchema, interventionReplySchema } from './insights-reply.js';
 import {
@@ -321,6 +326,11 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/machines/:id/files`]: machineFileReplySchema,
   [`GET ${P}/machines/:id/files/:fileId`]: null,
   [`POST ${P}/machines/:id/files/:fileId/remove`]: machineFileReplySchema,
+  [`GET ${P}/machine-photos/reading`]: photoReadingReplySchema,
+  [`POST ${P}/machines/:id/plate-reading`]: plateReadingReplySchema,
+  [`GET ${P}/machines/:id/plate-reading/:fileId`]: plateReadingReplySchema,
+  [`POST ${P}/machines/:id/model-lookup`]: modelLookupReplySchema,
+  [`GET ${P}/machines/:id/model-lookup`]: modelLookupReplySchema,
 };
 
 export * from './reply-schemas.js';

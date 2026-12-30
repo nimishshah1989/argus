@@ -1,25 +1,19 @@
 import type { Pool, PoolClient } from 'pg';
 import type { PgBoss } from 'pg-boss';
-import {
-  aiConsentSchema,
-  aiMonthlyCapUsdSchema,
-  aiSuggestPayloadSchema,
-  type AiOutcome,
-  type AiSuggestPayload,
-} from '@uptimo/shared';
+import { aiSuggestPayloadSchema, type AiOutcome, type AiSuggestPayload } from '@uptimo/shared';
 import { jobDb, withTenant } from '../../kernel/index.js';
 import { createRedactor, redactionTerms, type AiJson, type Redactor } from '../identity/index.js';
-import { setting } from '../plant/index.js';
 import type { AiConfig } from './config.js';
-import { costMicroUsd, maxCallCostMicroUsd, monthStartUtc, retryPlan } from './limits.js';
-import { AiProviderError, type AiOutputSchema, type AiProvider, type AiUsage } from './provider.js';
+import { capReached, gateRealCalls } from './gates.js';
+import { costMicroUsd, retryPlan } from './limits.js';
 import {
-  claimSuggestion,
-  markAttempt,
-  monthCostMicroUsd,
-  settleSuggestion,
-  type Settlement,
-} from './repo.js';
+  AiProviderError,
+  type AiImage,
+  type AiOutputSchema,
+  type AiProvider,
+  type AiUsage,
+} from './provider.js';
+import { claimSuggestion, markAttempt, settleSuggestion, type Settlement } from './repo.js';
 
 export const AI_SUGGEST_QUEUE = 'ai.suggest';
 
@@ -30,6 +24,12 @@ export interface AiLoaded {
   evidence?: Record<string, string>;
   /** Facts made by code and stored beside the answer; never sent. */
   facts?: AiJson;
+  /** Pictures sent with the input (ADR 0380: a details plate only). They are not redacted: nothing else may be sent. */
+  images?: AiImage[];
+}
+/** The pages a web search returned (empty without one): an answer may cite only these. */
+export interface AiSearched {
+  sources: string[];
 }
 export interface AiGrounded {
   output: AiJson;
@@ -43,6 +43,14 @@ export interface AiFeature<T> {
   outputSchema: AiOutputSchema<T>;
   /** Room and time for one call, when the configured defaults (1,024 tokens, 30 s) are too small for the answer. */
   limits?: { maxOutputTokens: number; timeoutMs: number };
+  /**
+   * `lookup`: the input is public words only (a machine's make and model, ADR 0380), answered by the runtime's lookup
+   * provider with web search. The plant's consent and the residency record are about plant data, so they do not gate
+   * it; the monthly cap still does.
+   */
+  route?: 'lookup';
+  /** With `route: 'lookup'`: the most searches one call may run. */
+  webSearch?: { maxUses: number };
   /** Reads through published functions under the job's tenant; 'stale' when the subject is closed or gone. */
   load(
     tx: Pick<PoolClient, 'query'>,
@@ -54,7 +62,7 @@ export interface AiFeature<T> {
     tx: Pick<PoolClient, 'query'>,
     tenantId: string,
     output: T,
-    loaded: AiLoaded,
+    loaded: AiLoaded & AiSearched,
   ): Promise<AiGrounded>;
 }
 export type AiFeatures = Partial<Record<AiSuggestPayload['feature'], AiFeature<unknown>>>;
@@ -84,6 +92,8 @@ export interface AiRuntime {
   features: AiFeatures;
   now: () => Date;
   log: (line: AiLogLine) => void;
+  /** The online lookup's own settings and provider (ADR 0380); absent or null provider: lookups are off. */
+  lookup?: { config: AiConfig; provider: AiProvider | null };
 }
 
 type Prepared = {
@@ -103,39 +113,6 @@ type Progress = Pick<
 
 const NO_USAGE: AiUsage = { inputTokens: 0, outputTokens: 0 };
 
-/**
- * Gates inside transaction 1. Whenever a real provider is in use (a key is set), the plant's consent comes first,
- * on staging too, because staging holds a real plant's tickets. In production the plant's monthly cap must also be
- * set; elsewhere the default cap applies (`capReached`). With no key the fake answers and nothing is gated.
- * Null means pass.
- */
-export async function gateRealCalls(
-  tx: Pick<PoolClient, 'query'>,
-  tenantId: string,
-  config: AiConfig,
-): Promise<AiOutcome | null> {
-  if (!config.production && config.apiKey === null) return null;
-  const consent = aiConsentSchema.safeParse(await setting(tx, tenantId, 'ai.consent'));
-  if (!consent.success || consent.data.status !== 'granted') return 'no_consent';
-  if (!config.production) return null;
-  const cap = aiMonthlyCapUsdSchema.safeParse(await setting(tx, tenantId, 'ai.monthlyCapUsd'));
-  return cap.success ? null : 'cap_reached';
-}
-
-async function capReached(
-  tx: Pick<PoolClient, 'query'>,
-  tenantId: string,
-  prepared: Prepared,
-  rt: AiRuntime,
-): Promise<boolean> {
-  const set = aiMonthlyCapUsdSchema.safeParse(await setting(tx, tenantId, 'ai.monthlyCapUsd'));
-  const capUsd = set.success ? set.data : rt.config.defaultMonthlyCapUsd;
-  const spent = await monthCostMicroUsd(tx, tenantId, monthStartUtc(rt.now()));
-  const bytes = Buffer.byteLength(prepared.task + JSON.stringify(prepared.redacted));
-  const worst = maxCallCostMicroUsd(bytes, rt.config, prepared.maxOutputTokens);
-  return spent + worst > capUsd * 1_000_000;
-}
-
 /** Transaction 1: gates, load, redact, cap. Reads only; the tenant comes only from the payload. */
 async function prepare(
   payload: AiSuggestPayload,
@@ -144,7 +121,7 @@ async function prepare(
 ): Promise<Prepared | AiOutcome> {
   const { tenantId } = payload;
   return withTenant(rt.pool, tenantId, async (tx) => {
-    const gated = await gateRealCalls(tx, tenantId, rt.config);
+    const gated = feature.route === 'lookup' ? null : await gateRealCalls(tx, tenantId, rt.config);
     if (gated) return gated;
     const loaded = await feature.load(tx, tenantId, payload.subjectId);
     if (loaded === 'stale') return 'stale';
@@ -157,7 +134,14 @@ async function prepare(
       loaded,
       maxOutputTokens: feature.limits?.maxOutputTokens,
     };
-    return (await capReached(tx, tenantId, prepared, rt)) ? 'cap_reached' : prepared;
+    const over = await capReached(tx, tenantId, rt.config, {
+      now: rt.now(),
+      bytes: Buffer.byteLength(prepared.task + JSON.stringify(redacted)),
+      maxOutputTokens: prepared.maxOutputTokens,
+      images: loaded.images?.length ?? 0,
+      searches: feature.webSearch?.maxUses ?? 0,
+    });
+    return over ? 'cap_reached' : prepared;
   });
 }
 
@@ -297,6 +281,8 @@ async function call(
       input: prepared.redacted,
       outputSchema: feature.outputSchema,
       ...feature.limits,
+      ...(prepared.loaded.images ? { images: prepared.loaded.images } : {}),
+      ...(feature.webSearch ? { webSearch: feature.webSearch } : {}),
     });
   } catch (error) {
     if (!(error instanceof AiProviderError)) throw error;
@@ -316,12 +302,10 @@ async function call(
           usage: result.usage,
           ground: feature.ground
             ? async (tx) => {
-                const g = await feature.ground!(
-                  tx,
-                  payload.tenantId,
-                  result.output,
-                  prepared.loaded,
-                );
+                const g = await feature.ground!(tx, payload.tenantId, result.output, {
+                  ...prepared.loaded,
+                  sources: result.sources ?? [],
+                });
                 ctx.progress.evidenceDropped = g.dropped;
                 return g;
               }
@@ -330,14 +314,23 @@ async function call(
   return settleCall(payload, ctx.claimed, settled, ctx.rt);
 }
 
+/** The runtime a feature runs on: a lookup swaps in its own settings and provider (ADR 0380). */
+function routed(feature: AiFeature<unknown>, base: AiRuntime): AiRuntime | AiOutcome {
+  if (feature.route !== 'lookup')
+    return base.config.production && base.config.residencyRecord === null ? 'no_residency' : base;
+  if (!base.lookup?.provider) return 'no_provider';
+  return { ...base, config: base.lookup.config, provider: base.lookup.provider };
+}
+
 async function execute(
   payload: AiSuggestPayload,
-  rt: AiRuntime,
+  base: AiRuntime,
   progress: Progress,
 ): Promise<AiOutcome> {
-  const feature = rt.features[payload.feature];
+  const feature = base.features[payload.feature];
   if (!feature || feature.promptVersion !== payload.promptVersion) return 'feature_off';
-  if (rt.config.production && rt.config.residencyRecord === null) return 'no_residency';
+  const rt = routed(feature, base);
+  if (typeof rt === 'string') return rt;
   const provider = rt.provider;
   if (!provider) return 'no_provider';
   const prepared = await prepare(payload, feature, rt);
@@ -378,3 +371,5 @@ export async function runSuggest(raw: unknown, rt: AiRuntime): Promise<AiOutcome
   });
   return outcome;
 }
+
+export { gateRealCalls } from './gates.js';

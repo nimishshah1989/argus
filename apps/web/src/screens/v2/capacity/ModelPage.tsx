@@ -27,6 +27,17 @@ import { bodyOf, draftOf, type Draft } from './form.js';
 import './capacity.css';
 
 /** Who confirmed a saved value, when, and the sheet page it came from. */
+/** Where a saved value came from: a sheet's page, or the site it was found on (ADR 0380). */
+function sourceWords(
+  source: NonNullable<StoredSpec['source']>,
+  t: ReturnType<typeof useWords>['t'],
+): string {
+  if ('fileName' in source)
+    return t('specs.fromSheet', { file: source.fileName, page: source.page });
+  const site = URL.canParse(source.url) ? new URL(source.url).hostname : source.url;
+  return t(`specs.fromWeb.${source.kind}`, { site });
+}
+
 function SavedNote({ saved }: { saved: StoredSpec }) {
   const { t } = useWords();
   return (
@@ -39,9 +50,7 @@ function SavedNote({ saved }: { saved: StoredSpec }) {
         : t('specs.confirmed.anon', {
             when: new Date(saved.confirmedAt).toLocaleDateString('en-IN'),
           })}
-      {saved.source
-        ? ` · ${t('specs.fromSheet', { file: saved.source.fileName, page: saved.source.page })}`
-        : ''}
+      {saved.source ? ` · ${sourceWords(saved.source, t)}` : ''}
     </p>
   );
 }

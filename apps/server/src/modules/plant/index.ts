@@ -79,6 +79,12 @@ export { actorOf, forbidden } from './actor.js';
 export { mayViewBoard } from './board-access.js';
 export { registerResource } from './settings-routes.js';
 export {
+  machineMakeModel,
+  machineMakeModels,
+  type MachineMakeModel,
+} from './repo/machine-makes.js';
+export type { KeptSpecs } from './repo/machine-models.js';
+export {
   resourceWriter,
   settingsWriter,
   type SettingsPath,
