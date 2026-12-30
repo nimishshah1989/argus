@@ -87,6 +87,16 @@ function dayOf(day: string, ground: Built, raised: readonly FlowRaised[]): FlowD
   };
 }
 
+/**
+ * The minutes of a pause that is still going: a ticket's stored wait minutes count a pause only once it is resumed or
+ * closed, so a job paused right now added 0 and the page printed "Paused 0 min" beside two paused jobs (30 Dec check).
+ * It runs to the instant the page is read, as an open work stretch does.
+ */
+function runningPauseMin(ticket: FlowTicket, now: number): number {
+  if (ticket.status !== 'waiting' || ticket.waitSince === null) return 0;
+  return Math.max(0, Math.round((now - Date.parse(ticket.waitSince)) / 60_000));
+}
+
 export function workFlowMonth(input: FlowInput, month: string, day?: string | null): FlowMonth {
   const dates = monthDates(month);
   const ground = buildMonth(input, month, dates);
@@ -111,7 +121,10 @@ export function workFlowMonth(input: FlowInput, month: string, day?: string | nu
     fixes: fixesOf(counted, input, ground),
     slowStarts: slowStartsOf(counted, ground),
     pauses: {
-      waitMin: counted.reduce((sum, t) => sum + (t.waitMin ?? 0), 0),
+      waitMin: counted.reduce(
+        (sum, t) => sum + (t.waitMin ?? 0) + runningPauseMin(t, ground.now),
+        0,
+      ),
       vendorMin: counted.reduce((sum, t) => sum + (t.vendorMin ?? 0), 0),
       reasons: pauses.reasons,
     },

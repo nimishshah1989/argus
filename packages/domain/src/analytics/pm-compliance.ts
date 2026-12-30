@@ -1,4 +1,11 @@
-import { MAX_DRILL_IDS, addDays, isPlannedChannel, pmToleranceDays } from '@uptimo/shared';
+import {
+  MAX_DRILL_IDS,
+  PM_OCCURRENCE_OPEN_STATES,
+  addDays,
+  isPlannedChannel,
+  pmNextDue,
+  pmToleranceDays,
+} from '@uptimo/shared';
 import { effectivePmPlan } from '../pm-schedule.js';
 import { yearToDate } from './availability.js';
 import { plantDay } from './plant-day.js';
@@ -236,11 +243,63 @@ export function judgedInWindow(data: EngineData, options: PmComplianceOptions): 
     const row = judgeTicket(ticket, data.timeZone, tolerances, options);
     if (row) judged.push(row);
   }
+  judged.push(...judgeUndated(data, options));
   return judged.sort(
     (left, right) =>
       left.scheduledOn.localeCompare(right.scheduledOn) ||
       left.sortKey.localeCompare(right.sortKey),
   );
+}
+
+const OPEN_DATE: ReadonlySet<string> = new Set(PM_OCCURRENCE_OPEN_STATES);
+
+/**
+ * A machine with no open PM date and no open PM job is planned by its plan's own next due, as the PM calendar prints it
+ * ("Planned, late" once its tolerance has passed). Judged here too, or a PM the plan said was due and nobody put on a
+ * date or raised would never count: the calendar showed late jobs beside 100 % (30 Dec check). Only the next due is
+ * judged, the one visit the calendar shows; a visit with no work order has no row to drill.
+ */
+function judgeUndated(data: EngineData, options: PmComplianceOptions): JudgedRow[] {
+  const { from, to, asOf } = options;
+  const dated = new Set(
+    (data.pmDates ?? []).filter((date) => OPEN_DATE.has(date.state)).map((date) => date.machineId),
+  );
+  const raised = new Set(
+    data.tickets
+      .filter(
+        (ticket) =>
+          ticket.raisedChannel === PM_CHANNEL &&
+          ticket.machineId !== null &&
+          ticket.status !== 'closed' &&
+          ticket.status !== 'cancelled',
+      )
+      .map((ticket) => ticket.machineId),
+  );
+  const plans: readonly PmPlanRow[] = data.pmPlans ?? [];
+  const rows: JudgedRow[] = [];
+  for (const machine of data.machines) {
+    if (dated.has(machine.id) || raised.has(machine.id)) continue;
+    const plan = effectivePmPlan(plans, machine);
+    if (plan === null) continue;
+    const scheduledOn = pmNextDue(plan, data.timeZone);
+    if (scheduledOn === null || scheduledOn < from || scheduledOn > to) continue;
+    rows.push({
+      machineId: machine.id,
+      ticketId: null,
+      scheduledOn,
+      doneOn: null,
+      pm: pmOutcomeOf({
+        status: 'open',
+        scheduledOn,
+        closeDay: null,
+        toleranceDays: pmToleranceDays(plan.intervalDays),
+        asOf,
+      }),
+      schedule: scheduleOutcomeOf({ scheduledOn, closeDay: null, asOf }),
+      sortKey: `plan:${machine.id}`,
+    });
+  }
+  return rows;
 }
 
 /** One decimal, the plan's rounding (R16): 2 of 8 is 25.0, 3 of 11 is 27.3; no denominator is null, never 0. */
