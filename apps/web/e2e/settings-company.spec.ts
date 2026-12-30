@@ -80,6 +80,8 @@ test('saving sends one request per changed key, the feature record once', async 
       general: features.general ?? false,
       pause: features.pause ?? false,
       floorLive: true,
+      // ADR 0382: on unless a company switched it off
+      plateReading: features.plateReading !== false,
     },
   });
 });

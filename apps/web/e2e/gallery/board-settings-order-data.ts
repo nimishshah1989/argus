@@ -206,6 +206,8 @@ const PHONE_LISTS: [string, string[]][] = [
       'input: ',
       'input: ',
       'input: ',
+      // ADR 0382: the plate reading switch
+      'input: ',
       'h3: Logo',
       'input: Choose a fil',
       'button: Upload logo',

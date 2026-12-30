@@ -29,7 +29,7 @@ beforeAll(async () => {
 }, 120_000);
 afterAll(async () => db.stop());
 
-const gate = async (feature: 'machine_plate' | 'diagnosis') => {
+const gate = async (feature: 'setup_read' | 'diagnosis') => {
   const tx = await db.admin.connect();
   try {
     return await gateRealCalls(tx, tenantId, keyed, feature);
@@ -49,12 +49,12 @@ describe('ai:consent', () => {
       '--by',
       'boss',
       '--features',
-      'machine_plate',
+      'setup_read',
     ]);
     expect(args).toMatchObject({
       slug: 'acme',
       by: 'boss',
-      features: ['machine_plate'],
+      features: ['setup_read'],
       withdraw: false,
     });
     expect(() => parseConsentArgs(['acme', '--by', 'boss'])).toThrow(/--letter/);
@@ -87,10 +87,10 @@ describe('ai:consent', () => {
       'tech',
     ]);
     await expect(recordConsent(db.admin, args, letter)).rejects.toThrow(/not an admin/);
-    expect(await gate('machine_plate')).toBe('no_consent');
+    expect(await gate('setup_read')).toBe('no_consent');
   });
 
-  it('a letter for plate reading alone opens plate reading and nothing else, kept with its letter and audited', async () => {
+  it('a letter for setup reading alone opens setup reading and nothing else, kept with its letter and audited', async () => {
     const args = parseConsentArgs([
       'acme',
       '--letter',
@@ -100,11 +100,11 @@ describe('ai:consent', () => {
       '--by',
       'boss',
       '--features',
-      'machine_plate',
+      'setup_read',
     ]);
     const saved = await recordConsent(db.admin, args, letter);
-    expect(saved).toMatchObject({ status: 'granted', features: ['machine_plate'] });
-    expect(await gate('machine_plate')).toBeNull();
+    expect(saved).toMatchObject({ status: 'granted', features: ['setup_read'] });
+    expect(await gate('setup_read')).toBeNull();
     expect(await gate('diagnosis')).toBe('no_consent');
     const file = await db.admin.query('SELECT kind, name FROM file WHERE id = $1', [saved.fileId]);
     expect(file.rows[0]).toEqual({ kind: 'document', name: 'AI consent letter' });
@@ -117,6 +117,6 @@ describe('ai:consent', () => {
 
   it('withdrawing closes it on the next call', async () => {
     await recordConsent(db.admin, parseConsentArgs(['acme', '--withdraw', '--by', 'boss']), null);
-    expect(await gate('machine_plate')).toBe('no_consent');
+    expect(await gate('setup_read')).toBe('no_consent');
   });
 });
