@@ -1,0 +1,44 @@
+{
+  "source": "Local demo copy (Demo Precision Works), recorded 30 Dec 2026. No sound. Loop with <video autoplay muted loop playsinline>.",
+  "clips": [
+    {
+      "name": "1-report-a-stop",
+      "shows": "An operator reports a stop: types \"VC 07\", picks the machine, chooses Machine has stopped, taps Coolant problem, sends, and sees \"Sent to maintenance\" with ticket BD-0564.",
+      "kind": "phone",
+      "width": 780,
+      "height": 1688,
+      "seconds": 9.9,
+      "mp4": "clips/1-report-a-stop.mp4",
+      "webm": "clips/1-report-a-stop.webm",
+      "poster": "clips/1-report-a-stop-poster.webp",
+      "mp4_kb": 215,
+      "webm_kb": 308
+    },
+    {
+      "name": "2-technician-fixes",
+      "shows": "A technician opens the VC-07 ticket from the Open list, taps Start work, then Machine running again.",
+      "kind": "phone",
+      "width": 780,
+      "height": 1688,
+      "seconds": 6.6,
+      "mp4": "clips/2-technician-fixes.mp4",
+      "webm": "clips/2-technician-fixes.webm",
+      "poster": "clips/2-technician-fixes-poster.webp",
+      "mp4_kb": 221,
+      "webm_kb": 274
+    },
+    {
+      "name": "3-desk-ticket-chat",
+      "shows": "On the Desk Chat tab, the supervisor opens the BD-0564 ticket chat (timeline: reported, started, machine running) and sends a message with an @mention to the technician.",
+      "kind": "desk",
+      "width": 1440,
+      "height": 900,
+      "seconds": 10,
+      "mp4": "clips/3-desk-ticket-chat.mp4",
+      "webm": "clips/3-desk-ticket-chat.webm",
+      "poster": "clips/3-desk-ticket-chat-poster.webp",
+      "mp4_kb": 132,
+      "webm_kb": 179
+    }
+  ]
+}
