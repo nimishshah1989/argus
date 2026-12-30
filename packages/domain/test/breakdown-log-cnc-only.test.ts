@@ -60,4 +60,14 @@ describe('history rows on machines outside CNC', () => {
     const after = figure<Pages>(moved.data, 'machine-page').byMachine[moved.machineId]!;
     expect(after.drill.breakdowns).toEqual(expect.arrayContaining(before.drill.breakdowns));
   });
+
+  it('keep a machine in the Robot segment where it is today (its own decision, ADR 0397 point 4)', () => {
+    const data = {
+      ...moved.data,
+      machines: moved.data.machines.map((m) =>
+        m.id === moved.machineId ? { ...m, segment: 'Robot' } : m,
+      ),
+    };
+    expect(countedLog(data)).toHaveLength(countedLog(ENGINE_DATA).length);
+  });
 });
