@@ -542,7 +542,8 @@
 }
 
 /* 36. A table that opens nothing on any row (a printed report table) drew an empty 17 px action column with a divider
-   at the end of every row. Without a single button in it, the column is not drawn. */
-.v2-app .v2-table:not(:has(.v2-row-action > *)) .v2-row-action {
+   at the end of every row. Without a single button in that column, the column is not drawn. Only the kit's action
+   cell: the planner's own buttons share the class name. */
+.v2-app .v2-table:not(:has(td.v2-row-action > *)) :is(td, th).v2-row-action:empty {
   display: none;
 }
