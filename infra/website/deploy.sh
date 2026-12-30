@@ -7,7 +7,8 @@ bucket=$(terraform output -raw site_bucket)
 dist=$(terraform output -raw distribution_id)
 src=../../website
 # Pages are re-checked on every visit; images, styles and scripts are kept for a day.
-aws s3 sync "$src" "s3://$bucket" --delete --exclude "*.html" --cache-control "public,max-age=86400"
+# Backups kept in the bucket (_backup-*, _v2-*, _live-*) are never deleted by --delete.
+aws s3 sync "$src" "s3://$bucket" --delete --exclude "_backup-*" --exclude "_v2-*" --exclude "_live-*" --exclude "*.html" --cache-control "public,max-age=86400"
 aws s3 sync "$src" "s3://$bucket" --exclude "*" --include "*.html" --cache-control "no-cache" --content-type "text/html; charset=utf-8"
 aws s3 cp "s3://$bucket/site.webmanifest" "s3://$bucket/site.webmanifest" --metadata-directive REPLACE \
   --content-type "application/manifest+json" --cache-control "public,max-age=86400"
