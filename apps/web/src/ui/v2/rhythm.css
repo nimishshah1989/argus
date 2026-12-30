@@ -565,3 +565,14 @@
     transparent
   );
 }
+
+/* 38. Rule 1 leaves the first column out, so a table of short columns gives its spare width to the name. When the first
+   column is short and a word column follows (Data checklist problem groups: "↑ ↓" then the keywords), the short first
+   column took the spare width instead: 734 px of arrows (30 Dec sweep). With a word column to take it, the short
+   first column is as wide as its values too. */
+.v2-app
+  .v2-table
+  tr:has(> td:not(:first-child, [data-short], [data-tight], .v2-num-cell, .v2-row-action))
+  > td:is([data-short], [data-tight]):first-child {
+  width: 1%;
+}
