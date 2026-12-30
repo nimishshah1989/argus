@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { forgetTrail, recordStop, stopAt, wayBack } from './page-trail.js';
+import { cameFrom, forgetTrail, recordStop, stopAt, wayBack } from './page-trail.js';
 
 /** The tab's sessionStorage, as a browser keeps it (the tests run outside one). */
 class MemoryStore {
@@ -61,5 +61,25 @@ describe('the page trail behind Back', () => {
     recordStop(5, { path: '/x', name: 'X' });
     forgetTrail();
     expect(stopAt(5)).toBeUndefined();
+  });
+});
+
+/** Link check, 30 Dec: Back from a drawer opened by a link on another page returns to that page. */
+describe('Back after a link from another page', () => {
+  beforeEach(() => forgetTrail());
+
+  it('names the other page a drawer came with, not the screen under it', () => {
+    recordStop(2, { path: '/analytics/today', name: 'Today' });
+    expect(cameFrom(3, '/analytics/today?screen=team-focus&drawer=decision:x')?.name).toBe('Today');
+    recordStop(4, { path: '/settings/machines', name: 'Machines' });
+    expect(cameFrom(5, '/analytics/machines?add=machine')?.name).toBe('Machines');
+  });
+
+  it('leaves a drawer opened on its own screen, or a list item beside its list, to close', () => {
+    recordStop(2, { path: '/analytics/today?screen=team-focus', name: 'Team Focus' });
+    expect(cameFrom(3, '/analytics/today?screen=team-focus&drawer=person:1')).toBeUndefined();
+    recordStop(4, { path: '/desk', name: 'Open' });
+    expect(cameFrom(5, '/desk/b1')).toBeUndefined();
+    expect(cameFrom(0, '/desk/b1')).toBeUndefined();
   });
 });
