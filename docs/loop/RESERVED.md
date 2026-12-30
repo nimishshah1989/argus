@@ -56,7 +56,7 @@ Verified on `main` at `5c3868f` (14 Dec 2026): the last migration is `0016_backu
 | Settings | Settings explained, machine tree, Approvals (29 Dec)      | none       | 0348–0352 (0349 Approvals)      |
 | Search   | One forgiving search for every box (29 Dec)               | none       | 0353                            |
 | Photos   | Add machines from photos: plate reading, online lookup    | none       | 0380–0384 (all used)            |
-| BhavenV  | Bhaven's video 30 Dec: Back names its page, log types     | none       | 0396–0399 (0396 used)           |
+| BhavenV  | Bhaven's video 30 Dec: Back names its page, log types     | none       | 0396–0399 (0396–0398 used)      |
 
 The next free numbers after these blocks are migration `0090` and ADR `0151`. A thread that is not in the table
 takes its numbers from there and adds its row here in the same pull request.
