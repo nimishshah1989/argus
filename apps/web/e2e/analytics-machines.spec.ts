@@ -309,9 +309,8 @@ test('a head opens a register page, the cell change log and a machine page that 
   await expect(page.getByRole('heading', { name: FULL.code, exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByText('Cosmos', { exact: true })).toBeVisible();
   await expect(page.getByText('CVM-800', { exact: true })).toBeVisible();
-  // Nimish, 30 Dec: Uptime took the floor area's card (its window line is hidden on a phone, so the % is read).
-  await expect(page.getByText('Uptime', { exact: true })).toBeVisible();
-  await expect(page.getByText(/^\d{1,3}\.\d%$/).first()).toBeVisible();
+  // Nimish, 30 Dec: Uptime took the floor area's card: a share in per cent, never a dash for a tracked machine.
+  await expect(page.locator('section[aria-label="Uptime"]')).toContainText(/\d+\.\d%/);
   await expect(page.getByText('4.20 kVA', { exact: true })).toBeVisible();
   // Bhaven's review row 43: no breakdown count tile up top; the count sits in the breakdown summary, last (row 48).
   await expect(page.getByText(/ has had 27 breakdowns, /)).toBeVisible();
