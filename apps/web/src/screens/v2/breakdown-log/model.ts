@@ -6,6 +6,9 @@ export type LogFilterId = 'date' | 'month' | 'shift' | 'machine' | 'code' | 'per
 export type LogSortKey =
   'srNo' | 'ticket' | 'date' | 'shift' | 'machine' | 'problem' | 'doneBy' | 'hours' | 'code';
 
+/** The log's key for every machine type at once (Bhaven's video, 30 Dec: all together is fine, with a filter). */
+export const ALL_GROUPS = '*';
+
 /** What the reader has asked of the log: one page, a search, a sort and six exact filters. The server answers all of it. */
 export type LogQuery = {
   page: number;
@@ -14,7 +17,10 @@ export type LogQuery = {
   filters: Record<LogFilterId, string>;
   /** Breakdowns only, planned work only, or both (absent: both). */
   kind?: LogKind;
-  /** A machine category outside the production log (Bhaven's review row 57, ADR 0213); absent: the CNC log. */
+  /**
+   * A machine type (Bhaven's review row 57, ADR 0213; his video of 30 Dec): Conventional, Utility..., `ALL_GROUPS` for
+   * every type; absent: CNC.
+   */
   group?: string;
 };
 
@@ -96,6 +102,8 @@ export type LogWords = {
 export type LogModel = {
   /** The other machine categories the plant has breakdowns in, beside CNC (ADR 0213); absent or empty: none. */
   groups?: string[];
+  /** Rows per machine type in the whole log, by the choice's key ('' CNC, '*' all): the counts on its tabs. */
+  groupCounts?: Record<string, number>;
   verdict: VerdictData;
   rows: LogRow[];
   query: LogQuery;

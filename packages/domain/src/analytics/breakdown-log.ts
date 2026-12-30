@@ -113,6 +113,16 @@ function groupOf(machine: MachineRow | undefined): string {
   return machine.segment?.trim() ?? '';
 }
 
+/**
+ * The machine type a production-log row's machine belongs to (Bhaven's video, 30 Dec): CNC, or the segment of a
+ * machine outside CNC that the plant's old log held all the same (a band saw, a stabiliser). Every history row stays in
+ * the production log and its figures; the log's category tabs read this to show each type apart.
+ */
+function machineTypeOf(machine: MachineRow | undefined): string {
+  const segment = machine?.segment?.trim() ?? '';
+  return segment === '' || segment === 'CNC' ? 'CNC' : segment;
+}
+
 /** What a row carries beside its cells, as `extra.rows` sends it. */
 function detailOf(entry: { row: SourcedReport }, names: ReadonlyMap<string, string>) {
   return {
@@ -166,6 +176,7 @@ export const breakdownLogFigure: Computer = ({ data, asOf }) => {
   const rows = entries.map((entry) => rowTexts(entry, names, codes));
   const described = (data.lists.maint_code ?? []).filter(({ label }) => label.trim() !== '');
   const other = otherLog(data, names, codes);
+  const machines = new Map(data.machines.map((machine) => [machine.id, machine]));
   const value = {
     screen: 'breakdown-log',
     asOf,
@@ -193,7 +204,11 @@ export const breakdownLogFigure: Computer = ({ data, asOf }) => {
     // `rows` pairs with the table's rows one for one (supporters, type, how long a stop it was), `codes` is the
     // plant's maintenance-code list with descriptions.
     extra: {
-      rows: entries.map((entry) => detailOf(entry, names)),
+      // A row's machine type only when it is not CNC: the log is CNC unless it says otherwise.
+      rows: entries.map((entry) => {
+        const type = machineTypeOf(machines.get(entry.row.report.machineId));
+        return { ...detailOf(entry, names), ...(type === 'CNC' ? {} : { group: type }) };
+      }),
       codes: described.map(({ code, label }) => ({ code, label })),
       // Only when the plant has any, so a plant with none keeps the extra it always had.
       ...(other.rows.length > 0 ? { other } : {}),

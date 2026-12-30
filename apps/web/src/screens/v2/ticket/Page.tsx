@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { getBrand, getConfig, getMe, getTicket } from '../../../api.js';
 import { errorMessage } from '../../../components/format.js';
 import { useCommand } from '../../../data/index.js';
+import { BackLink } from '../../../ui/v2/back-button.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
 import { DeskWho, useDeskNav } from '../desk/Frame.js';
 import { OfflineNotice, SyncStatus } from '../desk/parts.js';
@@ -15,14 +16,26 @@ import type { TicketModel } from './model.js';
 import { opensOnChecklist } from './pm-open.js';
 import { TicketView } from './View.js';
 
-/** "← Open tickets" (back to the list it came from) and the sync pill, over the ticket. */
-function BackRow({ to }: { to: string }) {
+/** The Desk's Open list, by the name Back gives it: its header says only "Open". */
+const DESK = '/desk';
+
+/**
+ * Over the ticket: the way back and the sync pill. Beside a desk list (`from`) Back closes the ticket and leaves the
+ * list; as a page of its own it is the kit's Back, named for the page the ticket was opened from (Bhaven's video, 30
+ * Dec: from the Breakdown log it said "Open tickets" and went to the Desk), and the Desk when nothing is behind it.
+ */
+function BackRow({ from }: { from?: string }) {
   const { t } = useTranslation();
+  const open = t('detail.back');
   return (
     <p className="v2-desk-sync">
-      <Link to={to} className="v2-btn v2-btn-ghost">
-        {`← ${t('detail.back')}`}
-      </Link>
+      {from === undefined ? (
+        <BackLink home={DESK} homeLabel={open} names={{ [DESK]: open }} />
+      ) : (
+        <Link to={from} className="v2-btn v2-btn-ghost">
+          {`← ${open}`}
+        </Link>
+      )}
       <SyncStatus />
     </p>
   );
@@ -123,7 +136,7 @@ function TicketBody({ data }: { data: TicketData }): ReactNode {
  */
 export function TicketPage({
   embedded = false,
-  from = '/desk',
+  from = DESK,
 }: {
   embedded?: boolean;
   from?: string;
@@ -135,7 +148,7 @@ export function TicketPage({
   if (embedded)
     return (
       <section aria-label={t('deskWide.ticket')} className="v2-desk">
-        <BackRow to={from} />
+        <BackRow from={from} />
         {data.model ? <h2 className="v2-h2">{heading(data.model)}</h2> : null}
         <TicketBody data={data} />
       </section>
@@ -144,7 +157,7 @@ export function TicketPage({
     <DeskWho>
       <EntityShell nav={nav} title={heading(data.model) ?? t('deskWide.ticket')}>
         <div className="v2-desk">
-          <BackRow to={from} />
+          <BackRow />
           <OfflineNotice />
           <TicketBody data={data} />
         </div>

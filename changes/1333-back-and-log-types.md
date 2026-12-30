@@ -1,0 +1,1 @@
+Back on a ticket, machine, capacity model or emergency page now returns to the page you opened it from, named for that page, with its filters and scroll kept. The Breakdown log's machine types (All, CNC, Conventional, Process, Utility...) sit right over the table with counts, and old rows on non-CNC machines no longer show under CNC.
