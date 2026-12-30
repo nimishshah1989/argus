@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { bedrockInvokeUrl } from './bedrock.js';
+import { signV4, type Credentials } from './sigv4.js';
 import {
   AiProviderError,
   type AiCompleteRequest,
@@ -14,8 +15,10 @@ import {
  * in the reply's text, checked against the feature's schema like every other answer.
  */
 export interface ConverseOptions {
-  /** A Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`). */
+  /** A Bedrock API key (`AWS_BEARER_TOKEN_BEDROCK`); unused when `signing` is set. */
   apiKey: string;
+  /** An AWS access key: the call is signed (SigV4) instead of carrying the Bedrock key (ADR 0383). */
+  signing?: Credentials;
   region: string;
   model: string;
   maxOutputTokens: number;
@@ -118,6 +121,23 @@ function usageOf(reply: Reply, grounded: boolean): AiUsage {
   };
 }
 
+/** The Bedrock key as a bearer token, or a SigV4 signature from the access key. */
+function headersOf(options: ConverseOptions, url: string, body: string): Record<string, string> {
+  const base = { accept: 'application/json', 'content-type': 'application/json' };
+  if (!options.signing) return { ...base, authorization: `Bearer ${options.apiKey}` };
+  const signed = signV4({
+    method: 'POST',
+    url,
+    headers: { 'content-type': base['content-type'] },
+    body,
+    region: options.region,
+    service: 'bedrock',
+    credentials: options.signing,
+    now: new Date(),
+  });
+  return { ...base, ...signed };
+}
+
 export function createConverseProvider(options: ConverseOptions): AiProvider {
   const doFetch = options.fetchImpl ?? globalThis.fetch;
   return {
@@ -125,14 +145,12 @@ export function createConverseProvider(options: ConverseOptions): AiProvider {
     async complete<T>(request: AiCompleteRequest<T>): Promise<AiCompleteResult<T>> {
       let res: Response;
       try {
-        res = await doFetch(converseUrl(options.region, options.model), {
+        const url = converseUrl(options.region, options.model);
+        const body = JSON.stringify(bodyOf(options, request));
+        res = await doFetch(url, {
           method: 'POST',
-          headers: {
-            authorization: `Bearer ${options.apiKey}`,
-            accept: 'application/json',
-            'content-type': 'application/json',
-          },
-          body: JSON.stringify(bodyOf(options, request)),
+          headers: headersOf(options, url, body),
+          body,
           signal: AbortSignal.timeout(request.timeoutMs ?? options.timeoutMs),
         });
       } catch {
