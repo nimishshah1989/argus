@@ -79,7 +79,7 @@ export const listsEn = {
   'lists.flag.no': 'No',
   'lists.menu.glossary': 'Glossary',
   'lists.menu.glossary.sub': 'Their words and ours, side by side',
-  'lists.glossary.title': 'Glossary',
+  'lists.glossary.title': "The plant's own words",
   'lists.glossary.intro':
     'The words the floor uses for a machine or a problem, with the English word the plant reports in.',
   'lists.glossary.add': 'Add term',

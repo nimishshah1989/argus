@@ -2,18 +2,20 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
+**Updated:** 2026-12-30 · **By:** project thread "Check every button and link" · **Branch:** claude/project-thread-c09ow4
 
-## This PR: photos on Add machine; "Add from photos" removed (ADR 0410)
+## This PR: page titles match the tab or menu words that open them
 
-- Nimish 30 Dec 13:31Z: no separate "Add from photos" screen. The normal Add machine form (every kind) now has a
-  "Photos (if you have them)" box: machine photo and nameplate photo, both optional, preview, Change, Remove.
-- Save adds the machine, then puts each photo in its documents as "<code> machine photo" / "<code> nameplate"
-  (shrunk to 2,000 px JPEG). Nothing reads the photos: no AI, no Amazon limit, works on every company.
-- A failed photo never undoes or duplicates the machine: the form stays open, Save sends only that photo.
-- Removed: the S91 screen (`screens/v2/machine-photos/`), its entry, `/settings/machines?photos=`, its gallery view.
-  New gallery view `?view=v2-add-machine`. Form kit takes `extra` (inputs under the fields).
-- Seed: plan/machine-photos-on-add-seed (ADR 0410, scope docs, add-machine-photos.test.ts, S91 test removed).
+- Nimish 30 Dec 16:33Z said yes to renaming titles (not buttons) where the words differ.
+- Analytics: `screens/analytics/shell/tab-title.ts` gives EntityShell the drawn tab's words when the page's own
+  title does not already hold them. So "Monthly report" stays, and one machine's page keeps its code. Today and
+  Spares draw no tab row, so Dashboard and Spares keep their titles.
+- Changed: Category analysis, Cell analysis, Age analysis, OEM analytics, Shift KPIs, Problems, Cell moves,
+  Planned work (was Category and cell x2, Age, OEM, Shift-calendar KPIs, Problem Analysis, Cell change log, PM calendar).
+- Settings headings now match their tab: Name, logo and time zone; Figures and targets; Areas and groups; PMs per
+  machine type; The plant's own words; Learned words to approve. App feedback is now App problem or idea.
+- Kept on purpose: the Breakdown explorer opens on MTTR and MTBF, the item its second row marks, so that title stays.
+- Seed: plan/page-titles-seed (e2e/gallery pins + tab-title.test.ts).
 
 ## Blocked
 
@@ -21,6 +23,4 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 ## Next
 
-- Server plate reading and lookup routes (ADR 0380–0384) are unused now; a cleanup PR can remove them and the
-  AI_PLATE/LOOKUP env keys. The uptimo-lookup IAM keys (both accounts) can be deleted then.
-- AWS case 179861543600229 (prod Bedrock limits) no longer blocks anything.
+- Nightly link check (tools/readiness/stack.sh step 3b) keeps watching for wrong destinations.

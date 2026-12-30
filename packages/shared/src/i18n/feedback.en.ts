@@ -1,7 +1,7 @@
 /** Report a problem or an idea (ADR 0285): the form, what is sent with it, and the person's own reports. */
 export const feedbackEn = {
   'feedback.menu': 'App problem or idea',
-  'feedback.title': 'App feedback',
+  'feedback.title': 'App problem or idea',
   'feedback.sub':
     'Tell the {{product}} team what is not working in this app, or what you would like it to do. It goes straight to the people who build it. A machine that stopped is reported on the floor, not here.',
   'feedback.kind.legend': 'What is it about?',

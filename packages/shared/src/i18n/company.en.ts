@@ -2,7 +2,7 @@
 export const companyEn = {
   'company.menu.company': 'Company',
   'company.menu.company.sub': 'Name, logo, language, time zone',
-  'company.title': 'Company',
+  'company.title': 'Name, logo and time zone',
   'company.intro':
     'The plant’s own details. They show on the sign-in screen, on reports and on every screen that names the company.',
   'company.details': 'Details',

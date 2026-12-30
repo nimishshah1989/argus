@@ -47,7 +47,7 @@ export const plantEn = {
   'plant.machines.status.scrapped': 'Scrapped',
   'plant.machines.moves':
     'Moves {{code}} from {{from}} to {{to}} from today, {{date}}. Past tickets keep {{from}}.',
-  'plant.groups.title': 'Segments and groups',
+  'plant.groups.title': 'Areas and groups',
   'plant.groups.intro':
     'A hidden group stays off the live board, its counts and alerts. Its machines can still be found by search and reported on the floor.',
   'plant.groups.add': 'Add group',
