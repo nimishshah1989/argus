@@ -521,13 +521,13 @@ function Bar<R>({
 /**
  * On a phone a row reads as a card (Nimish, 30 Dec): its name and buttons on top, each other value under its column's
  * name, so nothing scrolls sideways and no pinned button covers a column (rhythm.css 39). Two columns already fit a
- * phone as rows. A wide figures table (more than seven columns, more than three number columns, or quarter summaries)
- * keeps its scrolling rows, because its numbers read across a row and down a column.
+ * phone as rows. A ranking or figures table (three or more number columns, more than seven columns, or quarter
+ * summaries) keeps its scrolling rows: its numbers are compared down a column, many rows to a screen.
  */
 function asCards<R>(columns: readonly Column<R>[]): boolean {
   const numbers = columns.filter((c) => c.numeric).length;
   return (
-    columns.length >= 3 && columns.length <= 7 && numbers <= 3 && !columns.some((c) => c.summary)
+    columns.length >= 3 && columns.length <= 7 && numbers <= 2 && !columns.some((c) => c.summary)
   );
 }
 

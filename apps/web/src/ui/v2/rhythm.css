@@ -607,7 +607,8 @@
     border: 0;
     background: none;
   }
-  .v2-app .v2-table.v2-table.v2-table[data-cards] thead th:empty {
+  /* A heading that sorts nothing does nothing when tapped; each card already names the value. */
+  .v2-app .v2-table.v2-table.v2-table[data-cards] thead th:not(:has(.v2-sort, input)) {
     display: none;
   }
   .v2-app .v2-table.v2-table.v2-table[data-cards] tbody tr {
@@ -631,7 +632,43 @@
     border: 0;
     white-space: normal;
     text-align: right;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  /* A row with a tick box: the box, the name and the buttons share the top line. */
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    tr:has(> td:first-child input[type='checkbox']) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    tr:has(> td:first-child input[type='checkbox'])
+    > td:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    tr:has(> td:first-child input[type='checkbox'])
+    > td:nth-child(2) {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    tr:has(> td:first-child input[type='checkbox'])
+    > td.v2-row-action {
+    grid-column: 3;
+  }
+  /* A value of several parts (a person's access areas) wraps inside the card instead of running past its edge. */
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td:not(:first-child) > * {
+    min-width: 0;
+    flex-wrap: wrap;
+    white-space: normal;
   }
   .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td[data-label]::before {
     content: attr(data-label);
@@ -651,6 +688,8 @@
     grid-column: 1;
     justify-content: flex-start;
     width: auto;
+    flex-wrap: wrap;
+    column-gap: 8px;
     font-weight: 600;
     text-align: left;
   }
