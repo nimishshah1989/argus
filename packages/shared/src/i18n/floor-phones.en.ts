@@ -152,7 +152,7 @@ export const floorPhonesEn = {
   'fphone.line.phone_linked': 'Phone linked: {{model}}',
   'fphone.line.phone_unlinked': 'Phone unlinked',
   'fphone.line.alert_sent': 'Alert sent to {{count}} people',
-  'fphone.line.alert_cleared': 'Phone reporting again; the alert cleared',
+  'fphone.line.alert_cleared': 'The alert is over',
   'fphone.line.other': 'Phone event',
   'fphone.reason.user_requested': 'stopped by the person',
   'fphone.reason.force_stopped': 'stopped from Android settings',

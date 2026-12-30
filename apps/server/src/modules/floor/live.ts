@@ -111,7 +111,7 @@ export async function livePeople(
     personIds: people.map((p) => p.id),
     from: new Date(now.getTime() - LIVE_LOOKBACK_H * 3600_000),
     to: new Date(now.getTime() + 60_000),
-    heartbeats: false,
+    heartbeats: 'newest',
     limit: LIVE_LINES_MAX,
   });
   const byPerson = new Map<string, LogLine[]>();

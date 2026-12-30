@@ -154,7 +154,7 @@ export const floorPhonesGu = gujarati(floorPhonesEn, {
   'fphone.line.phone_linked': 'ફોન લિંક થયો: {{model}}',
   'fphone.line.phone_unlinked': 'ફોન અનલિંક થયો',
   'fphone.line.alert_sent': '{{count}} લોકોને ચેતવણી મોકલી',
-  'fphone.line.alert_cleared': 'ફોન ફરી રિપોર્ટ કરે છે; ચેતવણી દૂર થઈ',
+  'fphone.line.alert_cleared': 'ચેતવણી પૂરી થઈ',
   'fphone.line.other': 'ફોનની ઘટના',
   'fphone.reason.user_requested': 'વ્યક્તિએ બંધ કર્યો',
   'fphone.reason.force_stopped': 'ઍન્ડ્રોઇડ સેટિંગમાંથી બંધ કર્યો',

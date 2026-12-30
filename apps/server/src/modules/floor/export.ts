@@ -46,7 +46,7 @@ const WORDS: Record<string, string> = {
   phone_linked: 'Phone linked',
   phone_unlinked: 'Phone unlinked',
   alert_sent: 'Alert sent',
-  alert_cleared: 'Phone reporting again',
+  alert_cleared: 'Alert over',
   note: 'Note',
 };
 

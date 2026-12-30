@@ -1,0 +1,1 @@
+Floor phones: a crash loop now clears by itself on HR's live list and the person's page once the phone has reported normally for 10 minutes (it stayed on "protection off" until the next shift check). The log line after an alert now reads "The alert is over" instead of "Phone reporting again", which was wrong when the alert was not about a silent phone.
