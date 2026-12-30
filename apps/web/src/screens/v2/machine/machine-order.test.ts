@@ -75,7 +75,7 @@ describe("the machine page in Bhaven's order (rows 41 to 48)", () => {
     expect(at(model.verdict.context)).toBeGreaterThan(at('Critical spares'));
     expect(model.keyFigures.map((k) => k.id)).toEqual([
       'age',
-      'floor-area',
+      'uptime',
       'connected-load',
       'running-load',
       'breakdown-hours',
