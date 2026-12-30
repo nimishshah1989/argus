@@ -339,6 +339,27 @@ describe('what HR sees', () => {
     expect(live.people.find((p) => p.personId === WORKER)?.phone?.appVersion).toBe('9.9.9-test');
   });
 
+  it('a crash loop shows on the live list and clears by itself after 10 quiet minutes', async () => {
+    const statusNow = async () =>
+      floorLiveSchema
+        .parse((await call('GET', '/api/v1/floor/live', 'sup')).json())
+        .people.find((p) => p.personId === WORKER)?.status;
+    // a loop 30 min back, normal reports since: over (the live list reads only the newest heartbeat)
+    await phone('POST', '/api/v1/floor/phone/events', token, {
+      events: [
+        ev('app_was_off', 31, { reason: 'crash', seconds: 0 }),
+        ev('phone_check', 30, { passed: false, failed: ['crash_loop'] }),
+        ev('heartbeat', 0, { battery: 70 }),
+      ],
+    });
+    expect(await statusNow()).not.toBe('protection_off');
+    // a loop now, no report after it: a live problem
+    await phone('POST', '/api/v1/floor/phone/events', token, {
+      events: [ev('phone_check', 0, { passed: false, failed: ['crash_loop'] })],
+    });
+    expect(await statusNow()).toBe('protection_off');
+  });
+
   it('keeps notes beside a line, with the writer and time', async () => {
     // The plant day the shift started on (30 min back): between 00:00 and 00:30 in the plant that is yesterday.
     const startedDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(

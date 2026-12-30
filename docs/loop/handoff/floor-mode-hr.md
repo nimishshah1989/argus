@@ -25,6 +25,7 @@
 - Server additions for the screens: people with no phone on the live reply, who linked a phone, Excel for one person.
 - Gap fixes asked by the coordinator 29 Dec: quiet minutes in the last 30 days, link page returns to the log by itself, app version column with older builds tagged (the phone app let WhatsApp through on every build so far, so HR must spot old builds), full Gujarati (needs a native read).
 - 30 Dec demo run: with quiet set to 5 min the list kept "On the floor" for 8 min of silence because "reports late" started at a fixed 10 min. Fixed in PR 1311: the late/quiet marks follow the plant rule, and the heartbeat shrinks to a third of the quiet window (max 300 s).
+- 30 Dec retest on 0.6.x: crash loop never cleared on the live list because it reads no heartbeat lines; PR (this) feeds the newest heartbeat per person to the live list and the person page.
 
 ## Done (pair address fix, 30 Dec)
 

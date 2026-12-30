@@ -146,7 +146,10 @@ export async function personLog(
   const nowShifts: PersonShifts | undefined = d.today
     ? shifts
     : (await shiftsOf(tx, tenantId, [person], now)).get(person.id);
-  const nowLines = all.filter((l) => l.type !== 'heartbeat' && l.at <= now).map(toLogLine);
+  const past = all.filter((l) => l.at <= now);
+  const lastBeat = past.filter((l) => l.type === 'heartbeat').at(-1);
+  // only the newest heartbeat: it tells a crash loop is over (as on the live list)
+  const nowLines = past.filter((l) => l.type !== 'heartbeat' || l === lastBeat).map(toLogLine);
   const told = await linesWithNotes(tx, tenantId, all, d);
   return {
     person: { id: person.id, name: person.name, cell: person.cell },

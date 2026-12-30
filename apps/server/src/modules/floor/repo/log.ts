@@ -80,7 +80,10 @@ export interface LineRow {
   note: string | null;
 }
 
-/** Lines of these people (all, when null) that happened in [from, to), oldest first; heartbeats only when asked. */
+/**
+ * Lines of these people (all, when null) that happened in [from, to), oldest first. Heartbeats when asked, or only
+ * each person's newest one ('newest'): enough to tell a crash loop is over without reading every beat.
+ */
 export async function linesBetween(
   tx: Db,
   tenantId: string,
@@ -88,7 +91,7 @@ export async function linesBetween(
     personIds: readonly string[] | null;
     from: Date;
     to: Date;
-    heartbeats: boolean;
+    heartbeats: boolean | 'newest';
     limit: number;
   },
 ): Promise<LineRow[]> {
@@ -98,10 +101,22 @@ export async function linesBetween(
          FROM floor_log
         WHERE tenant_id = $1 AND at >= $2 AND at < $3
           AND ($4::uuid[] IS NULL OR person_id = ANY($4::uuid[]))
-          AND ($5::boolean OR type <> 'heartbeat')
+          AND ($5::boolean OR type <> 'heartbeat' OR ($7::boolean AND id IN (
+                SELECT DISTINCT ON (person_id) id FROM floor_log
+                 WHERE tenant_id = $1 AND type = 'heartbeat' AND at >= $2 AND at < $3
+                   AND ($4::uuid[] IS NULL OR person_id = ANY($4::uuid[]))
+                 ORDER BY person_id, at DESC)))
         ORDER BY at, received_at, id
         LIMIT $6`,
-      [tenantId, q.from, q.to, q.personIds, q.heartbeats, q.limit],
+      [
+        tenantId,
+        q.from,
+        q.to,
+        q.personIds,
+        q.heartbeats === true,
+        q.limit,
+        q.heartbeats === 'newest',
+      ],
     )
   ).rows as Record<string, unknown>[];
   return rows.map((r) => ({
