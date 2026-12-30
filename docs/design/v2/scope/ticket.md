@@ -272,3 +272,6 @@ Nimish, 15 Dec: every existing page is elevated. Every row above is unchanged.
   with the word it came from. "Looks right" checks every field; changing one field checks only that one (ADR 0332), the others keep their colour and "Looks right" stays; closing without
   checking keeps only what the app is sure of, marked as read by the app. Nothing on the form is taken away; the
   maintenance code box stays.
+- 30 Dec (Bhaven's video, ADR 0396): the full-page ticket's "← Open tickets" becomes Back named for the page the
+  ticket was opened from ("‹ Breakdown log"), returning there with its filters and scroll; with nothing behind it,
+  it still reads "Open tickets" and goes to the Desk. The ticket beside a desk list is unchanged. Nothing removed.

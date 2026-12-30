@@ -153,3 +153,12 @@ The form's photo buttons go once Save is pressed (PR 1183): a photo picked while
 - 29 Dec (ADR 0362): the document number shows only when this company has typed one in its document details; a
   company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
   Nothing was removed.
+
+## Machine types over the table (30 Dec 2026, Bhaven's video, ADR 0396)
+
+| Item                         | Source                          | v2      | Where in v2                                                                                       |
+| ---------------------------- | ------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| Machine category choice      | old log's CNC/Conventional tabs | changed | moved from the top of the page to directly over the table; adds All; each tab shows its row count |
+| Old rows on non-CNC machines | imported Breakdown Log          | changed | shown under their own type (Conventional, Utility, Process), no longer under CNC                  |
+
+Nothing was removed. The cards and chart still follow the type chosen.
