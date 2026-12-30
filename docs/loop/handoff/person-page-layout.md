@@ -9,3 +9,4 @@
   each is already a 52 px tap target. Words, order, controls and behaviour unchanged.
 - Checked: before/after at 1280 px and 390 px in the gallery harness (plant mock + one person); `pnpm ui:check`,
   prettier. Not checked here: full e2e/gallery (CI runs them).
+- Pictures: /mnt/project-files/person-page/ (project files).
