@@ -256,7 +256,7 @@ async function drillRegister(page: Page, code: string): Promise<void> {
 /** What v1 printed for the log, kept: the heading, each machine by its code (the id mapped through the plant's list), a
  * missing cell or location as a dash, a location that stayed as "No change", and the correction on every row for a head. */
 async function expectWhatV1Printed(page: Page, second: string): Promise<void> {
-  await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cell moves' })).toBeVisible();
   await expect(page.getByRole('link', { name: second, exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '— → Cell 2', exact: true })).toBeVisible();
   await expect(page.getByRole('cell', { name: '— → Bay B', exact: true })).toBeVisible();
@@ -364,7 +364,7 @@ test('the cell change log is live on the real server: a head sees the page at it
   await page.setViewportSize({ width: 1440, height: 900 });
   await signIn(page, 'head');
   await page.goto('/analytics/machines?screen=cell-change-log');
-  await expect(page.getByRole('heading', { level: 1, name: 'Cell change log' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Cell moves' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Machines', exact: true })).toHaveAttribute(
     'aria-current',
     'page',

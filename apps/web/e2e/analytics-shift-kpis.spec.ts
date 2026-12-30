@@ -372,7 +372,7 @@ async function openShiftKpis(page: Page): Promise<Locator> {
   await expect(
     tabs.getByRole('button', { name: 'Breakdown explorer', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('heading', { level: 1, name: 'Shift-calendar KPIs' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Shift KPIs' })).toBeVisible();
   // The compare row: the platform's frozen cell beside the working-hour basis.
   const part = await partOf(page);
   const compare = part.getByRole('region', {
@@ -461,7 +461,7 @@ test('an old v1 link to the shift screen opens the screen with the rows of its f
   await page.goto(`/analytics/breakdowns?screen=shift-kpis&drill=${link}`);
   await expect(page).toHaveURL(/screen=shift-kpis/);
   await expect(page).not.toHaveURL(/drill=/);
-  await expect(page.getByRole('heading', { level: 1, name: 'Shift-calendar KPIs' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Shift KPIs' })).toBeVisible();
 });
 
 test('an operator is refused the shift-calendar screen', async ({ page }) => {

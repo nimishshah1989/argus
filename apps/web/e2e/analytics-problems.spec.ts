@@ -108,7 +108,7 @@ test('a head opens A10, sees its eight KPIs and both charts, sorts the groups an
     'aria-pressed',
     'true',
   );
-  await expect(page.getByRole('heading', { level: 1, name: 'Problem Analysis' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Problems', exact: true })).toBeVisible();
 
   // The 4 page KPIs and the 4 what-if KPIs, every label and value from the key (all in "All the numbers", ADR 0072,
   // the what-if ones behind a fold inside it).

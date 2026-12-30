@@ -147,7 +147,7 @@ export const WIDE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       ...MENU,
-      'h2: Company',
+      'h2: Name, logo and time zone',
       'h3: Details',
       'input: ',
       'select: EnglishGujar',
@@ -209,7 +209,7 @@ export const WIDE_LISTS: [string, string[]][] = [
   ],
   [
     '/settings/glossary',
-    [...SHELL, ...MENU, 'h2: Glossary', 'button: Add term', 'button: Upload from '],
+    [...SHELL, ...MENU, "h2: The plant's own words", 'button: Add term', 'button: Upload from '],
   ],
   [
     '/settings/registers',
@@ -254,7 +254,7 @@ export const WIDE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       ...MENU,
-      'h2: PM setup',
+      'h2: PMs per machine type',
       'button: Lathe (1)',
       'h2: PMs of Lathe',
       'button: Add a PM typ',
