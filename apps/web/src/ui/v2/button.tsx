@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Icon, type IconName } from './icons.js';
+import { AppLink } from './ref-link.js';
 
 /**
  * The three tiers every action wears (ADR 0150), the same on every screen:
@@ -72,10 +73,10 @@ export function LinkButton({
   children: ReactNode;
 }) {
   return (
-    <a className={tierClass(tier, small)} href={href}>
+    <AppLink className={tierClass(tier, small)} href={href}>
       {icon ? <Icon name={icon} size={16} /> : null}
       {children}
-    </a>
+    </AppLink>
   );
 }
 

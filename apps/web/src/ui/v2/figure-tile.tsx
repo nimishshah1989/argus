@@ -4,6 +4,7 @@ import { DrillOpenContext, stretchOf, useDestination, type Drill } from './drill
 import { Icon } from './icons.js';
 import { useTick } from './motion.js';
 import type { Status } from './status.js';
+import { AppLink } from './ref-link.js';
 
 export type FigureData = {
   id: string;
@@ -64,14 +65,14 @@ export function FigureTile({ figure }: { figure: FigureData }) {
         <p className="v2-kpi-meaning">{figure.sub}</p>
       ) : null}
       {link ? (
-        <a
+        <AppLink
           className="v2-ref v2-kpi-link"
           href={link.href}
           aria-label={`${figure.label}: ${link.label}`}
         >
           {link.label}
           <Icon name="chevronRight" size={12} />
-        </a>
+        </AppLink>
       ) : null}
     </section>
   );

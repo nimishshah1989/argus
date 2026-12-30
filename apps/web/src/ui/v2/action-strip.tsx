@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import { AppLink } from './ref-link.js';
 
 /** How urgent a strip is (ADR 0036 R2): high wears the bad status, medium watch, low neutral. */
 export type Severity = 'high' | 'medium' | 'low';
@@ -40,10 +41,10 @@ export function ActionStrips({ strips }: { strips: Strip[] }): ReactElement | nu
   return (
     <div className="v2-strips">
       {kept.map((s) => (
-        <a key={s.key} className="v2-strip" data-severity={s.severity} href={s.href}>
+        <AppLink key={s.key} className="v2-strip" data-severity={s.severity} href={s.href}>
           <strong>{s.count}</strong> {s.what}
           <span className="v2-strip-link">{s.link}</span>
-        </a>
+        </AppLink>
       ))}
     </div>
   );
