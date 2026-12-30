@@ -28,7 +28,7 @@ describe('the Breakdown log names the type of a non-CNC machine in its rows', ()
     expect(extra.rows.every((row) => row.group === undefined)).toBe(true);
   });
 
-  it("moves a history row on a machine outside CNC to the other log under its type, losing none", () => {
+  it('moves a history row on a machine outside CNC to the other log under its type, losing none', () => {
     const before = run(ENGINE_DATA);
     const at = 0;
     const reportOf = (log: Log) => log.pages[0]!.tables[0]!.rowTicketIds[at];
