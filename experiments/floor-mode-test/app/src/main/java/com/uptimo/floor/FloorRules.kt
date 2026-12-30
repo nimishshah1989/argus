@@ -209,6 +209,14 @@ object FloorRules {
     fun realLaunchers(homeHandlers: List<String>, settingsApps: Set<String>): Set<String> =
         homeHandlers.filter { it !in settingsApps && it != "com.android.settings" }.toSet()
 
+    /**
+     * Whether the roster may start the shift now. Not if the worker already ended a shift inside
+     * this roster window: a restart or app update after "Leave without a code" restarted blocking
+     * at home (emulator, 30 Dec).
+     */
+    fun rosterMayStart(rosterStart: Long, rosterEnd: Long, now: Long, shiftEndedAt: Long): Boolean =
+        rosterStart in 1..now && now < rosterEnd && shiftEndedAt < rosterStart
+
     enum class CodeAction { START_SHIFT, START_BREAK, END_BREAK, CHECK_OUT, ALREADY_ON, NO_SHIFT }
 
     /** What a valid scanned code does, given whether a shift is running. */

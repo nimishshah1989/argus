@@ -38,6 +38,7 @@ object Shifts {
             p.log("Exited without a code ($where)")
         } else p.log("Shift time over")
         p.shiftOn = false
+        p.shiftEndedAt = System.currentTimeMillis()
         p.breakUntil = 0
         UsageWatchService.stop(c)
     }

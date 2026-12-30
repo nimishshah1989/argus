@@ -26,13 +26,15 @@ object Roster {
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(c))
         } catch (e: SecurityException) { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(c)) }
         // A roster shift already running (phone linked mid-shift, or restarted): start it now.
-        if (p.rosterStart in 1..now && now < p.rosterEnd) startFromRoster(c)
+        if (FloorRules.rosterMayStart(p.rosterStart, p.rosterEnd, now, p.shiftEndedAt)) startFromRoster(c)
     }
 
     fun startFromRoster(c: Context) {
         val p = Prefs(c)
         if (p.deviceToken.isEmpty() || p.notAtWorkDay == Shifts.dayKey(System.currentTimeMillis())) return
         if (p.shiftOn && p.mode() != FloorRules.Mode.SHIFT_ENDED) return
+        val now = System.currentTimeMillis()
+        if (p.rosterStart in 1..now && p.shiftEndedAt >= p.rosterStart) return
         Shifts.start(c, "roster")
     }
 }

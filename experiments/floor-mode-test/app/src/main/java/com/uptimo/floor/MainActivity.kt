@@ -292,6 +292,7 @@ class MainActivity : AppCompatActivity() {
     private fun endShift(event: String) {
         if (prefs.shiftOn) prefs.log(if (prefs.mode() == FloorRules.Mode.SHIFT_ENDED) "Shift time over" else event)
         prefs.shiftOn = false
+        prefs.shiftEndedAt = System.currentTimeMillis()
         prefs.breakUntil = 0
         UsageWatchService.stop(this)
         refresh()

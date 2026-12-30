@@ -169,6 +169,11 @@ class Prefs(context: Context) {
     fun setBankResult(pkg: String, result: String) = sp.edit().putString("bank_$pkg", result).apply()
 
     /** Local log of on, off, break and check events only. Never which apps were used. */
+    /** When the last shift was ended by the worker (exit code or leaving without it). */
+    var shiftEndedAt: Long
+        get() = sp.getLong("shift_ended_at", 0)
+        set(v) = sp.edit().putLong("shift_ended_at", v).apply()
+
     /** Times of recent crashes, for spotting a crash loop. */
     var crashTimes: List<Long>
         get() = (sp.getString("crash_times", "") ?: "").split(',').mapNotNull { it.toLongOrNull() }

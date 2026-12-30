@@ -83,3 +83,13 @@ class OtherSpaceTest {
         org.junit.Assert.assertEquals(setOf("a/X"), FloorRules.visibleAfter(emptySet(), listOf("a/X" to R, "a/X" to P)))
     }
 }
+
+class RosterRestartTest {
+    @Test fun leftShiftIsNotRestartedByRoster() {
+        val start = 1_000L; val end = 10_000L
+        assertTrue(FloorRules.rosterMayStart(start, end, 2_000, shiftEndedAt = 0))
+        assertFalse(FloorRules.rosterMayStart(start, end, 6_000, shiftEndedAt = 5_000)) // left at 5,000, phone restarted at 6,000
+        assertTrue(FloorRules.rosterMayStart(20_000, 30_000, 21_000, shiftEndedAt = 5_000)) // next day's shift
+        assertFalse(FloorRules.rosterMayStart(start, end, 11_000, shiftEndedAt = 0)) // roster over
+    }
+}
