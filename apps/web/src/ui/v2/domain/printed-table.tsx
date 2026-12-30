@@ -18,6 +18,7 @@ import {
 import type { Meaning, TakeawayData } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
 import { DownloadExcel } from '../download-excel.js';
+import { groupedCount } from '../format.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
 import { fileOf, printedSheet } from './printed-sheet.js';
 import { deltaTone } from '../table-rhythm.js';
@@ -49,10 +50,11 @@ export type PrintedTable = {
 
 type Row = { id: string; cells: PrintedCell[] };
 
-function content(cell: PrintedCell) {
+function content(cell: PrintedCell, numeric = false) {
   if (cell.chips.length === 0) {
     const tone = deltaTone(cell.text);
-    return tone ? <span className={`v2-seg v2-seg-${tone}`}>{cell.text}</span> : cell.text;
+    const text = numeric ? groupedCount(cell.text) : cell.text;
+    return tone ? <span className={`v2-seg v2-seg-${tone}`}>{text}</span> : text;
   }
   return (
     <div className="v2-row v2-gap-6">
@@ -127,7 +129,7 @@ export function PrintedDataTable({
     ...(meaning?.column === at
       ? { meaning: { ...meaning, value: (r: Row) => Number(r.cells[at]?.sort) } }
       : {}),
-    cell: (r) => (r.cells[at] ? content(r.cells[at]) : null),
+    cell: (r) => (r.cells[at] ? content(r.cells[at], h.numeric) : null),
   }));
   const cut = cutOf(table, rows);
   return (
