@@ -1,3 +1,4 @@
+import { DEFAULT_PROFILE, type AnalyticsProfile } from '@uptimo/shared';
 import type { ListSeed, MachineSeed, PersonSeed, SeedResult } from './cosmos-data.js';
 import type { MappedPmPlan } from './pm-plans.js';
 import { PM_FORMS, type PmFormCode } from './pm-forms.js';
@@ -20,6 +21,14 @@ export const DEMO_NAME = 'Demo Precision Works';
 export const TRIAL_PLAN = 'trial:';
 export const DEMO_TIME_ZONE = 'Asia/Kolkata';
 export const SEED = 20261214;
+/**
+ * The demo's analytics profile: the product defaults, with a lost machine hour valued at ₹1,000 (Bhaven, 30 Dec) so
+ * the money screens, brochure and website show the same invented figures. Real companies keep the product default.
+ */
+export const DEMO_PROFILE: AnalyticsProfile = Object.freeze({
+  ...DEFAULT_PROFILE,
+  mmThroughput: 1000,
+});
 const DAY_MS = 86_400_000;
 
 /** A small fixed-seed generator (mulberry32): the same numbers on every machine and every run. */

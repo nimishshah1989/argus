@@ -32,6 +32,7 @@ import { demoLive, type AppBuilder, type LiveReport } from './demo-live.js';
 import {
   DEMO_FLOOR_PHONE,
   DEMO_NAME,
+  DEMO_PROFILE,
   DEMO_SLUG,
   DEMO_TIME_ZONE,
   TRIAL_PLAN,
@@ -186,7 +187,11 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     // a prospect's trial is a real company and gets no consent it has not signed.
     const consents: [string, unknown][] = [['speech.consent', DEMO_SPEECH_CONSENT]];
     if (!options.company) consents.push(['ai.consent', DEMO_AI_CONSENT]);
-    await insertSettings(client, tenantId, [...settings, ...consents]);
+    // The demo's money screens value a lost hour at ₹1,000 (Bhaven, 30 Dec); a trial sets its own, from the default.
+    const profile: [string, unknown][] = options.company
+      ? []
+      : [['analytics.profile', DEMO_PROFILE]];
+    await insertSettings(client, tenantId, [...settings, ...consents, ...profile]);
     await insertPmPlans(client, tenantId, plant.pmPlans, DEMO_TIME_ZONE);
     // ADR 0280: invented maker specs per CNC model, so Capacity by size has something to show.
     for (const model of demoModels(plant.machines, `${options.asOf}T09:00:00.000Z`))
