@@ -188,10 +188,17 @@ function categoryTable(list: readonly MachineRow[], asOf: string): RegisterTable
   return { title: 'By Category', header: ['Category', 'Machines', 'Avg Age', 'Power (KVA)'], rows };
 }
 
+/**
+ * A robot: a machine in the plant's own Robot segment, or a CNC machine of category Robot as the old export files it
+ * (ADR 0399). It shows on the Robots page and never in the CNC count.
+ */
+const isRobot = (machine: MachineRow): boolean =>
+  machine.segment === 'Robot' || (machine.segment === 'CNC' && machine.category === 'Robot');
+
 /** The five register lists the platform shows, each with its own page. */
 function pages(data: EngineData, asOf: string): RegisterPage[] {
   const cnc = data.machines.filter((machine) => machine.segment === 'CNC');
-  const robots = cnc.filter((machine) => machine.category === 'Robot');
+  const robots = data.machines.filter(isRobot);
   const conv = data.machines.filter((machine) => machine.segment === 'Conventional');
   const proc = data.machines.filter((machine) => machine.segment === 'Process');
   const util = data.machines.filter((machine) => machine.segment === 'Utility');
@@ -291,6 +298,7 @@ export const registers: Computer = ({ data, asOf }) => {
     ...data.machines.filter((machine) => machine.segment === 'Process'),
     ...data.machines.filter((machine) => machine.segment === 'Utility'),
     ...data.machines.filter((machine) => machine.segment === 'DG'),
+    ...data.machines.filter((machine) => machine.segment === 'Robot'),
   ];
   if (lists.length === 0) return { value: null, drillIds: [] };
   return {
