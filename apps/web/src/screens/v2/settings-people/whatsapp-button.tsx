@@ -1,8 +1,9 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { LoginAdmin, PersonAdmin } from '@uptimo/shared/people';
+import { getMe } from '../../../api.js';
 import { patchLogin } from './access-save.js';
 import { personHref } from './access-cell.js';
 import { onPhone, simplePassword, whatsappNumber, whatsappUrl } from './whatsapp-login.js';
@@ -100,16 +101,52 @@ function Missing({ person, step }: { person: PersonAdmin; step: Step }) {
   );
 }
 
+/** What happened: the error, the link to open when the browser blocked the window, or "opened". */
+function Result(p: { error: Error | null; blockedUrl: string | null; sent: boolean }) {
+  const { t } = useTranslation();
+  const { error, blockedUrl, sent } = p;
+  return (
+    <>
+      {error ? (
+        <span role="alert" className="v2-sub">
+          {error.message}
+        </span>
+      ) : null}
+      {blockedUrl ? (
+        <a href={blockedUrl} target="_blank" rel="noreferrer noopener" className="v2-sub">
+          {t('people.whatsapp.open')}
+        </a>
+      ) : sent ? (
+        <span role="status" className="v2-sub">
+          {t('people.whatsapp.done')}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * "WhatsApp" in a People row (30 Dec, Nimish): sets a new simple password for this person and opens WhatsApp on
  * their number with the site, user ID and password typed in; the admin presses send in WhatsApp. The window is
  * opened inside the tap, before the password is saved, so the browser does not block it as a pop-up.
  */
 export function WhatsAppLogin(p: { person: PersonAdmin; logins: readonly LoginAdmin[] }) {
+  // Never on the admin's own row: it would replace their own password and sign them out.
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
+  const login = ownLogin(p.logins, p.person.id);
+  if (!me.data || (login && me.data.user.username === login.username)) return null;
+  return <WhatsAppButton {...p} login={login} />;
+}
+
+function WhatsAppButton(p: {
+  person: PersonAdmin;
+  logins: readonly LoginAdmin[];
+  login: LoginAdmin | undefined;
+}) {
   const { t } = useTranslation();
   const [step, setStep] = useState<Step>('idle');
   const [sent, setSent] = useState(false);
-  const login = ownLogin(p.logins, p.person.id);
+  const login = p.login;
   const number = whatsappNumber(p.person.phone);
   const { send, go, blockedUrl } = useSendLogin(p.person, number);
   const run = (l: LoginAdmin) =>
@@ -147,20 +184,7 @@ export function WhatsAppLogin(p: { person: PersonAdmin; logins: readonly LoginAd
         </button>
       )}
       <Missing person={p.person} step={step} />
-      {send.error ? (
-        <span role="alert" className="v2-sub">
-          {send.error.message}
-        </span>
-      ) : null}
-      {blockedUrl ? (
-        <a href={blockedUrl} target="_blank" rel="noreferrer noopener" className="v2-sub">
-          {t('people.whatsapp.open')}
-        </a>
-      ) : sent ? (
-        <span role="status" className="v2-sub">
-          {t('people.whatsapp.done')}
-        </span>
-      ) : null}
+      <Result error={send.error} blockedUrl={blockedUrl} sent={sent} />
     </span>
   );
 }
