@@ -309,17 +309,18 @@ test('a head opens a register page, the cell change log and a machine page that 
   await expect(page.getByRole('heading', { name: FULL.code, exact: true })).toBeVisible();
   await expect(page.getByRole('main').getByText('Cosmos', { exact: true })).toBeVisible();
   await expect(page.getByText('CVM-800', { exact: true })).toBeVisible();
-  await expect(page.getByText('10.00 m²', { exact: true })).toBeVisible();
+  // Nimish, 30 Dec: Uptime took the floor area's card; the window's dates sit under it.
+  await expect(page.getByText('Uptime', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Hours not lost to breakdowns, /)).toBeVisible();
   await expect(page.getByText('4.20 kVA', { exact: true })).toBeVisible();
   // Bhaven's review row 43: no breakdown count tile up top; the count sits in the breakdown summary, last (row 48).
   await expect(page.getByText(/ has had 27 breakdowns, /)).toBeVisible();
   await expect(page.getByText('Tool declamp problem', { exact: true })).toBeVisible();
   await expect(page.getByText('10 of 10 fields', { exact: true })).toBeVisible();
 
-  // A machine with no length, width or purchase date says so, never a fabricated number.
+  // A machine with no purchase date says so, never a fabricated number (floor area left the page, 30 Dec).
   await page.goto(`/analytics/machines/${PARTIAL.id}`);
   await expect(page.getByRole('heading', { name: PARTIAL.code, exact: true })).toBeVisible();
-  await expect(page.getByText('Length and width are not recorded', { exact: true })).toBeVisible();
   await expect(
     page.getByText('No purchase date or year is recorded', { exact: true }),
   ).toBeVisible();
