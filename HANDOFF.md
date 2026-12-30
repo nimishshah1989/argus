@@ -2,22 +2,20 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
+**Updated:** 2026-12-30 · **By:** project thread "Review and fix every screen's design" · **Branch:** claude/project-thread-yj8ftn
 
-## This PR (1306): AI consent per feature, recorded with its letter (ADR 0381)
+## This PR (1308): rupee amounts right-aligned like the other numbers
 
-- `ai.consent.features` (optional): a granted consent opens only the listed features; absent = every feature.
-  `gateRealCalls(tx, tenant, config, feature)`: every caller names its feature.
-- `pnpm ai:consent <slug> --letter <pdf|jpg|png> --signed-on <day> --by <admin> [--features machine_plate]`
-  (`--withdraw`); letter kept as a `document` file "AI consent letter"; audit `ai.consent.record|withdraw`.
-- Demo: reset.sh copies `/argus-demo/anthropic-api-key`; Bedrock on only with `bedrock-api-key` + `ai-price-input`
-  - `ai-price-output` (missing prices stop the server). The invented demo company has AI consent; trials none.
-- Plate reading needs Bedrock ap-south-1 and an `in.` model profile (inference stays in Mumbai/Hyderabad).
-- Seed: plan/ai-consent-seed (ADR 0381, RESERVED, apps/server/test/ai-consent.test.ts).
+- screens/v2/printed-page/table.ts: a rupee amount ("₹ 1.84 cr", "₹ 61.43 lakh", "₹ 83,432") counts as numeric
+  (right-aligned) and sorts by the rupees it stands for. Printed text unchanged. Seen on Money Matters.
+- Daytime shared rounds live on all three sites (d42b4a3): 1294 empty commentary, 1296 Category 9rem,
+  1298 one decimal style per bar series, 1299 no empty action column, 1302 pinned-edge shadow (table-fit
+  `data-more`, rhythm 37), 1305 short first column hugs its values (rhythm 38). Polish only.
 
 ## Next
 
-- Nimish: keys (switch-on guide /mnt/project-files/machine-photos/switch-on.md), Bhaven's signed letter
-  (consent-letter.pdf there). Then `pnpm ai:consent cosmos ... --features machine_plate` on the Cosmos server.
-- "Add photos" button on the machine page (address already works: ?photos=<machine id>).
-- Accuracy on ~30 real plates from Bhaven. Unverified: no real Bedrock or Anthropic call made from here.
+- Today downtime drill: "Top 50%" ("Yes") takes ~500 px; its sort value isn't text, so table-rhythm
+  columnWidths never marks it short.
+- Drill dates print 24-03-2026 while reports print 18-Nov-2026 (the drill's own formatter).
+- Phone Logins: Role half under the pinned Edit / Switch off buttons; needs phone tables as cards (Needs Nimish).
+- The machines-from-photos handoff (PR 1306) is in that thread's notes: keys, Bhaven's letter, ai:consent on Cosmos.
