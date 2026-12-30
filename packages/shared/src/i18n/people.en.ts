@@ -186,7 +186,8 @@ export const peopleEn = {
   'people.whatsapp.noPhone': 'No mobile number.',
   'people.whatsapp.badPhone': 'This mobile number cannot be used.',
   'people.whatsapp.addPhone': 'Add it',
-  'people.whatsapp.noLogin': 'No login yet.',
+  'people.whatsapp.newLogin': 'Make a login for {{name}} and send it on WhatsApp',
+  'people.whatsapp.create': 'Make login and send',
   'people.whatsapp.open': 'Open WhatsApp',
   'people.whatsapp.done': 'Opened in WhatsApp. Press send there.',
   'people.whatsapp.message':

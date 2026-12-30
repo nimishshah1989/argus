@@ -1,0 +1,1 @@
+Settings > People: the WhatsApp button also works for a person with no login. It proposes a user ID (the company pattern with the employee code, or from the name) and a level, both changeable, then makes the login and opens WhatsApp in one step.

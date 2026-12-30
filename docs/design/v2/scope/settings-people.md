@@ -96,3 +96,13 @@ Nimish 17:57Z: Bhaven already uses this page, so nothing moves; only the look is
 Notes: nothing moves or is removed. The message (site, user ID, password) is built in the browser and goes only to
 WhatsApp (Web on a desk, the app on a phone); the server sees the usual "new temporary password" call, so the password
 stays out of our logs, audit lines and addresses. The person still chooses their own password at first sign-in.
+
+## Send a login on WhatsApp to a person with no login (30 Dec 2026)
+
+| Item                                      | Source         | v2    | Where in v2                                                                                                      |
+| ----------------------------------------- | -------------- | ----- | ---------------------------------------------------------------------------------------------------------------- |
+| Make the login in the same tap            | Nimish, 30 Dec | added | row shows the proposed user ID and a level (Operator to Plant head), both changeable, then "Make login and send" |
+| User ID follows the company's own pattern | coordinator    | added | prefix + employee code when most logins follow it (Cosmos: cepl + code), else first name + initial               |
+
+Notes: Engineer and Admin are still given on the person's page, where their rights are shown. The People reply now
+carries the HR employee code (read only, never edited on this page).
