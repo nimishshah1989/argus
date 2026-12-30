@@ -282,3 +282,39 @@
     };
   });
 })();
+
+// "Watch a factory day": the whole film in a dialog, loaded only when asked for.
+(function () {
+  var btns = document.querySelectorAll('[data-film]');
+  if (!btns.length) return;
+  var dlg, vid;
+  function build() {
+    dlg = document.createElement('dialog');
+    dlg.className = 'film-dlg';
+    dlg.setAttribute('aria-label', 'Our film of one factory day, 2 minutes 10 seconds, no sound');
+    dlg.innerHTML =
+      '<div class="fd-top"><p>One factory day, from the first stop to the evening. No sound.</p>' +
+      '<button class="fd-x" type="button" aria-label="Close the film">Close</button></div>' +
+      '<video controls playsinline preload="none" poster="film/day-poster.webp">' +
+      '<source src="film/day.mp4" type="video/mp4"></video>';
+    document.body.appendChild(dlg);
+    vid = dlg.querySelector('video');
+    dlg.querySelector('.fd-x').addEventListener('click', function () {
+      dlg.close();
+    });
+    dlg.addEventListener('click', function (e) {
+      if (e.target === dlg) dlg.close();
+    });
+    dlg.addEventListener('close', function () {
+      vid.pause();
+    });
+  }
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!dlg) build();
+      dlg.showModal();
+      var pr = vid.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    });
+  });
+})();

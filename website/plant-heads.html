@@ -10,7 +10,7 @@
     />
     <link rel="icon" href="img/favicon.svg" />
     <link rel="stylesheet" href="tokens.css?v=20261230" />
-    <link rel="stylesheet" href="site.css?v=20261230" />
+    <link rel="stylesheet" href="site.css?v=20261230b" />
   </head>
   <body class="inner">
     <div class="dark">
@@ -73,7 +73,15 @@
                 <source src="film/costs.mp4" type="video/mp4" />
               </video>
             </div>
-            <figcaption>A scene from our film of one factory day.</figcaption>
+            <figcaption>
+              A scene from our film of one factory day.<button
+                class="film-cap-btn"
+                type="button"
+                data-film
+              >
+                Watch the whole film (2:10)
+              </button>
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -120,9 +128,9 @@
               <div class="c-m">
                 <div
                   class="pl dk"
-                  style="--ar: 3.446; --arm: 1.8"
+                  style="--ar: 3.181; --arm: 1.8"
                   data-delay="0"
-                  data-seq='[{"s": "p/management-hours-priced-v3.webp", "d": 3000, "r": [0.135, 0.18, 0.555, 0.375]}, {"s": "p/management-hours-priced-v3.webp", "d": 4200, "r": [0.14, 0.435, 0.975, 0.8227]}]'
+                  data-seq='[{"s": "p/management-hours-priced-v3.webp", "d": 3000, "r": [0.135, 0.173, 0.555, 0.3843]}, {"s": "p/management-hours-priced-v3.webp", "d": 4200, "r": [0.14, 0.43, 0.975, 0.85]}]'
                   data-seq-m='[{"s": "p/management-hours-priced-v3.webp", "d": 3000, "r": [0.133, 0.216, 0.342, 0.4018]}, {"s": "p/management-hours-priced-v3.webp", "d": 3000, "r": [0.347, 0.216, 0.556, 0.4018]}]'
                   role="img"
                   aria-label="What one machine-hour earns, then money lost by problem, with tool-change errors the largest."
@@ -256,7 +264,7 @@
       </footer>
     </div>
     <script src="form.js?v=20261230"></script>
-    <script src="site.js?v=20261230"></script>
+    <script src="site.js?v=20261230b"></script>
     <script>
       (function () {
         var v = document.querySelector('.film video');

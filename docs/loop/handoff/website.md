@@ -1,20 +1,24 @@
-# Handoff: public website v3 at uptimo.parallaxindia.com (30 Dec 2026)
+# Handoff: public website, film button and Plant heads chart (30 Dec 2026)
 
-- `website/` is now the 12-page design C site (dark, story first): index, breakdowns, pm, machines, chat, costs,
-  safety, who, and four role pages under "Who it's for": operators, supervisors, technicians (with engineers),
-  plant-heads. Plain HTML/CSS/JS, no build. Each page: a film scene hero, then a bento of moving app screens
-  (step players with highlight boxes), then the "Book a demo" form.
-- Decision (Nimish, 30 Dec 08:29 IST "go ahead and build it out"; 30 Dec 05:02Z go-live yes; role pages asked
-  04:35Z). The old one-page site (commit d7203b4) is the rollback.
-- Screens: demo company only. The role pages and Breakdowns follow one daytime stop (VC-07, BD-0559, 10:11 to
-  10:23 IST) acted out on a local copy of the demo. Claims follow the marketing claims list (no result numbers,
-  phone app "In testing", voice "Hindi or English, or your own language on request").
-- Colours: every colour is in `website/tokens.css`; `site.css` uses only `var(--…)` (loop-guard rule).
-- `infra/website/deploy.sh`: the `--delete` sync now skips the backups kept in the bucket (`_backup-*`, `_v2-*`,
-  `_live-*`). Before this change a deploy would have deleted them.
-- Checked here: every card's resting frames at 1440 and 390 (Playwright), full pages at 1440, pixel-identical
-  render after the token move and after prettier; eslint and prettier clean on `website/`.
-- Not checked here: the deploy itself and the live form POST (they run from Nimish's Mac with AWS access; see
-  `infra/website/README.md`).
-- Open: the manpower planner and "who responded" views are left off (empty or broken on the demo); a clean full
-  film for a "Watch a factory day" button is not ready.
+- v3 (PR 1312) went live at https://uptimo.parallaxindia.com at 05:29Z on 30 Dec, from 6be9f42. The old
+  one-page site is backed up on Nimish's Mac (`~/argus-backups/website-live-202612301059`) and in the bucket under
+  `_live-20261230/`. Rollback: sync that backup back, or `git checkout d7203b4 -- website && ./deploy.sh`.
+- This change:
+  - "Watch a factory day" button on Home and a "Watch the whole film (2:10)" link under every inside page's film
+    scene. They open the whole silent film (`website/film/day.mp4`, 1280x720 H.264, 8.6 MB, 130 s) in a
+    `<dialog>` built by `site.js` on the first click. Nothing loads until then (`preload="none"`). Escape, Close
+    or a click outside closes it and pauses the film.
+  - The film is the website version from the film thread (`uptimo-v5-web.mp4`: demo tag removed, result lines
+    reworded), re-encoded for the web. There's no WebM copy, because H.264 MP4 plays in every current browser
+    and keeps the repo smaller.
+  - Plant heads, "Hours lost, in rupees": the second frame cut off the chart's bottom axis label. The frame is now
+    a little taller (`A_HP2` in the generator).
+  - `site.css` and `site.js` are now `?v=20261230b`, so browsers that cached this morning's copy pick up the new
+    ones.
+- Checked here: Playwright at 1440 and 390. The button opens the dialog, the film plays (130.2 s), Escape and
+  Close shut it and pause the film, and there are no console errors. The Plant heads frame now shows the axis
+  label. eslint and prettier are clean, and site.css has no raw colours.
+- Known flaw in the film (not the site): at 1:48 the Warranty/AMC table in the captured app screen shows the
+  "Kind" column heading twice. It needs a re-cut by the film thread.
+- Deploy runs from Nimish's Mac (`~/argus-website`, `AWS_PROFILE=uptimo-tf`; if the sign-in has expired:
+  `aws login --profile argus-demo`).
