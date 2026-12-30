@@ -75,6 +75,19 @@ function keep(table: HTMLTableElement): void {
   if (fitted && box.scrollWidth > box.clientWidth) for (const th of kept) th.style.minWidth = '';
 }
 
+/**
+ * A table far too wide scrolls under its pinned row buttons, and its last column ("Q1 avg") sat hidden there with
+ * nothing to say more was to the right (30 Dec sweep). While columns are hidden past the buttons, the table is marked
+ * `data-more` and the pinned column casts a shadow over them (rhythm.css 37); scrolled to the end, the shadow goes.
+ */
+function more(table: HTMLTableElement): void {
+  const box = table.parentElement;
+  if (!box) return;
+  const hidden = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
+  if (hidden) table.dataset.more = '';
+  else delete table.dataset.more;
+}
+
 function fit(): void {
   for (const table of document.querySelectorAll<HTMLTableElement>(
     'table.v2-table:not([data-tight])',
@@ -92,6 +105,7 @@ function fit(): void {
     'table.v2-table:not([data-kept])',
   ))
     keep(table);
+  for (const table of document.querySelectorAll<HTMLTableElement>('table.v2-table')) more(table);
 }
 
 let queued = false;
@@ -107,6 +121,15 @@ function soon(): void {
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
   new MutationObserver(soon).observe(document.documentElement, { subtree: true, childList: true });
   // A new width starts over: a table that fits now loses the mark, one that no longer fits gets it.
+  // Scrolling a table sideways shows or clears its edge shadow (a scroll does not bubble, so listen while capturing).
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      const table = (event.target as Element | null)?.querySelector?.(':scope > table.v2-table');
+      if (table instanceof HTMLTableElement) more(table);
+    },
+    { capture: true, passive: true },
+  );
   window.addEventListener('resize', () => {
     for (const table of document.querySelectorAll<HTMLElement>(
       'table.v2-table:is([data-tight], [data-room], [data-kept])',

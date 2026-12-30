@@ -547,3 +547,21 @@
 .v2-app .v2-table:not(:has(td.v2-row-action > *)) :is(td, th).v2-row-action:empty {
   display: none;
 }
+
+/* 37. A table far too wide scrolls under its pinned row buttons; its last columns sat hidden there with nothing to say
+   more was to the right (30 Dec sweep). While columns are hidden past the buttons (table-fit `data-more`), the pinned
+   column casts a soft shadow over them (a cell's own box-shadow is not drawn in a collapsed table); scrolled to the
+   end, it goes. */
+.v2-app .v2-table[data-more] :is(th, td).v2-row-action::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  right: 100%;
+  width: 12px;
+  pointer-events: none;
+  background: linear-gradient(
+    to left,
+    color-mix(in srgb, var(--color-v2-scrim) 35%, transparent),
+    transparent
+  );
+}
