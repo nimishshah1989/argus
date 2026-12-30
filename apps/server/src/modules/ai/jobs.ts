@@ -42,6 +42,7 @@ function converseOf(config: AiConfig | null): Own | null {
     model: config.model,
     maxOutputTokens: config.maxOutputTokens,
     timeoutMs: config.timeoutMs,
+    ...(config.signing ? { signing: config.signing } : {}),
   });
   return { config, provider };
 }
