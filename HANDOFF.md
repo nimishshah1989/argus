@@ -1,18 +1,16 @@
 # HANDOFF
 
-_Overwritten at the end of every session. Keep under 30 lines. Facts only._
+_Overwritten every session._
 
-**Updated:** 2026-12-30 · **By:** project thread "Write the Uptimo brochures" · **Branch:** claude/project-thread-hav9zh
+**Updated:** 30 Dec 2026, design sweep thread (PR 1327).
 
-## This PR: the demo values a lost machine hour at ₹1,000
+## This PR (1327): Services heading, ranked tables on a phone
 
-- Bhaven, 30 Dec 12:34 IST: the invented demo company's "Throughput per machine hour" is ₹1,000, not ₹1,800, so the
-  money screens, brochure, guide and website show one set of figures (617 h × ₹1,000 = ₹6.17 lakh).
-- `DEMO_PROFILE` (seed/demo-data.ts) = product defaults with `mmThroughput: 1000`, written as the demo's
-  `analytics.profile` setting by `createDemo`. Prospect trials and real companies keep the product default (₹1,800).
-- Seed: plan/demo-hour-value-seed (new test apps/server/test/demo-hour-value.test.ts).
+- Settings > Services "All service lines": first column (the service type) now headed "Service" (`plant.registers.service`), so "Kind" no longer appears twice. Form, filter and upload template keep "Kind"; uploads still match.
+- Phone cards: `asCards` (ui/v2/data-table.tsx) keeps rows when the first column is headed "#" (Annual "Where the downtime comes from").
+- Kept on purpose: the sort strip above real card lists (sorting must work on phones) and the kit's 640 px table scroll box.
 
 ## Next
 
-- After merge + deploy, the nightly demo reset writes the new profile. Until then the live demo still shows ₹1,800;
-  an admin can set it now in Settings, Analytics profile, "Throughput per machine hour".
+- Confirm live on demo, Cosmos and Resource; analytics thread re-walks Annual at 390 px.
+- Trap: `git add -A` in a worktree commits node_modules links and breaks CI install; add files by name.
