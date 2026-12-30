@@ -93,7 +93,7 @@ export type HistoryLine = {
 };
 
 export type TicketModel = {
-  /** "Open tickets" back to `/desk`. */
+  /** The Desk's Open list (`/desk`) and its name; the page itself goes back to where the ticket was opened from (ADR 0396). */
   back: { to: string; label: string };
   /** The machine label, or the ref for a work request; the h1. */
   title: string;
