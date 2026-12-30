@@ -83,14 +83,29 @@ export function breakdownLog(data: EngineData): SourcedReport[] {
  * The breakdown log the figures count (ADR 0068): `breakdownLog`, with a live report kept only when its machine is a
  * production machine (`isProduction`: CNC, not excluded). Bhavin's Breakdown Log holds production CNC machines only;
  * a breakdown raised in the app on any other machine is his "Other BD" sheet, as the answer key's 7 live non-CNC rows
- * are. Every history row stays, whatever its machine. On the answer key this is exactly its history rows.
+ * are. A history row stays unless its machine is known to be outside CNC (ADR 0397): his export wrote Conventional,
+ * Utility and Process rows into the same sheet, marked by section, and his CNC figures never counted them. A history
+ * row on a machine the plant's lists do not hold stays, as before. On the answer key this is exactly its history rows.
  */
+/**
+ * Segments whose history rows stay in the CNC figures: CNC itself, a machine with no segment, and the plant's own Robot
+ * segment, which keeps today's behaviour until its own decision (ADR 0397 point 4).
+ */
+const IN_CNC_FIGURES = new Set(['', 'CNC', 'Robot']);
+
 export function countedLog(data: EngineData): SourcedReport[] {
   const kept = counted.get(data);
   if (kept) return kept.rows;
   const production = new Set(data.machines.filter(isProduction).map((machine) => machine.id));
+  const outsideCnc = new Set(
+    data.machines
+      .filter((machine) => !IN_CNC_FIGURES.has(machine.segment?.trim() ?? ''))
+      .map((machine) => machine.id),
+  );
   const rows = Object.freeze(
-    breakdownLog(data).filter((row) => isHistory(row) || production.has(row.report.machineId)),
+    breakdownLog(data).filter((row) =>
+      isHistory(row) ? !outsideCnc.has(row.report.machineId) : production.has(row.report.machineId),
+    ),
   ) as SourcedReport[];
   counted.set(data, { rows, ids: new Set(rows.map((row) => row.report.id)) });
   return rows;
