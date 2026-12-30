@@ -2,13 +2,13 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import {
   EMERGENCY_CLOSE_OUTCOMES,
   type Emergency,
   type EmergencyClose,
   type EmergencyDetail,
 } from '@uptimo/shared';
+import { BackButton } from '../../../ui/v2/back-button.js';
 import { Button } from '../../../ui/v2/button.js';
 import { Notice } from '../../../ui/v2/notice.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
@@ -126,9 +126,7 @@ function Head({ e, t }: { e: Emergency; t: Words }) {
   const respond = useMutation({ mutationFn: () => respondTo(e.id), onSuccess: useSettle(e.id) });
   return (
     <>
-      <p>
-        <Link to={LOG}>{t('emergency.detail.back')}</Link>
-      </p>
+      <BackButton home={LOG} homeLabel={t('emergency.detail.back')} />
       <h2 className="v2-h2" data-kind={e.kind}>
         {t('emergency.detail.title', { kind: kindWord(e.kind, t), date: dayTime(e.raisedAt) })} ·{' '}
         {whereOf(e, t)}

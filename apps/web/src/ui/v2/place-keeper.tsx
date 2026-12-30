@@ -1,16 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { entryKey, forgetFrom, readPlace, writePlace } from './kept-place.js';
+import { forgetTrail, historyIdx, recordStop, shownPageName } from './page-trail.js';
 
 const PAGE = 'page-y';
 /** How long a returning page may take to grow tall enough for its old scroll position (its data is loading). */
 const PATIENCE_MS = 4000;
-
-/** The tab's own history place, as react-router writes it. */
-const historyIdx = () => {
-  const state = window.history.state as { idx?: unknown } | null;
-  return typeof state?.idx === 'number' ? state.idx : 0;
-};
 
 /** Whether this document was opened afresh (a typed address, a link from outside), not reloaded or reached by Back. */
 const openedAfresh = () => {
@@ -54,15 +49,25 @@ function restoreY(y: number): () => void {
  * what was kept for the history it replaces. Drawn once, inside the router, before the routes.
  */
 export function PlaceKeeper() {
-  const { key, pathname } = useLocation();
+  const { key, pathname, search } = useLocation();
   const how = useNavigationType();
   const seen = useRef('');
+  const left = useRef('');
   // Before the routes draw: a new visit must not find the lost future's tables (render runs before their state reads).
   if (seen.current !== key) {
     // The tab's history count starts again in a document opened afresh, so nothing kept before it can be told apart.
-    if (seen.current === '' && openedAfresh()) forgetFrom(0);
+    if (seen.current === '' && openedAfresh()) {
+      forgetFrom(0);
+      forgetTrail();
+    }
     seen.current = key;
-    if (how === 'PUSH') forgetFrom(historyIdx());
+    if (how === 'PUSH') {
+      // The page being left is still the one on screen: its address and header name go with the place behind.
+      if (left.current !== '')
+        recordStop(historyIdx() - 1, { path: left.current, name: shownPageName() });
+      forgetFrom(historyIdx());
+    }
+    left.current = `${pathname}${search}`;
   }
   useEffect(() => {
     window.history.scrollRestoration = 'manual';

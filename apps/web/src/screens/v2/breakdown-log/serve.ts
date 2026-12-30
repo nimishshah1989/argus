@@ -12,6 +12,8 @@ export type LogDetail = {
   recordedHours: number;
   /** Coded NO DT: a breakdown attended outside production hours, worth no downtime. */
   noDt: boolean;
+  /** The machine's type (CNC, Conventional, Utility...), when the engine sent it (Bhaven's video, 30 Dec). */
+  group?: string;
 };
 export const NO_DETAIL: LogDetail = {
   supportedBy: '',

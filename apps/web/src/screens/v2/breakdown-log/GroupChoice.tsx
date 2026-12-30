@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Segmented } from '../../../ui/v2/segmented.js';
 import type { Segment } from '../../../api.js';
-import { EMPTY_QUERY, type LogQuery } from './model.js';
+import { exact } from '../../../ui/v2/format.js';
+import { ALL_GROUPS, EMPTY_QUERY, type LogQuery } from './model.js';
 
 /** The production log's key in the choice; any other key is a machine category's own name. */
 const CNC = '';
@@ -16,16 +17,27 @@ export function GroupChoice({
   groups,
   value,
   onQuery,
+  counts,
 }: {
   groups: readonly string[];
   value: string | undefined;
   onQuery: (query: LogQuery) => void;
+  /** Rows per type ('' CNC, '*' all); absent: the tabs carry no count. */
+  counts?: Readonly<Record<string, number>>;
 }) {
   const { t } = useTranslation();
   if (groups.length === 0) return null;
+  const named = (key: string, label: string) => {
+    const count = counts?.[key];
+    return count === undefined
+      ? label
+      : t('bdReview.group.count', { group: label, count: exact(count) });
+  };
+  // All first, as the old log's own view of every machine; CNC is still where the log opens (Bhaven's video, 30 Dec).
   const options = [
-    { key: CNC, label: t('bdReview.group.cnc') },
-    ...groups.map((group) => ({ key: group, label: group })),
+    { key: ALL_GROUPS, label: named(ALL_GROUPS, t('bdReview.group.all')) },
+    { key: CNC, label: named(CNC, t('bdReview.group.cnc')) },
+    ...groups.map((group) => ({ key: group, label: named(group, group) })),
   ];
   return (
     <Segmented

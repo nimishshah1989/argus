@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import { NotComputed } from '../figures/live-error.js';
 import { figureOf, pageOf, type Figure, type FiguresPart } from '../printed-page/printed.js';
 import { logModel } from './adapter.js';
-import type { LogModel, LogQuery } from './model.js';
+import { ALL_GROUPS, type LogModel, type LogQuery } from './model.js';
 import { cutPage, everyMatch, NO_DETAIL, type LogDetail, type PrintedLog } from './serve.js';
 
 const KEY = 'breakdown-log';
@@ -42,6 +42,7 @@ function extraOf(figure: Figure): Pick<PrintedLog, 'detail' | 'codes'> {
             severity: severityOf(row.severity),
             recordedHours: typeof row.recordedHours === 'number' ? row.recordedHours : 0,
             noDt: row.noDt === true,
+            ...(text(row.group) === '' ? {} : { group: text(row.group) }),
           }
         : NO_DETAIL,
     ),
@@ -83,9 +84,58 @@ function otherOf(reply: FiguresPart): OtherLog | null {
 /** The other machine categories with breakdowns, in the engine's order; empty when there are none. */
 export const otherGroups = (reply: FiguresPart): string[] => otherOf(reply)?.groups ?? [];
 
+const CNC = 'CNC';
+
+/** A production-log row's machine type; a saved copy from before the engine sent it reads as CNC, as it always did. */
+const typeOf = (log: PrintedLog, at: number): string => log.detail[at]?.group || CNC;
+
+/** The rows of `log` at the places `at`, in that order, with their tickets and detail. */
+function pick(log: PrintedLog, at: readonly number[]): PrintedLog {
+  return {
+    ...log,
+    rows: at.map((i) => log.rows[i]!),
+    ticketIds: at.map((i) => log.ticketIds[i] ?? ''),
+    // Every row kept: the engine's own count stands (it may have printed only the newest).
+    rowCount: at.length === log.rows.length ? log.rowCount : at.length,
+    detail: at.map((i) => log.detail[i] ?? NO_DETAIL),
+  };
+}
+
+/** One log after another, in the same columns: the app's newer breakdowns of a type come before its old log rows. */
+function joined(first: PrintedLog, then: PrintedLog): PrintedLog {
+  return {
+    ...then,
+    rows: [...first.rows, ...then.rows],
+    ticketIds: [...first.ticketIds, ...then.ticketIds],
+    rowCount: first.rowCount + then.rowCount,
+    detail: [...first.detail, ...then.detail],
+  };
+}
+
+/** The other categories' own log (ADR 0213), shaped like the production log, keeping only `keep`'s groups. */
+function otherRows(
+  other: OtherLog | null,
+  codes: PrintedLog['codes'],
+  header: string[],
+  keep: (group: string) => boolean,
+): PrintedLog {
+  const at = other ? other.group.flatMap((group, i) => (keep(group) ? [i] : [])) : [];
+  const shaped = extraOf({ value: { extra: { rows: other?.detail ?? [] } } } as unknown as Figure);
+  return {
+    header,
+    rows: at.map((i) => other!.rows[i]!),
+    ticketIds: at.map((i) => other!.rowTicketIds[i] ?? ''),
+    rowCount: at.length,
+    detail: at.map((i) => ({ ...(shaped.detail[i] ?? NO_DETAIL), group: other!.group[i]! })),
+    codes,
+  };
+}
+
 /**
- * The log the query asks for: the production (CNC) log, or one other category's own log in the same columns, never
- * the two mixed (Bhaven's review row 57). Null when that log has no row.
+ * The log the query asks for, one machine type at a time or all of them (Bhaven's review row 57, his video of 30 Dec):
+ * CNC is the production log's rows on CNC machines; another type is the app's breakdowns on those machines and the
+ * production log's old rows on them (a band saw, a stabiliser), which the old log kept beside the CNC ones; All is
+ * every row. Each row is in exactly one type, so the types add up to All. Null when that log has no row.
  */
 export function logOf(
   reply: FiguresPart,
@@ -93,20 +143,39 @@ export function logOf(
   t: TFunction,
 ): PrintedLog | null {
   const cnc = printedLog(reply, t);
-  if (!query.group) return cnc;
-  const other = otherOf(reply);
-  if (cnc === null || other === null) return null;
-  const at = other.group.flatMap((group, i) => (group === query.group ? [i] : []));
-  if (at.length === 0) return null;
-  const shaped = extraOf({ value: { extra: { rows: other.detail } } } as unknown as Figure);
-  return {
-    header: cnc.header,
-    rows: at.map((i) => other.rows[i]!),
-    ticketIds: at.map((i) => other.rowTicketIds[i] ?? ''),
-    rowCount: at.length,
-    detail: at.map((i) => shaped.detail[i] ?? NO_DETAIL),
-    codes: cnc.codes,
+  if (cnc === null) return null;
+  const want = query.group ?? CNC;
+  const all = want === ALL_GROUPS;
+  const mine = pick(
+    cnc,
+    cnc.rows.flatMap((_, i) => (all || typeOf(cnc, i) === want ? [i] : [])),
+  );
+  const others = otherRows(otherOf(reply), cnc.codes, cnc.header, (group) => all || group === want);
+  const log = all ? joined(mine, others) : want === CNC ? mine : joined(others, mine);
+  return log.rows.length === 0 ? null : log;
+}
+
+/**
+ * How many rows each machine type holds in the whole log, by the choice's key: '' for CNC, '*' for all of them, a
+ * type's own name for the rest. The types add up to All.
+ */
+export function typeCounts(reply: FiguresPart, t: TFunction): Record<string, number> {
+  const cnc = printedLog(reply, t);
+  if (cnc === null) return {};
+  const counts: Record<string, number> = { '': 0 };
+  const add = (type: string) => {
+    const key = type === CNC ? '' : type;
+    counts[key] = (counts[key] ?? 0) + 1;
   };
+  cnc.rows.forEach((_, i) => add(typeOf(cnc, i)));
+  otherOf(reply)?.group.forEach(add);
+  counts[ALL_GROUPS] = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  return counts;
+}
+
+/** The machine types other than CNC the log holds rows of: the other categories' own and the old log's. */
+export function typesInLog(reply: FiguresPart, t: TFunction): string[] {
+  return Object.keys(typeCounts(reply, t)).filter((key) => key !== '' && key !== ALL_GROUPS);
 }
 
 /**

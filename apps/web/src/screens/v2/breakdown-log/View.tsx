@@ -323,10 +323,16 @@ export function BreakdownLogView({
   return (
     <EntityShell nav={nav} title={title}>
       {doc?.bar}
-      <GroupChoice groups={model.groups ?? []} value={model.query.group} onQuery={onQuery} />
       <Verdict verdict={model.verdict} whyLabel={model.words.why} />
       {pulse ? <LogPulseBand pulse={pulse} onMachine={onMachine} /> : null}
       <div className="v2-log">
+        {/* The machine types sit right over the table, as the old log's tabs did (Bhaven's video, 30 Dec). */}
+        <GroupChoice
+          groups={model.groups ?? []}
+          value={model.query.group}
+          onQuery={onQuery}
+          counts={model.groupCounts}
+        />
         <LogTable
           model={model}
           loading={loading}

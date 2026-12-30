@@ -14,10 +14,10 @@ import { useKept } from '../kept.js';
 import { useKeptState } from '../../../ui/v2/kept-place.js';
 import { LiveFrame, type LiveEntry } from '../live-frame.js';
 import { useRefreshOnFigures } from '../refresh.js';
-import { everyMatchOf, logOf, otherGroups } from './live.js';
+import { everyMatchOf, logOf, typeCounts, typesInLog } from './live.js';
 import { choiceGroups, GroupChoice } from './GroupChoice.js';
 import { pulseOf, type LogPulse } from './pulse.js';
-import { EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
+import { ALL_GROUPS, EMPTY_QUERY, type LogModel, type LogQuery } from './model.js';
 import { logSheets } from './sweep.js';
 import { BreakdownLogView } from './View.js';
 import { useLogDoc } from './doc.js';
@@ -49,10 +49,18 @@ export function BreakdownLogPage() {
   // Every category of the plant is offered, with breakdowns or not, so the choice is always found (review row 57).
   const segments = useQuery({ queryKey: ['config'], queryFn: getConfig }).data?.segments;
   const groups = useMemo(
-    () => choiceGroups(segments ?? [], reply ? otherGroups(reply) : []),
+    () => choiceGroups(segments ?? [], reply ? typesInLog(reply, i18n.t.bind(i18n)) : []),
     [segments, reply],
   );
-  const model = useMemo(() => (kept ? { ...kept, groups } : kept), [kept, groups]);
+  // Each tab says how many rows it holds, as the old log's did; the types add up to All (Bhaven's video, 30 Dec).
+  const groupCounts = useMemo(
+    () => (reply ? typeCounts(reply, i18n.t.bind(i18n)) : undefined),
+    [reply],
+  );
+  const model = useMemo(
+    () => (kept ? { ...kept, groups, groupCounts } : kept),
+    [kept, groups, groupCounts],
+  );
   const doc = useLogDoc();
   // The sheet is named by the document's title, as the old export's "Breakdown History" sheet (row 51).
   // Built when Download Excel is pressed: the whole narrowed log is thousands of rows, too much for every draw.
@@ -81,10 +89,17 @@ export function BreakdownLogPage() {
       sheets={sheets}
       pulse={pulse}
       doc={doc}
-      choice={{ groups, value: query.group }}
+      choice={{ groups, value: query.group, counts: groupCounts }}
     />
   );
 }
+
+/** The machine types offered, the one chosen and each one's rows (rows 57; Bhaven's video, 30 Dec). */
+type Choice = {
+  groups: readonly string[];
+  value: string | undefined;
+  counts?: Readonly<Record<string, number>>;
+};
 
 /** What the page draws for where its load stands: the log, or the state in the shell under the screen's title. */
 export function BreakdownLogFrame({
@@ -104,7 +119,7 @@ export function BreakdownLogFrame({
   /** The document bar and number (row 51); absent in the gallery. */
   doc?: { bar: React.ReactNode; formNo: string };
   /** The machine categories and the one chosen, so a category with no breakdown can still be left (row 57). */
-  choice?: { groups: readonly string[]; value: string | undefined };
+  choice?: Choice;
 }) {
   const { t } = useTranslation();
   // A refresh that failed after a good load leaves the last answer on screen, and says so.
@@ -156,18 +171,24 @@ function EmptyLog({
   loaded: Loaded<LogModel>;
   onQuery: (query: LogQuery) => void;
   doc?: { bar: React.ReactNode; formNo: string };
-  choice?: { groups: readonly string[]; value: string | undefined };
+  choice?: Choice;
 }) {
   const { t } = useTranslation();
-  const emptyText = choice?.value
-    ? t('bdReview.group.empty', { group: choice.value })
-    : t('analytics.log.empty');
+  const emptyText =
+    choice?.value && choice.value !== ALL_GROUPS
+      ? t('bdReview.group.empty', { group: choice.value })
+      : t('analytics.log.empty');
   return (
     <EntityShell nav={nav} title={title}>
       {/* The document head stands on an empty log too (row 51). */}
       {doc?.bar}
       {choice ? (
-        <GroupChoice groups={choice.groups} value={choice.value} onQuery={onQuery} />
+        <GroupChoice
+          groups={choice.groups}
+          value={choice.value}
+          onQuery={onQuery}
+          counts={choice.counts}
+        />
       ) : null}
       {/* An empty log is where a hand entry is most wanted (Bhaven's review row 58). */}
       {loaded.state === 'empty' ? <AddBreakdownAction /> : null}
