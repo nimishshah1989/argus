@@ -74,7 +74,7 @@ function silence(input: FloorNowInput, s: PhoneState, battery: Battery): FloorNo
   const { phone, now } = input;
   const lastSeen = phone!.lastSeenAt;
   const silentMin = lastSeen ? (now.getTime() - lastSeen.getTime()) / MIN : Infinity;
-  if (silentMin < FLOOR_DELAYED_MIN) return null;
+  if (silentMin < Math.min(FLOOR_DELAYED_MIN, input.quietMinutes)) return null;
   const level = phone!.lastBattery;
   const charging = phone!.lastCharging === true;
   const flat =

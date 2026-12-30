@@ -3,8 +3,12 @@ import type { FloorConfig } from '@uptimo/shared';
 import type { FloorPerson } from '../identity/index.js';
 import { configVersion, keysOf, loadRules, OLD_KEY_HOURS, shiftsOf } from './service.js';
 
-/** How often a phone in a shift sends a heartbeat. */
+/** How often a phone in a shift sends a heartbeat, at most. */
 export const HEARTBEAT_SECONDS = 300;
+
+/** At least three beats inside the plant's quiet window, so one late beat never reads as "stopped reporting". */
+export const heartbeatFor = (quietMinutes: number): number =>
+  Math.min(HEARTBEAT_SECONDS, Math.floor((quietMinutes * 60) / 3));
 
 const windowOut = (w: { start: Date; end: Date; code: string | null } | null) =>
   w ? { start: w.start.toISOString(), end: w.end.toISOString(), code: w.code } : null;
@@ -38,7 +42,7 @@ export async function phoneConfig(
     breakMinutes: rules.breakMinutes,
     graceSeconds: rules.graceSeconds,
     rssiMin: rules.rssiMin,
-    heartbeatSeconds: HEARTBEAT_SECONDS,
+    heartbeatSeconds: heartbeatFor(rules.quietMinutes),
     shift: windowOut(shifts?.current ?? null),
     nextShift: windowOut(shifts?.next ?? null),
   };

@@ -103,6 +103,14 @@ export function tiles(live: FloorLive): Tile[] {
 const battery = (p: FloorLivePerson, t: Words) =>
   p.battery === null ? t('fphone.unknown') : `${p.battery}%`;
 
+/** A phone left unprotected: by a lost permission, or by an app that keeps crashing. */
+function protectionLines(p: FloorLivePerson, time: string, t: Words): [string, string] {
+  const first = p.protection.includes('crash_loop')
+    ? t('fphone.look.crash', { time })
+    : t('fphone.look.off', { time, what: protectionWords(p, t) });
+  return [first, t('fphone.look.off.why')];
+}
+
 function protectionWords(p: FloorLivePerson, t: Words): string {
   return p.protection.map((what) => t(`fphone.protect.${what}`)).join(', ') || t('fphone.unknown');
 }
@@ -127,8 +135,7 @@ export function problemLines(
       t('fphone.look.left', { time }),
       t('fphone.look.left.why', { time, end: clock(p.shift?.end ?? null, tz) }),
     ];
-  if (p.status === 'protection_off')
-    return [t('fphone.look.off', { time, what: protectionWords(p, t) }), t('fphone.look.off.why')];
+  if (p.status === 'protection_off') return protectionLines(p, time, t);
   const when = p.lastHeard ? `${dayMonth(p.lastHeard, tz)} ${clock(p.lastHeard, tz)}` : null;
   return [
     t('fphone.look.notStarted', { start: clock(p.shift?.start ?? null, tz) }),
