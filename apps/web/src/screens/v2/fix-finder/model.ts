@@ -19,6 +19,8 @@ export type FixFinderWords = {
   why: string;
   /** `{count}` similar breakdowns, typically down `{typical}`. */
   headline: string;
+  /** ` The {n} closest are listed below.`: said when the table holds fewer rows than the engine counted. */
+  listed: string;
   /** Said when the engine printed no count or typical downtime. */
   noFigures: string;
   /** `{date}`: when the most recent similar breakdown was. */

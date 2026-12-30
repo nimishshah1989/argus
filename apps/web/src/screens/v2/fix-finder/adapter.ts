@@ -37,9 +37,16 @@ function caseOf(row: string[], at: number): FixCase {
 }
 
 /** The verdict says what the engine printed: how many cases it found and what they usually cost. */
-function verdictOf(page: Page, words: FixFinderWords, source: string): FixFinderModel['verdict'] {
+function verdictOf(
+  page: Page,
+  words: FixFinderWords,
+  source: string,
+  listed: number,
+): FixFinderModel['verdict'] {
   const [cases, , typical, last] = page.kpis;
   const known = cases !== undefined && typical !== undefined;
+  // The engine counts up to 80 cases but prints only the 15 closest: say so, or "80 similar" reads wrong beside 15 rows.
+  const more = known && Number(cases.value) > listed;
   return {
     headline: [
       {
@@ -48,6 +55,7 @@ function verdictOf(page: Page, words: FixFinderWords, source: string): FixFinder
           : words.noFigures,
         tone: 'strong',
       },
+      ...(more ? [{ text: fill(words.listed, { n: listed }) }] : []),
     ],
     why: [
       ...(cases?.sub ? [[{ text: cases.sub }]] : []),
@@ -69,8 +77,9 @@ export function fixFinderModel(reply: FiguresPart, t: TFunction): FixFinderModel
   const say: Translate = (key, values) => t(key, { ...values }) as string;
   const words = fixFinderWords(t, table.rows.length);
   const source = fill(words.source, { date: shortDate(reply.asOf) });
+  const cases = table.rows.filter((row) => row.length >= COLUMNS).map(caseOf);
   return {
-    verdict: verdictOf(page, words, source),
+    verdict: verdictOf(page, words, source, cases.length),
     figures: page.kpis.map((kpi, at) => ({
       id: `kpi-${at}`,
       ...kpi,
@@ -79,7 +88,7 @@ export function fixFinderModel(reply: FiguresPart, t: TFunction): FixFinderModel
       sub: kpi.sub ?? '',
       ...(at === 0 ? { drill: drillFor(reply, KEY, say) } : {}),
     })),
-    cases: table.rows.filter((row) => row.length >= COLUMNS).map(caseOf),
+    cases,
     source,
     words: table.title === '' ? words : { ...words, cases: { ...words.cases, title: table.title } },
   };

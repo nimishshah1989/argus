@@ -20,8 +20,8 @@ export const analyticsV2ProblemsEn = {
   'v2p.ff.headline': '{count} similar breakdowns found, typically down {typical}.',
   'v2p.ff.noFigures': 'The engine found no similar breakdowns.',
   'v2p.ff.lastSeen': 'The most recent one was on {date}.',
-  'v2p.ff.source':
-    'Source: the breakdown log, production machines, PM left out. Records to {date}.',
+  'v2p.ff.source': 'Source: the breakdown log, CNC machines only, PM left out. Records to {date}.',
+  'v2p.ff.listed': ' The {n} closest are listed below.',
   'v2p.ff.search': 'Search {n} similar breakdowns',
   'v2p.ff.match': 'Match',
   'v2p.ff.done': 'What was done',
@@ -42,8 +42,7 @@ export const analyticsV2ProblemsEn = {
     'Bubble chart of {n} problem groups by how often they happen and how long each one takes.',
   'v2p.pa.headline': '{top} costs the most: {share}.',
   'v2p.pa.noFigures': 'The engine printed no problem figures.',
-  'v2p.pa.source':
-    'Source: the breakdown log, production machines, PM left out. Records to {date}.',
+  'v2p.pa.source': 'Source: the breakdown log, CNC machines only, PM left out. Records to {date}.',
   'v2p.pa.context': '{label}: {value}. {sub}',
   'v2p.pa.fix.title': 'Fix first',
   'v2p.pa.fix.sub': 'The problem groups where one fix wins back the most hours',

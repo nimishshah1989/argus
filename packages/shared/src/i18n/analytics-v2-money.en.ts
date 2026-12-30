@@ -17,5 +17,5 @@ export const analyticsV2MoneyEn = {
   'v2mm.levers':
     '{{name}} is the biggest lever: {{money}}, {{pct}}% of the {{total}} all four make together. They overlap by {{overlap}} hrs, so the total is not their sum.',
   'v2mm.source':
-    'Source: the breakdown log, priced at the throughput in Settings, Analytics profile. Records to {{date}}.',
+    'Source: the breakdown log, CNC machines only, priced at the throughput in Settings, Analytics profile. Records to {{date}}.',
 };

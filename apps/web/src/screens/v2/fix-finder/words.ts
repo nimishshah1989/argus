@@ -7,6 +7,7 @@ export function fixFinderWords(t: TFunction, cases: number): FixFinderWords {
   return {
     why: t('v2p.why'),
     headline: t('v2p.ff.headline'),
+    listed: t('v2p.ff.listed'),
     noFigures: t('v2p.ff.noFigures'),
     lastSeen: t('v2p.ff.lastSeen'),
     source: t('v2p.ff.source'),
