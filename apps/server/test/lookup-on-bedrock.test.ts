@@ -21,6 +21,8 @@ import {
 
 /** ADR 0383: Qwen3-VL in Mumbai reads plates, Nova with Web Grounding looks models up, every value checked on its page. */
 const BEDROCK = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
+/** The lookup is on only when the server says so: the org's region rule blocks it today (ADR 0383). */
+const LOOKUP = { ...BEDROCK, AI_LOOKUP: 'on' };
 
 describe('which models read and look up', () => {
   it('reads plates on Qwen3-VL in Mumbai and looks up on Nova in the US, on the Bedrock key alone', () => {
@@ -30,18 +32,23 @@ describe('which models read and look up', () => {
       priceInputUsdPerMtok: 0.62,
       priceOutputUsdPerMtok: 3.13,
     });
-    expect(aiLookupConfigFromEnv(BEDROCK)).toMatchObject({
+    expect(aiLookupConfigFromEnv(LOOKUP)).toMatchObject({
       model: 'us.amazon.nova-2-lite-v1:0',
       bedrockRegion: 'us-east-1',
       searchMicroUsd: 12_000,
     });
   });
+  it('looks nothing up until the server switches the lookup on', () => {
+    expect(aiLookupConfigFromEnv(BEDROCK)).toBeNull();
+  });
   it('is off without Bedrock: an Anthropic key alone reads and looks up nothing', () => {
     expect(aiPlateConfigFromEnv({ ANTHROPIC_API_KEY: 'fake-key-for-tests' })).toBeNull();
-    expect(aiLookupConfigFromEnv({ ANTHROPIC_API_KEY: 'fake-key-for-tests' })).toBeNull();
+    expect(
+      aiLookupConfigFromEnv({ ANTHROPIC_API_KEY: 'fake-key-for-tests', AI_LOOKUP: 'on' }),
+    ).toBeNull();
   });
   it('bills a grounded lookup at 12 USD per 1,000 on top of its tokens', () => {
-    const config = aiLookupConfigFromEnv(BEDROCK)!;
+    const config = aiLookupConfigFromEnv(LOOKUP)!;
     expect(costMicroUsd({ inputTokens: 1000, outputTokens: 100, webSearches: 1 }, config)).toBe(
       1000 + 500 + 12_000,
     );

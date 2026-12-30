@@ -49,7 +49,11 @@ that accordingly." 05:05Z: "we cant afford to have any source less data".
      stations), or a text value (a spindle taper) as written.
      Otherwise the value is blank. A scanned PDF, a page that will not load or a figure with no unit is blank too. The
      trial showed why: Nova guessed "about 800 kW" for a generator whose plate says 5,000 kW.
-5. **Prompts are new versions** (`plate.2`, `lookup.2`), so an old answer is never read as a new one.
+5. **The lookup is off until the server is told `AI_LOOKUP=on`.** On 30 Dec the organisation's region rule (service
+   control policy p-z1rjqdgl on the management account) denied Bedrock API keys and the grounding tool in us-east-1, so
+   a lookup would fail. Changing that rule, or letting containers reach the instance role, is Nimish's decision; until
+   then the screen says the lookup is off, in words. `AI_LOOKUP_REGION` names another US region if one is allowed.
+6. **Prompts are new versions** (`plate.2`, `lookup.2`), so an old answer is never read as a new one.
 
 ## Consequences
 
