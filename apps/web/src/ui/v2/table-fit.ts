@@ -14,7 +14,7 @@ const SLACK = 96;
 function room(table: HTMLTableElement): void {
   const row = table.tBodies[0]?.rows[0];
   const pin = row?.querySelector<HTMLElement>(':scope > .v2-row-action');
-  if (!row || !pin || window.innerWidth > 760) return;
+  if (!row || !pin || window.innerWidth > 760 || table.hasAttribute('data-cards')) return;
   const cells = [...row.cells];
   const first = cells.findIndex(
     (cell) => cell !== pin && !cell.querySelector('input[type=checkbox]'),

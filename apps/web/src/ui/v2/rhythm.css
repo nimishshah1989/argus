@@ -576,3 +576,115 @@
   > td:is([data-short], [data-tight]):first-child {
   width: 1%;
 }
+
+/* 39. On a phone a table row reads as a card (Nimish, 30 Dec: "phone tables as cards"): the row's first value is its
+   title, every other value sits under its column's name (`data-label`), and the row's buttons sit beside the title,
+   so nothing scrolls sideways and no pinned button covers a column. The heading row stays above the cards as a strip
+   of sort buttons (and the tick-all box). Only tables the kit marks `data-cards` (data-table asCards): a wide figures
+   table keeps its scrolling rows. A laptop is unchanged. */
+@media (max-width: 760px) {
+  .v2-app .v2-table.v2-table.v2-table[data-cards] {
+    display: block;
+    min-width: 0;
+    width: 100%;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] :is(thead, tbody, tfoot) {
+    display: block;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] thead th {
+    position: static;
+    display: block;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] thead th:empty {
+    display: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td[data-label]::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 45%;
+    color: var(--color-v2-ink-3);
+    font-weight: 400;
+    text-align: left;
+  }
+  /* The row's first value (its name) is the card's title, on its own line. */
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td:first-child,
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    td:first-child:has(input[type='checkbox'])
+    + td {
+    grid-column: 1;
+    justify-content: flex-start;
+    width: auto;
+    font-weight: 600;
+    text-align: left;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td:first-child::before,
+  .v2-app
+    .v2-table.v2-table.v2-table[data-cards]
+    tbody
+    td:first-child:has(input[type='checkbox'])
+    + td::before {
+    display: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td:empty {
+    display: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td.v2-row-action {
+    grid-column: 2;
+    grid-row: 1;
+    position: static;
+    justify-content: flex-end;
+    width: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tbody td.v2-row-action::before {
+    display: none;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot tr {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 10px 12px;
+  }
+  .v2-app .v2-table.v2-table.v2-table[data-cards] tfoot td {
+    border: 0;
+    padding: 0;
+  }
+}

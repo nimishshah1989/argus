@@ -348,6 +348,7 @@ function DataRow<R>({
           <td
             key={c.key}
             className={cellClass(c)}
+            data-label={c.label || undefined}
             data-status={c.status?.(row)}
             {...cellMarks(rhythm, c.key)}
           >
@@ -517,6 +518,19 @@ function Bar<R>({
   );
 }
 
+/**
+ * On a phone a row reads as a card (Nimish, 30 Dec): its name and buttons on top, each other value under its column's
+ * name, so nothing scrolls sideways and no pinned button covers a column (rhythm.css 39). Two columns already fit a
+ * phone as rows. A wide figures table (more than seven columns, more than three number columns, or quarter summaries)
+ * keeps its scrolling rows, because its numbers read across a row and down a column.
+ */
+function asCards<R>(columns: readonly Column<R>[]): boolean {
+  const numbers = columns.filter((c) => c.numeric).length;
+  return (
+    columns.length >= 3 && columns.length <= 7 && numbers <= 3 && !columns.some((c) => c.summary)
+  );
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
   const { words, columns } = props;
@@ -529,7 +543,7 @@ export function DataTable<R>(given: TableProps<R>) {
       {bareBar(props, small) ? null : <Bar t={props} ask={ask} small={small} />}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       <div className="v2-table-scroll" ref={box}>
-        <table className="v2-table">
+        <table className="v2-table" data-cards={asCards(columns) || undefined}>
           <TableHead columns={columns} sort={ask.sort} onSort={ask.onSort} />
           <TableRows
             t={props}
