@@ -8,6 +8,7 @@ import { Button, tierClass } from '../../../ui/v2/button.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { Form } from '../../../ui/v2/form-sheet.js';
 import { addMachineBody, addMachineFields, kindOf, listsFor } from './add-machine.js';
+import { getReading, readingKey } from '../machine-photos/api.js';
 import { photosHref } from '../machine-photos/View.js';
 import { KindPicker } from './KindPicker.js';
 
@@ -75,9 +76,14 @@ function KindForm({
   );
 }
 
-/** At the machine with a phone: the machine and its details plate photographed, the plate read (ADR 0380). */
+/**
+ * At the machine with a phone: the machine and its details plate photographed, the plate read (ADR 0380). Shown only
+ * once plate reading is switched on for this company, so a company without it never sees a button that cannot work.
+ */
 function FromPhotos() {
   const { t } = useTranslation();
+  const reading = useQuery({ queryKey: readingKey, queryFn: getReading, staleTime: 300_000 });
+  if (!reading.data?.plate.available) return null;
   return (
     <div className="v2-card v2-pad v2-stack v2-gap-8">
       <p className="v2-sub">{t('machinePhotos.entrySub')}</p>
