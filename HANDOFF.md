@@ -2,7 +2,7 @@
 
 _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
-**Updated:** 2026-12-30 · **By:** project thread "Review and fix every screen's design" · **Branch:** claude/project-thread-yj8ftn
+**Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
 ## This PR (1309): plate reading and model lookup need no company consent (ADR 0382)
 
