@@ -154,7 +154,7 @@ export function RolePanel(props: {
   const fixed = !online || state.busy || looking;
   const name = nameOf(role, t);
   return (
-    <section className="v2-stack v2-gap-8" aria-label={name}>
+    <section className="v2-stack v2-gap-8 v2-access-panel" aria-label={name}>
       <Head role={role} state={state} fixed={fixed} />
       <RoleEditor
         map={map}

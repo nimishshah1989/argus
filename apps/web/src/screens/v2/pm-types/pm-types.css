@@ -140,3 +140,9 @@
 .v2-ptype-set > .v2-crud-actions {
   margin-block: 12px 8px;
 }
+/* A count of minutes or days is a few digits: on a computer its box is sized for them, not the form's width (29 Dec polish). */
+@media (min-width: 1025px) {
+  .v2-ptype-form > .v2-crud-field:has(> input[type='number']) {
+    max-width: 14rem;
+  }
+}

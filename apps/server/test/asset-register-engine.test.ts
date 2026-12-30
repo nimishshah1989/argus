@@ -199,6 +199,7 @@ describe('the register as EngineData.amc/legal', () => {
       noRenew: false,
       endsOn: ENDS_COMPREHENSIVE,
       itemKey: ids.comprehensive,
+      remindDays: 15,
     });
     expect(lineOf(amc, ids.warranty)).toMatchObject({
       type: 'Mitsubishi EWC',
@@ -226,6 +227,7 @@ describe('the register as EngineData.amc/legal', () => {
       cert: null,
       dueOn: DUE_BLANK_LEGAL,
       itemKey: ids.blankLegal,
+      remindDays: 15,
     });
     expect(lineOf(data.legal ?? [], ids.legal)).toEqual({
       id: ids.legal,
@@ -238,6 +240,7 @@ describe('the register as EngineData.amc/legal', () => {
       cert: 'CERT-9',
       dueOn: DUE_LEGAL,
       itemKey: ids.legal,
+      remindDays: 15,
     });
     // Calibration rows are the same register and arrive on the legal side.
     expect(lineOf(data.legal ?? [], ids.calibration)).toMatchObject({
@@ -284,7 +287,7 @@ describe('the Action Center’s AMC and legal nudges', () => {
     });
     expect(nudgeOf(data, legalKey(ids.legal, DUE_LEGAL))).toMatchObject({
       rule: 'legal',
-      title: `${CODE_USED}: Test Of Pressure Vessel (Form Form No 11) due in 10 days`,
+      title: `${CODE_USED}: Test Of Pressure Vessel (Form No 11) due in 10 days`,
     });
     expect(nudgeOf(data, legalKey(ids.blankLegal, DUE_BLANK_LEGAL))).toMatchObject({
       rule: 'legal',

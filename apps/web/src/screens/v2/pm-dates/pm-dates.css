@@ -96,3 +96,8 @@
 .v2-pmd > .v2-pmd-head {
   align-self: stretch;
 }
+/* Every other card on this page runs the full width, so its short tables (Breakdown after PM) line up with them
+   instead of stopping partway across their card (design sweep, 29 Dec). */
+.v2-pmd {
+  --v2-short-table: 100%;
+}

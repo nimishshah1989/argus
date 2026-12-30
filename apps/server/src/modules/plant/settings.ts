@@ -10,10 +10,18 @@ import {
   PM_NOTICE_DAYS_SETTING,
   pmNoticeDaysSchema,
   severityMatrixSchema,
+  SETUP_TARGETS_SETTING,
+  setupTargetsSchema,
   SPEECH_PLANT_SETTING,
   speechLanguageSchema,
 } from '@uptimo/shared';
-import { canSettingsAi, canSettingsLists, canSettingsSla, type ActorContext } from '@uptimo/domain';
+import {
+  canSettingsAi,
+  canSettingsLists,
+  canSettingsSla,
+  canSetupFill,
+  type ActorContext,
+} from '@uptimo/domain';
 
 interface WritableSetting {
   schema: z.ZodTypeAny;
@@ -40,6 +48,13 @@ const WRITABLE: Record<string, WritableSetting> = {
   [PM_NOTICE_DAYS_SETTING]: { schema: pmNoticeDaysSchema, allow: canSettingsLists },
   // The language the floor mic listens in (ADR 0146): head and admin.
   [SPEECH_PLANT_SETTING]: { schema: speechLanguageSchema, allow: canSettingsLists },
+  // How many machines and people the company has, and the lists it does not keep: setup progress counts against them
+  // (ADR 0361). Also written by loading the setup workbook's "Your company" tab.
+  // The company's own totals: whoever may fill setup, a "Setup only" login included (ADR 0365).
+  [SETUP_TARGETS_SETTING]: {
+    schema: setupTargetsSchema,
+    allow: (ctx) => canSettingsLists(ctx) || canSetupFill(ctx),
+  },
   'company.name': { schema: companyNameSchema, allow: canSettingsLists, profile: 'name' },
   'company.language': {
     schema: companyLanguageSchema,

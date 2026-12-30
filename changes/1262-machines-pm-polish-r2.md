@@ -1,0 +1,1 @@
+- Machines and PM polish, round 2: the planner's tables fill their cards, Smart plan rows no longer run together, Gaps and Checks read cleanly, form fields sized to what they hold; cell log, machine page and Work flow tidied. Nothing moved.

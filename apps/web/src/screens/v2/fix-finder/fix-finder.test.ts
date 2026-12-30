@@ -6,12 +6,12 @@ const reply = answerKey('fix-finder', 'fix-finder', 43);
 const model = fixFinderModel(reply, testT)!;
 
 describe('Fix Finder from the engine reply', () => {
-  it('carries all four figures as the engine printed them', () => {
+  it('carries all four figures as the engine printed them, the date as the tables print it', () => {
     expect(model.figures.map((f) => [f.label, f.value, f.sub])).toEqual([
       ['Similar cases', '57', 'Good evidence'],
       ['On this machine', '—', 'choose a machine to see its own history'],
       ['Typical downtime', '1.3 hrs', 'average 2.3 hrs (NO DT counts as 0)'],
-      ['Last seen', '06-11-2026', 'most recent similar breakdown'],
+      ['Last seen', '06-Nov-2026', 'most recent similar breakdown'],
     ]);
   });
 
@@ -45,7 +45,14 @@ describe('Fix Finder from the engine reply', () => {
       '57 similar breakdowns found, typically down 1.3 hrs.',
     );
     expect(model.source).toBe(
-      'Source: the breakdown log, production machines, PM left out. Records to 11-Nov-2026.',
+      'Source: the breakdown log, CNC machines only, PM left out. Records to 11-Nov-2026.',
+    );
+  });
+
+  it('says the table lists only the closest cases when the engine counted more than it printed', () => {
+    expect(model.cases.length).toBeLessThan(57);
+    expect(model.verdict.headline[1]!.text).toBe(
+      ` The ${model.cases.length} closest are listed below.`,
     );
   });
 

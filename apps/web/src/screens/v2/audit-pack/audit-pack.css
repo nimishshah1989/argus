@@ -1,0 +1,58 @@
+/* Settings › Audit pack (design sweep, 29 Dec): polish only, tokens only. */
+
+/* The five figures sit on one row on a laptop instead of four and one left alone underneath. */
+@media (min-width: 1181px) {
+  .v2-ap .v2-tile-set {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+/* Each register's form header: its six boxes in three even columns under the register's name, not one tall column. */
+.v2-ap-forms .v2-crud-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px var(--space-v2-gap);
+  margin: 0;
+  padding: 0 0 var(--space-v2-gap);
+  border: 0;
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-ap-forms .v2-crud-form > legend {
+  padding: 0 0 8px;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+}
+.v2-ap-forms .v2-crud-field input {
+  width: 100%;
+  box-sizing: border-box;
+}
+form.v2-ap-forms {
+  align-items: stretch;
+}
+@media (max-width: 760px) {
+  .v2-ap-forms .v2-crud-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phone: the two Make buttons keep their words on one line and sit one under the other when they do not fit. */
+.v2-ap .v2-crud-actions {
+  flex-wrap: wrap;
+}
+.v2-ap .v2-crud-actions .v2-btn {
+  white-space: nowrap;
+}
+
+/* Round 7: on a phone a long gap chip wraps as a rounded box, not a tall pill. */
+@media (max-width: 560px) {
+  .v2-ap .v2-pill {
+    border-radius: var(--radius-control);
+    white-space: normal;
+  }
+  /* The gaps stand as a list, one under the other with room between, instead of wrapping into each other. */
+  .v2-ap div:has(> .v2-pill + .v2-pill) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}

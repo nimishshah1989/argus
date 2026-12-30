@@ -18,3 +18,5 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 
 - Question for Nimish: Restore clock pauses are read-only here, with a link to the wait-reasons list, so the flag keeps one write path. Say if it should be editable on this page too.
 - "High" is severity S1, the most urgent.
+
+- 29 Dec (S84, ADR 0348): Severity and SLA opens with the same box as the Settings pages (what it is, what it changes, an example, related: Escalation ladder). Nothing removed.

@@ -2,7 +2,7 @@
 
 .v2-fp-tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: var(--space-v2-gap);
 }
 .v2-fp-tile {
@@ -280,4 +280,36 @@
 }
 .v2-fp-rule .v2-fp-why {
   max-width: 52ch;
+}
+
+/* 29 Dec polish: the person is the row's header for screen readers, not a column head. The kit's head look (sticky,
+   grey, small) put the name at the bottom of its row in small type; it reads in the row's own look, centred like the
+   rest. A cell name keeps to one line. */
+.v2-app .v2-fp-table th[scope='row'] {
+  position: static;
+  background: none;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+  vertical-align: middle;
+}
+.v2-app .v2-fp-table td {
+  vertical-align: middle;
+  white-space: nowrap;
+}
+/* 30 Dec re-walk: on a phone the one-line cells made the table wider than the screen and the whole page scrolled
+   sideways. Below 760 px the table scrolls inside its own card; the page stays put. */
+@media (max-width: 760px) {
+  .v2-app .v2-fp-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+/* 30 Dec re-walk: on a phone the Excel panel's From and To boxes stack, and the shorter "To" pulled its box left of
+   the "From" box. Both labels take one width, so the two boxes start on one edge. */
+@media (max-width: 760px) {
+  .v2-app .v2-fp-filters .v2-date-field > label {
+    min-width: 3em;
+  }
 }

@@ -200,6 +200,61 @@
       "by": "Nimish, decision card in project thread 29 Dec 2026 04:03 UTC: 'Approve as drawn' (the five Floor phones screens: live view, person log, link a phone, rules, code screens)",
       "date": "2026-12-29",
       "hash": "977e3f04b29a612b"
+    },
+    "S81-people-access": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 05:55Z: chose 'Approve, build it' on 'Approve this People page design so I can build it?'",
+      "date": "2026-12-29",
+      "hash": "96b59e933d7950bd"
+    },
+    "S83-upload-or-add": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 05:55Z: chose 'Approve, build it' on 'Approve the upload-or-add-one panel for every list?' (column matching included). One comment line naming a person was cut for the public repo; the drawing is unchanged.",
+      "date": "2026-12-29",
+      "hash": "fb76c42c483106d0"
+    },
+    "S82-services": {
+      "by": "Nimish, decision card in thread \"Make setup simpler from Bhaven's call\" 29 Dec 2026 05:55 UTC: 'Approve, build it' (Services: AMC and warranty, legal tests, calibration; machine page card; Action Center nudges)",
+      "date": "2026-12-29",
+      "hash": "339c847a64b82bbb"
+    },
+    "S84-settings-explain": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 07:24Z: chose 'Approve all four' on 'Approve these four Settings designs so I can build them?'",
+      "date": "2026-12-29",
+      "hash": "3bad1de525d4bc3b"
+    },
+    "S85-machine-tree": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 07:24Z: chose 'Approve all four' on 'Approve these four Settings designs so I can build them?'",
+      "date": "2026-12-29",
+      "hash": "5e6dcd01a8806939"
+    },
+    "S86-all-or-only-this-one": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 07:24Z: chose 'Approve all four' on 'Approve these four Settings designs so I can build them?'",
+      "date": "2026-12-29",
+      "hash": "283ebaef733d2578"
+    },
+    "S87-approvals": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 07:24Z: chose 'Approve all four' on 'Approve these four Settings designs so I can build them?'",
+      "date": "2026-12-29",
+      "hash": "8488705f634cb779"
+    },
+    "S88-desk-actions": {
+      "by": "Nimish, decision card in the project thread, 29 Dec 2026 08:53Z: chose 'Approve, build it' on 'Approve this board layout for the Desk Actions tab?' (after choosing the Actions tab on the Desk at 08:51Z)",
+      "date": "2026-12-29",
+      "hash": "a557e273bc60934e"
+    },
+    "S82b-service-expiry": {
+      "by": "Nimish, decision card in thread \"Simplify AMC, legal and calibration setup\" 29 Dec 2026 08:40 UTC: 'Approve, build it' (Analytics page for warranty, AMC and test expiry, drawn with the real kit)",
+      "date": "2026-12-29",
+      "hash": "15a0d003047eb200"
+    },
+    "S89-setup-progress": {
+      "by": "Nimish, decision card in thread \"Set up a company from one Excel\", 29 Dec 2026 15:17 UTC: chose 'Approve both, build them' on 'Approve these two setup screens so I can build them?' (Company setup progress page and the setup sheet inside Uptimo, with a setup-only login)",
+      "date": "2026-12-29",
+      "hash": "53c237d914ffe50b"
+    },
+    "S90-setup-sheet": {
+      "by": "Nimish, decision card in thread \"Set up a company from one Excel\", 29 Dec 2026 15:17 UTC: chose 'Approve both, build them' on 'Approve these two setup screens so I can build them?' (Company setup progress page and the setup sheet inside Uptimo, with a setup-only login)",
+      "date": "2026-12-29",
+      "hash": "db5d590d24ec3c6b"
     }
   }
 }

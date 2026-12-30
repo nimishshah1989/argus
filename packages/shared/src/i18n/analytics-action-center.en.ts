@@ -85,6 +85,7 @@ export const analyticsActionCenterEn = {
   'analytics.screen.data-checklist': 'Data checklist',
   'analytics.asOf': 'Records to {{date}}',
   'analytics.notComputed': 'Not computed yet',
+  'analytics.notComputed.sub': 'Figures appear here once breakdowns are recorded and closed.',
   'analytics.drill.open': 'See the rows',
   'analytics.teamFocus.listTitle': "The month's actions",
   'analytics.teamFocus.openOf': '{{open}} open of {{total}}',

@@ -1,11 +1,15 @@
 # HANDOFF
 
-## Where this session stopped (25 Dec 2026, thread "Set up clean staging and prod")
+## Where this session stopped (30 Dec 2026, thread "Review and fix every screen's design")
 
-- Two-account layout is live (infra/ACCOUNTS.md, ADR 0333): demo.uptimo.parallaxindia.com served from Argus Staging (241690290339) since ~07:20Z; Cosmos runs APP_ENV=production in Argus Prod; PR 1205 merged (staging-first deploy.yml).
-- First deploy after 1205 failed at the build job: Argus Staging's deploy role refused GitHub's OIDC token (subject didn't match). This PR adds `github_sub_prefix` to infra/staging, same as infra/terraform, so the staging role can trust the subject the repository actually sends. Nothing reached either account in that failed run.
+- Shared polish, round 11 (daytime, polish only): a kit table with no button in any row action cell (printed report
+  tables) no longer draws the empty 17 px action column with its divider (rhythm.css 36).
+- Rounds 1-10 (PRs 1252 to 1298) are merged or in CI. Next from LIST.md "Left for daytime": last column under the
+  pinned button, phone Logins Role under the row buttons.
 
 ## Next
 
-- Apply infra/staging with the prod stack's `github_sub_prefix`, re-run deploy, check demo then Cosmos on the new commit.
-- Old demo and old account 118167167649: stopped first; deletion for good after Nimish's yes on the list.
+- Still open from the sweep: worst-first bar order (protected chart files), Waiting pill colour, phone tables as
+  cards (layout change: on the Needs Nimish list).
+- Layout check on every pull request (ADR 0390, branch claude/layout-check-wip in the sweep thread).
+- Whole-app list: /mnt/project-files/design-sweep/LIST.md.

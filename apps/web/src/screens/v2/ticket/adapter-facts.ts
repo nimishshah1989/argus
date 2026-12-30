@@ -3,6 +3,7 @@ import type { Config, Ticket, TicketEvent } from '../../../api.js';
 import { firstStart } from '../../../components/closeTimeline.js';
 import { formatDateTime, formatMinutes } from '../../../components/format.js';
 import { downNow } from '../../../components/liveDowntime.js';
+import { handsOnSoFar, waitedSoFar } from '../../../components/live-minutes.js';
 import { signoffState, waitedMin } from '../../../components/signoff.js';
 import { followUpDownMin } from '../../../components/taskClock.js';
 import { type TicketFact } from './model.js';
@@ -92,11 +93,11 @@ export function minutesFacts(c: Ctx, ticket: Ticket): TicketFact[] {
     ...minutesFact(t('detail.fact.response'), figures.responseMin),
     {
       label: t('detail.fact.workTime'),
-      value: formatMinutes(figures.activeMin),
+      value: formatMinutes(handsOnSoFar(ticket, c.now)),
       // v1's "{time} (running)" with the time taken out: the note sits beside the value, not in it.
       note: ticket.status === 'working' ? t('detail.running', { time: '' }).trim() : undefined,
     },
-    { label: t('detail.fact.waiting'), value: formatMinutes(figures.waitMin) },
+    { label: t('detail.fact.waiting'), value: formatMinutes(waitedSoFar(ticket, c.now)) },
     ...(figures.vendorMin > 0 ? minutesFact(t('figures.vendorWait'), figures.vendorMin) : []),
     ...(figures.handoverWaitMin > 0
       ? minutesFact(t('figures.handoverWait'), figures.handoverWaitMin)

@@ -2,9 +2,11 @@ import type { PmChecklistItem, PmReport, PmRequest, PmSignature, PmSignSlot } fr
 import { pmMissingSignatures } from '@uptimo/shared';
 import { esc } from './html.js';
 
-/** Everything the PM report sheet prints (ADR 0276 rule 6, the plant's form CE-MTN-F-10). */
+/** Everything the PM report sheet prints (ADR 0276 rule 6, the plant's own PM report form). */
 export interface PmPdfInput {
   tenant: { name: string; timeZone: string };
+  /** The company's own number for its PM report form (setting `audit.forms`, `pmReport`); null prints none. */
+  formNo?: string | null;
   ref: string;
   /** False until the report is filed and the job takes its number: the sheet then says it is not numbered. */
   numbered: boolean;
@@ -19,8 +21,6 @@ export interface PmPdfInput {
   doneBy: string[];
   generatedAt: Date;
 }
-
-export const PM_FORM_NO = 'CE-MTN-F-10';
 
 const SLOT_WORDS: Record<PmSignSlot, string> = {
   maintenance: 'Not signed by maintenance',
@@ -69,7 +69,7 @@ function header(input: PmPdfInput): string {
   return `<header>
     <div class="company">${esc(input.tenant.name)}</div>
     <h1>P.M report${category ? ` (${esc(category)})` : ''}</h1>
-    <div class="doc">Preventive maintenance check points · Doc no: ${PM_FORM_NO} · ${esc(ref)}</div>
+    <div class="doc">Preventive maintenance check points${input.formNo ? ` · Doc no: ${esc(input.formNo)}` : ''} · ${esc(ref)}</div>
   </header>
   ${statusLine(input.report)}
   <section class="metas">
@@ -263,7 +263,7 @@ ${checklist(input)}
 ${requests(input)}
 ${remarks(input.report)}
 ${signatures(input)}
-<footer>Report generated ${esc(timeText(input.generatedAt, input.tenant.timeZone))} · ${PM_FORM_NO}</footer>
+<footer>Report generated ${esc(timeText(input.generatedAt, input.tenant.timeZone))}${input.formNo ? ` · ${esc(input.formNo)}` : ''}</footer>
 </body>
 </html>`;
 }

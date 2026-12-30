@@ -1,4 +1,5 @@
 /* eslint-disable i18next/no-literal-string -- sort keys, entity kinds and typed unions only; every visible word comes from the model */
+import './pm-calendar.css';
 import { useContext, type ReactNode } from 'react';
 import { Button } from '../../../ui/v2/button.js';
 import { DataTable, type Column, type FilterChip } from '../../../ui/v2/data-table.js';
@@ -30,7 +31,7 @@ function MoveDate({
 }) {
   return (
     <Own>
-      <span data-job-button={job.machine.label}>
+      <span className="v2-pm-date" data-job-button={job.machine.label}>
         <Button onClick={() => onChoose(job)}>
           {label}
           <span className="v2-sr">{job.machine.label}</span>
@@ -88,7 +89,7 @@ export function SpreadTable({
       key: 'planned',
       label: words.columns.planned,
       sortBy: (r) => r.planned.value,
-      cell: (r) => r.planned.shown,
+      cell: (r) => <span className="v2-pm-date">{r.planned.shown}</span>,
     },
     {
       key: 'free',
@@ -99,20 +100,20 @@ export function SpreadTable({
       ),
     },
   ];
+  // The line that says why these jobs are here sits inside their card, under its title, never loose above it.
   return (
-    <>
-      <p className="v2-sub">{model.spreadSub}</p>
+    <div className="v2-pm-spread">
       <DataTable
         rows={model.spread}
         rowKey={(r) => r.machine.label}
         columns={columns}
         filters={[]}
         text={(r) => `${r.machine.label} ${r.planned.shown}`}
-        words={words}
+        words={{ ...words, sub: model.spreadSub }}
         initialSort={{ key: 'planned', dir: 'asc' }}
         onOpen={(r) => open(r.machine)}
       />
-    </>
+    </div>
   );
 }
 
@@ -146,9 +147,14 @@ function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Col
       key: 'planned',
       label: c.planned,
       sortBy: (r) => r.planned.value,
-      cell: (r) => r.planned.shown,
+      cell: (r) => <span className="v2-pm-date">{r.planned.shown}</span>,
     },
-    { key: 'due', label: c.due, sortBy: (r) => r.due.value, cell: (r) => r.due.shown },
+    {
+      key: 'due',
+      label: c.due,
+      sortBy: (r) => r.due.value,
+      cell: (r) => <span className="v2-pm-date">{r.due.shown}</span>,
+    },
     {
       key: 'tolerance',
       label: c.tolerance,
@@ -167,10 +173,11 @@ function jobColumns(model: PmCalendarModel, onChoose: (job: PmJob) => void): Col
     columns.push({
       key: 'move',
       label: c.action,
+      // A done job's State already says Done, so its action cell stays empty instead of saying it twice (29 Dec polish).
       cell: (r) =>
         r.movable ? (
           <MoveDate job={r} label={model.words.jobs.moveDate} onChoose={onChoose} />
-        ) : (
+        ) : r.stage === 'done' ? null : (
           <span className="v2-sub">{fixedWhy(r, model.words.jobs.fixed)}</span>
         ),
     });

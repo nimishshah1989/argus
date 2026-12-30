@@ -1,0 +1,1 @@
+Shared polish: a list's top buttons stay on one line (Settings > People's three buttons were on two lines), and a Settings list's add or edit form starts after the Settings menu instead of covering half of it.

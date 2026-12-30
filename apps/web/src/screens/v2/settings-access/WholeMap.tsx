@@ -8,6 +8,7 @@ import { ErrorNotice } from '../../../ui/v2/notice.js';
 import { useSaveRole } from './data.js';
 import { lockedFor, partRows, setLevel, type PartRow, type SetLevel } from './model.js';
 import { nameOf } from './RolePanel.js';
+import './access.css';
 
 /** One cell: this role's level on this part, as a choice. Custom is shown but cannot be chosen from here. */
 function Cell(props: {
@@ -136,11 +137,13 @@ export function WholeMap(props: {
     <section className="v2-stack v2-gap-6" aria-label={t('access.map.title')}>
       <h3 className="v2-h3">{t('access.map.title')}</h3>
       <p className="v2-sub">{t('access.map.help')}</p>
-      <div className="v2-table-scroll">
-        <table className="v2-table">
-          <Heads map={map} chosen={props.chosen} onChoose={props.onChoose} />
-          <Lines map={map} disabled={props.disabled || save.isPending} onLevel={set} />
-        </table>
+      <div className="v2-card v2-access-map">
+        <div className="v2-table-scroll">
+          <table className="v2-table">
+            <Heads map={map} chosen={props.chosen} onChoose={props.onChoose} />
+            <Lines map={map} disabled={props.disabled || save.isPending} onLevel={set} />
+          </table>
+        </div>
       </div>
       {done ? <p role="status">{done}</p> : null}
       <ErrorNotice error={save.error instanceof ApiError ? save.error.message : ''} />

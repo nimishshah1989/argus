@@ -1,3 +1,4 @@
+import { grouped } from '../grouped.js';
 import type { TFunction } from 'i18next';
 import type { ChartSpec } from '../../../ui/chart/chart-spec.js';
 import type { Entry } from './read.js';
@@ -146,7 +147,8 @@ export function kpisOf(
     kpi(
       'hours',
       t(`todayDrill.${kind}.kpiHours`),
-      t('todayDrill.hrs', { n: num(total) }),
+      // Summed in hundredths first, so 6,651.75 prints 6,651.8 as Today does (a float sum lands at 6,651.7499…).
+      t('todayDrill.hrs', { n: num(Math.round(total * 100) / 100, 1) }),
       t(`todayDrill.${kind}.kpiHoursSub`),
     ),
     kpi(
@@ -178,7 +180,10 @@ export function kpisOf(
     kpi(
       'topMachines',
       t('todayDrill.downtime.kpiMachines'),
-      t('todayDrill.ofN', { n: machines.filter((m) => m.top).length, of: machines.length }),
+      t('todayDrill.ofN', {
+        n: grouped(machines.filter((m) => m.top).length),
+        of: grouped(machines.length),
+      }),
       t('todayDrill.downtime.kpiMachinesSub'),
     ),
   ];

@@ -9,3 +9,5 @@ New screen, no v1 page: Bhaven's row PM20 (22 Dec 2026), approved by Nimish on t
 | Average time a PM takes             | Bhaven PM20 | new   | Tile "Average PM time", with how many PMs it stands on                                                |
 | Average PM time by machine category | Bhaven PM20 | new   | "Average PM time by machine category" table; tile "Longest average by category"                       |
 | Machines out of tolerance           | Bhaven PM20 | waits | Waits for the plant's reading limits (PM18, on hold by Bhaven)                                        |
+
+- Design sweep, 29 Dec (polish only, nothing moved): both tables fill the page width like the tiles above them; "Points ticked" shows one decimal down the column ("99.0%"); the search box reads "Search machine or PM" so its prompt is not cut off.

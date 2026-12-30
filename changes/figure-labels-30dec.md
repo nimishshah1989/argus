@@ -1,0 +1,1 @@
+Figures that looked contradictory, labels only: Fix Finder says it lists the closest cases when it counted more; Problem analysis, Fix Finder and Money Matters name "CNC machines only" in their source line; Today's Total downtime says it counts every machine, which is why it is higher.

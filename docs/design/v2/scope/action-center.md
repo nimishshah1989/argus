@@ -86,3 +86,19 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 | ------------- | -------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Page actions  | ADR 0150 | same   | Download Excel moved from above the nudge table; now in the page action slot at the top right of the page, secondary buttons with their icons, same words, same targets |
 | Machine chips | ADR 0150 | better | each machine chip wears its kind's icon and colour (turning, VMC, HMC, grinding, conventional, process, utility, DG, robot)                                             |
+
+## Services nudges (29 Dec 2026; S82, ADR 0343)
+
+| Item                                         | Source         | v2     | Where in v2                                                                                       |
+| -------------------------------------------- | -------------- | ------ | ------------------------------------------------------------------------------------------------- |
+| AMC, warranty, legal test, calibration nudge | ADR 0343       | better | Fires inside each line's own remind days (set per heading in Settings > Services), names its type |
+| Renew or Record the test                     | Nimish, 29 Dec | new    | On the nudge's detail: opens the machine page card on that line, ready to renew                   |
+| Not renewing                                 | Bhaven's tool  | new    | On an AMC nudge's detail: marks every machine on the contract and the nudge stops                 |
+
+## Changes waiting for approval (29 Dec 2026; S87, ADR 0349)
+
+| Item                 | Source    | v2  | Where in v2                                                                                                  |
+| -------------------- | --------- | --- | ------------------------------------------------------------------------------------------------------------ |
+| Waiting for approval | S87, 0349 | new | Card above "What needs you now": changes the reader may approve (Approve, Refuse), then their own (Withdraw) |
+| Nothing waiting      | S87       | new | The card is not drawn, so a plant with every approval off sees no change                                     |
+| All approvals        | S87       | new | Link on the card, for a login that may switch them, to Settings > Approvals                                  |

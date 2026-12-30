@@ -129,7 +129,11 @@ export function History({
 }) {
   const { t, i18n } = useTranslation();
   const day = useDayWords();
-  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  });
   const lines = [...(detail?.history ?? [])].reverse();
   return (
     <Panel title={t('pmdates.history.title')}>

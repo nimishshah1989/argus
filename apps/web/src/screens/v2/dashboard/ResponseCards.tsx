@@ -5,6 +5,7 @@ import { yearsFrom } from '../../../analytics-figures.js';
 import { KpiCard, type KpiData } from '../../../ui/v2/kpi-card.js';
 import { SectionHead } from '../../../ui/v2/section-head.js';
 import { dayText } from '../figures/read.js';
+import { grouped } from '../grouped.js';
 import { timePath } from '../today-drill/time-read.js';
 
 type Translate = (key: string, values?: Record<string, unknown>) => string;
@@ -27,7 +28,7 @@ export function responseKpis(
     period: '',
     meaning: t(`review.today.${id}.meaning`),
     more: t(`review.today.${id}.more`),
-    basis: t('review.today.response.basis', { n }),
+    basis: t('review.today.response.basis', { n: grouped(n) }),
     link: {
       href: timePath(id === 'response' ? 'response' : 'repair', years),
       label: t('todayDrill.open'),

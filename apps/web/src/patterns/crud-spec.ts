@@ -34,7 +34,7 @@ export interface CrudField {
   /** Asked only when adding (a login's first temporary password). */
   requiredOnAdd?: boolean;
   /** `choice` picks one of `choices`; `time` is HH:MM; `date` is a day. */
-  kind?: 'text' | 'time' | 'date' | 'choice';
+  kind?: 'text' | 'time' | 'date' | 'choice' | 'number';
   choices?: (c: CrudCtx) => CrudChoice[];
   /** Asked when adding only: the row keeps it once made (its code, its segment). */
   addOnly?: boolean;
@@ -60,12 +60,18 @@ export interface CrudColumn<Row> {
   labelKey: LabelKey;
   cell: (row: Row, c: CrudCtx) => ReactNode;
   sortKey?: (row: Row, c: CrudCtx) => string | number;
+  /** The list opens sorted on this column, this way (People by team, 29 Dec); the reader's own sort then wins. */
+  initialSort?: 'asc' | 'desc';
+  /** Rows with the same value share a band while sorted together (a team's people), as the kit table's `group`. */
+  group?: (row: Row, c: CrudCtx) => string;
 }
 export interface CrudToggle {
   /** The switch's own words, with `{{name}}`: "Hide Stabilizer". */
   labelKey: LabelKey;
   /** The switch reads "on" when the row is switched off (a hidden flag). */
   inverted?: boolean;
+  /** The word shown beside the switch, so its state reads without the column header (29 Dec: "Hide"). */
+  wordKey?: LabelKey;
 }
 /** Switching a row off asks why first; the reason is required and the switch is only then sent. */
 export interface CrudSwitchOff {
@@ -94,9 +100,21 @@ export interface CrudBulkAction<Row> {
   run: (row: Row, values: Record<string, string>) => Promise<number | void>;
   /** The success line when the action has its own count to report, with `{{extra}}`. */
   doneKey?: LabelKey;
+  /** Who the action reaches and where they stand now, listed in the confirmation before it runs. */
+  preview?: (rows: Row[], c: CrudCtx) => string;
+}
+/** One dropdown filter: its name, and the row's value for it (an empty value is never an option). */
+export interface CrudSelect<Row> {
+  key: string;
+  labelKey: LabelKey;
+  /** The first option, "All teams". */
+  allKey?: LabelKey;
+  value: (row: Row, c: CrudCtx) => string;
 }
 export interface CrudBulk<Row> {
   actions: CrudBulkAction<Row>[];
+  /** Rows that open already ticked (a whole area or type ticked one step up, Settings > Machines). */
+  ticked?: (row: Row) => boolean;
 }
 export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   titleKey: LabelKey;
@@ -126,7 +144,24 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   };
   /** One more chip after the filters: the rows `test` passes, with their count ("2 machines not counted"). */
   flag?: { labelKey: LabelKey; icon: IconComponent; test: (row: Row) => boolean };
+  /** More chips after the filter's own (a second way to narrow the list, such as People by level). */
+  chips?: (c: CrudCtx) => { code: string; name: string; test: (row: Row) => boolean }[];
   search?: { labelKey: LabelKey; text: (row: Row, c: CrudCtx) => string };
+  /**
+   * Dropdown filters beside the search (ADR 0036 R16), for a list with many kinds of row: one menu each instead of a
+   * chip per kind, so a chip row never wraps over two lines with half its chips at 0 (People by team and level).
+   */
+  selects?: (c: CrudCtx) => CrudSelect<Row>[];
+  /**
+   * The row's own page (a person): its button sits in the action column beside Edit. A switched-off row shows its
+   * Switch on there instead, switching off is the bulk bar's, and the list has no On/Off column (the row says it).
+   */
+  open?: {
+    labelKey: (row: Row, c: CrudCtx) => LabelKey;
+    href: (row: Row) => string;
+    /** The row's page edits it too, so the row has this one button and no Edit (29 Dec). */
+    only?: true;
+  };
   /** Phone rows grouped under a heading (groups under their segment). */
   section?: (row: Row, c: CrudCtx) => { key: string; title: string; lead?: ReactNode };
   /** `false`: no switch on the list (a machine's status is a field). A switch config: a labelled switch. Default: Switch off/on button. */
@@ -137,6 +172,8 @@ export interface CrudSpec<Row extends CrudRow> extends ResourceSpec {
   switchOn?: CrudSwitchOn;
   /** With it, rows carry a tick box and a bulk bar appears while any is ticked. */
   bulk?: CrudBulk<Row>;
+  /** Only these rows are listed, counted and ticked: the machine tree's chosen area or type (S85). */
+  scope?: (row: Row) => boolean;
   /** A line under the form, from what the fields hold now. */
   note?: (values: Record<string, string>, row: Row | null, c: CrudCtx) => string | null;
   /** Fields saved by their own route after the row (a machine's criticality refreshes its open tickets). */

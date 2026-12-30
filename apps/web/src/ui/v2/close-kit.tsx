@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { searchMatches, searchNeedle } from '@uptimo/domain/search';
 import { ChoiceControl } from './choice-control.js';
 
 /** The pieces of the ticket's close screens on the kit (styles in close.css). */
@@ -183,12 +184,9 @@ export function pickerGroups(
   query: string,
   chosen: string,
 ): { recent: CodeOption[]; rest: CodeOption[] } {
-  const needle = query.trim().toLowerCase();
+  const needle = searchNeedle(query);
   const shows = (option: CodeOption) =>
-    option.value === chosen ||
-    needle === '' ||
-    option.label.toLowerCase().includes(needle) ||
-    option.value.toLowerCase().includes(needle);
+    option.value === chosen || searchMatches(needle, [option.label, option.value]);
   const byValue = new Map(options.map((option) => [option.value, option]));
   const first = recent
     .map((value) => byValue.get(value))

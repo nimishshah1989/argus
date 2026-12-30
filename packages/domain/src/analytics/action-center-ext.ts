@@ -60,6 +60,13 @@ function legalWhen(days: number): string {
 }
 
 /** One line's end day: the register's stored day when it has one, else a start date and a positive tenure. */
+/** A legal line's form in brackets; one typed as "Form 13" or "Form No 11" is printed as typed, never "Form Form". */
+function formLabel(form: string | null): string {
+  if (form === null || form.trim() === '') return '';
+  const typed = form.trim();
+  return /^form\b/i.test(typed) ? ` (${typed})` : ` (Form ${typed})`;
+}
+
 function amcLineEnd(line: AmcLine): number | null {
   const stored = line.endsOn === undefined ? null : dayOf(line.endsOn);
   if (stored !== null) return stored;
@@ -91,19 +98,20 @@ const sameLegalItem = (left: LegalLine, right: LegalLine): boolean =>
     : left.machineId === right.machineId && left.tid === right.tid;
 
 /**
- * The AMC reminders: a line of an existing machine (any segment) whose end is inside the reminder window, not
+ * The AMC reminders: a line of an existing machine (any segment) whose end is inside its reminder window (the line's
+ * own when the register gives one, ADR 0343, else the Settings value), not
  * flagged "not renewing" and not cleared by a later line of the same machine and type.
  */
 export function amcNudges(ctx: ActionContext): ActionCenterRecord[] {
   const lines = (ctx.data.amc ?? []).filter((line) => ctx.machines.has(line.machineId));
-  const remind = remindDays(ctx.data.settings?.amcRemindDays);
+  const plant = ctx.data.settings?.amcRemindDays;
   const out: ActionCenterRecord[] = [];
   for (const line of lines) {
     if (line.noRenew) continue;
     const end = amcLineEnd(line);
     if (end === null) continue;
     const days = end - ctx.asOfDay;
-    if (days > remind) continue;
+    if (days > remindDays(line.remindDays ?? plant)) continue;
     const renewed = lines.some((other) => {
       const otherEnd = amcLineEnd(other);
       return other !== line && sameAmcItem(other, line) && otherEnd !== null && otherEnd > end;
@@ -130,13 +138,13 @@ export function amcNudges(ctx: ActionContext): ActionCenterRecord[] {
  */
 export function legalNudges(ctx: ActionContext): ActionCenterRecord[] {
   const lines = (ctx.data.legal ?? []).filter((line) => ctx.machines.has(line.machineId));
-  const remind = remindDays(ctx.data.settings?.legalRemindDays);
+  const plant = ctx.data.settings?.legalRemindDays;
   const out: ActionCenterRecord[] = [];
   for (const line of lines) {
     const due = legalLineDue(line);
     if (due === null) continue;
     const days = due - ctx.asOfDay;
-    if (days > remind) continue;
+    if (days > remindDays(line.remindDays ?? plant)) continue;
     const tested = lines.some((other) => {
       const otherLast = dayOf(other.last);
       const last = dayOf(line.last);
@@ -150,7 +158,7 @@ export function legalNudges(ctx: ActionContext): ActionCenterRecord[] {
     });
     if (tested) continue;
     const name = line.name === '' ? 'Legal compliance' : line.name;
-    const form = line.form === null || line.form === '' ? '' : ' (Form ' + line.form + ')';
+    const form = formLabel(line.form);
     out.push({
       key: actionCenterKey.legal(line.id, isoOf(due)),
       rule: 'legal',

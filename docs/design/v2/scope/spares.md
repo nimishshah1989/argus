@@ -31,3 +31,5 @@ survive (`/mnt/project-files/spares/`). v2: `screens/v2/spares/`, live at `/spar
 | ------------------------------------- | ---------------- | ---- | ------------------------------- |
 | Load count honest when a code repeats | bug sweep 22 Dec | same | SAP files: Load button          |
 | Refusals in plain words               | bug sweep 22 Dec | same | every spares tab's error notice |
+
+- 30 Dec (design sweep round 5, polish only): the SAP file pickers look like the app's buttons, not the browser's grey box. Nothing moved or removed.

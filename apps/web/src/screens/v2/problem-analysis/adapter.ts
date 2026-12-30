@@ -12,6 +12,7 @@ import { countSpec } from './explore.js';
 import { problemFixFirst } from './fix-first.js';
 import type { ProblemAnalysisModel, ProblemAnalysisWords, ProblemChart } from './model.js';
 import { problemAnalysisWords } from './words.js';
+import { groupedText } from '../grouped.js';
 
 const KEY = 'a10-problems';
 const PAGE_FIGURES = 4;
@@ -79,7 +80,11 @@ function verdictOf(page: Page, words: ProblemAnalysisWords, source: string) {
         kpi.sub === null ? [] : [[{ text: `${kpi.label}: ${kpi.value}, ${kpi.sub}` }]],
       ),
     context: studied
-      ? fill(words.context, { label: studied.label, value: studied.value, sub: studied.sub ?? '' })
+      ? fill(words.context, {
+          label: studied.label,
+          value: groupedText(studied.value),
+          sub: studied.sub ?? '',
+        })
       : source,
   };
 }

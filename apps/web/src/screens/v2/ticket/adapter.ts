@@ -2,6 +2,7 @@ import type { TFunction } from 'i18next';
 import { shareText, waMeUrl } from '@uptimo/shared';
 import type { BreakdownReport, Ticket, TicketDetail, TicketEvent } from '../../../api.js';
 import { maySetLadder } from '../../../components/escalation-history.js';
+import { handsOnSoFar, waitedSoFar } from '../../../components/live-minutes.js';
 import {
   formatMinutes,
   formatTime,
@@ -61,6 +62,15 @@ function statusRef(ticket: Ticket): StatusRef {
   }
 }
 
+/**
+ * The machine chip says how the machine is now, as the Desk rows and the Live board do: a breakdown reported as
+ * stopped reads "Running" once someone marks the machine running again (30 Dec: it kept saying "Stopped").
+ */
+const machineNow = (ticket: Ticket): 'stopped' | 'support' | 'running' =>
+  ticket.kind === 'stopped' && ticket.machineRunningAt
+    ? 'running'
+    : (ticket.kind as 'stopped' | 'support');
+
 /** A PM job not over yet says its stage in the PM flow board's words, not a breakdown's. */
 const pmUnderWay = (ticket: Ticket): boolean =>
   ticket.raisedChannel === 'pm' && LIVE.includes(ticket.status);
@@ -70,7 +80,7 @@ function chipsOf(detail: TicketDetail, t: TFunction): TicketChip[] {
   const report = reportState(detail);
   return [
     ...(LIVE.includes(ticket.status) && ticket.kind !== 'general'
-      ? [chip({ group: 'ticket', id: ticket.kind }, t)]
+      ? [chip({ group: 'ticket', id: machineNow(ticket) }, t)]
       : []),
     ...(pmUnderWay(ticket) ? [] : [chip(statusRef(ticket), t)]),
     ...(report
@@ -130,8 +140,11 @@ function minutesCardOf(c: Ctx, ticket: Ticket): TicketModel['minutes'] {
     minutes: number,
     hint?: string,
   ): MinuteFigure => ({ id, label, value: formatMinutes(minutes), hint, yardstick, minutes });
-  const hands = Math.min(elapsed, figures.activeMin);
-  const waiting = Math.min(elapsed - hands, figures.waitMin);
+  // A live ticket counts its open stretch or pause up to now (29 Dec: a paused ticket read "Waiting 0 min").
+  const workMin = handsOnSoFar(ticket, c.now) ?? figures.activeMin;
+  const waitMin = waitedSoFar(ticket, c.now) ?? figures.waitMin;
+  const hands = Math.min(elapsed, workMin);
+  const waiting = Math.min(elapsed - hands, waitMin);
   const rest = elapsed - hands - waiting;
   const part = (id: 'hands' | 'waiting' | 'rest', minutes: number, key: string) => ({
     id,
@@ -156,8 +169,8 @@ function minutesCardOf(c: Ctx, ticket: Ticket): TicketModel['minutes'] {
       ...(down === null
         ? []
         : [figure('downtime', t('detail.tile.downtime'), down, t('detail.hint.stopped'))]),
-      figure('workTime', t('detail.tile.workTime'), figures.activeMin, t('detail.hint.handsOn')),
-      figure('waiting', t('detail.tile.waiting'), figures.waitMin, waitLabel(c, ticket)),
+      figure('workTime', t('detail.tile.workTime'), workMin, t('detail.hint.handsOn')),
+      figure('waiting', t('detail.tile.waiting'), waitMin, waitLabel(c, ticket)),
     ],
   };
 }

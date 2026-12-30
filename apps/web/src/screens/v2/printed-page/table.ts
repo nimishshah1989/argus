@@ -6,6 +6,7 @@ import type {
 export type { PrintedCell, PrintedChip, PrintedTable };
 import { isLabelHead, lookOfHeader } from '../../../ui/v2/table-look.js';
 import type { PageTable } from '../../analytics/page-content.js';
+import { groupedText } from '../grouped.js';
 import { cellChip, dayValue, machineChip, numberValue, personChips, shortDate } from './printed.js';
 
 const NUMBER = /^-?[\d,]+(\.\d+)?%?$/;
@@ -24,14 +25,25 @@ function kindOf(label: string): 'machine' | 'cell' | 'people' | 'date' | 'text' 
 /** A printed row label that names a cell, not a total or an empty cell. */
 const isCellName = (printed: string): boolean => printed !== '' && !/^plant total/i.test(printed);
 
-function cellOf(kind: ReturnType<typeof kindOf>, printed: string, numeric: boolean): PrintedCell {
+/** Columns whose whole numbers are names, not amounts (a year, a code, a number in a list): never grouped. */
+const NAMED_NUMBERS = /year|code|\bno\b|#|\bid\b/i;
+
+function cellOf(
+  kind: ReturnType<typeof kindOf>,
+  printed: string,
+  numeric: boolean,
+  label = '',
+): PrintedCell {
   if (kind === 'machine')
     return { text: printed, sort: printed, chips: printed === '' ? [] : [machineChip(printed)] };
   if (kind === 'cell')
     return { text: printed, sort: printed, chips: isCellName(printed) ? [cellChip(printed)] : [] };
   if (kind === 'people') return { text: printed, sort: printed, chips: personChips(printed) };
   if (kind === 'date') return { text: shortDate(printed), sort: dayValue(printed), chips: [] };
-  return { text: printed, sort: numeric ? numberValue(printed) : printed, chips: [] };
+  if (!numeric) return { text: printed, sort: printed, chips: [] };
+  // A bare "1585" beside "3,695" in the next column prints grouped like it; the sort reads the same number.
+  const text = NAMED_NUMBERS.test(label) ? printed : groupedText(printed);
+  return { text, sort: numberValue(printed), chips: [] };
 }
 
 /**
@@ -49,7 +61,8 @@ export function printedTable(
     if (empty && !keep.includes(at)) return [];
     const numeric =
       !isLabelHead(label) &&
-      cells.length > 0 &&
+      // A column with nothing in it yet (the commentary form) is a column of words to be written, not of numbers.
+      cells.some((c) => c.trim() !== '') &&
       cells.every((c) => c === DASH || c === '' || NUMBER.test(c));
     return [{ at, label, numeric, kind: kindOf(label) }];
   });
@@ -61,7 +74,9 @@ export function printedTable(
       // A paired table's title names both measures ("BD % / PM % · BD %"): its own measure says what it holds.
       look: lookOfHeader(label, numeric, table.measure ?? table.title),
     })),
-    rows: table.rows.map((row) => columns.map((c) => cellOf(c.kind, row[c.at] ?? '', c.numeric))),
+    rows: table.rows.map((row) =>
+      columns.map((c) => cellOf(c.kind, row[c.at] ?? '', c.numeric, c.label)),
+    ),
     chips,
   };
 }

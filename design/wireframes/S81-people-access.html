@@ -1,0 +1,75 @@
+<!-- Wireframe APPROVED by Nimish (decision card, 29 Dec 2026 05:55Z). S81 "People" (/settings/people), 29 Dec Bhaven call, part B.
+Replaces three Settings pages (People, Logins, Who sees what) with one. Invented names only.
+Built-in roles keep their current rights when this ships; a level's switches show what the role holds at the plant today. Changing a level asks: everyone at this level, or only this person (a plant-made role, ADR 0130).
+Top to bottom: takeaway; filters (team, level) and search; bulk bar; one row per person with level, login and the four
+access switches; one person opened below the list with switches and sub-rights; shared floor phones at the foot. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S81 People</title>
+<link rel="stylesheet" href="../../apps/web/src/ui/tokens.css">
+<style>
+body{margin:0;font-family:var(--font-sans,system-ui);background:var(--color-v2-page);color:var(--color-v2-ink);font-size:14px}
+.frame{display:grid;grid-template-columns:168px 230px 1fr;min-height:100vh}
+.rail{background:var(--color-v2-subtle);border-right:1px solid var(--color-v2-line);padding:20px 14px;color:var(--color-v2-ink-2);line-height:2.6}
+.sub{padding:20px 18px;border-right:1px solid var(--color-v2-line);line-height:2.3;color:var(--color-v2-ink-2)}
+.sub b{color:var(--color-v2-ink);text-decoration:underline}.sub .h{color:var(--color-v2-ink-3);font-size:12px;margin-top:10px}
+.main{padding:24px 28px}
+h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}
+.lead{display:inline-block;background:var(--color-v2-decide-tint);color:var(--color-v2-ink);border-radius:8px;padding:6px 10px;margin:8px 0}
+.bar{display:flex;gap:8px;align-items:center;margin:12px 0;flex-wrap:wrap}
+.btn{border:1px solid var(--color-v2-control-line);background:var(--color-v2-panel);border-radius:9px;padding:8px 12px;font:inherit}
+.btn.p{background:var(--color-v2-action);color:var(--color-v2-panel);border-color:var(--color-v2-action)}
+.chip{border:1px solid var(--color-v2-line);border-radius:99px;padding:5px 10px;background:var(--color-v2-panel)}
+.chip.on{background:var(--color-v2-ink);color:var(--color-v2-panel)}
+.search{border:1px solid var(--color-v2-control-line);border-radius:9px;padding:8px 10px;width:220px;background:var(--color-v2-panel);color:var(--color-v2-ink-3)}
+.card{background:var(--color-v2-panel);border-radius:12px;box-shadow:0 1px 2px var(--color-v2-line);overflow:hidden}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--color-v2-line);vertical-align:middle}
+th{font-size:12px;color:var(--color-v2-ink-3);font-weight:600;background:var(--color-v2-subtle)}
+.sw{display:inline-block;min-width:66px;text-align:center;border-radius:99px;padding:3px 8px;font-size:12px;border:1px solid var(--color-v2-line)}
+.sw.on{background:var(--color-v2-good-tint);border-color:var(--color-v2-good)}.sw.part{background:var(--color-v2-decide-tint);border-color:var(--color-v2-decide)}
+.sw.off{color:var(--color-v2-ink-3)}
+.muted{color:var(--color-v2-ink-3);font-size:12px}
+.sel{background:var(--color-v2-action-tint)}
+.open{margin-top:16px;padding:18px 20px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:12px}
+.area{border:1px solid var(--color-v2-line);border-radius:10px;padding:12px}
+.area .t{display:flex;justify-content:space-between;font-weight:600;margin-bottom:8px}
+.tick{display:block;margin:5px 0;color:var(--color-v2-ink-2)}
+.note{border-left:3px solid var(--color-v2-decide);padding:6px 10px;background:var(--color-v2-decide-tint);margin-top:12px}
+</style></head><body><div class="frame">
+<div class="rail">Today<br>Breakdowns<br>Machines<br>PM<br>Team<br>Reports<br>Chat<br><br><b>Desk</b></div>
+<div class="sub"><div class="h">Plant</div>Company setup<br>Machines<br>Shifts<div class="h">Maintenance</div>PM plans<br>PM setup<br>Services<br>Duty roster<br>Escalation ladder<div class="h">People</div><b>People</b><div class="h">Lists and words</div>Lists<br>Glossary</div>
+<div class="main">
+<h1>People</h1>
+<div class="lead">28 people · 24 can sign in · 4 have no login yet · 2 have no phone number</div>
+<div class="bar"><button class="btn p">Add person</button><button class="btn">Upload people</button><button class="btn">Download template</button><span class="muted">Template: Name, Phone, Team, Level, Cell, Shift (Team, Level, Cell and Shift are lists in the file)</span></div>
+<div class="bar"><span class="search">Search name or phone</span>
+<span class="chip on">All teams 28</span><span class="chip">Maintenance 17</span><span class="chip">Production 9</span><span class="chip">Utilities 2</span>
+<span class="muted">Level:</span><span class="chip">Operator 7</span><span class="chip">Technician 12</span><span class="chip">Supervisor 4</span><span class="chip">Engineer 2</span><span class="chip">Head 2</span><span class="chip">Admin 1</span></div>
+<div class="bar"><b>3 picked</b><button class="btn">Set level…</button><button class="btn">Set team…</button><button class="btn">Give logins</button><span class="muted">Each asks once and lists every person and what changes for them before saving.</span></div>
+<div class="card"><table>
+<tr><th></th><th>Person</th><th>Team</th><th>Level</th><th>Login</th><th>Floor</th><th>Desk</th><th>Analytics</th><th>Settings</th><th></th></tr>
+<tr class="sel"><td>☑</td><td><b>Arjun Mehta</b><div class="muted">98xxxxxx12 · Cell 3 · Shift A</div></td><td>Maintenance</td><td>Technician</td><td>arjun · signed in today</td><td><span class="sw on">On</span></td><td><span class="sw on">On</span></td><td><span class="sw off">Off</span></td><td><span class="sw off">Off</span></td><td><button class="btn">Open</button></td></tr>
+<tr class="sel"><td>☑</td><td><b>Kavya Rao</b><div class="muted">97xxxxxx40 · Cell 5 · Shift B</div></td><td>Maintenance</td><td>Technician</td><td><button class="btn">Give login</button></td><td><span class="sw on">On</span></td><td><span class="sw on">On</span></td><td><span class="sw off">Off</span></td><td><span class="sw off">Off</span></td><td><button class="btn">Open</button></td></tr>
+<tr class="sel"><td>☑</td><td><b>Dev Patel</b><div class="muted">No phone · Shift C</div></td><td>Production</td><td>Operator</td><td><button class="btn">Give login</button></td><td><span class="sw on">On</span></td><td><span class="sw off">Off</span></td><td><span class="sw off">Off</span></td><td><span class="sw off">Off</span></td><td><button class="btn">Open</button></td></tr>
+<tr><td>☐</td><td><b>Riya Shah</b><div class="muted">99xxxxxx08 · all cells</div></td><td>Maintenance</td><td>Engineer</td><td>riya · signed in yesterday</td><td><span class="sw on">On</span></td><td><span class="sw on">On</span></td><td><span class="sw part">Part</span></td><td><span class="sw off">Off</span></td><td><button class="btn">Open</button></td></tr>
+<tr><td>☐</td><td><b>Neel Joshi</b><div class="muted">98xxxxxx77</div></td><td>Maintenance</td><td>Head</td><td>neel · signed in today</td><td><span class="sw on">On</span></td><td><span class="sw on">On</span></td><td><span class="sw on">On</span></td><td><span class="sw part">Part</span></td><td><button class="btn">Open</button></td></tr>
+</table></div>
+
+<div class="card open">
+<div style="display:flex;justify-content:space-between;align-items:center"><div><b style="font-size:16px">Riya Shah</b> <span class="muted">opened as a full page; shown here under the list for the wireframe</span></div><div><button class="btn">Back</button> <button class="btn p">Save</button></div></div>
+<div class="bar"><span class="muted">Level</span><span class="chip">Operator</span><span class="chip">Technician</span><span class="chip">Supervisor</span><span class="chip on">Engineer</span><span class="chip">Head</span><span class="chip">Admin</span><span class="muted">Picking a level fills the switches; you can still change one.</span></div>
+<div class="bar"><span class="muted">Login</span> riya · <button class="btn">New temporary password</button> <button class="btn">Switch login off</button> <span class="muted">A new password must be changed at first sign-in.</span></div>
+<div class="grid">
+<div class="area"><div class="t">Floor <span class="sw on">On</span></div><span class="tick">☑ Raise a breakdown</span><span class="tick">☑ Report a fix</span><span class="tick">☑ SOS</span></div>
+<div class="area"><div class="t">Desk <span class="sw on">On</span></div><span class="tick">☑ Work tickets and PM jobs</span><span class="tick">☑ Chat</span><span class="tick">☑ Spares lookup</span><span class="tick">☑ Assign others</span><span class="tick">☐ Close anyone's ticket</span><span class="tick">☐ Correct a closed ticket</span></div>
+<div class="area"><div class="t">Analytics <span class="sw part">Part</span></div><span class="tick">☑ Today, Machines, PM, Team</span><span class="tick">☑ Reports</span><span class="tick">☐ Money figures</span><span class="tick">☑ Manpower planner</span><span class="tick">☑ AI diagnosis</span></div>
+<div class="area"><div class="t">Settings <span class="sw off">Off</span></div><span class="tick">☐ People and access</span><span class="tick">☐ Services</span><span class="tick">☐ SLA and ladder</span><span class="tick">☐ Lists</span></div>
+</div>
+<div class="note">Lands on: <b>Today</b> (Analytics is on). With Analytics off a person lands on the Desk. Changed from Engineer: Money figures off.</div>
+</div>
+
+<h2>Shared floor phones</h2>
+<div class="card"><table><tr><th>Phone login</th><th>Cell</th><th>Floor</th><th>Last used</th><th></th></tr>
+<tr><td>cell3-phone</td><td>Cell 3</td><td><span class="sw on">On</span></td><td>today</td><td><button class="btn">Open</button></td></tr>
+<tr><td>cell4-phone</td><td>Cell 4</td><td><span class="sw on">On</span></td><td>never</td><td><button class="btn">Open</button></td></tr></table></div>
+</div></div></body></html>

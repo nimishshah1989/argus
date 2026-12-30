@@ -31,7 +31,20 @@ const PAGE: Record<SetupStep, string> = {
   access: '/settings/access',
   'pm-plans': '/settings/pm-plans',
   glossary: '/settings/glossary',
+  'pm-checklists': '/settings/pm-types',
+  services: '/settings/registers',
+  lists: '/settings/lists',
+  'pm-types': '/settings/pm-types',
+  'service-types': '/settings/registers',
+  'duty-roster': '/settings/roster',
+  logins: '/settings/people',
+  sla: '/desk/settings',
+  'escalation-ladder': '/settings/ladder',
+  figures: '/settings/analytics-profile',
 };
+
+/** The settings page that lists a step's rows. */
+export const pageOf = (step: SetupStep): string => PAGE[step];
 
 /** The checklist in its fixed order, with what the server counted; a step the reply does not name has nothing yet. */
 export function stepCards(progress: Pick<SetupProgress, 'steps'> | undefined): StepCard[] {

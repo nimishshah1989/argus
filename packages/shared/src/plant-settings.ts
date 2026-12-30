@@ -103,8 +103,10 @@ export const machinePatchSchema = z
     criticality: z.preprocess(blank, criticalitySchema.nullable()),
     ...machineFields,
     ...nameplateFields,
-    // Sent back unchanged by a form that echoes the whole row; changed only by `PUT /machines/:id/production-data`.
+    // Sent back unchanged by a form that echoes the whole row; changed only by their own routes
+    // (`PUT /machines/:id/production-data`, `PUT /machines/:id/live-board`).
     excludedFromProduction: flag,
+    hiddenFromBoard: flag,
     effectiveFrom: day,
     active: flag,
   })
@@ -122,6 +124,8 @@ export const machineReplySchema = z
     ...machineFields,
     criticality: criticalitySchema.nullable(),
     excludedFromProduction: z.boolean(),
+    // S85: hidden from the live board by its own switch (`PUT /machines/:id/live-board`).
+    hiddenFromBoard: z.boolean().optional(),
     controller: z.string().nullable().optional(),
     controllerModel: z.string().nullable().optional(),
     controllerSerial: z.string().nullable().optional(),
@@ -139,13 +143,33 @@ export type MachineReply = z.infer<typeof machineReplySchema>;
  * (`true`) or back (`false`). Its breakdowns stay on record and keep counting in the manpower hours and the energy
  * list, and leave BD %, MTTR, MTBF, availability and the other production figures.
  */
-export const machineProductionPatchSchema = z.object({ excludedFromProduction: flag }).strict();
+export const machineProductionPatchSchema = z
+  .object({
+    excludedFromProduction: flag,
+    // S85: why, when many machines are switched at once from the tree; kept on the audit line only.
+    reason: z.string().trim().max(500).optional(),
+  })
+  .strict();
 export type MachineProductionPatch = z.infer<typeof machineProductionPatchSchema>;
 
 export const machineProductionReplySchema = z
   .object({ id, code, excludedFromProduction: z.boolean() })
   .strict();
 export type MachineProductionReply = z.infer<typeof machineProductionReplySchema>;
+
+/**
+ * `PUT /machines/:id/live-board` (S85, ADR 0348): the plant hides one machine from the live board (`true`) or shows it
+ * again (`false`). Its breakdowns still count everywhere else. `reason` is kept on the audit line only.
+ */
+export const machineBoardPatchSchema = z
+  .object({ hiddenFromBoard: flag, reason: z.string().trim().max(500).optional() })
+  .strict();
+export type MachineBoardPatch = z.infer<typeof machineBoardPatchSchema>;
+
+export const machineBoardReplySchema = z
+  .object({ id, code, hiddenFromBoard: z.boolean() })
+  .strict();
+export type MachineBoardReply = z.infer<typeof machineBoardReplySchema>;
 
 export const machineMoveReplySchema = z
   .object({

@@ -1,0 +1,1 @@
+Settings > People: each level has its own colour, Access lists the parts a person can open on one line ("Floor ✓", "Desk some"), the list opens sorted by team (heads first, switched-off people last) with chips for who can sign in, and the three buttons sit on one line. Nothing moved.

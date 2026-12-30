@@ -34,13 +34,12 @@ describe('machineSheets', () => {
     sheet('DG Sets', 'LIST OF DG SETS'),
   ];
 
-  it('keeps only the register sheets and heads each as the old export, with the default number and title', () => {
+  it('keeps only the register sheets and heads each as the old export: default title, no number until the plant types one', () => {
     const out = machineSheets(all, undefined);
     expect(out.map((s) => s.name)).toEqual(['CNC Machine Master', 'DG Sets']);
     expect(out[0]!.rows).toEqual([
       ['plant-a'],
       ['LIST OF MACHINERY & UTILITIES'],
-      ['DOC. NO.- CE-MTN-F-01'],
       ['LIST OF CNC MACHINES'],
       ['Sr.', 'Machine ID'],
       [1, 'VC-1'],

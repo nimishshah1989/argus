@@ -4,15 +4,16 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-29 · **By:** project thread "Bring chat into the Desk" · **Branch:** claude/project-thread-a703al
 
-## This PR: Chat tab inside the Desk (ADR 0347, Nimish's card 29 Dec 06:01Z)
+## This PR: Chat only inside the Desk (ADR 0347 amended; Nimish 29 Dec 09:10Z)
 
-- `/desk/chat` (desk/chat-page.tsx, lazy) draws the existing `ChatView` in the Desk frame; non-Desk logins go to `/chat`.
-- Tab bar: Chat between Team and Report, badge = unread across all chats (`useChatUnread`, shared `THREADS_KEY` cache).
-- Ticket rows (Open, Mine): "N new" pill beside the quick button while the ticket's chat has unread messages; opens
-  `/desk/chat?chat=<thread>`. Map from `ticketChats` (chat/model.ts) via `TicketChatsProvider` in `DeskFrame`.
-- sw.ts: a chat push tapped while the open window is on a `/desk` page navigates to `/desk/chat`.
-- Seed `plan/desk-chat-seed`: ADR 0347, RESERVED row, Desk scope row, tab-list pins in desk-lists.spec + gallery desk-order.
+- nav.ts: no Chat rail entry for a Desk login (or an unknown role); `useNav` puts the unread chat count on the Desk
+  entry (`NavItem.count`, badge drawn by the kit rail, aria-hidden so the link's name stays "Desk").
+- chat/View.tsx `ChatRoute`: a Desk login on `/chat` is sent to `/desk/chat` with its `?chat=`. Pushes, old links and
+  chatHref (Raise ticket from a Desk page) all land in the Desk. Operators keep `/floor/chat` and the Chat entry.
+- sw.ts: the window-address rule from PR 1212 is removed (the redirect covers it).
+- Seed `plan/desk-chat-only-seed`: ADR amendment, kit rail badge (shell.tsx/css), rail pins in nav/menu-questions
+  tests, e2e v2-shell, gallery desk-order, board-settings-shell, board-settings-order-tree, v2-shell.
 
 ## Unverified
 
-- e2e and gallery not run locally (no Docker here); CI is the check.
+- Full e2e not run locally (no Docker); gallery desk/board/shell specs pass locally.

@@ -14,6 +14,8 @@ import {
   setupPreviewSchema,
   setupProgressSchema,
 } from './setup.js';
+import { setupSheetSavedSchema, setupSheetSchema } from './setup-sheet.js';
+import { setupWorkbookProgressSchema, setupWorkbookResultSchema } from './setup-workbook.js';
 import { diagnosisReplySchema } from './ai.js';
 import {
   speechEnglishSchema,
@@ -38,6 +40,7 @@ import {
 } from './analytics.js';
 import { boardTodayReplySchema } from './board.js';
 import { focusNotesReplySchema } from './team-focus-notes.js';
+import { deskActionsReplySchema } from './desk-actions.js';
 import { compareReplySchema } from './compare-pair.js';
 import { fixSearchReplySchema } from './fix-search.js';
 import { ticketPhotoReplySchema, ticketPhotosReplySchema } from './ticket-photos.js';
@@ -63,12 +66,14 @@ import {
   logoReplySchema,
   machineMoveReplySchema,
   machineProductionReplySchema,
+  machineBoardReplySchema,
   machineReplySchema,
   segmentReplySchema,
   settingsPage,
   shiftReplySchema,
 } from './plant-settings.js';
 import { PM_TYPE_REPLIES, pmTypeReplySchema } from './pm-types.js';
+import { SERVICE_REPLIES, serviceTypeReplySchema } from './services.js';
 import { pmCalendarReplySchema, pmPlanReplySchema, pmRescheduleReplySchema } from './pm.js';
 import { pmAnalysisReplySchema } from './pm-analysis.js';
 import { pmFiguresReplySchema } from './pm-figures.js';
@@ -80,6 +85,7 @@ import { PM_SETUP_REPLIES } from './pm-setup.js';
 import { pushKeyReplySchema, pushSentReplySchema } from './push.js';
 import { SUPPORT_ACCESS_REPLIES } from './support-access.js';
 import { ACCESS_REPLIES } from './access.js';
+import { APPROVAL_REPLIES } from './approvals.js';
 import { AUDIT_REPLIES } from './audit.js';
 import { searchReplySchema } from './search.js';
 import { CONVERSATION_REPLIES } from './conversation.js';
@@ -180,6 +186,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   ...PEOPLE_REPLIES,
   ...SUPPORT_ACCESS_REPLIES,
   ...ACCESS_REPLIES,
+  ...APPROVAL_REPLIES,
   ...AUDIT_REPLIES,
   ...DASHBOARD_REPLIES,
   ...MANUAL_REPLIES,
@@ -211,6 +218,8 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/pm/figures`]: pmFiguresReplySchema,
   [`GET ${P}/pm/analysis`]: pmAnalysisReplySchema,
   ...settingsResource('settings/registers', assetRegisterReplySchema),
+  ...settingsResource('settings/service-types', serviceTypeReplySchema),
+  ...SERVICE_REPLIES,
   ...settingsResource('roster', rosterReplySchema),
   [`POST ${P}/roster/copy`]: rosterCopyReplySchema,
   ...settingsResource('escalation-rules', ruleReplySchema),
@@ -220,6 +229,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/analytics/run`]: figuresReplySchema,
   [`GET ${P}/analytics/drill`]: drillReplySchema,
   [`GET ${P}/analytics/action-center`]: actionCenterBoardSchema,
+  [`GET ${P}/desk/actions`]: deskActionsReplySchema,
   [`PUT ${P}/analytics/action-center/nudges/:key`]: actionCenterBoardSchema,
   [`DELETE ${P}/analytics/action-center/nudges/:key`]: actionCenterBoardSchema,
   [`POST ${P}/analytics/action-center/nudges/:key/ticket`]: nudgeTicketReplySchema,
@@ -228,6 +238,7 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`GET ${P}/analytics/compare`]: compareReplySchema,
   [`GET ${P}/analytics/fix-search`]: fixSearchReplySchema,
   [`PUT ${P}/machines/:id/production-data`]: machineProductionReplySchema,
+  [`PUT ${P}/machines/:id/live-board`]: machineBoardReplySchema,
   [`GET ${P}/machines/:id/moves`]: z.array(machineMoveReplySchema),
   [`PATCH ${P}/machines/:id/moves/:moveId`]: z.object({ move: machineMoveReplySchema }).strict(),
   ...commands,
@@ -275,6 +286,13 @@ export const REPLY_SCHEMAS: Readonly<Record<string, z.ZodTypeAny | null>> = {
   [`POST ${P}/setup/batches/:id/apply`]: setupApplySchema,
   [`POST ${P}/setup/:step/document`]: setupDocumentSchema,
   [`GET ${P}/setup/documents/:id`]: setupDocumentResultSchema,
+  [`GET ${P}/setup/workbook`]: null,
+  [`GET ${P}/setup/progress`]: setupWorkbookProgressSchema,
+  [`POST ${P}/setup/workbook/check`]: setupWorkbookResultSchema,
+  [`POST ${P}/setup/workbook/load`]: setupWorkbookResultSchema,
+  [`POST ${P}/setup/workbook/checked-copy`]: null,
+  [`GET ${P}/setup/sheet/:step`]: setupSheetSchema,
+  [`PUT ${P}/setup/sheet/:step/rows`]: setupSheetSavedSchema,
   [`GET ${P}/files/:id`]: null,
   [`GET ${P}/brand/logo`]: null,
   [`PUT ${P}/company/logo`]: logoReplySchema,

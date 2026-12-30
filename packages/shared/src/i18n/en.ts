@@ -36,9 +36,14 @@ import { accountEn } from './account.en.js';
 import { speakEn } from './speak.en.js';
 import { peopleEn } from './people.en.js';
 import { crudEn } from './crud.en.js';
+import { settingsGuideEn } from './settings-guide.en.js';
+import { settingsMenuEn } from './settings-menu.en.js';
+import { machineTreeEn } from './machine-tree.en.js';
 import { auditEn } from './audit.en.js';
 import { auditPackEn } from './audit-pack.en.js';
 import { accessEn } from './access.en.js';
+import { approvalsEn } from './approvals.en.js';
+import { deskActionsEn } from './desk-actions.en.js';
 import { sparesEn } from './spares.en.js';
 import { workFlowEn } from './work-flow.en.js';
 import { floorPhonesEn } from './floor-phones.en.js';
@@ -48,6 +53,10 @@ import { pmRequestsEn } from './pm-requests.en.js';
 import { pmDayEn } from './pm-day.en.js';
 import { emergencyEn } from './emergency.en.js';
 import { setupEn } from './setup.en.js';
+import { servicesEn } from './services.en.js';
+import { setupColumnsEn } from './setup-columns.en.js';
+import { setupWorkbookEn } from './setup-workbook.en.js';
+import { setupSheetEn } from './setup-sheet.en.js';
 import { plannerEn } from './planner.en.js';
 import { plannerMoreEn } from './planner-more.en.js';
 import { jobsEn } from './jobs.en.js';
@@ -137,9 +146,14 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   tasks: tasksEn,
   people: peopleEn,
   crud: crudEn,
+  settingsGuide: settingsGuideEn,
+  settingsMenu: settingsMenuEn,
+  machineTree: machineTreeEn,
   audit: auditEn,
   auditPack: auditPackEn,
   access: accessEn,
+  approvals: approvalsEn,
+  deskActions: deskActionsEn,
   spares: sparesEn,
   workFlow: workFlowEn,
   floorPhones: floorPhonesEn,
@@ -149,6 +163,10 @@ export const NAMESPACES: Record<string, Record<string, string>> = {
   pmDay: pmDayEn,
   emergency: emergencyEn,
   setup: setupEn,
+  services: servicesEn,
+  setupColumns: setupColumnsEn,
+  setupWorkbook: setupWorkbookEn,
+  setupSheet: setupSheetEn,
   planner: plannerEn,
   plannerMore: plannerMoreEn,
   jobs: jobsEn,
@@ -241,9 +259,14 @@ export const en = {
   ...tasksEn,
   ...peopleEn,
   ...crudEn,
+  ...settingsGuideEn,
+  ...settingsMenuEn,
+  ...machineTreeEn,
   ...auditEn,
   ...auditPackEn,
   ...accessEn,
+  ...approvalsEn,
+  ...deskActionsEn,
   ...sparesEn,
   ...workFlowEn,
   ...floorPhonesEn,
@@ -253,6 +276,10 @@ export const en = {
   ...pmDayEn,
   ...emergencyEn,
   ...setupEn,
+  ...servicesEn,
+  ...setupColumnsEn,
+  ...setupWorkbookEn,
+  ...setupSheetEn,
   ...plannerEn,
   ...plannerMoreEn,
   ...jobsEn,

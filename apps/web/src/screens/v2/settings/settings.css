@@ -11,17 +11,295 @@
   top: 76px;
   max-height: calc(100vh - 92px);
   overflow-y: auto;
-  padding: var(--space-v2-inner) 0;
+  padding: 4px 0;
   border-right: 1px solid var(--color-v2-line);
 }
-.v2-app .v2-settings-menu .v2-link[aria-current='page'] {
-  color: var(--color-v2-ink);
-  font-weight: 700;
+/* Every Settings table runs the page's full width (29 Dec: five pages' tables stopped at two thirds and looked
+   unfinished beside the full-width box above them); rhythm.css reads this for its short tables. */
+.v2-app:has(.v2-settings-groups) {
+  --v2-short-table: 100%;
 }
 .v2-app .v2-settings-page {
   min-width: 0;
 }
-/* Row 81: the menu's five headings, a little air between them. */
+/* 29 Dec menu (Nimish): bold headings, tight rows without underlines, the open entry marked like the main menu. */
+.v2-app .v2-settings-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: var(--space-v2-inner);
+}
+.v2-app .v2-settings-groups ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .v2-app .v2-settings-groups h3 {
-  margin: var(--space-v2-inner) 0 0;
+  margin: 4px 0 0;
+  padding: 0 12px;
+  font-size: var(--text-v2-body);
+  font-weight: 700;
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-settings-groups li > a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 26px;
+  padding: 1px 12px 1px 20px;
+  border-radius: 10px;
+  color: var(--color-v2-ink-2);
+  text-decoration: none;
+}
+.v2-app .v2-settings-groups li > a:hover {
+  color: var(--color-v2-ink);
+}
+.v2-app .v2-settings-groups li > a[aria-current='page'] {
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font-weight: 700;
+  /* 30 Dec re-walk: no stripe down the left of a rounded pill; the white pill and bold words mark the open page. */
+  box-shadow: var(--shadow-v2-rest);
+}
+.v2-app .v2-settings-groups .v2-table-search {
+  margin: 0 0 2px;
+}
+.v2-app .v2-settings-tabs {
+  margin-bottom: var(--space-v2-inner);
+}
+
+/* Settings' Back link at the top of its menu (in the rail's place), pointing back. */
+.v2-app .v2-settings-back svg {
+  transform: rotate(180deg);
+}
+.v2-app .v2-rail-own .v2-settings-groups {
+  padding-right: 0;
+}
+.v2-app .v2-rail-own .v2-settings-groups li > a {
+  align-items: flex-start;
+  white-space: normal;
+}
+.v2-app .v2-rail-own {
+  gap: 2px;
+  padding-top: 8px;
+}
+.v2-app .v2-rail-own > a {
+  min-height: 36px;
+}
+/* Design sweep (29 Dec): a Settings page's cards run the page's full width, like its tables, instead of each card
+   stopping where its own longest line ends (Company details showed three cards of three widths). */
+.v2-app:has(.v2-settings-groups) .v2-crud > :is(.v2-card, form.v2-crud) {
+  align-self: stretch;
+}
+/* Two "Upload ... from Excel" buttons on one page sit side by side, not one under the other (design sweep, 29 Dec);
+   the one that is opened takes the whole line for its form. */
+.v2-upload-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+}
+.v2-upload-pair > :has(.v2-setup-fold:not([hidden])) {
+  flex-basis: 100%;
+}
+/* A progress meter under a page's summary line runs the page's width; in the page's column it had shrunk to nothing and
+   left an empty band (Translations, Lists). */
+.v2-app:has(.v2-settings-groups) .v2-crud > .v2-kpi-meter {
+  align-self: stretch;
+}
+/* Translations: the app's own key is a reference, quieter than the English and Gujarati beside it. */
+.v2-tr-table td:first-child {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+/* Company details: the logo's file picker looks like the app's other buttons, not the browser's own grey box. */
+.v2-app:has(.v2-settings-groups) input[type='file']::file-selector-button {
+  min-height: 36px;
+  margin-right: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 10px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Phone (design sweep, 29 Dec): a Settings page's two tabs stay on one line, as page tabs do elsewhere (rhythm.css 2);
+   they had stacked, the inactive tab above the pressed one. */
+@media (max-width: 560px) {
+  .v2-app .v2-settings-tabs .v2-segmented {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .v2-app .v2-settings-tabs .v2-segmented > button {
+    flex: none;
+    white-space: nowrap;
+  }
+  /* Duty roster: the copy button keeps its words on one line and drops under the date box when there is no room. */
+  .v2-app .v2-roster-copy {
+    flex-wrap: wrap;
+  }
+  .v2-app .v2-roster-copy .v2-btn {
+    white-space: nowrap;
+  }
+  /* Translations: each key becomes a short card (key, English, then the Gujarati box) instead of three columns
+     crushed to a word a line with the Gujarati box off the screen. */
+  .v2-tr-table .v2-table {
+    min-width: 0;
+  }
+  .v2-tr-table thead {
+    display: none;
+  }
+  .v2-app .v2-tr-table .v2-table tr {
+    display: grid;
+    gap: 4px;
+    padding: 10px var(--space-v2-pad);
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  .v2-app .v2-tr-table .v2-table td {
+    display: block;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .v2-app .v2-tr-table .v2-table td input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+/* Translations: "N more keys" sits inside the card, clear of its edge. */
+.v2-tr-table .v2-table-next,
+.v2-tr-table > .v2-btn {
+  align-self: flex-start;
+  margin: var(--space-v2-inner) var(--space-v2-pad);
+}
+/* Company details (design sweep, 29 Dec): fields start at the card heading's edge, not 16 px in; the two language
+   menus have their label above the box like Company name and Time zone, and are as tall; a switch's help line starts
+   under its words, not under its tick box. */
+.v2-company .v2-card > .v2-crud-form {
+  padding: var(--space-v2-inner) 0 0;
+}
+.v2-company .v2-select-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+.v2-company .v2-select-field select {
+  min-height: 44px;
+  border-color: var(--color-v2-control-line);
+  padding-left: 10px;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-secondary);
+}
+.v2-company label.v2-target:has(input[type='checkbox']) {
+  min-height: 0;
+}
+.v2-company label.v2-target:has(input[type='checkbox']) + .v2-crud-sub {
+  padding-left: 25px;
+}
+
+/* Round 4: the Company form's boxes read alike: menus in the text boxes' size, tick boxes and the logo picker in the
+   app's ink instead of the browser's blue and type. */
+.v2-company input[type='checkbox'] {
+  accent-color: var(--color-v2-ink);
+}
+.v2-company input[type='file'] {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+
+/* Round 6 (final walk, 29 Dec). A link inside a sentence takes the sentence's size, not the bigger stand-alone link
+   size (Who sees what "Logins", Company setup "People and access"). */
+.v2-app:has(.v2-settings-groups) :is(.v2-crud-hint, .v2-sub, .v2-crud-sub) > .v2-link {
+  min-height: 0;
+  font-size: inherit;
+}
+/* Audit trail filters: the two date boxes match the Area and Person menus beside them (height, type and label). */
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field > label {
+  color: inherit;
+  font-size: inherit;
+}
+.v2-app:has(.v2-settings-groups) .v2-table-selects > .v2-date-field input {
+  min-height: 36px;
+  height: 36px;
+  padding: 0 9px;
+  font-size: var(--text-v2-secondary);
+}
+/* Duty roster: "Copy to the next 7 days" stands as tall as the date box beside it. */
+.v2-app .v2-roster-copy > .v2-btn.v2-btn.v2-btn.v2-btn {
+  min-height: 44px;
+}
+/* Settings > Machines: "Show all machines" starts at the page edge like the link beside it. */
+.v2-app .v2-msteps-foot > .v2-btn.v2-btn-tertiary.v2-btn-tertiary:first-child {
+  padding-left: 0;
+}
+/* A list whose rows have no buttons (the row's name is its link) draws no empty sliver of a button column. */
+.v2-app:has(.v2-settings-groups) .v2-table:not(:has(.v2-row-action :is(button, a))) .v2-row-action {
+  display: none;
+}
+
+/* Round 7 (final walk). On a phone the Settings list is the page: each row is its name, its line under it in grey,
+   and the arrow on the right, instead of three stacked lines with the arrow alone under the words. */
+@media (max-width: 760px) {
+  .v2-app .v2-settings-groups li > a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--space-v2-inner);
+    min-height: 44px;
+    padding-block: 6px;
+  }
+  .v2-app .v2-settings-groups li > a > span:first-child {
+    color: var(--color-v2-ink);
+  }
+  .v2-app .v2-settings-groups li > a > span + span {
+    grid-column: 1;
+    color: var(--color-v2-ink-3);
+    font-size: var(--text-v2-secondary);
+  }
+  .v2-app .v2-settings-groups li > a > svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .v2-app .v2-settings-groups li > a:has(> span + span) > svg {
+    grid-row: 1 / span 2;
+  }
+}
+/* A table card's own button under its rows ("Older changes") starts at the card's inner edge, under "Rows: 50". */
+.v2-app:has(.v2-settings-groups) .v2-table-card > .v2-btn {
+  align-self: flex-start;
+  margin: 0 var(--space-v2-pad) var(--space-v2-pad);
+}
+/* Round 7: on a phone the Audit trail's four filters line up, one a row: words in one column, boxes full width. */
+/* The Audit trail's filters start at the page's left edge, under its heading and beside Export CSV. */
+.v2-app:has(.v2-settings-groups) .v2-crud > .v2-table-selects {
+  padding-inline: 0;
+}
+@media (max-width: 760px) {
+  .v2-app:has(.v2-settings-groups) .v2-table-selects > :is(.v2-select-field, .v2-date-field) {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    align-items: center;
+    width: 100%;
+  }
+  .v2-app:has(.v2-settings-groups)
+    .v2-table-selects
+    > :is(.v2-select-field, .v2-date-field)
+    > :is(.v2-ss, input) {
+    width: 100%;
+    min-width: 0;
+  }
 }

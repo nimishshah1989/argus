@@ -23,12 +23,13 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  border-inline-start: 4px solid var(--color-v2-risk);
+  /* 29 Dec polish: a thin ring in the strip's colour, not a stripe down one side of a rounded box. */
+  border: 1px solid var(--color-v2-risk);
   background: var(--color-v2-risk-tint);
 }
 .v2-app .pmb-chase[data-tone='gain'] {
   margin: 0;
-  border-inline-start-color: var(--color-v2-gain);
+  border-color: var(--color-v2-gain);
   background: var(--color-v2-gain-tint);
 }
 .v2-app .pmb-chase-head {
@@ -156,7 +157,8 @@
   box-shadow: var(--shadow-v2-rest);
 }
 .v2-app .pmb-card[data-late] {
-  border-inline-start: 3px solid var(--color-v2-loss);
+  /* 29 Dec polish: a late card is ringed in red, not given a stripe down one side of its rounded box. */
+  border-color: var(--color-v2-loss);
 }
 .v2-app .pmb-card-top {
   display: flex;
@@ -224,5 +226,60 @@
   }
   .v2-app .pmb-col:not([data-shown]) {
     display: none;
+  }
+}
+
+/* "Add a PM" (29 Dec polish): the machine pick looks like the day box beside it, same height and frame, and the
+   button sits on the controls' line, not on the labels'. */
+.v2-app .v2-desk-app form .v2-crud-field select {
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-app .v2-desk-app form.v2-row:has(> .v2-crud-field) {
+  align-items: flex-end;
+}
+.v2-app .v2-desk-app form.v2-row:has(> .v2-crud-field) > .v2-btn {
+  min-height: 44px;
+}
+/* A column's note may take two lines instead of ending in "...", and on a laptop where one name wraps every head
+   keeps the same height, so the six columns' cards start on one line. */
+@media (min-width: 1101px) and (max-width: 1599px) {
+  .v2-app .pmb-cols:not(.dact-cols) .pmb-col-head {
+    align-content: start;
+    min-height: calc(4 * 1.4em);
+  }
+}
+.v2-app .pmb-col-sub {
+  display: -webkit-box;
+  min-height: calc(2 * 1.4em);
+  line-height: 1.4;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+@media (max-width: 1100px) {
+  .v2-app .pmb-col-sub {
+    min-height: 0;
+  }
+}
+
+/* 30 Dec re-walk: on a phone the six PM windows sit two to a row, as the kit's tile sets do, so "Next 7 days" and
+   "Overdue + 15 days" read on one line. */
+@media (max-width: 760px) {
+  .v2-app .pmb-windows {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 30 Dec re-walk: the Actions tab borrows this six-window row for its four counts, which then filled two thirds of
+   the row. Four counts take four equal columns. */
+@media (min-width: 1101px) {
+  .v2-app .pmb-windows:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

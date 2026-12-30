@@ -7,11 +7,12 @@
  * Shifts (ticket 789, ADR 0054) list the table's sort headers, then each row's own column controls before its Edit and
  * switch buttons, and a list under 10 rows has no search box (ADR 0036 R13); no other control is dropped. S26-8
  * (ticket 795) puts /desk/settings in the shell too: each machine code becomes an EntityChip button, and the read-only
- * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: a machine's name is a link to its page, so
- * each machine chip on the board and on /desk/settings reads `a:` where it read `button:`; no control moved.
+ * Restore clock pauses card (link to Lists) follows SLA policies. ADR 0085: machine names are links (`a:`), not buttons.
  */
 import { BOARD_SHELL, PIN, SHELL } from './board-settings-shell.js';
+import { framed } from './board-settings-order-frame.js';
 import { WIDE_LISTS } from './board-settings-order-wide.js';
+import { TREE_PHONE, TREE_WIDE } from './board-settings-order-tree.js';
 
 export { MENU, SHELL } from './board-settings-shell.js';
 
@@ -26,6 +27,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: PM',
       'a: Team',
       'a: Chat',
+      'a: Actions',
       'a: Report',
       'a: Live',
       'a: Report a pro',
@@ -57,15 +59,6 @@ const PHONE_LISTS: [string, string[]][] = [
     [
       ...SHELL,
       'a: Back to desk',
-      'h2: Machine crit',
-      'a: CNC-01',
-      'select: Criticality ',
-      'a: CNC-02',
-      'select: Criticality ',
-      'a: DRL-04',
-      'select: Criticality ',
-      'a: GRD-07',
-      'select: Criticality ',
       'h2: Severity mat',
       'select: A Machine st',
       'select: A Support se',
@@ -76,6 +69,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'select: Work request',
       'select: Urgent work ',
       'button: Save matrix',
+      'button: Upload from ',
       'h2: SLA policies',
       'input: ',
       'input: ',
@@ -92,6 +86,9 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Save SLA pol',
       'h2: Restore cloc',
       'a: Edit wait re',
+      // Criticality is one line linking to Settings > Machines (29 Dec 2026).
+      'h2: Machine crit',
+      'a: Set critical',
     ],
   ],
   [
@@ -108,14 +105,12 @@ const PHONE_LISTS: [string, string[]][] = [
       'h3: Maintenance',
       'a: PM plans Int',
       'a: PM setup The',
-      'a: Asset regist',
+      'a: Services AMC',
       'a: Duty roster ',
       'a: Escalation l',
       'a: Severity and',
       'h3: People and a',
       'a: People Names',
-      'a: Logins Roles',
-      'a: Who sees wha',
       'h3: Lists and wo',
       'a: Lists Wait r',
       'a: Glossary The',
@@ -123,6 +118,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Translations',
       'a: Part and fau',
       'h3: Records and ',
+      'a: Approvals Ch',
       'a: Audit trail ',
       'a: Audit pack M',
       'a: Background j',
@@ -137,6 +133,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Machines',
       'button: Add machine',
+      'button: Upload from ',
       'button: All 3',
       'button: Turning 3',
       'button: 1 machine no',
@@ -161,6 +158,7 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Shifts',
       'button: Add shift',
+      'button: Upload from ',
       'button: Code',
       'button: Starts at',
       'button: Hours',
@@ -170,21 +168,25 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Switch off E',
     ],
   ],
-  ['/settings/groups', [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group']],
+  [
+    '/settings/groups',
+    [...SHELL, 'a: Settings', 'h2: Segments and', 'button: Add group', 'button: Upload from '],
+  ],
   [
     '/settings/lists',
     [
       ...SHELL,
       'a: Settings',
       'h2: Lists',
+      'button: Upload from ',
       'a: Wait reasons',
-      'a: Work typesWh',
+      'a: Work types0W',
       'a: Quick proble',
       'a: Breakdown ca',
       'a: Lockout step',
       'a: Failure code',
-      'a: LocationsPla',
-      'a: CellsThe cel',
+      'a: Locations0Pl',
+      'a: Cells0The ce',
       'a: Machine cate',
       'a: DG capacitie',
     ],
@@ -224,7 +226,21 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Export CSV',
     ],
   ],
-  ['/settings/people', [...SHELL, 'a: Settings', 'h2: People', 'button: Add person']],
+  [
+    '/settings/people',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: People',
+      'button: Add person',
+      'button: Upload Peopl',
+      'button: Upload Login',
+      // S81: shared floor phones and the two pages that left the menu, at the foot
+      'h2: Shared floor',
+      'a: Add or chang',
+      'a: Full access ',
+    ],
+  ],
   ['/settings/logins', [...SHELL, 'a: Settings', 'h2: Logins', 'button: Add login']],
   [
     '/settings/roster',
@@ -233,14 +249,53 @@ const PHONE_LISTS: [string, string[]][] = [
       'a: Settings',
       'h2: Duty roster',
       'button: Add a duty l',
+      'button: Upload from ',
       'input: ',
       'button: Copy to the ',
     ],
   ],
-  ['/settings/glossary', [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term']],
-  ['/settings/registers', [...SHELL, 'a: Settings', 'h2: Asset regist', 'button: Add register']],
-  ['/settings/ladder', [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule']],
-  ['/settings/pm-plans', [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan']],
+  [
+    '/settings/glossary',
+    [...SHELL, 'a: Settings', 'h2: Glossary', 'button: Add term', 'button: Upload from '],
+  ],
+  [
+    '/settings/registers',
+    [
+      ...SHELL,
+      'a: Settings',
+      'h2: Services',
+      'h3: AMC and warr',
+      'input: New type nam',
+      'button: Add',
+      'input: Remind',
+      'button: Save',
+      'h3: Legal test',
+      'input: New type nam',
+      'input: Form',
+      'input: Months',
+      'button: Add',
+      'input: Remind',
+      'button: Save',
+      'h3: Calibration',
+      'input: New type nam',
+      'input: Months',
+      'button: Add',
+      'input: Remind',
+      'button: Save',
+      'button: Upload Servi',
+      'button: Upload Servi',
+      'h2: All service ',
+      'button: Add a line',
+    ],
+  ],
+  [
+    '/settings/ladder',
+    [...SHELL, 'a: Settings', 'h2: Escalation l', 'button: Add a rule', 'button: Upload from '],
+  ],
+  [
+    '/settings/pm-plans',
+    [...SHELL, 'a: Settings', 'h2: PM plans', 'button: Add PM plan', 'button: Upload from '],
+  ],
   [
     '/settings/pm-types',
     [
@@ -260,18 +315,62 @@ const PHONE_LISTS: [string, string[]][] = [
       'button: Full PM',
       'button: Daily check',
       'a: CNC-01',
+      'button: Upload PM ty',
+      'button: Upload PM ch',
     ],
   ],
 ];
 
+/**
+ * S84 (ADR 0348): every Settings page, and Severity and SLA, opens with its explanation box: its related link where it
+ * has one, then "Hide this", right after the menu (wide), the back link (phone) or "Back to desk". S85: Segments and
+ * groups leaves the menu (reached from the Machines tree), and Machines is the tree (`board-settings-order-tree.ts`).
+ */
+const RELATED: Record<string, string> = {
+  '/settings/ladder': 'a: Severity and',
+  '/settings/logins': 'a: People',
+  '/settings/access': 'a: People',
+  '/desk/settings': 'a: Escalation l',
+};
+function guided(path: string, list: string[], after: string): string[] {
+  const out = list.filter((control) => control !== 'a: Segments and');
+  if (!path.startsWith('/settings/') && path !== '/desk/settings') return out;
+  const anchor = path === '/desk/settings' ? 'a: Back to desk' : after;
+  const at = out.indexOf(anchor) + 1;
+  const box = [...(RELATED[path] ? [RELATED[path]] : []), 'button: Hide this'];
+  return [...out.slice(0, at), ...box, ...out.slice(at)];
+}
+
 /** A phone has no rail pin: the header menu button opens the rail there. */
 export const PHONE: [string, string[]][] = PHONE_LISTS.map(([path, list]) => [
   path,
-  list.filter((control) => control !== PIN),
+  framed(
+    path,
+    path === '/settings/machines'
+      ? TREE_PHONE
+      : guided(
+          path,
+          list.filter((control) => control !== PIN),
+          'a: Settings',
+        ),
+    'a: Settings',
+    true,
+  ),
 ]);
 
 /** A wide screen has no header menu button: the sidebar is the menu there (ADR 0234), with its fold button. */
 export const WIDE: [string, string[]][] = WIDE_LISTS.map(([path, list]) => [
   path,
-  list.filter((control) => control !== 'button: Menu'),
+  framed(
+    path,
+    path === '/settings/machines'
+      ? TREE_WIDE
+      : guided(
+          path,
+          list.filter((control) => control !== 'button: Menu'),
+          'a: Background j',
+        ),
+    'a: Background j',
+    false,
+  ),
 ]);

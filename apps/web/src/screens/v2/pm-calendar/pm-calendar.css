@@ -1,0 +1,11 @@
+/* PM calendar page. Tokens only. Every other card here runs the full width, so "Spread the load" lines up with them
+   instead of stopping partway across the page (design sweep, 29 Dec). */
+.v2-pm-spread {
+  --v2-short-table: 100%;
+}
+/* A date stays on one line ("11-Dec-2026"), never broken after its month (the kit only keeps columns headed "date"
+   or "due" on one line); so does "Move to another day", which otherwise stood four lines tall in its row. */
+.v2-pm-date,
+.v2-pm-date .v2-btn {
+  white-space: nowrap;
+}

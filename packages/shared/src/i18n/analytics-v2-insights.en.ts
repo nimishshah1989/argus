@@ -71,6 +71,7 @@ export const analyticsV2InsightsEn = {
   'v2in.failure-modes.title': '{component} failed {failures} times on {machines} machines',
   'v2in.failure-modes.sentence':
     'Most often {mode}, caused by {cause}. {coded} breakdowns carry failure codes.',
+  'v2in.failure-modes.coded': '{coded} breakdowns carry failure codes.',
   'v2in.handover.title':
     'Breakdowns handed over between shifts took {crossed} hours against {stayed}',
   'v2in.handover.titleCount': 'Breakdowns handed over between shifts: {n}',
@@ -117,6 +118,9 @@ export const analyticsV2InsightsEn = {
     '{observed} of PM jobs were followed by a breakdown within 14 days, against {expected} by chance',
   'v2in.pm-effect.sentence':
     'Machines with mostly late PM break down {late} times in 30 days; on-time ones {onTime}.',
+  'v2in.manpower.teamShare': '{pct}% of the {total} are on the team',
+  'v2in.pm-effect.sentenceOnTime':
+    'Machines with PM on time break down {onTime} times in 30 days; no machine has mostly late PM.',
   'v2in.data-health.title': '{share} of {label} is missing',
   'v2in.data-health.sentence':
     'Where the downtime went, the waits, the failing parts and the readings are only as good as these fields.',

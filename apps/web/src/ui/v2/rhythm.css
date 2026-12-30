@@ -45,6 +45,10 @@
     max-width: 100%;
     white-space: normal;
   }
+  /* A short pill beside a field or in a table cell stays on one line ("High priority", not "High / priority"). */
+  .v2-app :is(label, td, th) > .v2-pill {
+    white-space: nowrap;
+  }
 }
 
 /* 2. Tab rows. */
@@ -56,14 +60,27 @@
   width: fit-content;
   max-width: 100%;
 }
+/* A tab row never breaks onto a second line (29 Dec sweep: Chat's "Work" tab and report tabs dropped under the row at
+   1280-1728 px, and on phones): it stays one line and scrolls sideways when it can't fit. */
+.v2-app .v2-segmented {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v2-app .v2-segmented > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* The same for a table's filter chips on a phone: one row that scrolls, not one chip a line. */
 @media (max-width: 560px) {
-  .v2-app .v2-page-tabs .v2-segmented {
+  .v2-app .v2-table-bar .v2-chips {
     flex-wrap: nowrap;
+    max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  .v2-app .v2-page-tabs .v2-segmented > button {
-    flex: none;
+  .v2-app .v2-table-bar .v2-chips > * {
+    flex-shrink: 0;
     white-space: nowrap;
   }
 }
@@ -179,17 +196,28 @@
 
 /* 8. An empty Desk list is one short line, not a card of empty space: its title, its note and "Nothing here." run
    together and the card drops to its padding. */
-.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) {
+.v2-app
+  .v2-desk
+  .v2-card.v2-pad.v2-stack:not(
+    :has(li, table, button, input, select, textarea, dl, [role='list'])
+  ) {
   flex-direction: row;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px var(--space-v2-inner);
   padding-block: 10px;
 }
-.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) .v2-card-head {
+.v2-app
+  .v2-desk
+  .v2-card.v2-pad.v2-stack:not(:has(li, table, button, input, select, textarea, dl, [role='list']))
+  .v2-card-head {
   display: contents;
 }
-.v2-app .v2-desk .v2-card.v2-pad.v2-stack:not(:has(li, table, button)) .v2-card-head > div {
+.v2-app
+  .v2-desk
+  .v2-card.v2-pad.v2-stack:not(:has(li, table, button, input, select, textarea, dl, [role='list']))
+  .v2-card-head
+  > div {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -346,4 +374,176 @@
    Open button never covers the Clock on a laptop. */
 .v2-app .v2-past-clock .v2-table td[data-wide] {
   min-width: 11rem;
+}
+
+/* 17. Every heading sits on one line across the header row (Nimish, 29 Dec: "the axis is anywhere"): a sortable
+   heading is a 28 px button with its words centred, so a plain heading beside it ("Select", "Access") sat lower. */
+.v2-app .v2-table thead th {
+  vertical-align: middle;
+}
+
+/* 18. A table's dropdown filters sit on the search's line, spaced like the bar's other controls (29 Dec: they sat on
+   a line of their own, touching the bar's divider). An empty chip row takes no gap. */
+.v2-app .v2-table-bar > .v2-table-selects {
+  padding: 0;
+}
+.v2-app .v2-table-bar > .v2-chips:empty {
+  display: none;
+}
+
+/* 20. A list's top buttons stay on one line (Nimish, 29 Dec: "no point having the third button on the second line"). A
+   page with two upload panels (People and Logins) drew each panel as its own block, so its button fell to a line of its
+   own. The panels' buttons now share the row; an opened panel's body takes the full width under it. */
+.v2-app .v2-crud-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-crud-tools > .v2-setup-panel:has(> .v2-setup-fold:not([hidden])) {
+  flex-basis: 100%;
+}
+
+/* 21. A full-page detail or form opened from a Settings page starts after the Settings menu, as it starts after the
+   main menu elsewhere (29 Dec: it started 60 px from the left and cut the Settings menu's names in half). */
+@media (min-width: 761px) {
+  .v2-frame.v2-frame[data-rail='own'][data-drawer='true'] > .v2-drawer {
+    left: 264px;
+  }
+}
+
+/* 22. No box inside a box (29 Dec sweep, checklist 34): a kit table drawn inside a card (Capacity's fleet and specs, the
+   machine page's people and spares) loses its own border and shadow; the card is the box. */
+.v2-app .v2-card .v2-card.v2-table-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* 23. A Settings list on a phone shows its name and its buttons only, so it needs no 640 px table width: that width
+   made the row scroll sideways under the pinned buttons, which covered the name ("Air compressor preventi"). */
+@media (max-width: 760px) {
+  .v2-app .v2-crud .v2-table {
+    min-width: 0;
+  }
+  /* Long words wrap whole ("No acknowledgement" over two lines, never "ackno / wledge / ment"); only a word longer
+     than the column itself breaks. */
+  .v2-app .v2-crud .v2-table :is(td, tbody th) {
+    overflow-wrap: break-word;
+  }
+}
+
+/* 24. A greyed-out button still reads (29 Dec sweep, checklist 37): at 45% its words fell under 3:1 against the button.
+   55% keeps it plainly off and its words readable (white on the faded main button is about 3.3:1). */
+.v2-app .v2-btn:disabled {
+  opacity: 0.55;
+}
+
+/* 25. A Settings list's heading sits with its own words (29 Dec sweep, checklist 42): 8 px to what follows it, while the
+   list's other parts keep the 16 px gap between them. */
+.v2-app .v2-crud > .v2-h2 {
+  margin-bottom: -8px;
+}
+
+/* 26. Heat tables: the first column holds names, so its heading sits left
+   like the names under it (29 Dec sweep). */
+.v2-app .v2-heat thead th:first-child {
+  text-align: left;
+}
+
+/* 27. A ticket's action row on a computer: every button as wide as its words, so the row reads as one even line
+   instead of five stretched buttons over two short ones (29 Dec sweep). Phones keep two buttons a line. */
+@media (min-width: 1024px) {
+  .v2-app .v2-action-bar > * {
+    flex: 0 0 auto;
+  }
+}
+
+/* 28. A button in a table row keeps its words on one line (29 Dec sweep: "Start Why-Why" broke over three lines when
+   the table was squeezed); the column widens instead, and the table scrolls inside its card if it must. */
+.v2-app .v2-table td .v2-btn {
+  white-space: nowrap;
+}
+
+/* 29. The Settings menu keeps its full 264 px on every load (29 Dec sweep: on some first loads its list was squeezed
+   to ~140 px and wrapped one word a line): its list always fills the menu, and the menu doesn't animate its width. */
+@media (min-width: 761px) {
+  .v2-app.v2-frame[data-rail='own'] .v2-rail {
+    transition-property: none;
+  }
+  .v2-app .v2-rail-own > :is(nav, .v2-settings-groups) {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* 30. A phone header with a long page name ("VC-02 · BD-6364") leaves the search a sliver: it then shows its icon only,
+   never one cut letter of its words (29 Dec sweep). The words stay for a screen reader. */
+@media (max-width: 760px) {
+  .v2-app .v2-header .v2-search {
+    container-type: inline-size;
+  }
+  @container (max-width: 140px) {
+    .v2-app .v2-header .v2-search .v2-search-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+}
+
+/* 31. A table's search box is wide enough for its own prompt on a computer ("Search 15 similar breakdowns", which
+   220 px cut to "breakdow"). Phones keep the full-width box. */
+@media (min-width: 761px) {
+  .v2-app .v2-table-bar .v2-table-search {
+    width: 280px;
+  }
+}
+
+/* 32. The Floor's top line on a computer (29 Dec sweep): Account and SOS sit on the tabs' centre line (30 px down the
+   61 px bar) instead of 4 px above and 6 px below it. */
+@media (min-width: 1024px) {
+  .v2-floor .v2-account-row-top,
+  html .v2-sos[data-place='floor'] {
+    top: 30px;
+    transform: translateY(-50%);
+  }
+}
+
+/* 33. A table that missed its card by a few pixels (marked by ui/v2/table-fit.ts) pads its cells 6 px a side, so it
+   fits and the pinned row button no longer covers its last column. */
+.v2-app .v2-table.v2-table[data-tight] :is(th, td):not(.v2-row-action) {
+  padding-inline: 6px;
+}
+
+/* 34. On a phone the first text column of a table with pinned row buttons wraps inside the room left of them
+   (`--v2-room`, set by ui/v2/table-fit.ts), so the buttons never sit over the row's name. A table cell ignores a
+   max-width, so its contents carry it. */
+@media (max-width: 760px) {
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1),
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) {
+    width: var(--v2-room);
+    white-space: normal;
+  }
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1) > *,
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) > * {
+    max-width: var(--v2-room);
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .v2-app .v2-table[data-room='1'] tbody > tr > :nth-child(1) > :is(strong, a),
+  .v2-app .v2-table[data-room='2'] tbody > tr > :nth-child(2) > :is(strong, a) {
+    display: inline-block;
+  }
+}
+
+/* 36. A table that opens nothing on any row (a printed report table) drew an empty 17 px action column with a divider
+   at the end of every row. Without a single button in that column, the column is not drawn. Only the kit's action
+   cell: the planner's own buttons share the class name. */
+.v2-app .v2-table:not(:has(td.v2-row-action > *)) :is(td, th).v2-row-action:empty {
+  display: none;
 }

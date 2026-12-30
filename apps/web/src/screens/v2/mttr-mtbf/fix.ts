@@ -13,6 +13,7 @@ import {
   type RankItem,
   type Ranking,
 } from './model.js';
+import { groupedFixed } from '../grouped.js';
 
 /**
  * The explorer's Fix-first cards (ADR 0072 decisions 1 and 6): `fixFirstBreaches` over the peers the page already
@@ -185,7 +186,7 @@ export function cardOf(f: Found, t: TFunction): FixCardView {
     month: f.month ?? '',
     base: unit(f.base),
     ratio: (Math.round(f.ratio * 10) / 10).toString(),
-    hours: fmt(f.weight),
+    hours: groupedFixed(f.weight, 1),
   };
   return {
     id: `${f.group}:${f.measure}:${f.id}`,

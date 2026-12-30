@@ -3,6 +3,7 @@ import { QUARTER_LINE } from '@uptimo/shared/quarter-rows';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { fill } from '../../../i18n/fill.js';
+import { groupedFixed } from '../grouped.js';
 import { ChartNumbers } from '../../../ui/v2/chart-numbers.js';
 import { levelOf } from '../../../ui/v2/domain/heat-matrix.js';
 import { type PrintedTable } from '../../../ui/v2/domain/printed-table.js';
@@ -68,7 +69,13 @@ const labelsOf = (chart: PageChart | undefined): string[] =>
 export function MonthsChart({ chart }: { chart: PageChart }) {
   const { t } = useTranslation();
   const [counts, hours] = [seriesOf(chart, 0), seriesOf(chart, 1)];
-  const worst = hours.indexOf(Math.max(...hours));
+  // "Worst month" marks the report's own year, the month the summary line names; the year before is there to compare.
+  const labels = labelsOf(chart);
+  // Labels carry a year ("Oct 26") only when last year is drawn too; a plant's first year reads "Jan", "Feb", ...
+  const yearOf = (month: string) => /\d{2}$/.exec(month.replace('*', '').trim())?.[0] ?? '';
+  const thisYear = yearOf(labels.at(-1) ?? '');
+  const own = hours.map((h, at) => (yearOf(labels[at] ?? '') === thisYear ? h : -Infinity));
+  const worst = own.indexOf(Math.max(...own));
   // Months before the plant's first record are all zero: they are not "a quiet month", so the list starts at the first one with data.
   const start = Math.max(
     0,
@@ -84,7 +91,10 @@ export function MonthsChart({ chart }: { chart: PageChart }) {
         </>
       ),
       value: hours[at] ?? 0,
-      text: fill(t('annual-report.monthBar'), { hours: hours[at] ?? 0, n: counts[at] ?? 0 }),
+      text: fill(t('annual-report.monthBar'), {
+        hours: groupedFixed(hours[at] ?? 0, 1),
+        n: counts[at] ?? 0,
+      }),
     }))
     .slice(start);
   return (
@@ -111,7 +121,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
     ),
     value: hours[at] ?? 0,
     text: fill(t('annual-report.machineBar'), {
-      hours: hours[at] ?? 0,
+      hours: groupedFixed(hours[at] ?? 0, 1),
       share: `${share[at] ?? 0}%`,
     }),
   }));
@@ -128,7 +138,7 @@ export function MachinesChart({ chart }: { chart: PageChart }) {
             label={fill(t('annual-report.tail'), {
               n: tail.length,
               total: rows.length,
-              hours: together.toFixed(1),
+              hours: groupedFixed(together, 1),
               share: `${share.at(-1) ?? 0}%`,
             })}
           >
@@ -189,10 +199,15 @@ export function pmBars(table: PrintedTable, t: TFunction): Bar[] {
       </>
     ),
     value: Number(row[columnOf(table, 'PM hours')]?.sort),
-    text: fill(t('annual-report.pmBar'), {
-      hours: textAt(table, row, 'PM hours'),
-      n: textAt(table, row, 'PM entries'),
-    }),
+    text: fill(
+      t(
+        textAt(table, row, 'PM entries') === '1' ? 'annual-report.pmBarOne' : 'annual-report.pmBar',
+      ),
+      {
+        hours: textAt(table, row, 'PM hours'),
+        n: textAt(table, row, 'PM entries'),
+      },
+    ),
   }));
 }
 
@@ -259,13 +274,16 @@ export function AddedStrip({ table }: { table: PrintedTable }) {
           </tbody>
         </table>
       </div>
-      <div className="v2-heat-legend" aria-hidden="true">
-        <span>{t('v2s.heat.low')}</span>
-        {([1, 2, 3, 4, 5] as const).map((level) => (
-          <span key={level} className="v2-heat-step" data-level={level} />
-        ))}
-        <span>{t('v2s.heat.high')}</span>
-      </div>
+      {/* The tint counts machines added, not hours; with nothing added nothing is tinted, so no legend. */}
+      {values.length > 0 ? (
+        <div className="v2-heat-legend" aria-hidden="true">
+          <span>{t('annual-report.addedLow')}</span>
+          {([1, 2, 3, 4, 5] as const).map((level) => (
+            <span key={level} className="v2-heat-step" data-level={level} />
+          ))}
+          <span>{t('annual-report.addedHigh')}</span>
+        </div>
+      ) : null}
     </section>
   );
 }

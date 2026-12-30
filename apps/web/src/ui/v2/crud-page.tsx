@@ -1,7 +1,8 @@
 /* eslint-disable i18next/no-literal-string -- keys, prop values and typed unions only; every visible word goes through t() */
 import { useMemo, type ReactNode } from 'react';
-import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { getConfig } from '../../api.js';
 import { ApiError, defineResource, useOnline } from '../../data/index.js';
 import type {
@@ -10,26 +11,30 @@ import type {
   CrudLook,
   CrudRow,
   CrudSpec,
-  Lookups,
 } from '../../patterns/crud-spec.js';
-import { BulkBar, useBulk, useSave, useSwitch } from './crud-actions.js';
+import {
+  BulkBar,
+  bulkNote,
+  picked,
+  RowButtons,
+  useBulk,
+  useLookups,
+  useSave,
+  useSwitch,
+} from './crud-actions.js';
 import { useAddLink } from './crud-add-link.js';
-import { sheetFields, switchFields, type FormField } from './crud-model.js';
-import { DataTable, type Column, type FilterChip } from './data-table.js';
+import {
+  chipsOf,
+  scopedItems,
+  selectsOf,
+  sheetFields,
+  switchFields,
+  type FormField,
+} from './crud-model.js';
+import { DataTable, type Column } from './data-table.js';
 import { FormSheet } from './form-sheet.js';
 import { EmptyState, ErrorState, OfflineState, Skeleton } from './screen-states.js';
-
-/** The lists a spec's choices and rows draw on, read once and cached under each resource's key. */
-function useLookups<Row extends CrudRow>(spec: CrudSpec<Row>): Lookups {
-  const entries = Object.entries(spec.lookups ?? {});
-  const results = useQueries({
-    queries: entries.map(([, source]) => ({
-      queryKey: [source.key, 'lookup'],
-      queryFn: async () => (await defineResource<unknown, unknown>(source).list()).items,
-    })),
-  });
-  return Object.fromEntries(entries.map(([name], i) => [name, results[i]?.data ?? []]));
-}
+import { KeyPill } from './key-pill.js';
 
 function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const { t } = useTranslation();
@@ -39,7 +44,7 @@ function useCrud<Row extends CrudRow>(spec: CrudSpec<Row>) {
   const list = resource.useList();
   const create = resource.useCreate();
   const update = resource.useUpdate();
-  const items = list.data?.pages.flatMap((p) => p.items) ?? [];
+  const items = scopedItems(spec, list.data);
   const refresh = () => client.invalidateQueries({ queryKey: [spec.key] });
   const saving = useSave(
     spec,
@@ -76,13 +81,22 @@ const textOf = <Row extends CrudRow>(row: Row, name: string) =>
 const nameIn = <Row extends CrudRow>({ spec, ctx }: PageProps<Row>, row: Row) =>
   spec.look?.(row, ctx).title ?? textOf(row, spec.fields[0]!.name);
 
-function FirstCell(p: { look?: CrudLook; text: string }) {
+/** The row's name; with a page of its own (`spec.open`), the name opens it too, so every row opens by its name. */
+function FirstCell(p: { look?: CrudLook; text: string; href?: string }) {
   const { look } = p;
   if (!look) return <>{p.text}</>;
   return (
     <>
       {look.lead}
-      <strong>{look.title}</strong>
+      <strong>
+        {p.href ? (
+          <Link className="v2-crud-name" to={p.href}>
+            {look.title}
+          </Link>
+        ) : (
+          look.title
+        )}
+      </strong>
       {look.sub ? (
         <span className="v2-crud-sub" data-repeats={look.subRepeats ? '' : undefined}>
           {look.sub}
@@ -94,48 +108,11 @@ function FirstCell(p: { look?: CrudLook; text: string }) {
   );
 }
 
-function RowActions<Row extends CrudRow>(p: PageProps<Row> & { row: Row }) {
-  const { spec, c, row } = p;
-  const { t } = p.ctx;
-  const name = nameIn(p, row);
-  const label = spec.toggle
-    ? t(spec.toggle.labelKey, { name })
-    : t(row.active ? 'kit.crud.switchOffRow' : 'kit.crud.switchOnRow', { name });
+/** A row's On or Off as the shared state label, not a bare grey word (design sweep, 29 Dec). */
+function OnOff({ active }: { active: boolean }) {
+  const { t } = useTranslation();
   return (
-    <span className="v2-crud-row-actions">
-      <button
-        type="button"
-        className="v2-btn v2-btn-ghost"
-        aria-label={t('kit.crud.editRow', { name })}
-        onClick={() => c.saving.open(row)}
-      >
-        {t('kit.crud.edit')}
-      </button>
-      {spec.toggle ? (
-        // A spec's own switch stays a real switch (v1's crud-list): its state is read, not guessed from a word.
-        <button
-          type="button"
-          role="switch"
-          className="v2-switch"
-          aria-checked={spec.toggle.inverted ? !row.active : row.active}
-          disabled={c.update.isPending}
-          aria-label={label}
-          onClick={() => void c.toggle(row)}
-        >
-          <span aria-hidden className="v2-switch-track" />
-        </button>
-      ) : spec.toggle === false ? null : (
-        <button
-          type="button"
-          className="v2-btn v2-btn-ghost"
-          disabled={c.update.isPending}
-          aria-label={label}
-          onClick={() => void c.toggle(row)}
-        >
-          {t(row.active ? 'kit.crud.switchOff' : 'kit.crud.switchOn')}
-        </button>
-      )}
-    </span>
+    <KeyPill tone={active ? 'gain' : 'neutral'} text={t(active ? 'kit.crud.on' : 'kit.crud.off')} />
   );
 }
 
@@ -148,7 +125,8 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
   if (spec.bulk)
     cols.push({
       key: 'select',
-      label: t('kit.crud.select'),
+      // No word over the ticks (29 Dec): each box names its row ("Select Asha"), so the column is as wide as a box.
+      label: '',
       cell: (r) => (
         <input
           type="checkbox"
@@ -162,7 +140,13 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
     key: first.name,
     label: t(first.labelKey),
     sortBy: (r) => nameIn(p, r),
-    cell: (r) => <FirstCell look={spec.look?.(r, ctx)} text={textOf(r, first.name)} />,
+    cell: (r) => (
+      <FirstCell
+        look={spec.look?.(r, ctx)}
+        text={textOf(r, first.name)}
+        href={spec.open?.href(r)}
+      />
+    ),
   });
   const rest: Column<Row>[] = spec.look
     ? (spec.columns ?? []).map((col, i) => ({
@@ -170,6 +154,7 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         label: t(col.labelKey),
         cell: (r) => col.cell(r, ctx),
         sortBy: col.sortKey && ((r) => col.sortKey!(r, ctx)),
+        group: col.group && ((r) => col.group!(r, ctx)),
       }))
     : spec.fields.slice(1).map((f) => ({
         key: f.name,
@@ -177,40 +162,26 @@ function columnsOf<Row extends CrudRow>(p: PageProps<Row>): Column<Row>[] {
         cell: (r) => textOf(r, f.name),
         sortBy: (r) => textOf(r, f.name),
       }));
-  return [
-    ...cols,
-    ...rest,
-    {
-      key: 'status',
-      label: t('kit.crud.status'),
-      cell: (r) => t(r.active ? 'kit.crud.on' : 'kit.crud.off'),
-    },
-    {
-      key: 'actions',
-      label: t('kit.crud.actions'),
-      cell: (r) => <RowActions {...p} row={r} />,
-    },
-  ];
+  // No On/Off column for a list whose rows cannot be switched off (toggle: false, the machines), one whose switch is a
+  // flag of its own (groups: "Hide", their Shown column says it) or one with its own page per row (29 Dec sweeps).
+  const onOff: Column<Row>[] =
+    spec.toggle !== undefined || spec.open
+      ? []
+      : [
+          {
+            key: 'status',
+            label: t('kit.crud.status'),
+            cell: (r) => <OnOff active={r.active} />,
+          },
+        ];
+  return [...cols, ...rest, ...onOff];
 }
 
-/** The chips over the list: all, one per filter option, then the flag; each carries its count. */
-function chipsOf<Row extends CrudRow>(spec: CrudSpec<Row>, rows: Row[], ctx: CrudCtx) {
-  if (!spec.filter && !spec.flag) return [];
-  const count = (test: (r: Row) => boolean) => rows.filter(test).length;
-  const chips: FilterChip<Row>[] = spec.filter
-    ? [{ key: 'all', label: `${ctx.t(spec.filter.allKey)} ${rows.length}` }]
-    : [{ key: 'all', label: String(rows.length) }];
-  for (const o of spec.filter?.options(ctx) ?? []) {
-    const test = (r: Row) => spec.filter!.of(r, ctx) === o.code;
-    chips.push({ key: o.code, label: `${o.name} ${count(test)}`, test });
-  }
-  if (spec.flag)
-    chips.push({
-      key: 'flag',
-      label: ctx.t(spec.flag.labelKey, { count: count(spec.flag.test) }),
-      test: spec.flag.test,
-    });
-  return chips;
+/** The column the list opens sorted on (`CrudColumn.initialSort`), keyed as `columnsOf` keys it. */
+function initialSortOf<Row extends CrudRow>(spec: CrudSpec<Row>) {
+  const at = spec.look ? (spec.columns ?? []).findIndex((col) => col.initialSort) : -1;
+  const dir = at < 0 ? undefined : spec.columns![at]!.initialSort;
+  return dir ? { key: `col${at}`, dir } : undefined;
 }
 
 function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
@@ -227,8 +198,21 @@ function CrudList<Row extends CrudRow>(p: PageProps<Row>) {
       rows={c.items}
       rowKey={(r) => r.id}
       columns={columnsOf(p)}
+      initialSort={initialSortOf(spec)}
       headed
       filters={chipsOf(spec, c.items, ctx)}
+      selects={spec.selects ? selectsOf(spec, ctx) : undefined}
+      action={(r) => (
+        <RowButtons
+          spec={spec}
+          ctx={ctx}
+          row={r}
+          name={nameIn(p, r)}
+          pending={c.update.isPending}
+          onEdit={() => c.saving.open(r)}
+          onToggle={() => void c.toggle(r)}
+        />
+      )}
       text={(r) => spec.search?.text(r, ctx) ?? textOf(r, spec.fields[0]!.name)}
       words={{
         title: t(spec.titleKey),
@@ -311,7 +295,7 @@ function BulkSheet<Row extends CrudRow>(p: PageProps<Row> & { action: CrudBulkAc
         { name: 'reason', label: t('kit.crud.reason'), required: true, multiline: true },
         ...extra,
       ]}
-      description={action.hintKey ? t(action.hintKey) : undefined}
+      description={bulkNote(action, picked(c.items, c.bulk.selected), ctx)}
       offlineAllowed={false}
       pending={c.bulk.running}
       error={c.bulk.error}
@@ -335,10 +319,13 @@ function Sheets<Row extends CrudRow>(p: PageProps<Row> & { add: string }) {
 export function CrudPage<Row extends CrudRow>({
   spec,
   lead,
+  tools,
 }: {
   spec: CrudSpec<Row>;
   /** The page's takeaway, drawn under its heading. */
   lead?: ReactNode;
+  /** Drawn in place of the Add button, given its opener, so Add one sits beside Upload (S83). */
+  tools?: (add: { label: string; open: () => void }) => ReactNode;
 }): ReactNode {
   const { t } = useTranslation();
   const c = useCrud(spec);
@@ -353,7 +340,11 @@ export function CrudPage<Row extends CrudRow>({
       <h2 className="v2-h2">{t(spec.titleKey)}</h2>
       {lead}
       {spec.introKey ? <p className="v2-crud-hint">{t(spec.introKey)}</p> : null}
-      {spec.addable !== false ? (
+      {tools ? (
+        <div className="v2-crud-tools">
+          {tools({ label: add, open: () => c.saving.open(null) })}
+        </div>
+      ) : spec.addable !== false ? (
         <button type="button" className="v2-btn v2-btn-primary" onClick={() => c.saving.open(null)}>
           {add}
         </button>

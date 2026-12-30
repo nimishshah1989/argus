@@ -6,6 +6,7 @@ import { useSearchParams } from 'react-router-dom';
 import { TicketLink } from './TicketLink.js';
 import type { PmFiguresReply } from '@uptimo/shared';
 import { ApiError } from '../../../data/index.js';
+import { plantDay } from '../../../ui/v2/format.js';
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { FigureTile } from '../../../ui/v2/figure-tile.js';
 import { ErrorState, Skeleton } from '../../../ui/v2/screen-states.js';
@@ -29,13 +30,14 @@ import { bareCell } from '../cell-name.js';
 /** "22 Dec 2026": a result can be a year old, so the year shows. A plant day, read in UTC. */
 function useLongDay() {
   const { i18n } = useTranslation();
-  const format = new Intl.DateTimeFormat(i18n.language, {
+  const format = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-GB' : i18n.language, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
   });
-  return (day: string) => format.format(new Date(`${day}T00:00:00Z`));
+  return (day: string) =>
+    i18n.language === 'en' ? plantDay(day) : format.format(new Date(`${day}T00:00:00Z`));
 }
 
 function Machine({
@@ -179,7 +181,7 @@ function AfterList({ reply }: { reply: PmFiguresReply }) {
               {row.breakdowns.map((bd) => (
                 <span key={bd.ticketId} className="v2-pmd-stack">
                   <TicketLink id={bd.ticketId}>{bd.ref}</TicketLink>
-                  <span className="v2-sub">{t('pmdates.res.daysAfter', { n: bd.days })}</span>
+                  <span className="v2-sub">{t('pmdates.res.daysAfter', { count: bd.days })}</span>
                 </span>
               ))}
             </span>

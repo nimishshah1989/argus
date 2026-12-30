@@ -9,7 +9,7 @@ describe('outlierTakeaway', () => {
   it('names the worst item and how many times the others it is, as a fact, not a breach (ADR 0072)', () => {
     const got = outlierTakeaway([item('Shift A', 10), item('Shift B', 10), item('Shift C', 40)], t);
     expect(got).toEqual({
-      text: 'Shift C is 4.0× the average of the others (40 h).',
+      text: 'Shift C: 40 h, 4.0× the average of the others.',
       tone: 'neutral',
       tag: 'Note',
       outlier: 'Shift C',
@@ -18,7 +18,7 @@ describe('outlierTakeaway', () => {
 
   it('takes the smallest as the outlier when low is worse', () => {
     const got = outlierTakeaway([item('A', 90), item('B', 90), item('C', 30)], t, { worse: 'low' });
-    expect(got.text).toBe('C is 3.0× the average of the others (30 h).');
+    expect(got.text).toBe('C: 30 h, 3.0× the average of the others.');
   });
 
   it('marks the line quiet, so it is not drawn, when no one is far enough from the rest', () => {

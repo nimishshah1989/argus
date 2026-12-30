@@ -26,6 +26,8 @@ export const pmEn = {
   'pm.calendar.cap': 'At most {{cap}} PM a day',
   'pm.calendar.load': '{{count}} PM jobs on {{days}} days',
   'pm.calendar.empty': 'No PM is due in this month.',
+  'pm.calendar.jobs.none':
+    'Jobs come from the PM plans: once a plan puts a PM in this month, it is listed here.',
   'pm.calendar.loading': 'Loading the calendar…',
   'pm.calendar.error': 'The calendar is not available right now.',
   'pm.calendar.noFigure': 'The compliance figure is not computed yet.',
@@ -82,6 +84,7 @@ export const pmEn = {
   'pm.plans.field.lastMeterReading': 'Last meter reading',
   'pm.plans.field.lastDone': 'Last done',
   'pm.plans.field.nextDue': 'Next due',
+  'pm.plans.lastOn': 'last {{date}}',
   'pm.plans.field.checklist': 'Checklist',
   'pm.plans.categoryPlan': '{{category}} category',
   'pm.plans.noTarget': 'No machine or category',

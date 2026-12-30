@@ -25,6 +25,40 @@ export async function selectAll(
   ).rows;
 }
 
+/** The full PM plans of one machine type: the type's own, and any one machine of that type has of its own (S85). */
+export async function selectPmPlansOfType(tx: Db, type: string): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT p.* FROM pm_plan p
+        WHERE p.pm_type_id IS NULL
+          AND ((p.machine_id IS NULL AND lower(p.category) = lower($1))
+            OR p.machine_id IN (SELECT m.id FROM machine m WHERE lower(m.category) = lower($1)))
+        ORDER BY p.title`,
+      [type],
+    )
+  ).rows;
+}
+
+/**
+ * The full-PM plans one machine page needs: the machine's own, and the plans of no machine whose category is the
+ * machine's (its fallback). The machine page used to read every plan with every checklist (833 KB at 195 machines).
+ */
+export async function selectPmPlansFor(
+  tx: Db,
+  machineId: string,
+  category: string | null,
+): Promise<Row[]> {
+  return (
+    await tx.query(
+      `SELECT * FROM pm_plan
+        WHERE pm_type_id IS NULL
+          AND (machine_id = $1 OR (machine_id IS NULL AND lower(category) = lower($2)))
+        ORDER BY title`,
+      [machineId, category ?? ''],
+    )
+  ).rows;
+}
+
 /** One row of this plant (the tenant policy hides every other plant's), locked for the edit. */
 export async function selectOne(
   tx: Db,
@@ -109,6 +143,22 @@ export async function groupSegment(tx: Db, id: string): Promise<string | undefin
  */
 export const isLeftOut = (row: Row): boolean =>
   (row.metadata as Record<string, unknown> | null)?.excludedFromProduction === true;
+
+/** Whether the plant hid this one machine from the live board (S85): kept in `metadata`, like the production switch. */
+export const isOffBoard = (row: Row): boolean =>
+  (row.metadata as Record<string, unknown> | null)?.hiddenFromBoard === true;
+
+/** Hide the machine from the live board or show it again, leaving the rest of its metadata as it is. */
+export async function setOffBoard(tx: Db, id: string, hidden: boolean): Promise<void> {
+  await tx.query(
+    `UPDATE machine
+        SET metadata = CASE WHEN $2::boolean THEN metadata || '{"hiddenFromBoard": true}'::jsonb
+                            ELSE metadata - 'hiddenFromBoard' END,
+            updated_at = now()
+      WHERE id = $1`,
+    [id, hidden],
+  );
+}
 
 /** Switch the machine out of production data or back in, leaving the rest of its metadata as it is. */
 export async function setLeftOut(tx: Db, id: string, leftOut: boolean): Promise<void> {

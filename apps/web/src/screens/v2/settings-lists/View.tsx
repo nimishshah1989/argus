@@ -10,13 +10,11 @@ import { ErrorState, OfflineState } from '../../../ui/v2/screen-states.js';
 import { Takeaway, type TakeawayData } from '../../../ui/v2/takeaway.js';
 import { analyticsProfileSpec, type ProfileRow } from './analytics-profile-spec.js';
 import { LIST_PAGES, glossarySpec, listMenu, type ListsPage } from './lists-specs.js';
-import {
-  glossaryTakeaway,
-  listsHub,
-  listsTakeaway,
-  profileTakeaway,
-  type HubState,
-} from './model.js';
+import { glossaryTakeaway, listsHub, profileTakeaway, type HubState } from './model.js';
+import { UploadPanel } from '../setup/Upload.js';
+import './lists.css';
+
+const GLOSSARY_STEP = 'glossary' as const;
 
 const pct = (n: number, total: number) => Math.round((n / total) * 100);
 
@@ -76,15 +74,15 @@ function AllEntries({
 function HubTiles({ counts }: { counts: HubState['counts'] }) {
   const { t } = useTranslation();
   return (
-    <ul className="v2-tile-set">
+    <ul className="v2-lists-tiles">
       {listMenu(LIST_PAGES).map((row, index) => {
         const { n } = counts[index]!;
         return (
           <li key={row.to}>
-            <Link to={row.to} className="v2-link">
+            <Link to={row.to}>
               <strong>{t(row.titleKey)}</strong>
-              <span className="v2-crud-sub">{t(row.subKey)}</span>
-              {n === null ? null : <span className="v2-sub">{n}</span>}
+              {n === null ? null : <span className="v2-lists-count">{n}</span>}
+              <span className="v2-lists-what">{t(row.subKey)}</span>
             </Link>
           </li>
         );
@@ -112,34 +110,15 @@ function ListsHub() {
     })),
   );
   const entries = lists.flatMap((list) => (list.data ?? []).filter((item) => item.active));
-  const top =
-    hub.state === 'ready'
-      ? listsTakeaway(hub.counts.map(({ page, n }) => ({ page, n: n ?? 0 })))
-      : null;
   const retry = () => {
     for (const list of lists) if (list.isError) void list.refetch();
   };
   const titleOf = (page: ListsPage) => t(LIST_PAGES.find((p) => p.page === page)!.titleKey);
   return (
-    <div className="v2-crud">
+    <div className="v2-crud v2-lists-hub">
       <h2 className="v2-h2">{t('lists.title')}</h2>
-      <Lead
-        data={
-          top
-            ? {
-                text: t('lists.takeaway', {
-                  label: titleOf(top.page),
-                  pct: pct(top.n, top.total),
-                  n: top.n,
-                  total: top.total,
-                }),
-                tone: 'neutral',
-                tag: t('lists.tag'),
-              }
-            : null
-        }
-      />
       <p className="v2-crud-hint">{t('lists.intro')}</p>
+      <UploadPanel step="lists" />
       <HubTiles counts={hub.counts} />
       {hub.state === 'error' ? (
         online ? (
@@ -182,6 +161,7 @@ export function GlossaryView() {
   return (
     <CrudPage
       spec={glossarySpec}
+      tools={(add) => <UploadPanel step={GLOSSARY_STEP} add={add} />}
       lead={
         <Lead
           data={
@@ -200,6 +180,8 @@ export function GlossaryView() {
 }
 
 /** The analytics profile: still one form; the takeaway and a bar say how many numbers are not set yet. */
+const FIGURES_STEP = 'figures' as const;
+
 export function ProfileView() {
   const { t } = useTranslation();
   const rows = useQuery({
@@ -213,6 +195,7 @@ export function ProfileView() {
   return (
     <CrudPage
       spec={analyticsProfileSpec}
+      tools={() => <UploadPanel step={FIGURES_STEP} />}
       lead={
         top && top.total > 0 ? (
           <>

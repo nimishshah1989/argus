@@ -13,10 +13,444 @@
   flex-direction: column;
   gap: var(--space-v2-inner);
 }
-/* The template button sits on the file box's line, not stretched to the label above it. */
+/* Add one, Download template and the file buttons: one line of same-height buttons. */
 .v2-setup-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--space-v2-inner);
+}
+/* A list's upload panel (S83): fills its column; its sample table is the kit's own card under the buttons. */
+.v2-setup-panel {
+  align-self: stretch;
+}
+/* What "Upload from Excel" opens: the template buttons, the sample table and a chosen file's preview. */
+.v2-setup-fold {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-fold[hidden] {
+  display: none;
+}
+/* The file picker is a kit button on the buttons' line; the browser's box inside it is never drawn. */
+.v2-setup-file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-file label {
+  cursor: pointer;
+}
+.v2-setup-file label:focus-within {
+  outline: 2px solid var(--color-v2-accent);
+  outline-offset: 2px;
+}
+.v2-setup-file label[aria-disabled] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+/* Company setup progress (S89, ADR 0361): the ring, the lead and the workbook's buttons in one card. */
+.v2-card.v2-setup-hero {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-v2-gap);
+  align-items: center;
+}
+.v2-card.v2-setup-hero-plain {
+  grid-template-columns: 1fr auto;
+  align-items: start;
+}
+.v2-setup-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-gaps {
+  display: grid;
+  gap: var(--space-v2-inner);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.v2-setup-gaps li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-ring {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: var(--radius-chip);
+  background: conic-gradient(
+    var(--color-v2-good) 0 var(--setup-done),
+    var(--color-v2-line) var(--setup-done) 100%
+  );
+}
+.v2-setup-ring span {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: var(--radius-chip);
+  background: var(--color-v2-panel);
+  font-size: var(--text-v2-kpi);
+  font-weight: 700;
+}
+.v2-setup-lead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-book-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-book-actions label {
+  cursor: pointer;
+  text-align: center;
+}
+.v2-setup-book {
+  align-self: stretch;
+}
+.v2-setup-progress {
+  align-self: stretch;
+  overflow: hidden;
+}
+.v2-setup-progress .v2-table {
+  width: 100%;
+}
+.v2-setup-barcol {
+  width: 26%;
+}
+.v2-setup-nobar {
+  color: var(--color-v2-ink-3);
+}
+.v2-setup-progress td.v2-setup-done {
+  white-space: nowrap;
+}
+.v2-setup-track {
+  display: block;
+  height: 10px;
+  border-radius: var(--radius-chip);
+  background: var(--color-v2-line);
+  overflow: hidden;
+}
+.v2-setup-fill {
+  display: block;
+  height: 100%;
+}
+.v2-setup-fill-good {
+  background: var(--color-v2-good);
+}
+.v2-setup-fill-part {
+  background: var(--color-v2-good);
+}
+.v2-setup-fill-none {
+  background: transparent;
+}
+.v2-setup-sub {
+  display: block;
+  font-weight: 400;
+}
+/* A short table: its headings stay at its top instead of sticking under the page head over the first rows. */
+:is(.v2-setup-progress, .v2-setup-book) thead th {
+  position: static;
+}
+/* Row and section headings sit in the row, not stuck under the page head like the column headings. */
+:is(.v2-setup-progress, .v2-setup-book) tbody th {
+  position: static;
+  background: transparent;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-body);
+  vertical-align: middle;
+}
+:is(.v2-setup-progress, .v2-setup-book) tbody tr {
+  cursor: default;
+}
+.v2-setup-progress tbody tr.v2-setup-section th {
+  background: var(--color-v2-subtle);
+  font-size: var(--text-v2-label);
+}
+:is(.v2-setup-progress, .v2-setup-book) tbody td {
+  vertical-align: middle;
+}
+.v2-setup-alone {
+  margin-top: var(--space-v2-inner);
+}
+/* One line a list: its name, then its template and upload buttons; a file's result opens under the buttons. */
+.v2-setup-alone section {
+  display: grid;
+  grid-template-columns: 16rem 1fr;
+  gap: var(--space-v2-inner);
+  align-items: center;
+  padding-block: var(--space-v2-inner);
+  border-bottom: 1px solid var(--color-v2-line);
+}
+.v2-setup-alone section:last-child {
+  border-bottom: 0;
+}
+.v2-setup-alone section > :not(.v2-setup-alone-name) {
+  grid-column: 2;
+}
+.v2-setup-alone-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.v2-setup-alone-name h4 {
+  margin: 0;
+  font-size: var(--text-v2-body);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .v2-setup-alone section {
+    grid-template-columns: 1fr;
+  }
+  .v2-setup-alone section > :not(.v2-setup-alone-name) {
+    grid-column: 1;
+  }
+}
+.v2-setup-bad {
+  color: var(--color-v2-bad);
+}
+.v2-setup-targets {
+  margin-top: var(--space-v2-inner);
+  align-items: end;
+}
+.v2-setup-targets input {
+  width: 8rem;
+}
+/* Save stands as tall as the two 44 px boxes beside it, on their line; the kit makes a button in a card 32 px on a
+   desktop (rhythm.css 5), so this has to outweigh that rule. */
+.v2-app .v2-card .v2-setup-targets > .v2-btn:not(.v2-speak-open):not(.v2-target) {
+  min-height: 44px;
+}
+/* On a phone each list is a small card of its own: its name and Open on one line, the bar, then the count and what is
+   left. No sideways scroll and no cut-off column. */
+@media (max-width: 760px) {
+  .v2-setup-progress .v2-table {
+    min-width: 0;
+  }
+  .v2-setup-progress thead {
+    display: none;
+  }
+  .v2-setup-progress tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 6px var(--space-v2-inner);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-v2-line);
+  }
+  /* The kit's column lines and paddings belong to a table; here each list is a small card. */
+  .v2-app .v2-setup-progress .v2-table tbody :is(th, td) {
+    display: block;
+    padding: 0;
+    border: 0;
+    grid-column: 1 / -1;
+  }
+  .v2-app .v2-setup-progress .v2-table tbody th[scope='row'] {
+    grid-column: 1 / 3;
+    grid-row: 1;
+  }
+  /* The count and what is left share one line: "1 of 40 · 2%   39 machines still to add". */
+  .v2-app .v2-setup-progress .v2-table tbody td:nth-child(3):not([colspan]) {
+    grid-column: 1;
+  }
+  .v2-app .v2-setup-progress .v2-table tbody td:nth-child(4):not([colspan]) {
+    grid-column: 2 / -1;
+  }
+  .v2-app .v2-setup-progress .v2-table tbody td.v2-row-action {
+    position: static;
+    border: 0;
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+  }
+  /* Design sweep, 30 Dec: a list with no bar shows no lone dash on its own line, and the "Must have" band runs the
+     card's full width. */
+  /* Out of sight, not out of the table: the row keeps its cells in order for screen readers (and the setup e2e). */
+  .v2-app .v2-setup-progress .v2-table tbody td:has(> .v2-setup-nobar) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .v2-setup-progress tbody tr.v2-setup-section {
+    padding: 0;
+  }
+  .v2-app .v2-setup-progress .v2-table tbody tr.v2-setup-section th {
+    padding: 8px 14px;
+  }
+  .v2-setup-book {
+    overflow-x: auto;
+  }
+  .v2-card.v2-setup-hero,
+  .v2-card.v2-setup-hero-plain {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+/* The setup sheet (S90): an Excel-like grid. The table scrolls sideways inside its card; the row number and the
+   headings stay in view. */
+.v2-setup-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-setup-sheet-head > .v2-h2 {
+  margin-right: auto;
+}
+.v2-setup-grid-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.v2-app .v2-setup-sheet .v2-table.v2-setup-grid {
+  width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid th,
+.v2-app .v2-setup-sheet .v2-setup-grid td {
+  padding: 0;
+  vertical-align: middle;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid thead th {
+  position: sticky;
+  top: 0;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 48px;
+  padding: 0 10px;
+  background: var(--color-v2-well);
+  color: var(--color-v2-ink-3);
+  font-weight: 400;
+  text-align: right;
+}
+.v2-setup-must {
+  color: var(--color-v2-bad);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid-help td,
+.v2-app .v2-setup-sheet .v2-setup-grid-example td {
+  padding: 6px 10px;
+  max-width: 220px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: normal;
+}
+.v2-app .v2-setup-sheet .v2-setup-grid-example td {
+  font-style: italic;
+  background: var(--color-v2-well);
+}
+.v2-setup-cell {
+  display: block;
+  width: 100%;
+  min-width: 120px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-v2-ink);
+  font: inherit;
+}
+.v2-setup-cell:hover {
+  background: var(--color-v2-hover);
+}
+.v2-setup-cell:focus {
+  outline: 2px solid var(--color-v2-focus);
+  outline-offset: -2px;
+  background: var(--color-v2-panel);
+}
+.v2-setup-says {
+  display: block;
+  min-width: 220px;
+  max-width: 360px;
+  padding: 6px 10px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+  white-space: normal;
+}
+.v2-setup-says-saved {
+  color: var(--color-v2-good);
+}
+.v2-setup-says-problem {
+  color: var(--color-v2-bad);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid tr[data-state='problem'] td {
+  background: var(--color-v2-bad-tint);
+}
+/* Uptimo's word stays in view at the right edge however far the sheet scrolls sideways: it is why the sheet exists. */
+.v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  width: 260px;
+  min-width: 260px;
+  max-width: 260px;
+  background: var(--color-v2-panel);
+  box-shadow: -1px 0 0 var(--color-v2-line);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid thead th:last-child {
+  z-index: 3;
+  background: var(--color-v2-well);
+}
+.v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):not(:first-child):not(:last-child) {
+  width: 180px;
+  max-width: 220px;
+}
+.v2-app .v2-setup-sheet .v2-setup-says {
+  min-width: 0;
+  max-width: none;
+}
+/* On a phone the sheet scrolls sideways cell by cell; Uptimo's word is the last column, not pinned over the cells. */
+@media (max-width: 560px) {
+  .v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+    position: static;
+    width: 200px;
+    min-width: 200px;
+    max-width: 200px;
+  }
+  .v2-app .v2-setup-sheet .v2-setup-grid tbody th {
+    min-width: 36px;
+    padding: 0 6px;
+  }
+}
+/* More columns to the right: say so above the grid, and shade the edge of the pinned "Uptimo says" column. */
+.v2-setup-wide {
+  margin: 0;
+  text-align: right;
+}
+@media (min-width: 561px) {
+  .v2-app .v2-setup-sheet .v2-setup-grid :is(th, td):last-child {
+    box-shadow:
+      -1px 0 0 var(--color-v2-line),
+      -12px 0 12px -8px var(--color-v2-line);
+  }
+}
+
+/* Design sweep, 30 Dec: a button beside a dropdown stands as tall as it ("Choose a login" + "Make it Setup only"). */
+@media (pointer: fine) and (min-width: 1025px) {
+  .v2-app .v2-setup-actions:has(> .v2-select-field) > .v2-btn.v2-btn.v2-btn.v2-btn {
+    min-height: 36px;
+  }
 }

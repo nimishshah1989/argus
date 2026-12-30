@@ -1,3 +1,4 @@
+import { grouped } from '../grouped.js';
 import type { TFunction } from 'i18next';
 import { share } from './pages.js';
 import type { Drills, Free } from './read.js';
@@ -101,10 +102,13 @@ export function perMachinePage(d: Drills, t: TFunction): DrillPage {
   return {
     title: t('todayDrill.permachine.title'),
     desc: t('todayDrill.permachine.desc'),
+    // The average is every machine's downtime over the CNC machines (the old dashboard's rule), so the sum it
+    // divides is average × machines, not the CNC rows' own total, which the note names apart.
     note: t('todayDrill.permachine.note', {
-      total: num(total, 1),
+      total: num(Math.round(average * rows.length * 100) / 100, 1),
       n: rows.length,
       avg: num(average),
+      cnc: num(Math.round(total * 100) / 100, 1),
     }),
     kpis: [
       kpi(
@@ -211,7 +215,7 @@ export function bdFreePage(f: Free, t: TFunction): DrillPage {
       kpi(
         'clean',
         t('todayDrill.bdfree.kpiClean'),
-        t('todayDrill.ofN', { n: clean, of: f.rows.length }),
+        t('todayDrill.ofN', { n: grouped(clean), of: grouped(f.rows.length) }),
         t('todayDrill.ofFleet', { pct: pct(share(clean, f.rows.length)) }),
       ),
       kpi(
@@ -223,7 +227,7 @@ export function bdFreePage(f: Free, t: TFunction): DrillPage {
       kpi(
         'record',
         t('todayDrill.bdfree.kpiRecord'),
-        t('todayDrill.ofN', { n: f.record, of: f.inService }),
+        t('todayDrill.ofN', { n: grouped(f.record), of: grouped(f.inService) }),
         dmy(f.recordDay),
       ),
       kpi(

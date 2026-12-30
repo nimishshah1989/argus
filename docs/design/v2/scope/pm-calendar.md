@@ -122,3 +122,11 @@ phone a chip puts its icon above its code so the whole machine code shows. Nothi
   plan Excel, the compliance figures and "one PM a day" stay the full PM's alone, and say so once a type exists.
 - 23 Dec (ADR 0278 addendum): "Checks this month" also says how many were done and how many had a point not OK, for today
   and the days behind.
+
+- 29 Dec (ADR 0362): the document number shows only when this company has typed one in its document details; a
+  company without one sees no "Document no." line and no `DOC. NO.` row in the Excel. Cosmos keeps its numbers.
+  Nothing was removed.
+
+- Design sweep, 29 Dec (polish only, nothing moved): the document title is no longer in capitals and its Edit sits beside it; the "Spread the load" line sits inside its card and the table fills the page width; dates and "Move to another day" stay on one line; a tolerance of one day reads "±1 day".
+- 30 Dec (design sweep round 4, polish only): a done job leaves its Action cell empty, since its State already says Done (it said Done twice). Nothing moved or removed.
+- 30 Dec (design sweep round 5, polish only): with no PM job in the month, the jobs table says where jobs come from instead of "Nothing matches this filter". Nothing moved or removed.

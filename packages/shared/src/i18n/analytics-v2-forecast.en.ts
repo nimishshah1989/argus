@@ -8,6 +8,9 @@ export const analyticsV2ForecastEn = {
   'v2e.title': 'Energy Heatmap',
   'v2e.source':
     'Source: the plant’s machine list, each machine’s rated power and its cell and location. Records to {date}.',
+  'v2e.grid.empty': 'Nothing to draw here yet.',
+  'v2e.grid.noLocations':
+    'Nothing to draw here yet: the plant’s list of locations in Settings is empty, so machines are not grouped by location.',
   'v2e.noFigures': 'The engine printed no load for this plant.',
   'v2e.headline':
     '{cell} carries the most connected load: {kva} of the plant’s {total} across {machines} machines.',
@@ -25,7 +28,7 @@ export const analyticsV2ForecastEn = {
   'v2e.heat.high': 'Heavier load',
   'v2e.heat.end': '{word} · {value}',
   'v2e.heat.range': '{from} to {to} {unit}',
-  'v2e.unit.perMachine': 'KVA/machine',
+  'v2e.unit.perMachine': 'kVA/machine',
   'v2e.chartView': 'Chart view',
   'v2e.chart': 'Connected and running load by {axis}',
   'v2e.tile.open': 'Show the machines behind {name}',

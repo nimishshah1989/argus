@@ -184,7 +184,11 @@ function SentWith({
 
 function Mine({ read }: { read: ReturnType<typeof useQuery<FeedbackMineReply>> }) {
   const { t, i18n } = useTranslation();
-  const when = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const when = new Intl.DateTimeFormat(i18n.language, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    hourCycle: 'h23',
+  });
   return (
     <section className="v2-card v2-pad v2-stack v2-report-gap" aria-labelledby="report-mine">
       <h2 id="report-mine" className="v2-h2">

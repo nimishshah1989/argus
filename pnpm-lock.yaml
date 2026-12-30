@@ -160,6 +160,9 @@ importers:
       react-router-dom:
         specifier: ^7.18.5
         version: 7.18.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      read-excel-file:
+        specifier: 9.3.28
+        version: 9.3.28
       temporal-polyfill:
         specifier: 1.0.8
         version: 1.0.8
@@ -9060,7 +9063,7 @@ snapshots:
 
   unzipper-esm@0.13.3:
     dependencies:
-      graceful-fs: 4.2.11
+      graceful-fs: 4.2.12
       node-int64: 0.4.0
 
   upath@1.2.0: {}

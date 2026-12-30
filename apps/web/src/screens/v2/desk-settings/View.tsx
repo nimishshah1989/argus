@@ -7,32 +7,27 @@ import {
   getConfig,
   getMe,
   isOffline,
-  putMachineCriticality,
   putSeverityMatrix,
-  type Criticality,
   type Machine,
   type Severity,
   type SeverityMatrix,
 } from '../../../api.js';
-import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
-import { SeverityRow } from '../../../ui/v2/severity-row.js';
 import { Takeaway } from '../../../ui/v2/takeaway.js';
 import { EntityShell } from '../entity/EntityShell.js';
+import { SettingsGuide } from '../settings/guide.js';
+import { useSettingsRail } from '../settings/rail.js';
+import { useWide } from '../../../patterns/wide.js';
 import { useNav } from '../nav.js';
 import { SlaSections } from './SlaSection.js';
-import {
-  cellValue,
-  criticalityTakeaway,
-  highCells,
-  HIGH,
-  MATRIX_CELLS,
-  type MatrixCell,
-} from './model.js';
+import { UploadPanel } from '../setup/Upload.js';
+
+const SLA_STEP = 'sla' as const;
+import './desk-settings.css';
+import { cellValue, criticalityTakeaway, HIGH, MATRIX_CELLS, type MatrixCell } from './model.js';
 import { holds } from '../../../data/index.js';
 
 const SEVERITIES: Severity[] = ['S1', 'S2', 'S3', 'S4'];
-const CRITICALITIES: Criticality[] = ['A', 'B', 'C'];
 
 function useOnline(): boolean {
   const [online, setOnline] = useState(!isOffline());
@@ -59,7 +54,7 @@ function useMatrixDraft(stored: SeverityMatrix | undefined) {
       setDraft({ ...matrix, [cell]: value });
       return;
     }
-    const [crit, kind] = cell.split('.') as [Criticality, 'stopped' | 'support'];
+    const [crit, kind] = cell.split('.') as ['A' | 'B' | 'C', 'stopped' | 'support'];
     setDraft({
       ...matrix,
       default: { ...matrix.default, [crit]: { ...matrix.default[crit], [kind]: value } },
@@ -92,19 +87,17 @@ function SeveritySelect(props: {
   );
 }
 
-function CriticalitySection(props: {
-  machines: Machine[];
-  disabled: boolean;
-  pendingId: string | null;
-  onChange: (machineId: string, criticality: Criticality | null) => void;
-}) {
+/**
+ * Criticality in one line (29 Dec): it is set on Settings > Machines, one machine or many ticked at once, so this page
+ * no longer lists every machine with its own dropdown under the rules.
+ */
+function CriticalitySummary({ machines }: { machines: Machine[] }) {
   const { t } = useTranslation();
-  const { machines, disabled, pendingId, onChange } = props;
   const take = criticalityTakeaway(machines);
   return (
-    <section className="v2-card">
+    <section className="v2-card v2-pad v2-stack v2-gap-6">
       <h2 className="v2-h3">{t('settings.criticalityTitle')}</h2>
-      <p>{t('settings.criticalityHelp')}</p>
+      <p className="v2-crud-hint">{t('settings.criticalityHelp')}</p>
       {take ? (
         <Takeaway
           data={{
@@ -114,27 +107,9 @@ function CriticalitySection(props: {
           }}
         />
       ) : null}
-      <ul className="v2-stack">
-        {machines.map((m) => (
-          <li key={m.id}>
-            <EntityChip kind="machine" id={m.id} label={m.code} />
-            <select
-              className="v2-target"
-              aria-label={t('settings.criticalityFor', { code: m.code })}
-              value={m.criticality ?? ''}
-              disabled={disabled || pendingId === m.id}
-              onChange={(e) => onChange(m.id, (e.target.value || null) as Criticality | null)}
-            >
-              <option value="">{t('settings.criticalityNone')}</option>
-              {CRITICALITIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </li>
-        ))}
-      </ul>
+      <Link to="/settings/machines?all=1" className="v2-link">
+        {t('deskSettings.criticality.where')}
+      </Link>
     </section>
   );
 }
@@ -162,26 +137,6 @@ function MatrixCellField(props: {
   );
 }
 
-/** What to notice in the matrix: how many cells are High, and the cells by severity. */
-function MatrixCounts({ matrix }: { matrix: SeverityMatrix }) {
-  const { t } = useTranslation();
-  const count = (s: Severity) => MATRIX_CELLS.filter((c) => cellValue(matrix, c) === s).length;
-  return (
-    <>
-      <Takeaway
-        data={{
-          text: t('deskSettings.matrix.highCells', { count: highCells(matrix).length }),
-          tone: 'risk',
-          tag: t('insight.severity.high'),
-        }}
-      />
-      <SeverityRow
-        counts={{ high: count('S1'), medium: count('S2'), low: count('S3'), good: count('S4') }}
-      />
-    </>
-  );
-}
-
 function MatrixSection(props: {
   draft: MatrixDraft;
   disabled: boolean;
@@ -203,8 +158,7 @@ function MatrixSection(props: {
     <section className="v2-card">
       <h2 className="v2-h3">{t('settings.matrixTitle')}</h2>
       <p>{t('settings.matrixHelp')}</p>
-      <MatrixCounts matrix={draft.matrix as SeverityMatrix} />
-      <div className="v2-stack">
+      <div className="v2-dset-matrix">
         {MATRIX_CELLS.map((cell) => (
           <MatrixCellField
             key={cell}
@@ -236,7 +190,6 @@ function useSaves(online: boolean, draft: MatrixDraft) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
-  const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   async function run(action: () => Promise<void>) {
@@ -260,16 +213,7 @@ function useSaves(online: boolean, draft: MatrixDraft) {
     setSaving(false);
   }
 
-  function changeCriticality(machineId: string, criticality: Criticality | null) {
-    if (!online) return;
-    setPendingId(machineId);
-    void run(async () => {
-      await putMachineCriticality(machineId, criticality);
-      await queryClient.invalidateQueries({ queryKey: ['config'] });
-    }).finally(() => setPendingId(null));
-  }
-
-  return { saving, pendingId, error, saveMatrix, changeCriticality };
+  return { saving, error, saveMatrix };
 }
 
 function Editor({
@@ -281,7 +225,8 @@ function Editor({
   online: boolean;
   draft: MatrixDraft;
 }) {
-  const { saving, pendingId, error, saveMatrix, changeCriticality } = useSaves(online, draft);
+  const { saving, error, saveMatrix } = useSaves(online, draft);
+  // The rules first, then the SLA times; criticality is one line pointing to Settings > Machines (29 Dec).
   return (
     <>
       {error ? (
@@ -289,19 +234,15 @@ function Editor({
           <KeyPill text={error} tone="loss" icon="alert" />
         </p>
       ) : null}
-      <CriticalitySection
-        machines={machines}
-        disabled={!online || saving}
-        pendingId={pendingId}
-        onChange={changeCriticality}
-      />
       <MatrixSection
         draft={draft}
-        disabled={!online || saving || pendingId !== null}
+        disabled={!online || saving}
         saving={saving}
         onSave={() => void saveMatrix()}
       />
+      <UploadPanel step={SLA_STEP} />
       <SlaSections online={online} />
+      <CriticalitySummary machines={machines} />
     </>
   );
 }
@@ -345,26 +286,35 @@ export function DeskSettingsView() {
   const draft = useMatrixDraft(config.data?.severityMatrix);
   const role = me.data?.user.role;
   const nav = useNav('today', role).map((item) => ({ ...item, current: item.id === 'desk' }));
+  // Opened from the Settings menu, so the Settings menu stays in the rail's place (29 Dec), with its own Back.
+  const rail = useSettingsRail(nav);
+  const wide = useWide();
   const machines = [...(config.data?.machines ?? [])].sort((a, b) => a.code.localeCompare(b.code));
   return (
-    <EntityShell nav={nav} title={t('settings.title')}>
-      <Link to="/desk" className="v2-link v2-target">
-        {t('settings.back')}
-      </Link>
+    <EntityShell nav={nav} title={t('settings.title')} rail={rail}>
+      {rail && wide ? null : (
+        // No Settings menu beside the page (a phone, or a login without Settings): the way back stays.
+        <Link to="/desk" className="v2-link v2-target">
+          {t('settings.back')}
+        </Link>
+      )}
+      <SettingsGuide page="sla" />
       {online ? null : (
         <p role="status">
           <KeyPill text={t('settings.offline')} tone="risk" icon="pause" />
         </p>
       )}
-      <Body
-        loading={config.isLoading || (online && me.isLoading)}
-        unavailable={!draft.matrix || (online && !me.data)}
-        hasMe={me.data !== undefined}
-        allowed={holds(role, 'settings.sla')}
-        machines={machines}
-        online={online}
-        draft={draft}
-      />
+      <div className="v2-dset">
+        <Body
+          loading={config.isLoading || (online && me.isLoading)}
+          unavailable={!draft.matrix || (online && !me.data)}
+          hasMe={me.data !== undefined}
+          allowed={holds(role, 'settings.sla')}
+          machines={machines}
+          online={online}
+          draft={draft}
+        />
+      </div>
     </EntityShell>
   );
 }

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -22,6 +23,7 @@ import {
   readyTone,
   type Preset,
 } from './model.js';
+import './audit-pack.css';
 
 const settings = defineResource<unknown>({ key: 'settings', path: '/api/v1/settings' });
 
@@ -58,7 +60,9 @@ function Hero({ s, from, to }: { s: AuditPackSummary; from: string; to: string }
   const next = forms > 0 ? 'forms' : todo.length > 0 ? 'gaps' : 'print';
   return (
     <Panel title={t('auditpack.ready', { n: s.ready })} sub={t('auditpack.ready.sub')}>
-      <KeyPill tone={readyTone(s.ready)} text={t('auditpack.ready', { n: s.ready })} />
+      <div>
+        <KeyPill tone={readyTone(s.ready)} text={t('auditpack.ready', { n: s.ready })} />
+      </div>
       <h3 className="v2-h3">{t('auditpack.fix')}</h3>
       <div>
         {todo.length === 0 && forms === 0 ? (
@@ -139,8 +143,21 @@ function registerColumns(t: TFunction): Column<AuditRegisterSummary>[] {
   ];
 }
 
+/** Where each register's records are kept: its Open goes there, so a gap can be fixed (the button did nothing). */
+const RECORDS_AT: Record<AuditRegisterSummary['id'], string> = {
+  machines: '/settings/machines',
+  pm: '/analytics/pm-dates',
+  breakdowns: '/analytics/breakdowns',
+  kpis: '/analytics/reports',
+  trend: '/analytics/reports',
+  calibration: '/settings/registers',
+  spares: '/spares',
+  changes: '/settings/audit',
+};
+
 function Registers({ rows }: { rows: AuditRegisterSummary[] }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const columns = registerColumns(t);
   return (
     <DataTable
@@ -149,7 +166,7 @@ function Registers({ rows }: { rows: AuditRegisterSummary[] }) {
       columns={columns}
       filters={[]}
       text={(r) => `${r.title} ${r.clauses}`}
-      onOpen={() => undefined}
+      onOpen={(r) => navigate(RECORDS_AT[r.id])}
       words={{
         title: t('auditpack.registers'),
         search: t('auditpack.search'),
@@ -204,7 +221,7 @@ function FormHeaders({ s }: { s: AuditPackSummary }) {
   }
   return (
     <Panel title={t('auditpack.forms')} sub={t('auditpack.forms.sub')}>
-      <form className="v2-crud" onSubmit={(e) => void save(e)}>
+      <form className="v2-crud v2-ap-forms" onSubmit={(e) => void save(e)}>
         {s.registers.map((r) => (
           <fieldset key={r.id} className="v2-crud-form">
             <legend>{r.title}</legend>
@@ -258,7 +275,7 @@ export function AuditPackLoaded({
     <>
       <Hero s={s} from={from} to={to} />
       <h3 className="v2-h3">{t('auditpack.figures', { n: days })}</h3>
-      <TileSet items={figureCards(s, (k, v) => t(k, v ?? {}), days)} max={5} />
+      <TileSet items={figureCards(s, (k, v) => t(k, v ?? {}))} max={5} />
       <Registers rows={s.registers} />
       <FormHeaders key={JSON.stringify(s.forms)} s={s} />
       <p className="v2-crud-hint">{t('auditpack.notIncluded')}</p>
@@ -281,7 +298,7 @@ export function AuditPackView() {
   });
   const retry = () => void summary.refetch();
   return (
-    <div className="v2-crud">
+    <div className="v2-crud v2-ap">
       <h2 className="v2-h2">{t('auditpack.title')}</h2>
       <p className="v2-crud-hint">{t('auditpack.intro')}</p>
       <SelectField

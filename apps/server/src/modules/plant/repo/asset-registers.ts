@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import type { Store } from './plant-settings.js';
-import { ASSET_COLUMNS, insertAssetRow, type AssetKind } from './records.js';
+import { SERVICE_COLUMNS, insertAssetRow, type AssetKind } from './records.js';
 
 /**
  * The register rows the generated `/settings/registers` screen reads and writes (ticket 51a, R6/R7). It shares the
@@ -14,18 +14,26 @@ type Row = Record<string, unknown>;
 /** The one ordering: kind, then the watch day (`due_on` wins over `ends_on`), undated last, then id. */
 const ORDER = 'ORDER BY kind, COALESCE(due_on, ends_on) NULLS LAST, id';
 
+/** A stored column's value, or null when the form left it out. */
+const orNull = <T>(values: Row, column: string): T | null =>
+  (values[column] as T | null | undefined) ?? null;
+
 /** A resource's camelCase field value as the draft `insertAssetRow` takes it. */
 const inputOf = (values: Row) => ({
   kind: values.kind as AssetKind,
-  machineId: (values.machine_id as string | null | undefined) ?? null,
-  vendor: (values.vendor as string | null | undefined) ?? null,
-  reference: (values.reference as string | null | undefined) ?? null,
-  startsOn: (values.starts_on as string | null | undefined) ?? null,
-  endsOn: (values.ends_on as string | null | undefined) ?? null,
-  dueOn: (values.due_on as string | null | undefined) ?? null,
+  machineId: orNull<string>(values, 'machine_id'),
+  vendor: orNull<string>(values, 'vendor'),
+  reference: orNull<string>(values, 'reference'),
+  startsOn: orNull<string>(values, 'starts_on'),
+  endsOn: orNull<string>(values, 'ends_on'),
+  dueOn: orNull<string>(values, 'due_on'),
   leadDays: (values.lead_days as number | undefined) ?? 0,
-  ownerPersonId: (values.owner_person_id as string | null | undefined) ?? null,
-  notes: (values.notes as string | null | undefined) ?? null,
+  ownerPersonId: orNull<string>(values, 'owner_person_id'),
+  notes: orNull<string>(values, 'notes'),
+  serviceTypeId: orNull<string>(values, 'service_type_id'),
+  months: orNull<number>(values, 'months'),
+  contractId: orNull<string>(values, 'contract_id'),
+  notRenewing: values.not_renewing === true,
 });
 
 /**
@@ -36,21 +44,53 @@ const inputOf = (values: Row) => ({
 export async function assetRegistersForEngine(tx: Db, tenantId: string): Promise<Row[]> {
   return (
     await tx.query(
-      `SELECT id, kind, machine_id, vendor, reference, starts_on::text AS starts_on,
-              ends_on::text AS ends_on, due_on::text AS due_on, lead_days, notes
-         FROM asset_register WHERE tenant_id = $1 ${ORDER}`,
+      `SELECT a.id, a.kind, a.machine_id, a.vendor, a.reference, a.starts_on::text AS starts_on,
+              a.ends_on::text AS ends_on, a.due_on::text AS due_on, a.lead_days, a.notes,
+              a.months, a.not_renewing, t.name AS type_name, t.form AS type_form
+         FROM asset_register a LEFT JOIN service_type t ON t.id = a.service_type_id
+        WHERE a.tenant_id = $1
+        ORDER BY a.kind, COALESCE(a.due_on, a.ends_on) NULLS LAST, a.id`,
       [tenantId],
     )
   ).rows as Row[];
 }
 
+/** Contracts and tests (ADR 0344): every line with its type, soonest first, and the machines not scrapped. */
+export async function serviceExpiryRows(tx: Db): Promise<{ machines: Row[]; lines: Row[] }> {
+  const machines = (
+    await tx.query("SELECT id, code FROM machine WHERE status <> 'scrapped' ORDER BY code, id")
+  ).rows as Row[];
+  const lines = (
+    await tx.query(
+      `SELECT a.id, a.kind, a.machine_id, a.vendor, a.ends_on::text AS ends_on, a.due_on::text AS due_on,
+              a.lead_days, a.notes, a.not_renewing, t.name AS type_name, t.form AS type_form
+         FROM asset_register a LEFT JOIN service_type t ON t.id = a.service_type_id
+        ORDER BY COALESCE(a.due_on, a.ends_on) NULLS LAST, a.kind, a.id`,
+    )
+  ).rows as Row[];
+  return { machines, lines };
+}
+
 export const registerStore: Store = {
-  async all(tx) {
-    return (await tx.query(`SELECT ${ASSET_COLUMNS} FROM asset_register ${ORDER}`)).rows as Row[];
+  /** `machineId` keeps one machine's lines and every line sharing a contract with them (the machine page card). */
+  async all(tx, filter) {
+    const machineId = filter?.machineId as string | undefined;
+    if (!machineId)
+      return (await tx.query(`SELECT ${SERVICE_COLUMNS} FROM asset_register ${ORDER}`))
+        .rows as Row[];
+    return (
+      await tx.query(
+        `SELECT ${SERVICE_COLUMNS} FROM asset_register
+          WHERE machine_id = $1
+             OR contract_id IN (SELECT contract_id FROM asset_register WHERE machine_id = $1 AND contract_id IS NOT NULL)
+          ${ORDER}`,
+        [machineId],
+      )
+    ).rows as Row[];
   },
   async one(tx, id) {
     return (
-      await tx.query(`SELECT ${ASSET_COLUMNS} FROM asset_register WHERE id = $1 FOR UPDATE`, [id])
+      await tx.query(`SELECT ${SERVICE_COLUMNS} FROM asset_register WHERE id = $1 FOR UPDATE`, [id])
     ).rows[0] as Row | undefined;
   },
   async insert(tx, tenantId, values) {
@@ -61,7 +101,7 @@ export const registerStore: Store = {
     return (
       await tx.query(
         `UPDATE asset_register SET ${[...sets, 'updated_at = now()'].join(', ')}
-          WHERE id = $1 RETURNING ${ASSET_COLUMNS}`,
+          WHERE id = $1 RETURNING ${SERVICE_COLUMNS}`,
         [id, ...Object.values(values)],
       )
     ).rows[0] as Row;

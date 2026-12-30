@@ -9,6 +9,8 @@ import { replayOutbox } from './offline/replay.js';
 import { PlaceKeeper } from './ui/v2/place-keeper.js';
 import './style.css';
 import './ui/v2/sheets.js';
+import './ui/v2/tab-in-view.js';
+import './ui/v2/table-fit.js';
 
 const queryClient = keepPeopleApart(
   new QueryClient({

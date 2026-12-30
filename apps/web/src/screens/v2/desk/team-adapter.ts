@@ -7,6 +7,7 @@ import {
   machineLabel,
   peopleNames,
 } from '../../../components/format.js';
+import { handsOnSoFar, waitedSoFar } from '../../../components/live-minutes.js';
 import type { TakeawayData } from '../../../ui/v2/takeaway.js';
 import {
   cancelledLast24h,
@@ -34,6 +35,10 @@ import { shownRef } from '../ticket-ref.js';
 
 /** A job raised from a PM date: Team keeps it in every list and marks its card PM (ADR 0299). */
 const isPm = (ticket: Ticket): boolean => ticket.raisedChannel === 'pm';
+
+/** A live job's minutes so far (shared with the ticket page): the Team tab read "0 min" for a running job. */
+export const jobHandsOn = handsOnSoFar;
+export const jobWaited = waitedSoFar;
 
 /** v1 `ClosedSection.monthLabel`: `2026-11` as "November 2026", read as UTC. */
 const monthLabel = (month: string): string =>
@@ -149,14 +154,13 @@ function pausedLine(live: Ticket[], config: Config | undefined, t: TFunction): s
 function longestLine(
   live: Ticket[],
   names: Record<string, string>,
-  config: Config | undefined,
-  t: TFunction,
+  { config, t, now }: { config: Config | undefined; t: TFunction; now: string },
 ): TakeawayData | null {
   const machines = config?.machines ?? [];
   const top = live
     .filter((x) => x.status === 'working')
     .reduce<Ticket | undefined>(
-      (a, b) => (a && (a.figures?.activeMin ?? 0) >= (b.figures?.activeMin ?? 0) ? a : b),
+      (a, b) => (a && (jobHandsOn(a, now) ?? 0) >= (jobHandsOn(b, now) ?? 0) ? a : b),
       undefined,
     );
   if (!top) return null;
@@ -164,7 +168,7 @@ function longestLine(
     text: [
       t('deskLists.takeaway.teamLongest', {
         name: (top.leadPersonId && names[top.leadPersonId]) || t('common.teamMember'),
-        minutes: formatMinutes(top.figures?.activeMin),
+        minutes: formatMinutes(jobHandsOn(top, now)),
         machine: machineLabel(top, machines),
       }),
       pausedLine(live, config, t),
@@ -202,11 +206,11 @@ function workingRows(
   who: (personId: string) => string,
   t: TFunction,
 ): Pick<TeamModel, 'working' | 'paused'> {
-  const { state, crew = [], config } = input;
+  const { state, crew = [], config, now } = input;
   const machines = config?.machines ?? [];
   const active = state.open
     .filter((x) => x.status === 'working')
-    .sort((a, b) => (b.figures?.activeMin ?? 0) - (a.figures?.activeMin ?? 0));
+    .sort((a, b) => (jobHandsOn(b, now) ?? 0) - (jobHandsOn(a, now) ?? 0));
   const rowsOf = (ticket: Ticket, paused: boolean): WorkingRow[] => {
     const people: { personId: string; role: string }[] = [];
     if (ticket.leadPersonId) people.push({ personId: ticket.leadPersonId, role: t('role.lead') });
@@ -220,7 +224,7 @@ function workingRows(
       ticketId: ticket.id,
       ref: shownRef(ticket.ref),
       machine: machineLabel(ticket, machines),
-      jobMinutes: formatMinutes(ticket.figures?.activeMin),
+      jobMinutes: formatMinutes(jobHandsOn(ticket, now)),
       ...(isPm(ticket) ? { pm: true as const } : {}),
     };
     // A paused job nobody holds (handed over, not picked up) still shows, without a person.
@@ -247,7 +251,7 @@ function workingRows(
       paused,
       minutes: formatMinutes(
         ticket.figures?.perPerson[personId] ??
-          (personId === ticket.leadPersonId ? ticket.figures?.activeMin : 0),
+          (personId === ticket.leadPersonId ? jobHandsOn(ticket, now) : 0),
       ),
     }));
   };
@@ -281,7 +285,7 @@ export function teamModel(input: TeamInput, t: TFunction): TeamModel {
   return {
     ...workingRows(input, who, t),
     waiting: waitingFirst(state.open).map((x) =>
-      row(x, machines, formatMinutes(x.figures?.waitMin), waitText(x, config)),
+      row(x, machines, formatMinutes(jobWaited(x, now)), waitText(x, config)),
     ),
     notStarted: state.open
       .filter((x) => x.status === 'open')
@@ -295,7 +299,7 @@ export function teamModel(input: TeamInput, t: TFunction): TeamModel {
       none,
     ),
     closed: { ...closedBlock, months },
-    takeaways: { 'desk.team': longestLine(state.open, names, config, t) },
+    takeaways: { 'desk.team': longestLine(state.open, names, { config, t, now }) },
     words: {
       workingNow: t('desk.view.workingNow'),
       waiting: t('status.waiting'),

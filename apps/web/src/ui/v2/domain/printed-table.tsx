@@ -9,10 +9,16 @@ import {
   type FilterChip,
   type TableWords,
 } from '../../../ui/v2/data-table.js';
-import { EntityChip, EntityOpenContext, type EntityChipProps } from '../entity-chip.js';
+import {
+  EntityChip,
+  EntityOpenContext,
+  type EntityChipProps,
+  type EntityRef,
+} from '../entity-chip.js';
 import type { Meaning, TakeawayData } from '../takeaway.js';
 import type { ColumnLook } from '../table-look.js';
 import { DownloadExcel } from '../download-excel.js';
+import { groupedCount } from '../format.js';
 import { cutOf, withHeat, withRunning } from './engine-table.js';
 import { fileOf, printedSheet } from './printed-sheet.js';
 import { deltaTone } from '../table-rhythm.js';
@@ -44,10 +50,11 @@ export type PrintedTable = {
 
 type Row = { id: string; cells: PrintedCell[] };
 
-function content(cell: PrintedCell) {
+function content(cell: PrintedCell, numeric = false) {
   if (cell.chips.length === 0) {
     const tone = deltaTone(cell.text);
-    return tone ? <span className={`v2-seg v2-seg-${tone}`}>{cell.text}</span> : cell.text;
+    const text = numeric ? groupedCount(cell.text) : cell.text;
+    return tone ? <span className={`v2-seg v2-seg-${tone}`}>{text}</span> : text;
   }
   return (
     <div className="v2-row v2-gap-6">
@@ -79,6 +86,26 @@ const filtersOf = (table: PrintedTable): FilterChip<Row>[] =>
     test: c.match ? (r) => r.cells[c.match!.column]?.text === c.match!.value : undefined,
   }));
 
+/** A table whose rows name nothing has no Open buttons (29 Dec sweep: "Open" on rows that opened nothing). */
+/**
+ * A table whose every row is blank (the report's commentary form before anyone writes in it) draws no rows, so the
+ * table says "No rows to show." instead of a stack of empty stripes (30 Dec sweep).
+ */
+function filled(rows: PrintedCell[][]): PrintedCell[][] {
+  const blank = (cell: PrintedCell) => cell.text.trim() === '' && cell.chips.length === 0;
+  return rows.every((cells) => cells.every(blank)) ? [] : rows;
+}
+
+function namesSomething(table: PrintedTable): boolean {
+  return table.rows.some((cells) => cells.some((c) => c.chips.length > 0));
+}
+
+/** A row's Open opens the first thing the row names. */
+function openFirstChip(row: Row, open: (ref: EntityRef) => void): void {
+  const first = row.cells.flatMap((c) => c.chips)[0];
+  if (first) open(first);
+}
+
 /**
  * Any table the engine printed, as the kit's table: every column the engine sent, sortable (the order its numbers
  * and dates carry), searchable, ten rows a page, with a machine or a person in a cell as a chip. A row opens the first
@@ -99,7 +126,7 @@ export function PrintedDataTable({
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
   const table = useQuartered(given);
-  const rows: Row[] = table.rows.map((cells, at) => ({ id: String(at), cells }));
+  const rows: Row[] = filled(table.rows).map((cells, at) => ({ id: String(at), cells }));
   const { meaning } = table;
   const columns: Column<Row>[] = table.header.map((h, at) => ({
     key: String(at),
@@ -111,7 +138,7 @@ export function PrintedDataTable({
     ...(meaning?.column === at
       ? { meaning: { ...meaning, value: (r: Row) => Number(r.cells[at]?.sort) } }
       : {}),
-    cell: (r) => (r.cells[at] ? content(r.cells[at]) : null),
+    cell: (r) => (r.cells[at] ? content(r.cells[at], h.numeric) : null),
   }));
   const cut = cutOf(table, rows);
   return (
@@ -136,10 +163,7 @@ export function PrintedDataTable({
       subtotal={(r) => QUARTER_LINE.test(r.cells[0]?.text ?? '')}
       cutNote={t('elevate.cutNote')}
       takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
-      onOpen={(r) => {
-        const first = r.cells.flatMap((c) => c.chips)[0];
-        if (first) open(first);
-      }}
+      onOpen={namesSomething(table) ? (r) => openFirstChip(r, open) : undefined}
     />
   );
 }

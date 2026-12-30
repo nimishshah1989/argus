@@ -9,7 +9,7 @@ import {
   type FocusNoteBody,
   type FocusNotesReply,
 } from '@uptimo/shared';
-import { canAnalytics } from '@uptimo/domain';
+import { canActionsBoard } from '@uptimo/domain';
 import { contract, fieldProblem, refuse, withTenant } from '../../kernel/index.js';
 import { requireAuth } from '../identity/index.js';
 import { audit } from '../ops/index.js';
@@ -75,7 +75,7 @@ export async function writeFocusNote(
 
 /**
  * `GET /analytics/team-focus/notes?period=YYYY-MM` and `PUT /analytics/team-focus/notes`: the analytics audience
- * (`canAnalytics`: supervisor, heads, admin) reads and writes; everyone else gets 403.
+ * (`canAnalytics`) and the Desk's Actions board (`actions.board`, ADR 0350) read and write; everyone else gets 403.
  */
 export function registerFocusNoteRoutes(app: FastifyInstance, pool: Pool): void {
   app.get(
@@ -84,7 +84,7 @@ export function registerFocusNoteRoutes(app: FastifyInstance, pool: Pool): void 
     async (request, reply) => {
       const ctx = await requireAuth(pool, request, reply);
       if (!ctx) return;
-      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      if (!canActionsBoard(actorOf(ctx))) return forbidden(reply);
       const period = focusPeriodSchema.safeParse((request.query as { period?: unknown }).period);
       if (!period.success) {
         const { status, body } = refuse(422, 'validation', 'Use a month like 2026-12', 'period');
@@ -99,7 +99,7 @@ export function registerFocusNoteRoutes(app: FastifyInstance, pool: Pool): void 
     async (request, reply) => {
       const ctx = await requireAuth(pool, request, reply);
       if (!ctx) return;
-      if (!canAnalytics(actorOf(ctx))) return forbidden(reply);
+      if (!canActionsBoard(actorOf(ctx))) return forbidden(reply);
       const parsed = focusNoteBodySchema.safeParse(request.body);
       if (!parsed.success) {
         const { status, body } = fieldProblem(parsed.error);

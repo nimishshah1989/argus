@@ -1,7 +1,9 @@
+import { PRODUCT_NAME } from '@uptimo/shared/product';
 import { availableHours } from '@uptimo/domain/availability';
 import { isProduction } from '@uptimo/domain/machine-facts';
 import type { MachineRow } from '@uptimo/domain';
 import { AUDIT_REGISTERS, type AuditRegisterId } from '@uptimo/shared';
+import { DEFAULT_MACHINE_CRITICALITY } from '@uptimo/shared/plant-settings';
 import {
   addMonths,
   begin,
@@ -43,7 +45,9 @@ function machineList(input: PackInput): AuditRegister {
     m.model,
     m.serial ?? null,
     m.year,
-    m.criticality,
+    // A machine never given one is B by the plant's rule, as Settings > Machines shows it (29 Dec: the pack said
+    // "34 have no criticality" while Settings said 0).
+    m.criticality ?? DEFAULT_MACHINE_CRITICALITY,
     m.status,
   ]);
   reg.summary = [`${machines.length} machines and utilities, as listed on ${input.to}`];
@@ -51,7 +55,6 @@ function machineList(input: PackInput): AuditRegister {
     const n = machines.filter(test).length;
     if (n > 0) reg.gaps.push(`${countText(n, 'machine has', 'machines have')} no ${label}`);
   };
-  missing('criticality (A, B or C)', (m) => m.criticality === null);
   missing('make', (m) => !m.make);
   missing('serial number', (m) => !m.serial);
   missing('year', (m) => m.year === null);
@@ -93,10 +96,12 @@ function breakdownRegister(input: PackInput): AuditRegister {
   const noCause = rows.filter((r) => !r.rootCause).length;
   const noAction = rows.filter((r) => !r.correctiveAction).length;
   if (noCause > 0)
-    reg.gaps.push(`${countText(noCause, 'breakdown has', 'breakdowns have')} no root cause`);
+    reg.gaps.push(
+      `${countText(noCause, 'breakdown, on any machine, has', 'breakdowns, on any machine, have')} no root cause`,
+    );
   if (noAction > 0)
     reg.gaps.push(
-      `${countText(noAction, 'breakdown has', 'breakdowns have')} no corrective action`,
+      `${countText(noAction, 'breakdown, on any machine, has', 'breakdowns, on any machine, have')} no corrective action`,
     );
   return reg;
 }
@@ -274,8 +279,8 @@ export function buildAuditPack(input: PackInput): AuditPack {
     generatedBy: input.generatedBy,
     registers: AUDIT_REGISTERS.map((id) => builders[id](input)),
     notIncluded: [
-      'Targets for MTTR, MTBF and PM compliance, and a review of missed targets (IATF 16949 8.5.1.5): Argus holds no targets yet, so none are shown against the figures.',
-      "Records Argus does not hold: the maintenance policy, training records, the management review and any customer-specific requirement. Take these from the plant's own quality system.",
+      `Targets for MTTR, MTBF and PM compliance, and a review of missed targets (IATF 16949 8.5.1.5): ${PRODUCT_NAME} holds no targets yet, so none are shown against the figures.`,
+      `Records ${PRODUCT_NAME} does not hold: the maintenance policy, training records, the management review and any customer-specific requirement. Take these from the plant's own quality system.`,
     ],
   };
 }

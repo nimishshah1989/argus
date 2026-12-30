@@ -97,6 +97,11 @@ type TableProps<R> = {
    * opens that in the drawer (UX rule 18, ADR 0060); a table whose rows name nothing has rows that are not buttons.
    */
   onOpen?: (row: R) => void;
+  /**
+   * The row's own buttons (a settings row's Edit and Open), drawn in the action cell pinned to the right edge, so every
+   * row's buttons line up in one column however wide the table is (Nimish, 29 Dec: "the buttons are anywhere").
+   */
+  action?: (row: R) => ReactNode;
   /** The line the table opens with, under its title (UX rule 60). */
   takeaway?: TakeawayData;
   /** A row's detail, opened in place under it by the row's expand button (UX rule 64). */
@@ -254,7 +259,7 @@ function Selects<R>({
         <SelectField
           key={s.key}
           label={s.label}
-          all={fill(t('insight.filter.all'), { label: s.label })}
+          all={s.all ?? fill(t('insight.filter.all'), { label: s.label })}
           value={chosen[s.key] ?? ''}
           options={optionsOf(rows, s).map((o) => ({ key: o, label: o }))}
           onChange={(v) => onChosen({ ...chosen, [s.key]: v })}
@@ -284,6 +289,7 @@ function RowActions<R>({
   const name = t.rowLabel?.(row) ?? t.rowKey(row);
   return (
     <td className="v2-row-action">
+      {t.action ? <span className="v2-row-buttons">{t.action(row)}</span> : null}
       {t.expand ? <ExpandButton name={name} open={open} onToggle={onToggle} /> : null}
       {t.onOpen ? (
         <RowOpenButton word={t.words.open} name={name} onOpen={() => t.onOpen?.(row)} />
@@ -448,9 +454,14 @@ function TotalFoot<R>({ columns, cells }: { columns: Column<R>[]; cells: ReactNo
  * When a filter, a sort or a search changes the rows, they re-flow in.
  */
 /** The table as drawn: when its screen wired no row action, a row opens the thing it names, in the drawer. */
-function useRowOpen<R>(given: TableProps<R>): TableProps<R> {
+function useRowOpen<R>(table: TableProps<R>): TableProps<R> {
   const open = useContext(EntityOpenContext);
   const { t } = useTranslation();
+  // A table with no rows at all says so plainly; "Nothing matches this filter" is for a filter that hid them (29 Dec sweep).
+  const given =
+    table.rows.length === 0
+      ? { ...table, words: { ...table.words, noResults: t('analytics.table.empty') } }
+      : table;
   if (given.onOpen || !given.rows.some((row) => entityOfRow(row))) return given;
   return {
     ...given,
@@ -467,35 +478,55 @@ function CutNote({ cut, note }: { cut?: ReadonlySet<string>; note?: string }) {
   return cut?.size && note ? <p className="v2-sub v2-cut-note">{note}</p> : null;
 }
 
+/** A headed table with no search (short, or none asked), chips, dropdowns, aside or sub has nothing for its bar. */
+function bareBar<R>(p: TableProps<R>, small: boolean): boolean {
+  const noSearch = small || !p.words.search;
+  return Boolean(
+    p.headed && noSearch && !p.filters.length && !p.selects?.length && !p.aside && !p.words.sub,
+  );
+}
+
+/** The table's bar: its title, search, dropdown filters on the same line, and chips. */
+function Bar<R>({
+  t,
+  ask,
+  small,
+}: {
+  t: TableProps<R>;
+  ask: ReturnType<typeof useTable<R>>['ask'];
+  small: boolean;
+}) {
+  return (
+    <TableBar
+      title={t.headed ? '' : t.words.title}
+      sub={t.words.sub}
+      aside={t.aside}
+      search={t.words.search}
+      query={ask.query}
+      onQuery={ask.onQuery}
+      chips={t.filters}
+      chip={ask.chip}
+      onChip={ask.onChip}
+      hideSearch={small || !t.words.search}
+      filters={
+        t.selects?.length ? (
+          <Selects selects={t.selects} rows={t.rows} chosen={ask.chosen} onChosen={ask.onChosen} />
+        ) : null
+      }
+    />
+  );
+}
+
 export function DataTable<R>(given: TableProps<R>) {
   const props = useRowOpen(given);
-  const { words, columns, filters } = props;
+  const { words, columns } = props;
   const { view, drawMore, changes, ask, fold, unfold, worst } = useTable(props);
   const small = isSmall(props.rows.length);
   const box = useRef<HTMLDivElement>(null);
   useKeptScrollTop(box, slotOf(words.title), view.rows.length > 0);
   return (
     <section className="v2-card v2-table-card" aria-label={words.title}>
-      <TableBar
-        title={props.headed ? '' : words.title}
-        sub={words.sub}
-        aside={props.aside}
-        search={words.search}
-        query={ask.query}
-        onQuery={ask.onQuery}
-        chips={filters}
-        chip={ask.chip}
-        onChip={ask.onChip}
-        hideSearch={small}
-      />
-      {props.selects?.length ? (
-        <Selects
-          selects={props.selects}
-          rows={props.rows}
-          chosen={ask.chosen}
-          onChosen={ask.onChosen}
-        />
-      ) : null}
+      {bareBar(props, small) ? null : <Bar t={props} ask={ask} small={small} />}
       {props.takeaway ? <Takeaway data={props.takeaway} /> : null}
       <div className="v2-table-scroll" ref={box}>
         <table className="v2-table">

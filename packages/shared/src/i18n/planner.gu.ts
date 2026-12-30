@@ -2,7 +2,11 @@
 export const plannerGu = {
   'planner.title': 'માણસોનું આયોજન',
   'ashell.tab.planner': 'માણસોનું આયોજન',
-  'planner.lead': '{{positions}} જગ્યાઓ, {{people}} માણસો.',
+  'planner.lead': '{{positions}}, {{people}}.',
+  'planner.count.positions_one': '{{count}} જગ્યા',
+  'planner.count.positions_other': '{{count}} જગ્યાઓ',
+  'planner.count.people_one': '{{count}} માણસ',
+  'planner.count.people_other': '{{count}} માણસો',
   'planner.empty':
     'હજી કોઈ પાળી સાચવી નથી. વડા કે એડમિન સેટિંગ્સમાં પાળીઓ સાચવે; પછી જગ્યાઓ ઉમેરી શકાય.',
   'planner.tabs': 'આયોજનનાં પાનાં',

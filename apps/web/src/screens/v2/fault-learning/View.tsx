@@ -180,7 +180,7 @@ function AccuracyTable({ rows }: { rows: Accuracy[] }) {
 function DraftsSection({ data }: { data: FaultLearning }) {
   const { t } = useTranslation();
   return (
-    <section className="v2-stack v2-gap-6" aria-labelledby="learn-drafts">
+    <section className="v2-card v2-pad v2-stack v2-gap-6" aria-labelledby="learn-drafts">
       <h3 id="learn-drafts" className="v2-h3">
         {t('faultCodes.learn.drafts')}
       </h3>
@@ -219,7 +219,7 @@ function DecisionsSection({
 }) {
   const { t } = useTranslation();
   return (
-    <section className="v2-stack v2-gap-6" aria-labelledby="learn-decided">
+    <section className="v2-card v2-pad v2-stack v2-gap-6" aria-labelledby="learn-decided">
       <h3 id="learn-decided" className="v2-h3">
         {t('faultCodes.learn.decisions')}
       </h3>
@@ -260,18 +260,27 @@ export function FaultLearningView() {
   });
   return (
     <>
-      <h2>{t('faultCodes.learn.title')}</h2>
-      <p>{t('faultCodes.learn.sub')}</p>
+      <h2 className="v2-h2">{t('faultCodes.learn.title')}</h2>
+      <p className="v2-crud-hint">
+        {t('faultCodes.learn.sub')}
+        {learning.data ? (
+          // The count closes the intro, so it no longer floats as a line of its own.
+          <span data-testid="checks-count">
+            {' '}
+            {t('faultCodes.learn.checks', { count: learning.data.checks })}
+          </span>
+        ) : null}
+      </p>
       <ScreenStates loaded={{ state, model: learning.data, retry: () => void learning.refetch() }}>
         {(data) => (
           <div className="v2-stack v2-gap-12">
-            <p className="v2-sub" data-testid="checks-count">
-              {t('faultCodes.learn.checks', { count: data.checks })}
-            </p>
             <DraftsSection data={data} />
             <DecisionsSection data={data} names={names} timeZone={config.data?.timeZone} />
             {data.accuracy.length === 0 ? (
-              <p className="v2-sub">{t('faultCodes.learn.accuracyNone')}</p>
+              <section className="v2-card v2-pad v2-stack v2-gap-6">
+                <h3 className="v2-h3">{t('faultCodes.learn.accuracy')}</h3>
+                <p className="v2-sub">{t('faultCodes.learn.accuracyNone')}</p>
+              </section>
             ) : (
               <AccuracyTable rows={data.accuracy} />
             )}

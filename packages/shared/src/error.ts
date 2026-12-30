@@ -22,6 +22,8 @@ export const errorCodeSchema = z.enum([
   'device_unlinked',
   'pair_code_unknown',
   'pair_code_expired',
+  // Approvals (ADR 0349): the change was kept as waiting for a second person; it is not made yet.
+  'approval_waiting',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 

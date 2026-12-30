@@ -37,3 +37,59 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | -------------- | ------------------ | --- | ------------------------------------------------------------------------- |
 | Emergencies    | Park for later tab | yes | Records and system, for `emergency.close`; opens `/analytics/emergencies` |
 | Data checklist | Park for later tab | yes | Records and system; opens `/analytics/today/checklist`                    |
+
+## People and access shows one page (S81, Bhaven's call 29 Dec 2026)
+
+| Item          | Source     | v2   | Where in v2                                                                  |
+| ------------- | ---------- | ---- | ---------------------------------------------------------------------------- |
+| Logins        | menu entry | kept | off the menu (`inMenu: false`), same route; linked from the People page foot |
+| Who sees what | menu entry | kept | off the menu, same route; linked from the People page foot                   |
+
+- 29 Dec (S84, ADR 0348): every Settings page opens with a box saying what the page is, what it changes elsewhere, and an example; "Hide this" folds it to one line on that device. Nothing removed.
+
+## Approvals (29 Dec 2026; S87, ADR 0348 point 4, ADR 0349)
+
+| Item      | Source | v2  | Where in v2                                                                 |
+| --------- | ------ | --- | --------------------------------------------------------------------------- |
+| Approvals | S87    | new | Records and system, first entry; for a login that holds `people.access_map` |
+
+## The menu by task (29 Dec 2026, ADR 0351)
+
+| Item                                          | Source             | v2      | Where                                                                                               |
+| --------------------------------------------- | ------------------ | ------- | --------------------------------------------------------------------------------------------------- |
+| Every Settings page in the menu               | `pages.ts`         | same    | seven bold headings: Company, Machines, PM, Breakdowns and alerts, People, Words and lists, Records |
+| Related pages                                 | separate menu rows | changed | one row per entry, its pages as tabs above the page (`EntryTabs`)                                   |
+| Logins                                        | People tab         | changed | opens from the People list; menu marks People                                                       |
+| Severity and SLA, Emergencies, Data checklist | out-links          | same    | Severity, Emergencies under Breakdowns and alerts; Data checklist under Company                     |
+| Failed-jobs count                             | menu label         | same    | Background jobs row                                                                                 |
+| Find a page                                   | none               | new     | "Find a setting" box                                                                                |
+| App menu beside the Settings menu             | kit `Shell` rail   | changed | Settings menu in the rail's place, Back at the top, Desk at the foot                                |
+| Old `/settings/<page>` addresses              | routes             | same    | unchanged                                                                                           |
+
+Nothing removed.
+
+## Machines step by step (29 Dec 2026, ADR 0352)
+
+| Item                                 | Source         | v2      | Where                                                                    |
+| ------------------------------------ | -------------- | ------- | ------------------------------------------------------------------------ |
+| Machine tree column (areas, types)   | S85 tree       | changed | steps on one page: area cards, type cards, then one type's machines      |
+| Search by code or type               | tree search    | same    | one box on every step; dashes, spaces and case do not count              |
+| Tick a whole area or type            | tree ticks     | same    | tick on each card, "Change these machines" opens them ticked in the list |
+| What is set on a type                | S85 type box   | same    | closed "Settings for this type" section above the type's machines        |
+| Area chips over the list             | list chips     | changed | the area step itself                                                     |
+| Add machine, Upload from Excel       | above the list | same    | beside the search on every step                                          |
+| Whole list                           | the list       | same    | "Show all machines" (`?all=1`)                                           |
+| Lists page links                     | link list      | changed | cards with count and what each list does                                 |
+| "Failure codes is 21%" line on Lists | takeaway       | removed | coordinator ask; the counts are on the cards                             |
+
+Nothing else removed.
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
+
+Round 2 of the design sweep (29 Dec): phone layout, padding, label alignment and state labels only. Nothing moved, renamed, added or removed.
+
+Round 3 of the design sweep (29 Dec 2026, polish only, nothing moved or removed from the page): see docs/loop/handoff/settings-polish.md.
+
+Round 8 (30 Dec): on a phone, the menu rows that open another page (Data checklist, Severity and SLA, Emergencies) get the same arrow and dark name as the other rows. Nothing moves.

@@ -23,6 +23,7 @@ import {
   thin,
   type InsightBlock,
 } from './block.js';
+import { grouped } from '../grouped.js';
 
 /** The Breakdown explorer's insights (ADR 0077): 1, 2, 3, 4, 8 and 12. Pure: an insight and words in, a block out. */
 
@@ -41,7 +42,7 @@ export function downtimeSplitBlock(s: DowntimeSplit, t: Translate): InsightBlock
     }),
     sentence: fill(t('v2in.downtime-split.sentence'), {
       total: hours(s.plant.totalHours),
-      tickets: s.plant.tickets,
+      tickets: grouped(s.plant.tickets),
       repair: pct(s.shares.repair),
       waiting: pct(1 - s.shares.repair),
     }),
@@ -75,7 +76,7 @@ export function waitsBlock(w: WaitsInsight, t: Translate): InsightBlock {
     sentence: fill(t('v2in.waits.sentence'), {
       label: top.label,
       hours: hours(top.hours),
-      waits: top.waits,
+      waits: grouped(top.waits),
     }),
     columns: columns(t, ['v2in.col.kind', 'v2in.col.what', 'v2in.col.waits#', 'v2in.col.hours#']),
     rows: rows.map(({ kind, g }) => [text(kind), text(g.label), num(g.waits), num(g.hours)]),
@@ -96,9 +97,12 @@ export function firstFixBlock(f: FirstFix, t: Translate): InsightBlock {
   return finding('first-fix', t, {
     title: fill(t('v2in.first-fix.title'), {
       held: pct(f.heldRate30),
-      bounced: f.bounced30,
+      bounced: grouped(f.bounced30),
     }),
-    sentence: fill(t('v2in.first-fix.sentence'), { bounced: f.bounced7, fixes: f.fixes7 }),
+    sentence: fill(t('v2in.first-fix.sentence'), {
+      bounced: grouped(f.bounced7),
+      fixes: grouped(f.fixes7),
+    }),
     columns: columns(t, [
       'v2in.col.machine',
       'v2in.col.fault',
@@ -172,14 +176,18 @@ export function failureModesBlock(m: FailureModes, t: Translate): InsightBlock {
   return finding('failure-modes', t, {
     title: fill(t('v2in.failure-modes.title'), {
       component: top.component,
-      failures: top.failures,
-      machines: top.machines,
+      failures: grouped(top.failures),
+      machines: grouped(top.machines),
     }),
-    sentence: fill(t('v2in.failure-modes.sentence'), {
-      mode: top.topMode ?? dash,
-      cause: top.topCause ?? dash,
-      coded: m.coded,
-    }),
+    // "Most often —, caused by —." read as broken words: with no mode or cause on record, only the count is said.
+    sentence:
+      top.topMode || top.topCause
+        ? fill(t('v2in.failure-modes.sentence'), {
+            mode: top.topMode ?? dash,
+            cause: top.topCause ?? dash,
+            coded: grouped(m.coded),
+          })
+        : fill(t('v2in.failure-modes.coded'), { coded: grouped(m.coded) }),
     columns: columns(t, [
       'v2in.col.component',
       'v2in.col.failures#',
@@ -213,7 +221,7 @@ export function handoverBlock(h: HandoverCost, t: Translate): InsightBlock {
         ? fill(t('v2in.handover.title'), { crossed: hours(crossed), stayed: hours(stayed) })
         : fill(t('v2in.handover.titleCount'), { n: h.crossed }),
     sentence: fill(t('v2in.handover.sentence'), {
-      n: h.crossed,
+      n: grouped(h.crossed),
       wait: hours(h.handoverWaitHours),
     }),
     columns: columns(t, ['v2in.col.group', 'v2in.col.breakdowns#', 'v2in.col.medianHours#']),

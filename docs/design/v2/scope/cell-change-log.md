@@ -62,3 +62,5 @@ One row per kit rule, as ADR 0041 / 0043 map them. Nothing here becomes "not bui
 
 - 23 Dec (Nimish: a note "sandwiched between 2 tables"): the line that says what stands out sits inside its table's card,
   under the title, not loose between two cards.
+
+- Design sweep round 2, 29 Dec (polish only, nothing moved): with no move recorded, the line of zero tiles ("All 2 are zero") is not drawn; the verdict and the empty card already say it.

@@ -75,7 +75,10 @@ function TranslationTable(p: {
   const [all, setAll] = useState(false);
   const drawn = all ? p.rows : p.rows.slice(0, FIRST);
   return (
-    <section className="v2-card v2-table-card" aria-label={t('plant.translations.table')}>
+    <section
+      className="v2-card v2-table-card v2-tr-table"
+      aria-label={t('plant.translations.table')}
+    >
       <div className="v2-table-bar">
         <h2 className="v2-h2">{t('plant.translations.table')}</h2>
       </div>
@@ -164,7 +167,10 @@ function TranslationForm({ rows }: { rows: SettingRow[] }) {
         {t('plant.translations.search')}
         <input id="translation-search" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
-      <p className="v2-crud-hint">{t('plant.translations.count', { count: missing.length })}</p>
+      {search ? (
+        // Without a search the line above already gives the count; with one, this counts the matches.
+        <p className="v2-crud-hint">{t('plant.translations.count', { count: shown.length })}</p>
+      ) : null}
       <div className="v2-crud-actions">
         <Button
           primary

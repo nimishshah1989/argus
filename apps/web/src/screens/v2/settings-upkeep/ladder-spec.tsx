@@ -89,26 +89,14 @@ export const ladderSpec: CrudSpec<RuleReply> = {
       kind: 'choice',
       choices: (c) => [{ value: 'push', label: c.t(CHANNEL_KEY) }],
     },
-    { name: 'delayMinutes', labelKey: 'plant.ladder.delay' },
-    { name: 'repeatMinutes', labelKey: 'plant.ladder.repeatMinutes' },
+    { name: 'delayMinutes', labelKey: 'plant.ladder.delay', kind: 'number' },
+    { name: 'repeatMinutes', labelKey: 'plant.ladder.repeatMinutes', kind: 'number' },
     { name: 'repeatCap', labelKey: 'plant.ladder.repeatCap' },
   ],
-  look: (row, c) => ({
-    title: triggerText(row.trigger, c),
-    subRepeats: true,
-    sub: [
-      severityText(row.severityMin, c),
-      levelText(row.level, c),
-      whoText(row, c),
-      delayText(row, c),
-    ].join(' · '),
-  }),
+  // The name alone: the grey line under it repeated the columns beside it (29 Dec).
+  look: (row, c) => ({ title: triggerText(row.trigger, c) }),
+  // The trigger is the row's name (first column), so it has no column of its own (29 Dec 2026: it showed twice).
   columns: [
-    {
-      labelKey: 'plant.ladder.trigger',
-      cell: (row, c) => triggerText(row.trigger, c),
-      sortKey: (row) => row.trigger,
-    },
     {
       labelKey: 'plant.ladder.severity',
       cell: (row, c) => severityText(row.severityMin, c),

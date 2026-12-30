@@ -7,6 +7,8 @@
  * classic service worker script; registration stays in main.tsx (`/sw.js`).
  */
 
+import { PRODUCT_NAME } from '@uptimo/shared/product';
+
 declare global {
   interface Window {
     __WB_MANIFEST?: { url: string; revision?: string | null }[];
@@ -164,10 +166,11 @@ const EMERGENCY_OPTIONS = {
 worker.addEventListener('push', (event) => {
   const payload = parsePush(event.data);
   event.waitUntil(
-    worker.registration.showNotification(payload.title ?? 'Uptimo', {
+    worker.registration.showNotification(payload.title ?? PRODUCT_NAME, {
       body: payload.body ?? 'A ticket changed.',
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/uptimo-icon-192.png',
+      // Android draws the badge as a one-colour shape, so it is the white mark on a clear background.
+      badge: '/uptimo-badge-96.png',
       data: { ticketId: payload.ticketId, kind: payload.kind },
       // ADR 0185: an emergency stays on screen until tapped, buzzes long, and a new round buzzes again.
       ...(payload.kind?.startsWith('emergency.') ? EMERGENCY_OPTIONS : {}),
@@ -187,22 +190,12 @@ function tapUrl(data: { ticketId?: string; kind?: string } | undefined): string 
   return new URL(path, self.location.origin).href;
 }
 
-/** Chat inside the Desk (ADR 0347): a chat tap from a window already on the Desk opens the Desk's Chat tab instead. */
-function chatInDesk(url: string, windowUrl: string, origin: string): string {
-  const chatPage = new URL('/chat', origin).href;
-  return url === chatPage && new URL(windowUrl).pathname.startsWith('/desk')
-    ? new URL('/desk/chat', origin).href
-    : url;
-}
-
 async function openTicket(url: string): Promise<void> {
   const windows = await worker.clients.matchAll({ type: 'window', includeUncontrolled: true });
   const existing = windows.find((client) => client.url.startsWith(self.location.origin));
   if (existing) {
     await existing.focus();
-    await existing
-      .navigate(chatInDesk(url, existing.url, self.location.origin))
-      .catch(() => undefined);
+    await existing.navigate(url).catch(() => undefined);
     return;
   }
   await worker.clients.openWindow(url);

@@ -123,7 +123,7 @@ describe('Team keeps v1’s control order', () => {
     expectOrder(team(), [
       /^h2: Working now$/,
       /^a: TKT-0409\s*LT-08\s*Tech A · Lead\s*2 h 24 min$/,
-      /^a: TKT-0414\s*CNC-02\s*Tech B · Lead\s*Tech A · Support\s*2 h 0 min$/,
+      /^a: TKT-0414\s*CNC-02\s*Tech B · Lead\s*Tech A · Support\s*2 h$/,
       /^a: TKT-0412\s*VC-03/,
       /^h2: Waiting$/,
       /^a: TKT-0395\s*VC-17\s*Paused · vendor_visit\s*Tech B · Lead/,

@@ -1,0 +1,1 @@
+- Load units read kVA, not KVA, on the Energy and machine pages. The register keeps the printed workbook's KVA.

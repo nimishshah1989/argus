@@ -48,3 +48,38 @@ Notes (wireframe questions, block nothing; ADR 0044: built as drawn):
 | Days that ask too much                                    | ADR 0278, second addendum | new   | Named above the list before the save                              |
 | What comes next on each machine                           | Nimish, 23 Dec            | new   | Table under the PMs                                               |
 | The bigger PM covers a smaller one                        | Nimish, 23 Dec            | new   | A tick on the form                                                |
+
+## Upload PM plans and checklists (29 Dec 2026; ADR 0345; wireframe S83, Nimish approved "Approve, build it")
+
+| Item                                                                  | Source        | v2  | Where in v2                                     |
+| --------------------------------------------------------------------- | ------------- | --- | ----------------------------------------------- |
+| PM plans: Download template, Upload, preview before anything is saved | S83, ADR 0345 | new | Upload panel above the PM plans list (admin)    |
+| PM plans file covers the full PM and every PM type, with Hours        | ADR 0345      | new | Template columns listed on the panel            |
+| PM setup: checklist file, one row a point (must do, unit, min, max)   | S83, ADR 0345 | new | Upload panel on PM setup (admin)                |
+| A file never removes or renumbers a point                             | ADR 0345      | new | Server rule; the preview shows new/changed/same |
+
+Nothing removed. Add one stays the list's own Add button.
+
+- 29 Dec (settings button check): day and minute boxes (PM interval, minutes, meter, lead days, ladder after and repeat)
+  take numbers only, so a typed letter can no longer save as "NaN"; a grey Save names the fields still empty. Nothing
+  was removed.
+
+- 29 Dec (ADR 0345, S83, second PR): on PM plans, Add PM plan moves into the upload panel beside Download template and Upload, with the template's columns and two sample rows under them. Nothing removed.
+
+## Services (Nimish, 29 Dec 2026; S82, ADR 0343). The Asset registers page, renamed; same address `/settings/registers`
+
+| Item                                                          | Source                | v2    | Where in v2                                                                |
+| ------------------------------------------------------------- | --------------------- | ----- | -------------------------------------------------------------------------- |
+| Every line, search, add, edit, remove with a reason           | Asset registers       | same  | "All service lines" under the cards; kit `CrudPage`                        |
+| Takeaway line                                                 | wireframe S26         | moved | One line: lines, machines, inside their reminder, expired (`servicesLead`) |
+| The company's AMC and warranty, legal test, calibration types | Bhaven's tool, 29 Dec | new   | One card per heading; add a type, switch off and on (never deleted)        |
+| A legal test's form and months                                | Bhaven's tool, 29 Dec | new   | On the legal type                                                          |
+| Remind days per heading                                       | Bhaven's tool, 29 Dec | new   | On each card; saving writes every line of that heading                     |
+| Upload a services file, download the template                 | Nimish, 29 Dec        | new   | Card under the headings (same step as company setup)                       |
+| Add and change a line on a machine                            | Nimish, 29 Dec        | moved | Machine page card (see machine.md); this page keeps the full list          |
+
+## Design sweep, 29 Dec 2026
+
+Polish only (Nimish, 29 Dec 23:27 IST: "fix this cosmetic stuff", nothing moves): headings, card widths, alignment, spacing and date wording. Nothing on this screen was moved, renamed, added or removed.
+
+Round 7 (30 Dec): PM plans dates leave out the year when it is this year ("21 Dec"), like PM types and the Audit trail; a date in another year keeps it ("10 Feb 2027"). Wording only.

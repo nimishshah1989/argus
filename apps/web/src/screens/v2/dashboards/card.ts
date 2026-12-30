@@ -202,10 +202,26 @@ function fromGrid(
   return { kind: 'chart', spec, aria: spoken(title, spec, t) };
 }
 
+/**
+ * A number card already wears its title in its head: the grey line under the value says only what the head does not
+ * ("Fleet availability" under "Fleet availability" said nothing twice).
+ */
+function numberLine(
+  label: string,
+  sub: string | null,
+  title: string,
+): { label: string; sub: string | null } {
+  return label.trim().toLocaleLowerCase() === title.trim().toLocaleLowerCase()
+    ? { label: sub ?? '', sub: null }
+    : { label, sub };
+}
+
 function figureBody(item: DashboardItem, parts: Parts, title: string, t: Translate): CardBody {
   if (item.shape === 'number') {
     const measure = parts.measures[index(item.scope.measure, 0)];
-    return measure ? { kind: 'number', ...measure } : NONE('noRows');
+    return measure
+      ? { kind: 'number', value: measure.value, ...numberLine(measure.label, measure.sub, title) }
+      : NONE('noRows');
   }
   if (parts.chart && (item.shape === 'chart' || item.shape === 'trend')) {
     const empty =
@@ -239,12 +255,12 @@ function insightBody(item: DashboardItem, block: InsightBlock | undefined, t: Tr
 function liveBody(field: string, board: BoardToday | null, title: string, t: Translate): CardBody {
   if (!board) return NONE('unread');
   const value = (board as Record<string, unknown>)[field];
-  if (typeof value !== 'number') return { kind: 'number', value: '—', label: title, sub: null };
+  if (typeof value !== 'number') return { kind: 'number', value: '—', label: '', sub: null };
   const minutes = field.endsWith('Min');
   return {
     kind: 'number',
     value: minutes ? t('dsh.minutes', { n: readable(value) }) : readable(value),
-    label: title,
+    label: '',
     sub: null,
   };
 }
@@ -267,11 +283,32 @@ function bodyOf(item: DashboardItem, def: WidgetDef, sources: Sources, t: Transl
 export const homeHref = (home: WidgetHome): string =>
   'path' in home ? home.path : screenHref(home.screen);
 
+/**
+ * A card drawn from one of the annual report's other tables says which: "The year, month by month" over the by-cell
+ * bars named the wrong picture. The month table keeps the card's own title; nothing drawn changes.
+ */
+function titleOf(item: DashboardItem, def: WidgetDef, sources: Sources, t: Translate): string {
+  const title = t(`wdg.t.${def.key}`);
+  const at = index(item.scope.table, 0);
+  if (
+    def.key !== 'figure.annual-report' ||
+    def.source.type !== 'figure' ||
+    item.shape === 'number' ||
+    at === 0
+  )
+    return title;
+  const years = typeof item.scope.years === 'string' ? item.scope.years : null;
+  const reply = sources.figures(years);
+  const parts = reply ? figureParts(reply, def.source.figure, item.scope.page, t) : null;
+  const part = parts && typeof parts !== 'string' ? parts.grids[at]?.title : null;
+  return part ? t('wdg.part.annual-report', { part: part.toLocaleLowerCase() }) : title;
+}
+
 /** One card of a dashboard as the screen draws it; null for a widget the catalogue no longer has (the card is skipped). */
 export function cardOf(item: DashboardItem, sources: Sources, t: Translate): CardModel | null {
   const def = widgetOf(item.widget);
   if (!def) return null;
-  const title = t(`wdg.t.${def.key}`);
+  const title = titleOf(item, def, sources, t);
   return {
     title,
     question: t(`wdg.q.${def.key}`),

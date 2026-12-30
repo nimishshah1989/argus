@@ -164,3 +164,11 @@ export async function saveMachineTypeChange(
     ],
   );
 }
+
+/** The day a machine's PM of a type was last done, as a file of plans says (company setup, ADR 0345). */
+export async function setPlanLastDone(tx: Db, planId: string, day: string | null): Promise<void> {
+  await tx.query('UPDATE pm_plan SET last_done_on = $2::date, updated_at = now() WHERE id = $1', [
+    planId,
+    day,
+  ]);
+}

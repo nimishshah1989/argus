@@ -8,23 +8,32 @@ import {
   type SegmentReply,
   type ShiftReply,
 } from '@uptimo/shared/plant-settings';
-import { putMachineCriticality } from '../../../api.js';
+import { putMachineCriticality, putMachineBoard, putMachineProduction } from '../../../api.js';
 import type { CrudCtx, CrudSpec } from '../../../patterns/crud-spec.js';
 import { Ban } from '../../../ui/icon.js';
 import { KeyPill, type PillTone } from '../../../ui/v2/key-pill.js';
 import type { IconName } from '../../../ui/v2/icons.js';
 import { ProductionSwitch, ProductionTag } from './machine-production.js';
+import { BoardSwitch } from './machine-board.js';
 import { shiftHours } from './model.js';
+import { formatMinutes } from '../../../ui/v2/format.js';
 import { bareCell } from '../cell-name.js';
 
 /** The plant settings screens, each one a config for `CrudPage` (D5): what the rows say and which fields a form asks. */
 
 const segments = { key: 'segments', path: '/api/v1/segments' };
+/** The segments list the tree reads (the same cache as the machine form's lookup). */
+export const segmentsSpec = segments;
 const machines = { key: 'machines', path: '/api/v1/machines' };
 const rowsOf = <T,>(c: CrudCtx, name: string) => c.lookups[name] as T[];
 const segmentOf = (c: CrudCtx, id: string | null) =>
   rowsOf<SegmentReply>(c, 'segments').find((s) => s.id === id);
 
+const criticalityChoices = (c: CrudCtx) => [
+  { value: 'A', label: c.t('plant.machines.critical') },
+  { value: 'B', label: 'B' },
+  { value: 'C', label: 'C' },
+];
 const criticalityChip = (row: MachineReply, c: CrudCtx) => (
   <KeyPill
     text={
@@ -98,6 +107,8 @@ export const machinesSpec: CrudSpec<MachineReply> = {
   hidden: {
     excludedFromProduction:
       'Its own switch on the list, saved by PUT /machines/:id/production-data; this sheet never sends it.',
+    hiddenFromBoard:
+      'Its own switch on the list, saved by PUT /machines/:id/live-board; this sheet never sends it.',
     area: 'Master data kept for the ticket; the approved sheet edits the cell, not the area.',
     location: 'Master data kept for the ticket; the approved sheet does not edit it.',
     groupId:
@@ -136,11 +147,7 @@ export const machinesSpec: CrudSpec<MachineReply> = {
       name: 'criticality',
       labelKey: 'plant.machines.criticality',
       kind: 'choice',
-      choices: (c) => [
-        { value: 'A', label: c.t('plant.machines.critical') },
-        { value: 'B', label: 'B' },
-        { value: 'C', label: 'C' },
-      ],
+      choices: (c) => criticalityChoices(c),
     },
     {
       name: 'status',
@@ -190,17 +197,74 @@ export const machinesSpec: CrudSpec<MachineReply> = {
       cell: (row) => <ProductionSwitch row={row} />,
       sortKey: (row) => Number(row.excludedFromProduction),
     },
+    {
+      labelKey: 'machineTree.board.column',
+      cell: (row) => <BoardSwitch row={row} />,
+      sortKey: (row) => Number(row.hiddenFromBoard === true),
+    },
   ],
+  // S85: tick many machines and switch them in or out of production in one go (each still saved by its own route).
+  bulk: {
+    actions: [
+      {
+        id: 'count-in',
+        labelKey: 'machineTree.bulk.countIn',
+        titleKey: 'machineTree.bulk.countIn.title',
+        hintKey: 'machineTree.bulk.countIn.hint',
+        run: async (row, values) => {
+          if (row.excludedFromProduction) await putMachineProduction(row.id, false, values.reason);
+        },
+      },
+      {
+        id: 'leave-out',
+        labelKey: 'machineTree.bulk.leaveOut',
+        titleKey: 'machineTree.bulk.leaveOut.title',
+        hintKey: 'machineTree.bulk.leaveOut.hint',
+        run: async (row, values) => {
+          if (!row.excludedFromProduction) await putMachineProduction(row.id, true, values.reason);
+        },
+      },
+      {
+        // Criticality for many machines at once (29 Dec): Severity and SLA no longer lists every machine.
+        id: 'criticality',
+        labelKey: 'machineTree.bulk.criticality',
+        titleKey: 'machineTree.bulk.criticality.title',
+        hintKey: 'machineTree.bulk.criticality.hint',
+        field: {
+          name: 'criticality',
+          labelKey: 'plant.machines.criticality',
+          choices: (c) => criticalityChoices(c),
+        },
+        run: async (row, values) => {
+          const value = values.criticality as 'A' | 'B' | 'C' | undefined;
+          if (value && row.criticality !== value) await putMachineCriticality(row.id, value);
+        },
+      },
+      {
+        id: 'board-show',
+        labelKey: 'machineTree.bulk.boardShow',
+        titleKey: 'machineTree.bulk.boardShow.title',
+        hintKey: 'machineTree.bulk.boardShow.hint',
+        run: async (row, values) => {
+          if (row.hiddenFromBoard === true) await putMachineBoard(row.id, false, values.reason);
+        },
+      },
+      {
+        id: 'board-hide',
+        labelKey: 'machineTree.bulk.boardHide',
+        titleKey: 'machineTree.bulk.boardHide.title',
+        hintKey: 'machineTree.bulk.boardHide.hint',
+        run: async (row, values) => {
+          if (row.hiddenFromBoard !== true) await putMachineBoard(row.id, true, values.reason);
+        },
+      },
+    ],
+  },
   search: {
     labelKey: 'plant.machines.search',
     text: (row) => `${row.code} ${row.category ?? ''}`,
   },
-  filter: {
-    allKey: 'plant.machines.all',
-    options: (c) =>
-      rowsOf<SegmentReply>(c, 'segments').map((s) => ({ code: s.code, name: s.name })),
-    of: (row, c) => segmentOf(c, row.segmentId)?.code ?? null,
-  },
+  // The areas are the steps above the list now (29 Dec 2026), so the list has no area chips.
 };
 
 const machineCount = (c: CrudCtx, groupId: string) =>
@@ -215,9 +279,10 @@ export const groupsSpec: CrudSpec<GroupReply> = {
   addKey: 'plant.groups.add',
   introKey: 'plant.groups.intro',
   lookups: { segments, machines },
-  toggle: { labelKey: 'plant.groups.hide', inverted: true },
+  toggle: { labelKey: 'plant.groups.hide', inverted: true, wordKey: 'plant.groups.hideWord' },
   hidden: { hidden: 'The row switch is this flag; the sheet never edits it.' },
   fields: [
+    { name: 'name', labelKey: 'plant.groups.name', required: true },
     {
       name: 'segmentId',
       labelKey: 'plant.groups.segment',
@@ -228,13 +293,10 @@ export const groupsSpec: CrudSpec<GroupReply> = {
         rowsOf<SegmentReply>(c, 'segments').map((s) => ({ value: s.id, label: s.name })),
     },
     { name: 'code', labelKey: 'plant.groups.code', required: true, addOnly: true },
-    { name: 'name', labelKey: 'plant.groups.name', required: true },
-    { name: 'sort', labelKey: 'plant.groups.sort' },
+    { name: 'sort', labelKey: 'plant.groups.sort', kind: 'number' },
   ],
-  look: (row, c) => ({
-    title: row.name,
-    sub: c.t(row.hidden ? 'plant.groups.hidden' : 'plant.groups.shown'),
-  }),
+  // The name alone: "Shown" under it repeated the Shown column beside it (29 Dec).
+  look: (row) => ({ title: row.name }),
   columns: [
     {
       labelKey: 'plant.groups.segment',
@@ -286,14 +348,8 @@ export const shiftsSpec: CrudSpec<ShiftReply> = {
     { labelKey: 'plant.shifts.endsAt', cell: (row) => row.endsAt },
     {
       labelKey: 'plant.shifts.hoursColumn',
-      cell: (row, c) => (
-        <>
-          {shiftHours(row.startsAt, row.endsAt)}{' '}
-          {row.crossesMidnight ? (
-            <KeyPill text={c.t('plant.shifts.crossesMidnight')} tone="neutral" icon="clock" />
-          ) : null}
-        </>
-      ),
+      // Exact hours and minutes; the line under the name already says "crosses midnight".
+      cell: (row) => formatMinutes(shiftHours(row.startsAt, row.endsAt) * 60),
       sortKey: (row) => shiftHours(row.startsAt, row.endsAt),
     },
   ],

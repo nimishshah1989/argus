@@ -1,0 +1,1 @@
+Company setup shows how far the company is: a % ring, each list's bar and count against the company's own totals, and what is left. The whole company downloads as one workbook (a tab per list, help and example rows, dropdowns across tabs), is checked, then loaded in one go, and comes back with Uptimo's word on every row.

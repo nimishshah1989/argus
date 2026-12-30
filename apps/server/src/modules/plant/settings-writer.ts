@@ -1,7 +1,8 @@
 import type { PoolClient } from 'pg';
-import { fieldProblem, type Refusal } from '../../kernel/index.js';
+import type { ListName } from '@uptimo/shared';
+import { fieldProblem, refuse, type Refusal } from '../../kernel/index.js';
 import { LIST_RESOURCES } from './settings-lists.js';
-import { RESOURCES } from './settings-resources.js';
+import { RESOURCES, type Resource } from './settings-resources.js';
 import { create, edit, storeOf, type Ctx } from './settings-routes.js';
 
 type Values = Record<string, unknown>;
@@ -12,21 +13,38 @@ type Values = Record<string, unknown>;
  * a row typed into the form.
  */
 export interface SettingsWriter {
-  list(tx: PoolClient): Promise<Values[]>;
+  /** Every row; a list read in a window (the roster) takes its filter (`{ from, to }`). */
+  list(tx: PoolClient, filter?: Record<string, unknown>): Promise<Values[]>;
   create(tx: PoolClient, ctx: Ctx, body: Values): Promise<Refusal>;
   update(tx: PoolClient, ctx: Ctx, target: { id: string; patch: Values }): Promise<Refusal>;
 }
 
 export type SettingsPath =
-  'machines' | 'segments' | 'groups' | 'shifts' | 'settings/pm-plans' | 'settings/glossary';
+  | 'machines'
+  | 'segments'
+  | 'groups'
+  | 'shifts'
+  | 'settings/pm-plans'
+  | 'settings/pm-types'
+  | 'settings/glossary'
+  | 'settings/registers'
+  | 'settings/service-types'
+  | `settings/lists/${ListName}`;
 
 export function settingsWriter(path: SettingsPath): SettingsWriter {
   const resource = [...RESOURCES, ...LIST_RESOURCES].find((r) => r.path === path);
   if (!resource?.create) throw new Error(`settingsWriter: ${path} is not a list a file can load`);
+  return resourceWriter(resource);
+}
+
+/** The same writer for a settings list another module owns (the duty roster, the ladder, the analytics profile). */
+export function resourceWriter(resource: Resource): SettingsWriter {
   const { create: createSchema, patch: patchSchema } = resource;
   return {
-    list: async (tx) => (await storeOf(resource).all(tx, {})).map(resource.reply),
+    list: async (tx, filter = {}) => (await storeOf(resource).all(tx, filter)).map(resource.reply),
     create: async (tx, ctx, body) => {
+      // A one-row resource (the analytics profile) is only ever edited.
+      if (!createSchema) return refuse(409, 'conflict', 'This list only changes rows it has');
       const parsed = createSchema.safeParse(body);
       return parsed.success ? create(tx, ctx, resource, parsed.data) : fieldProblem(parsed.error);
     },

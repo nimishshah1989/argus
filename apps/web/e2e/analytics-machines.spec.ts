@@ -297,7 +297,8 @@ test('a head opens a register page, the cell change log and a machine page that 
   const path = await file.path();
   expect(path).toBeTruthy();
   const csv = await readFile(path as string, 'utf8');
-  expect(csv).toContain('DOC. NO. CE-MTN-F-01');
+  // No number line: this company has typed no number for its machine register (migration 0162).
+  expect(csv).not.toContain('DOC. NO.');
   expect(csv).toContain(`${FULL.code},4,2,434,841-B`);
 
   // A head corrects a move's date from the log.
@@ -309,7 +310,7 @@ test('a head opens a register page, the cell change log and a machine page that 
   await expect(page.getByRole('main').getByText('Cosmos', { exact: true })).toBeVisible();
   await expect(page.getByText('CVM-800', { exact: true })).toBeVisible();
   await expect(page.getByText('10.00 m²', { exact: true })).toBeVisible();
-  await expect(page.getByText('4.20 KVA', { exact: true })).toBeVisible();
+  await expect(page.getByText('4.20 kVA', { exact: true })).toBeVisible();
   // Bhaven's review row 43: no breakdown count tile up top; the count sits in the breakdown summary, last (row 48).
   await expect(page.getByText(/ has had 27 breakdowns, /)).toBeVisible();
   await expect(page.getByText('Tool declamp problem', { exact: true })).toBeVisible();

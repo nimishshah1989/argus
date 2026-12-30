@@ -1,0 +1,1 @@
+Ticket page on a phone: action labels stay on one line. Minutes figures line up. Floor phones Excel dates line up on a phone. Settings: SLA rows line up on a phone; the open menu item has no side stripe.

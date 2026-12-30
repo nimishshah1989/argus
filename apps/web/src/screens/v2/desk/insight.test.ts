@@ -123,7 +123,7 @@ describe('the Open screen insight lines (UX rule 60, scope "More intelligent")',
     expect(line?.text).toContain('LT-08');
     expect(line?.text).toContain('2 h 39 min');
     expect(line?.text).toContain('3');
-    expect(line?.text).toContain('1 h 0 min');
+    expect(line?.text).toContain('1 h');
     expect(line?.outlier).toBe('TKT-0401');
     expect(m.breakdowns.cards.map((card) => card.longest)).toEqual([true, false, false, false]);
   });

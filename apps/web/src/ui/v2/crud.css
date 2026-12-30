@@ -5,7 +5,7 @@
   align-items: flex-start;
   gap: var(--space-v2-gap);
 }
-.v2-crud > .v2-table-card {
+.v2-crud > :is(.v2-table-card, .v2-state-box, .v2-skeleton) {
   align-self: stretch;
 }
 .v2-crud-sub,
@@ -20,6 +20,10 @@
   display: flex;
   gap: 8px;
 }
+/* A button beside a labelled field keeps its own height and lines up with the field's box (29 Dec). */
+.v2-crud-actions {
+  align-items: flex-end;
+}
 .v2-crud-form {
   display: flex;
   flex-direction: column;
@@ -33,7 +37,7 @@
   color: var(--color-v2-ink-2);
   font-size: var(--text-v2-secondary);
 }
-.v2-crud-field :is(input, textarea) {
+.v2-crud-field :is(input, textarea, select:not([class])) {
   min-height: 44px;
   padding: 10px;
   border: 1px solid var(--color-v2-control-line);
@@ -42,7 +46,7 @@
   color: var(--color-v2-ink);
   font: inherit;
 }
-.v2-crud-field :is(input, textarea):focus-visible {
+.v2-crud-field :is(input, textarea, select:not([class])):focus-visible {
   outline: 2px solid var(--color-v2-focus);
   outline-offset: 2px;
 }
@@ -68,7 +72,11 @@
   flex: none;
   height: 32px;
   border-radius: 999px;
-  background: var(--color-v2-ink-3);
+  /* Off is a light, outlined track so it can't be read as on (29 Dec sweep: a grey track next to the dark "on" track
+     made five switched-off approvals look switched on). */
+  background: var(--color-v2-track);
+  outline: 1px solid var(--color-v2-control-line);
+  outline-offset: -1px;
   transition: background var(--motion-v2-fast);
 }
 .v2-switch-track::after {
@@ -80,13 +88,19 @@
   height: 28px;
   border-radius: 50%;
   background: var(--color-v2-panel);
+  box-shadow: var(--shadow-v2-rest);
   transition: left var(--motion-v2-fast);
 }
 .v2-switch[aria-checked='true'] .v2-switch-track {
   background: var(--color-v2-accent);
+  outline-color: transparent;
 }
 .v2-switch[aria-checked='true'] .v2-switch-track::after {
   left: 22px;
+}
+.v2-switch-word {
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
 }
 .v2-switch:disabled {
   cursor: default;
@@ -121,6 +135,10 @@
   .v2-frame[data-rail='pinned'] .v2-crud > .v2-drawer:not([inert]) {
     left: var(--size-v2-rail-open);
   }
+  /* Settings has its own 264 px menu in the rail's place (shell.css): the form starts after it, not over it. */
+  .v2-frame[data-rail='own'] .v2-crud > .v2-drawer:not([inert]) {
+    left: 264px;
+  }
 }
 @media (max-width: 760px) {
   .v2-crud > .v2-drawer:not([inert]) {
@@ -129,4 +147,42 @@
 }
 .v2-crud > .v2-drawer:not([inert]) .v2-crud-form {
   max-width: 640px;
+}
+
+/* A settings row's buttons sit together in the table's action column at its right edge (29 Dec): Edit, then the row's
+   page or its switch, which keeps one width ("Open", "Give login", "Switch on") so every row's buttons line up. */
+.v2-app .v2-row-buttons {
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-app .v2-row-buttons .v2-crud-open {
+  min-width: 6.25rem;
+  justify-content: center;
+}
+/* The tick column needs no word over it (crud-page): its boxes say what they do ("Select Asha"), so it is as wide as
+   a box. */
+.v2-app .v2-crud .v2-table th[data-key='select'] {
+  width: 1%;
+}
+/* A settings list of eight columns or more pads its cells 10 px a side, so it fits a laptop without scrolling. */
+.v2-app .v2-crud .v2-table:has(thead th:nth-child(8)) :is(th, td):not(.v2-row-action) {
+  padding-inline: 10px;
+}
+/* A row's name that opens its own page (People): underlined so it reads as pressable, in the row's ink. */
+.v2-app .v2-crud-name {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.v2-app .v2-crud-name:hover {
+  color: var(--color-v2-accent);
+}
+/* The roster's copy row (29 Dec): the date box and its button are one height. */
+.v2-roster-copy input,
+.v2-roster-copy .v2-btn {
+  min-height: 36px;
+  height: 36px;
 }

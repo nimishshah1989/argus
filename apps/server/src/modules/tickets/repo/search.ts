@@ -13,33 +13,35 @@ export interface TicketSearchRow {
 }
 
 /**
- * Tickets whose number or problem text holds the text. A number is also matched without its punctuation ("bd41" finds
- * BD-0041). The number that is the text comes first, then numbers that hold it, then problem text, newest first within
- * each. `kinds` names the kinds of work the plant has switched on; the others are never found.
+ * Tickets whose number or problem text holds the text (ADR 0353). A number is matched however it is typed ("bd41",
+ * "BD 041" find BD-0041), and the problem's words in any order ("not rotating spindle"). The number that is the text
+ * comes first, then numbers that hold it, then problem text, newest first within each. `kinds` names the kinds of
+ * work the plant has switched on; the others are never found.
  */
 export async function searchTickets(
   tx: Db,
   tenantId: string,
-  terms: { like: string; bare: string },
+  terms: { like: string; bare: string; words: readonly string[] },
   options: { kinds: readonly string[]; limit: number },
 ): Promise<TicketSearchRow[]> {
   return (
     await tx.query(
       `WITH t AS (
          SELECT id, ref, kind, status, problem, machine_id, reported_at,
-                regexp_replace(lower(ref), '[^a-z0-9]', '', 'g') AS bare
+                regexp_replace(regexp_replace(lower(ref), '[^a-z0-9]', '', 'g'), '(^|[^0-9])0+([0-9])', '\\1\\2', 'g') AS bare
            FROM ticket WHERE tenant_id = $1 AND kind = ANY($4::text[])
        )
        SELECT id, ref, kind, status, problem, machine_id, reported_at FROM t
         WHERE ($3 <> '' AND bare LIKE '%' || $3 || '%')
            OR lower(ref) LIKE $2 ESCAPE '\\'
-           OR lower(problem) LIKE $2 ESCAPE '\\'
+           OR (cardinality($6::text[]) > 0
+               AND NOT EXISTS (SELECT 1 FROM unnest($6::text[]) w WHERE lower(problem) NOT LIKE w ESCAPE '\\'))
         ORDER BY CASE WHEN $3 <> '' AND bare = $3 THEN 0
                       WHEN ($3 <> '' AND bare LIKE '%' || $3 || '%') OR lower(ref) LIKE $2 ESCAPE '\\' THEN 1
                       ELSE 2 END,
                  reported_at DESC, id
         LIMIT $5`,
-      [tenantId, terms.like, terms.bare, options.kinds, options.limit],
+      [tenantId, terms.like, terms.bare, options.kinds, options.limit, terms.words],
     )
   ).rows;
 }

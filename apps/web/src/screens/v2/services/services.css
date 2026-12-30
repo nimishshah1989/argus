@@ -1,0 +1,153 @@
+/* Settings > Services and the machine page card's line form (S82, ADR 0343). Kit tokens only. */
+.v2-svc-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding: var(--space-v2-pad);
+  border: 1px dashed var(--color-v2-control-line);
+  border-radius: 12px;
+}
+
+.v2-svc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+
+.v2-svc-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+
+.v2-svc-field .v2-sub {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.v2-svc-form input:not([type='checkbox']),
+.v2-svc-kinds input {
+  min-height: 36px;
+  padding: 0 9px;
+  border: 1px solid var(--color-v2-control-line);
+  border-radius: 9px;
+  background: var(--color-v2-panel);
+  color: var(--color-v2-ink);
+  font: inherit;
+  font-size: var(--text-v2-secondary);
+}
+
+.v2-svc-form input[type='number'],
+.v2-svc-kinds input[type='number'] {
+  width: 5rem;
+}
+
+.v2-svc-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+  padding: var(--space-v2-inner);
+  border-left: 3px solid var(--color-v2-decide);
+  background: var(--color-v2-decide-tint);
+}
+
+.v2-svc-ask p {
+  margin: 0;
+}
+
+.v2-svc-kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-v2-gap);
+}
+
+.v2-svc-kind {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-v2-inner);
+}
+
+.v2-svc-types {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-svc-types li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-v2-inner);
+  min-height: 44px;
+  border-bottom: 1px solid var(--color-v2-line);
+}
+
+.v2-svc-types li[data-off] {
+  color: var(--color-v2-ink-3);
+}
+
+.v2-svc-types li > button {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.v2-svc-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.v2-svc-meta {
+  color: var(--color-v2-ink-3);
+  font-size: var(--text-v2-label);
+}
+
+.v2-svc-remind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-v2-ink-2);
+  font-size: var(--text-v2-secondary);
+}
+
+/* The three kinds line up (29 Dec): the type list takes the spare height, so each card's Add row and Remind row sit at
+   the same height; the new name has a line of its own and Save always sits under its reminder words. */
+.v2-svc-add > input:first-child {
+  flex: 1 1 100%;
+}
+.v2-svc-kind .v2-svc-remind {
+  flex-basis: 100%;
+}
+/* Design sweep (29 Dec): the boxes after the new name (form, months) and Add share one line in every card, so the
+   three cards' Add rows are the same height and their Remind rows line up across the page. */
+.v2-svc-add {
+  flex-wrap: wrap;
+}
+.v2-svc-kinds .v2-svc-add > input:not(:first-child) {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+}
+.v2-svc-add > .v2-btn {
+  flex: none;
+}
+
+/* Round 4: a card whose new type has only a name (AMC and warranty) keeps Add on the name's line, like the others. */
+.v2-svc-add:not(:has(> input + input)) > input:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Round 7: on a phone the new type's boxes stand as tall as the Add button beside them. */
+@media (max-width: 760px) {
+  .v2-svc-add > input {
+    min-height: 44px;
+  }
+}

@@ -7,7 +7,8 @@ import { E2E_PASSWORD, WEB_PORT } from './fixtures.js';
 import { expect, test } from './test.js';
 
 /**
- * Company setup (S70, ADR 0135): a company that holds nothing but its admin is set up from the templates.
+ * Company setup (S70, ADR 0135; S89, ADR 0361): a company that holds nothing but its admin is set up from the templates.
+ * Each list's own template and upload sit under "Load one list at a time"; the progress table counts what landed.
  * Every name, code and number here is invented. Each test makes its own empty company, so the journey never
  * meets rows another spec seeded.
  */
@@ -51,7 +52,16 @@ async function openSetup(page: Page, company: Company): Promise<void> {
   await page.waitForURL(/\/(floor|desk|analytics\/today)(\/|$|\?)/, { timeout: 15_000 });
   await page.goto(`${company.url}/settings/setup`);
   await expect(page.getByRole('heading', { name: 'Company setup', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Load one list at a time' }).click();
 }
+
+/** A list's row on the progress table (S89); its cells are the bar, the count, what is left and Open. */
+const progressRow = (page: Page, name: string): Locator =>
+  page
+    .getByRole('region', { name: 'What is done, what is left', exact: true })
+    .getByRole('row', { name: new RegExp(`^${name}\\b`) });
+const doneCell = (page: Page, name: string): Locator =>
+  progressRow(page, name).getByRole('cell').nth(1);
 
 /** A workbook of the step: the template's own headings for the keys given, then the rows. */
 function fileOf(step: SetupTemplateStep, keys: string[], rows: Cell[][]) {
@@ -166,10 +176,14 @@ test('a new company is set up from the templates and lands with machines, people
   const company = await newCompany();
   await openSetup(page, company);
   // The admin who signs in is already a person, so People starts at one.
-  await expect(page.getByText('1 of 7 lists have data. Next: Segments.')).toBeVisible();
+  await expect(doneCell(page, 'People')).toHaveText('1');
+  await expect(doneCell(page, 'Segments')).toHaveText('0');
 
   for (const step of COMPANY_FILES) await loadFile(page, step);
-  await expect(page.getByText('6 of 7 lists have data. Next: Floor words.')).toBeVisible();
+  await expect(doneCell(page, 'Segments')).toHaveText('2');
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('3');
+  await expect(doneCell(page, 'People')).toHaveText('3');
+  await expect(doneCell(page, 'Floor words')).toHaveText('0');
 
   // The same file again changes nothing: there is nothing to load.
   const shifts = card(page, 'Shifts');
@@ -186,7 +200,7 @@ test('a new company is set up from the templates and lands with machines, people
   await expect(shifts.getByRole('button', { name: /^Load / })).toBeDisabled();
 
   // What was loaded is on the plant's own pages.
-  await page.goto(`${company.url}/settings/machines`);
+  await page.goto(`${company.url}/settings/machines?all=1`);
   await expect(page.getByRole('button', { name: 'Edit TW-AC-1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Edit TW-01', exact: true })).toBeVisible();
   await page.goto(`${company.url}/settings/people`);
@@ -198,32 +212,55 @@ test('a new company is set up from the templates and lands with machines, people
   await expect(page.getByText('Yearly compressor service')).toBeVisible();
 });
 
-test('a file with a column that is not in the template is refused with the reason, and nothing is saved', async ({
+const ownFile = (rows: (string | number)[][]) => ({
+  name: 'machines.xlsx',
+  mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  buffer: Buffer.from(workbookBytes([{ name: 'Sheet1', rows }])),
+});
+
+test("a company's own file shows what each column is read as, then the usual preview, and nothing is saved before Load (ADR 0342)", async ({
   page,
 }) => {
   const company = await newCompany();
   await openSetup(page, company);
   const machines = card(page, 'Machines and utilities');
-  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles({
-    name: 'machines.xlsx',
-    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    buffer: Buffer.from(
-      workbookBytes([
-        {
-          name: 'Sheet1',
-          rows: [
-            ['Machine code', 'Colour'],
-            ['TW-09', 'green'],
-          ],
-        },
-      ]),
-    ),
-  });
-  const refusal = machines.getByRole('alert');
-  await expect(refusal).toContainText('This file was not read');
-  await expect(refusal).toContainText('Column "Colour" is not part of the Machines template');
-  await expect(refusal).toContainText('Download the Machines template again');
-  await expect(machines.getByText('Not started')).toBeVisible();
+  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles(
+    ownFile([
+      ['Sr. No.', 'M/c No.', 'Colour'],
+      [1, 'TW-09', 'green'],
+      [2, 'TW-10', 'blue'],
+    ]),
+  );
+  const columns = machines.getByRole('region', { name: 'Your columns' });
+  await expect(columns).toContainText('machines.xlsx · 2 rows · 3 columns found');
+  await expect(columns.getByLabel('What M/c No. is')).toHaveValue('code');
+  await expect(columns.getByLabel('What Colour is')).toHaveValue('');
+  await expect(columns.getByLabel('What Sr. No. is')).toHaveValue('');
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('0');
+
+  await columns.getByLabel('What Colour is').selectOption('location');
+  await columns.getByRole('button', { name: 'Check 2 rows' }).click();
+  await expect(machines.getByRole('button', { name: /^Load / })).toBeVisible();
+  await expect(doneCell(page, 'Machines and utilities')).toHaveText('0');
+});
+
+test('a file without a column that must be filled cannot be checked until one is chosen', async ({
+  page,
+}) => {
+  const company = await newCompany();
+  await openSetup(page, company);
+  const machines = card(page, 'Machines and utilities');
+  await machines.getByLabel('Upload the Machines and utilities file').setInputFiles(
+    ownFile([
+      ['Colour', 'Remarks'],
+      ['green', 'x'],
+    ]),
+  );
+  const columns = machines.getByRole('region', { name: 'Your columns' });
+  await expect(columns.getByRole('alert')).toContainText(
+    'Choose which column is Machine code. It must be filled.',
+  );
+  await expect(columns.getByRole('button', { name: 'Check 1 row' })).toBeDisabled();
   await expect(machines.getByRole('button', { name: /^Load / })).toHaveCount(0);
 
   const download = page.waitForEvent('download');

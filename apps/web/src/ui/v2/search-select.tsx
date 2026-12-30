@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { searchNeedle, searchScore } from '@uptimo/domain/search';
 
 /**
  * One field for a long list (Bhaven's demo note D7, ADR 0296): tap it, type to narrow the list, pick. It replaces the
@@ -11,20 +12,22 @@ export type SearchGroup = { label: string; options: readonly SearchOption[] };
 /** Longer lists than this get the searchable field; shorter ones keep the phone's own menu. */
 export const SEARCH_FROM = 13;
 
-/** The options whose label or value holds the text, any case; the chosen one always stays. */
+/**
+ * The options that match the text the way every Uptimo search does (ADR 0353): "VC10" finds VC-10, words in any
+ * order, a small typing mistake allowed, the best match first. The chosen one always stays, in its place.
+ */
 export function matchOptions(
   options: readonly SearchOption[],
   query: string,
   chosen = '',
 ): SearchOption[] {
-  const needle = query.trim().toLowerCase();
-  if (!needle) return [...options];
-  return options.filter(
-    (o) =>
-      o.value === chosen ||
-      o.label.toLowerCase().includes(needle) ||
-      o.value.toLowerCase().includes(needle),
-  );
+  const needle = searchNeedle(query);
+  if (needle.plain === '') return [...options];
+  const scored = options.flatMap((o, at) => {
+    const score = searchScore(needle, [o.label, o.value]);
+    return score > 0 || o.value === chosen ? [{ o, at, score }] : [];
+  });
+  return scored.sort((a, b) => b.score - a.score || a.at - b.at).map((hit) => hit.o);
 }
 
 export interface SearchSelectProps {

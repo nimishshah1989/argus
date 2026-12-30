@@ -21,7 +21,8 @@ export const analyticsMachinesEn = {
     'Every recorded move, latest first. A breakdown before a move stays with the old cell; from the move date on it belongs to the new cell.',
   'analytics.cellLog.export': 'Export to CSV',
   'analytics.cellLog.exportError': 'Could not export the cell change log.',
-  'analytics.cellLog.empty': 'No cell or location moves logged yet.',
+  'analytics.cellLog.empty':
+    'A move is recorded here when a machine’s cell is changed in Settings > Machines.',
   'analytics.cellLog.noChange': 'No change',
   'analytics.cellLog.date': 'Date',
   'analytics.cellLog.machine': 'Machine',
@@ -116,7 +117,7 @@ export const analyticsMachinesEn = {
   'analytics.machine.spares.uses': 'Uses',
   'analytics.machine.spares.hours': 'Downtime h',
   'analytics.machine.spares.lastUsed': 'Last used',
-  'analytics.machine.unit.kva': 'KVA',
+  'analytics.machine.unit.kva': 'kVA',
   'analytics.machine.unit.m2': 'm²',
   'analytics.machine.unit.years': 'yrs',
   'analytics.machine.unit.hours': 'hrs',

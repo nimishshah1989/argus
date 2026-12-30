@@ -13,6 +13,7 @@ import type { CrudChoice, CrudCtx, CrudSpec } from '../../../patterns/crud-spec.
 import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
+import { AccessCell, LevelCell, openWord, personHref } from './access-cell.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -22,22 +23,26 @@ const signOut = defineResource<{ ended: number }>({
 
 const TEAMS = ['maintenance', 'production', 'vendor'] as const;
 const teamOf = (row: PersonAdmin, c: CrudCtx) => c.t(`people.team.${row.team}`);
-const loginsOf = (c: CrudCtx, id: string) =>
-  (c.lookups.logins as LoginAdmin[]).filter((login) => login.personId === id);
-const rolesOf = (c: CrudCtx, id: string) => [...new Set(loginsOf(c, id).map((l) => l.role))];
-const roleText = (c: CrudCtx, id: string) =>
-  rolesOf(c, id)
-    .map((role) => c.t(`people.role.${role}`))
-    .join(', ') || c.t('people.role.none');
-const kindOf = (c: CrudCtx, id: string): string => {
-  const own = loginsOf(c, id);
-  if (own.length === 0) return c.t('people.login.none');
-  return c.t(own.some((login) => login.shared) ? 'people.login.shared' : 'people.login.personal');
-};
 const cellText = (cell: string | null, c: CrudCtx) =>
   cell ? c.t('people.cellN', { cell: bareCell(cell) }) : c.t('people.cell.none');
-const shiftText = (shift: string | null, c: CrudCtx) =>
-  shift ? c.t('people.shiftCode', { code: shift }) : c.t('people.shift.none');
+/** The team, and the cell when there is one: a missing cell is left out, never "No cell" down the list. */
+const teamCell = (row: PersonAdmin, c: CrudCtx) =>
+  row.cell
+    ? `${teamOf(row, c)} · ${c.t('people.cellN', { cell: bareCell(row.cell) })}`
+    : teamOf(row, c);
+/** The team, and under it the cell in grey when there is one (a missing cell is left out, never "No cell"). */
+function TeamCell({ row, c }: { row: PersonAdmin; c: CrudCtx }) {
+  return (
+    <>
+      {teamOf(row, c)}
+      {row.cell ? (
+        <span className="v2-crud-sub">{c.t('people.cellN', { cell: bareCell(row.cell) })}</span>
+      ) : null}
+    </>
+  );
+}
+/** A value the person does not have yet: a quiet dash, not a warning on every row. */
+const Quiet = () => <span className="v2-sub">—</span>;
 /** A last sign-in reads as a plant date and time, the same day the audit filters use. */
 const signInText = (iso: string | null, c: CrudCtx) =>
   iso ? formatDateTime(iso, c.timeZone, true) : c.t('people.never');
@@ -127,73 +132,57 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       choices: shiftChoices,
     },
   ],
+  // 29 Dec, second pass (Nimish: "a properly colour coded list with some sense of sorting"; then "don't move stuff
+  // around", Bhaven already uses it): the same columns in the same places; the level is a coloured pill, Access says
+  // Full or some in words on one line, and the list opens grouped by team, heads first, switched-off people last.
   look: (row, c) => ({
     title: row.name,
-    subRepeats: true,
-    sub: [
-      row.title,
-      teamOf(row, c),
-      `${roleText(c, row.id)} · ${kindOf(c, row.id)}`,
-      cellText(row.cell, c),
-      shiftText(row.defaultShift, c),
-      c.t('people.lastSignInSub', { when: signInText(row.lastSignInAt, c) }),
-      row.pending ? c.t('people.pending') : null,
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    sub: row.title ?? undefined,
+    tag: row.pending ? (
+      <KeyPill text={c.t('people.pending')} tone="risk" icon="alert" />
+    ) : undefined,
   }),
   columns: [
     {
-      labelKey: 'people.team',
-      cell: (row, c) => teamOf(row, c),
-      sortKey: (row, c) => teamOf(row, c),
-    },
-    {
-      labelKey: 'people.jobTitle',
-      cell: (row) => row.title ?? '',
-      sortKey: (row) => row.title ?? '',
-    },
-    {
-      labelKey: 'people.phone',
-      cell: (row, c) =>
-        row.phone?.trim() ? (
-          row.phone
-        ) : (
-          <KeyPill text={c.t('people.phone.none')} tone="risk" icon="alert" />
-        ),
-      sortKey: (row) => row.phone ?? '',
-    },
-    {
-      labelKey: 'people.role',
-      cell: (row, c) => roleText(c, row.id),
-      sortKey: (row, c) => roleText(c, row.id),
-    },
-    {
-      labelKey: 'people.cell',
-      cell: (row, c) => cellText(row.cell, c),
-      sortKey: (row) => row.cell ?? '',
+      labelKey: 'people.teamCell',
+      cell: (row, c) => <TeamCell row={row} c={c} />,
+      sortKey: (row, c) => teamCell(row, c),
+      group: (row) => (row.active ? row.team : 'off'),
+      initialSort: 'asc',
     },
     {
       labelKey: 'people.shift',
-      cell: (row, c) => shiftText(row.defaultShift, c),
+      cell: (row, c) =>
+        row.defaultShift ? c.t('people.shiftCode', { code: row.defaultShift }) : <Quiet />,
       sortKey: (row) => row.defaultShift ?? '',
     },
     {
-      labelKey: 'people.login',
-      cell: (row, c) => kindOf(c, row.id),
-      sortKey: (row, c) => kindOf(c, row.id),
+      labelKey: 'people.level',
+      cell: (row) => <LevelCell personId={row.id} active={row.active} />,
     },
+    { labelKey: 'people.access', cell: (row) => <AccessCell personId={row.id} /> },
     {
-      labelKey: 'people.lastSignIn',
-      cell: (row, c) => signInText(row.lastSignInAt, c),
-      sortKey: (row) => row.lastSignInAt ?? '',
+      labelKey: 'people.phoneShort',
+      cell: (row) => (row.phone?.trim() ? row.phone : <Quiet />),
+      sortKey: (row) => row.phone ?? '',
     },
   ],
-  search: { labelKey: 'people.search', text: (row) => `${row.name} ${row.shortName ?? ''}` },
-  filter: {
-    allKey: 'people.teamAll',
-    options: (c) => TEAMS.map((team) => ({ code: team, name: c.t(`people.team.${team}`) })),
-    of: (row) => row.team,
+  search: {
+    labelKey: 'people.search',
+    text: (row) => `${row.name} ${row.shortName ?? ''} ${row.phone ?? ''} ${row.title ?? ''}`,
+  },
+  selects: (c) => [
+    {
+      key: 'team',
+      labelKey: 'people.team',
+      allKey: 'people.teamAll',
+      value: (row) => teamOf(row, c),
+    },
+  ],
+  open: {
+    labelKey: (row, c) => openWord(c.lookups.logins as LoginAdmin[], row.id),
+    href: (row) => personHref(row.id),
+    only: true,
   },
 };
 
@@ -246,41 +235,31 @@ export const loginsSpec: CrudSpec<LoginAdmin> = {
       requiredOnAdd: true,
     },
   ],
-  look: (row, c) => ({
-    title: row.username,
-    subRepeats: true,
-    sub: [loginRoleText(row, c), row.shared ? cellText(row.cell, c) : personName(c, row.personId)]
-      .filter(Boolean)
-      .join(' · '),
-  }),
+  // The name alone: the grey line under it repeated the Role and Used by columns (29 Dec).
+  look: (row) => ({ title: row.username }),
   columns: [
     {
       labelKey: 'people.role',
       cell: (row, c) => loginRoleText(row, c),
       sortKey: (row, c) => loginRoleText(row, c),
     },
+    // One cell for who uses the login (29 Dec, to fit a laptop): the person, or "Shared" with the phone's cell.
     {
-      labelKey: 'people.login.sharedCol',
-      cell: (row, c) =>
-        row.shared ? <KeyPill text={c.t('people.login.shared')} tone="neutral" /> : '',
-      sortKey: (row) => (row.shared ? '0' : '1'),
-    },
-    {
-      labelKey: 'people.person',
+      labelKey: 'people.login.usedBy',
       cell: (row, c) => {
+        if (row.shared)
+          return (
+            <span className="v2-row v2-gap-6">
+              <KeyPill text={c.t('people.login.shared')} tone="neutral" />
+              {row.cell ? (
+                <EntityChip kind="cell" id={row.cell} label={cellText(row.cell, c)} />
+              ) : null}
+            </span>
+          );
         const person = personOf(c, row.personId);
         return person ? <EntityChip kind="person" id={person.id} label={person.name} /> : '';
       },
-      sortKey: (row, c) => personName(c, row.personId),
-    },
-    {
-      labelKey: 'people.cell',
-      cell: (row, c) =>
-        row.shared && row.cell ? (
-          <EntityChip kind="cell" id={row.cell} label={cellText(row.cell, c)} />
-        ) : (
-          ''
-        ),
+      sortKey: (row, c) => (row.shared ? `0${row.cell ?? ''}` : `1${personName(c, row.personId)}`),
     },
     {
       labelKey: 'people.lastSignIn',

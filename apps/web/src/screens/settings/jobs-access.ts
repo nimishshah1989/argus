@@ -1,4 +1,4 @@
-import { canSeeFailedJobs, canSettingsPeople, type ActorContext } from '@uptimo/domain';
+import { canSeeFailedJobs, canSetupFill, type ActorContext } from '@uptimo/domain';
 import type { User } from '@uptimo/shared/auth';
 
 /**
@@ -17,12 +17,13 @@ export const canSeeJobs = (user: User | undefined): boolean =>
     grants: user.grants ?? null,
   });
 
-/** Who may set the company up from files: the domain rule the setup API uses (`canSettingsPeople`). */
+/** Who may set the company up: the domain rule the setup API uses (`canSetupFill`, ADR 0365), with the plant's grants. */
 export const canSetUpCompany = (user: User | undefined): boolean =>
   user !== undefined &&
-  canSettingsPeople({
+  canSetupFill({
     role: user.role as ActorContext['role'],
     loginId: user.id,
     personId: user.actingPersonId || null,
     shared: user.shared,
+    grants: user.grants ?? null,
   });

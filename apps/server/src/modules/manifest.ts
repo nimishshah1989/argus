@@ -37,6 +37,8 @@ export const OWNERS: Readonly<Record<string, readonly string[]>> = {
     // The types of PM a company runs (ADR 0278).
     'pm_type',
     'asset_register',
+    // AMC, warranty, legal test and calibration types (ADR 0343).
+    'service_type',
     'intervention',
     // Maker specs per machine model (ADR 0280).
     'machine_model',
@@ -88,7 +90,17 @@ export const CALLS: Readonly<Record<string, readonly string[]>> = {
   tickets: ['identity', 'plant', 'files', 'notifications', 'ops'],
   accountability: ['tickets', 'identity', 'plant', 'notifications', 'ops'],
   reports: ['tickets', 'identity', 'plant', 'files', 'analytics', 'ops', 'spares', 'pm'],
-  imports: ['tickets', 'identity', 'plant', 'people', 'files', 'ops', 'ai'],
+  imports: [
+    'tickets',
+    'identity',
+    'plant',
+    'people',
+    'files',
+    'ops',
+    'ai',
+    'accountability',
+    'analytics',
+  ],
   ai: ['tickets', 'identity', 'plant', 'files'],
   analytics: ['tickets', 'identity', 'plant', 'pm', 'ops'],
   search: ['tickets', 'identity', 'plant'],

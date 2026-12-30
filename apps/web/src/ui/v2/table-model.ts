@@ -1,3 +1,4 @@
+import { looseText, searchNeedle, searchScore } from '@uptimo/domain/search';
 import type { Meaning } from './takeaway.js';
 
 /** What a v2 table shows: search, one filter chip, one sort, and the rows (every row unless a size is asked). */
@@ -22,28 +23,37 @@ export type TablePage<R> = {
 
 export const PAGE_SIZE = 10;
 
-/** The rows that match, in order, cut to the asked page (clamped to the last page there is). */
+/** A code as people type it (ADR 0353): kept here for the screens that already import it from the kit. */
+export { looseText };
+
+/**
+ * The rows that match, in order, cut to the asked page (clamped to the last page there is). A search ranks rows the
+ * way every Uptimo search does (ADR 0353): the code that is the text first, then codes that start with it, then the
+ * rest, words in any order and a small typing mistake allowed; the asked sort orders rows that match equally.
+ */
 export function tablePage<R>(all: R[], q: TableQuery<R>): TablePage<R> {
   const size = q.size ?? PAGE_SIZE;
-  const needle = q.query.trim().toLocaleLowerCase();
-  let rows = all.filter(
-    (r) =>
-      (!q.filter || q.filter(r)) && (!needle || q.text(r).toLocaleLowerCase().includes(needle)),
-  );
-  if (q.sortBy) {
-    const by = q.sortBy;
-    const sign = q.dir === 'asc' ? 1 : -1;
-    rows = [...rows].sort((a, b) => {
-      const x = by(a);
-      const y = by(b);
-      return (
-        sign *
+  const needle = searchNeedle(q.query);
+  const scored = all.flatMap((row, at) => {
+    if (q.filter && !q.filter(row)) return [];
+    const score = needle.plain === '' ? 0 : searchScore(needle, q.text(row));
+    return needle.plain !== '' && score === 0 ? [] : [{ row, at, score }];
+  });
+  const by = q.sortBy;
+  const sign = q.dir === 'asc' ? 1 : -1;
+  scored.sort((a, b) => {
+    if (a.score !== b.score) return b.score - a.score;
+    if (!by) return a.at - b.at;
+    const x = by(a.row);
+    const y = by(b.row);
+    return (
+      sign *
         (typeof x === 'number' && typeof y === 'number'
           ? x - y
-          : String(x).localeCompare(String(y)))
-      );
-    });
-  }
+          : String(x).localeCompare(String(y))) || a.at - b.at
+    );
+  });
+  const rows = scored.map((hit) => hit.row);
   const total = rows.length;
   const pages = Math.max(1, Math.ceil(total / size));
   const page = Math.min(Math.max(1, q.page), pages);

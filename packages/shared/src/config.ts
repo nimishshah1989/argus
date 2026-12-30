@@ -141,6 +141,8 @@ export const machineSchema = z
     segment_id: nstr,
     group_id: nstr,
     criticality: criticalitySchema.nullable(),
+    // S85: hidden from the live board one by one (Settings > Machines); optional so an older cached /config still reads.
+    hidden_from_board: z.boolean().optional(),
   })
   .strict();
 export type Machine = z.infer<typeof machineSchema>;

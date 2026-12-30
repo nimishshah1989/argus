@@ -270,6 +270,23 @@
     transform: rotate(180deg);
   }
 }
+/* A section's own menu in the rail's place (Settings): wide enough for its names, scrolling inside if it must. */
+.v2-rail-own {
+  overflow-y: auto;
+}
+@media (min-width: 761px) {
+  .v2-frame[data-rail='own'] {
+    grid-template-columns: 264px minmax(0, 1fr) 0;
+  }
+  .v2-frame[data-rail='own'] .v2-rail {
+    width: 264px;
+  }
+}
+@media (max-width: 760px) {
+  .v2-frame[data-rail='own'] .v2-rail {
+    width: min(320px, 86vw);
+  }
+}
 /* The fold button sits at the foot of the rail, from 761 px; a phone has the header's menu button instead. */
 .v2-rail-pin {
   display: none;
@@ -568,4 +585,25 @@
 .v2-rail > a[data-end][aria-current='page'] {
   background: var(--color-v2-accent);
   color: var(--color-v2-on-ink);
+}
+
+/* A rail entry's icon, with what waits behind it as a badge (the Desk's unread chat messages, ADR 0347). */
+.v2-rail-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.v2-rail-count {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--color-v2-loss);
+  color: var(--color-v2-on-ink);
+  font-size: var(--text-v2-label);
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
 }

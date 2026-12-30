@@ -11,6 +11,8 @@ export {
   setMachineCriticality,
   deleteSetting,
   upsertSetting,
+  countListItems,
+  listOfItem,
   type StoredSetting,
 } from './repo/config.js';
 export {
@@ -44,6 +46,7 @@ export {
   type SearchTerms,
 } from './repo/search.js';
 export { ensureLockoutSteps } from './lockout.js';
+export { registerApprovalHook } from './approvals-engine.js';
 export { plantGlossary } from './repo/glossary-read.js';
 export { ensureLegacyListEntries } from './legacy-lists.js';
 export { ensureFailureCodes, failureCodeIndexOf } from './failure-codes.js';
@@ -75,7 +78,13 @@ export {
 export { actorOf, forbidden } from './actor.js';
 export { mayViewBoard } from './board-access.js';
 export { registerResource } from './settings-routes.js';
-export { settingsWriter, type SettingsPath, type SettingsWriter } from './settings-writer.js';
+export {
+  resourceWriter,
+  settingsWriter,
+  type SettingsPath,
+  type SettingsWriter,
+} from './settings-writer.js';
+export { ensureServiceTypeDefaults, serviceRemindDays } from './repo/service-types.js';
 export { plantToday, type Problem, type Resource } from './settings-resources.js';
 export { shiftIsOn, type Row, type Store } from './repo/plant-settings.js';
 export { docHeadsOf, passwordChangeEnforced } from './service.js';
@@ -99,8 +108,10 @@ export {
 } from './repo/records.js';
 
 export { pmChecklistFor } from './repo/pm-checklists.js';
+export { pmPlanCoverage } from './repo/setup-coverage.js';
 export {
   saveMachineTypeChange,
+  setPlanLastDone,
   syncPmTypePlans,
   typedPmPlanIds,
   typedPmPlans,

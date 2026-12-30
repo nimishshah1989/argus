@@ -1,3 +1,4 @@
+import { searchMatches, searchNeedle } from '@uptimo/domain/search';
 import { MESSAGE_EDIT_MINUTES, type Message, type ThreadSummary } from '@uptimo/shared';
 
 /** The list's filter chips. */
@@ -13,14 +14,12 @@ export function visibleThreads(
   filter: ChatFilter,
   query: string,
 ): ThreadSummary[] {
-  const q = query.trim().toLowerCase();
+  const needle = searchNeedle(query);
   return threads.filter((t) => {
     if (filter === 'unread' && t.unread === 0) return false;
     if ((filter === 'room' || filter === 'direct') && t.kind !== filter) return false;
     if (filter === 'work' && !isWork(t)) return false;
-    return (
-      q === '' || t.title.toLowerCase().includes(q) || (t.lastBody ?? '').toLowerCase().includes(q)
-    );
+    return searchMatches(needle, [t.title, t.lastBody]);
   });
 }
 
@@ -168,7 +167,12 @@ export function raisable(
   return kind === 'machine' && mayRaise && m.kind === 'text' && !m.deleted && !!m.body?.trim();
 }
 
-/** Where a raised ticket's chat opens: the floor's Chat tab on the floor, else Chat. */
+/** Where a raised ticket's chat opens: the floor's Chat tab on the floor, the Desk's on the Desk (ADR 0347), else Chat. */
 export function chatHref(pathname: string, threadId: string): string {
-  return `${pathname.startsWith('/floor') ? '/floor/chat' : '/chat'}?chat=${threadId}`;
+  const base = pathname.startsWith('/floor')
+    ? '/floor/chat'
+    : pathname.startsWith('/desk')
+      ? '/desk/chat'
+      : '/chat';
+  return `${base}?chat=${threadId}`;
 }

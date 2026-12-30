@@ -1,0 +1,1 @@
+Settings > People: each row has one button (Open, or Give login); the person's page now holds Edit details and Switch off. Access writes "(part)" under a part the person has only some of, so the list needs no legend.

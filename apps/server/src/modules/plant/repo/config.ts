@@ -26,7 +26,9 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
     'SELECT id, segment_id, code, name, sort, hidden FROM machine_group ORDER BY sort, code',
   );
   const machines = await tx.query(
-    "SELECT id, code, category, cell, segment_id, group_id, criticality FROM machine WHERE status <> 'scrapped' ORDER BY code",
+    `SELECT id, code, category, cell, segment_id, group_id, criticality,
+            metadata->>'hiddenFromBoard' = 'true' AS hidden_from_board
+       FROM machine WHERE status <> 'scrapped' ORDER BY code`,
   );
   const shifts = await tx.query(
     'SELECT id, code, name, starts_at, ends_at, crosses_midnight FROM shift WHERE active ORDER BY code',
@@ -36,7 +38,10 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
     lists: lists.rows,
     segments: segments.rows,
     groups: groups.rows,
-    machines: machines.rows,
+    // S85: the board switch rides along only on a machine hidden one by one, so every other row reads as before.
+    machines: machines.rows.map(({ hidden_from_board, ...row }) =>
+      hidden_from_board === true ? { ...row, hidden_from_board: true } : row,
+    ),
     shifts: shifts.rows,
     settings: settings.rows,
   };
@@ -49,7 +54,9 @@ export async function loadPlantRows(tx: Db): Promise<PlantRows> {
  */
 export async function selectSettings(tx: Db): Promise<Rows> {
   return (
-    await tx.query("SELECT key, value FROM setting WHERE key !~ '^(focus|nudge):' ORDER BY key")
+    await tx.query(
+      "SELECT key, value FROM setting WHERE key !~ '^(focus|nudge|approval):' AND key <> 'approvals' ORDER BY key",
+    )
   ).rows;
 }
 
@@ -211,4 +218,16 @@ export async function setMachineCriticality(
 
 export async function hasShifts(tx: Db): Promise<boolean> {
   return ((await tx.query('SELECT 1 FROM shift LIMIT 1')).rowCount ?? 0) > 0;
+}
+
+/** How many entries the plant's lists hold, every list together (the setup page's Lists step). */
+export async function countListItems(tx: Db): Promise<number> {
+  return Number((await tx.query('SELECT count(*)::int AS n FROM list_item')).rows[0]?.n ?? 0);
+}
+
+/** The list an entry is on, or null when there is no such entry. */
+export async function listOfItem(tx: Db, id: string): Promise<string | null> {
+  const row = (await tx.query('SELECT list FROM list_item WHERE id = $1', [id])).rows[0] as
+    { list: string } | undefined;
+  return row?.list ?? null;
 }

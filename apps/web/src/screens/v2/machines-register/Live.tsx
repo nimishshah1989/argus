@@ -1,7 +1,9 @@
 import type { NavItem } from '../../../ui/v2/shell.js';
 import { DocHead, useDocHead } from '../doc-head/DocHead.js';
 import { LiveInsights } from '../insights/Insights.js';
+import { useTranslation } from 'react-i18next';
 import { useAddMachine } from './AddMachine.js';
+import { LiveContracts } from './Contracts.js';
 import { LiveFactoryMap } from './FactoryMap.js';
 import { useSplitDrill } from './SplitDrill.js';
 import { SplitOpen } from './split-open.js';
@@ -19,6 +21,7 @@ export function LiveRegisters({
   model: RegistersModel;
   shell: { nav: NavItem[]; title: string };
 }) {
+  const { t } = useTranslation();
   const fallback = machinesHead(model);
   const head = useDocHead(REGISTER, fallback);
   const add = useAddMachine();
@@ -39,6 +42,7 @@ export function LiveRegisters({
         }}
         drawer={add.drawer ?? drill.drawer}
         map={(docNo) => <LiveFactoryMap docNo={docNo} />}
+        services={{ label: t('services.expiry.tab'), view: <LiveContracts /> }}
         {...shell}
       />
     </SplitOpen.Provider>

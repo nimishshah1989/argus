@@ -19,7 +19,7 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
   await open(page);
   const links = rail(page).getByRole('link');
   // ADR 0230's seven sections in the sidebar (ADR 0234): Today, Breakdowns, Machines with Spares under it, PM, Team,
-  // Reports, Chat (ADR 0126), then the desk. Park for later is off the menu (ADR 0320). The Guide sits in the profile
+  // Reports, then the desk; Chat is inside the Desk (ADR 0347). Park for later is off the menu (ADR 0320). The Guide sits in the profile
   // menu, the Data checklist under Settings, Records and system (rows 21, 23).
   await expect(links).toHaveText([
     'Today',
@@ -29,7 +29,6 @@ test('the rail has the menu words and, last, the way out to the desk', async ({ 
     'PM',
     'Team',
     'Reports',
-    'Chat',
     'Desk',
   ]);
   await expect(links.last()).toHaveText('Desk');

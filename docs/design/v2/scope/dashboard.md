@@ -213,3 +213,6 @@ Nimish, 20 Dec: work through Bhaven's review notes one by one. Today is rebuilt 
 
 - 23 Dec (design rhythm, upgrade 5): the averages (3 tiles) and the downtime already saved (1 tile) share one row on a desk, each under its own heading, in Bhaven's order; the page is about 240 px shorter. Narrower screens stack them as before. Nothing removed.
 - 24 Dec: a row of the tickets past their clock (drawn on Desk > Open and Park, not on Today) opens its ticket, not its machine. Nothing removed.
+- 29 Dec (design sweep, polish only): on the averages row the shorter heading sits on its tiles (the gap went above it), and "From 2,463 breakdowns" is grouped. Nothing moved or removed.
+
+- 29 Dec (design sweep, polish only): times print on the 24-hour clock like the rest of the app ("19:04", not "07:04 pm"). Nothing moved or removed.

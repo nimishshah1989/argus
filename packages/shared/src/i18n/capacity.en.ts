@@ -3,7 +3,7 @@ export const capacityEn = {
   'capacity.tab': 'Capacity by size',
   'capacity.title': 'Capacity by size',
   'capacity.sub':
-    'What each size of machine can take, from the makers’ specs, and how much of it breakdowns and PM took. Spare capacity needs your production plan, which Uptimo does not have yet.',
+    'What each size of machine can take, from the makers’ specs, and how much of it breakdowns and PM took. Spare capacity needs your production plan, which {{product}} does not have yet.',
   'capacity.months': 'Hours lost over',
   'capacity.months.1': 'Last month',
   'capacity.months.3': 'Last 3 months',
@@ -38,6 +38,8 @@ export const capacityEn = {
   'capacity.col.kind': 'Kind',
   'capacity.col.since': 'Stopped since',
   'capacity.col.backups': 'Backups',
+  'capacity.backups.more_one': '+{{count}} more',
+  'capacity.backups.more_other': '+{{count}} more',
   'capacity.backups.none': 'None: no other machine can take its biggest parts',
   'capacity.backups.unknown': 'Not known: its model has no specs yet',
 
@@ -57,6 +59,9 @@ export const capacityEn = {
   'capacity.size.turning': 'Ø {{diameter}} × {{length}} mm',
   'capacity.size.turningWeight': 'Ø {{diameter}} × {{length}} mm, {{weight}} kg',
   'capacity.kind.none': 'Kind not set',
+  'capacity.fleet.noMachines':
+    'No machines yet. Once machines are in Settings > Machines, their models are listed below to add sizes.',
+  'capacity.models.none': 'Models appear here once machines are in Settings > Machines.',
   'capacity.fleet.none':
     'No machine has a size yet. Open a model below and add its specs from the maker’s sheet.',
 

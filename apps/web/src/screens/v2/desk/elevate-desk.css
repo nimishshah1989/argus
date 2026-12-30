@@ -52,3 +52,119 @@
 .v2-app .v2-desk-time > .v2-num {
   font-weight: 600;
 }
+
+/* The three lists' titles (Nimish, 29 Dec: "proper title colours for each of those three things"). Each list card
+   opens with a full-width tinted band under a coloured top rule, in the colour of what the list holds: Breakdowns
+   loss red (machines losing time), Tasks risk amber (work left over after a close), Work planned blue (jobs off a
+   machine). A band spans the card, so it never reads as a row's status pill. View.tsx draws the lists in this fixed
+   order: Breakdowns, Tasks, Work. */
+.v2-app .v2-desk-queue > section:first-child {
+  --desk-list-ink: var(--color-v2-ink);
+  --desk-list-fill: var(--color-v2-line);
+  --desk-list-tint: var(--color-v2-subtle);
+  overflow: hidden;
+  padding-top: 0;
+}
+.v2-app .v2-desk-queue:nth-child(1) > section:first-child {
+  --desk-list-ink: var(--color-v2-loss);
+  --desk-list-fill: var(--color-v2-loss-fill);
+  --desk-list-tint: var(--color-v2-loss-tint);
+}
+.v2-app .v2-desk-queue:nth-child(2) > section:first-child {
+  --desk-list-ink: var(--color-v2-risk);
+  --desk-list-fill: var(--color-v2-risk-fill);
+  --desk-list-tint: var(--color-v2-risk-tint);
+}
+.v2-app .v2-desk-queue:nth-child(3) > section:first-child {
+  --desk-list-ink: var(--color-v2-plan);
+  --desk-list-fill: var(--color-v2-plan-fill);
+  --desk-list-tint: var(--color-v2-plan-tint);
+}
+.v2-app .v2-desk-queue > section:first-child > .v2-card-head {
+  margin: 0 calc(var(--space-v2-pad) * -1);
+  padding: 12px var(--space-v2-pad);
+  border-top: 4px solid var(--desk-list-fill);
+  background: var(--desk-list-tint);
+  align-items: flex-start;
+}
+.v2-app .v2-desk-queue > section:first-child > .v2-card-head .v2-h2 {
+  color: var(--desk-list-ink);
+  font-weight: 700;
+}
+.v2-app .v2-desk-queue > section:first-child > .v2-card-head .v2-sub {
+  /* full ink on the tinted band: grey on a coloured tint read faint (29 Dec polish) */
+  color: var(--color-v2-ink);
+}
+/* The paused list under Breakdowns belongs to it: the same red rule, no band (it is a second, quieter list). */
+.v2-app .v2-desk-queue:nth-child(1) > section + section {
+  border-top: 4px solid var(--color-v2-loss-fill);
+}
+
+/* Even rows in the narrow columns: the clock reads "Waiting 2 h 39 min" with its Longest tag on the same line and the
+   bar under both; a task's reason and date sit under its lines, full width, instead of squeezing the problem into
+   half the column. */
+.v2-app .v2-desk-queues .v2-desk-time {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.v2-app .v2-desk-queues .v2-desk-time > .elw-clock {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.v2-app .v2-desk-queues .v2-desk-link:not(:has(.v2-desk-what)) > .v2-desk-time {
+  display: block;
+  grid-column: 1 / -1;
+}
+/* Side by side, the three bands keep one height even when one list's hint runs to two lines. */
+@media (min-width: 1024px) {
+  .v2-app .v2-desk-queue > section:first-child > .v2-card-head {
+    min-height: 88px;
+  }
+}
+
+/* 29 Dec polish: an empty Tasks or Work list keeps its coloured band like Breakdowns (the kit's one-line empty card
+   had dropped the band, so the three lists side by side looked like three different things). Its "Nothing here" line
+   sits under the band. */
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button)) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-v2-inner);
+  padding-block: 0 var(--space-v2-inner);
+}
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button))
+  > .v2-card-head {
+  display: flex;
+}
+.v2-app
+  .v2-desk
+  .v2-desk-queue
+  > section.v2-card.v2-pad.v2-stack:first-child:not(:has(li, table, button))
+  > .v2-card-head
+  > div {
+  display: block;
+}
+
+/* 29 Dec polish: a form's card on a Desk page (Edit breakdown) is not an empty list. The one-line empty-list rule ran
+   its title and fields together, so each card's fields started at a different place. Form cards stack: title, then
+   fields, all on one left edge. */
+.v2-app .v2-desk form .v2-card.v2-pad.v2-stack:has(input, select, textarea) {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  padding-block: var(--space-v2-pad);
+}
+
+/* 30 Dec re-walk: a row's clock ("Waiting 14 h 44 min") stays on one line beside its Longest tag on a phone. */
+.v2-app .v2-desk-time > .v2-num {
+  white-space: nowrap;
+}

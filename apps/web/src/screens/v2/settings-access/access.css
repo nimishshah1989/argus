@@ -1,0 +1,45 @@
+/* Settings › Who sees what (design sweep, 29 Dec): polish only, tokens only. */
+
+/* The whole map sits in a card like every other Settings table. */
+.v2-access-map {
+  padding: 0;
+  overflow: hidden;
+}
+/* The part of the app names its row: it scrolls with the row, centred on it, in the row's own look. The kit's sticky
+   header rule had pinned it to the bottom of the row and let it slide under the role heads. */
+.v2-access-map th[scope='row'] {
+  position: static;
+  vertical-align: middle;
+  background: none;
+  color: var(--color-v2-ink);
+  font-size: var(--text-v2-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.v2-access-map td {
+  vertical-align: middle;
+}
+/* Every level choice is the cell's full width, so "Edit", "View" and "Custom" line up down a column. */
+.v2-access-map td select {
+  width: 100%;
+}
+.v2-access-map thead th {
+  vertical-align: middle;
+}
+
+/* Round 3: the role that is open below is marked in the row of roles. */
+.v2-access-roles .v2-btn[aria-pressed='true'] {
+  border-color: var(--color-v2-ink);
+  background: var(--color-v2-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-v2-ink);
+}
+
+/* Round 3: Save, "See the app as", and the logins line stand apart from the cards and from each other. */
+.v2-stack.v2-access-panel {
+  gap: var(--space-v2-gap);
+}
+
+/* Round 4: the row of roles starts clear of the map card above it. */
+.v2-access-roles {
+  padding-top: var(--space-v2-inner);
+}

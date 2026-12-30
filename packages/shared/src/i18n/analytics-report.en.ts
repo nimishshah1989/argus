@@ -29,11 +29,12 @@ export const analyticsReportEn = {
   'monthly-report.rankOnly': '{name}: {hours} h.',
   'monthly-report.againstColumn': 'Against {month}',
   'monthly-report.longest': '{machine} on {date}: {hours} h, {times}× the next longest.',
+  'monthly-report.longestTie': '{machine} on {date}: {hours} h, about as long as the next longest.',
   'monthly-report.longestOnly': '{machine} on {date}: {hours} h.',
   'monthly-report.team': '{name} attended {share} of breakdowns.',
   'monthly-report.added':
     '{n} machines were added this period; {category} added the most ({most}).',
-  'monthly-report.more': 'and {n} more rows',
+  'monthly-report.more': 'Show all rows ({n} more)',
   // S24 Annual Report (v2): the verdict, the source line, one takeaway per section (ADR 0035) and the charts' words.
   'annual-report.source':
     'Source: the breakdown log of the production machines, the year so far. Records to {date}.',
@@ -53,12 +54,15 @@ export const analyticsReportEn = {
   'annual-report.monthBar': '{hours} h · {n} breakdowns',
   'annual-report.toDate': 'to date',
   'annual-report.worst': 'Worst month',
+  'annual-report.addedLow': 'Fewer added',
+  'annual-report.addedHigh': 'More added',
   'annual-report.costliest': 'Costliest',
   'annual-report.machineBar': '{hours} h · {share}',
   'annual-report.tail':
-    '{n} more of the {total}: {hours} h together, {share} of the year by the last',
+    'The other {n} of the top {total}: {hours} h together; all {total} make {share} of the year',
   'annual-report.ageBar': '{hours} h a machine · {n} machines',
   'annual-report.pmBar': '{hours} h · {n} entries',
+  'annual-report.pmBarOne': '{hours} h · 1 entry',
   'annual-report.noPm': 'No PM',
   'annual-report.longestMark': 'Longest',
   'annual-report.part': '{n} of {total}',

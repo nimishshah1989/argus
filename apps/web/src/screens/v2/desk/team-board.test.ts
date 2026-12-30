@@ -17,7 +17,7 @@ describe('the Team tab as job cards (Nimish, 23 Dec)', () => {
 
   it('gives a job its time once and names its people without minutes', () => {
     const shared = board.working.find((c) => c.ref === 'TKT-0414')!;
-    expect(shared.time).toBe('2 h 0 min');
+    expect(shared.time).toBe('2 h');
     expect(shared.people).toEqual([
       { name: 'Tech B', role: 'Lead' },
       { name: 'Tech A', role: 'Support' },

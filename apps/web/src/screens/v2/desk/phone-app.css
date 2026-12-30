@@ -111,6 +111,19 @@
     width: 100%;
     min-width: 0;
   }
+  /* Eight tabs on a 390 px phone: each word keeps to its own tab (29 Dec: "Actions" ran into "Report"). */
+  .v2-app .v2-desk-tabbar > a {
+    min-width: 0;
+    padding-inline: 1px;
+    font-size: var(--text-v2-label);
+    letter-spacing: -0.01em;
+  }
+  .v2-app .v2-desk-tabbar > a > span:last-child {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 /* In the one column a list row reads as the phone app's card at every width: name and tags, then what, then clocks. */
 .v2-app .v2-desk-app .v2-desk-link {

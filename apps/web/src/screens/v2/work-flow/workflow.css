@@ -283,6 +283,11 @@
   gap: 4px;
   min-width: 6rem;
 }
+/* Every bar is the same length and ends at the column's right edge, so rows line up whatever their words
+   ("15 h 7 min, not started yet" had pushed its bar left of the others; 29 Dec polish). */
+.v2-wf-num > .v2-cellbar-track {
+  width: 6rem;
+}
 
 /* The live lists sit under the pills in one "Needs a look now" card (page uplift, 15 Dec). */
 .v2-wf-now-in {
@@ -292,4 +297,19 @@
 }
 .v2-wf-quiet {
   margin: var(--space-v2-inner) 0 0;
+}
+
+/* Design sweep, 29 Dec: its short tables fill their card like every other card on the page. */
+.v2-wf {
+  --v2-short-table: 100%;
+}
+/* On a computer every day of the month fits in "Who was engaged" (it stopped at day 23 and hid the rest in a sideways
+   scroll): day cells and their headings take the room their figure needs (29 Dec polish). */
+@media (min-width: 1025px) {
+  .v2-wf-days td:not([data-total]),
+  .v2-wf-days thead th:nth-child(n + 5) {
+    min-width: 1.75rem;
+    padding-inline: 0;
+    font-size: var(--text-v2-label);
+  }
 }

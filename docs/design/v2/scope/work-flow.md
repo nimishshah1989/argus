@@ -53,3 +53,8 @@ New screen, no v1 page. Route `/analytics/work-flow`, for supervisor and above (
 | Item                              | Source   | v2    | Where in v2                                                          |
 | --------------------------------- | -------- | ----- | -------------------------------------------------------------------- |
 | Sort people: Name or Hours logged | his page | built | Who was engaged panel; orders the grid and Workload; Name is default |
+
+- Design sweep, 29 Dec (polish only, nothing moved): the month picker reads "Dec 2026" (was "2026-12"); the Hours logged figure carries its unit ("42.9 h").
+- Design sweep round 2, 29 Dec: the Workload, Longest to start and Why paused tables fill their cards; "When a breakdown was raised" reads "Everyone was busy: 6 breakdowns…".
+- 30 Dec (design sweep round 5, polish only): on a computer Who was engaged shows every day of the month (it stopped at day 23 behind a sideways scroll); with nothing raised or logged, Day by day and When complaints come say so in words. Nothing moved or removed.
+- 30 Dec (design sweep round 6, polish only): the plain tables (Who fixes what, Workload, Longest to start, Why work was paused) print figure columns on the right in the number face, and every Waited bar is one length so rows line up. Nothing moved or removed.

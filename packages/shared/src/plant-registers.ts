@@ -7,6 +7,9 @@ export const ASSET_KINDS = ['amc', 'warranty', 'legal', 'calibration'] as const;
 export const assetKindSchema = z.enum(ASSET_KINDS);
 export type AssetKind = z.infer<typeof assetKindSchema>;
 
+/** The longest tenure or validity a line or a type may carry: 20 years. */
+export const SERVICE_MAX_MONTHS = 240;
+
 /** The platform's default reminder window: an imported or new register row watches 15 days ahead (R8/R13). */
 export const REGISTER_LEAD_DAYS = 15;
 
@@ -24,6 +27,11 @@ const registerFields = {
   leadDays: num(z.number().int().min(0).max(3650)),
   ownerPersonId: nullableId,
   notes: registerText(500),
+  // ADR 0343: the line's type, its tenure, and whether it is renewed. A line saved for several machines shares a
+  // contract id; the server sets it, so no form sends one.
+  serviceTypeId: nullableId,
+  months: num(z.number().int().min(1).max(SERVICE_MAX_MONTHS).nullable()),
+  notRenewing: flag,
 };
 
 /** A new register row: the kind is required, the lead defaults to the platform's 15 days. */
@@ -47,7 +55,13 @@ const registerReason = z.preprocess(
   z.string().trim().max(500).optional(),
 );
 export const assetRegisterPatchSchema = z
-  .object({ ...registerFields, active: flag, reason: registerReason })
+  .object({
+    ...registerFields,
+    active: flag,
+    reason: registerReason,
+    // Taking one machine out of a shared contract ("only this machine", ADR 0343) clears its link.
+    contractId: z.null(),
+  })
   .partial()
   .strict();
 export type AssetRegisterPatch = z.infer<typeof assetRegisterPatchSchema>;
@@ -66,6 +80,11 @@ export const assetRegisterReplySchema = z
     leadDays: z.number().int(),
     ownerPersonId: id.nullable(),
     notes: registerText(500),
+    // ADR 0343. Optional so a reply or fixture from before migration 0153 still reads; the server always sends them.
+    serviceTypeId: id.nullable().optional(),
+    months: z.number().int().nullable().optional(),
+    contractId: id.nullable().optional(),
+    notRenewing: z.boolean().optional(),
     active: z.boolean(),
   })
   .strict();

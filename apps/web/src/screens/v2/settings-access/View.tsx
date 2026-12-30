@@ -26,7 +26,7 @@ function RoleList(props: {
 }) {
   const { t } = useTranslation();
   return (
-    <ul className="v2-row v2-gap-6" aria-label={t('access.roles')}>
+    <ul className="v2-row v2-gap-6 v2-access-roles" aria-label={t('access.roles')}>
       {props.roles.map((role) => {
         const tag = roleTag(role);
         return (
@@ -103,8 +103,8 @@ export function AccessView() {
   if (user && !allowed)
     return (
       <>
-        <h2>{t('access.noAccess')}</h2>
-        <p>{t('access.noAccess.body')}</p>
+        <h2 className="v2-h2">{t('access.noAccess')}</h2>
+        <p className="v2-crud-hint">{t('access.noAccess.body')}</p>
       </>
     );
   const state = viewState({
@@ -115,8 +115,8 @@ export function AccessView() {
   });
   return (
     <>
-      <h2>{t('access.title')}</h2>
-      <p>{t('access.intro')}</p>
+      <h2 className="v2-h2">{t('access.title')}</h2>
+      <p className="v2-crud-hint">{t('access.intro')}</p>
       <ScreenStates loaded={{ state, model: map.data, retry: () => void map.refetch() }}>
         {(model) => <Loaded map={model} online={online} />}
       </ScreenStates>

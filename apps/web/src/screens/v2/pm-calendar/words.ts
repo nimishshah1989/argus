@@ -14,6 +14,8 @@ const tableWords = (t: TFunction, title: string, search: string) => ({
 function jobsWords(t: TFunction, n: number): PmCalendarWords['jobs'] {
   return {
     ...tableWords(t, t('pm.calendar.jobs.title'), fill(t('v2p.pm.jobs.search'), { n })),
+    // No job at all this month: say so, not the filter's "Nothing matches this filter" (29 Dec polish).
+    ...(n === 0 ? { noResults: t('pm.calendar.jobs.none') } : {}),
     sub: t('pm.calendar.jobs.hint'),
     columns: {
       machine: t('v2p.machine'),

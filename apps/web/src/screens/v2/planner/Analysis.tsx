@@ -134,6 +134,7 @@ function GapsPanel({ reply }: { reply: Reply }) {
           ))}
         </tbody>
       </table>
+      {gaps.length === 0 ? <p className="v2-no-results">{t('planner.gaps.none')}</p> : null}
     </Panel>
   );
 }
@@ -218,6 +219,20 @@ export function GapsTab({ reply }: { reply: Reply }) {
   );
 }
 
+/** A check's lines; a count-only check (no home cell) has none, so it draws no empty bullets. Short names sit in columns. */
+function CheckLines({ lines }: { lines: string[] }) {
+  const shown = lines.filter((line) => line.trim() !== '');
+  if (shown.length === 0) return null;
+  const short = shown.every((line) => line.length <= 28);
+  return (
+    <ul className="v2-planner-checks" data-short={short ? '' : undefined}>
+      {shown.map((line, i) => (
+        <li key={i}>{line}</li>
+      ))}
+    </ul>
+  );
+}
+
 const TONE = { error: 'loss', warning: 'risk', info: 'neutral' } as const;
 
 /** The Checks tab: everything on the board somebody should look at, the most serious first. */
@@ -234,16 +249,15 @@ export function ChecksTab({ reply }: { reply: Reply }) {
           sub={t(`planner.check.${group.type}.sub`)}
           aside={<KeyPill text={String(group.items.length)} tone={TONE[group.severity]} />}
         >
-          <ul className="v2-planner-checks">
-            {group.items.map((check, i) => (
-              <li key={i}>
-                {checkSubject(reply, check)}
-                {check.value !== undefined && check.limit !== undefined
+          <CheckLines
+            lines={group.items.map(
+              (check) =>
+                checkSubject(reply, check) +
+                (check.value !== undefined && check.limit !== undefined
                   ? ` · ${t('planner.check.of', { value: check.value, limit: check.limit })}`
-                  : null}
-              </li>
-            ))}
-          </ul>
+                  : ''),
+            )}
+          />
         </Panel>
       ))}
     </>

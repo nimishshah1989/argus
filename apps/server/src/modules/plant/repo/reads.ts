@@ -30,7 +30,7 @@ export async function machinesByIds(
 
 /**
  * The machines the live board leaves out, from the machine's group and segment as they are now: in a hidden group, or in
- * a segment kept off the board (Settings). The one server-side definition; the board's counts and tiles use it.
+ * a segment kept off the board, or hidden one by one (Settings, S85). The one server-side definition; the board's counts and tiles use it.
  */
 export async function offBoardMachineIds(tx: Db, tenantId: string): Promise<string[]> {
   const rows = (
@@ -38,7 +38,8 @@ export async function offBoardMachineIds(tx: Db, tenantId: string): Promise<stri
       `SELECT m.id FROM machine m
        LEFT JOIN machine_group g ON g.id = m.group_id
        LEFT JOIN segment s ON s.id = m.segment_id
-       WHERE m.tenant_id = $1 AND (g.hidden OR s.show_on_board = false)`,
+       WHERE m.tenant_id = $1
+         AND (g.hidden OR s.show_on_board = false OR m.metadata->>'hiddenFromBoard' = 'true')`,
       [tenantId],
     )
   ).rows;

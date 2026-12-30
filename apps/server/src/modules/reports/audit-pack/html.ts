@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from '@uptimo/shared/product';
 import { esc } from '../html.js';
 import type { AuditPack, AuditRegister, Cell } from './build.js';
 
@@ -89,7 +90,7 @@ function cover(pack: AuditPack): string {
   return `<section><h1>Maintenance audit pack</h1>
 <p>${esc(pack.tenant)}<br>Period ${esc(pack.from)} to ${esc(pack.to)}<br>
 Printed ${esc(pack.generatedOn)} by ${esc(pack.generatedBy)}</p>
-<p class="small">This pack is evidence drawn from the plant's own records in Argus. It is not a certification and does not replace the plant's quality manual. The clause references are a guide: check them against the standards you are audited to.</p>
+<p class="small">This pack is evidence drawn from the plant's own records in ${PRODUCT_NAME}. It is not a certification and does not replace the plant's quality manual. The clause references are a guide: check them against the standards you are audited to.</p>
 <h2>Contents</h2><table class="cols"><thead><tr><th>#</th><th>Register</th><th>Form no.</th><th>Revision</th><th>Rows</th><th>Gaps</th></tr></thead><tbody>${index}</tbody></table>
 ${unsetHtml}
 <h2>Not in this pack</h2><ul>${pack.notIncluded.map((n) => `<li>${esc(n)}</li>`).join('')}</ul></section>`;

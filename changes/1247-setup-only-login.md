@@ -1,0 +1,1 @@
+The person who sets a company up can get a "Setup only" login. It opens on the setup sheet and the progress page and nothing else: it cannot make logins, change anyone's access or use the Desk. The admin gives it from Company setup ("Let someone else fill it").

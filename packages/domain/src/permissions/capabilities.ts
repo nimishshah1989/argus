@@ -42,6 +42,8 @@ export const CAPABILITIES = {
   'settings.lists': { module: 'settings', level: 'edit' },
   'settings.sla': { module: 'settings', level: 'edit' },
   'settings.failed_jobs': { module: 'settings', level: 'edit' },
+  // Fill the company's setup lists: the setup sheet, the workbook and each list's upload (ADR 0365). Never logins or access.
+  'setup.fill': { module: 'settings', level: 'edit' },
   // People and access
   'people.manage': { module: 'people', level: 'edit' },
   'people.support_access': { module: 'people', level: 'edit' },
@@ -57,6 +59,7 @@ export const CAPABILITIES = {
   'pm.start': { module: 'pm', level: 'edit' },
   // The owner's side of an assigned Action Center item (ADR 0111)
   'actions.mine': { module: 'actions', level: 'edit' },
+  'actions.board': { module: 'actions', level: 'view' },
   // Speaking a report in the worker's own language (ADR 0105)
   'voice.use': { module: 'voice', level: 'edit' },
   // Machine manuals (ADR 0165): asking a question of them, and uploading or replacing them
@@ -170,6 +173,7 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'settings.lists': ['head', 'admin'],
   'settings.sla': ['head', 'admin'],
   'settings.failed_jobs': ['head', 'admin'],
+  'setup.fill': ['admin'],
   'people.manage': ['admin'],
   'people.support_access': ['admin'],
   'people.access_map': ['admin'],
@@ -180,6 +184,8 @@ const HOLDERS: Record<Capability, readonly Role[]> = {
   'pm.plan': ['head', 'admin'],
   'pm.start': ['technician', 'head', 'admin'],
   'actions.mine': ALL_ROLES,
+  // The Desk's Actions board (ADR 0350): what the Action Center asks of the plant, without the rest of Analytics.
+  'actions.board': ['supervisor', 'head', 'plant_head', 'admin'],
   'voice.use': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'manuals.ask': ['operator', 'technician', 'supervisor', 'head', 'plant_head', 'admin'],
   'manuals.manage': ['head', 'admin'],

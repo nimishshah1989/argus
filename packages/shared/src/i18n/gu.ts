@@ -36,9 +36,14 @@ import { speakGu } from './speak.gu.js';
 import { tasksGu } from './tasks.gu.js';
 import { peopleGu } from './people.gu.js';
 import { crudGu } from './crud.gu.js';
+import { settingsGuideGu } from './settings-guide.gu.js';
+import { settingsMenuGu } from './settings-menu.gu.js';
+import { machineTreeGu } from './machine-tree.gu.js';
 import { auditGu } from './audit.gu.js';
 import { auditPackGu } from './audit-pack.gu.js';
 import { accessGu } from './access.gu.js';
+import { approvalsGu } from './approvals.gu.js';
+import { deskActionsGu } from './desk-actions.gu.js';
 import { sparesGu } from './spares.gu.js';
 import { workFlowGu } from './work-flow.gu.js';
 import { floorPhonesGu } from './floor-phones.gu.js';
@@ -48,6 +53,10 @@ import { pmRequestsGu } from './pm-requests.gu.js';
 import { pmDayGu } from './pm-day.gu.js';
 import { emergencyGu } from './emergency.gu.js';
 import { setupGu } from './setup.gu.js';
+import { servicesGu } from './services.gu.js';
+import { setupColumnsGu } from './setup-columns.gu.js';
+import { setupWorkbookGu } from './setup-workbook.gu.js';
+import { setupSheetGu } from './setup-sheet.gu.js';
 import { plannerGu } from './planner.gu.js';
 import { plannerMoreGu } from './planner-more.gu.js';
 import { jobsGu } from './jobs.gu.js';
@@ -137,9 +146,14 @@ export const gu = {
   ...tasksGu,
   ...peopleGu,
   ...crudGu,
+  ...settingsGuideGu,
+  ...settingsMenuGu,
+  ...machineTreeGu,
   ...auditGu,
   ...auditPackGu,
   ...accessGu,
+  ...approvalsGu,
+  ...deskActionsGu,
   ...sparesGu,
   ...workFlowGu,
   ...floorPhonesGu,
@@ -149,6 +163,10 @@ export const gu = {
   ...pmDayGu,
   ...emergencyGu,
   ...setupGu,
+  ...servicesGu,
+  ...setupColumnsGu,
+  ...setupWorkbookGu,
+  ...setupSheetGu,
   ...plannerGu,
   ...plannerMoreGu,
   ...jobsGu,

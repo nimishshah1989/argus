@@ -98,3 +98,16 @@ Adds one button and its drawer form; every row above is unchanged.
 - 29 Dec (Bhaven's call): "Add or change" on the AMC, extended warranty and legal compliance card opens the asset
   register's Add form with this machine already picked; it used to land on the whole register with nothing open.
   Nothing was removed.
+- 29 Dec (S82, ADR 0343): the AMC, extended warranty and legal compliance card adds and changes lines in place (no trip to Settings): "Add a line" picks AMC and warranty, Legal test or Calibration, a type, start, months (12, 24, 36 or other) and more machines; each row has "Change" with "Renew" or "Record the test"; a line on several machines asks "all of them or only this one". The Action Center nudge opens this card with the line ready to renew.
+- 29 Dec (S86, ADR 0348): changing how often this machine has its full PM asks "All machines of type X, or only this
+  one?". All: the type's plan takes the new interval, with this machine and every machine on the type's interval; the
+  machines with their own setting are named and keep it. Only this one: this machine's own plan, as before. Nothing
+  was removed.
+- 29 Dec (ADR 0362): the PM and records panels show a document number only when this company has typed one. A
+  machine's first PM plan is titled "Preventive maintenance", with the company's own PM form number in brackets when it
+  has one (Cosmos: CE-MTN-F-02, unchanged). Nothing was removed.
+
+- Design sweep, 29 Dec (polish only, nothing moved): the next PM dates read day first ("Fri, 26 Feb 2027"), as every other date on the page does.
+- Design sweep round 2, 29 Dec: "People who worked on it" fills its card like the breakdown history.
+- 29 Dec (design sweep, polish only): dates print one way, as the tables do ("05-Jan-2027"; "Tue 05-Jan-2027" where the plant plans by the day). Nothing moved or removed.
+- Design sweep round 3, 29 Dec: the load figures read "kVA" (was "KVA"). The register pages keep "KVA" as the answer key prints it.

@@ -13,6 +13,7 @@ import { tablesOf } from '../printed-page/page-model.js';
 import { say, strong } from '../printed-page/segs.js';
 import { pageWords } from '../printed-page/words.js';
 import type { CompareModel } from './model.js';
+import { spacedPairTables } from './pair-tables.js';
 import { moneyText } from './sweep.js';
 import {
   causeCodes,
@@ -352,7 +353,7 @@ export function compareModel(
     trend: trendOf(worse, better, reply.asOf, t),
     // The cards count 1 January to the date (pairYear); the engine's tables count every year of records (periodOf).
     tables: {
-      items: tablesOf(page.tables, words),
+      items: tablesOf(spacedPairTables(page.tables, t), words),
       words: words.table,
       note: t('v2cmp.tablesNote'),
     },

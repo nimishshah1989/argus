@@ -51,7 +51,7 @@ function Part(props: {
   const [open, setOpen] = useState(false);
   const name = t(`access.module.${part.id}`, part.id);
   return (
-    <li className="v2-card v2-stack v2-gap-6">
+    <li className="v2-card v2-pad v2-stack v2-gap-6">
       <div>
         <strong>{name}</strong>
         <p className="v2-sub">{t(`access.module.${part.id}.sub`, '')}</p>

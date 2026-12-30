@@ -16,7 +16,7 @@ export const capacityModelEn = {
 
   'specs.sheet.title': 'Read the maker’s sheet',
   'specs.sheet.sub':
-    'Pick a PDF kept on one of these machines. Uptimo reads the values on its own server and sends the sheet nowhere. Nothing is saved until you tick each value as correct.',
+    'Pick a PDF kept on one of these machines. {{product}} reads the values on its own server and sends the sheet nowhere. Nothing is saved until you tick each value as correct.',
   'specs.sheet.pick': 'Sheet',
   'specs.sheet.choose': 'Choose a PDF',
   'specs.sheet.read': 'Read the sheet',
@@ -31,7 +31,7 @@ export const capacityModelEn = {
   'specs.problem.modelNotFound':
     'This model’s name is nowhere on the sheet. Add the spelling the sheet uses under Other spellings, save, and read it again.',
   'specs.problem.nothingRead':
-    'No spec Uptimo knows was found on this sheet. Type the values in below.',
+    'No spec {{product}} knows was found on this sheet. Type the values in below.',
   'specs.failed': 'That did not work: {{reason}}',
 
   'specs.form.title': 'Specs',

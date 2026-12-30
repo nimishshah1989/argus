@@ -4,7 +4,7 @@ import { canReadPmOccurrences } from '@uptimo/domain/pm-lifecycle';
 import { apiError, isUuid, type PmChecklistItem, type PmReport } from '@uptimo/shared';
 import { withTenant } from '@uptimo/db';
 import { peopleByIds, requireAuth, tenantInfo } from '../identity/index.js';
-import { actorOf, pmChecklistFor, pmPlanById } from '../plant/index.js';
+import { actorOf, docHeadsOf, pmChecklistFor, pmPlanById, setting } from '../plant/index.js';
 import { plannedOnOfTicket, requestsOfTicket } from '../pm/index.js';
 import { loadReport, pdfTicketRow, pmJobPeople } from '../tickets/index.js';
 import { withMachines } from './machines.js';
@@ -47,6 +47,7 @@ async function pmPdfInput(
   const ref = row.ref as string;
   return {
     tenant: { name: tenant.name as string, timeZone: tenant.time_zone as string },
+    formNo: docHeadsOf(await setting(client, tenantId, 'audit.forms'))?.pmReport?.formNo ?? null,
     ref,
     numbered: !ref.startsWith('PMD-'),
     machine: {

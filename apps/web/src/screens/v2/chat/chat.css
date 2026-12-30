@@ -260,6 +260,42 @@
   align-items: flex-end;
   gap: 8px;
 }
+/* 29 Dec polish: "New chat" and "About a machine" as one form, labels in one column, pickers one width and height,
+   the New room button under them on the pickers' left edge. */
+.v2-app .v2-chat-start {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 10px;
+}
+.v2-app .v2-chat-start > .v2-select-field {
+  display: contents;
+}
+.v2-app .v2-chat-start > .v2-select-field > label {
+  white-space: nowrap;
+}
+.v2-app .v2-chat-start > .v2-select-field > :not(label) {
+  width: 100%;
+  max-width: none;
+  min-height: 36px;
+}
+.v2-app .v2-chat-start > :not(.v2-select-field) {
+  grid-column: 2;
+  justify-self: start;
+}
+.v2-app .v2-chat-start > .v2-chat-newroom {
+  grid-column: 1 / -1;
+}
+/* The five filters stay on one line in the list's width; each takes its share. */
+.v2-app .v2-chat-tools .v2-segmented {
+  flex-wrap: nowrap;
+}
+.v2-app .v2-chat-tools .v2-segmented > button {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 8px;
+  white-space: nowrap;
+}
 .v2-chat-back {
   display: none;
 }
@@ -412,5 +448,36 @@
     flex: 1;
     min-height: 0;
     max-height: none;
+  }
+}
+
+/* No chat open yet (design sweep, 29 Dec): the hint sits in a quiet framed pane beside the list, centred, instead
+   of a loose grey line at the top of an empty half page. */
+@media (min-width: 1024px) {
+  .v2-chat-col-talk > .v2-chat-pad {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    border: 1px dashed var(--color-v2-line);
+    border-radius: 14px;
+    background: var(--color-v2-well);
+  }
+}
+
+/* Phone (design sweep, 29 Dec): the sender's name chip sat beside the message and left it a third of the screen, so
+   a notice ran to six or seven short lines. The name now sits above the message, which takes the width. */
+@media (max-width: 760px) {
+  .v2-chat-msg {
+    flex-direction: column;
+    gap: 4px;
+    max-width: 92%;
+  }
+  .v2-chat-msg[data-mine] {
+    align-items: flex-end;
+  }
+  .v2-chat-msg > .v2-chat-box {
+    max-width: 100%;
   }
 }

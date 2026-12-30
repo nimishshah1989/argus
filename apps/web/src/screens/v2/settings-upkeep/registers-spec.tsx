@@ -6,6 +6,7 @@ import {
   type AssetRegisterReply,
   type MachineReply,
 } from '@uptimo/shared/plant-settings';
+import type { ServiceTypeReply } from '@uptimo/shared/services';
 import type { Person } from '@uptimo/shared/config';
 import type { CrudCtx, CrudSpec, LabelKey } from '../../../patterns/crud-spec.js';
 import { peopleLookup } from './people-lookup.js';
@@ -17,6 +18,7 @@ import { peopleLookup } from './people-lookup.js';
  */
 
 const machines = { key: 'machines', path: '/api/v1/machines' };
+const serviceTypes = { key: 'service-types', path: '/api/v1/settings/service-types' };
 
 const people = peopleLookup;
 
@@ -29,6 +31,12 @@ const KIND_KEY: Record<AssetKind, LabelKey> = {
 
 const rowsOf = <T,>(c: CrudCtx, name: string) => (c.lookups[name] as T[] | undefined) ?? [];
 const kindText = (kind: AssetKind, c: CrudCtx) => c.t(KIND_KEY[kind]);
+/** A line's type name when it has one (ADR 0343), else its kind's word. */
+const typeText = (row: AssetRegisterReply, c: CrudCtx): string =>
+  (row.serviceTypeId
+    ? rowsOf<ServiceTypeReply>(c, 'serviceTypes').find((type) => type.id === row.serviceTypeId)
+        ?.name
+    : undefined) ?? kindText(row.kind, c);
 const machineCode = (c: CrudCtx, id: string | null): string | null =>
   id
     ? (rowsOf<MachineReply>(c, 'machines').find((machine) => machine.id === id)?.code ?? null)
@@ -81,7 +89,13 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
   addKey: 'plant.registers.add',
   introKey: 'plant.registers.intro',
   footnoteKey: 'plant.audit',
-  lookups: { machines, people },
+  lookups: { machines, people, serviceTypes },
+  readOnly: {
+    serviceTypeId: 'The type is picked on the machine page card (Add a line, Change), ADR 0343',
+    months: 'Set with the type on the machine page card; the end or due date follows from it',
+    contractId: 'Set when one line is saved for several machines on the machine page card',
+    notRenewing: 'Ticked on the machine page card or from the Action Center nudge',
+  },
   switchOff: { hintKey: 'plant.registers.removeHint', sendReason: true },
   fields: [
     {
@@ -102,7 +116,7 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
     { name: 'startsOn', labelKey: 'plant.registers.startsOn', kind: 'date' },
     { name: 'endsOn', labelKey: 'plant.registers.endsOn', kind: 'date' },
     { name: 'dueOn', labelKey: 'plant.registers.dueOn', kind: 'date' },
-    { name: 'leadDays', labelKey: 'plant.registers.leadDays' },
+    { name: 'leadDays', labelKey: 'plant.registers.leadDays', kind: 'number' },
     {
       name: 'ownerPersonId',
       labelKey: 'plant.registers.owner',
@@ -115,7 +129,7 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
     const watch = watchOf(row);
     const owner = ownerName(c, row.ownerPersonId);
     return {
-      title: `${kindText(row.kind, c)} · ${machineText(row, c)}`,
+      title: `${typeText(row, c)} · ${machineText(row, c)}`,
       subRepeats: true,
       sub: [
         watch ?? c.t('plant.registers.watchNone'),
@@ -126,8 +140,8 @@ export const registersSpec: CrudSpec<AssetRegisterReply> = {
   columns: [
     {
       labelKey: 'plant.registers.kind',
-      cell: (row, c) => kindText(row.kind, c),
-      sortKey: (row) => row.kind,
+      cell: (row, c) => typeText(row, c),
+      sortKey: (row, c) => `${row.kind} ${typeText(row, c)}`,
     },
     {
       labelKey: 'plant.registers.machine',

@@ -87,11 +87,12 @@ export const analyticsCompareEn = {
     'Breakdown hours a week for {{worse}} and {{better}} over the last 12 weeks: {{worseHours}} h and {{betterHours}} h in all',
   'v2cmp.trend.category': 'Week ending',
   'v2cmp.trend.value': 'Hours',
-  'v2cmp.source': 'Figures as of {{date}} · source: the Argus breakdown log',
+  'v2cmp.source': 'Figures as of {{date}} · source: the breakdown log',
   'v2cmp.why': 'Why?',
   'v2cmp.pickA': 'First machine',
   'v2cmp.pickB': 'Second machine',
   'v2cmp.concentration': '{k} of {{machine}}’s {n} causes make up {pct}% of its hours.',
+  'v2cmp.scoreCell': '{{score}}/10 · {{detail}}',
   'v2cmp.tablesNote':
     'The cards above count this year so far. The tables below count every year of records, as the old Compare page did, so their figures can differ.',
   'v2cmp.kind': 'Machine type',

@@ -86,7 +86,7 @@ test('writes the report and closes: finish time, then the breakdown report', asy
     await expect(page.getByText('When did you finish?')).toBeVisible();
     const shown = page.getByRole('status', { name: 'Finish time' });
     const before = await shown.textContent();
-    await expect(tile(page, 'Repair')).toHaveText(/^(1 h 0|1 h 1) min$/);
+    await expect(tile(page, 'Repair')).toHaveText(/^1 h( 1 min)?$/);
     const nowStep = page.getByRole('button', { name: 'Now', exact: true });
     await expect(nowStep).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: '5 min earlier', exact: true }).click();

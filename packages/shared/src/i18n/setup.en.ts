@@ -20,12 +20,56 @@ export const setupEn = {
   'setup.step.people': 'People',
   'setup.step.people.sub':
     'Maintenance, production and vendor people. Sign-ins are made on the Logins page: a password never travels in a spreadsheet.',
+  'setup.step.logins': 'Logins',
+  'setup.step.logins.sub':
+    'A sign-in for each person who uses the app. Each gets a one-time password to change at first sign-in.',
+  'setup.step.sla': 'Severity and SLA',
+  'setup.step.sla.sub':
+    'How soon each severity must be taken and running again. Downloads with the times set now.',
+  'setup.step.escalation-ladder': 'Escalation ladder',
+  'setup.step.escalation-ladder.sub':
+    'Who is told when a limit is missed, and after how long. Downloads with the ladder as it is now.',
+  'setup.step.figures': 'Figures and targets',
+  'setup.step.figures.sub':
+    'Production hours, working days and the thresholds the analytics read. Downloads with every value filled.',
   'setup.step.access': 'Who sees what',
   'setup.step.access.sub': 'The role of each sign-in, and what it may see and change.',
   'setup.step.pm-plans': 'PM plans',
   'setup.step.pm-plans.sub': 'What is maintained, and how often.',
   'setup.step.glossary': 'Floor words',
   'setup.step.glossary.sub': 'The words your people use, and what they mean.',
+  'setup.step.pm-checklists': 'PM checklists',
+  'setup.step.pm-checklists.sub':
+    'One row a point, for a machine type and a PM type. A file adds and corrects points; it never removes one.',
+  'setup.handout.title': 'First passwords',
+  'setup.handout.once':
+    'Give each person their own line. Each password works once: the person sets their own at the first sign-in. They are shown only now, so download them before you leave this page.',
+  'setup.handout.person': 'Person',
+  'setup.handout.username': 'Username',
+  'setup.handout.password': 'First password',
+  'setup.handout.file': 'first-passwords',
+  'setup.panel.for': 'Upload {{step}} from a file',
+  'setup.panel.open': 'Upload from Excel',
+  'setup.panel.openNamed': 'Upload {{step}} from Excel',
+  'setup.panel.close': 'Hide upload',
+  'setup.panel.columns': 'The template, with two sample rows. * must be filled.',
+  'setup.panel.lists': 'Dropdowns of your own lists in the file: {{columns}}.',
+  'setup.panel.locked': 'Filled in for you: {{columns}}.',
+  'setup.panel.wide': 'Scroll the table sideways for all {{n}} columns.',
+  'setup.panel.sample': 'The template, with two sample rows',
+  'setup.step.lists': 'Lists',
+  'setup.step.lists.sub':
+    'Wait reasons, work types, breakdown categories, cells and the other lists, in one file.',
+  'setup.step.pm-types': 'PM types',
+  'setup.step.pm-types.sub':
+    'The PMs beside the full PM, such as weekly lubrication, and which machine types get them.',
+  'setup.step.service-types': 'Service types',
+  'setup.step.service-types.sub':
+    'Your own AMC, warranty, legal test and calibration types, before the services file uses them.',
+  'setup.step.duty-roster': 'Duty roster',
+  'setup.step.duty-roster.sub': 'Who is on call at each level of the ladder, by day and shift.',
+  'setup.step.services': 'Services',
+  'setup.step.services.sub': 'AMC, warranty, legal tests and calibrations on each machine.',
   'setup.status.count': '{{n}} saved',
   'setup.status.none': 'Not started',
   'setup.status.link': 'On its own page',

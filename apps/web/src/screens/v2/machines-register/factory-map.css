@@ -212,7 +212,8 @@
   min-height: 36px;
   padding: 4px 8px;
   border-radius: 8px;
-  box-shadow: inset 4px 0 0 var(--v2-kind);
+  /* A thin outline all round in the kind's colour, not a stripe down one side (sweep point 35). */
+  box-shadow: inset 0 0 0 1px var(--v2-kind);
 }
 .v2-app .v2-fmap-tile[data-down] > .v2-entity {
   outline: 2px solid var(--color-v2-loss-fill);
@@ -240,6 +241,9 @@
     width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
+    /* The row fades at the right edge, so a cut chip reads as "more this way", not as a broken row (29 Dec polish). */
+    mask-image: linear-gradient(to right, var(--color-v2-ink) calc(100% - 32px), transparent);
+    padding-right: 24px;
   }
   .v2-fmap-key-group {
     flex-wrap: nowrap;

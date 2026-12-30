@@ -1,4 +1,10 @@
 import { z } from 'zod';
+import { PM_READING_UNITS } from './pm-checklist-item.js';
+import { SETUP_MORE_TEMPLATES } from './setup-more.js';
+import { SETUP_RULE_TEMPLATES } from './setup-rules.js';
+
+export * from './setup-more.js';
+export * from './setup-rules.js';
 
 /**
  * Company setup (ADR 0135): the steps an admin walks through to bring a plant onto the platform, and the
@@ -32,6 +38,16 @@ export const SETUP_TEMPLATE_STEPS = [
   'people',
   'pm-plans',
   'glossary',
+  'pm-checklists',
+  'services',
+  'lists',
+  'pm-types',
+  'service-types',
+  'duty-roster',
+  'logins',
+  'escalation-ladder',
+  'sla',
+  'figures',
 ] as const;
 export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 
@@ -39,8 +55,19 @@ export type SetupTemplateStep = (typeof SETUP_TEMPLATE_STEPS)[number];
 export const SETUP_STEPS = [
   'company',
   ...SETUP_TEMPLATE_STEPS.slice(0, 5),
+  'logins',
   'access',
-  ...SETUP_TEMPLATE_STEPS.slice(5),
+  'lists',
+  'pm-types',
+  'pm-plans',
+  'pm-checklists',
+  'glossary',
+  'service-types',
+  'services',
+  'duty-roster',
+  'sla',
+  'escalation-ladder',
+  'figures',
 ] as const;
 export type SetupStep = (typeof SETUP_STEPS)[number];
 
@@ -142,21 +169,35 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
     text('defaultShift', 'Usual shift', 'A shift code from the Shifts file.'),
   ],
   'pm-plans': [
-    text('title', 'Plan name', 'Such as Quarterly PM.', true),
+    text(
+      'title',
+      'Plan name',
+      'Such as Quarterly PM. Leave empty on a PM type row, or to keep the name a plan already has.',
+    ),
     text('machineCode', 'Machine code', 'One machine. Leave empty to plan a whole machine type.'),
     text('category', 'Machine type', 'Every machine of this type. Fill this or Machine code.'),
+    text(
+      'pmType',
+      'PM type',
+      'Leave empty for the full PM. Otherwise a PM type from PM setup, such as Weekly lubrication, with a Machine code.',
+    ),
     {
       key: 'intervalDays',
       header: 'Every (days)',
       kind: 'number',
-      required: true,
-      help: 'How often the job repeats, in days. 90 is every quarter.',
+      help: 'How often the job repeats, in days. 90 is every quarter. A new full PM needs it; on a PM type row, empty keeps what the type says.',
+    },
+    {
+      key: 'hours',
+      header: 'Hours',
+      kind: 'number',
+      help: 'How long one PM takes, in hours, such as 1.5.',
     },
     {
       key: 'lastDoneOn',
       header: 'Last done on',
       kind: 'day',
-      help: 'A date like 2026-11-14. Leave empty if it was never done.',
+      help: 'A date like 2026-11-14. The next PM is counted from it. Leave empty if it was never done.',
     },
   ],
   glossary: [
@@ -170,7 +211,56 @@ export const SETUP_TEMPLATES: Record<SetupTemplateStep, readonly SetupColumn[]> 
       help: 'gu for Gujarati script, gu-Latn for Gujarati in English letters, en for English.',
     },
   ],
+  'pm-checklists': [
+    text(
+      'category',
+      'Machine type',
+      'VMC, HMC, Compressor and so on, as the machines list spells it.',
+      true,
+    ),
+    text(
+      'pmType',
+      'PM type',
+      'Leave empty for the full PM. Otherwise a PM type from PM setup that is set for this machine type.',
+    ),
+    text(
+      'section',
+      'Section',
+      'The part of the form the point sits in, such as Mechanical. Optional.',
+    ),
+    text('point', 'Point', 'What to check or measure, such as Spindle oil level.', true),
+    {
+      key: 'mandatory',
+      header: 'Must do',
+      kind: 'choice',
+      choices: YES_NO,
+      help: 'Yes means the PM cannot be closed without it. Leave empty for No.',
+    },
+    {
+      key: 'unit',
+      header: 'Unit',
+      kind: 'choice',
+      choices: PM_READING_UNITS,
+      help: 'Fill it when the point is a reading, such as mm or bar. Leave empty for a plain tick.',
+    },
+    {
+      key: 'min',
+      header: 'Min',
+      kind: 'number',
+      help: 'The lowest allowed reading. Needs a Unit.',
+    },
+    {
+      key: 'max',
+      header: 'Max',
+      kind: 'number',
+      help: 'The highest allowed reading. Needs a Unit.',
+    },
+  ],
+  ...SETUP_MORE_TEMPLATES,
+  ...SETUP_RULE_TEMPLATES,
 };
+
+export { SETUP_SAMPLES } from './setup-samples.js';
 
 /** The file name of a step's template: `argus-setup-machines.xlsx`. */
 export const setupTemplateFile = (step: SetupTemplateStep): string => `argus-setup-${step}.xlsx`;
@@ -189,8 +279,10 @@ export const SETUP_MAX_ROWS = 5000;
  * The lists a PDF can be read into (ADR 0136). Never People: names are removed from a document's text before it
  * leaves the server, so a list of people would come back as placeholders.
  */
-export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter((step) => step !== 'people');
-export type SetupDocumentStep = Exclude<SetupTemplateStep, 'people'>;
+export const SETUP_DOCUMENT_STEPS = SETUP_TEMPLATE_STEPS.filter(
+  (step) => step !== 'people' && step !== 'services',
+);
+export type SetupDocumentStep = Exclude<SetupTemplateStep, 'people' | 'services'>;
 export const isSetupDocumentStep = (step: string): step is SetupDocumentStep =>
   (SETUP_DOCUMENT_STEPS as readonly string[]).includes(step);
 /** One reading is one model call with a bounded answer, so a document is kept short. */
@@ -236,8 +328,19 @@ export const setupPreviewSchema = z
   .strict();
 export type SetupPreview = z.infer<typeof setupPreviewSchema>;
 
+/** A login a logins file made, with its one-time password: shown once after Load, never stored in clear. */
+export const setupHandoutSchema = z
+  .object({ person: z.string(), username: z.string(), password: z.string() })
+  .strict();
+export type SetupHandout = z.infer<typeof setupHandoutSchema>;
+
 export const setupApplySchema = z
-  .object({ batchId: z.guid(), step: z.enum(SETUP_TEMPLATE_STEPS), counts })
+  .object({
+    batchId: z.guid(),
+    step: z.enum(SETUP_TEMPLATE_STEPS),
+    counts,
+    handout: z.array(setupHandoutSchema).optional(),
+  })
   .strict();
 export type SetupApply = z.infer<typeof setupApplySchema>;
 
