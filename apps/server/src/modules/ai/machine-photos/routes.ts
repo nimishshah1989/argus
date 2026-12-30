@@ -49,7 +49,6 @@ const PLATE_OFF = 'Reading plates is off';
 const PLATE_WHY: Record<string, string> = {
   no_key: `${PLATE_OFF}: this server has no AI key.`,
   not_india: `${PLATE_OFF}: plate photos are read only by Claude on Amazon Bedrock in Mumbai, not set up here.`,
-  no_residency: `${PLATE_OFF}: the AI data-protection record is not filed yet.`,
   no_consent: `${PLATE_OFF}: this company has not recorded its consent for AI.`,
   switched_off: `${PLATE_OFF}: this company has it switched off in Settings > Company.`,
   cap_reached: `${PLATE_OFF}: this company has no monthly AI limit set.`,
@@ -81,7 +80,7 @@ export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Prom
   const india =
     ai.provider === 'bedrock' && ai.bedrockRegion === 'ap-south-1' && ai.model.startsWith('in.');
   if (!india) return off('not_india');
-  if (ai.production && ai.residencyRecord === null) return off('no_residency');
+  // ADR 0382 is the residency record for plate reading: production needs no AI_RESIDENCY_RECORD for it.
   if (await switchedOff(tx, tenantId)) return off('switched_off');
   const gate = await gateRealCalls(tx, tenantId, ai, 'machine_plate');
   return gate ? off(gate) : { available: true, reason: null };

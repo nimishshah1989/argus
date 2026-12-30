@@ -16,5 +16,5 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 - Live state (30 Dec 04:10Z): Bedrock keys stored for demo (SSM /argus-demo/bedrock-api-key) and Cosmos (secret
   uptimo/staging, 13 keys). Blocked on Nimish: Anthropic use-case form in Bedrock (both accounts), Anthropic billing
-  top-up before the lookup key. Cosmos is APP_ENV=production, so plate reading also needs AI_RESIDENCY_RECORD.
+  top-up before the lookup key. Cosmos is APP_ENV=production; ADR 0382 stands in for AI_RESIDENCY_RECORD for plate + lookup only.
 - Demo reset waits for the Floor Mode phone test. "Add photos" button on the machine page next.

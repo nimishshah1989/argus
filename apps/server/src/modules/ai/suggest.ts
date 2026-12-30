@@ -4,7 +4,7 @@ import { aiSuggestPayloadSchema, type AiOutcome, type AiSuggestPayload } from '@
 import { jobDb, withTenant } from '../../kernel/index.js';
 import { createRedactor, redactionTerms, type AiJson, type Redactor } from '../identity/index.js';
 import type { AiConfig } from './config.js';
-import { capReached, gateRealCalls } from './gates.js';
+import { CONSENT_FREE, capReached, gateRealCalls } from './gates.js';
 import { costMicroUsd, retryPlan } from './limits.js';
 import {
   AiProviderError,
@@ -319,8 +319,9 @@ async function call(
 
 /** The runtime a feature runs on: a lookup swaps in its own settings and provider (ADR 0380). */
 function routed(feature: AiFeature<unknown>, base: AiRuntime): AiRuntime | AiOutcome {
-  if (feature.route !== 'lookup')
-    return base.config.production && base.config.residencyRecord === null ? 'no_residency' : base;
+  // ADR 0382 is the residency record for the consent-free features; every other one needs the filed record.
+  const filed = base.config.residencyRecord !== null || CONSENT_FREE.includes(feature.name);
+  if (feature.route !== 'lookup') return base.config.production && !filed ? 'no_residency' : base;
   if (!base.lookup?.provider) return 'no_provider';
   return { ...base, config: base.lookup.config, provider: base.lookup.provider };
 }
