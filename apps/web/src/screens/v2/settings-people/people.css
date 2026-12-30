@@ -112,6 +112,35 @@ fieldset.v2-people-area {
 fieldset.v2-people-area > .v2-sub {
   margin: 6px 0 4px;
 }
+/* The box's title (a 52 px tick row in the legend) sits close to its On/Part pill, as close as the line under it. */
+fieldset.v2-people-area {
+  padding-top: 4px;
+}
+/* A laptop has a mouse: tick rows are 36 px with an even 4 px between them, the box on a wrapped label's first line.
+   A phone keeps the 52 px finger rows. */
+@media (min-width: 641px) {
+  fieldset.v2-people-area {
+    row-gap: 4px;
+  }
+  fieldset.v2-people-area > .v2-people-tick {
+    min-height: 36px;
+    align-items: flex-start;
+    padding-block: 6px;
+  }
+  fieldset.v2-people-area > .v2-people-tick > input {
+    margin-top: 3px;
+  }
+  /* "Who does this change?": two choices, as close as the ticks above. */
+  .v2-people-scope > .v2-target {
+    min-height: 36px;
+  }
+}
+/* The Level choices wrap to two rows on a phone; the rows are already 52 px, so no extra gap between them. */
+@media (max-width: 640px) {
+  .v2-people-levels {
+    row-gap: 0;
+  }
+}
 .v2-people-tick {
   display: flex;
   align-items: center;
