@@ -7,7 +7,7 @@ relayed by the coordinator). Rules are in ADR 0380.
 | Item                                             | Source                | v2    | Where in v2                                                                      |
 | ------------------------------------------------ | --------------------- | ----- | -------------------------------------------------------------------------------- |
 | Machine photo, shown wide, kept in Uptimo only   | Nimish 29 Dec, note 6 | new   | Step 1, saved to the machine's files                                             |
-| Plate photo                                      | Nimish 29 Dec         | new   | Step 1; read by Claude in Mumbai behind consent                                  |
+| Plate photo                                      | Nimish 29 Dec         | new   | Step 1; read by Claude in India, one line says so (ADR 0382)                     |
 | New machine's kind, code and type                | ADR 0380              | new   | Kind picker, then step 1                                                         |
 | Plate kept in view, tap to enlarge               | coordinator, note 2   | new   | Step 2, sticky at the top                                                        |
 | All values in one card, label small, value large | coordinator, note 3   | new   | Step 2 and step 3                                                                |
@@ -17,3 +17,4 @@ relayed by the coordinator). Rules are in ADR 0380.
 | Dealer listing marked weaker                     | coordinator, note 4   | new   | "Dealer listing, less sure"                                                      |
 | Many machines in a row                           | coordinator           | new   | "Add next machine" keeps the kind                                                |
 | From the machine's own page                      | coordinator           | later | Address `?photos=<machine id>` works; a button on the machine page comes next PR |
+| Company can switch AI reading off                | coordinator, 30 Dec   | new   | Settings > Company, switch "Read plate photos with AI" (on unless turned off)    |
