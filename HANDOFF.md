@@ -2,10 +2,7 @@
 
 ## Where this session stopped (30 Dec 2026, thread "Review and fix every screen's design")
 
-- Shared polish, round 11 (daytime, polish only): a kit table with no button in any row action cell (printed report
-  tables) no longer draws the empty 17 px action column with its divider (rhythm.css 36).
-- Rounds 1-10 (PRs 1252 to 1298) are merged or in CI. Next from LIST.md "Left for daytime": last column under the
-  pinned button, phone Logins Role under the row buttons.
+Daytime shared-parts round 12 (PR 1302): while a wide table hides columns under its pinned Open button, the pinned column casts a soft shadow (table-fit `data-more`, rhythm.css 37). Rounds 1294, 1296, 1298 and 1299 are merged; 1298 is live on all three sites, and 1299 is waiting for the release. Polish only.
 
 ## Next
 
