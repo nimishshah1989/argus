@@ -1,0 +1,1 @@
+Plate photos are now read by a model on Amazon Bedrock in Mumbai, and models are looked up online through Amazon Bedrock too; a value found online is shown only when our server has seen it on its page.

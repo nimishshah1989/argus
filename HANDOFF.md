@@ -4,18 +4,17 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR (1309): plate reading and model lookup need no company consent (ADR 0382)
+## This PR (1314): plate reading and the lookup on Bedrock models, page check (ADR 0383)
 
-- Nimish 30 Dec 04:05Z: public data, no consent needed. `CONSENT_FREE = ['machine_plate', 'model_lookup']` in
-  ai/gates.ts skips consent (and the production cap-setting rule; the monthly cap still applies via capReached).
-- Admin switch `features.plateReading` (on unless false) in Settings > Company; off = both readings refused in words,
-  "Add from photos" hidden. Plate note on step 1 says AI in India reads the photo.
-- Seed: plan/plate-rule-seed (ADR 0382, scope doc, plate-reading-rule.test.ts, ai-consent + company-spec tests).
+- Nimish 30 Dec 05:02Z: no Anthropic funding. Plates: Qwen3-VL (`qwen.qwen3-vl-235b-a22b`, Mumbai, trial 61/64).
+  Lookup: Nova 2 Lite Web Grounding (US, make+model). New `ai/converse.ts`, runtime route `plate`.
+- Every online value: server opens the cited page (`machine-photos/page-check.ts`), keeps it only if the page names the
+  model and prints the figure beside its unit. Seed: plan/lookup-bedrock-seed.
 
 ## Next
 
-- Live state (30 Dec 04:10Z): Bedrock keys stored for demo (SSM /argus-demo/bedrock-api-key) and Cosmos (secret
-  uptimo/staging, 13 keys). Blocked on Nimish: Anthropic use-case form in Bedrock (both accounts), Anthropic billing
-  top-up before the lookup key. Cosmos is APP_ENV=production; ADR 0382 stands in for AI_RESIDENCY_RECORD for plate + lookup only.
-- Demo reset waits for the Floor Mode phone test. "Add photos" button on the machine page next.
-- Also on main: ## This PR (1308): rupee amounts right-aligned like the other numbers - screens/v2/printed-page/table.ts: a rupee amount ("₹ 1.84 cr", "₹ 61.43 lakh", "₹ 83,432") counts as numeric (right-aligned) and sorts by the rupees it stands for. Printed text unchanged. Seen on Money Matters. - Daytime shared rounds live on all three sites (d42b4a3): 1294 empty commentary, 1296 Category 9rem, 1298 one d
+- Live (30 Dec 05:10Z): Bedrock key on demo (SSM /argus-demo/bedrock-api-key) and Cosmos/Resource (secret
+  uptimo/staging). Key IAM users need `bedrock:InvokeTool` on system-tool/amazon.nova_grounding (explicit deny today in
+  AmazonBedrockLimitedAccess): swap for a narrow policy, staging first, old policy saved. Claude on Bedrock waits on
+  Amazon's account check (form sent 04:57Z); nothing needs it now.
+- Then: live test on the demo, re-score on real plates from the plant, "Add photos" button on the machine page.
