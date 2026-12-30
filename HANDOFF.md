@@ -11,7 +11,7 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 - Cosmos and Resource never had the key, so they keep English, Hindi and Gujarati with no data change.
 - The demo (and its prospect trials) are written with it off; `company:new` turns it off unless the company
   language is Gujarati. An admin flips it in the `features` setting. Sound, alerts and who is called: unchanged.
-- Seed: plan/emergency-line-seed (apps/server/test/emergency-regional-line.test.ts).
+- Seed: plan/emergency-line-seed (apps/server/test/emergency-regional-line.test.ts). Screen: S73-emergency (words only).
 
 ## Blocked
 
