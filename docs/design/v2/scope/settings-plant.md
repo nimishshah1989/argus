@@ -49,3 +49,11 @@ Nothing removed. The same template and preview as company setup step 4.
 Round 3 of the design sweep (29 Dec 2026, polish only, nothing moved or removed from the page): see docs/loop/handoff/settings-polish.md.
 
 Round 5 of the design sweep (29 Dec 2026): a company with no machines sees "No machines yet." on the first step instead of a blank page.
+
+## Add from photos (30 Dec 2026, ADR 0380)
+
+| Item                    | Source   | v2  | Where in v2                                                          |
+| ----------------------- | -------- | --- | -------------------------------------------------------------------- |
+| Add machine from photos | ADR 0380 | new | `/settings/machines?photos=new` opens S91 inside Settings > Machines |
+
+Nothing moved or removed; the step cards and the head's buttons are unchanged.
