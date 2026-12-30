@@ -120,6 +120,19 @@ async function partOf(page: Page, title: string) {
 const noSidewaysScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
+/**
+ * Waits for the page's first chart in its two real steps, each with its own wait: the page draws it once the figures
+ * reply (about 2 s on the dev server), then the chart door loads ECharts and turns it ready (1-2 s more). One 5 s wait
+ * over both ran out under CI's parallel load (30 Dec), with nothing wrong on the page. Then the first ready chart is
+ * on screen, as before.
+ */
+async function firstChartReady(page: Page) {
+  const chart = page.locator('[data-chart-state]').first();
+  await expect(chart).toBeAttached();
+  await expect(chart).toHaveAttribute('data-chart-state', 'ready');
+  await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
+}
+
 test('BD % and PM split: its tab is pressed, the six figures, five tables and two charts are up, and the numbers are behind the charts', async ({
   page,
 }) => {
@@ -285,7 +298,7 @@ for (const theme of ['light', 'dark'] as const)
     test(`${screen}: axe finds nothing in ${theme}`, async ({ page }) => {
       await stub(page);
       await open(page, screen, theme);
-      await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
+      await firstChartReady(page);
       const { violations } = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
       expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' ')}`)).toEqual(
         [],
@@ -304,7 +317,7 @@ test('on a phone, opening every chart’s numbers never makes the page scroll si
   ]) {
     await page.setViewportSize({ width: 360, height: 800 });
     await page.goto(path);
-    await expect(page.locator('[data-chart-state="ready"]').first()).toBeVisible();
+    await firstChartReady(page);
     expect(await noSidewaysScroll(page), `${path} before`).toBe(true);
     // The explorer keeps the old pages' charts in "All the numbers" (ADR 0072): open every fold first.
     await openShowDetail(page, page.locator('[data-chart-state="ready"]').first());

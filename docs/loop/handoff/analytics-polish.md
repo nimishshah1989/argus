@@ -113,3 +113,12 @@ grey text.
   "25-12-2026", "1 days after", Fix Finder "28-12-2026".
 - Action Center: the colon after a nudge's leading machine chip ("TC-51 : 36.5 hrs") needs a seed: e2e
   analytics-action-center.spec.ts finds rows by "VC-3: repairs take ...".
+
+## Round 11 (30 Dec): flaky breakdown-pages gallery tests
+
+The axe and phone tests in apps/web/e2e/gallery/analytics-breakdown-pages.spec.ts failed about 1 run in 8 on gallery
+shard 1/4 ("element(s) not found" on the first ready chart). Not a slower page: code from 29 Dec afternoon (e58a635)
+fails the same way locally (5 of 39). Timing probe on the dev server: goto 2.2 s, first chart drawn 2.0 s later, ready
+1-2 s after that, so one 5 s wait was too tight. Seed plan/analytics-polish-r11-seed: helper `firstChartReady` waits
+for the chart to be drawn, then for it to turn ready, then the old check that the first ready chart is visible.
+65 of 65 local runs pass (4 workers, repeat 5).
