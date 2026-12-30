@@ -458,6 +458,13 @@ How to read an entry: **For** is what the part does. **Pick it when** says when 
 - **Key props:** `home` (the list the page belongs to).
 - **Used by:** machine page; kit: `drawer.tsx` (its look).
 
+### `RefLink` — `ref-link.tsx`
+
+- **For:** a reference in a table cell (a ticket ref in a machine's breakdown history). A page of the app opens through the router, so the page it opens has this one behind it and its Back returns here by name; outside addresses and API downloads stay plain links (ADR 0396 amendment).
+- **Pick it when:** a table cell links to another page. `EngineTable` already uses it for a cell's `href`.
+- **Key props:** `href`, `children`.
+- **Used by:** kit: `domain/engine-table.tsx`.
+
 ### `PlaceKeeper`, `useKeptState`, `useKeptScrollTop` — `place-keeper.tsx` (with `kept-place.ts`)
 
 - **For:** the reader's place kept per history entry (ADR 0206): `PlaceKeeper` (drawn once in `main.tsx`, inside the router) scrolls a page back to where it was on Back or Forward, once its content is tall enough, and forgets the lost future on a new visit; `useKeptState` is `useState` that Back brings back (table search, chip, sort, rows drawn, an opened `ShowDetail`); `useKeptScrollTop` keeps a box's own scroll (a table).
