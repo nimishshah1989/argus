@@ -15,6 +15,8 @@ export interface AiConfig {
   bedrockRegion?: string;
   /** Micro-USD one web search costs; unset is Anthropic's price (limits.ts). */
   searchMicroUsd?: number;
+  /** An AWS access key the calls are signed with (SigV4) instead of the Bedrock key (ADR 0383, the lookup only). */
+  signing?: { accessKeyId: string; secretAccessKey: string };
 }
 
 type Env = Record<string, string | undefined>;
@@ -160,9 +162,17 @@ export function aiPlateConfigFromEnv(env: Env): AiConfig | null {
 export function aiLookupConfigFromEnv(env: Env): AiConfig | null {
   // Off until the server is told: on 30 Dec the organisation's region rule denied Bedrock keys in the US (ADR 0383).
   if (present(env.AI_LOOKUP) !== 'on') return null;
-  const config = converseConfig(env, 'AI_LOOKUP', {
+  // That rule allows signed calls, so a lookup access key, when set, signs them in place of the Bedrock key.
+  const accessKeyId = present(env.AWS_LOOKUP_ACCESS_KEY_ID);
+  const secretAccessKey = present(env.AWS_LOOKUP_SECRET_ACCESS_KEY);
+  const signing = accessKeyId && secretAccessKey ? { accessKeyId, secretAccessKey } : null;
+  const keyed = signing
+    ? { ...env, AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: accessKeyId! }
+    : env;
+  const config = converseConfig(keyed, 'AI_LOOKUP', {
     model: LOOKUP_DEFAULT_MODEL,
     region: 'us-east-1',
   });
-  return config ? { ...config, searchMicroUsd: GROUNDING_MICRO_USD } : null;
+  if (!config) return null;
+  return { ...config, searchMicroUsd: GROUNDING_MICRO_USD, ...(signing ? { signing } : {}) };
 }

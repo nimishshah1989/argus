@@ -144,8 +144,10 @@ runs the one release named in `image_tag`.
 - **AI (ADR 0380, 0381, 0383):** the reset switches Amazon Bedrock on only when `/argus-demo/bedrock-api-key`,
   `/argus-demo/ai-price-input` and `/argus-demo/ai-price-output` (US dollars per million tokens, from Bedrock's price
   page) are all set. That one key serves plate photos (Qwen3-VL in Mumbai), the online model lookup (Amazon Nova with
-  Web Grounding, make and model only) and every other AI feature. No Anthropic key is used. The key's IAM user needs
-  `bedrock:InvokeTool` on the `amazon.nova_grounding` system tool for the lookup. The invented demo company has AI
+  Web Grounding, make and model only) and every other AI feature. No Anthropic key is used. The lookup signs its calls
+  with its own access key (`/argus-demo/lookup-access-key-id` and `/argus-demo/lookup-secret-access-key`, IAM user
+  `uptimo-lookup`, policy `uptimo-bedrock-runtime`, replaced every 90 days), because the organisation's region rule
+  denies Bedrock keys in the US. The invented demo company has AI
   consent; trials do not. Set each from a hidden prompt, never in a file or on a command line: `read -rs v; printf %s
 "$v" | aws ssm put-parameter --type SecureString --overwrite --name /argus-demo/bedrock-api-key --value
 file:///dev/stdin; unset v`, then reset.
