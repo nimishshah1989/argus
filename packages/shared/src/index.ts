@@ -18,6 +18,7 @@ export * from './speech.js';
 export * from './audit.js';
 export * from './dashboards.js';
 export * from './emergency.js';
+export * from './emergency-line.js';
 export * from './feedback.js';
 export * from './floor.js';
 export * from './floor-replies.js';

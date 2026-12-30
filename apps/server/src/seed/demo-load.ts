@@ -39,6 +39,7 @@ import {
   demoPlant,
 } from './demo-data.js';
 import { demoModels } from './demo-specs.js';
+import { withEmergencyLine } from './emergency-line.js';
 
 /**
  * Creates or rebuilds the demo company. It lives in a database of its own: the command refuses a database that
@@ -178,8 +179,12 @@ async function writePlant(owner: Pool, options: DemoOptions): Promise<string> {
     if (carried.length > 0) await restoreReports(client, tenantId, carried);
     await insertListItems(client, tenantId, plant.lists);
     await insertShifts(client, tenantId, plant.shifts);
-    const settings = settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>
-      key === 'language' ? [key, 'en'] : [key, value],
+    // The emergency screens show English and Hindi; Gujarati is for a company that asks (Nimish, 30 Dec).
+    const settings = withEmergencyLine(
+      settingsFor(plant.teamShifts).map(([key, value]): [string, unknown] =>
+        key === 'language' ? [key, 'en'] : [key, value],
+      ),
+      false,
     );
     // Voice notes are read by Sarvam on the demo as on Cosmos; the server still needs SARVAM_API_KEY, else the
     // phone's own recogniser is used. The demo's speakers are invented and no audio is kept.

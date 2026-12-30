@@ -16,6 +16,7 @@ import {
 import { prime } from './alarm.js';
 import { useHold, useNow } from './hold.js';
 import { clock, newPressKey, responderNames, type Words } from './model.js';
+import { useFloorWords } from './words.js';
 import './emergency.css';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -34,6 +35,7 @@ function useWhere() {
 /** The big round button: hold it 3 s; the ring fills while held. */
 function HoldButton({ onDone, busy }: { onDone: () => void; busy: boolean }) {
   const { t } = useTranslation();
+  const word = useFloorWords();
   const { holding, handlers } = useHold(() => {
     prime();
     onDone();
@@ -43,23 +45,21 @@ function HoldButton({ onDone, busy }: { onDone: () => void; busy: boolean }) {
       type="button"
       className="v2-em-hold"
       data-holding={holding || undefined}
-      aria-label={t('emergency.tri.hold')}
+      aria-label={word.hold}
       aria-busy={busy || undefined}
       {...handlers}
     >
       <svg className="v2-em-ring" viewBox="0 0 100 100" aria-hidden>
         <circle cx="50" cy="50" r="46" pathLength="100" />
       </svg>
-      <span className="v2-em-hold-word">
-        {busy ? t('emergency.hold.sending') : t('emergency.tri.hold')}
-      </span>
+      <span className="v2-em-hold-word">{busy ? t('emergency.hold.sending') : word.hold}</span>
     </button>
   );
 }
 
 /** The four types, as big buttons; the chosen one is filled. */
 function Kinds(p: { now: string; busy: boolean; onPick: (kind: string) => void }) {
-  const { t } = useTranslation();
+  const word = useFloorWords();
   return (
     <div className="v2-em-kinds">
       {EMERGENCY_PICKABLE.map((k) => (
@@ -72,7 +72,7 @@ function Kinds(p: { now: string; busy: boolean; onPick: (kind: string) => void }
           disabled={p.busy}
           onClick={() => p.onPick(k)}
         >
-          {t(`emergency.tri.${k}`)}
+          {word[k]}
         </button>
       ))}
     </div>
@@ -81,6 +81,7 @@ function Kinds(p: { now: string; busy: boolean; onPick: (kind: string) => void }
 
 /** After the alert is out: what it is, who is coming, and "pressed by mistake" for 15 s. */
 function Sent({ detail, t }: { detail: EmergencyDetail; t: Words }) {
+  const word = useFloorWords();
   const client = useQueryClient();
   const id = detail.emergency.id;
   const live = useQuery({
@@ -103,7 +104,7 @@ function Sent({ detail, t }: { detail: EmergencyDetail; t: Words }) {
   return (
     <>
       <p className="v2-em-sent" role="status">
-        <strong>{t('emergency.tri.sent')}</strong>
+        <strong>{word.sent}</strong>
         <span>{t('emergency.sentAt', { time: clock(e.raisedAt) })}</span>
       </p>
       <p>{t('emergency.kind.ask')}</p>
@@ -120,7 +121,7 @@ function Sent({ detail, t }: { detail: EmergencyDetail; t: Words }) {
       {mayUndo ? (
         <div>
           <Button disabled={mistake.isPending} onClick={() => mistake.mutate()}>
-            {t('emergency.tri.mistake')}
+            {word.mistake}
           </Button>
           <p className="v2-sub">{t('emergency.mistake.help', { seconds: 15 })}</p>
         </div>
@@ -132,6 +133,7 @@ function Sent({ detail, t }: { detail: EmergencyDetail; t: Words }) {
 /** S73 screen 1 (`/emergency`): hold to raise; NOT SENT in red when the phone could not reach the server. */
 export function RaiseView() {
   const { t } = useTranslation();
+  const word = useFloorWords();
   const navigate = useNavigate();
   const where = useWhere();
   const key = useRef(newPressKey());
@@ -140,7 +142,7 @@ export function RaiseView() {
   });
   return (
     <main className="v2-em-page">
-      <h1 className="v2-em-title">{t('emergency.tri.title')}</h1>
+      <h1 className="v2-em-title">{word.title}</h1>
       {raise.isSuccess ? (
         <Sent detail={raise.data} t={t as unknown as Words} />
       ) : (
@@ -152,14 +154,14 @@ export function RaiseView() {
           </p>
           {raise.isError ? (
             <div className="v2-em-failed" role="alert">
-              <strong>{t('emergency.tri.notSent')}</strong>
+              <strong>{word.notSent}</strong>
               <span>{t('emergency.notSent.help')}</span>
             </div>
           ) : null}
         </>
       )}
       <Button onClick={() => navigate(-1)}>
-        {raise.isSuccess ? t('emergency.leave') : t('emergency.tri.cancel')}
+        {raise.isSuccess ? t('emergency.leave') : word.cancel}
       </Button>
     </main>
   );
@@ -171,10 +173,11 @@ export function RaiseView() {
  */
 export function AlertLanding() {
   const { t } = useTranslation();
+  const word = useFloorWords();
   const navigate = useNavigate();
   return (
     <main className="v2-em-page">
-      <h1 className="v2-em-title">{t('emergency.tri.title')}</h1>
+      <h1 className="v2-em-title">{word.title}</h1>
       <p className="v2-em-help">{t('emergency.landing')}</p>
       <Button primary onClick={() => navigate('/', { replace: true })}>
         {t('emergency.leave')}
