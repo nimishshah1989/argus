@@ -14,7 +14,11 @@ export function tabWords(pathname: string, search: string): MessageKey | null {
   const { section } = found;
   // The Breakdown explorer and its first item share an address: the page is the item the second row marks.
   const tab = section.tabs.find((t) => t.under && t.to === found.tab.to) ?? found.tab;
-  if (tab.to.split('?')[0] !== pathname) return null;
+  const [path = '', query = ''] = tab.to.split('?');
+  if (path !== pathname) return null;
+  // A group page holds other screens at its own address (the Fix Finder under the Breakdown log): each keeps its name.
+  const screen = new URLSearchParams(search).get('screen');
+  if (screen && new URLSearchParams(query).get('screen') !== screen) return null;
   if (tab.hidden && !tab.under) return null;
   const drawn = section.tabs.filter((t) => !t.hidden);
   if (drawn.length < 2 && !tab.under) return null;
