@@ -64,7 +64,7 @@ class UsageWatchService : Service() {
     private var swept = false
     private var notesMissingLogged = false
     private var callButtonUntil = 0L
-    private var lastConfigAt = System.currentTimeMillis()
+    private var lastConfigAt = 0L // settings are pulled on the first heartbeat after each start
     private var dndAccessOffLogged = false
 
     private val tick = object : Runnable {

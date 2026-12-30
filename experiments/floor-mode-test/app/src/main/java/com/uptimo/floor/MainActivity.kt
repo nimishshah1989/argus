@@ -45,10 +45,17 @@ class MainActivity : AppCompatActivity() {
         ticker.removeCallbacks(tick)
     }
 
+    private var lastConfigFetch = 0L
+
     override fun onResume() {
         super.onResume()
         ticker.removeCallbacks(tick); ticker.postDelayed(tick, 10_000)
         if (!prefs.consented) return
+        // Opening the app pulls the company's settings, at most once a minute: a config change the server
+        // didn't mark with a new version (a server update) still reaches the phone (emulator, 30 Dec).
+        if (prefs.linked && System.currentTimeMillis() - lastConfigFetch > 60_000) {
+            lastConfigFetch = System.currentTimeMillis(); Link.fetchConfigSoon(this)
+        }
         refresh()
         if (intent.getBooleanExtra(EXTRA_SCAN, false)) {
             intent.removeExtra(EXTRA_SCAN)
