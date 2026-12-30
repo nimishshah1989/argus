@@ -45,7 +45,14 @@ describe('Fix Finder from the engine reply', () => {
       '57 similar breakdowns found, typically down 1.3 hrs.',
     );
     expect(model.source).toBe(
-      'Source: the breakdown log, production machines, PM left out. Records to 11-Nov-2026.',
+      'Source: the breakdown log, CNC machines only, PM left out. Records to 11-Nov-2026.',
+    );
+  });
+
+  it('says the table lists only the closest cases when the engine counted more than it printed', () => {
+    expect(model.cases.length).toBeLessThan(57);
+    expect(model.verdict.headline[1]!.text).toBe(
+      ` The ${model.cases.length} closest are listed below.`,
     );
   });
 

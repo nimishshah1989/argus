@@ -41,7 +41,8 @@ export const analyticsV2TodayEn = {
   'v2d.fig.total-breakdowns.what': 'breakdowns logged, planned maintenance left out',
   'v2d.fig.total-breakdowns.more': 'Counted over every record in the log, not just this year.',
   'v2d.fig.total-downtime-hours.what': 'hours machines were stopped by breakdowns',
-  'v2d.fig.total-downtime-hours.more': 'Summed over every record in the log, not just this year.',
+  'v2d.fig.total-downtime-hours.more':
+    'Summed over every record in the log and every machine, utilities and DG sets included, not just this year. Problem analysis and Money Matters count CNC machines only, so their hours are lower.',
   'v2d.fig.pm-hours.what': 'hours spent on planned maintenance',
   'v2d.fig.pm-hours.more': 'Summed over every record in the log.',
   'v2d.fig.no-downtime-hours.what': 'breakdown hours repaired outside production time',
