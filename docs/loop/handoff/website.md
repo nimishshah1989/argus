@@ -1,4 +1,30 @@
-# Handoff: public website, "In testing" removed (30 Dec 2026)
+# Handoff: public website, faster loading + ₹1,000 screens + new film + new Home line (30 Dec 2026)
+
+- Live before this PR: 9dc3edd (contact = Aakash, "In testing" removed), deployed 07:5xZ, invalidation
+  IDGZ5CWT4X9CP7YTYEPAP5TXHF. Backup: Mac `~/argus-backups/website-live-202612301316`, bucket `_live-202612301316/`.
+- Faster loading (Nimish 07:27Z asked; coordinator timed the live site):
+  - `Archivo.ttf` (658 KB) -> `Archivo.woff2` (91 KB): same variable font (wght 100-900, wdth 62-125), cut to Latin,
+    Latin-1, punctuation, arrows, ₹ (`pyftsubset ... --flavor=woff2`). No preload: on slow 4G it made first paint
+    later on inside pages.
+  - Step-player pictures are cut to the part the page can show (`img/c/`, 3.4 MB -> 0.8 MB). Tool:
+    `marketing/website-v3/tools/slim.py`, run after `gen.py`; it rewrites the steps' fractions and keeps a manifest
+    so it can run again. 85 pictures nothing uses any more were dropped from the repo copy.
+  - Step-player pictures and clips load only when within ~600-800 px of the screen (`site.js`); clips are
+    `preload="none"` until then. Hidden (phone-only / desk-only) players never load.
+  - Slow 4G (1.6 Mbps, 150 ms) on a 390 px phone, local copy: Home load 19.0 s -> 3.1 s (1.65 MB -> 0.56 MB),
+    Breakdowns 15.7 s -> 3.6 s, Plant heads 10.4 s -> 2.6 s. First paint about the same (1.2-1.7 s).
+  - Home hero: the old line fades out (0.25 s) before the next fades in (after 0.3 s). At 390 px with 4x CPU
+    slowdown the second line's opacity during a change was 0.50 before, 0.00 now.
+- ₹1,000 an hour (Bhaven via Nimish 07:04Z): Money Matters, Compare and the money clip retaken on the Mac's local
+  demo. Money Matters' total (₹6.19 lakh, 619 h) is not in any crop (the morning's clip tickets added 2 h; the
+  brochure says 617 h). Compare's cards changed order (no Availability row), so its alt text and lead changed.
+- Film: the new master from the film thread (no demo tag, "Kind" heading fixed, Aakash end card), 1280x720,
+  8.5 MB, `day.mp4?v=20261230d`. Inside-page film scenes are unchanged.
+- Home line, title and description now use Nimish's wording (07:50Z): "Uptimo: Maintenance Intelligence Platform
+  for Shopfloors, by Parallax India". The stray `claude:search` meta (preview-only) is gone.
+- Next: Hindi in place of Gujarati across the site (Nimish 07:51Z); the film thread is making a Hindi film.
+
+# Earlier: public website, "In testing" removed (30 Dec 2026)
 
 - Nimish, 30 Dec 07:22Z: remove the "In testing" wording everywhere. On the website it appeared three times, all on
   Safety: the page description, the lead, and the badge on "Phone-free shift". It now reads "a phone-free shift on
