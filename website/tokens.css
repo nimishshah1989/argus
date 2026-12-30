@@ -1,0 +1,89 @@
+/* Uptimo website. Brand values live in :root only, so the brand thread's
+   colours and fonts swap in here without touching the rest. */
+/* Every colour lives in this file; site.css uses only var(--…). */
+:root {
+  /* Brand v2 tokens, from /mnt/project-files/brand/uptimo-tokens.css (29 Dec). Swap here only. */
+  --ground: #f4f5f3; /* paper */
+  --paper: #ffffff;
+  --mist: #e8ecea; /* quiet band: paper one step down */
+  --ink: #0c1716;
+  --ink-2: #3b4341; /* unlit lamp; strong secondary text */
+  --ink-3: #5b6563; /* slate */
+  --line: #d9dddb;
+  --teal: #0c1716; /* brand v2.1: ink for actions, dark panels and buttons (Bay dropped) */
+  --teal-deep: #2b3634;
+  --lamp: #3dbe3a; /* go: the lit running lamp. Fills only, never text on light */
+  --go-text: #0a7a42;
+  --unlit: #3b4341;
+  --stop: #ee4433;
+  --stop-text: #c42a20;
+  --wait: #f2a007;
+  --wait-text: #8f5b00;
+  --work: #f2a007;
+  --fixed: #3dbe3a;
+  --night: #0c1716;
+  --night-2: #17211f;
+  --night-3: #2b3634;
+  --night-ink: #f4f5f3;
+  --night-ink-2: #a3acaa;
+  --m-top: #ffffff;
+  --m-front: #dfe3e1;
+  --m-side: #c6cdca;
+  --display: 'Archivo', system-ui, sans-serif;
+  --body: 'Archivo', system-ui, sans-serif;
+  --gu: 'Noto Sans Gujarati', 'Archivo', sans-serif;
+  --hi: 'Noto Sans Devanagari', 'Archivo', sans-serif;
+  --r: 8px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+}
+:root {
+  --a-0-0-0-05: rgba(0, 0, 0, 0.05);
+  --a-0-0-0-06: rgba(0, 0, 0, 0.06);
+  --a-0-0-0-08: rgba(0, 0, 0, 0.08);
+  --a-0-0-0-25: rgba(0, 0, 0, 0.25);
+  --a-0-0-0-35: rgba(0, 0, 0, 0.35);
+  --a-0-0-0-5: rgba(0, 0, 0, 0.5);
+  --a-12-23-22-06: rgba(12, 23, 22, 0.06);
+  --a-12-23-22-07: rgba(12, 23, 22, 0.07);
+  --a-12-23-22-1: rgba(12, 23, 22, 0.1);
+  --a-12-23-22-12: rgba(12, 23, 22, 0.12);
+  --a-12-23-22-2: rgba(12, 23, 22, 0.2);
+  --a-12-23-22-25: rgba(12, 23, 22, 0.25);
+  --a-12-23-22-35: rgba(12, 23, 22, 0.35);
+  --a-12-23-22-45: rgba(12, 23, 22, 0.45);
+  --a-12-23-22-5: rgba(12, 23, 22, 0.5);
+  --a-12-23-22-6: rgba(12, 23, 22, 0.6);
+  --a-12-23-22-7: rgba(12, 23, 22, 0.7);
+  --a-212-42-31-15: rgba(212, 42, 31, 0.15);
+  --a-212-42-31-6: rgba(212, 42, 31, 0.6);
+  --a-238-68-51-6: rgba(238, 68, 51, 0.6);
+  --a-255-255-255-12: rgba(255, 255, 255, 0.12);
+  --a-61-190-58-0: rgba(61, 190, 58, 0);
+  --a-61-190-58-45: rgba(61, 190, 58, 0.45);
+  --a-61-190-58-55: rgba(61, 190, 58, 0.55);
+  --x-000: #000;
+  --x-0c1716: #0c1716;
+  --x-0e0e0e: #0e0e0e;
+  --x-173e85: #173e85;
+  --x-2a2a2a: #2a2a2a;
+  --x-2a3331: #2a3331;
+  --x-5d6664: #5d6664;
+  --x-7a4b00: #7a4b00;
+  --x-7d140d: #7d140d;
+  --x-7d7a74: #7d7a74;
+  --x-8a867e: #8a867e;
+  --x-9aa3a1: #9aa3a1;
+  --x-9e1b12: #9e1b12;
+  --x-b3200f: #b3200f;
+  --x-e1f4e0: #e1f4e0;
+  --x-e3f4e2: #e3f4e2;
+  --x-f0473b: #f0473b;
+  --x-fde7e4: #fde7e4;
+  --x-fdf0d3: #fdf0d3;
+  --x-ffd9d4: #ffd9d4;
+  --x-ffe3b0: #ffe3b0;
+  --x-fff: #fff;
+  --x-fff1d6: #fff1d6;
+  --x-fff6e4: #fff6e4;
+}
