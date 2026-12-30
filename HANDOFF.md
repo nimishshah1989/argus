@@ -4,13 +4,11 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR: online values proved by their page; plate request no longer stopped (ADR 0384)
+## This PR: sister models on one page give blank unless tied to the exact model (ADR 0384 item 6)
 
-- Demo test 30 Dec ~06:30Z: Nova cited nothing when answering in JSON, so every lookup value was dropped; a null entry
-  refused a whole answer; the plate task's word "floor" (the demo floor login) tripped the redaction scan.
-- Now: candidates need an https page and a quote; `checkOnPages` opens each page once and keeps the first backed value
-  per spec; null/empty entries skipped in the schema; plate task reworded. Versions plate.3 / lookup.3.
-- Seed: plan/lookup-page-proof-seed (ADR 0384, machine-plate.test.ts, lookup-on-bedrock.test.ts).
+- Coordinator review of 1320: a dealer page naming VF-2 and VF-3/VF-2SS could pass a sister's figure. Now
+  `familyMentions` finds same-letters-then-number models; with a sister on the page the nearest model named before
+  the figure must be the exact one, else blank. Seed: plan/lookup-sister-seed. 1320 merged (cd22556f3).
 
 ## Blocked
 
