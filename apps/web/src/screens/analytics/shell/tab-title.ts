@@ -1,5 +1,5 @@
 import type { MessageKey } from '@uptimo/shared/i18n';
-import { locate } from './shell-data.js';
+import { locate, type ShellTab } from './shell-data.js';
 
 /**
  * The words of the tab that opened this page, when the page's own title says something else (Nimish, 30 Dec 2026:
@@ -14,15 +14,21 @@ export function tabWords(pathname: string, search: string): MessageKey | null {
   const { section } = found;
   // The Breakdown explorer and its first item share an address: the page is the item the second row marks.
   const tab = section.tabs.find((t) => t.under && t.to === found.tab.to) ?? found.tab;
-  const [path = '', query = ''] = tab.to.split('?');
-  if (path !== pathname) return null;
-  // A group page holds other screens at its own address (the Fix Finder under the Breakdown log): each keeps its name.
-  const screen = new URLSearchParams(search).get('screen');
-  if (screen && new URLSearchParams(query).get('screen') !== screen) return null;
-  if (tab.hidden && !tab.under) return null;
+  if (!isTabPage(tab, pathname, search)) return null;
+  if (tab.under) return tab.label;
   const drawn = section.tabs.filter((t) => !t.hidden);
-  if (drawn.length < 2 && !tab.under) return null;
-  return tab.label;
+  return tab.hidden || drawn.length < 2 ? null : tab.label;
+}
+
+/**
+ * Whether the page is the tab's own page. A group page holds other screens at its own address (the Fix Finder under
+ * the Breakdown log): each keeps its name. Any other page ignores a stray ?screen= (an old PM link opens Planned work).
+ */
+function isTabPage(tab: ShellTab, pathname: string, search: string): boolean {
+  const [path = '', query = ''] = tab.to.split('?');
+  if (path !== pathname) return false;
+  const screen = new URLSearchParams(search).get('screen');
+  return !tab.group || !screen || new URLSearchParams(query).get('screen') === screen;
 }
 
 /** The header's title: the tab's words when the page's own title does not already hold them ("Monthly report" for Monthly). */
