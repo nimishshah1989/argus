@@ -210,9 +210,34 @@ export function backs(text: string, model: string, key: SpecKey, value: number |
   const number = `(?<![\\d.,])${figure(value)}(?![\\d])`;
   const near = new RegExp(
     `${number}.{0,12}?\\b(?:${unit})\\b|\\b(?:${unit})\\b.{0,20}?${number}`,
-    'i',
+    'gi',
   );
-  return near.test(text);
+  const family = familyMentions(text, wanted);
+  // ADR 0384 item 6: with a sister model on the page, the nearest model named before the figure must be this one.
+  if (family.every((m) => m.exact)) return near.test(text);
+  return [...text.matchAll(near)].some(
+    (m) => family.filter((f) => f.at <= m.index).pop()?.exact === true,
+  );
+}
+
+const SEP = '[\\s\\-._/\\\\]*';
+const literal = (c: string): string => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Where a page names models of this one's family: the same letters, then a number (VF-2, VF-3, VF-2SS). Each mention
+ * says whether it is this exact model, written any way ("VF 2", "vf2") but never inside a longer name. A model that
+ * is not letters-then-number has no family to find.
+ */
+export function familyMentions(text: string, key: string): { at: number; exact: boolean }[] {
+  const stem = /^[A-Z]+/.exec(key)?.[0] ?? '';
+  if (stem.length < 2 || !/\d/.test(key.charAt(stem.length))) return [];
+  const letters = [...stem].map(literal).join(SEP);
+  const family = new RegExp(`(?<![A-Za-z0-9])${letters}${SEP}[0-9]`, 'gi');
+  const exact = new RegExp(`^${[...key].map(literal).join(SEP)}(?![A-Za-z0-9])`, 'i');
+  return [...text.matchAll(family)].map((m) => ({
+    at: m.index,
+    exact: exact.test(text.slice(m.index)),
+  }));
 }
 
 /** Every value checked against its own page; a page is fetched once however many values cite it. */
@@ -224,6 +249,8 @@ export async function checkOnPages<T extends { key: SpecKey; value: number | str
   const pages = new Map<string, Promise<string | null>>();
   const kept: T[] = [];
   for (const item of found) {
+    // ADR 0384: the first value its page backs wins its spec; a later one is not even opened.
+    if (kept.some((k) => k.key === item.key)) continue;
     if (!pages.has(item.url)) pages.set(item.url, pageText(item.url, fetchPage));
     const text = await pages.get(item.url)!;
     if (text !== null && backs(text, model, item.key, item.value)) kept.push(item);

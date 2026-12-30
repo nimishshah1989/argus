@@ -18,6 +18,13 @@ import {
   type Fetched,
   type PageFetch,
 } from '../src/modules/ai/machine-photos/page-check.js';
+import {
+  LOOKUP_PROMPT_VERSION,
+  PLATE_PROMPT_VERSION,
+  PLATE_TASK,
+} from '../src/modules/ai/machine-photos/features.js';
+import { createRedactor } from '../src/modules/identity/redact.js';
+import { PLATE_FIELDS } from '@uptimo/shared/machine-plate';
 
 /** ADR 0383: Qwen3-VL in Mumbai reads plates, Nova with Web Grounding looks models up, every value checked on its page. */
 const BEDROCK = { AI_PROVIDER: 'bedrock', AWS_BEARER_TOKEN_BEDROCK: 'fake-key-for-tests' };
@@ -239,5 +246,76 @@ describe('the server opens only public HTTPS pages', () => {
     expect(kept.map((f) => f.key)).toEqual(['swingDiameter']);
     expect(dropped).toBe(1);
     expect(opened).toBe(1);
+  });
+  it('keeps the first value per spec its page backs, and tries the next one when a page does not (ADR 0384)', async () => {
+    const opened: string[] = [];
+    const fetchPage: PageFetch = async (url) => {
+      opened.push(url.hostname);
+      return url.hostname === 'maker.example'
+        ? page(200, 'text/html', '<p>ACME TL500: swing 1250 mm</p>')
+        : page(200, 'text/html', '<p>ACME TL500 lathe: spindle 37 kW, swing 1200 mm</p>');
+    };
+    const found = [
+      { key: 'spindlePower' as const, value: 37, url: 'https://maker.example/tl500' },
+      { key: 'spindlePower' as const, value: 37, url: 'https://dealer.example/tl500' },
+      { key: 'swingDiameter' as const, value: 1250, url: 'https://maker.example/tl500' },
+      { key: 'swingDiameter' as const, value: 1200, url: 'https://dealer.example/tl500' },
+    ];
+    const { kept, dropped } = await checkOnPages(found, 'TL500', fetchPage);
+    expect(kept.map((f) => [f.key, f.value, new URL(f.url).hostname])).toEqual([
+      ['spindlePower', 37, 'dealer.example'],
+      ['swingDiameter', 1250, 'maker.example'],
+    ]);
+    expect(dropped).toBe(2);
+    expect(opened).toEqual(['maker.example', 'dealer.example']);
+  });
+});
+
+describe('the plate request passes the redaction scan', () => {
+  it('names no common login word in its fixed words (ADR 0384: the demo floor login "floor" stopped it)', () => {
+    const redactor = createRedactor({
+      names: [],
+      shortNames: [],
+      phones: [],
+      usernames: ['floor', 'board', 'desk', 'plant', 'operator', 'admin'],
+      tenantName: 'Demo Works',
+      firstNames: [],
+    });
+    expect(redactor.leaks(PLATE_TASK + '\n' + JSON.stringify({ fields: [...PLATE_FIELDS] }))).toBe(
+      false,
+    );
+    expect(PLATE_PROMPT_VERSION).toBe('plate.3');
+    expect(LOOKUP_PROMPT_VERSION).toBe('lookup.3');
+  });
+});
+
+describe('a page that names sister models (ADR 0384 item 6)', () => {
+  it('keeps a figure only when the nearest model before it is the exact one', () => {
+    const own =
+      'Haas VF-2 vertical mill. Spindle 8,100 rpm. Travel X 762 mm. Compare with the VF-2SS: 12,000 rpm.';
+    expect(backs(own, 'VF-2', 'spindleSpeed', 8100)).toBe(true);
+    expect(backs(own, 'VF-2', 'spindleSpeed', 12000)).toBe(false);
+    expect(backs(own, 'VF-2', 'xTravel', 762)).toBe(true);
+  });
+  it('gives blank for a table that lists the models side by side', () => {
+    const table =
+      'Model VF-2 VF-3 VF-4 X travel 762 mm 1016 mm 1270 mm Spindle 8100 rpm 8100 rpm 8100 rpm';
+    expect(backs(table, 'VF-2', 'xTravel', 762)).toBe(false);
+    expect(backs(table, 'VF-3', 'xTravel', 1016)).toBe(false);
+  });
+  it('reads the exact model in other spellings and never inside a longer name', () => {
+    const page = 'NLX 2500SY: chuck 10 in. NLX2500: max turning length 705 mm.';
+    expect(backs(page, 'NLX 2500', 'turningLength', 705)).toBe(true);
+    expect(
+      backs(
+        'NLX 2500SY: max turning length 705 mm. Also sold as NLX 2500.',
+        'NLX 2500',
+        'turningLength',
+        705,
+      ),
+    ).toBe(false);
+  });
+  it('keeps the plain rule when the page names no sister', () => {
+    expect(backs('Haas VF-2 with VFD drive: travel 762 mm', 'VF-2', 'xTravel', 762)).toBe(true);
   });
 });
