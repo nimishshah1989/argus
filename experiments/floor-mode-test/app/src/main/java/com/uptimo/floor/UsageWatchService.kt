@@ -246,7 +246,20 @@ class UsageWatchService : Service() {
             Link.record(this, "app_was_off", org.json.JSONObject().put("seconds", (gap ?: 0) / 1000)
                 .put("reason", reasonCode ?: org.json.JSONObject.NULL))
         }
+        if (reasonCode == "crash") noteCrash(p, now)
         p.lastAlive = now
+    }
+
+    /** Three crashes within 5 minutes: tell HR at once as a failed phone check, not only in the log. */
+    private fun noteCrash(p: Prefs, now: Long) {
+        val recent = (p.crashTimes + now).filter { now - it < 5 * 60_000L }
+        p.crashTimes = recent
+        if (recent.size >= 3) {
+            p.logAtMostEvery("crashloop", 600_000, "Floor Mode keeps crashing (${recent.size} times in 5 min)")
+            Link.record(this, "phone_check", org.json.JSONObject().put("passed", false)
+                .put("failed", org.json.JSONArray(listOf("crash_loop"))).put("android", Build.VERSION.RELEASE)
+                .put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("appVersion", BuildConfig.VERSION_NAME))
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -504,7 +517,8 @@ class UsageWatchService : Service() {
                 Link.record(this, "protection_off", org.json.JSONObject().put("what", "overlay")) }
             return
         }
-        if (overlayMissingLogged) Link.record(this, "protection_on", org.json.JSONObject().put("what", "overlay"))
+        if (overlayMissingLogged) { Prefs(this).log("Display over other apps is back ON")
+            Link.record(this, "protection_on", org.json.JSONObject().put("what", "overlay")) }
         overlayMissingLogged = false
         val dm = getSystemService(android.hardware.display.DisplayManager::class.java)
         val displays = dm?.displays?.filter { it.state != android.view.Display.STATE_OFF } ?: emptyList()

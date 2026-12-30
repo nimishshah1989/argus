@@ -169,6 +169,11 @@ class Prefs(context: Context) {
     fun setBankResult(pkg: String, result: String) = sp.edit().putString("bank_$pkg", result).apply()
 
     /** Local log of on, off, break and check events only. Never which apps were used. */
+    /** Times of recent crashes, for spotting a crash loop. */
+    var crashTimes: List<Long>
+        get() = (sp.getString("crash_times", "") ?: "").split(',').mapNotNull { it.toLongOrNull() }
+        set(v) = sp.edit().putString("crash_times", v.takeLast(10).joinToString(",")).apply()
+
     fun log(event: String) {
         val stamp = SimpleDateFormat("dd MMM HH:mm", Locale.getDefault()).format(Date())
         val lines = (listOf("$stamp  $event") + logLines()).take(200)

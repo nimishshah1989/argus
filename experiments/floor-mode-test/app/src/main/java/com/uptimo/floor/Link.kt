@@ -96,7 +96,7 @@ object Link {
         val battery = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
         val charging = bm?.isCharging ?: false
         record(c, "heartbeat", JSONObject().put("battery", battery.coerceIn(0, 100)).put("charging", charging)
-            .put("network", network(c)).put("mode", mode))
+            .put("network", network(c)).put("mode", mode).put("appVersion", BuildConfig.VERSION_NAME))
     }
 
     private fun network(c: Context): String = try { networkKind(c) } catch (e: RuntimeException) { "none" }

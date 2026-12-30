@@ -231,7 +231,7 @@ class MainActivity : AppCompatActivity() {
         val t = SimpleDateFormat("HH:mm", Locale.getDefault())
         linkLine.text = if (!prefs.linked) "Not linked to Uptimo yet: HR shows a \"Link phone\" code; scan it with the button below."
             else "Linked to Uptimo as ${prefs.personName}." +
-                (if (prefs.rosterStart > 0) " Next shift starts ${t.format(Date(prefs.rosterStart))}." else "") +
+                (if (running) " Shift running." else if (prefs.rosterStart > System.currentTimeMillis()) " Next shift starts ${t.format(Date(prefs.rosterStart))}." else "") +
                 Link.pending(this).let { if (it > 0) " $it record(s) waiting to send." else "" }
         endBreakButton.visibility = if (prefs.mode() == FloorRules.Mode.ON_BREAK) android.view.View.VISIBLE else android.view.View.GONE
         leaveButton.visibility = if (prefs.shiftOn) android.view.View.VISIBLE else android.view.View.GONE
@@ -258,7 +258,7 @@ class MainActivity : AppCompatActivity() {
             val screens = getSystemService(android.hardware.display.DisplayManager::class.java)?.displays?.size ?: 1
             Link.record(this, "phone_check", org.json.JSONObject().put("passed", bad.isEmpty())
                 .put("failed", org.json.JSONArray(bad.map { it.key })).put("android", Build.VERSION.RELEASE)
-                .put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("screens", screens))
+                .put("model", "${Build.MANUFACTURER} ${Build.MODEL}").put("screens", screens).put("appVersion", BuildConfig.VERSION_NAME))
             if (bad.isEmpty() && !announce) return@run
             AlertDialog.Builder(this)
                 .setTitle(if (bad.isEmpty()) "This phone passed" else "This phone is not protected yet")

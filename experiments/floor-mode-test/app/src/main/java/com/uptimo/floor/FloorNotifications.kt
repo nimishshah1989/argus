@@ -12,7 +12,17 @@ import android.service.notification.StatusBarNotification
  */
 class FloorNotifications : NotificationListenerService() {
 
-    override fun onListenerConnected() { sweep() }
+    override fun onListenerConnected() {
+        // After a force stop Android cancels our alarms but re-binds this listener, so this is the
+        // first chance to bring blocking back mid-shift (30 Dec: silent for 8 min after a force stop).
+        val p = Prefs(this)
+        val mode = p.mode()
+        if (mode != FloorRules.Mode.OFF && mode != FloorRules.Mode.SHIFT_ENDED) {
+            try { UsageWatchService.start(this); Watchdog.arm(this) }
+            catch (e: RuntimeException) { p.log("Could not restart Floor Mode after it was stopped: ${e.javaClass.simpleName}") }
+        }
+        sweep()
+    }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         if (shouldSnooze(sbn)) snooze(sbn)
