@@ -3028,3 +3028,69 @@ article.card.stmt .c-txt {
     width: 190px;
   }
 }
+.btn-film {
+  gap: 10px;
+  background: transparent;
+}
+.btn-film small {
+  font: 500 13px/1 var(--font);
+  color: var(--night-ink-2);
+}
+.film-cap-btn {
+  all: unset;
+  display: block;
+  margin-top: 6px;
+  cursor: pointer;
+  color: var(--night-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.film-cap-btn:focus-visible,
+.fd-x:focus-visible,
+.btn-film:focus-visible {
+  outline: 2px solid var(--night-ink);
+  outline-offset: 3px;
+}
+.film-dlg {
+  width: min(1120px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--night-3);
+  border-radius: 16px;
+  background: var(--night);
+  color: var(--night-ink);
+  overflow: hidden;
+}
+.film-dlg::backdrop {
+  background: var(--night);
+  opacity: 0.85;
+}
+.film-dlg .fd-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.film-dlg .fd-top p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--night-ink-2);
+}
+.film-dlg .fd-x {
+  all: unset;
+  cursor: pointer;
+  font: 600 15px/1 var(--font);
+  padding: 10px 14px;
+  border: 1.5px solid var(--night-3);
+  border-radius: 999px;
+}
+.film-dlg .fd-x:hover {
+  border-color: var(--night-ink-2);
+}
+.film-dlg video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: var(--night);
+}

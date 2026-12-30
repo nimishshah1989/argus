@@ -10,7 +10,7 @@
     />
     <link rel="icon" href="img/favicon.svg" />
     <link rel="stylesheet" href="tokens.css?v=20261230" />
-    <link rel="stylesheet" href="site.css?v=20261230" />
+    <link rel="stylesheet" href="site.css?v=20261230b" />
   </head>
   <body class="inner">
     <div class="dark">
@@ -73,7 +73,15 @@
                 <source src="film/breakdowns.mp4" type="video/mp4" />
               </video>
             </div>
-            <figcaption>A scene from our film of one factory day.</figcaption>
+            <figcaption>
+              A scene from our film of one factory day.<button
+                class="film-cap-btn"
+                type="button"
+                data-film
+              >
+                Watch the whole film (2:10)
+              </button>
+            </figcaption>
           </figure>
         </div>
       </section>
@@ -211,7 +219,7 @@
       </footer>
     </div>
     <script src="form.js?v=20261230"></script>
-    <script src="site.js?v=20261230"></script>
+    <script src="site.js?v=20261230b"></script>
     <script>
       (function () {
         var v = document.querySelector('.film video');
