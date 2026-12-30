@@ -50,7 +50,7 @@ const PLAIN = 'td:not([data-wide], [data-short], [data-tight], .v2-num-cell, .v2
 function wrapped(rows: HTMLTableRowElement[], head: HTMLTableRowElement): HTMLElement[] {
   const first = rows[0];
   if (!first) return [];
-  const cells = [...first.querySelectorAll<HTMLElement>(`:scope > ${PLAIN}`)];
+  const cells = [...first.querySelectorAll<HTMLTableCellElement>(`:scope > ${PLAIN}`)];
   return cells
     .filter((cell) => rows.some((row) => threeLines(row.cells[cell.cellIndex])))
     .flatMap((cell) => head.cells[cell.cellIndex] ?? []);
