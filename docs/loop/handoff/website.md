@@ -1,4 +1,14 @@
-# Handoff: public website, film button and Plant heads chart (30 Dec 2026)
+# Handoff: public website contact is now Aakash (30 Dec 2026)
+
+- Bhaven's request, passed on by Nimish at 07:04Z on 30 Dec: the public contact is now Aakash, sales@parallaxindia.com,
+  +91 88666 11715. That covers the footer of every page, the call and mail links, the form messages and the film's end
+  card (0:2:05 to the end; the old line is covered and the new one drawn in Archivo, so it matches). Entries from the
+  form still go by email to Bhaven (the Lambda's leads_email is unchanged) until Nimish says otherwise.
+- css/js/form.js are now `?v=20261230c`, and the film is `day.mp4?v=20261230c`.
+- Still open: the made-up machine-hour value changes from ₹1,800 to ₹1,000. Screens and clips showing rupees need
+  retaking once the demo data changes. That is owned by the brochures thread. The film shows no rupee figures.
+
+# Earlier: film button and Plant heads chart (30 Dec 2026)
 
 - v3 (PR 1312) went live at https://uptimo.parallaxindia.com at 05:29Z on 30 Dec, from 6be9f42. The old
   one-page site is backed up on Nimish's Mac (`~/argus-backups/website-live-202612301059`) and in the bucket under

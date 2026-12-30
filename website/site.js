@@ -296,7 +296,7 @@
       '<div class="fd-top"><p>One factory day, from the first stop to the evening. No sound.</p>' +
       '<button class="fd-x" type="button" aria-label="Close the film">Close</button></div>' +
       '<video controls playsinline preload="none" poster="film/day-poster.webp">' +
-      '<source src="film/day.mp4" type="video/mp4"></video>';
+      '<source src="film/day.mp4?v=20261230c" type="video/mp4"></video>';
     document.body.appendChild(dlg);
     vid = dlg.querySelector('video');
     dlg.querySelector('.fd-x').addEventListener('click', function () {

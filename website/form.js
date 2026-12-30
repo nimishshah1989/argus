@@ -22,7 +22,7 @@
       }
       if (!LIVE) {
         out.textContent =
-          'Preview: this form is not connected here. On the live site it goes straight to Bhaven.';
+          'Preview: this form is not connected here. On the live site it goes straight to Aakash.';
         return;
       }
       btn.disabled = true;
@@ -35,11 +35,11 @@
         .then(function (r) {
           if (!r.ok) throw new Error(r.status);
           f.reset();
-          out.textContent = 'Thank you. Your details reached us, and Bhaven will get in touch.';
+          out.textContent = 'Thank you. Your details reached us, and Aakash will get in touch.';
         })
         .catch(function () {
           out.textContent =
-            'That did not go through. Check your connection and try again, or call +91 73597 56467.';
+            'That did not go through. Check your connection and try again, or call +91 88666 11715.';
         })
         .then(function () {
           btn.disabled = false;
