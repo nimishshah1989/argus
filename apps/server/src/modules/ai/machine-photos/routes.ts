@@ -48,6 +48,7 @@ type Switch = { available: boolean; reason: string | null };
 const PLATE_OFF = 'Reading plates is off';
 const PLATE_WHY: Record<string, string> = {
   no_key: `${PLATE_OFF}: this server has no AI key.`,
+  not_india: `${PLATE_OFF}: plate photos are read only by Claude on Amazon Bedrock in Mumbai, not set up here.`,
   no_residency: `${PLATE_OFF}: the AI data-protection record is not filed yet.`,
   no_consent: `${PLATE_OFF}: this company has not recorded its consent for AI.`,
   cap_reached: `${PLATE_OFF}: this company has no monthly AI limit set.`,
@@ -56,12 +57,14 @@ const LOOKUP_OFF = 'Looking models up online is off: this server has no key for 
 
 /**
  * Whether a plate photo can be read for this company now (ADR 0380): a real key (the test provider reads nothing, and
- * an invented value must never reach the screen), the data-protection record in production, and the company's
+ * an invented value must never reach the screen) on Amazon Bedrock in Mumbai, the data-protection record in production, and the company's
  * consent and limit, as every AI call (ADR 0007).
  */
 export async function plateReading(tx: Db, tenantId: string, ai: AiConfig): Promise<Switch> {
   const off = (why: string) => ({ available: false, reason: PLATE_WHY[why] ?? PLATE_OFF });
   if (ai.apiKey === null) return off('no_key');
+  // ADR 0380: a photo never goes to Anthropic's own API (United States), only to Bedrock in Mumbai.
+  if (ai.provider !== 'bedrock' || ai.bedrockRegion !== 'ap-south-1') return off('not_india');
   if (ai.production && ai.residencyRecord === null) return off('no_residency');
   const gate = await gateRealCalls(tx, tenantId, ai);
   return gate ? off(gate) : { available: true, reason: null };
