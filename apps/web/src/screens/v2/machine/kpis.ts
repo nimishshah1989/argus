@@ -205,12 +205,12 @@ function uptimeMap(page: unknown) {
  */
 function uptimeCard(
   record: MachineRecord,
-  page: unknown,
-  machineId: string,
+  at: { page: unknown; machineId: string },
   rank: Rank,
   t: Translate,
 ): KpiData {
-  const { pct, from, to } = uptimeMap(page);
+  const { machineId } = at;
+  const { pct, from, to } = uptimeMap(at.page);
   const n = pct(record.machine.code);
   const label = t('analytics.machine.uptime');
   return card(
@@ -246,7 +246,7 @@ export function keyFiguresOf(
   const cards = kpisOf(record, at, machineId, t)
     .filter((card) => card.id !== 'breakdowns')
     .map((card) =>
-      card.id === 'floor-area' ? uptimeCard(record, at.page, machineId, rank, t) : card,
+      card.id === 'floor-area' ? uptimeCard(record, { page: at.page, machineId }, rank, t) : card,
     );
   const after = cards.findIndex((card) => card.id === 'mttr') + 1;
   return [...cards.slice(0, after), mtbfCard(record, machineId, rank, t), ...cards.slice(after)];
