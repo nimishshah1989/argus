@@ -1,6 +1,7 @@
 /**
  * The emergency button (ADR 0185, wireframe S73). The floor words carry Hindi and Gujarati beside the English in every
- * language, so a worker reads them whatever the phone is set to (the `tri.*` keys).
+ * language, so a worker reads them whatever the phone is set to (the `tri.*` keys); `duo.*` drops the Gujarati for a
+ * company that has it switched off (emergency-line.ts).
  */
 export const emergencyEn = {
   'ashell.tab.emergencies': 'Emergencies',
@@ -20,6 +21,18 @@ export const emergencyEn = {
   'emergency.tri.gas': 'Gas leak · गैस · ગેસ',
   'emergency.tri.other': 'Other · अन्य · અન્ય',
   'emergency.tri.mistake': 'Pressed by mistake · गलती से · ભૂલથી',
+  // The same words without the Gujarati line, for a company that has it switched off (emergency-line.ts).
+  'emergency.duo.title': 'Emergency · आपातकाल',
+  'emergency.duo.hold': 'Hold 3 s · दबाए रखें',
+  'emergency.duo.cancel': 'Cancel · रद्द',
+  'emergency.duo.sent': 'Alert sent · भेजा गया',
+  'emergency.duo.notSent': 'NOT SENT · नहीं भेजा',
+  'emergency.duo.going': "I'm going · मैं आ रहा हूँ",
+  'emergency.duo.fire': 'Fire · आग',
+  'emergency.duo.medical': 'Medical · चोट',
+  'emergency.duo.gas': 'Gas leak · गैस',
+  'emergency.duo.other': 'Other · अन्य',
+  'emergency.duo.mistake': 'Pressed by mistake · गलती से',
   'emergency.leave': 'Back',
   'emergency.landing': 'Open emergencies show here in red until someone responds or it is closed.',
   'emergency.hold.help':

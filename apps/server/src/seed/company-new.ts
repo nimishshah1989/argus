@@ -8,6 +8,7 @@ import {
 } from '../modules/identity/index.js';
 import { insertSettings } from '../modules/plant/seed.js';
 import { settingsFor } from './cosmos.js';
+import { withEmergencyLine } from './emergency-line.js';
 import { USERNAME_PATTERN } from '@uptimo/shared';
 import { trialPassword } from './demo-trials.js';
 
@@ -134,8 +135,12 @@ export async function createCompany(owner: Pool, input: NewCompany): Promise<Cre
       ],
       { passwordHash, mustChangePassword: true },
     );
-    const settings = settingsFor({}).map(([key, value]): [string, unknown] =>
-      key === 'language' ? [key, company.language] : [key, value],
+    // English and Hindi on the emergency screens; the Gujarati line only for a Gujarati company (Nimish, 30 Dec).
+    const settings = withEmergencyLine(
+      settingsFor({}).map(([key, value]): [string, unknown] =>
+        key === 'language' ? [key, company.language] : [key, value],
+      ),
+      company.language === 'gu',
     );
     await insertSettings(client, tenantId, settings);
     // No ticket counter row: the first breakdown is BD-0001 (allocateRef starts a missing counter at 1).

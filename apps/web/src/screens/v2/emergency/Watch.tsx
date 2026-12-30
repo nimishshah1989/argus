@@ -21,6 +21,7 @@ import {
   whereOf,
   type Words,
 } from './model.js';
+import { useFloorWords } from './words.js';
 import './emergency.css';
 
 export const RAISE_PATH = '/emergency';
@@ -62,6 +63,7 @@ function useRespond() {
 /** Screen 2: the whole screen, red, with the alarm, until "I'm going" or "Seen". */
 function AlertOverlay(p: { e: Emergency; now: number; onSeen: () => void; t: Words }) {
   const { e, t } = p;
+  const word = useFloorWords();
   const respond = useRespond();
   const [sound, setSound] = useState(audible());
   return (
@@ -98,7 +100,7 @@ function AlertOverlay(p: { e: Emergency; now: number; onSeen: () => void; t: Wor
           disabled={respond.isPending}
           onClick={() => respond.mutate(e.id)}
         >
-          {t('emergency.tri.going')}
+          {word.going}
         </button>
       ) : null}
       {respond.isError ? <p role="alert">{t('emergency.failed')}</p> : null}
