@@ -41,10 +41,11 @@ printf 'POSTGRES_USER=demo_owner\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=demo\n' "$OW
     printf 'AI_PRICE_INPUT_USD_PER_MTOK=%s\nAI_PRICE_OUTPUT_USD_PER_MTOK=%s\n' "$pin" "$pout"
   fi
   # The online lookup (ADR 0383) signs its calls with its own access key: the org's region rule denies Bedrock keys in
-  # the US. On only when both halves are there.
+  # the US. Its keys are copied, but AI_LOOKUP is not written: the lookup stays hidden until it can prove its values
+  # (ADR 0384 item 7). Adding AI_LOOKUP=on here turns it back on.
   lk="$(param lookup-access-key-id 2>/dev/null || true)"; ls="$(param lookup-secret-access-key 2>/dev/null || true)"
   if [ -n "$lk" ] && [ "$lk" != "None" ] && [ -n "$ls" ] && [ "$ls" != "None" ]; then
-    printf 'AI_LOOKUP=on\nAWS_LOOKUP_ACCESS_KEY_ID=%s\nAWS_LOOKUP_SECRET_ACCESS_KEY=%s\n' "$lk" "$ls"
+    printf 'AWS_LOOKUP_ACCESS_KEY_ID=%s\nAWS_LOOKUP_SECRET_ACCESS_KEY=%s\n' "$lk" "$ls"
   fi
   unset v bk pin pout lk ls
 } > app.env
