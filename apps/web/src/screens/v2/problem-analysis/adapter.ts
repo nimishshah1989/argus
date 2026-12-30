@@ -143,6 +143,7 @@ export function problemAnalysisModel(
       ? {
           ...printedTable(named_(editor, 4, words.remove), undefined, [0, 3, 4]),
           title: editor.title || words.editorTitle,
+          phoneRows: true,
         }
       : null,
     // ADR 0078: the costliest problems moved here from Today; no link to the page they are on.

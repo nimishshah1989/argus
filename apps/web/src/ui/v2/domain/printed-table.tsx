@@ -46,6 +46,8 @@ export type PrintedTable = {
    * opens with the takeaway `printedTakeaway` picks, ranks worst first, marks the worst row, bars and folds.
    */
   meaning?: Meaning & { column: number };
+  /** Keeps its rows on a phone instead of cards (`DataTable` phoneRows): the Problem groups editor, led by its Order arrows. */
+  phoneRows?: boolean;
 };
 
 type Row = { id: string; cells: PrintedCell[] };
@@ -160,6 +162,7 @@ export function PrintedDataTable({
         ) : undefined
       }
       cut={cut}
+      phoneRows={given.phoneRows}
       subtotal={(r) => QUARTER_LINE.test(r.cells[0]?.text ?? '')}
       cutNote={t('elevate.cutNote')}
       takeaway={takeaway ?? printedTakeaway(table, t) ?? undefined}
