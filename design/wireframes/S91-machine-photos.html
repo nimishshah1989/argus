@@ -1,0 +1,54 @@
+<!-- Wireframe for S91 "Add machine from photos" (ADR 0380), phone first. Shown to Nimish rendered in the real Uptimo
+kit (three phone screens). The coordinator's six notes are drawn in: tap a value to correct it; plate photo wide,
+tap to enlarge, kept in view; all values in one card, label small and value large; the page link inside each value,
+a dealer listing marked weaker; only clear readings ticked, doubtful ones unticked with the reason; the machine
+photo wide on step 1. Invented data. -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>S91 Add machine from photos</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="wf.css">
+<style>
+.phones{display:flex;gap:24px;padding:18px 24px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:360px;border:1px solid var(--color-v2-line);border-radius:18px;padding:16px;background:var(--color-v2-page)}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+.photo{height:150px;border:1px solid var(--color-v2-line);border-radius:8px;background:var(--color-v2-subtle);display:flex;align-items:center;justify-content:center;color:var(--color-v2-ink-3)}
+.sticky{position:sticky;top:0}
+.row{display:grid;grid-template-columns:32px 1fr;gap:2px 8px;padding:10px 0;border-top:1px solid var(--color-v2-line)}
+.row:first-child{border-top:0}
+.lab{font-size:12px;color:var(--color-v2-ink-3)}
+.val{font-size:20px}
+.why{font-size:12px;color:var(--color-v2-decide)}
+.src{font-size:12px;text-decoration:underline}
+.weak{color:var(--color-v2-decide)}
+.full{display:block;width:100%;margin-top:8px}
+</style></head><body><div class="phones">
+
+<div class="phone"><div class="head"><h2>Add machine from photos</h2><span class="muted">Step 1 of 3</span></div>
+<p class="muted">CNC</p><p>Machine code<br><input value="VTL-07"></p><p>Type (for example VMC, lathe)<br><input value="VTL"></p>
+<h3>Machine photo</h3><div class="photo">machine photo, wide · tap to enlarge</div><p class="muted">Kept in Uptimo only. Never sent anywhere.</p><button class="btn full">Take again</button>
+<h3>Details plate</h3><div class="photo">plate photo, wide</div><p class="muted">Fill the photo with the plate. Wipe off oil first.</p><button class="btn full">Take again</button>
+<button class="btn full">Read the plate</button><button class="btn full">No plate photo: type the details</button></div>
+
+<div class="phone"><div class="head"><h2>Photos of VTL-07</h2><span class="muted">Step 2 of 3</span></div>
+<div class="photo sticky">plate photo · stays in view · tap to enlarge</div>
+<p class="muted">Tap a value to correct it. Only ticked values are saved.</p>
+<div class="card">
+<div class="row"><span>☑</span><span><span class="lab">Make</span><br><span class="val">ACME Machine Tools</span></span></div>
+<div class="row"><span>☑</span><span><span class="lab">Model</span><br><span class="val">TL500</span></span></div>
+<div class="row"><span>☑</span><span><span class="lab">Serial number</span><br><span class="val">TL5-21-0417</span></span></div>
+<div class="row"><span>☑</span><span><span class="lab">Year made</span><br><span class="val">2021</span></span></div>
+<div class="row"><span>☐</span><span><span class="lab">Controller serial</span><br><span class="muted">Could not read: type it, or leave blank</span></span></div>
+<div class="row"><span>☐</span><span><span class="lab">Power (kW)</span><br><span class="val">1? kW</span><br><span class="why">Worn: one digit cannot be read</span></span></div>
+</div>
+<button class="btn full">Save 7 values</button><button class="btn full">Take the plate photo again</button></div>
+
+<div class="phone"><div class="head"><h2>Photos of VTL-07</h2><span class="muted">Step 3 of 3</span></div>
+<div class="note">Found online. Not from the plate. Searched for "ACME Machine Tools TL500" only. Check each value against its page before ticking.</div>
+<div class="card">
+<div class="row"><span>☐</span><span><span class="lab">Swing over bed (mm)</span><br><span class="val">600</span><br><span class="src">Maker's own page: acme-machine.example</span></span></div>
+<div class="row"><span>☐</span><span><span class="lab">Chuck size (mm)</span><br><span class="val">380</span><br><span class="src">Maker's own page: acme-machine.example</span></span></div>
+<div class="row"><span>☐</span><span><span class="lab">Top spindle speed (rpm)</span><br><span class="val">2500</span><br><span class="src weak">Dealer listing, less sure: used-machines.example</span></span></div>
+</div>
+<button class="btn full">Save 2 values to the model</button><button class="btn full">Skip</button>
+<h3>Then</h3><p>Saved · 7 values from the plate are on the machine · the photos are in its documents</p><button class="btn full">Add next machine</button><button class="btn full">Open the machine</button></div>
+
+</div></body></html>

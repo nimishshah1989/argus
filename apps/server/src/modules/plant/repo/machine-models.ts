@@ -13,6 +13,9 @@ export interface KeptSpec {
   at: string;
   fileName: string | null;
   page: number | null;
+  /** Found online (ADR 0380): the page it is on and how much that page is worth. */
+  url?: string | null;
+  sourceKind?: 'maker' | 'dealer' | 'other' | null;
 }
 export type KeptSpecs = Partial<Record<SpecKey, KeptSpec>>;
 
@@ -28,7 +31,15 @@ export interface ModelRow {
 
 const COLUMNS = 'model_key, name, make, envelope, aliases, specs, updated_at';
 
+const KINDS = ['maker', 'dealer', 'other'] as const;
+
 const iso = (value: unknown): string => new Date(value as string | Date).toISOString();
+
+/** A value found online keeps its page and how much to trust it (ADR 0380); a dealer's page counts less. */
+const webSource = (spec: Partial<KeptSpec>): Pick<KeptSpec, 'url' | 'sourceKind'> =>
+  typeof spec.url === 'string'
+    ? { url: spec.url, sourceKind: KINDS.find((k) => k === spec.sourceKind) ?? 'other' }
+    : {};
 
 /** Only the keys the product knows, each with a value of the right kind; anything else in the column is ignored. */
 function keptSpecs(raw: unknown): KeptSpecs {
@@ -43,6 +54,7 @@ function keptSpecs(raw: unknown): KeptSpecs {
       at: typeof spec.at === 'string' ? spec.at : new Date(0).toISOString(),
       fileName: typeof spec.fileName === 'string' ? spec.fileName : null,
       page: typeof spec.page === 'number' ? spec.page : null,
+      ...webSource(spec),
     };
   }
   return out;
@@ -117,7 +129,11 @@ export function modelReply(
       value: spec.value,
       confirmedBy: spec.by ? nameOf(spec.by) : null,
       confirmedAt: spec.at,
-      source: spec.fileName && spec.page ? { fileName: spec.fileName, page: spec.page } : null,
+      source: spec.url
+        ? { url: spec.url, kind: spec.sourceKind ?? 'other' }
+        : spec.fileName && spec.page
+          ? { fileName: spec.fileName, page: spec.page }
+          : null,
     };
   }
   return { ...row, specs };

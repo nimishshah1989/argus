@@ -21,6 +21,7 @@ export {
   machineFileContent,
   machineFileCount,
   machineFiles,
+  machinePhoto,
   removeMachineFile,
   type MachineFileRow,
 } from './repo.js';

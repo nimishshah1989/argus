@@ -156,3 +156,9 @@ Each register page becomes: verdict, Fix first, the machines worst first (the wi
   Nothing was removed.
 - 30 Dec (design sweep round 4, polish only): a company with no machines sees, inside the empty box, what the register lists and the same Add machine button (heads and admins), so the first machine is added from here. The factory map key names a register once when its only kind has the same name (no "UTILITY Utility"). Nothing moved or removed.
 - 30 Dec (design sweep round 5, polish only): on a phone the map key and the map buttons fade at the right edge, so the sideways scroll reads as "more this way". Nothing moved or removed.
+
+## Add from photos (30 Dec 2026, ADR 0380)
+
+| Item                   | Source   | v2  | Where in v2                                                                     |
+| ---------------------- | -------- | --- | ------------------------------------------------------------------------------- |
+| "Add from photos" link | ADR 0380 | new | Add machine, above the kinds; opens S91. The kinds and their form are unchanged |

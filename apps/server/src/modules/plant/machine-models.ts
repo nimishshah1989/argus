@@ -63,6 +63,14 @@ function valueProblem(body: MachineModelBody): Refusal | null {
   return null;
 }
 
+/** Where a confirmed value came from, as the model row keeps it: a sheet's page, a web page, or nothing (typed). */
+type SpecSource = NonNullable<MachineModelBody['specs'][SpecKey]>['source'];
+function sourceOf(source: SpecSource) {
+  if (source && 'url' in source)
+    return { fileName: null, page: null, url: source.url, sourceKind: source.kind };
+  return { fileName: source?.fileName ?? null, page: source?.page ?? null };
+}
+
 /** The specs the model keeps after this save: values sent replace, null clears, a key not sent stays as it was. */
 function mergedSpecs(kept: KeptSpecs, body: MachineModelBody, personId: string | null): KeptSpecs {
   const out: KeptSpecs = { ...kept };
@@ -78,13 +86,7 @@ function mergedSpecs(kept: KeptSpecs, body: MachineModelBody, personId: string |
     const same = kept[key]?.value === spec.value;
     out[key] = same
       ? kept[key]!
-      : {
-          value: spec.value,
-          by: personId,
-          at,
-          fileName: spec.source?.fileName ?? null,
-          page: spec.source?.page ?? null,
-        };
+      : { value: spec.value, by: personId, at, ...sourceOf(spec.source) };
   }
   return out;
 }

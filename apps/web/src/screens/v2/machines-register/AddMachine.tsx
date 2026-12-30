@@ -3,10 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getConfig, getMe, type Config, type Segment } from '../../../api.js';
 import { holds, http } from '../../../data/index.js';
-import { Button } from '../../../ui/v2/button.js';
+import { Link } from 'react-router-dom';
+import { Button, tierClass } from '../../../ui/v2/button.js';
 import type { DrawerSpec } from '../../../ui/v2/drawer.js';
 import { Form } from '../../../ui/v2/form-sheet.js';
 import { addMachineBody, addMachineFields, kindOf, listsFor } from './add-machine.js';
+import { getReading, readingKey } from '../machine-photos/api.js';
+import { photosHref } from '../machine-photos/View.js';
 import { KindPicker } from './KindPicker.js';
 
 const REREAD_MS = [3000, 8000];
@@ -73,6 +76,24 @@ function KindForm({
   );
 }
 
+/**
+ * At the machine with a phone: the machine and its details plate photographed, the plate read (ADR 0380). Shown only
+ * once plate reading is switched on for this company, so a company without it never sees a button that cannot work.
+ */
+function FromPhotos() {
+  const { t } = useTranslation();
+  const reading = useQuery({ queryKey: readingKey, queryFn: getReading, staleTime: 300_000 });
+  if (!reading.data?.plate.available) return null;
+  return (
+    <div className="v2-card v2-pad v2-stack v2-gap-8">
+      <p className="v2-sub">{t('machinePhotos.entrySub')}</p>
+      <Link className={tierClass('secondary')} to={photosHref()}>
+        {t('machinePhotos.entry')}
+      </Link>
+    </div>
+  );
+}
+
 /** The address Settings > Machines opens Add machine with: the Machines register, its Add machine already open. */
 const ADD = 'machine';
 export const ADD_MACHINE_HREF = `/analytics/machines?add=${ADD}`;
@@ -128,7 +149,7 @@ export function useAddMachine(): { button: ReactNode; drawer: DrawerSpec | null 
               onBack={() => setSegmentId(null)}
             />
           ) : (
-            <KindPicker segments={segments} onPick={setSegmentId} />
+            <KindPicker segments={segments} onPick={setSegmentId} other={<FromPhotos />} />
           ),
         }
       : null,

@@ -17,9 +17,19 @@ export interface AiOutputSchema<T> {
   /** What the fake provider returns by default. */
   example: T;
 }
+/** A picture sent with the text (ADR 0380: only a machine's details plate, never a person or a page). */
+export interface AiImage {
+  mediaType: 'image/jpeg' | 'image/png' | 'image/webp';
+  /** Base64, no line breaks. */
+  data: string;
+}
 export interface AiCompleteRequest<T> {
   task: string;
   input: AiJson;
+  /** Pictures put before the text, in this order. */
+  images?: AiImage[];
+  /** Lets the model search the web (Anthropic's server tool) at most this many times; the pages it saw come back. */
+  webSearch?: { maxUses: number };
   outputSchema: AiOutputSchema<T>;
   /** A feature whose answer is long (a document's rows) asks for more room and time than the configured default. */
   maxOutputTokens?: number;
@@ -28,11 +38,15 @@ export interface AiCompleteRequest<T> {
 export interface AiUsage {
   inputTokens: number;
   outputTokens: number;
+  /** Web searches the provider ran and bills by the search; absent when none. */
+  webSearches?: number;
 }
 export interface AiCompleteResult<T> {
   output: T;
   usage: AiUsage;
   modelRef: string;
+  /** With `webSearch`: the address of every page the search returned, so an answer can cite only those. */
+  sources?: string[];
 }
 export interface AiProvider {
   /** Stored on the row at claim, before the call. */
@@ -55,7 +69,7 @@ export class AiProviderError extends Error {
   }
 }
 
-type FakeResult = { output: unknown; usage?: AiUsage } | AiProviderError;
+type FakeResult = { output: unknown; usage?: AiUsage; sources?: string[] } | AiProviderError;
 export type FakeReply = FakeResult | (() => FakeResult);
 export interface FakeProvider extends AiProvider {
   readonly calls: AiCompleteRequest<unknown>[];
@@ -79,7 +93,12 @@ export function createFakeProvider(replies: FakeReply[] = []): FakeProvider {
         return { output: request.outputSchema.example, usage, modelRef: 'fake' };
       const parsed = request.outputSchema.zod.safeParse(reply.output);
       if (!parsed.success) throw new AiProviderError('schema_invalid', usage);
-      return { output: parsed.data, usage, modelRef: 'fake' };
+      return {
+        output: parsed.data,
+        usage,
+        modelRef: 'fake',
+        ...(reply.sources ? { sources: reply.sources } : {}),
+      };
     },
   };
 }

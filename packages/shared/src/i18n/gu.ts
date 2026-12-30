@@ -91,6 +91,7 @@ import { todayDrillGu } from './today-drill.gu.js';
 import { todayDrillPagesGu } from './today-drill-pages.gu.js';
 import { capacityGu } from './capacity.gu.js';
 import { capacityModelGu } from './capacity-model.gu.js';
+import { machinePhotosGu } from './machine-photos.gu.js';
 import { factoryMapGu } from './factory-map.gu.js';
 import { workClockGu } from './work-clock.gu.js';
 import { feedbackGu } from './feedback.gu.js';
@@ -217,6 +218,7 @@ export const gu = {
   ...todayDrillPagesGu,
   ...capacityGu,
   ...capacityModelGu,
+  ...machinePhotosGu,
   ...factoryMapGu,
   ...workClockGu,
   ...feedbackGu,

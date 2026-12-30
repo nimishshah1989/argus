@@ -1,10 +1,25 @@
 import { z } from 'zod';
 
-export const AI_FEATURES = ['diagnosis', 'setup_read', 'manual_answer', 'manual_hint'] as const;
+export const AI_FEATURES = [
+  'diagnosis',
+  'setup_read',
+  'manual_answer',
+  'manual_hint',
+  'machine_plate',
+  'model_lookup',
+] as const;
 export type AiFeatureName = (typeof AI_FEATURES)[number];
 /** `import_batch`: an uploaded setup document waiting to be read (ADR 0136). */
 /** `document_question`: a question asked of a machine's manuals (ADR 0165). */
-export const AI_SUBJECT_TYPES = ['ticket', 'import_batch', 'document_question'] as const;
+/** `machine_photo`: a photo of a machine's details plate, by its file id (ADR 0380). */
+/** `machine_model_key`: a model as the plant spells it, by `modelSubjectId(modelKey)` (ADR 0380). */
+export const AI_SUBJECT_TYPES = [
+  'ticket',
+  'import_batch',
+  'document_question',
+  'machine_photo',
+  'machine_model_key',
+] as const;
 export type AiSubjectType = (typeof AI_SUBJECT_TYPES)[number];
 
 /** What each feature is about: a suggestion stored under another subject would be read by nothing. */
@@ -13,6 +28,8 @@ export const AI_FEATURE_SUBJECT: Record<AiFeatureName, AiSubjectType> = {
   setup_read: 'import_batch',
   manual_answer: 'document_question',
   manual_hint: 'ticket',
+  machine_plate: 'machine_photo',
+  model_lookup: 'machine_model_key',
 };
 
 export const aiSuggestPayloadSchema = z

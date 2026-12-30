@@ -30,25 +30,64 @@ const BEDROCK_VERSION = 'bedrock-2023-05-31';
 interface Reply {
   stop_reason?: unknown;
   content?: unknown;
-  usage?: { input_tokens?: unknown; output_tokens?: unknown };
+  usage?: {
+    input_tokens?: unknown;
+    output_tokens?: unknown;
+    server_tool_use?: { web_search_requests?: unknown };
+  };
 }
+// Anthropic's web search server tool (with dynamic filtering, Claude 4.6 and later). Billed per search.
+const WEB_SEARCH_TOOL = 'web_search_20260318';
 
 const count = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) ? value : 0;
 
-/** Joins the text blocks (thinking blocks are ignored), parses them as JSON and validates. */
-function answerFrom<T>(content: unknown, schema: z.ZodType<T>): z.ZodSafeParseResult<T> | null {
-  const text = Array.isArray(content)
-    ? (content as { type?: unknown; text?: unknown }[])
-        .filter((b) => b?.type === 'text' && typeof b.text === 'string')
-        .map((b) => b.text as string)
-        .join('')
-    : '';
+type Block = { type?: unknown; text?: unknown; content?: unknown };
+const blocksOf = (content: unknown): Block[] =>
+  Array.isArray(content) ? (content as Block[]) : [];
+
+/**
+ * Parses the answer as JSON and validates it. Without tools the text blocks are joined (thinking blocks are ignored);
+ * after a web search the answer is the last text block, since the model may write between searches.
+ */
+function answerFrom<T>(
+  content: unknown,
+  schema: z.ZodType<T>,
+  lastOnly = false,
+): z.ZodSafeParseResult<T> | null {
+  const texts = blocksOf(content)
+    .filter((b) => b?.type === 'text' && typeof b.text === 'string')
+    .map((b) => b.text as string);
+  const text = lastOnly ? (texts.at(-1) ?? '') : texts.join('');
   try {
     return schema.safeParse(JSON.parse(text));
   } catch {
     return null;
   }
+}
+
+/** Every page address the web search returned; an error result (an object, not a list) adds none. */
+function sourcesOf(content: unknown): string[] {
+  const urls: string[] = [];
+  for (const block of blocksOf(content)) {
+    if (block?.type !== 'web_search_tool_result' || !Array.isArray(block.content)) continue;
+    for (const hit of block.content as { type?: unknown; url?: unknown }[])
+      if (hit?.type === 'web_search_result' && typeof hit.url === 'string') urls.push(hit.url);
+  }
+  return [...new Set(urls)];
+}
+
+/** The user turn: the pictures first, then the input as JSON text. */
+function userContent<T>(request: AiCompleteRequest<T>): unknown {
+  const text = JSON.stringify(request.input);
+  if (!request.images || request.images.length === 0) return text;
+  return [
+    ...request.images.map((image) => ({
+      type: 'image',
+      source: { type: 'base64', media_type: image.mediaType, data: image.data },
+    })),
+    { type: 'text', text },
+  ];
 }
 
 function retryAfter(res: Response): number | null {
@@ -75,8 +114,15 @@ function requestOf<T>(
     ...(transport ? { anthropic_version: BEDROCK_VERSION } : { model: options.model }),
     max_tokens: request.maxOutputTokens ?? options.maxOutputTokens,
     system: request.task,
-    messages: [{ role: 'user', content: JSON.stringify(request.input) }],
+    messages: [{ role: 'user', content: userContent(request) }],
     output_config: { format: { type: 'json_schema', schema: request.outputSchema.jsonSchema } },
+    ...(request.webSearch
+      ? {
+          tools: [
+            { type: WEB_SEARCH_TOOL, name: 'web_search', max_uses: request.webSearch.maxUses },
+          ],
+        }
+      : {}),
   };
   const headers: Record<string, string> = transport
     ? { authorization: transport.authorization, accept: 'application/json' }
@@ -90,6 +136,21 @@ function requestOf<T>(
       signal: AbortSignal.timeout(request.timeoutMs ?? options.timeoutMs),
     },
   };
+}
+
+function usageOf(reply: Reply): AiUsage {
+  const searches = count(reply.usage?.server_tool_use?.web_search_requests);
+  return {
+    inputTokens: count(reply.usage?.input_tokens),
+    outputTokens: count(reply.usage?.output_tokens),
+    ...(searches > 0 ? { webSearches: searches } : {}),
+  };
+}
+
+/** A refusal is the reader declining; a long search can pause the turn, which this job does not resume. */
+function stopError(stop: Reply['stop_reason'], usage: AiUsage): void {
+  if (stop === 'refusal') throw new AiProviderError('provider_rejected', usage, null, 'refusal');
+  if (stop === 'pause_turn') throw new AiProviderError('provider_error', usage, null, 'pause_turn');
 }
 
 /** One request; the answer is JSON text in the reply, constrained by a JSON Schema output format. */
@@ -113,16 +174,18 @@ export function createClaudeProvider(options: ClaudeOptions): AiProvider {
       } catch {
         throw new AiProviderError('provider_error', undefined, null, 'HTTP 200 not JSON');
       }
-      const usage: AiUsage = {
-        inputTokens: count(reply.usage?.input_tokens),
-        outputTokens: count(reply.usage?.output_tokens),
-      };
-      if (reply.stop_reason === 'refusal')
-        throw new AiProviderError('provider_rejected', usage, null, 'refusal');
-      const answer = answerFrom(reply.content, schema.zod);
+      const usage = usageOf(reply);
+      stopError(reply.stop_reason, usage);
+      const searched = request.webSearch !== undefined;
+      const answer = answerFrom(reply.content, schema.zod, searched);
       if (!answer?.success || reply.stop_reason === 'max_tokens')
         throw new AiProviderError('schema_invalid', usage);
-      return { output: answer.data, usage, modelRef: options.model };
+      return {
+        output: answer.data,
+        usage,
+        modelRef: options.model,
+        ...(searched ? { sources: sourcesOf(reply.content) } : {}),
+      };
     },
   };
 }
