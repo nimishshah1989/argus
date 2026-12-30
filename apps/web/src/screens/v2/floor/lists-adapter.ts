@@ -142,7 +142,8 @@ function cardOf(ticket: Ticket, ctx: ListsContext, t: TFunction): ComplaintCard 
     pill: complaintPill(ticket),
     // a follow-up task left behind a breakdown says so (D11), not "Work request"
     kindLine: `${t(ticket.parentId ? 'tasks.followUpKind' : KIND[ticket.kind])} · ${ticket.ref}`,
-    stopped: ticket.kind === 'stopped',
+    // red only while the machine is still down; once marked running again the line reads quiet (30 Dec)
+    stopped: ticket.kind === 'stopped' && !ticket.machineRunningAt,
     // The floor reads its own words: what the worker said or typed in their language, else the problem as written.
     problem: ticket.problemLang?.trim() || ticket.problem,
     reported: t('reportFloor.reportedAt', { time: timeOf(ticket.reportedAt) }),

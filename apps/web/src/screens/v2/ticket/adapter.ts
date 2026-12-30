@@ -62,6 +62,15 @@ function statusRef(ticket: Ticket): StatusRef {
   }
 }
 
+/**
+ * The machine chip says how the machine is now, as the Desk rows and the Live board do: a breakdown reported as
+ * stopped reads "Running" once someone marks the machine running again (30 Dec: it kept saying "Stopped").
+ */
+const machineNow = (ticket: Ticket): 'stopped' | 'support' | 'running' =>
+  ticket.kind === 'stopped' && ticket.machineRunningAt
+    ? 'running'
+    : (ticket.kind as 'stopped' | 'support');
+
 /** A PM job not over yet says its stage in the PM flow board's words, not a breakdown's. */
 const pmUnderWay = (ticket: Ticket): boolean =>
   ticket.raisedChannel === 'pm' && LIVE.includes(ticket.status);
@@ -71,7 +80,7 @@ function chipsOf(detail: TicketDetail, t: TFunction): TicketChip[] {
   const report = reportState(detail);
   return [
     ...(LIVE.includes(ticket.status) && ticket.kind !== 'general'
-      ? [chip({ group: 'ticket', id: ticket.kind }, t)]
+      ? [chip({ group: 'ticket', id: machineNow(ticket) }, t)]
       : []),
     ...(pmUnderWay(ticket) ? [] : [chip(statusRef(ticket), t)]),
     ...(report
