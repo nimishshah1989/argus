@@ -20,9 +20,14 @@ describe('a page is called what its tab calls it (Nimish, 30 Dec 2026)', () => {
     ['/analytics/machines/TC-06', ''],
     ['/spares', ''],
     ['/desk/mine', ''],
-  ])('%s keeps its own title (no tab row, or a page under a tab)', (path, search) => {
-    expect(tabWords(path, search)).toBeNull();
-  });
+    ['/analytics/breakdowns', '?screen=fix-finder'],
+    ['/analytics/machines', '?screen=registers'],
+  ])(
+    "%s%s keeps its own title (no tab row, a page under a tab, or another screen at a tab's address)",
+    (path, search) => {
+      expect(tabWords(path, search)).toBeNull();
+    },
+  );
 
   it('keeps a title that already says the tab words', () => {
     expect(titleFor('Monthly report', 'Monthly')).toBe('Monthly report');
