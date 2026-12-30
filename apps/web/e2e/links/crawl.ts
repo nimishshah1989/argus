@@ -45,8 +45,10 @@ function args() {
     workers: Number(get('workers', '3')),
     known: all('known'),
     again: all('again'),
+    pressed: all('pressed'),
     minutes: Number(get('minutes', '0')),
     samples: Number(get('samples', '2')),
+    shuffle: get('shuffle', ''),
   };
 }
 
@@ -86,15 +88,28 @@ const KNOWN = knownLinks(A.known);
 const queue: string[] = [];
 const queued = new Set<string>();
 const shapes = new Map<string, number>();
+const families = new Map<string, number>();
+/** Pages opened per page and drawer kind, whatever their filters. */
+const FAMILY_MAX = 4;
 const from = new Map<string, string>();
 const pages: Record<string, PageRow> = {};
 const origin = new URL(A.base).origin;
+/** A page's filter and sort settings (by=shift&measure=mttr&view=rank…) are the same page: a few stand for the rest. */
+function roomInFamily(u: URL, shape: string): boolean {
+  const family = `${familyOf(shape)}|${(u.searchParams.get('drawer') ?? '').split(':')[0]}`;
+  const n = families.get(family) ?? 0;
+  if (n >= FAMILY_MAX) return false;
+  families.set(family, n + 1);
+  return true;
+}
+
 function enqueue(raw: string, src: string) {
   const u = new URL(raw, A.base);
   if (u.origin !== origin || u.pathname.startsWith('/api') || u.pathname === '/login') return;
   u.hash = '';
   const shape = shapeOf(u.href);
   if (queued.has(u.href) || (shapes.get(shape) ?? 0) >= SAMPLES) return;
+  if (!roomInFamily(u, shape)) return;
   if (A.only.length && !A.only.some((o) => u.pathname.startsWith(o))) return;
   shapes.set(shape, (shapes.get(shape) ?? 0) + 1);
   queued.add(u.href);
@@ -124,27 +139,35 @@ function familyOf(pageShape: string): string {
  * Controls this same login already pressed in an earlier, stopped run (--again): not pressed twice, so a long walk
  * can go on where it stopped. The report reads the runs together.
  */
-function pressedBefore(dirs: string[]): void {
+function pressedBefore(dirs: string[], resume: boolean): void {
   const ahead: [string, string][] = [];
   for (const dir of dirs) {
-    // Pages it opened are not opened again; pages it found and had not opened yet come first.
-    for (const url of Object.keys(readJson<Record<string, PageRow>>(`${dir}/pages.json`, {})))
-      shapes.set(shapeOf(url), SAMPLES);
-    for (const url of readJson<string[]>(`${dir}/left.json`, [])) ahead.push([url, 'earlier run']);
-    const file = `${dir}/controls.jsonl`;
-    if (!existsSync(file)) continue;
-    for (const line of readFileSync(file, 'utf8').split('\n')) {
-      if (!line) continue;
-      try {
-        const o = JSON.parse(line) as Outcome;
-        pressedKinds.add(`${familyOf(o.pageShape)}|${o.via ?? ''}|${o.control.key}`);
-        if (o.to) ahead.push([o.to, o.page]);
-      } catch {
-        // a line cut when that run was stopped
-      }
+    if (resume) {
+      // Pages it opened are not opened again; pages it found and had not opened yet come first.
+      for (const url of Object.keys(readJson<Record<string, PageRow>>(`${dir}/pages.json`, {})))
+        shapes.set(shapeOf(url), SAMPLES);
+      for (const url of readJson<string[]>(`${dir}/left.json`, [])) ahead.push([url, 'earlier run']);
+    }
+    for (const o of outcomes(dir)) {
+      pressedKinds.add(`${familyOf(o.pageShape)}|${o.via ?? ''}|${o.control.key}`);
+      if (resume && o.to) ahead.push([o.to, o.page]);
     }
   }
   for (const [url, src] of ahead) enqueue(url, src);
+}
+
+function outcomes(dir: string): Outcome[] {
+  const file = `${dir}/controls.jsonl`;
+  if (!existsSync(file)) return [];
+  const out: Outcome[] = [];
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    try {
+      if (line) out.push(JSON.parse(line) as Outcome);
+    } catch {
+      // a line cut when that run was stopped
+    }
+  }
+  return out;
 }
 
 /** Whether to press this control: one of each kind per page family (and per opener), the header and menu once. */
@@ -259,11 +282,28 @@ async function walkPage(url: string, tab: Tab) {
   const w: Walk = { tab, url, title, tasks };
   let fresh = true;
   // `tasks` grows while it is walked: a dialog's controls join it.
-  for (let i = 0; i < tasks.length; i++) fresh = await runTask(w, tasks[i]!, fresh);
+  // Past the time limit a page stops mid-way: its unpressed controls are left, never written as checked.
+  for (let i = 0; i < tasks.length && !late(); i++) fresh = await runTask(w, tasks[i]!, fresh);
   tab.log.armed = false;
 }
 
-type Progress = { visited: number; active: number; started: number };
+const STARTED = Date.now();
+/** Past this run's time limit (--minutes). */
+function late(): boolean {
+  return A.minutes > 0 && Date.now() - STARTED > A.minutes * 60_000;
+}
+
+/**
+ * The next page in an order fixed by --shuffle (the nightly gives the date): a time-boxed run then reaches different
+ * pages on different nights instead of the same first ones every time.
+ */
+let seed = [...A.shuffle].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+function takeAny(): string | undefined {
+  seed = (seed * 1103515245 + 12345) >>> 0;
+  return queue.splice(seed % Math.max(1, queue.length), 1)[0];
+}
+
+type Progress = { visited: number; active: number };
 
 function pageFailed(url: string, e: unknown): PageRow {
   const error = `page failed: ${(e as Error).message.slice(0, 160)}`;
@@ -281,14 +321,13 @@ function pageFailed(url: string, e: unknown): PageRow {
 
 async function worker(tab: Tab, state: Progress) {
   for (;;) {
-    const next = queue.shift();
+    const next = A.shuffle ? takeAny() : queue.shift();
     if (!next) {
       if (state.active === 0) return;
       await new Promise((r) => setTimeout(r, 500));
       continue;
     }
-    const late = A.minutes > 0 && Date.now() - state.started > A.minutes * 60_000;
-    if (state.visited >= A.maxPages || late) {
+    if (state.visited >= A.maxPages || late()) {
       queue.unshift(next);
       return;
     }
@@ -305,7 +344,9 @@ async function worker(tab: Tab, state: Progress) {
 }
 
 async function main() {
-  pressedBefore(A.again);
+  pressedBefore(A.again, true);
+  // Another login's presses (--pressed): the same control on the same page is not pressed again, its pages are.
+  pressedBefore(A.pressed, false);
   const executablePath = process.env.CHROMIUM_PATH ?? '/opt/pw-browsers/chromium';
   const browser = await chromium.launch({ executablePath });
   const tabs: Tab[] = [];
@@ -315,7 +356,7 @@ async function main() {
   writeFileSync(CONTROLS, '');
   enqueue(first.landing, 'sign-in');
   for (const s of A.start) enqueue(s, 'start');
-  const state: Progress = { visited: 1, active: 0, started: Date.now() };
+  const state: Progress = { visited: 1, active: 0 };
   // The landing page first, alone, so the header and menu are pressed once.
   await walkPage(queue.shift()!, first);
   await Promise.all(tabs.map((tab) => worker(tab, state)));

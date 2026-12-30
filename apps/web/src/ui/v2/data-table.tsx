@@ -22,7 +22,7 @@ import {
 import { RowOpenButton } from './paged-table.js';
 import { isSmall } from './table-rules.js';
 import { useKeptScrollTop, useKeptState } from './kept-place.js';
-import { foldAt, missesTarget, tablePage, worstFirst } from './table-model.js';
+import { foldAt, missesTarget, rowName, tablePage, worstFirst } from './table-model.js';
 import { Takeaway, type Meaning, type TakeawayData } from './takeaway.js';
 import type { Status } from './status.js';
 import { applyFilters, optionsOf, type TableSelect } from './table-filters.js';
@@ -276,6 +276,12 @@ function Selects<R>({
   );
 }
 
+/** A row's first column when it sorts by words (a machine, a name), else the row's search text. */
+function firstWords<R>(t: TableProps<R>, row: R): string {
+  const v = t.columns[0]?.sortBy?.(row);
+  return typeof v === 'string' && v.trim() ? v : t.text(row);
+}
+
 /** A row's action cell: its expand button and the button that opens it in the drawer. */
 function RowActions<R>({
   t,
@@ -288,7 +294,7 @@ function RowActions<R>({
   open: boolean;
   onToggle: () => void;
 }) {
-  const name = t.rowLabel?.(row) ?? t.rowKey(row);
+  const name = rowName(row, t.rowKey, t.rowLabel, (r) => firstWords(t, r));
   return (
     <td className="v2-row-action">
       {t.action ? <span className="v2-row-buttons">{t.action(row)}</span> : null}

@@ -62,12 +62,16 @@ LINKS_API=$!
 (cd apps/web && nohup pnpm exec vite preview --host 127.0.0.1 --port 3005 --strictPort >"$OUT/preview-links.log" 2>&1 &)
 for _ in $(seq 60); do curl -sf 127.0.0.1:3005/api/v1/health >/dev/null && break; sleep 2; done
 mkdir -p "$OUT/links"
-for pair in admin:12 head:7 supervisor:7 technician:4 operator:3; do
+# The pages are taken in an order set by the date, so a time-boxed night reaches different pages each night. Other
+# roles press only what admin did not (--pressed): the same control on the same page goes to the same place.
+for pair in admin:12:1440 head:5:1440 supervisor:4:1440 technician:3:390 operator:3:390; do
   role=${pair%%:*}
+  rest=${pair#*:}
   user=$(psql "$OWNER_URL" -Atc "SELECT username FROM login WHERE role = '$role' AND NOT shared ORDER BY username LIMIT 1")
   [ -n "$user" ] || continue
   pnpm exec tsx apps/web/e2e/links/crawl.ts --base http://127.0.0.1:3005 --user "$user" --password "$PW" \
-    --width 1440 --workers 2 --minutes "${pair##*:}" --out "$OUT/links/$role" --known "$OUT/links/admin" \
+    --width "${rest#*:}" --workers 2 --minutes "${rest%%:*}" --samples 1 --shuffle "$(date -u +%F)" \
+    --out "$OUT/links/$role" --known "$OUT/links/admin" --pressed "$OUT/links/admin" \
     --start /settings --start /analytics/guide >"$OUT/links/$role.log" 2>&1 || true
 done
 pnpm exec tsx apps/web/e2e/links/report.ts --openapi "$OUT/openapi.json" --out "$OUT" "$OUT"/links/*/ \

@@ -9,7 +9,7 @@ export type Task = { path: Control[] };
 type Base = Omit<Outcome, 'result' | 'ms'>;
 
 const BACK =
-  'main .v2-back button, main .v2-back a, .v2-drawer .v2-back button, main a:has-text("←"), main button:has-text("←")';
+  '.v2-back-link, main .v2-back button, main .v2-back a, .v2-drawer .v2-back button, main a:has-text("←"), main button:has-text("←")';
 
 /** Presses the openers; false when one is not there. */
 async function pressOpeners(tab: Tab, openers: Control[]): Promise<boolean> {
