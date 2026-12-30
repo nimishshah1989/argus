@@ -176,4 +176,19 @@ export const peopleEn = {
     'Each person moves onto the level as it stands; their switches follow it.',
   'people.bulk.level.who': 'Now: {{list}}.',
   'people.bulk.level.noLogin': '{{name}} has no login yet; give one on their page first',
+  'people.whatsapp': 'WhatsApp',
+  'people.whatsapp.label': "Send {{name}}'s login on WhatsApp (sets a new simple password)",
+  'people.whatsapp.ask':
+    '{{name}} already signed in or chose their own password. Replace it with a new simple password?',
+  'people.whatsapp.askShort': 'Replace their password?',
+  'people.whatsapp.yes': 'Yes, send',
+  'people.whatsapp.no': 'No',
+  'people.whatsapp.noPhone': 'No mobile number.',
+  'people.whatsapp.badPhone': 'This mobile number cannot be used.',
+  'people.whatsapp.addPhone': 'Add it',
+  'people.whatsapp.noLogin': 'No login yet.',
+  'people.whatsapp.open': 'Open WhatsApp',
+  'people.whatsapp.done': 'Opened in WhatsApp. Press send there.',
+  'people.whatsapp.message':
+    'Hello {{name}}, your {{product}} login:\n\nOpen: {{site}}\nUser ID: {{username}}\nPassword: {{password}}\n\nAfter you sign in, choose your own password.',
 };

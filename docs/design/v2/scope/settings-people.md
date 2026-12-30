@@ -84,3 +84,15 @@ Nimish 17:57Z: Bhaven already uses this page, so nothing moves; only the look is
 | Upload People / Logins | S83    | same    | both buttons, same names, now on one line with Add person; each opens under the line             |
 | Erased-name flag       | S81    | changed | amber tag "Check: same name as a removed person" under the job title                             |
 | Phone (390 px)         | kit    | changed | tick, name, shift and the row's button; no sideways scroll                                       |
+
+## Send a login on WhatsApp (30 Dec 2026, Nimish)
+
+| Item                                                     | Source         | v2    | Where in v2                                                                                           |
+| -------------------------------------------------------- | -------------- | ----- | ----------------------------------------------------------------------------------------------------- |
+| "WhatsApp" button on each person's row                   | Nimish, 30 Dec | added | pinned row cell, before Open; sets a new simple password (word + 4 digits) and opens WhatsApp with it |
+| Ask before replacing a password the person already chose | coordinator    | added | "Replace their password? Yes, send / No" when they signed in, chose their own, or the login is off    |
+| No phone, bad phone, no login                            | coordinator    | added | a short note in the row with "Add it" / "Give login", both opening the person's page                  |
+
+Notes: nothing moves or is removed. The message (site, user ID, password) is built in the browser and goes only to
+WhatsApp (Web on a desk, the app on a phone); the server sees the usual "new temporary password" call, so the password
+stays out of our logs, audit lines and addresses. The person still chooses their own password at first sign-in.

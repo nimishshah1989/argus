@@ -14,6 +14,7 @@ import { EntityChip } from '../../../ui/v2/entity-chip.js';
 import { KeyPill } from '../../../ui/v2/key-pill.js';
 import { bareCell } from '../cell-name.js';
 import { AccessCell, LevelCell, openWord, personHref } from './access-cell.js';
+import { WhatsAppLogin } from './whatsapp-button.js';
 
 const people = defineResource<PersonAdmin, PersonAdmin>({ key: 'people', path: '/api/v1/people' });
 const signOut = defineResource<{ ended: number }>({
@@ -179,6 +180,10 @@ export const peopleSpec: CrudSpec<PersonAdmin> = {
       value: (row) => teamOf(row, c),
     },
   ],
+  rowExtra: (row, c) =>
+    row.active ? (
+      <WhatsAppLogin person={row} logins={(c.lookups.logins ?? []) as LoginAdmin[]} />
+    ) : null,
   open: {
     labelKey: (row, c) => openWord(c.lookups.logins as LoginAdmin[], row.id),
     href: (row) => personHref(row.id),
