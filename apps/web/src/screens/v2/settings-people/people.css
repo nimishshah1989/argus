@@ -53,7 +53,7 @@
   flex-wrap: nowrap;
   gap: 9px;
 }
-.v2-people-area {
+.v2-people-access .v2-people-area {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -65,6 +65,60 @@
 .v2-people-some {
   font-weight: 400;
   color: var(--color-v2-ink-3);
+}
+/* The person's own page (restored 30 Dec: the 29 Dec list restyle dropped these rules, and its list label rule, then
+   unscoped, centred everything inside the four area boxes). Boxes side by side, everything in a box left aligned. */
+.v2-people-person {
+  display: grid;
+  gap: var(--space-v2-gap);
+  max-width: 1100px;
+}
+.v2-people-person > .v2-h2 + .v2-sub {
+  margin-top: calc(-1 * var(--space-v2-inner));
+}
+.v2-people-person .v2-crud-field input:not([type]) {
+  max-width: 360px;
+}
+.v2-people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner);
+}
+.v2-people-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-v2-inner) var(--space-v2-gap);
+}
+.v2-people-level {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-people-areas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-v2-gap);
+}
+fieldset.v2-people-area {
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 0;
+}
+/* Each tick row is already a 52 px tap target, so the rows sit flush; the On pill and the line under it keep a little
+   room. */
+fieldset.v2-people-area > .v2-sub {
+  margin: 6px 0 4px;
+}
+.v2-people-tick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-v2-inner);
+}
+.v2-people-phones {
+  margin-top: var(--space-v2-gap);
 }
 /* Seven columns fit a 1280 px laptop (29 Dec): 7 px cell padding, and the name keeps room for a short first and last
    name on one line. */
