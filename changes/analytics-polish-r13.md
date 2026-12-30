@@ -1,0 +1,1 @@
+- Today drills: dates print as 24-Mar-2026 like the reports, and the Top 50% column is only as wide as "Yes".

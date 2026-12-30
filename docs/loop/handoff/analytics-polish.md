@@ -129,3 +129,10 @@ Re-walk after the shared fixes (d42b4a3): the "Where the downtime comes from" ba
 screen's own CSS bars (annual-report/charts.tsx), not the kit chart, so shared polish 10 did not reach them; they
 printed "6.9%" beside "14%". Each share and the tail's running share now print with one decimal. Seed
 plan/analytics-polish-r12-seed adds the scope row. view.test pins "10.1%", "25.1%", "54.8%", which are unchanged.
+
+## Round 13 (30 Dec): drill dates and the Top 50% column
+
+Per the shared thread: the drills printed their own dates as "28-12-2026" while every report prints "18-Nov-2026".
+today-drill/shape.ts `dateCell` and the drill notes and KPI sub-lines now go through ui/v2/format.ts `plantDay`; the
+Excel sheets keep `dmy` (the file's own format). The "Top 50%" column sorted by 1/0, so the kit read it as numeric and
+never hugged it (about 500 px for "Yes"); it now sorts by its text. No test pins either (2,300 v2 unit tests pass).

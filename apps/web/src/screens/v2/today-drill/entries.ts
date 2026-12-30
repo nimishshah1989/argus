@@ -149,7 +149,7 @@ function machineTable(kind: EntryKind, rows: readonly Group[], total: number, t:
     rows: base.rows.map((cells, i) => [
       machineCell(rows[i]!.key),
       ...cells.slice(1),
-      ...(top ? [textCell(rows[i]!.top ? t('todayDrill.yes') : '', rows[i]!.top ? 1 : 0)] : []),
+      ...(top ? [textCell(rows[i]!.top ? t('todayDrill.yes') : '')] : []),
     ]),
     ...(top ? { note: t('todayDrill.downtime.machinesNote') } : {}),
   };

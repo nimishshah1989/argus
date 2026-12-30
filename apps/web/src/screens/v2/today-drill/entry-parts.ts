@@ -126,7 +126,7 @@ export function entriesTable(
       ? [
           total > 0 ? pctCell(r.h / total) : textCell(''),
           pctCell(r.cum),
-          textCell(r.top ? t('todayDrill.yes') : '', r.top ? 1 : 0),
+          textCell(r.top ? t('todayDrill.yes') : ''),
         ]
       : []),
   ]);
