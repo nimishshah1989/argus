@@ -225,7 +225,9 @@ describe('linking', () => {
     expect((await phone('GET', '/api/v1/floor/live', token)).statusCode).toBe(401);
     const other = await phoneOn('plant-two', '/api/v1/floor/phone/config', token);
     expect(other.json().error.code).toBe('device_unlinked');
-    expect((await phone('GET', '/api/v1/floor/phone/config', token)).statusCode).toBe(200);
+    const config = await phone('GET', '/api/v1/floor/phone/config', token);
+    expect(config.statusCode).toBe(200);
+    expect(config.json().heartbeatSeconds).toBe(300); // 15-min quiet rule: a beat every 5 min, 3 per quiet window
   });
 });
 
@@ -327,6 +329,14 @@ describe('what HR sees', () => {
     expect(log.month.quietAlerts).toBe(1);
     expect(log.month.quietMinutes).toBeGreaterThanOrEqual(19);
     expect(log.month.quietMinutes).toBeLessThanOrEqual(21);
+  });
+
+  it('keeps the app version a phone reports after an update, so HR can spot old builds', async () => {
+    await phone('POST', '/api/v1/floor/phone/events', token, {
+      events: [ev('heartbeat', 0, { battery: 70, appVersion: '9.9.9-test' })],
+    });
+    const live = floorLiveSchema.parse((await call('GET', '/api/v1/floor/live', 'sup')).json());
+    expect(live.people.find((p) => p.personId === WORKER)?.phone?.appVersion).toBe('9.9.9-test');
   });
 
   it('keeps notes beside a line, with the writer and time', async () => {
