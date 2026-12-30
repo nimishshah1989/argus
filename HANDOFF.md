@@ -4,25 +4,20 @@ _Overwritten at the end of every session. Keep under 30 lines. Facts only._
 
 **Updated:** 2026-12-30 · **By:** project thread "Add machines from photos" · **Branch:** claude/project-thread-ua58jp
 
-## This PR: add machines from photos (S91, ADR 0380)
+## This PR (1306): AI consent per feature, recorded with its letter (ADR 0381)
 
-- Server: the AI provider takes pictures (`images`) and Anthropic web search (`webSearch`, `web_search_20260318`,
-  sources = the search's result URLs); search price counted in the monthly cap (limits.ts, gates.ts split out of
-  suggest.ts). Features `machine_plate` (plate photo, Bedrock Mumbai, consent-gated) and `model_lookup` (route
-  `lookup`: ANTHROPIC_API_KEY only, make + model words only, one subject per model key). Routes in
-  ai/machine-photos/routes.ts: GET /machine-photos/reading, POST+GET /machines/:id/plate-reading, POST+GET
-  /machines/:id/model-lookup. Model specs keep `{url, kind}` for a value found online.
-- Web: screens/v2/machine-photos (steps: kind, photos, plate values in one card with the plate sticky, online values
-  with their page, done), opened at /settings/machines?photos=new from Add machine's "Add from photos". Photos shrunk
-  to 2,000 px JPEG on the phone. Gallery: /gallery?view=v2-machine-photos&step=1|2|3 (made-up plate).
-- Seed: plan/machine-photos-seed (ADR 0380, S91 wireframe + approval, route-count 367, new tests). "Add from photos"
-  hidden until plate reading is on; plate photos only on Bedrock ap-south-1.
-- Also on main: Daytime shared-parts round 13 (PR 1305): when a word column follows, a short first column is as wide as its values (rhythm.css 38). Data checklist Order column: 734 → 97 px. 1299 is live on all three sites, and 1302 is merged and waiting for the release. Polish only. Gallery analytics-breakdown-pages.spec.ts sometimes misses its 5 s chart wait on main, and it did so before these rounds too.
+- `ai.consent.features` (optional): a granted consent opens only the listed features; absent = every feature.
+  `gateRealCalls(tx, tenant, config, feature)`: every caller names its feature.
+- `pnpm ai:consent <slug> --letter <pdf|jpg|png> --signed-on <day> --by <admin> [--features machine_plate]`
+  (`--withdraw`); letter kept as a `document` file "AI consent letter"; audit `ai.consent.record|withdraw`.
+- Demo: reset.sh copies `/argus-demo/anthropic-api-key`; Bedrock on only with `bedrock-api-key` + `ai-price-input`
+  + `ai-price-output` (missing prices stop the server). The invented demo company has AI consent; trials none.
+- Plate reading needs Bedrock ap-south-1 and an `in.` model profile (inference stays in Mumbai/Hyderabad).
+- Seed: plan/ai-consent-seed (ADR 0381, RESERVED, apps/server/test/ai-consent.test.ts).
 
 ## Next
 
-- Off until switched on: plate reading needs AWS_BEARER_TOKEN_BEDROCK + AI_PROVIDER=bedrock on the server and each
-  company's signed AI consent; the lookup needs ANTHROPIC_API_KEY. Not loaded on Cosmos.
-- Accuracy: ~30 real plate photos from Bhaven, score right/blank/wrong per field (target wrong < 2%).
-- Next PR: "Add photos" button on the machine page (address already works: ?photos=<machine id>).
-- Unverified: no real Bedrock or Anthropic call was made from here; server route tests run in CI (Docker).
+- Nimish: keys (switch-on guide /mnt/project-files/machine-photos/switch-on.md), Bhaven's signed letter
+  (consent-letter.pdf there). Then `pnpm ai:consent cosmos ... --features machine_plate` on the Cosmos server.
+- "Add photos" button on the machine page (address already works: ?photos=<machine id>).
+- Accuracy on ~30 real plates from Bhaven. Unverified: no real Bedrock or Anthropic call made from here.
