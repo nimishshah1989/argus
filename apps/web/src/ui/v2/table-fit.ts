@@ -119,7 +119,13 @@ function soon(): void {
 }
 
 if (typeof MutationObserver !== 'undefined' && typeof document !== 'undefined') {
-  new MutationObserver(soon).observe(document.documentElement, { subtree: true, childList: true });
+  // A chart redraws its own nodes on every frame while it animates in: those changes never touch a table, and measuring
+  // every table on each of them slowed a page of charts until they missed their ready mark (30 Dec gallery).
+  const inChart = (record: MutationRecord): boolean =>
+    record.target instanceof Element && record.target.closest('[data-chart-state], svg') !== null;
+  new MutationObserver((records) => {
+    if (!records.every(inChart)) soon();
+  }).observe(document.documentElement, { subtree: true, childList: true });
   // A new width starts over: a table that fits now loses the mark, one that no longer fits gets it.
   // Scrolling a table sideways shows or clears its edge shadow (a scroll does not bubble, so listen while capturing).
   document.addEventListener(
