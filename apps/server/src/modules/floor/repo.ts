@@ -255,6 +255,7 @@ export async function touchPhone(
     android?: string;
     model?: string;
     screens?: number;
+    appVersion?: string;
   },
 ): Promise<void> {
   await tx.query(
@@ -263,7 +264,7 @@ export async function touchPhone(
             last_network = COALESCE($6, last_network), last_mode = COALESCE($7, last_mode),
             clock_offset_s = CASE WHEN $8::boolean THEN $9::integer ELSE clock_offset_s END,
             android = COALESCE($10, android), model = COALESCE($11, model), screens = COALESCE($12, screens),
-            updated_at = now()
+            app_version = COALESCE($13, app_version), updated_at = now()
       WHERE tenant_id = $1 AND id = $2`,
     [
       tenantId,
@@ -278,6 +279,7 @@ export async function touchPhone(
       f.android ?? null,
       f.model ?? null,
       f.screens ?? null,
+      f.appVersion ?? null,
     ],
   );
 }

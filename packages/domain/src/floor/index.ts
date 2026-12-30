@@ -7,3 +7,4 @@ export * from './types.js';
 export { floorNow, workingWindow, alertable, type FloorNow, type FloorNowInput } from './now.js';
 export { shiftSummary, type Segment, type SegmentKind, type ShiftSummary } from './summary.js';
 export { pickShift, plantDay, plantTime, shiftOn, type ShiftTimes } from './time.js';
+export { floorDetailText } from './details.js';

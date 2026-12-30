@@ -27,6 +27,7 @@ export const floorPhonesEn = {
   'fphone.look.left': 'Ended the shift at {{time}} without the exit code',
   'fphone.look.left.why': 'The phone is unlocked from {{time}}. The shift ends at {{end}}.',
   'fphone.look.off': 'Protection off since {{time}}: {{what}} was switched off',
+  'fphone.look.crash': 'Floor Mode keeps stopping since {{time}}: it crashed 3 times in 5 minutes',
   'fphone.look.off.why': 'Nothing is blocked on this phone until it is switched back on.',
   'fphone.look.notStarted': 'Shift began at {{start}}; Floor Mode has not started on the phone',
   'fphone.look.notStarted.why': 'Last heard {{when}}.',

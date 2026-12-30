@@ -13,6 +13,7 @@ export interface PhoneState {
   protectionOff: Map<string, Date>;
   notAtWorkAt: Date | null;
   switchingOffAt: Date | null;
+  lastCrashAt: Date | null;
 }
 
 const fresh = (): PhoneState => ({
@@ -26,6 +27,7 @@ const fresh = (): PhoneState => ({
   protectionOff: new Map(),
   notAtWorkAt: null,
   switchingOffAt: null,
+  lastCrashAt: null,
 });
 
 function toFloor(s: PhoneState, at: Date): void {
@@ -78,6 +80,27 @@ const STEPS: Record<string, (s: PhoneState, line: LogLine) => void> = {
   },
 };
 
+/** Failed phone-check keys that leave the phone unprotected: lost permissions, or an app that keeps crashing. */
+const CHECK_OFF = new Set(['usage_access', 'overlay', 'crash_loop']);
+
+/** A crash loop clears on its own once the phone has reported normally for this long with no new crash. */
+const CRASH_QUIET_MS = 10 * MIN;
+
+/** Follows crashes: the phone runs its full check only at shift start, so a recovered app must clear by itself. */
+function crashLoop(s: PhoneState, line: LogLine): void {
+  const crashed =
+    (line.type === 'app_was_off' && line.data.reason === 'crash') ||
+    (line.type === 'phone_check' &&
+      ((line.data.failed as unknown[] | undefined) ?? []).includes('crash_loop'));
+  if (crashed) s.lastCrashAt = line.at;
+  else if (
+    line.type === 'heartbeat' &&
+    s.lastCrashAt &&
+    line.at.getTime() - s.lastCrashAt.getTime() >= CRASH_QUIET_MS
+  )
+    s.protectionOff.delete('crash_loop');
+}
+
 /** Protection is a standing state of the phone, so it is followed from before the window too. */
 function protection(s: PhoneState, line: LogLine): void {
   if (line.type === 'protection_off') s.protectionOff.set(String(line.data.what), line.at);
@@ -86,7 +109,7 @@ function protection(s: PhoneState, line: LogLine): void {
   else if (line.data.passed === true) s.protectionOff.clear();
   else
     for (const what of (line.data.failed as unknown[] | undefined) ?? [])
-      if (what === 'usage_access' || what === 'overlay') s.protectionOff.set(what, line.at);
+      if (typeof what === 'string' && CHECK_OFF.has(what)) s.protectionOff.set(what, line.at);
 }
 
 /** A break the phone never closed ends on its own clock. */
@@ -100,6 +123,7 @@ export function walk(lines: readonly LogLine[], from: Date, until: Date): PhoneS
   for (const line of lines) {
     if (line.source !== 'phone' || line.at > until) continue;
     protection(s, line);
+    crashLoop(s, line);
     if (line.at < from) continue;
     if (line.type !== 'break_started') breakRunsOut(s, line.at);
     if (line.type !== 'switching_off') s.switchingOffAt = null;
